@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -8356,7 +8356,7 @@ const GRUPPI_IMP = [
       el.innerHTML = `<p class="imp-testo">Il paese o la città dove lavori di solito. Serve per le vie (se dici "via Roma 12" senza paese, Maps la cerca qui), per i suggerimenti degli indirizzi e per il meteo.</p>
         ${appena ? `<div class="zona-ok">✓ Zona impostata: <b>${sicuro(zonaConferma.nome)}</b>${dett(zonaConferma)}</div>`
           : zonaScelta ? `<p class="imp-testo">Adesso: <b>${sicuro(zonaMeteo.nome)}</b>${dett(zonaMeteo)}</p>` : ''}
-        <input id="i-zona" class="imp-input" placeholder="Scrivi il paese, es. Conegliano" autocomplete="off" autocapitalize="words" enterkeyhint="done">
+        <input id="i-zona" class="imp-input" placeholder="Scrivi la città, es. Roma, Milano..." autocomplete="off" autocapitalize="words" enterkeyhint="done">
         <div class="zona-risultati" id="i-zona-risultati" hidden></div>
         <button type="button" class="secondario" id="i-zona-gps">📍 Usa dove sono adesso</button>`;
       const box = $('i-zona-risultati');
@@ -8663,7 +8663,7 @@ function disegnaProfilo() {
       ${r.id === rigaApertaProfilo ? `<div class="imp-corpo" id="prc-${r.id}"></div>` : ''}
     </div>`).join('');
   $('profilo-elenco').querySelectorAll('.imp-testa').forEach(b => {
-    b.onclick = () => { rigaApertaProfilo = rigaApertaProfilo === b.dataset.id ? null : b.dataset.id; disegnaProfilo(); };
+    b.onclick = () => { rigaApertaProfilo = rigaApertaProfilo === b.dataset.id ? null : b.dataset.id; disegnaProfilo(); if (rigaApertaProfilo) setTimeout(() => { const c = document.getElementById('prc-' + rigaApertaProfilo); if (c) c.closest('.imp-r')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); };
   });
   // Sotto: "Il lavoro" e "Personalizza" (senza ripetere le voci già in "Per l'assistente")
   const giaSopra = VOCI_PROFILO.map(v => v.id);
@@ -8671,7 +8671,7 @@ function disegnaProfilo() {
     .map(([t, righe]) => [t, righe.filter(r => !giaSopra.includes(r.id))]);
   $('profilo-gruppi').innerHTML = htmlGruppiImp(gruppi, rigaApertaProfilo, 'prc-');
   $('profilo-gruppi').querySelectorAll('.imp-testa').forEach(b => {
-    b.onclick = () => { rigaApertaProfilo = rigaApertaProfilo === b.dataset.id ? null : b.dataset.id; disegnaProfilo(); };
+    b.onclick = () => { rigaApertaProfilo = rigaApertaProfilo === b.dataset.id ? null : b.dataset.id; disegnaProfilo(); if (rigaApertaProfilo) setTimeout(() => { const c = document.getElementById('prc-' + rigaApertaProfilo); if (c) c.closest('.imp-r')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); };
   });
   const r = [...VOCI_PROFILO, ...gruppi.flatMap(g => g[1])].find(x => x.id === rigaApertaProfilo);
   if (r) r.corpo($('prc-' + r.id));
@@ -8746,7 +8746,7 @@ function disegnaImpostazioni() {
   if ($('vista-profilo') && !$('vista-profilo').hidden) return disegnaProfilo();
   const solaApp = GRUPPI_IMP.filter(([t]) => !GRUPPI_NEL_PROFILO.includes(t));
   $('i-elenco').innerHTML = htmlGruppiImp(solaApp, rigaAperta, 'ic-');
-  $('i-elenco').querySelectorAll('.imp-testa').forEach(b => { b.onclick = () => { rigaAperta = rigaAperta === b.dataset.id ? null : b.dataset.id; disegnaImpostazioni(); }; });
+  $('i-elenco').querySelectorAll('.imp-testa').forEach(b => { b.onclick = () => { rigaAperta = rigaAperta === b.dataset.id ? null : b.dataset.id; disegnaImpostazioni(); if (rigaAperta) setTimeout(() => { const c = document.getElementById('ic-' + rigaAperta); if (c) c.closest('.imp-r')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); }; });
   const r = solaApp.flatMap(g => g[1]).find(x => x.id === rigaAperta);
   if (r) r.corpo($('ic-' + r.id));
 }
