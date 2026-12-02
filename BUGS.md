@@ -3,10 +3,10 @@
 Audit fatto il 2026-11-20 su `index.html` (~6000 righe, prova grafica 0.4).
 Ogni bug riporta: descrizione, dove si trova nel codice, e cosa succede.
 
-> **Stato al 02/12 (verificato punto per punto).** I numeri di riga sono quelli del vecchio `index.html`, non più validi.
-> - **Sistemati:** BUG-01 (lo storico ora conserva i campi: "Rivedi" funziona), BUG-03 (il ripristino non si ferma più), BUG-11 (barra di test con la chiave AI tolta), BUG-12 e BUG-13 (testo protetto), BUG-15 (la modifica di un cliente aggiorna anche descrizione e durata), BUG-16 (User-Agent per il meteo).
+> **Stato al 02/12 (verificato punto per punto sul codice).** I numeri di riga sono quelli del vecchio `index.html`, non più validi.
+> - **Sistemati o non più presenti:** BUG-01, 03, 04, 05, 06, 07, 08, 09, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20. Per BUG-09 il colore e il semestrale di un cliente esistente non vengono più cancellati se il campo è vuoto; il semestrale però non si può più togliere scrivendo a mano il nome (si sceglie il cliente dalla lista). BUG-19 è coperto da un test.
 > - **Non più bug:** BUG-02 (Conferma e Scarta cercano per testo), BUG-10 (il pulsante "Rimasti indietro" è negli Avvisi di proposito).
-> - **Non ancora controllati:** gli altri.
+> - **Ancora presente, basso impatto:** BUG-21 (un ridisegno in più dopo 4 secondi, senza effetti visibili). Lasciato così.
 
 ---
 

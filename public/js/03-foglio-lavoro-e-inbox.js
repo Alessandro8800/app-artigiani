@@ -870,11 +870,10 @@ function salva() {
   if (!clienteScelto) {
     const telNuovi = leggiTelefoni();
     if (telNuovi && telNuovi.length) e.tel = telNuovi;
-    e.colore = colore;
+    if (colore) e.colore = colore; // il campo vuoto non cancella il colore di un cliente già esistente
     const noteNuove = $('f-note').value.trim();
     if (noteNuove) e.note = noteNuove;
-    e.semestrale = semestrale;
-    e.mesiSemestrale = mesiSemestrale;
+    if (semestrale) { e.semestrale = semestrale; e.mesiSemestrale = mesiSemestrale; } // non cancella il semestrale già impostato
   }
   let ripetuti = 0;
   if (ripeti !== 'no') { e.ripeti = ripeti; togliRipetuti(nome); ripetuti = generaSerie(nuovo, ripeti); }
