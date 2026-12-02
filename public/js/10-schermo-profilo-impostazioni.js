@@ -550,9 +550,11 @@ const GRUPPI_IMP = [
     { id: 'copia', nome: 'Copia dei dati', valore: () => (ultimaCopia ? `Ultima copia: ${nomeGiorno(ultimaCopia).toLowerCase()}` : 'Nessuna copia salvata') + (datiProtetti ? ' · dati protetti' : ''), corpo: el => {
       el.innerHTML = `<p class="imp-testo">Clienti, lavori e pagamenti restano solo su questo telefono. Ogni tanto salva una copia e mandala a te stesso (WhatsApp o email): se cambi o perdi il telefono, la ripristini.</p>
         <button class="salva" id="i-esporta">Salva una copia</button>
-        <button class="secondario" id="i-carica">Ripristina da una copia</button>`;
+        <button class="secondario" id="i-carica">Ripristina da una copia</button>
+        <button class="secondario" id="i-demo">Carica dati demo</button>`;
       $('i-esporta').onclick = esportaCopia;
       $('i-carica').onclick = () => $('i-ripristina').click();
+      $('i-demo').onclick = caricaDatiDemo;
     } },
     { id: 'cancella', nome: 'Ricomincia da zero', valore: () => 'Cancella tutto quello che hai inserito', corpo: el => {
       el.innerHTML = `<p class="imp-testo">Toglie da questo telefono <b>tutto</b>: clienti (anche quelli presi dalla rubrica), lavori, pagamenti, spese, note, promemoria, notifiche da confermare e preventivi. Poi l'app si riapre vuota, come la prima volta. Non si può annullare: se vuoi tenere qualcosa, prima salva una copia.</p>
@@ -740,6 +742,37 @@ $('i-ripristina').onchange = async e => {
     avvisa(`Ripristinati ${lavori.length} lavori`);
   } catch { avvisa('Questo file non è una copia dei dati'); }
 };
+async function caricaDatiDemo() {
+  if (!confirm('Sostituisce tutti i dati presenti con i dati demo. Continuare?')) return;
+  try {
+    const r = await fetch('./demo-dati.json');
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    if (!Array.isArray(d.lavori) || !Array.isArray(d.pagamenti)) throw new Error();
+    lavori.splice(0, lavori.length, ...d.lavori);
+    pagamentiSostituisci(d.pagamenti);
+    Object.keys(extra).forEach(k => delete extra[k]); Object.assign(extra, d.extra || {});
+    const im = d.impostazioni;
+    if (im) {
+      if (im.TIPI) TIPI.splice(0, TIPI.length, ...im.TIPI);
+      if (im.TIPI_SPESA) TIPI_SPESA.splice(0, TIPI_SPESA.length, ...im.TIPI_SPESA);
+      if (Array.isArray(d.spese)) speseSostituisci(d.spese);
+      if (im.COSTI_RAPIDI) COSTI_RAPIDI.splice(0, COSTI_RAPIDI.length, ...im.COSTI_RAPIDI);
+      if (im.costoOrario) costoOrario = im.costoOrario;
+      if (im.LAVORI_COMUNI) LAVORI_COMUNI.splice(0, LAVORI_COMUNI.length, ...im.LAVORI_COMUNI);
+      if (im.LAVORI_STELLE) LAVORI_STELLE.splice(0, LAVORI_STELLE.length, ...im.LAVORI_STELLE);
+      if (im.SPESE_STELLE) SPESE_STELLE.splice(0, SPESE_STELLE.length, ...im.SPESE_STELLE);
+      if (Array.isArray(im.giorniLavoro)) im.giorniLavoro.forEach((v, i) => (giorniLavoro[i] = v));
+      if (im.soglie) Object.assign(soglie, im.soglie);
+      if (im.DURATE) DURATE.splice(0, DURATE.length, ...im.DURATE);
+      if (im.oreGiornata) oreGiornata = im.oreGiornata;
+      if (typeof im.durataSolita === 'number') durataSolita = im.durataSolita;
+      if (im.coloriMiei) coloriMiei.splice(0, coloriMiei.length, ...im.coloriMiei);
+    }
+    tutto(); disegnaImpostazioni();
+    avvisa(`Ripristinati ${lavori.length} lavori`);
+  } catch { avvisa('Impossibile caricare i dati demo'); }
+}
 // ---- Autocompletamento indirizzo (Nominatim / OpenStreetMap — gratuito, nessuna chiave) ----
 // La zona usata è quella già impostata per il meteo (Impostazioni → Meteo → usa posizione GPS)
 let _doveTimer = null, _doveAbort = null;
