@@ -41,5 +41,5 @@ Le azioni che toccano i soldi ("Pagato") mostrano subito **"Annulla"** per qualc
   - [x] Calendario (2/12)
   - [x] Clienti (2/12): Messaggio e Chiama scuri con icona, Pagato = cerchio di Fatto, ricerca con angoli 14
   - [x] Conti (2/12): riquadri scuri con lineetta, spese grigie, "Guadagno" al posto di "Utile" e "Margine netto" (anche nel dettaglio lavoro e nella scheda cliente)
-  - [ ] Preventivi
+  - [x] Preventivi (2/12): WhatsApp, Annulla, Elimina scuri; bozza grigia; avviso senza emoji. Il bottone "Salva" ha angoli 14 e niente alone ovunque
   - [ ] Fogli (Nuovo lavoro, Spesa, Nota, Pagamento…)

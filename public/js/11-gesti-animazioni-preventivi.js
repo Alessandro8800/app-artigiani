@@ -868,7 +868,7 @@ function disegnaPreventivi() {
     const datiOk = datiAttivita.nome && datiAttivita.piva;
     corpo.innerHTML = `
       <button class="prev-torna" onclick="_prevVista='lista';disegnaPreventivi()">← Tutti i preventivi</button>
-      ${!datiOk ? `<div class="prev-doc-warn">⚠ Aggiungi nome e P.IVA in Impostazioni → La tua attività per completare il documento.</div>` : ''}
+      ${!datiOk ? `<div class="prev-doc-warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg><span>Aggiungi nome e P.IVA in Impostazioni → La tua attività per completare il documento.</span></div>` : ''}
       <div class="prev-doc">
         <div class="prev-doc-header">
           <div class="prev-doc-azienda">${sicuro(datiAttivita.nome || 'La tua attività')}</div>
@@ -982,7 +982,7 @@ function disegnaPreventivi() {
         <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
         <h2>Quanto chiedi per ogni lavoro?</h2>
         <p>Dimmi le tue tariffe tipo: l'assistente le usa per fare preventivi precisi, su misura per come lavori tu.</p>
-        <button class="salva" style="width:auto;padding:12px 32px" onclick="apriPrevForm()">Imposta ora</button>
+        <button class="salva" style="width:auto;padding:0 32px" onclick="apriPrevForm()">Imposta ora</button>
         <button class="prev-salta" onclick="saltaPrevIntro()">Faccio dopo</button>
       </div>`;
     return;

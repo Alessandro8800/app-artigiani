@@ -1864,3 +1864,28 @@ html { scrollbar-gutter: stable; }
 #vista-conti .freccia { width: var(--tocco); height: var(--tocco); border-radius: var(--raggio); }
 /* 10. "Ti devono" in alto: giallo come in Clienti */
 #vista-conti #k-sotto { color: var(--ambra); }
+
+/* ===== VOCABOLARIO (02/12) — Preventivi (e il bottone principale "Salva" ovunque) ===== */
+/* 1. Bottone principale: rettangolo arrotondato, senza alone */
+.salva, .prev-stampa { border-radius: var(--raggio); box-shadow: none; }
+.prev-intro .salva { min-height: 52px; height: 52px; }
+/* 2. Bottoni secondari: scuri, bordo sottile, testo chiaro (niente verde WhatsApp né rosso) */
+.prev-card-btn button, .prev-wa, .prev-annulla, .prev-hint-pill, .prev-mic-btn, .prev-aggiungi {
+  background: var(--sfondo); border: 1px solid var(--linea) !important; color: var(--testo); border-radius: var(--raggio); font-weight: 700;
+}
+.prev-card-btn button { height: 44px; position: relative; }
+.prev-card-btn button::after { content: ''; position: absolute; inset: -2px 0; }
+.prev-wa, .prev-annulla { height: var(--tocco); padding: 0 14px; font-size: 15px; }
+.prev-hint-pill { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.prev-mic-btn { flex: 0 0 var(--tocco); min-height: var(--tocco); color: var(--foglia); }
+.prev-aggiungi { min-height: var(--tocco); color: var(--testo); }
+.prev-card-btn .prev-elimina { color: var(--testo-2); }
+/* 11. la X che toglie una voce: disegno piccolo e grigio, area da toccare 48 px */
+.prev-voce-togli { position: relative; background: var(--carta); color: var(--testo-2); }
+.prev-voce-togli::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--tocco); height: var(--tocco); transform: translate(-50%, -50%); }
+.prev-torna { min-height: var(--tocco); padding: 0; }
+/* 10. Bozza: grigio tratteggiato (il giallo vuol dire "ti devono soldi") */
+.prev-card--bozza { border-color: var(--testo-2); }
+.prev-bozza-badge { background: none; color: var(--testo-2); border-color: var(--linea); border-radius: 99px; }
+.prev-doc-warn { display: flex; gap: 8px; align-items: flex-start; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); color: var(--testo); }
+.prev-doc-warn svg { width: 18px; height: 18px; flex: none; margin-top: 1px; fill: none; stroke: var(--ambra); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
