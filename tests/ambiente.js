@@ -1,0 +1,77 @@
+// Ambiente di prova: carica l'app (public/js/) in un ambiente finto, per i test dei calcoli.
+// Lo usano tutti i file di test in questa cartella.
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+// ---------- ambiente finto ----------
+function elementoFinto() {
+  const f = function () {};
+  const p = new Proxy(f, {
+    get: (t, k) => {
+      if (typeof k === 'symbol') return undefined;
+      if (k === 'toString' || k === 'valueOf') return () => '';
+      if (k === 'then') return undefined;
+      return p;
+    },
+    set: () => true,
+    apply: () => p,
+  });
+  return p;
+}
+const documentoFinto = {
+  getElementById: () => elementoFinto(),
+  querySelector: () => elementoFinto(),
+  querySelectorAll: () => [],
+  createElement: () => elementoFinto(),
+  addEventListener() {},
+  removeEventListener() {},
+  body: elementoFinto(),
+  documentElement: elementoFinto(),
+  lastModified: '',
+};
+const cartella = path.join(process.cwd(), 'public', 'js');
+const file = fs.readdirSync(cartella).filter(f => f.endsWith('.js')).sort();
+const codice = file.map(f => fs.readFileSync(path.join(cartella, f), 'utf8')).join('\n');
+
+let ctx;
+export const run = (expr) => vm.runInContext(expr, ctx);
+
+export function avviaAmbiente() {
+  ctx = {
+    console: { log() {}, warn() {}, error() {}, info() {} },
+    document: documentoFinto,
+    navigator: { userAgent: 'test' },
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    location: { hostname: 'test.local', href: 'http://test.local/' },
+    setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
+    requestAnimationFrame: () => 0, cancelAnimationFrame() {},
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    Dexie: class { constructor() {} },
+    fetch: () => Promise.reject(new Error('rete spenta nei test')),
+    history: { replaceState() {}, pushState() {} },
+    screen: { width: 390, height: 844 },
+    innerWidth: 390, innerHeight: 844,
+    addEventListener() {}, removeEventListener() {},
+    visualViewport: undefined,
+    getComputedStyle: () => elementoFinto(),
+    speechSynthesis: undefined,
+    MutationObserver: class { constructor() {} observe() {} unobserve() {} disconnect() {} addEventListener() {} removeEventListener() {} start() {} stop() {} abort() {} play() { return Promise.resolve(); } pause() {} },
+    ResizeObserver: class { constructor() {} observe() {} unobserve() {} disconnect() {} addEventListener() {} removeEventListener() {} start() {} stop() {} abort() {} play() { return Promise.resolve(); } pause() {} },
+    IntersectionObserver: class { constructor() {} observe() {} unobserve() {} disconnect() {} addEventListener() {} removeEventListener() {} start() {} stop() {} abort() {} play() { return Promise.resolve(); } pause() {} },
+    SpeechRecognition: class { constructor() {} observe() {} unobserve() {} disconnect() {} addEventListener() {} removeEventListener() {} start() {} stop() {} abort() {} play() { return Promise.resolve(); } pause() {} },
+    webkitSpeechRecognition: class { constructor() {} observe() {} unobserve() {} disconnect() {} addEventListener() {} removeEventListener() {} start() {} stop() {} abort() {} play() { return Promise.resolve(); } pause() {} },
+    Image: class { constructor() {} observe() {} unobserve() {} disconnect() {} addEventListener() {} removeEventListener() {} start() {} stop() {} abort() {} play() { return Promise.resolve(); } pause() {} },
+    Audio: class { constructor() {} observe() {} unobserve() {} disconnect() {} addEventListener() {} removeEventListener() {} start() {} stop() {} abort() {} play() { return Promise.resolve(); } pause() {} },
+    FileReader: class { constructor() {} observe() {} unobserve() {} disconnect() {} addEventListener() {} removeEventListener() {} start() {} stop() {} abort() {} play() { return Promise.resolve(); } pause() {} },
+    Worker: class { constructor() {} observe() {} unobserve() {} disconnect() {} addEventListener() {} removeEventListener() {} start() {} stop() {} abort() {} play() { return Promise.resolve(); } pause() {} },
+    AudioContext: class { constructor() {} observe() {} unobserve() {} disconnect() {} addEventListener() {} removeEventListener() {} start() {} stop() {} abort() {} play() { return Promise.resolve(); } pause() {} },
+    Blob: class { constructor() {} observe() {} unobserve() {} disconnect() {} addEventListener() {} removeEventListener() {} start() {} stop() {} abort() {} play() { return Promise.resolve(); } pause() {} },
+    URL: { createObjectURL: () => "", revokeObjectURL() {} },
+    Notification: class { constructor() {} observe() {} unobserve() {} disconnect() {} addEventListener() {} removeEventListener() {} start() {} stop() {} abort() {} play() { return Promise.resolve(); } pause() {} },
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(codice, ctx, { filename: 'app-artigiani/public/js (concatenati)' });
+}
+
