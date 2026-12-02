@@ -727,7 +727,7 @@ $('i-ripristina').onchange = async e => {
       if (im.LAVORI_COMUNI) LAVORI_COMUNI.splice(0, LAVORI_COMUNI.length, ...im.LAVORI_COMUNI);
       if (im.LAVORI_STELLE) LAVORI_STELLE.splice(0, LAVORI_STELLE.length, ...im.LAVORI_STELLE);
       if (im.SPESE_STELLE) SPESE_STELLE.splice(0, SPESE_STELLE.length, ...im.SPESE_STELLE);
-      im.giorniLavoro.forEach((v, i) => (giorniLavoro[i] = v));
+      if (Array.isArray(im.giorniLavoro)) im.giorniLavoro.forEach((v, i) => (giorniLavoro[i] = v));
       if (im.soglie) Object.assign(soglie, im.soglie);
       if (im.DURATE) DURATE.splice(0, DURATE.length, ...im.DURATE);
       if (im.oreGiornata) oreGiornata = im.oreGiornata;
