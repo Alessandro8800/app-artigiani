@@ -588,6 +588,20 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .mic-box-auto-progresso { height: 100%; background: var(--foglia); transform-origin: left; transform: scaleX(0); }
 .mic-box-auto-progresso.corre { animation: tempo 4s linear forwards; }
 .mic-box-annulla-btn { border: none; background: none; color: var(--testo-2); font-size: 14px; font-weight: 700; cursor: pointer; padding: 4px 0; text-decoration: underline; white-space: nowrap; }
+.pan { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 14px; }
+.pan-card { background: var(--carta); border: 1.5px solid var(--linea); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.pan-titolo { font-size: 12px; font-weight: 800; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; }
+.pan-corpo { display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: 0; padding: 0; color: var(--testo); }
+.pan-corpo strong { font-size: 17px; }
+.pan-corpo span { font-size: 14px; color: var(--testo-2); }
+.pan-corpo small { font-size: 13px; color: var(--foglia); font-weight: 700; }
+.pan-maps { align-self: flex-start; background: var(--foglia); color: var(--sul-foglia); border-radius: 99px; padding: 8px 14px; font-weight: 700; font-size: 14px; text-decoration: none; }
+.pan-giorni { display: flex; flex-wrap: wrap; gap: 6px; }
+.pan-giorno { border: 1.5px solid var(--foglia); background: var(--foglia-chiara); color: var(--foglia); border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
+.pan-vuoto { margin: 0; color: var(--testo-2); font-size: 14px; }
+.pan-riepilogo { background: var(--carta); border: 1.5px solid var(--linea); border-radius: 16px; padding: 12px 14px; }
+.pan-riepilogo summary { font-weight: 800; cursor: pointer; }
+.pan-riepilogo p { margin: 8px 0 0; font-size: 14px; }
 /* Mostra altro, in fondo all'agenda */
 .mostra-altro { width: 100%; margin-top: 18px; min-height: 52px; border-radius: 14px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--foglia); font-weight: 800; font-size: 16px; }
 .mostra-nota { margin: 8px 4px 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--testo-2); }
@@ -3066,6 +3080,47 @@ function cartaLavoro(l, parte = 1, di = 1) {
   </article>`;
 }
 
+// Riquadri in cima al calendario: prossimo lavoro e giorni liberi della settimana
+function htmlPanoramica(mappa) {
+  const oggi = tra(0);
+  const attivi = s => ((mappa[s] || { lavori: [] }).lavori).filter(v => !v.l.fatto && !v.l.memo);
+  let primo = null;
+  for (const s of Object.keys(mappa).sort()) {
+    if (s < oggi) continue;
+    const del = attivi(s).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora));
+    if (del.length) { primo = { s, v: del[0] }; break; }
+  }
+  const prossimo = primo ? `<article class="pan-card">
+      <div class="pan-titolo">Prossimo lavoro</div>
+      <button type="button" class="pan-corpo" data-prossimo="${primo.v.l.id}">
+        <strong>${sicuro(primo.v.l.nome || 'Cliente')}</strong>
+        <span>${sicuro(primo.v.l.cosa || 'Lavoro')}</span>
+        <small>${nomeGiorno(primo.s)}${primo.v.l.ora ? ' · ' + nomeOra(primo.v.l.ora) : ''}</small>
+      </button>
+      ${primo.v.l.dove ? `<a class="pan-maps" href="https://maps.google.com/?q=${encodeURIComponent(indirizzoCompleto(primo.v.l.dove))}" target="_blank" rel="noopener">Portami lì</a>` : ''}
+    </article>` : `<article class="pan-card"><div class="pan-titolo">Prossimo lavoro</div><p class="pan-vuoto">Nessun lavoro in programma.</p></article>`;
+  const liberi = [];
+  for (let i = 0; i <= 6; i++) { const s = tra(i); if (!attivi(s).length) liberi.push(s); }
+  const giorniLiberi = `<article class="pan-card"><div class="pan-titolo">Giorni liberi questa settimana</div>${liberi.length
+    ? `<div class="pan-giorni">${liberi.map(s => `<button type="button" class="pan-giorno aggiungi-qui" data-s="${s}">${nomeGiorno(s)}</button>`).join('')}</div>`
+    : '<p class="pan-vuoto">Nessun giorno libero: la settimana è piena.</p>'}</article>`;
+  return `<div class="pan">${prossimo}${giorniLiberi}</div>`;
+}
+function htmlRiepilogo(mappa) {
+  let lavori = 0, ore = 0, incasso = 0;
+  for (let i = 0; i <= 6; i++) {
+    const g = mappa[tra(i)];
+    if (!g) continue;
+    const att = g.lavori.filter(v => !v.l.fatto && !v.l.memo);
+    lavori += att.filter(v => v.parte === 1).length;
+    incasso += att.reduce((t, v) => t + (v.parte === 1 ? v.l.prezzo || 0 : 0), 0);
+    ore += g.ore;
+  }
+  return `<details class="pan-riepilogo"><summary>Riepilogo della settimana</summary>
+    <p>${lavori} ${lavori === 1 ? 'lavoro' : 'lavori'} · ${ore} ore previste</p>
+    <p>Incasso previsto: <b>${euro(incasso)}</b></p></details>`;
+}
+
 // Quanti giorni mostra l'agenda: una settimana, oppure i prossimi due mesi con "Mostra altro"
 let agendaLunga = false;
 function disegnaAgenda() {
@@ -3081,7 +3136,7 @@ function disegnaAgenda() {
     if (i <= 6 || ((mappa[s] || { lavori: [] }).lavori.some(v => !v.l.fatto))) giorni.push(s);
   }
   if (scelto > tra(fine)) giorni.push(scelto);  // futuro fuori range: in fondo
-  document.getElementById('agenda').innerHTML = giorni.map(s => {
+  document.getElementById('agenda').innerHTML = htmlPanoramica(mappa) + giorni.map(s => {
     const tutti = (mappa[s] || { lavori: [] }).lavori;
     const daFare = tutti.filter(v => !v.l.fatto).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora));
     const totale = daFare.reduce((t, v) => t + (v.parte === 1 ? v.l.prezzo || 0 : 0), 0);
@@ -3096,11 +3151,12 @@ function disegnaAgenda() {
     return `<section class="giorno" id="g-${s}">${testa}${corpo}</section>`;
   }).join('') + (agendaLunga
     ? `<button type="button" class="mostra-altro" id="mostra-altro">Mostra meno</button><p class="mostra-nota">Fino a ${nomeGiorno(tra(61)).toLowerCase()} · oltre la settimana si vedono solo i giorni con lavori</p>`
-    : `<button type="button" class="mostra-altro" id="mostra-altro">Mostra altro · i prossimi due mesi</button>`);
+    : `<button type="button" class="mostra-altro" id="mostra-altro">Mostra altro · i prossimi due mesi</button>`) + htmlRiepilogo(mappa);
   $('mostra-altro').onclick = () => {
     agendaLunga = !agendaLunga; disegnaAgenda();
     if (!agendaLunga) document.getElementById('g-' + tra(6)).scrollIntoView({ block: 'start' });
   };
+  document.querySelectorAll('[data-prossimo]').forEach(b => { b.onclick = () => apriLavoro(+b.dataset.prossimo); });
   document.querySelectorAll('.lavoro .spunta').forEach(b => { b.onclick = () => segnaFatto(b.closest('.lavoro')); });
   // Tocco sul lavoro: si apre la scheda del cliente
   document.querySelectorAll('.lavoro .testo').forEach(b => { b.onclick = () => apriLavoro(+b.closest('.lavoro').dataset.id); });
