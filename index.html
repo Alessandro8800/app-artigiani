@@ -590,14 +590,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .mic-box-annulla-btn { border: none; background: none; color: var(--testo-2); font-size: 14px; font-weight: 700; cursor: pointer; padding: 4px 0; text-decoration: underline; white-space: nowrap; }
 .pan-card { background: var(--carta); border: 1.5px solid var(--linea); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .pan-titolo { font-size: 12px; font-weight: 800; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; }
-.pan-corpo { display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: 0; padding: 0; color: var(--testo); }
-.pan-corpo strong { font-size: 17px; }
-.pan-corpo span { font-size: 14px; color: var(--testo-2); }
-.pan-corpo small { font-size: 13px; color: var(--foglia); font-weight: 700; }
-.pan-maps { align-self: flex-start; background: var(--foglia); color: var(--sul-foglia); border-radius: 99px; padding: 8px 14px; font-weight: 700; font-size: 14px; text-decoration: none; }
 .pan-vuoto { margin: 0; color: var(--testo-2); font-size: 14px; }
-.pan-lavoro { display: flex; flex-direction: column; gap: 8px; }
-.pan-lavoro + .pan-lavoro { border-top: 1px solid var(--linea); padding-top: 10px; }
 /* Mostra altro, in fondo all'agenda */
 .mostra-altro { width: 100%; margin-top: 18px; min-height: 52px; border-radius: 14px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--foglia); font-weight: 800; font-size: 16px; }
 .mostra-nota { margin: 8px 4px 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--testo-2); }
@@ -3086,19 +3079,12 @@ function disegnaAgenda() {
     const att = mappa[s].lavori.filter(v => !v.l.fatto && !v.l.memo).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora));
     if (att.length) { giorno = { s, att }; break; }
   }
-  const voci = giorno ? giorno.att.map(v => `<div class="pan-lavoro">
-        <button type="button" class="pan-corpo" data-prossimo="${v.l.id}">
-          <strong>${sicuro(v.l.nome || 'Cliente')}</strong>
-          <span>${sicuro(v.l.cosa || 'Lavoro')}</span>
-          <small>${v.l.ora ? sicuro(nomeOra(v.l.ora)) : 'Senza orario'}</small>
-        </button>
-        ${v.l.dove ? `<a class="pan-maps" href="https://maps.google.com/?q=${encodeURIComponent(indirizzoCompleto(v.l.dove))}" target="_blank" rel="noopener">Portami lì</a>` : ''}
-      </div>`).join('') : '';
   document.getElementById('agenda').innerHTML = `<article class="pan-card">
       <div class="pan-titolo">${giorno ? 'Prossimo lavoro · ' + sicuro(nomeGiorno(giorno.s)) : 'Prossimo lavoro'}</div>
-      ${giorno ? voci : '<p class="pan-vuoto">Nessun lavoro in programma.</p>'}
+      ${giorno ? `<div class="lista">${giorno.att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : '<p class="pan-vuoto">Nessun lavoro in programma.</p>'}
     </article>`;
-  document.querySelectorAll('[data-prossimo]').forEach(b => { b.onclick = () => apriLavoro(+b.dataset.prossimo); });
+  document.querySelectorAll('.lavoro .spunta').forEach(b => { b.onclick = () => segnaFatto(b.closest('.lavoro')); });
+  document.querySelectorAll('.lavoro .testo').forEach(b => { b.onclick = () => apriLavoro(+b.closest('.lavoro').dataset.id); });
 }
 
 function segnaFatto(carta, prezzoChiesto) {
