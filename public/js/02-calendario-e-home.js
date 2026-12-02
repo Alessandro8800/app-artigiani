@@ -337,8 +337,14 @@ function riempiRotella(g) {
     strip.scrollTo({ left: Math.max(0, offset), behavior: smooth ? 'smooth' : 'instant' });
   }
 
-  // Legge il giorno al centro in base allo scrollLeft attuale (k = scrollLeft/GW: il padding si cancella)
-  const _idxDaScroll = () => Math.max(0, Math.min(giorniAnno.length - 1, Math.round(strip.scrollLeft / GW)));
+  // Legge il giorno al centro: usa offsetLeft del primo pulsante come padding effettivo
+  // (evita errori se il padding spacer è stato costruito quando clientWidth era ancora 0)
+  const _firstBtn = strip.querySelector('.rot-g');
+  const _idxDaScroll = () => {
+    const p = _firstBtn ? _firstBtn.offsetLeft : 0;
+    const center = strip.scrollLeft + strip.clientWidth / 2;
+    return Math.max(0, Math.min(giorniAnno.length - 1, Math.round((center - p - GW / 2) / GW)));
+  };
   const _selezionaFermo = () => {
     const s = giorniAnno[_idxDaScroll()];
     if (s && s !== scelto) { scelto = s; _rotAggiorna(); }
