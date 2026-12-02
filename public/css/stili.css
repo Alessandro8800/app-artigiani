@@ -449,7 +449,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .gp-card-btn { flex: 1; text-align: left; background: none; border: none; cursor: pointer; padding: 0; min-width: 0; }
 .gp-nome { display: block; font-size: 16px; font-weight: 800; color: var(--testo); }
 .gp-cosa { display: block; font-size: 14px; font-weight: 600; color: var(--testo-2); margin-top: 2px; }
-.gp-card.gp-fatto .gp-nome, .gp-card.gp-fatto .gp-cosa { opacity: .45; text-decoration: line-through; }
+.gp-card.gp-fatto .gp-nome, .gp-card.gp-fatto .gp-cosa { opacity: .45; }
 .gp-card.colorato { border-left: 3px solid var(--c); padding-left: 10px; }
 .gp-spunta-fatto { width: 28px; height: 28px; border-radius: 50%; background: var(--foglia-chiara); color: var(--foglia); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .gp-spunta-fatto svg { width: 16px; height: 16px; }
