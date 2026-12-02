@@ -719,7 +719,7 @@ $('i-ripristina').onchange = async e => {
     Object.keys(extra).forEach(k => delete extra[k]); Object.assign(extra, d.extra || {});
     const im = d.impostazioni;
     if (im) {
-      TIPI.splice(0, TIPI.length, ...im.TIPI);
+      if (im.TIPI) TIPI.splice(0, TIPI.length, ...im.TIPI);
       if (im.TIPI_SPESA) TIPI_SPESA.splice(0, TIPI_SPESA.length, ...im.TIPI_SPESA);
       if (Array.isArray(d.spese)) speseSostituisci(d.spese);
       if (im.COSTI_RAPIDI) COSTI_RAPIDI.splice(0, COSTI_RAPIDI.length, ...im.COSTI_RAPIDI);

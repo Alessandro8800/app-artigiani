@@ -87,19 +87,6 @@
         </div>
       </div>
 
-      <!-- BARRA DI TEST — nascosta in produzione -->
-      <div id="test-bar" hidden style="margin-top:12px;background:#fffbe6;border:1.5px dashed #f59e0b;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
-        <div style="font-size:11px;font-weight:800;color:#92400e;letter-spacing:.05em;text-transform:uppercase;">🧪 Modalità test AI</div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input id="test-key" type="text" placeholder="Chiave Anthropic (sk-ant-…)" autocomplete="off" style="flex:1;padding:8px 10px;border-radius:9px;border:1.5px solid #f59e0b;font-size:13px;background:#fff;color:#000;" />
-          <button onclick="(function(){const k=$('test-key').value.trim();if(!k.startsWith('sk-ant-')){alert('Chiave non valida');return;}ANTHROPIC_KEY=k;try{localStorage.setItem('anthropic_key',k);}catch(e){}$('test-key').value='';$('test-key').placeholder='✓ Chiave salvata';$('test-key').disabled=true;})()" style="padding:8px 12px;border-radius:9px;border:none;background:#f59e0b;color:#000;font-weight:800;cursor:pointer;white-space:nowrap;">Salva</button>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input id="test-frase" type="text" placeholder="Scrivi una frase e premi Invio…" style="flex:1;padding:8px 10px;border-radius:9px;border:1.5px solid #f59e0b;font-size:13px;background:#fff;color:#000;" onkeydown="if(event.key==='Enter')$('test-invia').click()" />
-          <button id="test-invia" onclick="(function(){const t=$('test-frase').value.trim();if(!t)return;$('test-frase').value='';const box=$('mic-box');$('mic-box-testo').textContent=t;$('mic-box-cat-wrap').hidden=false;const catEl=$('mic-box-cat');catEl.className='mic-box-cat';catEl.innerHTML='<span class=\'mic-box-elabora\'><span></span><span></span><span></span></span> Elaboro…';box.hidden=false;const mostraCat=(ris)=>{const et=etichettaRisultato(ris);catEl.className='mic-box-cat cat-'+et.cat;catEl.textContent=et.testo;setTimeout(()=>{aggiungiVoceInbox(t,ris);box.hidden=true;},1200);};if(!ANTHROPIC_KEY){alert('Prima inserisci la chiave Anthropic qui sopra.');return;}categorizzaVoceAI(t).then(mostraCat).catch(()=>mostraCat({operations:[{tipo:'nota',testo:t}],_fallback:true}));})();" style="padding:8px 12px;border-radius:9px;border:none;background:#f59e0b;color:#000;font-weight:800;cursor:pointer;">Invia</button>
-        </div>
-      </div>
-      <!-- FINE BARRA DI TEST -->
 
       <div id="agenda"></div>
     </div>
