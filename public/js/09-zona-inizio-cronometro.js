@@ -247,8 +247,8 @@ function lavoroPerCronometro(nomeDetto, cosaDetta) {
   let nota = '';
   if (l && l.data !== oggi) {
     const vecchia = l.data, d = Math.round((oggiMs - daIso(vecchia)) / 86400000);
-    l.data = oggi;
-    if (l.date) l.date = l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); });
+    lavoroAggiorna(l, { data: oggi });
+    if (l.date) lavoroAggiorna(l, { date: l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); }) });
     nota = `portato a oggi (era ${nomeGiorno(vecchia).toLowerCase()})`;
   }
   if (!l) {
@@ -301,8 +301,8 @@ function fermaCronometro(modo, fino = Date.now(), silenzioso) {
   cronometro = null;
   if (!l) { dbSalva(); tutto(); if (!silenzioso) avvisa('Il lavoro non c\'è più: cronometro fermato'); return 'Cronometro fermato'; }
   const prima = { oreVere: l.oreVere, cronoOre: l.cronoOre, fatto: l.fatto };
-  l.cronoOre = arrotonda((l.cronoOre || 0) + ore);   // più giorni ("stacco" e poi di nuovo "inizio") si sommano
-  l.oreVere = l.cronoOre;
+  lavoroAggiorna(l, { cronoOre: arrotonda((l.cronoOre || 0) + ore) });   // più giorni ("stacco" e poi di nuovo "inizio") si sommano
+  lavoroAggiorna(l, { oreVere: l.cronoOre });
   if (modo === 'fine') lavoroSegnaFatto(l, true);
   dbSalva(); tutto();
   const t = `${l.nome}: ${modo === 'fine' ? 'fatto' : 'stacco per oggi'} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}`;
@@ -400,8 +400,8 @@ function disegnaAvvisiHome() {
 
 function spostaLavoro(l, nuovaData) {
   const d = Math.round((daIso(nuovaData) - daIso(l.data)) / 86400000);
-  l.data = nuovaData;
-  if (l.date) l.date = l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); });
+  lavoroAggiorna(l, { data: nuovaData });
+  if (l.date) lavoroAggiorna(l, { date: l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); }) });
   tutto();
   avvisa(`${l.nome}: spostato a ${nomeGiorno(nuovaData).toLowerCase()}`);
 }

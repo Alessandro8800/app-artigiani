@@ -50,3 +50,35 @@ describe('Scarta un lavoro', () => {
     expect(run(`lavoroDaId(2).nome`)).toBe('B');
   });
 });
+
+describe('modifiche e cancellazioni senza cambiare gli id', () => {
+  it('togliere i lavori ripetuti non cambia gli id dei lavori rimasti', () => {
+    imposta([
+      lav({ id: 5, nome: 'Rossi', ripetuto: true, fatto: false }),
+      lav({ id: 7, nome: 'Rossi', ripetuto: false, fatto: false }),
+    ]);
+    run(`togliRipetuti('Rossi')`);
+    expect(idRimasti()).toEqual([7]);
+  });
+
+  it('un pagamento legato al lavoro 7 resta collegato al lavoro 7 dopo una cancellazione', () => {
+    imposta([lav({ id: 6, nome: 'A', prezzo: 50, fatto: true }), lav({ id: 7, nome: 'A', prezzo: 80, fatto: true })]);
+    run(`pagamenti.push({ nome: 'A', importo: 80, data: '2026-03-20', lavoro: 7 }); scartaLavoro(6)`);
+    expect(run(`conto('A').saldati.map(l => l.id)`)).toEqual([7]);
+  });
+
+  it('lavoroAggiorna cambia solo i campi indicati', () => {
+    imposta([lav({ id: 1, prezzo: 100, cosa: 'Potatura' })]);
+    run(`lavoroAggiorna(lavoroDaId(1), { prezzo: 120 })`);
+    expect(run(`lavoroDaId(1).prezzo`)).toBe(120);
+    expect(run(`lavoroDaId(1).cosa`)).toBe('Potatura');
+  });
+
+  it('lavoroReinserisci rimette il lavoro nella stessa posizione con lo stesso id', () => {
+    imposta([lav({ id: 1 }), lav({ id: 2 }), lav({ id: 3 })]);
+    const tolto = run(`lavoroDaId(2)`);
+    run(`lavoroRimuovi(lavoroDaId(2))`);
+    run(`lavoroReinserisci(${JSON.stringify(tolto)}, 1)`);
+    expect(idRimasti()).toEqual([1, 2, 3]);
+  });
+});

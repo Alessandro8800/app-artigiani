@@ -903,8 +903,7 @@ function salvaModifica() {
   const e = prendiExtra(vecchio);
   const ripetiPrima = e.ripeti;
   for (const l of lavori) if (l.nome === vecchio) {
-    l.nome = nuovo; l.dove = $('f-dove').value.trim();
-    l.tipo = tipo; l.cosa = $('f-cosa').value.trim() || l.cosa; l.durata = durata || l.durata;
+    lavoroAggiorna(l, { nome: nuovo, dove: $('f-dove').value.trim(), tipo, cosa: $('f-cosa').value.trim() || l.cosa, durata: durata || l.durata });
   }
   for (const p of pagamenti) if (p.nome === vecchio) p.nome = nuovo;
   delete extra[vecchio];
@@ -1339,11 +1338,11 @@ function aggiungiALavoroInbox(card, item) {
   const l = lavori.find(x => x.id === item.aggiungiA && normalizza(x.nome) === normalizza(item.testa) && !x.fatto);
   if (!l) { avvisa('Quel lavoro non c\'è più: fanne uno nuovo'); apriModificaInboxCliente(card, item); return; }
   const cosa = get('Lavoro');
-  if (cosa && !normalizza(l.cosa || '').includes(normalizza(cosa))) l.cosa = l.cosa ? `${l.cosa} + ${cosa}` : cosa;
+  if (cosa && !normalizza(l.cosa || '').includes(normalizza(cosa))) lavoroAggiorna(l, { cosa: l.cosa ? `${l.cosa} + ${cosa}` : cosa });
   const prezzo = parseFloat(get('Prezzo'));
-  if (prezzo > 0) l.prezzo = arrotonda((l.prezzo || 0) + prezzo);
+  if (prezzo > 0) lavoroAggiorna(l, { prezzo: arrotonda((l.prezzo || 0) + prezzo) });
   const ore = parseFloat(String(get('OreStimate')).replace(',', '.'));
-  if (ore > 0) l.durata = Math.round(((l.durata || 0) + ore) * 2) / 2;
+  if (ore > 0) lavoroAggiorna(l, { durata: Math.round(((l.durata || 0) + ore) * 2) / 2 });
   const note = get('Note');
   if (note) { const e = prendiExtra(l.nome); e.note = e.note ? e.note + '\n' + note : note; }
   tutto();
@@ -1626,7 +1625,7 @@ function confermaCarta(card, item, cat) {
     const lavoroCliente = cliente ? lavori.filter(l => !l.memo && normalizza(l.nome) === normalizza(cliente))
       .sort((a, b) => Math.abs(daIso(a.data) - oggiMs) - Math.abs(daIso(b.data) - oggiMs))[0] : null;
     if (importo > 0 && lavoroCliente) {
-      if (!lavoroCliente.costi) lavoroCliente.costi = { generale: null, voci: [] };
+      if (!lavoroCliente.costi) lavoroAggiorna(lavoroCliente, { costi: { generale: null, voci: [] } });
       lavoroCliente.costi.voci.push({ tipo: maiuscola(desc), importo });
       avvisa(`${maiuscola(desc)} ${euro(importo)} nei costi di ${lavoroCliente.nome} (${nomeGiorno(lavoroCliente.data).toLowerCase()})`);
       tutto();

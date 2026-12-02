@@ -26,7 +26,7 @@ let _annullaTimer = null;
 function disegnaLavoro() {
   clearTimeout(_annullaTimer);
   const l = lavoroAperto, c = datiCliente(l.nome);
-  if (!l.costi) l.costi = { generale: null, voci: [] };
+  if (!l.costi) lavoroAggiorna(l, { costi: { generale: null, voci: [] } });
   const costi = costiDi(l), utile = utileDi(l);
   $('l-titolo').textContent = l.cosa || 'Lavoro';
   if (lavoroModo === 'report') {
@@ -64,10 +64,9 @@ function disegnaLavoro() {
     $('l-elimina-btn').onclick = () => {
       const idx = lavori.indexOf(l);
       if (idx < 0) return;
-      lavori.splice(idx, 1);
-      lavori.forEach((x, i) => (x.id = i));
+      lavoroRimuovi(l);
       chiudiLavoro();
-      avvisa('Lavoro eliminato', { etichetta: 'Annulla', fai: () => { lavori.splice(idx, 0, l); lavori.forEach((x, i) => (x.id = i)); tutto(); } });
+      avvisa('Lavoro eliminato', { etichetta: 'Annulla', fai: () => { lavoroReinserisci(l, idx); tutto(); } });
     };
     return;
   }
@@ -146,8 +145,7 @@ function disegnaLavoro() {
     _annullaTimer = setTimeout(() => {
       const idx = lavori.indexOf(l);
       if (idx < 0) return;
-      lavori.splice(idx, 1);
-      lavori.forEach((x, i) => (x.id = i));
+      lavoroRimuovi(l);
       chiudiLavoro();
       avvisa('Lavoro annullato'); // niente secondo "Annulla": i 5 secondi per ripensarci erano già nella scheda
     }, 5000);
@@ -181,25 +179,25 @@ function disegnaLavoro() {
     inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
   });
   // Dati del lavoro: si salvano appena cambiano
-  $('l-cosa').onchange = e => { l.cosa = e.target.value.trim(); disegnaLavoro(); };
+  $('l-cosa').onchange = e => { lavoroAggiorna(l, { cosa: e.target.value.trim() }); disegnaLavoro(); };
   $('l-prezzo').onchange = e => {
     const p = leggiPrezzo(e.target.value);
     if (Number.isNaN(p)) { avvisa('Prezzo non valido (es. 80 oppure 80,50)'); return disegnaLavoro(); }
-    l.prezzo = p; disegnaLavoro();
+    lavoroAggiorna(l, { prezzo: p }); disegnaLavoro();
     // Lavoro che si ripete: propongo di cambiare il prezzo anche nei prossimi (es. il prezzo fisso che cambia una volta l'anno)
     const dopo = lavori.filter(x => x !== l && x.nome === l.nome && x.cosa === l.cosa && !x.fatto && x.data > l.data && (x.ripetuto || l.ripetuto));
-    if (dopo.length) avvisa(`Prezzo cambiato. Anche nei prossimi ${dopo.length}?`, null, { etichetta: 'Sì, tutti', fai: () => { dopo.forEach(x => (x.prezzo = p)); tutto(); avvisa(`Prezzo cambiato in ${nLavori(dopo.length + 1)}`); } });
+    if (dopo.length) avvisa(`Prezzo cambiato. Anche nei prossimi ${dopo.length}?`, null, { etichetta: 'Sì, tutti', fai: () => { dopo.forEach(x => lavoroAggiorna(x, { prezzo: p })); tutto(); avvisa(`Prezzo cambiato in ${nLavori(dopo.length + 1)}`); } });
   };
-  $('l-data').onchange = e => { if (!e.target.value) return; const d = Math.round((daIso(e.target.value) - daIso(l.data)) / 86400000); l.data = e.target.value; if (l.date) l.date = l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); }); disegnaLavoro(); };
-  montaDurataPicker('l-durata', (oreVal) => { l.durata = oreVal; delete l.date; dbSalva(); });
+  $('l-data').onchange = e => { if (!e.target.value) return; const d = Math.round((daIso(e.target.value) - daIso(l.data)) / 86400000); lavoroAggiorna(l, { data: e.target.value }); if (l.date) lavoroAggiorna(l, { date: l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); }) }); disegnaLavoro(); };
+  montaDurataPicker('l-durata', (oreVal) => { lavoroAggiorna(l, { durata: oreVal }); lavoroTogliCampo(l, 'date'); dbSalva(); });
   if ($('l-orevere-input')) {
-    $('l-orevere-input').onchange = e => { const v = parseFloat(e.target.value); if (v > 0) { l.oreVere = v; disegnaLavoro(); } else if (!e.target.value.trim()) { l.oreVere = null; disegnaLavoro(); } };
-    if ($('l-orevere-prev')) $('l-orevere-prev').onclick = () => { l.oreVere = l.durata || 2; disegnaLavoro(); };
-    if ($('l-orevere-crono')) $('l-orevere-crono').onclick = () => { l.oreVere = l.cronoOre; disegnaLavoro(); };
+    $('l-orevere-input').onchange = e => { const v = parseFloat(e.target.value); if (v > 0) { lavoroAggiorna(l, { oreVere: v }); disegnaLavoro(); } else if (!e.target.value.trim()) { lavoroAggiorna(l, { oreVere: null }); disegnaLavoro(); } };
+    if ($('l-orevere-prev')) $('l-orevere-prev').onclick = () => { lavoroAggiorna(l, { oreVere: l.durata || 2 }); disegnaLavoro(); };
+    if ($('l-orevere-crono')) $('l-orevere-crono').onclick = () => { lavoroAggiorna(l, { oreVere: l.cronoOre }); disegnaLavoro(); };
   }
   $('l-corpo').querySelectorAll('.l-sposta [data-a]').forEach(b => { b.onclick = () => { spostaLavoro(l, b.dataset.a); disegnaLavoro(); }; });
-  $('l-ora').querySelectorAll('button').forEach(b => { b.onclick = () => { l.ora = b.dataset.o; disegnaLavoro(); }; });
-  $('l-ora-precisa').onchange = e => { l.ora = e.target.value; disegnaLavoro(); };
+  $('l-ora').querySelectorAll('button').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { ora: b.dataset.o }); disegnaLavoro(); }; });
+  $('l-ora-precisa').onchange = e => { lavoroAggiorna(l, { ora: e.target.value }); disegnaLavoro(); };
   $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); avvisa(l.fatto ? 'Segnato come fatto' : 'Rimesso da fare'); };
 }
 $('l-chiudi').onclick = chiudiLavoro;

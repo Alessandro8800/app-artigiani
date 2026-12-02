@@ -345,7 +345,7 @@ const GRUPPI_IMP = [
         maxVoci: 30,
         rinomina: (v, n) => {
           if (datiAttivita.TIPI_COLORI[v] !== undefined) { datiAttivita.TIPI_COLORI[n] = datiAttivita.TIPI_COLORI[v]; delete datiAttivita.TIPI_COLORI[v]; }
-          lavori.forEach(l => { if (l.tipo === v) l.tipo = n; }); tutto();
+          lavori.forEach(l => { if (l.tipo === v) lavoroAggiorna(l, { tipo: n }); }); tutto();
         },
         puoiTogliere: v => {
           if (TIPI.length === 1) return 'Serve almeno un tipo';
@@ -714,7 +714,7 @@ $('i-ripristina').onchange = async e => {
   try {
     const d = JSON.parse(await f.text());
     if (!Array.isArray(d.lavori) || !Array.isArray(d.pagamenti)) throw new Error();
-    lavori.splice(0, lavori.length, ...d.lavori); lavori.forEach((l, i) => (l.id = i));
+    lavori.splice(0, lavori.length, ...d.lavori);
     pagamenti.splice(0, pagamenti.length, ...d.pagamenti);
     Object.keys(extra).forEach(k => delete extra[k]); Object.assign(extra, d.extra || {});
     const im = d.impostazioni;

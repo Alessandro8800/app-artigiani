@@ -84,7 +84,7 @@ function salvaNuovaSpesa() {
   if (!cliente) return err(scritto ? `Non trovo "${scritto}" tra i clienti: sceglilo dall'elenco` : 'Scegli il cliente');
   const l = lavoroVicinoDi(cliente);
   if (!l) return err(`${cliente} non ha lavori: mettila come spesa dell'attività`);
-  if (!l.costi) l.costi = { generale: null, voci: [] };
+  if (!l.costi) lavoroAggiorna(l, { costi: { generale: null, voci: [] } });
   if (_ns.chip === LAVORATORE) l.costi.voci.push({ tipo: 'Personale', ore: parseFloat($('ns-ore').value) || 0, tariffa: parseFloat($('ns-tariffa').value) || 0 });
   else l.costi.voci.push({ tipo: maiuscola(testo), importo });
   chiudiNuovaSpesa(); tutto();

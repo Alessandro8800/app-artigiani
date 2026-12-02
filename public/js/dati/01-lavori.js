@@ -4,3 +4,6 @@
 function lavoroAggiungi(l) { lavori.push(l); }
 function lavoroRimuovi(l) { const i = lavori.indexOf(l); if (i >= 0) lavori.splice(i, 1); }
 function lavoroSegnaFatto(l, fatto) { l.fatto = fatto; }
+function lavoroAggiorna(l, campi) { Object.assign(l, campi); }
+function lavoroTogliCampo(l, campo) { delete l[campo]; }
+function lavoroReinserisci(l, posizione) { lavori.splice(posizione, 0, l); }

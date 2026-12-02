@@ -65,8 +65,7 @@ function generaSerie(modello, regola) {
 }
 // Toglie i lavori ripetuti ancora da fare di un cliente (per cambiare o fermare la ripetizione)
 function togliRipetuti(nome) {
-  for (let i = lavori.length - 1; i >= 0; i--) if (lavori[i].nome === nome && lavori[i].ripetuto && !lavori[i].fatto) lavori.splice(i, 1);
-  lavori.forEach((l, i) => (l.id = i));
+  for (let i = lavori.length - 1; i >= 0; i--) if (lavori[i].nome === nome && lavori[i].ripetuto && !lavori[i].fatto) lavoroRimuovi(lavori[i]);
 }
 
 // Pagamenti ricevuti. Scalano dal totale che il cliente deve, non da un lavoro preciso:
