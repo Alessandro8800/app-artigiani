@@ -833,7 +833,11 @@ $('q-chiudi').onclick = chiudiCalFoglio;
 $('q-pop').addEventListener('click', e => { if (e.target === $('q-pop')) chiudiCalFoglio(); });
 
 function leggiPrezzo(t) {
-  t = t.replace(/[€\s]/g, '').replace(',', '.');
+  t = t.replace(/[€\s]/g, '');
+  // Con la virgola, i punti sono separatori delle migliaia (1.200,50 = 1200,50)
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  // Senza virgola, 1.200 o 12.345 (punto e tre cifre) sono migliaia, non decimali
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
   if (t === '') return null;
   return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
 }

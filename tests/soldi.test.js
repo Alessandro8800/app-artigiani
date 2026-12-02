@@ -258,9 +258,10 @@ describe('lettura del prezzo scritto a mano', () => {
     expect(prezzo('abc')).toBeNaN();
     expect(prezzo('12,345')).toBeNaN();
   });
-  // Segnalato: il punto come separatore delle migliaia (1.200) viene letto come 1,20
-  it.fails('1.200 deve valere 1200 (oggi vale 1.2: bug da sistemare)', () => {
+  it('il punto delle migliaia non rovina il prezzo (1.200 = 1200, 1.200,50 = 1200,50)', () => {
     expect(prezzo('1.200')).toBe(1200);
+    expect(prezzo('1.200,50')).toBe(1200.5);
+    expect(prezzo('12.345')).toBe(12345);
   });
 });
 
