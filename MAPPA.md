@@ -11,13 +11,18 @@ Il codice non sta più tutto in `index.html`. Ora è così:
 
 | File | Cosa contiene |
 |---|---|
+| `public/js/dati/00-archivio.js` | L'unico punto che parla con il database del telefono (Dexie). Per Supabase si cambia solo questo file |
+| `public/js/dati/01-lavori.js` | Aggiungere, togliere e cambiare i lavori |
+| `public/js/dati/02-pagamenti-e-spese.js` | Aggiungere, togliere e cambiare pagamenti e spese |
+| `public/js/logica/01-soldi-e-conti.js` | Calcoli dei soldi, senza schermo |
+| `public/js/logica/02-lavori.js` | Ricerca dei lavori per id, lavori rimasti indietro |
 | `index.html` | La struttura della pagina (le schermate, i bottoni) e il richiamo dei file qui sotto |
 | `public/css/stili.css` | Tutti gli stili: colori, forme, dimensioni |
 | `public/js/01-base-conti-e-clienti.js` | Funzioni di base: date, conti, clienti, avvisi di servizio |
 | `public/js/02-calendario-e-home.js` | Calendario (tutte le viste), avvisi, riquadro "Prossimo giorno", pannello di un giorno |
 | `public/js/03-foglio-lavoro-e-inbox.js` | Foglio per aggiungere o modificare un lavoro, durate, giorni, inbox |
 | `public/js/04-nuove-spese-note-pagamenti.js` | Nuova spesa, nuova nota, nuovo pagamento, storico |
-| `public/js/05-salvataggio-e-note-rapide.js` | Salvataggio dei dati sul telefono (Dexie), note rapide |
+| `public/js/05-salvataggio-e-note-rapide.js` | Caricamento e salvataggio dei dati (diviso per argomento), note rapide |
 | `public/js/06-assistente-ai.js` | Assistente che capisce frasi e voce |
 | `public/js/07-clienti.js` | Elenco clienti, rubrica, solleciti, scheda cliente |
 | `public/js/08-lavori-e-conti.js` | Dettaglio lavoro, lavori ricorrenti, conti, spese |
@@ -25,7 +30,7 @@ Il codice non sta più tutto in `index.html`. Ora è così:
 | `public/js/10-schermo-profilo-impostazioni.js` | Liste personalizzabili, miniature calendari, schermo, profilo, impostazioni |
 | `public/js/11-gesti-animazioni-preventivi.js` | Gesti con il dito, animazioni, preventivi |
 
-I file JavaScript si caricano nell'ordine della lista: l'ordine conta, non cambiarlo senza provare l'app.
+I file JavaScript si caricano nell'ordine della lista: l'ordine conta, non cambiarlo senza provare l'app. I file in `dati/` e `logica/` vengono prima degli altri.
 Qui sotto la vecchia mappa con i numeri di riga: per ora vale come guida dentro ogni file, ma i numeri sono quelli di prima della divisione.
 
 ## Il file in breve
@@ -57,7 +62,7 @@ Qui sotto la vecchia mappa con i numeri di riga: per ora vale come guida dentro 
 | Nuova nota | 5267–5378 | `apriNuovaNota`, `salvaNuovaNota` |
 | Nuovo pagamento | 5392–5420 | `apriNuovoPagamento`, `salvaNuovoPagamento` |
 | Storico | 5447–5545 | `apriStorico`, `confermaSt`, `scartaSt` |
-| **Salvataggio dati (Dexie)** | **5546–5644** | `dbSalva`, `dbCarica` |
+| **Salvataggio dati** | (ora in `05-salvataggio-e-note-rapide.js` e `dati/00-archivio.js`) | `dbSalva`, `dbSalvaLavori`, `dbCarica` |
 | Note rapide | 5644–5775 | `disegnaNoteRapide`, `aggiungiNota`, `eliminaNota` |
 | Assistente AI (chiave, comandi) | 5775–6390 | `contestoAI`, `validaOperazione`, `aggiungiVoceInbox`, `avviaMicrofono` |
 | Comuni e telefoni | 6571–6641 | `disegnaComuni`, `leggiTelefoni` |
@@ -86,9 +91,9 @@ Qui sotto la vecchia mappa con i numeri di riga: per ora vale come guida dentro 
 
 ## Dati salvati
 
-- Tutto quello che l'app ricorda sta in IndexedDB, dentro `dbSalva` (riga 5616).
+- Tutto quello che l'app ricorda sta nel database del telefono. Lo legge e lo scrive solo `public/js/dati/00-archivio.js`. Il salvataggio è in `dbSalva` (file 05), diviso per argomento.
 - Le variabili principali sono `lavori` (i lavori, con dentro i dati del cliente) e `datiAttivita` (i dati dell'artigiano).
-- Alcune impostazioni non sono ancora salvate: `DURATE`, `durataSolita`, `oreGiornata`, `COSTI_RAPIDI` (vedi `HANDOFF.md`).
+- Durate, ore della giornata, costi rapidi e costo orario sono salvati con la chiave `impostazioniLavoro`.
 
 ## Come leggere il file
 

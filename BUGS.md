@@ -3,6 +3,12 @@
 Audit fatto il 2026-11-20 su `index.html` (~6000 righe, prova grafica 0.4).
 Ogni bug riporta: descrizione, dove si trova nel codice, e cosa succede.
 
+> **Stato al 02/12 (controllo rapido sul codice di oggi).** I numeri di riga sono quelli del vecchio `index.html`, non più validi.
+> - **Ancora presenti:** BUG-02 (indice che può cambiare), BUG-03 (ripristino con backup vecchi), BUG-10 (pulsante "Rimasti indietro" non aggiunto), BUG-11 (riquadro con la chiave AI visibile in `index.html`).
+> - **Sistemati:** BUG-16 (ora c'è il "User-Agent" per il meteo).
+> - **Sembrano sistemati, da verificare:** BUG-01, BUG-12, BUG-15.
+> - **Non ancora controllati:** gli altri.
+
 ---
 
 ## CRITICO — rompe una funzione principale o corrompe i dati

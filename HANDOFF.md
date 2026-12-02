@@ -5,11 +5,11 @@ Leggi questo file prima di toccare il codice.
 ## Regole di lavoro
 
 - Spiegazioni in italiano semplice: il titolare non sa programmare.
-- Il lavoro si fa in `index.html`, che è l'unico file della prova grafica.
-- Prima di ogni commit: `npm run build` deve passare.
+- Il codice è diviso in file: `public/js/` (comportamento), `public/css/stili.css` (stili), `index.html` (struttura). Vedi `MAPPA.md`.
+- Prima di ogni commit: `npm test` e `npm run build` devono passare.
 - Nessun `git push` finché il titolare non lo chiede esplicitamente.
 - Per cambiamenti grandi, il titolare vuole prima le proposte e poi il codice.
-- Dati solo sul telefono (Dexie / IndexedDB). Niente server.
+- Dati solo sul telefono, letti e scritti solo tramite `public/js/dati/00-archivio.js` (oggi Dexie). Niente server per ora.
 
 ## Cos'è l'app
 
@@ -25,11 +25,13 @@ Sviluppo in locale: `http://127.0.0.1:5173` (server `vite` già avviato dal tito
 - **Calendario a rotella:** la striscia deve essere `position: relative` (riferimento per i calcoli). Le caselle devono essere `position: relative` (riferimento per i pallini). Se la vista è nascosta quando si disegna, la larghezza è zero: il centraggio si ripete con `ResizeObserver`.
 - **Giorni della settimana:** `NOMI_GIORNI` parte da lunedì. Per l'indice usa `(dt.getDay() + 6) % 7`, non `getDay()`.
 
-## Dati salvati (Dexie)
+## Dati salvati
 
-Salvati: lavori, pagamenti, extra, note rapide, clienti (dentro i lavori), inbox, storico, spese, preventivi, zona, cronometro, stelle lavori e spese, `datiAttivita` (incluso `TIPI_COLORI`, `costiStelle`, `giorniMese`).
+Il database è in `public/js/dati/00-archivio.js`. Il salvataggio è in `05-salvataggio-e-note-rapide.js`, diviso per argomento: `dbSalvaLavori`, `dbSalvaSoldi`, `dbSalvaNote`, `dbSalvaInbox`, `dbSalvaPreventivi`, `dbSalvaImpostazioni`. `dbSalva()` le chiama tutte.
 
-**Non salvati (da sistemare):** `DURATE`, `durataSolita`, `oreGiornata`, `COSTI_RAPIDI`. Si perdono al riavvio. Compaiono solo nel backup.
+Salvati: lavori (con dentro i dati dei clienti), pagamenti, spese, spese stellate, spese ricorrenti, note rapide, inbox, storico, preventivi, zona, cronometro, stelle lavori, `datiAttivita`, impostazioni (durate, ore della giornata, costi rapidi, costo orario con la chiave `impostazioniLavoro`).
+
+**Non cambiare i nomi delle 21 chiavi:** i dati già salvati sul telefono si ritrovano solo con quei nomi.
 
 ## Calendario (prima pagina)
 
@@ -66,15 +68,17 @@ Quattro icone grigie. Si accendono (colore + numero) solo quando c'è qualcosa.
 - Un mese = `giorniMese()` giorni di lavoro, default 24, impostabile con ⚙ accanto a "mesi". Salvato in `datiAttivita.giorniMese`.
 - Liste di personalizza con massimo 30 voci: Tipi di cliente, Lavori comuni, Tipi di spesa.
 
-## Cose aperte (da decidere con il titolare)
+## Cose aperte
 
-- **Lavoro:** "Scarta" e "Riprogramma" nella card del calendario non sono definiti. Non esistono per i lavori nella versione precedente.
-- **Persistenza:** salvare `DURATE`, `durataSolita`, `oreGiornata`, `COSTI_RAPIDI` (vedi sopra).
+- **Costi dentro un lavoro:** da spostare nel livello dati (passo B, pezzo rimasto).
+- **calcolaAvvisi:** da dividere in calcolo e disegno (passo B, pezzo rimasto).
 - **Rotella:** il titolo del mese sopra non cambia mentre si gira. Non va oltre l'anno.
 - **Scadenze pagamento:** non considera i clienti semestrali (come l'avviso).
 - **Form spesa manuale:** mancano le stelle sui costi rapidi nel form "Nuova spesa" non cliente.
 - **Da rifinire:** dimensioni di Conti, Preventivi e della barra in basso.
-- **Verifica sul telefono:** rotella, pallini e cornici sono provati nel browser (anche con finestra da telefono), non ancora sul telefono reale.
+- **Chiave AI nel telefono:** da spostare sul server con Supabase (passo E). Per ora accettato.
+- **Verifica sul telefono:** da fare, vedi `TEST-TELEFONO.md`.
+- **Errori noti:** elenco in `BUGS.md` (vecchio controllo, da rifare sul codice attuale).
 
 ## Come provare nel browser
 

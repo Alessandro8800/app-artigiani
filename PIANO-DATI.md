@@ -4,6 +4,16 @@ Questo è il passo 6 di `ARCHITETTURA.md`. Serve a due cose:
 - passare da salvataggio sul telefono a database (Supabase), senza riscrivere l'app;
 - rendere il codice più facile da leggere e da cambiare.
 
+## Stato (aggiornato 02/12)
+
+- **Passo A** (calcoli in `logica/`): fatto. Commit `c4dce92`.
+- **Passo B** (un solo punto di accesso ai dati): fatto per lavori, pagamenti e spese. Restano da fare: i costi dentro un lavoro e la divisione di `calcolaAvvisi` (calcolo e disegno).
+- **Passo C** (salvataggio diviso per argomento): fatto. Commit `c02294f`.
+- **Passo D** (un solo punto di accesso al database): fatto. Commit `3886ea2`. Il database sta in `public/js/dati/00-archivio.js`.
+- **Passo E** (Supabase): non ancora iniziato. È un piano a parte.
+
+Prima di E si prova l'app sul telefono (vedi `TEST-TELEFONO.md`).
+
 ## Situazione di partenza (numeri di oggi)
 
 - Il codice è in 11 file in `public/js/`, più `public/css/stili.css`.
@@ -61,5 +71,4 @@ Solo dopo A–D: aggiungere l'implementazione Supabase, l'accesso con account e 
 
 ## Da decidere
 
-- Va bene l'ordine A → B → C → D?
-- Si parte dal passo A appena approvato?
+Decisioni prese: l'ordine A → B → C → D è stato seguito. Restano da decidere: quando provare sul telefono, e quando partire con il passo E.
