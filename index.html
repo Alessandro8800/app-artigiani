@@ -601,6 +601,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .rot-g .rot-pallini i.pag { background: var(--rosso); }
 .rot-g .rot-pallini i.fatto { background: var(--testo-2); opacity: .5; }
 .rot-g .rot-pallini .piu-n { font-size: 9px; font-weight: 800; line-height: 4px; color: var(--testo-2); }
+.torna-anno { margin: 2px 0 6px; border: 0; background: none; color: var(--foglia); font-size: 14px; font-weight: 800; padding: 6px 4px; }
 .agenda-espandi { margin: 10px 0 4px; width: 100%; height: 44px; border-radius: 12px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--testo); font-weight: 700; }
 .griglia .g { height: 56px; position: relative; justify-content: center; }
 .griglia .g .pallini { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); width: 36px; height: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px; }
@@ -2847,6 +2848,7 @@ function disegnaCalendario() {
     ca.classList.remove('attivo');
     document.getElementById('mese-prima').style.visibility = '';
     document.getElementById('mese-dopo').style.visibility = '';
+    document.getElementById('torna-anno')?.remove();
     return riempiAnno(g);
   }
   cm.textContent = maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(meseVisto));
@@ -2854,6 +2856,19 @@ function disegnaCalendario() {
   cm.classList.toggle('attivo', vistaHome === 'mesi');
   ca.classList.toggle('attivo', vistaHome === 'anni');
   document.getElementById('mese-prima').style.visibility = document.getElementById('mese-dopo').style.visibility = vistaHome === 'anni' ? 'hidden' : '';
+  if (templateCalendario !== 'mensile') tornaAnno = false;
+  let bta = document.getElementById('torna-anno');
+  if (tornaAnno && vistaHome === 'giorni') {
+    if (!bta) {
+      bta = document.createElement('button');
+      bta.type = 'button';
+      bta.id = 'torna-anno';
+      bta.className = 'torna-anno';
+      bta.textContent = '‹ Anno';
+      bta.onclick = () => { tornaAnno = false; templateCalendario = 'anno'; tutto(); };
+      document.getElementById('griglia').before(bta);
+    }
+  } else if (bta) bta.remove();
   g.className = vistaHome === 'giorni' ? 'griglia' : 'q-scelte';
   if (vistaHome === 'giorni') {
     if (templateCalendario === 'per-settimane') return riempiGrigliaSettimane(g);
@@ -3106,7 +3121,7 @@ function riempiAnno(g) {
       gh += `<div class="anno-cella" style="background:var(--foglia);opacity:${op}"></div>`;
     }
     mDiv.innerHTML = gh + '</div>';
-    mDiv.onclick = () => { meseVisto = new Date(a, mm, 1); templateCalendario = 'mensile'; tutto(); };
+    mDiv.onclick = () => { meseVisto = new Date(a, mm, 1); templateCalendario = 'mensile'; tornaAnno = true; tutto(); };
     g.appendChild(mDiv);
   }
 }
@@ -8078,6 +8093,7 @@ const giorniLavoro = [true, true, true, true, true, true, false];
 const soglie = { arancio: 7, rosso: 21 };   // giorni di ritardo prima dell'etichetta arancione / rossa
 let tema = 'auto', testo = 'normale', accento = 'arancio', ultimaCopia = '';
 let templateCalendario = 'mensile';
+let tornaAnno = false;   // true quando il mese è stato aperto dal calendario Anno
 let vibrazioneAttiva = true;
 const TEMPLATE_CAL = { mensile: 'Mensile', 'per-settimane': 'Per settimane', rotella: 'Rotella', agenda: 'Agenda', anno: 'Anno · Report' };
 let rigaAperta = null;
@@ -8356,7 +8372,7 @@ const GRUPPI_IMP = [
         </div>`;
         el.querySelector('#cc-prec').onclick = () => { if (idx > 0) { idx--; render(); } };
         el.querySelector('#cc-succ').onclick = () => { if (idx < tpl.length - 1) { idx++; render(); } };
-        el.querySelector('#cc-scegli').onclick = () => { templateCalendario = id; meseVisto = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1); tutto(); disegnaImpostazioni(); };
+        el.querySelector('#cc-scegli').onclick = () => { templateCalendario = id; tornaAnno = false; meseVisto = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1); tutto(); disegnaImpostazioni(); };
         // swipe
         const ap = el.querySelector('.cal-car-anteprima');
         let sx = null;
