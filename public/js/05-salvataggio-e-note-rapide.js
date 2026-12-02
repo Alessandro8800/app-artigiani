@@ -21,7 +21,7 @@ async function dbInizia() {
 async function dbCarica() {
   if (!_dexie) return;
   try {
-    const r = await _dexie.stato.bulkGet(['lavori','pagamenti','extra','noteRapide','_nrId','prevDati','inizioChiuso','inbox','storico','spese','daSistemare','zona','cronometro','lavoriStelle','speseStelle','speseRicorrenti','datiAttivita','preventivi','prevContatore','sollecito']);
+    const r = await _dexie.stato.bulkGet(['lavori','pagamenti','extra','noteRapide','_nrId','prevDati','inizioChiuso','inbox','storico','spese','daSistemare','zona','cronometro','lavoriStelle','speseStelle','speseRicorrenti','datiAttivita','preventivi','prevContatore','sollecito', 'impostazioniLavoro']);
     if (r[12] && r[12].valore) cronometro = JSON.parse(r[12].valore);
     if (r[6]) inizioChiuso = !!r[6].valore;
     if (r[11] && r[11].valore) { const z = JSON.parse(r[11].valore); zonaMeteo = { nome: z.nome, lat: +z.lat, lon: +z.lon, dettaglio: z.dettaglio || '' }; zonaScelta = true; }
@@ -46,6 +46,15 @@ async function dbCarica() {
     if (r[8]) { const st = JSON.parse(r[8].valore); for (const k of Object.keys(STORICO_ESEMPI)) STORICO_ESEMPI[k].splice(0, Infinity, ...(st[k] || [])); }
     if (r[9]) spese.splice(0, Infinity, ...JSON.parse(r[9].valore));
     if (r[10]) daSistemare.splice(0, Infinity, ...JSON.parse(r[10].valore));
+    // Durate, ore della giornata, costi rapidi e costo all'ora (impostati in Impostazioni)
+    if (r[20] && r[20].valore) {
+      const s = JSON.parse(r[20].valore);
+      if (Array.isArray(s.DURATE)) DURATE.splice(0, Infinity, ...s.DURATE);
+      if (typeof s.durataSolita === 'number') durataSolita = s.durataSolita;
+      if (typeof s.oreGiornata === 'number') oreGiornata = s.oreGiornata;
+      if (Array.isArray(s.COSTI_RAPIDI)) COSTI_RAPIDI.splice(0, Infinity, ...s.COSTI_RAPIDI);
+      if (typeof s.costoOrario === 'number') costoOrario = s.costoOrario;
+    }
     if (!r[0]) return; // prima volta: array già vuoti, niente da caricare
     if (r[0]) lavori.splice(0, Infinity, ...JSON.parse(r[0].valore));
     if (r[1]) pagamenti.splice(0, Infinity, ...JSON.parse(r[1].valore));
@@ -95,6 +104,7 @@ function dbSalva() {
       { chiave: 'preventivi',     valore: JSON.stringify(preventivi) },
       { chiave: 'prevContatore',  valore: _prevContatore },
       { chiave: 'sollecito',      valore: JSON.stringify({ firma, messaggi, messaggioAttivoIdx }) },
+      { chiave: 'impostazioniLavoro', valore: JSON.stringify({ DURATE, durataSolita, oreGiornata, COSTI_RAPIDI, costoOrario }) },
     ]);
   } catch (e) { console.warn('DB salva:', e); }
 }

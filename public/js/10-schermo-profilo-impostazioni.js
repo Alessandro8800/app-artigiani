@@ -688,6 +688,7 @@ function htmlGruppiImp(gruppi, aperta, prefisso) {
 
 // ======== IMPOSTAZIONI ========
 function disegnaImpostazioni() {
+  dbSalva();   // ogni modifica alle Impostazioni passa di qui: salvo subito sul telefono
   // Molte voci, dopo una modifica, ridisegnano "le impostazioni": se sono aperte nel Profilo, ridisegno quello
   if ($('vista-profilo') && !$('vista-profilo').hidden) return disegnaProfilo();
   const solaApp = GRUPPI_IMP.filter(([t]) => !GRUPPI_NEL_PROFILO.includes(t));
