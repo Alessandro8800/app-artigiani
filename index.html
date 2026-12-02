@@ -3182,7 +3182,7 @@ function segnaFatto(carta, prezzoChiesto) {
   setTimeout(() => voce.classList.add('via'), 800);   // 2. la carta si chiude
   setTimeout(() => {                                    // 3. sparisce dalla lista
     disegnaAgenda(); disegnaAzioni();   // anche i numerini di Note e Indietro
-    avvisa(`${l.nome}: fatto`, { etichetta: 'Annulla', fai: () => { l.fatto = false; tutto(); } }, { etichetta: 'Costi', fai: () => apriLavoro(l.id, 'costi') });
+    avvisa(`${l.nome}: fatto`, { etichetta: 'Annulla', fai: () => { l.fatto = false; tutto(); } });
   }, 1250);
 }
 
