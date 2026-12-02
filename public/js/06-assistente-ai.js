@@ -628,15 +628,15 @@ function chiudiMicBox() {
 // Cosa scrivere nel riquadro del microfono dopo la risposta dell'AI
 function etichettaRisultato(ris) {
   if (ris && typeof ris === 'object' && Array.isArray(ris.operations)) {
-    if (ris._fallback) return { cat: 'nota', testo: `📝 Salvo come nota (${ris._motivo || 'AI non raggiungibile'})` };
+    if (ris._fallback) return { cat: 'nota', testo: `Salvo come nota (${ris._motivo || 'AI non raggiungibile'})` };
     const tipi = ris.operations.map(o => _TIPO_ALIAS[o.tipo] || o.tipo);
     const info = t => CAT_INFO[t] || CAT_INFO.nota;
-    if (tipi.length === 1) return { cat: tipi[0], testo: info(tipi[0]).emoji + ' ' + info(tipi[0]).nome };
-    return { cat: 'tutto', testo: `${tipi.length} operazioni: ${tipi.map(t => info(t).emoji).join(' ')}` };
+    if (tipi.length === 1) return { cat: tipi[0], testo: info(tipi[0]).nome };
+    return { cat: 'tutto', testo: `${tipi.length} operazioni: ${tipi.map(t => info(t).nome).join(', ')}` };
   }
   const cat = (ris && typeof ris === 'object') ? (ris.tipo || ris.categoria || 'tutto') : (ris || 'tutto');
   const info = CAT_INFO[cat] || CAT_INFO.tutto;
-  return { cat, testo: info.emoji + ' ' + info.nome };
+  return { cat, testo: info.nome };
 }
 
 // ---- Microfono unico: stesso percorso (voce → AI → inbox) per tutti e 3 i bottoni ----
@@ -677,7 +677,7 @@ function avviaMicrofono(sorgente) {
   $('mic-box-testo').innerHTML = '<em>Parla pure…</em>';
   if (catIniziale) {
     const info = CAT_INFO[catIniziale] || CAT_INFO.nota;
-    catEl.textContent = info.emoji + ' ' + info.nome;
+    catEl.textContent = info.nome;
     catEl.className = 'mic-box-cat cat-' + catIniziale;
     catWrap.hidden = false;
   } else {
@@ -727,7 +727,7 @@ function avviaMicrofono(sorgente) {
         const cat = categorizzaVoce(interim);
         if (cat !== 'tutto') {
           const info = CAT_INFO[cat];
-          catEl.textContent = info.emoji + ' ' + info.nome;
+          catEl.textContent = info.nome;
           catEl.className = 'mic-box-cat cat-' + cat;
           catWrap.hidden = false;
         } else {

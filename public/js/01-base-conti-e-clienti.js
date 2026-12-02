@@ -1,6 +1,10 @@
 // Parte 01 di 11: base conti e clienti
 // Qui dentro: Funzioni di base: date, conti, clienti e avvisi di servizio. Qui sono definite le regole di calcolo dei soldi.
 
+// Icone a linea comuni (vocabolario 02/12: niente emoji). Uso: iconaLinea('calendario')
+const ICONE_LINEA = {"calendario":"<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/>","persona":"<circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M5 20a7 7 0 0 1 14 0\"/>","casa":"<path d=\"M4 11l8-7 8 7v9H4v-9z\"/><path d=\"M10 20v-5h4v5\"/>","avviso":"<path d=\"M12 4l9 16H3l9-16z\"/><path d=\"M12 10v4M12 17v.5\"/>","piu":"<path d=\"M12 5v14M5 12h14\"/>"};
+function iconaLinea(nome) { return '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true">' + (ICONE_LINEA[nome] || '') + '</svg>'; }
+
 const OGGI = new Date(); OGGI.setHours(0, 0, 0, 0);
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const tra = n => { const d = new Date(OGGI); d.setDate(d.getDate() + n); return iso(d); };

@@ -281,7 +281,7 @@ const GRUPPI_IMP = [
           : zonaScelta ? `<p class="imp-testo">Adesso: <b>${sicuro(zonaMeteo.nome)}</b>${dett(zonaMeteo)}</p>` : ''}
         <input id="i-zona" class="imp-input" placeholder="Scrivi la città, es. Roma, Milano..." autocomplete="off" autocapitalize="words" enterkeyhint="done">
         <div class="zona-risultati" id="i-zona-risultati" hidden></div>
-        <button type="button" class="secondario" id="i-zona-gps">📍 Usa dove sono adesso</button>`;
+        <button type="button" class="secondario" id="i-zona-gps">Usa dove sono adesso</button>`;
       const box = $('i-zona-risultati');
       let trovati = [], timer = null, giro = 0;
       const scegli = z => { impostaZona(z); disegnaCorrente(); };
@@ -310,7 +310,7 @@ const GRUPPI_IMP = [
         if (!navigator.geolocation) return avvisa('Questo telefono non dà la posizione');
         const b = $('i-zona-gps');
         b.disabled = true; b.innerHTML = '<span class="zona-gira"></span> Cerco dove sei…';
-        const ripristina = () => { b.disabled = false; b.textContent = '📍 Usa dove sono adesso'; };
+        const ripristina = () => { b.disabled = false; b.textContent = 'Usa dove sono adesso'; };
         navigator.geolocation.getCurrentPosition(async p => {
           try { scegli(await zonaDaPosizione(p.coords.latitude.toFixed(4), p.coords.longitude.toFixed(4))); }
           catch (e) { scegli({ nome: 'La tua zona', lat: p.coords.latitude, lon: p.coords.longitude }); }

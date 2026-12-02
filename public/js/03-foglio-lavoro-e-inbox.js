@@ -181,7 +181,7 @@ function disegnaRipeti() {
       <input type="radio" name="f-ripeti-r" value="${k}"${base === k ? ' checked' : ''}>
       <span>${n}${hint ? ` <small style="font-weight:600;color:var(--testo-2)">${hint}</small>` : ''}</span>
     </label>
-    ${k === 'custom' && base === 'custom' && dataC ? `<button type="button" class="ripeti-data-btn">📅 ${nomeGiorno(dataC)}</button>` : ''}`).join('');
+    ${k === 'custom' && base === 'custom' && dataC ? `<button type="button" class="ripeti-data-btn">${iconaLinea('calendario')}${nomeGiorno(dataC)}</button>` : ''}`).join('');
   elenco.querySelectorAll('input[type=radio]').forEach(r => { r.onchange = () => { ripeti = r.value; disegnaRipeti(); if (r.value === 'custom') apriCalRipeti(); }; });
   const dataBt = elenco.querySelector('.ripeti-data-btn');
   if (dataBt) dataBt.onclick = () => apriCalRipeti();
@@ -1177,12 +1177,12 @@ function inbox_cardHtml(item, cat) {
           <div class="inbox-card-info">
             <div class="inbox-card-testa">${sicuro(item.testa)}</div>
             <div class="inbox-card-dati">${sicuro(item.dati)}</div>
-            ${item.avviso ? `<div class="inbox-card-suggerimenti inbox-card-avviso">⚠️ ${sicuro(item.avviso)}: scegli un altro giorno</div>` : ''}
+            ${item.avviso ? `<div class="inbox-card-suggerimenti inbox-card-avviso">${iconaLinea('avviso')}${sicuro(item.avviso)}: scegli un altro giorno</div>` : ''}
             ${mancaR.length ? `<div class="inbox-card-suggerimenti">Manca: ${sicuro(mancaR.join(', '))}</div>` : ''}
           </div>
         </div>
         <div class="inbox-card-azioni">
-          <button class="inbox-btn-pianifica" onclick="apriRiprogrammaInbox(this.closest('.inbox-card'),${ic})">📅 ${item.avviso ? 'Scegli il giorno' : 'Pianifica'}</button>
+          <button class="inbox-btn-pianifica" onclick="apriRiprogrammaInbox(this.closest('.inbox-card'),${ic})">${iconaLinea('calendario')}${item.avviso ? 'Scegli il giorno' : 'Pianifica'}</button>
           <button class="inbox-btn-no" onclick="scartaCarta(this.closest('.inbox-card'),${ic},'${cat}')">Scarta</button>
         </div>
       </div>`;
@@ -1201,7 +1201,7 @@ function inbox_cardHtml(item, cat) {
         </div>
       </div>
       <div class="inbox-card-azioni">
-        <button class="inbox-btn-ok" onclick="aggiungiALavoroInbox(this.closest('.inbox-card'),${ic})">➕ Aggiungi a ${sicuro(item.aggiungiGiorno || 'quel lavoro')}</button>
+        <button class="inbox-btn-ok" onclick="aggiungiALavoroInbox(this.closest('.inbox-card'),${ic})">${iconaLinea('piu')}Aggiungi a ${sicuro(item.aggiungiGiorno || 'quel lavoro')}</button>
       </div>
       <div class="inbox-card-azioni">
         <button class="inbox-btn-sospeso" onclick="apriModificaInboxCliente(this.closest('.inbox-card'),${ic})">Nuovo lavoro</button>
@@ -1783,7 +1783,7 @@ const INBOX_AGGIUNGI = {
 // "Lavoratore" (solo per un cliente): ore × € all'ora invece della rotella.
 let _ns = { modo: 'attivita', chip: '' };
 const rotellaSpesa = () => creaRotella($('ns-importo-wrap'), { dopo: () => aggiornaNuovaSpesa() });
-const LAVORATORE = '👷 Lavoratore';
+const LAVORATORE = 'Lavoratore';
 function lavoroVicinoDi(cliente) {
   const oggiMs = daIso(tra(0)).getTime();
   return lavori.filter(l => !l.memo && normalizza(l.nome) === normalizza(cliente))

@@ -202,7 +202,7 @@ function disegnaNuovaNota() {
   const veloci = [[tra(0), 'Oggi'], [tra(1), 'Domani'], [tra(2), 'Dopodomani']];
   const altro = _nn.data && !veloci.some(([d]) => d === _nn.data);
   $('nn-giorni').innerHTML = veloci.map(([d, n]) => `<button type="button" data-d="${d}" class="${_nn.data === d ? 'attivo' : ''}">${n}</button>`).join('')
-    + `<button type="button" data-d="altro" class="${altro ? 'attivo' : ''}">📅 ${altro ? sicuro(nomeGiorno(_nn.data)) : 'Altro giorno'}</button>`;
+    + `<button type="button" data-d="altro" class="${altro ? 'attivo' : ''}">${iconaLinea('calendario')}${altro ? sicuro(nomeGiorno(_nn.data)) : 'Altro giorno'}</button>`;
   $('nn-giorni').querySelectorAll('button').forEach(b => { b.onclick = () => {
     if (b.dataset.d !== 'altro') { _nn.data = b.dataset.d; disegnaNuovaNota(); return; }
     const inp = $('nn-data'); inp.min = tra(0); inp.value = _nn.data || tra(0);
@@ -287,7 +287,7 @@ function apriSceltaLavoro() {
   $('scegli-titolo').textContent = 'Quale lavoro sposti?';
   const ls = lavoriDaSpostare();
   $('scegli-lista').innerHTML = ls.map(l =>
-    `<button type="button" class="scegli-voce" data-id="${l.id}"><span class="scegli-emoji">📅</span><span><strong>${sicuro(l.nome)}</strong><small>${sicuro(nomeGiorno(l.data))}${l.cosa ? ' · ' + sicuro(l.cosa) : ''}</small></span></button>`).join('');
+    `<button type="button" class="scegli-voce" data-id="${l.id}"><span class="scegli-ic">${ICONE_SCELTA.riprogramma}</span><span><strong>${sicuro(l.nome)}</strong><small>${sicuro(nomeGiorno(l.data))}${l.cosa ? ' · ' + sicuro(l.cosa) : ''}</small></span></button>`).join('');
   $('scegli-lista').querySelectorAll('.scegli-voce').forEach(b => { b.onclick = () => {
     $('scegli-pop').hidden = true;
     const l = lavori.find(x => String(x.id) === b.dataset.id);

@@ -24,7 +24,7 @@ Gli stili che applicano le regole sono nel blocco **"VOCABOLARIO (02/12)"** in f
 
 **10. Ogni colore ha un solo significato, in tutta l'app.**
 - Arancione = l'azione da fare, lo stato "fatto", le note e le conferme (colore dell'app).
-- Giallo/ambra = **ti devono soldi** (non ancora in ritardo).
+- Giallo/ambra = **ti devono soldi** (non ancora in ritardo), o un avviso da controllare che non è urgente.
 - Rosso = **sei in ritardo** (pagamento scaduto, avviso urgente).
 - Verde = **soldi entrati**.
 - Blu = lavori da fare nel calendario (o il colore scelto per quel cliente).
@@ -42,4 +42,6 @@ Le azioni che toccano i soldi ("Pagato") mostrano subito **"Annulla"** per qualc
   - [x] Clienti (2/12): Messaggio e Chiama scuri con icona, Pagato = cerchio di Fatto, ricerca con angoli 14
   - [x] Conti (2/12): riquadri scuri con lineetta, spese grigie, "Guadagno" al posto di "Utile" e "Margine netto" (anche nel dettaglio lavoro e nella scheda cliente)
   - [x] Preventivi (2/12): WhatsApp, Annulla, Elimina scuri; bozza grigia; avviso senza emoji. Il bottone "Salva" ha angoli 14 e niente alone ovunque
-  - [ ] Fogli (Nuovo lavoro, Spesa, Nota, Pagamento…)
+  - [x] Fogli (2/12): emoji sostituite con icone a linea (`iconaLinea()` in 01-base), scelte e campi con angoli 14, microfono scuro, prezzo/IVA/note senza giallo, X piccole con area 48
+- I **chip di scelta** (Taglio erba, 50 €, Oggi/Domani…) restano a **pillola**: pillola = qualcosa da scegliere, rettangolo = azione.
+- Restano da decidere: i tondi con le iniziali dei clienti (sono cerchi, ma non sono stati); la barra rossa "Aggiorna app" in cima (ha ancora le emoji).

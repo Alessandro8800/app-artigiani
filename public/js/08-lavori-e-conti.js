@@ -545,7 +545,7 @@ function disegnaConti() {
       <div class="k-ric-lista">${speseRicorrenti.length
         ? speseRicorrenti.map(r => {
             const freq = r.frequenza === 'mensile' ? 'mese' : r.frequenza === 'trimestrale' ? 'trim' : 'anno';
-            return `<button type="button" class="k-ric-riga" data-rid="${sicuro(r.id)}"><span class="k-ric-nome">${sicuro(r.nome)}</span><span class="k-ric-det">${euro(r.importo)}/${freq}</span><span class="k-ric-data">📅 ${dataBreve(r.prossima)}</span></button>`;
+            return `<button type="button" class="k-ric-riga" data-rid="${sicuro(r.id)}"><span class="k-ric-nome">${sicuro(r.nome)}</span><span class="k-ric-det">${euro(r.importo)}/${freq}</span><span class="k-ric-data">${iconaLinea('calendario')}${dataBreve(r.prossima)}</span></button>`;
           }).join('')
         : '<p class="imp-testo">Nessun costo fisso. Aggiungi assicurazioni, telefono, abbonamenti…</p>'}
       </div>

@@ -1889,3 +1889,39 @@ html { scrollbar-gutter: stable; }
 .prev-bozza-badge { background: none; color: var(--testo-2); border-color: var(--linea); border-radius: 99px; }
 .prev-doc-warn { display: flex; gap: 8px; align-items: flex-start; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); color: var(--testo); }
 .prev-doc-warn svg { width: 18px; height: 18px; flex: none; margin-top: 1px; fill: none; stroke: var(--ambra); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ===== VOCABOLARIO (02/12) — Fogli (Nuovo lavoro, Spesa, Nota, Pagamento, Avvisi, Inbox…) ===== */
+/* 4. Icone a linea dentro testi e bottoni (al posto delle emoji) */
+.ic-linea { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: -4px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.inbox-tipo-btn, .ripeti-data-btn, .inbox-btn-pianifica, .inbox-btn-ok { display: inline-flex; align-items: center; justify-content: center; }
+.inbox-card-avviso .ic-linea { stroke: var(--ambra); }
+/* 1-2. Angoli uguali: scelte a due (Dell'attività / Di un cliente), chip, campi */
+.inbox-tipo-btn { height: 44px; border-radius: var(--raggio); }
+.f-piede-indietro .secondario, .imp-r .salva, .imp-r .secondario { border-radius: var(--raggio); }
+.secondario { border-radius: var(--raggio); }
+#scheda .s-dovuto .s-tasti .salva, #scheda .s-dovuto .s-tasti .secondario, .s-dovuto .s-tasti .salva, .s-dovuto .s-tasti .secondario { border-radius: var(--raggio); }
+/* Inbox: Conferma = principale, Pianifica/Scarta = secondari, tutti alti 48 */
+.inbox-btn-ok, .inbox-btn-no, .inbox-btn-sospeso, .inbox-btn-pianifica { height: var(--tocco); border-radius: var(--raggio); font-size: 14px; }
+.inbox-btn-pianifica { border: 1px solid var(--linea); background: var(--sfondo); color: var(--testo); }
+.inbox-btn-pianifica .ic-linea { stroke: var(--foglia); }
+.ripeti-data-btn { border: 1px solid var(--linea); background: var(--sfondo); color: var(--testo); border-radius: var(--raggio); min-height: var(--tocco); }
+.ripeti-data-btn .ic-linea { stroke: var(--foglia); }
+/* 11. X piccole (togli una voce, una nota…): area da toccare 48 */
+.togli, .stella { width: 44px; height: var(--tocco); border-radius: var(--raggio); }
+.costo-testa .togli { width: 40px; height: 40px; }
+/* 10. Il giallo resta per i soldi e le cose da controllare: scelte, prezzo e note diventano arancio/neutri */
+.iva-tog.attivo, .prev-iva-btn.attivo, .rot-tastiera.attivo { border-color: var(--foglia); background: var(--foglia-chiara); color: var(--foglia); }
+.campo-ck.fatto { color: var(--foglia); }
+.drum-prezzo-contenitore::after { border-color: var(--foglia); background: var(--foglia-chiara); }
+.drum-prezzo-contenitore .drum-spec svg, .drum-prezzo-contenitore .drum-spec small { color: var(--foglia); }
+.prezzo-edit-panel { border-color: var(--linea); }
+.prezzo-edit-panel span { color: var(--testo); }
+.inbox-card[data-cat="nota"] { border-left-color: var(--foglia); }
+.mic-box-cat.cat-nota { background: var(--foglia-chiara); color: var(--foglia); }
+.s-note { background: var(--carta); border: 1px solid var(--linea); border-left: 3px solid var(--foglia); }
+.etichetta.piu-giorni { background: var(--sfondo); color: var(--testo-2); }
+/* 2. Microfono accanto a Salva: secondario scuro con icona arancione */
+.f-piede .microfono, .microfono { border: 1px solid var(--linea); background: var(--carta); color: var(--foglia); border-radius: var(--raggio); }
+/* la barra di scorrimento grigia del computer dentro i fogli stonava */
+.foglio .f-corpo { scrollbar-width: none; }
+.foglio .f-corpo::-webkit-scrollbar { display: none; }
