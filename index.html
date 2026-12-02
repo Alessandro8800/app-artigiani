@@ -592,6 +592,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .pan-card { background: var(--carta); border: 1.5px solid var(--linea); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .pan-titolo { font-size: 12px; font-weight: 800; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; }
 .pan-vuoto { margin: 0; color: var(--testo-2); font-size: 14px; }
+.griglia .g { height: auto; min-height: 50px; position: relative; justify-content: center; }
+.griglia .g .pallini { position: absolute; left: 3px; right: 3px; bottom: 4px; height: auto; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.griglia .g .pallini i { width: 4px; height: 4px; background: #3b82f6; }
+.griglia .g .pallini i.nota { background: #d97706; }
+.griglia .g .pallini i.pag { background: var(--rosso); }
+.griglia .g .pallini i.fatto { background: var(--testo-2); opacity: .5; }
+.griglia .g.scelto .pallini i { background: var(--sul-foglia); }
 /* Mostra altro, in fondo all'agenda */
 .mostra-altro { width: 100%; margin-top: 18px; min-height: 52px; border-radius: 14px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--foglia); font-weight: 800; font-size: 16px; }
 .mostra-nota { margin: 8px 4px 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--testo-2); }
@@ -2744,7 +2751,7 @@ function calcolaAvvisi() {
       const k = conto(c.nome);
       if (!(k.dovuto > 0) || k.giorni <= soglie.arancio) continue;
       const rosso = k.giorni > soglie.rosso;
-      avvisi.push({ gruppo: 'Non ti hanno pagato', alto: rosso, titolo: `${c.nome} · ${euro(k.dovuto)}`, sotto: `da ${k.giorni} giorni · ${rosso ? 'è ora di telefonare' : 'è ora di mandare un messaggio'}`, azione: rosso ? 'Chiama' : 'Messaggio', giorni: k.giorni, fai: () => { chiudiAvvisi(); apriScheda(c.nome); } });
+      avvisi.push({ gruppo: 'Non ti hanno pagato', alto: rosso, giorno: rosso ? giornoRossoDi(c.nome) : null, titolo: `${c.nome} · ${euro(k.dovuto)}`, sotto: `da ${k.giorni} giorni · ${rosso ? 'è ora di telefonare' : 'è ora di mandare un messaggio'}`, azione: rosso ? 'Chiama' : 'Messaggio', giorni: k.giorni, fai: () => { chiudiAvvisi(); apriScheda(c.nome); } });
     }
   }
   // 5. Spese ricorrenti in scadenza (entro 30 giorni o già scadute)
@@ -2853,6 +2860,22 @@ function disegnaCalendario() {
   }
 }
 
+function giornoRossoDi(nome) {
+  const d = daIso(conto(nome).daPagare[0].data); d.setDate(d.getDate() + soglie.rosso + 1);
+  return iso(d);
+}
+// Giorno in cui un cliente diventa "rosso" (stessa regola dell'avviso): mappa giorno → nomi clienti
+function pagamentiRossiPerGiorno() {
+  const m = {};
+  if (NOTIFICHE.find(n => n.id === 'ritardi')?.attiva === false) return m;
+  for (const c of clientiConosciuti()) {
+    const k = conto(c.nome);
+    if (!(k.dovuto > 0) || !k.daPagare.length) continue;
+    const g = giornoRossoDi(c.nome);
+    (m[g] || (m[g] = [])).push(c.nome);
+  }
+  return m;
+}
 // Disegna i giorni di un mese con i pallini dei lavori (usata dal calendario e dal foglio)
 function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
   g.innerHTML = '';
@@ -2864,6 +2887,7 @@ function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
   for (let i = 0; i < vuoti; i++) g.appendChild(document.createElement('div'));
   const quanti = new Date(a, m + 1, 0).getDate();
   const mappa = mappaGiorni();
+  const rossi = pagamentiRossiPerGiorno();
   for (let n = 1; n <= quanti; n++) {
     const s = iso(new Date(a, m, n));
     const b = document.createElement('button');
@@ -2872,7 +2896,8 @@ function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
     const pioggia = livelloPioggia(s);
     if (pioggia) b.classList.add(pioggia === 2 ? 'pioggia-forte' : 'pioggia');
     b.setAttribute('aria-label', `${n}, ${delGiorno.length === 1 ? "1 lavoro" : delGiorno.length + " lavori"}${pioggia ? ', ' + testoPioggia(s) : ''}`);
-    b.innerHTML = `<span>${n}${pioggia ? GOCCIA : ''}</span><span class="pallini">${delGiorno.slice(0, 3).map(l => `<i class="${l.fatto ? 'fatto' : l.memo ? 'memo' : ''}"></i>`).join('')}</span>`;
+    const punti = delGiorno.map(l => `<i class="${l.fatto ? 'fatto' : l.memo ? 'nota' : 'lav'}"></i>`).join('') + (rossi[s] || []).map(() => '<i class="pag"></i>').join('');
+    b.innerHTML = `<span>${n}${pioggia ? GOCCIA : ''}</span><span class="pallini">${punti}</span>`;
     if (soloFuturi && s < tra(0)) b.disabled = true;
     b.onclick = () => alTocco(s);
     g.appendChild(b);
@@ -3079,10 +3104,14 @@ function disegnaAgenda() {
   const s = agendaGiornoScelto || prossimo;
   agendaGiornoVisto = s;
   const att = ((mappa[s] || { lavori: [] }).lavori).filter(v => !v.l.fatto && !v.l.memo).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora));
+  const avvisiG = calcolaAvvisi().filter(a => a.giorno === s);
+  const avvisiHtml = avvisiG.map((a, i) => `<button type="button" class="av-voce alto" data-av="${i}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><em>${a.azione} ›</em></button>`).join('');
   document.getElementById('agenda').innerHTML = `<article class="pan-card">
       <div class="pan-titolo">${sicuro(nomeGiorno(s))}</div>
-      ${att.length ? `<div class="lista">${att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : '<p class="pan-vuoto">Nessun lavoro in questo giorno.</p>'}
+      ${avvisiHtml}
+      ${att.length ? `<div class="lista">${att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : (avvisiG.length ? '' : '<p class="pan-vuoto">Nessun lavoro in questo giorno.</p>')}
     </article>`;
+  document.querySelectorAll('[data-av]').forEach(b => { b.onclick = () => avvisiG[+b.dataset.av].fai(); });
   document.querySelectorAll('.lavoro .spunta').forEach(b => { b.onclick = () => segnaFatto(b.closest('.lavoro')); });
   document.querySelectorAll('.lavoro .testo').forEach(b => { b.onclick = () => apriLavoro(+b.closest('.lavoro').dataset.id); });
 }
