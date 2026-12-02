@@ -1001,6 +1001,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .preferiti button { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--c); padding: 0; }
 .preferiti button span { position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--testo); color: var(--sfondo); font-size: 11px; display: grid; place-items: center; font-weight: 800; }
 .durata-voce { display: flex; align-items: center; gap: 6px; }
+.durata-nome { flex: 1; text-align: left; background: none; border: 0; font-size: 15px; font-weight: 700; color: var(--testo); padding: 8px 4px; }
+.durata-form { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1.5px solid var(--foglia); border-radius: 12px; }
+.durata-unita { display: flex; gap: 6px; }
+.durata-unita .durata-pill-unita.attivo { background: var(--foglia); color: #fff; }
+.durata-campi { display: flex; gap: 10px; }
+.durata-campi label { flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--testo-2); }
+.durata-campi input { width: 100%; box-sizing: border-box; border: 1.5px solid var(--linea); border-radius: 10px; background: var(--carta); font-size: 20px; font-weight: 800; color: var(--testo); padding: 10px 12px; outline: none; }
+.durata-azioni { display: flex; gap: 8px; justify-content: flex-end; }
 .durata-voce .contatore-mini { flex: 1; display: flex; align-items: center; justify-content: space-between; background: var(--sfondo); border-radius: 12px; padding: 3px; }
 .contatore-mini button { width: 40px; height: 38px; border: 0; border-radius: 9px; background: none; font-size: 20px; font-weight: 800; }
 .contatore-mini b { font-variant-numeric: tabular-nums; }
@@ -3609,11 +3617,41 @@ let oreGiornata = 8;                 // ore di lavoro in una giornata
 const DURATE = [1, 2, 4, 8, 16];     // in ore: 1 ora, 2 ore, 4 ore, 1 giornata, 2 giorni
 let durataSolita = 2;                // quella già scelta nel foglio
 let durata = durataSolita;
+const MAX_DURATE = 10;               // massimo quante durate in lista
+const GIORNI_MESE = 20;              // un mese di lavoro = 20 giorni lavorativi
+let durataInModifica = null;         // form aperto: { i, unita, n, g }; i = 'nuova' per una nuova durata
 function nomeDurata(ore) {
   if (ore < oreGiornata) return ore === 1 ? '1 ora' : `${ore} ore`;
   if (ore % oreGiornata) return `${ore} ore`;
   const g = ore / oreGiornata;
-  return g === 1 ? '1 giornata' : `${g} giorni`;
+  if (g < GIORNI_MESE) return g === 1 ? '1 giornata' : `${g} giorni`;
+  const mesi = Math.floor(g / GIORNI_MESE), giorni = g % GIORNI_MESE;
+  const testoMesi = mesi === 1 ? '1 mese' : `${mesi} mesi`;
+  if (!giorni) return testoMesi;
+  return `${testoMesi} e ${giorni === 1 ? '1 giorno' : `${giorni} giorni`}`;
+}
+function durataComeCampi(ore) {
+  if (ore < oreGiornata || ore % oreGiornata) return { unita: 'ore', n: ore, g: 0 };
+  const g = ore / oreGiornata;
+  if (g >= GIORNI_MESE) return { unita: 'mesi', n: Math.floor(g / GIORNI_MESE), g: g % GIORNI_MESE };
+  return { unita: 'giorni', n: g, g: 0 };
+}
+function oreDaCampi(unita, n, g) {
+  if (unita === 'ore') return Math.round(n * 2) / 2;
+  if (unita === 'giorni') return n * oreGiornata;
+  return (n * GIORNI_MESE + g) * oreGiornata;
+}
+function htmlEditorDurata(m) {
+  const etichetta = m.unita === 'ore' ? 'Ore' : m.unita === 'giorni' ? 'Giorni' : 'Mesi';
+  return `<div class="durata-form">
+    <b>${m.i === 'nuova' ? 'Nuova durata' : 'Modifica durata'}</b>
+    <div class="durata-unita">${['ore', 'giorni', 'mesi'].map(u => `<button type="button" class="durata-pill-unita${m.unita === u ? ' attivo' : ''}" data-u="${u}">${u}</button>`).join('')}</div>
+    <div class="durata-campi">
+      <label><span>${etichetta}</span><input id="dur-n" type="number" inputmode="decimal" min="0" step="${m.unita === 'ore' ? '0.5' : '1'}" value="${m.n}"></label>
+      ${m.unita === 'mesi' ? `<label><span>Più giorni</span><input id="dur-g" type="number" inputmode="numeric" min="0" max="${GIORNI_MESE - 1}" step="1" value="${m.g}"></label>` : ''}
+    </div>
+    <div class="durata-azioni"><button type="button" class="secondario" id="dur-annulla">Annulla</button><button type="button" id="dur-ok">Salva</button></div>
+  </div>`;
 }
 const DRUM_VALORI = [1,2,3,4,5,6,7,8,16,24,32,40,48,56,64,72,80,88,96,104,112,120,128,136,144,152,160,168,176,184,192,200,208,216,224,232,240];
 // ---- Rotella prezzo ----
@@ -8522,37 +8560,45 @@ const GRUPPI_IMP = [
       el.insertAdjacentHTML('beforeend', '<p class="imp-testo">★ = compare subito nella finestra spese (max 3). Gli altri si vedono con ···.</p>');
     } },
     { id: 'durata', nome: 'Durate dei lavori', valore: () => `${DURATE.map(nomeDurata).join(', ')} · già scelta: ${nomeDurata(durataSolita)}`, corpo: el => {
-      // Ogni durata: − e + (di un'ora fino a una giornata, poi di una giornata), ★ = già scelta, ✕ = togli
-      const passo = (o, d) => d > 0 ? (o < oreGiornata ? 1 : oreGiornata) : (o <= oreGiornata ? 1 : oreGiornata);
+      const pieno = DURATE.length >= MAX_DURATE;
       el.innerHTML = `${contatore('giornata', 'Ore in una giornata di lavoro', `${oreGiornata} ore`)}
         <p class="imp-testo">Serve a capire quanto è pieno un giorno. Un lavoro più lungo di una giornata continua nei giorni di lavoro dopo.</p>
         <div class="imp-lista">${DURATE.map((o, i) => `<div class="durata-voce">
           <button type="button" class="stella${o === durataSolita ? ' attivo' : ''}" data-s="${i}" aria-label="Già scelta: ${nomeDurata(o)}" aria-pressed="${o === durataSolita}">★</button>
-          <div class="contatore-mini"><button type="button" data-i="${i}" data-d="-1" aria-label="Meno">−</button><b>${nomeDurata(o)}</b><button type="button" data-i="${i}" data-d="1" aria-label="Più">+</button></div>
+          <button type="button" class="durata-nome" data-m="${i}">${nomeDurata(o)}</button>
           <button type="button" class="togli" data-t="${i}" aria-label="Togli ${nomeDurata(o)}"${DURATE.length <= 1 || o === durataSolita ? ' disabled' : ''}>✕</button></div>`).join('')}
         </div>
-        <button type="button" class="secondario" id="i-durata-piu">+ Aggiungi una durata</button>
+        ${durataInModifica ? htmlEditorDurata(durataInModifica) : `<button type="button" class="secondario" id="i-durata-piu"${pieno ? ' disabled' : ''}>${pieno ? `Massimo ${MAX_DURATE} durate` : '+ Aggiungi una durata'}</button>`}
         <p class="imp-testo">★ = quella già scelta quando segni un nuovo lavoro.</p>`;
       const ordina = () => { const v = [...new Set(DURATE)].sort((a, b) => a - b); DURATE.splice(0, DURATE.length, ...v); };
       el.querySelectorAll('[data-k=giornata]').forEach(b => {
         b.onclick = () => { const v = oreGiornata + +b.dataset.d; if (v < 4 || v > 12) return; oreGiornata = v; disegnaImpostazioni(); };
       });
-      el.querySelectorAll('.contatore-mini button').forEach(b => {
-        b.onclick = () => {
-          const i = +b.dataset.i, o = DURATE[i], d = +b.dataset.d, nuovo = o + d * passo(o, d);
-          if (nuovo < 1 || nuovo > oreGiornata * 10 || DURATE.includes(nuovo)) return;
-          if (o === durataSolita) durataSolita = nuovo;
-          DURATE[i] = nuovo; ordina(); disegnaImpostazioni();
-        };
-      });
       el.querySelectorAll('.stella').forEach(b => { b.onclick = () => { durataSolita = DURATE[+b.dataset.s]; disegnaImpostazioni(); }; });
-      el.querySelectorAll('.togli').forEach(b => {
-        b.onclick = () => { const i = +b.dataset.t, tolta = DURATE.splice(i, 1)[0]; disegnaImpostazioni(); avvisa(`Tolta: ${nomeDurata(tolta)}`, { etichetta: 'Annulla', fai: () => { DURATE.push(tolta); ordina(); disegnaImpostazioni(); } }); };
+      el.querySelectorAll('.durata-nome').forEach(b => {
+        b.onclick = () => { const i = +b.dataset.m; durataInModifica = { i, ...durataComeCampi(DURATE[i]) }; disegnaImpostazioni(); };
       });
-      $('i-durata-piu').onclick = () => {
-        let o = 3; while (DURATE.includes(o)) o++;   // la prima durata in ore che ancora non c'è
-        DURATE.push(o); ordina(); disegnaImpostazioni();
-      };
+      el.querySelectorAll('.togli').forEach(b => {
+        b.onclick = () => { const i = +b.dataset.t, tolta = DURATE.splice(i, 1)[0]; durataInModifica = null; disegnaImpostazioni(); avvisa(`Tolta: ${nomeDurata(tolta)}`, { etichetta: 'Annulla', fai: () => { DURATE.push(tolta); ordina(); disegnaImpostazioni(); } }); };
+      });
+      const m = durataInModifica;
+      if (m) {
+        const leggi = () => { const n = $('dur-n'), g = $('dur-g'); if (n) m.n = n.value; if (g) m.g = g.value; };
+        el.querySelectorAll('[data-u]').forEach(b => { b.onclick = () => { leggi(); m.unita = b.dataset.u; disegnaImpostazioni(); }; });
+        $('dur-annulla').onclick = () => { durataInModifica = null; disegnaImpostazioni(); };
+        $('dur-ok').onclick = () => {
+          leggi();
+          const n = parseFloat(String(m.n).replace(',', '.')), g = Math.min(GIORNI_MESE - 1, Math.max(0, Math.floor(parseFloat(m.g) || 0)));
+          const ore = oreDaCampi(m.unita, n, g);
+          if (!(ore > 0)) return avvisa('Scrivi una durata più grande di zero');
+          if (DURATE.some((x, j) => x === ore && j !== m.i)) return avvisa('Questa durata c\'è già');
+          if (m.i === 'nuova') DURATE.push(ore);
+          else { if (DURATE[m.i] === durataSolita) durataSolita = ore; DURATE[m.i] = ore; }
+          ordina(); durataInModifica = null; disegnaImpostazioni();
+        };
+      }
+      const aggiungi = $('i-durata-piu');
+      if (aggiungi) aggiungi.onclick = () => { durataInModifica = { i: 'nuova', unita: 'ore', n: '', g: 0 }; disegnaImpostazioni(); };
     } },
     // (24/11) "Tasse" spostata dentro "Il nome della tua attività", sotto l'IVA
   ]],
