@@ -2577,6 +2577,7 @@ const COLORI = [['', 'Nessuno'], ['#d64545', 'Rosso'], ['#e08a2e', 'Arancione'],
 const RIPETI = { no: { nome: 'No' }, sett: { nome: 'Ogni settimana', giorni: 7 }, mese: { nome: 'Ogni mese', mesi: 1 }, anno: { nome: 'Ogni anno', mesi: 12 } };
 
 // La k-esima volta dopo la data di partenza (le domeniche passano al lunedì)
+// ======== FUNZIONI DI SUPPORTO (ripetizioni, costi, clienti, date) ========
 function volta(partenza, regola, k) {
   const r = RIPETI[regola], d = daIso(partenza);
   if (r.giorni) d.setDate(d.getDate() + r.giorni * k); else d.setMonth(d.getMonth() + r.mesi * k);
@@ -2723,7 +2724,6 @@ function nomeGiorno(s) {
 // ======== AVVISI: cose che l'app nota da sola ========
 // Diverso dalla campanella (cose dette a voce da confermare). Ogni avviso si sistema toccandolo
 // e sparisce da solo quando il problema è risolto.
-// ======== AVVISI: cose che l'app nota da sola ========
 function calcolaAvvisi() {
   const avvisi = [];
   // 1. Cronometro dimenticato acceso (resta anche la card in alto: è urgente)
@@ -7756,7 +7756,7 @@ async function caricaMeteo() {
   if (!$('vista-impostazioni').hidden) disegnaImpostazioni();
 }
 
-// ======== 1. Per iniziare: debiti di prima e clienti dalla rubrica ========
+// ======== Per iniziare: debiti di prima e clienti dalla rubrica ========
 // Senza questo il primo giorno l'app è vuota: oggi gli devono già circa 8.000 €.
 const DA_QUANDO = { poco: ['Da poco', 15], mesi: ['1-3 mesi', 60], tanto: ['Più di 3 mesi', 120] };
 let debitiBozza = [];
@@ -7806,11 +7806,11 @@ $('in-salva').onclick = () => {
   avvisa(n ? (n === 1 ? '1 debito segnato' : `${n} debiti segnati`) + ': li trovi in Clienti' : 'Nessun debito segnato');
 };
 
-// ======== 2. Dati al sicuro: chiedo al telefono di non cancellarli, e ricordo la copia ========
+// ======== Dati al sicuro: chiedo al telefono di non cancellarli, e ricordo la copia ========
 let datiProtetti = null;
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(v => { datiProtetti = v; }).catch(() => {});
 
-// ======== 3. Nota veloce: si scrive o si detta in un tocco, si sistema dopo ========
+// ======== Nota veloce: si scrive o si detta in un tocco, si sistema dopo ========
 const daSistemare = [];
 let notaInCorso = null;
 // ======== NOTE ========
@@ -8062,7 +8062,7 @@ function disegnaAvvisiHome() {
   };
 }
 
-// ======== 4. Rimasti indietro: lavori di giorni passati non segnati "Fatto" ========
+// ======== Rimasti indietro: lavori di giorni passati non segnati "Fatto" ========
 function rimastiIndietro() {
   return lavori.filter(l => !l.fatto && !l.iniziale && giorniDel(l).slice(-1)[0][0] < tra(0)).sort((a, b) => a.data.localeCompare(b.data));
 }
@@ -8077,7 +8077,7 @@ function spostaLavoro(l, nuovaData) {
 function prossimoLavorativo(da) { const d = daIso(da); do d.setDate(d.getDate() + 1); while (!lavorativo(d)); return iso(d); }
 let riprogramma = null;   // il giorno in cui si stanno spostando i lavori (null = nessuno)
 
-// ======== 5. "Fatto" su un lavoro senza prezzo: prima chiede quanto ========
+// ======== Fatto su un lavoro senza prezzo: prima chiede quanto ========
 let fattoInAttesa = null;
 function chiediPrezzo(carta) {
   const l = lavori[carta.dataset.id];
@@ -9093,7 +9093,6 @@ function estraiIndirizzo(testo) {
 // Tema, colore e grandezza del testo scelti nelle Impostazioni: ora si ricordano (prima si perdevano a ogni apertura)
 function ricordaAspetto() { try { localStorage.setItem('aspetto', JSON.stringify({ tema, accento, testo, vibrazione: vibrazioneAttiva })); } catch (e) {} }
 // Vibrazione leggera e breve (Fatto, Pagato, Elimina, pressione lunga). Si spegne da Impostazioni → Vibrazione.
-// ======== GESTI (scorrimento, pressione lunga) ========
 function vibra(ms = 12) { if (vibrazioneAttiva && navigator.vibrate) navigator.vibrate(ms); }
 try {
   const a = JSON.parse(localStorage.getItem('aspetto') || '{}');
