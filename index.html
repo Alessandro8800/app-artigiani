@@ -3076,10 +3076,10 @@ function riempiRotella(g) {
     const p = pad();
     const pads = strip.querySelectorAll('div[style*="width"]');
     pads.forEach(el => { el.style.width = p + 'px'; });
-    scelto = tra(0);
-    _rotScrolla(scelto, false);
-    _rotScala();
-    _rotAggiorna();
+    const centra = () => { scelto = tra(0); _rotScrolla(scelto, false); _rotScala(); _rotAggiorna(); };
+    centra();
+    setTimeout(centra, 120);
+    setTimeout(centra, 400);
   });
 }
 
