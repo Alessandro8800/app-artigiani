@@ -2983,8 +2983,9 @@ function riempiAgenda(g) {
 }
 
 function riempiRotella(g) {
-  const a = meseVisto.getFullYear(), m = meseVisto.getMonth();
-  const quanti = new Date(a, m + 1, 0).getDate();
+  const a = meseVisto.getFullYear();
+  const giorniAnno = [];
+  for (let d = new Date(a, 0, 1); d.getFullYear() === a; d.setDate(d.getDate() + 1)) giorniAnno.push(iso(d));
   const mp = mappaGiorni();
   const rossi = pagamentiRossiPerGiorno();
   g.className = 'rotella-cal';
@@ -2997,12 +2998,13 @@ function riempiRotella(g) {
   const pad = () => Math.round(strip.clientWidth / 2 - GW / 2);
 
   // Costruisce i giorni
-  for (let n = 1; n <= quanti; n++) {
-    const s = iso(new Date(a, m, n));
+  for (let k = 0; k < giorniAnno.length; k++) {
+    const s = giorniAnno[k];
+    const n = daIso(s).getDate();
     const dt = daIso(s);
     const gg = NOMI_GIORNI[dt.getDay()].slice(0, 3);
     const lavs = (mp[s]?.lavori || []);
-    if (n === 1) { // padding iniziale
+    if (k === 0) { // padding iniziale
       const sp = document.createElement('div');
       sp.style.cssText = `flex-shrink:0;width:${pad()}px`;
       strip.appendChild(sp);
@@ -3015,7 +3017,7 @@ function riempiRotella(g) {
     btn.innerHTML = `<span class="rot-gg">${gg}</span><span class="rot-num">${n}${pioggia ? GOCCIA : ''}</span><span class="rot-pallini">${puntiGiorno(lavs.map(v => v.l), (rossi[s] || []).length)}</span>`;
     btn.onclick = () => { scelto = btn.dataset.s; _rotScrolla(scelto, true); _rotAggiorna(); };
     strip.appendChild(btn);
-    if (n === quanti) { // padding finale
+    if (k === giorniAnno.length - 1) { // padding finale
       const sp = document.createElement('div');
       sp.style.cssText = `flex-shrink:0;width:${pad()}px`;
       strip.appendChild(sp);
