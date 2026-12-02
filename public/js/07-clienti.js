@@ -223,8 +223,8 @@ function tastiSollecito(c, k) {
 function registraPagamento(nome, importo, lavoro = null) {
   const p = { nome, data: tra(0), importo };
   if (lavoro != null) p.lavoro = lavoro;
-  pagamenti.push(p);
-  return () => { const i = pagamenti.indexOf(p); if (i >= 0) pagamenti.splice(i, 1); };
+  pagamentoAggiungi(p);
+  return () => pagamentoRimuovi(p);
 }
 
 // "Pagato" dalla lista: il cliente paga tutto quello che deve
@@ -384,7 +384,7 @@ function eliminaCliente() {
   const extraSalvato = extra[nome] ? { ...extra[nome] } : null;
 
   lavoriRimuoviDi(nome);
-  pagamenti.splice(0, Infinity, ...pagamenti.filter(p => p.nome !== nome));
+  pagamentiRimuoviDi(nome);
   delete extra[nome];
 
   chiudiScheda();
@@ -392,7 +392,7 @@ function eliminaCliente() {
     etichetta: 'Annulla',
     fai: () => {
       lavoriRipristina(jobsSalvati);
-      pagamenti.push(...pagSalvati);
+      pagamentiRipristina(pagSalvati);
       if (extraSalvato) extra[nome] = extraSalvato;
       tutto();
     }

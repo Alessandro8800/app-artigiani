@@ -38,7 +38,7 @@ function calcolaAvvisi() {
       sotto: `${sottoData} · ${euro(r.importo)}`,
       azioni: [
         { etichetta: 'Pagata', fai: () => {
-          spese.push({ id: String(Date.now()), tipo: r.categoria || 'Altro', importo: r.importo, data: tra(0), modo: 'una', note: r.nome });
+          spesaAggiungi({ id: String(Date.now()), tipo: r.categoria || 'Altro', importo: r.importo, data: tra(0), modo: 'una', note: r.nome });
           avanzaRicorrente(r.id);
           chiudiAvvisi();
           avvisa(`${r.nome}: segnata come pagata`);

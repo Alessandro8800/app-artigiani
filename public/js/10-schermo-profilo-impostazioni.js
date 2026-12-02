@@ -444,7 +444,7 @@ const GRUPPI_IMP = [
       listaModificabile(el, TIPI_SPESA, {
         segnaposto: 'Nuovo tipo, es. Furgone',
         maxVoci: 30,
-        rinomina: (v, n) => { spese.forEach(x => { if (x.tipo === v) x.tipo = n; }); const i = SPESE_STELLE.indexOf(v); if (i >= 0) SPESE_STELLE[i] = n; },
+        rinomina: (v, n) => { speseRinominaTipo(v, n); const i = SPESE_STELLE.indexOf(v); if (i >= 0) SPESE_STELLE[i] = n; },
         puoiTogliere: () => TIPI_SPESA.length > 1 || 'Serve almeno un tipo',
         extraBtn: v => {
           const on = SPESE_STELLE.includes(v);
@@ -715,13 +715,13 @@ $('i-ripristina').onchange = async e => {
     const d = JSON.parse(await f.text());
     if (!Array.isArray(d.lavori) || !Array.isArray(d.pagamenti)) throw new Error();
     lavori.splice(0, lavori.length, ...d.lavori);
-    pagamenti.splice(0, pagamenti.length, ...d.pagamenti);
+    pagamentiSostituisci(d.pagamenti);
     Object.keys(extra).forEach(k => delete extra[k]); Object.assign(extra, d.extra || {});
     const im = d.impostazioni;
     if (im) {
       TIPI.splice(0, TIPI.length, ...im.TIPI);
       if (im.TIPI_SPESA) TIPI_SPESA.splice(0, TIPI_SPESA.length, ...im.TIPI_SPESA);
-      if (Array.isArray(d.spese)) spese.splice(0, spese.length, ...d.spese);
+      if (Array.isArray(d.spese)) speseSostituisci(d.spese);
       if (im.COSTI_RAPIDI) COSTI_RAPIDI.splice(0, COSTI_RAPIDI.length, ...im.COSTI_RAPIDI);
       if (im.costoOrario) costoOrario = im.costoOrario;
       if (im.LAVORI_COMUNI) LAVORI_COMUNI.splice(0, LAVORI_COMUNI.length, ...im.LAVORI_COMUNI);

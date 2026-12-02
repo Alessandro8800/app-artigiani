@@ -905,7 +905,7 @@ function salvaModifica() {
   for (const l of lavori) if (l.nome === vecchio) {
     lavoroAggiorna(l, { nome: nuovo, dove: $('f-dove').value.trim(), tipo, cosa: $('f-cosa').value.trim() || l.cosa, durata: durata || l.durata });
   }
-  for (const p of pagamenti) if (p.nome === vecchio) p.nome = nuovo;
+  pagamentiRinominaCliente(vecchio, nuovo);
   delete extra[vecchio];
   extra[nuovo] = { ...e, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore, ripeti, semestrale, mesiSemestrale };
   let ripetuti = 0;
@@ -1630,7 +1630,7 @@ function confermaCarta(card, item, cat) {
       avvisa(`${maiuscola(desc)} ${euro(importo)} nei costi di ${lavoroCliente.nome} (${nomeGiorno(lavoroCliente.data).toLowerCase()})`);
       tutto();
     } else if (importo > 0) {
-      spese.push({ id: Math.max(0, ...spese.map(x => x.id)) + 1, tipo: desc, nota: cliente ? 'per ' + cliente : '', importo, data: tra(0), modo: 'una' });
+      spesaAggiungi({ id: Math.max(0, ...spese.map(x => x.id)) + 1, tipo: desc, nota: cliente ? 'per ' + cliente : '', importo, data: tra(0), modo: 'una' });
       avvisa(`Costo registrato: ${desc} ${euro(importo)}${cliente ? ` (${cliente} non ha lavori: messo nelle spese)` : ''}`);
       tutto();
     }

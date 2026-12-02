@@ -630,22 +630,22 @@ function disegnaSpesa() {
     <p class="errore" id="sp-errore" hidden></p>
     <div class="s-azioni">${spesaAperta ? '<button type="button" class="pericolo" id="sp-togli">Togli</button>' : '<button type="button" class="secondario" id="sp-annulla">Annulla</button>'}<button type="button" class="salva" id="sp-salva">Salva</button></div>`;
   if (!$('spesa-pop').hidden) montaRotelle($('sp-corpo'));
-  const leggi = () => { b.importo = leggiImporto($('sp-importo').value); b.nota = $('sp-nota').value.trim(); b.data = $('sp-data').value || b.data; };
-  $('sp-tipi').querySelectorAll('.chip[data-t]').forEach(x => { x.onclick = () => { leggi(); b.tipo = x.dataset.t; disegnaSpesa(); }; });
+  const leggi = () => { spesaAggiorna(b, { importo: leggiImporto($('sp-importo').value), nota: $('sp-nota').value.trim(), data: $('sp-data').value || b.data }); };
+  $('sp-tipi').querySelectorAll('.chip[data-t]').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { tipo: x.dataset.t }); disegnaSpesa(); }; });
   const ebSp = $('sp-espandi'); if (ebSp) ebSp.onclick = () => { _speseEspanse = !_speseEspanse; disegnaSpesa(); };
-  $('sp-modi').querySelectorAll('.q-giorno').forEach(x => { x.onclick = () => { leggi(); b.modo = x.dataset.m; disegnaSpesa(); }; });
-  $('sp-corpo').querySelectorAll('[data-k=mesi]').forEach(x => { x.onclick = () => { leggi(); b.mesi = Math.min(120, Math.max(2, b.mesi + +x.dataset.d * (b.mesi >= 12 ? 6 : 1))); disegnaSpesa(); }; });
+  $('sp-modi').querySelectorAll('.q-giorno').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { modo: x.dataset.m }); disegnaSpesa(); }; });
+  $('sp-corpo').querySelectorAll('[data-k=mesi]').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { mesi: Math.min(120, Math.max(2, b.mesi + +x.dataset.d * (b.mesi >= 12 ? 6 : 1))) }); disegnaSpesa(); }; });
   $('sp-importo').onchange = () => { leggi(); if (b.modo === 'divisa') disegnaSpesa(); };
   if ($('sp-annulla')) $('sp-annulla').onclick = () => { $('spesa-pop').hidden = true; };
   if ($('sp-togli')) $('sp-togli').onclick = () => {
-    const i = spese.indexOf(spesaAperta), tolta = spese.splice(i, 1)[0];
+    const i = spese.indexOf(spesaAperta), tolta = spesaRimuovi(spesaAperta);
     $('spesa-pop').hidden = true; disegnaConti();
-    avvisa(`Tolta: ${tolta.tipo}`, { etichetta: 'Annulla', fai: () => { spese.splice(i, 0, tolta); disegnaConti(); } });
+    avvisa(`Tolta: ${tolta.tipo}`, { etichetta: 'Annulla', fai: () => { spesaReinserisci(tolta, i); disegnaConti(); } });
   };
   $('sp-salva').onclick = () => {
     leggi();
     if (!b.importo) { $('sp-errore').textContent = 'Scrivi quanto hai speso'; $('sp-errore').hidden = false; return; }
-    if (spesaAperta) Object.assign(spesaAperta, b); else spese.push({ ...b, id: Math.max(0, ...spese.map(x => x.id)) + 1 });
+    if (spesaAperta) spesaAggiorna(spesaAperta, b); else spesaAggiungi({ ...b, id: Math.max(0, ...spese.map(x => x.id)) + 1 });
     $('spesa-pop').hidden = true; disegnaConti(); avvisa('Spesa salvata');
   };
 }

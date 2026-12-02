@@ -74,7 +74,7 @@ function salvaNuovaSpesa() {
   if (_ns.modo === 'attivita') {
     const tipo = TIPI_SPESA.find(t => normalizza(t) === normalizza(testo));
     const altro = TIPI_SPESA.find(t => normalizza(t) === 'altro');
-    spese.push({ id: Math.max(0, ...spese.map(x => x.id)) + 1, tipo: tipo || altro || maiuscola(testo), nota: tipo || !altro ? '' : testo, importo, data: tra(0), modo: 'una' });
+    spesaAggiungi({ id: Math.max(0, ...spese.map(x => x.id)) + 1, tipo: tipo || altro || maiuscola(testo), nota: tipo || !altro ? '' : testo, importo, data: tra(0), modo: 'una' });
     chiudiNuovaSpesa(); tutto();
     avvisa(`Spesa salvata nei Conti: ${maiuscola(testo)} ${euro(importo)}`);
     return;
