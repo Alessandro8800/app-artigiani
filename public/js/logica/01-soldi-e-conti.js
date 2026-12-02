@@ -1,0 +1,94 @@
+// LOGICA — soldi e conti: calcoli puri (quanto deve un cliente, costi, utile, conti del periodo).
+// Non disegna nulla: restituisce numeri e liste. Testati in tests/soldi.test.js.
+
+const arrotonda = n => Math.round(n * 100) / 100;
+
+// Costi di un lavoro: il costo generale più le voci (il personale vale ore × costo all'ora). null = non segnati.
+const importoVoce = v => v.tipo === 'Personale' ? arrotonda((v.ore || 0) * (v.tariffa || 0)) : (v.importo || 0);
+
+function costiDi(l) {
+  const c = l.costi;
+  if (!c || (c.generale == null && !c.voci.length)) return null;
+  return arrotonda((c.generale || 0) + c.voci.reduce((t, v) => t + importoVoce(v), 0));
+}
+
+const utileDi = l => { const c = costiDi(l); return c == null || l.prezzo == null ? null : arrotonda(l.prezzo - c); };
+
+function conto(nome) {
+  const fatti = lavori.filter(l => l.nome === nome && l.fatto && l.prezzo).sort((a, b) => a.data.localeCompare(b.data));
+  const ricevuti = pagamenti.filter(p => p.nome === nome).sort((a, b) => a.data.localeCompare(b.data));
+  // 1. Un pagamento "per un lavoro preciso" copre prima quel lavoro (quello che avanza vale per gli altri).
+  // 2. Gli altri pagamenti, in ordine di data, coprono i lavori dal più vecchio.
+  // Per ogni lavoro pagato si ricorda il giorno del pagamento che l'ha finito di coprire.
+  const manca = {}, pagatoIl = {};
+  fatti.forEach(l => { manca[l.id] = l.prezzo; });
+  const liberi = [];
+  for (const p of ricevuti) {
+    let resto = p.importo;
+    if (p.lavoro != null && manca[p.lavoro] > 0) {
+      const preso = Math.min(resto, manca[p.lavoro]);
+      manca[p.lavoro] = arrotonda(manca[p.lavoro] - preso); resto = arrotonda(resto - preso);
+      if (manca[p.lavoro] <= 0) pagatoIl[p.lavoro] = p.data;
+    }
+    if (resto > 0) liberi.push({ data: p.data, importo: resto });
+  }
+  for (const p of liberi) {
+    let resto = p.importo;
+    for (const l of fatti) {
+      if (resto <= 0) break;
+      if (manca[l.id] <= 0) continue;
+      const preso = Math.min(resto, manca[l.id]);
+      manca[l.id] = arrotonda(manca[l.id] - preso); resto = arrotonda(resto - preso);
+      if (manca[l.id] <= 0) pagatoIl[l.id] = p.data;
+    }
+  }
+  const daPagare = [], saldati = [];
+  for (const l of fatti) {
+    if (manca[l.id] <= 0) saldati.push({ ...l, pagatoIl: pagatoIl[l.id] || l.data });
+    else daPagare.push({ ...l, resta: manca[l.id] });
+  }
+  const dovuto = arrotonda(daPagare.reduce((s, l) => s + l.resta, 0));
+  let giorni = daPagare.length ? Math.round((OGGI - daIso(daPagare[0].data)) / 86400000) : 0;
+  // Chi paga ogni 6 mesi (es. i condomini a giugno e dicembre) è in ritardo solo dopo la scadenza
+  let scadenza = null;
+  if (daPagare.length && prendiExtra(nome).semestrale) {
+    const d = daIso(daPagare[0].data);
+    const mesiPag = (prendiExtra(nome).mesiSemestrale || [6, 12]).slice().sort((a, b) => a - b);
+    const meseData = d.getMonth() + 1; // 1-based
+    const prossimoMese = mesiPag.find(m => m >= meseData) || mesiPag[0];
+    const annoScad = prossimoMese < meseData ? d.getFullYear() + 1 : d.getFullYear();
+    scadenza = new Date(annoScad, prossimoMese, 0); // ultimo giorno del mese (es. 30 giugno, 31 dicembre)
+    giorni = Math.max(0, Math.round((OGGI - scadenza) / 86400000));
+  }
+  return { fatti, ricevuti, daPagare, saldati, dovuto, giorni, scadenza };
+}
+
+// Giorno in cui ogni lavoro fatto è stato pagato tutto (id → data)
+function giorniDiPagamento() {
+  const m = {};
+  clientiConosciuti().forEach(c => conto(c.nome).saldati.forEach(l => { m[l.id] = l.pagatoIl; }));
+  return m;
+}
+
+// ======== CONTI (grafici e totali) ========
+function contiDi(da, a, pagatiIl = giorniDiPagamento()) {
+  const fatti = lavori.filter(l => l.fatto && !l.iniziale && l.data >= da && l.data <= a);
+  const ricavi = arrotonda(fatti.reduce((t, l) => t + (l.prezzo || 0), 0));
+  const conCosti = fatti.filter(l => costiDi(l) != null);
+  const costi = arrotonda(conCosti.reduce((t, l) => t + costiDi(l), 0));
+  const speseAtt = speseNel(da, a);
+  const ore = fatti.reduce((t, l) => t + (l.oreVere != null ? l.oreVere : (l.durata || 2)), 0);   // le ore vere, se segnate
+  const incassato = arrotonda(pagamenti.filter(p => p.data >= da && p.data <= a).reduce((t, p) => t + p.importo, 0));
+  // Utile dei lavori diviso per tipo di cliente (per le barre)
+  const perGruppo = gruppiTipo().map(g => arrotonda(fatti.filter(l => g.tipi.includes(l.tipo || TIPI[0])).reduce((t, l) => t + (l.prezzo || 0) - (costiDi(l) || 0), 0)));
+  // Tempo medio di pagamento: dal giorno del lavoro al giorno in cui è stato pagato tutto
+  const attese = fatti.filter(l => pagatiIl[l.id]).map(l => Math.max(0, Math.round((daIso(pagatiIl[l.id]) - daIso(l.data)) / 86400000)));
+  const mediaPagamento = attese.length ? Math.round(attese.reduce((t, g) => t + g, 0) / attese.length) : null;
+  // Lavori senza costi segnati: stimo i costi con la media degli altri (costi ÷ prezzo), così l'utile non è gonfiato
+  const senza = fatti.filter(l => costiDi(l) == null && l.prezzo);
+  const stima = Math.round(senza.reduce((t, l) => t + l.prezzo * quotaCosti(), 0));   // stima: in euro interi
+  const costiTot = arrotonda(costi + stima);
+  const utileLavori = arrotonda(ricavi - costiTot);
+  return { stima, quota: quotaCosti(), fatti, ricavi, costi: costiTot, costiSegnati: costi, utileLavori, speseAtt, utile: arrotonda(utileLavori - speseAtt), conCosti: conCosti.length, ore, incassato, perGruppo, mediaPagamento, pagatiQuanti: attese.length };
+}
+

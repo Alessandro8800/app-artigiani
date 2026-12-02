@@ -281,12 +281,6 @@ function periodo(tipo, spost) {
   const fine = tipo === 'mese' ? new Date(d.getFullYear(), d.getMonth() + 1, 0) : new Date(d.getFullYear(), 11, 31);
   return { da: iso(d), a: iso(fine), nome: tipo === 'mese' ? maiuscola(fmtMeseAnno.format(d)) : String(d.getFullYear()), inizio: d };
 }
-// Giorno in cui ogni lavoro fatto è stato pagato tutto (id → data)
-function giorniDiPagamento() {
-  const m = {};
-  clientiConosciuti().forEach(c => conto(c.nome).saldati.forEach(l => { m[l.id] = l.pagatoIl; }));
-  return m;
-}
 // Quanto costano in media i lavori, rispetto al prezzo (dai lavori con i costi segnati)
 let quotaCache = null;
 function quotaCosti() {
@@ -313,28 +307,6 @@ let _prevBozzaCondPag = null;   // null = disabilitato, stringa = attivo
 let _prevBozzaInizio = null;    // null = disabilitato, stringa = attivo
 let _prevBozzaStatoOrig = 'bozza';  // stato del preventivo prima di modificarlo
 let _prevBozzaSnapOrig = null;      // snapshot JSON per rilevare se qualcosa è cambiato
-// ======== CONTI (grafici e totali) ========
-function contiDi(da, a, pagatiIl = giorniDiPagamento()) {
-  const fatti = lavori.filter(l => l.fatto && !l.iniziale && l.data >= da && l.data <= a);
-  const ricavi = arrotonda(fatti.reduce((t, l) => t + (l.prezzo || 0), 0));
-  const conCosti = fatti.filter(l => costiDi(l) != null);
-  const costi = arrotonda(conCosti.reduce((t, l) => t + costiDi(l), 0));
-  const speseAtt = speseNel(da, a);
-  const ore = fatti.reduce((t, l) => t + (l.oreVere != null ? l.oreVere : (l.durata || 2)), 0);   // le ore vere, se segnate
-  const incassato = arrotonda(pagamenti.filter(p => p.data >= da && p.data <= a).reduce((t, p) => t + p.importo, 0));
-  // Utile dei lavori diviso per tipo di cliente (per le barre)
-  const perGruppo = gruppiTipo().map(g => arrotonda(fatti.filter(l => g.tipi.includes(l.tipo || TIPI[0])).reduce((t, l) => t + (l.prezzo || 0) - (costiDi(l) || 0), 0)));
-  // Tempo medio di pagamento: dal giorno del lavoro al giorno in cui è stato pagato tutto
-  const attese = fatti.filter(l => pagatiIl[l.id]).map(l => Math.max(0, Math.round((daIso(pagatiIl[l.id]) - daIso(l.data)) / 86400000)));
-  const mediaPagamento = attese.length ? Math.round(attese.reduce((t, g) => t + g, 0) / attese.length) : null;
-  // Lavori senza costi segnati: stimo i costi con la media degli altri (costi ÷ prezzo), così l'utile non è gonfiato
-  const senza = fatti.filter(l => costiDi(l) == null && l.prezzo);
-  const stima = Math.round(senza.reduce((t, l) => t + l.prezzo * quotaCosti(), 0));   // stima: in euro interi
-  const costiTot = arrotonda(costi + stima);
-  const utileLavori = arrotonda(ricavi - costiTot);
-  return { stima, quota: quotaCosti(), fatti, ricavi, costi: costiTot, costiSegnati: costi, utileLavori, speseAtt, utile: arrotonda(utileLavori - speseAtt), conCosti: conCosti.length, ore, incassato, perGruppo, mediaPagamento, pagatiQuanti: attese.length };
-}
-
 function htmlAnalyticsLavori() {
   const ultimoAnno = tra(-365);
   const fatti = lavori.filter(l => l.fatto && !l.iniziale && !l.memo);

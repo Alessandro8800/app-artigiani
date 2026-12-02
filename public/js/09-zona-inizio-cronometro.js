@@ -398,10 +398,6 @@ function disegnaAvvisiHome() {
   };
 }
 
-// ======== Rimasti indietro: lavori di giorni passati non segnati "Fatto" ========
-function rimastiIndietro() {
-  return lavori.filter(l => !l.fatto && !l.iniziale && giorniDel(l).slice(-1)[0][0] < tra(0)).sort((a, b) => a.data.localeCompare(b.data));
-}
 function spostaLavoro(l, nuovaData) {
   const d = Math.round((daIso(nuovaData) - daIso(l.data)) / 86400000);
   l.data = nuovaData;

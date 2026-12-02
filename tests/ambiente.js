@@ -30,9 +30,10 @@ const documentoFinto = {
   documentElement: elementoFinto(),
   lastModified: '',
 };
-const cartella = path.join(process.cwd(), 'public', 'js');
-const file = fs.readdirSync(cartella).filter(f => f.endsWith('.js')).sort();
-const codice = file.map(f => fs.readFileSync(path.join(cartella, f), 'utf8')).join('\n');
+// L'ordine di caricamento è quello di index.html (le righe <script src=...> in ordine)
+const indice = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+const file = [...indice.matchAll(/<script src="\.\/(js\/[^"]+)"><\/script>/g)].map(m => m[1]);
+const codice = file.map(f => fs.readFileSync(path.join(process.cwd(), 'public', f), 'utf8')).join('\n');
 
 let ctx;
 export const run = (expr) => vm.runInContext(expr, ctx);

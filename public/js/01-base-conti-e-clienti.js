@@ -73,65 +73,6 @@ function togliRipetuti(nome) {
 // coprono i lavori fatti partendo dal più vecchio.
 const pagamenti = [];
 
-const arrotonda = n => Math.round(n * 100) / 100;
-// Trova un lavoro dal suo id (non dalla posizione nella lista: dopo una cancellazione le due cose non coincidono)
-function lavoroDaId(id) { return lavori.find(l => String(l.id) === String(id)) || null; }
-// Costi di un lavoro: il costo generale più le voci (il personale vale ore × costo all'ora). null = non segnati.
-const importoVoce = v => v.tipo === 'Personale' ? arrotonda((v.ore || 0) * (v.tariffa || 0)) : (v.importo || 0);
-function costiDi(l) {
-  const c = l.costi;
-  if (!c || (c.generale == null && !c.voci.length)) return null;
-  return arrotonda((c.generale || 0) + c.voci.reduce((t, v) => t + importoVoce(v), 0));
-}
-const utileDi = l => { const c = costiDi(l); return c == null || l.prezzo == null ? null : arrotonda(l.prezzo - c); };
-function conto(nome) {
-  const fatti = lavori.filter(l => l.nome === nome && l.fatto && l.prezzo).sort((a, b) => a.data.localeCompare(b.data));
-  const ricevuti = pagamenti.filter(p => p.nome === nome).sort((a, b) => a.data.localeCompare(b.data));
-  // 1. Un pagamento "per un lavoro preciso" copre prima quel lavoro (quello che avanza vale per gli altri).
-  // 2. Gli altri pagamenti, in ordine di data, coprono i lavori dal più vecchio.
-  // Per ogni lavoro pagato si ricorda il giorno del pagamento che l'ha finito di coprire.
-  const manca = {}, pagatoIl = {};
-  fatti.forEach(l => { manca[l.id] = l.prezzo; });
-  const liberi = [];
-  for (const p of ricevuti) {
-    let resto = p.importo;
-    if (p.lavoro != null && manca[p.lavoro] > 0) {
-      const preso = Math.min(resto, manca[p.lavoro]);
-      manca[p.lavoro] = arrotonda(manca[p.lavoro] - preso); resto = arrotonda(resto - preso);
-      if (manca[p.lavoro] <= 0) pagatoIl[p.lavoro] = p.data;
-    }
-    if (resto > 0) liberi.push({ data: p.data, importo: resto });
-  }
-  for (const p of liberi) {
-    let resto = p.importo;
-    for (const l of fatti) {
-      if (resto <= 0) break;
-      if (manca[l.id] <= 0) continue;
-      const preso = Math.min(resto, manca[l.id]);
-      manca[l.id] = arrotonda(manca[l.id] - preso); resto = arrotonda(resto - preso);
-      if (manca[l.id] <= 0) pagatoIl[l.id] = p.data;
-    }
-  }
-  const daPagare = [], saldati = [];
-  for (const l of fatti) {
-    if (manca[l.id] <= 0) saldati.push({ ...l, pagatoIl: pagatoIl[l.id] || l.data });
-    else daPagare.push({ ...l, resta: manca[l.id] });
-  }
-  const dovuto = arrotonda(daPagare.reduce((s, l) => s + l.resta, 0));
-  let giorni = daPagare.length ? Math.round((OGGI - daIso(daPagare[0].data)) / 86400000) : 0;
-  // Chi paga ogni 6 mesi (es. i condomini a giugno e dicembre) è in ritardo solo dopo la scadenza
-  let scadenza = null;
-  if (daPagare.length && prendiExtra(nome).semestrale) {
-    const d = daIso(daPagare[0].data);
-    const mesiPag = (prendiExtra(nome).mesiSemestrale || [6, 12]).slice().sort((a, b) => a - b);
-    const meseData = d.getMonth() + 1; // 1-based
-    const prossimoMese = mesiPag.find(m => m >= meseData) || mesiPag[0];
-    const annoScad = prossimoMese < meseData ? d.getFullYear() + 1 : d.getFullYear();
-    scadenza = new Date(annoScad, prossimoMese, 0); // ultimo giorno del mese (es. 30 giugno, 31 dicembre)
-    giorni = Math.max(0, Math.round((OGGI - scadenza) / 86400000));
-  }
-  return { fatti, ricevuti, daPagare, saldati, dovuto, giorni, scadenza };
-}
 // Etichetta del ritardo: "da 12 giorni" (arancione/rosso dopo le soglie), oppure "paga a dicembre"
 function etichettaRitardo(k) {
   if (k.scadenza && k.giorni === 0) return { testo: `paga a ${k.scadenza.getMonth() === 5 ? 'giugno' : 'dicembre'}`, classe: '' };
