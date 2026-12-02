@@ -3027,7 +3027,7 @@ function riempiRotella(g) {
     strip.querySelectorAll('.rot-g').forEach(el => {
       const dist = Math.abs(el.offsetLeft + el.offsetWidth / 2 - center);
       const t = Math.min(dist / (strip.clientWidth * 0.45), 1);
-      el.style.transform = `scale(${1 - t * 0.28})`;
+      el.style.transform = `scale(${1.18 - t * 0.5})`;
       el.style.opacity = 1 - t * 0.55;
     });
   }
@@ -3072,7 +3072,8 @@ function riempiRotella(g) {
     const p = pad();
     const pads = strip.querySelectorAll('div[style*="width"]');
     pads.forEach(el => { el.style.width = p + 'px'; });
-    _rotScrolla(scelto || tra(0), false);
+    scelto = tra(0);
+    _rotScrolla(scelto, false);
     _rotScala();
     _rotAggiorna();
   });
