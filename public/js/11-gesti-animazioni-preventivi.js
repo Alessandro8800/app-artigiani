@@ -1001,9 +1001,9 @@ function disegnaPreventivi() {
 }
 
 (async () => {
-  await dbInizia();
+  await ARCHIVIO.apri();
   await dbCarica();
-  _dbPronto = true;
+  ARCHIVIO.segnaPronto();
   tutto();
   // Auto-resize textarea barra preventivi
   const barTxt = $('prev-bar-txt');

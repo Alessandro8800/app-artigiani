@@ -1,27 +1,15 @@
 // Parte 05 di 11: salvataggio e note rapide
-// Qui dentro: Salvataggio dei dati sul telefono (Dexie / IndexedDB) e note rapide.
+// Qui dentro: salvataggio e caricamento dei dati (il database sta in dati/00-archivio.js) e note rapide.
 
-// ===== PERSISTENZA LOCALE (Dexie/IndexedDB) =====
-let _dbPronto = false;
-let _dexie = null;
+// ===== SALVATAGGIO E CARICAMENTO (il database è in dati/00-archivio.js) =====
 let inizioChiuso = false; // l'utente ha chiuso con la X il banner "Inizia da qui" (resta in Impostazioni → Per iniziare)
 // Cronometro del lavoro in corso (uno alla volta): { lavoroId, nome, cosa, inizio, pause:[{da,a}], ultimoAccesso, chiedi }
 let cronometro = null;
 
-async function dbInizia() {
-  if (_dexie) return;
-  try {
-    _dexie = new Dexie('artigiani-app');
-    _dexie.version(1).stores({ stato: 'chiave' });
-    await _dexie.open();
-    if (navigator.storage?.persist) navigator.storage.persist();
-  } catch (e) { console.warn('DB non disponibile:', e); }
-}
-
 async function dbCarica() {
-  if (!_dexie) return;
+  if (!ARCHIVIO.aperto()) return;
   try {
-    const r = await _dexie.stato.bulkGet(['lavori','pagamenti','extra','noteRapide','_nrId','prevDati','inizioChiuso','inbox','storico','spese','daSistemare','zona','cronometro','lavoriStelle','speseStelle','speseRicorrenti','datiAttivita','preventivi','prevContatore','sollecito', 'impostazioniLavoro']);
+    const r = await ARCHIVIO.leggi(['lavori','pagamenti','extra','noteRapide','_nrId','prevDati','inizioChiuso','inbox','storico','spese','daSistemare','zona','cronometro','lavoriStelle','speseStelle','speseRicorrenti','datiAttivita','preventivi','prevContatore','sollecito', 'impostazioniLavoro']);
     if (r[12] && r[12].valore) cronometro = JSON.parse(r[12].valore);
     if (r[6]) inizioChiuso = !!r[6].valore;
     if (r[11] && r[11].valore) { const z = JSON.parse(r[11].valore); zonaMeteo = { nome: z.nome, lat: +z.lat, lon: +z.lon, dettaglio: z.dettaglio || '' }; zonaScelta = true; }
@@ -68,8 +56,7 @@ async function dbCarica() {
 // "Ricomincia da zero": cancella il database del telefono, la memoria dell'app (cache e service worker)
 // e i dati del browser, poi ricarica. Resta solo la chiave dell'assistente vocale.
 async function ricominciaDaZero() {
-  _dbPronto = false; // da qui niente più salvataggi
-  try { if (_dexie) { _dexie.close(); await Dexie.delete('artigiani-app'); } } catch (e) { console.warn('DB cancella:', e); }
+  try { await ARCHIVIO.cancellaTutto(); } catch (e) { console.warn('DB cancella:', e); } // da qui niente più salvataggi
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
   try {
@@ -82,15 +69,11 @@ async function ricominciaDaZero() {
 
 // SALVATAGGIO DIVISO PER ARGOMENTO. Ogni funzione salva solo il suo gruppo di dati.
 // dbSalva() le chiama tutte, come faceva prima. Le chiavi nel database non cambiano.
-function _dbPuoSalvare() { return !!_dexie && _dbPronto; }
-function _scriviNelDb(righe) {
-  try { _dexie.stato.bulkPut(righe); } catch (e) { console.warn('DB salva:', e); }
-}
 
 // Lavori: lavori, dati dei clienti (extra), lavori stellati, cose da sistemare, cronometro
 function dbSalvaLavori() {
-  if (!_dbPuoSalvare()) return;
-  _scriviNelDb([
+  if (!ARCHIVIO.pronto()) return;
+  ARCHIVIO.scrivi([
     { chiave: 'lavori',       valore: JSON.stringify(lavori) },
     { chiave: 'extra',        valore: JSON.stringify(extra) },
     { chiave: 'lavoriStelle', valore: JSON.stringify(LAVORI_STELLE) },
@@ -101,8 +84,8 @@ function dbSalvaLavori() {
 
 // Soldi: pagamenti, spese, spese stellate, spese ricorrenti
 function dbSalvaSoldi() {
-  if (!_dbPuoSalvare()) return;
-  _scriviNelDb([
+  if (!ARCHIVIO.pronto()) return;
+  ARCHIVIO.scrivi([
     { chiave: 'pagamenti',       valore: JSON.stringify(pagamenti) },
     { chiave: 'spese',           valore: JSON.stringify(spese) },
     { chiave: 'speseStelle',     valore: JSON.stringify(SPESE_STELLE) },
@@ -112,8 +95,8 @@ function dbSalvaSoldi() {
 
 // Note rapide
 function dbSalvaNote() {
-  if (!_dbPuoSalvare()) return;
-  _scriviNelDb([
+  if (!ARCHIVIO.pronto()) return;
+  ARCHIVIO.scrivi([
     { chiave: 'noteRapide', valore: JSON.stringify(noteRapide) },
     { chiave: '_nrId',      valore: _nrId },
   ]);
@@ -121,8 +104,8 @@ function dbSalvaNote() {
 
 // Inbox da confermare e storico
 function dbSalvaInbox() {
-  if (!_dbPuoSalvare()) return;
-  _scriviNelDb([
+  if (!ARCHIVIO.pronto()) return;
+  ARCHIVIO.scrivi([
     { chiave: 'inbox',  valore: JSON.stringify(Object.fromEntries(Object.entries(INBOX_ESEMPI).map(([k, c]) => [k, c.voci]))) },
     { chiave: 'storico', valore: JSON.stringify(STORICO_ESEMPI) },
   ]);
@@ -130,8 +113,8 @@ function dbSalvaInbox() {
 
 // Preventivi e dati del preventivo
 function dbSalvaPreventivi() {
-  if (!_dbPuoSalvare()) return;
-  _scriviNelDb([
+  if (!ARCHIVIO.pronto()) return;
+  ARCHIVIO.scrivi([
     { chiave: 'preventivi',    valore: JSON.stringify(preventivi) },
     { chiave: 'prevContatore', valore: _prevContatore },
     { chiave: 'prevDati',      valore: prevDati },
@@ -140,8 +123,8 @@ function dbSalvaPreventivi() {
 
 // Impostazioni: dati dell'attività, zona meteo, messaggi di sollecito, durate e costi, banner iniziale
 function dbSalvaImpostazioni() {
-  if (!_dbPuoSalvare()) return;
-  _scriviNelDb([
+  if (!ARCHIVIO.pronto()) return;
+  ARCHIVIO.scrivi([
     { chiave: 'inizioChiuso',      valore: inizioChiuso },
     { chiave: 'zona',              valore: zonaScelta ? JSON.stringify(zonaMeteo) : '' },
     { chiave: 'datiAttivita',      valore: JSON.stringify(datiAttivita) },
