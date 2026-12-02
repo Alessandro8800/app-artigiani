@@ -312,6 +312,12 @@ function riempiRotella(g) {
   }
 
   function _rotAggiorna() {
+    // Il mese e l'anno in alto seguono il giorno al centro, mentre si scorre
+    if (templateCalendario === 'rotella') {
+      const dm = daIso(scelto);
+      document.getElementById('c-mese').textContent = maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(dm));
+      document.getElementById('c-anno').textContent = dm.getFullYear();
+    }
     strip.querySelectorAll('.rot-g').forEach(b => b.classList.toggle('scelto', b.dataset.s === scelto));
     const lavs = (mp[scelto]?.lavori || []);
     const dt = daIso(scelto);
