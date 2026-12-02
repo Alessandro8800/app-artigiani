@@ -3070,22 +3070,27 @@ function cartaLavoro(l, parte = 1, di = 1) {
   </article>`;
 }
 
-// Calendario: in cima il prossimo giorno con lavori, con tutti i suoi lavori
+// Calendario: in cima un giorno alla volta (di partenza il prossimo con lavori); si scorre a destra e sinistra
+let agendaGiornoScelto = null, agendaGiornoVisto = null;
 function disegnaAgenda() {
   const mappa = mappaGiorni();
   const oggi = tra(0);
-  let giorno = null;
-  for (const s of Object.keys(mappa).sort()) {
-    if (s < oggi) continue;
-    const att = mappa[s].lavori.filter(v => !v.l.fatto && !v.l.memo).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora));
-    if (att.length) { giorno = { s, att }; break; }
-  }
+  const prossimo = Object.keys(mappa).sort().find(x => x >= oggi && mappa[x].lavori.some(v => !v.l.fatto && !v.l.memo)) || oggi;
+  const s = agendaGiornoScelto || prossimo;
+  agendaGiornoVisto = s;
+  const att = ((mappa[s] || { lavori: [] }).lavori).filter(v => !v.l.fatto && !v.l.memo).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora));
   document.getElementById('agenda').innerHTML = `<article class="pan-card">
-      <div class="pan-titolo">${giorno ? 'Prossimo lavoro · ' + sicuro(nomeGiorno(giorno.s)) : 'Prossimo lavoro'}</div>
-      ${giorno ? `<div class="lista">${giorno.att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : '<p class="pan-vuoto">Nessun lavoro in programma.</p>'}
+      <div class="pan-titolo">${sicuro(nomeGiorno(s))}</div>
+      ${att.length ? `<div class="lista">${att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : '<p class="pan-vuoto">Nessun lavoro in questo giorno.</p>'}
     </article>`;
   document.querySelectorAll('.lavoro .spunta').forEach(b => { b.onclick = () => segnaFatto(b.closest('.lavoro')); });
   document.querySelectorAll('.lavoro .testo').forEach(b => { b.onclick = () => apriLavoro(+b.closest('.lavoro').dataset.id); });
+}
+function spostaAgendaGiorno(giorni) {
+  const d = daIso(agendaGiornoVisto);
+  d.setDate(d.getDate() + giorni);
+  agendaGiornoScelto = iso(d);
+  disegnaAgenda();
 }
 
 function segnaFatto(carta, prezzoChiesto) {
@@ -9095,6 +9100,18 @@ document.addEventListener('touchend', () => {
 })();
 
 // 4. Tenere premuto un lavoro (mezzo secondo): menu rapido con Fatto, Sposta, Chiama, Mappa
+(() => {
+  let sx = null, sy = null;
+  const agenda = $('agenda');
+  agenda.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  agenda.addEventListener('touchend', e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    sx = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    spostaAgendaGiorno(dx < 0 ? 1 : -1);
+  });
+})();
 (() => {
   const agenda = $('agenda');
   let premi = null, ingoiaClick = false;
