@@ -127,7 +127,7 @@ function disegnaClienti() {
 
   const sollecitare = d.filter(c => c.rit.classe), inRegola = d.filter(c => !c.rit.classe);
   $('c-elenco').innerHTML =
-    (sollecitare.length ? `<div class="c-titolo"><h2>Da sollecitare</h2><div class="c-filtro-wrap"><button class="c-filtro-btn" onclick="toggleFiltroMenu()">${FILTRO_LABEL[cFiltro]}</button><div class="c-filtro-menu" id="c-filtro-menu" hidden>${Object.entries(FILTRO_LABEL).map(([k,v])=>`<button class="${k===cFiltro?'attivo':''}" onclick="scegliFiltroCli('${k}')">${v}</button>`).join('')}</div></div><span>${sollecitare.length}</span></div>
+    (sollecitare.length ? `<div class="c-titolo"><h2>Da sollecitare</h2></div>
       ${perTipo(sollecitare, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
     + (inRegola.length ? `<div class="c-titolo"><h2>In regola</h2><span>${inRegola.length}</span></div>
       ${perTipo(inRegola, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
