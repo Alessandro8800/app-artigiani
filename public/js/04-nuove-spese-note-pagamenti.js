@@ -39,9 +39,14 @@ function disegnaNuovaSpesa() {
   $('ns-cliente-wrap').hidden = !cli;
   $('ns-testo').placeholder = cli ? 'Es. 5 sacchi di terriccio' : 'Es. Cambio olio del furgone';
   const princ = costiPrincipali(), altri = COSTI_RAPIDI.filter(t => !princ.includes(t));
-  const scelte = cli ? [...princ, ...(_nsEspanso ? altri : []), LAVORATORE] : TIPI_SPESA;
+  const spesePrinc = TIPI_SPESA.filter(t => SPESE_STELLE.includes(t));
+  const speseAltri = TIPI_SPESA.filter(t => !SPESE_STELLE.includes(t));
+  const scelte = cli
+    ? [...princ, ...(_nsEspanso ? altri : []), LAVORATORE]
+    : (spesePrinc.length ? [...spesePrinc, ...(_nsEspanso ? speseAltri : [])] : TIPI_SPESA);
+  const mostraEspandiSpese = !cli && spesePrinc.length && speseAltri.length && !_nsEspanso;
   $('ns-chips').innerHTML = scelte.map(t => `<button type="button" class="chip${t === _ns.chip ? ' attivo' : ''}" data-t="${sicuro(t)}">${sicuro(t)}</button>`).join('')
-    + (cli && altri.length && !_nsEspanso ? '<button type="button" class="chip-espandi" id="ns-espandi">···</button>' : '');
+    + ((cli && altri.length && !_nsEspanso) || mostraEspandiSpese ? '<button type="button" class="chip-espandi" id="ns-espandi">···</button>' : '');
   const espandi = $('ns-espandi');
   if (espandi) espandi.onclick = () => { _nsEspanso = true; disegnaNuovaSpesa(); };
   $('ns-chips').querySelectorAll('.chip').forEach(b => { b.onclick = () => {

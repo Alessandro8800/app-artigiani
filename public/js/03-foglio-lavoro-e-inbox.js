@@ -23,6 +23,7 @@ function apriFoglio(giorno, perCliente) {
   quando = g || giorniMigliori()[0];
   dateScelte = []; allineaDate();
   for (const id of ['f-nome', 'f-dove', 'f-tel', 'f-note', 'f-cosa', 'f-prezzo']) $(id).value = '';
+  $('f-dove').value = 'Via ';
   $('f-tel-wrap').querySelectorAll('.tel-riga:not(:first-of-type)').forEach(r => r.remove());
   aggiornaPlusTel();
   $('f-avanzate').open = false;
@@ -859,7 +860,7 @@ function salva() {
   if (salvaBt) { salvaBt.disabled = true; salvaBt.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Salvato'; }
   const nuovo = {
     id: nuovoIdLavoro(), nome, data: quando, fatto: false, prezzo,
-    dove: (clienteScelto && clienteScelto.dove) || $('f-dove').value.trim(),
+    dove: (clienteScelto && clienteScelto.dove) || ($('f-dove').value.trim() === 'Via' ? '' : $('f-dove').value.trim()),
     tipo: clienteScelto ? clienteScelto.tipo : tipo,
     durata,
     ora,

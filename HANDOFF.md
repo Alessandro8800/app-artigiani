@@ -68,17 +68,45 @@ Quattro icone grigie. Si accendono (colore + numero) solo quando c'è qualcosa.
 - Un mese = `giorniMese()` giorni di lavoro, default 24, impostabile con ⚙ accanto a "mesi". Salvato in `datiAttivita.giorniMese`.
 - Liste di personalizza con massimo 30 voci: Tipi di cliente, Lavori comuni, Tipi di spesa.
 
-## Cose aperte
+## Da fare
 
-- **Costi dentro un lavoro:** da spostare nel livello dati (passo B, pezzo rimasto).
-- **calcolaAvvisi:** da dividere in calcolo e disegno (passo B, pezzo rimasto).
-- **Rotella:** il titolo del mese sopra non cambia mentre si gira. Non va oltre l'anno.
-- **Scadenze pagamento:** non considera i clienti semestrali (come l'avviso).
-- **Form spesa manuale:** mancano le stelle sui costi rapidi nel form "Nuova spesa" non cliente.
-- **Da rifinire:** dimensioni di Conti, Preventivi e della barra in basso.
-- **Chiave AI nel telefono:** da spostare sul server con Supabase (passo E). Per ora accettato.
-- **Verifica sul telefono:** da fare, vedi `TEST-TELEFONO.md`.
-- **Errori noti:** elenco in `BUGS.md` (vecchio controllo, da rifare sul codice attuale).
+### Funzionalità
+
+- **Note per lavoro singolo:** aggiungere campo `note` nella scheda modifica lavoro (`disegnaLavoro` in `08-lavori-e-conti.js`). Il campo esiste già nella struttura dati (`l.note`, visibile nel report), manca solo l'input. Usare `lavoroAggiorna(l, { note: ... })`.
+- **Tipo lavoro nella modifica:** aggiungere selezione chip TIPI nella scheda modifica lavoro — oggi non è modificabile dopo la creazione.
+- **Campo indirizzo — prefisso "Via" precompilato:** nel foglio nuovo lavoro, il campo indirizzo dovrebbe avere già scritto "Via" (testo, non placeholder) e il placeholder grigio col nome es. "Verdi". Risparmia il prefisso che quasi sempre è "Via".
+- **Rotella — titolo mese:** il titolo del mese sopra la rotella non cambia mentre si scorre. Da aggiornare in tempo reale come il resto.
+- **Scadenze pagamento — clienti semestrali:** il calcolo delle scadenze non considera i clienti semestrali (lo stesso limite c'è nell'avviso).
+- **Form "Nuova spesa" non-cliente:** mancano le stelle sui costi rapidi nel form spesa non legata a un cliente.
+- **Pressione lunga su lavoro in scheda cliente → menu rapido:** non prioritario, lasciare per ora.
+
+### Da rifinire
+
+- **Dimensioni:** Conti, Preventivi e barra in basso ancora da rimpicciolire/riequilibrare (si risolve nel nuovo look).
+- **Nuovo look:** scaletta in `design/NUOVO-LOOK.md`. Ramo `nuovo-look` già iniziato ma non pubblicato.
+
+### Lavoro tecnico
+
+- **Costi dentro un lavoro:** da spostare nel livello dati (ancora nel livello UI).
+- **`calcolaAvvisi`:** da dividere in calcolo e disegno.
+- **Chiave AI:** da spostare sul server con Supabase. Per ora accettata sul telefono.
+
+### Bug residuo
+
+- **BUG-21:** timeout "cancella tutto" in Impostazioni fa un ridisegno spurio dopo 4 secondi se si chiude la riga prima che scada. Impatto bassissimo, accettato.
+
+### Idee per più avanti (non costruire ora)
+
+- **Colore per tipo di cliente:** bordo sinistro della carta del lavoro colorato per tipo (privati, condomini, fabbriche…).
+- **Dettatura senza parole chiave:** riconosce dati dalla forma (numero con "euro" = prezzo, "via/piazza/corso" = indirizzo, nome cliente già salvato = nome). Utile intanto: schema parole chiave mostrato quando si apre il microfono.
+- **Scelta tipo cliente:** forse più piccola; fare una ricerca su come la fanno le app migliori.
+- **Abbonamento a pagamento:** mensile o annuale, dopo prova gratuita. Da pensare: cosa resta gratis, durata prova, pagamento con Google Play, cancellazione dall'app, informativa privacy.
+- **Iscrizione** con Google o email al primo avvio (quando ci sarà il server).
+
+### Da decidere
+
+- **Altre impostazioni — prezzo fisso:** si scrive da solo. Da decidere se aggiungerlo.
+- **Colore per tipo e colore per cliente:** tenerli entrambi o scegliere uno solo?
 
 ## Come provare nel browser
 

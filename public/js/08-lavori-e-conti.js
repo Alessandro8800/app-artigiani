@@ -117,6 +117,15 @@ function disegnaLavoro() {
       </div>
     </details>
 
+    <details class="l-tendina">
+      <summary>Tipo lavoro</summary>
+      <div class="tendina-corpo">
+        <div class="chips piccoli" id="l-tipo">
+          ${TIPI.map(t => `<button type="button" class="chip${(l.tipo || TIPI[0]) === t ? ' attivo' : ''}" data-t="${sicuro(t)}">${sicuro(t)}</button>`).join('')}
+        </div>
+      </div>
+    </details>
+
     <details class="l-tendina" id="l-costi">
       <summary>Costi</summary>
       <div class="tendina-corpo">
@@ -128,6 +137,13 @@ function disegnaLavoro() {
         </div>
         ${voci.length ? `<div class="costi-voci">${voci.map(riga).join('')}</div>` : ''}
         ${costi != null ? `<div class="l-totale-voci"><span>Totale costi</span><b>${euro(costi)}</b></div>` : ''}
+      </div>
+    </details>
+
+    <details class="l-tendina">
+      <summary>Note${l.note ? ' ·' : ''}</summary>
+      <div class="tendina-corpo">
+        <label class="campo"><textarea id="l-note" rows="3" autocapitalize="sentences" placeholder="Es. codice cancello 1234, c'è il cane">${sicuro(l.note || '')}</textarea></label>
       </div>
     </details>`;
   $('l-corpo').querySelectorAll('details.l-tendina').forEach(d => {
@@ -199,6 +215,8 @@ function disegnaLavoro() {
   $('l-ora').querySelectorAll('button').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { ora: b.dataset.o }); disegnaLavoro(); }; });
   $('l-ora-precisa').onchange = e => { lavoroAggiorna(l, { ora: e.target.value }); disegnaLavoro(); };
   $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); avvisa(l.fatto ? 'Segnato come fatto' : 'Rimesso da fare'); };
+  $('l-corpo').querySelectorAll('#l-tipo .chip').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { tipo: b.dataset.t }); disegnaLavoro(); }; });
+  if ($('l-note')) $('l-note').onchange = e => { lavoroAggiorna(l, { note: e.target.value.trim() }); };
 }
 $('l-chiudi').onclick = chiudiLavoro;
 
