@@ -383,7 +383,7 @@ function eliminaCliente() {
   const pagSalvati  = pagamenti.filter(p => p.nome === nome);
   const extraSalvato = extra[nome] ? { ...extra[nome] } : null;
 
-  lavori.splice(0, Infinity, ...lavori.filter(l => l.nome !== nome));
+  lavoriRimuoviDi(nome);
   pagamenti.splice(0, Infinity, ...pagamenti.filter(p => p.nome !== nome));
   delete extra[nome];
 
@@ -391,7 +391,7 @@ function eliminaCliente() {
   avvisa(`${nome} eliminato${nLav ? ` (${nLav === 1 ? '1 lavoro' : nLav + ' lavori'})` : ''}`, {
     etichetta: 'Annulla',
     fai: () => {
-      lavori.push(...jobsSalvati);
+      lavoriRipristina(jobsSalvati);
       pagamenti.push(...pagSalvati);
       if (extraSalvato) extra[nome] = extraSalvato;
       tutto();

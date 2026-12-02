@@ -82,3 +82,11 @@ describe('modifiche e cancellazioni senza cambiare gli id', () => {
     expect(idRimasti()).toEqual([1, 2, 3]);
   });
 });
+
+describe('eliminare un cliente', () => {
+  it('toglie solo i lavori di quel cliente e lascia gli id degli altri', () => {
+    imposta([lav({ id: 1, nome: 'A' }), lav({ id: 2, nome: 'B' }), lav({ id: 3, nome: 'A' }), lav({ id: 4, nome: 'C' })]);
+    run(`schedaNome = 'A'; eliminaCliente()`);
+    expect(idRimasti()).toEqual([2, 4]);
+  });
+});
