@@ -214,7 +214,7 @@ function testoSollecito(c, k) {
   return tpl.replace('{nome}', c.nome).replace('{importo}', euro(k.dovuto)).replace('{lavoro}', lav).replace('{firma}', firma).trim();
 }
 function tastiSollecito(c, k) {
-  const cifre = (c.tel || '').replace(/\D/g, '');
+  const cifre = String(c.tel || '').replace(/\D/g, '');
   const wa = `https://wa.me/${cifre ? '39' + cifre : ''}?text=${encodeURIComponent(testoSollecito(c, k))}`;
   return `<a class="sol-msg" href="${wa}" target="_blank" rel="noopener">Messaggio</a>${cifre ? `<a class="sol-tel${k.giorni > soglie.rosso ? ' forte' : ''}" href="tel:${cifre}">Chiama</a>` : ''}`;
 }

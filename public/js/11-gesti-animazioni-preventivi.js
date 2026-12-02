@@ -123,7 +123,7 @@ document.addEventListener('touchend', () => {
 function apriMenuLavoro(carta) {
   const l = lavoroDaId(carta.dataset.id);
   if (!l) return;
-  const cifre = (datiCliente(l.nome).tel || '').replace(/\D/g, '');
+  const cifre = String(datiCliente(l.nome).tel || '').replace(/\D/g, '');
   let m = $('menu-lavoro');
   if (!m) {
     m = document.createElement('div'); m.className = 'q-pop menu-lavoro'; m.id = 'menu-lavoro'; m.hidden = true;
@@ -747,7 +747,7 @@ function condividiPrevWhatsApp(id) {
     `*Totale: ${euro(totale)}*`,
     p.note ? `\n_${p.note}_` : '',
   ].filter(r => r !== '');
-  const tel = (extra[p.clienteNome]?.tel || '').replace(/\s+/g, '');
+  const tel = String(extra[p.clienteNome]?.tel || '').replace(/\s+/g, '');
   const testo = encodeURIComponent(righe.join('\n'));
   window.open(tel ? `https://wa.me/${tel}?text=${testo}` : `https://wa.me/?text=${testo}`);
 }
