@@ -196,12 +196,12 @@ function disegnaIndietro() {
     b.onclick = () => {
       b.disabled = true;
       const carta = document.createElement('article'); carta.dataset.id = b.dataset.fatto;   // segnaFatto lavora su una "carta"
-      $('indietro-pop').hidden = !(lavori[+b.dataset.fatto].prezzo != null);   // se chiede il prezzo, lascio spazio alla sua finestra
+      $('indietro-pop').hidden = !(lavoroDaId(b.dataset.fatto).prezzo != null);   // se chiede il prezzo, lascio spazio alla sua finestra
       segnaFatto(carta);
       setTimeout(() => { disegnaIndietro(); disegnaAzioni(); }, 100);
     };
   });
-  $('ri-elenco').querySelectorAll('button[data-sp]').forEach(b => { b.onclick = () => { spostaLavoro(lavori[+b.dataset.sp], b.dataset.a); disegnaIndietro(); }; });
+  $('ri-elenco').querySelectorAll('button[data-sp]').forEach(b => { b.onclick = () => { spostaLavoro(lavoroDaId(b.dataset.sp), b.dataset.a); disegnaIndietro(); }; });
   $('ri-elenco').querySelectorAll('[data-cal]').forEach(b => { b.onclick = () => apriCalSposta(+b.dataset.cal, 'indietro'); });
 }
 $('ri-chiudi').onclick = () => { $('indietro-pop').hidden = true; };
@@ -416,7 +416,7 @@ let riprogramma = null;   // il giorno in cui si stanno spostando i lavori (null
 // ======== Fatto su un lavoro senza prezzo: prima chiede quanto ========
 let fattoInAttesa = null;
 function chiediPrezzo(carta) {
-  const l = lavori[carta.dataset.id];
+  const l = lavoroDaId(carta.dataset.id);
   fattoInAttesa = carta;
   $('pp-chi').textContent = `${l.nome} · ${l.cosa || 'Lavoro'}. Senza prezzo non risulta da pagare.`;
   $('pp-importo').value = '';
@@ -426,7 +426,7 @@ function chiediPrezzo(carta) {
 $('pp-salva').onclick = () => {
   const p = leggiImporto($('pp-importo').value);
   if (!p) return;
-  lavori[fattoInAttesa.dataset.id].prezzo = p;
+  lavoroDaId(fattoInAttesa.dataset.id).prezzo = p;
   $('prezzo-pop').hidden = true; segnaFatto(fattoInAttesa, true);
 };
 $('pp-senza').onclick = () => { $('prezzo-pop').hidden = true; segnaFatto(fattoInAttesa, true); };

@@ -1784,3 +1784,8 @@ button.s-riga:first-child { border-top: 0; }
 .l-btn-ripr, .l-btn-annulla { border-radius: 99px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* Scarta e Riprogramma: sotto la card del lavoro nel calendario */
+.ca-altre { display: flex; gap: 8px; justify-content: flex-end; padding: 0 0 4px; }
+.ca-altre button { border: 1.5px solid var(--linea); background: var(--carta); color: var(--testo-2); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ca-altre .ca-scarta { color: var(--rosso); }

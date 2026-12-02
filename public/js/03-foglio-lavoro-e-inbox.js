@@ -503,7 +503,7 @@ const CIFRE_PRONTE = {
   'card-costo': el => spesePronte(el.closest('.inbox-edit-panel')?.querySelector('input[type=text]')?.value.trim(), true),
   foglio: () => prezziPronti(clienteScelto ? clienteScelto.nome : $('f-nome').value.trim(), $('f-cosa').value.trim()),
   'lavoro-aperto': () => lavoroAperto ? prezziPronti(lavoroAperto.nome, lavoroAperto.cosa, lavoroAperto) : [],
-  'lavoro-fatto': () => { const l = fattoInAttesa && lavori[fattoInAttesa.dataset.id]; return l ? prezziPronti(l.nome, l.cosa, l) : []; },
+  'lavoro-fatto': () => { const l = fattoInAttesa && lavoroDaId(fattoInAttesa.dataset.id); return l ? prezziPronti(l.nome, l.cosa, l) : []; },
   ns: () => spesePronte($('ns-testo').value.trim(), _ns.modo === 'cliente'),
   conti: () => spesaBozza ? spesePronte(spesaBozza.tipo, false) : [],
 };
@@ -737,7 +737,8 @@ function apriCalRipeti() {
 }
 function apriCalSposta(id, da = null) {
   calSposta = id; calDa = da;
-  const d = daIso(lavori[id].data < tra(0) ? tra(0) : lavori[id].data);
+  const lid = lavoroDaId(id);
+  const d = daIso(lid.data < tra(0) ? tra(0) : lid.data);
   meseFoglio = new Date(d.getFullYear(), d.getMonth(), 1);
   vistaCal = 'giorni';
   if (da === 'indietro') $('indietro-pop').hidden = true;
@@ -768,7 +769,7 @@ function disegnaCalFoglio() {
   const g = $('q-griglia');
   g.className = vistaCal === 'giorni' ? 'griglia' : 'q-scelte';
   if (vistaCal === 'giorni' && calSposta != null) {
-    const l = lavori[calSposta];
+    const l = lavoroDaId(calSposta);
     $('q-titolo').textContent = `Sposta: ${l.nome}`;
     riempiGriglia(g, meseFoglio, l.data, giorno => {
       spostaLavoro(l, giorno); disegnaCalFoglio();

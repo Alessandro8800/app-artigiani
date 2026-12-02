@@ -3,7 +3,7 @@
 
 // ======== DETTAGLIO LAVORO ========
 function apriLavoro(id, vai) {
-  lavoroAperto = lavori[id];
+  lavoroAperto = lavoroDaId(id);
   if (!lavoroAperto) return;
   lavoroModo = vai === 'report' ? 'report' : 'modifica';
   disegnaLavoro();

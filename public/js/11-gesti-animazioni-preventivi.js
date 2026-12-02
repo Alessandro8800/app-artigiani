@@ -121,7 +121,7 @@ document.addEventListener('touchend', () => {
   agenda.addEventListener('click', e => { if (ingoiaClick) { ingoiaClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
 })();
 function apriMenuLavoro(carta) {
-  const l = lavori[carta.dataset.id];
+  const l = lavoroDaId(carta.dataset.id);
   if (!l) return;
   const cifre = (datiCliente(l.nome).tel || '').replace(/\D/g, '');
   let m = $('menu-lavoro');

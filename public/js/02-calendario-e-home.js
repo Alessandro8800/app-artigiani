@@ -400,8 +400,20 @@ function cartaLavoro(l, parte = 1, di = 1) {
       <button class="ca-fatto spunta" aria-label="Segna come fatto">✓</button>
       ${mapsBtn}
     </div>
+    <div class="ca-altre"><button type="button" class="ca-scarta" onclick="scartaLavoro(${l.id})">Scarta</button><button type="button" class="ca-ripr" onclick="riprogrammaLavoro(${l.id})">Riprogramma</button></div>
   </article>`;
 }
+
+// Scarta un lavoro: sparisce dal calendario. Nell'avviso c'è "Annulla" per riportarlo.
+function scartaLavoro(id) {
+  const l = lavoroDaId(id);
+  if (!l) return;
+  lavori.splice(lavori.indexOf(l), 1);
+  tutto();
+  avvisa(`${l.nome}: lavoro scartato`, { etichetta: 'Annulla', fai: () => { lavori.push(l); tutto(); } });
+}
+// Riprogramma: si apre il calendario e si sceglie il nuovo giorno
+function riprogrammaLavoro(id) { apriCalSposta(id); }
 
 // Calendario: in cima un giorno alla volta (di partenza il prossimo con lavori); si scorre a destra e sinistra
 let agendaGiornoScelto = null, agendaGiornoVisto = null;
@@ -432,7 +444,7 @@ function spostaAgendaGiorno(giorni) {
 
 // ======== AZIONI SU UN LAVORO ========
 function segnaFatto(carta, prezzoChiesto) {
-  const l = lavori[carta.dataset.id];
+  const l = lavoroDaId(carta.dataset.id);
   if (l.fatto) return;                 // tocchi ripetuti: ignorati
   if (l.prezzo == null && !prezzoChiesto) return chiediPrezzo(carta);   // senza prezzo non risulterebbe mai da pagare
   l.fatto = true;

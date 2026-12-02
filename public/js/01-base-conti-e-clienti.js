@@ -74,6 +74,8 @@ function togliRipetuti(nome) {
 const pagamenti = [];
 
 const arrotonda = n => Math.round(n * 100) / 100;
+// Trova un lavoro dal suo id (non dalla posizione nella lista: dopo una cancellazione le due cose non coincidono)
+function lavoroDaId(id) { return lavori.find(l => String(l.id) === String(id)) || null; }
 // Costi di un lavoro: il costo generale più le voci (il personale vale ore × costo all'ora). null = non segnati.
 const importoVoce = v => v.tipo === 'Personale' ? arrotonda((v.ore || 0) * (v.tariffa || 0)) : (v.importo || 0);
 function costiDi(l) {
