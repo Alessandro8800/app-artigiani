@@ -135,7 +135,7 @@ $('in-salva').onclick = () => {
     const nome = d.nome.trim(), importo = leggiImporto(d.importo);
     if (!nome || !importo) continue;
     const c = clientiConosciuti().find(x => normalizza(x.nome) === normalizza(nome));
-    lavori.push({ id: nuovoIdLavoro(), nome: c ? c.nome : maiuscoleParole(nome), cosa: "Da prima dell'app", prezzo: importo, data: tra(-DA_QUANDO[d.da][1]), fatto: true, iniziale: true, tipo: c ? c.tipo : TIPI[0], dove: c ? c.dove : '', durata: 0 });
+    lavoroAggiungi({ id: nuovoIdLavoro(), nome: c ? c.nome : maiuscoleParole(nome), cosa: "Da prima dell'app", prezzo: importo, data: tra(-DA_QUANDO[d.da][1]), fatto: true, iniziale: true, tipo: c ? c.tipo : TIPI[0], dove: c ? c.dove : '', durata: 0 });
     n++;
   }
   chiudiInizio();
@@ -253,7 +253,7 @@ function lavoroPerCronometro(nomeDetto, cosaDetta) {
   }
   if (!l) {
     l = { id: nuovoIdLavoro(), nome, data: oggi, fatto: false, prezzo: null, dove: (cli && cli.dove) || '', tipo: tipoDaNome(nome) || TIPI[0], durata: durataSolita, cosa: cosaDetta || '' };
-    lavori.push(l);
+    lavoroAggiungi(l);
     nota = 'nuovo lavoro di oggi';
   }
   return { lavoro: l, nota };
@@ -303,7 +303,7 @@ function fermaCronometro(modo, fino = Date.now(), silenzioso) {
   const prima = { oreVere: l.oreVere, cronoOre: l.cronoOre, fatto: l.fatto };
   l.cronoOre = arrotonda((l.cronoOre || 0) + ore);   // più giorni ("stacco" e poi di nuovo "inizio") si sommano
   l.oreVere = l.cronoOre;
-  if (modo === 'fine') l.fatto = true;
+  if (modo === 'fine') lavoroSegnaFatto(l, true);
   dbSalva(); tutto();
   const t = `${l.nome}: ${modo === 'fine' ? 'fatto' : 'stacco per oggi'} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}`;
   if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => { Object.assign(l, prima); cronometro = copia; dbSalva(); tutto(); } });

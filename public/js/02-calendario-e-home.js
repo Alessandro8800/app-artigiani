@@ -414,9 +414,9 @@ function cartaLavoro(l, parte = 1, di = 1) {
 function scartaLavoro(id) {
   const l = lavoroDaId(id);
   if (!l) return;
-  lavori.splice(lavori.indexOf(l), 1);
+  lavoroRimuovi(l);
   tutto();
-  avvisa(`${l.nome}: lavoro scartato`, { etichetta: 'Annulla', fai: () => { lavori.push(l); tutto(); } });
+  avvisa(`${l.nome}: lavoro scartato`, { etichetta: 'Annulla', fai: () => { lavoroAggiungi(l); tutto(); } });
 }
 // Riprogramma: si apre il calendario e si sceglie il nuovo giorno
 function riprogrammaLavoro(id) { apriCalSposta(id); }
@@ -453,7 +453,7 @@ function segnaFatto(carta, prezzoChiesto) {
   const l = lavoroDaId(carta.dataset.id);
   if (l.fatto) return;                 // tocchi ripetuti: ignorati
   if (l.prezzo == null && !prezzoChiesto) return chiediPrezzo(carta);   // senza prezzo non risulterebbe mai da pagare
-  l.fatto = true;
+  lavoroSegnaFatto(l, true);
   carta.classList.add('fatto');        // 1. bordo verde + spunta
   vibra();
   disegnaTestata(); disegnaCalendario();
@@ -461,7 +461,7 @@ function segnaFatto(carta, prezzoChiesto) {
   setTimeout(() => voce.classList.add('via'), 800);   // 2. la carta si chiude
   setTimeout(() => {                                    // 3. sparisce dalla lista
     disegnaAgenda(); disegnaAzioni();   // anche i numerini di Note e Indietro
-    avvisa(`${l.nome}: fatto`, { etichetta: 'Annulla', fai: () => { l.fatto = false; tutto(); } });
+    avvisa(`${l.nome}: fatto`, { etichetta: 'Annulla', fai: () => { lavoroSegnaFatto(l, false); tutto(); } });
   }, 1250);
 }
 

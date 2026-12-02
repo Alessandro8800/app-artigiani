@@ -200,7 +200,7 @@ function disegnaLavoro() {
   $('l-corpo').querySelectorAll('.l-sposta [data-a]').forEach(b => { b.onclick = () => { spostaLavoro(l, b.dataset.a); disegnaLavoro(); }; });
   $('l-ora').querySelectorAll('button').forEach(b => { b.onclick = () => { l.ora = b.dataset.o; disegnaLavoro(); }; });
   $('l-ora-precisa').onchange = e => { l.ora = e.target.value; disegnaLavoro(); };
-  $('l-stato').onclick = () => { l.fatto = !l.fatto; disegnaLavoro(); avvisa(l.fatto ? 'Segnato come fatto' : 'Rimesso da fare'); };
+  $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); avvisa(l.fatto ? 'Segnato come fatto' : 'Rimesso da fare'); };
 }
 $('l-chiudi').onclick = chiudiLavoro;
 

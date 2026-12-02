@@ -408,9 +408,9 @@ function eseguiTempo(o, silenzioso) {
       if (o.azione === 'fine' && nomeVero) {
         const l = lavori.find(x => !x.fatto && !x.memo && x.data === tra(0) && normalizza(x.nome) === normalizza(nomeVero));
         if (l) {
-          l.fatto = true; tutto();
+          lavoroSegnaFatto(l, true); tutto();
           const t = `${l.nome}: fatto (cronometro non acceso, ore non segnate)`;
-          if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => { l.fatto = false; tutto(); } });
+          if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => { lavoroSegnaFatto(l, false); tutto(); } });
           return t;
         }
       }

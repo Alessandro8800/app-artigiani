@@ -47,7 +47,7 @@ function generaSerie(modello, regola) {
   if (regola && regola.startsWith('custom:')) {
     const data = regola.slice(7);
     if (!data) return 0;
-    lavori.push({ ...modello, id: nuovoIdLavoro(), data, fatto: false, ripetuto: true });
+    lavoroAggiungi({ ...modello, id: nuovoIdLavoro(), data, fatto: false, ripetuto: true });
     return 1;
   }
   if (!RIPETI[regola] || regola === 'no') return 0;
@@ -58,7 +58,7 @@ function generaSerie(modello, regola) {
     if (d > fine) break;
     const copia = { ...modello, id: nuovoIdLavoro(), data: iso(d), fatto: false, ripetuto: true };
     if (modello.date) copia.date = modello.date.map(g => { const x = new Date(d); x.setDate(x.getDate() + Math.round((daIso(g) - daIso(modello.data)) / 86400000)); return iso(x); });
-    lavori.push(copia);
+    lavoroAggiungi(copia);
     n++;
   }
   return n;

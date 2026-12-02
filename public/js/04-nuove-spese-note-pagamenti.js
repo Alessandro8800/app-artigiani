@@ -220,7 +220,7 @@ function salvaNuovaNota() {
   if (!titolo) return err('Scrivi la nota');
   if (!_nn.data) return err('Scegli il giorno');
   const id = Math.max(-1, ...lavori.map(l => +l.id || 0)) + 1;
-  lavori.push({ id, nome: titolo, data: _nn.data, fatto: false, prezzo: null, dove: '', tipo: TIPI[0], durata: 0.5, cosa: testo, memo: true });
+  lavoroAggiungi({ id, nome: titolo, data: _nn.data, fatto: false, prezzo: null, dove: '', tipo: TIPI[0], durata: 0.5, cosa: testo, memo: true });
   chiudiNuovaNota(); tutto();
   avvisa(`Nota salvata nel calendario ${nomeGiorno(_nn.data).toLowerCase()}`);
 }

@@ -865,7 +865,7 @@ function salva() {
     cosa: $('f-cosa').value.trim(),
   };
   if (n > 1) nuovo.date = dateOrdinate();
-  lavori.push(nuovo);
+  lavoroAggiungi(nuovo);
   const e = prendiExtra(nome);
   if (!clienteScelto) {
     const telNuovi = leggiTelefoni();
@@ -1667,7 +1667,7 @@ function confermaCarta(card, item, cat) {
     const data = parseDataRelativa(getCampo('Giorno') || getCampo('Data')) || giorniMigliori()[0] || tra(1);
     const ore = parseFloat(String(getCampo('OreStimate')).replace(',', '.'));
     const nuovo = { id: nuovoIdLavoro(), nome, data, fatto: false, prezzo, dove, tipo: tipoDaNome(nome) || TIPI[0], durata: ore > 0 ? Math.round(ore * 2) / 2 : durataSolita, ora: fasciaOra(getCampo('Ora')), cosa };
-    lavori.push(nuovo);
+    lavoroAggiungi(nuovo);
     const noteVoce = getCampo('Note');
     if (noteVoce) { const e = prendiExtra(nome); e.note = e.note ? e.note + '\n' + noteVoce : noteVoce; }
     avvisa(`${nome} aggiunto per ${nomeGiorno(data).toLowerCase()}`);
@@ -1690,7 +1690,7 @@ function confermaCarta(card, item, cat) {
     if (giorno) {
       const data = parseDataRelativa(giorno) || tra(1);
       const nomeEvento = (item.testa !== 'Nuova nota' && item.testa) || nota.slice(0, 40);   // nota aggiunta col "+": titolo = il testo
-      lavori.push({ id: nuovoIdLavoro(), nome: nomeEvento, data, fatto: false, prezzo: null, dove: '', tipo: TIPI[0], durata: 0.5, cosa: nota, memo: true });
+      lavoroAggiungi({ id: nuovoIdLavoro(), nome: nomeEvento, data, fatto: false, prezzo: null, dove: '', tipo: TIPI[0], durata: 0.5, cosa: nota, memo: true });
       avvisa(`Promemoria salvato per ${maiuscola(fmtSettBreve.format(daIso(data)))}`);
       tutto();
     } else if (cliente) {
