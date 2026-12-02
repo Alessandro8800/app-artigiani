@@ -657,3 +657,31 @@ function disegnaTipo() {
 let modoFoglio = 'nuovo';       // 'nuovo' oppure 'modifica'
 let nomeInModifica = null;
 let colore = '', ripeti = 'no';
+
+// ===== VOCABOLARIO (02/12): icone sotto "Parla" =====
+// Di regola solo icone. Nelle prime 10 aperture dell'app hanno il nome sotto, per impararle.
+// Tenendo il dito su un'icona compare il suo nome per un attimo, senza aprirla.
+document.addEventListener('DOMContentLoaded', () => {
+  let aperture = 0;
+  try { aperture = (Number(localStorage.getItem('apertureApp')) || 0) + 1; localStorage.setItem('apertureApp', String(aperture)); } catch (e) {}
+  if (aperture <= 10) document.body.classList.add('aiuto-icone');
+
+  let timer = null, lungo = false;
+  document.querySelectorAll('.ai-ic-row-btn').forEach(b => {
+    b.addEventListener('pointerdown', () => {
+      lungo = false; clearTimeout(timer);
+      timer = setTimeout(() => {
+        lungo = true; b.classList.add('mostra-nome');
+        if (typeof vibra === 'function') vibra();
+        setTimeout(() => b.classList.remove('mostra-nome'), 1500);
+      }, 450);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => clearTimeout(timer)));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+  // dopo una pressione lunga il tocco non apre niente
+  document.addEventListener('click', e => {
+    if (lungo && e.target.closest('.ai-ic-row-btn')) { e.preventDefault(); e.stopImmediatePropagation(); }
+    lungo = false;
+  }, true);
+});

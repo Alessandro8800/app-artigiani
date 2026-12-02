@@ -73,17 +73,17 @@
         <div class="ai-ic-row">
           <button class="ai-ic-row-btn av-btn" id="av-btn" onclick="apriAvvisi()" aria-label="Avvisi">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            <span class="ai-badge" id="av-badge" hidden>0</span>
+            <span class="ic-nome">Avvisi</span><span class="ai-badge" id="av-badge" hidden>0</span>
           </button>
           <button class="ai-ic-row-btn" id="ai-tutto" onclick="apriInbox('tutto')" aria-label="Da confermare">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17H2a3 3 0 004-3V9a8 8 0 1116 0v5a3 3 0 004 3"/><path d="M9 17v1a3 3 0 006 0v-1"/></svg>
-            <span class="ai-badge" id="ai-b-tutto" hidden>0</span>
+            <span class="ic-nome">Conferme</span><span class="ai-badge" id="ai-b-tutto" hidden>0</span>
           </button>
           <button class="ai-ic-row-btn" id="nr-btn" onclick="apriNoteRapide()" aria-label="Note rapide">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z"/><polyline points="16 3 16 8 21 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-            <span class="ai-badge" id="nr-badge" hidden>0</span>
+            <span class="ic-nome">Note</span><span class="ai-badge" id="nr-badge" hidden>0</span>
           </button>
-          <button class="ai-ic-row-btn" id="ai-nuovo" onclick="apriSceltaAggiungi()" aria-label="Nuovo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
+          <button class="ai-ic-row-btn" id="ai-nuovo" onclick="apriSceltaAggiungi()" aria-label="Nuovo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="ic-nome">Nuovo</span></button>
         </div>
       </div>
 
@@ -300,12 +300,12 @@
   </div>
 </div>
 
-<!-- Foglio "Nuovo cliente" -->
+<!-- Foglio "Nuovo lavoro" (anche "Modifica cliente") -->
 <div class="foglio-sfondo" id="foglio" hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-labelledby="f-titolo">
     <header class="f-testa gutter">
       <button class="chiudi" id="f-chiudi" aria-label="Chiudi senza salvare"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
-      <h2 id="f-titolo">Nuovo cliente</h2>
+      <h2 id="f-titolo">Nuovo lavoro</h2>
     </header>
 
     <div class="f-corpo gutter">

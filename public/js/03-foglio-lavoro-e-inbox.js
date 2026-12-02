@@ -4,7 +4,7 @@
 // ======== FOGLIO NUOVO LAVORO / MODIFICA ========
 function preparaFoglio(modo) {
   modoFoglio = modo; salvando = false; clienteScelto = null;
-  $('f-titolo').textContent = modo === 'nuovo' ? 'Nuovo cliente' : 'Modifica cliente';
+  $('f-titolo').textContent = modo === 'nuovo' ? 'Nuovo lavoro' : 'Modifica cliente';
   $('f-lavoro').hidden = modo !== 'nuovo';
   $('f-micro').hidden = modo !== 'nuovo';
   $('f-errore').hidden = true;
@@ -1773,7 +1773,7 @@ function chiudiInbox() { $('ai-inbox').hidden = true; document.body.classList.re
 // Il "+" dell'inbox: cosa fa in ogni categoria. Da "tutte" si sceglie prima la categoria e poi fa la stessa cosa.
 // Una voce nuova si apre già con il pannello da compilare.
 const INBOX_AGGIUNGI = {
-  cliente: { nome: 'Nuovo lavoro', emoji: '👤', spiega: 'Apre il foglio nuovo cliente', fai: () => { _ritornaInboxKey = _inboxCatCorrente || 'cliente'; chiudiInbox(); apriFoglio(); } }, // chiudendo si torna dove eri ("tutte" o "Nuovi lavori")
+  cliente: { nome: 'Nuovo lavoro', emoji: '👤', spiega: 'Cliente, giorno e prezzo', fai: () => { _ritornaInboxKey = _inboxCatCorrente || 'cliente'; chiudiInbox(); apriFoglio(); } }, // chiudendo si torna dove eri ("tutte" o "Nuovi lavori")
   nota:    { nome: 'Nota',         emoji: '📝', spiega: 'Per un cliente o per un giorno', fai: () => apriNuovaNota() },
   costo:   { nome: 'Spesa',        emoji: '🧾', spiega: 'Dell\'attività o di un cliente', fai: () => apriNuovaSpesa() },
 };

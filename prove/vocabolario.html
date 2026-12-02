@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vocabolario dei pezzi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --arancio-tenue: hsl(20 25% 17%); --sul-arancio: hsl(20 30% 8%);
+  --ambra: #ffc53d; --rosso: #f08a7e; --verde: #4ade80;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+button { font: inherit; color: inherit; cursor: pointer; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 140px; }
+h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter-spacing: -.01em; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; }
+.intro b { color: var(--testo); }
+
+.sezione { margin-top: 36px; }
+.sezione h2 { font-family: var(--font-titoli); font-size: 21px; margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; }
+.sezione h2 .n { color: var(--arancio); font-size: 15px; }
+.sezione .perche { color: var(--testo-2); font-size: 14px; margin: 0 0 14px; }
+.sezione .perche b { color: var(--testo); font-weight: 700; }
+
+.opzione { display: block; width: 100%; text-align: left; background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-bottom: 12px; transition: border-color .15s, transform .1s; }
+.opzione:active { transform: scale(.99); }
+.opzione.scelta { border-color: var(--arancio); box-shadow: 0 0 0 1px var(--arancio); }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.lettera { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--carta-2); color: var(--testo-2); flex: none; }
+.opzione.scelta .lettera { background: var(--arancio); color: var(--sul-arancio); }
+.op-nome { font-weight: 800; font-size: 16px; }
+.oggi-tag { margin-left: auto; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--testo-2); border: 1px solid var(--linea); border-radius: 99px; padding: 2px 8px; }
+.op-nota { color: var(--testo-2); font-size: 13.5px; margin-top: 12px; }
+.demo { background: var(--sfondo); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.riga { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* ---------- 1. Bottone principale ---------- */
+.bp { display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; font-weight: 800; font-size: 17px; height: 52px; background: var(--arancio); color: var(--sul-arancio); flex: 1; }
+.bp-a { border-radius: 99px; }
+.bp-b { border-radius: 14px; }
+.bp-c { border-radius: 16px; box-shadow: 0 6px 22px hsl(20 100% 55% / .35), inset 0 1px 0 hsl(20 100% 80% / .5); height: 56px; }
+
+/* ---------- 2. Bottoni secondari ---------- */
+.bs { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 14px; font-weight: 700; font-size: 15px; border-radius: 12px; }
+.bs.tondo { width: 42px; padding: 0; justify-content: center; }
+.bs-a { background: var(--carta-2); border: 1px solid var(--linea); color: var(--testo); }
+.bs-a svg { color: var(--arancio); }
+.bs-b { background: var(--arancio-tenue); border: 0; color: var(--arancio); }
+.bs-c { background: none; border: 0; color: var(--arancio); padding: 0 6px; }
+.bs-c.tondo { width: 42px; }
+
+/* ---------- 3. Fatto / Pagato ---------- */
+.carta-lav { background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 12px; }
+.carta-lav .t { flex: 1; min-width: 0; }
+.carta-lav .t b { display: block; font-size: 16px; }
+.carta-lav .t span { color: var(--testo-2); font-size: 13px; }
+.cerchio { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--arancio); color: var(--arancio); flex: none; }
+.cerchio.pieno { background: var(--arancio); color: var(--sul-arancio); box-shadow: none; }
+.cerchio svg { width: 20px; height: 20px; stroke-width: 2.4; }
+.con-scritta { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: var(--arancio); }
+.pill-fatto { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 99px; font-weight: 800; font-size: 14px; box-shadow: inset 0 0 0 1.5px var(--arancio); color: var(--arancio); flex: none; }
+.pill-fatto.pieno { background: var(--arancio); color: var(--sul-arancio); box-shadow: none; }
+.pill-fatto svg { width: 16px; height: 16px; stroke-width: 2.6; }
+
+/* ---------- 4. Icone ---------- */
+.voce { display: flex; align-items: center; gap: 12px; background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 10px 12px; }
+.voce b { display: block; font-size: 15px; }
+.voce span { color: var(--testo-2); font-size: 12.5px; }
+.ic-a svg { color: var(--testo); }
+.ic-b .box { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--arancio-tenue); color: var(--arancio); flex: none; }
+.ic-b .box svg { width: 20px; height: 20px; }
+.emoji { font-size: 22px; width: 24px; text-align: center; flex: none; }
+
+/* ---------- 5. Chiudere i fogli ---------- */
+.foglio { background: var(--carta); border: 1px solid var(--linea); border-radius: 22px 22px 0 0; padding: 8px 14px 18px; }
+.maniglia { width: 40px; height: 4px; border-radius: 4px; background: #3a3a3a; margin: 0 auto 10px; }
+.f-testa { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.f-testa h3 { margin: 0; font-family: var(--font-titoli); font-size: 20px; flex: 1; }
+.x { width: 38px; height: 38px; border-radius: 50%; background: var(--carta-2); display: grid; place-items: center; flex: none; }
+.x svg { width: 18px; height: 18px; }
+.fine { color: var(--arancio); font-weight: 800; font-size: 16px; }
+.campo-finto { height: 44px; border-radius: 12px; background: var(--carta-2); border: 1px solid var(--linea); margin-top: 12px; }
+
+/* ---------- 6. Margini ---------- */
+.telefonini { display: flex; gap: 10px; justify-content: center; }
+.telefono { width: 138px; height: 200px; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; overflow: hidden; position: relative; }
+.telefono .contenuto { display: flex; flex-direction: column; gap: 7px; padding-top: 14px; }
+.tel-titolo { height: 11px; width: 60%; border-radius: 4px; background: var(--testo); }
+.tel-carta { height: 34px; border-radius: 8px; background: var(--carta); border: 1px solid var(--linea); }
+.tel-carta.alta { height: 56px; }
+.tel-nome { font-size: 10px; font-weight: 800; color: var(--testo-2); text-align: center; margin-top: 4px; }
+.guida { position: absolute; top: 0; bottom: 0; width: 1px; background: hsl(20 100% 62% / .55); }
+
+/* ---------- 7. Riquadri coi numeri ---------- */
+.kpi-griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kpi { border-radius: 14px; padding: 10px 12px; border: 1px solid var(--linea); background: var(--carta); position: relative; overflow: hidden; }
+.kpi small { display: block; font-size: 12px; color: var(--testo-2); font-weight: 700; }
+.kpi strong { font-family: var(--font-titoli); font-size: 22px; }
+.k-b.v { background: #14251a; border-color: #1e3a27; } .k-b.v strong { color: var(--verde); }
+.k-b.g { background: #2a2313; border-color: #3d3318; } .k-b.g strong { color: var(--ambra); }
+.k-b.r { background: #2a1917; border-color: #3d2320; } .k-b.r strong { color: var(--rosso); }
+.k-b.n strong { color: var(--verde); }
+.k-a strong { color: var(--testo); }
+.k-a.evid strong { color: var(--arancio); }
+.k-c::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--c); }
+.k-c strong { color: var(--testo); }
+
+/* ---------- 8. Icone sotto Parla ---------- */
+.barra-parla { display: flex; gap: 8px; }
+.tasto-b { flex: 1; height: 44px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); display: grid; place-items: center; color: var(--testo-2); position: relative; }
+.tasto-b.acceso { color: var(--rosso); }
+.badge { position: absolute; top: -6px; right: 10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--rosso); color: #1a0d0b; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+.tasto-b.con-scritta { height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 700; }
+.tasto-b.con-scritta svg { width: 20px; height: 20px; }
+.tasto-b.pill { height: 38px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.tasto-b.pill svg { width: 17px; height: 17px; }
+.tasto-b.pill .num { background: var(--rosso); color: #1a0d0b; border-radius: 99px; padding: 0 6px; font-size: 11px; font-weight: 800; }
+
+/* ---------- 9. Parole ---------- */
+.parola { background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 12px; }
+.parola .chi { color: var(--testo-2); font-size: 12px; font-weight: 700; }
+.parola .cosa { font-weight: 800; font-size: 17px; margin-top: 2px; }
+.parola .cosa em { font-style: normal; color: var(--arancio); }
+
+/* ---------- Riepilogo fisso ---------- */
+.riepilogo { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(11,11,11,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--linea); }
+.riepilogo .dentro { max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.riepilogo .scelte { flex: 1; min-width: 0; font-size: 13px; color: var(--testo-2); }
+.riepilogo .scelte b { color: var(--testo); font-size: 15px; letter-spacing: .02em; word-break: break-word; }
+.copia { height: 44px; padding: 0 16px; border-radius: 99px; border: 0; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; flex: none; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6V3z"/><path d="M9 11h7M9 15h5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-lavoro" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/></symbol>
+    <symbol id="i-spesa" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></symbol>
+    <symbol id="i-soldi" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-sposta" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15h6M13 13l2 2-2 2"/></symbol>
+  </defs>
+</svg>
+
+<div class="pagina">
+  <h1>Vocabolario dei pezzi</h1>
+  <p class="intro">Oggi ogni schermata usa forme diverse per le stesse cose. Qui scegli <b>una sola versione per ogni pezzo</b>: poi la stessa regola vale in tutta l'app.</p>
+  <p class="intro">Tocca la versione che preferisci. In fondo trovi le tue scelte: <b>copiale e mandamele</b>. Il colore resta l'arancione, cambia solo la forma.</p>
+
+  <!-- 1 -->
+  <section class="sezione" data-sez="1">
+    <h2><span class="n">1</span>Bottone principale</h2>
+    <p class="perche">Quello arancione pieno: Salva, Parla, Imposta ora. Oggi ha <b>tre forme diverse</b>.</p>
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Pillola</span></div>
+      <div class="demo"><div class="riga"><span class="bp bp-a">Salva</span></div><div class="riga"><span class="bp bp-a"><svg class="i"><use href="#i-mic"/></svg>Parla</span></div></div>
+      <p class="op-nota">Tondo ai lati. Morbido, si distingue bene dalle carte, che sono squadrate.</p>
+    </button>
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Rettangolo arrotondato</span></div>
+      <div class="demo"><div class="riga"><span class="bp bp-b">Salva</span></div><div class="riga"><span class="bp bp-b"><svg class="i"><use href="#i-mic"/></svg>Parla</span></div></div>
+      <p class="op-nota">Stessi angoli dei campi da scrivere. Più ordinato e "da attrezzo".</p>
+    </button>
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Rettangolo che si illumina</span></div>
+      <div class="demo"><div class="riga"><span class="bp bp-c">Salva</span></div><div class="riga"><span class="bp bp-c"><svg class="i"><use href="#i-mic"/></svg>Parla</span></div></div>
+      <p class="op-nota">Un po' più alto, con un alone arancione. Si vede subito, anche al sole.</p>
+    </button>
+  </section>
+
+  <!-- 2 -->
+  <section class="sezione" data-sez="2">
+    <h2><span class="n">2</span>Bottoni secondari</h2>
+    <p class="perche">Messaggio, Chiama, matita, microfono nei fogli. Oggi sono <b>quadrati scuri, pillole arancio chiaro e cerchi</b>.</p>
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Scuri con icona arancione</span></div>
+      <div class="demo"><div class="riga"><span class="bs bs-a"><svg class="i"><use href="#i-msg"/></svg>Messaggio</span><span class="bs bs-a"><svg class="i"><use href="#i-phone"/></svg>Chiama</span><span class="bs bs-a tondo"><svg class="i"><use href="#i-pen"/></svg></span><span class="bs bs-a tondo"><svg class="i"><use href="#i-mic"/></svg></span></div></div>
+      <p class="op-nota">L'arancione resta solo sul bottone principale e sulle icone. Calmo, non distrae.</p>
+    </button>
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Arancio chiaro</span><span class="oggi-tag">simile a oggi</span></div>
+      <div class="demo"><div class="riga"><span class="bs bs-b"><svg class="i"><use href="#i-msg"/></svg>Messaggio</span><span class="bs bs-b"><svg class="i"><use href="#i-phone"/></svg>Chiama</span><span class="bs bs-b tondo"><svg class="i"><use href="#i-pen"/></svg></span><span class="bs bs-b tondo"><svg class="i"><use href="#i-mic"/></svg></span></div></div>
+      <p class="op-nota">Come Messaggio e Chiama oggi, ma usato per tutti. Più colorato.</p>
+    </button>
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Solo scritta</span></div>
+      <div class="demo"><div class="riga"><span class="bs bs-c"><svg class="i"><use href="#i-msg"/></svg>Messaggio</span><span class="bs bs-c"><svg class="i"><use href="#i-phone"/></svg>Chiama</span><span class="bs bs-c tondo"><svg class="i"><use href="#i-pen"/></svg></span><span class="bs bs-c tondo"><svg class="i"><use href="#i-mic"/></svg></span></div></div>
+      <p class="op-nota">Senza riquadro. Pulitissimo, ma meno chiaro che si può toccare.</p>
+    </button>
+  </section>
+
+  <!-- 3 -->
+  <section class="sezione" data-sez="3">
+    <h2><span class="n">3</span>Fatto e Pagato</h2>
+    <p class="perche">Oggi "Fatto" in home è un <b>cerchio arancione</b>, "Pagato" in Clienti è un <b>cerchio grigio con la scritta sotto</b>. Diventano uguali.</p>
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Cerchio senza scritta</span></div>
+      <div class="demo">
+        <div class="carta-lav"><div class="t"><b>Gallo Sara</b><span>Taglio erba · 50 €</span></div><span class="cerchio"><svg class="i"><use href="#i-check"/></svg></span></div>
+        <div class="carta-lav"><div class="t"><b>Neri Paolo</b><span>261 € da pagare</span></div><span class="cerchio"><svg class="i"><use href="#i-check"/></svg></span></div>
+        <div class="carta-lav"><div class="t"><b>Rossi Mario</b><span>fatto</span></div><span class="cerchio pieno"><svg class="i"><use href="#i-check"/></svg></span></div>
+      </div>
+      <p class="op-nota">Vuoto = da fare. Pieno = fatto o pagato. Si capisce dal posto in cui sta.</p>
+    </button>
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Cerchio con scritta</span></div>
+      <div class="demo">
+        <div class="carta-lav"><div class="t"><b>Gallo Sara</b><span>Taglio erba · 50 €</span></div><span class="con-scritta"><span class="cerchio"><svg class="i"><use href="#i-check"/></svg></span>Fatto</span></div>
+        <div class="carta-lav"><div class="t"><b>Neri Paolo</b><span>261 € da pagare</span></div><span class="con-scritta"><span class="cerchio"><svg class="i"><use href="#i-check"/></svg></span>Pagato</span></div>
+        <div class="carta-lav"><div class="t"><b>Rossi Mario</b><span>fatto</span></div><span class="con-scritta"><span class="cerchio pieno"><svg class="i"><use href="#i-check"/></svg></span>Fatto</span></div>
+      </div>
+      <p class="op-nota">Stesso cerchio, ma con la parola sotto: niente dubbi su cosa fa.</p>
+    </button>
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Pillola con la parola</span></div>
+      <div class="demo">
+        <div class="carta-lav"><div class="t"><b>Gallo Sara</b><span>Taglio erba · 50 €</span></div><span class="pill-fatto"><svg class="i"><use href="#i-check"/></svg>Fatto</span></div>
+        <div class="carta-lav"><div class="t"><b>Neri Paolo</b><span>261 € da pagare</span></div><span class="pill-fatto"><svg class="i"><use href="#i-check"/></svg>Pagato</span></div>
+        <div class="carta-lav"><div class="t"><b>Rossi Mario</b><span>fatto</span></div><span class="pill-fatto pieno"><svg class="i"><use href="#i-check"/></svg>Fatto</span></div>
+      </div>
+      <p class="op-nota">La parola dentro il bottone. Più grande da toccare con i guanti.</p>
+    </button>
+  </section>
+
+  <!-- 4 -->
+  <section class="sezione" data-sez="4">
+    <h2><span class="n">4</span>Icone</h2>
+    <p class="perche">Quasi tutta l'app ha icone a linea, ma il menu "Cosa vuoi aggiungere?" usa <b>emoji colorate</b>.</p>
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Solo linea, ovunque</span></div>
+      <div class="demo ic-a">
+        <div class="voce"><svg class="i"><use href="#i-lavoro"/></svg><div><b>Nuovo lavoro</b><span>Cliente, giorno e prezzo</span></div></div>
+        <div class="voce"><svg class="i"><use href="#i-spesa"/></svg><div><b>Spesa</b><span>Dell'attività o di un cliente</span></div></div>
+        <div class="voce"><svg class="i"><use href="#i-soldi"/></svg><div><b>Pagamento</b><span>Chi ti ha pagato</span></div></div>
+      </div>
+      <p class="op-nota">Come il resto dell'app. Sobrio.</p>
+    </button>
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Linea dentro un quadratino</span></div>
+      <div class="demo ic-b">
+        <div class="voce"><span class="box"><svg class="i"><use href="#i-lavoro"/></svg></span><div><b>Nuovo lavoro</b><span>Cliente, giorno e prezzo</span></div></div>
+        <div class="voce"><span class="box"><svg class="i"><use href="#i-spesa"/></svg></span><div><b>Spesa</b><span>Dell'attività o di un cliente</span></div></div>
+        <div class="voce"><span class="box"><svg class="i"><use href="#i-soldi"/></svg></span><div><b>Pagamento</b><span>Chi ti ha pagato</span></div></div>
+      </div>
+      <p class="op-nota">Stesse icone, ma su un quadratino arancio scuro. Le liste si leggono più in fretta.</p>
+    </button>
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Emoji</span><span class="oggi-tag">come oggi nel menu</span></div>
+      <div class="demo">
+        <div class="voce"><span class="emoji">👤</span><div><b>Nuovo lavoro</b><span>Cliente, giorno e prezzo</span></div></div>
+        <div class="voce"><span class="emoji">🧾</span><div><b>Spesa</b><span>Dell'attività o di un cliente</span></div></div>
+        <div class="voce"><span class="emoji">💶</span><div><b>Pagamento</b><span>Chi ti ha pagato</span></div></div>
+      </div>
+      <p class="op-nota">Allegre, ma cambiano aspetto da telefono a telefono e stonano con il resto.</p>
+    </button>
+  </section>
+
+  <!-- 5 -->
+  <section class="sezione" data-sez="5">
+    <h2><span class="n">5</span>Chiudere un foglio</h2>
+    <p class="perche">Oggi nei fogli la X è <b>a sinistra</b>, nel menu "+" è <b>a destra</b>.</p>
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">X a destra</span></div>
+      <div class="demo"><div class="foglio"><div class="maniglia"></div><div class="f-testa"><h3>Nuovo lavoro</h3><span class="x"><svg class="i"><use href="#i-x"/></svg></span></div><div class="campo-finto"></div></div></div>
+      <p class="op-nota">Come quasi tutte le app di Android. Il titolo parte allineato al resto.</p>
+    </button>
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">X a sinistra</span><span class="oggi-tag">come oggi nei fogli</span></div>
+      <div class="demo"><div class="foglio"><div class="maniglia"></div><div class="f-testa"><span class="x"><svg class="i"><use href="#i-x"/></svg></span><h3>Nuovo lavoro</h3></div><div class="campo-finto"></div></div></div>
+      <p class="op-nota">Come una freccia "indietro". Comodo col pollice sinistro.</p>
+    </button>
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Senza X: maniglia e "Chiudi"</span></div>
+      <div class="demo"><div class="foglio"><div class="maniglia"></div><div class="f-testa"><h3>Nuovo lavoro</h3><span class="fine">Chiudi</span></div><div class="campo-finto"></div></div></div>
+      <p class="op-nota">Si chiude tirando giù o toccando la parola. Più pulito, stile iPhone.</p>
+    </button>
+  </section>
+
+  <!-- 6 -->
+  <section class="sezione" data-sez="6">
+    <h2><span class="n">6</span>Margini ai lati</h2>
+    <p class="perche">Oggi il titolo parte a <b>distanze diverse</b> in Calendario, Clienti, Conti e Preventivi, e passando da una all'altra il contenuto "salta". Ne scegliamo una sola.</p>
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Stretti (16)</span></div>
+      <div class="demo"><div class="telefonini">
+        <div class="telefono"><span class="guida" style="left:12px"></span><span class="guida" style="right:12px"></span><div class="contenuto" style="padding-inline:12px"><div class="tel-titolo"></div><div class="tel-carta alta"></div><div class="tel-carta"></div><div class="tel-carta"></div></div></div>
+      </div><div class="tel-nome">più spazio per le carte</div></div>
+      <p class="op-nota">Le carte sono più larghe e ci stanno nomi e cifre lunghi.</p>
+    </button>
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Medi (20)</span></div>
+      <div class="demo"><div class="telefonini">
+        <div class="telefono"><span class="guida" style="left:16px"></span><span class="guida" style="right:16px"></span><div class="contenuto" style="padding-inline:16px"><div class="tel-titolo"></div><div class="tel-carta alta"></div><div class="tel-carta"></div><div class="tel-carta"></div></div></div>
+      </div><div class="tel-nome">via di mezzo</div></div>
+      <p class="op-nota">Un po' d'aria ai lati senza perdere spazio.</p>
+    </button>
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Larghi (24)</span></div>
+      <div class="demo"><div class="telefonini">
+        <div class="telefono"><span class="guida" style="left:20px"></span><span class="guida" style="right:20px"></span><div class="contenuto" style="padding-inline:20px"><div class="tel-titolo"></div><div class="tel-carta alta"></div><div class="tel-carta"></div><div class="tel-carta"></div></div></div>
+      </div><div class="tel-nome">più arioso</div></div>
+      <p class="op-nota">Elegante, ma su telefoni piccoli le cifre lunghe vanno a capo.</p>
+    </button>
+  </section>
+
+  <!-- 7 -->
+  <section class="sezione" data-sez="7">
+    <h2><span class="n">7</span>Riquadri coi numeri</h2>
+    <p class="perche">In Conti i riquadri sono <b>verdi, gialli e rossi</b>; nel resto dell'app c'è solo l'arancione.</p>
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Tutti scuri, un solo numero arancione</span></div>
+      <div class="demo"><div class="kpi-griglia">
+        <div class="kpi k-a"><small>Incassato</small><strong>221 €</strong></div>
+        <div class="kpi k-a evid"><small>Da incassare</small><strong>984 €</strong></div>
+        <div class="kpi k-a"><small>Spese</small><strong>30 €</strong></div>
+        <div class="kpi k-a"><small>Guadagno</small><strong>191 €</strong></div>
+      </div></div>
+      <p class="op-nota">Arancione solo sul numero che chiede attenzione. Il più calmo.</p>
+    </button>
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Colorati</span><span class="oggi-tag">come oggi</span></div>
+      <div class="demo"><div class="kpi-griglia">
+        <div class="kpi k-b v"><small>Incassato</small><strong>221 €</strong></div>
+        <div class="kpi k-b g"><small>Da incassare</small><strong>984 €</strong></div>
+        <div class="kpi k-b r"><small>Spese</small><strong>30 €</strong></div>
+        <div class="kpi k-b n"><small>Guadagno</small><strong>191 €</strong></div>
+      </div></div>
+      <p class="op-nota">Verde = entrate, giallo = da incassare, rosso = uscite. Si legge al volo, ma è l'unica schermata così colorata.</p>
+    </button>
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Scuri con una lineetta colorata</span></div>
+      <div class="demo"><div class="kpi-griglia">
+        <div class="kpi k-c" style="--c:var(--verde)"><small>Incassato</small><strong>221 €</strong></div>
+        <div class="kpi k-c" style="--c:var(--ambra)"><small>Da incassare</small><strong>984 €</strong></div>
+        <div class="kpi k-c" style="--c:var(--rosso)"><small>Spese</small><strong>30 €</strong></div>
+        <div class="kpi k-c" style="--c:var(--arancio)"><small>Guadagno</small><strong>191 €</strong></div>
+      </div></div>
+      <p class="op-nota">Il significato dei colori resta, ma solo come segno a sinistra. Una via di mezzo.</p>
+    </button>
+  </section>
+
+  <!-- 8 -->
+  <section class="sezione" data-sez="8">
+    <h2><span class="n">8</span>Le icone sotto "Parla"</h2>
+    <p class="perche">Avvisi, Conferme, Note, Nuovo. Oggi sono <b>solo icone</b>: se non c'è un numero, non si capisce cosa sono.</p>
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Solo icone</span><span class="oggi-tag">come oggi</span></div>
+      <div class="demo"><div class="barra-parla">
+        <span class="tasto-b acceso"><svg class="i"><use href="#i-alert"/></svg><span class="badge">9</span></span>
+        <span class="tasto-b"><svg class="i"><use href="#i-bell"/></svg></span>
+        <span class="tasto-b"><svg class="i"><use href="#i-note"/></svg></span>
+        <span class="tasto-b"><svg class="i"><use href="#i-plus"/></svg></span>
+      </div></div>
+      <p class="op-nota">Compatto. Va bene quando hai imparato cosa fa ognuna.</p>
+    </button>
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Icona con parola sotto</span></div>
+      <div class="demo"><div class="barra-parla">
+        <span class="tasto-b con-scritta acceso"><svg class="i"><use href="#i-alert"/></svg>Avvisi<span class="badge">9</span></span>
+        <span class="tasto-b con-scritta"><svg class="i"><use href="#i-bell"/></svg>Conferme</span>
+        <span class="tasto-b con-scritta"><svg class="i"><use href="#i-note"/></svg>Note</span>
+        <span class="tasto-b con-scritta"><svg class="i"><use href="#i-plus"/></svg>Nuovo</span>
+      </div></div>
+      <p class="op-nota">Come la barra in basso (Calendario, Clienti…). Chiaro da subito.</p>
+    </button>
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Pillole con parola accanto</span></div>
+      <div class="demo"><div class="barra-parla">
+        <span class="tasto-b pill acceso"><svg class="i"><use href="#i-alert"/></svg><span class="num">9</span></span>
+        <span class="tasto-b pill"><svg class="i"><use href="#i-bell"/></svg>Conf.</span>
+        <span class="tasto-b pill"><svg class="i"><use href="#i-note"/></svg>Note</span>
+        <span class="tasto-b pill"><svg class="i"><use href="#i-plus"/></svg>Nuovo</span>
+      </div></div>
+      <p class="op-nota">Più basse e leggere. Le parole devono essere corte.</p>
+    </button>
+  </section>
+
+  <!-- 9 -->
+  <section class="sezione" data-sez="9">
+    <h2><span class="n">9</span>Parole che si contraddicono</h2>
+    <p class="perche">Il menu dice <b>"Nuovo lavoro"</b> ma il foglio si chiama <b>"Nuovo cliente"</b>. In Conti ci sono <b>"Margine netto 191 €"</b> e <b>"Utile 20 €"</b> uno sotto l'altro.</p>
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">"Lavoro" e una sola parola per i soldi</span></div>
+      <div class="demo">
+        <div class="parola"><div class="chi">Menu e foglio</div><div class="cosa"><em>Nuovo lavoro</em> → <em>Nuovo lavoro</em></div></div>
+        <div class="parola"><div class="chi">Conti</div><div class="cosa"><em>Guadagno</em> e basta (il riquadro grande sotto spiega da dove viene)</div></div>
+      </div>
+      <p class="op-nota">"Lavoro" è quello che fai ogni giorno; il cliente nasce dentro il lavoro.</p>
+    </button>
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">"Cliente" e due numeri con nomi chiari</span></div>
+      <div class="demo">
+        <div class="parola"><div class="chi">Menu e foglio</div><div class="cosa"><em>Nuovo cliente</em> → <em>Nuovo cliente</em></div></div>
+        <div class="parola"><div class="chi">Conti</div><div class="cosa"><em>Soldi entrati meno spese</em> · <em>Guadagno sui lavori fatti</em></div></div>
+      </div>
+      <p class="op-nota">Tieni entrambi i numeri, ma ognuno dice esattamente cosa conta.</p>
+    </button>
+  </section>
+
+  <p class="intro" style="margin-top:32px">Quando hai scelto tutto, premi <b>Copia</b> e incolla le scelte nella chat. Da lì preparo le regole e le applico a tutte le schermate, una alla volta.</p>
+</div>
+
+<div class="riepilogo"><div class="dentro">
+  <div class="scelte">Le tue scelte<br><b id="scelte">nessuna ancora</b></div>
+  <button class="copia" id="copia">Copia</button>
+</div></div>
+
+<script>
+(function () {
+  var CHIAVE = 'vocabolario-scelte';
+  var scelte = {};
+  try { scelte = JSON.parse(localStorage.getItem(CHIAVE) || '{}') || {}; } catch (e) { scelte = {}; }
+  var sezioni = document.querySelectorAll('.sezione');
+  var nomi = { 1: 'Bottone principale', 2: 'Secondari', 3: 'Fatto/Pagato', 4: 'Icone', 5: 'Chiudere', 6: 'Margini', 7: 'Riquadri', 8: 'Icone sotto Parla', 9: 'Parole' };
+
+  function testo() {
+    var parti = [];
+    sezioni.forEach(function (s) { var n = s.dataset.sez; if (scelte[n]) parti.push(n + scelte[n]); });
+    return parti.length ? parti.join(' · ') : 'nessuna ancora';
+  }
+  function aggiorna() {
+    sezioni.forEach(function (s) {
+      s.querySelectorAll('.opzione').forEach(function (o) { o.classList.toggle('scelta', scelte[s.dataset.sez] === o.dataset.op); });
+    });
+    var t = testo();
+    var mancano = sezioni.length - Object.keys(scelte).length;
+    document.getElementById('scelte').textContent = t + (mancano > 0 && t !== 'nessuna ancora' ? '  (ne mancano ' + mancano + ')' : '');
+  }
+  sezioni.forEach(function (s) {
+    s.querySelectorAll('.opzione').forEach(function (o) {
+      o.addEventListener('click', function () {
+        scelte[s.dataset.sez] = o.dataset.op;
+        try { localStorage.setItem(CHIAVE, JSON.stringify(scelte)); } catch (e) {}
+        aggiorna();
+      });
+    });
+  });
+  document.getElementById('copia').addEventListener('click', function () {
+    var righe = ['Vocabolario — le mie scelte:'];
+    sezioni.forEach(function (s) { var n = s.dataset.sez; righe.push(n + '. ' + nomi[n] + ': ' + (scelte[n] || '—')); });
+    var t = righe.join('\n'), b = this;
+    function fatto() { b.textContent = 'Copiato ✓'; setTimeout(function () { b.textContent = 'Copia'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(fatto, function () { prompt('Copia questo testo:', t); });
+    else prompt('Copia questo testo:', t);
+  });
+  aggiorna();
+})();
+</script>
+</body>
+</html>

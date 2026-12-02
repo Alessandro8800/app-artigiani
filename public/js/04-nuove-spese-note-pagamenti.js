@@ -104,12 +104,22 @@ const SCELTA_EXTRA = {
   riprogramma: { nome: 'Sposta lavoro', emoji: '📅', spiega: 'Cambia il giorno di un lavoro', vuoto: 'Nessun lavoro da spostare', attivo: () => lavoriDaSpostare().length > 0,
                  fai: () => apriSceltaLavoro() },
 };
+// Icone a linea del menu "+" (vocabolario 02/12: niente emoji). Se manca, resta l'emoji.
+const _svgLinea = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICONE_SCELTA = {
+  cliente:     _svgLinea('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/>'),
+  nota:        _svgLinea('<path d="M6 3h9l4 4v14H6V3z"/><path d="M9 11h7M9 15h5"/>'),
+  costo:       _svgLinea('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>'),
+  paga:        _svgLinea('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),
+  riprogramma: _svgLinea('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15h6M13 13l2 2-2 2"/>'),
+};
 function apriSceltaAggiungi() {
   $('scegli-titolo').textContent = 'Cosa vuoi aggiungere?';
   const voci = [...Object.entries(INBOX_AGGIUNGI), ...Object.entries(SCELTA_EXTRA)];
   $('scegli-lista').innerHTML = voci.map(([k, a]) => {
     const spento = a.attivo && !a.attivo(); // grigio: non c'è niente da fare
-    return `<button type="button" class="scegli-voce" data-k="${k}"${spento ? ' disabled' : ''}><span class="scegli-emoji">${a.emoji}</span><span><strong>${a.nome}</strong><small>${spento ? a.vuoto : a.spiega}</small></span></button>`;
+    const icona = ICONE_SCELTA[k] ? `<span class="scegli-ic">${ICONE_SCELTA[k]}</span>` : `<span class="scegli-emoji">${a.emoji}</span>`;
+    return `<button type="button" class="scegli-voce" data-k="${k}"${spento ? ' disabled' : ''}>${icona}<span><strong>${a.nome}</strong><small>${spento ? a.vuoto : a.spiega}</small></span></button>`;
   }).join('');
   $('scegli-lista').querySelectorAll('.scegli-voce').forEach(b => { b.onclick = () => { $('scegli-pop').hidden = true; (INBOX_AGGIUNGI[b.dataset.k] || SCELTA_EXTRA[b.dataset.k]).fai(); }; });
   $('scegli-pop').hidden = false;

@@ -1786,3 +1786,44 @@ button.s-riga:first-child { border-top: 0; }
 .ca-altre { display: flex; gap: 8px; justify-content: flex-end; padding: 0 0 4px; }
 .ca-altre button { border: 1.5px solid var(--linea); background: var(--carta); color: var(--testo-2); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .ca-altre .ca-scarta { color: var(--rosso); }
+
+/* ===== VOCABOLARIO (02/12) — regole uguali in tutta l'app =====
+   Le regole sono in design/VOCABOLARIO.md. Si applicano una schermata alla volta: qui il Calendario
+   (più i pezzi comuni che si aprono da lì: menu "+", testata dei fogli, margini). */
+:root { --raggio: 14px; --tocco: 48px; }
+/* 6. Margini: 20 ai lati, uguali in tutte le schermate */
+.gutter { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+/* sul computer la barra di scorrimento che compare e sparisce faceva "saltare" il contenuto */
+html { scrollbar-gutter: stable; }
+
+/* 1. Bottone principale: rettangolo arrotondato */
+.casella-ai .tasto-parla, .ai-barra .ai-microfono { border-radius: var(--raggio); }
+.casella-ai { border-radius: calc(var(--raggio) + 6px); }
+/* 2. Bottoni secondari: scuri, bordo sottile, icona arancione, stessi angoli */
+.casella-ai .tasto-cambia, .ai-barra .ai-scrivi-btn { width: 52px; height: 52px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta); color: var(--foglia); }
+.casella-ai.modo-testo .tasto-cambia { background: var(--carta); border-color: var(--linea); color: var(--foglia); }
+
+/* 11. Tutto quello che si tocca è almeno 48 px */
+#vista-calendario .freccia { width: var(--tocco); height: var(--tocco); border-radius: var(--raggio); }
+.cal-top-ic { min-width: var(--tocco); min-height: var(--tocco); }
+#agenda .ca-fatto::after { inset: auto; left: 50%; top: 50%; width: var(--tocco); height: var(--tocco); transform: translate(-50%, -50%); }
+
+/* 8. Icone sotto "Parla": solo icone, stessi angoli; nei primi giorni con il nome sotto */
+.ai-barra .ai-ic-row-btn { height: var(--tocco); border-radius: var(--raggio); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ai-ic-row-btn .ic-nome { display: none; }
+.aiuto-icone .ai-barra .ai-ic-row-btn { height: 56px; flex-direction: column; gap: 3px; }
+.aiuto-icone .ai-ic-row-btn .ic-nome { display: block; font-size: 11px; font-weight: 700; line-height: 1; }
+/* tenendo il dito sopra: il nome compare in una nuvoletta, senza aprire niente */
+.ai-ic-row-btn.mostra-nome .ic-nome { display: block; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); padding: 6px 10px; border-radius: 10px; background: var(--testo); color: var(--sfondo); font-size: 13px; font-weight: 800; line-height: 1.1; white-space: nowrap; pointer-events: none; z-index: 5; }
+/* 10. Un colore, un significato: avvisi gialli (ti devono), rossi solo se in ritardo; note col colore dell'app */
+#av-btn { --ic-colore: var(--ambra); }
+#av-btn.urgenti { --ic-colore: var(--rosso); }
+#nr-btn { --ic-colore: var(--foglia); }
+.ai-barra .ai-ic-row-btn.ci-sono .ai-badge { color: var(--sfondo); }
+
+/* 4. Icone solo a linea: menu "Cosa vuoi aggiungere?" */
+.scegli-voce .scegli-ic { width: 24px; height: 24px; flex: none; color: var(--testo); }
+.scegli-voce .scegli-ic svg { width: 24px; height: 24px; display: block; }
+
+/* 5. Chiudere un foglio: X in alto a destra (la freccia "indietro" resta a sinistra) */
+.f-testa .chiudi:not(#l-chiudi):not(#s-chiudi) { order: 9; margin-left: 0; margin-right: -4px; }
