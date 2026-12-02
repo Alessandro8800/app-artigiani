@@ -34,7 +34,9 @@ tutte le schermate e ai fogli. Gli stili sono nei blocchi **"VOCABOLARIO (02/12)
 
 PWA per un giardiniere (artigiano che lavora da solo). Parte vuota, senza dati di esempio.
 Pubblicazione: push su `main` → GitHub Pages. Sul telefono: "Aggiorna app" nella barra rossa.
-Sviluppo in locale: `http://127.0.0.1:5173` (server `vite` già avviato dal titolare).
+Sviluppo in locale: server `vite` già avviato dal titolare sulla porta 5173. `localhost:5173` e `127.0.0.1:5173`
+hanno **dati separati**: il titolare di solito usa `localhost`, le prove si fanno sull'altro (mai reset o dati finti nella sua scheda).
+Sul telefono (stesso Wi-Fi): `http://192.168.1.51:5173`.
 
 ## Trappole da ricordare
 
@@ -51,6 +53,12 @@ Il database è in `public/js/dati/00-archivio.js`. Il salvataggio è in `05-salv
 Salvati: lavori (con dentro i dati dei clienti), pagamenti, spese, spese stellate, spese ricorrenti, note rapide, inbox, storico, preventivi, zona, cronometro, stelle lavori, `datiAttivita`, impostazioni (durate, ore della giornata, costi rapidi, costo orario con la chiave `impostazioniLavoro`).
 
 **Non cambiare i nomi delle 21 chiavi:** i dati già salvati sul telefono si ritrovano solo con quei nomi.
+
+Campi aggiunti il 2/12/2026 (dentro le chiavi esistenti, nessuna chiave nuova):
+- nel lavoro: `sessioni` (giornate del cronometro `[{ data, ore }]`), oltre a `cronoOre` e `oreVere` che c'erano già;
+- in `extra[nome]`: `semestrale` può essere `true`, `false` (scelto di no) o mancare (= decide il tipo: Condominio → sì);
+- in `datiAttivita`: `condominiV` (segno che l'aggiornamento dei condomini è già stato fatto).
+- Fuori dal database, in `localStorage`: `apertureApp` (conta le aperture per i nomi sotto le icone di "Parla").
 
 ## Calendario (prima pagina)
 
@@ -122,6 +130,16 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
 
 ## Da fare
 
+### Prossimi passi (concordati il 2/12/2026, in quest'ordine)
+
+1. **Provare sul telefono vero** tutto quello fatto il 2/12: vocabolario, condomini, cronometro sulla carta
+   (▶/⏸, stacco con il dito premuto, Fatto che ferma il tempo). Poi farla usare al giardiniere per una settimana.
+2. **"Parla" dall'icona dell'app** (scorciatoia Android: dito sull'icona → microfono subito). Rimandato dal titolare
+   a più avanti; quando si riprende, prima una proposta, poi il codice.
+3. **Chiave AI sul server** (vedi Lavoro tecnico): obbligatorio prima di dare l'app a un secondo artigiano.
+4. **File per Oneclick** (fatture del commercialista): solo dopo aver verificato col commercialista che Oneclick
+   importa Excel/CSV. Le fatture restano fuori dalla beta.
+
 ### Funzionalità
 
 - **Pressione lunga su lavoro in scheda cliente → menu rapido:** non prioritario, lasciare per ora.
@@ -158,6 +176,10 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
 
 ## Come provare nel browser
 
+- Prove sempre sull'indirizzo che il titolare non sta usando (di solito `127.0.0.1:5173`).
 - Dati di prova: aggiungi lavori con `id >= 99900` e rimuovili prima di finire (`lavori.splice` + `dbSalva()` + `tutto()`).
+  Se modifichi un lavoro esistente per provare (es. il cronometro), salvane una copia prima e rimettilo com'era.
 - Per un telefono simulato usa il preset `mobile` del browser, poi `desktop` quando finisci.
-- Controlla la sintassi con `node --check` sullo script estratto dal file.
+- Controlla la sintassi con `node --check public/js/<file>.js` (il codice è diviso in file).
+- Gli stili in `public/` non si ricaricano da soli: dopo una modifica al CSS ricarica la pagina.
+- Test automatici: `npm test` (oggi 106, in `tests/`). Il cronometro ha i suoi in `tests/cronometro.test.js`.
