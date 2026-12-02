@@ -637,6 +637,7 @@ function _nascondiTutti() {
 }
 
 function apriProfilo() {
+  rigaApertaProfilo = null;
   _nascondiTutti();
   $('vista-profilo').hidden = false;
   disegnaProfilo();
@@ -644,6 +645,7 @@ function apriProfilo() {
 }
 
 function apriImpostazioni(tornare) {
+  rigaAperta = null;
   _nascondiTutti();
   $('vista-impostazioni').hidden = false;
   const btn = $('imp-torna-btn');

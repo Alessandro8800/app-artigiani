@@ -115,7 +115,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .lavoro.fatto .anello { stroke-dashoffset: 0; }
 .lavoro.fatto .anello-base { fill: var(--foglia-chiara); }
 .lavoro.fatto .segno { animation: disegna .3s .3s ease-out both; }
-.lavoro.fatto .nome { text-decoration: line-through; text-decoration-thickness: 2px; }
+.lavoro.fatto .nome { opacity: .55; }
 @keyframes disegna { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 .lavoro.via { transition: opacity .25s, max-height .3s .15s, padding .3s .15s, margin .3s .15s, border-width .3s .15s; opacity: 0; max-height: 0; padding-block: 0; margin-top: -10px; border-width: 0; }
 

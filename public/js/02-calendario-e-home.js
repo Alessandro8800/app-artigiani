@@ -484,6 +484,7 @@ function apriGiornoPanel(s) {
 }
 
 function chiudiGiornoPanel() {
+  scelto = iso(OGGI);
   $('giorno-panel').hidden = true;
   document.body.classList.remove('bloccato');
 }

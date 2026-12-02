@@ -79,6 +79,7 @@ document.addEventListener('touchend', () => {
     const t = e.changedTouches[0], dx = t.clientX - inizio.x, dy = t.clientY - inizio.y;
     inizio = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;   // non era uno scorrimento di lato
+    if (templateCalendario === 'rotella') return;   // la rotella scorre da sola, non cambia mese
     (dx < 0 ? $('mese-dopo') : $('mese-prima')).click();
     const g = $('griglia');
     g.classList.remove('scorri-sx', 'scorri-dx'); void g.offsetWidth; g.classList.add(dx < 0 ? 'scorri-sx' : 'scorri-dx');
@@ -281,7 +282,7 @@ _doveAvviaAutocomplete();
 
 // ---- Resto della pagina ----
 // Frecce: nei giorni cambiano mese, nei mesi cambiano anno
-const spostaHome = n => { meseVisto = (vistaHome === 'mesi' || templateCalendario === 'anno') ? new Date(meseVisto.getFullYear() + n, meseVisto.getMonth(), 1) : new Date(meseVisto.getFullYear(), meseVisto.getMonth() + n, 1); disegnaCalendario(); };
+const spostaHome = n => { meseVisto = (vistaHome === 'mesi' || templateCalendario === 'anno') ? new Date(meseVisto.getFullYear() + n, meseVisto.getMonth(), 1) : new Date(meseVisto.getFullYear(), meseVisto.getMonth() + n, 1); if (templateCalendario === 'agenda' && !agendaMeseIntero) scelto = iso(new Date(meseVisto)); disegnaCalendario(); };
 $('mese-prima').onclick = () => spostaHome(-1);
 $('mese-dopo').onclick = () => spostaHome(1);
 $('c-mese').onclick = () => { vistaHome = vistaHome === 'mesi' ? 'giorni' : 'mesi'; disegnaCalendario(); };
