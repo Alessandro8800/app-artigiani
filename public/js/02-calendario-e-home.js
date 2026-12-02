@@ -262,7 +262,8 @@ function riempiAgenda(g) {
 function riempiRotella(g) {
   const a = meseVisto.getFullYear();
   const giorniAnno = [];
-  for (let d = new Date(a, 0, 1); d.getFullYear() === a; d.setDate(d.getDate() + 1)) giorniAnno.push(iso(d));
+  // Mostra anno precedente + corrente + prossimo così si può scorrere nel futuro
+  for (let d = new Date(a - 1, 0, 1); d.getFullYear() <= a + 1; d.setDate(d.getDate() + 1)) giorniAnno.push(iso(d));
   const mp = mappaGiorni();
   const rossi = pagamentiRossiPerGiorno();
   g.className = 'rotella-cal';
@@ -339,15 +340,17 @@ function riempiRotella(g) {
   let _scrollTimer;
   strip.addEventListener('scroll', () => {
     _rotScala();
+    // Aggiorna mese/anno in tempo reale: k = scrollLeft / GW (il padding si cancella)
+    const idx = Math.max(0, Math.min(giorniAnno.length - 1, Math.round(strip.scrollLeft / GW)));
+    const sLive = giorniAnno[idx];
+    if (sLive && templateCalendario === 'rotella') {
+      const dm = daIso(sLive);
+      document.getElementById('c-mese').textContent = maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(dm));
+      document.getElementById('c-anno').textContent = dm.getFullYear();
+    }
     clearTimeout(_scrollTimer);
     _scrollTimer = setTimeout(() => {
-      const center = strip.scrollLeft + strip.clientWidth / 2;
-      let best = null, bestD = Infinity;
-      strip.querySelectorAll('.rot-g').forEach(el => {
-        const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - center);
-        if (d < bestD) { bestD = d; best = el; }
-      });
-      if (best && best.dataset.s !== scelto) { scelto = best.dataset.s; _rotAggiorna(); }
+      if (sLive && sLive !== scelto) { scelto = sLive; _rotAggiorna(); }
     }, 120);
   }, { passive: true });
 
