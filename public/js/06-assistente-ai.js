@@ -39,7 +39,7 @@ Trasformi il suo messaggio in dati. Rispondi SOLO con JSON valido, niente altro.
 Una frase può contenere PIÙ operazioni: creane una per ognuna, nell'ordine in cui sono dette.
 
 FORMATO
-{"operations":[{"tipo":"...","nome":null,"lavoro":null,"data":null,"importo":null,"testo":null,"missing_fields":[]}]}
+{"operations":[{"tipo":"...","nome":null,"lavoro":null,"data":null,"importo":null,"testo":null,"sottotipo":null,"missing_fields":[]}]}
 
 TIPI
 - "cliente": un lavoro da fare per qualcuno (cliente nuovo o già noto). Obbligatori: nome, lavoro.
@@ -55,6 +55,7 @@ CAMPI
 - data: il giorno in parole come detto ("domani", "giovedì", "25 novembre"), o null. Non calcolare date. Le date con il mese scrivile sempre "numero mese" senza "di" ("22 novembre", non "22 di novembre").
 - importo: numero in euro senza simbolo (150), o null. Per "cliente" è il prezzo del lavoro.
 - testo: per "nota" il testo della nota; per "costo" cosa è stato comprato; per gli altri tipi eventuali dettagli in più detti (telefono, cancello…), altrimenti null.
+- sottotipo: solo per "nota". "lavoro" se l'utente dice "nota lavoro" oppure cita un cliente senza specificare (info per quel lavoro specifico: cosa portare, cosa fare); "cliente" se dice "nota cliente" (info permanente del cliente: cancello, cane, codice, orari); null se è una nota generica senza destinatario.
 Solo per "cliente", aggiungi anche questi campi se detti (altrimenti null):
 - indirizzo: via e paese ("via Mazzini 7 Conegliano").
 - ora: "mattina" se dice mattina o un'ora prima delle 13 ("alle 9"), "pomeriggio" se dice pomeriggio o un'ora dalle 13 in poi ("alle 15"), altrimenti null.
@@ -92,7 +93,13 @@ ESEMPI
 → {"operations":[{"tipo":"cliente","nome":null,"lavoro":"preventivo","data":null,"importo":null,"testo":null,"missing_fields":["nome"]}]}
 
 "Villa Verdi: cancello verde, codice 1847"
-→ {"operations":[{"tipo":"nota","nome":"Villa Verdi","lavoro":null,"data":null,"importo":null,"testo":"cancello verde, codice 1847","missing_fields":[]}]}
+→ {"operations":[{"tipo":"nota","sottotipo":"lavoro","nome":"Villa Verdi","lavoro":null,"data":null,"importo":null,"testo":"cancello verde, codice 1847","missing_fields":[]}]}
+
+"nota lavoro Mario Rossi: portare il decespugliatore"
+→ {"operations":[{"tipo":"nota","sottotipo":"lavoro","nome":"Mario Rossi","lavoro":null,"data":null,"importo":null,"testo":"portare il decespugliatore","missing_fields":[]}]}
+
+"nota cliente Villa Verdi: cancello verde codice 1847"
+→ {"operations":[{"tipo":"nota","sottotipo":"cliente","nome":"Villa Verdi","lavoro":null,"data":null,"importo":null,"testo":"cancello verde codice 1847","missing_fields":[]}]}
 
 "inizio adesso il taglio prato da Rossi"
 → {"operations":[{"tipo":"tempo","azione":"inizio","nome":"Rossi","lavoro":"taglio prato","data":null,"importo":null,"testo":null,"missing_fields":[]}]}
@@ -266,7 +273,10 @@ function validaOperazione(op, testo) {
     const ore = typeof op.ore === 'number' ? op.ore : parseFloat(String(op.ore ?? '').replace(',', '.'));
     o.ore = Number.isFinite(ore) && ore > 0 && ore <= 24 ? ore : null;
   }
-  if (tipo === 'nota' && !o.testo) o.testo = testo; // una nota senza testo usa la frase intera
+  if (tipo === 'nota') {
+    o.sottotipo = ['lavoro', 'cliente'].includes(op.sottotipo) ? op.sottotipo : null;
+    if (!o.testo) o.testo = testo; // una nota senza testo usa la frase intera
+  }
   const mancanti = new Set((Array.isArray(op.missing_fields) ? op.missing_fields : []).map(String));
   for (const c of _OBBLIGATORI[tipo]) if (!o[c]) mancanti.add(c);
   if (tipo === 'costo' && !o.importo && !o.testo) mancanti.add('importo');
@@ -429,6 +439,28 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
 
   for (const o of ops) {
     if (o.tipo === 'tempo') { tempi.push(eseguiTempo(o, !soloTempo)); continue; }
+    // Nota per un lavoro: salvata su l.note del prossimo lavoro di quel cliente
+    if (o.tipo === 'nota' && o.sottotipo === 'lavoro' && o.nome) {
+      const prossimo = lavori
+        .filter(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(o.nome) && l.data >= tra(0))
+        .sort((a, b) => a.data.localeCompare(b.data))[0];
+      if (prossimo) {
+        const vecchie = prossimo.note || '';
+        lavoroAggiorna(prossimo, { note: [vecchie, o.testo].filter(Boolean).join('\n') });
+        note++;
+        continue;
+      }
+      o.sottotipo = null; // nessun lavoro futuro trovato: tratta come nota generica
+    }
+    // Nota permanente del cliente: salvata nelle note rapide con prefisso [Nome]
+    if (o.tipo === 'nota' && o.sottotipo === 'cliente') {
+      const nomeVero = o.nome ? (trovaCliente(o.nome)?.nome || o.nome) : null;
+      const tNota = nomeVero ? `[${nomeVero}] ${o.testo}` : o.testo;
+      const titolo = nomeVero ? `${nomeVero}: ${generaTitoloAuto(o.testo)}` : generaTitoloAuto(o.testo);
+      noteRapide.unshift({ id: ++_nrId, titolo, testo: tNota, fatta: false, data: null });
+      note++;
+      continue;
+    }
     // Nota senza cliente e senza giorno → direttamente nelle note rapide.
     // Con un giorno → card da confermare, che diventa un promemoria nel calendario.
     if (o.tipo === 'nota' && !o.nome && !(o.data && parseDataRelativa(o.data))) {
