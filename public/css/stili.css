@@ -1827,3 +1827,24 @@ html { scrollbar-gutter: stable; }
 
 /* 5. Chiudere un foglio: X in alto a destra (la freccia "indietro" resta a sinistra) */
 .f-testa .chiudi:not(#l-chiudi):not(#s-chiudi) { order: 9; margin-left: 0; margin-right: -4px; }
+
+/* ===== VOCABOLARIO (02/12) — Clienti ===== */
+/* 1. Campi e ricerca con gli stessi angoli dei bottoni */
+#vista-clienti .cerca { border-radius: var(--raggio); }
+/* 2. Messaggio e Chiama: bottoni secondari scuri, icona arancione; area da toccare 48 px */
+.sollecito a, .s-sollecito a { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--sfondo); color: var(--testo); font-size: 14px; font-weight: 700; }
+.sollecito a::after, .s-sollecito a::after { content: ''; position: absolute; inset: -4px 0; }
+.sollecito a svg, .s-sollecito a svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--foglia); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.sollecito a:active, .s-sollecito a:active { transform: scale(.96); }
+/* 10. il rosso dice "in ritardo": su Chiama resta solo l'icona rossa */
+.sollecito a.sol-tel.forte, .s-sollecito a.sol-tel.forte { background: var(--sfondo); color: var(--testo); }
+.sollecito a.sol-tel.forte svg, .s-sollecito a.sol-tel.forte svg { stroke: var(--rosso); }
+#vista-clienti .sollecito { gap: 8px; padding-top: 6px; }
+/* 3. Pagato: lo stesso cerchio di "Fatto" (vuoto arancione, pieno quando pagato), senza scritta, 48 px da toccare */
+#vista-clienti .cliente .spunta { width: var(--tocco); height: var(--tocco); color: var(--foglia); }
+#vista-clienti .cliente .spunta .anelli { inset: 5px; }
+#vista-clienti .cliente .spunta .anello-base { stroke: var(--foglia); stroke-width: 5; fill: none; }
+#vista-clienti .cliente .spunta .segno-svg { width: 20px; height: 20px; }
+#vista-clienti .cliente .spunta small { display: none; }
+#vista-clienti .cliente.fatto .spunta { color: var(--sul-foglia); }
+#vista-clienti .cliente.fatto .spunta .anello-base { fill: var(--foglia); }

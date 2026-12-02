@@ -216,7 +216,10 @@ function testoSollecito(c, k) {
 function tastiSollecito(c, k) {
   const cifre = String(c.tel || '').replace(/\D/g, '');
   const wa = `https://wa.me/${cifre ? '39' + cifre : ''}?text=${encodeURIComponent(testoSollecito(c, k))}`;
-  return `<a class="sol-msg" href="${wa}" target="_blank" rel="noopener">Messaggio</a>${cifre ? `<a class="sol-tel${k.giorni > soglie.rosso ? ' forte' : ''}" href="tel:${cifre}">Chiama</a>` : ''}`;
+  // Icone a linea (vocabolario 02/12: bottoni secondari scuri con icona arancione)
+  const icMsg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg>';
+  const icTel = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
+  return `<a class="sol-msg" href="${wa}" target="_blank" rel="noopener">${icMsg}Messaggio</a>${cifre ? `<a class="sol-tel${k.giorni > soglie.rosso ? ' forte' : ''}" href="tel:${cifre}">${icTel}Chiama</a>` : ''}`;
 }
 
 // Registra un pagamento e restituisce la funzione per annullarlo. lavoro = id del lavoro pagato (facoltativo)

@@ -39,7 +39,7 @@ Le azioni che toccano i soldi ("Pagato") mostrano subito **"Annulla"** per qualc
 - Il tema chiaro segue le stesse regole e va provato all'aperto, al sole.
 - Stato per schermata:
   - [x] Calendario (2/12)
-  - [ ] Clienti
+  - [x] Clienti (2/12): Messaggio e Chiama scuri con icona, Pagato = cerchio di Fatto, ricerca con angoli 14
   - [ ] Conti
   - [ ] Preventivi
   - [ ] Fogli (Nuovo lavoro, Spesa, Nota, Pagamento…)
