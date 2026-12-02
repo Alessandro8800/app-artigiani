@@ -2897,7 +2897,7 @@ function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
     const pioggia = livelloPioggia(s);
     if (pioggia) b.classList.add(pioggia === 2 ? 'pioggia-forte' : 'pioggia');
     b.setAttribute('aria-label', `${n}, ${delGiorno.length === 1 ? "1 lavoro" : delGiorno.length + " lavori"}${pioggia ? ', ' + testoPioggia(s) : ''}`);
-    const punti = delGiorno.map(l => `<i class="${l.fatto ? 'fatto' : l.memo ? 'nota' : 'lav'}"></i>`).join('') + (rossi[s] || []).map(() => '<i class="pag"></i>').join('');
+    const punti = [...(rossi[s] || []).map(() => '<i class="pag"></i>'), ...delGiorno.map(l => `<i class="${l.fatto ? 'fatto' : l.memo ? 'nota' : 'lav'}"></i>`)].slice(0, 12).join('');
     b.innerHTML = `<span>${n}${pioggia ? GOCCIA : ''}</span><span class="pallini">${punti}</span>`;
     if (soloFuturi && s < tra(0)) b.disabled = true;
     b.onclick = () => alTocco(s);
