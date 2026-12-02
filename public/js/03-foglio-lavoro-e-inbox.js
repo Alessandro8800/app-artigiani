@@ -10,7 +10,8 @@ function preparaFoglio(modo) {
   $('f-errore').hidden = true;
   $('f-salva').disabled = false; $('f-salva').textContent = 'Salva';
 }
-function mostraFoglio() { $('foglio').hidden = false; document.body.classList.add('bloccato'); $('foglio').querySelector('.f-corpo').scrollTop = 0; }
+function mostraFoglio() { salvando = false; // ogni apertura riabilita Salva (dopo un salvataggio il blocco restava attivo)
+  $('foglio').hidden = false; document.body.classList.add('bloccato'); $('foglio').querySelector('.f-corpo').scrollTop = 0; }
 
 function apriFoglio(giorno, perCliente) {
   preparaFoglio('nuovo');

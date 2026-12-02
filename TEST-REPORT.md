@@ -36,3 +36,9 @@
 
 ## Bug noti non sistemati
 - BUG-21 (basso impatto): un ridisegno in più dopo 4 secondi, senza effetti visibili. Vedi `BUGS.md`.
+
+## Salva che non faceva niente (sistemato)
+- **Sintomo:** dopo un lavoro salvato, il tasto Salva di un altro lavoro non faceva nulla e non mostrava errori.
+- **Causa:** un blocco anti-doppio-clic restava attivo dopo il primo salvataggio. Si azzerava solo aprendo il foglio da un percorso specifico; dall'inbox no.
+- **Correzione:** ogni apertura del foglio riabilita Salva. Verificato nel browser (due salvataggi di fila) e con un test.
+- Durata e orario dei lavori: verificati salvati e riletti dopo il ricaricamento, sia dal calendario sia con i gesti veri.
