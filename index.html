@@ -2974,7 +2974,7 @@ function riempiAgenda(g) {
   g.innerHTML = giorni.map(s => {
     const lavs = (mp[s]?.lavori || []);
     const dt = daIso(s);
-    const gg = NOMI_GIORNI[dt.getDay()].slice(0, 3);
+    const gg = NOMI_GIORNI[(dt.getDay() + 6) % 7].slice(0, 3);
     const lavoriHtml = lavs.length > 0
       ? lavs.map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="agenda-lavoro" style="border-color:${c}">${sicuro(v.l.nome)}${v.l.cosa ? ' · ' + sicuro(v.l.cosa) : ''}</div>`; }).join('')
       : '<div class="agenda-vuoto">Nessun lavoro</div>';
@@ -3004,7 +3004,7 @@ function riempiRotella(g) {
     const s = giorniAnno[k];
     const n = daIso(s).getDate();
     const dt = daIso(s);
-    const gg = NOMI_GIORNI[dt.getDay()].slice(0, 3);
+    const gg = NOMI_GIORNI[(dt.getDay() + 6) % 7].slice(0, 3);
     const lavs = (mp[s]?.lavori || []);
     if (k === 0) { // padding iniziale
       const sp = document.createElement('div');
@@ -3040,7 +3040,7 @@ function riempiRotella(g) {
     strip.querySelectorAll('.rot-g').forEach(b => b.classList.toggle('scelto', b.dataset.s === scelto));
     const lavs = (mp[scelto]?.lavori || []);
     const dt = daIso(scelto);
-    const titolo = `${NOMI_GIORNI[dt.getDay()]} ${dt.getDate()} ${maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(dt))}`;
+    const titolo = `${NOMI_GIORNI[(dt.getDay() + 6) % 7]} ${dt.getDate()} ${maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(dt))}`;
     agDiv.innerHTML = `<div style="font-size:13px;color:var(--testo-2);padding:0 2px 4px">${titolo}</div>` +
       (lavs.length > 0
         ? lavs.map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="rot-av" onclick="apriGiornoPanel('${scelto}')"><div class="rot-av-testo" style="border-color:${c}"><b>${sicuro(v.l.nome)}</b>${v.l.cosa ? `<small>${sicuro(v.l.cosa)}</small>` : ''}</div></div>`; }).join('')
@@ -8290,7 +8290,7 @@ const GRUPPI_IMP = [
           const s = tra(i);
           const lavs = (mp[s]?.lavori || []);
           const dt = daIso(s);
-          const gg = NOMI_GIORNI[dt.getDay()].slice(0, 3);
+          const gg = NOMI_GIORNI[(dt.getDay() + 6) % 7].slice(0, 3);
           h += `<div class="mini-agenda-riga">
             <div class="mini-agenda-data"><span>${gg}</span><b>${dt.getDate()}</b></div>
             <div class="mini-agenda-lavori">${lavs.slice(0, 2).map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="mini-agenda-lavoro" style="border-color:${c}">${sicuro(v.l.nome)}</div>`; }).join('') || '<div style="font-size:8px;color:var(--testo-2)">Libero</div>'}</div>
@@ -8326,7 +8326,7 @@ const GRUPPI_IMP = [
         for (let i = -3; i <= 3; i++) {
           const s = tra(i);
           const dt = daIso(s);
-          const gg = NOMI_GIORNI[dt.getDay()].slice(0, 2);
+          const gg = NOMI_GIORNI[(dt.getDay() + 6) % 7].slice(0, 2);
           const n = dt.getDate();
           const t = Math.min(Math.abs(i) / 3.5, 1);
           const sc = (1 - t * 0.32).toFixed(2);
