@@ -121,6 +121,30 @@ document.addEventListener('touchend', () => {
   // dopo la pressione lunga il dito si alza: quel "tocco" non deve aprire anche il lavoro
   agenda.addEventListener('click', e => { if (ingoiaClick) { ingoiaClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
 })();
+// Swipe orizzontale su card nel pannello giorno → apre lo stesso menu azioni
+(() => {
+  let _sw = null;
+  document.body.addEventListener('touchstart', e => {
+    const c = e.target.closest('#gp-corpo .gp-card');
+    if (!c) return;
+    const t = e.touches[0];
+    _sw = { c, x: t.clientX, y: t.clientY, annullato: false };
+  }, { passive: true });
+  document.body.addEventListener('touchmove', e => {
+    if (!_sw || _sw.annullato) return;
+    const t = e.touches[0];
+    if (Math.abs(t.clientY - _sw.y) > Math.abs(t.clientX - _sw.x) + 8) _sw.annullato = true;
+  }, { passive: true });
+  document.body.addEventListener('touchend', e => {
+    if (!_sw || _sw.annullato) { _sw = null; return; }
+    const t = e.changedTouches[0];
+    const dx = Math.abs(t.clientX - _sw.x);
+    const dy = Math.abs(t.clientY - _sw.y);
+    const c = _sw.c; _sw = null;
+    if (dx > 48 && dx > dy * 1.5) apriMenuLavoro(c);
+  }, { passive: true });
+  document.body.addEventListener('touchcancel', () => { _sw = null; }, { passive: true });
+})();
 function apriMenuLavoro(carta) {
   const l = lavoroDaId(carta.dataset.id);
   if (!l) return;
