@@ -80,33 +80,84 @@ async function ricominciaDaZero() {
   location.reload();
 }
 
+// SALVATAGGIO DIVISO PER ARGOMENTO. Ogni funzione salva solo il suo gruppo di dati.
+// dbSalva() le chiama tutte, come faceva prima. Le chiavi nel database non cambiano.
+function _dbPuoSalvare() { return !!_dexie && _dbPronto; }
+function _scriviNelDb(righe) {
+  try { _dexie.stato.bulkPut(righe); } catch (e) { console.warn('DB salva:', e); }
+}
+
+// Lavori: lavori, dati dei clienti (extra), lavori stellati, cose da sistemare, cronometro
+function dbSalvaLavori() {
+  if (!_dbPuoSalvare()) return;
+  _scriviNelDb([
+    { chiave: 'lavori',       valore: JSON.stringify(lavori) },
+    { chiave: 'extra',        valore: JSON.stringify(extra) },
+    { chiave: 'lavoriStelle', valore: JSON.stringify(LAVORI_STELLE) },
+    { chiave: 'daSistemare',  valore: JSON.stringify(daSistemare) },
+    { chiave: 'cronometro',   valore: cronometro ? JSON.stringify(cronometro) : '' },
+  ]);
+}
+
+// Soldi: pagamenti, spese, spese stellate, spese ricorrenti
+function dbSalvaSoldi() {
+  if (!_dbPuoSalvare()) return;
+  _scriviNelDb([
+    { chiave: 'pagamenti',       valore: JSON.stringify(pagamenti) },
+    { chiave: 'spese',           valore: JSON.stringify(spese) },
+    { chiave: 'speseStelle',     valore: JSON.stringify(SPESE_STELLE) },
+    { chiave: 'speseRicorrenti', valore: JSON.stringify(speseRicorrenti) },
+  ]);
+}
+
+// Note rapide
+function dbSalvaNote() {
+  if (!_dbPuoSalvare()) return;
+  _scriviNelDb([
+    { chiave: 'noteRapide', valore: JSON.stringify(noteRapide) },
+    { chiave: '_nrId',      valore: _nrId },
+  ]);
+}
+
+// Inbox da confermare e storico
+function dbSalvaInbox() {
+  if (!_dbPuoSalvare()) return;
+  _scriviNelDb([
+    { chiave: 'inbox',  valore: JSON.stringify(Object.fromEntries(Object.entries(INBOX_ESEMPI).map(([k, c]) => [k, c.voci]))) },
+    { chiave: 'storico', valore: JSON.stringify(STORICO_ESEMPI) },
+  ]);
+}
+
+// Preventivi e dati del preventivo
+function dbSalvaPreventivi() {
+  if (!_dbPuoSalvare()) return;
+  _scriviNelDb([
+    { chiave: 'preventivi',    valore: JSON.stringify(preventivi) },
+    { chiave: 'prevContatore', valore: _prevContatore },
+    { chiave: 'prevDati',      valore: prevDati },
+  ]);
+}
+
+// Impostazioni: dati dell'attività, zona meteo, messaggi di sollecito, durate e costi, banner iniziale
+function dbSalvaImpostazioni() {
+  if (!_dbPuoSalvare()) return;
+  _scriviNelDb([
+    { chiave: 'inizioChiuso',      valore: inizioChiuso },
+    { chiave: 'zona',              valore: zonaScelta ? JSON.stringify(zonaMeteo) : '' },
+    { chiave: 'datiAttivita',      valore: JSON.stringify(datiAttivita) },
+    { chiave: 'sollecito',         valore: JSON.stringify({ firma, messaggi, messaggioAttivoIdx }) },
+    { chiave: 'impostazioniLavoro', valore: JSON.stringify({ DURATE, durataSolita, oreGiornata, COSTI_RAPIDI, costoOrario }) },
+  ]);
+}
+
+// Salva tutto: chiamata da tutto il resto dell'app
 function dbSalva() {
-  if (!_dexie || !_dbPronto) return;
-  try {
-    _dexie.stato.bulkPut([
-      { chiave: 'lavori',     valore: JSON.stringify(lavori) },
-      { chiave: 'pagamenti',  valore: JSON.stringify(pagamenti) },
-      { chiave: 'extra',      valore: JSON.stringify(extra) },
-      { chiave: 'noteRapide', valore: JSON.stringify(noteRapide) },
-      { chiave: '_nrId',      valore: _nrId },
-      { chiave: 'prevDati',   valore: prevDati },
-      { chiave: 'inizioChiuso', valore: inizioChiuso },
-      { chiave: 'lavoriStelle', valore: JSON.stringify(LAVORI_STELLE) },
-      { chiave: 'speseStelle',  valore: JSON.stringify(SPESE_STELLE) },
-      { chiave: 'inbox',      valore: JSON.stringify(Object.fromEntries(Object.entries(INBOX_ESEMPI).map(([k, c]) => [k, c.voci]))) },
-      { chiave: 'storico',    valore: JSON.stringify(STORICO_ESEMPI) },
-      { chiave: 'spese',      valore: JSON.stringify(spese) },
-      { chiave: 'daSistemare', valore: JSON.stringify(daSistemare) },
-      { chiave: 'zona',       valore: zonaScelta ? JSON.stringify(zonaMeteo) : '' },
-      { chiave: 'cronometro', valore: cronometro ? JSON.stringify(cronometro) : '' },
-      { chiave: 'speseRicorrenti', valore: JSON.stringify(speseRicorrenti) },
-      { chiave: 'datiAttivita',   valore: JSON.stringify(datiAttivita) },
-      { chiave: 'preventivi',     valore: JSON.stringify(preventivi) },
-      { chiave: 'prevContatore',  valore: _prevContatore },
-      { chiave: 'sollecito',      valore: JSON.stringify({ firma, messaggi, messaggioAttivoIdx }) },
-      { chiave: 'impostazioniLavoro', valore: JSON.stringify({ DURATE, durataSolita, oreGiornata, COSTI_RAPIDI, costoOrario }) },
-    ]);
-  } catch (e) { console.warn('DB salva:', e); }
+  dbSalvaLavori();
+  dbSalvaSoldi();
+  dbSalvaNote();
+  dbSalvaInbox();
+  dbSalvaPreventivi();
+  dbSalvaImpostazioni();
 }
 
 function aggiornaBadgeNote() {
