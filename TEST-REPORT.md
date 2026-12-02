@@ -42,3 +42,24 @@
 - **Causa:** un blocco anti-doppio-clic restava attivo dopo il primo salvataggio. Si azzerava solo aprendo il foglio da un percorso specifico; dall'inbox no.
 - **Correzione:** ogni apertura del foglio riabilita Salva. Verificato nel browser (due salvataggi di fila) e con un test.
 - Durata e orario dei lavori: verificati salvati e riletti dopo il ricaricamento, sia dal calendario sia con i gesti veri.
+
+## Scenari verificati sui risultati (non solo sugli errori)
+Ogni scenario controlla i dati dopo l'azione.
+- **Lavoro fatto:** diventa fatto e aumenta il dovuto del cliente del prezzo. OK
+- **Incasso:** il dovuto va a zero e il pagamento viene registrato. OK
+- **Sollecito:** il testo riporta nome, cifra e numero di lavori corretti. OK
+- **Scarta:** il lavoro sparisce; "Annulla" lo rimette. OK
+- **Riprogramma:** cambia la data. OK
+- **Elimina cliente:** toglie solo i suoi lavori; gli altri restano. OK
+- **Spesa:** aggiunta, cambiata, tolta. OK
+- **Spesa ricorrente:** la scadenza passata avanza; si può togliere. OK
+- **Note rapide:** segnata fatta, annullata, eliminata. OK
+- **Cronometro:** parte, si mette in pausa, riprende, si ferma e registra le ore. OK
+- **Preventivo:** bozza salvata ed eliminata. OK
+- **Calendario:** cambio mese e 5 viste senza errori. OK
+- **Testi:** nessuna parola rotta dopo le azioni. OK
+
+## Non coperto
+- **Inbox con l'AI** (dettatura e classificazione): serve la chiave e il microfono veri.
+- **Modifica di un singolo lavoro già esistente**: il foglio in modalità modifica cambia il cliente.
+- **Schermo nero**: non riprodotto (vedi sopra).
