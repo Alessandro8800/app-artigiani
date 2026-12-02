@@ -2723,6 +2723,7 @@ function nomeGiorno(s) {
 // ======== AVVISI: cose che l'app nota da sola ========
 // Diverso dalla campanella (cose dette a voce da confermare). Ogni avviso si sistema toccandolo
 // e sparisce da solo quando il problema è risolto.
+// ======== AVVISI: cose che l'app nota da sola ========
 function calcolaAvvisi() {
   const avvisi = [];
   // 1. Cronometro dimenticato acceso (resta anche la card in alto: è urgente)
@@ -2803,6 +2804,7 @@ function chiudiAvvisi() { $('avvisi-foglio').hidden = true; document.body.classL
 // (qui $ non esiste ancora: si usa getElementById) Tocco fuori dal riquadro = chiudi
 document.getElementById('avvisi-foglio').addEventListener('click', e => { if (e.target.id === 'avvisi-foglio') chiudiAvvisi(); });
 
+// ======== CALENDARIO (testata e viste) ========
 function disegnaTestata() {
   aggiornaAvvisi();
   const oggi = (mappaGiorni()[tra(0)] || { lavori: [] }).lavori;
@@ -3103,6 +3105,7 @@ function riempiAnno(g) {
   }
 }
 
+// ======== HOME: riquadro Prossimo giorno ========
 function cartaLavoro(l, parte = 1, di = 1) {
   const c = prendiExtra(l.nome).colore;
   const giorni = di > 1 ? `<span class="etichetta piu-giorni">giorno ${parte} di ${di}</span>` : '';
@@ -3147,6 +3150,7 @@ function spostaAgendaGiorno(giorni) {
   disegnaAgenda();
 }
 
+// ======== AZIONI SU UN LAVORO ========
 function segnaFatto(carta, prezzoChiesto) {
   const l = lavori[carta.dataset.id];
   if (l.fatto) return;                 // tocchi ripetuti: ignorati
@@ -3174,6 +3178,7 @@ function annullaLavoro(id) {
 // ---- Pannello giorno calendario ----
 let _gpGiorno = null;
 
+// ======== PANNELLO DI UN GIORNO ========
 function apriGiornoPanel(s) {
   _gpGiorno = s;
   scelto = s;
@@ -3348,6 +3353,7 @@ let modoFoglio = 'nuovo';       // 'nuovo' oppure 'modifica'
 let nomeInModifica = null;
 let colore = '', ripeti = 'no';
 
+// ======== FOGLIO NUOVO LAVORO / MODIFICA ========
 function preparaFoglio(modo) {
   modoFoglio = modo; salvando = false; clienteScelto = null;
   $('f-titolo').textContent = modo === 'nuovo' ? 'Nuovo cliente' : 'Modifica cliente';
@@ -3681,6 +3687,7 @@ const cifraRotella = v => Number.isInteger(v) ? String(v) : String(v).replace('.
 // Il livello in cui una cifra c'è esattamente (100 → normale, 135 → passi da 5, 137 → da 1, 12,4 → da 0,10)
 const livelloPer = v => PREZZO_COARSE.includes(v) ? 0 : v % 5 === 0 ? (v >= 1000 && v % 25 ? 2 : 1) : Number.isInteger(v) ? 2 : 3;
 // Il pezzo di pagina di una rotella. idValore = id della casella nascosta con la cifra (la leggono le altre funzioni).
+// ======== DURATE E RUOTE DI SCELTA ========
 function htmlRotella({ idValore, etichetta, valore = null, senza = false, riempi = false, grande = false, sugg = '' }) {
   return `<div class="rot${grande ? ' rot-grande' : ''}"${senza ? ' data-senza="1" data-vuoto="senza"' : ''}${riempi ? ' data-riempi="1"' : ''}${sugg ? ` data-sugg="${sugg}"` : ''}>
     <div class="rot-testa"><span>${etichetta} <small>· tieni premuto per il dettaglio</small></span><button type="button" class="rot-tastiera" aria-label="Scrivi la cifra con la tastiera">${SVG_TASTIERA}</button></div>
@@ -3927,6 +3934,7 @@ function disegnaDurata() {
 // I giorni occupati da un lavoro, con le ore di ciascuno. Un lavoro lungo continua
 // nei giorni di lavoro successivi (es. 2 giorni dal venerdì = venerdì e sabato).
 const lavorativo = d => giorniLavoro[(d.getDay() + 6) % 7];
+// ======== QUANDO FARE IL LAVORO (suggerimenti sui giorni) ========
 function giorniDel(l) {
   const out = [], d = daIso(l.data);
   let resta = l.durata || 2;
@@ -4096,6 +4104,7 @@ function apriCalSposta(id, da = null) {
   disegnaCalFoglio();
   $('q-pop').hidden = false;
 }
+// ======== FOGLIO CALENDARIO (ripetizioni, spostamenti) ========
 function apriCalFoglio() {
   calSposta = null; calDa = null;
   meseFoglio = new Date(daIso(quando).getFullYear(), daIso(quando).getMonth(), 1);
@@ -4494,6 +4503,7 @@ function inboxCampiHtml(item, cat) {
   return '';
 }
 
+// ======== INBOX (cose da confermare) ========
 function inbox_cardHtml(item, cat) {
   const campiHtml = inboxCampiHtml(item, cat);
   const ic = `${JSON.stringify(item).replace(/"/g, '&quot;')}`;
@@ -5148,6 +5158,7 @@ function lavoroVicinoDi(cliente) {
   return lavori.filter(l => !l.memo && normalizza(l.nome) === normalizza(cliente))
     .sort((a, b) => Math.abs(daIso(a.data) - oggiMs) - Math.abs(daIso(b.data) - oggiMs))[0] || null;
 }
+// ======== NUOVA SPESA ========
 function apriNuovaSpesa() {
   _ns = { modo: 'attivita', chip: '' };
   $('ns-cliente').dataset.tutti = '';
@@ -5264,6 +5275,7 @@ function apriSceltaAggiungi() {
 // Una delle due è sempre scelta (di partenza "A un cliente"; dalla scheda di un giorno "A un giorno").
 // Cliente → in fondo alla sua scheda (senza titolo). Giorno → promemoria nel calendario (titolo + testo).
 let _nn = { modo: 'cliente', data: null };
+// ======== NUOVA NOTA ========
 function apriNuovaNota(giorno) {
   _nn = { modo: giorno ? 'giorno' : 'cliente', data: giorno || tra(0) };
   $('nn-cliente').dataset.tutti = '';
@@ -5389,6 +5401,7 @@ function pagaClienteScelto(input) {
 const rotellaPagamento = () => creaRotella($('rot-pagamento'), { dopo: () => aggiornaNuovoPagamento() });
 
 // --- Nuovo pagamento dal "+": stessa forma di Nota e Spesa; la X torna a tutte le notifiche senza lasciare card ---
+// ======== NUOVO PAGAMENTO ========
 function apriNuovoPagamento() {
   $('np-cliente').value = ''; $('np-cliente').dataset.tutti = '';
   $('np-importo').value = '';
@@ -5444,6 +5457,7 @@ let _storicoRiprIdx = null; // idx in STORICO_ESEMPI quando si riprogramma dallo
 const STORICO_ESEMPI = { riprogramma: [], costo: [], nota: [], cliente: [], paga: [] };
 const STORICO_TITOLI = { riprogramma: 'Storico riprogrammi', costo: 'Storico costi', nota: 'Storico note', cliente: 'Storico nuovi lavori', paga: 'Storico pagamenti' };
 
+// ======== STORICO ========
 function apriStorico(key) {
   _storicoKey = key;
   $('storico-titolo').textContent = STORICO_TITOLI[key] || 'Storico';
@@ -5670,6 +5684,7 @@ function aggiornaTitoloAuto(val) {
   if (inp && !inp.dataset.modificato) inp.value = generaTitoloAuto(val);
 }
 
+// ======== NOTE RAPIDE ========
 function disegnaNoteRapide() {
   if (!noteRapide.length) {
     $('nr-lista').innerHTML = '<div class="vuoto">Nessuna nota.</div>';
@@ -5815,6 +5830,7 @@ function motivoErroreAI(e) {
 
 // STEP 6 — Contesto per l'AI: nomi dei clienti e prossimi lavori, così capisce
 // "Rossi" → "Mario Rossi" e "sposta quello di giovedì". Corto apposta (al massimo 60 nomi e 10 lavori).
+// ======== ASSISTENTE AI (chiave, comandi) ========
 function contestoAI() {
   try {
     const oggi = tra(0);
@@ -6568,6 +6584,7 @@ const LAVORI_STELLE = []; // nomi stellati (max 3); vuoto = usa le prime 3 della
 const lavoriPrincipali = () => { const s = LAVORI_STELLE.filter(n => LAVORI_COMUNI.includes(n)).slice(0, 3); return s.length ? s : LAVORI_COMUNI.slice(0, 3); };
 const pezziCosa = () => $('f-cosa').value.split(',').map(s => s.trim()).filter(Boolean);
 let _comuniEspansi = false;
+// ======== COMUNI E TELEFONI ========
 function disegnaComuni() {
   const pezzi = pezziCosa().map(normalizza);
   const principali = lavoriPrincipali();
@@ -6639,6 +6656,7 @@ $('foglio').addEventListener('click', e => { if (e.target === $('foglio')) chiud
 // Un cliente "deve" i lavori fatti e non pagati. Il ritardo si conta dal lavoro non pagato più vecchio.
 let cFiltro = 'ritardo-desc';
 const FILTRO_LABEL = { 'ritardo-desc': 'i più in ritardo', 'ritardo-asc': 'i meno in ritardo', 'importo-desc': 'i più costosi', 'importo-asc': 'i meno costosi' };
+// ======== ELENCO CLIENTI ========
 function disegnaClienti() {
   const t = normalizza($('c-cerca').value);
   const tutti = clientiConosciuti().map(c => {
@@ -6721,6 +6739,7 @@ function scegliFiltroCli(f) { cFiltro = f; const m = $('c-filtro-menu'); if (m) 
 document.addEventListener('click', e => { if (!e.target.closest('.c-filtro-wrap')) { const m = $('c-filtro-menu'); if (m) m.hidden = true; } });
 
 // Rubrica clienti (bottom sheet A-Z)
+// ======== RUBRICA (contatti del telefono) ========
 function apriRubrica() {
   const inp = $('rubrica-search');
   if (inp) inp.value = '';
@@ -6771,6 +6790,7 @@ const MESSAGGI_DEFAULT = [
 ];
 let messaggi = MESSAGGI_DEFAULT.map(m => ({ ...m }));
 let messaggioAttivoIdx = 0;
+// ======== SOLLECITI E PAGAMENTI ========
 function testoSollecito(c, k) {
   const lav = k.daPagare.length === 1 ? (k.daPagare[0].cosa || 'il lavoro').toLowerCase() : `${k.daPagare.length} lavori`;
   const tpl = messaggi[messaggioAttivoIdx].testo;
@@ -6813,6 +6833,7 @@ const dataBreve = s => (daIso(s).getFullYear() === OGGI.getFullYear() ? fmtData 
 const PIN = '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z M12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const TEL = '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
+// ======== SCHEDA CLIENTE ========
 function apriScheda(nome) {
   schedaNome = nome;
   disegnaScheda();
@@ -6964,6 +6985,7 @@ $('c-cerca').addEventListener('input', disegnaClienti);
 
 // ---- Scheda del lavoro ----
 let lavoroAperto = null; let lavoroModo = 'modifica';
+// ======== DETTAGLIO LAVORO ========
 function apriLavoro(id, vai) {
   lavoroAperto = lavori[id];
   if (!lavoroAperto) return;
@@ -7221,6 +7243,7 @@ function _avanzaData(isoDate, frequenza) {
   return iso(d);
 }
 
+// ======== LAVORI RICORRENTI ========
 function nuovaRicorrente({ nome, importo, frequenza, prossima, categoria }) {
   speseRicorrenti.push({ id: String(Date.now()), nome, importo: +importo, frequenza, prossima, categoria: categoria || 'Altro' });
   dbSalva();
@@ -7274,6 +7297,7 @@ let _prevBozzaCondPag = null;   // null = disabilitato, stringa = attivo
 let _prevBozzaInizio = null;    // null = disabilitato, stringa = attivo
 let _prevBozzaStatoOrig = 'bozza';  // stato del preventivo prima di modificarlo
 let _prevBozzaSnapOrig = null;      // snapshot JSON per rilevare se qualcosa è cambiato
+// ======== CONTI (grafici e totali) ========
 function contiDi(da, a, pagatiIl = giorniDiPagamento()) {
   const fatti = lavori.filter(l => l.fatto && !l.iniziale && l.data >= da && l.data <= a);
   const ricavi = arrotonda(fatti.reduce((t, l) => t + (l.prezzo || 0), 0));
@@ -7594,6 +7618,7 @@ $('k-dopo').onclick = () => { if (kSpost < 0) { kSpost++; kBarra = null; disegna
 
 // Finestra per aggiungere o cambiare una spesa
 let spesaAperta = null, spesaBozza = null, _speseEspanse = false;
+// ======== SPESE ========
 function apriSpesa(sp) {
   spesaAperta = sp; _speseEspanse = false;
   spesaBozza = sp ? { ...sp } : { tipo: speseprincipali()[0], nota: '', importo: null, data: tra(0), modo: 'una', mesi: 12 };
@@ -7649,6 +7674,7 @@ $('spesa-pop').addEventListener('click', e => { if (e.target === $('spesa-pop'))
 let zonaMeteo = { nome: 'Monza', lat: 45.5845, lon: 9.2744 };   // finché non la scegli: una zona della Brianza
 let zonaScelta = false;                                          // true quando l'utente l'ha impostata
 let zonaConferma = null;  // per mostrare "✓ Zona impostata" subito dopo la scelta
+// ======== ZONA DI LAVORO ========
 function impostaZona(z) {
   zonaMeteo = { nome: z.nome, lat: +z.lat, lon: +z.lon, dettaglio: z.dettaglio || '' };
   zonaScelta = true;
@@ -7734,6 +7760,7 @@ async function caricaMeteo() {
 // Senza questo il primo giorno l'app è vuota: oggi gli devono già circa 8.000 €.
 const DA_QUANDO = { poco: ['Da poco', 15], mesi: ['1-3 mesi', 60], tanto: ['Più di 3 mesi', 120] };
 let debitiBozza = [];
+// ======== INIZIO (prima configurazione) ========
 function apriInizio() {
   debitiBozza = [{ nome: '', importo: '', da: 'mesi' }];
   disegnaInizio(); $('inizio').hidden = false; document.body.classList.add('bloccato');
@@ -7786,6 +7813,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 // ======== 3. Nota veloce: si scrive o si detta in un tocco, si sistema dopo ========
 const daSistemare = [];
 let notaInCorso = null;
+// ======== NOTE ========
 function apriNota() { $('nv-testo').value = ''; disegnaNote(); $('nota-pop').hidden = false; }
 function disegnaNote() {
   $('nv-elenco').innerHTML = daSistemare.length
@@ -8017,6 +8045,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // Avvisi in cima alla prima pagina: copia dei dati e note da sistemare
+// ======== AVVISI IN HOME (lavori indietro) ========
 function disegnaAvvisiHome() {
   disegnaAzioni();
   // Primo accesso: visibile finché non c'è nessun cliente o finché l'utente non lo chiude con la X
@@ -8113,6 +8142,7 @@ function segmenti(el, voci, attiva, scegli) {
 }
 
 // Elenco modificabile: ogni voce si riscrive o si toglie, in fondo se ne aggiunge una
+// ======== ELENCO MODIFICABILE (personalizza) ========
 function listaModificabile(el, elenco, { rinomina, puoiTogliere, segnaposto, extraBtn, maxVoci, onAggiungi }) {
   const pieno = maxVoci && elenco.length >= maxVoci;
   el.innerHTML = '<div class="imp-lista">' + elenco.map((v, i) => {
@@ -8249,6 +8279,7 @@ const GRUPPI_IMP = [
       const mp = mappaGiorni();
       const aa = meseVisto.getFullYear(), mm = meseVisto.getMonth();
 
+      // ======== MINIATURE DEI CALENDARI (impostazioni) ========
       function miniMensile() {
         const quanti = new Date(aa, mm + 1, 0).getDate();
         const vuoti = (new Date(aa, mm, 1).getDay() + 6) % 7;
@@ -8338,6 +8369,7 @@ const GRUPPI_IMP = [
       }
       const builders = { mensile: miniMensile, 'per-settimane': miniPerSettimane, rotella: miniRotella, agenda: miniAgenda, anno: miniAnno };
 
+      // ======== DISEGNO DELLO SCHERMO ========
       function render() {
         const id = tpl[idx];
         el.innerHTML = `<div class="cal-car">
@@ -8709,6 +8741,7 @@ function disegnaCorrente() {
 }
 
 let rigaApertaProfilo = null;
+// ======== PROFILO ========
 function disegnaProfilo() {
   const conDone = VOCI_PROFILO.filter(v => v.done).length;
   const completati = VOCI_PROFILO.filter(v => v.done && v.done()).length;
@@ -8801,6 +8834,7 @@ function htmlGruppiImp(gruppi, aperta, prefisso) {
   }).join('');
 }
 
+// ======== IMPOSTAZIONI ========
 function disegnaImpostazioni() {
   // Molte voci, dopo una modifica, ridisegnano "le impostazioni": se sono aperte nel Profilo, ridisegno quello
   if ($('vista-profilo') && !$('vista-profilo').hidden) return disegnaProfilo();
@@ -9059,6 +9093,7 @@ function estraiIndirizzo(testo) {
 // Tema, colore e grandezza del testo scelti nelle Impostazioni: ora si ricordano (prima si perdevano a ogni apertura)
 function ricordaAspetto() { try { localStorage.setItem('aspetto', JSON.stringify({ tema, accento, testo, vibrazione: vibrazioneAttiva })); } catch (e) {} }
 // Vibrazione leggera e breve (Fatto, Pagato, Elimina, pressione lunga). Si spegne da Impostazioni → Vibrazione.
+// ======== GESTI (scorrimento, pressione lunga) ========
 function vibra(ms = 12) { if (vibrazioneAttiva && navigator.vibrate) navigator.vibrate(ms); }
 try {
   const a = JSON.parse(localStorage.getItem('aspetto') || '{}');
@@ -10094,6 +10129,7 @@ function disegnaPreventivi() {
 // PROVA "Salva sopra la tastiera" (solo foglio Nuovo cliente).
 // Quando la tastiera si apre, la parte visibile dello schermo (visualViewport) si accorcia:
 // il foglio prende esattamente quell'altezza, e il suo piede con "Salva" finisce subito sopra la tastiera.
+// ======== ADATTAMENTO ALLA TASTIERA ========
 function adattaFoglioTastiera() {
   const vv = window.visualViewport, f = $('foglio');
   if (!vv || !f) return;
