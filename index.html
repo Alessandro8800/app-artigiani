@@ -597,6 +597,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .griglia .g .pallini i { width: 4px; height: 4px; background: #3b82f6; }
 .griglia .g .pallini i.nota { background: #d97706; }
 .griglia .g .pallini i.pag { background: var(--rosso); }
+.griglia .g .piu-n { font-size: 9px; font-weight: 800; line-height: 4px; color: var(--testo-2); }
+.griglia .g > span:first-child { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .griglia .g .pallini i.fatto { background: var(--testo-2); opacity: .5; }
 .griglia .g.scelto:not(.oggi) .pallini i { background: var(--sul-foglia); }
 .griglia .g.oggi { background: none; box-shadow: inset 0 0 0 2px var(--foglia); color: var(--foglia); }
@@ -2897,7 +2899,8 @@ function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
     const pioggia = livelloPioggia(s);
     if (pioggia) b.classList.add(pioggia === 2 ? 'pioggia-forte' : 'pioggia');
     b.setAttribute('aria-label', `${n}, ${delGiorno.length === 1 ? "1 lavoro" : delGiorno.length + " lavori"}${pioggia ? ', ' + testoPioggia(s) : ''}`);
-    const punti = [...(rossi[s] || []).map(() => '<i class="pag"></i>'), ...delGiorno.map(l => `<i class="${l.fatto ? 'fatto' : l.memo ? 'nota' : 'lav'}"></i>`)].slice(0, 12).join('');
+    const tutti = [...(rossi[s] || []).map(() => '<i class="pag"></i>'), ...delGiorno.map(l => `<i class="${l.fatto ? 'fatto' : l.memo ? 'nota' : 'lav'}"></i>`)];
+    const punti = tutti.length > 12 ? tutti.slice(0, 11).join('') + `<em class="piu-n">+${tutti.length - 11}</em>` : tutti.join('');
     b.innerHTML = `<span>${n}${pioggia ? GOCCIA : ''}</span><span class="pallini">${punti}</span>`;
     if (soloFuturi && s < tra(0)) b.disabled = true;
     b.onclick = () => alTocco(s);
