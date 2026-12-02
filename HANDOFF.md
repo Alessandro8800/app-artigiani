@@ -11,6 +11,25 @@ Leggi questo file prima di toccare il codice.
 - Per cambiamenti grandi, il titolare vuole prima le proposte e poi il codice.
 - Dati solo sul telefono, letti e scritti solo tramite `public/js/dati/00-archivio.js` (oggi Dexie). Niente server per ora.
 
+## Vocabolario dei pezzi (grafica uguale ovunque)
+
+**Prima di disegnare o cambiare un bottone, un'icona o un colore, leggi `design/VOCABOLARIO.md`.**
+Sono 11 regole scelte dal titolare il 2/12/2026 (pagina delle scelte: `prove/vocabolario.html`), già applicate a
+tutte le schermate e ai fogli. Gli stili sono nei blocchi **"VOCABOLARIO (02/12)"** in fondo a `public/css/stili.css`
+(vincono su quelli più in alto). In breve:
+
+- **Bottone principale:** arancione pieno, rettangolo con angoli `--raggio` (14 px), senza alone. Uno per schermata.
+- **Bottoni secondari:** scuri, bordo sottile, icona arancione, stessi angoli.
+- **Fatto / Pagato:** cerchio arancione senza scritta (vuoto = da fare, pieno = fatto). Dopo "Pagato" c'è sempre "Annulla".
+- **Icone:** solo a linea, mai emoji. Nel codice: `iconaLinea('calendario' | 'persona' | 'casa' | 'avviso' | 'piu')` in `01-base-conti-e-clienti.js`.
+- **Fogli:** X in alto a destra; la freccia a sinistra solo per "indietro".
+- **Chip di scelta** (Taglio erba, 50 €, Oggi…): a pillola. Pillola = scegliere, rettangolo = fare.
+- **Margini:** 20 px ai lati (`.gutter`). **Tocco minimo:** 48 px (`--tocco`), anche se il disegno è più piccolo.
+- **Colori, un significato ciascuno:** arancione = azione/fatto/note; giallo = ti devono soldi o avviso non urgente;
+  rosso = in ritardo/urgente; verde = soldi entrati; grigio = spese, bozze, passato. Niente verde WhatsApp né rosso per "Elimina".
+- **Parole:** si dice "lavoro" ("Nuovo lavoro") e "Guadagno" (mai "Utile" o "Margine netto").
+- **Lasciati così di proposito:** i tondi con le iniziali dei clienti e la barra rossa "Aggiorna app" (verrà tolta).
+
 ## Cos'è l'app
 
 PWA per un giardiniere (artigiano che lavora da solo). Parte vuota, senza dati di esempio.
@@ -48,17 +67,19 @@ Salvati: lavori (con dentro i dati dei clienti), pagamenti, spese, spese stellat
 
 ## Barra sotto il calendario
 
-Quattro icone grigie. Si accendono (colore + numero) solo quando c'è qualcosa.
-- Avvisi: rosso.
-- Conferme: verde.
+Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'è qualcosa.
+- Avvisi: giallo, rosso se c'è qualcosa di urgente.
+- Conferme: arancione.
 - Note: arancione.
-- Nuovo (+): sempre grigio, apre "Cosa vuoi aggiungere?" (Nuovo lavoro, Nota, Spesa, Pagamento, Sposta lavoro).
+- Nuovo (+): sempre grigio, apre "Cosa vuoi aggiungere?" (Nuovo lavoro, Nota, Spesa, Pagamento, Sposta lavoro), con icone a linea.
+- Nelle prime 10 aperture dell'app hanno il nome sotto (chiave `apertureApp` in localStorage). Tenendo il dito su un'icona compare il nome senza aprirla.
 
 ## Scheda Clienti
 
 - In alto a destra: Rubrica e Nuovo, con lo stile delle icone del calendario.
 - Riepilogo: "Ti devono" con il totale e, sotto, i tipi che devono soldi (solo quelli con importo).
-- Lista: "Da sollecitare" (arancione o rosso), "In regola", "Tutto pagato". Ogni gruppo è diviso per tipo.
+- Lista: "Da sollecitare" (etichetta gialla o rossa), "In regola", "Tutto pagato". Ogni gruppo è diviso per tipo.
+- Messaggio e Chiama: bottoni secondari scuri (icona di Chiama rossa se il ritardo è lungo). "Pagato": cerchio come "Fatto".
 - Cliente con colore: bordo sinistro di quel colore.
 - Ricerca fissa in alto.
 
@@ -72,18 +93,15 @@ Quattro icone grigie. Si accendono (colore + numero) solo quando c'è qualcosa.
 
 ### Funzionalità
 
-- **Note per lavoro singolo:** aggiungere campo `note` nella scheda modifica lavoro (`disegnaLavoro` in `08-lavori-e-conti.js`). Il campo esiste già nella struttura dati (`l.note`, visibile nel report), manca solo l'input. Usare `lavoroAggiorna(l, { note: ... })`.
-- **Tipo lavoro nella modifica:** aggiungere selezione chip TIPI nella scheda modifica lavoro — oggi non è modificabile dopo la creazione.
-- **Campo indirizzo — prefisso "Via" precompilato:** nel foglio nuovo lavoro, il campo indirizzo dovrebbe avere già scritto "Via" (testo, non placeholder) e il placeholder grigio col nome es. "Verdi". Risparmia il prefisso che quasi sempre è "Via".
-- **Rotella — titolo mese:** il titolo del mese sopra la rotella non cambia mentre si scorre. Da aggiornare in tempo reale come il resto.
 - **Scadenze pagamento — clienti semestrali:** il calcolo delle scadenze non considera i clienti semestrali (lo stesso limite c'è nell'avviso).
-- **Form "Nuova spesa" non-cliente:** mancano le stelle sui costi rapidi nel form spesa non legata a un cliente.
 - **Pressione lunga su lavoro in scheda cliente → menu rapido:** non prioritario, lasciare per ora.
 
 ### Da rifinire
 
-- **Dimensioni:** Conti, Preventivi e barra in basso ancora da rimpicciolire/riequilibrare (si risolve nel nuovo look).
+- **Provare il vocabolario sul telefono vero** (`http://192.168.1.51:5173`): margini a 20 (su 375 px il titolo "Mercoledì 2 dicembre" va su due righe, ma succedeva anche a 16), bottoni con i guanti, tema chiaro al sole.
+- **Dimensioni:** Conti, Preventivi e barra in basso ancora da rimpicciolire/riequilibrare.
 - **Nuovo look:** scaletta in `design/NUOVO-LOOK.md`. Ramo `nuovo-look` già iniziato ma non pubblicato.
+- **"Margine netto" tolto da Conti:** era soldi entrati nel periodo − spese. Se serve, riportarlo con un nome chiaro (es. "Soldi entrati meno spese").
 
 ### Lavoro tecnico
 

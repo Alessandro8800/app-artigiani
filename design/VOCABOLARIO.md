@@ -44,4 +44,4 @@ Le azioni che toccano i soldi ("Pagato") mostrano subito **"Annulla"** per qualc
   - [x] Preventivi (2/12): WhatsApp, Annulla, Elimina scuri; bozza grigia; avviso senza emoji. Il bottone "Salva" ha angoli 14 e niente alone ovunque
   - [x] Fogli (2/12): emoji sostituite con icone a linea (`iconaLinea()` in 01-base), scelte e campi con angoli 14, microfono scuro, prezzo/IVA/note senza giallo, X piccole con area 48
 - I **chip di scelta** (Taglio erba, 50 €, Oggi/Domani…) restano a **pillola**: pillola = qualcosa da scegliere, rettangolo = azione.
-- Restano da decidere: i tondi con le iniziali dei clienti (sono cerchi, ma non sono stati); la barra rossa "Aggiorna app" in cima (ha ancora le emoji).
+- Decisi il 2/12: i **tondi con le iniziali** dei clienti restano così per ora (eccezione alla regola 3); la **barra rossa "Aggiorna app"** resta così perché in futuro verrà tolta.
