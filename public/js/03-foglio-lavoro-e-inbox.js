@@ -1553,7 +1553,7 @@ function rimuoviVoceInbox(cat, item, esito) {
   if (idx < 0) return;
   const v = cfg.voci.splice(idx, 1)[0];
   if (v && STORICO_ESEMPI[cat]) {
-    STORICO_ESEMPI[cat].unshift({ testa: v.testa, dati: v.dati || '', extra: esito === 'ok' ? 'confermato' : 'annullato', stato: esito === 'ok' ? 'ok' : 'no' });
+    STORICO_ESEMPI[cat].unshift({ testa: v.testa, dati: v.dati || '', campi: v.campi || [], extra: esito === 'ok' ? 'confermato' : 'annullato', stato: esito === 'ok' ? 'ok' : 'no' });
   }
   aggiornaBadge();
 }

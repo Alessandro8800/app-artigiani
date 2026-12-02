@@ -3,10 +3,9 @@
 Audit fatto il 2026-11-20 su `index.html` (~6000 righe, prova grafica 0.4).
 Ogni bug riporta: descrizione, dove si trova nel codice, e cosa succede.
 
-> **Stato al 02/12 (aggiornato dopo le correzioni).** I numeri di riga sono quelli del vecchio `index.html`, non più validi.
-> - **Sistemati:** BUG-03 (il ripristino non si ferma più se manca un elenco nel backup), BUG-11 (la barra di test con la chiave AI è stata tolta da `index.html`), BUG-16 (User-Agent per il meteo).
-> - **Non più bug:** BUG-02 (Conferma e Scarta cercano l'elemento per testo, non per posizione), BUG-10 (il pulsante "Rimasti indietro" è negli Avvisi di proposito).
-> - **Sembrano sistemati, da verificare:** BUG-01, BUG-12, BUG-15.
+> **Stato al 02/12 (verificato punto per punto).** I numeri di riga sono quelli del vecchio `index.html`, non più validi.
+> - **Sistemati:** BUG-01 (lo storico ora conserva i campi: "Rivedi" funziona), BUG-03 (il ripristino non si ferma più), BUG-11 (barra di test con la chiave AI tolta), BUG-12 e BUG-13 (testo protetto), BUG-15 (la modifica di un cliente aggiorna anche descrizione e durata), BUG-16 (User-Agent per il meteo).
+> - **Non più bug:** BUG-02 (Conferma e Scarta cercano per testo), BUG-10 (il pulsante "Rimasti indietro" è negli Avvisi di proposito).
 > - **Non ancora controllati:** gli altri.
 
 ---

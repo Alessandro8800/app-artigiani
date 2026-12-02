@@ -346,7 +346,7 @@ function confermaSt(btn) {
     const idx = voci.findIndex(v => v.testa === testa && (v.dati || '') === dati);
     if (idx !== -1) {
       const v = voci.splice(idx, 1)[0];
-      STORICO_ESEMPI[_storicoKey].unshift({ testa: v.testa, dati: v.dati || '', extra: 'confermato', stato: 'ok' });
+      STORICO_ESEMPI[_storicoKey].unshift({ testa: v.testa, dati: v.dati || '', campi: v.campi || [], extra: 'confermato', stato: 'ok' });
     }
     aggiornaBadge();
     apriStorico(_storicoKey);
@@ -363,7 +363,7 @@ function scartaSt(btn) {
     const idx = voci.findIndex(v => v.testa === testa && (v.dati || '') === dati);
     if (idx !== -1) {
       const v = voci.splice(idx, 1)[0];
-      STORICO_ESEMPI[_storicoKey].unshift({ testa: v.testa, dati: v.dati || '', extra: 'annullato', stato: 'no' });
+      STORICO_ESEMPI[_storicoKey].unshift({ testa: v.testa, dati: v.dati || '', campi: v.campi || [], extra: 'annullato', stato: 'no' });
     }
     aggiornaBadge();
     apriStorico(_storicoKey);
