@@ -3167,14 +3167,6 @@ function segnaFatto(carta, prezzoChiesto) {
   }, 1250);
 }
 
-function annullaLavoro(id) {
-  const idx = lavori.findIndex(l => l.id === id);
-  if (idx < 0) return;
-  const salvato = lavori.splice(idx, 1)[0];
-  tutto();
-  avvisa(`${salvato.nome}: annullato`, { etichetta: 'Annulla', fai: () => { lavori.splice(idx, 0, salvato); tutto(); } });
-}
-
 // ---- Pannello giorno calendario ----
 let _gpGiorno = null;
 
@@ -4005,14 +3997,6 @@ function tocca(s) {
   }
 }
 // I giorni di lavoro con la giornata tutta libera, per i riquadri
-function giorniTuttiLiberi(m) {
-  const out = [];
-  for (let i = 0; i < 90 && out.length < 4; i++) {
-    const s = tra(i);
-    if (lavorativo(daIso(s)) && !((m[s] && m[s].ore) || 0)) out.push(s);
-  }
-  return out;
-}
 const breveGiorno = s => s === tra(0) ? 'Oggi' : s === tra(1) ? 'Domani' : maiuscola(fmtSettBreve.format(daIso(s)));
 
 const SVG_CAL = `<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -4828,12 +4812,6 @@ $('ripr-mese').onclick  = () => {};
 $('ripr-anno').onclick  = () => {};
 
 // --- Stepper importo ---
-function stepperCambia(btn, delta) {
-  const inp = btn.parentElement.querySelector('input[type="number"]');
-  if (!inp) return;
-  inp.value = Math.max(0, (parseFloat(inp.value) || 0) + delta);
-}
-
 // --- Tipo costo: personale / di un cliente ---
 function tipoCostoScegli(btn, tipo) {
   const row = btn.closest('.inbox-tipo-row');
@@ -5133,14 +5111,6 @@ function chiudiInbox() { $('ai-inbox').hidden = true; document.body.classList.re
 
 // Il "+" dell'inbox: cosa fa in ogni categoria. Da "tutte" si sceglie prima la categoria e poi fa la stessa cosa.
 // Una voce nuova si apre già con il pannello da compilare.
-function aggiungiVoceVuota(cat, item) {
-  INBOX_ESEMPI[cat].voci.unshift(item);
-  aggiornaBadge();
-  apriInbox(cat);
-  const card = $('ai-inbox-lista').querySelector('.inbox-card');
-  const pannello = card && card.querySelector('.inbox-edit-panel');
-  if (pannello) { pannello.hidden = false; montaRotelle(pannello); setTimeout(() => (pannello.querySelector('textarea') || pannello.querySelector('input'))?.focus(), 100); } // nota: dritto sul testo
-}
 const INBOX_AGGIUNGI = {
   cliente: { nome: 'Nuovo lavoro', emoji: '👤', spiega: 'Apre il foglio nuovo cliente', fai: () => { _ritornaInboxKey = _inboxCatCorrente || 'cliente'; chiudiInbox(); apriFoglio(); } }, // chiudendo si torna dove eri ("tutte" o "Nuovi lavori")
   nota:    { nome: 'Nota',         emoji: '📝', spiega: 'Per un cliente o per un giorno', fai: () => apriNuovaNota() },
@@ -5187,11 +5157,6 @@ function nsClienteScelto() {
 function nsTestoScritto() {
   if (_ns.chip && $('ns-testo').value.trim() !== _ns.chip.replace('👷 ', '')) { _ns.chip = ''; disegnaNuovaSpesa(); return; }
   $('ns-importo-wrap')._rot?.aggiornaSugg(); // le cifre pronte dipendono da che spesa è
-  aggiornaNuovaSpesa();
-}
-function nsLav(campo, d) {
-  const inp = $(campo === 'ore' ? 'ns-ore' : 'ns-tariffa');
-  inp.value = Math.max(0, (parseFloat(inp.value) || 0) + d);
   aggiornaNuovaSpesa();
 }
 function disegnaNuovaSpesa() {
@@ -8796,13 +8761,6 @@ function apriImpostazioni(tornare) {
   window.scrollTo(0, 0);
 }
 
-function tornaAProfilo() {
-  _nascondiTutti();
-  $('vista-profilo').hidden = false;
-  disegnaProfilo();
-  window.scrollTo(0, 0);
-}
-
 function tornaAlCalendario() {
   _nascondiTutti();
   $('vista-calendario').hidden = false;
@@ -9085,11 +9043,6 @@ function parsaDataOra(testo) {
 }
 
 // Estrae un indirizzo da testo libero (note vocali) — usata dall'AI quando elabora nuovi clienti
-function estraiIndirizzo(testo) {
-  const m = testo.match(/\b(Via|Viale|Piazza|Corso|Largo|Vicolo|Strada|Contrada|Loc\.?)\s+[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s]+(?:\s*,?\s*\d+\s*[A-Za-z]?)?/i);
-  return m ? m[0].trim() : null;
-}
-
 // Tema, colore e grandezza del testo scelti nelle Impostazioni: ora si ricordano (prima si perdevano a ogni apertura)
 function ricordaAspetto() { try { localStorage.setItem('aspetto', JSON.stringify({ tema, accento, testo, vibrazione: vibrazioneAttiva })); } catch (e) {} }
 // Vibrazione leggera e breve (Fatto, Pagato, Elimina, pressione lunga). Si spegne da Impostazioni → Vibrazione.
@@ -9673,10 +9626,6 @@ function ivaBreakdown(voci, ivaSrc) {
   return Object.entries(gruppi).filter(([,i]) => i > 0)
     .map(([p, imp]) => ({ perc: +p, imponibile: imp, iva: arrotonda(imp * +p / 100) }));
 }
-function totalConIva(voci, ivaSrc) {
-  return prevTotale(voci) + ivaBreakdown(voci, ivaSrc).reduce((s, r) => s + r.iva, 0);
-}
-
 async function generaPreventivo(descrizione) {
   if (!ANTHROPIC_KEY) { apriChiaveAI('preventivi'); return null; }
   const campioni = lavori
