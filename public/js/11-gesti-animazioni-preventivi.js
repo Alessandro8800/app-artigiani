@@ -79,7 +79,13 @@ document.addEventListener('touchend', () => {
     const t = e.changedTouches[0], dx = t.clientX - inizio.x, dy = t.clientY - inizio.y;
     inizio = null;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;   // non era uno scorrimento di lato
-    if (templateCalendario === 'rotella') return;   // la rotella scorre da sola, non cambia mese
+    if (templateCalendario === 'rotella') {
+      // nella rotella lo swipe cambia mese: aggiorna scelto al primo del nuovo mese prima di ridisegnare
+      meseVisto = new Date(meseVisto.getFullYear(), meseVisto.getMonth() + (dx < 0 ? 1 : -1), 1);
+      scelto = iso(new Date(meseVisto));
+      disegnaCalendario();
+      return;
+    }
     (dx < 0 ? $('mese-dopo') : $('mese-prima')).click();
     const g = $('griglia');
     g.classList.remove('scorri-sx', 'scorri-dx'); void g.offsetWidth; g.classList.add(dx < 0 ? 'scorri-sx' : 'scorri-dx');
