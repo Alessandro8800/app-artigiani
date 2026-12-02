@@ -1,0 +1,3286 @@
+{
+  "versione": 1,
+  "salvato": "2026-12-02T17:30:00.000Z",
+  "lavori": [
+    {
+      "id": 1,
+      "nome": "Rossi Marco",
+      "data": "2026-04-01",
+      "ora": "",
+      "dove": "",
+      "cosa": "Messa a dimora piante",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 31,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-04-01",
+      "ora": "08:00",
+      "dove": "",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 150,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 90,
+      "nome": "Studio Marchetti",
+      "data": "2026-04-01",
+      "ora": "",
+      "dove": "",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": 100,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 119,
+      "nome": "Albergo Belvedere",
+      "data": "2026-04-03",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Trattamento antiparassitario",
+      "fatto": true,
+      "prezzo": 200,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 104,
+      "nome": "Corti Silvia",
+      "data": "2026-04-04",
+      "ora": "",
+      "dove": "",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 65,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 16,
+      "nome": "Bianchi Laura",
+      "data": "2026-04-06",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 75,
+      "nome": "Santini Anna",
+      "data": "2026-04-07",
+      "ora": "",
+      "dove": "",
+      "cosa": "Concimazione",
+      "fatto": true,
+      "prezzo": 55,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 149,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-04-07",
+      "ora": "",
+      "dove": "Via Roma 12, Udine",
+      "cosa": "Messa a dimora piante",
+      "fatto": true,
+      "prezzo": 170,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 46,
+      "nome": "Mancini Famiglia",
+      "data": "2026-04-08",
+      "ora": "",
+      "dove": "",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 100,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 61,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-04-08",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Semina prato",
+      "fatto": true,
+      "prezzo": 120,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 134,
+      "nome": "De Luca Carmela",
+      "data": "2026-04-08",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Taglio erba",
+      "fatto": true,
+      "prezzo": 60,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 32,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-04-17",
+      "ora": "",
+      "dove": "",
+      "cosa": "Trattamento antiparassitario",
+      "fatto": true,
+      "prezzo": 150,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 105,
+      "nome": "Corti Silvia",
+      "data": "2026-04-18",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Potatura siepe",
+      "fatto": true,
+      "prezzo": 65,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 2,
+      "nome": "Rossi Marco",
+      "data": "2026-04-20",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Potatura siepe",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 47,
+      "nome": "Mancini Famiglia",
+      "data": "2026-04-21",
+      "ora": "",
+      "dove": "",
+      "cosa": "Manutenzione ordinaria",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 91,
+      "nome": "Studio Marchetti",
+      "data": "2026-04-21",
+      "ora": "",
+      "dove": "Largo Osoppo 3, Udine",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 100,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 3
+    },
+    {
+      "id": 62,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-04-22",
+      "ora": "",
+      "dove": "",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 110,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 120,
+      "nome": "Albergo Belvedere",
+      "data": "2026-04-22",
+      "ora": "",
+      "dove": "",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": 210,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 3
+    },
+    {
+      "id": 150,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-04-23",
+      "ora": "",
+      "dove": "Via Roma 12, Udine",
+      "cosa": "Taglio prato",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 17,
+      "nome": "Bianchi Laura",
+      "data": "2026-04-24",
+      "ora": "",
+      "dove": "",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 76,
+      "nome": "Santini Anna",
+      "data": "2026-04-27",
+      "ora": "09:00",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": 55,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 135,
+      "nome": "De Luca Carmela",
+      "data": "2026-04-27",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Taglio erba",
+      "fatto": true,
+      "prezzo": 60,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 48,
+      "nome": "Mancini Famiglia",
+      "data": "2026-05-04",
+      "ora": "",
+      "dove": "",
+      "cosa": "Manutenzione ordinaria",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 33,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-05-07",
+      "ora": "14:00",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Taglio erba",
+      "fatto": true,
+      "prezzo": 150,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 170,
+      "nome": "Pellegrini Davide",
+      "data": "2026-05-07",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Taglio prato",
+      "fatto": true,
+      "prezzo": 85,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 63,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-05-08",
+      "ora": "10:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Pulizia giardino",
+      "fatto": true,
+      "prezzo": 120,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 106,
+      "nome": "Corti Silvia",
+      "data": "2026-05-08",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 75,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 18,
+      "nome": "Bianchi Laura",
+      "data": "2026-05-09",
+      "ora": "09:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Potatura rose",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 151,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-05-09",
+      "ora": "14:00",
+      "dove": "",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": 180,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 3,
+      "nome": "Rossi Marco",
+      "data": "2026-05-11",
+      "ora": "10:00",
+      "dove": "",
+      "cosa": "Irrigazione",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 77,
+      "nome": "Santini Anna",
+      "data": "2026-05-11",
+      "ora": "09:00",
+      "dove": "",
+      "cosa": "Pulizia giardino",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 92,
+      "nome": "Studio Marchetti",
+      "data": "2026-05-11",
+      "ora": "",
+      "dove": "Largo Osoppo 3, Udine",
+      "cosa": "Messa a dimora piante",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 3
+    },
+    {
+      "id": 136,
+      "nome": "De Luca Carmela",
+      "data": "2026-05-11",
+      "ora": "09:00",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Potatura siepe",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 121,
+      "nome": "Albergo Belvedere",
+      "data": "2026-05-12",
+      "ora": "",
+      "dove": "",
+      "cosa": "Concimazione",
+      "fatto": true,
+      "prezzo": 200,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 49,
+      "nome": "Mancini Famiglia",
+      "data": "2026-05-19",
+      "ora": "08:00",
+      "dove": "Via Leopardi 7, Udine",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 34,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-05-23",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Taglio erba",
+      "fatto": true,
+      "prezzo": 170,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 4,
+      "nome": "Rossi Marco",
+      "data": "2026-05-25",
+      "ora": "",
+      "dove": "",
+      "cosa": "Semina prato",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 19,
+      "nome": "Bianchi Laura",
+      "data": "2026-05-25",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Concimazione",
+      "fatto": true,
+      "prezzo": 60,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 78,
+      "nome": "Santini Anna",
+      "data": "2026-05-25",
+      "ora": "",
+      "dove": "",
+      "cosa": "Taglio prato",
+      "fatto": true,
+      "prezzo": 55,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 152,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-05-25",
+      "ora": "08:00",
+      "dove": "Via Roma 12, Udine",
+      "cosa": "Taglio prato",
+      "fatto": true,
+      "prezzo": 170,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 64,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-05-27",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Pulizia giardino",
+      "fatto": true,
+      "prezzo": 120,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 107,
+      "nome": "Corti Silvia",
+      "data": "2026-05-29",
+      "ora": "10:00",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Pulizia giardino",
+      "fatto": true,
+      "prezzo": 65,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 137,
+      "nome": "De Luca Carmela",
+      "data": "2026-05-29",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 93,
+      "nome": "Studio Marchetti",
+      "data": "2026-06-01",
+      "ora": "09:00",
+      "dove": "Largo Osoppo 3, Udine",
+      "cosa": "Semina prato",
+      "fatto": true,
+      "prezzo": 110,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 122,
+      "nome": "Albergo Belvedere",
+      "data": "2026-06-01",
+      "ora": "08:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": 200,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 50,
+      "nome": "Mancini Famiglia",
+      "data": "2026-06-06",
+      "ora": "08:00",
+      "dove": "",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 5,
+      "nome": "Rossi Marco",
+      "data": "2026-06-08",
+      "ora": "14:00",
+      "dove": "",
+      "cosa": "Trattamento antiparassitario",
+      "fatto": true,
+      "prezzo": 100,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 153,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-06-08",
+      "ora": "08:00",
+      "dove": "Via Roma 12, Udine",
+      "cosa": "Concimazione",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 79,
+      "nome": "Santini Anna",
+      "data": "2026-06-09",
+      "ora": "08:00",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Pulizia giardino",
+      "fatto": true,
+      "prezzo": 55,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 35,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-06-10",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Potatura siepe",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 108,
+      "nome": "Corti Silvia",
+      "data": "2026-06-11",
+      "ora": "14:00",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": 85,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 20,
+      "nome": "Bianchi Laura",
+      "data": "2026-06-12",
+      "ora": "09:00",
+      "dove": "",
+      "cosa": "Pulizia giardino",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 65,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-06-12",
+      "ora": "10:00",
+      "dove": "",
+      "cosa": "Semina prato",
+      "fatto": true,
+      "prezzo": 110,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 138,
+      "nome": "De Luca Carmela",
+      "data": "2026-06-12",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Potatura siepe",
+      "fatto": true,
+      "prezzo": 50,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 123,
+      "nome": "Albergo Belvedere",
+      "data": "2026-06-15",
+      "ora": "10:00",
+      "dove": "",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": 200,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 94,
+      "nome": "Studio Marchetti",
+      "data": "2026-06-18",
+      "ora": "",
+      "dove": "",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 3
+    },
+    {
+      "id": 51,
+      "nome": "Mancini Famiglia",
+      "data": "2026-06-19",
+      "ora": "10:00",
+      "dove": "",
+      "cosa": "Pulizia giardino",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 154,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-06-23",
+      "ora": "14:00",
+      "dove": "",
+      "cosa": "Messa a dimora piante",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 172,
+      "nome": "Pellegrini Davide",
+      "data": "2026-06-23",
+      "ora": "",
+      "dove": "Via Leopardi 7, Udine",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": 95,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 80,
+      "nome": "Santini Anna",
+      "data": "2026-06-24",
+      "ora": "",
+      "dove": "",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 45,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 36,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-06-25",
+      "ora": "",
+      "dove": "",
+      "cosa": "Potatura siepe",
+      "fatto": true,
+      "prezzo": 140,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 21,
+      "nome": "Bianchi Laura",
+      "data": "2026-06-26",
+      "ora": "14:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 6,
+      "nome": "Rossi Marco",
+      "data": "2026-06-29",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 109,
+      "nome": "Corti Silvia",
+      "data": "2026-06-29",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Potatura siepe",
+      "fatto": true,
+      "prezzo": 65,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 124,
+      "nome": "Albergo Belvedere",
+      "data": "2026-06-29",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Concimazione",
+      "fatto": true,
+      "prezzo": 190,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 139,
+      "nome": "De Luca Carmela",
+      "data": "2026-06-29",
+      "ora": "",
+      "dove": "",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": 60,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 169,
+      "nome": "Pellegrini Davide",
+      "data": "2026-06-29",
+      "ora": "",
+      "dove": "Via Leopardi 7, Udine",
+      "cosa": "Taglio prato",
+      "fatto": true,
+      "prezzo": 75,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 6
+    },
+    {
+      "id": 165,
+      "nome": "Greco Roberto",
+      "data": "2026-06-30",
+      "ora": "",
+      "dove": "Viale Venezia 56, Udine",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 95,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 52,
+      "nome": "Mancini Famiglia",
+      "data": "2026-07-02",
+      "ora": "",
+      "dove": "",
+      "cosa": "Irrigazione",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 66,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-07-02",
+      "ora": "14:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Concimazione",
+      "fatto": true,
+      "prezzo": 130,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 95,
+      "nome": "Studio Marchetti",
+      "data": "2026-07-09",
+      "ora": "14:00",
+      "dove": "",
+      "cosa": "Concimazione",
+      "fatto": true,
+      "prezzo": 120,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 37,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-07-11",
+      "ora": "08:00",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Trattamento antiparassitario",
+      "fatto": true,
+      "prezzo": 160,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 81,
+      "nome": "Santini Anna",
+      "data": "2026-07-11",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Trattamento antiparassitario",
+      "fatto": true,
+      "prezzo": 45,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 155,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-07-13",
+      "ora": "",
+      "dove": "Via Roma 12, Udine",
+      "cosa": "Stesura pacciamatura",
+      "fatto": true,
+      "prezzo": 190,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 110,
+      "nome": "Corti Silvia",
+      "data": "2026-07-14",
+      "ora": "",
+      "dove": "",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 65,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 7,
+      "nome": "Rossi Marco",
+      "data": "2026-07-15",
+      "ora": "",
+      "dove": "",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 22,
+      "nome": "Bianchi Laura",
+      "data": "2026-07-16",
+      "ora": "14:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 171,
+      "nome": "Pellegrini Davide",
+      "data": "2026-07-17",
+      "ora": "",
+      "dove": "Via Garibaldi 8, Udine",
+      "cosa": "Stesura pacciamatura",
+      "fatto": true,
+      "prezzo": 105,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 125,
+      "nome": "Albergo Belvedere",
+      "data": "2026-07-20",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Stesura pacciamatura",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 140,
+      "nome": "De Luca Carmela",
+      "data": "2026-07-20",
+      "ora": "09:00",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Potatura rose",
+      "fatto": true,
+      "prezzo": 60,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 53,
+      "nome": "Mancini Famiglia",
+      "data": "2026-07-23",
+      "ora": "09:00",
+      "dove": "Via Leopardi 7, Udine",
+      "cosa": "Trattamento antiparassitario",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 67,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-07-23",
+      "ora": "08:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 120,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 174,
+      "nome": "Barone Luca",
+      "data": "2026-07-23",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 95,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 38,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-07-25",
+      "ora": "09:00",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 170,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 156,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-07-27",
+      "ora": "",
+      "dove": "",
+      "cosa": "Potatura rose",
+      "fatto": true,
+      "prezzo": 180,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 82,
+      "nome": "Santini Anna",
+      "data": "2026-07-28",
+      "ora": "",
+      "dove": "",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 75,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 96,
+      "nome": "Studio Marchetti",
+      "data": "2026-07-29",
+      "ora": "10:00",
+      "dove": "Largo Osoppo 3, Udine",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 100,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 3
+    },
+    {
+      "id": 8,
+      "nome": "Rossi Marco",
+      "data": "2026-07-31",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 23,
+      "nome": "Bianchi Laura",
+      "data": "2026-08-01",
+      "ora": "09:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Taglio erba",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 111,
+      "nome": "Corti Silvia",
+      "data": "2026-08-01",
+      "ora": "09:00",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": 65,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 126,
+      "nome": "Albergo Belvedere",
+      "data": "2026-08-03",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Pulizia giardino",
+      "fatto": true,
+      "prezzo": 220,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 166,
+      "nome": "Greco Roberto",
+      "data": "2026-08-03",
+      "ora": "",
+      "dove": "Via Garibaldi 8, Udine",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 65,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 54,
+      "nome": "Mancini Famiglia",
+      "data": "2026-08-07",
+      "ora": "09:00",
+      "dove": "Via Leopardi 7, Udine",
+      "cosa": "Messa a dimora piante",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 141,
+      "nome": "De Luca Carmela",
+      "data": "2026-08-07",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 68,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-08-10",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 140,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 97,
+      "nome": "Studio Marchetti",
+      "data": "2026-08-11",
+      "ora": "",
+      "dove": "Largo Osoppo 3, Udine",
+      "cosa": "Messa a dimora piante",
+      "fatto": true,
+      "prezzo": 100,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 39,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-08-12",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 150,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 24,
+      "nome": "Bianchi Laura",
+      "data": "2026-08-15",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 83,
+      "nome": "Santini Anna",
+      "data": "2026-08-15",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": 45,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 157,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-08-15",
+      "ora": "",
+      "dove": "Via Roma 12, Udine",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 190,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 3
+    },
+    {
+      "id": 127,
+      "nome": "Albergo Belvedere",
+      "data": "2026-08-17",
+      "ora": "10:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": 210,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 9,
+      "nome": "Rossi Marco",
+      "data": "2026-08-18",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Irrigazione",
+      "fatto": true,
+      "prezzo": 100,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 112,
+      "nome": "Corti Silvia",
+      "data": "2026-08-20",
+      "ora": "",
+      "dove": "",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 98,
+      "nome": "Studio Marchetti",
+      "data": "2026-08-25",
+      "ora": "09:00",
+      "dove": "",
+      "cosa": "Potatura siepe",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 40,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-08-26",
+      "ora": "",
+      "dove": "",
+      "cosa": "Taglio prato",
+      "fatto": true,
+      "prezzo": 160,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 55,
+      "nome": "Mancini Famiglia",
+      "data": "2026-08-26",
+      "ora": "08:00",
+      "dove": "",
+      "cosa": "Potatura rose",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 69,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-08-26",
+      "ora": "08:00",
+      "dove": "",
+      "cosa": "Messa a dimora piante",
+      "fatto": true,
+      "prezzo": 130,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 3
+    },
+    {
+      "id": 142,
+      "nome": "De Luca Carmela",
+      "data": "2026-08-26",
+      "ora": "",
+      "dove": "",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 60,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 163,
+      "nome": "Ferrari Giuseppe",
+      "data": "2026-08-29",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 60,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 6
+    },
+    {
+      "id": 25,
+      "nome": "Bianchi Laura",
+      "data": "2026-08-31",
+      "ora": "08:00",
+      "dove": "",
+      "cosa": "Taglio prato",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 128,
+      "nome": "Albergo Belvedere",
+      "data": "2026-08-31",
+      "ora": "09:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": 200,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 158,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-08-31",
+      "ora": "14:00",
+      "dove": "Via Roma 12, Udine",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": 180,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 3
+    },
+    {
+      "id": 10,
+      "nome": "Rossi Marco",
+      "data": "2026-09-02",
+      "ora": "",
+      "dove": "",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 84,
+      "nome": "Santini Anna",
+      "data": "2026-09-03",
+      "ora": "",
+      "dove": "",
+      "cosa": "Manutenzione ordinaria",
+      "fatto": true,
+      "prezzo": 75,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 113,
+      "nome": "Corti Silvia",
+      "data": "2026-09-08",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Potatura rose",
+      "fatto": true,
+      "prezzo": 65,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 70,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-09-09",
+      "ora": "",
+      "dove": "",
+      "cosa": "Concimazione",
+      "fatto": true,
+      "prezzo": 110,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 41,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-09-12",
+      "ora": "08:00",
+      "dove": "",
+      "cosa": "Concimazione",
+      "fatto": true,
+      "prezzo": 150,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 26,
+      "nome": "Bianchi Laura",
+      "data": "2026-09-14",
+      "ora": "08:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Potatura rose",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 129,
+      "nome": "Albergo Belvedere",
+      "data": "2026-09-14",
+      "ora": "",
+      "dove": "",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 200,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 143,
+      "nome": "De Luca Carmela",
+      "data": "2026-09-14",
+      "ora": "09:00",
+      "dove": "",
+      "cosa": "Messa a dimora piante",
+      "fatto": true,
+      "prezzo": 60,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 99,
+      "nome": "Studio Marchetti",
+      "data": "2026-09-15",
+      "ora": "08:00",
+      "dove": "Largo Osoppo 3, Udine",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 100,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 56,
+      "nome": "Mancini Famiglia",
+      "data": "2026-09-16",
+      "ora": "",
+      "dove": "Via Leopardi 7, Udine",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 11,
+      "nome": "Rossi Marco",
+      "data": "2026-09-21",
+      "ora": "",
+      "dove": "",
+      "cosa": "Potatura siepe",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 114,
+      "nome": "Corti Silvia",
+      "data": "2026-09-21",
+      "ora": "10:00",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Irrigazione",
+      "fatto": true,
+      "prezzo": 65,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 159,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-09-21",
+      "ora": "",
+      "dove": "Via Roma 12, Udine",
+      "cosa": "Taglio erba",
+      "fatto": true,
+      "prezzo": 200,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 173,
+      "nome": "Barone Luca",
+      "data": "2026-09-21",
+      "ora": "",
+      "dove": "Via Palmanova 90, Udine",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": 105,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 6
+    },
+    {
+      "id": 85,
+      "nome": "Santini Anna",
+      "data": "2026-09-24",
+      "ora": "10:00",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Messa a dimora piante",
+      "fatto": true,
+      "prezzo": 55,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 71,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-09-28",
+      "ora": "",
+      "dove": "",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 120,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 144,
+      "nome": "De Luca Carmela",
+      "data": "2026-09-28",
+      "ora": "",
+      "dove": "",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 57,
+      "nome": "Mancini Famiglia",
+      "data": "2026-09-30",
+      "ora": "",
+      "dove": "Via Leopardi 7, Udine",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": 100,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 130,
+      "nome": "Albergo Belvedere",
+      "data": "2026-10-02",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Manutenzione ordinaria",
+      "fatto": true,
+      "prezzo": 200,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 42,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-10-03",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Taglio erba",
+      "fatto": true,
+      "prezzo": 150,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 27,
+      "nome": "Bianchi Laura",
+      "data": "2026-10-05",
+      "ora": "08:00",
+      "dove": "",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 100,
+      "nome": "Studio Marchetti",
+      "data": "2026-10-05",
+      "ora": "09:00",
+      "dove": "Largo Osoppo 3, Udine",
+      "cosa": "Taglio erba",
+      "fatto": true,
+      "prezzo": 110,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 12,
+      "nome": "Rossi Marco",
+      "data": "2026-10-07",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 115,
+      "nome": "Corti Silvia",
+      "data": "2026-10-08",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 55,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 72,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-10-12",
+      "ora": "09:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Trattamento antiparassitario",
+      "fatto": true,
+      "prezzo": 130,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 86,
+      "nome": "Santini Anna",
+      "data": "2026-10-12",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 55,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 160,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-10-12",
+      "ora": "10:00",
+      "dove": "",
+      "cosa": "Irrigazione",
+      "fatto": true,
+      "prezzo": 180,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 167,
+      "nome": "Greco Roberto",
+      "data": "2026-10-13",
+      "ora": "",
+      "dove": "Via Palmanova 90, Udine",
+      "cosa": "Messa a dimora piante",
+      "fatto": true,
+      "prezzo": 85,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 145,
+      "nome": "De Luca Carmela",
+      "data": "2026-10-15",
+      "ora": "",
+      "dove": "",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 50,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 43,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-10-17",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Concimazione",
+      "fatto": true,
+      "prezzo": 150,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 3
+    },
+    {
+      "id": 58,
+      "nome": "Mancini Famiglia",
+      "data": "2026-10-17",
+      "ora": "14:00",
+      "dove": "",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 110,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 131,
+      "nome": "Albergo Belvedere",
+      "data": "2026-10-17",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": 210,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 101,
+      "nome": "Studio Marchetti",
+      "data": "2026-10-19",
+      "ora": "",
+      "dove": "",
+      "cosa": "Irrigazione",
+      "fatto": true,
+      "prezzo": 100,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 116,
+      "nome": "Corti Silvia",
+      "data": "2026-10-21",
+      "ora": "",
+      "dove": "",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 55,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 13,
+      "nome": "Rossi Marco",
+      "data": "2026-10-24",
+      "ora": "09:00",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Concimazione",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 28,
+      "nome": "Bianchi Laura",
+      "data": "2026-10-24",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 60,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 146,
+      "nome": "De Luca Carmela",
+      "data": "2026-10-29",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 60,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 87,
+      "nome": "Santini Anna",
+      "data": "2026-10-31",
+      "ora": "08:00",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 161,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-10-31",
+      "ora": "",
+      "dove": "",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 200,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 44,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-11-02",
+      "ora": "09:00",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": 140,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 3
+    },
+    {
+      "id": 73,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-11-02",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 120,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 132,
+      "nome": "Albergo Belvedere",
+      "data": "2026-11-02",
+      "ora": "",
+      "dove": "",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 200,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 59,
+      "nome": "Mancini Famiglia",
+      "data": "2026-11-05",
+      "ora": "",
+      "dove": "Via Leopardi 7, Udine",
+      "cosa": "Semina prato",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 117,
+      "nome": "Corti Silvia",
+      "data": "2026-11-06",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Diserbo",
+      "fatto": true,
+      "prezzo": 85,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 102,
+      "nome": "Studio Marchetti",
+      "data": "2026-11-09",
+      "ora": "",
+      "dove": "Largo Osoppo 3, Udine",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": 100,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 164,
+      "nome": "Ferrari Giuseppe",
+      "data": "2026-11-10",
+      "ora": "",
+      "dove": "Via Roma 12, Udine",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 14,
+      "nome": "Rossi Marco",
+      "data": "2026-11-12",
+      "ora": "14:00",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Manutenzione ordinaria",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 29,
+      "nome": "Bianchi Laura",
+      "data": "2026-11-12",
+      "ora": "",
+      "dove": "",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 147,
+      "nome": "De Luca Carmela",
+      "data": "2026-11-13",
+      "ora": "14:00",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 50,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 45,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-11-16",
+      "ora": "",
+      "dove": "",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 170,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 88,
+      "nome": "Santini Anna",
+      "data": "2026-11-17",
+      "ora": "09:00",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Sistemazione aiuole",
+      "fatto": true,
+      "prezzo": 55,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 133,
+      "nome": "Albergo Belvedere",
+      "data": "2026-11-19",
+      "ora": "",
+      "dove": "",
+      "cosa": "Impianto irrigazione",
+      "fatto": true,
+      "prezzo": 200,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 162,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-11-20",
+      "ora": "",
+      "dove": "Via Roma 12, Udine",
+      "cosa": "Potatura alberi",
+      "fatto": true,
+      "prezzo": 180,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 3
+    },
+    {
+      "id": 74,
+      "nome": "Trattoria Da Bruno",
+      "data": "2026-11-21",
+      "ora": "14:00",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Semina prato",
+      "fatto": true,
+      "prezzo": 130,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 4
+    },
+    {
+      "id": 60,
+      "nome": "Mancini Famiglia",
+      "data": "2026-11-23",
+      "ora": "",
+      "dove": "",
+      "cosa": "Irrigazione",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 103,
+      "nome": "Studio Marchetti",
+      "data": "2026-11-23",
+      "ora": "",
+      "dove": "Largo Osoppo 3, Udine",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 120,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 118,
+      "nome": "Corti Silvia",
+      "data": "2026-11-23",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Potatura rose",
+      "fatto": true,
+      "prezzo": 65,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 168,
+      "nome": "Greco Roberto",
+      "data": "2026-11-24",
+      "ora": "",
+      "dove": "Via Dante 21, Udine",
+      "cosa": "Messa a dimora piante",
+      "fatto": true,
+      "prezzo": null,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 15,
+      "nome": "Rossi Marco",
+      "data": "2026-11-27",
+      "ora": "",
+      "dove": "",
+      "cosa": "Semina prato",
+      "fatto": true,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 30,
+      "nome": "Bianchi Laura",
+      "data": "2026-11-27",
+      "ora": "",
+      "dove": "Via Buttrio 45, Udine",
+      "cosa": "Abbattimento albero",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 89,
+      "nome": "Santini Anna",
+      "data": "2026-12-01",
+      "ora": "",
+      "dove": "Via Mazzini 34, Udine",
+      "cosa": "Pulizia foglie",
+      "fatto": true,
+      "prezzo": 75,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 4
+    },
+    {
+      "id": 148,
+      "nome": "De Luca Carmela",
+      "data": "2026-12-01",
+      "ora": "09:00",
+      "dove": "",
+      "cosa": "Irrigazione",
+      "fatto": true,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 3
+    },
+    {
+      "id": 178,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-12-07",
+      "ora": "",
+      "dove": "",
+      "cosa": "Trattamento antiparassitario",
+      "fatto": false,
+      "prezzo": 160,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 181,
+      "nome": "Mancini Famiglia",
+      "data": "2026-12-07",
+      "ora": "",
+      "dove": "",
+      "cosa": "Taglio erba",
+      "fatto": false,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 184,
+      "nome": "Albergo Belvedere",
+      "data": "2026-12-07",
+      "ora": "",
+      "dove": "",
+      "cosa": "Trattamento antiparassitario",
+      "fatto": false,
+      "prezzo": 210,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 175,
+      "nome": "Rossi Marco",
+      "data": "2026-12-08",
+      "ora": "",
+      "dove": "",
+      "cosa": "Diserbo",
+      "fatto": false,
+      "prezzo": 80,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 187,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-12-08",
+      "ora": "",
+      "dove": "",
+      "cosa": "Potatura siepe",
+      "fatto": false,
+      "prezzo": 180,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 179,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-12-12",
+      "ora": "",
+      "dove": "",
+      "cosa": "Taglio prato",
+      "fatto": false,
+      "prezzo": 150,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 182,
+      "nome": "Mancini Famiglia",
+      "data": "2026-12-12",
+      "ora": "",
+      "dove": "",
+      "cosa": "Taglio prato",
+      "fatto": false,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 188,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-12-12",
+      "ora": "",
+      "dove": "",
+      "cosa": "Stesura pacciamatura",
+      "fatto": false,
+      "prezzo": 170,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 176,
+      "nome": "Rossi Marco",
+      "data": "2026-12-17",
+      "ora": "",
+      "dove": "",
+      "cosa": "Pulizia giardino",
+      "fatto": false,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 185,
+      "nome": "Albergo Belvedere",
+      "data": "2026-12-17",
+      "ora": "",
+      "dove": "",
+      "cosa": "Pulizia foglie",
+      "fatto": false,
+      "prezzo": 210,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 180,
+      "nome": "Condominio Villa Verde",
+      "data": "2026-12-22",
+      "ora": "",
+      "dove": "",
+      "cosa": "Irrigazione",
+      "fatto": false,
+      "prezzo": 150,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 189,
+      "nome": "Fabbrica Moretti",
+      "data": "2026-12-22",
+      "ora": "",
+      "dove": "",
+      "cosa": "Abbattimento albero",
+      "fatto": false,
+      "prezzo": 190,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 186,
+      "nome": "Albergo Belvedere",
+      "data": "2026-12-24",
+      "ora": "",
+      "dove": "",
+      "cosa": "Manutenzione ordinaria",
+      "fatto": false,
+      "prezzo": 190,
+      "memo": "",
+      "tipo": "Azienda",
+      "durata": 2
+    },
+    {
+      "id": 177,
+      "nome": "Rossi Marco",
+      "data": "2026-12-25",
+      "ora": "",
+      "dove": "",
+      "cosa": "Taglio erba",
+      "fatto": false,
+      "prezzo": 70,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    },
+    {
+      "id": 183,
+      "nome": "Mancini Famiglia",
+      "data": "2026-12-25",
+      "ora": "",
+      "dove": "",
+      "cosa": "Abbattimento albero",
+      "fatto": false,
+      "prezzo": 90,
+      "memo": "",
+      "tipo": "Privato",
+      "durata": 2
+    }
+  ],
+  "pagamenti": [
+    {
+      "nome": "Rossi Marco",
+      "importo": 70,
+      "data": "2026-05-07"
+    },
+    {
+      "nome": "Rossi Marco",
+      "importo": 150,
+      "data": "2026-06-17"
+    },
+    {
+      "nome": "Rossi Marco",
+      "importo": 100,
+      "data": "2026-07-14"
+    },
+    {
+      "nome": "Rossi Marco",
+      "importo": 80,
+      "data": "2026-08-15"
+    },
+    {
+      "nome": "Rossi Marco",
+      "importo": 150,
+      "data": "2026-10-12"
+    },
+    {
+      "nome": "Rossi Marco",
+      "importo": 170,
+      "data": "2026-11-15"
+    },
+    {
+      "nome": "Condominio Villa Verde",
+      "importo": 300,
+      "data": "2026-05-20"
+    },
+    {
+      "nome": "Condominio Villa Verde",
+      "importo": 320,
+      "data": "2026-06-19"
+    },
+    {
+      "nome": "Condominio Villa Verde",
+      "importo": 140,
+      "data": "2026-07-19"
+    },
+    {
+      "nome": "Condominio Villa Verde",
+      "importo": 160,
+      "data": "2026-08-15"
+    },
+    {
+      "nome": "Condominio Villa Verde",
+      "importo": 310,
+      "data": "2026-09-15"
+    },
+    {
+      "nome": "Condominio Villa Verde",
+      "importo": 150,
+      "data": "2026-10-09"
+    },
+    {
+      "nome": "Condominio Villa Verde",
+      "importo": 300,
+      "data": "2026-11-19"
+    },
+    {
+      "nome": "Studio Marchetti",
+      "importo": 200,
+      "data": "2026-05-06"
+    },
+    {
+      "nome": "Studio Marchetti",
+      "importo": 90,
+      "data": "2026-06-19"
+    },
+    {
+      "nome": "Studio Marchetti",
+      "importo": 200,
+      "data": "2026-07-11"
+    },
+    {
+      "nome": "Studio Marchetti",
+      "importo": 220,
+      "data": "2026-08-15"
+    },
+    {
+      "nome": "Studio Marchetti",
+      "importo": 190,
+      "data": "2026-09-20"
+    },
+    {
+      "nome": "Studio Marchetti",
+      "importo": 100,
+      "data": "2026-10-09"
+    },
+    {
+      "nome": "Studio Marchetti",
+      "importo": 110,
+      "data": "2026-11-06"
+    },
+    {
+      "nome": "Albergo Belvedere",
+      "importo": 200,
+      "data": "2026-05-06"
+    },
+    {
+      "nome": "Albergo Belvedere",
+      "importo": 200,
+      "data": "2026-06-15"
+    },
+    {
+      "nome": "Albergo Belvedere",
+      "importo": 590,
+      "data": "2026-07-07"
+    },
+    {
+      "nome": "Albergo Belvedere",
+      "importo": 630,
+      "data": "2026-09-15"
+    },
+    {
+      "nome": "Albergo Belvedere",
+      "importo": 200,
+      "data": "2026-10-08"
+    },
+    {
+      "nome": "Albergo Belvedere",
+      "importo": 410,
+      "data": "2026-11-17"
+    },
+    {
+      "nome": "Corti Silvia",
+      "importo": 65,
+      "data": "2026-04-26",
+      "lavoro": 104
+    },
+    {
+      "nome": "Corti Silvia",
+      "importo": 65,
+      "data": "2026-04-30",
+      "lavoro": 105
+    },
+    {
+      "nome": "Corti Silvia",
+      "importo": 65,
+      "data": "2026-06-04",
+      "lavoro": 107
+    },
+    {
+      "nome": "Corti Silvia",
+      "importo": 85,
+      "data": "2026-07-04",
+      "lavoro": 108
+    },
+    {
+      "nome": "Corti Silvia",
+      "importo": 65,
+      "data": "2026-07-23",
+      "lavoro": 109
+    },
+    {
+      "nome": "Corti Silvia",
+      "importo": 65,
+      "data": "2026-08-08",
+      "lavoro": 110
+    },
+    {
+      "nome": "Corti Silvia",
+      "importo": 65,
+      "data": "2026-10-01",
+      "lavoro": 113
+    },
+    {
+      "nome": "Corti Silvia",
+      "importo": 65,
+      "data": "2026-10-09",
+      "lavoro": 114
+    },
+    {
+      "nome": "Corti Silvia",
+      "importo": 55,
+      "data": "2026-10-12",
+      "lavoro": 115
+    },
+    {
+      "nome": "Corti Silvia",
+      "importo": 55,
+      "data": "2026-11-12",
+      "lavoro": 116
+    },
+    {
+      "nome": "Corti Silvia",
+      "importo": 85,
+      "data": "2026-11-29",
+      "lavoro": 117
+    },
+    {
+      "nome": "Bianchi Laura",
+      "importo": 70,
+      "data": "2026-04-29",
+      "lavoro": 16
+    },
+    {
+      "nome": "Bianchi Laura",
+      "importo": 80,
+      "data": "2026-05-06",
+      "lavoro": 17
+    },
+    {
+      "nome": "Bianchi Laura",
+      "importo": 80,
+      "data": "2026-05-30",
+      "lavoro": 18
+    },
+    {
+      "nome": "Bianchi Laura",
+      "importo": 90,
+      "data": "2026-07-02",
+      "lavoro": 21
+    },
+    {
+      "nome": "Bianchi Laura",
+      "importo": 80,
+      "data": "2026-08-06",
+      "lavoro": 22
+    },
+    {
+      "nome": "Bianchi Laura",
+      "importo": 70,
+      "data": "2026-08-15",
+      "lavoro": 23
+    },
+    {
+      "nome": "Bianchi Laura",
+      "importo": 70,
+      "data": "2026-09-06",
+      "lavoro": 25
+    },
+    {
+      "nome": "Bianchi Laura",
+      "importo": 80,
+      "data": "2026-09-21",
+      "lavoro": 26
+    },
+    {
+      "nome": "Bianchi Laura",
+      "importo": 70,
+      "data": "2026-10-12",
+      "lavoro": 27
+    },
+    {
+      "nome": "Bianchi Laura",
+      "importo": 60,
+      "data": "2026-11-17",
+      "lavoro": 28
+    },
+    {
+      "nome": "Santini Anna",
+      "importo": 110,
+      "data": "2026-05-19"
+    },
+    {
+      "nome": "Santini Anna",
+      "importo": 55,
+      "data": "2026-06-19"
+    },
+    {
+      "nome": "Santini Anna",
+      "importo": 55,
+      "data": "2026-07-14"
+    },
+    {
+      "nome": "Santini Anna",
+      "importo": 120,
+      "data": "2026-08-17"
+    },
+    {
+      "nome": "Santini Anna",
+      "importo": 45,
+      "data": "2026-09-18"
+    },
+    {
+      "nome": "Santini Anna",
+      "importo": 130,
+      "data": "2026-10-10"
+    },
+    {
+      "nome": "Fabbrica Moretti",
+      "importo": 170,
+      "data": "2026-05-09"
+    },
+    {
+      "nome": "Fabbrica Moretti",
+      "importo": 350,
+      "data": "2026-06-18"
+    },
+    {
+      "nome": "Fabbrica Moretti",
+      "importo": 370,
+      "data": "2026-08-07"
+    },
+    {
+      "nome": "Fabbrica Moretti",
+      "importo": 370,
+      "data": "2026-09-12"
+    },
+    {
+      "nome": "Fabbrica Moretti",
+      "importo": 200,
+      "data": "2026-10-19"
+    },
+    {
+      "nome": "Fabbrica Moretti",
+      "importo": 380,
+      "data": "2026-11-16"
+    },
+    {
+      "nome": "Mancini Famiglia",
+      "importo": 100,
+      "data": "2026-05-02",
+      "lavoro": 46
+    },
+    {
+      "nome": "Mancini Famiglia",
+      "importo": 90,
+      "data": "2026-05-08",
+      "lavoro": 47
+    },
+    {
+      "nome": "Mancini Famiglia",
+      "importo": 90,
+      "data": "2026-05-20",
+      "lavoro": 48
+    },
+    {
+      "nome": "Mancini Famiglia",
+      "importo": 90,
+      "data": "2026-06-09",
+      "lavoro": 49
+    },
+    {
+      "nome": "Mancini Famiglia",
+      "importo": 90,
+      "data": "2026-06-08",
+      "lavoro": 50
+    },
+    {
+      "nome": "Mancini Famiglia",
+      "importo": 90,
+      "data": "2026-06-23",
+      "lavoro": 51
+    },
+    {
+      "nome": "Mancini Famiglia",
+      "importo": 90,
+      "data": "2026-07-04",
+      "lavoro": 52
+    },
+    {
+      "nome": "Mancini Famiglia",
+      "importo": 90,
+      "data": "2026-08-02",
+      "lavoro": 53
+    },
+    {
+      "nome": "Mancini Famiglia",
+      "importo": 80,
+      "data": "2026-09-03",
+      "lavoro": 55
+    },
+    {
+      "nome": "Mancini Famiglia",
+      "importo": 90,
+      "data": "2026-09-22",
+      "lavoro": 56
+    },
+    {
+      "nome": "Mancini Famiglia",
+      "importo": 100,
+      "data": "2026-10-19",
+      "lavoro": 57
+    },
+    {
+      "nome": "Mancini Famiglia",
+      "importo": 110,
+      "data": "2026-11-11",
+      "lavoro": 58
+    },
+    {
+      "nome": "Trattoria Da Bruno",
+      "importo": 230,
+      "data": "2026-05-18"
+    },
+    {
+      "nome": "Trattoria Da Bruno",
+      "importo": 240,
+      "data": "2026-06-05"
+    },
+    {
+      "nome": "Trattoria Da Bruno",
+      "importo": 110,
+      "data": "2026-07-16"
+    },
+    {
+      "nome": "Trattoria Da Bruno",
+      "importo": 250,
+      "data": "2026-08-12"
+    },
+    {
+      "nome": "Trattoria Da Bruno",
+      "importo": 270,
+      "data": "2026-09-18"
+    },
+    {
+      "nome": "Trattoria Da Bruno",
+      "importo": 120,
+      "data": "2026-10-10"
+    },
+    {
+      "nome": "Trattoria Da Bruno",
+      "importo": 130,
+      "data": "2026-11-07"
+    },
+    {
+      "nome": "De Luca Carmela",
+      "importo": 60,
+      "data": "2026-05-03",
+      "lavoro": 134
+    },
+    {
+      "nome": "De Luca Carmela",
+      "importo": 60,
+      "data": "2026-05-09",
+      "lavoro": 135
+    },
+    {
+      "nome": "De Luca Carmela",
+      "importo": 70,
+      "data": "2026-05-17",
+      "lavoro": 136
+    },
+    {
+      "nome": "De Luca Carmela",
+      "importo": 50,
+      "data": "2026-06-15",
+      "lavoro": 138
+    },
+    {
+      "nome": "De Luca Carmela",
+      "importo": 60,
+      "data": "2026-07-12",
+      "lavoro": 139
+    },
+    {
+      "nome": "De Luca Carmela",
+      "importo": 60,
+      "data": "2026-08-08",
+      "lavoro": 140
+    },
+    {
+      "nome": "De Luca Carmela",
+      "importo": 80,
+      "data": "2026-08-19",
+      "lavoro": 141
+    },
+    {
+      "nome": "De Luca Carmela",
+      "importo": 60,
+      "data": "2026-10-06",
+      "lavoro": 143
+    },
+    {
+      "nome": "De Luca Carmela",
+      "importo": 80,
+      "data": "2026-10-05",
+      "lavoro": 144
+    },
+    {
+      "nome": "De Luca Carmela",
+      "importo": 50,
+      "data": "2026-11-07",
+      "lavoro": 145
+    },
+    {
+      "nome": "De Luca Carmela",
+      "importo": 60,
+      "data": "2026-11-14",
+      "lavoro": 146
+    },
+    {
+      "nome": "Pellegrini Davide",
+      "importo": 85,
+      "data": "2026-06-14"
+    },
+    {
+      "nome": "Pellegrini Davide",
+      "importo": 170,
+      "data": "2026-07-11"
+    },
+    {
+      "nome": "Pellegrini Davide",
+      "importo": 105,
+      "data": "2026-08-06"
+    },
+    {
+      "nome": "Greco Roberto",
+      "importo": 95,
+      "data": "2026-07-11",
+      "lavoro": 165
+    },
+    {
+      "nome": "Greco Roberto",
+      "importo": 85,
+      "data": "2026-10-31",
+      "lavoro": 167
+    },
+    {
+      "nome": "Barone Luca",
+      "importo": 95,
+      "data": "2026-08-09",
+      "lavoro": 174
+    },
+    {
+      "nome": "Barone Luca",
+      "importo": 105,
+      "data": "2026-10-01",
+      "lavoro": 173
+    },
+    {
+      "nome": "Ferrari Giuseppe",
+      "importo": 60,
+      "data": "2026-09-09",
+      "lavoro": 163
+    },
+    {
+      "nome": "Ferrari Giuseppe",
+      "importo": 70,
+      "data": "2026-11-23",
+      "lavoro": 164
+    }
+  ],
+  "extra": {
+    "Rossi Marco": {
+      "colore": "#2e7d32",
+      "tel": "347 1234567"
+    },
+    "Bianchi Laura": {
+      "colore": "#1565c0",
+      "tel": "333 9876543"
+    },
+    "Condominio Villa Verde": {
+      "colore": "#6a1b9a",
+      "tel": "02 4455667"
+    },
+    "Ferrari Giuseppe": {
+      "colore": "#e65100",
+      "tel": "349 2233445"
+    },
+    "Mancini Famiglia": {
+      "colore": "#00695c",
+      "tel": "380 5544332"
+    },
+    "Trattoria Da Bruno": {
+      "colore": "#c62828",
+      "tel": "0432 112233"
+    },
+    "Santini Anna": {
+      "colore": "#4527a0",
+      "tel": "340 6677889"
+    },
+    "Greco Roberto": {
+      "colore": "#2e7d32",
+      "tel": "329 8899001"
+    },
+    "Studio Marchetti": {
+      "colore": "#37474f",
+      "tel": "0432 987654"
+    },
+    "Corti Silvia": {
+      "colore": "#880e4f",
+      "tel": "338 1122334"
+    },
+    "Pellegrini Davide": {
+      "colore": "#1b5e20",
+      "tel": "347 5566778"
+    },
+    "Albergo Belvedere": {
+      "colore": "#bf360c",
+      "tel": "0432 445566"
+    },
+    "De Luca Carmela": {
+      "colore": "#4a148c",
+      "tel": "333 2211009"
+    },
+    "Barone Luca": {
+      "colore": "#006064",
+      "tel": "389 3344556"
+    },
+    "Fabbrica Moretti": {
+      "colore": "#212121",
+      "tel": "0432 778899"
+    }
+  },
+  "spese": [
+    {
+      "id": 1,
+      "tipo": "Carburante",
+      "importo": 80,
+      "data": "2026-04-06"
+    },
+    {
+      "id": 9,
+      "tipo": "Telefono",
+      "importo": 25,
+      "data": "2026-04-10"
+    },
+    {
+      "id": 13,
+      "tipo": "Attrezzatura",
+      "importo": 85,
+      "data": "2026-04-11",
+      "nota": "Lama per decespugliatore"
+    },
+    {
+      "id": 18,
+      "tipo": "Altro",
+      "importo": 35,
+      "data": "2026-04-21"
+    },
+    {
+      "id": 2,
+      "tipo": "Carburante",
+      "importo": 60,
+      "data": "2026-05-13"
+    },
+    {
+      "id": 14,
+      "tipo": "Attrezzatura",
+      "importo": 220,
+      "data": "2026-05-16",
+      "nota": "Forbici professionali"
+    },
+    {
+      "id": 10,
+      "tipo": "Telefono",
+      "importo": 25,
+      "data": "2026-06-10"
+    },
+    {
+      "id": 19,
+      "tipo": "Altro",
+      "importo": 50,
+      "data": "2026-06-15"
+    },
+    {
+      "id": 3,
+      "tipo": "Carburante",
+      "importo": 75,
+      "data": "2026-06-16"
+    },
+    {
+      "id": 15,
+      "tipo": "Attrezzatura",
+      "importo": 45,
+      "data": "2026-06-30",
+      "nota": "Guanti e protezioni"
+    },
+    {
+      "id": 4,
+      "tipo": "Carburante",
+      "importo": 75,
+      "data": "2026-07-17"
+    },
+    {
+      "id": 16,
+      "tipo": "Attrezzatura",
+      "importo": 350,
+      "data": "2026-08-09",
+      "nota": "Soffiatore nuovo"
+    },
+    {
+      "id": 11,
+      "tipo": "Telefono",
+      "importo": 25,
+      "data": "2026-08-10"
+    },
+    {
+      "id": 5,
+      "tipo": "Carburante",
+      "importo": 80,
+      "data": "2026-08-17"
+    },
+    {
+      "id": 20,
+      "tipo": "Altro",
+      "importo": 28,
+      "data": "2026-08-29"
+    },
+    {
+      "id": 6,
+      "tipo": "Carburante",
+      "importo": 75,
+      "data": "2026-09-10"
+    },
+    {
+      "id": 17,
+      "tipo": "Attrezzatura",
+      "importo": 120,
+      "data": "2026-09-28",
+      "nota": "Accessori vari"
+    },
+    {
+      "id": 12,
+      "tipo": "Telefono",
+      "importo": 25,
+      "data": "2026-10-10"
+    },
+    {
+      "id": 21,
+      "tipo": "Altro",
+      "importo": 42,
+      "data": "2026-10-18"
+    },
+    {
+      "id": 7,
+      "tipo": "Carburante",
+      "importo": 80,
+      "data": "2026-10-20"
+    },
+    {
+      "id": 8,
+      "tipo": "Carburante",
+      "importo": 60,
+      "data": "2026-11-13"
+    }
+  ],
+  "impostazioni": {
+    "TIPI": [
+      "Privato",
+      "Azienda",
+      "Condominio"
+    ],
+    "TIPI_SPESA": [
+      "Carburante",
+      "Attrezzatura",
+      "Telefono",
+      "Altro"
+    ],
+    "SPESE_STELLE": [],
+    "COSTI_RAPIDI": [
+      60,
+      80,
+      100,
+      150,
+      200
+    ],
+    "costoOrario": 35,
+    "LAVORI_COMUNI": [
+      "Taglio prato",
+      "Potatura siepe",
+      "Pulizia foglie",
+      "Manutenzione ordinaria"
+    ],
+    "LAVORI_STELLE": [
+      "Taglio prato",
+      "Potatura siepe"
+    ],
+    "giorniLavoro": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ],
+    "soglie": {
+      "arancio": 7,
+      "rosso": 30
+    },
+    "durataSolita": 180,
+    "coloriMiei": [
+      "#2e7d32",
+      "#1565c0",
+      "#6a1b9a",
+      "#e65100",
+      "#c62828"
+    ],
+    "DURATE": [
+      {
+        "ore": 0,
+        "minuti": 30,
+        "etichetta": ""
+      },
+      {
+        "ore": 1,
+        "minuti": 0,
+        "etichetta": ""
+      },
+      {
+        "ore": 1,
+        "minuti": 30,
+        "etichetta": ""
+      },
+      {
+        "ore": 2,
+        "minuti": 0,
+        "etichetta": ""
+      },
+      {
+        "ore": 3,
+        "minuti": 0,
+        "etichetta": ""
+      },
+      {
+        "ore": 4,
+        "minuti": 0,
+        "etichetta": ""
+      }
+    ],
+    "oreGiornata": 8
+  }
+}
