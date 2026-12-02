@@ -224,6 +224,20 @@ function oreCronometro(c, fino = Date.now()) {
   for (const p of c.pause) ms -= Math.max(0, Math.min(p.a ?? fino, fino) - p.da);
   return Math.max(0, ms) / MS_ORA;
 }
+// Giornate di lavoro di un lavoro: [{ data, ore }], una per giorno (due "inizio" nello stesso giorno si sommano).
+// Servono per i lavori lunghi (cantieri di settimane o mesi): a che punto sei e ore giuste mese per mese in Conti.
+function aggiungiGiornata(l, data, ore) {
+  const g = (l.sessioni || []).map(x => ({ ...x }));
+  const stesso = g.find(x => x.data === data);
+  if (stesso) stesso.ore = arrotonda(stesso.ore + ore); else g.push({ data, ore });
+  lavoroAggiorna(l, { sessioni: g.sort((a, b) => a.data.localeCompare(b.data)) });
+}
+// Tempo che scorre, al secondo: 0:05:12, 1:23:45
+function fmtCrono(ore) {
+  const t = Math.floor(ore * 3600), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60;
+  return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+const cronometroDi = l => cronometro && !cronometro.chiedi && cronometro.lavoroId === l.id && cronometro.nome === l.nome ? cronometro : null;
 function fmtDurata(ore) {
   const m = Math.round(ore * 60), h = Math.floor(m / 60), mm = m % 60;
   return h ? `${h} h${mm ? ' ' + mm + ' min' : ''}` : `${mm} min`;
@@ -232,7 +246,18 @@ const lavoroDelCronometro = () => cronometro ? lavori.find(l => l.id === cronome
 const oraDi = ts => new Date(ts).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 
 // Quale lavoro: quello di oggi del cliente; se è in un altro giorno lo porto a oggi; se non c'è, ne creo uno per oggi
-function lavoroPerCronometro(nomeDetto, cosaDetta) {
+// Un lavoro di un altro giorno che fai partire adesso: lo porto a oggi (con gli altri suoi giorni).
+// Non si sposta se oggi è già uno dei suoi giorni o se è un lavoro già iniziato (cantiere di più giorni).
+function portaAOggi(l) {
+  const oggi = tra(0);
+  if (l.data === oggi || (l.date && l.date.includes(oggi)) || (l.sessioni && l.sessioni.length)) return '';
+  const vecchia = l.data, d = Math.round((daIso(oggi) - daIso(vecchia)) / 86400000);
+  lavoroAggiorna(l, { data: oggi });
+  if (l.date) lavoroAggiorna(l, { date: l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); }) });
+  return `portato a oggi (era ${nomeGiorno(vecchia).toLowerCase()})`;
+}
+function lavoroPerCronometro(nomeDetto, cosaDetta, scelto) {
+  if (scelto) return { lavoro: scelto, nota: portaAOggi(scelto) };   // dal tasto ▶ della carta
   const oggi = tra(0);
   const cli = nomeDetto ? trovaCliente(nomeDetto) : null;
   const nome = cli ? cli.nome : nomeDetto;
@@ -244,13 +269,7 @@ function lavoroPerCronometro(nomeDetto, cosaDetta) {
   }
   const oggiMs = daIso(oggi).getTime();
   let l = aperti.find(x => x.data === oggi) || aperti.sort((a, b) => Math.abs(daIso(a.data) - oggiMs) - Math.abs(daIso(b.data) - oggiMs))[0];
-  let nota = '';
-  if (l && l.data !== oggi) {
-    const vecchia = l.data, d = Math.round((oggiMs - daIso(vecchia)) / 86400000);
-    lavoroAggiorna(l, { data: oggi });
-    if (l.date) lavoroAggiorna(l, { date: l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); }) });
-    nota = `portato a oggi (era ${nomeGiorno(vecchia).toLowerCase()})`;
-  }
+  let nota = l ? portaAOggi(l) : '';
   if (!l) {
     l = { id: nuovoIdLavoro(), nome, data: oggi, fatto: false, prezzo: null, dove: (cli && cli.dove) || '', tipo: tipoDaNome(nome) || TIPI[0], durata: durataSolita, cosa: cosaDetta || '' };
     lavoroAggiungi(l);
@@ -259,18 +278,19 @@ function lavoroPerCronometro(nomeDetto, cosaDetta) {
   return { lavoro: l, nota };
 }
 
-function avviaCronometro(nome, cosa, silenzioso) {
+function avviaCronometro(nome, cosa, silenzioso, scelto) {
   if (cronometro) {
-    const stesso = !nome || normalizza(trovaCliente(nome)?.nome || nome) === normalizza(cronometro.nome);
+    const stesso = scelto ? cronometro.lavoroId === scelto.id && cronometro.nome === scelto.nome
+      : !nome || normalizza(trovaCliente(nome)?.nome || nome) === normalizza(cronometro.nome);
     if (stesso) return riprendiCronometro(silenzioso);
     fermaCronometro('stacco', Date.now(), true);   // un lavoro alla volta: chiudo quello di prima
   }
-  const r = lavoroPerCronometro(nome, cosa);
+  const r = lavoroPerCronometro(nome, cosa, scelto);
   if (r.errore) { if (!silenzioso) avvisa(r.errore); return r.errore; }
   const l = r.lavoro;
   cronometro = { lavoroId: l.id, nome: l.nome, cosa: l.cosa || '', inizio: Date.now(), pause: [], ultimoAccesso: Date.now() };
   dbSalva(); tutto();
-  const t = `⏱ Iniziato: ${l.nome}${r.nota ? ' · ' + r.nota : ''}`;
+  const t = `Iniziato: ${l.nome}${r.nota ? ' · ' + r.nota : ''}`;
   if (!silenzioso) avvisa(t);
   return t;
 }
@@ -278,8 +298,8 @@ function pausaCronometro(silenzioso) {
   if (!cronometro) { if (!silenzioso) avvisa('Nessun lavoro in corso'); return 'Nessun lavoro in corso'; }
   if (inPausa(cronometro)) { if (!silenzioso) avvisa('Sei già in pausa'); return 'Già in pausa'; }
   cronometro.pause.push({ da: Date.now(), a: null });
-  dbSalva(); disegnaAvvisiHome();
-  const t = `⏸ Pausa: ${cronometro.nome}`;
+  dbSalva(); disegnaAvvisiHome(); disegnaAgenda();
+  const t = `In pausa: ${cronometro.nome}`;
   if (!silenzioso) avvisa(t);
   return t;
 }
@@ -287,24 +307,25 @@ function riprendiCronometro(silenzioso) {
   if (!cronometro) { if (!silenzioso) avvisa('Nessun lavoro in corso'); return 'Nessun lavoro in corso'; }
   if (!inPausa(cronometro)) { if (!silenzioso) avvisa(`Il cronometro di ${cronometro.nome} è già acceso`); return 'Già acceso'; }
   cronometro.pause[cronometro.pause.length - 1].a = Date.now();
-  dbSalva(); disegnaAvvisiHome();
-  const t = `▶ Ripreso: ${cronometro.nome}`;
+  dbSalva(); disegnaAvvisiHome(); disegnaAgenda();
+  const t = `Ripreso: ${cronometro.nome}`;
   if (!silenzioso) avvisa(t);
   return t;
 }
 // modo 'fine' = ho finito (ore + Fatto); 'stacco' = fine per oggi (solo ore, il lavoro resta da fare)
-function fermaCronometro(modo, fino = Date.now(), silenzioso) {
+function fermaCronometro(modo, fino = Date.now(), silenzioso, ridisegna = true) {
   if (!cronometro) { if (!silenzioso) avvisa('Nessun lavoro in corso'); return 'Nessun lavoro in corso'; }
   const copia = JSON.parse(JSON.stringify(cronometro));
   const ore = Math.max(0.25, Math.round(oreCronometro(cronometro, fino) * 4) / 4);   // al quarto d'ora
   const l = lavoroDelCronometro();
   cronometro = null;
   if (!l) { dbSalva(); tutto(); if (!silenzioso) avvisa('Il lavoro non c\'è più: cronometro fermato'); return 'Cronometro fermato'; }
-  const prima = { oreVere: l.oreVere, cronoOre: l.cronoOre, fatto: l.fatto };
+  const prima = { oreVere: l.oreVere, cronoOre: l.cronoOre, fatto: l.fatto, sessioni: l.sessioni };
   lavoroAggiorna(l, { cronoOre: arrotonda((l.cronoOre || 0) + ore) });   // più giorni ("stacco" e poi di nuovo "inizio") si sommano
   lavoroAggiorna(l, { oreVere: l.cronoOre });
+  aggiungiGiornata(l, iso(new Date(copia.inizio)), ore);                 // e ogni giornata resta segnata a parte
   if (modo === 'fine') lavoroSegnaFatto(l, true);
-  dbSalva(); tutto();
+  dbSalva(); if (ridisegna) tutto();
   const t = `${l.nome}: ${modo === 'fine' ? 'fatto' : 'stacco per oggi'} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}`;
   if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => { Object.assign(l, prima); cronometro = copia; dbSalva(); tutto(); } });
   return t;
@@ -321,9 +342,10 @@ function segnaAccesso() {   // l'app è in uso: sposto avanti "ultimo accesso"
 }
 
 function htmlCronometro() {
-  if (!cronometro) return '';
+  // Il tempo che scorre è sulla carta del lavoro (tasto ▶/⏸). Qui resta solo la domanda "a che ora hai finito?"
+  if (!cronometro || !cronometro.chiedi) return '';
   const c = cronometro;
-  if (c.chiedi) {
+  {
     // Proposta: l'ora dell'ultimo uso dell'app (se quel giorno), altrimenti inizio + durata prevista, al massimo le 19
     const l = lavoroDelCronometro(), inizio = new Date(c.inizio);
     const sera = new Date(inizio); sera.setHours(19, 0, 0, 0);
@@ -339,15 +361,8 @@ function htmlCronometro() {
         <button type="button" class="secondario" id="crono-ancora">Sto ancora lavorando</button>
       </div></div>`;
   }
-  const pausa = inPausa(c);
-  return `<div class="banner crono${pausa ? ' in-pausa' : ''}"><span><strong>⏱ ${sicuro(c.nome)}</strong>
-      <small>${c.cosa ? sicuro(c.cosa) + ' · ' : ''}${pausa ? 'in pausa · ' : ''}<b id="crono-tempo">${fmtDurata(oreCronometro(c))}</b></small></span>
-    <div class="crono-tasti">
-      <button type="button" class="secondario" id="crono-pausa">${pausa ? '▶ Riprendi' : '⏸ Pausa'}</button>
-      <button type="button" class="secondario" id="crono-stacco">Stacco</button>
-      <button type="button" class="salva" id="crono-fine">✓ Finito</button>
-    </div></div>`;
 }
+
 function collegaCronometro() {
   if (!cronometro) return;
   const c = cronometro;
@@ -363,10 +378,38 @@ function collegaCronometro() {
     $('crono-ancora').onclick = () => { c.chiedi = false; c.ultimoAccesso = Date.now(); dbSalva(); disegnaAvvisiHome(); };
     return;
   }
-  $('crono-pausa').onclick = () => inPausa(c) ? riprendiCronometro() : pausaCronometro();
-  $('crono-stacco').onclick = () => fermaCronometro('stacco');
-  $('crono-fine').onclick = () => fermaCronometro('fine');
 }
+// Il tempo sulla carta del lavoro scorre al secondo (solo mentre l'app è aperta: il conto vero è fatto con gli orari)
+setInterval(() => {
+  if (!cronometro || document.hidden || inPausa(cronometro)) return;
+  const t = fmtCrono(oreCronometro(cronometro));
+  document.querySelectorAll('[data-crono]').forEach(e => { e.textContent = t; });
+}, 1000);
+// Tasto ▶/⏸ sulla carta: tocco = parte / pausa / riprende; dito tenuto premuto = "stacco per oggi"
+let _cronoPremuto = null, _cronoLungo = false;
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.ca-play'); if (!b) return;
+  _cronoLungo = false; clearTimeout(_cronoPremuto);
+  _cronoPremuto = setTimeout(() => {
+    const l = lavoroDaId(b.closest('.lavoro')?.dataset.id);
+    if (!l || !cronometroDi(l)) return;           // lo stacco ha senso solo per il lavoro in corso
+    _cronoLungo = true; vibra(); fermaCronometro('stacco');
+  }, 600);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(_cronoPremuto), true));
+document.addEventListener('contextmenu', e => { if (e.target.closest('.ca-play')) e.preventDefault(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ca-play'); if (!b) return;
+  e.stopPropagation();
+  if (_cronoLungo) { _cronoLungo = false; return; }
+  const l = lavoroDaId(b.closest('.lavoro')?.dataset.id); if (!l) return;
+  const c = cronometroDi(l);
+  vibra();
+  if (!c) avviaCronometro(l.nome, l.cosa, false, l);
+  else if (inPausa(c)) riprendiCronometro();
+  else pausaCronometro();
+}, true);   // prima degli altri gesti della carta
+
 // Il tempo nella barretta si aggiorna da solo; "ultimo accesso" va avanti mentre usi l'app
 setInterval(() => {
   if (!cronometro || document.hidden) return;
@@ -393,6 +436,8 @@ function disegnaAvvisiHome() {
     : '';
   $('avvisi-home').innerHTML = htmlCronometro() + vuota + demoHtml;
   collegaCronometro();
+  // pallino arancione su "Calendario" nella barra in basso: c'è un lavoro col tempo che scorre
+  document.querySelector('.barra button')?.classList.toggle('crono-acceso', !!cronometro && !cronometro.chiedi);
   aggiornaAvvisi();   // anche il cronometro dimenticato conta negli Avvisi
   if ($('b-inizio')) $('b-inizio').onclick = apriInizio;
   if ($('b-inizio-x')) $('b-inizio-x').onclick = () => {

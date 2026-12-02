@@ -1925,3 +1925,20 @@ html { scrollbar-gutter: stable; }
 /* la barra di scorrimento grigia del computer dentro i fogli stonava */
 .foglio .f-corpo { scrollbar-width: none; }
 .foglio .f-corpo::-webkit-scrollbar { display: none; }
+
+/* ===== CRONOMETRO SULLA CARTA (02/12) =====
+   ▶ fermo / ⏸ acceso: bottone secondario scuro con icona arancione (vocabolario 2); acceso = bordo arancione.
+   Sotto il nome il tempo che scorre. Il cerchio "Fatto" ferma anche il tempo. */
+.ca-play { position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; padding: 0; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--sfondo); color: var(--foglia); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .12s ease-out, background .2s, border-color .2s; }
+.ca-play::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--tocco); height: var(--tocco); transform: translate(-50%, -50%); }
+.ca-play svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ca-play:not(.acceso) svg { fill: currentColor; stroke-width: 1.5; }
+.ca-play.acceso { border-color: var(--foglia); background: var(--foglia-chiara); }
+.ca-play:active { transform: scale(.92); }
+.crono-riga { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--testo-2); }
+.crono-riga b { font-variant-numeric: tabular-nums; font-size: 15px; color: var(--testo); }
+.crono-riga.acceso b { color: var(--foglia); }
+#agenda .card-azioni { gap: 10px; }
+/* pallino sul tasto "Calendario" quando un lavoro ha il tempo che scorre */
+.barra button.crono-acceso { position: relative; }
+.barra button.crono-acceso::before { content: ''; position: absolute; top: 8px; left: calc(50% + 10px); width: 8px; height: 8px; border-radius: 50%; background: var(--foglia); box-shadow: 0 0 0 2px var(--carta); }

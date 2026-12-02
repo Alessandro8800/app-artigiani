@@ -474,7 +474,7 @@ function disegnaConti() {
   });
   const speseQui = spese.map(sp => ({ sp, v: spesaNel(sp, p.da, p.a) })).filter(x => x.v > 0);
 
-  const allOra = k.ore ? Math.round(k.utile / k.ore) : null;   // in euro interi: basta per farsi un'idea
+  const allOra = k.oreFatti ? Math.round(k.utile / k.oreFatti) : null;   // guadagno dei lavori finiti ÷ le loro ore   // in euro interi: basta per farsi un'idea
   $('k-corpo').innerHTML = `
     <div class="kpi-griglia">
       <div class="kpi-card kpi-incassato"><i class="kpi-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i><span class="kpi-etichetta">Incassato</span><span class="kpi-valore${k.incassato > 0 ? ' verde' : ''}">${euro(k.incassato)}</span></div>

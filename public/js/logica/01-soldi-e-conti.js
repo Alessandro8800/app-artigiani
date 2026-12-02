@@ -88,7 +88,13 @@ function contiDi(da, a, pagatiIl = giorniDiPagamento()) {
   const conCosti = fatti.filter(l => costiDi(l) != null);
   const costi = arrotonda(conCosti.reduce((t, l) => t + costiDi(l), 0));
   const speseAtt = speseNel(da, a);
-  const ore = fatti.reduce((t, l) => t + (l.oreVere != null ? l.oreVere : (l.durata || 2)), 0);   // le ore vere, se segnate
+  const oreDi = l => l.oreVere != null ? l.oreVere : (l.durata || 2);   // le ore vere, se segnate
+  const oreFatti = arrotonda(fatti.reduce((t, l) => t + oreDi(l), 0));   // ore dei lavori finiti nel periodo (per il guadagno all'ora)
+  // Ore lavorate nel periodo: le giornate segnate col cronometro contano nel loro giorno
+  // (un cantiere di mesi si divide mese per mese); i lavori senza giornate contano con le loro ore
+  const conGiornate = l => l.sessioni && l.sessioni.length;
+  const ore = arrotonda(lavori.reduce((t, l) => t + (conGiornate(l) ? l.sessioni.filter(g => g.data >= da && g.data <= a).reduce((x, g) => x + g.ore, 0) : 0), 0)
+    + fatti.filter(l => !conGiornate(l)).reduce((t, l) => t + oreDi(l), 0));
   const incassato = arrotonda(pagamenti.filter(p => p.data >= da && p.data <= a).reduce((t, p) => t + p.importo, 0));
   // Utile dei lavori diviso per tipo di cliente (per le barre)
   const perGruppo = gruppiTipo().map(g => arrotonda(fatti.filter(l => g.tipi.includes(l.tipo || TIPI[0])).reduce((t, l) => t + (l.prezzo || 0) - (costiDi(l) || 0), 0)));
@@ -100,6 +106,6 @@ function contiDi(da, a, pagatiIl = giorniDiPagamento()) {
   const stima = Math.round(senza.reduce((t, l) => t + l.prezzo * quotaCosti(), 0));   // stima: in euro interi
   const costiTot = arrotonda(costi + stima);
   const utileLavori = arrotonda(ricavi - costiTot);
-  return { stima, quota: quotaCosti(), fatti, ricavi, costi: costiTot, costiSegnati: costi, utileLavori, speseAtt, utile: arrotonda(utileLavori - speseAtt), conCosti: conCosti.length, ore, incassato, perGruppo, mediaPagamento, pagatiQuanti: attese.length };
+  return { stima, quota: quotaCosti(), fatti, ricavi, costi: costiTot, costiSegnati: costi, utileLavori, speseAtt, utile: arrotonda(utileLavori - speseAtt), conCosti: conCosti.length, ore, oreFatti, incassato, perGruppo, mediaPagamento, pagatiQuanti: attese.length };
 }
 

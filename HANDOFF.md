@@ -81,6 +81,22 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
 - Lista: "Da sollecitare" (etichetta gialla o rossa), "In regola", "Tutto pagato". Ogni gruppo è diviso per tipo.
 - Messaggio e Chiama: bottoni secondari scuri (icona di Chiama rossa se il ritardo è lungo). "Pagato": cerchio come "Fatto".
 
+## Cronometro dei lavori (tempo vero di ogni lavoro)
+
+- **Sulla carta del lavoro:** tasto ▶ (scuro, icona arancione) accanto al cerchio "Fatto". Tocco = parte / pausa / riprende;
+  dito tenuto premuto sul tasto mentre il tempo scorre = **"stacco per oggi"** (il lavoro resta da finire).
+  Sotto il nome il tempo che scorre al secondo (`[data-crono]`, aggiornato ogni secondo solo ad app aperta).
+- **Il cerchio "Fatto" ferma anche il tempo** (in `segnaFatto`). Niente tasto stop separato (il rosso è solo per i ritardi).
+- **A voce** come prima: "inizio da Rossi", "pausa", "riprendo", "stacco", "ho finito" (`06-assistente-ai.js` → `09`).
+- **Barretta in cima alla home:** solo quando il cronometro è dimenticato acceso (domanda "a che ora hai finito?").
+  Mentre il tempo scorre c'è un pallino arancione su "Calendario" nella barra in basso.
+- **Giornate separate:** ogni stacco/fine salva `l.sessioni = [{ data, ore }]` (una per giorno) oltre al totale
+  `cronoOre`/`oreVere`. La carta di un lavoro iniziato mostra "giorno N · finora X di Y previste".
+  Un lavoro già iniziato (con giornate) non viene mai spostato a oggi quando riparte.
+- **Conti:** "Ore di lavoro" del periodo conta le giornate nel loro giorno (un cantiere di mesi si divide mese per mese);
+  "Guadagno all'ora" usa le ore dei lavori finiti nel periodo (`oreFatti`). Test in `tests/cronometro.test.js`.
+- Il tempo si conta dagli orari (inizio, pause), non serve tenere l'app aperta. Arrotondato al quarto d'ora, minimo 15 min.
+
 ## Condomini: pagano a giugno e dicembre
 
 - `pagaASemestri(nome)` in `logica/01-soldi-e-conti.js`: sì se `extra[nome].semestrale === true`; no se `=== false`

@@ -419,12 +419,32 @@ function cartaLavoro(l, parte = 1, di = 1) {
       <span class="nome">${sicuro(l.nome)}${l.memo ? '<span class="etichetta">Promemoria</span>' : l.tipo && l.tipo !== TIPI[0] ? `<span class="etichetta">${l.tipo}</span>` : ''}${giorni}</span>
       ${l.dove ? `<span class="dove"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z M12 12.2a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>${sicuro(l.dove)}</span>` : ''}
       <span class="cosa">${l.ora ? `<b class="ora-etichetta">${nomeOra(l.ora)}</b> ` : ''}${sicuro(l.cosa || 'Lavoro')}${l.prezzo ? ` · <span class="prezzo">${euro(l.prezzo)}</span>` : ''}</span>
+      ${l.memo ? '' : rigaCrono(l)}
     </button>
     <div class="card-azioni">
+      ${l.memo ? '' : tastoCrono(l)}
       <button class="ca-fatto spunta" aria-label="Segna come fatto">✓</button>
       ${mapsBtn}
     </div>
   </article>`;
+}
+
+// Cronometro sulla carta: tasto ▶ (fermo o in pausa) / ⏸ (acceso), e sotto il tempo che scorre
+function tastoCrono(l) {
+  const c = cronometroDi(l), acceso = c && !inPausa(c);
+  const ic = acceso ? '<path d="M9 5v14M15 5v14"/>' : '<path d="M8 5.5v13l11-6.5z"/>';
+  const testo = acceso ? 'Pausa (tieni premuto: stacco per oggi)' : c ? 'Riprendi (tieni premuto: stacco per oggi)' : 'Inizia a contare il tempo';
+  return `<button type="button" class="ca-play${c ? (acceso ? ' acceso' : ' in-pausa') : ''}" aria-label="${testo}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></button>`;
+}
+function rigaCrono(l) {
+  const c = cronometroDi(l), gg = (l.sessioni || []).length;
+  const prev = l.durata ? ` di ${fmtDurata(l.durata)} previste` : '';
+  if (c) {
+    const pausa = inPausa(c);
+    return `<span class="crono-riga${pausa ? ' in-pausa' : ' acceso'}"><b data-crono>${fmtCrono(oreCronometro(c))}</b>${pausa ? ' · in pausa' : ''}${gg ? ` · giorno ${gg + 1} · finora ${fmtDurata(l.cronoOre || 0)}${prev}` : ''}</span>`;
+  }
+  if (gg && !l.fatto) return `<span class="crono-riga">giorno ${gg} · finora ${fmtDurata(l.cronoOre || 0)}${prev}</span>`;
+  return '';
 }
 
 // Scarta un lavoro: sparisce dal calendario. Nell'avviso c'è "Annulla" per riportarlo.
@@ -470,6 +490,7 @@ function segnaFatto(carta, prezzoChiesto) {
   const l = lavoroDaId(carta.dataset.id);
   if (l.fatto) return;                 // tocchi ripetuti: ignorati
   if (l.prezzo == null && !prezzoChiesto) return chiediPrezzo(carta);   // senza prezzo non risulterebbe mai da pagare
+  if (cronometroDi(l)) fermaCronometro('stacco', Date.now(), true, false);   // Fatto ferma anche il tempo
   lavoroSegnaFatto(l, true);
   carta.classList.add('fatto');        // 1. bordo verde + spunta
   vibra();
