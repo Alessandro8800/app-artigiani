@@ -337,21 +337,27 @@ function riempiRotella(g) {
     strip.scrollTo({ left: Math.max(0, offset), behavior: smooth ? 'smooth' : 'instant' });
   }
 
+  // Legge il giorno al centro in base allo scrollLeft attuale (k = scrollLeft/GW: il padding si cancella)
+  const _idxDaScroll = () => Math.max(0, Math.min(giorniAnno.length - 1, Math.round(strip.scrollLeft / GW)));
+  const _selezionaFermo = () => {
+    const s = giorniAnno[_idxDaScroll()];
+    if (s && s !== scelto) { scelto = s; _rotAggiorna(); }
+  };
+  // scrollend: evento nativo (Chrome/Android 114+) — più preciso, si attiva a snap finito
+  strip.addEventListener('scrollend', () => { clearTimeout(_scrollTimer); _selezionaFermo(); }, { passive: true });
   let _scrollTimer;
   strip.addEventListener('scroll', () => {
     _rotScala();
-    // Aggiorna mese/anno in tempo reale: k = scrollLeft / GW (il padding si cancella)
-    const idx = Math.max(0, Math.min(giorniAnno.length - 1, Math.round(strip.scrollLeft / GW)));
-    const sLive = giorniAnno[idx];
+    // Aggiorna mese/anno in tempo reale durante lo scroll
+    const sLive = giorniAnno[_idxDaScroll()];
     if (sLive && templateCalendario === 'rotella') {
       const dm = daIso(sLive);
       document.getElementById('c-mese').textContent = maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(dm));
       document.getElementById('c-anno').textContent = dm.getFullYear();
     }
+    // Fallback timer per iOS Safari (no scrollend): rilegge scrollLeft a riposo
     clearTimeout(_scrollTimer);
-    _scrollTimer = setTimeout(() => {
-      if (sLive && sLive !== scelto) { scelto = sLive; _rotAggiorna(); }
-    }, 120);
+    _scrollTimer = setTimeout(_selezionaFermo, 300);
   }, { passive: true });
 
   // Primo render: scroll al giorno selezionato senza animazione
