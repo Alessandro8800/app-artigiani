@@ -10,7 +10,7 @@ Aggiornare questa mappa quando si spostano blocchi grandi.
 - **Righe 1–18:** primo blocco di script (cose che girano prima di tutto il resto).
 - **Righe 19–1806:** stili grafici (CSS): colori, forme, dimensioni.
 - **Righe 1429–1806:** stili del "nuovo look" (colori scuri e arancio), in blocchi con titolo.
-- **Righe 2544–10119:** tutto il comportamento (JavaScript), con dentro circa 317 funzioni.
+- **Righe 2544–10119:** tutto il comportamento (JavaScript), con dentro 331 funzioni.
 - Il codice è in un unico blocco. Le sezioni sono separate da righe con titolo
   (es. `// ===== PERSISTENZA LOCALE`).
 
