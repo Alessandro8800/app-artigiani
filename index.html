@@ -76,16 +76,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .g { height: 40px; border: 0; background: none; border-radius: 12px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
 .g.passato { color: var(--testo-2); }
 .g.oggi { box-shadow: inset 0 0 0 2px var(--foglia); color: var(--foglia); }
-.g.scelto { background: var(--foglia); color: var(--sul-foglia); box-shadow: none; }
+.g.scelto { background: none; color: var(--testo); box-shadow: inset 0 0 0 1px var(--testo-2); }
 /* Pioggia prevista: casella azzurra (chiaro = possibile, forte = pioggia) + goccia, così non conta solo il colore */
 :root { --pioggia-1: #dcecfb; --pioggia-2: #a9cff3; --goccia: #1c5cab; }
 :root[data-theme="dark"] { --pioggia-1: #17304a; --pioggia-2: #1f4f80; --goccia: #86b6ef; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pioggia-1: #17304a; --pioggia-2: #1f4f80; --goccia: #86b6ef; } }
 .g.pioggia { background: var(--pioggia-1); }
 .g.pioggia-forte { background: var(--pioggia-2); }
-.g.scelto.pioggia, .g.scelto.pioggia-forte { background: var(--foglia); }
 .g .goccia { color: var(--goccia); margin-left: 2px; vertical-align: 1px; }
-.g.scelto .goccia { color: var(--sul-foglia); }
 .q-giorno .goccia { color: var(--goccia); margin-left: 4px; }
 .meteo-giorno { display: inline-flex; align-items: center; gap: 5px; margin: -6px 0 8px; font-size: 13px; font-weight: 800; color: var(--goccia); background: var(--pioggia-1); border-radius: 99px; padding: 3px 10px; }
 .meteo-giorno.livello-2 { background: var(--pioggia-2); }
@@ -94,7 +92,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .pallini i { width: 6px; height: 6px; border-radius: 50%; background: var(--ambra); }
 .pallini i.fatto { background: var(--foglia); }
 .pallini i.memo { background: #3b82f6; }
-.g.scelto .pallini i { background: var(--sul-foglia); }
 .lavoro.memo { border-color: rgba(59,130,246,0.35); }
 .lavoro.memo .nome { color: #3b82f6; }
 
@@ -604,7 +601,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .griglia .g .piu-n { font-size: 9px; font-weight: 800; line-height: 4px; color: var(--testo-2); }
 .griglia .g > span:first-child { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 .griglia .g .pallini i.fatto { background: var(--testo-2); opacity: .5; }
-.griglia .g.scelto:not(.oggi) .pallini i { background: var(--sul-foglia); }
 .griglia .g.oggi { background: none; box-shadow: inset 0 0 0 1px var(--foglia); color: var(--foglia); }
 /* Mostra altro, in fondo all'agenda */
 .mostra-altro { width: 100%; margin-top: 18px; min-height: 52px; border-radius: 14px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--foglia); font-weight: 800; font-size: 16px; }
@@ -914,19 +910,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .sett-g.vuoto { opacity: 0; pointer-events: none; }
 .sett-g > span { font-size: 11px; font-weight: 700; text-align: center; }
 .sett-g.oggi > span { color: var(--foglia); font-weight: 900; }
-.sett-g.scelto { background: var(--foglia-chiara); border-radius: 8px; }
+.sett-g.scelto { background: none; box-shadow: inset 0 0 0 1px var(--testo-2); border-radius: 12px; }
 .sett-blocco { border-radius: 4px; padding: 2px 4px; font-size: 11px; overflow: hidden; white-space: nowrap; font-weight: 700; line-height: 1.4; }
 /* Template calendario: Agenda */
 .agenda-lista { display: flex; flex-direction: column; gap: 5px; }
 .agenda-riga { display: flex; align-items: flex-start; gap: 10px; padding: 7px 10px; background: var(--sfondo); border-radius: 12px; cursor: pointer; border: 1px solid transparent; }
-.agenda-riga.scelto { border-color: var(--foglia); background: var(--foglia-chiara); }
+.agenda-riga.scelto { border-color: var(--testo-2); background: none; }
 .agenda-riga.oggi .agenda-data b { color: var(--foglia); }
 /* Vista rotella */
 .rotella-cal { display: flex; flex-direction: column; gap: 0; height: 100%; }
 .rot-striscia { display: flex; overflow-x: scroll; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; align-items: center; padding: 10px 0; }
 .rot-striscia::-webkit-scrollbar { display: none; }
 .rot-g { scroll-snap-align: center; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 7px 5px; border-radius: 14px; border: none; background: none; cursor: pointer; transform-origin: center; will-change: transform, opacity; gap: 2px; min-width: 44px; }
-.rot-g.scelto { background: var(--foglia-chiara); }
+.rot-g.scelto { background: none; box-shadow: inset 0 0 0 1px var(--testo-2); }
 .rot-gg { font-size: 10px; color: var(--testo-2); text-transform: uppercase; letter-spacing: 0.4px; line-height: 1; }
 .rot-num { font-size: 20px; font-weight: 700; line-height: 1.1; color: var(--testo); }
 .rot-g.oggi .rot-num { color: var(--foglia); }
@@ -945,7 +941,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 /* Mini preview rotella in impostazioni */
 .mini-rot { display: flex; align-items: center; justify-content: center; gap: 2px; padding: 8px 0; }
 .mini-rot-g { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 4px; border-radius: 8px; transform-origin: center; }
-.mini-rot-g.scelto { background: var(--foglia-chiara); }
+.mini-rot-g.scelto { background: none; box-shadow: inset 0 0 0 1px var(--testo-2); }
 .mini-rot-g span { font-size: 7px; color: var(--testo-2); text-transform: uppercase; }
 .mini-rot-g b { font-size: 13px; font-weight: 700; color: var(--testo); }
 .mini-rot-g.scelto b { color: var(--foglia); }
