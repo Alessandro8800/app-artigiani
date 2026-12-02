@@ -76,7 +76,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .g { height: 40px; border: 0; background: none; border-radius: 12px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
 .g.passato { color: var(--testo-2); }
 .g.oggi { box-shadow: inset 0 0 0 2px var(--foglia); color: var(--foglia); }
-.g.scelto { background: none; color: var(--testo); box-shadow: inset 0 0 0 1px var(--testo-2); }
+.g.scelto { background: none; color: var(--testo); box-shadow: inset 0 0 0 1px var(--foglia); }
 /* Pioggia prevista: casella azzurra (chiaro = possibile, forte = pioggia) + goccia, così non conta solo il colore */
 :root { --pioggia-1: #dcecfb; --pioggia-2: #a9cff3; --goccia: #1c5cab; }
 :root[data-theme="dark"] { --pioggia-1: #17304a; --pioggia-2: #1f4f80; --goccia: #86b6ef; }
@@ -592,6 +592,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .agenda-data { position: relative; }
 .agenda-riga.scelto .agenda-data::before { content: ''; position: absolute; left: -9px; top: 4px; bottom: 4px; width: 3px; border-radius: 2px; background: var(--foglia); }
 .sett-g.oggi { box-shadow: inset 0 0 0 1px var(--foglia); border-radius: 12px; }
+.rot-g .rot-pallini { flex-wrap: wrap; justify-content: center; width: 36px; gap: 2px; min-height: 0; }
+.rot-g .rot-pallini i { width: 4px; height: 4px; background: #3b82f6; }
+.rot-g .rot-pallini i.nota { background: #d97706; }
+.rot-g .rot-pallini i.pag { background: var(--rosso); }
+.rot-g .rot-pallini i.fatto { background: var(--testo-2); opacity: .5; }
+.rot-g .rot-pallini .piu-n { font-size: 9px; font-weight: 800; line-height: 4px; color: var(--testo-2); }
 .agenda-espandi { margin: 10px 0 4px; width: 100%; height: 44px; border-radius: 12px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--testo); font-weight: 700; }
 .griglia .g { height: 56px; position: relative; justify-content: center; }
 .griglia .g .pallini { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); width: 36px; height: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px; }
@@ -910,19 +916,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .sett-g.vuoto { opacity: 0; pointer-events: none; }
 .sett-g > span { font-size: 11px; font-weight: 700; text-align: center; }
 .sett-g.oggi > span { color: var(--foglia); font-weight: 900; }
-.sett-g.scelto { background: none; box-shadow: inset 0 0 0 1px var(--testo-2); border-radius: 12px; }
+.sett-g.scelto { background: none; box-shadow: inset 0 0 0 1px var(--foglia); border-radius: 12px; }
 .sett-blocco { border-radius: 4px; padding: 2px 4px; font-size: 11px; overflow: hidden; white-space: nowrap; font-weight: 700; line-height: 1.4; }
 /* Template calendario: Agenda */
 .agenda-lista { display: flex; flex-direction: column; gap: 5px; }
 .agenda-riga { display: flex; align-items: flex-start; gap: 10px; padding: 7px 10px; background: var(--sfondo); border-radius: 12px; cursor: pointer; border: 1px solid transparent; }
-.agenda-riga.scelto { border-color: var(--testo-2); background: none; }
+.agenda-riga.scelto { border-color: var(--foglia); background: none; }
 .agenda-riga.oggi .agenda-data b { color: var(--foglia); }
 /* Vista rotella */
 .rotella-cal { display: flex; flex-direction: column; gap: 0; height: 100%; }
 .rot-striscia { display: flex; overflow-x: scroll; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; align-items: center; padding: 10px 0; }
 .rot-striscia::-webkit-scrollbar { display: none; }
 .rot-g { scroll-snap-align: center; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 7px 5px; border-radius: 14px; border: none; background: none; cursor: pointer; transform-origin: center; will-change: transform, opacity; gap: 2px; min-width: 44px; }
-.rot-g.scelto { background: none; box-shadow: inset 0 0 0 1px var(--testo-2); }
+.rot-g.scelto { background: none; box-shadow: inset 0 0 0 1px var(--foglia); }
 .rot-gg { font-size: 10px; color: var(--testo-2); text-transform: uppercase; letter-spacing: 0.4px; line-height: 1; }
 .rot-num { font-size: 20px; font-weight: 700; line-height: 1.1; color: var(--testo); }
 .rot-g.oggi .rot-num { color: var(--foglia); }
@@ -941,7 +947,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 /* Mini preview rotella in impostazioni */
 .mini-rot { display: flex; align-items: center; justify-content: center; gap: 2px; padding: 8px 0; }
 .mini-rot-g { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 4px; border-radius: 8px; transform-origin: center; }
-.mini-rot-g.scelto { background: none; box-shadow: inset 0 0 0 1px var(--testo-2); }
+.mini-rot-g.scelto { background: none; box-shadow: inset 0 0 0 1px var(--foglia); }
 .mini-rot-g span { font-size: 7px; color: var(--testo-2); text-transform: uppercase; }
 .mini-rot-g b { font-size: 13px; font-weight: 700; color: var(--testo); }
 .mini-rot-g.scelto b { color: var(--foglia); }
@@ -2879,6 +2885,15 @@ function pagamentiRossiPerGiorno() {
   }
   return m;
 }
+// Pallini di un giorno: pagamenti rossi, poi lavori (colore cliente o blu), note (arancione), fatti (grigi). Max 12, poi +N.
+function puntiGiorno(lista, nRossi) {
+  const tutti = [...Array(nRossi).fill('<i class="pag"></i>'), ...lista.map(l => {
+    const c = !l.fatto && !l.memo ? prendiExtra(l.nome).colore : '';
+    const classe = l.fatto ? 'fatto' : l.memo ? 'nota' : 'lav';
+    return `<i class="${classe}"${c ? ` style="background:${c}"` : ''}></i>`;
+  })];
+  return tutti.length > 12 ? tutti.slice(0, 11).join('') + `<em class="piu-n">+${tutti.length - 11}</em>` : tutti.join('');
+}
 // Disegna i giorni di un mese con i pallini dei lavori (usata dal calendario e dal foglio)
 function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
   g.innerHTML = '';
@@ -2899,8 +2914,7 @@ function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
     const pioggia = livelloPioggia(s);
     if (pioggia) b.classList.add(pioggia === 2 ? 'pioggia-forte' : 'pioggia');
     b.setAttribute('aria-label', `${n}, ${delGiorno.length === 1 ? "1 lavoro" : delGiorno.length + " lavori"}${pioggia ? ', ' + testoPioggia(s) : ''}`);
-    const tutti = [...(rossi[s] || []).map(() => '<i class="pag"></i>'), ...delGiorno.map(l => `<i class="${l.fatto ? 'fatto' : l.memo ? 'nota' : 'lav'}"${!l.fatto && !l.memo && prendiExtra(l.nome).colore ? ` style="background:${prendiExtra(l.nome).colore}"` : ''}></i>`)];
-    const punti = tutti.length > 12 ? tutti.slice(0, 11).join('') + `<em class="piu-n">+${tutti.length - 11}</em>` : tutti.join('');
+    const punti = puntiGiorno(delGiorno, (rossi[s] || []).length);
     b.innerHTML = `<span>${n}${pioggia ? GOCCIA : ''}</span><span class="pallini">${punti}</span>`;
     if (soloFuturi && s < tra(0)) b.disabled = true;
     b.onclick = () => alTocco(s);
@@ -2972,6 +2986,7 @@ function riempiRotella(g) {
   const a = meseVisto.getFullYear(), m = meseVisto.getMonth();
   const quanti = new Date(a, m + 1, 0).getDate();
   const mp = mappaGiorni();
+  const rossi = pagamentiRossiPerGiorno();
   g.className = 'rotella-cal';
   g.innerHTML = '<div class="rot-striscia" id="rot-striscia"></div><div class="rot-agenda" id="rot-agenda"></div>';
   const strip = g.querySelector('#rot-striscia');
@@ -2997,7 +3012,7 @@ function riempiRotella(g) {
     btn.dataset.s = s;
     btn.style.width = GW + 'px';
     const pioggia = livelloPioggia(s);
-    btn.innerHTML = `<span class="rot-gg">${gg}</span><span class="rot-num">${n}${pioggia ? GOCCIA : ''}</span><span class="rot-pallini">${lavs.slice(0, 3).map(v => { const c = prendiExtra(v.l.nome).colore; return `<i${c ? ` style="background:${c}"` : ''}></i>`; }).join('')}</span>`;
+    btn.innerHTML = `<span class="rot-gg">${gg}</span><span class="rot-num">${n}${pioggia ? GOCCIA : ''}</span><span class="rot-pallini">${puntiGiorno(lavs.map(v => v.l), (rossi[s] || []).length)}</span>`;
     btn.onclick = () => { scelto = btn.dataset.s; _rotScrolla(scelto, true); _rotAggiorna(); };
     strip.appendChild(btn);
     if (n === quanti) { // padding finale
