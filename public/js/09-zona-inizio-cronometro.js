@@ -388,7 +388,10 @@ function disegnaAvvisiHome() {
   const vuota = (!clientiConosciuti().length && !inizioChiuso)
     ? `<div class="banner"><span><strong>Inizia da qui</strong><small>Segna chi ti deve già soldi e prendi i clienti dalla rubrica.</small></span><button type="button" class="salva" id="b-inizio">Inizia</button><button type="button" class="banner-x" id="b-inizio-x" aria-label="Chiudi, lo ritrovi in Impostazioni"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>` : '';
   // (L'avviso della copia dei dati è tolto per ora: con il server dopo la beta la copia sarà automatica)
-  $('avvisi-home').innerHTML = htmlCronometro() + vuota;
+  const demoHtml = !lavori.length
+    ? `<div class="banner"><span><strong>Nessun dato</strong><small>Carica i dati demo per esplorare l'app con 264 lavori di esempio.</small></span><button type="button" class="salva" id="b-demo">Carica demo</button></div>`
+    : '';
+  $('avvisi-home').innerHTML = htmlCronometro() + vuota + demoHtml;
   collegaCronometro();
   aggiornaAvvisi();   // anche il cronometro dimenticato conta negli Avvisi
   if ($('b-inizio')) $('b-inizio').onclick = apriInizio;
@@ -396,6 +399,7 @@ function disegnaAvvisiHome() {
     inizioChiuso = true; dbSalva(); disegnaAvvisiHome();
     avvisa('Lo ritrovi in Impostazioni → Per iniziare');
   };
+  if ($('b-demo')) $('b-demo').onclick = caricaDatiDemo;
 }
 
 function spostaLavoro(l, nuovaData) {

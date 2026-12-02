@@ -743,7 +743,6 @@ $('i-ripristina').onchange = async e => {
   } catch { avvisa('Questo file non è una copia dei dati'); }
 };
 async function caricaDatiDemo() {
-  if (!confirm('Sostituisce tutti i dati presenti con i dati demo. Continuare?')) return;
   try {
     const r = await fetch('./demo-dati.json');
     if (!r.ok) throw new Error();
