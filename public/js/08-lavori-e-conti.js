@@ -45,7 +45,7 @@ function disegnaLavoro() {
       <div class="riepilogo l-soldi">
         <div class="l-soldi-riga"><span>Prezzo</span><b>${l.prezzo != null ? euro(l.prezzo) : '—'}</b></div>
         <div class="l-soldi-riga"><span>Costi</span><b>${costi != null ? '− ' + euro(costi) : 'non segnati'}</b></div>
-        <div class="l-soldi-riga utile-riga"><span>Utile</span><strong class="${utile != null && utile < 0 ? 'perdita' : 'utile'}">${utile != null ? euro(utile) : '—'}</strong></div>
+        <div class="l-soldi-riga utile-riga"><span>Guadagno</span><strong class="${utile != null && utile < 0 ? 'perdita' : 'utile'}">${utile != null ? euro(utile) : '—'}</strong></div>
       </div>
       ${vociR.length ? `<div class="l-report-voci">${vociR.map(v => v.tipo === 'Personale' ? `<div class="l-report-voce"><span>Personale</span><b>${euro(importoVoce(v))}</b><small>${virgola(v.ore)} h × ${virgola(v.tariffa)} €/h</small></div>` : `<div class="l-report-voce"><span>${sicuro(v.tipo)}</span><b>${v.importo != null ? euro(v.importo) : '—'}</b></div>`).join('')}</div>` : ''}
       <div class="l-report-info">
@@ -94,7 +94,7 @@ function disegnaLavoro() {
     <div class="riepilogo l-soldi">
       <div class="l-soldi-riga"><span>Prezzo</span><b>${l.prezzo != null ? euro(l.prezzo) : '—'}</b></div>
       <div class="l-soldi-riga"><span>Costi</span><b>${costi != null ? '− ' + euro(costi) : 'non segnati'}</b></div>
-      <div class="l-soldi-riga utile-riga"><span>Utile</span><strong class="${utile != null && utile < 0 ? 'perdita' : 'utile'}">${utile != null ? euro(utile) : '—'}</strong></div>
+      <div class="l-soldi-riga utile-riga"><span>Guadagno</span><strong class="${utile != null && utile < 0 ? 'perdita' : 'utile'}">${utile != null ? euro(utile) : '—'}</strong></div>
     </div>
 
     <details class="l-tendina">
@@ -369,7 +369,7 @@ function htmlAnalyticsLavori() {
     <div class="k-titolo"><h2>Come lavoro</h2></div>
     <p class="an-sotto">Lavori più frequenti (ultimi 12 mesi)</p>
     <div class="k-righe">${topFreq.map(f => `<div class="k-riga"><span>${sicuro(maiuscola(f.nome))}</span><span class="k-traccia"><i style="width:${Math.round(f.n / maxFreq * 100)}%"></i></span><b>${f.n}×</b></div>`).join('')}</div>
-    ${topRed.length ? `<p class="an-sotto" style="margin-top:14px">Lavori più redditizi (almeno 3 volte, utile medio)</p>
+    ${topRed.length ? `<p class="an-sotto" style="margin-top:14px">Lavori più redditizi (almeno 3 volte, guadagno medio)</p>
     <div class="k-righe">${topRed.map(x => `<div class="k-riga"><span>${sicuro(maiuscola(x.nome))}</span><span class="k-traccia"><i style="width:${Math.round(Math.max(0, x.avg) / maxRed * 100)}%"></i></span><b class="${x.avg >= 0 ? 'utile' : 'perdita'}">${euro(x.avg)}</b></div>`).join('')}</div>` : ''}
     <p class="an-sotto" style="margin-top:14px">Stagionalità (tutti i lavori completati)</p>
     <div class="an-stagione">${meseBoxes}</div>
@@ -449,7 +449,7 @@ function disegnaConti() {
   const scelta = kBarra != null ? valori[kBarra] : null;
   const barre = valori.map((v, i) => {
     const pezzi = v.perGruppo.map((x, g) => x > 0 ? `<i style="height:${(x / max * 100).toFixed(1)}%;background:${colori[g]}"></i>` : '').join('');
-    return `<button type="button" class="k-barra${kBarra === i ? ' scelta' : ''}${kBarra != null && kBarra !== i ? ' spenta' : ''}" data-i="${i}" aria-label="${v.nome}: utile dei lavori ${euro(v.utileLavori)}">
+    return `<button type="button" class="k-barra${kBarra === i ? ' scelta' : ''}${kBarra != null && kBarra !== i ? ' spenta' : ''}" data-i="${i}" aria-label="${v.nome}: guadagno dei lavori ${euro(v.utileLavori)}">
       <span class="k-colonna">${pezzi}</span><small>${maiuscola(fmtMeseCortoK.format(v.inizio)).replace('.', '')}</small></button>`;
   }).join('');
   const legenda = gruppi.map((g, i) => `<span><i style="background:${colori[i]}"></i>${g.nome}${scelta ? ` <b>${euro(scelta.perGruppo[i])}</b>` : ''}</span>`).join('');
@@ -475,19 +475,18 @@ function disegnaConti() {
   const speseQui = spese.map(sp => ({ sp, v: spesaNel(sp, p.da, p.a) })).filter(x => x.v > 0);
 
   const allOra = k.ore ? Math.round(k.utile / k.ore) : null;   // in euro interi: basta per farsi un'idea
-  const margine = arrotonda(k.incassato - k.speseAtt);
   $('k-corpo').innerHTML = `
     <div class="kpi-griglia">
       <div class="kpi-card kpi-incassato"><i class="kpi-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i><span class="kpi-etichetta">Incassato</span><span class="kpi-valore${k.incassato > 0 ? ' verde' : ''}">${euro(k.incassato)}</span></div>
       <div class="kpi-card kpi-attesa"><i class="kpi-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span class="kpi-etichetta">Da incassare</span><span class="kpi-valore${devono > 0 ? ' ambra' : ''}">${euro(arrotonda(devono))}</span></div>
       <div class="kpi-card kpi-spese"><i class="kpi-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></i><span class="kpi-etichetta">Spese</span><span class="kpi-valore${k.speseAtt > 0 ? ' rosso' : ''}">${euro(k.speseAtt)}</span></div>
-      <div class="kpi-card kpi-margine"><i class="kpi-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></i><span class="kpi-etichetta">Margine netto</span><span class="kpi-valore${margine > 0 ? ' verde' : margine < 0 ? ' rosso' : ''}">${euro(margine)}</span></div>
+      <div class="kpi-card kpi-margine"><i class="kpi-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></i><span class="kpi-etichetta">Guadagno${k.stima ? ' (stimato)' : ''}</span><span class="kpi-valore">${euro(k.utile)}</span></div>
     </div>
 
     <div class="k-blocco">
       <div class="k-titolo"><h2>Risultato</h2></div>
       <div class="k-eroe riepilogo">
-        <span>Utile${k.stima ? ' (stimato)' : ''}${tasse ? ' prima delle tasse' : ''}</span>
+        <span>Guadagno${k.stima ? ' (stimato)' : ''}${tasse ? ' prima delle tasse' : ''}</span>
         <strong class="${k.utile < 0 ? 'perdita' : ''}">${euro(k.utile)}</strong>
         <small>Lavori ${euro(k.ricavi)} − costi dei lavori ${euro(k.costi)} − spese ${euro(k.speseAtt)}</small>
         ${tasse && k.utile > 0 ? `<div class="k-tasse"><span>Da mettere da parte per le tasse (${tasse}%)</span><b>− ${euro(arrotonda(k.utile * tasse / 100))}</b><span>Ti restano</span><b class="utile">${euro(arrotonda(k.utile * (1 - tasse / 100)))}</b></div>` : ''}
@@ -496,14 +495,14 @@ function disegnaConti() {
       <div class="k-tessere" style="margin-top:10px">
         <div><span>Lavori fatti</span><b>${k.fatti.length}</b></div>
         <div><span>Ore di lavoro</span><b>${k.ore} h</b></div>
-        <div><span>Utile all'ora</span><b>${allOra != null ? euro(allOra) : '—'}</b></div>
+        <div><span>Guadagno all'ora</span><b>${allOra != null ? euro(allOra) : '—'}</b></div>
         <div class="larga"><span>Tempo medio di pagamento</span><b>${k.mediaPagamento != null ? nGiorni(k.mediaPagamento) : '—'}</b>
           <small>${gruppi.map((g, i) => attesaGruppo[i] != null ? `${g.nome} ${nGiorni(attesaGruppo[i])}` : '').filter(Boolean).join(' · ') || 'nessun lavoro del periodo ancora pagato'}</small></div>
       </div>
     </div>
 
     ${migliori.length ? `<div class="k-blocco">
-      <div class="k-titolo"><h2>Clienti che rendono di più</h2><span>utile</span></div>
+      <div class="k-titolo"><h2>Clienti che rendono di più</h2><span>guadagno</span></div>
       <div class="s-righe">${migliori.map(([n, v], i) => `<button type="button" class="s-riga" data-n="${sicuro(n)}"><span class="cosa">${i + 1}. ${sicuro(n)}</span><small>${nLavori(k.fatti.filter(l => l.nome === n).length)}</small><span class="importo ${v < 0 ? 'perdita' : 'utile'}">${euro(arrotonda(v))}</span></button>`).join('')}</div>
     </div>` : ''}
 
@@ -565,10 +564,10 @@ function disegnaConti() {
     </div>
 
     <div class="k-blocco">
-      <div class="k-titolo"><h2>Utile dei lavori, mese per mese</h2></div>
+      <div class="k-titolo"><h2>Guadagno dei lavori, mese per mese</h2></div>
       <div class="k-legenda">${legenda}</div>
-      <div class="k-grafico" role="group" aria-label="Utile dei lavori mese per mese, diviso per tipo di cliente">${barre}</div>
-      <p class="k-didascalia">${scelta ? `${scelta.nome}: utile dei lavori <b>${euro(scelta.utileLavori)}</b> · ${nLavori(scelta.fatti.length)}` : 'Tocca una barra per vedere il mese'}</p>
+      <div class="k-grafico" role="group" aria-label="Guadagno dei lavori mese per mese, diviso per tipo di cliente">${barre}</div>
+      <p class="k-didascalia">${scelta ? `${scelta.nome}: guadagno dei lavori <b>${euro(scelta.utileLavori)}</b> · ${nLavori(scelta.fatti.length)}` : 'Tocca una barra per vedere il mese'}</p>
     </div>
 
     ${htmlAnalyticsLavori()}

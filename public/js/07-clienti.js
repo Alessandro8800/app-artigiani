@@ -318,7 +318,7 @@ function disegnaScheda() {
   const conCosti = fatti.filter(l => costiDi(l) != null);
   const ricavi = arrotonda(fatti.reduce((t, l) => t + (l.prezzo || 0), 0));
   const spese = arrotonda(conCosti.reduce((t, l) => t + costiDi(l), 0));
-  const resa = fatti.length ? `<div class="s-resa"><span>Ricavi <b>${euro(ricavi)}</b></span><span>Costi <b>${conCosti.length ? euro(spese) : '—'}</b></span><span>Utile <b class="${ricavi - spese < 0 ? 'perdita' : 'utile'}">${conCosti.length ? euro(arrotonda(ricavi - spese)) : '—'}</b></span></div>
+  const resa = fatti.length ? `<div class="s-resa"><span>Ricavi <b>${euro(ricavi)}</b></span><span>Costi <b>${conCosti.length ? euro(spese) : '—'}</b></span><span>Guadagno <b class="${ricavi - spese < 0 ? 'perdita' : 'utile'}">${conCosti.length ? euro(arrotonda(ricavi - spese)) : '—'}</b></span></div>
     ${conCosti.length < fatti.length ? `<p class="s-nota-costi">Costi segnati su ${conCosti.length === 1 ? "1 lavoro" : conCosti.length + " lavori"} su ${fatti.length}: tocca un lavoro per aggiungerli.</p>` : ''}` : '';
 
   $('s-corpo').innerHTML = `

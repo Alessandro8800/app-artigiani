@@ -1848,3 +1848,19 @@ html { scrollbar-gutter: stable; }
 #vista-clienti .cliente .spunta small { display: none; }
 #vista-clienti .cliente.fatto .spunta { color: var(--sul-foglia); }
 #vista-clienti .cliente.fatto .spunta .anello-base { fill: var(--foglia); }
+
+/* ===== VOCABOLARIO (02/12) — Conti =====
+   7. Riquadri scuri con una lineetta colorata a sinistra; numeri chiari.
+   10. Colori: verde = entrati, giallo = da incassare, grigio = spese (il rosso è solo per i ritardi), arancio = guadagno. */
+#vista-conti .kpi-card { background: var(--carta); border-color: var(--linea); border-radius: 20px; padding-left: 18px; }
+#vista-conti .kpi-card::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--t); }
+#vista-conti .kpi-spese { --t: var(--testo-2); }
+#vista-conti .kpi-margine { --t: var(--foglia); }
+#vista-conti .kpi-ic { background: none; width: auto; height: auto; justify-content: start; }
+#vista-conti .kpi-valore, #vista-conti .kpi-valore.verde, #vista-conti .kpi-valore.ambra, #vista-conti .kpi-valore.rosso { color: var(--testo); }
+/* 1-2. Angoli uguali per scelta Mese/Anno e frecce; 11. frecce da 48 px */
+#vista-conti .k-periodo .segmenti { border-radius: var(--raggio); }
+#vista-conti .k-periodo .segmenti button { border-radius: calc(var(--raggio) - 4px); min-height: 40px; }
+#vista-conti .freccia { width: var(--tocco); height: var(--tocco); border-radius: var(--raggio); }
+/* 10. "Ti devono" in alto: giallo come in Clienti */
+#vista-conti #k-sotto { color: var(--ambra); }
