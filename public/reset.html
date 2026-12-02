@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulizia app</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background: #f5f5f5; }
+    .box { background: white; border-radius: 16px; padding: 32px 24px; max-width: 340px; width: 90%; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,.1); }
+    h1 { font-size: 1.1rem; margin: 0 0 8px; }
+    p { color: #666; font-size: .9rem; margin: 0 0 24px; }
+    .stato { font-size: .85rem; color: #888; min-height: 60px; white-space: pre-line; }
+    .ok { color: #2e7d32; font-weight: 600; font-size: 1rem; }
+    .btn { display: inline-block; margin-top: 20px; padding: 12px 28px; background: #1f6f43; color: white; border-radius: 10px; text-decoration: none; font-size: 1rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h1>Pulizia in corso…</h1>
+  <p>Aspetta qualche secondo, poi l'app riparte da zero.</p>
+  <div class="stato" id="stato">Avvio…</div>
+  <a class="btn" id="vai" href="./" style="display:none">Apri l'app →</a>
+</div>
+<script>
+async function pulisci() {
+  const log = document.getElementById('stato');
+  const vai = document.getElementById('vai');
+  const righe = [];
+  const aggiungi = t => { righe.push(t); log.textContent = righe.join('\n'); };
+
+  try {
+    // 1. service worker
+    if (navigator.serviceWorker) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for (const r of regs) await r.unregister();
+      aggiungi('✓ Service worker rimosso');
+    }
+    // 2. cache
+    if (window.caches) {
+      const keys = await caches.keys();
+      for (const k of keys) await caches.delete(k);
+      aggiungi('✓ Cache pulita');
+    }
+    // 3. IndexedDB
+    await new Promise((ok, err) => {
+      const req = indexedDB.deleteDatabase('artigiani-app');
+      req.onsuccess = ok; req.onerror = err; req.onblocked = ok;
+    });
+    aggiungi('✓ Dati locali rimossi');
+    // 4. localStorage
+    localStorage.clear();
+    aggiungi('✓ Impostazioni pulite');
+
+    aggiungi('');
+    log.innerHTML = '<span class="ok">Tutto pulito ✓</span>';
+    vai.style.display = 'inline-block';
+  } catch(e) {
+    aggiungi('⚠ Errore: ' + e.message);
+    aggiungi('Riprova o aggiorna la pagina.');
+    vai.style.display = 'inline-block';
+  }
+}
+pulisci();
+</script>
+</body>
+</html>
