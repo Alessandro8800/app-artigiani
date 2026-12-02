@@ -421,7 +421,6 @@ function cartaLavoro(l, parte = 1, di = 1) {
       <button class="ca-fatto spunta" aria-label="Segna come fatto">✓</button>
       ${mapsBtn}
     </div>
-    <div class="ca-altre"><button type="button" class="ca-scarta" onclick="scartaLavoro(${l.id})">Scarta</button><button type="button" class="ca-ripr" onclick="riprogrammaLavoro(${l.id})">Riprogramma</button></div>
   </article>`;
 }
 
