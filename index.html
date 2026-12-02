@@ -242,8 +242,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .c-az-btn svg { width: 20px; height: 20px; }
 .c-az-btn:active { background: var(--foglia-chiara); color: var(--foglia); }
 /* Stats strip minimal */
-.c-testa-azioni { display: flex; gap: 8px; margin-left: auto; align-items: center; }
-.c-testa-azioni button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--linea); background: var(--carta); color: var(--testo); display: grid; place-items: center; padding: 0; }
+.c-testa-azioni { display: flex; gap: 2px; margin-left: auto; align-items: center; }
+.c-riepilogo { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px 14px; margin: 4px 0 12px; display: flex; flex-direction: column; gap: 8px; }
+.c-totale-riga { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.c-totale-riga span { font-size: 13px; font-weight: 700; color: var(--testo-2); }
+.c-totale-riga strong { font-size: 22px; font-weight: 800; color: var(--testo); }
+.c-per-tipo { display: flex; flex-wrap: wrap; gap: 6px; }
+.c-per-tipo:empty { display: none; }
+.chip-tipo { font-size: 13px; color: var(--testo-2); background: var(--sfondo); border-radius: 99px; padding: 4px 10px; }
+.chip-tipo b { color: var(--testo); font-weight: 700; }
+.c-testa-azioni svg { width: 24px; height: 24px; }
+.c-testa-azioni .cal-top-ic { background: none; border: 0; padding: 6px; color: var(--testo-2); border-radius: 50%; display: grid; place-items: center; }
 .cerca { position: sticky; top: 0; z-index: 3; background: var(--sfondo); padding-bottom: 8px; }
 .c-stats { display: flex; align-items: center; background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 12px 16px; margin: 12px 0 0; }
 .c-stat { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -1886,29 +1895,15 @@ button.s-riga:first-child { border-top: 0; }
   <section id="vista-clienti" class="gutter" hidden>
     <header class="testata">
       <h1>Clienti</h1>
-      <div class="c-testa-azioni">
-        <button type="button" onclick="apriRubrica()" aria-label="Rubrica clienti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></button>
-        <button type="button" onclick="apriFoglio()" aria-label="Nuovo cliente manuale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></button>
+      <div class="c-testa-azioni cal-top-icone">
+        <button type="button" class="cal-top-ic" onclick="apriRubrica()" aria-label="Rubrica clienti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></button>
+        <button type="button" class="cal-top-ic" onclick="apriFoglio()" aria-label="Nuovo cliente manuale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></button>
       </div>
       <p id="c-quanti" hidden></p>
     </header>
-    <!-- Riquadri: Ti devono (grande), In ritardo, Clienti -->
-    <div class="c-stats">
-      <div class="c-stat c-stat-grande">
-        <span>Ti devono</span>
-        <strong id="c-totale">€0</strong>
-        <small id="c-totale-sotto"></small>
-      </div>
-      <div class="c-stat-sep"></div>
-      <div class="c-stat c-stat-ritardo">
-        <span>In ritardo</span>
-        <strong id="c-in-ritardo">0</strong>
-      </div>
-      <div class="c-stat-sep"></div>
-      <div class="c-stat">
-        <span>Clienti</span>
-        <strong id="c-quanti-num">0</strong>
-      </div>
+    <div class="c-riepilogo">
+      <div class="c-totale-riga"><span>Ti devono</span><strong id="c-totale">€0</strong></div>
+      <div class="c-per-tipo" id="c-per-tipo"></div>
     </div>
     <!-- Cerca -->
     <label class="cerca">
@@ -6657,11 +6652,13 @@ function disegnaClienti() {
   const totale = devono.reduce((s, c) => s + c.dovuto, 0);
 
   contaNumero($('c-totale'), 'clienti-totale', totale);   // dopo un "Pagato" il numero scende contando
-  const cts = $('c-totale-sotto');
-  if (cts) cts.textContent = devono.length ? `da ${devono.length} ${devono.length === 1 ? 'cliente' : 'clienti'}` : 'nessuno ti deve soldi';
   // "In ritardo" = chi ha l'etichetta arancione o rossa (non tutti quelli che devono)
-  const cir = $('c-in-ritardo'); if (cir) cir.textContent = devono.filter(c => c.rit.classe).length;
-  const cqn = $('c-quanti-num'); if (cqn) cqn.textContent = tutti.length;
+  const PLURALI_TIPO = { Privato: 'Privati', Condominio: 'Condomini', Fabbrica: 'Fabbriche' };
+  const cpt = $('c-per-tipo');
+  if (cpt) cpt.innerHTML = [...TIPI, ...new Set(devono.map(c => c.tipo).filter(t => !TIPI.includes(t)))]
+    .map(tp => [tp, devono.filter(c => (c.tipo || TIPI[0]) === tp).reduce((x, c) => x + c.dovuto, 0)])
+    .filter(([, v]) => v > 0)
+    .map(([tp, v]) => `<span class="chip-tipo"><b>${sicuro(PLURALI_TIPO[tp] || tp)}</b> ${euro(v)}</span>`).join('');
 
   const filtro = c => !t || normalizza(c.nome).includes(t) || normalizza(c.dove || '').includes(t);
   const d = devono.filter(filtro), r = saldati.filter(filtro);
