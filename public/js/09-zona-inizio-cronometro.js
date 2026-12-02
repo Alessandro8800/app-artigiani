@@ -333,17 +333,51 @@ function fermaCronometro(modo, fino = Date.now(), silenzioso, ridisegna = true) 
   const l = lavoroDelCronometro();
   cronometro = null;
   if (!l) { dbSalva(); tutto(); if (!silenzioso) avvisa('Il lavoro non c\'è più: cronometro fermato'); return 'Cronometro fermato'; }
-  const prima = { oreVere: l.oreVere, cronoOre: l.cronoOre, fatto: l.fatto, sessioni: l.sessioni, data: l.data, date: l.date };
-  lavoroAggiorna(l, { cronoOre: alMinuto((l.cronoOre || 0) + ore) });   // più giorni ("stacco" e poi di nuovo "inizio") si sommano
-  lavoroAggiorna(l, { oreVere: l.cronoOre });
-  const giorno = iso(new Date(copia.inizio));
-  aggiungiGiornata(l, giorno, ore);                                      // e ogni giornata resta segnata a parte
-  if (modo === 'fine') lavoroSegnaFatto(l, true);
-  // "stacco per oggi": il lavoro non è finito → continua il prossimo giorno di lavoro ('salva' = solo le ore, senza spostare)
-  const dopo = modo === 'stacco' ? continuaDopo(l, giorno) : '';
+  const { prima, dopo } = registraOre(l, iso(new Date(copia.inizio)), ore, modo);
   dbSalva(); if (ridisegna) tutto();
   const t = `${l.nome}: ${modo === 'fine' ? 'fatto' : 'stacco per oggi'} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}${dopo ? ` · continua ${nomeGiorno(dopo).toLowerCase()}` : ''}`;
   if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => { Object.assign(l, prima); cronometro = copia; dbSalva(); tutto(); } });
+  return t;
+}
+
+// Segna delle ore su un lavoro, in un giorno. modo: 'fine' (e Fatto), 'stacco' (continua il prossimo giorno di lavoro),
+// 'salva' / 'ore' (solo le ore). Restituisce come era prima (per "Annulla") e il giorno in cui continua.
+function registraOre(l, giorno, ore, modo) {
+  const prima = { oreVere: l.oreVere, cronoOre: l.cronoOre, fatto: l.fatto, sessioni: l.sessioni, data: l.data, date: l.date };
+  lavoroAggiorna(l, { cronoOre: alMinuto((l.cronoOre || 0) + ore) });   // più giorni ("stacco" e poi di nuovo "inizio") si sommano
+  lavoroAggiorna(l, { oreVere: l.cronoOre });
+  aggiungiGiornata(l, giorno, ore);                                      // e ogni giornata resta segnata a parte
+  if (modo === 'fine') lavoroSegnaFatto(l, true);
+  const dopo = modo === 'stacco' ? continuaDopo(l, giorno) : '';
+  return { prima, dopo };
+}
+
+// Ore dette a voce ("ho lavorato 8 ore da Rossi"): per chi si è dimenticato il cronometro.
+// Si segnano sulla giornata di oggi. Se il cronometro era acceso su quel lavoro vince il numero detto
+// (il cronometro viene spento senza contare il suo tempo). Dopo c'è sempre "Annulla".
+function segnaOreDette(nome, cosa, ore, modo, silenzioso) {
+  ore = alMinuto(ore);
+  const nomeVero = nome ? (trovaCliente(nome)?.nome || nome) : null;
+  const delCrono = lavoroDelCronometro();
+  const sulCrono = delCrono && (!nomeVero || normalizza(nomeVero) === normalizza(delCrono.nome));
+  let l, nota = '', creato = false;
+  if (sulCrono) l = delCrono;
+  else {
+    const r = lavoroPerCronometro(nome, cosa);
+    if (r.errore) { const t = r.errore.replace('"inizio da" e ', ''); if (!silenzioso) avvisa(t); return t; }
+    l = r.lavoro; nota = r.nota; creato = nota === 'nuovo lavoro di oggi';
+  }
+  const crono = sulCrono ? JSON.parse(JSON.stringify(cronometro)) : null;
+  if (sulCrono) cronometro = null;
+  const { prima, dopo } = registraOre(l, tra(0), ore, modo);
+  dbSalva(); tutto();
+  const cosaFatta = modo === 'fine' ? 'fatto' : modo === 'stacco' ? 'stacco per oggi' : 'ore segnate';
+  const t = `${l.nome}: ${cosaFatta} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}${dopo ? ` · continua ${nomeGiorno(dopo).toLowerCase()}` : ''}${nota ? ' · ' + nota : ''}`;
+  if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => {
+    if (creato) lavoroRimuovi(l); else Object.assign(l, prima);
+    if (crono) cronometro = crono;
+    dbSalva(); tutto();
+  } });
   return t;
 }
 

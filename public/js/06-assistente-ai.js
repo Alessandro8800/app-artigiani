@@ -48,6 +48,7 @@ TIPI
 - "costo": una spesa fatta DAL giardiniere (materiali, benzina, attrezzi, noleggio). Obbligatorio: importo oppure testo. "nome" = cliente per cui ha speso, se detto.
 - "nota": promemoria, appunti, cose da fare, informazioni su un cliente. Obbligatorio: testo.
 - "tempo": sta iniziando, mettendo in pausa, riprendendo, staccando o finendo un lavoro ADESSO ("inizio da Rossi", "comincio la siepe dai Verdi", "pausa pranzo", "riprendo", "stacco per oggi", "ho finito da Rossi"). Campo in più "azione": "inizio" | "pausa" | "riprendo" | "stacco" (smette per oggi ma il lavoro continua un altro giorno) | "fine" (lavoro finito). "nome" se detto, "lavoro" se detto. Se parla di un giorno futuro ("domani inizio da Rossi") NON è tempo: è "cliente".
+  È "tempo" anche quando dice QUANTE ORE ha lavorato oggi ("ho lavorato 8 ore da Rossi", "da Rossi 6 ore e mezza, domani continuo"): metti il campo "ore" (numero) e come azione "fine" se dice che ha finito, "stacco" se dice che continua un altro giorno, "ore" se non lo dice.
 
 CAMPI
 - nome: nome del cliente come detto ("Villa Verdi", "Rossi"), o null.
@@ -60,6 +61,8 @@ Solo per "cliente", aggiungi anche questi campi se detti (altrimenti null):
 - indirizzo: via e paese ("via Mazzini 7 Conegliano").
 - ora: "mattina" se dice mattina o un'ora prima delle 13 ("alle 9"), "pomeriggio" se dice pomeriggio o un'ora dalle 13 in poi ("alle 15"), altrimenti null.
 - ore: quanto dura il lavoro, in ore come numero (3, 1.5), o null.
+Solo per "tempo", aggiungi anche:
+- ore: le ore lavorate dette ("8 ore" → 8, "6 ore e mezza" → 6.5, "un'ora e un quarto" → 1.25), o null se non le dice.
 Solo per "pagamento", aggiungi anche:
 - parte: se dice una PARTE di quanto deve senza la cifra ("metà", "un terzo", "un quarto", "il 30%"), la frazione come numero (0.5, 0.33, 0.25, 0.3); se dice la cifra o non dice niente, null. Non calcolare tu l'importo.
 - missing_fields: elenco dei campi OBBLIGATORI che mancano, es. ["nome"]. Vuoto [] se c'è tutto.
@@ -109,6 +112,12 @@ ESEMPI
 
 "ho finito da Rossi, mi ha pagato 80 euro"
 → {"operations":[{"tipo":"tempo","azione":"fine","nome":"Rossi","lavoro":null,"data":null,"importo":null,"testo":null,"missing_fields":[]},{"tipo":"pagamento","nome":"Rossi","lavoro":null,"data":null,"importo":80,"testo":null,"parte":null,"missing_fields":[]}]}
+
+"ho lavorato 8 ore da Rossi, ho finito"
+→ {"operations":[{"tipo":"tempo","azione":"fine","ore":8,"nome":"Rossi","lavoro":null,"data":null,"importo":null,"testo":null,"missing_fields":[]}]}
+
+"oggi dai Verdi 6 ore e mezza, domani continuo"
+→ {"operations":[{"tipo":"tempo","azione":"stacco","ore":6.5,"nome":"Verdi","lavoro":null,"data":null,"importo":null,"testo":null,"missing_fields":[]}]}
 
 "quella cosa lì poi vediamo"
 → {"operations":[{"tipo":"nota","nome":null,"lavoro":null,"data":null,"importo":null,"testo":"quella cosa lì poi vediamo","missing_fields":[]}]}` + (typeof contestoAI === 'function' ? contestoAI() : '');
@@ -239,7 +248,18 @@ const _CAT_TO_INBOX = { 'calendario':'nota', 'nota-cliente':'nota', 'nota-rapida
 // Il codice (non l'AI) decide cosa manca e forza le regole di sicurezza.
 const _TIPO_ALIAS = { lavoro: 'cliente', sposta: 'riprogramma', paga: 'pagamento', spesa: 'costo', cronometro: 'tempo' };
 const _OBBLIGATORI = { cliente: ['nome', 'lavoro'], riprogramma: ['nome'], pagamento: ['nome'], costo: [], nota: ['testo'], tempo: [] };
-const _AZIONI_TEMPO = ['inizio', 'pausa', 'riprendo', 'stacco', 'fine'];
+const _AZIONI_TEMPO = ['inizio', 'pausa', 'riprendo', 'stacco', 'fine', 'ore'];
+// Ore lavorate dette a parole: "8 ore", "8 ore e mezza", "6,5 ore", "un'ora", "mezz'ora", "due ore e un quarto"
+const _NUMERI_PAROLE = { un: 1, una: 1, uno: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, undici: 11, dodici: 12 };
+function oreDaTesto(testo) {
+  const s = normalizza(testo).replace(/[’']/g, ' ');
+  if (/\bmezz\s*ora\b/.test(s) && !/\bor[ae]\b/.test(s.replace(/mezz\s*ora/, ''))) return 0.5;
+  const m = s.match(/(\d+(?:[.,]\d+)?|un|una|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici)\s+or[ae]\b(\s+e\s+(mezz[ao]|un\s+quarto|tre\s+quarti))?/);
+  if (!m) return null;
+  let ore = /\d/.test(m[1]) ? parseFloat(m[1].replace(',', '.')) : _NUMERI_PAROLE[m[1]];
+  if (m[3]) ore += /mezz/.test(m[3]) ? 0.5 : /tre/.test(m[3]) ? 0.75 : 0.25;
+  return ore > 0 && ore <= 24 ? ore : null;
+}
 const _NOMI_CAMPI = { nome: 'nome', lavoro: 'lavoro', data: 'giorno', importo: 'importo', testo: 'testo' };
 
 // Il foglio conosce solo "mattina", "pomeriggio" o niente: un'ora precisa diventa una delle due
@@ -289,6 +309,14 @@ function validaOperazione(op, testo) {
       const s = normalizza(testo);
       a = /finit|termin/.test(s) ? 'fine' : /stacc/.test(s) ? 'stacco' : /pausa/.test(s) ? 'pausa' : /ripren|riparto/.test(s) ? 'riprendo' : 'inizio';
     }
+    const ore = typeof op.ore === 'number' ? op.ore : parseFloat(String(op.ore ?? '').replace(',', '.'));
+    o.ore = Number.isFinite(ore) && ore > 0 && ore <= 24 ? ore : oreDaTesto(testo);
+    // Ore dette senza dire se ha finito: si segnano soltanto (a meno che la frase dica "finito" o "continuo/domani")
+    if (o.ore && !['fine', 'stacco', 'ore'].includes(a)) {
+      const s = normalizza(testo);
+      a = /finit|termin/.test(s) ? 'fine' : /stacc|continu|domani/.test(s) ? 'stacco' : 'ore';
+    }
+    if (a === 'ore' && !o.ore) a = /finit|termin/.test(normalizza(testo)) ? 'fine' : 'inizio';   // "ore" senza numero: non c'è niente da segnare
     o.azione = a;
     o.missing_fields = [];
   }
@@ -406,6 +434,7 @@ function _operazioneInItem(o, giorno) {
 function eseguiTempo(o, silenzioso) {
   const nomeVero = o.nome ? (trovaCliente(o.nome)?.nome || o.nome) : null;
   const altroNome = cronometro && nomeVero && normalizza(nomeVero) !== normalizza(cronometro.nome);
+  if (o.ore && ['fine', 'stacco', 'ore'].includes(o.azione)) return segnaOreDette(o.nome, o.lavoro, o.ore, o.azione, silenzioso);
   switch (o.azione) {
     case 'inizio': return avviaCronometro(o.nome, o.lavoro, silenzioso);
     case 'pausa': return pausaCronometro(silenzioso);

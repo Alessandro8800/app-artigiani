@@ -152,3 +152,69 @@ describe('Conti: ore dei cantieri lunghi mese per mese', () => {
     expect(gen.oreFatti).toBe(3);
   });
 });
+
+describe('ore dette a voce (cronometro dimenticato)', () => {
+  // Quello che arriva dall'assistente, passato dalla validazione come nell'app
+  const voce = (op, frase) => run(`eseguiTempo(validaOperazione(${JSON.stringify({ tipo: 'tempo', ...op })}, ${JSON.stringify(frase)}), true)`);
+  const prossimo = () => run(`prossimoLavorativo(tra(0))`);
+
+  it('"ho lavorato 8 ore da Rossi, ho finito": Fatto con 8 ore su oggi', () => {
+    imposta([lav({})]);
+    voce({ azione: 'fine', ore: 8, nome: 'Rossi' }, 'ho lavorato 8 ore da Rossi, ho finito');
+    const l = lavoro();
+    expect(l.fatto).toBe(true);
+    expect(l.sessioni).toEqual([{ data: oggi(), ore: 8 }]);
+    expect(l.cronoOre).toBe(8);
+    expect(l.oreVere).toBe(8);
+  });
+
+  it('"6 ore e mezza, domani continuo": ore su oggi e il lavoro passa al prossimo giorno di lavoro', () => {
+    imposta([lav({})]);
+    voce({ azione: 'stacco', ore: 6.5, nome: 'Rossi' }, 'oggi da Rossi 6 ore e mezza, domani continuo');
+    const l = lavoro();
+    expect(l.fatto).toBe(false);
+    expect(l.sessioni).toEqual([{ data: oggi(), ore: 6.5 }]);
+    expect(l.data).toBe(prossimo());
+  });
+
+  it('ore senza dire se ha finito: si segnano soltanto, il lavoro resta da fare e non si sposta', () => {
+    imposta([lav({})]);
+    voce({ nome: 'Rossi' }, 'da Rossi ho lavorato 3 ore');
+    const l = lavoro();
+    expect(l.fatto).toBe(false);
+    expect(l.data).toBe(oggi());
+    expect(l.cronoOre).toBe(3);
+  });
+
+  it('se il cronometro era acceso su quel lavoro, vince il numero detto e il cronometro si spegne', () => {
+    imposta([lav({})]);
+    acceso(1, 2);
+    voce({ azione: 'fine', ore: 8, nome: 'Rossi' }, 'ho finito da Rossi, 8 ore');
+    expect(run(`cronometro`)).toBe(null);
+    expect(lavoro().cronoOre).toBe(8);
+  });
+
+  it('si somma alle ore già fatte negli altri giorni', () => {
+    imposta([lav({ sessioni: [{ data: '2026-01-05', ore: 4 }], cronoOre: 4, durata: 200 })]);
+    voce({ azione: 'ore', ore: 5, nome: 'Rossi' }, 'da Rossi 5 ore');
+    expect(lavoro().cronoOre).toBe(9);
+    expect(lavoro().sessioni.length).toBe(2);
+  });
+
+  it('le ore si capiscono anche dalle parole, se l\'assistente non le ha messe', () => {
+    const ore = (frase) => run(`oreDaTesto(${JSON.stringify(frase)})`);
+    expect(ore('ho lavorato 8 ore da Rossi')).toBe(8);
+    expect(ore('otto ore e mezza dai Verdi')).toBe(8.5);
+    expect(ore('6,5 ore')).toBe(6.5);
+    expect(ore("un'ora e un quarto")).toBe(1.25);
+    expect(ore("mezz'ora")).toBe(0.5);
+    expect(ore('ho finito da Rossi')).toBe(null);
+  });
+
+  it('"ho finito da Rossi" senza ore: come prima, Fatto senza ore', () => {
+    imposta([lav({})]);
+    voce({ azione: 'fine', nome: 'Rossi' }, 'ho finito da Rossi');
+    expect(lavoro().fatto).toBe(true);
+    expect(lavoro().cronoOre).toBeUndefined();
+  });
+});

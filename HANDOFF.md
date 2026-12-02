@@ -102,6 +102,12 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
   Sotto il nome il tempo che scorre al secondo (`[data-crono]`, aggiornato ogni secondo solo ad app aperta).
 - **Il cerchio "Fatto" ferma anche il tempo** (in `segnaFatto`). Niente tasto stop separato (il rosso è solo per i ritardi).
 - **A voce** come prima: "inizio da Rossi", "pausa", "riprendo", "stacco", "ho finito" (`06-assistente-ai.js` → `09`).
+- **Ore dette a voce** (cronometro dimenticato, 3/12): "ho lavorato 8 ore da Rossi, ho finito" → Fatto con 8 ore su oggi;
+  "6 ore e mezza, domani continuo" → come lo stacco; "da Rossi 3 ore" → solo le ore. L'assistente mette `ore` e
+  `azione` ('fine' | 'stacco' | 'ore') nell'operazione "tempo"; se l'AI non mette il numero lo capisce `oreDaTesto`.
+  Le esegue `segnaOreDette` (`09`); se il cronometro era acceso su quel lavoro vince il numero detto e il cronometro si
+  spegne. Le ore si scrivono con `registraOre`, lo stesso pezzo usato dal cronometro. Sempre "Annulla".
+  Le ore vanno sempre su **oggi** ("ieri ho fatto 8 ore" non è ancora gestito).
 - **Barretta in cima alla home:** solo quando il cronometro è dimenticato acceso (domanda "a che ora hai finito?").
   Mentre il tempo scorre c'è un pallino arancione su "Calendario" nella barra in basso.
 - **Giornate separate:** ogni stacco/fine salva `l.sessioni = [{ data, ore }]` (una per giorno) oltre al totale
@@ -135,6 +141,14 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
 - Liste di personalizza con massimo 30 voci: Tipi di cliente, Lavori comuni, Tipi di spesa.
 
 ## Da fare
+
+### Importante (deciso dal titolare il 3/12/2026)
+
+- **Ore dette a voce per un giorno passato.** Oggi le ore dette a voce vanno sempre sulla giornata di **oggi**:
+  "Ieri ho fatto 8 ore da Rossi" non è gestito (le 8 ore finirebbero su oggi). Serve: l'assistente riporta il giorno
+  detto (`data`), `segnaOreDette` in `09-zona-inizio-cronometro.js` lo usa al posto di `tra(0)` per la giornata e per
+  trovare il lavoro di quel giorno (anche se già segnato Fatto), e lo stacco continua dal giorno dopo quello detto.
+  Aggiungere i test in `tests/cronometro.test.js` (blocco "ore dette a voce").
 
 ### Prossimi passi (concordati il 2/12/2026, in quest'ordine)
 

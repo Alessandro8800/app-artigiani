@@ -47,6 +47,7 @@ export function avviaAmbiente() {
     location: { hostname: 'test.local', href: 'http://test.local/' },
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
     requestAnimationFrame: () => 0, cancelAnimationFrame() {},
+    performance: { now: () => Date.now() },
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     Dexie: class { constructor() {} },
     fetch: () => Promise.reject(new Error('rete spenta nei test')),
