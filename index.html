@@ -8354,7 +8354,7 @@ const GRUPPI_IMP = [
         </div>`;
         el.querySelector('#cc-prec').onclick = () => { if (idx > 0) { idx--; render(); } };
         el.querySelector('#cc-succ').onclick = () => { if (idx < tpl.length - 1) { idx++; render(); } };
-        el.querySelector('#cc-scegli').onclick = () => { templateCalendario = id; tutto(); disegnaImpostazioni(); };
+        el.querySelector('#cc-scegli').onclick = () => { templateCalendario = id; meseVisto = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1); tutto(); disegnaImpostazioni(); };
         // swipe
         const ap = el.querySelector('.cal-car-anteprima');
         let sx = null;
