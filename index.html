@@ -592,6 +592,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .pan-card { background: var(--carta); border: 1.5px solid var(--linea); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .pan-titolo { font-size: 12px; font-weight: 800; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; }
 .pan-vuoto { margin: 0; color: var(--testo-2); font-size: 14px; }
+.agenda-data { position: relative; }
+.agenda-riga.scelto .agenda-data::before { content: ''; position: absolute; left: -9px; top: 4px; bottom: 4px; width: 3px; border-radius: 2px; background: var(--foglia); }
+.sett-g.oggi { box-shadow: inset 0 0 0 1px var(--foglia); border-radius: 12px; }
+.agenda-espandi { margin: 10px 0 4px; width: 100%; height: 44px; border-radius: 12px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--testo); font-weight: 700; }
 .griglia .g { height: 56px; position: relative; justify-content: center; }
 .griglia .g .pallini { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); width: 36px; height: auto; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px; }
 .griglia .g .pallini i { width: 4px; height: 4px; background: #3b82f6; }
@@ -2899,7 +2903,7 @@ function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
     const pioggia = livelloPioggia(s);
     if (pioggia) b.classList.add(pioggia === 2 ? 'pioggia-forte' : 'pioggia');
     b.setAttribute('aria-label', `${n}, ${delGiorno.length === 1 ? "1 lavoro" : delGiorno.length + " lavori"}${pioggia ? ', ' + testoPioggia(s) : ''}`);
-    const tutti = [...(rossi[s] || []).map(() => '<i class="pag"></i>'), ...delGiorno.map(l => `<i class="${l.fatto ? 'fatto' : l.memo ? 'nota' : 'lav'}"></i>`)];
+    const tutti = [...(rossi[s] || []).map(() => '<i class="pag"></i>'), ...delGiorno.map(l => `<i class="${l.fatto ? 'fatto' : l.memo ? 'nota' : 'lav'}"${!l.fatto && !l.memo && prendiExtra(l.nome).colore ? ` style="background:${prendiExtra(l.nome).colore}"` : ''}></i>`)];
     const punti = tutti.length > 12 ? tutti.slice(0, 11).join('') + `<em class="piu-n">+${tutti.length - 11}</em>` : tutti.join('');
     b.innerHTML = `<span>${n}${pioggia ? GOCCIA : ''}</span><span class="pallini">${punti}</span>`;
     if (soloFuturi && s < tra(0)) b.disabled = true;
@@ -2929,8 +2933,9 @@ function riempiGrigliaSettimane(g) {
       col.className = 'sett-g' + (s === tra(0) ? ' oggi' : '') + (s === scelto ? ' scelto' : '');
       col.innerHTML = `<span>${n}</span>${lavs.slice(0, 3).map(v => {
         const c = prendiExtra(v.l.nome).colore;
-        const bg = c ? `${c}40` : 'var(--foglia-chiara)';
-        const fg = c || 'var(--foglia)';
+        const std = v.l.memo ? '#d97706' : '#3b82f6';
+        const bg = `${c || std}40`;
+        const fg = c || std;
         return `<div class="sett-blocco" style="background:${bg};color:${fg}">${sicuro(v.l.nome.split(' ')[0])}</div>`;
       }).join('')}`;
       col.onclick = () => apriGiornoPanel(s);
@@ -2940,26 +2945,31 @@ function riempiGrigliaSettimane(g) {
   }
 }
 
+let agendaMeseIntero = false;   // false = una settimana alla volta, true = tutto il mese
 function riempiAgenda(g) {
-  const a = meseVisto.getFullYear(), m = meseVisto.getMonth();
-  const quanti = new Date(a, m + 1, 0).getDate();
+  const sel = Array.isArray(scelto) ? scelto[0] : scelto;
   const mp = mappaGiorni();
+  let giorni;
+  if (agendaMeseIntero) {
+    const a = meseVisto.getFullYear(), m = meseVisto.getMonth();
+    giorni = Array.from({ length: new Date(a, m + 1, 0).getDate() }, (_, i) => iso(new Date(a, m, i + 1)));
+  } else {
+    const lun = daIso(sel || tra(0));
+    lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7));
+    giorni = Array.from({ length: 7 }, (_, i) => { const x = new Date(lun); x.setDate(lun.getDate() + i); return iso(x); });
+  }
   g.className = 'agenda-lista';
-  g.innerHTML = '';
-  for (let n = 1; n <= quanti; n++) {
-    const s = iso(new Date(a, m, n));
+  g.innerHTML = giorni.map(s => {
     const lavs = (mp[s]?.lavori || []);
     const dt = daIso(s);
     const gg = NOMI_GIORNI[dt.getDay()].slice(0, 3);
-    const riga = document.createElement('div');
-    riga.className = 'agenda-riga' + (s === tra(0) ? ' oggi' : '') + (s === scelto ? ' scelto' : '');
-    riga.innerHTML = `<div class="agenda-data"><small>${gg}</small><b>${n}</b></div>
-      <div class="agenda-lavori">${lavs.length > 0
-        ? lavs.map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="agenda-lavoro" style="border-color:${c}">${sicuro(v.l.nome)}${v.l.cosa ? ' · ' + sicuro(v.l.cosa) : ''}</div>`; }).join('')
-        : '<div class="agenda-vuoto">Nessun lavoro</div>'}</div>`;
-    riga.onclick = () => apriGiornoPanel(s);
-    g.appendChild(riga);
-  }
+    const lavoriHtml = lavs.length > 0
+      ? lavs.map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="agenda-lavoro" style="border-color:${c}">${sicuro(v.l.nome)}${v.l.cosa ? ' · ' + sicuro(v.l.cosa) : ''}</div>`; }).join('')
+      : '<div class="agenda-vuoto">Nessun lavoro</div>';
+    return `<div class="agenda-riga${s === tra(0) ? ' oggi' : ''}${s === sel ? ' scelto' : ''}" data-s="${s}"><div class="agenda-data"><small>${gg}</small><b>${dt.getDate()}</b></div><div class="agenda-lavori">${lavoriHtml}</div></div>`;
+  }).join('') + `<button type="button" class="agenda-espandi" id="agenda-espandi">${agendaMeseIntero ? 'Torna alla settimana' : 'Mostra il mese intero'}</button>`;
+  g.querySelectorAll('.agenda-riga').forEach(r => { r.onclick = () => apriGiornoPanel(r.dataset.s); });
+  g.querySelector('#agenda-espandi').onclick = () => { agendaMeseIntero = !agendaMeseIntero; disegnaCalendario(); };
 }
 
 function riempiRotella(g) {
