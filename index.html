@@ -3618,14 +3618,14 @@ const DURATE = [1, 2, 4, 8, 16];     // in ore: 1 ora, 2 ore, 4 ore, 1 giornata,
 let durataSolita = 2;                // quella già scelta nel foglio
 let durata = durataSolita;
 const MAX_DURATE = 10;               // massimo quante durate in lista
-const GIORNI_MESE = 20;              // un mese di lavoro = 20 giorni lavorativi
+const giorniMese = () => datiAttivita.giorniMese || 24;   // quanti giorni di lavoro fanno un mese (scelto dall'utente)
 let durataInModifica = null;         // form aperto: { i, unita, n, g }; i = 'nuova' per una nuova durata
 function nomeDurata(ore) {
   if (ore < oreGiornata) return ore === 1 ? '1 ora' : `${ore} ore`;
   if (ore % oreGiornata) return `${ore} ore`;
   const g = ore / oreGiornata;
-  if (g < GIORNI_MESE) return g === 1 ? '1 giornata' : `${g} giorni`;
-  const mesi = Math.floor(g / GIORNI_MESE), giorni = g % GIORNI_MESE;
+  if (g < giorniMese()) return g === 1 ? '1 giornata' : `${g} giorni`;
+  const mesi = Math.floor(g / giorniMese()), giorni = g % giorniMese();
   const testoMesi = mesi === 1 ? '1 mese' : `${mesi} mesi`;
   if (!giorni) return testoMesi;
   return `${testoMesi} e ${giorni === 1 ? '1 giorno' : `${giorni} giorni`}`;
@@ -3633,23 +3633,24 @@ function nomeDurata(ore) {
 function durataComeCampi(ore) {
   if (ore < oreGiornata || ore % oreGiornata) return { unita: 'ore', n: ore, g: 0 };
   const g = ore / oreGiornata;
-  if (g >= GIORNI_MESE) return { unita: 'mesi', n: Math.floor(g / GIORNI_MESE), g: g % GIORNI_MESE };
+  if (g >= giorniMese()) return { unita: 'mesi', n: Math.floor(g / giorniMese()), g: g % giorniMese() };
   return { unita: 'giorni', n: g, g: 0 };
 }
 function oreDaCampi(unita, n, g) {
   if (unita === 'ore') return Math.round(n * 2) / 2;
   if (unita === 'giorni') return n * oreGiornata;
-  return (n * GIORNI_MESE + g) * oreGiornata;
+  return (n * giorniMese() + g) * oreGiornata;
 }
 function htmlEditorDurata(m) {
   const etichetta = m.unita === 'ore' ? 'Ore' : m.unita === 'giorni' ? 'Giorni' : 'Mesi';
   return `<div class="durata-form">
     <b>${m.i === 'nuova' ? 'Nuova durata' : 'Modifica durata'}</b>
-    <div class="durata-unita">${['ore', 'giorni', 'mesi'].map(u => `<button type="button" class="durata-pill-unita${m.unita === u ? ' attivo' : ''}" data-u="${u}">${u}</button>`).join('')}</div>
+    <div class="durata-unita">${['ore', 'giorni', 'mesi'].map(u => `<button type="button" class="durata-pill-unita${m.unita === u ? ' attivo' : ''}" data-u="${u}">${u}</button>`).join('')}<button type="button" class="durata-gm-btn" id="dur-gm-btn" aria-label="Quanti giorni fanno un mese">⚙</button></div>
     <div class="durata-campi">
       <label><span>${etichetta}</span><input id="dur-n" type="number" inputmode="decimal" min="0" step="${m.unita === 'ore' ? '0.5' : '1'}" value="${m.n}"></label>
-      ${m.unita === 'mesi' ? `<label><span>Più giorni</span><input id="dur-g" type="number" inputmode="numeric" min="0" max="${GIORNI_MESE - 1}" step="1" value="${m.g}"></label>` : ''}
+      ${m.unita === 'mesi' ? `<label><span>Più giorni</span><input id="dur-g" type="number" inputmode="numeric" min="0" max="${giorniMese() - 1}" step="1" value="${m.g}"></label>` : ''}
     </div>
+    ${m.gmAperto ? `<label class="durata-gm-campo"><span>Giorni di lavoro in un mese</span><input id="dur-gm" type="number" inputmode="numeric" min="1" max="31" step="1" value="${giorniMese()}"></label>` : ''}
     <div class="durata-azioni"><button type="button" class="secondario" id="dur-annulla">Annulla</button><button type="button" id="dur-ok">Salva</button></div>
   </div>`;
 }
@@ -3861,7 +3862,7 @@ function scorriPrezzoDrum() { rotellaLavoro.r.scorri(); }
 // Picker durata: casella + pill unità (cicla ore→giorni→mesi→ore) + numeri suggeriti
 const DURATA_OPZ_SUGGERITI = [1, 2, 4, 6, 8];
 const UNITA_CICLO = ['ore', 'giorni', 'mesi'];
-const ORE_MESE = () => oreGiornata * 22;
+const ORE_MESE = () => oreGiornata * giorniMese();
 const durataAOre = (n, u) => u === 'ore' ? n : u === 'giorni' ? n * oreGiornata : n * ORE_MESE();
 const oreDurata = (v) => {
   if (!v || v <= 0) return { n: 2, u: 'ore' };
@@ -5200,8 +5201,12 @@ function disegnaNuovaSpesa() {
   $('ns-btn-cliente').classList.toggle('attivo', cli);
   $('ns-cliente-wrap').hidden = !cli;
   $('ns-testo').placeholder = cli ? 'Es. 5 sacchi di terriccio' : 'Es. Cambio olio del furgone';
-  const scelte =cli ? [...COSTI_RAPIDI, LAVORATORE] : TIPI_SPESA;
-  $('ns-chips').innerHTML = scelte.map(t => `<button type="button" class="chip${t === _ns.chip ? ' attivo' : ''}" data-t="${sicuro(t)}">${sicuro(t)}</button>`).join('');
+  const princ = costiPrincipali(), altri = COSTI_RAPIDI.filter(t => !princ.includes(t));
+  const scelte = cli ? [...princ, ...(_nsEspanso ? altri : []), LAVORATORE] : TIPI_SPESA;
+  $('ns-chips').innerHTML = scelte.map(t => `<button type="button" class="chip${t === _ns.chip ? ' attivo' : ''}" data-t="${sicuro(t)}">${sicuro(t)}</button>`).join('')
+    + (cli && altri.length && !_nsEspanso ? '<button type="button" class="chip-espandi" id="ns-espandi">···</button>' : '');
+  const espandi = $('ns-espandi');
+  if (espandi) espandi.onclick = () => { _nsEspanso = true; disegnaNuovaSpesa(); };
   $('ns-chips').querySelectorAll('.chip').forEach(b => { b.onclick = () => {
     _ns.chip = _ns.chip === b.dataset.t ? '' : b.dataset.t;
     $('ns-testo').value = _ns.chip.replace('👷 ', '');
@@ -7192,6 +7197,9 @@ const PLURALI_TIPO = { Privato: 'Privati', Condominio: 'Condomini', Fabbrica: 'F
 const TIPI_SPESA = ['Carburante', 'Attrezzi nuovi', 'Manutenzione mezzi', 'Assicurazione', 'Telefono', 'Commercialista', 'Altro'];
 const SPESE_STELLE = [];
 const speseprincipali = () => { const s = SPESE_STELLE.filter(n => TIPI_SPESA.includes(n)).slice(0, 3); return s.length ? s : TIPI_SPESA.slice(0, 3); };
+const costiStelle = () => datiAttivita.costiStelle || (datiAttivita.costiStelle = []);
+const costiPrincipali = () => { const s = COSTI_RAPIDI.filter(n => costiStelle().includes(n)).slice(0, 3); return s.length ? s : COSTI_RAPIDI.slice(0, 3); };
+let _nsEspanso = false;
 const MODI_SPESA = { una: 'Una volta', mese: 'Ogni mese', anno: 'Ogni anno', divisa: 'Divisa in mesi' };
 const spese = [];
 // Quanto pesa una spesa tra due date
@@ -8452,7 +8460,7 @@ const GRUPPI_IMP = [
       TIPI.forEach(v => { if (!datiAttivita.TIPI_COLORI[v]) { const usati = Object.values(datiAttivita.TIPI_COLORI); datiAttivita.TIPI_COLORI[v] = _palette.find(c => !usati.includes(c)) || _palette[TIPI.indexOf(v) % _palette.length]; } });
       listaModificabile(el, TIPI, {
         segnaposto: 'Nuovo tipo, es. Ufficio',
-        maxVoci: 10,
+        maxVoci: 30,
         rinomina: (v, n) => {
           if (datiAttivita.TIPI_COLORI[v] !== undefined) { datiAttivita.TIPI_COLORI[n] = datiAttivita.TIPI_COLORI[v]; delete datiAttivita.TIPI_COLORI[v]; }
           lavori.forEach(l => { if (l.tipo === v) l.tipo = n; }); tutto();
@@ -8513,6 +8521,7 @@ const GRUPPI_IMP = [
     { id: 'comuni', nome: 'Lavori più comuni', valore: () => LAVORI_COMUNI.join(', ') || 'Nessuno', corpo: el => {
       listaModificabile(el, LAVORI_COMUNI, {
         segnaposto: 'Nuovo lavoro, es. Semina prato',
+        maxVoci: 30,
         rinomina: (vecchio, nuovo) => { const i = LAVORI_STELLE.indexOf(vecchio); if (i >= 0) LAVORI_STELLE[i] = nuovo; },
         puoiTogliere: () => true,
         extraBtn: v => {
@@ -8536,12 +8545,23 @@ const GRUPPI_IMP = [
     { id: 'costirapidi', nome: 'Costi rapidi', valore: () => `Personale ${costoOrario} €/ora, ${COSTI_RAPIDI.join(', ')}`, corpo: el => {
       el.innerHTML = contatore('orario', 'Personale: costo all\'ora', `${costoOrario} €`) + '<div id="i-rapidi"></div>';
       el.querySelectorAll('[data-k=orario]').forEach(b => { b.onclick = () => { const v = costoOrario + +b.dataset.d; if (v < 1 || v > 200) return; costoOrario = v; disegnaImpostazioni(); }; });
-      listaModificabile($('i-rapidi'), COSTI_RAPIDI, { segnaposto: 'Nuovo costo, es. Sale', rinomina: (v, n) => { lavori.forEach(l => ((l.costi && l.costi.voci) || []).forEach(x => { if (x.tipo === v) x.tipo = n; })); }, puoiTogliere: () => true });
+      listaModificabile($('i-rapidi'), COSTI_RAPIDI, { segnaposto: 'Nuovo costo, es. Sale', rinomina: (v, n) => { lavori.forEach(l => ((l.costi && l.costi.voci) || []).forEach(x => { if (x.tipo === v) x.tipo = n; })); const s = costiStelle(), i = s.indexOf(v); if (i >= 0) s[i] = n; }, puoiTogliere: () => true,
+        extraBtn: v => `<button type="button" class="stella${costiStelle().includes(v) ? ' on' : ''}" data-stellacosto="${sicuro(v)}" aria-label="Imposta principale">★</button>` });
+      el.querySelectorAll('.stella[data-stellacosto]').forEach(b => {
+        b.onclick = () => {
+          const v = b.dataset.stellacosto, s = costiStelle(), i = s.indexOf(v);
+          if (i >= 0) s.splice(i, 1);
+          else if (s.length >= 3) return avvisa('Puoi stellare al massimo 3 costi');
+          else s.push(v);
+          dbSalva(); disegnaImpostazioni();
+        };
+      });
       el.insertAdjacentHTML('beforeend', '<p class="imp-testo">I tasti "+" nella parte Costi di un lavoro. Il personale c\'è sempre: ore × costo all\'ora.</p>');
     } },
     { id: 'tipispesa', nome: 'Tipi di spesa dell\'attività', valore: () => TIPI_SPESA.join(', '), corpo: el => {
       listaModificabile(el, TIPI_SPESA, {
         segnaposto: 'Nuovo tipo, es. Furgone',
+        maxVoci: 30,
         rinomina: (v, n) => { spese.forEach(x => { if (x.tipo === v) x.tipo = n; }); const i = SPESE_STELLE.indexOf(v); if (i >= 0) SPESE_STELLE[i] = n; },
         puoiTogliere: () => TIPI_SPESA.length > 1 || 'Serve almeno un tipo',
         extraBtn: v => {
@@ -8586,9 +8606,17 @@ const GRUPPI_IMP = [
         const leggi = () => { const n = $('dur-n'), g = $('dur-g'); if (n) m.n = n.value; if (g) m.g = g.value; };
         el.querySelectorAll('[data-u]').forEach(b => { b.onclick = () => { leggi(); m.unita = b.dataset.u; disegnaImpostazioni(); }; });
         $('dur-annulla').onclick = () => { durataInModifica = null; disegnaImpostazioni(); };
+        $('dur-gm-btn').onclick = () => { leggi(); m.gmAperto = !m.gmAperto; disegnaImpostazioni(); };
+        const gm = $('dur-gm');
+        if (gm) gm.onchange = () => {
+          const v = Math.round(parseFloat(String(gm.value).replace(',', '.')));
+          if (v >= 1 && v <= 31) { datiAttivita.giorniMese = v; dbSalva(); avvisa(`Un mese = ${v} giorni di lavoro`); }
+          else avvisa('Scrivi un numero di giorni da 1 a 31');
+          disegnaImpostazioni();
+        };
         $('dur-ok').onclick = () => {
           leggi();
-          const n = parseFloat(String(m.n).replace(',', '.')), g = Math.min(GIORNI_MESE - 1, Math.max(0, Math.floor(parseFloat(m.g) || 0)));
+          const n = parseFloat(String(m.n).replace(',', '.')), g = Math.min(giorniMese() - 1, Math.max(0, Math.floor(parseFloat(m.g) || 0)));
           const ore = oreDaCampi(m.unita, n, g);
           if (!(ore > 0)) return avvisa('Scrivi una durata più grande di zero');
           if (DURATE.some((x, j) => x === ore && j !== m.i)) return avvisa('Questa durata c\'è già');
