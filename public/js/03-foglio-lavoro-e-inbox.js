@@ -46,7 +46,9 @@ function apriModifica(nome) {
   preparaFoglio('modifica');
   nomeInModifica = nome;
   const c = datiCliente(nome);
-  tipo = c.tipo; colore = c.colore; ripeti = c.ripeti; semestrale = !!c.semestrale; mesiSemestrale = c.mesiSemestrale || []; semCfgAperto = false; disegnaSemestrale();
+  tipo = c.tipo; colore = c.colore; ripeti = c.ripeti; semestrale = pagaASemestri(nome);
+  mesiSemestrale = semestrale ? ((c.mesiSemestrale && c.mesiSemestrale.length) ? c.mesiSemestrale : [6, 12]) : [];
+  semCfgAperto = false; disegnaSemestrale();
   $('f-nome').value = c.nome; $('f-dove').value = c.dove; $('f-note').value = c.note;
   const telsM = (c.tel || '').split('\n').filter(Boolean);
   const wrapM = $('f-tel-wrap');
@@ -249,6 +251,10 @@ function disegnaOra() {
 }
 const MESI_BREVI = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
 const MESI_ESTESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+// Condominio nuovo: giugno e dicembre già scelti (si cambiano toccando i mesi). Altri tipi: niente.
+function semestraleDaTipo() {
+  semestrale = tipo === 'Condominio'; mesiSemestrale = semestrale ? [6, 12] : []; semCfgAperto = false; disegnaSemestrale();
+}
 function disegnaSemestrale() {
   const cfgPanel = $('f-sem-mesi'), desc = $('f-sem-desc');
   if (!cfgPanel) return;
@@ -875,7 +881,7 @@ function salva() {
     if (colore) e.colore = colore; // il campo vuoto non cancella il colore di un cliente già esistente
     const noteNuove = $('f-note').value.trim();
     if (noteNuove) e.note = noteNuove;
-    if (semestrale) { e.semestrale = semestrale; e.mesiSemestrale = mesiSemestrale; } // non cancella il semestrale già impostato
+    if (semestrale || tipo === 'Condominio') { e.semestrale = semestrale; e.mesiSemestrale = mesiSemestrale; } // condominio: si ricorda anche il "no"
   }
   let ripetuti = 0;
   if (ripeti !== 'no') { e.ripeti = ripeti; togliRipetuti(nome); ripetuti = generaSerie(nuovo, ripeti); }
@@ -1062,7 +1068,7 @@ function compila(frase) {
     else { $('f-nome').value = r.nome; aggiornaCliente(); segna('f-nome'); }
   }
   if (!clienteScelto) {
-    if (r.tipo) { tipo = r.tipo; disegnaTipo(); }
+    if (r.tipo) { tipo = r.tipo; semestraleDaTipo(); disegnaTipo(); }
     if (r.dove) { $('f-dove').value = r.dove; segna('f-dove'); }
   }
   if (r.cosa) { $('f-cosa').value = r.cosa; segna('f-cosa'); disegnaComuni(); }

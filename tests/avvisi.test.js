@@ -100,6 +100,25 @@ describe('avvisi: clienti che non pagano', () => {
     expect(gruppo('Non ti hanno pagato')).toEqual([]);
   });
 
+  it('condominio con lavoro di 30 giorni fa: non è in ritardo prima della scadenza di giugno/dicembre', () => {
+    imposta([lav({ prezzo: 100, data: fa(30), tipo: 'Condominio' })]);
+    const scad = run(`iso(conto('Rossi').scadenza)`);
+    if (scad >= fa(0)) expect(gruppo('Non ti hanno pagato')).toEqual([]);
+  });
+
+  it('calendario: per un condominio il giorno rosso viene dopo la scadenza, non dopo il lavoro', () => {
+    imposta([lav({ prezzo: 100, data: fa(30), tipo: 'Condominio' })]);
+    const scad = run(`iso(conto('Rossi').scadenza)`);
+    const rosso = run(`giornoRossoDi('Rossi')`);
+    expect(rosso > scad).toBe(true);
+    expect(run(`Object.keys(pagamentiRossiPerGiorno())`)).toEqual([rosso]);
+  });
+
+  it('calendario: per un privato il giorno rosso resta lavoro + soglia rossa + 1', () => {
+    imposta([lav({ prezzo: 100, data: fa(30), tipo: 'Privato' })]);
+    expect(run(`giornoRossoDi('Rossi')`)).toBe(run(`(() => { const d = daIso(${JSON.stringify(fa(30))}); d.setDate(d.getDate() + soglie.rosso + 1); return iso(d); })()`));
+  });
+
   it('con la notifica dei ritardi spenta, nessun avviso di pagamento', () => {
     run(`NOTIFICHE.find(n => n.id === 'ritardi').attiva = false`);
     imposta([lav({ prezzo: 100, data: fa(30) })]);

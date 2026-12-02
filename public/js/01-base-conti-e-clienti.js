@@ -86,6 +86,17 @@ function etichettaRitardo(k) {
 // Dati del cliente: presi dal suo lavoro più recente
 // Colore da usare per un cliente: colore individuale, oppure colore del suo tipo
 function coloreCli(c) { return c.colore || (datiAttivita.TIPI_COLORI && datiAttivita.TIPI_COLORI[c.tipo || TIPI[0]]) || ''; }
+// Una volta sola (2/12/2026): i condomini già salvati senza mesi di pagamento tornano "non scelto",
+// così valgono giugno e dicembre (vedi pagaASemestri). Chi ha già dei mesi scelti resta com'è.
+function aggiornaCondominiSemestrali() {
+  if (datiAttivita.condominiV >= 1) return false;
+  for (const nome of Object.keys(extra)) {
+    const e = extra[nome];
+    if (e.semestrale === false && !(e.mesiSemestrale && e.mesiSemestrale.length)) delete e.semestrale;
+  }
+  datiAttivita.condominiV = 1;
+  return true;
+}
 function datiCliente(nome) {
   const suoi = lavori.filter(l => l.nome === nome).sort((a, b) => b.data.localeCompare(a.data));
   const l = suoi[0] || {};

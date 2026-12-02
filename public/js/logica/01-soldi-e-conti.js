@@ -3,6 +3,16 @@
 
 const arrotonda = n => Math.round(n * 100) / 100;
 
+// Paga ogni 6 mesi? Sì se è stato scelto nel cliente. Se non è mai stato scelto, sì per ogni condominio
+// (i condomini pagano a giugno e dicembre). semestrale === false = scelto di no: si rispetta.
+function pagaASemestri(nome) {
+  const e = prendiExtra(nome);
+  if (e.semestrale === true) return true;
+  if (e.semestrale === false) return false;
+  const suoi = lavori.filter(l => l.nome === nome).sort((a, b) => b.data.localeCompare(a.data));
+  return ((suoi[0] && suoi[0].tipo) || e.tipo) === 'Condominio';
+}
+
 // Costi di un lavoro: il costo generale più le voci (il personale vale ore × costo all'ora). null = non segnati.
 const importoVoce = v => v.tipo === 'Personale' ? arrotonda((v.ore || 0) * (v.tariffa || 0)) : (v.importo || 0);
 
@@ -51,9 +61,10 @@ function conto(nome) {
   let giorni = daPagare.length ? Math.round((OGGI - daIso(daPagare[0].data)) / 86400000) : 0;
   // Chi paga ogni 6 mesi (es. i condomini a giugno e dicembre) è in ritardo solo dopo la scadenza
   let scadenza = null;
-  if (daPagare.length && prendiExtra(nome).semestrale) {
+  if (daPagare.length && pagaASemestri(nome)) {
     const d = daIso(daPagare[0].data);
-    const mesiPag = (prendiExtra(nome).mesiSemestrale || [6, 12]).slice().sort((a, b) => a - b);
+    const scelti = prendiExtra(nome).mesiSemestrale;   // nessun mese scelto = giugno e dicembre
+    const mesiPag = (scelti && scelti.length ? scelti : [6, 12]).slice().sort((a, b) => a - b);
     const meseData = d.getMonth() + 1; // 1-based
     const prossimoMese = mesiPag.find(m => m >= meseData) || mesiPag[0];
     const annoScad = prossimoMese < meseData ? d.getFullYear() + 1 : d.getFullYear();

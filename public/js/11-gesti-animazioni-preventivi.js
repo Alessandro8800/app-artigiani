@@ -1028,6 +1028,7 @@ function disegnaPreventivi() {
 (async () => {
   await ARCHIVIO.apri();
   await dbCarica();
+  if (aggiornaCondominiSemestrali()) await dbSalva();
   ARCHIVIO.segnaPronto();
   tutto();
   // Auto-resize textarea barra preventivi

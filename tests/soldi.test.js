@@ -130,6 +130,39 @@ describe('conto: quanto deve un cliente', () => {
     expect(conto().scadenza).toBe('2026-12-31');
   });
 
+  it('condominio senza scelta: paga a giugno e dicembre anche senza averlo impostato', () => {
+    imposta([lav({ prezzo: 100, data: '2026-03-10', tipo: 'Condominio' })]);
+    expect(conto().scadenza).toBe('2026-06-30');
+  });
+
+  it('condominio con "no" scelto: si rispetta, nessuna scadenza a semestri', () => {
+    run(`extra['Rossi'] = { semestrale: false }`);
+    imposta([lav({ prezzo: 100, data: '2026-03-10', tipo: 'Condominio' })]);
+    expect(conto().scadenza).toBe(null);
+  });
+
+  it('privato senza scelta: nessuna scadenza a semestri', () => {
+    imposta([lav({ prezzo: 100, data: '2026-03-10', tipo: 'Privato' })]);
+    expect(conto().scadenza).toBe(null);
+  });
+
+  it('condominio con mesi scelti: valgono quelli (es. marzo e settembre)', () => {
+    run(`extra['Rossi'] = { semestrale: true, mesiSemestrale: [3, 9] }`);
+    imposta([lav({ prezzo: 100, data: '2026-04-10', tipo: 'Condominio' })]);
+    expect(conto().scadenza).toBe('2026-09-30');
+  });
+
+  it('aggiornamento una volta sola: i "no" senza mesi tornano non scelti, i mesi scelti restano', () => {
+    run(`extra['Rossi'] = { semestrale: false, mesiSemestrale: [] }; extra['Bianchi'] = { semestrale: true, mesiSemestrale: [3, 9] }; delete datiAttivita.condominiV;`);
+    expect(run(`aggiornaCondominiSemestrali()`)).toBe(true);
+    expect(run(`'semestrale' in extra['Rossi']`)).toBe(false);
+    expect(run(`JSON.stringify(extra['Bianchi'].mesiSemestrale)`)).toBe('[3,9]');
+    // la seconda volta non tocca più niente (se poi scegli "no", resta "no")
+    run(`extra['Rossi'].semestrale = false`);
+    expect(run(`aggiornaCondominiSemestrali()`)).toBe(false);
+    expect(run(`extra['Rossi'].semestrale`)).toBe(false);
+  });
+
   it('cliente semestrale: i giorni di ritardo partono dalla scadenza, non dal lavoro', () => {
     run(`extra['Rossi'] = { semestrale: true }`);
     imposta([lav({ prezzo: 100, data: '2026-03-10' })]);

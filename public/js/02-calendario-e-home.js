@@ -147,7 +147,10 @@ function disegnaCalendario() {
 }
 
 function giornoRossoDi(nome) {
-  const d = daIso(conto(nome).daPagare[0].data); d.setDate(d.getDate() + soglie.rosso + 1);
+  const k = conto(nome);
+  // chi paga a semestri (es. condomini) è in ritardo solo dopo la scadenza di giugno o dicembre
+  const d = k.scadenza ? new Date(k.scadenza) : daIso(k.daPagare[0].data);
+  d.setDate(d.getDate() + soglie.rosso + 1);
   return iso(d);
 }
 // Giorno in cui un cliente diventa "rosso" (stessa regola dell'avviso): mappa giorno → nomi clienti
@@ -647,7 +650,7 @@ function disegnaTipo() {
   $('f-tipo').innerHTML = TIPI.map(t => `<button class="chip${t === tipo ? ' attivo' : ''}" role="radio" aria-checked="${t === tipo}" data-t="${t}">${t}</button>`).join('');
   $('f-tipo').querySelectorAll('.chip').forEach(b => { b.onclick = () => {
     tipo = b.dataset.t;
-    if (modoFoglio === 'nuovo') { semestrale = false; mesiSemestrale = []; semCfgAperto = false; disegnaSemestrale(); }
+    if (modoFoglio === 'nuovo') semestraleDaTipo();
     disegnaTipo();
   }; });
   $('campo-semestrale').hidden = tipo !== 'Condominio' || !!clienteScelto;

@@ -80,6 +80,15 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
 - Riepilogo: "Ti devono" con il totale e, sotto, i tipi che devono soldi (solo quelli con importo).
 - Lista: "Da sollecitare" (etichetta gialla o rossa), "In regola", "Tutto pagato". Ogni gruppo è diviso per tipo.
 - Messaggio e Chiama: bottoni secondari scuri (icona di Chiama rossa se il ritardo è lungo). "Pagato": cerchio come "Fatto".
+
+## Condomini: pagano a giugno e dicembre
+
+- `pagaASemestri(nome)` in `logica/01-soldi-e-conti.js`: sì se `extra[nome].semestrale === true`; no se `=== false`
+  (scelto di no); **se non è mai stato scelto, sì per ogni Condominio**. Senza mesi scelti valgono giugno e dicembre.
+- Un condominio è "in ritardo" solo dopo la scadenza (30 giugno / 31 dicembre): conto, avvisi, etichetta "paga a giugno",
+  e anche il pallino rosso del calendario (`giornoRossoDi` parte dalla scadenza).
+- Foglio: scegliendo "Condominio" giugno e dicembre sono già accesi ("Paga ogni:" in Impostazioni avanzate); si cambiano toccando i mesi.
+- Il 2/12/2026 i condomini già salvati senza mesi sono passati a giugno/dicembre (`aggiornaCondominiSemestrali`, una volta sola, segno `datiAttivita.condominiV`).
 - Cliente con colore: bordo sinistro di quel colore.
 - Ricerca fissa in alto.
 
@@ -93,7 +102,6 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
 
 ### Funzionalità
 
-- **Scadenze pagamento — clienti semestrali:** il calcolo delle scadenze non considera i clienti semestrali (lo stesso limite c'è nell'avviso).
 - **Pressione lunga su lavoro in scheda cliente → menu rapido:** non prioritario, lasciare per ora.
 
 ### Da rifinire
