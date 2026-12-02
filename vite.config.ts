@@ -17,7 +17,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // Queste pagine non devono essere sostituite dalla principale quando si aprono dal link
-      workbox: { navigateFallbackDenylist: [/\/prove\//, /\/prima-versione\//] },
+      workbox: { navigateFallbackDenylist: [/\/prove\//, /\/prima-versione\//, /\.json$/] },
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg'],
       manifest: {
         name: 'Lavori e Pagamenti',
