@@ -1,0 +1,757 @@
+// Parte 06 di 11: assistente ai
+// Qui dentro: Assistente che capisce frasi e voce, e propone le cose da confermare.
+
+// ======== ASSISTENTE AI (chiave, comandi) ========
+function contestoAI() {
+  try {
+    const oggi = tra(0);
+    // Sempre giorno + data per esteso ("giovedì 26 novembre"), mai "oggi"/"domani": l'AI deve poter abbinare "quello di giovedì"
+    const giornoEsteso = s => new Date(s + 'T12:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+    const clienti = nomiClienti().slice(0, 60);
+    const prossimi = lavori.filter(l => !l.fatto && !l.memo && l.data >= oggi)
+      .sort((a, b) => a.data.localeCompare(b.data)).slice(0, 10)
+      .map(l => `- ${giornoEsteso(l.data)}: ${l.nome}${l.cosa ? ' — ' + l.cosa : ''}`);
+    if (!clienti.length && !prossimi.length) return '';
+    return `
+
+CONTESTO (dati del giardiniere: servono solo a riconoscere i nomi)
+Oggi: ${giornoEsteso(oggi)}
+Clienti: ${clienti.join(', ') || 'nessuno'}
+Lavori in agenda:
+${prossimi.join('\n') || 'nessuno'}
+
+REGOLE PER IL CONTESTO
+- Se il nome detto corrisponde chiaramente a UN SOLO cliente della lista (anche solo il cognome, o con piccoli errori di dettatura: "Rossi" → "Mario Rossi", "condominio girasole" → "Condominio Girasoli"), scrivi il nome ESATTO della lista.
+- Se corrisponde a più clienti (dice "Rossi" e ci sono "Mario Rossi" e "Anna Rossi"), lascia il nome come detto.
+- "Sposta il lavoro di giovedì" senza nome: se in agenda quel giorno c'è UN SOLO lavoro, metti quel cliente come nome; altrimenti nome null.
+- Un nome che non è nella lista va bene lo stesso (cliente nuovo): non inventare corrispondenze.
+- La "data" resta sempre come detta a voce (non scrivere date prese dall'agenda).`;
+  } catch (e) { return ''; } // fuori dall'app (es. test da computer) senza dati: niente contesto
+}
+
+// Schema: {"operations":[{tipo, nome, lavoro, data, importo, testo, missing_fields}]}
+// Una frase può contenere più operazioni → una card per ognuna (Step 2 in HANDOFF.md).
+async function categorizzaVoceAI(testo) {
+  const chi = datiAttivita.descrizione ? `artigiano italiano. Lavoro: ${datiAttivita.descrizione}` : 'artigiano italiano';
+  const system = `Sei l'assistente vocale di un ${chi}.
+Trasformi il suo messaggio in dati. Rispondi SOLO con JSON valido, niente altro.
+
+Una frase può contenere PIÙ operazioni: creane una per ognuna, nell'ordine in cui sono dette.
+
+FORMATO
+{"operations":[{"tipo":"...","nome":null,"lavoro":null,"data":null,"importo":null,"testo":null,"missing_fields":[]}]}
+
+TIPI
+- "cliente": un lavoro da fare per qualcuno (cliente nuovo o già noto). Obbligatori: nome, lavoro.
+- "riprogramma": spostare, rimandare, anticipare o annullare un lavoro già in agenda. Obbligatorio: nome. "data" = la NUOVA data.
+- "pagamento": QUALSIASI cosa che riguarda soldi dati o dovuti da un cliente (pagato, mi ha dato, mi deve, acconto, saldo, bonifico). Obbligatorio: nome.
+- "costo": una spesa fatta DAL giardiniere (materiali, benzina, attrezzi, noleggio). Obbligatorio: importo oppure testo. "nome" = cliente per cui ha speso, se detto.
+- "nota": promemoria, appunti, cose da fare, informazioni su un cliente. Obbligatorio: testo.
+- "tempo": sta iniziando, mettendo in pausa, riprendendo, staccando o finendo un lavoro ADESSO ("inizio da Rossi", "comincio la siepe dai Verdi", "pausa pranzo", "riprendo", "stacco per oggi", "ho finito da Rossi"). Campo in più "azione": "inizio" | "pausa" | "riprendo" | "stacco" (smette per oggi ma il lavoro continua un altro giorno) | "fine" (lavoro finito). "nome" se detto, "lavoro" se detto. Se parla di un giorno futuro ("domani inizio da Rossi") NON è tempo: è "cliente".
+
+CAMPI
+- nome: nome del cliente come detto ("Villa Verdi", "Rossi"), o null.
+- lavoro: cosa fare ("taglio prato", "potatura"), o null.
+- data: il giorno in parole come detto ("domani", "giovedì", "25 novembre"), o null. Non calcolare date. Le date con il mese scrivile sempre "numero mese" senza "di" ("22 novembre", non "22 di novembre").
+- importo: numero in euro senza simbolo (150), o null. Per "cliente" è il prezzo del lavoro.
+- testo: per "nota" il testo della nota; per "costo" cosa è stato comprato; per gli altri tipi eventuali dettagli in più detti (telefono, cancello…), altrimenti null.
+Solo per "cliente", aggiungi anche questi campi se detti (altrimenti null):
+- indirizzo: via e paese ("via Mazzini 7 Conegliano").
+- ora: "mattina" se dice mattina o un'ora prima delle 13 ("alle 9"), "pomeriggio" se dice pomeriggio o un'ora dalle 13 in poi ("alle 15"), altrimenti null.
+- ore: quanto dura il lavoro, in ore come numero (3, 1.5), o null.
+Solo per "pagamento", aggiungi anche:
+- parte: se dice una PARTE di quanto deve senza la cifra ("metà", "un terzo", "un quarto", "il 30%"), la frazione come numero (0.5, 0.33, 0.25, 0.3); se dice la cifra o non dice niente, null. Non calcolare tu l'importo.
+- missing_fields: elenco dei campi OBBLIGATORI che mancano, es. ["nome"]. Vuoto [] se c'è tutto.
+
+REGOLE
+1. Non inventare MAI nomi, date o importi. Se un dato non è detto chiaramente → null e mettilo in missing_fields se obbligatorio.
+2. Nel dubbio sul tipo → "nota" con il testo della frase. Meglio una nota che un dato sbagliato.
+3. "Rossi ha pagato" = pagamento (soldi che ricevo). "50 euro di terra per Rossi" = costo (soldi che spendo io).
+4. Se non capisci niente → {"operations":[{"tipo":"nota","nome":null,"lavoro":null,"data":null,"importo":null,"testo":"<frase originale>","missing_fields":[]}]}
+
+ESEMPI
+"domani da Mario taglio siepe, Rossi mi ha pagato 200, venerdì devo comprare i guanti"
+→ {"operations":[{"tipo":"cliente","nome":"Mario","lavoro":"taglio siepe","data":"domani","importo":null,"testo":null,"missing_fields":[]},{"tipo":"pagamento","nome":"Rossi","lavoro":null,"data":null,"importo":200,"testo":null,"missing_fields":[]},{"tipo":"nota","nome":null,"lavoro":null,"data":"venerdì","importo":null,"testo":"comprare i guanti","missing_fields":[]}]}
+
+"Taglio prato Giovanni Rossi via Mazzini 7 Conegliano giovedì alle 9, 70 euro, ci vogliono due ore"
+→ {"operations":[{"tipo":"cliente","nome":"Giovanni Rossi","lavoro":"taglio prato","data":"giovedì","importo":70,"testo":null,"indirizzo":"via Mazzini 7 Conegliano","ora":"mattina","ore":2,"missing_fields":[]}]}
+
+"sposta Verdi a giovedì e ho fatto 40 euro di benzina"
+→ {"operations":[{"tipo":"riprogramma","nome":"Verdi","lavoro":null,"data":"giovedì","importo":null,"testo":null,"missing_fields":[]},{"tipo":"costo","nome":null,"lavoro":null,"data":null,"importo":40,"testo":"benzina","missing_fields":[]}]}
+
+"Villa Verdi mi deve ancora 150 euro"
+→ {"operations":[{"tipo":"pagamento","nome":"Villa Verdi","lavoro":null,"data":null,"importo":150,"testo":"ancora da ricevere","missing_fields":[]}]}
+
+"ha pagato in contanti"
+→ {"operations":[{"tipo":"pagamento","nome":null,"lavoro":null,"data":null,"importo":null,"testo":"in contanti","parte":null,"missing_fields":["nome"]}]}
+
+"Mario ha pagato metà in contanti"
+→ {"operations":[{"tipo":"pagamento","nome":"Mario","lavoro":null,"data":null,"importo":null,"testo":"metà, in contanti","parte":0.5,"missing_fields":[]}]}
+
+"mi ha chiamato un nuovo cliente, vuole un preventivo"
+→ {"operations":[{"tipo":"cliente","nome":null,"lavoro":"preventivo","data":null,"importo":null,"testo":null,"missing_fields":["nome"]}]}
+
+"Villa Verdi: cancello verde, codice 1847"
+→ {"operations":[{"tipo":"nota","nome":"Villa Verdi","lavoro":null,"data":null,"importo":null,"testo":"cancello verde, codice 1847","missing_fields":[]}]}
+
+"inizio adesso il taglio prato da Rossi"
+→ {"operations":[{"tipo":"tempo","azione":"inizio","nome":"Rossi","lavoro":"taglio prato","data":null,"importo":null,"testo":null,"missing_fields":[]}]}
+
+"pausa pranzo"
+→ {"operations":[{"tipo":"tempo","azione":"pausa","nome":null,"lavoro":null,"data":null,"importo":null,"testo":null,"missing_fields":[]}]}
+
+"ho finito da Rossi, mi ha pagato 80 euro"
+→ {"operations":[{"tipo":"tempo","azione":"fine","nome":"Rossi","lavoro":null,"data":null,"importo":null,"testo":null,"missing_fields":[]},{"tipo":"pagamento","nome":"Rossi","lavoro":null,"data":null,"importo":80,"testo":null,"parte":null,"missing_fields":[]}]}
+
+"quella cosa lì poi vediamo"
+→ {"operations":[{"tipo":"nota","nome":null,"lavoro":null,"data":null,"importo":null,"testo":"quella cosa lì poi vediamo","missing_fields":[]}]}` + (typeof contestoAI === 'function' ? contestoAI() : '');
+
+  // Se la risposta non è leggibile, la frase diventa una nota: non si perde mai.
+  const notaGrezza = { operations: [{ tipo: 'nota', nome: null, lavoro: null, data: null, importo: null, testo, missing_fields: [] }], _fallback: true, _motivo: 'risposta AI incompleta' };
+
+  // Tempo massimo 30 secondi (rete del telefono lenta): oltre, la chiamata si interrompe e scatta il fallback "nota"
+  const ctrl = new AbortController();
+  const scadenza = setTimeout(() => ctrl.abort(), 30000);
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    signal: ctrl.signal,
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': ANTHROPIC_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-haiku-5-5',
+      max_tokens: 2000, // spazio anche per il "ragionamento" che il modello a volte fa prima di rispondere
+      system,
+      messages: [{ role: 'user', content: testo }]
+    })
+  }).finally(() => clearTimeout(scadenza));
+  if (!resp.ok) {
+    const err = new Error('API ' + resp.status);
+    err.stato = resp.status;
+    try { err.dettaglio = (await resp.json())?.error?.message || ''; } catch (_) {}
+    throw err;
+  }
+  const json = await resp.json();
+  try {
+    // La risposta può avere più blocchi (es. un blocco "thinking" prima del testo): prendo solo il testo.
+    const raw = (Array.isArray(json.content) ? json.content : [])
+      .filter(b => b && b.type === 'text').map(b => b.text || '').join('').trim();
+    let ops = [];
+    try {
+      const match = raw.match(/\{[\s\S]*\}/);
+      const dati = JSON.parse(match ? match[0] : raw);
+      ops = Array.isArray(dati && dati.operations) ? dati.operations.filter(o => o && typeof o === 'object' && o.tipo) : [];
+    } catch (_) {
+      // Risposta tagliata a metà: recupero le operazioni complete ({"tipo":...}) invece di buttare tutto
+      for (const m of raw.match(/\{"tipo"[^{}]*\}/g) || []) { try { ops.push(JSON.parse(m)); } catch (_) {} }
+    }
+    if (!ops.length) return notaGrezza;
+    ops.forEach(o => { if (!Array.isArray(o.missing_fields)) o.missing_fields = []; });
+    return { operations: ops };
+  } catch (e) {
+    return notaGrezza;
+  }
+}
+
+// ---- Microfono globale AI: riconoscimento vocale con categorizzazione ----
+const CATEGORIE_VOCALI = {
+  paga: [
+    'pagato','ha pagato','pagamento','mi ha pagato','mi ha dato',
+    'bonifico','contanti','in contanti','acconto','saldo','ha saldato',
+    'mi paga','mi deve','deve pagare','ha versato','ha mandato i soldi',
+    'mi ha dato i soldi','ha fatto il bonifico',
+  ],
+  costo: [
+    'costo','spesa','ho speso','comprato','acquistato','ho comprato','ho acquistato',
+    'fattura','materiale','attrezzatura','attrezzi','diesel','carburante',
+    'benzina','concime','terra','piante','noleggio','riparazione','ricambi',
+    'ho pagato','ho preso','ho noleggiato',
+  ],
+  riprogramma: [
+    'riprogramma','riprogrammare','sposta','spostare','posticipa','posticipare',
+    'anticipa','anticipare','cambia data','cambio data','altra data','cambio giorno',
+    'nuovo giorno','lo sposto','lo rimando','rimandiamo','ha disdetto','ha annullato',
+    'non può venire','non vengono','non ci sarà','rinviato','spostato',
+    'manda avanti','lo mando avanti',
+  ],
+  nota: [
+    'nota','appunto','appunti','ricorda','ricordami','memo','annotazione',
+    'segna','scrivi','da ricordare','non dimenticare','promemoria','importante',
+    'attenzione','da fare','reminder','segnati','me lo segno',
+  ],
+  cliente: [
+    'nuovo cliente','nuova cliente','cliente nuovo','nuova persona','persona nuova',
+    'nuovo contatto','nuova azienda','preventivo per','vuole un preventivo',
+    'mi ha chiamato','ha chiamato','si chiama','aggiungere cliente',
+    'nuovo lavoro','nuova richiesta',
+    'taglio prato','taglio erba','taglio siepe','potatura','pulizia giardino',
+    'manutenzione verde','manutenzione giardino','semina','concimazione',
+    'raccolta foglie','irrigazione','vigneto','sfalcio','fresatura',
+    'per signor','per la signora','per il signor','per il condominio','per villa',
+  ],
+};
+
+const CAT_INFO = {
+  lavoro:         { nome: 'Nuovo lavoro',   emoji: '🌿' },
+  pagamento:      { nome: 'Pagamento',      emoji: '💶' },
+  sposta:         { nome: 'Sposta lavoro',  emoji: '📅' },
+  cliente:        { nome: 'Nuovo cliente',  emoji: '👤' },
+  riprogramma:    { nome: 'Riprogramma',    emoji: '📅' },
+  nota:           { nome: 'Nota',           emoji: '📝' },
+  paga:           { nome: 'Pagamento',      emoji: '💶' },
+  costo:          { nome: 'Spesa',          emoji: '🧾' },
+  tutto:          { nome: 'Extra',          emoji: '🔔' },
+  calendario:     { nome: 'Calendario',     emoji: '📅' },
+  'nota-cliente': { nome: 'Nota cliente',   emoji: '👤' },
+  'nota-rapida':  { nome: 'Nota rapida',    emoji: '📝' },
+  tempo:          { nome: 'Cronometro',     emoji: '⏱' },
+};
+
+function categorizzaVoce(testo) {
+  const basso = testo.toLowerCase();
+  for (const [cat, parole] of Object.entries(CATEGORIE_VOCALI)) {
+    for (const p of parole) {
+      if (basso.includes(p)) return cat;
+    }
+  }
+  // Nessuna parola chiave ma è presente un nome cliente → trattalo come 'cliente'
+  {
+    for (const c of nomiClienti()) {
+      if (basso.includes(c.toLowerCase())) return 'cliente';
+    }
+  }
+  return 'tutto';
+}
+
+const _CAT_TO_INBOX = { 'calendario':'nota', 'nota-cliente':'nota', 'nota-rapida':'nota', 'paga':'paga', 'costo':'costo', 'riprogramma':'riprogramma', 'cliente':'cliente' };
+
+// ---- Livello 3: VALIDAZIONE di una operazione arrivata dall'AI ----
+// Il codice (non l'AI) decide cosa manca e forza le regole di sicurezza.
+const _TIPO_ALIAS = { lavoro: 'cliente', sposta: 'riprogramma', paga: 'pagamento', spesa: 'costo', cronometro: 'tempo' };
+const _OBBLIGATORI = { cliente: ['nome', 'lavoro'], riprogramma: ['nome'], pagamento: ['nome'], costo: [], nota: ['testo'], tempo: [] };
+const _AZIONI_TEMPO = ['inizio', 'pausa', 'riprendo', 'stacco', 'fine'];
+const _NOMI_CAMPI = { nome: 'nome', lavoro: 'lavoro', data: 'giorno', importo: 'importo', testo: 'testo' };
+
+// Il foglio conosce solo "mattina", "pomeriggio" o niente: un'ora precisa diventa una delle due
+function fasciaOra(v) {
+  if (!v) return '';
+  const t = String(v).toLowerCase();
+  if (t.includes('mattin')) return 'mattina';
+  if (t.includes('pomerigg')) return 'pomeriggio';
+  const m = t.match(/(\d{1,2})(?::\d{2})?/);
+  if (m && +m[1] <= 23) return +m[1] < 13 ? 'mattina' : 'pomeriggio';
+  return '';
+}
+
+function validaOperazione(op, testo) {
+  const pulisci = v => (typeof v === 'string' && v.trim()) ? v.trim() : null;
+  let tipo = String(op.tipo || '').toLowerCase().trim();
+  tipo = _TIPO_ALIAS[tipo] || tipo;
+  if (!_OBBLIGATORI[tipo]) tipo = 'nota';
+  const imp = typeof op.importo === 'number' ? op.importo : parseFloat(String(op.importo ?? '').replace(',', '.'));
+  const o = {
+    tipo,
+    nome: pulisci(op.nome),
+    lavoro: pulisci(op.lavoro),
+    data: pulisci(op.data),
+    importo: Number.isFinite(imp) && imp > 0 ? imp : null,
+    testo: pulisci(op.testo),
+  };
+  if (tipo === 'cliente') {
+    o.indirizzo = pulisci(op.indirizzo);
+    o.ora = fasciaOra(pulisci(op.ora));
+    const ore = typeof op.ore === 'number' ? op.ore : parseFloat(String(op.ore ?? '').replace(',', '.'));
+    o.ore = Number.isFinite(ore) && ore > 0 && ore <= 24 ? ore : null;
+  }
+  if (tipo === 'nota' && !o.testo) o.testo = testo; // una nota senza testo usa la frase intera
+  const mancanti = new Set((Array.isArray(op.missing_fields) ? op.missing_fields : []).map(String));
+  for (const c of _OBBLIGATORI[tipo]) if (!o[c]) mancanti.add(c);
+  if (tipo === 'costo' && !o.importo && !o.testo) mancanti.add('importo');
+  // Tengo solo i campi mancanti che sono ancora davvero vuoti
+  o.missing_fields = [...mancanti].filter(c => _NOMI_CAMPI[c] && !o[c]);
+  if (tipo === 'tempo') {
+    // Azione del cronometro: dall'AI, oppure capita dalle parole se manca
+    let a = String(op.azione || '').toLowerCase().trim();
+    if (!_AZIONI_TEMPO.includes(a)) {
+      const s = normalizza(testo);
+      a = /finit|termin/.test(s) ? 'fine' : /stacc/.test(s) ? 'stacco' : /pausa/.test(s) ? 'pausa' : /ripren|riparto/.test(s) ? 'riprendo' : 'inizio';
+    }
+    o.azione = a;
+    o.missing_fields = [];
+  }
+  if (tipo === 'pagamento') {
+    o.stato = 'da_verificare'; // pagamenti: mai automatici
+    // "ha pagato metà / un terzo / il 30%": una parte di quanto deve (solo se la cifra non è stata detta)
+    let p = typeof op.parte === 'number' ? op.parte : parseFloat(op.parte);
+    if (!(p > 0 && p < 1)) p = parteDaTesto(o.testo);
+    if (Math.abs(p - 1 / 3) < 0.01) p = 1 / 3;
+    if (Math.abs(p - 2 / 3) < 0.01) p = 2 / 3;
+    o.parte = !o.importo && p > 0 && p < 1 ? p : null;
+  }
+  return o;
+}
+
+// Parte del dovuto detta a parole (se l'AI non l'ha già data come numero)
+function parteDaTesto(t) {
+  const s = normalizza(t || '');
+  if (/\bmeta\b|\bmezzo\b/.test(s)) return 0.5;
+  if (/\bdue terzi\b/.test(s)) return 2 / 3;
+  if (/\bun terzo\b/.test(s)) return 1 / 3;
+  if (/\btre quarti\b/.test(s)) return 0.75;
+  if (/\bun quarto\b/.test(s)) return 0.25;
+  const m = s.match(/(\d{1,2})\s*(%|per ?cento)/);
+  return m ? +m[1] / 100 : null;
+}
+const nomeParte = p => Math.abs(p - 0.5) < 0.001 ? 'metà' : Math.abs(p - 1 / 3) < 0.001 ? 'un terzo' : Math.abs(p - 2 / 3) < 0.001 ? 'due terzi'
+  : Math.abs(p - 0.25) < 0.001 ? 'un quarto' : Math.abs(p - 0.75) < 0.001 ? 'tre quarti' : `${Math.round(p * 100)}%`;
+
+// Il cliente vero a partire dal nome detto: "Mario" → "Mario Rossi" se è l'unico Mario
+function trovaCliente(nome) {
+  const n = normalizza(nome || '');
+  if (!n) return null;
+  const tutti = clientiConosciuti();
+  const esatto = tutti.find(c => normalizza(c.nome) === n);
+  if (esatto) return esatto;
+  const parole = n.split(/\s+/);
+  const simili = tutti.filter(c => { const cn = normalizza(c.nome).split(/\s+/); return parole.every(p => cn.includes(p)); });
+  return simili.length === 1 ? simili[0] : null;
+}
+function dovutoDi(nome) { try { return conto(nome).dovuto || 0; } catch (e) { return 0; } }
+
+// Spostamento: il nuovo giorno ha senso? Errori palesi → testo dell'avviso (altrimenti '')
+function avvisoNuovaData(testoData, lavoro) {
+  const { passata } = parsaDataOra(testoData);
+  const fmt = iso => nomeGiorno(iso).toLowerCase();
+  if (passata) return `${maiuscola(fmt(passata))} è già passato`;
+  const nuova = parseDataRelativa(testoData);
+  if (!nuova) return '';
+  if (nuova < tra(0)) return `${maiuscola(fmt(nuova))} è già passato`;
+  if (lavoro && nuova === lavoro.data) return `È già fissato per ${fmt(nuova)}`;
+  return '';
+}
+
+// ---- Livello 4: trasforma una operazione valida in una voce dell'inbox ----
+function _operazioneInItem(o, giorno) {
+  const mancanti = o.missing_fields.map(c => _NOMI_CAMPI[c]);
+  if (o.tipo === 'cliente') {
+    const campi = [];
+    if (o.nome) campi.push(['Nome', o.nome]);
+    if (o.indirizzo) campi.push(['Indirizzo', o.indirizzo]);
+    if (o.lavoro) campi.push(['Lavoro', o.lavoro]);
+    if (o.data) campi.push(['Data', o.data]);
+    if (o.ora) campi.push(['Ora', o.ora]);
+    if (o.ore != null) campi.push(['OreStimate', String(o.ore)]);
+    if (o.importo != null) campi.push(['Prezzo', String(o.importo)]);
+    if (o.testo) campi.push(['Note', o.testo]);
+    // Cliente già conosciuto: la via la prendo dai suoi dati se non è stata detta
+    const giaCliente = o.nome ? clientiConosciuti().find(c => normalizza(c.nome) === normalizza(o.nome)) : null;
+    if (!o.indirizzo && giaCliente && giaCliente.dove) campi.splice(1, 0, ['Indirizzo', giaCliente.dove]);
+    const item = { testa: o.nome || o.lavoro || 'Nuovo lavoro', dati: [o.lavoro, o.data].filter(Boolean).join(' · ') || giorno, campi };
+    // "Luca Bianchi vuole anche…" senza giorno, e Luca ha già un lavoro in agenda → proporre di aggiungerlo a quello
+    if (!o.data && o.nome && o.lavoro) {
+      const prossimo = lavori.filter(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(o.nome) && l.data >= tra(0))
+        .sort((a, b) => a.data.localeCompare(b.data))[0];
+      if (prossimo) { item.aggiungiA = prossimo.id; item.aggiungiGiorno = nomeGiorno(prossimo.data).toLowerCase(); item.aggiungiCosa = prossimo.cosa || ''; }
+    }
+    return { cat: 'cliente', item };
+  }
+  if (o.tipo === 'riprogramma') {
+    const prossimo = o.nome ? lavori.filter(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(o.nome)).sort((a, b) => a.data.localeCompare(b.data))[0] : null;
+    const da = prossimo ? nomeGiorno(prossimo.data) : '';
+    const avviso = o.data ? avvisoNuovaData(o.data, prossimo) : '';
+    return { cat: 'riprogramma', item: { testa: o.nome || 'Lavoro da spostare', dati: o.data ? `→ ${o.data}` : 'Nuovo giorno da scegliere', campi: [['Cliente', prossimo ? prossimo.nome : (o.nome || '')], ['Da', da], ['A', o.data || '']], cal: true, mancanti, ...(avviso ? { avviso } : {}) } };
+  }
+  if (o.tipo === 'pagamento') {
+    const cli = o.nome ? trovaCliente(o.nome) : null;
+    const nome = cli ? cli.nome : o.nome;            // "Mario" → "Mario Rossi"
+    let importo = o.importo, spiega = '';
+    if (o.parte && nome) {                            // "metà": calcolo su quanto deve adesso
+      const dov = dovutoDi(nome);
+      if (dov > 0) { importo = arrotonda(dov * o.parte); spiega = `${nomeParte(o.parte)} di ${euro(dov)}`; }
+      else spiega = `${nomeParte(o.parte)} di quanto deve`;
+    }
+    const imp = importo != null ? euro(importo) : 'importo da controllare';
+    const campi = [['Cliente', nome || ''], ['Importo', importo != null ? String(importo) : '']];
+    if (o.testo) campi.push(['Dettagli', o.testo]);
+    return { cat: 'paga', item: { testa: nome || 'Pagamento', dati: `${imp}${spiega ? ` (${spiega})` : ''} · da verificare${o.testo ? ' · ' + o.testo : ''}`, campi, stato: 'da_verificare', mancanti, ...(o.parte ? { parte: o.parte } : {}) } };
+  }
+  if (o.tipo === 'costo') {
+    const desc = o.testo || o.lavoro || 'Spesa';
+    const campi = [['Descrizione', desc], ['Importo', o.importo != null ? String(o.importo) : '']];
+    if (o.nome) campi.push(['Cliente', o.nome]);
+    return { cat: 'costo', item: { testa: desc, dati: [o.importo != null ? euro(o.importo) : '', o.nome ? 'per ' + o.nome : ''].filter(Boolean).join(' · ') || giorno, campi, mancanti } };
+  }
+  // nota
+  const campi = [['Cliente', o.nome || ''], ['Nota', o.testo]];
+  if (o.data) campi.push(['Giorno', o.data]);
+  // Titolo = la frase stessa (accorciata): diventa il nome del promemoria nel calendario
+  const titolo = o.testo.length > 40 ? o.testo.slice(0, 38).trim() + '…' : o.testo;
+  return { cat: 'nota', item: { testa: o.nome ? `Nota ${o.nome}` : maiuscola(titolo), dati: o.data || giorno, campi } };
+}
+
+// Cronometro a voce: "inizio da…", "pausa", "riprendo", "stacco", "ho finito"
+function eseguiTempo(o, silenzioso) {
+  const nomeVero = o.nome ? (trovaCliente(o.nome)?.nome || o.nome) : null;
+  const altroNome = cronometro && nomeVero && normalizza(nomeVero) !== normalizza(cronometro.nome);
+  switch (o.azione) {
+    case 'inizio': return avviaCronometro(o.nome, o.lavoro, silenzioso);
+    case 'pausa': return pausaCronometro(silenzioso);
+    case 'riprendo': return (!cronometro && o.nome) ? avviaCronometro(o.nome, o.lavoro, silenzioso) : riprendiCronometro(silenzioso);
+    case 'stacco':
+    case 'fine': {
+      if (cronometro && !altroNome) return fermaCronometro(o.azione, Date.now(), silenzioso);
+      if (altroNome) { const t = `Il cronometro è acceso su ${cronometro.nome}, non su ${nomeVero}`; if (!silenzioso) avvisa(t); return t; }
+      // Nessun cronometro acceso: "ho finito da Rossi" segna comunque Fatto il suo lavoro di oggi (senza ore)
+      if (o.azione === 'fine' && nomeVero) {
+        const l = lavori.find(x => !x.fatto && !x.memo && x.data === tra(0) && normalizza(x.nome) === normalizza(nomeVero));
+        if (l) {
+          l.fatto = true; tutto();
+          const t = `${l.nome}: fatto (cronometro non acceso, ore non segnate)`;
+          if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => { l.fatto = false; tutto(); } });
+          return t;
+        }
+      }
+      const t = 'Nessun cronometro acceso'; if (!silenzioso) avvisa(t); return t;
+    }
+  }
+  return '';
+}
+
+function _aggiungiOperazioni(testo, risultato, giorno) {
+  const ops = risultato.operations.filter(op => op && typeof op === 'object').map(op => validaOperazione(op, testo));
+  if (!ops.length) ops.push(validaOperazione({ tipo: 'nota', testo }, testo));
+  let note = 0, inbox = 0;
+  const tempi = [];                                  // cronometro: avviene subito, non va in inbox
+  const soloTempo = ops.every(o => o.tipo === 'tempo');
+
+  for (const o of ops) {
+    if (o.tipo === 'tempo') { tempi.push(eseguiTempo(o, !soloTempo)); continue; }
+    // Nota senza cliente e senza giorno → direttamente nelle note rapide.
+    // Con un giorno → card da confermare, che diventa un promemoria nel calendario.
+    if (o.tipo === 'nota' && !o.nome && !(o.data && parseDataRelativa(o.data))) {
+      // Nota di emergenza (AI non ha risposto bene): il titolo dice il motivo, per capire cosa è successo
+      const titolo = risultato._fallback ? `Da controllare (${risultato._motivo || 'AI non raggiungibile'})` : generaTitoloAuto(o.testo);
+      noteRapide.unshift({ id: ++_nrId, titolo, testo: o.testo, fatta: false, data: null });
+      note++;
+      continue;
+    }
+    const { cat, item } = _operazioneInItem(o, giorno);
+    // Sempre nell'inbox, mai schermate che si aprono da sole: l'utente parla e torna a lavorare,
+    // poi conferma con calma (es. la sera).
+    INBOX_ESEMPI[cat].voci.unshift(item);
+    inbox++;
+  }
+
+  // Badge aggiornati una volta sola, alla fine
+  if (note) { aggiornaBadgeNote(); if (typeof disegnaNoteRapide === 'function') disegnaNoteRapide(); }
+  if (inbox) aggiornaBadge();
+  // Se l'inbox è aperta (mic dentro l'inbox), ridisegna la lista per mostrare le nuove card
+  if (inbox && !$('ai-inbox').hidden && _inboxCatCorrente) apriInbox(_inboxCatCorrente);
+
+  if (risultato._fallback) { avvisa(`Salvato come nota${risultato._motivo ? ' (' + risultato._motivo + ')' : ''}, controlla`); return; }
+  if (soloTempo) return;                             // il cronometro ha già dato il suo avviso (con Annulla)
+  const pezzi = tempi.filter(Boolean);
+  if (inbox) pezzi.push(inbox === 1 ? '1 voce da confermare' : `${inbox} voci da confermare`);
+  if (note) pezzi.push(note === 1 ? '1 nota salvata' : `${note} note salvate`);
+  avvisa(pezzi.join(', '));
+}
+
+function aggiungiVoceInbox(testo, risultato) {
+  const giorno = new Date().toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
+
+  // Fallback degradato: nessun risultato → la trascrizione diventa una nota, mai persa
+  if (!risultato) risultato = { operations: [{ tipo: 'nota', testo }], _fallback: true };
+
+  // Formato multi-operazione: {operations: [...]}
+  if (typeof risultato === 'object' && Array.isArray(risultato.operations)) {
+    _aggiungiOperazioni(testo, risultato, giorno);
+    return;
+  }
+
+  // Vecchio formato AI (campo "tipo") — compatibilità
+  if (risultato && typeof risultato === 'object' && risultato.tipo) {
+    const r = risultato;
+
+    if (r.tipo === 'lavoro') {
+      const campi = [];
+      if (r.nome) campi.push(['Nome', r.nome]);
+      if (r.indirizzo) campi.push(['Indirizzo', r.indirizzo]);
+      if (r.lavoro) campi.push(['Lavoro', r.lavoro]);
+      if (r.data) campi.push(['Data', r.data]);
+      if (r.ora) campi.push(['Ora', r.ora]);
+      if (r.prezzo != null) campi.push(['Prezzo', String(r.prezzo)]);
+      if (r.ore != null) campi.push(['OreStimate', String(r.ore)]);
+      if (!campi.length) campi.push(['Trascritto', testo]);
+      const item = { testa: r.nome || testo, dati: giorno, campi };
+      setTimeout(() => apriModificaInboxCliente(null, item), 100);
+      return;
+    }
+
+    if (r.tipo === 'nota') {
+      const testoNota = r.testo || testo;
+      let dataNota = null;
+      if (r.data) { const { data: d } = parsaDataOra(r.data); dataNota = d; }
+      noteRapide.unshift({ id: ++_nrId, titolo: generaTitoloAuto(testoNota), testo: testoNota, fatta: false, data: dataNota });
+      aggiornaBadgeNote();
+      avvisa('Nota salvata');
+      return;
+    }
+
+    if (r.tipo === 'costo') {
+      const item = {
+        testa: r.lavoro || 'Spesa',
+        dati: r.importo != null ? `€${r.importo}` : giorno,
+        campi: [['Descrizione', r.lavoro || testo], ['Importo', r.importo != null ? String(r.importo) : '']]
+      };
+      INBOX_ESEMPI.costo.voci.unshift(item);
+      aggiornaBadge();
+      avvisa('Spesa aggiunta');
+      return;
+    }
+
+    if (r.tipo === 'sposta') {
+      const item = {
+        testa: r.nome || testo,
+        dati: r.data || giorno,
+        campi: [['Cliente', r.nome || ''], ['Da', 'oggi'], ['A', r.data || '']]
+      };
+      setTimeout(() => apriRiprogrammaInbox(null, item), 100);
+      return;
+    }
+
+    if (r.tipo === 'pagamento') {
+      const item = {
+        testa: r.nome || testo,
+        dati: r.importo != null ? `€${r.importo}` : giorno,
+        campi: [['Cliente', r.nome || testo], ['Importo', r.importo != null ? String(r.importo) : '']]
+      };
+      INBOX_ESEMPI.paga.voci.unshift(item);
+      aggiornaBadge();
+      avvisa('Pagamento registrato');
+      return;
+    }
+
+    // Tipo sconosciuto → nota
+    noteRapide.unshift({ id: ++_nrId, titolo: generaTitoloAuto(testo), testo, fatta: false, data: null });
+    aggiornaBadgeNote();
+    avvisa('Nota salvata');
+    return;
+  }
+
+  // Vecchio formato AI (campo "categoria") — compatibilità
+  if (risultato && typeof risultato === 'object' && risultato.categoria) {
+    const dest = _CAT_TO_INBOX[risultato.categoria] || 'nota';
+    const item = {
+      testa: risultato.titolo || testo,
+      dati: risultato.dati || giorno,
+      campi: (risultato.campi && risultato.campi.length) ? risultato.campi : [['Trascritto', testo]],
+    };
+    if (risultato.categoria === 'cliente') {
+      setTimeout(() => apriModificaInboxCliente(null, item), 100);
+      return;
+    }
+    if (INBOX_ESEMPI[dest]) INBOX_ESEMPI[dest].voci.unshift(item);
+    aggiornaBadge();
+    return;
+  }
+
+  // Stringa dal fallback keyword
+  const catStr = typeof risultato === 'string' ? risultato : 'nota';
+  const dest = (catStr === 'tutto' || !INBOX_ESEMPI[catStr]) ? 'nota' : catStr;
+  if (dest === 'nota') {
+    noteRapide.unshift({ id: ++_nrId, titolo: generaTitoloAuto(testo), testo, fatta: false, data: null });
+    aggiornaBadgeNote();
+    avvisa('Nota salvata');
+  } else {
+    const item = { testa: testo, dati: giorno, campi: [['Trascritto', testo]] };
+    if (INBOX_ESEMPI[dest]) INBOX_ESEMPI[dest].voci.unshift(item);
+    aggiornaBadge();
+  }
+}
+
+let _micRiconosc = null;
+let _micFinaleTrovato = false;
+
+function chiudiMicBox() {
+  const box = $('mic-box');
+  if (!box || box.hidden) return;
+  if (_micRiconosc) { try { _micRiconosc.stop(); } catch(e){} _micRiconosc = null; }
+  box.hidden = true;
+  box.querySelectorAll('.mic-box-auto-wrap').forEach(e => e.remove()); // la barra del conto alla rovescia non si accumula
+  document.body.classList.remove('bloccato');
+  if (_micSorgente === 'clienti') {
+    const cb = $('c-btn-mic');
+    if (cb) cb.classList.remove('ascolta');
+  } else {
+    const btn = $('ai-mic');
+    btn.classList.remove('ascolta');
+    btn.innerHTML = SVG_MIC + ' Parla';
+  }
+  _micSorgente = null;
+}
+
+// Cosa scrivere nel riquadro del microfono dopo la risposta dell'AI
+function etichettaRisultato(ris) {
+  if (ris && typeof ris === 'object' && Array.isArray(ris.operations)) {
+    if (ris._fallback) return { cat: 'nota', testo: `📝 Salvo come nota (${ris._motivo || 'AI non raggiungibile'})` };
+    const tipi = ris.operations.map(o => _TIPO_ALIAS[o.tipo] || o.tipo);
+    const info = t => CAT_INFO[t] || CAT_INFO.nota;
+    if (tipi.length === 1) return { cat: tipi[0], testo: info(tipi[0]).emoji + ' ' + info(tipi[0]).nome };
+    return { cat: 'tutto', testo: `${tipi.length} operazioni: ${tipi.map(t => info(t).emoji).join(' ')}` };
+  }
+  const cat = (ris && typeof ris === 'object') ? (ris.tipo || ris.categoria || 'tutto') : (ris || 'tutto');
+  const info = CAT_INFO[cat] || CAT_INFO.tutto;
+  return { cat, testo: info.emoji + ' ' + info.nome };
+}
+
+// ---- Microfono unico: stesso percorso (voce → AI → inbox) per tutti e 3 i bottoni ----
+// sorgente: 'globale' (barra in basso) | 'inbox' (dentro le notifiche) | 'clienti' (pagina Clienti)
+const _MIC_BOTTONI = { globale: 'ai-mic', clienti: 'c-btn-mic' };
+const SVG_MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 19v3M9 22h6"/></svg>`;
+
+function avviaMicrofono(sorgente) {
+  if (_micRiconosc) return;
+  const btn = $(_MIC_BOTTONI[sorgente]);
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    // Nessun supporto vocale: simulazione come prima (solo bottone globale)
+    if (sorgente === 'globale') {
+      if (btn.classList.contains('ascolta')) {
+        btn.classList.remove('ascolta');
+        btn.innerHTML = SVG_MIC + ' Parla';
+        aggiungiItemSimulato();
+      } else {
+        btn.classList.add('ascolta');
+        btn.innerHTML = SVG_MIC + ' In ascolto…';
+      }
+    } else if (sorgente === 'inbox') {
+      btn.classList.toggle('attivo');
+    }
+    return;
+  }
+
+  // 0. Senza chiave: prima il popup della chiave, poi il microfono parte da solo
+  if (!ANTHROPIC_KEY) { apriChiaveAI(sorgente); return; }
+
+  // 1. Resetta lo stato e apre il riquadro
+  const catWrap = $('mic-box-cat-wrap');
+  const catEl = $('mic-box-cat');
+  // Dentro una categoria si mostra quella; in "tutte" niente (decide l'AI)
+  const catIniziale = sorgente === 'inbox' ? (_inboxCatCorrente && _inboxCatCorrente !== 'tutto' ? _inboxCatCorrente : null)
+                    : sorgente === 'clienti' ? 'cliente' : null;
+  $('mic-box-testo').innerHTML = '<em>Parla pure…</em>';
+  if (catIniziale) {
+    const info = CAT_INFO[catIniziale] || CAT_INFO.nota;
+    catEl.textContent = info.emoji + ' ' + info.nome;
+    catEl.className = 'mic-box-cat cat-' + catIniziale;
+    catWrap.hidden = false;
+  } else {
+    catWrap.hidden = true;
+  }
+  $('mic-box').hidden = false;
+  document.body.classList.add('bloccato');
+  if (btn) btn.classList.add('ascolta');
+  if (sorgente === 'globale') btn.innerHTML = SVG_MIC + ' In ascolto…';
+  _micFinaleTrovato = false;
+  _micSorgente = sorgente;
+
+  // 2. Riconoscimento vocale (uguale per tutti)
+  const sr = new SpeechRecognition();
+  _micRiconosc = sr;
+  sr.lang = 'it-IT';
+  sr.interimResults = true;
+  sr.continuous = false;
+  sr.maxAlternatives = 1;
+
+  sr.onresult = (e) => {
+    let interim = '', finale = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finale += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    if (finale) {
+      _micFinaleTrovato = true;
+      $('mic-box-testo').textContent = finale;
+      vibra();
+      // Chiude subito dopo un breve istante — l'AI lavora in background
+      setTimeout(chiudiMicBox, 600);
+      // 4. AI in background: il risultato va nell'inbox senza bloccare l'utente
+      categorizzaVoceAI(finale).then(ris => {
+        aggiungiVoceInbox(finale, ris);
+        if (ris && ris._chiaveErrata) apriChiaveAI(sorgente, 'La chiave salvata non funziona. Incollane una nuova.');
+      }).catch(e => {
+        const motivo = motivoErroreAI(e);
+        const chiaveErrata = e && (e.stato === 401 || e.stato === 403);
+        if (chiaveErrata) { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch(_){} }
+        aggiungiVoceInbox(finale, { operations: [{ tipo: 'nota', testo: finale }], _fallback: true, _motivo: motivo, _chiaveErrata: chiaveErrata });
+      });
+    } else if (interim) {
+      $('mic-box-testo').innerHTML = `<em>${sicuro(interim)}</em>`;
+      // 3. Indovina la categoria mentre si parla: solo per il bottone globale
+      if (sorgente === 'globale') {
+        const cat = categorizzaVoce(interim);
+        if (cat !== 'tutto') {
+          const info = CAT_INFO[cat];
+          catEl.textContent = info.emoji + ' ' + info.nome;
+          catEl.className = 'mic-box-cat cat-' + cat;
+          catWrap.hidden = false;
+        } else {
+          catWrap.hidden = true;
+        }
+      }
+    }
+  };
+  sr.onerror = (e) => {
+    if (e.error === 'no-speech') {
+      $('mic-box-testo').innerHTML = '<em>Non ho sentito niente. Riprova.</em>';
+      catWrap.hidden = true;
+      setTimeout(chiudiMicBox, 1800);
+    } else if (e.error === 'not-allowed') {
+      $('mic-box-testo').innerHTML = '<em>Microfono bloccato. Vai in Impostazioni del browser → Autorizzazioni → Microfono.</em>';
+      setTimeout(chiudiMicBox, 4000);
+    } else if (e.error !== 'aborted') {
+      chiudiMicBox();
+    }
+  };
+  sr.onend = () => {
+    if (!_micFinaleTrovato) setTimeout(() => { if ($('mic-box') && !$('mic-box').hidden) chiudiMicBox(); }, 400);
+  };
+  sr.start();
+}
+
+$('ai-mic').onclick = () => avviaMicrofono('globale');
+
+function toggleAiScrivi() {
+  const mic = $('ai-mic'), inp = $('ai-testo-input'), invia = $('ai-testo-invia');
+  const icMatita = $('ai-scrivi-ic-matita'), icMic = $('ai-scrivi-ic-mic');
+  if (!mic || !inp) return;
+  cambiaModoAI('home');   // matita ↔ microfono: tutta la logica è in cambiaModoAI / aggiornaCaselleAI
+}
+
+function inviaTestoAI() {
+  const inp = $('ai-testo-input'); if (!inp) return;
+  const testo = inp.value.trim(); if (!testo) return;
+  if (!ANTHROPIC_KEY) { apriChiaveAI('globale'); return; }
+  inp.value = '';
+  cambiaModoAI('home', false);
+  vibra();
+  // AI in background, niente riquadro
+  categorizzaVoceAI(testo).then(ris => aggiungiVoceInbox(testo, ris)).catch(() => aggiungiVoceInbox(testo, { operations: [{ tipo: 'nota', testo }], _fallback: true }));
+}
+$('mic-box-chiudi').onclick = chiudiMicBox;
+
+// Costi rapidi: con un tocco si aggiunge la voce e si scrive l'importo. Si cambiano dalle Impostazioni.
+// "Personale" è sempre il primo ed è speciale: ore × costo all'ora.
+const COSTI_RAPIDI = ['Terra', 'Piante', 'Concime', 'Attrezzature', 'Noleggio', 'Carburante', 'Smaltimento'];
+let costoOrario = 15;   // costo all'ora del personale, già proposto
+
+// Lavori più comuni: un tocco li aggiunge a "Cosa c'è da fare", un altro tocco li toglie.
+// In futuro si potranno cambiare dalle Impostazioni.
+const LAVORI_COMUNI = ['Taglio erba', 'Potatura', 'Taglio siepe', 'Irrigazione', 'Raccolta foglie', 'Pulizia giardino', 'Vigneto', 'Manutenzione verde'];
+const LAVORI_STELLE = []; // nomi stellati (max 3); vuoto = usa le prime 3 della lista
+const lavoriPrincipali = () => { const s = LAVORI_STELLE.filter(n => LAVORI_COMUNI.includes(n)).slice(0, 3); return s.length ? s : LAVORI_COMUNI.slice(0, 3); };
+const pezziCosa = () => $('f-cosa').value.split(',').map(s => s.trim()).filter(Boolean);
+let _comuniEspansi = false;

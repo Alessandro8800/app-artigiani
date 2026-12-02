@@ -1,0 +1,626 @@
+// Parte 02 di 11: calendario e home
+// Qui dentro: Calendario (tutte le viste), avvisi, riquadro "Prossimo giorno" in home, pannello di un giorno.
+
+// ======== AVVISI: cose che l'app nota da sola ========
+// Diverso dalla campanella (cose dette a voce da confermare). Ogni avviso si sistema toccandolo
+// e sparisce da solo quando il problema è risolto.
+function calcolaAvvisi() {
+  const avvisi = [];
+  // 1. Cronometro dimenticato acceso (resta anche la card in alto: è urgente)
+  if (cronometro && cronometro.chiedi)
+    avvisi.push({ gruppo: 'Cronometro', alto: true, titolo: `${cronometro.nome}: cronometro ancora acceso`, sotto: 'Scegli a che ora hai finito', azione: 'Sistema', fai: () => { chiudiAvvisi(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+  // 2. Lavori rimasti in sospeso (giorni passati, non segnati Fatto)
+  for (const l of rimastiIndietro())
+    avvisi.push({ gruppo: 'Lavori in sospeso', titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · non segnato Fatto`, azione: 'Sistema', fai: () => { chiudiAvvisi(); apriIndietro(); } });
+  // 3. Lavori fatti senza prezzo (non risulterebbero mai da pagare)
+  for (const l of lavori.filter(x => x.fatto && !x.memo && !(x.prezzo > 0)))
+    avvisi.push({ gruppo: 'Senza prezzo', titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · fatto ma senza prezzo`, azione: 'Metti prezzo', fai: () => { chiudiAvvisi(); apriLavoro(l.id); } });
+  // 4. Chi non ti paga: soglie arancione (messaggio) e rosso (telefonata) delle Impostazioni
+  const ritardiAttivi = NOTIFICHE.find(n => n.id === 'ritardi')?.attiva !== false;   // si spegne da Impostazioni → Notifiche
+  if (ritardiAttivi) {
+    for (const c of clientiConosciuti()) {
+      const k = conto(c.nome);
+      if (!(k.dovuto > 0) || k.giorni <= soglie.arancio) continue;
+      const rosso = k.giorni > soglie.rosso;
+      avvisi.push({ gruppo: 'Non ti hanno pagato', alto: rosso, giorno: rosso ? giornoRossoDi(c.nome) : null, titolo: `${c.nome} · ${euro(k.dovuto)}`, sotto: `da ${k.giorni} giorni · ${rosso ? 'è ora di telefonare' : 'è ora di mandare un messaggio'}`, azione: rosso ? 'Chiama' : 'Messaggio', giorni: k.giorni, fai: () => { chiudiAvvisi(); apriScheda(c.nome); } });
+    }
+  }
+  // 5. Spese ricorrenti in scadenza (entro 30 giorni o già scadute)
+  for (const r of speseRicorrenti) {
+    if (!r.prossima || r.prossima > tra(30)) continue;
+    const passata = r.prossima < tra(0);
+    const diff = Math.round((daIso(r.prossima) - OGGI) / 86400000);
+    const sottoData = passata ? `Scaduta il ${dataBreve(r.prossima)}` : diff === 0 ? 'Scade oggi' : `Tra ${diff} giorno${diff === 1 ? '' : 'i'}`;
+    avvisi.push({
+      gruppo: 'Costi fissi',
+      alto: passata,
+      titolo: r.nome,
+      sotto: `${sottoData} · ${euro(r.importo)}`,
+      azioni: [
+        { etichetta: 'Pagata', fai: () => {
+          spese.push({ id: String(Date.now()), tipo: r.categoria || 'Altro', importo: r.importo, data: tra(0), modo: 'una', note: r.nome });
+          avanzaRicorrente(r.id);
+          chiudiAvvisi();
+          avvisa(`${r.nome}: segnata come pagata`);
+        }},
+        { etichetta: 'Riprogramma', fai: () => { chiudiAvvisi(); apriRiprogrammaRicorrente(r.id); } }
+      ]
+    });
+  }
+  return avvisi;
+}
+function aggiornaAvvisi() {
+  const b = $('av-btn'), n = $('av-badge');
+  if (!b || !n) return;
+  let avvisi;
+  try { avvisi = calcolaAvvisi(); } catch (e) { return; }   // all'avvio alcune impostazioni non sono ancora pronte
+  const urgenti = avvisi.some(a => a.alto);
+  n.textContent = avvisi.length; n.hidden = !avvisi.length;
+  b.classList.toggle('ci-sono', avvisi.length > 0);
+  b.classList.toggle('urgenti', urgenti);
+  b.setAttribute('aria-label', avvisi.length ? `Avvisi: ${avvisi.length}` : 'Avvisi: nessuno');
+}
+function disegnaAvvisi() {
+  const avvisi = calcolaAvvisi();
+  // Prima i più urgenti: cronometro, poi chi non paga (dal più vecchio), lavori in sospeso, senza prezzo
+  const ordine = ['Cronometro', 'Non ti hanno pagato', 'Costi fissi', 'Lavori in sospeso', 'Senza prezzo'];
+  avvisi.sort((a, b) => ordine.indexOf(a.gruppo) - ordine.indexOf(b.gruppo) || (b.giorni || 0) - (a.giorni || 0));
+  let gruppo = '', html = '';
+  avvisi.forEach((a, i) => {
+    if (a.gruppo !== gruppo) { gruppo = a.gruppo; html += `<p class="av-gruppo">${gruppo}</p>`; }
+    if (a.azioni) {
+      const azHtml = a.azioni.map((az, j) => `<button type="button" class="av-az" data-i="${i}" data-j="${j}">${sicuro(az.etichetta)} ›</button>`).join('');
+      html += `<div class="av-voce${a.alto ? ' alto' : ''}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><div class="av-az-grp">${azHtml}</div></div>`;
+    } else {
+      html += `<button type="button" class="av-voce${a.alto ? ' alto' : ''}" data-i="${i}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><em>${a.azione} ›</em></button>`;
+    }
+  });
+  $('av-lista').innerHTML = html || '<p class="av-vuoto">✓ Nessun avviso. Tutto in ordine.</p>';
+  $('av-lista').querySelectorAll('.av-voce[data-i]').forEach(b => { b.onclick = () => avvisi[+b.dataset.i].fai(); });
+  $('av-lista').querySelectorAll('.av-az[data-i]').forEach(b => { b.onclick = e => { e.stopPropagation(); avvisi[+b.dataset.i].azioni[+b.dataset.j].fai(); }; });
+}
+function apriAvvisi() { disegnaAvvisi(); $('avvisi-foglio').hidden = false; document.body.classList.add('bloccato'); }
+function chiudiAvvisi() { $('avvisi-foglio').hidden = true; document.body.classList.remove('bloccato'); }
+// (qui $ non esiste ancora: si usa getElementById) Tocco fuori dal riquadro = chiudi
+document.getElementById('avvisi-foglio').addEventListener('click', e => { if (e.target.id === 'avvisi-foglio') chiudiAvvisi(); });
+
+// ======== CALENDARIO (testata e viste) ========
+function disegnaTestata() {
+  aggiornaAvvisi();
+  const oggi = (mappaGiorni()[tra(0)] || { lavori: [] }).lavori;
+  const restano = oggi.filter(v => !v.l.fatto).length, diOggi = oggi.length;
+  document.getElementById('t-data').textContent = maiuscola(fmtSett.format(OGGI)) + ' ' + fmtGiornoLungo.format(OGGI);
+  document.getElementById('t-riassunto').textContent =
+    diOggi === 0 ? 'Nessun lavoro' : restano === 0 ? 'Tutto fatto' : restano === 1 ? '1 da fare' : `${restano} da fare`;
+}
+
+// Calendario della prima pagina: toccando il mese si vedono tutti i mesi, toccando l'anno gli anni
+let vistaHome = 'giorni';   // 'giorni' | 'mesi' | 'anni'
+function disegnaCalendario() {
+  const g = document.getElementById('griglia'), cm = document.getElementById('c-mese'), ca = document.getElementById('c-anno');
+  const a = meseVisto.getFullYear(), m = meseVisto.getMonth();
+  // Template Anno: navigazione per anno, mostra tutto l'anno
+  if (templateCalendario === 'anno' && vistaHome === 'giorni') {
+    cm.textContent = 'Anno';
+    ca.textContent = a;
+    cm.classList.remove('attivo');
+    ca.classList.remove('attivo');
+    document.getElementById('mese-prima').style.visibility = '';
+    document.getElementById('mese-dopo').style.visibility = '';
+    document.getElementById('torna-anno')?.remove();
+    return riempiAnno(g);
+  }
+  cm.textContent = maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(meseVisto));
+  ca.textContent = a;
+  cm.classList.toggle('attivo', vistaHome === 'mesi');
+  ca.classList.toggle('attivo', vistaHome === 'anni');
+  document.getElementById('mese-prima').style.visibility = document.getElementById('mese-dopo').style.visibility = vistaHome === 'anni' ? 'hidden' : '';
+  if (templateCalendario !== 'mensile') tornaAnno = false;
+  let bta = document.getElementById('torna-anno');
+  if (tornaAnno && vistaHome === 'giorni') {
+    if (!bta) {
+      bta = document.createElement('button');
+      bta.type = 'button';
+      bta.id = 'torna-anno';
+      bta.className = 'torna-anno';
+      bta.textContent = '‹ Anno';
+      bta.onclick = () => { tornaAnno = false; templateCalendario = 'anno'; tutto(); };
+      document.getElementById('griglia').before(bta);
+    }
+  } else if (bta) bta.remove();
+  g.className = vistaHome === 'giorni' ? 'griglia' : 'q-scelte';
+  if (vistaHome === 'giorni') {
+    if (templateCalendario === 'per-settimane') return riempiGrigliaSettimane(g);
+    if (templateCalendario === 'rotella') return riempiRotella(g);
+    if (templateCalendario === 'agenda') return riempiAgenda(g);
+    return riempiGriglia(g, meseVisto, scelto, scegli, false);
+  }
+  if (vistaHome === 'mesi') {
+    g.innerHTML = Array.from({ length: 12 }, (_, i) => `<button data-m="${i}" class="${i === m ? 'attivo' : ''}">${maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'short' }).format(new Date(a, i, 1)))}</button>`).join('');
+    g.querySelectorAll('button').forEach(b => { b.onclick = () => { meseVisto = new Date(a, +b.dataset.m, 1); vistaHome = 'giorni'; disegnaCalendario(); }; });
+  } else {
+    // Anche gli anni passati: i lavori vecchi restano salvati
+    const primo = OGGI.getFullYear() - 2;
+    g.innerHTML = Array.from({ length: 6 }, (_, i) => `<button data-a="${primo + i}" class="${primo + i === a ? 'attivo' : ''}">${primo + i}</button>`).join('');
+    g.querySelectorAll('button').forEach(b => { b.onclick = () => { meseVisto = new Date(+b.dataset.a, m, 1); vistaHome = 'mesi'; disegnaCalendario(); }; });
+  }
+}
+
+function giornoRossoDi(nome) {
+  const d = daIso(conto(nome).daPagare[0].data); d.setDate(d.getDate() + soglie.rosso + 1);
+  return iso(d);
+}
+// Giorno in cui un cliente diventa "rosso" (stessa regola dell'avviso): mappa giorno → nomi clienti
+function pagamentiRossiPerGiorno() {
+  const m = {};
+  if (NOTIFICHE.find(n => n.id === 'ritardi')?.attiva === false) return m;
+  for (const c of clientiConosciuti()) {
+    const k = conto(c.nome);
+    if (!(k.dovuto > 0) || !k.daPagare.length) continue;
+    const g = giornoRossoDi(c.nome);
+    (m[g] || (m[g] = [])).push(c.nome);
+  }
+  return m;
+}
+// Pallini di un giorno: pagamenti rossi, poi lavori (colore cliente o blu), note (arancione), fatti (grigi). Max 12, poi +N.
+function puntiGiorno(lista, nRossi) {
+  const tutti = [...Array(nRossi).fill('<i class="pag"></i>'), ...lista.map(l => {
+    const c = !l.fatto && !l.memo ? prendiExtra(l.nome).colore : '';
+    const classe = l.fatto ? 'fatto' : l.memo ? 'nota' : 'lav';
+    return `<i class="${classe}"${c ? ` style="background:${c}"` : ''}></i>`;
+  })];
+  return tutti.length > 12 ? tutti.slice(0, 11).join('') + `<em class="piu-n">+${tutti.length - 11}</em>` : tutti.join('');
+}
+// Disegna i giorni di un mese con i pallini dei lavori (usata dal calendario e dal foglio)
+function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
+  g.innerHTML = '';
+  for (const n of ['L', 'M', 'M', 'G', 'V', 'S', 'D']) {
+    const d = document.createElement('div'); d.className = 'nome-g'; d.textContent = n; g.appendChild(d);
+  }
+  const a = meseVisto.getFullYear(), m = meseVisto.getMonth();
+  const vuoti = (new Date(a, m, 1).getDay() + 6) % 7;
+  for (let i = 0; i < vuoti; i++) g.appendChild(document.createElement('div'));
+  const quanti = new Date(a, m + 1, 0).getDate();
+  const mappa = mappaGiorni();
+  const rossi = pagamentiRossiPerGiorno();
+  for (let n = 1; n <= quanti; n++) {
+    const s = iso(new Date(a, m, n));
+    const b = document.createElement('button');
+    b.className = 'g' + (s < tra(0) ? ' passato' : '') + (s === tra(0) ? ' oggi' : '') + ((Array.isArray(scelto) ? scelto.includes(s) : s === scelto) ? ' scelto' : '');
+    const delGiorno = ((mappa[s] || { lavori: [] }).lavori).map(v => v.l);
+    const pioggia = livelloPioggia(s);
+    if (pioggia) b.classList.add(pioggia === 2 ? 'pioggia-forte' : 'pioggia');
+    b.setAttribute('aria-label', `${n}, ${delGiorno.length === 1 ? "1 lavoro" : delGiorno.length + " lavori"}${pioggia ? ', ' + testoPioggia(s) : ''}`);
+    const punti = puntiGiorno(delGiorno, (rossi[s] || []).length);
+    b.innerHTML = `<span>${n}${pioggia ? GOCCIA : ''}</span><span class="pallini">${punti}</span>`;
+    if (soloFuturi && s < tra(0)) b.disabled = true;
+    b.onclick = () => alTocco(s);
+    g.appendChild(b);
+  }
+}
+
+function riempiGrigliaSettimane(g) {
+  const a = meseVisto.getFullYear(), m = meseVisto.getMonth();
+  const quanti = new Date(a, m + 1, 0).getDate();
+  const vuoti = (new Date(a, m, 1).getDay() + 6) % 7;
+  const mp = mappaGiorni();
+  g.className = 'griglia-sett';
+  g.innerHTML = '';
+  const days = Array(vuoti).fill(null).concat(Array.from({ length: quanti }, (_, i) => i + 1));
+  while (days.length % 7) days.push(null);
+  for (let w = 0; w < days.length; w += 7) {
+    const riga = document.createElement('div');
+    riga.className = 'sett-riga';
+    for (let d = 0; d < 7; d++) {
+      const n = days[w + d];
+      const col = document.createElement('div');
+      if (!n) { col.className = 'sett-g vuoto'; riga.appendChild(col); continue; }
+      const s = iso(new Date(a, m, n));
+      const lavs = (mp[s]?.lavori || []);
+      col.className = 'sett-g' + (s === tra(0) ? ' oggi' : '') + (s === scelto ? ' scelto' : '');
+      col.innerHTML = `<span>${n}</span>${lavs.slice(0, 3).map(v => {
+        const c = prendiExtra(v.l.nome).colore;
+        const std = v.l.memo ? '#d97706' : '#3b82f6';
+        const bg = `${c || std}40`;
+        const fg = c || std;
+        return `<div class="sett-blocco" style="background:${bg};color:${fg}">${sicuro(v.l.nome.split(' ')[0])}</div>`;
+      }).join('')}`;
+      col.onclick = () => apriGiornoPanel(s);
+      riga.appendChild(col);
+    }
+    g.appendChild(riga);
+  }
+}
+
+let agendaMeseIntero = false;   // false = una settimana alla volta, true = tutto il mese
+function riempiAgenda(g) {
+  const sel = Array.isArray(scelto) ? scelto[0] : scelto;
+  const mp = mappaGiorni();
+  let giorni;
+  if (agendaMeseIntero) {
+    const a = meseVisto.getFullYear(), m = meseVisto.getMonth();
+    giorni = Array.from({ length: new Date(a, m + 1, 0).getDate() }, (_, i) => iso(new Date(a, m, i + 1)));
+  } else {
+    const lun = daIso(sel || tra(0));
+    lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7));
+    giorni = Array.from({ length: 7 }, (_, i) => { const x = new Date(lun); x.setDate(lun.getDate() + i); return iso(x); });
+  }
+  g.className = 'agenda-lista';
+  g.innerHTML = giorni.map(s => {
+    const lavs = (mp[s]?.lavori || []);
+    const dt = daIso(s);
+    const gg = NOMI_GIORNI[(dt.getDay() + 6) % 7].slice(0, 3);
+    const lavoriHtml = lavs.length > 0
+      ? lavs.map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="agenda-lavoro" style="border-color:${c}">${sicuro(v.l.nome)}${v.l.cosa ? ' · ' + sicuro(v.l.cosa) : ''}</div>`; }).join('')
+      : '<div class="agenda-vuoto">Nessun lavoro</div>';
+    return `<div class="agenda-riga${s === tra(0) ? ' oggi' : ''}${s === sel ? ' scelto' : ''}" data-s="${s}"><div class="agenda-data"><small>${gg}</small><b>${dt.getDate()}</b></div><div class="agenda-lavori">${lavoriHtml}</div></div>`;
+  }).join('') + `<button type="button" class="agenda-espandi" id="agenda-espandi">${agendaMeseIntero ? 'Torna alla settimana' : 'Mostra il mese intero'}</button>`;
+  g.querySelectorAll('.agenda-riga').forEach(r => { r.onclick = () => apriGiornoPanel(r.dataset.s); });
+  g.querySelector('#agenda-espandi').onclick = () => { agendaMeseIntero = !agendaMeseIntero; disegnaCalendario(); };
+}
+
+function riempiRotella(g) {
+  const a = meseVisto.getFullYear();
+  const giorniAnno = [];
+  for (let d = new Date(a, 0, 1); d.getFullYear() === a; d.setDate(d.getDate() + 1)) giorniAnno.push(iso(d));
+  const mp = mappaGiorni();
+  const rossi = pagamentiRossiPerGiorno();
+  g.className = 'rotella-cal';
+  g.innerHTML = '<div class="rot-striscia" id="rot-striscia"></div><div class="rot-agenda" id="rot-agenda"></div>';
+  const strip = g.querySelector('#rot-striscia');
+  const agDiv = g.querySelector('#rot-agenda');
+
+  // Larghezza di ogni giorno + spazio per centrare il primo e l'ultimo
+  const GW = 50; // px per slot giorno
+  const pad = () => Math.round(strip.clientWidth / 2 - GW / 2);
+
+  // Costruisce i giorni
+  for (let k = 0; k < giorniAnno.length; k++) {
+    const s = giorniAnno[k];
+    const n = daIso(s).getDate();
+    const dt = daIso(s);
+    const gg = NOMI_GIORNI[(dt.getDay() + 6) % 7].slice(0, 3);
+    const lavs = (mp[s]?.lavori || []);
+    if (k === 0) { // padding iniziale
+      const sp = document.createElement('div');
+      sp.style.cssText = `flex-shrink:0;width:${pad()}px`;
+      strip.appendChild(sp);
+    }
+    const btn = document.createElement('button');
+    btn.className = 'rot-g' + (s === tra(0) ? ' oggi' : '') + (s === scelto ? ' scelto' : '');
+    btn.dataset.s = s;
+    btn.style.width = GW + 'px';
+    const pioggia = livelloPioggia(s);
+    btn.innerHTML = `<span class="rot-gg">${gg}</span><span class="rot-num">${n}${pioggia ? GOCCIA : ''}</span><span class="rot-pallini">${puntiGiorno(lavs.map(v => v.l), (rossi[s] || []).length)}</span>`;
+    btn.onclick = () => { scelto = btn.dataset.s; _rotScrolla(scelto, true); _rotAggiorna(); };
+    strip.appendChild(btn);
+    if (k === giorniAnno.length - 1) { // padding finale
+      const sp = document.createElement('div');
+      sp.style.cssText = `flex-shrink:0;width:${pad()}px`;
+      strip.appendChild(sp);
+    }
+  }
+
+  function _rotScala() {
+    const center = strip.scrollLeft + strip.clientWidth / 2;
+    strip.querySelectorAll('.rot-g').forEach(el => {
+      const dist = Math.abs(el.offsetLeft + el.offsetWidth / 2 - center);
+      const t = Math.min(dist / (strip.clientWidth * 0.45), 1);
+      el.style.transform = `scale(${1.18 - t * 0.5})`;
+      el.style.opacity = 1 - t * 0.55;
+    });
+  }
+
+  function _rotAggiorna() {
+    strip.querySelectorAll('.rot-g').forEach(b => b.classList.toggle('scelto', b.dataset.s === scelto));
+    const lavs = (mp[scelto]?.lavori || []);
+    const dt = daIso(scelto);
+    const titolo = `${NOMI_GIORNI[(dt.getDay() + 6) % 7]} ${dt.getDate()} ${maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(dt))}`;
+    agDiv.innerHTML = `<div style="font-size:13px;color:var(--testo-2);padding:0 2px 4px">${titolo}</div>` +
+      (lavs.length > 0
+        ? lavs.map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="rot-av" onclick="apriGiornoPanel('${scelto}')"><div class="rot-av-testo" style="border-color:${c}"><b>${sicuro(v.l.nome)}</b>${v.l.cosa ? `<small>${sicuro(v.l.cosa)}</small>` : ''}</div></div>`; }).join('')
+        : '<div class="rot-vuoto">Nessun lavoro</div>');
+    _rotScala();
+  }
+
+  function _rotScrolla(s, smooth) {
+    const el = strip.querySelector(`[data-s="${s}"]`);
+    if (!el) return;
+    const offset = el.offsetLeft - strip.clientWidth / 2 + el.offsetWidth / 2;
+    strip.scrollTo({ left: Math.max(0, offset), behavior: smooth ? 'smooth' : 'instant' });
+  }
+
+  let _scrollTimer;
+  strip.addEventListener('scroll', () => {
+    _rotScala();
+    clearTimeout(_scrollTimer);
+    _scrollTimer = setTimeout(() => {
+      const center = strip.scrollLeft + strip.clientWidth / 2;
+      let best = null, bestD = Infinity;
+      strip.querySelectorAll('.rot-g').forEach(el => {
+        const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - center);
+        if (d < bestD) { bestD = d; best = el; }
+      });
+      if (best && best.dataset.s !== scelto) { scelto = best.dataset.s; _rotAggiorna(); }
+    }, 120);
+  }, { passive: true });
+
+  // Primo render: scroll al giorno selezionato senza animazione
+  requestAnimationFrame(() => {
+    // Ricalcola i padding ora che il layout è stabile
+    const p = pad();
+    const pads = strip.querySelectorAll('div[style*="width"]');
+    pads.forEach(el => { el.style.width = p + 'px'; });
+    const centra = () => { scelto = tra(0); _rotScrolla(scelto, false); _rotScala(); _rotAggiorna(); };
+    centra();
+    setTimeout(centra, 120);
+    setTimeout(centra, 400);
+  });
+  let _rotLarghezza = 0;
+  new ResizeObserver(() => { const w = strip.clientWidth; if (w && !_rotLarghezza) { scelto = tra(0); _rotScrolla(scelto, false); _rotScala(); _rotAggiorna(); } _rotLarghezza = w; }).observe(strip);
+}
+
+function riempiAnno(g) {
+  const a = meseVisto.getFullYear();
+  const mp = mappaGiorni();
+  g.className = 'anno-griglia';
+  g.innerHTML = '';
+  for (let mm = 0; mm < 12; mm++) {
+    const nt = maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(new Date(a, mm, 1)));
+    const qm = new Date(a, mm + 1, 0).getDate();
+    const vm = (new Date(a, mm, 1).getDay() + 6) % 7;
+    const mDiv = document.createElement('div');
+    mDiv.className = 'anno-mese' + (mm === meseVisto.getMonth() ? ' attivo' : '');
+    let gh = `<div class="anno-mese-nome">${nt.slice(0, 3)}</div><div class="anno-mese-g">`;
+    for (let i = 0; i < vm; i++) gh += '<div class="anno-cella"></div>';
+    for (let n = 1; n <= qm; n++) {
+      const s = iso(new Date(a, mm, n));
+      const cnt = (mp[s]?.lavori || []).length;
+      const op = cnt === 0 ? 0.07 : Math.min(0.2 + cnt * 0.25, 1);
+      gh += `<div class="anno-cella" style="background:var(--foglia);opacity:${op}"></div>`;
+    }
+    mDiv.innerHTML = gh + '</div>';
+    mDiv.onclick = () => { meseVisto = new Date(a, mm, 1); templateCalendario = 'mensile'; tornaAnno = true; tutto(); };
+    g.appendChild(mDiv);
+  }
+}
+
+// ======== HOME: riquadro Prossimo giorno ========
+function cartaLavoro(l, parte = 1, di = 1) {
+  const c = prendiExtra(l.nome).colore;
+  const giorni = di > 1 ? `<span class="etichetta piu-giorni">giorno ${parte} di ${di}</span>` : '';
+  const mapsBtn = l.dove ? `<a class="ca-maps" href="https://maps.google.com/?q=${encodeURIComponent(indirizzoCompleto(l.dove))}" target="_blank" rel="noopener" aria-label="Apri in Maps"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z M12 12.2a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2z" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>` : '';
+  return `<article class="lavoro${c ? ' colorato' : ''}${l.memo ? ' memo' : ''}" data-id="${l.id}"${c ? ` style="--c:${c}"` : ''}>
+    <button class="testo" aria-label="Apri il lavoro di ${sicuro(l.nome)}">
+      <span class="nome">${sicuro(l.nome)}${l.memo ? '<span class="etichetta">Promemoria</span>' : l.tipo && l.tipo !== TIPI[0] ? `<span class="etichetta">${l.tipo}</span>` : ''}${giorni}</span>
+      ${l.dove ? `<span class="dove"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z M12 12.2a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>${sicuro(l.dove)}</span>` : ''}
+      <span class="cosa">${l.ora ? `<b class="ora-etichetta">${nomeOra(l.ora)}</b> ` : ''}${sicuro(l.cosa || 'Lavoro')}${l.prezzo ? ` · <span class="prezzo">${euro(l.prezzo)}</span>` : ''}</span>
+    </button>
+    <div class="card-azioni">
+      <button class="ca-fatto spunta" aria-label="Segna come fatto">✓</button>
+      ${mapsBtn}
+    </div>
+  </article>`;
+}
+
+// Calendario: in cima un giorno alla volta (di partenza il prossimo con lavori); si scorre a destra e sinistra
+let agendaGiornoScelto = null, agendaGiornoVisto = null;
+function disegnaAgenda() {
+  const mappa = mappaGiorni();
+  const oggi = tra(0);
+  const prossimo = Object.keys(mappa).sort().find(x => x >= oggi && mappa[x].lavori.some(v => !v.l.fatto && !v.l.memo)) || oggi;
+  const s = agendaGiornoScelto || prossimo;
+  agendaGiornoVisto = s;
+  const att = ((mappa[s] || { lavori: [] }).lavori).filter(v => !v.l.fatto && !v.l.memo).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora));
+  const avvisiG = calcolaAvvisi().filter(a => a.giorno === s);
+  const avvisiHtml = avvisiG.map((a, i) => `<button type="button" class="av-voce alto" data-av="${i}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><em>${a.azione} ›</em></button>`).join('');
+  document.getElementById('agenda').innerHTML = `<article class="pan-card">
+      <div class="pan-titolo">${sicuro(nomeGiorno(s))}</div>
+      ${avvisiHtml}
+      ${att.length ? `<div class="lista">${att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : (avvisiG.length ? '' : '<p class="pan-vuoto">Nessun lavoro in questo giorno.</p>')}
+    </article>`;
+  document.querySelectorAll('[data-av]').forEach(b => { b.onclick = () => avvisiG[+b.dataset.av].fai(); });
+  document.querySelectorAll('.lavoro .spunta').forEach(b => { b.onclick = () => segnaFatto(b.closest('.lavoro')); });
+  document.querySelectorAll('.lavoro .testo').forEach(b => { b.onclick = () => apriLavoro(+b.closest('.lavoro').dataset.id); });
+}
+function spostaAgendaGiorno(giorni) {
+  const d = daIso(agendaGiornoVisto);
+  d.setDate(d.getDate() + giorni);
+  agendaGiornoScelto = iso(d);
+  disegnaAgenda();
+}
+
+// ======== AZIONI SU UN LAVORO ========
+function segnaFatto(carta, prezzoChiesto) {
+  const l = lavori[carta.dataset.id];
+  if (l.fatto) return;                 // tocchi ripetuti: ignorati
+  if (l.prezzo == null && !prezzoChiesto) return chiediPrezzo(carta);   // senza prezzo non risulterebbe mai da pagare
+  l.fatto = true;
+  carta.classList.add('fatto');        // 1. bordo verde + spunta
+  vibra();
+  disegnaTestata(); disegnaCalendario();
+  const voce = carta.closest('.indietro-voce') || carta;
+  setTimeout(() => voce.classList.add('via'), 800);   // 2. la carta si chiude
+  setTimeout(() => {                                    // 3. sparisce dalla lista
+    disegnaAgenda(); disegnaAzioni();   // anche i numerini di Note e Indietro
+    avvisa(`${l.nome}: fatto`, { etichetta: 'Annulla', fai: () => { l.fatto = false; tutto(); } });
+  }, 1250);
+}
+
+// ---- Pannello giorno calendario ----
+let _gpGiorno = null;
+
+// ======== PANNELLO DI UN GIORNO ========
+function apriGiornoPanel(s) {
+  _gpGiorno = s;
+  scelto = s;
+  const d = daIso(s);
+  if (meseVisto.getFullYear() !== d.getFullYear() || meseVisto.getMonth() !== d.getMonth()) {
+    meseVisto = new Date(d.getFullYear(), d.getMonth(), 1);
+    disegnaCalendario();
+  }
+  $('gp-titolo').textContent = nomeGiorno(s);
+  _gpVistaMain();
+  $('giorno-panel').hidden = false;
+  document.body.classList.add('bloccato');
+}
+
+function chiudiGiornoPanel() {
+  $('giorno-panel').hidden = true;
+  document.body.classList.remove('bloccato');
+}
+
+function _gpVistaMain() {
+  const mp = mappaGiorni();
+  const entrie = mp[_gpGiorno]?.lavori || [];
+  let html = '';
+  if (entrie.length === 0) {
+    html = '<p class="gp-vuoto">Nessun lavoro questo giorno.</p>';
+  } else {
+    html = entrie.map(({l, parte, di}) => {
+      const c = prendiExtra(l.nome).colore;
+      const fatto = l.fatto;
+      return `<article class="gp-card${fatto ? ' gp-fatto' : ''}${c ? ' colorato' : ''}"${c ? ` style="--c:${c}"` : ''} data-id="${l.id}">
+        <button class="gp-card-btn">
+          <span class="gp-nome">${sicuro(l.nome)}${l.memo ? ' <span class="etichetta">Promemoria</span>' : ''}${di > 1 ? ` <span class="etichetta piu-giorni">giorno ${parte} di ${di}</span>` : ''}</span>
+          <span class="gp-cosa">${l.cosa ? sicuro(l.cosa) : ''}${l.prezzo ? ' · ' + euro(l.prezzo) : ''}</span>
+        </button>
+        ${fatto ? `<span class="gp-spunta-fatto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>` : ''}
+      </article>`;
+    }).join('');
+  }
+  $('gp-corpo').innerHTML = html;
+  $('gp-corpo').querySelectorAll('.gp-card').forEach(card => {
+    card.querySelector('.gp-card-btn').onclick = () => { chiudiGiornoPanel(); apriLavoro(+card.dataset.id); };
+  });
+  $('gp-azioni').innerHTML = `
+    <button onclick="gpNuovoLavoro()">+ Nuovo lavoro</button>
+    <button onclick="gpNuovaNota()">+ Nota</button>
+    <button class="gp-ripr" onclick="_gpVistaRiprogramma()">↺ Riprogramma</button>`;
+}
+
+function gpNuovoLavoro() { chiudiGiornoPanel(); apriFoglio(_gpGiorno); }
+function gpNuovaNota() {
+  // Dal giorno: la nota nasce già legata a quel giorno
+  const g = _gpGiorno;
+  chiudiGiornoPanel();
+  apriNuovaNota(g);
+}
+
+function _gpVistaRiprogramma() {
+  const s = _gpGiorno;
+  const mp = mappaGiorni();
+  const entrie = (mp[s]?.lavori || []).filter(e => !e.l.fatto);
+  let html = '';
+
+  if (entrie.length > 0) {
+    // Giorno con lavori: mostra i lavori da spostare altrove
+    html = entrie.map(({l}) =>
+      `<div class="gp-ripr-card">
+        <div class="gp-ripr-info">
+          <span class="gp-nome">${sicuro(l.nome)}</span>
+          <span class="gp-cosa">${sicuro(l.cosa || '')}</span>
+        </div>
+        <button class="gp-sposta-btn" data-id="${l.id}">Sposta →</button>
+      </div>`).join('');
+  } else {
+    // Giorno vuoto: mostra lavori da assegnare a questo giorno
+    const oggi = tra(0);
+    const senzaFuturo = lavori.filter(l => !l.fatto && !l.iniziale && l.data < oggi);
+    const giaProg  = lavori.filter(l => !l.fatto && !l.iniziale && l.data >= oggi && l.data !== s);
+    if (senzaFuturo.length) {
+      html += `<div class="gp-sezione">Da programmare</div>`;
+      html += senzaFuturo.map(l =>
+        `<div class="gp-ripr-card">
+          <div class="gp-ripr-info">
+            <span class="gp-nome">${sicuro(l.nome)}</span>
+            <span class="gp-cosa">${sicuro(l.cosa || '')}</span>
+          </div>
+          <button class="gp-sposta-btn" data-id="${l.id}" data-modo="qui">Metti qui</button>
+        </div>`).join('');
+    }
+    if (giaProg.length) {
+      html += `<div class="gp-sezione">Già programmati</div>`;
+      html += giaProg.map(l =>
+        `<div class="gp-ripr-card">
+          <div class="gp-ripr-info">
+            <span class="gp-nome">${sicuro(l.nome)}</span>
+            <span class="gp-cosa">${nomeGiorno(l.data).toLowerCase()} · ${sicuro(l.cosa || '')}</span>
+          </div>
+          <button class="gp-sposta-btn" data-id="${l.id}" data-modo="qui">Sposta qui</button>
+        </div>`).join('');
+    }
+    if (!html) html = '<p class="gp-vuoto">Nessun lavoro da riprogrammare.</p>';
+  }
+
+  $('gp-corpo').innerHTML = html;
+  $('gp-corpo').querySelectorAll('.gp-sposta-btn').forEach(btn => {
+    const l = lavori.find(x => x.id === +btn.dataset.id);
+    if (!l) return;
+    if (btn.dataset.modo === 'qui') {
+      btn.onclick = () => { spostaLavoro(l, s); chiudiGiornoPanel(); };
+    } else {
+      // Sposta altrove: apri calendario
+      btn.onclick = () => { chiudiGiornoPanel(); apriCalSposta(l.id); };
+    }
+  });
+  $('gp-azioni').innerHTML = `<button class="gp-torna" onclick="_gpVistaMain()">← Indietro</button>`;
+}
+
+function scegli(s) {
+  apriGiornoPanel(s);
+}
+
+function tutto() { if (typeof disegnaAvvisiHome === 'function') disegnaAvvisiHome(); disegnaTestata(); disegnaCalendario(); disegnaAgenda(); if (typeof disegnaClienti === 'function') disegnaClienti(); dbSalva(); }
+
+let timer;
+function avvisa(testo, azione, azione2) {
+  const a = document.getElementById('avviso');
+  const b = document.getElementById('avviso-azione'), b2 = document.getElementById('avviso-azione2');
+  document.getElementById('avviso-testo').textContent = testo;
+  b.hidden = !azione;
+  if (azione) { b.textContent = azione.etichetta; b.onclick = () => { azione.fai(); a.hidden = true; }; }
+  b2.hidden = !azione2;   // secondo tasto, es. "Costi" dopo "Fatto"
+  if (azione2) { b2.textContent = azione2.etichetta; b2.onclick = () => { a.hidden = true; azione2.fai(); }; }
+  // Con "Annulla": 3 secondi, e la linea in basso mostra il tempo che resta
+  const t = document.getElementById('avviso-tempo'), conTasti = azione || azione2;
+  t.hidden = !conTasti;
+  t.classList.remove('corre'); void t.offsetWidth; if (conTasti) t.classList.add('corre');
+  a.hidden = false;
+  clearTimeout(timer); timer = setTimeout(() => (a.hidden = true), conTasti ? 5000 : 2500);
+}
+
+// ---- Foglio "Nuovo cliente" ----
+const $ = id => document.getElementById(id);
+let clienteScelto = null;   // cliente già esistente scelto dall'elenco
+let quando = tra(0);
+let quandoFisso = false;
+let dateScelte = [];       // lavoro di più giorni: le date scelte
+let rangeStart = null;     // selezione a intervallo: null = aspetta "da", stringa ISO = aspetta "a"
+let salvando = false;
+// Tipi di cliente: in futuro modificabili dalle Impostazioni
+// Tipi di cliente: il primo è quello già scelto. Si cambiano dalle Impostazioni.
+const TIPI = ['Privato', 'Condominio', 'Fabbrica'];
+let tipo = TIPI[0];
+// Tipo di cliente capito dal nome: "Condominio Girasoli" → Condominio, "Ditta Rossi srl" → Fabbrica
+function tipoDaNome(nome) {
+  const n = ' ' + normalizza(nome || '') + ' ';
+  if (/\bcondomin/.test(n) && TIPI.includes('Condominio')) return 'Condominio';
+  if (/\b(fabbric|aziend|ditta|srl|s\.r\.l|spa|s\.p\.a|capannon|stabiliment|industri|magazzin)/.test(n) && TIPI.includes('Fabbrica')) return 'Fabbrica';
+  return null;
+}
+
+function disegnaTipo() {
+  $('f-tipo').innerHTML = TIPI.map(t => `<button class="chip${t === tipo ? ' attivo' : ''}" role="radio" aria-checked="${t === tipo}" data-t="${t}">${t}</button>`).join('');
+  $('f-tipo').querySelectorAll('.chip').forEach(b => { b.onclick = () => {
+    tipo = b.dataset.t;
+    if (modoFoglio === 'nuovo') { semestrale = false; mesiSemestrale = []; semCfgAperto = false; disegnaSemestrale(); }
+    disegnaTipo();
+  }; });
+  $('campo-semestrale').hidden = tipo !== 'Condominio' || !!clienteScelto;
+}
+
+// Lo stesso foglio serve per "Nuovo cliente" e per "Modifica cliente"
+let modoFoglio = 'nuovo';       // 'nuovo' oppure 'modifica'
+let nomeInModifica = null;
+let colore = '', ripeti = 'no';

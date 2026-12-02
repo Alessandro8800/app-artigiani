@@ -5,6 +5,29 @@ Non cambia nulla nell'app: serve a leggere il codice più in fretta.
 I numeri di riga sono quelli di oggi e cambiano quando si modifica il file.
 Aggiornare questa mappa quando si spostano blocchi grandi.
 
+## Novità: il codice è diviso in file
+
+Il codice non sta più tutto in `index.html`. Ora è così:
+
+| File | Cosa contiene |
+|---|---|
+| `index.html` | La struttura della pagina (le schermate, i bottoni) e il richiamo dei file qui sotto |
+| `public/css/stili.css` | Tutti gli stili: colori, forme, dimensioni |
+| `public/js/01-base-conti-e-clienti.js` | Funzioni di base: date, conti, clienti, avvisi di servizio |
+| `public/js/02-calendario-e-home.js` | Calendario (tutte le viste), avvisi, riquadro "Prossimo giorno", pannello di un giorno |
+| `public/js/03-foglio-lavoro-e-inbox.js` | Foglio per aggiungere o modificare un lavoro, durate, giorni, inbox |
+| `public/js/04-nuove-spese-note-pagamenti.js` | Nuova spesa, nuova nota, nuovo pagamento, storico |
+| `public/js/05-salvataggio-e-note-rapide.js` | Salvataggio dei dati sul telefono (Dexie), note rapide |
+| `public/js/06-assistente-ai.js` | Assistente che capisce frasi e voce |
+| `public/js/07-clienti.js` | Elenco clienti, rubrica, solleciti, scheda cliente |
+| `public/js/08-lavori-e-conti.js` | Dettaglio lavoro, lavori ricorrenti, conti, spese |
+| `public/js/09-zona-inizio-cronometro.js` | Meteo, zona di lavoro, schermata iniziale, note, cronometro |
+| `public/js/10-schermo-profilo-impostazioni.js` | Liste personalizzabili, miniature calendari, schermo, profilo, impostazioni |
+| `public/js/11-gesti-animazioni-preventivi.js` | Gesti con il dito, animazioni, preventivi |
+
+I file JavaScript si caricano nell'ordine della lista: l'ordine conta, non cambiarlo senza provare l'app.
+Qui sotto la vecchia mappa con i numeri di riga: per ora vale come guida dentro ogni file, ma i numeri sono quelli di prima della divisione.
+
 ## Il file in breve
 
 - **Righe 1–18:** primo blocco di script (cose che girano prima di tutto il resto).

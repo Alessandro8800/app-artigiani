@@ -1,0 +1,480 @@
+// Parte 09 di 11: zona inizio cronometro
+// Qui dentro: Meteo nel calendario, zona di lavoro, schermata iniziale, note, cronometro e avvisi in home.
+
+// ======== Meteo: pioggia prevista nel calendario ========
+// Da MET Norway (istituto meteorologico norvegese, pubblico): gratis anche per uso commerciale,
+// licenza CC BY 4.0, basta citarlo. Previsioni fino a 9 giorni. Per l'Italia dà i millimetri di pioggia
+// (la probabilità in % c'è solo per i paesi nordici), quindi: da 0,5 mm "possibile", da 4 mm "pioggia".
+// LA TUA ZONA (Impostazioni → La tua zona): paese/città dove lavori di solito. Serve a:
+// meteo, suggerimenti delle vie (cerca prima qui intorno) e "Apri in Maps" per le vie senza paese.
+let zonaMeteo = { nome: 'Monza', lat: 45.5845, lon: 9.2744 };   // finché non la scegli: una zona della Brianza
+let zonaScelta = false;                                          // true quando l'utente l'ha impostata
+let zonaConferma = null;  // per mostrare "✓ Zona impostata" subito dopo la scelta
+// ======== ZONA DI LAVORO ========
+function impostaZona(z) {
+  zonaMeteo = { nome: z.nome, lat: +z.lat, lon: +z.lon, dettaglio: z.dettaglio || '' };
+  zonaScelta = true;
+  zonaConferma = { ...zonaMeteo, quando: Date.now() };
+  _doveCache.clear();               // i suggerimenti delle vie ora cercano nella nuova zona
+  dbSalva(); caricaMeteo();
+  avvisa(`La tua zona: ${z.nome}`);
+}
+// Cerca un paese/città in Italia (OpenStreetMap, gratis, senza chiave)
+async function cercaZona(testo) {
+  const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(testo)}&countrycodes=it&limit=6&addressdetails=1&featureType=settlement`;
+  const r = await fetch(url, { headers: { 'Accept-Language': 'it' } });
+  if (!r.ok) throw new Error(r.status);
+  return (await r.json()).map(x => {
+    const a = x.address || {};
+    const paese = a.city || a.town || a.village || a.municipality || a.hamlet || x.name;
+    const prov = a.county || a.state || '';
+    return { nome: paese, dettaglio: [prov, a.state && a.state !== prov ? a.state : ''].filter(Boolean).join(', '), lat: x.lat, lon: x.lon };
+  }).filter((z, i, tutti) => z.nome && tutti.findIndex(y => y.nome === z.nome && y.dettaglio === z.dettaglio) === i);
+}
+// Dal GPS al nome del paese
+async function zonaDaPosizione(lat, lon) {
+  const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=12&addressdetails=1`;
+  const r = await fetch(url, { headers: { 'Accept-Language': 'it' } });
+  const a = (await r.json()).address || {};
+  return { nome: a.city || a.town || a.village || a.municipality || 'La tua zona', dettaglio: [a.county, a.state].filter(Boolean).join(', '), lat, lon };
+}
+// Ricerca mentre scrivi ("conegl" → Conegliano, Treviso): Photon (OpenStreetMap, gratis) capisce le parole a metà
+const _zonaCache = new Map();
+async function cercaZonaRapida(testo) {
+  const q = normalizza(testo);
+  if (_zonaCache.has(q)) return _zonaCache.get(q);
+  const PAESI = ['city', 'town', 'village', 'municipality', 'suburb', 'hamlet'];
+  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(testo)}&limit=10&osm_tag=place&bbox=6.6,35.4,18.6,47.1`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status);
+  const trovati = (await r.json()).features
+    .filter(f => f.properties.countrycode === 'IT' && PAESI.includes(f.properties.osm_value))
+    .map(f => ({ nome: f.properties.name, dettaglio: [f.properties.county, f.properties.state].filter(Boolean).join(', '), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }))
+    .filter((z, i, tutti) => tutti.findIndex(y => y.nome === z.nome && y.dettaglio === z.dettaglio) === i)
+    .slice(0, 5);
+  _zonaCache.set(q, trovati);
+  return trovati;
+}
+// "via Roma 12" senza paese → "via Roma 12, Conegliano" (per Maps). Se il paese c'è già, non tocco niente.
+function indirizzoCompleto(dove) {
+  const d = (dove || '').trim();
+  if (!d || !zonaScelta) return d;
+  if (normalizza(d).includes(normalizza(zonaMeteo.nome))) return d;
+  const soloVia = /^(via|viale|v\.le|piazza|p\.zza|piazzale|corso|c\.so|vicolo|largo|strada|str\.|localita|località|loc\.|contrada|borgo)\s.+?\d+\s*(?:[\/\-]?\s*[a-z]{1,3}|bis|ter)?$/i.test(d) || !/\d/.test(d) && d.split(/\s+/).length <= 4;
+  return soloVia ? `${d}, ${zonaMeteo.nome}` : d;
+}
+let meteo = {}, meteoStato = 'non caricato';
+let meteoAcceso = true;   // si spegne dalle Impostazioni: niente azzurro, gocce né millimetri
+const PIOGGIA_POSSIBILE = 0.5, PIOGGIA_SICURA = 4;
+const livelloPioggia = s => { if (!meteoAcceso) return 0; const mm = meteo[s]; return mm == null ? 0 : mm >= PIOGGIA_SICURA ? 2 : mm >= PIOGGIA_POSSIBILE ? 1 : 0; };
+const testoPioggia = s => { if (!meteoAcceso) return ''; const mm = meteo[s]; if (mm == null || mm < PIOGGIA_POSSIBILE) return ''; return `${livelloPioggia(s) === 2 ? 'Pioggia' : 'Possibile pioggia'} · ${String(Math.round(mm * 10) / 10).replace('.', ',')} mm`; };
+const GOCCIA = '<svg class="goccia" width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0C5 0 0 5.6 0 8a5 5 0 0010 0C10 5.6 5 0 5 0z" fill="currentColor"/></svg>';
+async function caricaMeteo() {
+  meteoStato = 'in caricamento';
+  try {
+    // Coordinate con al massimo 4 decimali, come chiede MET Norway
+    const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${zonaMeteo.lat.toFixed(4)}&lon=${zonaMeteo.lon.toFixed(4)}`;
+    const risposta = await fetch(url, { headers: { 'User-Agent': 'AppArtigiani/0.4 github.com/app-artigiani' } });
+    if (!risposta.ok) throw new Error(risposta.status);
+    const dati = await risposta.json();
+    // Pioggia nelle ore di lavoro (7-19): dalle previsioni ora per ora quando ci sono, se no a blocchi di 6 ore
+    const perGiorno = {}, orari = new Set();
+    for (const t of dati.properties.timeseries) {
+      const d = new Date(t.time), giorno = iso(d), h = d.getHours();
+      const uno = t.data.next_1_hours, sei = t.data.next_6_hours;
+      if (uno) { orari.add(giorno); if (h >= 7 && h < 19) perGiorno[giorno] = (perGiorno[giorno] || 0) + (uno.details.precipitation_amount || 0); }
+      else if (sei && !orari.has(giorno) && h >= 4 && h < 16) perGiorno[giorno] = (perGiorno[giorno] || 0) + (sei.details.precipitation_amount || 0);
+      else if (!(giorno in perGiorno)) perGiorno[giorno] = perGiorno[giorno] || 0;
+    }
+    meteo = perGiorno; meteoStato = 'ok';
+  } catch (e) { meteoStato = 'non disponibile'; }
+  tutto();
+  if (!$('vista-impostazioni').hidden) disegnaImpostazioni();
+}
+
+// ======== Per iniziare: debiti di prima e clienti dalla rubrica ========
+// Senza questo il primo giorno l'app è vuota: oggi gli devono già circa 8.000 €.
+const DA_QUANDO = { poco: ['Da poco', 15], mesi: ['1-3 mesi', 60], tanto: ['Più di 3 mesi', 120] };
+let debitiBozza = [];
+// ======== INIZIO (prima configurazione) ========
+function apriInizio() {
+  debitiBozza = [{ nome: '', importo: '', da: 'mesi' }];
+  disegnaInizio(); $('inizio').hidden = false; document.body.classList.add('bloccato');
+}
+function chiudiInizio() { $('inizio').hidden = true; if ($('scheda').hidden) document.body.classList.remove('bloccato'); tutto(); }
+function disegnaInizio() {
+  const rubrica = 'contacts' in navigator && 'select' in navigator.contacts;
+  $('in-corpo').innerHTML = `
+    <div class="in-passo"><h3>1. Chi ti deve già soldi?</h3><p class="imp-testo">Scrivi solo il nome e quanto. Il ritardo parte da "da quanto".</p></div>
+    ${debitiBozza.map((d, i) => `<div class="in-debito">
+      <div class="in-riga"><input data-i="${i}" data-k="nome" value="${sicuro(d.nome)}" placeholder="Nome, es. Mario Rossi" autocapitalize="words" aria-label="Nome">
+        <span class="con-euro"><input data-i="${i}" data-k="importo" value="${sicuro(d.importo)}" inputmode="decimal" placeholder="0" aria-label="Quanto ti deve"></span></div>
+      <div class="segmenti">${Object.entries(DA_QUANDO).map(([k, [n]]) => `<button type="button" data-i="${i}" data-da="${k}" class="${d.da === k ? 'attivo' : ''}">${n}</button>`).join('')}</div>
+    </div>`).join('')}
+    <button type="button" class="secondario" id="in-altro">+ Un altro</button>
+    <div class="in-passo"><h3>2. I tuoi clienti</h3><p class="imp-testo">Scegli dalla rubrica del telefono: nome e numero si scrivono da soli. L'indirizzo lo aggiungi quando serve.</p></div>
+    <button type="button" class="secondario" id="in-rubrica">Prendi dalla rubrica</button>
+    ${rubrica ? '' : '<small class="nota-campo">Qui nella prova la rubrica non c\'è: sul telefono Android si apre quella vera.</small>'}`;
+  $('in-corpo').querySelectorAll('.in-riga input').forEach(inp => { inp.oninput = () => { debitiBozza[+inp.dataset.i][inp.dataset.k] = inp.value; }; });
+  $('in-corpo').querySelectorAll('[data-da]').forEach(b => { b.onclick = () => { debitiBozza[+b.dataset.i].da = b.dataset.da; disegnaInizio(); }; });
+  $('in-altro').onclick = () => { debitiBozza.push({ nome: '', importo: '', da: 'mesi' }); disegnaInizio(); const n = $('in-corpo').querySelectorAll('[data-k=nome]'); n[n.length - 1].focus(); };
+  $('in-rubrica').onclick = async () => {
+    if (!rubrica) return avvisa('Nella prova non c\'è la rubrica: sul telefono sì');
+    try {
+      const scelti = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+      let n = 0;
+      scelti.forEach(c => { const nome = (c.name && c.name[0] || '').trim(); if (!nome) return; const e = prendiExtra(nome); e.registrato = true; if (c.tel && c.tel[0]) e.tel = c.tel[0]; n++; });
+      avvisa(n === 1 ? '1 cliente aggiunto' : `${n} clienti aggiunti`);
+    } catch { avvisa('La rubrica non si è aperta'); }
+  };
+}
+$('in-chiudi').onclick = chiudiInizio;
+$('in-salva').onclick = () => {
+  let n = 0;
+  for (const d of debitiBozza) {
+    const nome = d.nome.trim(), importo = leggiImporto(d.importo);
+    if (!nome || !importo) continue;
+    const c = clientiConosciuti().find(x => normalizza(x.nome) === normalizza(nome));
+    lavori.push({ id: nuovoIdLavoro(), nome: c ? c.nome : maiuscoleParole(nome), cosa: "Da prima dell'app", prezzo: importo, data: tra(-DA_QUANDO[d.da][1]), fatto: true, iniziale: true, tipo: c ? c.tipo : TIPI[0], dove: c ? c.dove : '', durata: 0 });
+    n++;
+  }
+  chiudiInizio();
+  avvisa(n ? (n === 1 ? '1 debito segnato' : `${n} debiti segnati`) + ': li trovi in Clienti' : 'Nessun debito segnato');
+};
+
+// ======== Dati al sicuro: chiedo al telefono di non cancellarli, e ricordo la copia ========
+let datiProtetti = null;
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(v => { datiProtetti = v; }).catch(() => {});
+
+// ======== Nota veloce: si scrive o si detta in un tocco, si sistema dopo ========
+const daSistemare = [];
+let notaInCorso = null;
+// ======== NOTE ========
+function apriNota() { $('nv-testo').value = ''; disegnaNote(); $('nota-pop').hidden = false; }
+function disegnaNote() {
+  $('nv-elenco').innerHTML = daSistemare.length
+    ? daSistemare.map(n => `<div class="nota-riga"><button type="button" class="nota-testo" data-n="${n.id}"><span>${sicuro(n.testo)}</span><small>${nomeGiorno(n.data)} · tocca per farne un lavoro</small></button><button type="button" class="togli" data-t="${n.id}" aria-label="Togli la nota">✕</button></div>`).join('')
+    : '<p class="imp-testo">Nessuna nota salvata.</p>';
+  $('nv-elenco').querySelectorAll('.nota-testo').forEach(b => { b.onclick = () => { $('nota-pop').hidden = true; sistemaNota(daSistemare.find(n => n.id === +b.dataset.n)); }; });
+  $('nv-elenco').querySelectorAll('.nota-riga .togli').forEach(b => {
+    b.onclick = () => { const i = daSistemare.findIndex(n => n.id === +b.dataset.t), tolta = daSistemare.splice(i, 1)[0]; disegnaNote(); disegnaAzioni(); avvisa('Nota tolta', { etichetta: 'Annulla', fai: () => { daSistemare.splice(i, 0, tolta); disegnaNote(); disegnaAzioni(); } }); };
+  });
+}
+$('nv-annulla').onclick = () => { $('nota-pop').hidden = true; };
+$('nv-salva').onclick = () => {
+  const t = $('nv-testo').value.trim();
+  if (!t) return $('nv-testo').focus();
+  daSistemare.unshift({ id: Date.now(), testo: t, data: tra(0) });
+  $('nv-testo').value = ''; disegnaNote(); disegnaAzioni(); avvisa('Nota salvata');
+};
+
+// Riga di tasti al centro: Nuovo cliente (metà), Note e Rimasti indietro con il loro numero
+const ICONA_NOTA = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICONA_INDIETRO = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 7v5l3 2M3.5 12a8.5 8.5 0 102.5-6M3 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const numerino = n => n ? `<b class="numerino">${n}</b>` : '';
+function disegnaAzioni() {
+  const nNote = daSistemare.length, nInd = rimastiIndietro().length;
+  const nuovo = '<button type="button" class="nuovo a-nuovo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Nuovo cliente</button>';
+  const note = `<button type="button" class="a-piccolo a-note" aria-label="Note: ${nNote}">${ICONA_NOTA}<small>Note</small>${numerino(nNote)}</button>`;
+  // "Rimasti indietro" ora sta negli Avvisi (icona accanto alle note rapide): qui niente doppione
+  if ($('azioni-cli')) $('azioni-cli').innerHTML = nuovo + note;
+  document.querySelectorAll('.a-nuovo').forEach(b => { b.onclick = () => apriFoglio(); });
+  document.querySelectorAll('.a-note').forEach(b => { b.onclick = apriNota; });
+  document.querySelectorAll('.a-indietro').forEach(b => { b.onclick = apriIndietro; });
+}
+
+// Finestra "Rimasti indietro": Fatto oppure sposta a Oggi / Domani / Altro giorno
+function apriIndietro() { disegnaIndietro(); $('indietro-pop').hidden = false; }
+function disegnaIndietro() {
+  const el = rimastiIndietro();
+  $('ri-elenco').innerHTML = el.length ? el.map(l => `<div class="ri-voce">
+      <div class="ri-testa"><span><strong>${sicuro(l.nome)}</strong><small>${nomeGiorno(l.data)} · ${sicuro(l.cosa || 'Lavoro')}${l.prezzo != null ? ' · ' + euro(l.prezzo) : ''}</small></span><button type="button" class="chip attivo" data-fatto="${l.id}">Fatto</button></div>
+      <div class="sposta"><small>Sposta a</small><button type="button" class="chip" data-sp="${l.id}" data-a="${tra(0)}">Oggi</button><button type="button" class="chip" data-sp="${l.id}" data-a="${tra(1)}">Domani</button>
+        <button type="button" class="chip" data-cal="${l.id}">Altro giorno</button></div></div>`).join('')
+    : '<p class="imp-testo">Niente di rimasto indietro.</p>';
+  $('ri-elenco').querySelectorAll('[data-fatto]').forEach(b => {
+    b.onclick = () => {
+      b.disabled = true;
+      const carta = document.createElement('article'); carta.dataset.id = b.dataset.fatto;   // segnaFatto lavora su una "carta"
+      $('indietro-pop').hidden = !(lavori[+b.dataset.fatto].prezzo != null);   // se chiede il prezzo, lascio spazio alla sua finestra
+      segnaFatto(carta);
+      setTimeout(() => { disegnaIndietro(); disegnaAzioni(); }, 100);
+    };
+  });
+  $('ri-elenco').querySelectorAll('button[data-sp]').forEach(b => { b.onclick = () => { spostaLavoro(lavori[+b.dataset.sp], b.dataset.a); disegnaIndietro(); }; });
+  $('ri-elenco').querySelectorAll('[data-cal]').forEach(b => { b.onclick = () => apriCalSposta(+b.dataset.cal, 'indietro'); });
+}
+$('ri-chiudi').onclick = () => { $('indietro-pop').hidden = true; };
+$('indietro-pop').addEventListener('click', e => { if (e.target === $('indietro-pop')) $('indietro-pop').hidden = true; });
+$('nota-pop').addEventListener('click', e => { if (e.target === $('nota-pop')) $('nota-pop').hidden = true; });
+function sistemaNota(n) {
+  apriFoglio();
+  notaInCorso = n.id;            // salvando, la nota sparisce da "Da sistemare"
+  compila(n.testo);            // le parole chiave si leggono; altrimenti tutto va in "Cosa c'è da fare"
+}
+
+// ======== CRONOMETRO DEI LAVORI ========
+// "inizio da Rossi" → parte; "pausa"/"riprendo"; "stacco" (fine per oggi, il lavoro continua);
+// "ho finito" → ore vere nel lavoro + Fatto. Uno alla volta. Le ore vanno in l.oreVere (le usa la pagina Conti).
+// Avviene SUBITO (non passa dall'inbox): l'orario è quello del momento in cui lo dici.
+const MS_ORA = 3600000;
+const inPausa = c => c.pause.length && c.pause[c.pause.length - 1].a == null;
+function oreCronometro(c, fino = Date.now()) {
+  let ms = fino - c.inizio;
+  for (const p of c.pause) ms -= Math.max(0, Math.min(p.a ?? fino, fino) - p.da);
+  return Math.max(0, ms) / MS_ORA;
+}
+function fmtDurata(ore) {
+  const m = Math.round(ore * 60), h = Math.floor(m / 60), mm = m % 60;
+  return h ? `${h} h${mm ? ' ' + mm + ' min' : ''}` : `${mm} min`;
+}
+const lavoroDelCronometro = () => cronometro ? lavori.find(l => l.id === cronometro.lavoroId && l.nome === cronometro.nome) : null;
+const oraDi = ts => new Date(ts).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+
+// Quale lavoro: quello di oggi del cliente; se è in un altro giorno lo porto a oggi; se non c'è, ne creo uno per oggi
+function lavoroPerCronometro(nomeDetto, cosaDetta) {
+  const oggi = tra(0);
+  const cli = nomeDetto ? trovaCliente(nomeDetto) : null;
+  const nome = cli ? cli.nome : nomeDetto;
+  const aperti = lavori.filter(l => !l.fatto && !l.memo && (!nome || normalizza(l.nome) === normalizza(nome)));
+  if (!nome) {
+    const diOggi = aperti.filter(l => l.data === oggi);
+    if (diOggi.length === 1) return { lavoro: diOggi[0], nota: '' };
+    return { errore: diOggi.length ? 'Oggi hai più lavori: di\' "inizio da" e il nome' : 'Di chi? Di\' "inizio da" e il nome del cliente' };
+  }
+  const oggiMs = daIso(oggi).getTime();
+  let l = aperti.find(x => x.data === oggi) || aperti.sort((a, b) => Math.abs(daIso(a.data) - oggiMs) - Math.abs(daIso(b.data) - oggiMs))[0];
+  let nota = '';
+  if (l && l.data !== oggi) {
+    const vecchia = l.data, d = Math.round((oggiMs - daIso(vecchia)) / 86400000);
+    l.data = oggi;
+    if (l.date) l.date = l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); });
+    nota = `portato a oggi (era ${nomeGiorno(vecchia).toLowerCase()})`;
+  }
+  if (!l) {
+    l = { id: nuovoIdLavoro(), nome, data: oggi, fatto: false, prezzo: null, dove: (cli && cli.dove) || '', tipo: tipoDaNome(nome) || TIPI[0], durata: durataSolita, cosa: cosaDetta || '' };
+    lavori.push(l);
+    nota = 'nuovo lavoro di oggi';
+  }
+  return { lavoro: l, nota };
+}
+
+function avviaCronometro(nome, cosa, silenzioso) {
+  if (cronometro) {
+    const stesso = !nome || normalizza(trovaCliente(nome)?.nome || nome) === normalizza(cronometro.nome);
+    if (stesso) return riprendiCronometro(silenzioso);
+    fermaCronometro('stacco', Date.now(), true);   // un lavoro alla volta: chiudo quello di prima
+  }
+  const r = lavoroPerCronometro(nome, cosa);
+  if (r.errore) { if (!silenzioso) avvisa(r.errore); return r.errore; }
+  const l = r.lavoro;
+  cronometro = { lavoroId: l.id, nome: l.nome, cosa: l.cosa || '', inizio: Date.now(), pause: [], ultimoAccesso: Date.now() };
+  dbSalva(); tutto();
+  const t = `⏱ Iniziato: ${l.nome}${r.nota ? ' · ' + r.nota : ''}`;
+  if (!silenzioso) avvisa(t);
+  return t;
+}
+function pausaCronometro(silenzioso) {
+  if (!cronometro) { if (!silenzioso) avvisa('Nessun lavoro in corso'); return 'Nessun lavoro in corso'; }
+  if (inPausa(cronometro)) { if (!silenzioso) avvisa('Sei già in pausa'); return 'Già in pausa'; }
+  cronometro.pause.push({ da: Date.now(), a: null });
+  dbSalva(); disegnaAvvisiHome();
+  const t = `⏸ Pausa: ${cronometro.nome}`;
+  if (!silenzioso) avvisa(t);
+  return t;
+}
+function riprendiCronometro(silenzioso) {
+  if (!cronometro) { if (!silenzioso) avvisa('Nessun lavoro in corso'); return 'Nessun lavoro in corso'; }
+  if (!inPausa(cronometro)) { if (!silenzioso) avvisa(`Il cronometro di ${cronometro.nome} è già acceso`); return 'Già acceso'; }
+  cronometro.pause[cronometro.pause.length - 1].a = Date.now();
+  dbSalva(); disegnaAvvisiHome();
+  const t = `▶ Ripreso: ${cronometro.nome}`;
+  if (!silenzioso) avvisa(t);
+  return t;
+}
+// modo 'fine' = ho finito (ore + Fatto); 'stacco' = fine per oggi (solo ore, il lavoro resta da fare)
+function fermaCronometro(modo, fino = Date.now(), silenzioso) {
+  if (!cronometro) { if (!silenzioso) avvisa('Nessun lavoro in corso'); return 'Nessun lavoro in corso'; }
+  const copia = JSON.parse(JSON.stringify(cronometro));
+  const ore = Math.max(0.25, Math.round(oreCronometro(cronometro, fino) * 4) / 4);   // al quarto d'ora
+  const l = lavoroDelCronometro();
+  cronometro = null;
+  if (!l) { dbSalva(); tutto(); if (!silenzioso) avvisa('Il lavoro non c\'è più: cronometro fermato'); return 'Cronometro fermato'; }
+  const prima = { oreVere: l.oreVere, cronoOre: l.cronoOre, fatto: l.fatto };
+  l.cronoOre = arrotonda((l.cronoOre || 0) + ore);   // più giorni ("stacco" e poi di nuovo "inizio") si sommano
+  l.oreVere = l.cronoOre;
+  if (modo === 'fine') l.fatto = true;
+  dbSalva(); tutto();
+  const t = `${l.nome}: ${modo === 'fine' ? 'fatto' : 'stacco per oggi'} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}`;
+  if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => { Object.assign(l, prima); cronometro = copia; dbSalva(); tutto(); } });
+  return t;
+}
+
+// Dimenticato acceso: più di 10 ore dall'ultima volta che hai usato l'app, o app aperta un altro giorno → chiedo a che ora hai finito
+function controllaCronometro() {
+  if (!cronometro || cronometro.chiedi) return;
+  const rif = Math.max(cronometro.inizio, cronometro.ultimoAccesso || 0);
+  if (Date.now() - rif > 10 * MS_ORA || iso(new Date(cronometro.inizio)) !== tra(0)) { cronometro.chiedi = true; dbSalva(); disegnaAvvisiHome(); }
+}
+function segnaAccesso() {   // l'app è in uso: sposto avanti "ultimo accesso"
+  if (cronometro && !cronometro.chiedi) { cronometro.ultimoAccesso = Date.now(); dbSalva(); }
+}
+
+function htmlCronometro() {
+  if (!cronometro) return '';
+  const c = cronometro;
+  if (c.chiedi) {
+    // Proposta: l'ora dell'ultimo uso dell'app (se quel giorno), altrimenti inizio + durata prevista, al massimo le 19
+    const l = lavoroDelCronometro(), inizio = new Date(c.inizio);
+    const sera = new Date(inizio); sera.setHours(19, 0, 0, 0);
+    let prop = (c.ultimoAccesso && iso(new Date(c.ultimoAccesso)) === iso(inizio) && c.ultimoAccesso > c.inizio) ? c.ultimoAccesso
+      : Math.min(c.inizio + ((l && l.durata) || 2) * MS_ORA, sera.getTime());
+    if (prop <= c.inizio) prop = c.inizio + MS_ORA;
+    return `<div class="banner crono crono-chiedi"><span><strong>⏱ ${sicuro(c.nome)}: il cronometro è ancora acceso</strong>
+        <small>Acceso ${nomeGiorno(iso(inizio)).toLowerCase()} alle ${oraDi(c.inizio)}. A che ora hai finito?</small></span>
+      <input type="time" id="crono-ora" value="${oraDi(prop)}" aria-label="Ora di fine">
+      <div class="crono-tasti">
+        <button type="button" class="salva" id="crono-fine-ora">✓ Finito</button>
+        <button type="button" class="secondario" id="crono-stacco-ora">Stacco</button>
+        <button type="button" class="secondario" id="crono-ancora">Sto ancora lavorando</button>
+      </div></div>`;
+  }
+  const pausa = inPausa(c);
+  return `<div class="banner crono${pausa ? ' in-pausa' : ''}"><span><strong>⏱ ${sicuro(c.nome)}</strong>
+      <small>${c.cosa ? sicuro(c.cosa) + ' · ' : ''}${pausa ? 'in pausa · ' : ''}<b id="crono-tempo">${fmtDurata(oreCronometro(c))}</b></small></span>
+    <div class="crono-tasti">
+      <button type="button" class="secondario" id="crono-pausa">${pausa ? '▶ Riprendi' : '⏸ Pausa'}</button>
+      <button type="button" class="secondario" id="crono-stacco">Stacco</button>
+      <button type="button" class="salva" id="crono-fine">✓ Finito</button>
+    </div></div>`;
+}
+function collegaCronometro() {
+  if (!cronometro) return;
+  const c = cronometro;
+  if (c.chiedi) {
+    const fino = () => {   // l'ora scelta, nel giorno in cui era partito
+      const [h, m] = ($('crono-ora').value || '').split(':').map(Number);
+      const d = new Date(c.inizio); d.setHours(h || 0, m || 0, 0, 0);
+      return d.getTime();
+    };
+    const chiudi = modo => { const f = fino(); if (!(f > c.inizio)) return avvisa(`Scegli un'ora dopo le ${oraDi(c.inizio)}`); fermaCronometro(modo, f); };
+    $('crono-fine-ora').onclick = () => chiudi('fine');
+    $('crono-stacco-ora').onclick = () => chiudi('stacco');
+    $('crono-ancora').onclick = () => { c.chiedi = false; c.ultimoAccesso = Date.now(); dbSalva(); disegnaAvvisiHome(); };
+    return;
+  }
+  $('crono-pausa').onclick = () => inPausa(c) ? riprendiCronometro() : pausaCronometro();
+  $('crono-stacco').onclick = () => fermaCronometro('stacco');
+  $('crono-fine').onclick = () => fermaCronometro('fine');
+}
+// Il tempo nella barretta si aggiorna da solo; "ultimo accesso" va avanti mentre usi l'app
+setInterval(() => {
+  if (!cronometro || document.hidden) return;
+  const t = $('crono-tempo');
+  if (t) t.textContent = fmtDurata(oreCronometro(cronometro));
+  controllaCronometro();
+}, 30000);
+setInterval(() => { if (!document.hidden) segnaAccesso(); }, 5 * 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) segnaAccesso();          // esci dall'app: ricordo quando
+  else { controllaCronometro(); disegnaAvvisiHome(); segnaAccesso(); }   // rientri: prima controllo, poi aggiorno
+});
+
+// Avvisi in cima alla prima pagina: copia dei dati e note da sistemare
+// ======== AVVISI IN HOME (lavori indietro) ========
+function disegnaAvvisiHome() {
+  disegnaAzioni();
+  // Primo accesso: visibile finché non c'è nessun cliente o finché l'utente non lo chiude con la X
+  const vuota = (!clientiConosciuti().length && !inizioChiuso)
+    ? `<div class="banner"><span><strong>Inizia da qui</strong><small>Segna chi ti deve già soldi e prendi i clienti dalla rubrica.</small></span><button type="button" class="salva" id="b-inizio">Inizia</button><button type="button" class="banner-x" id="b-inizio-x" aria-label="Chiudi, lo ritrovi in Impostazioni"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>` : '';
+  // (L'avviso della copia dei dati è tolto per ora: con il server dopo la beta la copia sarà automatica)
+  $('avvisi-home').innerHTML = htmlCronometro() + vuota;
+  collegaCronometro();
+  aggiornaAvvisi();   // anche il cronometro dimenticato conta negli Avvisi
+  if ($('b-inizio')) $('b-inizio').onclick = apriInizio;
+  if ($('b-inizio-x')) $('b-inizio-x').onclick = () => {
+    inizioChiuso = true; dbSalva(); disegnaAvvisiHome();
+    avvisa('Lo ritrovi in Impostazioni → Per iniziare');
+  };
+}
+
+// ======== Rimasti indietro: lavori di giorni passati non segnati "Fatto" ========
+function rimastiIndietro() {
+  return lavori.filter(l => !l.fatto && !l.iniziale && giorniDel(l).slice(-1)[0][0] < tra(0)).sort((a, b) => a.data.localeCompare(b.data));
+}
+function spostaLavoro(l, nuovaData) {
+  const d = Math.round((daIso(nuovaData) - daIso(l.data)) / 86400000);
+  l.data = nuovaData;
+  if (l.date) l.date = l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); });
+  tutto();
+  avvisa(`${l.nome}: spostato a ${nomeGiorno(nuovaData).toLowerCase()}`);
+}
+
+function prossimoLavorativo(da) { const d = daIso(da); do d.setDate(d.getDate() + 1); while (!lavorativo(d)); return iso(d); }
+let riprogramma = null;   // il giorno in cui si stanno spostando i lavori (null = nessuno)
+
+// ======== Fatto su un lavoro senza prezzo: prima chiede quanto ========
+let fattoInAttesa = null;
+function chiediPrezzo(carta) {
+  const l = lavori[carta.dataset.id];
+  fattoInAttesa = carta;
+  $('pp-chi').textContent = `${l.nome} · ${l.cosa || 'Lavoro'}. Senza prezzo non risulta da pagare.`;
+  $('pp-importo').value = '';
+  $('prezzo-pop').hidden = false;
+  const r = creaRotella($('rot-pp')); r.reset(); r.disegna();
+}
+$('pp-salva').onclick = () => {
+  const p = leggiImporto($('pp-importo').value);
+  if (!p) return;
+  lavori[fattoInAttesa.dataset.id].prezzo = p;
+  $('prezzo-pop').hidden = true; segnaFatto(fattoInAttesa, true);
+};
+$('pp-senza').onclick = () => { $('prezzo-pop').hidden = true; segnaFatto(fattoInAttesa, true); };
+
+// ---- Impostazioni ----
+// Pagina a righe: ogni riga mostra il nome e il valore attuale; un tocco la apre e sotto si cambia.
+// Una riga aperta alla volta. (Come consigliano le linee guida Android: panoramica a elenco, valore sotto il nome.)
+
+// Giorni in cui lavora (lunedì → domenica): quelli spenti non vengono proposti nel "Quando"
+const giorniLavoro = [true, true, true, true, true, true, false];
+const soglie = { arancio: 7, rosso: 21 };   // giorni di ritardo prima dell'etichetta arancione / rossa
+let tema = 'auto', testo = 'normale', accento = 'arancio', ultimaCopia = '';
+let templateCalendario = 'mensile';
+let tornaAnno = false;   // true quando il mese è stato aperto dal calendario Anno
+let vibrazioneAttiva = true;
+const TEMPLATE_CAL = { mensile: 'Mensile', 'per-settimane': 'Per settimane', rotella: 'Rotella', agenda: 'Agenda', anno: 'Anno · Report' };
+let rigaAperta = null;
+// Notifiche: quali vuole e a che ora (nella prova si scelgono soltanto, non arrivano ancora)
+const NOTIFICHE = [
+  { id: 'domani', nome: 'Lavori di domani', spiega: 'La sera prima: chi, dove e cosa.', attiva: true, ora: 20 },
+  { id: 'oggi', nome: 'Lavori di oggi', spiega: 'Al mattino, prima di partire.', attiva: false, ora: 7 },
+  { id: 'nonfatti', nome: 'Lavori non segnati', spiega: 'A fine giornata, se restano lavori di oggi non segnati come fatti.', attiva: true, ora: 19 },
+  { id: 'ritardi', nome: 'Pagamenti in ritardo', spiega: 'Quando un cliente diventa arancione (messaggio) o rosso (telefonata).', attiva: true },
+  { id: 'copia', nome: 'Copia dei dati', spiega: 'Una volta a settimana, se non hai salvato una copia.', attiva: true },
+];
+const TEMI = { auto: 'Come il telefono', light: 'Chiaro', dark: 'Scuro' };
+const TESTI = { piccolo: ['Piccolo', 0.9], normale: ['Normale', 1], grande: ['Grande', 1.12] };
+// Colore dell'app: la tinta (0-360) e quanto è viva
+// (il quarto numero, se c'è, è quanto è chiaro il colore nel tema chiaro: l'arancio a 30 diventava marrone)
+const ACCENTI = { arancio: ['Arancio', 20, 100, 42], verde: ['Foglia', 140, 40], blu: ['Mare', 212, 45], terracotta: ['Terracotta', 16, 50], viola: ['Lavanda', 268, 35], ottanio: ['Ottanio', 186, 45], grafite: ['Grafite', 150, 4] };
+const NOMI_GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+
+// Applica il colore dell'app ai due temi (chiaro e scuro)
+function applicaAccento() {
+  const [, h, sat, luce = 30] = ACCENTI[accento] || ACCENTI.verde;
+  const chiaro = `--foglia: hsl(${h} ${sat}% ${luce}%); --foglia-chiara: hsl(${h} ${Math.min(sat, 35)}% 91%); --sul-foglia: #fff;`;
+  const scuro = `--foglia: hsl(${h} ${sat}% 62%); --foglia-chiara: hsl(${h} ${Math.min(sat, 25)}% 17%); --sul-foglia: hsl(${h} 30% 8%);`;
+  let st = $('stile-accento');
+  if (!st) { st = document.createElement('style'); st.id = 'stile-accento'; document.head.appendChild(st); }
+  st.textContent = `:root { ${chiaro} } :root[data-theme="dark"] { ${scuro} } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${scuro} } }`;
+}
+
+// Riga con − valore +: i tasti hanno data-k (quale valore) e data-d (−1 o +1)
+const contatore = (k, testo, valore) => `<div class="contatore"><span>${testo}</span><div><button type="button" data-k="${k}" data-d="-1" aria-label="Meno">−</button><b>${valore}</b><button type="button" data-k="${k}" data-d="1" aria-label="Più">+</button></div></div>`;
+
+function segmenti(el, voci, attiva, scegli) {
+  el.innerHTML = Object.entries(voci).map(([k, n]) => `<button type="button" class="${k === attiva ? 'attivo' : ''}" data-k="${k}" role="radio" aria-checked="${k === attiva}">${Array.isArray(n) ? n[0] : n}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => { b.onclick = () => scegli(b.dataset.k); });
+}
+
+// Elenco modificabile: ogni voce si riscrive o si toglie, in fondo se ne aggiunge una

@@ -1,0 +1,404 @@
+// Parte 07 di 11: clienti
+// Qui dentro: Elenco clienti, rubrica del telefono, solleciti, pagamenti e scheda cliente.
+
+// ======== COMUNI E TELEFONI ========
+function disegnaComuni() {
+  const pezzi = pezziCosa().map(normalizza);
+  const principali = lavoriPrincipali();
+  const altri = LAVORI_COMUNI.filter(l => !principali.includes(l));
+  const chipHtml = l => {
+    const lungo = l.length > 11, attivo = pezzi.includes(normalizza(l));
+    return `<button type="button" class="chip${attivo ? ' attivo' : ''}${lungo ? ' scorri' : ''}" data-l="${sicuro(l)}"><span class="cht">${sicuro(l)}</span></button>`;
+  };
+  const espandiBtn = altri.length
+    ? `<button type="button" class="chip chip-espandi${_comuniEspansi ? ' aperto' : ''}" id="f-comuni-espandi" aria-label="${_comuniEspansi ? 'Comprimi' : 'Mostra tutti'}">···</button>`
+    : '';
+  $('f-comuni').innerHTML =
+    principali.map(chipHtml).join('') + espandiBtn +
+    (_comuniEspansi && altri.length ? `<div class="comuni-extra">${altri.map(chipHtml).join('')}</div>` : '');
+  $('f-comuni').querySelectorAll('.chip[data-l]').forEach(b => {
+    b.onclick = e => {
+      e.preventDefault();
+      const l = b.dataset.l, pezzi = pezziCosa();
+      const i = pezzi.findIndex(p => normalizza(p) === normalizza(l));
+      if (i >= 0) pezzi.splice(i, 1); else pezzi.push(pezzi.length ? l.toLowerCase() : l);
+      $('f-cosa').value = pezzi.join(', ');
+      if ($('f-cosa').value) $('f-cosa').value = maiuscola($('f-cosa').value);
+      disegnaComuni();
+    };
+  });
+  const eb = $('f-comuni-espandi');
+  if (eb) eb.onclick = () => { _comuniEspansi = !_comuniEspansi; disegnaComuni(); };
+}
+$('f-cosa').addEventListener('input', disegnaComuni);
+function aggiornaPlusTel() {
+  const wrap = $('f-tel-wrap');
+  const righe = wrap.querySelectorAll('.tel-riga');
+  const max = righe.length >= 3;
+  righe.forEach((riga, i) => {
+    let btn = riga.querySelector('.tel-piu');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'tel-piu'; btn.textContent = '+';
+      btn.onclick = () => { const r = aggiungiTelInput(); if (r) r.focus(); };
+      riga.appendChild(btn);
+    }
+    btn.hidden = max || i < righe.length - 1;
+  });
+}
+function aggiungiTelInput() {
+  const wrap = $('f-tel-wrap');
+  if (wrap.querySelectorAll('.tel-riga').length >= 3) return null;
+  const riga = document.createElement('div');
+  riga.className = 'tel-riga';
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.inputMode = 'tel'; inp.autocomplete = 'off';
+  inp.placeholder = 'Es. 333 123 4567';
+  riga.appendChild(inp);
+  wrap.appendChild(riga);
+  aggiornaPlusTel();
+  return inp;
+}
+function leggiTelefoni() {
+  return Array.from($('f-tel-wrap').querySelectorAll('.tel-riga input'))
+    .map(i => i.value.trim()).filter(Boolean).join('\n');
+}
+$('f-tel-add').onclick = () => { const r = aggiungiTelInput(); if (r) r.focus(); };
+aggiornaPlusTel();
+$('f-salva').onclick = salva;
+$('f-chiudi').onclick = chiudiFoglio;
+$('foglio').addEventListener('click', e => { if (e.target === $('foglio')) chiudiFoglio(); });
+
+// ---- Sezione Clienti ----
+// Un cliente "deve" i lavori fatti e non pagati. Il ritardo si conta dal lavoro non pagato più vecchio.
+let cFiltro = 'ritardo-desc';
+const FILTRO_LABEL = { 'ritardo-desc': 'i più in ritardo', 'ritardo-asc': 'i meno in ritardo', 'importo-desc': 'i più costosi', 'importo-asc': 'i meno costosi' };
+// ======== ELENCO CLIENTI ========
+function disegnaClienti() {
+  const t = normalizza($('c-cerca').value);
+  const tutti = clientiConosciuti().map(c => {
+    const k = conto(c.nome);
+    const fatti = lavori.filter(l => l.nome === c.nome && l.fatto).map(l => l.data).sort();
+    return { ...c, dovuto: k.dovuto, lavori: k.daPagare.length, giorni: k.giorni, rit: etichettaRitardo(k), k, ultimo: fatti[fatti.length - 1] || '' };
+  });
+  const sortCli = arr => { switch(cFiltro) { case 'ritardo-asc': return [...arr].sort((a,b)=>a.giorni-b.giorni||a.dovuto-b.dovuto); case 'importo-desc': return [...arr].sort((a,b)=>b.dovuto-a.dovuto); case 'importo-asc': return [...arr].sort((a,b)=>a.dovuto-b.dovuto); default: return [...arr].sort((a,b)=>b.giorni-a.giorni||b.dovuto-a.dovuto); } };
+  const devono = sortCli(tutti.filter(c => c.dovuto > 0));
+  const saldati = tutti.filter(c => c.dovuto === 0).sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
+  const totale = devono.reduce((s, c) => s + c.dovuto, 0);
+
+  contaNumero($('c-totale'), 'clienti-totale', totale);   // dopo un "Pagato" il numero scende contando
+  // "In ritardo" = chi ha l'etichetta arancione o rossa (non tutti quelli che devono)
+  const PLURALI_TIPO = { Privato: 'Privati', Condominio: 'Condomini', Fabbrica: 'Fabbriche' };
+  const cpt = $('c-per-tipo');
+  if (cpt) cpt.innerHTML = [...TIPI, ...new Set(devono.map(c => c.tipo).filter(t => !TIPI.includes(t)))]
+    .map(tp => [tp, devono.filter(c => (c.tipo || TIPI[0]) === tp).reduce((x, c) => x + c.dovuto, 0)])
+    .filter(([, v]) => v > 0)
+    .map(([tp, v]) => `<span class="chip-tipo"><b>${sicuro(PLURALI_TIPO[tp] || tp)}</b> ${euro(v)}</span>`).join('');
+
+  const filtro = c => !t || normalizza(c.nome).includes(t) || normalizza(c.dove || '').includes(t);
+  const d = devono.filter(filtro), r = saldati.filter(filtro);
+  const ultimo = s => s ? 'ultimo lavoro ' + new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' }).format(daIso(s)) : 'nessun lavoro fatto';
+
+  // Dentro ogni parte, i clienti sono divisi per tipo: prima i privati, poi condomini, poi fabbriche
+  const PLURALI = { Privato: 'Privati', Condominio: 'Condomini', Fabbrica: 'Fabbriche' };
+  const plurale = t => PLURALI[t] || t;   // tipi nuovi: si usa il nome così com'è
+  // I clienti con un tipo che non è nell'elenco (es. arrivato dalla voce) vanno in "Altri", così non spariscono
+  const perTipo = (elenco, riga, contenitore) => [...TIPI, null].map(tp => {
+    const g = tp ? elenco.filter(c => c.tipo === tp) : elenco.filter(c => !TIPI.includes(c.tipo));
+    return g.length ? `<div class="gruppo-tipo"><span>${tp ? plurale(tp) : 'Altri'}</span><span>${g.length}</span></div>${contenitore(g.map(riga).join(''))}` : '';
+  }).join('');
+  // Tondo con le iniziali del cliente (bordo del suo colore, se ne ha uno)
+  const tondo = c => { const cl = coloreCli(c); return `<span class="iniziali"${cl ? ` style="--c:${cl}"` : ''} aria-hidden="true">${sicuro(iniziali(c.nome))}</span>`; };
+  const rigaDeve = c => `<div class="cliente" data-nome="${sicuro(c.nome)}" style="${coloreCli(c) ? 'border-left:3px solid ' + coloreCli(c) : ''}">
+      ${tondo(c)}
+      <button class="apri" data-nome="${sicuro(c.nome)}">
+        <span class="nome">${sicuro(c.nome)}</span>
+        <span class="info">${c.lavori === 1 ? '1 lavoro' : `${c.lavori} lavori`} da pagare</span>
+        <span class="soldi"><strong>${euro(c.dovuto)}</strong><span class="ritardo${c.rit.classe}">${c.rit.testo}</span></span>
+      </button>
+      ${c.rit.classe ? `<span class="sollecito">${tastiSollecito(c, c.k)}</span>` : ''}
+      <button class="spunta" aria-label="Segna come pagato tutto quello che deve ${sicuro(c.nome)}">
+        <svg class="anelli" viewBox="0 0 62 62"><circle class="anello-base" cx="31" cy="31" r="28"/><circle class="anello" cx="31" cy="31" r="28" pathLength="100"/></svg>
+        <svg class="segno-svg" width="24" height="24" viewBox="0 0 24 24"><path class="segno" d="M5 12.5l4.5 4.5L19 7.5" pathLength="100"/></svg>
+        <small>Pagato</small>
+      </button>
+    </div>`;
+  const rigaSaldato = c => `<button class="apri" data-nome="${sicuro(c.nome)}">${tondo(c)}<span class="nome">${sicuro(c.nome)}</span><small>${ultimo(c.ultimo)}</small></button>`;
+
+  const sollecitare = d.filter(c => c.rit.classe), inRegola = d.filter(c => !c.rit.classe);
+  $('c-elenco').innerHTML =
+    (sollecitare.length ? `<div class="c-titolo"><h2>Da sollecitare</h2><div class="c-filtro-wrap"><button class="c-filtro-btn" onclick="toggleFiltroMenu()">${FILTRO_LABEL[cFiltro]}</button><div class="c-filtro-menu" id="c-filtro-menu" hidden>${Object.entries(FILTRO_LABEL).map(([k,v])=>`<button class="${k===cFiltro?'attivo':''}" onclick="scegliFiltroCli('${k}')">${v}</button>`).join('')}</div></div><span>${sollecitare.length}</span></div>
+      ${perTipo(sollecitare, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
+    + (inRegola.length ? `<div class="c-titolo"><h2>In regola</h2><span>${inRegola.length}</span></div>
+      ${perTipo(inRegola, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
+    + (r.length ? `<div class="c-titolo"><h2>Tutto pagato</h2><span>${r.length}</span></div>
+      ${perTipo(r, rigaSaldato, x => `<div class="in-regola">${x}</div>`)}` : '')
+    + (!d.length && !r.length ? `<div class="vuoto" style="margin-top:16px">${$('c-cerca').value.trim()
+        ? `Nessun cliente trovato con «${sicuro($('c-cerca').value)}»`
+        : 'Ancora nessun cliente. Aggiungilo con "Nuovo", a voce o dalla rubrica.'}</div>` : '');
+
+  $('c-elenco').querySelectorAll('.apri').forEach(b => {
+    b.onclick = () => apriScheda(b.dataset.nome);
+  });
+  $('c-elenco').querySelectorAll('.cliente .spunta').forEach(b => { b.onclick = () => segnaPagato(b.closest('.cliente')); });
+}
+
+// Le iniziali di un nome: "Luca Bassi" → "LB", "Sig. Rossi" → "R", "Villa Verdi" → "VV"
+function iniziali(nome) {
+  const parole = String(nome || '').split(/\s+/).filter(p => p && !/^(sig|sig\.ra|sigra|dott|dr|ing)\.?$/i.test(p));
+  const lettere = parole.slice(0, 2).map(p => p.replace(/[^\p{L}\p{N}]/gu, '')[0] || '').join('').toUpperCase();
+  return lettere || '?';
+}
+
+// Filtro ordinamento "Devono pagare"
+function toggleFiltroMenu() { const m = $('c-filtro-menu'); if (m) m.hidden = !m.hidden; }
+function scegliFiltroCli(f) { cFiltro = f; const m = $('c-filtro-menu'); if (m) m.hidden = true; disegnaClienti(); }
+document.addEventListener('click', e => { if (!e.target.closest('.c-filtro-wrap')) { const m = $('c-filtro-menu'); if (m) m.hidden = true; } });
+
+// Rubrica clienti (bottom sheet A-Z)
+// ======== RUBRICA (contatti del telefono) ========
+function apriRubrica() {
+  const inp = $('rubrica-search');
+  if (inp) inp.value = '';
+  disegnaRubrica('');
+  $('rubrica').hidden = false;
+  document.body.classList.add('bloccato');
+}
+function chiudiRubrica() { $('rubrica').hidden = true; document.body.classList.remove('bloccato'); }
+function filtraRubrica(q) { disegnaRubrica(q); }
+
+function disegnaRubrica(filtroQ = '') {
+  const ALFA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const q = normalizza(filtroQ);
+  const fonte = clientiConosciuti().sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
+  const tutti = q ? fonte.filter(c => normalizza(c.nome).includes(q) || normalizza(c.dove || '').includes(q)) : fonte;
+  const letterePresenti = new Set(tutti.map(c => normalizza(c.nome[0] || '').toUpperCase()));
+
+  // Indice alfabetico: tutte le 26 lettere, disabilitate se non ci sono clienti
+  const lista = $('rubrica-lista');
+  $('rubrica-alfa').innerHTML = ALFA.map(l =>
+    `<button ${!letterePresenti.has(l) ? 'disabled' : `onclick="(function(){var el=document.getElementById('rs-${l}');if(el)el.scrollIntoView({behavior:'smooth'})})()"`}>${l}</button>`
+  ).join('');
+
+  // Lista clienti raggruppata per lettera
+  let html = '';
+  for (const l of ALFA) {
+    const gr = tutti.filter(c => normalizza(c.nome[0] || '').toUpperCase() === l);
+    if (!gr.length) continue;
+    html += `<div class="rubrica-sez" id="rs-${l}">${l}</div>`;
+    html += `<div class="in-regola">${gr.map(c => { const cl = coloreCli(c); return `<button class="apri" data-nome="${sicuro(c.nome)}"><span class="nome">${cl ? `<span class="punto" style="--c:${cl}"></span>` : ''}${sicuro(c.nome)}</span></button>`; }).join('')}</div>`;
+  }
+  if (!tutti.length) html = `<div class="vuoto" style="padding-top:24px">${q ? `Nessun cliente trovato per «${sicuro(filtroQ)}»` : 'Nessun cliente ancora.'}</div>`;
+  lista.innerHTML = html;
+  lista.querySelectorAll('.apri').forEach(b => { b.onclick = () => { chiudiRubrica(); apriScheda(b.dataset.nome); }; });
+}
+
+// Mic dalla pagina Clienti: stesso percorso AI degli altri
+document.addEventListener('DOMContentLoaded', () => {
+  const cb = $('c-btn-mic');
+  if (cb) cb.onclick = () => avviaMicrofono('clienti');
+});
+
+// Sollecito: arancione = ora del messaggio (WhatsApp con il testo già scritto), rosso = ora di telefonare
+let firma = '';
+const MESSAGGI_DEFAULT = [
+  { nome: 'Leggero', testo: 'Ciao {nome}, ti ricordo il pagamento di {importo} per {lavoro}. Grazie! {firma}' },
+  { nome: 'Urgente', testo: 'Gentile {nome}, il pagamento di {importo} per {lavoro} è ancora in sospeso. Ti chiedo di provvedere. {firma}' },
+];
+let messaggi = MESSAGGI_DEFAULT.map(m => ({ ...m }));
+let messaggioAttivoIdx = 0;
+// ======== SOLLECITI E PAGAMENTI ========
+function testoSollecito(c, k) {
+  const lav = k.daPagare.length === 1 ? (k.daPagare[0].cosa || 'il lavoro').toLowerCase() : `${k.daPagare.length} lavori`;
+  const tpl = messaggi[messaggioAttivoIdx].testo;
+  return tpl.replace('{nome}', c.nome).replace('{importo}', euro(k.dovuto)).replace('{lavoro}', lav).replace('{firma}', firma).trim();
+}
+function tastiSollecito(c, k) {
+  const cifre = (c.tel || '').replace(/\D/g, '');
+  const wa = `https://wa.me/${cifre ? '39' + cifre : ''}?text=${encodeURIComponent(testoSollecito(c, k))}`;
+  return `<a class="sol-msg" href="${wa}" target="_blank" rel="noopener">Messaggio</a>${cifre ? `<a class="sol-tel${k.giorni > soglie.rosso ? ' forte' : ''}" href="tel:${cifre}">Chiama</a>` : ''}`;
+}
+
+// Registra un pagamento e restituisce la funzione per annullarlo. lavoro = id del lavoro pagato (facoltativo)
+function registraPagamento(nome, importo, lavoro = null) {
+  const p = { nome, data: tra(0), importo };
+  if (lavoro != null) p.lavoro = lavoro;
+  pagamenti.push(p);
+  return () => { const i = pagamenti.indexOf(p); if (i >= 0) pagamenti.splice(i, 1); };
+}
+
+// "Pagato" dalla lista: il cliente paga tutto quello che deve
+function segnaPagato(riga) {
+  const nome = riga.dataset.nome;
+  const { dovuto } = conto(nome);
+  if (!dovuto || riga.classList.contains('fatto')) return;   // tocchi ripetuti: ignorati
+  const annulla = registraPagamento(nome, dovuto);
+  riga.classList.add('fatto');
+  vibra();
+  setTimeout(() => riga.classList.add('via'), 800);
+  setTimeout(() => {
+    disegnaClienti();
+    avvisa(`${nome}: pagato ${euro(dovuto)}`, { etichetta: 'Annulla', fai: () => { annulla(); disegnaClienti(); } });
+  }, 1250);
+}
+
+// ---- Scheda cliente ----
+let schedaNome = null;
+const fmtData = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' });
+const fmtDataAnno = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
+const dataBreve = s => (daIso(s).getFullYear() === OGGI.getFullYear() ? fmtData : fmtDataAnno).format(daIso(s));
+const PIN = '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z M12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const TEL = '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+// ======== SCHEDA CLIENTE ========
+function apriScheda(nome) {
+  schedaNome = nome;
+  disegnaScheda();
+  $('scheda').hidden = false; document.body.classList.add('bloccato');
+  $('s-corpo').scrollTop = 0;
+}
+function chiudiScheda() { $('scheda').hidden = true; document.body.classList.remove('bloccato'); tutto(); }
+
+function disegnaScheda() {
+  const c = datiCliente(schedaNome);
+  const k = conto(schedaNome);
+  $('s-nome').innerHTML = sicuro(c.nome);   // il colore del cliente si vede nel tondo con le iniziali
+
+  const { testo: ritardo, classe } = etichettaRitardo(k);
+  // Parte già pagata dei lavori ancora aperti (acconti)
+  const lordo = arrotonda(k.daPagare.reduce((s, l) => s + l.prezzo, 0));
+  const acconto = arrotonda(lordo - k.dovuto);
+  const dovuto = k.dovuto
+    ? `<div class="riepilogo s-dovuto">
+        <div class="riga-tit"><span>Ti deve</span><span class="ritardo${classe}">${ritardo}</span></div>
+        <strong>${euro(k.dovuto)}</strong>
+        <div class="s-tasti">
+          <button class="salva" id="s-tutto">Pagato tutto</button>
+          <button class="secondario" id="s-apri-parte">Pagato in parte</button>
+        </div>
+        ${acconto ? `<div class="s-acconto">Lavori per ${euro(lordo)} · ha già pagato <b>${euro(acconto)}</b></div>` : ''}
+        ${classe ? `<div class="s-sollecito"><span>${k.giorni > soglie.rosso ? 'È ora di telefonare' : 'È ora di mandare un messaggio'}</span>${tastiSollecito(c, k)}</div>` : ''}
+        <div class="s-parte" id="s-parte" hidden>
+          ${k.daPagare.length > 1 ? `<span>Per quale lavoro?</span><div class="chips piccoli" id="s-per"><button type="button" class="chip attivo" data-l="">Dal più vecchio</button>${k.daPagare.map(l => `<button type="button" class="chip" data-l="${l.id}">${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</button>`).join('')}</div>` : ''}
+          ${htmlRotella({ idValore: 's-importo', etichetta: 'Quanto ti ha dato?', riempi: true, grande: true, sugg: 'scheda' })}
+          <button class="salva" id="s-segna">Segna</button>
+          <p class="errore" id="s-errore" hidden></p>
+        </div>
+      </div>`
+    : `<div class="s-ok-riga"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutto pagato</div>`;
+
+  // Storico: tutti i lavori fatti, i più recenti in alto.
+  // Per ognuno: data, lavoro, euro e dopo quanti giorni ha pagato (dal giorno del lavoro).
+  const giorniTra = (da, a) => Math.round((daIso(a) - daIso(da)) / 86400000);
+  const dopo = g => g <= 0 ? 'pagato subito' : g === 1 ? 'pagato dopo 1 giorno' : `pagato dopo ${g} giorni`;
+  const stato = l => {
+    const s = k.saldati.find(x => x.id === l.id);
+    if (s) return `<small class="ok">${dopo(giorniTra(l.data, s.pagatoIl))}</small>`;
+    const a = k.daPagare.find(x => x.id === l.id);
+    if (!a) return '<small>senza prezzo</small>';
+    const g = giorniTra(l.data, tra(0));
+    const cl = g > soglie.rosso ? 'alto' : g > soglie.arancio ? 'medio' : '';
+    return a.resta < a.prezzo
+      ? `<small class="${cl}">pagati ${euro(arrotonda(a.prezzo - a.resta))} · restano ${euro(a.resta)}</small>`
+      : `<small class="${cl}">da pagare · ${g === 0 ? 'da oggi' : g === 1 ? 'da 1 giorno' : `da ${g} giorni`}</small>`;
+  };
+  const fatti = lavori.filter(l => l.nome === schedaNome && l.fatto).sort((a, b) => b.data.localeCompare(a.data));
+  const daFare = lavori.filter(l => l.nome === schedaNome && !l.fatto).sort((a, b) => a.data.localeCompare(b.data));
+  const storico = fatti.map(l => {
+    const u = utileDi(l);
+    return `<button type="button" class="s-riga" data-id="${l.id}" data-fatto="1"><span class="cosa">${sicuro(l.cosa || 'Lavoro')}${l.iniziale ? ' <span class="etichetta">debito di prima</span>' : ''}</span><small>${dataBreve(l.data)}${u != null ? ` · <b class="${u < 0 ? 'perdita' : 'utile'}">utile ${euro(u)}</b>` : ''}</small>
+      <span class="importo">${l.prezzo ? euro(l.prezzo) : '—'}${stato(l)}</span></button>`;
+  });
+  const righeDF = daFare.map(l => `<button type="button" class="s-riga" data-id="${l.id}"><span class="cosa">${sicuro(l.cosa || 'Lavoro')} <span class="etichetta arancio">da fare</span></span><small>${dataBreve(l.data)}</small><span class="importo">${l.prezzo ? euro(l.prezzo) : '—'}</span></button>`);
+  const tutteRighe = [...righeDF, ...storico];
+  // Con questo cliente: quanto valgono i lavori fatti, quanto sono costati, quanto resta
+  const conCosti = fatti.filter(l => costiDi(l) != null);
+  const ricavi = arrotonda(fatti.reduce((t, l) => t + (l.prezzo || 0), 0));
+  const spese = arrotonda(conCosti.reduce((t, l) => t + costiDi(l), 0));
+  const resa = fatti.length ? `<div class="s-resa"><span>Ricavi <b>${euro(ricavi)}</b></span><span>Costi <b>${conCosti.length ? euro(spese) : '—'}</b></span><span>Utile <b class="${ricavi - spese < 0 ? 'perdita' : 'utile'}">${conCosti.length ? euro(arrotonda(ricavi - spese)) : '—'}</b></span></div>
+    ${conCosti.length < fatti.length ? `<p class="s-nota-costi">Costi segnati su ${conCosti.length === 1 ? "1 lavoro" : conCosti.length + " lavori"} su ${fatti.length}: tocca un lavoro per aggiungerli.</p>` : ''}` : '';
+
+  $('s-corpo').innerHTML = `
+    <div class="s-hero">
+    <span class="iniziali grande"${coloreCli(c) ? ` style="--c:${coloreCli(c)}"` : ''} aria-hidden="true">${sicuro(iniziali(c.nome))}</span>
+    <div class="s-info">
+      ${c.tipo !== TIPI[0] ? `<span class="etichetta">${c.tipo}</span>` : ''}
+      ${(c.dove || c.tel) ? `<span>${c.dove ? PIN + sicuro(c.dove) : ''}${c.dove && c.tel ? ` · ${TEL}${sicuro(c.tel)}` : c.tel ? TEL + sicuro(c.tel) : ''}</span>` : ''}
+      ${c.ripeti && c.ripeti !== 'no' ? `<span>↻ Si ripete: ${c.ripeti.startsWith('custom:') ? 'personalizzato' : (RIPETI[c.ripeti]?.nome || c.ripeti).toLowerCase()}</span>` : ''}
+      ${c.note ? `<span class="s-note">${sicuro(c.note)}</span>` : ''}
+    </div>
+    </div>
+    ${dovuto}
+    <div class="s-sezione"><h3>Lavori</h3><span>${(fatti.length + daFare.length) || ''}</span></div>
+    ${resa}
+    <div class="s-righe">${tutteRighe.length ? tutteRighe.join('') : '<div class="s-vuoto">Ancora nessun lavoro</div>'}</div>`;
+  $('s-corpo').querySelectorAll('.s-riga[data-id]').forEach(b => { b.onclick = () => apriLavoro(+b.dataset.id, b.dataset.fatto ? 'report' : undefined); });
+  contaNumero(document.querySelector('#scheda .s-dovuto strong'), 'scheda:' + schedaNome, k.dovuto);   // "Ti deve" scende contando
+
+  if (!k.dovuto) return;
+  $('s-tutto').onclick = () => pagaTutto($('s-tutto'));
+  $('s-apri-parte').onclick = () => {
+    $('s-parte').hidden = false; $('s-apri-parte').hidden = true;
+    montaRotelle($('s-parte')); // la rotella parte da quanto deve: si gira verso il basso
+  };
+  $('s-segna').onclick = pagaParte;
+  pagaPer = null;
+  if ($('s-per')) $('s-per').querySelectorAll('.chip').forEach(b => { b.onclick = () => { pagaPer = b.dataset.l === '' ? null : +b.dataset.l; $('s-per').querySelectorAll('.chip').forEach(x => x.classList.toggle('attivo', x === b)); }; });
+}
+
+function pagaTutto(b) {
+  if (b.disabled) return;                       // tocchi ripetuti: ignorati
+  const nome = schedaNome, { dovuto } = conto(nome);
+  vibra();
+  const annulla = registraPagamento(nome, dovuto);
+  disegnaScheda();
+  avvisa(`${nome}: pagato ${euro(dovuto)}`, { etichetta: 'Annulla', fai: () => { annulla(); if (schedaNome === nome) disegnaScheda(); disegnaClienti(); } });
+}
+
+let pagaPer = null;   // lavoro scelto in "Pagato in parte" (null = dal più vecchio)
+function pagaParte() {
+  const nome = schedaNome, { dovuto } = conto(nome);
+  const importo = leggiPrezzo($('s-importo').value);
+  const errore = !importo || Number.isNaN(importo) ? 'Scrivi quanto ti ha dato (es. 100)'
+    : importo > dovuto ? `È più di quanto deve (${euro(dovuto)})` : '';
+  $('s-errore').textContent = errore; $('s-errore').hidden = !errore;
+  if (errore) return;
+  const annulla = registraPagamento(nome, importo, pagaPer);
+  vibra();
+  disegnaScheda();
+  const resta = arrotonda(dovuto - importo);
+  avvisa(resta ? `Ricevuti ${euro(importo)}, restano ${euro(resta)}` : `${nome}: pagato tutto`,
+    { etichetta: 'Annulla', fai: () => { annulla(); if (schedaNome === nome) disegnaScheda(); disegnaClienti(); } });
+}
+
+$('s-chiudi').onclick = chiudiScheda;
+$('s-modifica').onclick = () => apriModifica(schedaNome);
+$('s-nuovo-job').onclick = () => apriFoglio(null, schedaNome);
+// (il tasto Elimina si usa tenendolo premuto: vedi tieniPremutoPer, più in basso)
+
+function eliminaCliente() {
+  const nome = schedaNome;
+  const nLav = lavori.filter(l => l.nome === nome).length;
+  const jobsSalvati = lavori.filter(l => l.nome === nome);
+  const pagSalvati  = pagamenti.filter(p => p.nome === nome);
+  const extraSalvato = extra[nome] ? { ...extra[nome] } : null;
+
+  lavori.splice(0, Infinity, ...lavori.filter(l => l.nome !== nome));
+  pagamenti.splice(0, Infinity, ...pagamenti.filter(p => p.nome !== nome));
+  delete extra[nome];
+
+  chiudiScheda();
+  avvisa(`${nome} eliminato${nLav ? ` (${nLav === 1 ? '1 lavoro' : nLav + ' lavori'})` : ''}`, {
+    etichetta: 'Annulla',
+    fai: () => {
+      lavori.push(...jobsSalvati);
+      pagamenti.push(...pagSalvati);
+      if (extraSalvato) extra[nome] = extraSalvato;
+      tutto();
+    }
+  });
+}
+$('c-cerca').addEventListener('input', disegnaClienti);
+
+// ---- Scheda del lavoro ----
+let lavoroAperto = null; let lavoroModo = 'modifica';
