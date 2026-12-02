@@ -244,6 +244,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 /* Stats strip minimal */
 .c-testa-azioni { display: flex; gap: 8px; margin-left: auto; align-items: center; }
 .c-testa-azioni button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--linea); background: var(--carta); color: var(--testo); display: grid; place-items: center; padding: 0; }
+.cerca { position: sticky; top: 0; z-index: 3; background: var(--sfondo); padding-bottom: 8px; }
 .c-stats { display: flex; align-items: center; background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 12px 16px; margin: 12px 0 0; }
 .c-stat { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .c-stat strong { font-size: 17px; font-weight: 800; color: var(--testo); font-variant-numeric: tabular-nums; }
@@ -6676,7 +6677,7 @@ function disegnaClienti() {
   }).join('');
   // Tondo con le iniziali del cliente (bordo del suo colore, se ne ha uno)
   const tondo = c => { const cl = coloreCli(c); return `<span class="iniziali"${cl ? ` style="--c:${cl}"` : ''} aria-hidden="true">${sicuro(iniziali(c.nome))}</span>`; };
-  const rigaDeve = c => `<div class="cliente" data-nome="${sicuro(c.nome)}">
+  const rigaDeve = c => `<div class="cliente" data-nome="${sicuro(c.nome)}" style="${coloreCli(c) ? 'border-left:3px solid ' + coloreCli(c) : ''}">
       ${tondo(c)}
       <button class="apri" data-nome="${sicuro(c.nome)}">
         <span class="nome">${sicuro(c.nome)}</span>
@@ -6692,9 +6693,12 @@ function disegnaClienti() {
     </div>`;
   const rigaSaldato = c => `<button class="apri" data-nome="${sicuro(c.nome)}">${tondo(c)}<span class="nome">${sicuro(c.nome)}</span><small>${ultimo(c.ultimo)}</small></button>`;
 
+  const sollecitare = d.filter(c => c.rit.classe), inRegola = d.filter(c => !c.rit.classe);
   $('c-elenco').innerHTML =
-    (d.length ? `<div class="c-titolo"><h2>Devono pagare</h2><div class="c-filtro-wrap"><button class="c-filtro-btn" onclick="toggleFiltroMenu()">${FILTRO_LABEL[cFiltro]}</button><div class="c-filtro-menu" id="c-filtro-menu" hidden>${Object.entries(FILTRO_LABEL).map(([k,v])=>`<button class="${k===cFiltro?'attivo':''}" onclick="scegliFiltroCli('${k}')">${v}</button>`).join('')}</div></div></div>
-      ${perTipo(d, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
+    (sollecitare.length ? `<div class="c-titolo"><h2>Da sollecitare</h2><div class="c-filtro-wrap"><button class="c-filtro-btn" onclick="toggleFiltroMenu()">${FILTRO_LABEL[cFiltro]}</button><div class="c-filtro-menu" id="c-filtro-menu" hidden>${Object.entries(FILTRO_LABEL).map(([k,v])=>`<button class="${k===cFiltro?'attivo':''}" onclick="scegliFiltroCli('${k}')">${v}</button>`).join('')}</div></div><span>${sollecitare.length}</span></div>
+      ${perTipo(sollecitare, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
+    + (inRegola.length ? `<div class="c-titolo"><h2>In regola</h2><span>${inRegola.length}</span></div>
+      ${perTipo(inRegola, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
     + (r.length ? `<div class="c-titolo"><h2>Tutto pagato</h2><span>${r.length}</span></div>
       ${perTipo(r, rigaSaldato, x => `<div class="in-regola">${x}</div>`)}` : '')
     + (!d.length && !r.length ? `<div class="vuoto" style="margin-top:16px">${$('c-cerca').value.trim()
