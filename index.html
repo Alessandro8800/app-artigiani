@@ -966,6 +966,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .anno-mese-nome { font-size: 11px; font-weight: 800; color: var(--testo-2); text-align: center; margin-bottom: 1px; }
 .anno-mese-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
 .anno-cella { width: 100%; aspect-ratio: 1; border-radius: 1px; }
+.anno-griglia .anno-mese { align-items: center; justify-content: center; min-height: 92px; border: 1.5px solid transparent; color: var(--testo); font: inherit; }
+.anno-griglia .anno-mese-nome { font-size: 13px; font-weight: 800; color: var(--testo); }
+.anno-griglia .anno-mese-num { font-size: 22px; font-weight: 800; line-height: 1; }
+.anno-griglia .anno-mese small { font-size: 11px; color: var(--testo-2); }
 /* Carosello anteprime template calendario */
 .cal-car { display: flex; flex-direction: column; gap: 10px; }
 .cal-car-anteprima { background: var(--sfondo); border-radius: 14px; overflow: hidden; height: 200px; padding: 10px; touch-action: pan-y; }
@@ -3086,6 +3090,7 @@ function riempiRotella(g) {
   new ResizeObserver(() => { const w = strip.clientWidth; if (w && !_rotLarghezza) { scelto = tra(0); _rotScrolla(scelto, false); _rotScala(); _rotAggiorna(); } _rotLarghezza = w; }).observe(strip);
 }
 
+// Anno: 12 mesi, più è intenso il colore più lavori ci sono; toccando un mese si apre il calendario mensile
 function riempiAnno(g) {
   const a = meseVisto.getFullYear();
   const mp = mappaGiorni();
@@ -3094,18 +3099,14 @@ function riempiAnno(g) {
   for (let mm = 0; mm < 12; mm++) {
     const nt = maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(new Date(a, mm, 1)));
     const qm = new Date(a, mm + 1, 0).getDate();
-    const vm = (new Date(a, mm, 1).getDay() + 6) % 7;
-    const mDiv = document.createElement('div');
+    let cnt = 0;
+    for (let n = 1; n <= qm; n++) cnt += (mp[iso(new Date(a, mm, n))]?.lavori || []).filter(v => v.parte === 1 && !v.l.memo).length;
+    const op = cnt === 0 ? 0.08 : Math.min(0.25 + cnt * 0.12, 1);
+    const mDiv = document.createElement('button');
+    mDiv.type = 'button';
     mDiv.className = 'anno-mese' + (mm === meseVisto.getMonth() ? ' attivo' : '');
-    let gh = `<div class="anno-mese-nome">${nt.slice(0, 3)}</div><div class="anno-mese-g">`;
-    for (let i = 0; i < vm; i++) gh += '<div class="anno-cella"></div>';
-    for (let n = 1; n <= qm; n++) {
-      const s = iso(new Date(a, mm, n));
-      const cnt = (mp[s]?.lavori || []).length;
-      const op = cnt === 0 ? 0.07 : Math.min(0.2 + cnt * 0.25, 1);
-      gh += `<div class="anno-cella" style="background:var(--foglia);opacity:${op}"></div>`;
-    }
-    mDiv.innerHTML = gh + '</div>';
+    mDiv.style.background = `color-mix(in srgb, var(--foglia) ${Math.round(op * 100)}%, var(--carta))`;
+    mDiv.innerHTML = `<span class="anno-mese-nome">${sicuro(nt)}</span><b class="anno-mese-num">${cnt}</b><small>${cnt === 1 ? 'lavoro' : 'lavori'}</small>`;
     mDiv.onclick = () => { meseVisto = new Date(a, mm, 1); templateCalendario = 'mensile'; tutto(); };
     g.appendChild(mDiv);
   }
