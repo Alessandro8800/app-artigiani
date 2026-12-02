@@ -443,7 +443,7 @@ function rigaCrono(l) {
     const pausa = inPausa(c);
     return `<span class="crono-riga${pausa ? ' in-pausa' : ' acceso'}"><b data-crono>${fmtCrono(oreCronometro(c))}</b>${pausa ? ' · in pausa' : ''}${gg ? ` · giorno ${gg + 1} · finora ${fmtDurata(l.cronoOre || 0)}${prev}` : ''}</span>`;
   }
-  if (gg && !l.fatto) return `<span class="crono-riga">giorno ${gg} · finora ${fmtDurata(l.cronoOre || 0)}${prev}</span>`;
+  if (gg && !l.fatto) return `<span class="crono-riga">${gg === 1 ? '1 giornata' : gg + ' giornate'} · finora ${fmtDurata(l.cronoOre || 0)}${prev}</span>`;
   return '';
 }
 
@@ -490,7 +490,7 @@ function segnaFatto(carta, prezzoChiesto) {
   const l = lavoroDaId(carta.dataset.id);
   if (l.fatto) return;                 // tocchi ripetuti: ignorati
   if (l.prezzo == null && !prezzoChiesto) return chiediPrezzo(carta);   // senza prezzo non risulterebbe mai da pagare
-  if (cronometroDi(l)) fermaCronometro('stacco', Date.now(), true, false);   // Fatto ferma anche il tempo
+  if (cronometroDi(l)) fermaCronometro('salva', Date.now(), true, false);   // Fatto ferma anche il tempo
   lavoroSegnaFatto(l, true);
   carta.classList.add('fatto');        // 1. bordo verde + spunta
   vibra();

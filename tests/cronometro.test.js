@@ -40,16 +40,62 @@ describe('giornate di lavoro', () => {
     expect(l.cronoOre).toBe(3.5);
   });
 
-  it('un cantiere già iniziato non viene spostato a oggi quando riparte', () => {
-    imposta([lav({ data: '2026-01-05', sessioni: [{ data: '2026-01-05', ore: 6 }], cronoOre: 6 })]);
+  it('un cantiere di più giorni già iniziato non viene spostato a oggi quando riparte', () => {
+    imposta([lav({ data: '2026-01-05', durata: 200, sessioni: [{ data: '2026-01-05', ore: 6 }], cronoOre: 6 })]);
     acceso(1, 2);
     expect(lavoro().data).toBe('2026-01-05');
+  });
+
+  it('le ore si tengono al minuto, senza quarti d\'ora', () => {
+    imposta([lav({})]);
+    acceso(1, 67 / 60);   // 1 h 7 min
+    run(`fermaCronometro('salva', Date.now(), true)`);
+    expect(Math.round(lavoro().cronoOre * 60)).toBe(67);
+    expect(run(`fmtDurata(lavori[0].cronoOre)`)).toBe('1 h 7 min');
   });
 
   it('un lavoro di un altro giorno, mai iniziato, viene portato a oggi', () => {
     imposta([lav({ data: '2026-01-05' })]);
     acceso(1, 1);
     expect(lavoro().data).toBe(oggi());
+  });
+});
+
+describe('stacco per oggi: il lavoro continua il giorno dopo', () => {
+  const prossimo = () => run(`prossimoLavorativo(tra(0))`);
+
+  it('lavoro di un giorno: dopo lo stacco passa al prossimo giorno di lavoro, con le ore fatte', () => {
+    imposta([lav({})]);
+    acceso(1, 4);
+    run(`fermaCronometro('stacco', Date.now(), true)`);
+    const l = lavoro();
+    expect(l.data).toBe(prossimo());
+    expect(l.fatto).toBe(false);
+    expect(l.sessioni).toEqual([{ data: oggi(), ore: 4 }]);
+    expect(run(`lavori.length`)).toBe(1);   // stesso lavoro, nessun doppione (il prezzo non raddoppia)
+  });
+
+  it('cantiere che ha già i giorni dopo in calendario: non si sposta', () => {
+    imposta([lav({ durata: 200 })]);
+    acceso(1, 8);
+    run(`fermaCronometro('stacco', Date.now(), true)`);
+    expect(lavoro().data).toBe(oggi());
+  });
+
+  it('cantiere arrivato all\'ultimo giorno previsto: si aggiunge il prossimo giorno di lavoro', () => {
+    const ieri = run(`tra(-1)`);
+    imposta([lav({ data: ieri, date: [ieri, oggi()], durata: 12 })]);
+    acceso(1, 6);
+    run(`fermaCronometro('stacco', Date.now(), true)`);
+    expect(lavoro().date).toEqual([ieri, oggi(), prossimo()]);
+  });
+
+  it('passare a un altro lavoro salva le ore senza spostare quello di prima', () => {
+    imposta([lav({ id: 1 }), lav({ id: 2, nome: 'Bianchi' })]);
+    acceso(1, 2);
+    run(`avviaCronometro(null, null, true, lavori.find(l => l.id === 2))`);
+    expect(lavoro(1).data).toBe(oggi());
+    expect(lavoro(1).sessioni[0].ore).toBe(2);
   });
 });
 

@@ -229,8 +229,21 @@ function oreCronometro(c, fino = Date.now()) {
 function aggiungiGiornata(l, data, ore) {
   const g = (l.sessioni || []).map(x => ({ ...x }));
   const stesso = g.find(x => x.data === data);
-  if (stesso) stesso.ore = arrotonda(stesso.ore + ore); else g.push({ data, ore });
+  if (stesso) stesso.ore = alMinuto(stesso.ore + ore); else g.push({ data, ore });
   lavoroAggiorna(l, { sessioni: g.sort((a, b) => a.data.localeCompare(b.data)) });
+}
+const alMinuto = ore => Math.round(ore * 60) / 60;   // le ore si tengono al minuto (i secondi non servono)
+// "Stacco per oggi": se il lavoro non ha già un altro giorno in calendario dopo questo, continua il prossimo
+// giorno di lavoro. È lo stesso lavoro (stesso prezzo, niente doppioni): le ore fatte restano nelle giornate.
+// Restituisce il giorno in cui continua, o '' se non serve spostarlo.
+function continuaDopo(l, giorno) {
+  const giorni = giorniDel(l).map(x => x[0]);
+  if (giorni.some(g => g > giorno)) return '';            // ha già i giorni dopo (cantiere programmato)
+  let dopo = prossimoLavorativo(giorno);
+  while (dopo < tra(0)) dopo = prossimoLavorativo(dopo);   // stacco detto tardi (cronometro dimenticato): da oggi in poi
+  if (giorni.length > 1) lavoroAggiorna(l, { date: [...giorni, dopo] });   // lavoro di più giorni: un giorno in più
+  else { lavoroAggiorna(l, { data: dopo }); if (l.date) lavoroAggiorna(l, { date: [dopo] }); }
+  return dopo;
 }
 // Tempo che scorre, al secondo: 0:05:12, 1:23:45
 function fmtCrono(ore) {
@@ -250,7 +263,7 @@ const oraDi = ts => new Date(ts).toLocaleTimeString('it-IT', { hour: '2-digit', 
 // Non si sposta se oggi è già uno dei suoi giorni o se è un lavoro già iniziato (cantiere di più giorni).
 function portaAOggi(l) {
   const oggi = tra(0);
-  if (l.data === oggi || (l.date && l.date.includes(oggi)) || (l.sessioni && l.sessioni.length)) return '';
+  if (l.data === oggi || (l.date && l.date.includes(oggi)) || giorniDel(l).length > 1) return '';
   const vecchia = l.data, d = Math.round((daIso(oggi) - daIso(vecchia)) / 86400000);
   lavoroAggiorna(l, { data: oggi });
   if (l.date) lavoroAggiorna(l, { date: l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); }) });
@@ -283,7 +296,7 @@ function avviaCronometro(nome, cosa, silenzioso, scelto) {
     const stesso = scelto ? cronometro.lavoroId === scelto.id && cronometro.nome === scelto.nome
       : !nome || normalizza(trovaCliente(nome)?.nome || nome) === normalizza(cronometro.nome);
     if (stesso) return riprendiCronometro(silenzioso);
-    fermaCronometro('stacco', Date.now(), true);   // un lavoro alla volta: chiudo quello di prima
+    fermaCronometro('salva', Date.now(), true);   // un lavoro alla volta: salvo le ore di quello di prima (resta dov'è)
   }
   const r = lavoroPerCronometro(nome, cosa, scelto);
   if (r.errore) { if (!silenzioso) avvisa(r.errore); return r.errore; }
@@ -316,17 +329,20 @@ function riprendiCronometro(silenzioso) {
 function fermaCronometro(modo, fino = Date.now(), silenzioso, ridisegna = true) {
   if (!cronometro) { if (!silenzioso) avvisa('Nessun lavoro in corso'); return 'Nessun lavoro in corso'; }
   const copia = JSON.parse(JSON.stringify(cronometro));
-  const ore = Math.max(0.25, Math.round(oreCronometro(cronometro, fino) * 4) / 4);   // al quarto d'ora
+  const ore = Math.max(1 / 60, alMinuto(oreCronometro(cronometro, fino)));   // al minuto (minimo 1 minuto)
   const l = lavoroDelCronometro();
   cronometro = null;
   if (!l) { dbSalva(); tutto(); if (!silenzioso) avvisa('Il lavoro non c\'è più: cronometro fermato'); return 'Cronometro fermato'; }
-  const prima = { oreVere: l.oreVere, cronoOre: l.cronoOre, fatto: l.fatto, sessioni: l.sessioni };
-  lavoroAggiorna(l, { cronoOre: arrotonda((l.cronoOre || 0) + ore) });   // più giorni ("stacco" e poi di nuovo "inizio") si sommano
+  const prima = { oreVere: l.oreVere, cronoOre: l.cronoOre, fatto: l.fatto, sessioni: l.sessioni, data: l.data, date: l.date };
+  lavoroAggiorna(l, { cronoOre: alMinuto((l.cronoOre || 0) + ore) });   // più giorni ("stacco" e poi di nuovo "inizio") si sommano
   lavoroAggiorna(l, { oreVere: l.cronoOre });
-  aggiungiGiornata(l, iso(new Date(copia.inizio)), ore);                 // e ogni giornata resta segnata a parte
+  const giorno = iso(new Date(copia.inizio));
+  aggiungiGiornata(l, giorno, ore);                                      // e ogni giornata resta segnata a parte
   if (modo === 'fine') lavoroSegnaFatto(l, true);
+  // "stacco per oggi": il lavoro non è finito → continua il prossimo giorno di lavoro ('salva' = solo le ore, senza spostare)
+  const dopo = modo === 'stacco' ? continuaDopo(l, giorno) : '';
   dbSalva(); if (ridisegna) tutto();
-  const t = `${l.nome}: ${modo === 'fine' ? 'fatto' : 'stacco per oggi'} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}`;
+  const t = `${l.nome}: ${modo === 'fine' ? 'fatto' : 'stacco per oggi'} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}${dopo ? ` · continua ${nomeGiorno(dopo).toLowerCase()}` : ''}`;
   if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => { Object.assign(l, prima); cronometro = copia; dbSalva(); tutto(); } });
   return t;
 }

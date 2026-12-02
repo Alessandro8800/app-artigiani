@@ -52,12 +52,13 @@ function disegnaLavoro() {
         <div class="l-report-riga"><span>Data</span><b>${dataBreve(l.data)}</b></div>
         <div class="l-report-riga"><span>Pagamento</span><b>${pgInfo}</b></div>
         ${l.durata ? `<div class="l-report-riga"><span>Durata</span><b>${nomeDurata(l.durata)}</b></div>` : ''}
-        ${l.oreVere != null ? `<div class="l-report-riga"><span>Ore vere</span><b>${virgola(l.oreVere)} h</b></div>` : ''}
+        ${l.oreVere != null ? `<div class="l-report-riga"><span>Tempo di lavoro</span><b>${fmtDurata(l.oreVere)}</b></div>` : ''}
+        ${(l.sessioni || []).length > 1 ? l.sessioni.map(g => `<div class="l-report-riga l-giornata"><span>${sicuro(nomeGiorno(g.data))}</span><b>${fmtDurata(g.ore)}</b></div>`).join('') : ''}
         ${l.note ? `<div class="l-report-riga"><span>Note</span><b>${sicuro(l.note)}</b></div>` : ''}
       </div>
       <div class="l-azioni-report">
         <button type="button" class="secondario" id="l-modifica-btn">Modifica</button>
-        <button type="button" class="secondario" id="l-elimina-btn" style="color:#ef4444;border-color:#ef4444">Elimina lavoro</button>
+        <button type="button" class="secondario" id="l-elimina-btn" style="color:var(--testo-2)">Elimina lavoro</button>
       </div>`;
     $('l-cliente').onclick = () => { const nome = l.nome; $('lavoro').hidden = true; lavoroModo = 'modifica'; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
     $('l-modifica-btn').onclick = () => { lavoroModo = 'modifica'; disegnaLavoro(); };

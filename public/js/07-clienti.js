@@ -309,7 +309,7 @@ function disegnaScheda() {
   const daFare = lavori.filter(l => l.nome === schedaNome && !l.fatto).sort((a, b) => a.data.localeCompare(b.data));
   const storico = fatti.map(l => {
     const u = utileDi(l);
-    return `<button type="button" class="s-riga" data-id="${l.id}" data-fatto="1"><span class="cosa">${sicuro(l.cosa || 'Lavoro')}${l.iniziale ? ' <span class="etichetta">debito di prima</span>' : ''}</span><small>${dataBreve(l.data)}${u != null ? ` · <b class="${u < 0 ? 'perdita' : 'utile'}">utile ${euro(u)}</b>` : ''}</small>
+    return `<button type="button" class="s-riga" data-id="${l.id}" data-fatto="1"><span class="cosa">${sicuro(l.cosa || 'Lavoro')}${l.iniziale ? ' <span class="etichetta">debito di prima</span>' : ''}</span><small>${dataBreve(l.data)}${l.oreVere != null ? ` · ${fmtDurata(l.oreVere)}` : ''}${u != null ? ` · <b class="${u < 0 ? 'perdita' : 'utile'}">guadagno ${euro(u)}</b>` : ''}</small>
       <span class="importo">${l.prezzo ? euro(l.prezzo) : '—'}${stato(l)}</span></button>`;
   });
   const righeDF = daFare.map(l => `<button type="button" class="s-riga" data-id="${l.id}"><span class="cosa">${sicuro(l.cosa || 'Lavoro')} <span class="etichetta arancio">da fare</span></span><small>${dataBreve(l.data)}</small><span class="importo">${l.prezzo ? euro(l.prezzo) : '—'}</span></button>`);

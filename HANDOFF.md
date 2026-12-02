@@ -95,7 +95,13 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
   Un lavoro già iniziato (con giornate) non viene mai spostato a oggi quando riparte.
 - **Conti:** "Ore di lavoro" del periodo conta le giornate nel loro giorno (un cantiere di mesi si divide mese per mese);
   "Guadagno all'ora" usa le ore dei lavori finiti nel periodo (`oreFatti`). Test in `tests/cronometro.test.js`.
-- Il tempo si conta dagli orari (inizio, pause), non serve tenere l'app aperta. Arrotondato al quarto d'ora, minimo 15 min.
+- **Stacco = il lavoro continua il prossimo giorno di lavoro** (`continuaDopo`): stesso lavoro (niente doppioni, il prezzo
+  non raddoppia), le ore fatte restano nelle giornate. Lavoro di un giorno → cambia `data`; cantiere arrivato all'ultimo
+  giorno previsto → si aggiunge un giorno a `date`; cantiere con altri giorni già in calendario → non si sposta.
+  Modo `'salva'` = solo ore, senza spostare (cambio lavoro, Fatto sulla carta). "Annulla" rimette tutto com'era.
+- **Ore al minuto** (`alMinuto`), niente quarti d'ora; minimo 1 minuto. Si leggono come "2 h 13 min" (`fmtDurata`):
+  nel riepilogo del lavoro ("Tempo di lavoro" + una riga per giornata) e nella lista dei lavori della scheda cliente.
+- Il tempo si conta dagli orari (inizio, pause), non serve tenere l'app aperta.
 
 ## Condomini: pagano a giugno e dicembre
 
