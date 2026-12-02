@@ -105,7 +105,7 @@ document.addEventListener('touchend', () => {
   const lascia = () => { if (premi) { clearTimeout(premi.timer); premi.c.classList.remove('in-pressione'); premi = null; } };
   agenda.addEventListener('touchstart', e => {
     const c = e.target.closest('.lavoro');
-    if (!c || e.target.closest('.ca-fatto, .ca-maps')) return;
+    if (!c || e.target.closest('.ca-fatto, .ca-maps, .ca-play')) return;
     const t = e.touches[0];
     c.classList.add('in-pressione');
     premi = { c, x: t.clientX, y: t.clientY, timer: setTimeout(() => {
@@ -157,8 +157,8 @@ function apriMenuLavoro(carta) {
   }
   m.innerHTML = `<div class="q-pop-box ml-box" role="dialog" aria-label="Azioni per ${sicuro(l.nome)}">
     <div class="ml-testa"><strong>${sicuro(l.nome)}</strong><small>${sicuro(l.cosa || 'Lavoro')}${l.prezzo ? ' · ' + euro(l.prezzo) : ''}</small></div>
-    ${l.fatto ? '' : '<button type="button" class="ml-fatto" data-a="fatto">✓ Segna come fatto</button>'}
-    <button type="button" data-a="sposta">↷ Sposta a un altro giorno</button>
+    ${l.fatto ? '' : '<button type="button" class="ml-fatto" data-a="fatto">' + iconaLinea('ok') + 'Segna come fatto</button>'}
+    <button type="button" data-a="sposta">${iconaLinea('calendario')}Sposta a un altro giorno</button>
     ${cifre ? `<a href="tel:${cifre}">Chiama ${sicuro(l.nome)}</a>` : ''}
     ${l.dove ? `<a href="https://maps.google.com/?q=${encodeURIComponent(indirizzoCompleto(l.dove))}" target="_blank" rel="noopener">Apri la mappa</a>` : ''}
     <button type="button" data-a="apri">Apri il lavoro</button>
@@ -867,7 +867,7 @@ function disegnaPreventivi() {
     const forfettario = !ivaArray(p.iva).some(r => r > 0);
     const datiOk = datiAttivita.nome && datiAttivita.piva;
     corpo.innerHTML = `
-      <button class="prev-torna" onclick="_prevVista='lista';disegnaPreventivi()">← Tutti i preventivi</button>
+      <button class="prev-torna" onclick="_prevVista='lista';disegnaPreventivi()">${iconaLinea('indietro')}Tutti i preventivi</button>
       ${!datiOk ? `<div class="prev-doc-warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg><span>Aggiungi nome e P.IVA in Impostazioni → La tua attività per completare il documento.</span></div>` : ''}
       <div class="prev-doc">
         <div class="prev-doc-header">
@@ -913,7 +913,7 @@ function disegnaPreventivi() {
     const _bd0 = ivaBreakdown(_prevBozzaVoci, datiAttivita.iva);
     const ivaImporto = _bd0.reduce((s,r)=>s+r.iva,0);
     corpo.innerHTML = `
-      <button class="prev-torna" onclick="tornaIndietroConBozza()">← Indietro</button>
+      <button class="prev-torna" onclick="tornaIndietroConBozza()">${iconaLinea('indietro')}Indietro</button>
       <div class="k-blocco">
         <div class="k-titolo"><h2>Cliente</h2></div>
         <div class="prev-cerca-cliente inbox-cerca-cliente">

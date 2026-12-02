@@ -25,14 +25,35 @@ Gli stili che applicano le regole sono nel blocco **"VOCABOLARIO (02/12)"** in f
 **10. Ogni colore ha un solo significato, in tutta l'app.**
 - Arancione = l'azione da fare, lo stato "fatto", le note e le conferme (colore dell'app).
 - Giallo/ambra = **ti devono soldi** (non ancora in ritardo), o un avviso da controllare che non è urgente.
-- Rosso = **sei in ritardo** (pagamento scaduto, avviso urgente).
+- Rosso = **attenzione**: sei in ritardo (pagamento scaduto, avviso urgente) **oppure stai cancellando** (Elimina). Mai altro.
 - Verde = **soldi entrati**.
 - Blu = lavori da fare nel calendario (o il colore scelto per quel cliente).
 - Grigio = fatto / passato / niente da fare.
 
 **11. Tutto quello che si tocca è grande almeno 48 px** (`--tocco`), pensando ai guanti.
 Il disegno può essere più piccolo (es. il cerchio di "Fatto"), ma l'area che si tocca no.
-Le azioni che toccano i soldi ("Pagato") mostrano subito **"Annulla"** per qualche secondo.
+Le azioni che toccano i soldi ("Pagato") **e quelle che cancellano** ("Elimina") mostrano subito **"Annulla"** per qualche secondo.
+
+## Famiglie di bottoni (scelte il 2/12 dalla pagina `prove/bottoni.html`: 3B 4C 6A 7A)
+
+Ogni bottone dell'app appartiene a **una sola** di queste famiglie. Niente bottoni "a parte".
+Gli stili sono nel blocco **"FAMIGLIE DI BOTTONI (02/12)"** in fondo a `public/css/stili.css`.
+
+| # | Famiglia | Come è fatta | Dove |
+|---|---|---|---|
+| 12 | **Principale** | Arancione pieno, alto 52, angoli 14, scritta 17 grassetto. Uno per schermata. | Salva, Parla, Conferma, Aggiungi |
+| 13 | **Secondario** | Scuro (`--carta`) con bordo sottile, alto 48, angoli 14, scritta chiara 15, icona arancione. | Messaggio, Chiama, Annulla, Nuova nota |
+| 14 | **Barra di scelta** | Una barra scura con bordo, divisa in 2–3 pezzi alti 44; quello scelto è arancione pieno. Solo per **impostazioni con 2–3 voci fisse**. Con 4 voci o più si usa un elenco. | Tema, Grandezza del testo, Mese/Anno, Mattina/Pomeriggio, A un cliente / A un giorno |
+| 15 | **Bottone con sola icona** | Quadrato 48 con angoli 14, scuro con bordo (è il secondario senza scritta). Icona bianca = normale, arancione = l'azione da fare (pieno arancione se è l'invio), rossa = elimina. | X dei fogli, modifica, microfono, invio, mese prima/dopo, − / + |
+| 16 | **Scritta che si tocca** | Scritta arancione 15 grassetto, con freccia, area alta 48. Sempre **in un angolo** (Indietro in alto a sinistra, "Vedi tutti" a destra di un titolo), mai in mezzo al contenuto. | Indietro, Vedi tutti, Salta |
+| 17 | **Elimina** | Come il secondario, ma con icona e scritta **rosse**. Solo **in fondo ai fogli**, mai vicino alle cifre rosse dei ritardi. Dopo il tocco compare "Annulla" (o una conferma). | Elimina lavoro, Elimina cliente, Elimina preventivo |
+
+Restano come sono (non sono bottoni da famiglia):
+- il **cerchio** di Fatto/Pagato (regola 3);
+- le **pillole** (chip) dei suggerimenti che riempiono un campo: Taglio erba, 50 €, Oggi/Domani;
+- le **righe** degli elenchi che si toccano per aprire (clienti, lavori, impostazioni) e i giorni del calendario;
+- gli **interruttori** acceso/spento, i pallini del colore dell'app, i tondi con le iniziali, la barra in basso;
+- la **barra rossa "Aggiorna app"** (verrà tolta).
 
 ## Da ricordare
 
@@ -43,5 +64,8 @@ Le azioni che toccano i soldi ("Pagato") mostrano subito **"Annulla"** per qualc
   - [x] Conti (2/12): riquadri scuri con lineetta, spese grigie, "Guadagno" al posto di "Utile" e "Margine netto" (anche nel dettaglio lavoro e nella scheda cliente)
   - [x] Preventivi (2/12): WhatsApp, Annulla, Elimina scuri; bozza grigia; avviso senza emoji. Il bottone "Salva" ha angoli 14 e niente alone ovunque
   - [x] Fogli (2/12): emoji sostituite con icone a linea (`iconaLinea()` in 01-base), scelte e campi con angoli 14, microfono scuro, prezzo/IVA/note senza giallo, X piccole con area 48
-- I **chip di scelta** (Taglio erba, 50 €, Oggi/Domani…) restano a **pillola**: pillola = qualcosa da scegliere, rettangolo = azione.
+  - [x] Famiglie di bottoni (2/12, regole 12-17) su tutta l'app. Conteggio con tutti i fogli aperti: da 109 aspetti diversi a 94; quelli rimasti sono righe, giorni del calendario, chip, pallini dei colori, interruttori e la barra in basso (non sono bottoni da famiglia), più le differenze volute di fondo (`--fondo-tasto`). Cambiati anche: Tema "Automatico" al posto di "Come il telefono"; "Elimina cliente" e "Elimina lavoro" in fondo ai fogli; frecce e spunte scritte (← ↷ ✓ ↺) sostituite da icone a linea.
+  - [x] Carta del lavoro sotto il calendario (3/12, versione B di `prove/carta-lavoro-2.html`, al posto della A): "OGGI" in una striscia più scura con a destra quanti lavori e quanto valgono; ogni lavoro è una carta con la lineetta del colore del cliente a sinistra; sopra nome e prezzo, poi ora · lavoro, poi indirizzo; sotto un rettangolo diviso in tre, alto 48: **Vai** (apre il navigatore fino all'indirizzo; spento se non c'è), **Inizia** / tempo che scorre / Riprendi, **Fatto** col cerchietto. Stili nel blocco "CARTA DEL LAVORO (03/12)" in fondo a `stili.css`.
+  - [ ] Da decidere: il tondino "i" dei Preventivi (22 px, dentro le scritte) e il tasto unità "ore/giorni" della durata restano come sono.
+- I **chip** (Taglio erba, 50 €, Oggi/Domani…) restano a **pillola**: pillola = un suggerimento che riempie un campo. Le **impostazioni** con 2–3 voci fisse usano invece la **barra di scelta** (regola 14).
 - Decisi il 2/12: i **tondi con le iniziali** dei clienti restano così per ora (eccezione alla regola 3); la **barra rossa "Aggiorna app"** resta così perché in futuro verrà tolta.

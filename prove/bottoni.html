@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Famiglie di bottoni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --arancio-tenue: hsl(20 25% 17%); --sul-arancio: hsl(20 30% 8%);
+  --ambra: #ffc53d; --rosso: #f08a7e; --verde: #4ade80;
+  --raggio: 14px; --tocco: 48px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+button { font: inherit; color: inherit; cursor: pointer; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 140px; }
+h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter-spacing: -.01em; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; }
+.intro b { color: var(--testo); }
+
+.sezione { margin-top: 36px; }
+.sezione h2 { font-family: var(--font-titoli); font-size: 21px; margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; }
+.sezione h2 .n { color: var(--arancio); font-size: 15px; }
+.sezione .perche { color: var(--testo-2); font-size: 14px; margin: 0 0 14px; }
+.sezione .perche b { color: var(--testo); font-weight: 700; }
+
+.opzione { display: block; width: 100%; text-align: left; background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-bottom: 12px; transition: border-color .15s, transform .1s; }
+.opzione:active { transform: scale(.99); }
+.opzione.scelta { border-color: var(--arancio); box-shadow: 0 0 0 1px var(--arancio); }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.lettera { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--carta-2); color: var(--testo-2); flex: none; }
+.opzione.scelta .lettera { background: var(--arancio); color: var(--sul-arancio); }
+.op-nome { font-weight: 800; font-size: 16px; }
+.op-nota { color: var(--testo-2); font-size: 13.5px; margin-top: 12px; }
+.demo { background: var(--sfondo); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+.etich { color: var(--testo-2); font-size: 12px; font-weight: 700; margin-bottom: -6px; }
+.riga { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+/* Pannello "già deciso" */
+.fisso { background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-bottom: 12px; }
+.fisso .op-testa { margin-bottom: 10px; }
+.fisso .spunta-ok { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--carta-2); color: var(--verde); flex: none; }
+.fisso .spunta-ok svg { width: 16px; height: 16px; stroke-width: 2.6; }
+.fisso .demo { pointer-events: none; }
+.prima { font-size: 13px; color: var(--testo-2); margin-top: 10px; }
+.prima b { color: var(--testo); }
+
+/* ======= Famiglia 1: principale ======= */
+.f-princ { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 52px; border: 0; border-radius: var(--raggio); background: var(--arancio); color: var(--sul-arancio); font-weight: 800; font-size: 17px; }
+/* ======= Famiglia 2: secondario ======= */
+.f-sec { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--tocco); padding: 0 16px; border-radius: var(--raggio); background: var(--carta); border: 1px solid var(--linea); color: var(--testo); font-weight: 700; font-size: 15px; flex: 1; }
+.f-sec svg { color: var(--arancio); width: 20px; height: 20px; }
+/* ======= Famiglia 5: stato ======= */
+.carta-lav { background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 12px; }
+.carta-lav .t { flex: 1; min-width: 0; }
+.carta-lav .t b { display: block; font-size: 16px; }
+.carta-lav .t span { color: var(--testo-2); font-size: 13px; }
+.cerchio { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--arancio); color: var(--arancio); flex: none; }
+.cerchio.pieno { background: var(--arancio); color: var(--sul-arancio); box-shadow: none; }
+.cerchio svg { width: 20px; height: 20px; stroke-width: 2.4; }
+
+/* ======= 3. Scelta tra opzioni ======= */
+/* A: pillole separate */
+.sc-a { display: flex; gap: 8px; flex-wrap: wrap; }
+.sc-a span { height: 44px; padding: 0 16px; border-radius: 99px; display: inline-flex; align-items: center; gap: 7px; background: var(--carta); border: 1px solid var(--linea); color: var(--testo-2); font-weight: 700; font-size: 15px; }
+.sc-a span.on { background: var(--arancio); border-color: var(--arancio); color: var(--sul-arancio); }
+/* B: barra unica divisa in pezzi */
+.sc-b { display: flex; padding: 4px; gap: 4px; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); }
+.sc-b span { flex: 1; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--testo-2); font-weight: 700; font-size: 14.5px; text-align: center; line-height: 1.15; }
+.sc-b span.on { background: var(--arancio); color: var(--sul-arancio); }
+/* C: caselle grandi con icona */
+.sc-c { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sc-c.due { grid-template-columns: repeat(2, 1fr); }
+.sc-c span { min-height: 72px; border-radius: var(--raggio); background: var(--carta); border: 1px solid var(--linea); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--testo-2); font-weight: 700; font-size: 13.5px; text-align: center; padding: 8px 4px; line-height: 1.15; }
+.sc-c span svg { color: var(--testo-2); }
+.sc-c span.on { border-color: var(--arancio); box-shadow: inset 0 0 0 1px var(--arancio); color: var(--testo); background: var(--arancio-tenue); }
+.sc-c span.on svg { color: var(--arancio); }
+
+/* ======= 4. Tondo con icona ======= */
+.ic-riga { display: flex; gap: 12px; align-items: center; }
+.ic-riga .nome-ic { font-size: 11px; color: var(--testo-2); text-align: center; margin-top: 4px; }
+.ic-col { display: flex; flex-direction: column; align-items: center; }
+/* A: tondo scuro pieno */
+.ti-a { width: var(--tocco); height: var(--tocco); border-radius: 50%; background: var(--carta-2); display: grid; place-items: center; color: var(--testo); }
+.ti-a.ar { color: var(--arancio); }
+.ti-a.ro { color: var(--rosso); }
+/* B: solo icona, niente fondo (l'area da toccare resta 48) */
+.ti-b { width: var(--tocco); height: var(--tocco); display: grid; place-items: center; color: var(--testo-2); }
+.ti-b.ar { color: var(--arancio); }
+.ti-b.ro { color: var(--rosso); }
+/* C: quadrato arrotondato come il secondario */
+.ti-c { width: var(--tocco); height: var(--tocco); border-radius: var(--raggio); background: var(--carta); border: 1px solid var(--linea); display: grid; place-items: center; color: var(--testo); }
+.ti-c.ar { color: var(--arancio); }
+.ti-c.ro { color: var(--rosso); }
+.foglio-testa { display: flex; align-items: center; justify-content: space-between; background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 6px 6px 6px 14px; }
+.foglio-testa b { font-family: var(--font-titoli); font-size: 18px; }
+
+/* ======= 6. Scritta toccabile ======= */
+.sb-a { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tocco); color: var(--arancio); font-weight: 800; font-size: 15px; }
+.sb-a svg { width: 18px; height: 18px; stroke-width: 2.2; }
+.sb-b { display: inline-flex; align-items: center; min-height: var(--tocco); color: var(--testo-2); font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--linea); text-decoration-thickness: 2px; }
+.sb-c { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 99px; background: var(--arancio-tenue); color: var(--arancio); font-weight: 800; font-size: 14px; }
+.sb-c svg { width: 16px; height: 16px; stroke-width: 2.2; }
+.lista-testa { display: flex; align-items: center; justify-content: space-between; }
+.lista-testa b { font-family: var(--font-titoli); font-size: 18px; }
+
+/* ======= 7. Elimina ======= */
+.el-a { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: var(--tocco); border-radius: var(--raggio); background: var(--carta); border: 1px solid var(--linea); color: var(--rosso); font-weight: 700; font-size: 15px; }
+.el-b { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: var(--tocco); border-radius: var(--raggio); background: var(--carta); border: 1px solid var(--linea); color: var(--testo); font-weight: 700; font-size: 15px; }
+.el-b svg { color: var(--testo-2); }
+.el-c { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tocco); color: var(--testo-2); font-weight: 700; font-size: 14px; }
+.el-c svg { width: 18px; height: 18px; }
+
+/* ---------- Riepilogo fisso ---------- */
+.riepilogo { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(11,11,11,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--linea); }
+.riepilogo .dentro { max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.riepilogo .scelte { flex: 1; min-width: 0; font-size: 13px; color: var(--testo-2); }
+.riepilogo .scelte b { color: var(--testo); font-size: 15px; letter-spacing: .02em; word-break: break-word; }
+.copia { height: var(--tocco); padding: 0 18px; border-radius: var(--raggio); border: 0; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; flex: none; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-matita" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></symbol>
+  <symbol id="i-cestino" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></symbol>
+  <symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></symbol>
+  <symbol id="i-tel2" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-indietro" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-avanti" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-salva" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+</svg>
+
+<div class="pagina">
+  <h1>Famiglie di bottoni</h1>
+  <p class="intro">Oggi nell'app ci sono <b>40 aspetti diversi</b> di bottone. Si possono ridurre a <b>6 famiglie</b> (più il caso "Elimina"). Tre famiglie sono già decise dal vocabolario; per le altre quattro scegli una lettera.</p>
+  <p class="intro">Le prove usano i casi veri dell'app: Tema, Mattina/Pomeriggio, la X dei fogli, "Vedi tutti".</p>
+
+  <!-- ===================== GIÀ DECISE ===================== -->
+  <section class="sezione">
+    <h2><span class="n">1 · 2 · 5</span>Già decise</h2>
+    <p class="perche">Queste seguono già le regole 1, 2 e 3 del vocabolario. Vanno solo <b>rese uguali dappertutto</b>: stessa altezza, stessi angoli, stessa scritta.</p>
+
+    <div class="fisso">
+      <div class="op-testa"><span class="spunta-ok"><svg class="i"><use href="#i-ok"/></svg></span><span class="op-nome">1 · Principale</span></div>
+      <div class="demo"><button class="f-princ"><svg class="i"><use href="#i-salva"/></svg>Salva</button></div>
+      <p class="prima">Sempre <b>alto 52, angoli 14, arancione pieno</b>, uno solo per schermata. Da sistemare: "Aggiungi" delle note (ora ambra con scritta bianca), "Conferma" (più basso), "Parla" (scritta più piccola).</p>
+    </div>
+
+    <div class="fisso">
+      <div class="op-testa"><span class="spunta-ok"><svg class="i"><use href="#i-ok"/></svg></span><span class="op-nome">2 · Secondario</span></div>
+      <div class="demo"><div class="riga"><button class="f-sec"><svg class="i"><use href="#i-msg"/></svg>Messaggio</button><button class="f-sec"><svg class="i"><use href="#i-tel"/></svg>Chiama</button></div></div>
+      <p class="prima">Sempre <b>alto 48, angoli 14, scuro con bordo, icona arancione</b>. Da sistemare: "Nuova nota" (bordo tratteggiato), i tre tasti sopra Parla (senza bordo), i tasti "Tariffe" e tipo di nota (scritta grigia).</p>
+    </div>
+
+    <div class="fisso">
+      <div class="op-testa"><span class="spunta-ok"><svg class="i"><use href="#i-ok"/></svg></span><span class="op-nome">5 · Stato (Fatto / Pagato)</span></div>
+      <div class="demo">
+        <div class="carta-lav"><div class="t"><b>Rossi Marco</b><span>Taglio siepe · 9:00</span></div><span class="cerchio"></span></div>
+        <div class="carta-lav"><div class="t"><b>Bianchi Laura</b><span>Prato · fatto</span></div><span class="cerchio pieno"><svg class="i"><use href="#i-ok"/></svg></span></div>
+      </div>
+      <p class="prima">Il cerchio è già a posto. Resta così.</p>
+    </div>
+  </section>
+
+  <!-- ===================== 3. SCELTA ===================== -->
+  <section class="sezione" data-sez="3">
+    <h2><span class="n">3</span>Scegliere tra poche opzioni</h2>
+    <p class="perche">Oggi ha almeno <b>4 aspetti</b>: il Tema (grigio di base del browser), Mattina/Pomeriggio, "A un cliente / A un giorno", Piccolo/Normale/Grande. Qui si sceglie <b>uno solo</b> tra 2–4 voci.</p>
+
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Pillole separate</span></div>
+      <div class="demo">
+        <div class="etich">Tema</div>
+        <div class="sc-a"><span class="on">Come il telefono</span><span>Chiaro</span><span>Scuro</span></div>
+        <div class="etich">Quando</div>
+        <div class="sc-a"><span>Mattina</span><span class="on">Qualsiasi</span><span>Pomeriggio</span></div>
+      </div>
+      <p class="op-nota">Uguale ai chip che ci sono già (Taglio erba, 50 €, Oggi/Domani): in tutta l'app "pillola = si sceglie". Con voci lunghe vanno a capo su due righe.</p>
+    </button>
+
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Barra unica divisa in pezzi</span></div>
+      <div class="demo">
+        <div class="etich">Tema</div>
+        <div class="sc-b"><span class="on">Come il telefono</span><span>Chiaro</span><span>Scuro</span></div>
+        <div class="etich">Quando</div>
+        <div class="sc-b"><span>Mattina</span><span class="on">Qualsiasi</span><span>Pomeriggio</span></div>
+      </div>
+      <p class="op-nota">Si vede subito che le voci si escludono: una accesa, le altre spente. Stessi angoli 14 dei bottoni. Sta sempre su una riga sola.</p>
+    </button>
+
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Caselle grandi con icona</span></div>
+      <div class="demo">
+        <div class="etich">Tema</div>
+        <div class="sc-c"><span class="on"><svg class="i"><use href="#i-tel2"/></svg>Come il telefono</span><span><svg class="i"><use href="#i-sole"/></svg>Chiaro</span><span><svg class="i"><use href="#i-luna"/></svg>Scuro</span></div>
+        <div class="etich">Nota</div>
+        <div class="sc-c due"><span class="on"><svg class="i"><use href="#i-persona"/></svg>A un cliente</span><span><svg class="i"><use href="#i-cal"/></svg>A un giorno</span></div>
+      </div>
+      <p class="op-nota">La più facile da prendere coi guanti, ma occupa più posto. Va bene dove c'è un'icona chiara; per Mattina/Pomeriggio servirebbe la B.</p>
+    </button>
+  </section>
+
+  <!-- ===================== 4. TONDO CON ICONA ===================== -->
+  <section class="sezione" data-sez="4">
+    <h2><span class="n">4</span>Bottone con sola icona</h2>
+    <p class="perche">Chiudi (X), modifica, elimina, rubrica, aggiungi. Oggi ci sono <b>5 combinazioni</b> di fondo e colore. Area da toccare sempre <b>48</b>. Il colore dell'icona dice cosa fa: bianco = normale, arancione = l'azione da fare, rosso = elimina.</p>
+
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Tondo scuro pieno</span></div>
+      <div class="demo">
+        <div class="foglio-testa"><b>Nuovo lavoro</b><span class="ti-a"><svg class="i"><use href="#i-x"/></svg></span></div>
+        <div class="ic-riga">
+          <div class="ic-col"><span class="ti-a ar"><svg class="i"><use href="#i-piu"/></svg></span><span class="nome-ic">Aggiungi</span></div>
+          <div class="ic-col"><span class="ti-a"><svg class="i"><use href="#i-matita"/></svg></span><span class="nome-ic">Modifica</span></div>
+          <div class="ic-col"><span class="ti-a ro"><svg class="i"><use href="#i-cestino"/></svg></span><span class="nome-ic">Elimina</span></div>
+        </div>
+      </div>
+      <p class="op-nota">Come la X di oggi nei fogli. Il cerchio però ricorda il cerchio di Fatto (regola 3: "il cerchio solo per gli stati").</p>
+    </button>
+
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Solo icona, niente fondo</span></div>
+      <div class="demo">
+        <div class="foglio-testa"><b>Nuovo lavoro</b><span class="ti-b"><svg class="i"><use href="#i-x"/></svg></span></div>
+        <div class="ic-riga">
+          <div class="ic-col"><span class="ti-b ar"><svg class="i"><use href="#i-piu"/></svg></span><span class="nome-ic">Aggiungi</span></div>
+          <div class="ic-col"><span class="ti-b"><svg class="i"><use href="#i-matita"/></svg></span><span class="nome-ic">Modifica</span></div>
+          <div class="ic-col"><span class="ti-b ro"><svg class="i"><use href="#i-cestino"/></svg></span><span class="nome-ic">Elimina</span></div>
+        </div>
+      </div>
+      <p class="op-nota">La più pulita. Il dito tocca comunque un quadrato di 48, anche se non si vede. Rischio: si capisce meno che è un bottone.</p>
+    </button>
+
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Quadrato arrotondato con bordo</span></div>
+      <div class="demo">
+        <div class="foglio-testa"><b>Nuovo lavoro</b><span class="ti-c"><svg class="i"><use href="#i-x"/></svg></span></div>
+        <div class="ic-riga">
+          <div class="ic-col"><span class="ti-c ar"><svg class="i"><use href="#i-piu"/></svg></span><span class="nome-ic">Aggiungi</span></div>
+          <div class="ic-col"><span class="ti-c"><svg class="i"><use href="#i-matita"/></svg></span><span class="nome-ic">Modifica</span></div>
+          <div class="ic-col"><span class="ti-c ro"><svg class="i"><use href="#i-cestino"/></svg></span><span class="nome-ic">Elimina</span></div>
+        </div>
+      </div>
+      <p class="op-nota">È il secondario (famiglia 2) senza la scritta: stessi angoli 14, stesso bordo. Così il cerchio resta solo per gli stati.</p>
+    </button>
+  </section>
+
+  <!-- ===================== 6. SCRITTA TOCCABILE ===================== -->
+  <section class="sezione" data-sez="6">
+    <h2><span class="n">6</span>Scritta che si tocca</h2>
+    <p class="perche">"Indietro", "Vedi tutti", "Cambia". Oggi "Indietro" è a volte una scritta arancione, a volte un bottone scuro.</p>
+
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Scritta arancione con freccia</span></div>
+      <div class="demo">
+        <span class="sb-a"><svg class="i"><use href="#i-indietro"/></svg>Indietro</span>
+        <div class="lista-testa"><b>Da incassare</b><span class="sb-a">Vedi tutti<svg class="i"><use href="#i-avanti"/></svg></span></div>
+      </div>
+      <p class="op-nota">Come "Indietro" in Impostazioni oggi. L'arancione dice "si tocca".</p>
+    </button>
+
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Scritta grigia sottolineata</span></div>
+      <div class="demo">
+        <span class="sb-b">‹ Indietro</span>
+        <div class="lista-testa"><b>Da incassare</b><span class="sb-b">Vedi tutti</span></div>
+      </div>
+      <p class="op-nota">Più quieta: l'arancione resta solo per l'azione principale. Si nota meno al sole.</p>
+    </button>
+
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Pillola tenue arancione</span></div>
+      <div class="demo">
+        <span class="sb-c" style="align-self:flex-start"><svg class="i"><use href="#i-indietro"/></svg>Indietro</span>
+        <div class="lista-testa"><b>Da incassare</b><span class="sb-c">Vedi tutti<svg class="i"><use href="#i-avanti"/></svg></span></div>
+      </div>
+      <p class="op-nota">Si vede di più, ma è una pillola: va contro "pillola = si sceglie".</p>
+    </button>
+  </section>
+
+  <!-- ===================== 7. ELIMINA ===================== -->
+  <section class="sezione" data-sez="7">
+    <h2><span class="n">7</span>Elimina (in fondo a un foglio)</h2>
+    <p class="perche">"Elimina cliente", "Elimina lavoro", "Elimina preventivo". Per la regola 10 il <b>rosso vuol dire "sei in ritardo"</b>: va deciso se Elimina può usarlo lo stesso.</p>
+
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Secondario con scritta rossa</span></div>
+      <div class="demo"><span class="el-a"><svg class="i"><use href="#i-cestino"/></svg>Elimina lavoro</span></div>
+      <p class="op-nota">Come fanno quasi tutte le app. Il rosso diventa "pericolo": ritardo o cancellazione.</p>
+    </button>
+
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Secondario normale, grigio</span></div>
+      <div class="demo"><span class="el-b"><svg class="i"><use href="#i-cestino"/></svg>Elimina lavoro</span></div>
+      <p class="op-nota">Il rosso resta solo ai ritardi. Si può eliminare senza paura perché compare "Annulla".</p>
+    </button>
+
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Scritta piccola grigia, senza bordo</span></div>
+      <div class="demo"><span class="el-c"><svg class="i"><use href="#i-cestino"/></svg>Elimina lavoro</span></div>
+      <p class="op-nota">Quasi nascosta in fondo: difficile toccarla per sbaglio.</p>
+    </button>
+  </section>
+
+  <p class="intro" style="margin-top:32px">Quando hai scelto, premi <b>Copia</b> e incolla le scelte nella chat. Poi scrivo le regole nel vocabolario e passo l'app schermata per schermata.</p>
+</div>
+
+<div class="riepilogo"><div class="dentro">
+  <div class="scelte">Le tue scelte<br><b id="scelte">nessuna ancora</b></div>
+  <button class="copia" id="copia">Copia</button>
+</div></div>
+
+<script>
+(function () {
+  var CHIAVE = 'bottoni-scelte';
+  var scelte = {};
+  try { scelte = JSON.parse(localStorage.getItem(CHIAVE) || '{}') || {}; } catch (e) { scelte = {}; }
+  var sezioni = document.querySelectorAll('.sezione[data-sez]');
+  var nomi = { 3: 'Scelta tra opzioni', 4: 'Bottone con sola icona', 6: 'Scritta che si tocca', 7: 'Elimina' };
+
+  function testo() {
+    var parti = [];
+    sezioni.forEach(function (s) { var n = s.dataset.sez; if (scelte[n]) parti.push(n + scelte[n]); });
+    return parti.length ? parti.join(' · ') : 'nessuna ancora';
+  }
+  function aggiorna() {
+    sezioni.forEach(function (s) {
+      s.querySelectorAll('.opzione').forEach(function (o) { o.classList.toggle('scelta', scelte[s.dataset.sez] === o.dataset.op); });
+    });
+    var t = testo();
+    var mancano = sezioni.length - Object.keys(scelte).length;
+    document.getElementById('scelte').textContent = t + (mancano > 0 && t !== 'nessuna ancora' ? '  (ne mancano ' + mancano + ')' : '');
+  }
+  sezioni.forEach(function (s) {
+    s.querySelectorAll('.opzione').forEach(function (o) {
+      o.addEventListener('click', function () {
+        scelte[s.dataset.sez] = o.dataset.op;
+        try { localStorage.setItem(CHIAVE, JSON.stringify(scelte)); } catch (e) {}
+        aggiorna();
+      });
+    });
+  });
+  document.getElementById('copia').addEventListener('click', function () {
+    var righe = ['Bottoni — le mie scelte:'];
+    sezioni.forEach(function (s) { var n = s.dataset.sez; righe.push(n + '. ' + nomi[n] + ': ' + (scelte[n] || '—')); });
+    var t = righe.join('\n'), b = this;
+    function fatto() { b.textContent = 'Copiato ✓'; setTimeout(function () { b.textContent = 'Copia'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(fatto, function () { prompt('Copia questo testo:', t); });
+    else prompt('Copia questo testo:', t);
+  });
+  aggiorna();
+})();
+</script>
+</body>
+</html>

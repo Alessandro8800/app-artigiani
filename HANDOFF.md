@@ -14,20 +14,26 @@ Leggi questo file prima di toccare il codice.
 ## Vocabolario dei pezzi (grafica uguale ovunque)
 
 **Prima di disegnare o cambiare un bottone, un'icona o un colore, leggi `design/VOCABOLARIO.md`.**
-Sono 11 regole scelte dal titolare il 2/12/2026 (pagina delle scelte: `prove/vocabolario.html`), già applicate a
-tutte le schermate e ai fogli. Gli stili sono nei blocchi **"VOCABOLARIO (02/12)"** in fondo a `public/css/stili.css`
-(vincono su quelli più in alto). In breve:
+Sono 17 regole scelte dal titolare il 2/12/2026 (pagine delle scelte: `prove/vocabolario.html` e `prove/bottoni.html`),
+già applicate a tutte le schermate e ai fogli. Gli stili sono nei blocchi **"VOCABOLARIO (02/12)"** e, per ultimo,
+**"FAMIGLIE DI BOTTONI (02/12)"** in fondo a `public/css/stili.css` (vincono su quelli più in alto). In breve:
 
 - **Bottone principale:** arancione pieno, rettangolo con angoli `--raggio` (14 px), senza alone. Uno per schermata.
-- **Bottoni secondari:** scuri, bordo sottile, icona arancione, stessi angoli.
+- **Bottoni secondari:** scuri, bordo sottile, icona arancione, stessi angoli, alti 48.
+- **Ogni bottone sta in una sola famiglia** (regole 12-17): principale (arancione, alto 52), secondario, **barra di scelta**
+  (2-3 voci fisse: Tema, Testo, Mese/Anno, Mattina/Pomeriggio), **quadrato con sola icona** (48, angoli 14; accanto a un
+  principale è alto 52), **scritta arancione** (Indietro, Vedi tutti) e **Elimina** (secondario con scritta rossa, solo in fondo
+  ai fogli). Un bottone nuovo prende la classe di una famiglia; non si inventano stili nuovi.
+  Il fondo dei bottoni scuri è `--fondo-tasto` (carta sulle schermate, sfondo dentro i riquadri).
 - **Fatto / Pagato:** cerchio arancione senza scritta (vuoto = da fare, pieno = fatto). Dopo "Pagato" c'è sempre "Annulla".
-- **Icone:** solo a linea, mai emoji. Nel codice: `iconaLinea('calendario' | 'persona' | 'casa' | 'avviso' | 'piu')` in `01-base-conti-e-clienti.js`.
+- **Icone:** solo a linea, mai emoji. Nel codice: `iconaLinea('calendario' | 'persona' | 'casa' | 'avviso' | 'piu' | 'indietro' | 'avanti' | 'ok' | 'ripeti' | 'cestino')`. Niente frecce o spunte scritte come testo (← ↷ ✓) in `01-base-conti-e-clienti.js`.
 - **Fogli:** X in alto a destra; la freccia a sinistra solo per "indietro".
-- **Chip di scelta** (Taglio erba, 50 €, Oggi…): a pillola. Pillola = scegliere, rettangolo = fare.
+- **Chip** (Taglio erba, 50 €, Oggi…): a pillola = suggerimenti che riempiono un campo. Le impostazioni con 2-3 voci usano la barra di scelta.
 - **Margini:** 20 px ai lati (`.gutter`). **Tocco minimo:** 48 px (`--tocco`), anche se il disegno è più piccolo.
 - **Colori, un significato ciascuno:** arancione = azione/fatto/note; giallo = ti devono soldi o avviso non urgente;
-  rosso = in ritardo/urgente; verde = soldi entrati; grigio = spese, bozze, passato. Niente verde WhatsApp né rosso per "Elimina".
+  rosso = in ritardo/urgente **oppure Elimina**; verde = soldi entrati; grigio = spese, bozze, passato. Niente verde WhatsApp.
 - **Parole:** si dice "lavoro" ("Nuovo lavoro") e "Guadagno" (mai "Utile" o "Margine netto").
+- **Carta del lavoro sotto il calendario** (versione B, 3/12): "OGGI" in una striscia scura; lineetta del colore del cliente a sinistra; nome e prezzo, ora · lavoro, indirizzo; sotto tre tasti in un rettangolo: Vai (navigatore), tempo, Fatto.
 - **Lasciati così di proposito:** i tondi con le iniziali dei clienti e la barra rossa "Aggiorna app" (verrà tolta).
 
 ## Cos'è l'app

@@ -387,7 +387,7 @@ const GRUPPI_IMP = [
             <div class="msg-card${i === messaggioAttivoIdx ? ' msg-card-attiva' : ''}">
               <div class="msg-card-top">
                 <span class="msg-card-label">${sicuro(m.nome)}</span>
-                <button type="button" class="msg-reset" data-i="${i}" title="Ripristina testo originale">↺</button>
+                <button type="button" class="msg-reset" data-i="${i}" title="Ripristina testo originale" aria-label="Ripristina testo originale">${iconaLinea('ripeti')}</button>
               </div>
               <textarea class="imp-input i-msg-testo" data-i="${i}" rows="4">${sicuro(m.testo)}</textarea>
               <button type="button" class="msg-salva${i === messaggioAttivoIdx ? ' attivo' : ''}" data-i="${i}">${i === messaggioAttivoIdx ? '✓ Attivo' : 'Salva e usa'}</button>

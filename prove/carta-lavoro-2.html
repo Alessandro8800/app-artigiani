@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carta del lavoro 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --arancio-tenue: hsl(20 25% 17%); --sul-arancio: hsl(20 30% 8%);
+  --ambra: #ffc53d; --rosso: #f08a7e; --verde: #4ade80;
+  --raggio: 14px; --tocco: 48px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+button { font: inherit; color: inherit; cursor: pointer; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 140px; }
+h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter-spacing: -.01em; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; }
+.intro b { color: var(--testo); }
+
+.sezione { margin-top: 36px; }
+.sezione h2 { font-family: var(--font-titoli); font-size: 21px; margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; }
+.sezione h2 .n { color: var(--arancio); font-size: 15px; }
+.sezione .perche { color: var(--testo-2); font-size: 14px; margin: 0 0 14px; }
+.sezione .perche b { color: var(--testo); font-weight: 700; }
+
+.opzione { display: block; width: 100%; text-align: left; background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-bottom: 12px; transition: border-color .15s, transform .1s; }
+.opzione:active { transform: scale(.99); }
+.opzione.scelta { border-color: var(--arancio); box-shadow: 0 0 0 1px var(--arancio); }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.lettera { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--carta-2); color: var(--testo-2); flex: none; }
+.opzione.scelta .lettera { background: var(--arancio); color: var(--sul-arancio); }
+.op-nome { font-weight: 800; font-size: 16px; }
+.op-nota { color: var(--testo-2); font-size: 13.5px; margin-top: 12px; }
+.demo { background: var(--sfondo); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+.etich { color: var(--testo-2); font-size: 12px; font-weight: 700; margin-bottom: -6px; }
+.riga { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+
+
+.giorno { background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; overflow: hidden; }
+/* "OGGI": una striscia appena più scura in cima, non una pillola */
+.g-testa { display: flex; justify-content: space-between; align-items: center; background: var(--sfondo); padding: 10px 16px; font-size: 12px; font-weight: 800; letter-spacing: .07em; color: var(--testo-2); border-bottom: 1px solid var(--linea); }
+.g-testa span { font-weight: 700; letter-spacing: 0; }
+.lista { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+/* la carta: lineetta del colore del cliente a sinistra, come i riquadri di Conti */
+.cl { position: relative; background: var(--carta-2); border: 1px solid var(--linea); border-radius: 16px; padding: 14px 14px 12px 18px; }
+.cl::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c, transparent); }
+.cl .n { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.cl .n b { font-size: 17px; font-weight: 800; min-width: 0; }
+.cl .n i { font-style: normal; font-size: 14px; font-weight: 800; color: var(--testo); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cl .r { font-size: 14px; color: var(--testo-2); margin-top: 3px; display: flex; align-items: center; gap: 6px; }
+.cl .r svg { width: 14px; height: 14px; flex: none; }
+.cl .r b { color: var(--testo); font-weight: 700; }
+.cl .tempo { font-size: 13.5px; font-weight: 700; color: var(--testo-2); margin-top: 6px; }
+.cl .tempo b { color: var(--arancio); font-variant-numeric: tabular-nums; }
+/* i tre tasti: un rettangolo diviso in tre */
+.barra3 { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px; border: 1px solid var(--linea); border-radius: var(--raggio); background: var(--sfondo); overflow: hidden; }
+.barra3 span { height: 48px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 700; color: var(--testo); }
+.barra3 span + span { border-left: 1px solid var(--linea); }
+.barra3 svg { width: 20px; height: 20px; color: var(--arancio); }
+.barra3 .spento { color: var(--testo-2); opacity: .45; }
+.barra3 .spento svg { color: var(--testo-2); }
+.barra3 .acceso { background: var(--arancio-tenue); color: var(--arancio); }
+.barra3 .cerchietto { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--arancio); flex: none; }
+/* ---------- Riepilogo fisso ---------- */
+.riepilogo { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(11,11,11,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--linea); }
+.riepilogo .dentro { max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.riepilogo .scelte { flex: 1; min-width: 0; font-size: 13px; color: var(--testo-2); }
+.riepilogo .scelte b { color: var(--testo); font-size: 15px; letter-spacing: .02em; word-break: break-word; }
+.copia { height: var(--tocco); padding: 0 18px; border-radius: var(--raggio); border: 0; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; flex: none; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-matita" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></symbol>
+  <symbol id="i-cestino" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-piu" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5z"/></symbol>
+  <symbol id="i-sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></symbol>
+  <symbol id="i-tel2" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-indietro" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-avanti" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-salva" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></symbol>
+  <symbol id="i-strada" viewBox="0 0 24 24"><path d="M12 3l8 18-8-4-8 4z"/></symbol>
+  <symbol id="i-naviga" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></symbol>
+  <symbol id="i-orologio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+</svg>
+
+<div class="pagina">
+  <h1>Carta del lavoro, nuova</h1>
+  <p class="intro">Come l'hai disegnata: <b>"OGGI" in una striscia più scura</b> in cima, la <b>lineetta del colore del cliente</b> a sinistra (come i riquadri di Conti), e sotto <b>un rettangolo diviso in tre</b>: Vai (porta dritto all'indirizzo col navigatore), Inizia/tempo, Fatto.</p>
+  <p class="intro">Il primo lavoro ha un colore e l'indirizzo; il secondo (Gallo Sara) non ha colore né indirizzo, e ha il tempo che scorre: "Vai" è spento.</p>
+  <section class="sezione" data-sez="1">
+    <h2><span class="n">1</span>Quali testi, in che ordine</h2>
+    <p class="perche">Cambia solo cosa si legge sopra i tasti. Le tre versioni seguono tre modi di usare la carta durante la giornata.</p>
+
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Chi · cosa e quanto · dove</span></div>
+      <div class="demo"><div class="giorno"><div class="g-testa">OGGI<span>2 lavori · 140 €</span></div><div class="lista">
+  <div class="cl" style="--c:#3b82f6"><div class="n"><b>Romano Claudio</b><i>07:30</i></div>
+    <div class="r">Sfalcio aree comuni · <b>350 €</b></div><div class="r"><svg class="i"><use href="#i-pin"/></svg>Via Dante 33</div><div class="barra3">
+  <span class=""><svg class="i"><use href="#i-naviga"/></svg>Vai</span>
+  <span class=""><svg class="i"><use href="#i-play"/></svg>Inizia</span>
+  <span><i class="cerchietto"></i>Fatto</span></div></div>
+  <div class="cl"><div class="n"><b>Gallo Sara</b></div>
+    <div class="r">Futuro · <b>50 €</b></div><div class="tempo"><b>1:24</b> · di 2 h previste</div><div class="barra3">
+  <span class="spento"><svg class="i"><use href="#i-naviga"/></svg>Vai</span>
+  <span class="acceso"><svg class="i"><use href="#i-pausa"/></svg>1:24</span>
+  <span><i class="cerchietto"></i>Fatto</span></div></div></div></div></div>
+      <p class="op-nota">Nome e ora in alto, poi lavoro e prezzo, poi indirizzo. È l'ordine di adesso, ripulito: va bene se guardi la carta per ricordarti cosa fare e quanto chiedere.</p>
+    </button>
+
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Chi e quanto · quando e cosa · dove</span></div>
+      <div class="demo"><div class="giorno"><div class="g-testa">OGGI<span>2 lavori · 140 €</span></div><div class="lista">
+  <div class="cl" style="--c:#3b82f6"><div class="n"><b>Romano Claudio</b><i>350 €</i></div>
+    <div class="r"><svg class="i"><use href="#i-orologio"/></svg>07:30 · Sfalcio aree comuni</div><div class="r"><svg class="i"><use href="#i-pin"/></svg>Via Dante 33</div><div class="barra3">
+  <span class=""><svg class="i"><use href="#i-naviga"/></svg>Vai</span>
+  <span class=""><svg class="i"><use href="#i-play"/></svg>Inizia</span>
+  <span><i class="cerchietto"></i>Fatto</span></div></div>
+  <div class="cl"><div class="n"><b>Gallo Sara</b><i>50 €</i></div>
+    <div class="r">Futuro</div><div class="tempo"><b>1:24</b> · di 2 h previste</div><div class="barra3">
+  <span class="spento"><svg class="i"><use href="#i-naviga"/></svg>Vai</span>
+  <span class="acceso"><svg class="i"><use href="#i-pausa"/></svg>1:24</span>
+  <span><i class="cerchietto"></i>Fatto</span></div></div></div></div></div>
+      <p class="op-nota">Il prezzo in alto a destra, in evidenza come in Clienti; l'ora va davanti al lavoro. Va bene se ti interessa soprattutto l'incasso della giornata.</p>
+    </button>
+
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Chi e quando · dove · cosa</span></div>
+      <div class="demo"><div class="giorno"><div class="g-testa">OGGI<span>2 lavori · 140 €</span></div><div class="lista">
+  <div class="cl" style="--c:#3b82f6"><div class="n"><b>Romano Claudio</b><i>07:30</i></div>
+    <div class="r"><svg class="i"><use href="#i-pin"/></svg>Via Dante 33</div><div class="r">Sfalcio aree comuni</div><div class="barra3">
+  <span class=""><svg class="i"><use href="#i-naviga"/></svg>Vai</span>
+  <span class=""><svg class="i"><use href="#i-play"/></svg>Inizia</span>
+  <span><i class="cerchietto"></i>Fatto</span></div></div>
+  <div class="cl"><div class="n"><b>Gallo Sara</b></div>
+    <div class="r">Futuro</div><div class="tempo"><b>1:24</b> · di 2 h previste</div><div class="barra3">
+  <span class="spento"><svg class="i"><use href="#i-naviga"/></svg>Vai</span>
+  <span class="acceso"><svg class="i"><use href="#i-pausa"/></svg>1:24</span>
+  <span><i class="cerchietto"></i>Fatto</span></div></div></div></div></div>
+      <p class="op-nota">L'indirizzo subito sotto il nome, senza prezzo. Va bene se la carta ti serve soprattutto per spostarti da un cliente all'altro; il prezzo si vede aprendo il lavoro.</p>
+    </button>
+  </section>
+  <p class="intro" style="margin-top:32px">Premi <b>Copia</b> e incolla la scelta nella chat (o scrivi solo la lettera).</p>
+</div>
+
+<div class="riepilogo"><div class="dentro">
+  <div class="scelte">La tua scelta<br><b id="scelte">nessuna ancora</b></div>
+  <button class="copia" id="copia">Copia</button>
+</div></div>
+
+<script>
+(function () {
+  var CHIAVE = 'carta2-scelte';
+  var scelte = {};
+  try { scelte = JSON.parse(localStorage.getItem(CHIAVE) || '{}') || {}; } catch (e) { scelte = {}; }
+  var sezioni = document.querySelectorAll('.sezione[data-sez]');
+  var nomi = { 1: 'Testi della carta' };
+
+  function testo() {
+    var parti = [];
+    sezioni.forEach(function (s) { var n = s.dataset.sez; if (scelte[n]) parti.push(n + scelte[n]); });
+    return parti.length ? parti.join(' · ') : 'nessuna ancora';
+  }
+  function aggiorna() {
+    sezioni.forEach(function (s) {
+      s.querySelectorAll('.opzione').forEach(function (o) { o.classList.toggle('scelta', scelte[s.dataset.sez] === o.dataset.op); });
+    });
+    var t = testo();
+    var mancano = sezioni.length - Object.keys(scelte).length;
+    document.getElementById('scelte').textContent = t + (mancano > 0 && t !== 'nessuna ancora' ? '  (ne mancano ' + mancano + ')' : '');
+  }
+  sezioni.forEach(function (s) {
+    s.querySelectorAll('.opzione').forEach(function (o) {
+      o.addEventListener('click', function () {
+        scelte[s.dataset.sez] = o.dataset.op;
+        try { localStorage.setItem(CHIAVE, JSON.stringify(scelte)); } catch (e) {}
+        aggiorna();
+      });
+    });
+  });
+  document.getElementById('copia').addEventListener('click', function () {
+    var righe = ['Carta del lavoro (nuova) — testi:'];
+    sezioni.forEach(function (s) { var n = s.dataset.sez; righe.push(n + '. ' + nomi[n] + ': ' + (scelte[n] || '—')); });
+    var t = righe.join('\n'), b = this;
+    function fatto() { b.textContent = 'Copiato ✓'; setTimeout(function () { b.textContent = 'Copia'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(fatto, function () { prompt('Copia questo testo:', t); });
+    else prompt('Copia questo testo:', t);
+  });
+  aggiorna();
+})();
+</script>
+</body>
+</html>

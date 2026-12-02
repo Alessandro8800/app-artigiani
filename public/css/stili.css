@@ -1942,3 +1942,156 @@ html { scrollbar-gutter: stable; }
 /* pallino sul tasto "Calendario" quando un lavoro ha il tempo che scorre */
 .barra button.crono-acceso { position: relative; }
 .barra button.crono-acceso::before { content: ''; position: absolute; top: 8px; left: calc(50% + 10px); width: 8px; height: 8px; border-radius: 50%; background: var(--foglia); box-shadow: 0 0 0 2px var(--carta); }
+
+/* ===== FAMIGLIE DI BOTTONI (02/12) — regole 12-17 di design/VOCABOLARIO.md =====
+   Ogni bottone dell'app appartiene a una sola famiglia. Questo blocco viene per ultimo e vince sugli altri.
+   Il fondo dei bottoni scuri è --fondo-tasto: --carta sulle schermate e nei fogli, --sfondo dentro i riquadri. */
+:root { --fondo-tasto: var(--carta); }
+.imp-r, .inbox-card, .prev-card, .s-dovuto, #agenda .card, .gp-card, .casella-ai { --fondo-tasto: var(--sfondo); }
+
+/* 12. PRINCIPALE — arancione pieno, alto 52, angoli 14, scritta 17 grassetto */
+.salva, .prev-stampa, .inbox-btn-ok, .nr-form-salva, #ripr-conferma-btn, .cal-car-scegli.attivo, .ai-microfono.tasto-parla, .prev-bar-btn.tasto-parla {
+  height: 52px; min-height: 52px; border: 0; border-radius: var(--raggio); box-shadow: none;
+  background: var(--foglia); color: var(--sul-foglia); font-size: 17px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px;
+}
+.salva .ic-linea, .nr-form-salva .ic-linea { stroke: currentColor; }
+
+/* 13. SECONDARIO — scuro con bordo, alto 48, angoli 14, scritta 15, icona arancione */
+.secondario, .prev-wa, .prev-annulla, .prev-aggiungi, .prev-modifica, .prev-hint-pill, .nr-open-btn,
+.gp-azioni button, .gp-azioni .gp-ripr, .gp-sposta-btn, .l-btn-ripr, .inbox-btn-no, .inbox-btn-sospeso, .inbox-btn-pianifica,
+.agenda-espandi, .q-aggiungi-data, .ripeti-data-btn, .cal-car-scegli, .a-piccolo, .st-btn, .storico-reattiva, .prev-card-btn button {
+  height: auto; min-height: var(--tocco); border: 1px solid var(--linea) !important; border-radius: var(--raggio); box-shadow: none;
+  background: var(--fondo-tasto); color: var(--testo); font-size: 15px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px;
+}
+.secondario svg, .prev-wa svg, .prev-annulla svg, .prev-aggiungi svg, .nr-open-btn svg, .gp-azioni button svg, .l-btn-ripr svg,
+.inbox-btn-pianifica .ic-linea, .ripeti-data-btn .ic-linea, .q-aggiungi-data svg, .agenda-espandi svg { color: var(--foglia); stroke: var(--foglia); }
+.secondario.k-aggiungi, .cal-car-scegli, .agenda-espandi, .q-aggiungi-data, .prev-wa { display: flex; width: 100%; }
+/* i bottoni scuri sotto "Parla": stesso fondo e bordo dei secondari (forma e misura restano quelle della regola 8) */
+.ai-barra .ai-ic-row-btn { background: var(--fondo-tasto); border: 1px solid var(--linea); }
+.ai-barra .ai-ic-row-btn.urgenti { border-color: var(--linea); }
+
+/* 14. BARRA DI SCELTA — 2-3 voci fisse: barra scura divisa in pezzi, quello scelto arancione pieno */
+.segmenti, #k-tipo, .ora-toggle, .inbox-tipo-row {
+  display: flex; gap: 4px; padding: 4px; background: var(--fondo-tasto); border: 1px solid var(--linea); border-radius: var(--raggio);
+}
+#k-tipo { display: inline-flex; }
+.segmenti > button, #k-tipo > button, .ora-voce, .inbox-tipo-row > .inbox-tipo-btn {
+  flex: 1; min-width: 0; height: auto; min-height: 44px; padding: 4px 10px; border: 0 !important; border-radius: 10px; box-shadow: none;
+  background: none; color: var(--testo-2); font-size: 14.5px; font-weight: 700; line-height: 1.15; text-align: center;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  -webkit-appearance: none; appearance: none;
+}
+.segmenti > button.attivo, #k-tipo > button.attivo, .inbox-tipo-row > .inbox-tipo-btn.attivo { background: var(--foglia); color: var(--sul-foglia); }
+.inbox-tipo-row > .inbox-tipo-btn .ic-linea { stroke: currentColor; }
+/* Mattina / Qualsiasi / Pomeriggio: il pezzo scelto scorre sotto le scritte */
+.ora-toggle { position: relative; }
+.ora-pill { top: 4px; bottom: 4px; width: calc((100% - 8px) / 3); background: var(--foglia); border: 0; border-radius: 10px; }
+.ora-voce.attivo { color: var(--sul-foglia); }
+.in-debito .segmenti > button { font-size: 13px; }
+
+/* 15. BOTTONE CON SOLA ICONA — quadrato 48, angoli 14, scuro con bordo.
+   Icona bianca = normale, arancione = l'azione da fare, rossa = elimina; pieno arancione = invia */
+.chiudi, .cal-top-ic, .freccia, #vista-calendario .freccia, #vista-conti .freccia, .tasto-cambia, .ai-scrivi-btn, .microfono, .nr-form-mic, .prev-mic-btn,
+.tel-piu, .et-mod-btn, .cal-car-nav-btn, .s-ic, .inbox-ic, .mic-box-chiudi-btn, .inbox-card-edit-btn, .banner-x, .rot-tastiera,
+.togli, .stella, .nr-nota-del, .prev-voce-togli, .q-rimuovi, .tasto-ai, .contatore button, .contatore-mini button:not(.num) {
+  width: var(--tocco); height: var(--tocco); min-width: var(--tocco); min-height: var(--tocco); flex: none; padding: 0;
+  display: grid; place-items: center; border: 1px solid var(--linea) !important; border-radius: var(--raggio); box-shadow: none;
+  background: var(--fondo-tasto); color: var(--testo); opacity: 1; font-size: 20px; font-weight: 700; line-height: 1;
+}
+/* accanto a un bottone principale il quadrato è alto come lui (52) */
+.casella-ai .tasto-cambia, .ai-barra .ai-scrivi-btn, .f-piede .microfono, .prev-bar .prev-mic-btn { width: 52px; height: 52px; min-height: 52px; flex: 0 0 52px; }
+.tasto-cambia, .ai-scrivi-btn, .microfono, .nr-form-mic, .prev-mic-btn, .tel-piu, .s-ic.verde, .rot-tastiera { color: var(--foglia); }
+.s-ic { color: var(--testo); }
+.s-ic.rosso, .togli, .nr-nota-del, .prev-voce-togli, .q-rimuovi { color: var(--rosso); }
+.tasto-ai { background: var(--foglia); border-color: var(--foglia) !important; color: var(--sul-foglia); }
+.rot-tastiera.attivo { background: var(--foglia-chiara); border-color: var(--foglia) !important; }
+.stella.attiva, .stella.on { color: var(--foglia); }
+/* − / +: due quadrati con il numero in mezzo, senza il fondo grigio attorno */
+.contatore div, .durata-voce .contatore-mini { background: none; padding: 0; gap: 8px; }
+.f-testa .chiudi:not(#l-chiudi):not(#s-chiudi) { margin-right: 0; }
+
+/* 16. SCRITTA CHE SI TOCCA — arancione 15 grassetto, con freccia, alta 48, sempre in un angolo */
+.imp-torna-btn, .prev-torna, .gp-azioni .gp-torna, .nn-tutti, .inbox-vedi-btn, .prev-salta, .l-annulla-conto-btn {
+  min-height: var(--tocco); height: auto; padding: 0; margin: 0; border: 0 !important; border-radius: 0; box-shadow: none;
+  background: none !important; color: var(--foglia) !important; font-size: 15px; font-weight: 800; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 4px; flex: none; width: auto;
+}
+.inbox-vedi-btn, .nn-tutti, .l-annulla-conto-btn { align-self: center; }
+
+/* 17. ELIMINA — come il secondario, scritta e icona rosse; solo in fondo ai fogli; dopo compare "Annulla" o una conferma */
+.pericolo, .l-btn-annulla, .prev-elimina, .prev-card-btn .prev-elimina, .k-ric-elimina {
+  height: auto; min-height: var(--tocco); border: 1px solid var(--linea) !important; border-radius: var(--raggio); box-shadow: none;
+  background: var(--fondo-tasto); color: var(--rosso); font-size: 15px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px;
+}
+.pericolo svg, .l-btn-annulla svg, .prev-elimina svg, .k-ric-elimina svg { color: var(--rosso); stroke: var(--rosso); }
+/* il secondo tocco ("Sì, cancella tutto") è pieno rosso */
+.pericolo.conferma { background: var(--rosso); border-color: var(--rosso) !important; color: var(--sfondo); }
+/* Elimina in fondo ai fogli (scheda cliente, dettaglio lavoro): tutta larghezza, staccato dal resto */
+.s-elimina, .in-fondo { width: 100%; margin: 28px 0 12px; }
+.s-elimina { display: flex; }
+.s-elimina small { font-weight: 600; color: var(--testo-2); }
+.in-fondo .l-btn-annulla { display: flex; width: 100%; }
+.l-azioni-top .l-btn-ripr { width: 100%; }
+#scheda .s-ic.verde { background: var(--fondo-tasto); border-color: var(--linea) !important; color: var(--foglia); }
+/* Giorni della nota (Oggi, Domani, Dopodomani, Altro giorno): sono suggerimenti, quindi pillole come i chip */
+.nn-giorni button { height: auto; min-height: 44px; border-radius: 99px; border: 1px solid var(--linea); background: var(--fondo-tasto); display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.nn-giorni button.attivo { background: var(--foglia); border-color: var(--foglia); color: var(--sul-foglia); }
+/* Pannello del giorno: Nuovo lavoro e Nota affiancati, Riprogramma sotto a tutta larghezza */
+.gp-azioni { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gp-azioni .gp-ripr, .gp-azioni .gp-torna { grid-column: 1 / -1; }
+.gp-azioni .gp-torna { justify-self: start; }
+.gp-azioni button { padding: 0 10px; white-space: nowrap; }
+/* Note rapide: il microfono accanto ad "Aggiungi" è alto come lui */
+.nr-form-mic { width: 52px; height: 52px; min-height: 52px; flex: 0 0 52px; }
+/* Ultimi scarti trovati col conteggio: alcune regole più vecchie (legate a una schermata) vincevano ancora */
+.chiudi, .cal-top-ic, .s-ic, .et-mod-btn, .freccia, .cal-car-nav-btn, .tasto-cambia, .ai-scrivi-btn, .microfono, .nr-form-mic, .togli, .stella { border-radius: var(--raggio) !important; }
+.salva, .prev-stampa, .inbox-btn-ok, .nr-form-salva, #ripr-conferma-btn { font-size: 17px !important; }
+.secondario, .prev-wa, .prev-annulla, .prev-aggiungi, .prev-hint-pill, .nr-open-btn, .l-btn-ripr, .gp-azioni button, .pericolo, .l-btn-annulla { font-size: 15px !important; }
+/* risposte del preventivo e caselle dei giorni: stessi angoli e bordo di tutto il resto */
+.prev-chip { border-width: 1px !important; border-radius: var(--raggio); }
+.q-giorno, .q-cal-btn { border-radius: var(--raggio); }
+
+/* ===== CARTA DEL LAVORO (03/12, versione B di prove/carta-lavoro-2.html) =====
+   "OGGI" in una striscia più scura; ogni lavoro è una carta con la lineetta del colore del cliente a sinistra;
+   sopra chi e prezzo, poi ora e lavoro, poi indirizzo; sotto un rettangolo diviso in tre: Vai, tempo, Fatto. */
+#agenda .pan-card { padding: 0 0 12px; gap: 0; overflow: hidden; border-width: 1px; border-radius: 20px; }
+#agenda .pan-titolo { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px; background: var(--sfondo); border-bottom: 1px solid var(--linea); letter-spacing: .07em; }
+#agenda .pan-titolo small { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--testo-2); white-space: nowrap; }
+#agenda .pan-card > .av-voce, #agenda .pan-card > .pan-vuoto { margin: 12px 12px 0; }
+#agenda .lista { display: flex; flex-direction: column; gap: 12px; padding: 12px 12px 0; }
+#agenda .lavoro { position: relative; display: flex; flex-direction: column; gap: 0; padding: 14px 14px 12px 18px; border: 1px solid var(--linea); border-radius: 16px;
+  background: color-mix(in srgb, var(--carta), var(--testo) 4%); }
+#agenda .lavoro.colorato { border-left: 1px solid var(--linea); padding-left: 18px; }
+#agenda .lavoro.colorato::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
+#agenda .lavoro.colorato .nome::before { content: none; }
+#agenda .lavoro .testo { display: flex; flex-direction: column; gap: 3px; padding: 0; width: 100%; }
+#agenda .lavoro .nome-riga { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+#agenda .lavoro .nome { font-size: 17px; font-weight: 800; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.25; overflow-wrap: anywhere; min-width: 0; }
+#agenda .lavoro .nome-riga .prezzo { font-size: 15px; font-weight: 800; color: var(--testo); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#agenda .lavoro .cosa, #agenda .lavoro .dove { display: flex; align-items: flex-start; gap: 6px; font-size: 14px; font-weight: 500; color: var(--testo-2); line-height: 1.3; }
+#agenda .lavoro .cosa svg, #agenda .lavoro .dove svg { width: 14px; height: 14px; flex: none; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#agenda .lavoro .cosa > span, #agenda .lavoro .dove > span, #agenda .lavoro .cosa { overflow-wrap: anywhere; }
+#agenda .lavoro .crono-riga { margin-top: 4px; font-size: 13px; }
+/* i tre tasti: un rettangolo diviso in tre, alto 48 */
+#agenda .card-azioni { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 12px; padding: 0; border: 1px solid var(--linea); border-radius: var(--raggio); background: var(--sfondo); overflow: hidden; }
+#agenda .card-azioni > * { position: relative; width: auto; height: 48px; min-height: 48px; margin: 0; padding: 0 6px; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none;
+  display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 700; color: var(--testo); text-decoration: none; grid-column: auto; grid-row: auto; z-index: auto; }
+#agenda .card-azioni > * + * { border-left: 1px solid var(--linea) !important; }
+#agenda .card-azioni > *::after { content: none; }
+#agenda .card-azioni svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--foglia); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#agenda .ca-play:not(.acceso) svg { fill: var(--foglia); stroke-width: 1.5; }
+#agenda .ca-play.acceso { background: var(--foglia-chiara); color: var(--foglia); }
+#agenda .ca-play b { font-variant-numeric: tabular-nums; font-weight: 800; }
+#agenda .ca-maps.spento { color: var(--testo-2); opacity: .45; }
+#agenda .ca-maps.spento svg { stroke: var(--testo-2); }
+/* Fatto: il cerchietto (regola 3) con la scritta; pieno quando è fatto */
+#agenda .ca-fatto .cerchietto { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--foglia); flex: none; transition: background .2s; }
+#agenda .lavoro.fatto .ca-fatto { color: var(--foglia); background: none; }
+#agenda .lavoro.fatto .ca-fatto .cerchietto { background: var(--foglia); }
+#agenda .card-azioni > *:active { background: var(--foglia-chiara); }
+#agenda .lavoro { align-items: stretch; }
+#agenda .card-azioni { width: 100%; align-self: stretch; }
+#agenda .card-azioni > * { flex-direction: row; }

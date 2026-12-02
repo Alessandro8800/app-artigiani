@@ -84,12 +84,7 @@ function disegnaLavoro() {
     <button type="button" class="l-cliente" id="l-cliente">${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span><em>Scheda cliente ›</em></button>
 
     <div class="l-azioni-top">
-      <button type="button" class="l-btn-ripr" id="l-btn-ripr">↷ Riprogramma</button>
-      <button type="button" class="l-btn-annulla" id="l-btn-annulla">✕ Annulla lavoro</button>
-    </div>
-    <div class="l-annulla-conto" id="l-annulla-conto" hidden>
-      <div class="l-annulla-bar-wrap"><div class="l-annulla-bar-progr" id="l-annulla-progr"></div></div>
-      <button type="button" class="l-annulla-conto-btn" id="l-annulla-no">↩ Non eliminare</button>
+      <button type="button" class="l-btn-ripr" id="l-btn-ripr">${iconaLinea('calendario')}Riprogramma</button>
     </div>
 
     <div class="riepilogo l-soldi">
@@ -146,7 +141,15 @@ function disegnaLavoro() {
       <div class="tendina-corpo">
         <label class="campo"><textarea id="l-note" rows="3" autocapitalize="sentences" placeholder="Es. codice cancello 1234, c'è il cane">${sicuro(l.note || '')}</textarea></label>
       </div>
-    </details>`;
+    </details>
+
+    <div class="in-fondo">
+      <button type="button" class="l-btn-annulla" id="l-btn-annulla">${iconaLinea('cestino')}Elimina lavoro</button>
+      <div class="l-annulla-conto" id="l-annulla-conto" hidden>
+        <div class="l-annulla-bar-wrap"><div class="l-annulla-bar-progr" id="l-annulla-progr"></div></div>
+        <button type="button" class="l-annulla-conto-btn" id="l-annulla-no">Non eliminare</button>
+      </div>
+    </div>`;
   $('l-corpo').querySelectorAll('details.l-tendina').forEach(d => {
     if (tendineAperte.includes(d.querySelector('summary').textContent)) d.open = true;
     d.addEventListener('toggle', () => { if (d.open) montaRotelle(d); }); // la rotella si posiziona quando si vede

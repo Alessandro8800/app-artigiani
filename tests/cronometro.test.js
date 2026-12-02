@@ -3,7 +3,15 @@
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { run, avviaAmbiente } from './ambiente.js';
 
-beforeAll(avviaAmbiente);
+beforeAll(() => {
+  avviaAmbiente();
+  // L'orologio dell'app si ferma a mezzogiorno di oggi: "3 ore fa" è sempre oggi.
+  // (Con l'ora vera, tra mezzanotte e le 3 i tempi partivano ieri e i test fallivano.)
+  run(`(() => {
+    const D = Date, d = new D(); d.setHours(12, 0, 0, 0); const FISSO = d.getTime();
+    globalThis.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(FISSO); } static now() { return FISSO; } };
+  })()`);
+});
 
 function imposta(lavori = []) {
   run(`lavori.length = 0; lavori.push(...${JSON.stringify(lavori)}); pagamenti.length = 0; spese.length = 0; cronometro = null;`);

@@ -372,7 +372,7 @@ function htmlCronometro() {
         <small>Acceso ${nomeGiorno(iso(inizio)).toLowerCase()} alle ${oraDi(c.inizio)}. A che ora hai finito?</small></span>
       <input type="time" id="crono-ora" value="${oraDi(prop)}" aria-label="Ora di fine">
       <div class="crono-tasti">
-        <button type="button" class="salva" id="crono-fine-ora">✓ Finito</button>
+        <button type="button" class="salva" id="crono-fine-ora">${iconaLinea('ok')}Finito</button>
         <button type="button" class="secondario" id="crono-stacco-ora">Stacco</button>
         <button type="button" class="secondario" id="crono-ancora">Sto ancora lavorando</button>
       </div></div>`;
@@ -513,7 +513,7 @@ const NOTIFICHE = [
   { id: 'ritardi', nome: 'Pagamenti in ritardo', spiega: 'Quando un cliente diventa arancione (messaggio) o rosso (telefonata).', attiva: true },
   { id: 'copia', nome: 'Copia dei dati', spiega: 'Una volta a settimana, se non hai salvato una copia.', attiva: true },
 ];
-const TEMI = { auto: 'Come il telefono', light: 'Chiaro', dark: 'Scuro' };
+const TEMI = { auto: 'Automatico', light: 'Chiaro', dark: 'Scuro' };
 const TESTI = { piccolo: ['Piccolo', 0.9], normale: ['Normale', 1], grande: ['Grande', 1.12] };
 // Colore dell'app: la tinta (0-360) e quanto è viva
 // (il quarto numero, se c'è, è quanto è chiaro il colore nel tema chiaro: l'arancio a 30 diventava marrone)

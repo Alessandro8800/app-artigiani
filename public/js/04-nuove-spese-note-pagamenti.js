@@ -330,8 +330,8 @@ function apriStorico(key) {
             <div class="storico-stato ${cls}">${icona}</div>
             <div class="storico-info"><strong>${sicuro(it.testa)}</strong><span>${sub}</span></div>
             <div class="st-quick">
-              <button class="st-btn verde" data-testa="${sicuro(it.testa)}" data-dati="${sicuro(it.dati || '')}" onclick="confermaSt(this)">✓ Conf.</button>
-              <button class="st-btn rosso" data-testa="${sicuro(it.testa)}" data-dati="${sicuro(it.dati || '')}" onclick="scartaSt(this)">✕ Scarta</button>
+              <button class="st-btn verde" data-testa="${sicuro(it.testa)}" data-dati="${sicuro(it.dati || '')}" onclick="confermaSt(this)">${iconaLinea('ok')}Conferma</button>
+              <button class="st-btn rosso" data-testa="${sicuro(it.testa)}" data-dati="${sicuro(it.dati || '')}" onclick="scartaSt(this)">Scarta</button>
             </div>
           </div>
         </div>`;

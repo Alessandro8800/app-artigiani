@@ -239,7 +239,7 @@ function disegnaOra() {
   const ORA_VOCI = ['mattina', '', 'pomeriggio'];
   const idx = ORA_VOCI.indexOf(ora) < 0 ? 1 : ORA_VOCI.indexOf(ora);
   const pill = $('ora-pill');
-  pill.style.left = `calc(${idx} * (100% - 6px) / 3 + 3px)`;
+  pill.style.left = `calc(${idx} * (100% - 8px) / 3 + 4px)`;
   toggle.querySelectorAll('.ora-voce').forEach((b, i) => {
     b.classList.toggle('attivo', i === idx);
     b.setAttribute('aria-checked', String(i === idx));
@@ -1327,8 +1327,8 @@ function apriModificaInboxCliente(card, item) {
   $('f-titolo').textContent = 'Completa i dati del lavoro';
   $('f-piede').innerHTML = `<p class="errore" id="f-errore" hidden></p>
     <div class="f-piede-indietro">
-      <button class="secondario" onclick="indietroInboxCliente()">← Indietro</button>
-      <button class="salva" id="f-salva" onclick="confermaInboxCliente()">✓ Conferma</button>
+      <button class="secondario" onclick="indietroInboxCliente()">${iconaLinea('indietro')}Indietro</button>
+      <button class="salva" id="f-salva" onclick="confermaInboxCliente()">${iconaLinea('ok')}Conferma</button>
     </div>`;
   mostraFoglio();
 }

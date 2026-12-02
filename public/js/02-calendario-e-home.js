@@ -411,20 +411,27 @@ function riempiAnno(g) {
 
 // ======== HOME: riquadro Prossimo giorno ========
 function cartaLavoro(l, parte = 1, di = 1) {
+  // Carta "B" (prove/carta-lavoro-2.html): chi e prezzo in alto, poi ora e lavoro, poi indirizzo;
+  // sotto un rettangolo diviso in tre: Vai (navigatore fino all'indirizzo), tempo, Fatto.
   const c = prendiExtra(l.nome).colore;
   const giorni = di > 1 ? `<span class="etichetta piu-giorni">giorno ${parte} di ${di}</span>` : '';
-  const mapsBtn = l.dove ? `<a class="ca-maps" href="https://maps.google.com/?q=${encodeURIComponent(indirizzoCompleto(l.dove))}" target="_blank" rel="noopener" aria-label="Apri in Maps"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z M12 12.2a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2z" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>` : '';
+  const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>';
+  const OROLOGIO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+  const VAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>';
+  const vai = l.dove
+    ? `<a class="ca-maps" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(indirizzoCompleto(l.dove))}&travelmode=driving" target="_blank" rel="noopener" aria-label="Portami da ${sicuro(l.nome)} col navigatore">${VAI}Vai</a>`
+    : `<button type="button" class="ca-maps spento" disabled aria-label="Nessun indirizzo">${VAI}Vai</button>`;
   return `<article class="lavoro${c ? ' colorato' : ''}${l.memo ? ' memo' : ''}" data-id="${l.id}"${c ? ` style="--c:${c}"` : ''}>
     <button class="testo" aria-label="Apri il lavoro di ${sicuro(l.nome)}">
-      <span class="nome">${sicuro(l.nome)}${l.memo ? '<span class="etichetta">Promemoria</span>' : l.tipo && l.tipo !== TIPI[0] ? `<span class="etichetta">${l.tipo}</span>` : ''}${giorni}</span>
-      ${l.dove ? `<span class="dove"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z M12 12.2a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>${sicuro(l.dove)}</span>` : ''}
-      <span class="cosa">${l.ora ? `<b class="ora-etichetta">${nomeOra(l.ora)}</b> ` : ''}${sicuro(l.cosa || 'Lavoro')}${l.prezzo ? ` · <span class="prezzo">${euro(l.prezzo)}</span>` : ''}</span>
+      <span class="nome-riga"><span class="nome">${sicuro(l.nome)}${l.memo ? '<span class="etichetta">Promemoria</span>' : l.tipo && l.tipo !== TIPI[0] ? `<span class="etichetta">${l.tipo}</span>` : ''}${giorni}</span>${l.prezzo ? `<span class="prezzo">${euro(l.prezzo)}</span>` : ''}</span>
+      <span class="cosa">${l.ora ? `${OROLOGIO}<span>${nomeOra(l.ora)} · ${sicuro(l.cosa || 'Lavoro')}</span>` : sicuro(l.cosa || 'Lavoro')}</span>
+      ${l.dove ? `<span class="dove">${PIN}<span>${sicuro(l.dove)}</span></span>` : ''}
       ${l.memo ? '' : rigaCrono(l)}
     </button>
     <div class="card-azioni">
+      ${vai}
       ${l.memo ? '' : tastoCrono(l)}
-      <button class="ca-fatto spunta" aria-label="Segna come fatto">✓</button>
-      ${mapsBtn}
+      <button class="ca-fatto spunta" aria-label="Segna come fatto"><i class="cerchietto" aria-hidden="true"></i>Fatto</button>
     </div>
   </article>`;
 }
@@ -434,7 +441,8 @@ function tastoCrono(l) {
   const c = cronometroDi(l), acceso = c && !inPausa(c);
   const ic = acceso ? '<path d="M9 5v14M15 5v14"/>' : '<path d="M8 5.5v13l11-6.5z"/>';
   const testo = acceso ? 'Pausa (tieni premuto: stacco per oggi)' : c ? 'Riprendi (tieni premuto: stacco per oggi)' : 'Inizia a contare il tempo';
-  return `<button type="button" class="ca-play${c ? (acceso ? ' acceso' : ' in-pausa') : ''}" aria-label="${testo}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></button>`;
+  const scritta = acceso ? `<b data-crono>${fmtCrono(oreCronometro(c))}</b>` : c ? 'Riprendi' : 'Inizia';
+  return `<button type="button" class="ca-play${c ? (acceso ? ' acceso' : ' in-pausa') : ''}" aria-label="${testo}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span class="ca-scritta">${scritta}</span></button>`;
 }
 function rigaCrono(l) {
   const c = cronometroDi(l), gg = (l.sessioni || []).length;
@@ -470,7 +478,7 @@ function disegnaAgenda() {
   const avvisiG = calcolaAvvisi().filter(a => a.giorno === s);
   const avvisiHtml = avvisiG.map((a, i) => `<button type="button" class="av-voce alto" data-av="${i}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><em>${a.azione} ›</em></button>`).join('');
   document.getElementById('agenda').innerHTML = `<article class="pan-card">
-      <div class="pan-titolo">${sicuro(nomeGiorno(s))}</div>
+      <div class="pan-titolo"><span>${sicuro(nomeGiorno(s))}</span>${att.length ? `<small>${att.length === 1 ? '1 lavoro' : att.length + ' lavori'}${att.some(v => v.l.prezzo) ? ' · ' + euro(att.reduce((s2, v) => s2 + (v.l.prezzo || 0), 0)) : ''}</small>` : ''}</div>
       ${avvisiHtml}
       ${att.length ? `<div class="lista">${att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : (avvisiG.length ? '' : '<p class="pan-vuoto">Nessun lavoro in questo giorno.</p>')}
     </article>`;
@@ -551,9 +559,9 @@ function _gpVistaMain() {
     card.querySelector('.gp-card-btn').onclick = () => { chiudiGiornoPanel(); apriLavoro(+card.dataset.id); };
   });
   $('gp-azioni').innerHTML = `
-    <button onclick="gpNuovoLavoro()">+ Nuovo lavoro</button>
-    <button onclick="gpNuovaNota()">+ Nota</button>
-    <button class="gp-ripr" onclick="_gpVistaRiprogramma()">↺ Riprogramma</button>`;
+    <button onclick="gpNuovoLavoro()">${iconaLinea('piu')}Nuovo lavoro</button>
+    <button onclick="gpNuovaNota()">${iconaLinea('piu')}Nota</button>
+    <button class="gp-ripr" onclick="_gpVistaRiprogramma()">${iconaLinea('calendario')}Riprogramma</button>`;
 }
 
 function gpNuovoLavoro() { chiudiGiornoPanel(); apriFoglio(_gpGiorno); }
@@ -578,7 +586,7 @@ function _gpVistaRiprogramma() {
           <span class="gp-nome">${sicuro(l.nome)}</span>
           <span class="gp-cosa">${sicuro(l.cosa || '')}</span>
         </div>
-        <button class="gp-sposta-btn" data-id="${l.id}">Sposta →</button>
+        <button class="gp-sposta-btn" data-id="${l.id}">Sposta${iconaLinea('avanti')}</button>
       </div>`).join('');
   } else {
     // Giorno vuoto: mostra lavori da assegnare a questo giorno
@@ -621,7 +629,7 @@ function _gpVistaRiprogramma() {
       btn.onclick = () => { chiudiGiornoPanel(); apriCalSposta(l.id); };
     }
   });
-  $('gp-azioni').innerHTML = `<button class="gp-torna" onclick="_gpVistaMain()">← Indietro</button>`;
+  $('gp-azioni').innerHTML = `<button class="gp-torna" onclick="_gpVistaMain()">${iconaLinea('indietro')}Indietro</button>`;
 }
 
 function scegli(s) {
