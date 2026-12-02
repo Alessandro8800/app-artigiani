@@ -3082,6 +3082,8 @@ function riempiRotella(g) {
     setTimeout(centra, 120);
     setTimeout(centra, 400);
   });
+  let _rotLarghezza = 0;
+  new ResizeObserver(() => { const w = strip.clientWidth; if (w && !_rotLarghezza) { scelto = tra(0); _rotScrolla(scelto, false); _rotScala(); _rotAggiorna(); } _rotLarghezza = w; }).observe(strip);
 }
 
 function riempiAnno(g) {
