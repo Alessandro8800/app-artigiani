@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Angoli tondi o dritti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --arancio-tenue: hsl(20 25% 17%); --sul-arancio: hsl(20 30% 8%);
+  --ambra: #ffc53d; --rosso: #f08a7e; --verde: #4ade80;
+  --raggio: 14px; --tocco: 48px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+button { font: inherit; color: inherit; cursor: pointer; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 140px; }
+h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter-spacing: -.01em; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; }
+.intro b { color: var(--testo); }
+
+.sezione { margin-top: 36px; }
+.sezione h2 { font-family: var(--font-titoli); font-size: 21px; margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; }
+.sezione h2 .n { color: var(--arancio); font-size: 15px; }
+.sezione .perche { color: var(--testo-2); font-size: 14px; margin: 0 0 14px; }
+.sezione .perche b { color: var(--testo); font-weight: 700; }
+
+.opzione { display: block; width: 100%; text-align: left; background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-bottom: 12px; transition: border-color .15s, transform .1s; }
+.opzione:active { transform: scale(.99); }
+.opzione.scelta { border-color: var(--arancio); box-shadow: 0 0 0 1px var(--arancio); }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.lettera { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--carta-2); color: var(--testo-2); flex: none; }
+.opzione.scelta .lettera { background: var(--arancio); color: var(--sul-arancio); }
+.op-nome { font-weight: 800; font-size: 16px; }
+.op-nota { color: var(--testo-2); font-size: 13.5px; margin-top: 12px; }
+.demo { background: var(--sfondo); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+.etich { color: var(--testo-2); font-size: 12px; font-weight: 700; margin-bottom: -6px; }
+.riga { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+
+
+
+.tab { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tab td, .tab th { padding: 8px 6px; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; }
+.tab th { color: var(--testo-2); font-size: 12px; font-weight: 800; }
+.tab b { color: var(--testo); }
+.scheda-info { background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 14px; margin-bottom: 12px; font-size: 14px; color: var(--testo-2); }
+.scheda-info b, .scheda-info strong { color: var(--testo); }
+.scheda-info ul { margin: 6px 0 0; padding-left: 18px; }
+.scheda-info li { margin: 4px 0; }
+.scheda-info a { color: var(--arancio); }
+.cb { display: grid; grid-template-columns: 74px 1fr 34px; gap: 8px; align-items: center; font-size: 12.5px; margin: 3px 0; }
+.cb-r { color: var(--testo); font-weight: 700; }
+.cb-n { color: var(--testo-2); text-align: right; font-variant-numeric: tabular-nums; }
+.cb-b { height: 10px; background: var(--sfondo); border-radius: 3px; overflow: hidden; }
+.cb-b i { display: block; height: 100%; background: var(--testo-2); }
+.cb-b i.tondo { background: var(--arancio); }
+.cb-b i.box { background: #3b82f6; }
+.legenda { display: flex; gap: 14px; font-size: 12px; margin-top: 8px; }
+.legenda span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+
+/* ---- lo stesso pezzo di schermo a tre livelli: cambiano solo i raggi ---- */
+.sc { --r-tag: 99px; --r-chip: 99px; --r-btn: 14px; --r-box: 20px; --r-card: 16px; --r-grande: 28px; background: var(--sfondo); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.sc.A { --r-tag: 99px; --r-chip: 99px; --r-btn: 12px; --r-box: 20px; --r-card: 14px; --r-grande: 28px; }
+.sc.B { --r-tag: 6px; --r-chip: 10px; --r-btn: 10px; --r-box: 16px; --r-card: 12px; --r-grande: 20px; }
+.sc.C { --r-tag: 3px; --r-chip: 6px; --r-btn: 6px; --r-box: 10px; --r-card: 8px; --r-grande: 12px; }
+.sc .pan { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); overflow: hidden; }
+.sc .pan-t { background: var(--sfondo); padding: 8px 12px; font-size: 11px; font-weight: 800; letter-spacing: .07em; color: var(--testo-2); border-bottom: 1px solid var(--linea); display: flex; justify-content: space-between; }
+.sc .pan-t span { letter-spacing: 0; font-weight: 700; }
+.sc .lista { padding: 4px; }
+.sc .lav { position: relative; background: var(--carta-2); border: 1px solid var(--linea); border-radius: var(--r-card); padding: 11px 11px 10px 15px; }
+.sc .lav::before { content: ''; position: absolute; left: 0; top: 11px; bottom: 11px; width: 3px; border-radius: 0 3px 3px 0; background: #3b82f6; }
+.sc .n { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+.sc .n i { font-style: normal; font-size: 13.5px; }
+.sc .tag { font-size: 10.5px; font-weight: 800; color: var(--arancio); background: var(--arancio-tenue); padding: 2px 7px; border-radius: var(--r-tag); margin-left: 6px; }
+.sc .r { font-size: 12.5px; color: var(--testo-2); margin-top: 2px; }
+.sc .b3 { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 9px; border: 1px solid var(--linea); border-radius: calc(var(--r-card) - 4px); background: var(--sfondo); overflow: hidden; }
+.sc .b3 span { height: 38px; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; }
+.sc .b3 span + span { border-left: 1px solid var(--linea); }
+.sc .b3 svg { width: 15px; height: 15px; color: var(--arancio); }
+.sc .ok { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--arancio); }
+.sc .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.sc .chips span { height: 32px; padding: 0 11px; display: inline-flex; align-items: center; border: 1px solid var(--linea); background: var(--carta); border-radius: var(--r-chip); font-size: 12.5px; font-weight: 700; }
+.sc .chips span.on { background: var(--arancio); border-color: var(--arancio); color: var(--sul-arancio); }
+.sc .riga-b { display: flex; gap: 8px; }
+.sc .campo { flex: 1; height: 42px; border: 1px solid var(--linea); background: var(--carta); border-radius: var(--r-btn); display: flex; align-items: center; padding: 0 12px; font-size: 13px; color: var(--testo-2); }
+.sc .princ { height: 44px; border-radius: var(--r-btn); background: var(--arancio); color: var(--sul-arancio); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14.5px; }
+.sc .qic { width: 44px; height: 44px; flex: none; border: 1px solid var(--linea); background: var(--carta); border-radius: var(--r-btn); display: grid; place-items: center; color: var(--arancio); }
+.sc .qic svg { width: 18px; height: 18px; }
+.sc .foglio { background: var(--carta); border: 1px solid var(--linea); border-bottom: 0; border-radius: var(--r-grande) var(--r-grande) 0 0; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+.sc .foglio b { font-size: 14px; }
+.sc .nav { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); padding: 4px; }
+.sc .nav span { height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 9.5px; font-weight: 700; color: var(--testo-2); border-radius: calc(var(--r-box) - 4px); }
+.sc .nav span.on { background: var(--arancio-tenue); color: var(--arancio); }
+.sc .nav svg { width: 16px; height: 16px; }
+.sc .badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #f08a7e; color: #1b0f0d; font-size: 10.5px; font-weight: 800; display: inline-grid; place-items: center; }
+.sc .avvisi { display: flex; align-items: center; justify-content: space-between; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-btn); padding: 0 12px; height: 44px; font-size: 13px; font-weight: 700; }
+/* ---------- Riepilogo fisso ---------- */
+.riepilogo { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(11,11,11,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--linea); }
+.riepilogo .dentro { max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.riepilogo .scelte { flex: 1; min-width: 0; font-size: 13px; color: var(--testo-2); }
+.riepilogo .scelte b { color: var(--testo); font-size: 15px; letter-spacing: .02em; word-break: break-word; }
+.copia { height: var(--tocco); padding: 0 18px; border-radius: var(--raggio); border: 0; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; flex: none; }
+</style>
+</head>
+<body>
+
+<div class="pagina">
+  <h1>Angoli: tondi o dritti?</h1>
+  <p class="intro">Analisi di tutta l'app (3 dicembre): quanti angoli arrotondati ci sono, cosa fanno le app fatte bene, e tre livelli da confrontare sullo stesso pezzo di schermo.</p>
+
+  <section class="sezione">
+    <h2><span class="n">1</span>Cosa c'è oggi nell'app</h2>
+    <p class="perche">Ho contato <b>622 forme</b> (tutto ciò che ha un fondo o un bordo) aprendo tutte le schermate e i fogli. Ci sono <b>17 raggi diversi</b>.</p>
+    <div class="scheda-info"><div class="cb"><span class="cb-r">pillola</span><span class="cb-b"><i style="width:100%" class="tondo"></i></span><span class="cb-n">130</span></div><div class="cb"><span class="cb-r">cerchio</span><span class="cb-b"><i style="width:95.38461538461539%" class="tondo"></i></span><span class="cb-n">124</span></div><div class="cb"><span class="cb-r">14</span><span class="cb-b"><i style="width:83.84615384615385%" class=""></i></span><span class="cb-n">109</span></div><div class="cb"><span class="cb-r">0 (dritto)</span><span class="cb-b"><i style="width:60.76923076923077%" class=""></i></span><span class="cb-n">79</span></div><div class="cb"><span class="cb-r">18</span><span class="cb-b"><i style="width:36.15384615384615%" class="box"></i></span><span class="cb-n">47</span></div><div class="cb"><span class="cb-r">16</span><span class="cb-b"><i style="width:30%" class="box"></i></span><span class="cb-n">39</span></div><div class="cb"><span class="cb-r">10</span><span class="cb-b"><i style="width:16.923076923076923%" class=""></i></span><span class="cb-n">22</span></div><div class="cb"><span class="cb-r">20</span><span class="cb-b"><i style="width:13.076923076923078%" class="box"></i></span><span class="cb-n">17</span></div><div class="cb"><span class="cb-r">12</span><span class="cb-b"><i style="width:10%" class=""></i></span><span class="cb-n">13</span></div><div class="cb"><span class="cb-r">3</span><span class="cb-b"><i style="width:8.461538461538462%" class=""></i></span><span class="cb-n">11</span></div><div class="cb"><span class="cb-r">22</span><span class="cb-b"><i style="width:7.6923076923076925%" class="box"></i></span><span class="cb-n">10</span></div><div class="cb"><span class="cb-r">28</span><span class="cb-b"><i style="width:6.923076923076923%" class="box"></i></span><span class="cb-n">9</span></div><div class="cb"><span class="cb-r">6</span><span class="cb-b"><i style="width:3.076923076923077%" class=""></i></span><span class="cb-n">4</span></div><div class="cb"><span class="cb-r">30</span><span class="cb-b"><i style="width:2.307692307692308%" class="box"></i></span><span class="cb-n">3</span></div><div class="cb"><span class="cb-r">24</span><span class="cb-b"><i style="width:1.5384615384615385%" class="box"></i></span><span class="cb-n">2</span></div><div class="cb"><span class="cb-r">11</span><span class="cb-b"><i style="width:1.5384615384615385%" class=""></i></span><span class="cb-n">2</span></div><div class="cb"><span class="cb-r">8</span><span class="cb-b"><i style="width:0.7692307692307693%" class=""></i></span><span class="cb-n">1</span></div>
+      <div class="legenda"><span style="--c:var(--arancio)">tondo pieno</span><span style="--c:#3b82f6">riquadri (7 raggi diversi)</span><span style="--c:var(--testo-2)">altro</span></div>
+    </div>
+    <div class="scheda-info"><strong>Quello che salta all'occhio</strong><ul>
+      <li><b>Il 41% delle forme è tondo pieno</b> (254 su 622): pillole e cerchi. Pillola è usata per cose diverse: chip, etichette ("Azienda", "da 55 giorni"), numeretti, la barra in basso, l'evidenziatore della barra, i cursori di Conti. Così la forma non dice più niente.</li>
+      <li><b>I riquadri hanno 7 raggi diversi</b> (16, 18, 20, 22, 24, 28, 30) senza una regola: il riquadro dei clienti è 22, quello di Conti 20, il calendario 30, i fogli 28.</li>
+      <li><b>Tondo dentro tondo non torna:</b> riquadri da 20–30 contengono bottoni da 14 con poco margine. Le due curve non sono parallele e l'angolo sembra "gonfio".</li>
+      <li><b>Raggi grandi su cose grandi:</b> a 28–30 un riquadro sembra una bolla. È questo, più dei bottoni, che dà l'effetto "tutto stondato".</li>
+    </ul></div>
+  </section>
+
+  <section class="sezione">
+    <h2><span class="n">2</span>Cosa fanno le app fatte bene</h2>
+    <div class="scheda-info"><ul>
+      <li><b>Android e iPhone stanno diventando più tondi, non meno.</b> Con iOS 26 Apple usa forme a capsula per i controlli grandi; Google con Material 3 Expressive fa cambiare forma ai bottoni (da tondi a squadrati quando li premi). Quindi il tondo in sé <b>non è sbagliato</b>, è di moda. <a href="https://developer.apple.com/videos/play/wwdc2025/356/">Apple WWDC25</a> · <a href="https://developer.android.com/design/ui/wear/guides/get-started/design-language">Material 3 Expressive</a></li>
+      <li><b>Ma tutti e due usano una scala fissa</b>: pochi raggi, sempre gli stessi. Material 3 ha 5 gradini più "nessuno" e "pieno"; le chip usano il gradino piccolo, non la pillola. <a href="https://developer.android.com/reference/kotlin/androidx/compose/material3/Shapes">Material 3 Shapes</a></li>
+      <li><b>Regola dei tondi annidati</b> (Apple la chiama "concentrica"): l'angolo interno = l'angolo esterno meno il margine. Se un riquadro ha angolo 16 e margine 4, il bottone dentro ha 12. <a href="https://cloudfour.com/thinks/the-math-behind-nesting-rounded-corners/">Cloud Four</a> · <a href="https://jakub.kr/work/concentric-border-radius">jakub.kr</a></li>
+      <li><b>Tondo = amichevole, dritto = preciso e professionale.</b> Oltre i 20 px un bottone comincia a sembrare un giocattolo; per i riquadri si consigliano 8–14 px; il tondo pieno va tenuto per poche cose (un'azione speciale, i numeretti). Sono regole pratiche di designer, non studi. <a href="https://cieden.com/book/sub-atomic/shapes/rounded-interface">Cieden</a> · <a href="https://thisisglance.com/learning-centre/why-do-rounded-corners-make-apps-feel-safer-to-use">Glance</a></li>
+      <li><b>Le app da lavoro</b> (gestione interventi, fatture, agende) di solito stanno nel mezzo: angoli moderati, pochissime pillole, righe dritte negli elenchi. Le app per il tempo libero sono più tonde.</li>
+    </ul></div>
+  </section>
+
+  <section class="sezione">
+    <h2><span class="n">3</span>Il mio parere, senza farmi influenzare</h2>
+    <div class="scheda-info">
+      <p style="margin:0">Hai ragione a metà. <b>Il problema non è che l'app è tonda: è che è tonda in 17 modi diversi</b>, con troppe pillole e riquadri troppo gonfi. Una app tutta tonda ma con 3–4 raggi fissi sembrerebbe ordinata; questa sembra "morbida" perché ogni pezzo fa a modo suo.</p>
+      <p style="margin:10px 0 0">Cosa va bene e terrei: il <b>cerchio solo per gli stati</b> (Fatto, Pagato), i tondi delle iniziali, il numeretto rosso degli avvisi, i <b>bottoni con angoli moderati</b>. Cosa cambierei comunque, qualunque livello scegli: <b>una scala di 4 raggi</b>, la <b>regola dei tondi annidati</b>, <b>niente pillole per etichette, barra e cursori</b>.</p>
+    </div>
+  </section>
+
+  <section class="sezione" data-sez="1">
+    <h2><span class="n">4</span>Tre livelli sullo stesso pezzo di schermo</h2>
+    <p class="perche">Stesso contenuto (carta del lavoro, avvisi, un foglio con chip, campo, Salva e microfono, barra in basso). Cambiano <b>solo gli angoli</b>, già con la regola dei tondi annidati.</p>
+
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Tondo, ma in ordine</span></div>
+      <div class="demo"><div class="sc A">
+  <div class="pan"><div class="pan-t">OGGI<span>2 lavori · 575 €</span></div><div class="lista">
+    <div class="lav"><div class="n"><span>Erba &amp; Verde<span class="tag">Azienda</span></span><i>225 €</i></div><div class="r">Semina prato</div><div class="r">Via dell'Industria 5</div>
+    <div class="b3"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>Vai</span><span><svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Inizia</span><span><i class="ok"></i>Fatto</span></div></div></div></div>
+  <div class="avvisi"><span>Avvisi</span><span class="badge">29</span></div>
+  <div class="foglio"><b>Nuovo lavoro</b>
+    <div class="chips"><span class="on">Taglio erba</span><span>Potatura</span><span>Siepe</span></div>
+    <div class="riga-b"><div class="campo">Es. 333 123 4567</div></div>
+    <div class="riga-b"><div class="princ" style="flex:1">Salva</div><div class="qic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></div></div>
+  </div>
+  <div class="nav"><span class="on"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Calendario</span><span><svg class="i" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6"/></svg>Clienti</span><span><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Conti</span><span><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Preventivi</span></div>
+</div></div>
+      <p class="op-nota">Quasi come oggi: pillole per chip ed etichette, bottoni 12, riquadri 20, fogli 28. Resta amichevole e moderno; si sistemano solo la confusione e i tondi annidati.</p>
+    </button>
+
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Moderato (il mio consiglio)</span></div>
+      <div class="demo"><div class="sc B">
+  <div class="pan"><div class="pan-t">OGGI<span>2 lavori · 575 €</span></div><div class="lista">
+    <div class="lav"><div class="n"><span>Erba &amp; Verde<span class="tag">Azienda</span></span><i>225 €</i></div><div class="r">Semina prato</div><div class="r">Via dell'Industria 5</div>
+    <div class="b3"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>Vai</span><span><svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Inizia</span><span><i class="ok"></i>Fatto</span></div></div></div></div>
+  <div class="avvisi"><span>Avvisi</span><span class="badge">29</span></div>
+  <div class="foglio"><b>Nuovo lavoro</b>
+    <div class="chips"><span class="on">Taglio erba</span><span>Potatura</span><span>Siepe</span></div>
+    <div class="riga-b"><div class="campo">Es. 333 123 4567</div></div>
+    <div class="riga-b"><div class="princ" style="flex:1">Salva</div><div class="qic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></div></div>
+  </div>
+  <div class="nav"><span class="on"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Calendario</span><span><svg class="i" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6"/></svg>Clienti</span><span><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Conti</span><span><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Preventivi</span></div>
+</div></div>
+      <p class="op-nota">Etichette 6, chip e bottoni 10, carte 12, riquadri 16, fogli 20. Tondo pieno solo per cerchio di Fatto, iniziali e numeretti. Ancora morbida, ma più "attrezzo da lavoro": è il livello delle app professionali.</p>
+    </button>
+
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Squadrato</span></div>
+      <div class="demo"><div class="sc C">
+  <div class="pan"><div class="pan-t">OGGI<span>2 lavori · 575 €</span></div><div class="lista">
+    <div class="lav"><div class="n"><span>Erba &amp; Verde<span class="tag">Azienda</span></span><i>225 €</i></div><div class="r">Semina prato</div><div class="r">Via dell'Industria 5</div>
+    <div class="b3"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>Vai</span><span><svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Inizia</span><span><i class="ok"></i>Fatto</span></div></div></div></div>
+  <div class="avvisi"><span>Avvisi</span><span class="badge">29</span></div>
+  <div class="foglio"><b>Nuovo lavoro</b>
+    <div class="chips"><span class="on">Taglio erba</span><span>Potatura</span><span>Siepe</span></div>
+    <div class="riga-b"><div class="campo">Es. 333 123 4567</div></div>
+    <div class="riga-b"><div class="princ" style="flex:1">Salva</div><div class="qic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></div></div>
+  </div>
+  <div class="nav"><span class="on"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Calendario</span><span><svg class="i" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6"/></svg>Clienti</span><span><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Conti</span><span><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Preventivi</span></div>
+</div></div>
+      <p class="op-nota">Etichette 3, chip e bottoni 6, carte 8, riquadri 10, fogli 12. Molto preciso e tecnico, sembra un gestionale. Rischio: più freddo, e su un telefono coi guanti le cose dritte sembrano più piccole.</p>
+    </button>
+  </section>
+
+  <section class="sezione">
+    <h2><span class="n">5</span>Dove va il tondo e dove il dritto (con la B)</h2>
+    <div class="scheda-info"><table class="tab">
+      <tr><th>Forma</th><th>Dove</th></tr>
+      <tr><td><b>Dritto (0)</b></td><td>Righe degli elenchi, strisce dentro un riquadro (come "OGGI"), separatori, tutto ciò che tocca il bordo dello schermo.</td></tr>
+      <tr><td><b>6</b></td><td>Etichette piccole: "Azienda", "da 55 giorni", "giorno 2 di 3".</td></tr>
+      <tr><td><b>10</b></td><td>Bottoni (principale, secondario, quadrato con icona), campi da scrivere, chip, la barra di scelta.</td></tr>
+      <tr><td><b>12</b></td><td>Carte dentro un riquadro (il lavoro sotto il calendario, le righe dei clienti a carta).</td></tr>
+      <tr><td><b>16</b></td><td>Riquadri della schermata: calendario, Conti, impostazioni, Parla.</td></tr>
+      <tr><td><b>20</b></td><td>Solo gli angoli in alto dei fogli che salgono dal basso.</td></tr>
+      <tr><td><b>Tondo pieno</b></td><td>Solo: cerchio di Fatto/Pagato, iniziali dei clienti, numeretti (29), interruttori acceso/spento, pallini dei colori.</td></tr>
+      <tr><td><b>Annidati</b></td><td>Dentro un riquadro: angolo interno = esterno − margine (riquadro 16 con margine 4 → dentro 12).</td></tr>
+    </table></div>
+  </section>
+
+  <p class="intro" style="margin-top:32px">Scegli A, B o C e premi <b>Copia</b>. Poi la regola va nel vocabolario e la applico a tutta l'app, rifacendo il conteggio alla fine.</p>
+</div>
+
+<div class="riepilogo"><div class="dentro">
+  <div class="scelte">La tua scelta<br><b id="scelte">nessuna ancora</b></div>
+  <button class="copia" id="copia">Copia</button>
+</div></div>
+
+<script>
+(function () {
+  var CHIAVE = 'angoli-scelte';
+  var scelte = {};
+  try { scelte = JSON.parse(localStorage.getItem(CHIAVE) || '{}') || {}; } catch (e) { scelte = {}; }
+  var sezioni = document.querySelectorAll('.sezione[data-sez]');
+  var nomi = { 1: 'Livello degli angoli' };
+
+  function testo() {
+    var parti = [];
+    sezioni.forEach(function (s) { var n = s.dataset.sez; if (scelte[n]) parti.push(n + scelte[n]); });
+    return parti.length ? parti.join(' · ') : 'nessuna ancora';
+  }
+  function aggiorna() {
+    sezioni.forEach(function (s) {
+      s.querySelectorAll('.opzione').forEach(function (o) { o.classList.toggle('scelta', scelte[s.dataset.sez] === o.dataset.op); });
+    });
+    var t = testo();
+    var mancano = sezioni.length - Object.keys(scelte).length;
+    document.getElementById('scelte').textContent = t + (mancano > 0 && t !== 'nessuna ancora' ? '  (ne mancano ' + mancano + ')' : '');
+  }
+  sezioni.forEach(function (s) {
+    s.querySelectorAll('.opzione').forEach(function (o) {
+      o.addEventListener('click', function () {
+        scelte[s.dataset.sez] = o.dataset.op;
+        try { localStorage.setItem(CHIAVE, JSON.stringify(scelte)); } catch (e) {}
+        aggiorna();
+      });
+    });
+  });
+  document.getElementById('copia').addEventListener('click', function () {
+    var righe = ['Angoli — la mia scelta:'];
+    sezioni.forEach(function (s) { var n = s.dataset.sez; righe.push(n + '. ' + nomi[n] + ': ' + (scelte[n] || '—')); });
+    var t = righe.join('\n'), b = this;
+    function fatto() { b.textContent = 'Copiato ✓'; setTimeout(function () { b.textContent = 'Copia'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(fatto, function () { prompt('Copia questo testo:', t); });
+    else prompt('Copia questo testo:', t);
+  });
+  aggiorna();
+})();
+</script>
+</body>
+</html>

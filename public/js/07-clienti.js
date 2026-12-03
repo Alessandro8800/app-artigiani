@@ -284,7 +284,7 @@ function disegnaScheda() {
         <div class="s-parte" id="s-parte" hidden>
           ${k.daPagare.length > 1 ? `<span>Per quale lavoro?</span><div class="chips piccoli" id="s-per"><button type="button" class="chip attivo" data-l="">Dal più vecchio</button>${k.daPagare.map(l => `<button type="button" class="chip" data-l="${l.id}">${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</button>`).join('')}</div>` : ''}
           ${htmlRotella({ idValore: 's-importo', etichetta: 'Quanto ti ha dato?', riempi: true, grande: true, sugg: 'scheda' })}
-          <button class="salva" id="s-segna">Segna</button>
+          <button class="salva" id="s-segna">Segna pagato</button>
           <p class="errore" id="s-errore" hidden></p>
         </div>
       </div>`

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barra in basso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --arancio-tenue: hsl(20 25% 17%); --sul-arancio: hsl(20 30% 8%);
+  --ambra: #ffc53d; --rosso: #f08a7e; --verde: #4ade80;
+  --raggio: 14px; --tocco: 48px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+button { font: inherit; color: inherit; cursor: pointer; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 140px; }
+h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter-spacing: -.01em; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; }
+.intro b { color: var(--testo); }
+
+.sezione { margin-top: 36px; }
+.sezione h2 { font-family: var(--font-titoli); font-size: 21px; margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; }
+.sezione h2 .n { color: var(--arancio); font-size: 15px; }
+.sezione .perche { color: var(--testo-2); font-size: 14px; margin: 0 0 14px; }
+.sezione .perche b { color: var(--testo); font-weight: 700; }
+
+.opzione { display: block; width: 100%; text-align: left; background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-bottom: 12px; transition: border-color .15s, transform .1s; }
+.opzione:active { transform: scale(.99); }
+.opzione.scelta { border-color: var(--arancio); box-shadow: 0 0 0 1px var(--arancio); }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.lettera { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--carta-2); color: var(--testo-2); flex: none; }
+.opzione.scelta .lettera { background: var(--arancio); color: var(--sul-arancio); }
+.op-nome { font-weight: 800; font-size: 16px; }
+.op-nota { color: var(--testo-2); font-size: 13.5px; margin-top: 12px; }
+.demo { background: var(--sfondo); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+.etich { color: var(--testo-2); font-size: 12px; font-weight: 700; margin-bottom: -6px; }
+.riga { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+
+
+
+.demo.due { flex-direction: column; gap: 10px; padding: 10px; }
+.tel { flex: none; min-width: 0; height: 170px; border-radius: 18px; border: 1px solid var(--linea); background: var(--sfondo); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+.contenuto { flex: 1; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.riga-f { height: 10px; border-radius: 5px; background: var(--carta-2); }
+.riga-f.l { width: 70%; } .riga-f.m { width: 45%; }
+.riquadro-f { flex: 1; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); }
+nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; display: block; }
+nav em { font-style: normal; }
+/* A — piatta, attaccata al fondo; la scheda attiva ha una piccola pillola dietro l'icona (come Android) */
+.ba { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--carta); border-top: 1px solid var(--linea); padding: 6px 0 10px; }
+.ba span { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--testo-2); font-size: 10.5px; font-weight: 700; }
+.ba i { width: 44px; height: 28px; border-radius: 99px; display: grid; place-items: center; }
+.ba .on { color: var(--testo); }
+.ba .on i { background: var(--arancio-tenue); color: var(--arancio); }
+/* B — isola compatta che galleggia; solo icone, la scheda attiva si allarga e mostra il nome */
+.bb { display: flex; justify-content: space-between; align-items: center; margin: 0 10px 10px; padding: 5px; background: var(--carta); border: 1px solid var(--linea); border-radius: 99px; }
+.bb span { display: flex; justify-content: center; flex: 0 0 auto; }
+.bb i { height: 38px; min-width: 38px; padding: 0 9px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--testo-2); }
+.bb em { font-size: 11px; font-weight: 800; }
+.bb .on i { background: var(--arancio); color: var(--sul-arancio); padding: 0 11px; }
+/* C — solo una linea: piatta, niente fondi; la scheda attiva ha una lineetta arancione sul bordo in alto */
+.bc { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--sfondo); border-top: 1px solid var(--linea); padding: 0 0 10px; }
+.bc span { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: 9px; color: var(--testo-2); font-size: 10.5px; font-weight: 700; }
+.bc .on { color: var(--arancio); }
+.bc .on::before { content: ''; position: absolute; top: -1px; left: 26%; right: 26%; height: 2px; border-radius: 0 0 2px 2px; background: var(--arancio); }
+/* ---------- Riepilogo fisso ---------- */
+.riepilogo { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(11,11,11,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--linea); }
+.riepilogo .dentro { max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.riepilogo .scelte { flex: 1; min-width: 0; font-size: 13px; color: var(--testo-2); }
+.riepilogo .scelte b { color: var(--testo); font-size: 15px; letter-spacing: .02em; word-break: break-word; }
+.copia { height: var(--tocco); padding: 0 18px; border-radius: var(--raggio); border: 0; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; flex: none; }
+</style>
+</head>
+<body>
+
+<div class="pagina">
+  <h1>Barra in basso</h1>
+  <p class="intro">Oggi la scheda attiva ha <b>due segnali insieme</b> (la macchia arancione dietro e la lineetta luminosa sopra), e la barra galleggia sopra il contenuto coprendone un pezzo. Qui tre modi più semplici; in ogni prova a sinistra è attivo Calendario, a destra Conti.</p>
+  <section class="sezione" data-sez="1">
+    <h2><span class="n">1</span>Scegli la barra</h2>
+    <p class="perche">Stesse quattro voci, stesse icone a linea. Cambia la forma e come si capisce dove sei. Ogni voce resta alta almeno 48 da toccare.</p>
+
+    <button class="opzione" data-op="A">
+      <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Piatta, con la pillola dietro l'icona</span></div>
+      <div class="demo due">
+  <div class="tel"><div class="contenuto"><div class="riga-f l"></div><div class="riga-f m"></div><div class="riquadro-f"></div></div><nav class="ba"><span class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></i><em>Calendario</em></span><span class=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg></i><em>Clienti</em></span><span class=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><em>Conti</em></span><span class=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg></i><em>Preventivi</em></span></nav></div>
+  <div class="tel"><div class="contenuto"><div class="riga-f m"></div><div class="riga-f l"></div><div class="riquadro-f"></div></div><nav class="ba"><span class=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></i><em>Calendario</em></span><span class=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg></i><em>Clienti</em></span><span class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><em>Conti</em></span><span class=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg></i><em>Preventivi</em></span></nav></div>
+</div>
+      <p class="op-nota">Attaccata al fondo dello schermo, a tutta larghezza: non copre più il contenuto. Un solo segnale: la pillola arancione tenue dietro l'icona. È la barra delle app Android di oggi, quindi la più familiare sul telefono.</p>
+    </button>
+
+    <button class="opzione" data-op="B">
+      <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Isola compatta, solo icone</span></div>
+      <div class="demo due">
+  <div class="tel"><div class="contenuto"><div class="riga-f l"></div><div class="riga-f m"></div><div class="riquadro-f"></div></div><nav class="bb"><span class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></i></span><span class=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg></i></span><span class=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i></span><span class=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg></i></span></nav></div>
+  <div class="tel"><div class="contenuto"><div class="riga-f m"></div><div class="riga-f l"></div><div class="riquadro-f"></div></div><nav class="bb"><span class=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></i></span><span class=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg></i></span><span class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></i></span><span class=""><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg></i></span></nav></div>
+</div>
+      <p class="op-nota">Resta una capsula che galleggia, ma più bassa. Le altre voci sono solo icone; quella attiva diventa arancione piena e mostra il nome. La più moderna e la più leggera, ma i nomi delle altre schede non si vedono.</p>
+    </button>
+
+    <button class="opzione" data-op="C">
+      <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Solo una lineetta</span></div>
+      <div class="demo due">
+  <div class="tel"><div class="contenuto"><div class="riga-f l"></div><div class="riga-f m"></div><div class="riquadro-f"></div></div><nav class="bc"><span class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav></div>
+  <div class="tel"><div class="contenuto"><div class="riga-f m"></div><div class="riga-f l"></div><div class="riquadro-f"></div></div><nav class="bc"><span class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav></div>
+</div>
+      <p class="op-nota">La più minimal: nessun fondo, nessuna pillola. Piatta in fondo, con una lineetta arancione sul bordo sopra la scheda attiva, e icona e nome arancioni. Il segnale è più piccolo: al sole si nota meno.</p>
+    </button>
+  </section>
+  <p class="intro" style="margin-top:32px">Premi <b>Copia</b> e incolla la scelta nella chat (o scrivi solo la lettera).</p>
+</div>
+
+<div class="riepilogo"><div class="dentro">
+  <div class="scelte">La tua scelta<br><b id="scelte">nessuna ancora</b></div>
+  <button class="copia" id="copia">Copia</button>
+</div></div>
+
+<script>
+(function () {
+  var CHIAVE = 'barra-scelte';
+  var scelte = {};
+  try { scelte = JSON.parse(localStorage.getItem(CHIAVE) || '{}') || {}; } catch (e) { scelte = {}; }
+  var sezioni = document.querySelectorAll('.sezione[data-sez]');
+  var nomi = { 1: 'Barra in basso' };
+
+  function testo() {
+    var parti = [];
+    sezioni.forEach(function (s) { var n = s.dataset.sez; if (scelte[n]) parti.push(n + scelte[n]); });
+    return parti.length ? parti.join(' · ') : 'nessuna ancora';
+  }
+  function aggiorna() {
+    sezioni.forEach(function (s) {
+      s.querySelectorAll('.opzione').forEach(function (o) { o.classList.toggle('scelta', scelte[s.dataset.sez] === o.dataset.op); });
+    });
+    var t = testo();
+    var mancano = sezioni.length - Object.keys(scelte).length;
+    document.getElementById('scelte').textContent = t + (mancano > 0 && t !== 'nessuna ancora' ? '  (ne mancano ' + mancano + ')' : '');
+  }
+  sezioni.forEach(function (s) {
+    s.querySelectorAll('.opzione').forEach(function (o) {
+      o.addEventListener('click', function () {
+        scelte[s.dataset.sez] = o.dataset.op;
+        try { localStorage.setItem(CHIAVE, JSON.stringify(scelte)); } catch (e) {}
+        aggiorna();
+      });
+    });
+  });
+  document.getElementById('copia').addEventListener('click', function () {
+    var righe = ['Barra in basso — la mia scelta:'];
+    sezioni.forEach(function (s) { var n = s.dataset.sez; righe.push(n + '. ' + nomi[n] + ': ' + (scelte[n] || '—')); });
+    var t = righe.join('\n'), b = this;
+    function fatto() { b.textContent = 'Copiato ✓'; setTimeout(function () { b.textContent = 'Copia'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(fatto, function () { prompt('Copia questo testo:', t); });
+    else prompt('Copia questo testo:', t);
+  });
+  aggiorna();
+})();
+</script>
+</body>
+</html>

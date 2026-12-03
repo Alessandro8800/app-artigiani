@@ -318,3 +318,24 @@ function motivoErroreAI(e) {
 
 // STEP 6 — Contesto per l'AI: nomi dei clienti e prossimi lavori, così capisce
 // "Rossi" → "Mario Rossi" e "sposta quello di giovedì". Corto apposta (al massimo 60 nomi e 10 lavori).
+
+// ======== "Salvato": le modifiche si salvano da sole ========
+// Regola: le cose nuove hanno il tasto Salva; modificare una cosa che c'è già si salva da solo.
+// Quando una modifica si salva compare per un attimo "Salvato" nella testa del foglio (o della zona).
+function segnaSalvato(dentro) {
+  if (!dentro) return;
+  const testa = dentro.querySelector('.f-testa, .q-pop-testa, .testata') || dentro;
+  let s = testa.querySelector(':scope > .salvato-spia');
+  if (!s) { s = document.createElement('span'); s.className = 'salvato-spia'; s.setAttribute('role', 'status'); s.innerHTML = iconaLinea('ok') + 'Salvato'; testa.appendChild(s); }
+  s.classList.remove('vista'); void s.offsetWidth; s.classList.add('vista');
+  clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('vista'), 1500);
+}
+// Zone con data-autosalva (dettaglio lavoro, impostazioni, profilo): ogni campo cambiato o scelta toccata mostra "Salvato"
+document.addEventListener('change', e => {
+  const z = e.target.closest('[data-autosalva]');
+  if (z && !e.target.closest('input[type=file]')) segnaSalvato(z);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-autosalva] .chip, [data-autosalva] .interruttore, [data-autosalva] .segmenti > button, [data-autosalva] .accenti button, [data-autosalva] .contatore button, [data-autosalva] .contatore-mini button:not(.num)');
+  if (b) { const z = b.closest('[data-autosalva]'); setTimeout(() => segnaSalvato(z), 0); }
+}, true);   // in cattura: il tasto viene letto prima che la schermata lo ridisegni

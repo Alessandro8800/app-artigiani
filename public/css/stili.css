@@ -2095,3 +2095,46 @@ html { scrollbar-gutter: stable; }
 #agenda .lavoro { align-items: stretch; }
 #agenda .card-azioni { width: 100%; align-self: stretch; }
 #agenda .card-azioni > * { flex-direction: row; }
+
+/* ===== ANGOLI (03/12) — regola 18 di design/VOCABOLARIO.md, scelta B di prove/angoli.html =====
+   Una scala sola: 0 · 3 · 6 (etichette) · 10 (bottoni, campi, chip) · 12 (carte dentro un riquadro) · 16 (riquadri) · 20 (fogli).
+   Tondo pieno solo per stati, iniziali, numeretti, interruttori, pallini. Questo blocco è l'ultima parola sugli angoli. */
+:root { --raggio: 10px; --r-tag: 6px; --r-carta: 12px; --r-box: 16px; --r-foglio: 20px; }
+
+/* 16 — riquadri della schermata (e la barra in basso) */
+.calendario, .ai-barra, .vetro, .pan-card, #agenda .pan-card, .c-riepilogo, .kpi-card, #vista-conti .kpi-card, .k-grafico, .k-blocco > svg, .k-righe, .k-eroe,
+.k-tessere > div, .larga, .riepilogo, .l-tendina, .profilo-ai-box, .lista, .in-regola, .imp-gruppo, .prev-domanda, .s-righe, .barra { border-radius: var(--r-box) !important; }
+.barra-luce { border-radius: calc(var(--r-box) - 4px) !important; }
+/* 12 — carte dentro un riquadro */
+.ai-barra-top, .prev-bar-inner, .casella-ai, #agenda .lavoro, .av-voce, .in-debito, .cal-car-anteprima, .inbox-cerca-risultati, .vuoto,
+.rubrica-lista .in-regola, .inbox-card, .prev-card, .gp-card { border-radius: var(--r-carta) !important; }
+/* 20 — fogli che salgono dal basso (solo in alto) e finestre al centro */
+.foglio { border-radius: var(--r-foglio) var(--r-foglio) 0 0 !important; }
+.q-pop-box { border-radius: var(--r-foglio) !important; }
+/* 10 — chip (non più pillole), campi da scrivere, giorni del calendario, ricerca */
+.chip, .foglio .chip, .prev-chip, .nn-giorni button, .durata-pill-unita, .sem-chip, .iva-tog, .prev-iva-btn, .rubrica-cerca, .cerca, .g,
+input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select { border-radius: var(--raggio) !important; }
+/* 6 — etichette piccole */
+.etichetta, .ritardo, .imp-in-arrivo, .prev-bozza-badge, .ora-etichetta, .piu-giorni { border-radius: var(--r-tag) !important; }
+/* 3 — barrette dei grafici e tracce */
+.k-traccia, .k-colonna > i, .an-mes-bar { border-radius: 3px !important; }
+/* tondo pieno: restano così (stati, iniziali, numeretti, interruttori, pallini) */
+.ai-badge, .badge, .cerchietto, .iniziali, .av-pallino, .punto, .interruttore, .colori > button, .prev-info-btn, .prev-dot { border-radius: 99px; }
+.spunta, .ca-fatto, .accenti i { border-radius: 50%; }   /* nella carta del lavoro Fatto è un pezzo della barra: lì vince la regola con !important */
+/* ultimi pezzi fuori scala trovati col conteggio */
+.cal-testa, .scegli-voce, .l-cliente { border-radius: var(--r-carta) !important; }
+.prev-slider-bg { border-radius: 3px !important; }
+
+/* ===== SALVARE (03/12) — cose nuove: tasto Salva sempre visibile; modifiche: si salvano da sole ===== */
+/* "Salvato": compare per un attimo nella testa del foglio quando una modifica si salva da sola */
+.salvato-spia { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; margin-right: 8px; order: 8; font-size: 13px; font-weight: 800; color: var(--foglia); opacity: 0; transform: translateY(2px); transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }
+.salvato-spia .ic-linea { width: 15px; height: 15px; margin: 0; stroke-width: 2.4; }
+.salvato-spia.vista { opacity: 1; transform: none; }
+.testata { display: flex; align-items: center; gap: 8px; }
+.testata .salvato-spia { margin-right: 0; }
+.k-ric-form-azioni .salvato-spia { align-self: center; }
+/* Spesa di Conti: la finestra scorre, e la riga con Salva (o Elimina) resta sempre in fondo, visibile */
+#spesa-pop .pal-box { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 0; }
+#spesa-pop .q-pop-testa { margin-bottom: 0; }
+#spesa-pop .sp-piede { position: sticky; bottom: 0; z-index: 2; margin: 4px -16px 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--carta); border-top: 1px solid var(--linea); }
+#spesa-pop .sp-piede > * { flex: 1; }

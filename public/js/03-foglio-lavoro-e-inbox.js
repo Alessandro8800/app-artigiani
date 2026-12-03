@@ -9,6 +9,8 @@ function preparaFoglio(modo) {
   $('f-micro').hidden = modo !== 'nuovo';
   $('f-errore').hidden = true;
   $('f-salva').disabled = false; $('f-salva').textContent = 'Salva';
+  // Modifica cliente: niente tasto Salva, ogni cambio si salva da solo (vocabolario: cose nuove = Salva, modifiche = da sole)
+  const riga = $('f-salva').closest('.f-piede-riga'); if (riga) riga.hidden = modo === 'modifica';
 }
 function mostraFoglio() { salvando = false; // ogni apertura riabilita Salva (dopo un salvataggio il blocco restava attivo)
   $('foglio').hidden = false; document.body.classList.add('bloccato'); $('foglio').querySelector('.f-corpo').scrollTop = 0; }
@@ -62,6 +64,12 @@ function apriModifica(nome) {
   mostraFoglio();
 }
 function chiudiFoglio() {
+  // Modifica cliente: chiudendo si salva quello che è rimasto da salvare (es. un campo ancora col cursore dentro)
+  if (modoFoglio === 'modifica' && !$('foglio').hidden) {
+    clearTimeout(_salvaModTimer);
+    if (!salvaModifica(false)) avvisa('Nome del cliente non valido: il nome non è stato cambiato');
+    modoFoglio = 'nuovo';
+  }
   // Ripristina il footer normale se eravamo in conferma-inbox
   if (modoFoglio === 'conferma-inbox') {
     $('f-piede').innerHTML = `<p class="errore" id="f-errore" hidden></p>
@@ -853,7 +861,7 @@ function leggiPrezzo(t) {
 
 function salva() {
   if (salvando) return;                      // niente doppioni con tocchi ripetuti
-  if (modoFoglio === 'modifica') return salvaModifica();
+  if (modoFoglio === 'modifica') return salvaModifica(true);
   const nome = clienteScelto ? clienteScelto.nome : $('f-nome').value.trim();
   const prezzo = leggiPrezzo($('f-prezzo').value);
   const n = quantiGiorni(), mancano = n > 1 ? n - dateScelte.length : 0;
@@ -898,19 +906,25 @@ function salva() {
   if (notaInCorso) { const i = daSistemare.findIndex(n => n.id === notaInCorso); if (i >= 0) daSistemare.splice(i, 1); notaInCorso = null; disegnaAvvisiHome(); }
 }
 
-// Modifica cliente: i dati cambiano su tutti i suoi lavori e pagamenti
-function salvaModifica() {
+// Modifica cliente: i dati cambiano su tutti i suoi lavori e pagamenti.
+// Si salva da solo a ogni cambio (chiudi = false) e quando il foglio si chiude.
+// Non tocca "cosa c'è da fare" né la durata dei lavori: in questo foglio quei campi non ci sono
+// (prima li prendeva dall'ultimo "Nuovo lavoro" aperto e li scriveva su TUTTI i lavori del cliente).
+let _salvaModTimer = 0;
+function salvaModificaPresto() { clearTimeout(_salvaModTimer); _salvaModTimer = setTimeout(() => { if (modoFoglio === 'modifica' && !$('foglio').hidden && salvaModifica(false)) segnaSalvato($('foglio')); }, 300); }
+$('foglio').addEventListener('change', () => { if (modoFoglio === 'modifica') salvaModificaPresto(); });
+$('foglio').addEventListener('click', e => { if (modoFoglio === 'modifica' && e.target.closest('button') && !e.target.closest('.chiudi')) salvaModificaPresto(); });
+function salvaModifica(chiudi = true) {
   _ritornaInboxKey = null;
   const vecchio = nomeInModifica, nuovo = $('f-nome').value.trim();
   const doppio = nuovo !== vecchio && clientiConosciuti().some(x => normalizza(x.nome) === normalizza(nuovo));
   const errore = !nuovo ? 'Scrivi il nome del cliente' : doppio ? 'Hai già un cliente con questo nome' : '';
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
-  if (errore) return;
-  salvando = true;
+  if (errore) return false;
   const e = prendiExtra(vecchio);
   const ripetiPrima = e.ripeti;
   for (const l of lavori) if (l.nome === vecchio) {
-    lavoroAggiorna(l, { nome: nuovo, dove: $('f-dove').value.trim(), tipo, cosa: $('f-cosa').value.trim() || l.cosa, durata: durata || l.durata });
+    lavoroAggiorna(l, { nome: nuovo, dove: $('f-dove').value.trim(), tipo });
   }
   pagamentiRinominaCliente(vecchio, nuovo);
   delete extra[vecchio];
@@ -921,10 +935,13 @@ function salvaModifica() {
     const m = modelloRipetizione(nuovo);
     if (m && ripeti !== 'no') ripetuti = generaSerie(m, ripeti);
   }
-  chiudiFoglio();
+  nomeInModifica = nuovo;
   schedaNome = nuovo;
+  dbSalva();
+  if (chiudi) { modoFoglio = 'nuovo'; chiudiFoglio(); }
   tutto(); if (!$('scheda').hidden) disegnaScheda();
-  avvisa(ripetuti ? `Salvato: ${ripetuti} lavori messi in calendario` : 'Dati del cliente salvati');
+  if (ripetuti) avvisa(`${ripetuti} lavori messi in calendario`);
+  return true;
 }
 
 // ---- Lettura della frase dettata: regole fisse, senza AI ----

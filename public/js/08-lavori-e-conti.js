@@ -540,9 +540,9 @@ function disegnaConti() {
             <div class="chips piccoli" id="krf-cat">${CAT.map(c => `<button type="button" class="chip${f.categoria === c ? ' attivo' : ''}" data-c="${c}">${c}</button>`).join('')}</div>
           </div>
           <div class="k-ric-form-azioni">
-            <button type="button" class="secondario" id="krf-annulla">Annulla</button>
-            ${f.id ? `<button type="button" class="secondario k-ric-elimina" id="krf-elimina">Elimina</button>` : ''}
-            <button type="button" class="salva" id="krf-salva">Salva</button>
+            ${f.id
+              ? `<button type="button" class="k-ric-elimina" id="krf-elimina">${iconaLinea('cestino')}Elimina</button><button type="button" class="secondario" id="krf-annulla">Chiudi</button>`
+              : '<button type="button" class="secondario" id="krf-annulla">Annulla</button><button type="button" class="salva" id="krf-salva">Salva</button>'}
           </div>
         </div>`;
       })() : ''}
@@ -595,6 +595,18 @@ function disegnaConti() {
   if ($('krf-cat')) $('krf-cat').querySelectorAll('.chip[data-c]').forEach(b => {
     b.onclick = () => { _formRicorrente.categoria = b.dataset.c; $('krf-cat').querySelectorAll('.chip').forEach(c => c.classList.toggle('attivo', c.dataset.c === b.dataset.c)); };
   });
+  // Costo fisso già salvato: ogni cambio si salva da solo (se nome, importo e data sono validi)
+  const applicaRic = () => {
+    const f = _formRicorrente; if (!f || !f.id) return;
+    const r = speseRicorrenti.find(x => x.id === f.id); if (!r) return;
+    const nome = $('krf-nome').value.trim(), importo = parseFloat($('krf-importo').value), prossima = $('krf-data').value;
+    if (!nome || !(importo > 0) || !prossima) return;
+    Object.assign(r, { nome, importo, frequenza: f.frequenza, prossima, categoria: f.categoria }); dbSalva();
+    segnaSalvato(document.querySelector('.k-ric-form-azioni'));
+  };
+  for (const id of ['krf-nome', 'krf-importo', 'krf-data']) if ($(id)) $(id).addEventListener('change', applicaRic);
+  if ($('krf-freq')) $('krf-freq').addEventListener('click', e => { if (e.target.closest('.chip')) applicaRic(); });
+  if ($('krf-cat')) $('krf-cat').addEventListener('click', e => { if (e.target.closest('.chip')) applicaRic(); });
   if ($('krf-annulla')) $('krf-annulla').onclick = () => { _formRicorrente = null; disegnaConti(); };
   if ($('krf-elimina')) $('krf-elimina').onclick = () => {
     const backup = { ..._formRicorrente, nome: $('krf-nome').value.trim() || _formRicorrente.nome, importo: parseFloat($('krf-importo').value) || _formRicorrente.importo };
@@ -649,13 +661,19 @@ function disegnaSpesa() {
     <div class="campo"><span>Come la conto</span><div class="q-quattro" id="sp-modi">${Object.entries(MODI_SPESA).map(([k, n]) => `<button type="button" class="q-giorno${k === b.modo ? ' attivo' : ''}" data-m="${k}"><span><strong>${n}</strong></span></button>`).join('')}</div></div>
     ${b.modo === 'divisa' ? contatore('mesi', 'In quanti mesi', `${b.mesi} mesi`) + `<small class="nota-campo">${b.importo ? `${euro(arrotonda(b.importo / b.mesi))} al mese, per ${b.mesi} mesi` : 'Es. un attrezzo da 1.200 € in 24 mesi = 50 € al mese'}</small>` : ''}
     <p class="errore" id="sp-errore" hidden></p>
-    <div class="s-azioni">${spesaAperta ? '<button type="button" class="pericolo" id="sp-togli">Togli</button>' : '<button type="button" class="secondario" id="sp-annulla">Annulla</button>'}<button type="button" class="salva" id="sp-salva">Salva</button></div>`;
+    <div class="s-azioni sp-piede">${spesaAperta ? `<button type="button" class="pericolo" id="sp-togli">${iconaLinea('cestino')}Elimina spesa</button>` : '<button type="button" class="secondario" id="sp-annulla">Annulla</button><button type="button" class="salva" id="sp-salva">Salva</button>'}</div>`;
   if (!$('spesa-pop').hidden) montaRotelle($('sp-corpo'));
-  const leggi = () => { spesaAggiorna(b, { importo: leggiImporto($('sp-importo').value), nota: $('sp-nota').value.trim(), data: $('sp-data').value || b.data }); };
-  $('sp-tipi').querySelectorAll('.chip[data-t]').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { tipo: x.dataset.t }); disegnaSpesa(); }; });
+  // Spesa già salvata: ogni cambio si salva da solo (se c'è un importo). Spesa nuova: si salva col tasto Salva.
+  const leggi = () => {
+    spesaAggiorna(b, { importo: leggiImporto($('sp-importo').value), nota: $('sp-nota').value.trim(), data: $('sp-data').value || b.data });
+    if (spesaAperta && b.importo) { spesaAggiorna(spesaAperta, b); dbSalva(); disegnaConti(); segnaSalvato($('spesa-pop')); }
+  };
+  $('sp-nota').onchange = leggi; $('sp-data').onchange = leggi;
+  $('sp-chiudi').onclick = () => { if (spesaAperta) leggi(); $('spesa-pop').hidden = true; };
+  $('sp-tipi').querySelectorAll('.chip[data-t]').forEach(x => { x.onclick = () => { spesaAggiorna(b, { tipo: x.dataset.t }); leggi(); disegnaSpesa(); }; });
   const ebSp = $('sp-espandi'); if (ebSp) ebSp.onclick = () => { _speseEspanse = !_speseEspanse; disegnaSpesa(); };
-  $('sp-modi').querySelectorAll('.q-giorno').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { modo: x.dataset.m }); disegnaSpesa(); }; });
-  $('sp-corpo').querySelectorAll('[data-k=mesi]').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { mesi: Math.min(120, Math.max(2, b.mesi + +x.dataset.d * (b.mesi >= 12 ? 6 : 1))) }); disegnaSpesa(); }; });
+  $('sp-modi').querySelectorAll('.q-giorno').forEach(x => { x.onclick = () => { spesaAggiorna(b, { modo: x.dataset.m }); leggi(); disegnaSpesa(); }; });
+  $('sp-corpo').querySelectorAll('[data-k=mesi]').forEach(x => { x.onclick = () => { spesaAggiorna(b, { mesi: Math.min(120, Math.max(2, b.mesi + +x.dataset.d * (b.mesi >= 12 ? 6 : 1))) }); leggi(); disegnaSpesa(); }; });
   $('sp-importo').onchange = () => { leggi(); if (b.modo === 'divisa') disegnaSpesa(); };
   if ($('sp-annulla')) $('sp-annulla').onclick = () => { $('spesa-pop').hidden = true; };
   if ($('sp-togli')) $('sp-togli').onclick = () => {
@@ -663,7 +681,7 @@ function disegnaSpesa() {
     $('spesa-pop').hidden = true; disegnaConti();
     avvisa(`Tolta: ${tolta.tipo}`, { etichetta: 'Annulla', fai: () => { spesaReinserisci(tolta, i); disegnaConti(); } });
   };
-  $('sp-salva').onclick = () => {
+  if ($('sp-salva')) $('sp-salva').onclick = () => {
     leggi();
     if (!b.importo) { $('sp-errore').textContent = 'Scrivi quanto hai speso'; $('sp-errore').hidden = false; return; }
     if (spesaAperta) spesaAggiorna(spesaAperta, b); else spesaAggiungi({ ...b, id: Math.max(0, ...spese.map(x => x.id)) + 1 });

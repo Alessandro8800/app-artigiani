@@ -19,6 +19,15 @@ già applicate a tutte le schermate e ai fogli. Gli stili sono nei blocchi **"VO
 **"FAMIGLIE DI BOTTONI (02/12)"** in fondo a `public/css/stili.css` (vincono su quelli più in alto). In breve:
 
 - **Bottone principale:** arancione pieno, rettangolo con angoli `--raggio` (14 px), senza alone. Uno per schermata.
+- **Angoli, una scala sola** (regola 18, scelta B il 3/12, `prove/angoli.html`): 0 righe e strisce · 3 barrette dei grafici ·
+  6 etichette (`--r-tag`) · 10 bottoni, campi, chip (`--raggio`) · 12 carte dentro un riquadro (`--r-carta`) · 16 riquadri e barra in basso
+  (`--r-box`) · 20 fogli e finestre (`--r-foglio`). Tondo pieno solo per stati, iniziali, numeretti, interruttori, pallini. Niente pillole
+  per etichette e chip. Tondi annidati: dentro = fuori − margine. Blocco **"ANGOLI (03/12)"** in fondo a `stili.css` (con !important:
+  è l'ultima parola sugli angoli). Conteggio: da 17 raggi diversi a 11 (quelli della scala, più 8 della barra "Aggiorna app").
+- **Salvare** (regola 19, 3/12): cose nuove = tasto "Salva" sempre visibile; modifiche a cose esistenti = si salvano da sole
+  con la spia "Salvato" (`segnaSalvato`, attributo `data-autosalva`). Modifica cliente non ha più il tasto Salva.
+  **Difetto corretto il 3/12:** salvare "Modifica cliente" scriveva su TUTTI i lavori di quel cliente il "cosa c'è da fare"
+  e la durata rimasti dall'ultimo "Nuovo lavoro" aperto. Ora Modifica cliente cambia solo nome, indirizzo e tipo dei lavori.
 - **Bottoni secondari:** scuri, bordo sottile, icona arancione, stessi angoli, alti 48.
 - **Ogni bottone sta in una sola famiglia** (regole 12-17): principale (arancione, alto 52), secondario, **barra di scelta**
   (2-3 voci fisse: Tema, Testo, Mese/Anno, Mattina/Pomeriggio), **quadrato con sola icona** (48, angoli 14; accanto a un
@@ -143,6 +152,10 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
 ## Da fare
 
 ### Importante (deciso dal titolare il 3/12/2026)
+
+- **Controllare i dati veri dopo il difetto di "Modifica cliente"** (corretto il 3/12): i clienti modificati prima del 3/12
+  possono avere tutti i lavori con lo stesso "cosa c'è da fare" e la stessa durata. Se succede, si recupera da una copia
+  di sicurezza fatta prima della modifica, altrimenti va sistemato a mano.
 
 - **Ore dette a voce per un giorno passato.** Oggi le ore dette a voce vanno sempre sulla giornata di **oggi**:
   "Ieri ho fatto 8 ore da Rossi" non è gestito (le 8 ore finirebbero su oggi). Serve: l'assistente riporta il giorno

@@ -160,7 +160,7 @@
     </div>
   </div>
 
-  <section id="vista-impostazioni" class="gutter" hidden>
+  <section id="vista-impostazioni" class="gutter" data-autosalva hidden>
     <button class="imp-torna-btn" id="imp-torna-btn" hidden>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       <span id="imp-torna-label">Indietro</span>
@@ -170,7 +170,7 @@
     <input type="file" id="i-ripristina" accept="application/json,.json" hidden>
   </section>
 
-  <section id="vista-profilo" class="gutter" hidden>
+  <section id="vista-profilo" class="gutter" data-autosalva hidden>
     <button class="imp-torna-btn" onclick="tornaAlCalendario()">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       Indietro
@@ -249,7 +249,7 @@
           <button class="nr-form-mic" onclick="avvisa('Microfono non ancora attivo in questa sezione')" aria-label="Dettatura vocale">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="21" x2="12" y2="17"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
           </button>
-          <button class="nr-form-salva" onclick="aggiungiNota()">Aggiungi</button>
+          <button class="nr-form-salva" onclick="aggiungiNota()">Salva</button>
         </div>
       </div>
     </footer>
@@ -615,7 +615,7 @@
 </div>
 
 <!-- Scheda del lavoro: dati, soldi (prezzo, costi, utile) e costi -->
-<div class="foglio-sfondo" id="lavoro" hidden>
+<div class="foglio-sfondo" id="lavoro" data-autosalva hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-labelledby="l-titolo">
     <header class="f-testa gutter">
       <button class="chiudi" id="l-chiudi" aria-label="Indietro"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -628,7 +628,7 @@
 <!-- Finestra "Nuova spesa" (spese dell'attività, nella pagina Conti) -->
 <div class="q-pop" id="spesa-pop" hidden>
   <div class="q-pop-box pal-box" role="dialog" aria-modal="true" aria-labelledby="sp-titolo">
-    <strong class="pal-titolo" id="sp-titolo">Nuova spesa</strong>
+    <div class="q-pop-testa"><strong class="pal-titolo" id="sp-titolo">Nuova spesa</strong><button class="chiudi" id="sp-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
     <div class="sp-corpo" id="sp-corpo"></div>
   </div>
 </div>
@@ -638,7 +638,7 @@
   <div class="q-pop-box pal-box" role="dialog" aria-modal="true" aria-labelledby="nv-titolo">
     <div class="q-pop-testa"><strong class="pal-titolo" id="nv-titolo">Note</strong><button class="chiudi" id="nv-annulla" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
     <textarea id="nv-testo" rows="2" class="nv-testo" placeholder="Scrivi o detta, come viene. Es. Rossi via Manzoni, siepe, giovedì, 80"></textarea>
-    <button type="button" class="salva" id="nv-salva">Salva la nota</button>
+    <button type="button" class="salva" id="nv-salva">Salva</button>
     <div class="nv-elenco" id="nv-elenco"></div>
   </div>
 </div>
@@ -663,7 +663,7 @@
       <div class="prezzo-edit-panel" hidden><input type="text" class="rot-scrivi" inputmode="decimal" autocomplete="off" placeholder="Scrivi la cifra"><span>€</span></div>
       <input type="hidden" class="rot-valore" id="pp-importo">
     </div>
-    <div class="s-azioni"><button type="button" class="secondario" id="pp-senza">Senza prezzo</button><button type="button" class="salva" id="pp-salva">Fatto</button></div>
+    <div class="s-azioni"><button type="button" class="secondario" id="pp-senza">Senza prezzo</button><button type="button" class="salva" id="pp-salva">Segna fatto</button></div>
   </div>
 </div>
 
