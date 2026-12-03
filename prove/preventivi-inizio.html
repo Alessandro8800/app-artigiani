@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preventivi inizio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --arancio-chiaro: hsl(20 100% 62% / .16); --verde: #4ade80;
+  --raggio: 10px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+h2.parte { font-family: var(--font-titoli); font-size: 22px; margin: 36px 0 4px; }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 16px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; font-size: 14px; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); font-size: 12px; }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; } .op-idea b { color: var(--testo); }
+.pro-contro { font-size: 13.5px; color: var(--testo-2); margin: 12px 2px 0; padding-left: 18px; } .pro-contro li { margin: 4px 0; }
+.pro-contro .si::marker { content: "+  "; color: var(--verde); font-weight: 800; } .pro-contro .no::marker { content: "−  "; color: #f08a7e; font-weight: 800; }
+.consiglio { font-size: 13px; font-weight: 800; color: var(--arancio); margin-left: auto; }
+/* telefono */
+.tel { position: relative; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; overflow: hidden; height: 600px; }
+.testata { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 12px; }
+.testata h1 { font-family: var(--font-titoli); font-size: 30px; font-weight: 700; margin: 0; }
+.ic { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--raggio); background: var(--carta); border: 1px solid var(--linea); color: var(--testo); flex: none; }
+.ic.arancio { background: var(--arancio); border-color: var(--arancio); color: var(--sul-arancio); }
+.pill { height: 44px; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 8px; border-radius: var(--raggio); background: var(--arancio); color: var(--sul-arancio); font-weight: 800; font-size: 15px; position: relative; }
+.pill::after { content: ""; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 99px; background: #fff; border: 2px solid var(--sfondo); }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.corpo { padding: 0 16px; }
+.barra { position: absolute; left: 0; right: 0; bottom: 0; height: 76px; display: flex; align-items: center; justify-content: space-around; background: var(--carta); border-top: 1px solid var(--linea); color: var(--testo-2); font-size: 11px; font-weight: 700; }
+.barra span { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 56px; }
+.barra .att { color: var(--arancio); }
+.barra .parla { width: 64px; height: 64px; border-radius: 99px; background: var(--arancio); color: var(--sul-arancio); display: grid; place-items: center; margin-top: -32px; border: 4px solid var(--sfondo); box-shadow: 0 6px 18px hsl(20 100% 62% / .35); }
+.barra .parla svg { width: 28px; height: 28px; }
+.barra .parla-et { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--testo); }
+/* prima volta */
+.benvenuto { display: flex; flex-direction: column; padding: 8px 20px 0; }
+.benv-icona { width: 64px; height: 64px; border-radius: var(--r-box); background: var(--arancio-chiaro); color: var(--arancio); display: grid; place-items: center; margin-bottom: 20px; }
+.benv-icona svg { width: 32px; height: 32px; }
+.benvenuto h2 { font-family: var(--font-titoli); font-size: 30px; line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; }
+.benvenuto > p { color: var(--testo-2); font-size: 15px; margin: 0 0 20px; }
+.punti { display: grid; gap: 14px; margin: 0 0 28px; }
+.punto { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; font-weight: 700; }
+.punto small { display: block; color: var(--testo-2); font-weight: 600; font-size: 13px; }
+.punto i { width: 28px; height: 28px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 800; color: var(--arancio); flex: none; }
+.primario { height: 56px; border-radius: var(--raggio); background: var(--arancio); color: var(--sul-arancio); font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.secondario { height: 48px; display: flex; align-items: center; justify-content: center; color: var(--testo-2); font-weight: 700; font-size: 15px; margin-top: 4px; }
+/* vuoto e lista */
+.vuoto { text-align: center; padding: 48px 24px 0; }
+.vuoto b { display: block; font-family: var(--font-titoli); font-size: 22px; margin-bottom: 8px; }
+.vuoto p { color: var(--testo-2); font-size: 15px; margin: 0; }
+.esempio { margin: 16px auto 0; padding: 12px 14px; border-radius: var(--r-box); border: 1px dashed #444; font-size: 14px; color: var(--testo-2); text-align: left; display: flex; gap: 10px; align-items: flex-start; max-width: 320px; }
+.esempio svg { color: var(--arancio); width: 20px; height: 20px; margin-top: 1px; }
+.esempio b { color: var(--testo); font-family: inherit; font-size: 14px; display: inline; }
+.sez { font-family: var(--font-titoli); font-size: 20px; font-weight: 700; margin: 8px 0 12px; display: flex; justify-content: space-between; align-items: baseline; }
+.sez small { font-family: var(--font-testo); font-size: 13px; color: var(--testo-2); font-weight: 700; }
+.card { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); padding: 14px 16px; margin-bottom: 8px; }
+.card-testa { display: flex; justify-content: space-between; gap: 8px; }
+.card-num { font-size: 13px; color: var(--testo-2); font-weight: 700; }
+.card-cli { font-size: 16px; font-weight: 800; margin-top: 2px; }
+.card-tot { font-family: var(--font-titoli); font-size: 22px; font-weight: 700; }
+.card-voci { font-size: 13px; color: var(--testo-2); margin-top: 6px; }
+.stato { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; margin-left: 6px; background: #262626; color: var(--testo-2); }
+.stato.inviato { background: hsl(210 80% 60% / .18); color: hsl(210 80% 70%); }
+/* A */
+.suggerisci { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 12px 14px; border-radius: var(--r-box); background: var(--carta); border: 1px solid var(--linea); font-size: 14px; color: var(--testo-2); }
+.suggerisci b { color: var(--testo); }
+.suggerisci .freccia { margin-left: auto; color: var(--arancio); }
+/* B */
+.nuovo-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.nuovo-b > div { height: 88px; border-radius: var(--r-box); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 800; font-size: 15px; }
+.nuovo-b .parla-b { background: var(--arancio); color: var(--sul-arancio); }
+.nuovo-b .scrivi-b { background: var(--carta); border: 1px solid var(--linea); }
+.nuovo-b svg { width: 26px; height: 26px; }
+.etichetta-b { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 0 0 8px; }
+/* C */
+.foglio { position: absolute; left: 0; right: 0; bottom: 0; top: 70px; background: var(--carta); border-radius: 20px 20px 0 0; border-top: 1px solid var(--linea); padding: 8px 16px 16px; z-index: 5; }
+.foglio .maniglia { width: 40px; height: 4px; border-radius: 4px; background: #444; margin: 0 auto 12px; }
+.foglio-testa { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.foglio-testa h3 { font-family: var(--font-titoli); font-size: 24px; margin: 0; }
+.ombra { position: absolute; inset: 0; background: rgba(0,0,0,.55); z-index: 4; }
+.mic-grande { width: 96px; height: 96px; border-radius: 99px; background: var(--arancio); color: var(--sul-arancio); display: grid; place-items: center; margin: 24px auto 10px; box-shadow: 0 0 0 12px var(--arancio-chiaro); }
+.mic-grande svg { width: 40px; height: 40px; }
+.foglio .centro { text-align: center; color: var(--testo-2); font-size: 15px; margin: 0 0 20px; }
+.campo { border: 1px solid var(--linea); background: var(--sfondo); border-radius: var(--r-box); padding: 12px 14px; color: var(--testo-2); font-size: 15px; min-height: 76px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { min-height: 40px; padding: 0 12px; border-radius: var(--raggio); border: 1px solid var(--linea); display: inline-flex; align-items: center; font-weight: 700; font-size: 14px; }
+.didascalia { font-size: 13px; color: var(--testo-2); margin: 10px 2px 0; } .didascalia b { color: var(--testo); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">Preventivi: inizio e nuovo preventivo</h1>
+  <p class="intro">Due cose: <b>cosa vede chi apre Preventivi la prima volta</b>, e <b>come si fa un preventivo nuovo</b>. Oggi il riquadro "Nuovo preventivo" fa sembrare che si possa solo scrivere.</p>
+
+  <h2 class="parte">1 · La prima volta</h2>
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">1</span><span class="op-nome">Schermata di benvenuto</span></div>
+    <p class="op-idea">Solo questo, niente barra né elenco. <b>"Imposta i prezzi"</b> apre il questionario: prima il controllo del Profilo se manca qualcosa, poi le domande. <b>"Salta per ora"</b> porta alla pagina normale, con "Imposta prezzi" in alto a destra.</p>
+    <div class="tel" style="height:700px">
+      <div class="testata"><h1>Preventivi</h1></div>
+      <div class="benvenuto">
+        <span class="benv-icona"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>
+        <h2>Preventivi con i tuoi prezzi, in un minuto</h2>
+        <p>Dimmi il lavoro a voce, l'assistente prepara il preventivo. Prima però deve sapere quanto chiedi tu.</p>
+        <div class="punti">
+          <div class="punto"><i>1</i><span>Imposti i tuoi prezzi<small>11 domande, circa 3 minuti</small></span></div>
+          <div class="punto"><i>2</i><span>Dici il lavoro<small>"Taglio prato da Bianchi, 500 metri"</small></span></div>
+          <div class="punto"><i>3</i><span>Controlli e lo mandi<small>PDF o WhatsApp</small></span></div>
+        </div>
+        <div class="primario">Imposta i prezzi</div>
+        <div class="secondario">Salta per ora</div>
+      </div>
+      <div class="barra"><span>Calendario</span><span>Clienti</span><span class="parla-et"><i class="parla" style="margin-bottom:0"><svg viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg></i>Parla</span><span>Conti</span><span class="att">Preventivi</span></div>
+    </div>
+    <p class="didascalia">Si vede solo finché non hai né impostato i prezzi né toccato "Salta". Se salti, i preventivi si fanno lo stesso, ma con prezzi medi e tutte le voci segnate <b>"Stima · controlla"</b>.</p>
+  </div>
+
+  <h2 class="parte">2 · Il nuovo preventivo</h2>
+  <p class="intro">Oggi lo fanno già due cose: il riquadro "Nuovo preventivo" e il tasto <b>Parla</b> in basso (in Preventivi fa il preventivo; tenuto premuto, scrivi). Sono doppioni. Tre modi diversi di sistemare:</p>
+
+  <!-- A -->
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Solo Parla in basso</span><span class="consiglio">Consigliata</span></div>
+    <p class="op-idea">Tolgo il riquadro. Si fa tutto col <b>tasto Parla</b>, come nel resto dell'app. Una riga in cima lo ricorda, finché non hai fatto 3 preventivi.</p>
+    <div class="tel">
+      <div class="testata"><h1>Preventivi</h1><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span></div>
+      <div class="corpo">
+        <div class="suggerisci"><svg viewBox="0 0 24 24" style="color:var(--arancio)"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg><span><b>Tocca Parla</b> e descrivi il lavoro. Tienilo premuto per scrivere.</span></div>
+        <div class="sez">2 preventivi <small>1 da mandare</small></div>
+        <div class="card"><div class="card-testa"><div><div class="card-num">N° 2026/002 · 3 dic <span class="stato">Bozza</span></div><div class="card-cli">Bianchi</div></div><div class="card-tot">410 €</div></div><div class="card-voci">Taglio prato 500 m² · Muretto a secco</div></div>
+        <div class="card"><div class="card-testa"><div><div class="card-num">N° 2026/001 · 1 dic <span class="stato inviato">Mandato</span></div><div class="card-cli">Condominio Aurora</div></div><div class="card-tot">1.250 €</div></div><div class="card-voci">Potatura 12 tigli · Smaltimento</div></div>
+      </div>
+      <div class="barra"><span>Calendario</span><span>Clienti</span><span class="parla-et"><i class="parla" style="margin-bottom:0"><svg viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg></i>Parla</span><span>Conti</span><span class="att">Preventivi</span></div>
+    </div>
+    <ul class="pro-contro">
+      <li class="si">Un solo modo, uguale ovunque: Parla fa la cosa giusta nella pagina dove sei.</li>
+      <li class="si">Più spazio per i preventivi; schermata pulita, come le app professionali.</li>
+      <li class="no">Chi non ha mai usato Parla deve leggere la riga in cima.</li>
+    </ul>
+  </div>
+
+  <!-- B -->
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Due tasti grandi: Parla e Scrivi</span></div>
+    <p class="op-idea">Il riquadro resta, ma con <b>due tasti uguali</b>, si vede subito che si può fare in due modi.</p>
+    <div class="tel">
+      <div class="testata"><h1>Preventivi</h1><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span></div>
+      <div class="corpo">
+        <p class="etichetta-b">Nuovo preventivo</p>
+        <div class="nuovo-b">
+          <div class="parla-b"><svg viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>Dillo a voce</div>
+          <div class="scrivi-b"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Scrivilo</div>
+        </div>
+        <div class="sez">2 preventivi <small>1 da mandare</small></div>
+        <div class="card"><div class="card-testa"><div><div class="card-num">N° 2026/002 · 3 dic <span class="stato">Bozza</span></div><div class="card-cli">Bianchi</div></div><div class="card-tot">410 €</div></div><div class="card-voci">Taglio prato 500 m² · Muretto a secco</div></div>
+      </div>
+      <div class="barra"><span>Calendario</span><span>Clienti</span><span class="parla-et"><i class="parla" style="margin-bottom:0"><svg viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg></i>Parla</span><span>Conti</span><span class="att">Preventivi</span></div>
+    </div>
+    <ul class="pro-contro">
+      <li class="si">Chiarissimo anche la prima volta.</li>
+      <li class="no">Due microfoni arancioni sulla stessa schermata (riquadro e barra): doppione visivo.</li>
+      <li class="no">Occupa metà schermo anche quando hai già tanti preventivi.</li>
+    </ul>
+  </div>
+
+  <!-- C -->
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Tasto "+" in alto, foglio dedicato</span></div>
+    <p class="op-idea">In alto a destra un <b>+ arancione</b> (come "Nuovo cliente" in Clienti). Apre un foglio con microfono grande, casella per scrivere ed esempi da toccare. Anche Parla in basso apre questo foglio.</p>
+    <div class="tel">
+      <div class="testata"><h1>Preventivi</h1><span style="display:flex;gap:8px"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><span class="ic arancio"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></span></div>
+      <div class="ombra"></div>
+      <div class="foglio">
+        <div class="maniglia"></div>
+        <div class="foglio-testa"><h3>Nuovo preventivo</h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div>
+        <div class="mic-grande"><svg viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg></div>
+        <p class="centro">Tocca e descrivi il lavoro</p>
+        <div class="campo">…oppure scrivilo qui</div>
+        <div class="chips"><span class="chip">Taglio prato</span><span class="chip">Siepe</span><span class="chip">Potatura</span><span class="chip">Pulizia foglie</span></div>
+      </div>
+    </div>
+    <ul class="pro-contro">
+      <li class="si">Ordinato: la pagina è solo l'elenco, il nuovo preventivo ha il suo spazio.</li>
+      <li class="si">Gli esempi aiutano a capire cosa dire.</li>
+      <li class="no">Un tocco in più: prima "+", poi parli.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

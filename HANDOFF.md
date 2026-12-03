@@ -75,6 +75,12 @@ Campi aggiunti il 2/12/2026 (dentro le chiavi esistenti, nessuna chiave nuova):
 - in `datiAttivita`: `condominiV` (segno che l'aggiornamento dei condomini è già stato fatto).
 - Fuori dal database, in `localStorage`: `apertureApp` (conta le aperture per i nomi sotto le icone di "Parla").
 
+Cambiati il 3/12/2026 (stesse chiavi):
+- `prevDati` ha una forma nuova con `v: 2` (ora, minimo, viaggio, scelti, lavori, difficile, scarti, materiali, noleggio,
+  aiutante, arrotonda, sconto, note). I dati del questionario vecchio si convertono quando servono (`prevDatiV2`).
+- in `datiAttivita`: `ivaScelta` (l'IVA è stata scelta davvero, anche "Nessuna").
+- nelle voci dei preventivi: `listino` / `stima` / `corretta` / `imparata`.
+
 ## Calendario (prima pagina)
 
 - Cinque viste (`templateCalendario`): `mensile` (predefinita), `per-settimane`, `agenda`, `rotella`, `anno`. Si scelgono da Impostazioni. Scegliendone una si parte dal mese di oggi.
@@ -148,6 +154,30 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
 - Durate in ore, scelte come ore, giorni o mesi (mesi + giorni in più). Massimo 10 durate.
 - Un mese = `giorniMese()` giorni di lavoro, default 24, impostabile con ⚙ accanto a "mesi". Salvato in `datiAttivita.giorniMese`.
 - Liste di personalizza con massimo 30 voci: Tipi di cliente, Lavori comuni, Tipi di spesa.
+
+## Preventivi e questionario prezzi (3/12/2026)
+
+- **Prima volta** (nessun prezzo e "Salta per ora" mai toccato): solo la schermata di benvenuto (`prev-benvenuto`),
+  con "Imposta i prezzi" e "Salta per ora". Dopo: in alto a destra il tasto prezzi, invito arancione "Imposta prezzi"
+  finché non compilato, poi solo l'icona dell'etichetta (famiglia 15). Pagina di prova: `prove/tasto-prezzi.html`.
+- **Nuovo preventivo solo con Parla** (scelta A di `prove/preventivi-inizio.html`): il riquadro "Nuovo preventivo"
+  (`#prev-bar`) ha la classe `chiusa` e compare solo in modo "scrivi" (Parla tenuto premuto) o dopo aver parlato.
+  Finché ci sono meno di 3 preventivi, in cima la riga "Tocca Parla…". Elenco: "N da mandare" (bozze) ed etichetta
+  verde "Mandato" (`stato: 'inviato'`).
+- **Questionario** in `public/js/12-questionario-prezzi.js` (proposta: `prove/questionario.html`). Una domanda per
+  schermata: (controllo Profilo) → ora → minimo → viaggio → lavori → un prezzo per ogni lavoro scelto → difficile →
+  voci extra → regole → prova con 3 esempi (`qProve`, `prevCalcolaEsempio`). Se già compilato si apre il riepilogo,
+  da cui si cambia una cosa sola. "Troppo poco/Troppo" nella prova riporta alla domanda di quel lavoro.
+- **Lavori:** i 12 più richiesti (`Q_LAVORI`, con esempio e ore di partenza) + quelli dei "Lavori più comuni" del
+  Profilo non tra i 12 (`qDalProfilo`; Vigneto ha il suo esempio in `Q_LAVORI_NOTI`) + "Un lavoro che non c'è"
+  (id `tuo-…`, unità a scelta: ora, m², metro, pezzo, giornata, cifra fissa). Il prezzo di partenza = ore × tariffa e
+  segue la tariffa finché il lavoro non è toccato.
+- **Blocco Profilo:** `prevProfiloMancante()` (nome, P.IVA valida, telefono valido, indirizzo, IVA scelta). Senza questi
+  `prevServeProfilo()` apre il controllo prima di Parla e prima di generare; dopo "Continua" il preventivo riparte.
+- **Assistente:** `promptPreventivo()` con i prezzi scritti in frasi (`prevDatiTesto`). Può fare **una** domanda
+  (`domanda` con 3 risposte, `mostraDomandaPrev`); la seconda volta deve stimare. Ogni voce ha `listino` o `stima`
+  (etichette nell'anteprima). Una stima corretta a mano, al salvataggio, propone di entrare nel listino
+  (`prevVoceDaImparare`: se la descrizione dice le ore impara il prezzo all'ora). Test: `tests/questionario.test.js`.
 
 ## Da fare
 
@@ -230,6 +260,10 @@ Sul telefono i dati sono quelli veri: non si azzera niente, si fa prima una copi
    - Salvare: Nuovo lavoro / spesa / pagamento hanno Salva sempre visibile; Modifica cliente, dettaglio lavoro, una spesa
      già salvata e Impostazioni si salvano da soli e mostrano "✓ Salvato" in alto.
    - Aspetto: angoli (regola 18), margini a 20, tasti da 48, tema chiaro al sole, nomi lunghi che vanno a capo.
+   - Preventivi (3/12): benvenuto la prima volta; questionario prezzi coi guanti (tasti − e +, "Non so", la prova
+     con 3 esempi); un preventivo vero a voce: se manca la misura deve chiederla; etichette "Dal tuo listino" /
+     "Stima · controlla"; correggere una stima e salvare → deve proporre di metterla tra i prezzi.
+     **Mai provato con l'assistente vero**: controllare che i prezzi tornino con quelli del questionario.
 5. Annotare cosa non va (anche con una foto dello schermo) e riportarlo nella sessione successiva.
 
 ### Funzionalità

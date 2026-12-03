@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuovo questionario</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --fondo-tasto: #1c1c1c;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --verde: #4ade80; --rosso: #f08a7e;
+  --raggio: 10px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+.intro { color: var(--testo-2); margin: 0 0 12px; font-size: 15px; } .intro b { color: var(--testo); }
+.blocco { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px 16px; margin-top: 16px; font-size: 14px; color: var(--testo-2); }
+.blocco h2 { font-size: 16px; color: var(--testo); margin: 0 0 8px; font-weight: 800; }
+.blocco ul { margin: 0; padding-left: 18px; } .blocco li { margin: 5px 0; } .blocco b { color: var(--testo); }
+.passo { margin-top: 28px; }
+.passo-testa { display: flex; align-items: baseline; gap: 10px; margin: 0 2px 8px; }
+.passo-n { font-weight: 800; color: var(--arancio); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.passo-perche { font-size: 13px; color: var(--testo-2); margin: 8px 2px 0; } .passo-perche b { color: var(--testo); }
+/* telefono */
+.tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; overflow: hidden; }
+.tel-testa { display: flex; align-items: center; gap: 12px; padding: 14px 16px 0; }
+.chiudi { width: 44px; height: 44px; border-radius: var(--raggio); background: var(--fondo-tasto); border: 1px solid var(--linea); display: grid; place-items: center; color: var(--testo); flex: none; }
+.progresso { flex: 1; height: 6px; border-radius: 6px; background: #262626; overflow: hidden; } .progresso i { display: block; height: 100%; background: var(--arancio); border-radius: 6px; }
+.quanti { font-size: 13px; color: var(--testo-2); font-weight: 700; }
+.tel-corpo { padding: 20px 16px 16px; }
+.domanda { font-family: var(--font-titoli); font-size: 24px; font-weight: 700; line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+.sotto { color: var(--testo-2); font-size: 15px; margin: 0 0 16px; }
+.scena { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); padding: 12px 14px; margin-bottom: 16px; font-size: 15px; }
+.scena b { display: block; font-size: 13px; color: var(--testo-2); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+.cifra { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); padding: 8px; }
+.cifra button { width: 56px; height: 56px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--fondo-tasto); color: var(--testo); font-size: 28px; font-weight: 700; }
+.cifra .val { text-align: center; } .cifra .val strong { font-family: var(--font-titoli); font-size: 40px; line-height: 1; } .cifra .val small { display: block; color: var(--testo-2); font-size: 13px; font-weight: 700; }
+.zona { margin: 10px 2px 0; font-size: 13px; color: var(--testo-2); display: flex; justify-content: space-between; }
+.zona b { color: var(--testo); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 48px; padding: 0 16px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--fondo-tasto); color: var(--testo); font: 700 15px var(--font-testo); display: inline-flex; align-items: center; gap: 8px; }
+.chip.si { background: color-mix(in srgb, var(--arancio) 18%, transparent); border-color: var(--arancio); color: var(--arancio); }
+.scelte { display: grid; gap: 8px; }
+.scelta { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border-radius: var(--r-box); border: 1px solid var(--linea); background: var(--carta); text-align: left; color: var(--testo); font: 700 16px var(--font-testo); width: 100%; }
+.scelta small { display: block; font-weight: 600; font-size: 13px; color: var(--testo-2); }
+.scelta .cerchio { width: 22px; height: 22px; border-radius: 99px; border: 2px solid #555; flex: none; }
+.scelta.si { border-color: var(--arancio); } .scelta.si .cerchio { border: 7px solid var(--arancio); }
+.piede { display: flex; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--linea); }
+.avanti { flex: 1; height: 56px; border: 0; border-radius: var(--raggio); background: var(--arancio); color: var(--sul-arancio); font: 800 17px var(--font-testo); }
+.nonso { height: 56px; padding: 0 14px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--fondo-tasto); color: var(--testo); font: 700 15px var(--font-testo); }
+.riga-ck { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--linea); font-size: 15px; font-weight: 700; }
+.riga-ck:last-child { border-bottom: 0; }
+.riga-ck small { display: block; color: var(--testo-2); font-weight: 600; font-size: 13px; }
+.ck { width: 26px; height: 26px; border-radius: 99px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--verde) 20%, transparent); color: var(--verde); }
+.ck.no { background: color-mix(in srgb, var(--rosso) 20%, transparent); color: var(--rosso); }
+.riga-ck .vai { margin-left: auto; color: var(--arancio); font-size: 14px; }
+.es { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); padding: 12px 14px; margin-bottom: 10px; }
+.es-testa { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; }
+.es-testa span:last-child { font-family: var(--font-titoli); font-size: 22px; }
+.es-conto { font-size: 13px; color: var(--testo-2); margin: 4px 0 10px; }
+.giudizio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.giudizio button { height: 44px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--fondo-tasto); color: var(--testo); font: 700 14px var(--font-testo); }
+.giudizio button.si { border-color: var(--verde); color: var(--verde); }
+.parla-nota { display: flex; align-items: center; gap: 10px; min-height: 120px; align-items: flex-start; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); padding: 12px 14px; color: var(--testo-2); font-size: 15px; }
+.mic { width: 48px; height: 48px; border-radius: 99px; background: var(--arancio); color: var(--sul-arancio); display: grid; place-items: center; flex: none; margin-left: auto; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.piccolo { font-size: 13px; color: var(--testo-2); margin: 12px 2px 0; }
+.grp { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 14px 2px 8px; }
+.grp:first-of-type { margin-top: 0; }
+.aggiungi { margin-top: 16px; width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--raggio); border: 1px dashed #555; background: none; color: var(--testo); font: 800 15px var(--font-testo); }
+.voce { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linea); font-size: 15px; }
+.voce b { font-family: var(--font-titoli); font-size: 18px; white-space: nowrap; }
+.etich { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+.etich.tuo { background: color-mix(in srgb, var(--verde) 18%, transparent); color: var(--verde); }
+.etich.stima { background: color-mix(in srgb, var(--arancio) 20%, transparent); color: var(--arancio); }
+.domanda-ai { background: var(--carta); border: 1px solid var(--arancio); border-radius: var(--r-box); padding: 12px 14px; font-size: 15px; margin-bottom: 12px; }
+.domanda-ai .chips { margin-top: 10px; }
+.griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.griglia .chip { justify-content: center; text-align: center; padding: 0 8px; line-height: 1.15; }
+.chip .dal { font-size: 11px; font-weight: 700; opacity: .8; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">Nuovo questionario prezzi</h1>
+  <p class="intro">Una domanda per schermata, tasti grandi, <b>circa 3 minuti</b>. Fa solo le domande sui lavori che fai davvero. Alla fine ti mostra <b>3 preventivi di prova</b> fatti con le tue risposte: se un prezzo ti sembra sbagliato lo sistemi lì.</p>
+
+  <div class="blocco">
+    <h2>Cosa serve all'assistente per fare prezzi giusti</h2>
+    <ul>
+      <li><b>Quanto vale la tua ora</b> e il <b>minimo per uscire</b>: con questi due numeri si regge tutto il resto.</li>
+      <li><b>Un prezzo di riferimento per ogni lavoro</b>, su un esempio concreto (es. "prato di 300 m²"). Da lì l'assistente fa le proporzioni per prati più grandi o più piccoli.</li>
+      <li><b>Quanto aumenti quando è difficile</b>: una risposta sola che vale per tutti i lavori. Prima c'erano "facile" e "difficile" per ogni lavoro, cioè il doppio delle domande.</li>
+      <li><b>Le voci che si dimenticano</b>: viaggio, scarti verdi, materiali, attrezzi a noleggio, aiutante.</li>
+      <li><b>Le tue abitudini</b>: arrotondi le cifre? Fai sconti ai clienti fissi?</li>
+    </ul>
+    <p class="piccolo" style="margin-top:10px">Nome, partita IVA, telefono, IVA, tasse, zona, lavori più comuni e costo dell'aiutante sono <b>già nel Profilo</b>: non li chiedo di nuovo. Le risposte vengono passate all'assistente come frasi chiare, non come numeri senza nome come oggi.</p>
+  </div>
+
+  <!-- 0 -->
+  <div class="passo">
+    <div class="passo-testa"><span class="passo-n">Prima di tutto · blocco</span></div>
+    <div class="tel">
+      <div class="tel-corpo">
+        <p class="domanda">Prima di fare preventivi mancano 2 cose</p>
+        <p class="sotto">Servono per l'intestazione e per l'IVA. Senza questi dati il preventivo non si può fare.</p>
+        <div class="riga-ck"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span>Nome attività<small>Verde Rossi</small></span></div>
+        <div class="riga-ck"><span class="ck no"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg></span><span>Partita IVA<small>Manca</small></span><span class="vai">Scrivi</span></div>
+        <div class="riga-ck"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span>Telefono<small>333 1234567</small></span></div>
+        <div class="riga-ck"><span class="ck no"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg></span><span>IVA sul preventivo<small>Manca · forfettario, 10% o 22%?</small></span><span class="vai">Scegli</span></div>
+        <div class="riga-ck"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span>La tua zona<small>Conegliano</small></span></div>
+      </div>
+      <div class="piede"><button class="avanti" style="opacity:.4">Continua</button></div>
+    </div>
+    <p class="passo-perche">Compare <b>prima del questionario</b> e anche quando provi a fare un preventivo senza questi dati. Si compilano qui dentro e vanno dritti nel Profilo, senza cambiare schermata.</p>
+  </div>
+
+  <!-- 1 -->
+  <div class="passo">
+    <div class="passo-testa"><span class="passo-n">Domanda 1 · i tuoi lavori</span></div>
+    <div class="tel">
+      <div class="tel-testa"><span class="chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="progresso"><i style="width:9%"></i></span><span class="quanti">1/11</span></div>
+      <div class="tel-corpo">
+        <p class="domanda">Quali lavori fai?</p>
+        <p class="sotto">Tocca i tuoi. Se manca qualcosa, aggiungilo.</p>
+        <div class="griglia"><span class="chip si">Taglio erba</span><span class="chip si">Siepi</span><span class="chip si">Potatura arbusti</span><span class="chip">Potatura alberi</span><span class="chip si">Foglie e pulizia</span><span class="chip">Erbacce e aiuole</span><span class="chip">Piantare</span><span class="chip">Prato nuovo</span><span class="chip">Concime e trattamenti</span><span class="chip">Irrigazione</span><span class="chip">Abbattimento</span><span class="chip">Terreni incolti</span><span class="chip si">Vigneto <small class="dal">dal Profilo</small></span></div>
+        <button class="aggiungi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Un lavoro che non c'è</button>
+      </div>
+      <div class="piede"><button class="avanti">Avanti</button></div>
+    </div>
+    <p class="passo-perche">I <b>12 lavori più richiesti</b> ai giardinieri, in ordine. Quelli che hai già nei "Lavori più comuni" del Profilo e non sono tra i 12 (qui: Vigneto) compaiono già spuntati in fondo. E per tutto il resto <b>"Un lavoro che non c'è"</b>: lo scrivi o lo dici, e da lì diventa un lavoro come gli altri.</p>
+  </div>
+
+  <!-- 1b -->
+  <div class="passo">
+    <div class="passo-testa"><span class="passo-n">Un lavoro tuo · es. "pulizia dei canali di scolo"</span></div>
+    <div class="tel">
+      <div class="tel-testa"><span class="chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="progresso"><i style="width:9%"></i></span><span class="quanti">1/11</span></div>
+      <div class="tel-corpo">
+        <p class="domanda">Pulizia canali di scolo: come lo fai pagare?</p>
+        <div class="chips" style="margin-bottom:16px"><span class="chip">All'ora</span><span class="chip si">Al metro</span><span class="chip">Al m²</span><span class="chip">A pezzo</span><span class="chip">A giornata</span><span class="chip">Cifra fissa</span></div>
+        <div class="cifra"><button>−</button><span class="val"><strong>4 €</strong><small>al metro</small></span><button>+</button></div>
+        <div class="zona"><span>In un'ora ne fai circa</span><b>10 metri</b></div>
+      </div>
+      <div class="piede"><button class="nonso">Non so</button><button class="avanti">Aggiungi</button></div>
+    </div>
+    <p class="passo-perche">Due cose sole per <b>qualsiasi lavoro</b>, anche il più strano: <b>come lo fai pagare</b> (al metro, a pezzo, a ore…) e <b>quanto</b>. Il "quanto ne fai in un'ora" si calcola da solo con la tua tariffa oraria, così vedi subito se torna.</p>
+  </div>
+
+  <!-- 2 -->
+  <div class="passo">
+    <div class="passo-testa"><span class="passo-n">Domanda 2</span></div>
+    <div class="tel">
+      <div class="tel-testa"><span class="chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="progresso"><i style="width:18%"></i></span><span class="quanti">2/11</span></div>
+      <div class="tel-corpo">
+        <p class="domanda">Quanto vale un'ora del tuo lavoro?</p>
+        <p class="sotto">Quello che fai pagare al cliente, senza IVA.</p>
+        <div class="cifra"><button>−</button><span class="val"><strong>38 €</strong><small>all'ora</small></span><button>+</button></div>
+        <div class="zona"><span>Di solito in Italia</span><b>25–50 €</b></div>
+      </div>
+      <div class="piede"><button class="nonso">Non so</button><button class="avanti">Avanti</button></div>
+    </div>
+    <p class="passo-perche">Tasti <b>− e +</b> grandi al posto della barra che scorre, che coi guanti è difficile. "Non so" usa il valore medio, e lo potrai cambiare quando vuoi.</p>
+  </div>
+
+  <!-- 3 -->
+  <div class="passo">
+    <div class="passo-testa"><span class="passo-n">Domanda 3</span></div>
+    <div class="tel">
+      <div class="tel-testa"><span class="chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="progresso"><i style="width:27%"></i></span><span class="quanti">3/11</span></div>
+      <div class="tel-corpo">
+        <p class="domanda">Sotto quale cifra non esci?</p>
+        <p class="sotto">Anche per 20 minuti di lavoro: c'è il viaggio, caricare, scaricare.</p>
+        <div class="cifra"><button>−</button><span class="val"><strong>60 €</strong><small>minimo per lavoro</small></span><button>+</button></div>
+        <div class="zona"><span>Di solito</span><b>40–100 €</b></div>
+      </div>
+      <div class="piede"><button class="nonso">Non so</button><button class="avanti">Avanti</button></div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="passo">
+    <div class="passo-testa"><span class="passo-n">Domanda 4</span></div>
+    <div class="tel">
+      <div class="tel-testa"><span class="chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="progresso"><i style="width:36%"></i></span><span class="quanti">4/11</span></div>
+      <div class="tel-corpo">
+        <p class="domanda">Fai pagare il viaggio?</p>
+        <div class="scelte">
+          <button class="scelta"><span class="cerchio"></span><span>No, mai</span></button>
+          <button class="scelta si"><span class="cerchio"></span><span>Solo se è lontano<small>Oltre <b style="color:var(--testo)">20 km</b> da Conegliano: <b style="color:var(--testo)">0,50 € al km</b></small></span></button>
+          <button class="scelta"><span class="cerchio"></span><span>Sempre una cifra fissa</span></button>
+        </div>
+      </div>
+      <div class="piede"><button class="avanti">Avanti</button></div>
+    </div>
+    <p class="passo-perche">La partenza è la <b>zona del Profilo</b>. Le cifre si cambiano toccandole.</p>
+  </div>
+
+  <!-- 5 -->
+  <div class="passo">
+    <div class="passo-testa"><span class="passo-n">Domande 5–8 · una per ogni lavoro scelto</span></div>
+    <div class="tel">
+      <div class="tel-testa"><span class="chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="progresso"><i style="width:45%"></i></span><span class="quanti">5/11</span></div>
+      <div class="tel-corpo">
+        <p class="domanda">Potatura vite: quanto chiedi?</p>
+        <div class="chips" style="margin-bottom:12px"><span class="chip">All'ora</span><span class="chip si">A pianta</span><span class="chip">A ettaro</span></div>
+        <div class="scena"><b>Esempio</b>100 viti a guyot, filare comodo, tralci lasciati a terra.</div>
+        <div class="cifra"><button>−</button><span class="val"><strong>1,50 €</strong><small>a pianta · 150 € l'esempio</small></span><button>+</button></div>
+        <div class="zona"><span>Vuol dire</span><b>circa 4 ore del tuo tempo</b></div>
+      </div>
+      <div class="piede"><button class="nonso">Non so</button><button class="avanti">Avanti</button></div>
+    </div>
+    <p class="passo-perche">Ogni lavoro si può pagare <b>nel modo che usi tu</b>: chi fa il prato all'ora e chi al m². L'esempio cambia con il lavoro: per la vite parla di viti, per l'erba di m².</p>
+  </div>
+
+  <!-- 9 -->
+  <div class="passo">
+    <div class="passo-testa"><span class="passo-n">Domanda 9</span></div>
+    <div class="tel">
+      <div class="tel-testa"><span class="chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="progresso"><i style="width:82%"></i></span><span class="quanti">9/11</span></div>
+      <div class="tel-corpo">
+        <p class="domanda">Quando il lavoro è difficile, quanto aumenti?</p>
+        <p class="sotto">Erba alta, terreno in pendenza, siepe oltre 2 m, si entra solo da un lato…</p>
+        <div class="scelte">
+          <button class="scelta"><span class="cerchio"></span><span>Poco<small>circa +25%</small></span></button>
+          <button class="scelta si"><span class="cerchio"></span><span>La metà in più<small>+50%</small></span></button>
+          <button class="scelta"><span class="cerchio"></span><span>Il doppio</span></button>
+        </div>
+      </div>
+      <div class="piede"><button class="avanti">Avanti</button></div>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <div class="passo">
+    <div class="passo-testa"><span class="passo-n">Domanda 10 · le voci che si dimenticano</span></div>
+    <div class="tel">
+      <div class="tel-testa"><span class="chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="progresso"><i style="width:91%"></i></span><span class="quanti">10/11</span></div>
+      <div class="tel-corpo">
+        <p class="domanda">Cosa aggiungi di solito?</p>
+        <div class="scelte">
+          <button class="scelta si"><span class="cerchio"></span><span>Porto via gli scarti verdi<small><b style="color:var(--testo)">35 €</b> a carico di furgone</small></span></button>
+          <button class="scelta si"><span class="cerchio"></span><span>Ricarico sui materiali<small>Terra, piante, pali: <b style="color:var(--testo)">+20%</b> sul costo</small></span></button>
+          <button class="scelta"><span class="cerchio"></span><span>Noleggio cestello o mezzi<small>Lo fai pagare al cliente</small></span></button>
+          <button class="scelta"><span class="cerchio"></span><span>Aiutante nei lavori grandi<small>Ti costa 15 €/ora (dal Profilo): lo fai pagare <b style="color:var(--testo)">25 €/ora</b></small></span></button>
+        </div>
+      </div>
+      <div class="piede"><button class="avanti">Avanti</button></div>
+    </div>
+    <p class="passo-perche">Le cifre compaiono <b>solo se spunti</b> la voce. Così chi non noleggia mai niente non vede domande sul noleggio.</p>
+  </div>
+
+  <!-- 11 -->
+  <div class="passo">
+    <div class="passo-testa"><span class="passo-n">Domanda 11 · facoltativa</span></div>
+    <div class="tel">
+      <div class="tel-testa"><span class="chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="progresso"><i style="width:100%"></i></span><span class="quanti">11/11</span></div>
+      <div class="tel-corpo">
+        <p class="domanda">Le tue regole</p>
+        <p class="sotto">Arrotondamenti, sconti, cose che non fai.</p>
+        <div class="chips" style="margin-bottom:12px"><span class="chip si">Arrotondo a 5 €</span><span class="chip">Sconto ai clienti fissi</span><span class="chip">Non salgo oltre 4 m</span></div>
+        <div class="parla-nota"><span>"Ai condomini faccio il 10% in meno, gli ulivi grandi non li poto"</span><span class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span></div>
+      </div>
+      <div class="piede"><button class="nonso">Salta</button><button class="avanti">Avanti</button></div>
+    </div>
+    <p class="passo-perche">Si può <b>dire a voce</b>, come nel resto dell'app.</p>
+  </div>
+
+  <!-- prova -->
+  <div class="passo">
+    <div class="passo-testa"><span class="passo-n">Ultimo passo · la prova</span></div>
+    <div class="tel">
+      <div class="tel-corpo">
+        <p class="domanda">Con i tuoi prezzi verrebbe così</p>
+        <p class="sotto">Ti tornano? Se uno è sbagliato, toccalo.</p>
+        <div class="es"><div class="es-testa"><span>Prato 800 m², erba alta</span><span>320 €</span></div><div class="es-conto">Taglio 190 € · difficile +50% 95 € · 1 carico di scarti 35 €</div>
+          <div class="giudizio"><button>Troppo poco</button><button class="si">Giusto</button><button>Troppo</button></div></div>
+        <div class="es"><div class="es-testa"><span>Siepe di lauro 40 m</span><span>360 €</span></div><div class="es-conto">Taglio 290 € · 2 carichi di scarti 70 €</div>
+          <div class="giudizio"><button>Troppo poco</button><button>Giusto</button><button>Troppo</button></div></div>
+        <div class="es"><div class="es-testa"><span>Pulizia foglie, 1 ora</span><span>60 €</span></div><div class="es-conto">38 € di lavoro, ma il minimo è 60 €</div>
+          <div class="giudizio"><button>Troppo poco</button><button>Giusto</button><button>Troppo</button></div></div>
+      </div>
+      <div class="piede"><button class="avanti">Salva i miei prezzi</button></div>
+    </div>
+    <p class="passo-perche">Se tocchi "Troppo poco", torni dritto alla domanda di quel lavoro e la cifra si sistema subito. È la parte che <b>non c'era</b>: i prezzi li controlli su lavori veri prima di usarli coi clienti.</p>
+  </div>
+
+  <!-- nel preventivo -->
+  <div class="passo">
+    <div class="passo-testa"><span class="passo-n">Dopo · un lavoro mai visto nel preventivo</span></div>
+    <div class="tel">
+      <div class="tel-corpo">
+        <p class="domanda" style="font-size:20px">"Preventivo per Bianchi: taglio prato e sistemare il muretto a secco"</p>
+        <div class="domanda-ai">Il prato quanto è grande, più o meno?
+          <div class="chips"><span class="chip">200 m²</span><span class="chip si">500 m²</span><span class="chip">1000 m²</span><span class="chip">Non so</span></div></div>
+        <div class="voce"><span>Taglio prato 500 m²<br><span class="etich tuo">Dal tuo listino</span></span><b>115 €</b></div>
+        <div class="voce"><span>Sistemazione muretto a secco, circa 6 ore<br><span class="etich stima">Stima · controlla</span></span><b>230 €</b></div>
+        <div class="voce" style="border:0"><span>Smaltimento scarti, 1 carico<br><span class="etich tuo">Dal tuo listino</span></span><b>35 €</b></div>
+      </div>
+      <div class="piede"><button class="avanti">Salva</button></div>
+    </div>
+    <p class="passo-perche">Tre regole per i lavori fuori dal listino:<br>
+      1. <b>Se manca un dato importante chiede</b> (quanti m²?) con risposte da toccare, invece di inventare.<br>
+      2. <b>Se il lavoro non è nel listino</b> stima le ore con la tua tariffa oraria e scrive <b>"Stima · controlla"</b>: sai sempre quale cifra è tua e quale no.<br>
+      3. <b>Quando correggi una stima e salvi</b>, chiede: "Metto <i>muretto a secco · 38 €/ora</i> tra i tuoi prezzi?". Così il listino cresce da solo, usandolo.</p>
+  </div>
+
+  <div class="blocco">
+    <h2>Dopo, nel tempo</h2>
+    <ul>
+      <li>L'icona dell'etichetta in Preventivi riapre il questionario <b>già compilato</b>: puoi cambiare una cifra sola e salvare.</li>
+      <li>L'assistente guarda anche <b>i lavori che hai già fatto e i prezzi che hai preso</b>. Questo succede già oggi.</li>
+      <li>Se nel preventivo manca un dato (es. quanti m²), l'assistente lo segna come <b>"da verificare al sopralluogo"</b> invece di inventarlo.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

@@ -105,7 +105,7 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
       if (k === 0) { arr = [0]; }
       else { arr = arr.filter(x => x !== 0); arr.includes(k) ? arr.splice(arr.indexOf(k), 1) : arr.push(k); if (!arr.length) arr = [0]; }
       arr.sort((a,b) => a-b);
-      datiAttivita.iva = arr; dbSalva();
+      datiAttivita.iva = arr; datiAttivita.ivaScelta = true; dbSalva();   // scelta fatta (anche "Nessuna"): serve per poter fare preventivi
       $('i-att-iva-tog').querySelectorAll('.iva-tog').forEach(b => b.classList.toggle('attivo', arr.includes(+b.dataset.iva)));
     };
   });

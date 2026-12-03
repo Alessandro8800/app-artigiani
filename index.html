@@ -127,8 +127,9 @@
   </section>
 
   <section id="vista-preventivi" class="gutter" hidden>
-    <header class="testata"><h1>Preventivi</h1><button id="prev-hint-pill" class="prev-hint-pill" hidden onclick="apriPrevForm()">I tuoi prezzi</button></header>
-    <div id="prev-bar" class="vetro" hidden>
+    <header class="testata"><h1>Preventivi</h1><!-- Tasto prezzi (3/12): prima di compilare è un invito arancione "Imposta prezzi"; dopo resta solo l icona per cambiarli quando vuoi -->
+      <button type="button" id="prev-hint-pill" class="prev-prezzi" hidden onclick="apriPrevForm()" aria-label="I tuoi prezzi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="prev-prezzi-testo">Imposta prezzi</span></button></header>
+    <div id="prev-bar" class="vetro chiusa" hidden>
       <p class="prev-crea-label">Nuovo preventivo</p>
       <div class="prev-bar-inner casella-ai">
         <textarea id="prev-bar-txt" class="prev-bar-txt" placeholder="Descrivi il lavoro da preventivare…" rows="1" hidden></textarea>
@@ -145,18 +146,12 @@
     <div id="prev-corpo"></div>
   </section>
 
-  <!-- Form calibrazione prezzi -->
+  <!-- Questionario prezzi (3/12): una domanda per schermata, disegnato da 12-questionario-prezzi.js -->
   <div class="foglio-sfondo" id="prev-form" hidden>
     <div class="foglio" role="dialog" aria-modal="true" aria-labelledby="prev-form-titolo">
-      <header class="f-testa gutter">
-        <button class="chiudi" onclick="chiudiPrevForm()" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
-        <h2 id="prev-form-titolo" style="margin:0;font-family:var(--font-titoli);font-size:var(--t-2xl)">I tuoi prezzi</h2>
-        <span></span>
-      </header>
+      <header class="f-testa gutter q-testa" id="prev-form-testa"></header>
       <div class="f-corpo gutter" id="prev-form-corpo"></div>
-      <footer class="f-piede gutter">
-        <button class="salva" id="prev-salva" onclick="salvaPrevForm()">Salva e inizia</button>
-      </footer>
+      <footer class="f-piede gutter" id="prev-form-piede"></footer>
     </div>
   </div>
 
@@ -770,5 +765,6 @@
 <script src="./js/09-zona-inizio-cronometro.js"></script>
 <script src="./js/10-schermo-profilo-impostazioni.js"></script>
 <script src="./js/11-gesti-animazioni-preventivi.js"></script>
+<script src="./js/12-questionario-prezzi.js"></script>
 </body>
 </html>
