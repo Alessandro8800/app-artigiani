@@ -12,7 +12,7 @@ function listaModificabile(el, elenco, { rinomina, puoiTogliere, segnaposto, ext
   el.querySelectorAll('input[data-i]').forEach(inp => {
     inp.onchange = () => {
       const i = +inp.dataset.i, nuovo = inp.value.trim(), vecchio = elenco[i];
-      if (!nuovo || elenco.some((v, j) => j !== i && normalizza(v) === normalizza(nuovo))) { inp.value = vecchio; return avvisa('Nome vuoto o già presente'); }
+      if (!nuovo || elenco.some((v, j) => j !== i && normalizza(v) === normalizza(nuovo))) { inp.value = vecchio; return avvisa(nuovo ? 'Questo nome c\'è già' : 'Scrivi un nome'); }
       elenco[i] = nuovo; rinomina(vecchio, nuovo); disegnaImpostazioni();
     };
   });
@@ -86,7 +86,7 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
     if (valido && !era) { ck.classList.remove('fatto'); void ck.offsetWidth; ck.classList.add('fatto'); }
     else if (!valido && era) ck.classList.remove('fatto');
     const p = $('profilo-progresso');
-    if (p) p.textContent = `${VOCI_PROFILO.filter(v => v.done?.()).length} di ${VOCI_PROFILO.filter(v => v.done).length}`;
+    if (p) p.textContent = `${VOCI_PROFILO.filter(v => v.done?.()).length} di ${VOCI_PROFILO.filter(v => v.done).length} completati`;
   };
   $('i-att-nome').oninput      = e => { datiAttivita.nome      = e.target.value.trim(); _spunta(e.target, !!datiAttivita.nome); };
   $('i-att-piva').oninput      = e => { datiAttivita.piva      = e.target.value.trim(); _spunta(e.target, _valida.piva(datiAttivita.piva)); };
@@ -234,13 +234,13 @@ const GRUPPI_IMP = [
         el.innerHTML = `<div class="cal-car">
           <div class="cal-car-anteprima">${builders[id]()}</div>
           <div class="cal-car-nav">
-            <button type="button" class="cal-car-nav-btn" id="cc-prec" ${idx === 0 ? 'disabled' : ''}>‹</button>
+            <button type="button" class="cal-car-nav-btn" id="cc-prec" aria-label="Vista prima" ${idx === 0 ? 'disabled' : ''}>${iconaLinea('indietro')}</button>
             <div class="cal-car-dots">${tpl.map((_, i) => `<span class="${i === idx ? 'attivo' : ''}"></span>`).join('')}</div>
-            <button type="button" class="cal-car-nav-btn" id="cc-succ" ${idx === tpl.length - 1 ? 'disabled' : ''}>›</button>
+            <button type="button" class="cal-car-nav-btn" id="cc-succ" aria-label="Vista dopo" ${idx === tpl.length - 1 ? 'disabled' : ''}>${iconaLinea('avanti')}</button>
           </div>
           <div class="cal-car-nome">${TEMPLATE_CAL[id]}</div>
           <button type="button" class="cal-car-scegli${id === templateCalendario ? ' attivo' : ''}" id="cc-scegli">
-            ${id === templateCalendario ? '✓ Già selezionato' : 'Usa questo'}
+            ${id === templateCalendario ? 'In uso' : 'Usa questo'}
           </button>
         </div>`;
         el.querySelector('#cc-prec').onclick = () => { if (idx > 0) { idx--; render(); } };
@@ -263,7 +263,7 @@ const GRUPPI_IMP = [
       el.innerHTML = `<div class="notifica-testa"><span><strong>Mostra la pioggia nel calendario</strong><small>Caselle azzurre, gocce e millimetri</small></span>
           <button type="button" class="interruttore${meteoAcceso ? ' acceso' : ''}" id="i-meteo-acceso" role="switch" aria-checked="${meteoAcceso}" aria-label="Meteo nel calendario"><i></i></button></div>
         ${meteoAcceso ? '' : '<!--'}<p class="imp-testo">I giorni con pioggia prevista diventano azzurri nel calendario: azzurro chiaro = possibile (da ${String(PIOGGIA_POSSIBILE).replace('.', ',')} mm), azzurro forte = pioggia (da ${PIOGGIA_SICURA} mm), nelle ore di lavoro 7-19.</p>
-        <p class="imp-testo">Previsioni per <b>${sicuro(zonaMeteo.nome)}</b>${zonaScelta ? '' : ' (zona di prova)'}: si cambia in "La tua zona".</p>
+        <p class="imp-testo">Previsioni per <b>${sicuro(zonaMeteo.nome)}</b>. La città si cambia in Profilo › La tua zona.</p>
         <button type="button" class="secondario" id="i-aggiorna-meteo">Aggiorna le previsioni</button>
         <p class="imp-testo">Previsioni di <b>MET Norway</b> (istituto meteorologico norvegese), gratuite, licenza CC BY 4.0.</p>${meteoAcceso ? '' : '-->'}`;
       $('i-meteo-acceso').onclick = () => { meteoAcceso = !meteoAcceso; tutto(); disegnaImpostazioni(); if (meteoAcceso && meteoStato !== 'ok') caricaMeteo(); };
@@ -334,7 +334,7 @@ const GRUPPI_IMP = [
     { id: 'tipi', nome: 'Tipi di cliente', valore: () => TIPI.join(', '), done: () => TIPI.length > 0, corpo: el => {
       // Migrazione v2: resetta i colori default se l'utente non li ha ancora personalizzati
       if (!datiAttivita.TIPI_COLORI || (datiAttivita.TIPI_COLORI_V || 0) < 2) {
-        datiAttivita.TIPI_COLORI = { Privato: '#aaaaaa', Condominio: '#3b82c4', Fabbrica: '#8a5cc7' };
+        datiAttivita.TIPI_COLORI = { Privato: '#aaaaaa', Condominio: '#3b82c4', Azienda: '#8a5cc7' };
         datiAttivita.TIPI_COLORI_V = 2;
         dbSalva();
       }
@@ -369,7 +369,7 @@ const GRUPPI_IMP = [
       });
       el.insertAdjacentHTML('beforeend', '<p class="imp-testo">Il primo è quello già scelto. Un tipo usato da qualche cliente non si può togliere.</p>');
     } },
-    { id: 'ritardi', nome: 'Ritardo nei pagamenti', valore: () => `Arancione dopo ${soglie.arancio} g · rosso dopo ${soglie.rosso} g`, corpo: el => {
+    { id: 'ritardi', nome: 'Ritardo nei pagamenti', valore: () => `Arancione dopo ${soglie.arancio} giorni · rosso dopo ${soglie.rosso}`, corpo: el => {
       el.innerHTML = contatore('arancio', 'Arancione dopo', `${soglie.arancio} giorni`) + contatore('rosso', 'Rosso dopo', `${soglie.rosso} giorni`) + '<p class="imp-testo">Arancione: è ora di mandare un messaggio leggero. Rosso: è ora di usare il messaggio urgente o di telefonare.</p>';
       el.querySelectorAll('.contatore button').forEach(b => {
         b.onclick = () => {
@@ -416,7 +416,7 @@ const GRUPPI_IMP = [
           const v = b.dataset.stella, i = LAVORI_STELLE.indexOf(v);
           if (i >= 0) { LAVORI_STELLE.splice(i, 1); }
           else {
-            if (LAVORI_STELLE.length >= 3) avvisa('Puoi stellare al massimo 3 lavori');
+            if (LAVORI_STELLE.length >= 3) avvisa('Al massimo 3 preferiti: togline uno prima');
             else LAVORI_STELLE.push(v);
           }
           disegnaImpostazioni();
@@ -424,7 +424,7 @@ const GRUPPI_IMP = [
       });
       el.insertAdjacentHTML('beforeend', '<p class="imp-testo">★ = compare subito nel form (max 3). Gli altri si vedono con ···.</p>');
     } },
-    { id: 'costirapidi', nome: 'Costi rapidi', valore: () => `Personale ${costoOrario} €/ora, ${COSTI_RAPIDI.join(', ')}`, corpo: el => {
+    { id: 'costirapidi', nome: 'Costi rapidi', valore: () => `Personale ${costoOrario} €/ora, ${COSTI_RAPIDI.map(v => euro(v)).join(', ')}`, corpo: el => {
       el.innerHTML = contatore('orario', 'Personale: costo all\'ora', `${costoOrario} €`) + '<div id="i-rapidi"></div>';
       el.querySelectorAll('[data-k=orario]').forEach(b => { b.onclick = () => { const v = costoOrario + +b.dataset.d; if (v < 1 || v > 200) return; costoOrario = v; disegnaImpostazioni(); }; });
       listaModificabile($('i-rapidi'), COSTI_RAPIDI, { segnaposto: 'Nuovo costo, es. Sale', rinomina: (v, n) => { lavori.forEach(l => ((l.costi && l.costi.voci) || []).forEach(x => { if (x.tipo === v) x.tipo = n; })); const s = costiStelle(), i = s.indexOf(v); if (i >= 0) s[i] = n; }, puoiTogliere: () => true,
@@ -433,7 +433,7 @@ const GRUPPI_IMP = [
         b.onclick = () => {
           const v = b.dataset.stellacosto, s = costiStelle(), i = s.indexOf(v);
           if (i >= 0) s.splice(i, 1);
-          else if (s.length >= 3) return avvisa('Puoi stellare al massimo 3 costi');
+          else if (s.length >= 3) return avvisa('Al massimo 3 preferiti: togline uno prima');
           else s.push(v);
           dbSalva(); disegnaImpostazioni();
         };
@@ -455,13 +455,13 @@ const GRUPPI_IMP = [
         b.onclick = () => {
           const v = b.dataset.stellaspesa, i = SPESE_STELLE.indexOf(v);
           if (i >= 0) SPESE_STELLE.splice(i, 1);
-          else { if (SPESE_STELLE.length >= 3) avvisa('Puoi stellare al massimo 3 tipi'); else SPESE_STELLE.push(v); }
+          else { if (SPESE_STELLE.length >= 3) avvisa('Al massimo 3 preferiti: togline uno prima'); else SPESE_STELLE.push(v); }
           disegnaImpostazioni();
         };
       });
       el.insertAdjacentHTML('beforeend', '<p class="imp-testo">★ = compare subito nella finestra spese (max 3). Gli altri si vedono con ···.</p>');
     } },
-    { id: 'durata', nome: 'Durate dei lavori', valore: () => `${DURATE.map(nomeDurata).join(', ')} · già scelta: ${nomeDurata(durataSolita)}`, corpo: el => {
+    { id: 'durata', nome: 'Durate dei lavori', valore: () => `${DURATE.map(nomeDurata).join(', ')} · di solito ${nomeDurata(durataSolita)}`, corpo: el => {
       const pieno = DURATE.length >= MAX_DURATE;
       el.innerHTML = `${contatore('giornata', 'Ore in una giornata di lavoro', `${oreGiornata} ore`)}
         <p class="imp-testo">Serve a capire quanto è pieno un giorno. Un lavoro più lungo di una giornata continua nei giorni di lavoro dopo.</p>
@@ -492,7 +492,7 @@ const GRUPPI_IMP = [
         const gm = $('dur-gm');
         if (gm) gm.onchange = () => {
           const v = Math.round(parseFloat(String(gm.value).replace(',', '.')));
-          if (v >= 1 && v <= 31) { datiAttivita.giorniMese = v; dbSalva(); avvisa(`Un mese = ${v} giorni di lavoro`); }
+          if (v >= 1 && v <= 31) { datiAttivita.giorniMese = v; dbSalva(); avvisa(`Un mese conta ${v} giorni di lavoro`); }
           else avvisa('Scrivi un numero di giorni da 1 a 31');
           disegnaImpostazioni();
         };
@@ -514,13 +514,13 @@ const GRUPPI_IMP = [
   ]],
   ['Notifiche', [
     { id: 'vibrazione', nome: 'Vibrazione', valore: () => vibrazioneAttiva ? 'Attiva' : 'Disattivata', corpo: el => {
-      el.innerHTML = `<p class="imp-testo">Vibra quando l'assistente vocale riconosce quello che hai detto.</p>
-        <div class="notifica"><div class="notifica-testa"><span><strong>Vibrazione al riconoscimento</strong></span>
+      el.innerHTML = `<p class="imp-testo">Il telefono vibra quando segni un lavoro fatto o un pagamento, quando elimini qualcosa e quando l'assistente ha capito quello che hai detto. Su iPhone la vibrazione non c'è.</p>
+        <div class="notifica"><div class="notifica-testa"><span><strong>Vibrazione</strong></span>
           <button type="button" class="interruttore${vibrazioneAttiva ? ' acceso' : ''}" id="vib-toggle" role="switch" aria-checked="${vibrazioneAttiva}"><i></i></button></div></div>`;
       el.querySelector('#vib-toggle').onclick = () => { vibrazioneAttiva = !vibrazioneAttiva; ricordaAspetto(); if (vibrazioneAttiva) vibra(); disegnaImpostazioni(); };
     } },
-    { id: 'notifiche', nome: 'Notifiche', valore: () => `${NOTIFICHE.filter(n => n.attiva).length} attive su ${NOTIFICHE.length} · in arrivo`, corpo: el => {
-      el.innerHTML = `<span class="imp-in-arrivo">In arrivo: per ora si scelgono soltanto</span>
+    { id: 'notifiche', nome: 'Notifiche', valore: () => `${NOTIFICHE.filter(n => n.attiva).length} scelte su ${NOTIFICHE.length} · presto disponibili`, corpo: el => {
+      el.innerHTML = `<span class="imp-in-arrivo">Le notifiche arriveranno con un prossimo aggiornamento. Intanto puoi scegliere quali vuoi.</span>
         ${NOTIFICHE.map((n, i) => `<div class="notifica">
           <div class="notifica-testa"><span><strong>${n.nome}</strong><small>${n.spiega}</small></span>
             <button type="button" class="interruttore${n.attiva ? ' acceso' : ''}" data-i="${i}" role="switch" aria-checked="${n.attiva}" aria-label="${n.nome}"><i></i></button></div>
@@ -533,7 +533,7 @@ const GRUPPI_IMP = [
     } },
   ]],
   ['I tuoi dati', [
-    { id: 'chiave-ai', nome: 'Chiave assistente vocale', valore: () => ANTHROPIC_KEY ? `Salvata · …${ANTHROPIC_KEY.slice(-4)}` : 'Nessuna chiave', done: () => !!ANTHROPIC_KEY, corpo: el => {
+    { id: 'chiave-ai', nome: 'Chiave dell\'assistente vocale', valore: () => ANTHROPIC_KEY ? `Salvata · …${ANTHROPIC_KEY.slice(-4)}` : 'Nessuna chiave', done: () => !!ANTHROPIC_KEY, corpo: el => {
       el.innerHTML = `<p class="imp-testo">Serve all'assistente vocale per capire quello che dici. Resta salvata solo su questo telefono.</p>
         <button type="button" class="salva" id="i-chiave">${ANTHROPIC_KEY ? 'Cambia chiave' : 'Metti la chiave'}</button>
         ${ANTHROPIC_KEY ? '<button type="button" class="secondario" id="i-chiave-togli">Togli la chiave</button>' : ''}`;
@@ -543,7 +543,7 @@ const GRUPPI_IMP = [
         avvisa('Chiave tolta'); disegnaImpostazioni();
       };
     } },
-    { id: 'inizio', nome: 'Per iniziare', valore: () => 'Debiti di prima e clienti dalla rubrica', corpo: el => {
+    { id: 'inizio', nome: 'Per iniziare', valore: () => 'Chi ti deve già soldi e i clienti dalla rubrica', corpo: el => {
       el.innerHTML = '<p class="imp-testo">Per segnare chi ti deve già soldi da prima di usare l\'app, e per prendere i clienti dalla rubrica del telefono.</p><button type="button" class="salva" id="i-inizio">Apri</button>';
       $('i-inizio').onclick = apriInizio;
     } },
@@ -551,14 +551,14 @@ const GRUPPI_IMP = [
       el.innerHTML = `<p class="imp-testo">Clienti, lavori e pagamenti restano solo su questo telefono. Ogni tanto salva una copia e mandala a te stesso (WhatsApp o email): se cambi o perdi il telefono, la ripristini.</p>
         <button class="salva" id="i-esporta">Salva una copia</button>
         <button class="secondario" id="i-carica">Ripristina da una copia</button>
-        <button class="secondario" id="i-demo">Carica dati demo</button>`;
+        <button class="secondario" id="i-demo">Carica dati di prova</button>`;
       $('i-esporta').onclick = esportaCopia;
       $('i-carica').onclick = () => $('i-ripristina').click();
       $('i-demo').onclick = caricaDatiDemo;
     } },
     { id: 'cancella', nome: 'Ricomincia da zero', valore: () => 'Cancella tutto quello che hai inserito', corpo: el => {
       el.innerHTML = `<p class="imp-testo">Toglie da questo telefono <b>tutto</b>: clienti (anche quelli presi dalla rubrica), lavori, pagamenti, spese, note, promemoria, notifiche da confermare e preventivi. Poi l'app si riapre vuota, come la prima volta. Non si può annullare: se vuoi tenere qualcosa, prima salva una copia.</p>
-        <p class="imp-testo">La chiave dell'assistente vocale resta (si toglie da "Chiave assistente vocale").</p>
+        <p class="imp-testo">La chiave dell'assistente vocale resta (si toglie da "Chiave dell'assistente vocale").</p>
         <button class="pericolo" id="i-cancella">Ricomincia da zero</button>`;
       let pronto = false, t;
       $('i-cancella').onclick = async () => {
@@ -570,12 +570,12 @@ const GRUPPI_IMP = [
     } },
   ]],
   ['Aiuto e informazioni', [
-    { id: 'guida', nome: 'Come si usa', valore: () => 'Fatto, pagato, dettatura', corpo: el => {
+    { id: 'guida', nome: 'Come si usa', valore: () => 'Fatto, pagato, voce', corpo: el => {
       el.innerHTML = `<ul class="guida">
-        <li><b>Nuovo cliente</b>: il tasto verde in basso. Nome, indirizzo, giorno e Salva.</li>
+        <li><b>Nuovo lavoro</b>: tocca Parla e dillo come lo diresti a qualcuno, oppure tocca + sotto Parla.</li>
         <li><b>Fatto</b>: tocca il cerchio sul lavoro. Se sbagli, "Annulla" per 3 secondi.</li>
         <li><b>Pagato</b>: nella sezione Clienti, il cerchio accanto a chi deve. Per un acconto apri il cliente e tocca "Pagato in parte".</li>
-        <li><b>A voce</b>: tocca il microfono e di' le parole chiave prima dei dati: nome, indirizzo, lavoro, prezzo, durata, giorno.</li>
+        <li><b>A voce</b>: «Domani da Rossi, taglio erba, 80 euro». Non servono parole chiave.</li>
       </ul>`;
     } },
     { id: 'contatti', nome: 'Assistenza', valore: () => 'Domande o problemi', corpo: el => {
@@ -583,10 +583,10 @@ const GRUPPI_IMP = [
     } },
     { id: 'privacy', nome: 'Privacy', valore: () => 'I dati restano sul telefono', corpo: el => {
       el.innerHTML = `<p class="imp-testo">L'app non manda i tuoi dati a nessuno: niente server, niente pubblicità. Restano solo su questo telefono.</p>
-        <span class="imp-in-arrivo">Informativa completa e termini: in arrivo (servono per Google Play)</span>`;
+        <span class="imp-in-arrivo">Informativa completa e termini: presto disponibili</span>`;
     } },
-    { id: 'info', nome: 'Informazioni', valore: () => 'Versione di prova 0.4', corpo: el => {
-      el.innerHTML = `<div class="imp-riga"><span>Versione</span><span>Prova grafica 0.4</span></div><div class="imp-riga"><span>Dati di prova</span><span>Inventati</span></div><div class="imp-riga"><span>Meteo</span><span>MET Norway, CC BY 4.0</span></div>`;
+    { id: 'info', nome: 'Informazioni', valore: () => 'Versione 0.4 (prova)', corpo: el => {
+      el.innerHTML = `<div class="imp-riga"><span>Versione</span><span>0.4 (prova)</span></div><div class="imp-riga"><span>Dati di prova</span><span>Inventati</span></div><div class="imp-riga"><span>Meteo</span><span>MET Norway, CC BY 4.0</span></div>`;
     } },
   ]],
 ];
@@ -607,7 +607,7 @@ function disegnaProfilo() {
   const conDone = VOCI_PROFILO.filter(v => v.done).length;
   const completati = VOCI_PROFILO.filter(v => v.done && v.done()).length;
   const progEl = $('profilo-progresso');
-  if (progEl) progEl.innerHTML = `${completati} di ${conDone}`;
+  if (progEl) progEl.innerHTML = `${completati} di ${conDone} completati`;
   const freccina = '<svg class="freccina" width="20" height="20" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   $('profilo-elenco').innerHTML = VOCI_PROFILO.map(r => `
     <div class="imp-r${r.id === rigaApertaProfilo ? ' aperta' : ''}">
@@ -710,7 +710,7 @@ function esportaCopia() {
   a.download = `lavori-copia-${tra(0)}.json`;
   a.click(); URL.revokeObjectURL(a.href);
   ultimaCopia = tra(0); disegnaImpostazioni();
-  avvisa('Copia salvata nei download');
+  avvisa('Copia salvata nei Download: mandala a te stesso');
 }
 $('i-ripristina').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
@@ -738,8 +738,9 @@ $('i-ripristina').onchange = async e => {
       if (typeof im.durataSolita === 'number') durataSolita = im.durataSolita;
       if (im.coloriMiei) coloriMiei.splice(0, coloriMiei.length, ...im.coloriMiei);
     }
+    aggiornaTipoAzienda(); dbSalva();   // una copia vecchia può avere ancora il tipo "Fabbrica"
     tutto(); disegnaImpostazioni();
-    avvisa(`Ripristinati ${lavori.length} lavori`);
+    avvisa(`Dati ripristinati: ${lavori.length} lavori`);
   } catch { avvisa('Questo file non è una copia dei dati'); }
 };
 async function caricaDatiDemo() {
@@ -768,9 +769,10 @@ async function caricaDatiDemo() {
       if (typeof im.durataSolita === 'number') durataSolita = im.durataSolita;
       if (im.coloriMiei) coloriMiei.splice(0, coloriMiei.length, ...im.coloriMiei);
     }
+    aggiornaTipoAzienda(); dbSalva();   // una copia vecchia può avere ancora il tipo "Fabbrica"
     tutto(); disegnaImpostazioni();
-    avvisa(`Ripristinati ${lavori.length} lavori`);
-  } catch { avvisa('Impossibile caricare i dati demo'); }
+    avvisa(`Dati ripristinati: ${lavori.length} lavori`);
+  } catch { avvisa('I dati di prova non si sono caricati'); }
 }
 // ---- Autocompletamento indirizzo (Nominatim / OpenStreetMap — gratuito, nessuna chiave) ----
 // La zona usata è quella già impostata per il meteo (Impostazioni → Meteo → usa posizione GPS)
@@ -976,6 +978,9 @@ function parsaDataOra(testo) {
 function ricordaAspetto() { try { localStorage.setItem('aspetto', JSON.stringify({ tema, accento, testo, vibrazione: vibrazioneAttiva })); } catch (e) {} }
 // Vibrazione leggera e breve (Fatto, Pagato, Elimina, pressione lunga). Si spegne da Impostazioni → Vibrazione.
 function vibra(ms = 12) { if (vibrazioneAttiva && navigator.vibrate) navigator.vibrate(ms); }
+// Due colpi brevi = fatto, pagato (come la conferma dei telefoni). Uno più lungo = stai eliminando.
+function vibraConferma() { vibra([18, 60, 28]); }
+function vibraElimina() { vibra(40); }
 try {
   const a = JSON.parse(localStorage.getItem('aspetto') || '{}');
   if (typeof a.vibrazione === 'boolean') vibrazioneAttiva = a.vibrazione;

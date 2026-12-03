@@ -97,6 +97,19 @@ function aggiornaCondominiSemestrali() {
   datiAttivita.condominiV = 1;
   return true;
 }
+// Una volta sola (3/12/2026): il tipo di cliente "Fabbrica" si chiama "Azienda" (va bene anche per uffici, negozi, agriturismi).
+// Cambia il nome nei lavori, nei clienti e nei colori dei tipi già salvati. Si usa anche dopo il ripristino di una copia vecchia.
+function aggiornaTipoAzienda() {
+  let cambiato = false;
+  const cambia = o => { if (o && o.tipo === 'Fabbrica') { o.tipo = 'Azienda'; cambiato = true; } };
+  lavori.forEach(cambia);
+  Object.values(extra).forEach(cambia);
+  const i = TIPI.indexOf('Fabbrica');
+  if (i >= 0) { TIPI[i] = TIPI.includes('Azienda') ? null : 'Azienda'; TIPI.splice(0, TIPI.length, ...TIPI.filter(Boolean)); cambiato = true; }
+  const col = datiAttivita.TIPI_COLORI;
+  if (col && col.Fabbrica) { if (!col.Azienda) col.Azienda = col.Fabbrica; delete col.Fabbrica; cambiato = true; }
+  return cambiato;
+}
 function datiCliente(nome) {
   const suoi = lavori.filter(l => l.nome === nome).sort((a, b) => b.data.localeCompare(a.data));
   const l = suoi[0] || {};

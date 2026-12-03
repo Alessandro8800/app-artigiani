@@ -17,7 +17,7 @@ Gli stili che applicano le regole sono nel blocco **"VOCABOLARIO (02/12)"** in f
 | 5 | Chiudere un foglio | **X in alto a destra**. La freccia a sinistra resta solo per "indietro" (scheda cliente, dettaglio lavoro). | A |
 | 6 | Margini ai lati | **20 px** in tutte le schermate (`.gutter`). Da verificare sul telefono vero: se nomi o cifre vanno a capo, si torna a 16. | B |
 | 7 | Riquadri coi numeri | **Scuri**, con una lineetta colorata a sinistra che dice il significato. | C |
-| 8 | Icone sotto "Parla" | **Solo icone**. Nei primi giorni (prime 10 aperture) hanno il nome sotto; tenendo il dito sopra compare il nome. | A + aiuto |
+| 8 | Sotto il calendario | ~~Solo icone~~ → dal 3/12: **riga degli avvisi con le parole** (solo se c'è qualcosa) e **3 tasti col nome**: Conferme, Note, Nuovo. | B (3/12) |
 | 9 | Parole | Si dice sempre **"lavoro"** ("Nuovo lavoro"). In Conti un solo numero per il guadagno: **"Guadagno"**. | A |
 
 ## Regole aggiunte
@@ -62,6 +62,48 @@ Se il conto viene troppo piccolo, si usa il raggio della famiglia (bottoni 10).
   (`segnaSalvato()` in `05-salvataggio-e-note-rapide.js`; le zone hanno l'attributo `data-autosalva`).
 - **Le azioni che non sono "salvare"** tengono il loro verbo: "Pagato tutto", "Segna pagato", "Segna fatto", "Inizia", "Conferma"
   (cose dette a voce da confermare), "Salva e genera PDF".
+
+## 20. Testi: una scala sola (3/12)
+
+Prima c'erano 23 grandezze diverse, tutte fisse in pixel: per questo "Grandezza del testo" nelle Impostazioni non cambiava niente.
+Ora ogni testo usa uno di questi 8 gradini (variabili in `stili.css`, blocco **"TESTI (03/12)"**), in misure relative:
+Piccolo / Normale / Grande (90% / 100% / 112%) li cambiano tutti insieme.
+
+| Gradino | Variabile | Dove |
+|---|---|---|
+| 11 | `--t-xs` | Etichette minime: giorni della settimana, "da 55 giorni", nomi nel calendario a settimane |
+| 13 | `--t-s` | Sottotesti, spiegazioni, date |
+| 15 | `--t-m` | Testo normale, tasti secondari |
+| 17 | `--t-l` | Nomi nelle righe, tasto principale, **campi da scrivere** (mai sotto 17: l'iPhone ingrandisce la pagina sotto 16) |
+| 20 | `--t-xl` | Titoli delle sezioni |
+| 24 | `--t-2xl` | Titoli delle schermate e dei fogli |
+| 30 | `--t-3xl` | Cifre importanti |
+| 40 | `--t-4xl` | La cifra grande di Conti |
+
+Le cifre hanno tutte la stessa larghezza (così in colonna stanno dritte). Restano in pixel solo le miniature delle anteprime nelle Impostazioni.
+Mai scrivere `font-size: 14px`: si usa sempre un gradino.
+
+## 21. Le parole (scelte il 3/12 dalla pagina `prove/testi.html`)
+
+1. **Una cosa, una parola sola, ovunque.** Decise: **Azienda** (non più "Fabbrica"; i dati vecchi si aggiornano da soli
+   con `aggiornaTipoAzienda()`), **Sposta** (non "Riprogramma"), **Ti devono** (non "Da incassare"), **eliminato**
+   (non "annullato", "scartato", "rimosso"), **salvato** (non "registrato", "aggiunto").
+2. **Sui tasti un verbo**, senza "+" scritti davanti: il + è un'icona (`iconaLinea('piu')`).
+3. **Niente simboli dentro le parole**: ✓ ⚠️ 🔄 › → ↻ diventano icone a linea. Per un percorso si scrive "Impostazioni › Per iniziare".
+4. **Niente parole da ufficio o da informatico**: AI, demo, browser, scenario, una tantum, stagionalità, stellare, elemento.
+5. **Numeri come li dice una persona**: "8 h 3 min" (`fmtDurata`), "5 €/m" e "5,5 €/m", "€/ora", "7 giorni", "−61,10 €", "1–3 mesi".
+6. **Quando qualcosa non va, dire cosa fare**: "Scrivi il prezzo così: 80 oppure 80,50", non "Prezzo non valido".
+7. **Scritte corte senza punto finale; spiegazioni intere col punto.** Maiuscola solo all'inizio.
+8. **Mai note per noi dentro l'app** ("servono per Google Play", "zona di prova").
+
+Dove serve una spiegazione si usa il **tondino "i"** (`prev-info-btn` + `apriPrevInfo`), non una parentesi lunga.
+
+## 22. Barra in basso (scelta C il 3/12, pagine `prove/barra-2.html` e `prove/home-c.html`)
+
+Piatta, attaccata al fondo, larga tutto lo schermo, **5 posti**: Calendario, Clienti, **Parla** (al centro, quadrato arancione rialzato),
+Conti, Preventivi. La scheda attiva ha la **lineetta arancione** sul bordo in alto. Parla fa la cosa giusta per la schermata:
+in Preventivi fa il preventivo, altrove va all'assistente. Il Parla grande sotto il calendario e in Preventivi non c'è più;
+"Scrivi invece di parlare" è dentro il riquadro di ascolto (in Preventivi: "Scrivi il preventivo"). Blocco "BARRA IN BASSO (03/12)".
 
 ## Famiglie di bottoni (scelte il 2/12 dalla pagina `prove/bottoni.html`: 3B 4C 6A 7A)
 

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barra in basso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --arancio-tenue: hsl(20 30% 16%); --sul-arancio: hsl(20 30% 8%); --rosso: #f08a7e; --verde: #4ade80;
+  --raggio: 10px; --r-carta: 12px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 110px; }
+h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter-spacing: -.01em; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 20px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { width: 32px; height: 32px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); font-size: 12px; }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 12px; } .op-idea b { color: var(--testo); }
+.pro-contro { font-size: 13.5px; color: var(--testo-2); margin: 12px 2px 0; padding-left: 18px; } .pro-contro li { margin: 4px 0; }
+.pro-contro .si::marker { content: "+  "; color: var(--verde); font-weight: 800; } .pro-contro .no::marker { content: "−  "; color: var(--rosso); font-weight: 800; }
+
+/* Il fondo del telefono, largo come quello vero */
+.telefono { position: relative; height: 300px; overflow: hidden; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; max-width: 375px; margin: 0 auto; }
+@media (max-width: 480px) {
+  .opzione { margin-left: -16px; margin-right: -16px; border-radius: 0; border-left: 0; border-right: 0; }
+  .telefono { margin: 0 -14px; border-radius: 0; border-left: 0; border-right: 0; max-width: none; }
+}
+.home { position: absolute; left: 50%; bottom: 7px; width: 120px; height: 4px; margin-left: -60px; border-radius: 3px; background: #777; z-index: 5; }
+.contenuto { padding: 14px 20px; }
+.elenco { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); overflow: hidden; }
+.riga { display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 14px; min-height: 64px; }
+.riga + .riga { border-top: 1px solid var(--linea); }
+.ini { width: 36px; height: 36px; border-radius: 99px; border: 2px solid #e0703a; color: #e0703a; display: grid; place-items: center; font-size: 13px; font-weight: 800; flex: none; }
+.tx { flex: 1; min-width: 0; } .tx b { display: block; font-size: 17px; } .tx small { color: var(--rosso); font-size: 13px; font-weight: 600; }
+.cifra { font-size: 17px; } .cerchio { width: 28px; height: 28px; border-radius: 99px; border: 2px solid var(--arancio); flex: none; margin: 0 6px; }
+nav { position: absolute; z-index: 4; display: flex; }
+nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+nav .t { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--testo-2); position: relative; }
+nav em { font-style: normal; font-size: 12px; font-weight: 700; }
+nav .t.attiva { color: var(--arancio); }
+/* il pallino del cronometro acceso, sopra Calendario: resta in tutte */
+nav .t.crono::before { content: ""; position: absolute; top: 9px; left: calc(50% + 9px); width: 8px; height: 8px; border-radius: 99px; background: var(--arancio); box-shadow: 0 0 0 2px var(--carta); }
+
+/* ORA */
+.barraOra { left: 12px; right: 12px; bottom: 26px; height: 66px; padding: 4px; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.barraOra .luce { position: absolute; top: 4px; bottom: 4px; left: calc(4px + (100% - 8px) / 4); width: calc((100% - 8px) / 4); border-radius: 12px; background: var(--arancio-tenue); }
+.barraOra .luce::before { content: ""; position: absolute; top: -5px; left: 50%; width: 26px; height: 3px; margin-left: -13px; border-radius: 2px; background: var(--arancio); box-shadow: 0 0 12px 2px var(--arancio); }
+/* A — piatta, attaccata al fondo, lineetta sopra la scheda attiva */
+.barraA { left: 0; right: 0; bottom: 0; height: 84px; padding-bottom: 20px; background: var(--carta); border-top: 1px solid var(--linea); }
+.barraA .t.attiva::after { content: ""; position: absolute; top: -1px; left: 50%; width: 36px; height: 3px; margin-left: -18px; border-radius: 0 0 3px 3px; background: var(--arancio); }
+.barraA .t.attiva em { font-weight: 800; }
+/* B — isola, riquadro attivo pulito (niente luce) */
+.barraB { left: 20px; right: 20px; bottom: 26px; height: 60px; padding: 4px; gap: 4px; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.barraB .t { border-radius: var(--r-carta); }
+.barraB .t.attiva { background: var(--arancio-tenue); }
+/* C — piatta con Parla al centro */
+.barraC { left: 0; right: 0; bottom: 0; height: 84px; padding-bottom: 20px; background: var(--carta); border-top: 1px solid var(--linea); align-items: stretch; }
+.barraC .t.attiva::after { content: ""; position: absolute; top: -1px; left: 50%; width: 32px; height: 3px; margin-left: -16px; border-radius: 0 0 3px 3px; background: var(--arancio); }
+.barraC em { font-size: 11px; }
+.barraC .parla { flex: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.barraC .parla svg { box-sizing: content-box; width: 24px; height: 24px; padding: 12px; margin-top: -26px; border-radius: var(--r-box); background: var(--arancio); color: var(--sul-arancio); border: 4px solid var(--sfondo); }
+.barraC .parla em { color: var(--testo); font-weight: 800; }
+.piede { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--sfondo) 92%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--linea); padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 15px; color: var(--testo-2); }
+.piede b { color: var(--testo); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Barra in basso</h1>
+  <p class="intro">Ora che il resto dell'app è rifatto. In ogni prova la barra sta sopra la schermata <b>Clienti</b> (scheda attiva), così vedi anche <b>cosa copre</b>. Il pallino arancione su Calendario è il <b>cronometro acceso</b>: resta in tutte.</p>
+  <section class="opzione">
+  <div class="op-testa"><span class="lettera ora">ORA</span><span class="op-nome">Com'è adesso</span></div>
+  <p class="op-idea">Un'isola che galleggia, con il riquadro tenue dietro la scheda attiva e una lineetta luminosa sopra.</p>
+  <div class="telefono "><div class="contenuto"><div class="elenco"><div class="riga"><span class="ini">FL</span><span class="tx"><b>Fabbri Lucia</b><small>da 180 giorni · 6 lavori</small></span><b class="cifra">630 €</b><span class="cerchio"></span></div><div class="riga"><span class="ini">RM</span><span class="tx"><b>Rossi Marco</b><small>da 136 giorni · 7 lavori</small></span><b class="cifra">1.070 €</b><span class="cerchio"></span></div><div class="riga"><span class="ini">FG</span><span class="tx"><b>Ferrari Giuseppe</b><small>da 135 giorni · 5 lavori</small></span><b class="cifra">1.070 €</b><span class="cerchio"></span></div><div class="riga"><span class="ini">SM</span><span class="tx"><b>Sig. Moretti</b><small>da 129 giorni · 5 lavori</small></span><b class="cifra">715 €</b><span class="cerchio"></span></div></div></div><nav class="barraOra"><i class="luce"></i><span class="t crono"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class="t attiva"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="t"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class="t"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav><span class="home"></span></div>
+  
+</section>
+  <section class="opzione">
+  <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Piatta, con la lineetta</span></div>
+  <p class="op-idea">Attaccata al fondo, larga tutto lo schermo. La scheda attiva ha <b>la lineetta arancione sul bordo</b>, icona e nome arancioni. È lo stesso segno delle carte del calendario e dei riquadri di Conti.</p>
+  <div class="telefono "><div class="contenuto"><div class="elenco"><div class="riga"><span class="ini">FL</span><span class="tx"><b>Fabbri Lucia</b><small>da 180 giorni · 6 lavori</small></span><b class="cifra">630 €</b><span class="cerchio"></span></div><div class="riga"><span class="ini">RM</span><span class="tx"><b>Rossi Marco</b><small>da 136 giorni · 7 lavori</small></span><b class="cifra">1.070 €</b><span class="cerchio"></span></div><div class="riga"><span class="ini">FG</span><span class="tx"><b>Ferrari Giuseppe</b><small>da 135 giorni · 5 lavori</small></span><b class="cifra">1.070 €</b><span class="cerchio"></span></div><div class="riga"><span class="ini">SM</span><span class="tx"><b>Sig. Moretti</b><small>da 129 giorni · 5 lavori</small></span><b class="cifra">715 €</b><span class="cerchio"></span></div></div></div><nav class="barraA"><span class="t crono"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class="t attiva"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="t"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class="t"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav><span class="home"></span></div>
+  <ul class="pro-contro"><li class="si">Non copre niente: l'ultima riga si vede sempre intera</li><li class="si">Tasti più larghi: meglio coi guanti</li><li class="si">Stesso segno (la lineetta) del resto dell'app</li><li class="no">Meno "moderna" dell'isola che galleggia</li><li class="no">Il segnale della scheda attiva è più piccolo</li></ul>
+</section>
+  <section class="opzione">
+  <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Isola pulita</span></div>
+  <p class="op-idea">Come adesso, ma <b>senza la luce</b>: resta solo il riquadro tenue dietro la scheda attiva, con gli angoli giusti (16 fuori, 12 dentro). Più bassa e con lo stesso margine di 20 dei lati dell'app.</p>
+  <div class="telefono "><div class="contenuto"><div class="elenco"><div class="riga"><span class="ini">FL</span><span class="tx"><b>Fabbri Lucia</b><small>da 180 giorni · 6 lavori</small></span><b class="cifra">630 €</b><span class="cerchio"></span></div><div class="riga"><span class="ini">RM</span><span class="tx"><b>Rossi Marco</b><small>da 136 giorni · 7 lavori</small></span><b class="cifra">1.070 €</b><span class="cerchio"></span></div><div class="riga"><span class="ini">FG</span><span class="tx"><b>Ferrari Giuseppe</b><small>da 135 giorni · 5 lavori</small></span><b class="cifra">1.070 €</b><span class="cerchio"></span></div><div class="riga"><span class="ini">SM</span><span class="tx"><b>Sig. Moretti</b><small>da 129 giorni · 5 lavori</small></span><b class="cifra">715 €</b><span class="cerchio"></span></div></div></div><nav class="barraB"><span class="t crono"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class="t attiva"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="t"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class="t"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav><span class="home"></span></div>
+  <ul class="pro-contro"><li class="si">Il cambio più piccolo: si riconosce subito</li><li class="si">La scheda attiva si vede bene anche al sole</li><li class="no">Galleggia sopra il contenuto: copre un pezzo dell'ultima riga</li><li class="no">I tasti sono un po' più stretti</li></ul>
+</section>
+  <section class="opzione">
+  <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Con Parla al centro</span></div>
+  <p class="op-idea">Piatta come la A, ma con <b>5 posti</b>: in mezzo il tasto <b>Parla</b>, arancione e un po' più in alto. Si parla all'app da ogni schermata, anche da Clienti e Conti.</p>
+  <div class="telefono "><div class="contenuto"><div class="elenco"><div class="riga"><span class="ini">FL</span><span class="tx"><b>Fabbri Lucia</b><small>da 180 giorni · 6 lavori</small></span><b class="cifra">630 €</b><span class="cerchio"></span></div><div class="riga"><span class="ini">RM</span><span class="tx"><b>Rossi Marco</b><small>da 136 giorni · 7 lavori</small></span><b class="cifra">1.070 €</b><span class="cerchio"></span></div><div class="riga"><span class="ini">FG</span><span class="tx"><b>Ferrari Giuseppe</b><small>da 135 giorni · 5 lavori</small></span><b class="cifra">1.070 €</b><span class="cerchio"></span></div><div class="riga"><span class="ini">SM</span><span class="tx"><b>Sig. Moretti</b><small>da 129 giorni · 5 lavori</small></span><b class="cifra">715 €</b><span class="cerchio"></span></div></div></div><nav class="barraC"><span class="t crono"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class="t attiva"><svg viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="parla"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4"/></svg><em>Parla</em></span><span class="t"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class="t"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav><span class="home"></span></div>
+  <ul class="pro-contro"><li class="si">Parla sempre sotto il pollice, da qualsiasi schermata</li><li class="si">Fa capire subito che la voce è il cuore dell'app</li><li class="no">5 posti: ognuno è più stretto</li><li class="no">In Calendario e Preventivi Parla ci sarebbe due volte (andrebbe tolto il tasto grande)</li><li class="no">Il cambio più grande: va provato bene</li></ul>
+</section>
+</div>
+<div class="piede">Rispondimi in chat: <b>A</b>, <b>B</b> o <b>C</b></div>
+</body>
+</html>

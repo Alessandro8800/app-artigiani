@@ -41,7 +41,7 @@ function disegnaLavoro() {
       : 'da incassare';
     const vociR = l.costi?.voci || [];
     $('l-corpo').innerHTML = `
-      <button type="button" class="l-cliente" id="l-cliente">${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span><em>Scheda cliente ›</em></button>
+      <button type="button" class="l-cliente" id="l-cliente">${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span><em>Scheda cliente${iconaLinea('avanti')}</em></button>
       <div class="riepilogo l-soldi">
         <div class="l-soldi-riga"><span>Prezzo</span><b>${l.prezzo != null ? euro(l.prezzo) : '—'}</b></div>
         <div class="l-soldi-riga"><span>Costi</span><b>${costi != null ? '− ' + euro(costi) : 'non segnati'}</b></div>
@@ -81,10 +81,10 @@ function disegnaLavoro() {
   const tendineAperte = [...$('l-corpo').querySelectorAll('details[open] > summary')].map(s => s.textContent);
   const scorrevole = $('l-corpo').closest('.f-corpo') || $('l-corpo'), scrollPrima = scorrevole.scrollTop;
   $('l-corpo').innerHTML = `
-    <button type="button" class="l-cliente" id="l-cliente">${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span><em>Scheda cliente ›</em></button>
+    <button type="button" class="l-cliente" id="l-cliente">${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span><em>Scheda cliente${iconaLinea('avanti')}</em></button>
 
     <div class="l-azioni-top">
-      <button type="button" class="l-btn-ripr" id="l-btn-ripr">${iconaLinea('calendario')}Riprogramma</button>
+      <button type="button" class="l-btn-ripr" id="l-btn-ripr">${iconaLinea('calendario')}Sposta</button>
     </div>
 
     <div class="riepilogo l-soldi">
@@ -106,8 +106,8 @@ function disegnaLavoro() {
         <div class="campo">${htmlRotella({ idValore: 'l-prezzo', etichetta: 'Prezzo', valore: l.prezzo, senza: true, grande: true, sugg: 'lavoro-aperto' })}</div>
         <label class="campo"><span>Giorno</span><input id="l-data" type="date" value="${l.data}"></label>
         ${!l.fatto ? `<div class="sposta l-sposta"><small>Sposta a</small><button type="button" class="chip" data-a="${tra(0)}">Oggi</button><button type="button" class="chip" data-a="${tra(1)}">Domani</button><button type="button" class="chip" data-a="${prossimoLavorativo(l.data)}">Giorno di lavoro dopo</button></div>` : ''}
-        <div class="campo"><span>Ora</span><div class="chips piccoli" id="l-ora">${[['', 'Qualsiasi'], ['mattina', 'Mattina'], ['pomeriggio', 'Pomeriggio']].map(([k, n]) => `<button type="button" class="chip${(l.ora || '') === k ? ' attivo' : ''}" data-o="${k}">${n}</button>`).join('')}<label class="chip${l.ora && l.ora.includes(':') ? ' attivo' : ''}">${l.ora && l.ora.includes(':') ? l.ora : 'Alle…'}<input type="time" id="l-ora-precisa" value="${l.ora && l.ora.includes(':') ? l.ora : '08:00'}" aria-label="Ora precisa"></label></div></div>
-        ${l.fatto ? `<div class="campo"><span>Ore vere <small>· quanto ci hai messo</small></span><div><div class="durata-casella-wrap"><input type="number" id="l-orevere-input" inputmode="decimal" min="0.25" step="0.25" placeholder="${virgola(l.durata || 2)}" value="${l.oreVere != null ? l.oreVere : ''}"><span class="chip" style="pointer-events:none">h</span></div><div class="chips piccoli" style="margin-top:6px"><button type="button" class="chip" id="l-orevere-prev">come previsto (${nomeDurata(l.durata || 2)})</button>${l.cronoOre ? `<button type="button" class="chip" id="l-orevere-crono">cronometro (${virgola(l.cronoOre)} h)</button>` : ''}</div></div></div>` : ''}
+        <div class="campo"><span>Ora</span><div class="chips piccoli" id="l-ora">${[['', 'Qualsiasi ora'], ['mattina', 'Mattina'], ['pomeriggio', 'Pomeriggio']].map(([k, n]) => `<button type="button" class="chip${(l.ora || '') === k ? ' attivo' : ''}" data-o="${k}">${n}</button>`).join('')}<label class="chip${l.ora && l.ora.includes(':') ? ' attivo' : ''}">${l.ora && l.ora.includes(':') ? l.ora : 'Alle…'}<input type="time" id="l-ora-precisa" value="${l.ora && l.ora.includes(':') ? l.ora : '08:00'}" aria-label="Ora precisa"></label></div></div>
+        ${l.fatto ? `<div class="campo"><span>Ore fatte</span><div><div class="durata-casella-wrap"><input type="number" id="l-orevere-input" inputmode="decimal" min="0.25" step="0.25" placeholder="${virgola(l.durata || 2)}" value="${l.oreVere != null ? l.oreVere : ''}"><span class="chip" style="pointer-events:none">h</span></div><div class="chips piccoli" style="margin-top:6px"><button type="button" class="chip" id="l-orevere-prev">come previsto (${nomeDurata(l.durata || 2)})</button>${l.cronoOre ? `<button type="button" class="chip" id="l-orevere-crono">cronometro (${virgola(l.cronoOre)} h)</button>` : ''}</div></div></div>` : ''}
         <div class="campo"><span>Durata prevista</span>${htmlDurataPicker('l-durata', l.durata || 2)}</div>
         <button type="button" class="secondario" id="l-stato">${l.fatto ? 'Rimetti da fare' : 'Segna come fatto'}</button>
       </div>
@@ -126,9 +126,9 @@ function disegnaLavoro() {
       <summary>Costi</summary>
       <div class="tendina-corpo">
         ${htmlRotella({ idValore: 'l-generale', etichetta: 'Costi del lavoro', valore: l.costi.generale, senza: true, grande: true })}
-        <small class="nota-campo">Aggiungi con un tocco:</small>
+        <small class="nota-campo">Aggiungi un costo</small>
         <div class="chips piccoli" id="l-rapidi">
-          <button type="button" class="chip rapido" data-t="Personale">+ Personale</button>
+          <button type="button" class="chip rapido" data-t="Personale">Personale</button>
           ${COSTI_RAPIDI.map(t => `<button type="button" class="chip rapido" data-t="${sicuro(t)}">+ ${sicuro(t)}</button>`).join('')}
         </div>
         ${voci.length ? `<div class="costi-voci">${voci.map(riga).join('')}</div>` : ''}
@@ -137,7 +137,7 @@ function disegnaLavoro() {
     </details>
 
     <details class="l-tendina">
-      <summary>Note${l.note ? ' ·' : ''}</summary>
+      <summary>Note${l.note ? ` <small class="riga-anteprima">${sicuro(l.note)}</small>` : ''}</summary>
       <div class="tendina-corpo">
         <label class="campo"><textarea id="l-note" rows="3" autocapitalize="sentences" placeholder="Es. codice cancello 1234, c'è il cane">${sicuro(l.note || '')}</textarea></label>
       </div>
@@ -167,7 +167,7 @@ function disegnaLavoro() {
       if (idx < 0) return;
       lavoroRimuovi(l);
       chiudiLavoro();
-      avvisa('Lavoro annullato'); // niente secondo "Annulla": i 5 secondi per ripensarci erano già nella scheda
+      avvisa('Lavoro eliminato'); // niente secondo "Annulla": i 5 secondi per ripensarci erano già nella scheda
     }, 5000);
   };
   $('l-annulla-no').onclick = () => {
@@ -202,7 +202,7 @@ function disegnaLavoro() {
   $('l-cosa').onchange = e => { lavoroAggiorna(l, { cosa: e.target.value.trim() }); disegnaLavoro(); };
   $('l-prezzo').onchange = e => {
     const p = leggiPrezzo(e.target.value);
-    if (Number.isNaN(p)) { avvisa('Prezzo non valido (es. 80 oppure 80,50)'); return disegnaLavoro(); }
+    if (Number.isNaN(p)) { avvisa('Scrivi il prezzo così: 80 oppure 80,50'); return disegnaLavoro(); }
     lavoroAggiorna(l, { prezzo: p }); disegnaLavoro();
     // Lavoro che si ripete: propongo di cambiare il prezzo anche nei prossimi (es. il prezzo fisso che cambia una volta l'anno)
     const dopo = lavori.filter(x => x !== l && x.nome === l.nome && x.cosa === l.cosa && !x.fatto && x.data > l.data && (x.ripetuto || l.ripetuto));
@@ -238,7 +238,7 @@ const nGiorni = n => n === 1 ? '1 giorno' : n + ' giorni';
 const COLORI_TIPO = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100'];
 const COLORI_TIPO_SCURO = ['#3987e5', '#d95926', '#199e70', '#c98500'];
 const gruppiTipo = () => { const g = TIPI.slice(0, 3).map(t => ({ nome: PLURALI_TIPO[t] || t, tipi: [t] })); if (TIPI.length > 3) g.push({ nome: 'Altri', tipi: TIPI.slice(3) }); return g; };
-const PLURALI_TIPO = { Privato: 'Privati', Condominio: 'Condomini', Fabbrica: 'Fabbriche' };
+const PLURALI_TIPO = { Privato: 'Privati', Condominio: 'Condomini', Azienda: 'Aziende' };
 
 // ---- Spese dell'attività ----
 // Una spesa si conta una volta, ogni mese, ogni anno, oppure divisa in più mesi (ammortamento: es. un tosaerba da 1.200 € in 24 mesi).
@@ -310,7 +310,7 @@ function quotaCosti() {
   return (quotaCache = p ? Math.min(c / p, 0.95) : 0);
 }
 let tasse = 0;   // % da mettere da parte per le tasse (si sceglie nelle Impostazioni; 0 = non mostrare)
-let datiAttivita = { nome: '', piva: '', telefono: '', iva: [0], email: '', indirizzo: '', descrizione: '', TIPI_COLORI: { Privato: '#aaaaaa', Condominio: '#3b82c4', Fabbrica: '#8a5cc7' }, TIPI_COLORI_V: 2 };
+let datiAttivita = { nome: '', piva: '', telefono: '', iva: [0], email: '', indirizzo: '', descrizione: '', TIPI_COLORI: { Privato: '#aaaaaa', Condominio: '#3b82c4', Azienda: '#8a5cc7' }, TIPI_COLORI_V: 2 };
 function nuovoIdLavoro() { return lavori.length ? Math.max(...lavori.map(l => +l.id || 0)) + 1 : 0; }
 let preventivi = [];
 let _prevContatore = 1;
@@ -371,11 +371,11 @@ function htmlAnalyticsLavori() {
 
   return `<div class="k-blocco">
     <div class="k-titolo"><h2>Come lavoro</h2></div>
-    <p class="an-sotto">Lavori più frequenti (ultimi 12 mesi)</p>
+    <p class="an-sotto">I lavori che fai più spesso · ultimi 12 mesi</p>
     <div class="k-righe">${topFreq.map(f => `<div class="k-riga"><span>${sicuro(maiuscola(f.nome))}</span><span class="k-traccia"><i style="width:${Math.round(f.n / maxFreq * 100)}%"></i></span><b>${f.n}×</b></div>`).join('')}</div>
-    ${topRed.length ? `<p class="an-sotto" style="margin-top:14px">Lavori più redditizi (almeno 3 volte, guadagno medio)</p>
+    ${topRed.length ? `<p class="an-sotto" style="margin-top:14px">I lavori che rendono di più · guadagno medio <button type="button" class="prev-info-btn" data-titolo="I lavori che rendono di più" data-testo="Guadagno medio di ogni tipo di lavoro, contando solo quelli che hai fatto almeno 3 volte." onclick="apriPrevInfo(this.dataset.titolo,this.dataset.testo)" aria-label="Spiegazione">i</button></p>
     <div class="k-righe">${topRed.map(x => `<div class="k-riga"><span>${sicuro(maiuscola(x.nome))}</span><span class="k-traccia"><i style="width:${Math.round(Math.max(0, x.avg) / maxRed * 100)}%"></i></span><b class="${x.avg >= 0 ? 'utile' : 'perdita'}">${euro(x.avg)}</b></div>`).join('')}</div>` : ''}
-    <p class="an-sotto" style="margin-top:14px">Stagionalità (tutti i lavori completati)</p>
+    <p class="an-sotto" style="margin-top:14px">Quanto lavori nei mesi dell'anno</p>
     <div class="an-stagione">${meseBoxes}</div>
   </div>`;
 }
@@ -440,7 +440,7 @@ function disegnaConti() {
   $('k-nome').textContent = p.nome;
   $('k-dopo').disabled = kSpost >= 0;
   const devono = clientiConosciuti().reduce((t, c) => t + conto(c.nome).dovuto, 0);
-  $('k-sotto').textContent = `Ti devono ${euro(arrotonda(devono))}`;
+  $('k-sotto').hidden = true;   // "Ti devono" è già nel riquadro subito sotto: in alto era un doppione
 
   // Grafico: utile dei lavori mese per mese, ogni barra divisa per tipo di cliente
   const scuro = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -482,26 +482,26 @@ function disegnaConti() {
   $('k-corpo').innerHTML = `
     <div class="kpi-griglia">
       <div class="kpi-card kpi-incassato"><i class="kpi-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></i><span class="kpi-etichetta">Incassato</span><span class="kpi-valore${k.incassato > 0 ? ' verde' : ''}">${euro(k.incassato)}</span></div>
-      <div class="kpi-card kpi-attesa"><i class="kpi-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span class="kpi-etichetta">Da incassare</span><span class="kpi-valore${devono > 0 ? ' ambra' : ''}">${euro(arrotonda(devono))}</span></div>
+      <div class="kpi-card kpi-attesa"><i class="kpi-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span class="kpi-etichetta">Ti devono</span><span class="kpi-valore${devono > 0 ? ' ambra' : ''}">${euro(arrotonda(devono))}</span></div>
       <div class="kpi-card kpi-spese"><i class="kpi-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></i><span class="kpi-etichetta">Spese</span><span class="kpi-valore${k.speseAtt > 0 ? ' rosso' : ''}">${euro(k.speseAtt)}</span></div>
       <div class="kpi-card kpi-margine"><i class="kpi-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></i><span class="kpi-etichetta">Guadagno${k.stima ? ' (stimato)' : ''}</span><span class="kpi-valore">${euro(k.utile)}</span></div>
     </div>
 
     <div class="k-blocco">
-      <div class="k-titolo"><h2>Risultato</h2></div>
+      <div class="k-titolo"><h2>Quanto ti resta</h2></div>
       <div class="k-eroe riepilogo">
         <span>Guadagno${k.stima ? ' (stimato)' : ''}${tasse ? ' prima delle tasse' : ''}</span>
         <strong class="${k.utile < 0 ? 'perdita' : ''}">${euro(k.utile)}</strong>
-        <small>Lavori ${euro(k.ricavi)} − costi dei lavori ${euro(k.costi)} − spese ${euro(k.speseAtt)}</small>
-        ${tasse && k.utile > 0 ? `<div class="k-tasse"><span>Da mettere da parte per le tasse (${tasse}%)</span><b>− ${euro(arrotonda(k.utile * tasse / 100))}</b><span>Ti restano</span><b class="utile">${euro(arrotonda(k.utile * (1 - tasse / 100)))}</b></div>` : ''}
+        <small>${['Lavori ' + euro(k.ricavi), k.costi ? 'costi dei lavori ' + euro(k.costi) : '', k.speseAtt ? 'spese ' + euro(k.speseAtt) : ''].filter(Boolean).join(' − ')}</small>
+        ${tasse && k.utile > 0 ? `<div class="k-tasse"><span>Da tenere da parte per le tasse (${tasse}%) <button type="button" class="prev-info-btn" data-titolo="Tasse" data-testo="È una stima, fatta con la percentuale che hai scelto. Quella giusta per te te la dice il commercialista." onclick="apriPrevInfo(this.dataset.titolo,this.dataset.testo)" aria-label="Spiegazione">i</button></span><b>−${euro(arrotonda(k.utile * tasse / 100))}</b><span>Ti restano</span><b class="utile">${euro(arrotonda(k.utile * (1 - tasse / 100)))}</b></div>` : ''}
       </div>
       ${k.stima ? `<p class="s-nota-costi k-avviso">${nLavori(k.fatti.length - k.conCosti)} senza costi segnati: stimati con la media (${Math.round(k.quota * 100)}% del prezzo) = ${euro(k.stima)}.</p>` : ''}
       <div class="k-tessere" style="margin-top:10px">
         <div><span>Lavori fatti</span><b>${k.fatti.length}</b></div>
-        <div><span>Ore di lavoro</span><b>${k.ore} h</b></div>
+        <div><span>Ore di lavoro</span><b>${k.ore ? fmtDurata(k.ore) : '—'}</b></div>
         <div><span>Guadagno all'ora</span><b>${allOra != null ? euro(allOra) : '—'}</b></div>
-        <div class="larga"><span>Tempo medio di pagamento</span><b>${k.mediaPagamento != null ? nGiorni(k.mediaPagamento) : '—'}</b>
-          <small>${gruppi.map((g, i) => attesaGruppo[i] != null ? `${g.nome} ${nGiorni(attesaGruppo[i])}` : '').filter(Boolean).join(' · ') || 'nessun lavoro del periodo ancora pagato'}</small></div>
+        <div class="larga"><span>In media ti pagano dopo</span><b>${k.mediaPagamento != null ? nGiorni(k.mediaPagamento) : '—'}</b>
+          <small>${gruppi.map((g, i) => attesaGruppo[i] != null ? `${g.nome} ${nGiorni(attesaGruppo[i])}` : '').filter(Boolean).join(' · ') || 'Nessun pagamento in questo periodo'}</small></div>
       </div>
     </div>
 
@@ -516,7 +516,7 @@ function disegnaConti() {
     </div>
 
     <div class="k-blocco">
-      <div class="k-titolo"><h2>Costi fissi</h2><button type="button" class="secondario" id="k-nuova-ricorrente" style="font-size:13px;padding:5px 12px">+ Aggiungi</button></div>
+      <div class="k-titolo"><h2>Costi fissi</h2><button type="button" class="secondario" id="k-nuova-ricorrente" style="font-size:var(--t-s);padding:5px 12px">${iconaLinea('piu')}Aggiungi</button></div>
       ${_formRicorrente !== null ? (() => {
         const f = _formRicorrente;
         const FREQ = { mensile: 'Mensile', trimestrale: 'Trimestrale', annuale: 'Annuale' };
@@ -551,15 +551,15 @@ function disegnaConti() {
             const freq = r.frequenza === 'mensile' ? 'mese' : r.frequenza === 'trimestrale' ? 'trim' : 'anno';
             return `<button type="button" class="k-ric-riga" data-rid="${sicuro(r.id)}"><span class="k-ric-nome">${sicuro(r.nome)}</span><span class="k-ric-det">${euro(r.importo)}/${freq}</span><span class="k-ric-data">${iconaLinea('calendario')}${dataBreve(r.prossima)}</span></button>`;
           }).join('')
-        : '<p class="imp-testo">Nessun costo fisso. Aggiungi assicurazioni, telefono, abbonamenti…</p>'}
+        : '<p class="imp-testo">Nessun costo fisso. Per esempio: assicurazione, telefono, abbonamenti.</p>'}
       </div>
     </div>
 
     <div class="k-blocco">
-      <div class="k-titolo"><h2>Spese una tantum</h2><span>${euro(k.speseAtt)}</span></div>
+      <div class="k-titolo"><h2>Spese del periodo</h2><span>${euro(k.speseAtt)}</span></div>
       <p class="imp-testo">Quello che spendi per lavorare ma non metti sul conto dei clienti: carburante, attrezzi nuovi, riparazioni…</p>
       <div class="s-righe k-spese">${speseQui.map(({ sp, v }) => `<button type="button" class="s-riga" data-s="${sp.id}"><span class="cosa">${sicuro(sp.tipo)}${sp.nota ? ` · ${sicuro(sp.nota)}` : ''}</span><small>${descriviSpesa(sp)}</small><span class="importo">${euro(v)}</span></button>`).join('') || '<div class="s-vuoto">Nessuna spesa nel periodo</div>'}</div>
-      <button type="button" class="secondario k-aggiungi" id="k-nuova-spesa">+ Aggiungi una spesa</button>
+      <button type="button" class="secondario k-aggiungi" id="k-nuova-spesa">${iconaLinea('piu')}Aggiungi spesa</button>
     </div>
 
     <div class="k-blocco">
@@ -611,13 +611,13 @@ function disegnaConti() {
   if ($('krf-elimina')) $('krf-elimina').onclick = () => {
     const backup = { ..._formRicorrente, nome: $('krf-nome').value.trim() || _formRicorrente.nome, importo: parseFloat($('krf-importo').value) || _formRicorrente.importo };
     _formRicorrente = null; eliminaRicorrente(backup.id);
-    avvisa(`${backup.nome}: rimosso`, { etichetta: 'Annulla', fai: () => { speseRicorrenti.push(backup); dbSalva(); disegnaConti(); } });
+    avvisa(`${backup.nome}: eliminato`, { etichetta: 'Annulla', fai: () => { speseRicorrenti.push(backup); dbSalva(); disegnaConti(); } });
     disegnaConti();
   };
   if ($('krf-salva')) $('krf-salva').onclick = () => {
     const nome = $('krf-nome').value.trim(), importo = parseFloat($('krf-importo').value), prossima = $('krf-data').value;
     if (!nome) { $('krf-nome').focus(); avvisa('Scrivi il nome del costo'); return; }
-    if (!(importo > 0)) { $('krf-importo').focus(); avvisa('Inserisci l\'importo'); return; }
+    if (!(importo > 0)) { $('krf-importo').focus(); avvisa('Scrivi l\'importo'); return; }
     if (!prossima) { avvisa('Scegli la data di scadenza'); return; }
     const f = _formRicorrente;
     if (f.id) {

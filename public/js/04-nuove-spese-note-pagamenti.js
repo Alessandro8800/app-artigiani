@@ -99,9 +99,9 @@ function salvaNuovaSpesa() {
 const chiDeveSoldi = () => nomiClienti().filter(n => { try { return conto(n).dovuto > 0; } catch (e) { return false; } });
 const lavoriDaSpostare = () => lavori.filter(l => !l.fatto && !l.memo).sort((a, b) => a.data.localeCompare(b.data));
 const SCELTA_EXTRA = {
-  paga:        { nome: 'Pagamento',    emoji: '💶', spiega: 'Chi ti ha pagato',        vuoto: 'Nessuno ti deve soldi',    attivo: () => chiDeveSoldi().length > 0,
+  paga:        { nome: 'Pagamento',    emoji: '💶', spiega: 'Chi ti ha pagato e quanto', vuoto: 'Nessuno ti deve soldi',    attivo: () => chiDeveSoldi().length > 0,
                  fai: () => apriNuovoPagamento() },
-  riprogramma: { nome: 'Sposta lavoro', emoji: '📅', spiega: 'Cambia il giorno di un lavoro', vuoto: 'Nessun lavoro da spostare', attivo: () => lavoriDaSpostare().length > 0,
+  riprogramma: { nome: 'Sposta', emoji: '📅', spiega: 'Cambia il giorno di un lavoro', vuoto: 'Nessun lavoro da spostare', attivo: () => lavoriDaSpostare().length > 0,
                  fai: () => apriSceltaLavoro() },
 };
 // Icone a linea del menu "+" (vocabolario 02/12: niente emoji). Se manca, resta l'emoji.
@@ -279,7 +279,7 @@ function salvaNuovoPagamento() {
   if (!(importo > 0)) return err('Scrivi quanto ti ha dato');
   registraPagamento(nome, importo);
   chiudiNuovoPagamento(); tutto();
-  avvisa(`${nome}: ${euro(importo)} registrati`);
+  avvisa(`${nome}: ${euro(importo)} pagati`);
 }
 
 // Sposta lavoro: prima si sceglie il lavoro, poi il giorno nel calendario
@@ -318,7 +318,7 @@ function apriStorico(key) {
   const decisi = (STORICO_ESEMPI[key] || []).map((it, i) => ({ ...it, _idx: i }));
   const tutto = [...inAttesa, ...decisi];
   if (!tutto.length) {
-    $('storico-lista').innerHTML = '<div class="vuoto">Nessun elemento nello storico.</div>';
+    $('storico-lista').innerHTML = '<div class="vuoto">Ancora niente qui.</div>';
   } else {
     $('storico-lista').innerHTML = tutto.map((it) => {
       const icona = it.stato === 'ok' ? '✓' : it.stato === 'no' ? '✕' : '···';

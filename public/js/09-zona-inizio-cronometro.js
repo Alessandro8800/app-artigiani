@@ -94,7 +94,7 @@ async function caricaMeteo() {
 
 // ======== Per iniziare: debiti di prima e clienti dalla rubrica ========
 // Senza questo il primo giorno l'app è vuota: oggi gli devono già circa 8.000 €.
-const DA_QUANDO = { poco: ['Da poco', 15], mesi: ['1-3 mesi', 60], tanto: ['Più di 3 mesi', 120] };
+const DA_QUANDO = { poco: ['Da poco', 15], mesi: ['1–3 mesi', 60], tanto: ['Più di 3 mesi', 120] };
 let debitiBozza = [];
 // ======== INIZIO (prima configurazione) ========
 function apriInizio() {
@@ -105,13 +105,13 @@ function chiudiInizio() { $('inizio').hidden = true; if ($('scheda').hidden) doc
 function disegnaInizio() {
   const rubrica = 'contacts' in navigator && 'select' in navigator.contacts;
   $('in-corpo').innerHTML = `
-    <div class="in-passo"><h3>1. Chi ti deve già soldi?</h3><p class="imp-testo">Scrivi solo il nome e quanto. Il ritardo parte da "da quanto".</p></div>
+    <div class="in-passo"><h3>1. Chi ti deve già soldi?</h3><p class="imp-testo">Scrivi il nome e quanto ti deve. "Da quanto" serve a capire chi è in ritardo.</p></div>
     ${debitiBozza.map((d, i) => `<div class="in-debito">
       <div class="in-riga"><input data-i="${i}" data-k="nome" value="${sicuro(d.nome)}" placeholder="Nome, es. Mario Rossi" autocapitalize="words" aria-label="Nome">
         <span class="con-euro"><input data-i="${i}" data-k="importo" value="${sicuro(d.importo)}" inputmode="decimal" placeholder="0" aria-label="Quanto ti deve"></span></div>
       <div class="segmenti">${Object.entries(DA_QUANDO).map(([k, [n]]) => `<button type="button" data-i="${i}" data-da="${k}" class="${d.da === k ? 'attivo' : ''}">${n}</button>`).join('')}</div>
     </div>`).join('')}
-    <button type="button" class="secondario" id="in-altro">+ Un altro</button>
+    <button type="button" class="secondario" id="in-altro">${iconaLinea('piu')}Aggiungi un altro</button>
     <div class="in-passo"><h3>2. I tuoi clienti</h3><p class="imp-testo">Scegli dalla rubrica del telefono: nome e numero si scrivono da soli. L'indirizzo lo aggiungi quando serve.</p></div>
     <button type="button" class="secondario" id="in-rubrica">Prendi dalla rubrica</button>
     ${rubrica ? '' : '<small class="nota-campo">Qui nella prova la rubrica non c\'è: sul telefono Android si apre quella vera.</small>'}`;
@@ -492,7 +492,7 @@ function disegnaAvvisiHome() {
   if ($('b-inizio')) $('b-inizio').onclick = apriInizio;
   if ($('b-inizio-x')) $('b-inizio-x').onclick = () => {
     inizioChiuso = true; dbSalva(); disegnaAvvisiHome();
-    avvisa('Lo ritrovi in Impostazioni → Per iniziare');
+    avvisa('Lo ritrovi in Impostazioni › Per iniziare');
   };
   if ($('b-demo')) $('b-demo').onclick = caricaDatiDemo;
 }

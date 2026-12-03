@@ -88,7 +88,7 @@ function disegnaClienti() {
 
   contaNumero($('c-totale'), 'clienti-totale', totale);   // dopo un "Pagato" il numero scende contando
   // "In ritardo" = chi ha l'etichetta arancione o rossa (non tutti quelli che devono)
-  const PLURALI_TIPO = { Privato: 'Privati', Condominio: 'Condomini', Fabbrica: 'Fabbriche' };
+  const PLURALI_TIPO = { Privato: 'Privati', Condominio: 'Condomini', Azienda: 'Aziende' };
   const cpt = $('c-per-tipo');
   if (cpt) cpt.innerHTML = [...TIPI, ...new Set(devono.map(c => c.tipo).filter(t => !TIPI.includes(t)))]
     .map(tp => [tp, devono.filter(c => (c.tipo || TIPI[0]) === tp).reduce((x, c) => x + c.dovuto, 0)])
@@ -100,23 +100,22 @@ function disegnaClienti() {
   const ultimo = s => s ? 'ultimo lavoro ' + new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' }).format(daIso(s)) : 'nessun lavoro fatto';
 
   // Dentro ogni parte, i clienti sono divisi per tipo: prima i privati, poi condomini, poi fabbriche
-  const PLURALI = { Privato: 'Privati', Condominio: 'Condomini', Fabbrica: 'Fabbriche' };
+  const PLURALI = { Privato: 'Privati', Condominio: 'Condomini', Azienda: 'Aziende' };
   const plurale = t => PLURALI[t] || t;   // tipi nuovi: si usa il nome così com'è
   // I clienti con un tipo che non è nell'elenco (es. arrivato dalla voce) vanno in "Altri", così non spariscono
   const perTipo = (elenco, riga, contenitore) => [...TIPI, null].map(tp => {
     const g = tp ? elenco.filter(c => c.tipo === tp) : elenco.filter(c => !TIPI.includes(c.tipo));
-    return g.length ? `<div class="gruppo-tipo"><span>${tp ? plurale(tp) : 'Altri'}</span><span>${g.length}</span></div>${contenitore(g.map(riga).join(''))}` : '';
+    return g.length ? `<div class="gruppo-tipo"><span>${tp ? plurale(tp) : 'Altri tipi'}</span><span>${g.length}</span></div>${contenitore(g.map(riga).join(''))}` : '';
   }).join('');
   // Tondo con le iniziali del cliente (bordo del suo colore, se ne ha uno)
   const tondo = c => { const cl = coloreCli(c); return `<span class="iniziali"${cl ? ` style="--c:${cl}"` : ''} aria-hidden="true">${sicuro(iniziali(c.nome))}</span>`; };
-  const rigaDeve = c => `<div class="cliente" data-nome="${sicuro(c.nome)}" style="${coloreCli(c) ? 'border-left:3px solid ' + coloreCli(c) : ''}">
+  const rigaDeve = c => `<div class="cliente" data-nome="${sicuro(c.nome)}">
       ${tondo(c)}
       <button class="apri" data-nome="${sicuro(c.nome)}">
         <span class="nome">${sicuro(c.nome)}</span>
-        <span class="info">${c.lavori === 1 ? '1 lavoro' : `${c.lavori} lavori`} da pagare</span>
-        <span class="soldi"><strong>${euro(c.dovuto)}</strong><span class="ritardo${c.rit.classe}">${c.rit.testo}</span></span>
+        <span class="info"><span class="rit-testo${c.rit.classe}">${c.rit.testo}</span> · ${c.lavori === 1 ? '1 lavoro' : `${c.lavori} lavori`}</span>
+        <span class="soldi"><strong>${euro(c.dovuto)}</strong></span>
       </button>
-      ${c.rit.classe ? `<span class="sollecito">${tastiSollecito(c, c.k)}</span>` : ''}
       <button class="spunta" aria-label="Segna come pagato tutto quello che deve ${sicuro(c.nome)}">
         <svg class="anelli" viewBox="0 0 62 62"><circle class="anello-base" cx="31" cy="31" r="28"/><circle class="anello" cx="31" cy="31" r="28" pathLength="100"/></svg>
         <svg class="segno-svg" width="24" height="24" viewBox="0 0 24 24"><path class="segno" d="M5 12.5l4.5 4.5L19 7.5" pathLength="100"/></svg>
@@ -237,7 +236,7 @@ function segnaPagato(riga) {
   if (!dovuto || riga.classList.contains('fatto')) return;   // tocchi ripetuti: ignorati
   const annulla = registraPagamento(nome, dovuto);
   riga.classList.add('fatto');
-  vibra();
+  vibraConferma();
   setTimeout(() => riga.classList.add('via'), 800);
   setTimeout(() => {
     disegnaClienti();
@@ -318,8 +317,8 @@ function disegnaScheda() {
   const conCosti = fatti.filter(l => costiDi(l) != null);
   const ricavi = arrotonda(fatti.reduce((t, l) => t + (l.prezzo || 0), 0));
   const spese = arrotonda(conCosti.reduce((t, l) => t + costiDi(l), 0));
-  const resa = fatti.length ? `<div class="s-resa"><span>Ricavi <b>${euro(ricavi)}</b></span><span>Costi <b>${conCosti.length ? euro(spese) : '—'}</b></span><span>Guadagno <b class="${ricavi - spese < 0 ? 'perdita' : 'utile'}">${conCosti.length ? euro(arrotonda(ricavi - spese)) : '—'}</b></span></div>
-    ${conCosti.length < fatti.length ? `<p class="s-nota-costi">Costi segnati su ${conCosti.length === 1 ? "1 lavoro" : conCosti.length + " lavori"} su ${fatti.length}: tocca un lavoro per aggiungerli.</p>` : ''}` : '';
+  const resa = fatti.length ? `<div class="s-resa"><span>Lavori <b>${euro(ricavi)}</b></span><span>Costi <b>${conCosti.length ? euro(spese) : '—'}</b></span><span>Guadagno <b class="${ricavi - spese < 0 ? 'perdita' : 'utile'}">${conCosti.length ? euro(arrotonda(ricavi - spese)) : '—'}</b></span></div>
+    ${conCosti.length < fatti.length ? `<p class="s-nota-costi">${conCosti.length ? `Costi segnati su ${conCosti.length === 1 ? "1 lavoro" : conCosti.length + " lavori"} di ${fatti.length}. Tocca un lavoro per aggiungere i costi.` : "Nessun costo segnato. Tocca un lavoro per aggiungere i costi."}</p>` : ''}` : '';
 
   const bElimina = $('s-elimina');   // Elimina cliente sta in fondo alla scheda (vocabolario 17): si sposta, non si ricrea
   $('s-corpo').innerHTML = `
@@ -327,8 +326,9 @@ function disegnaScheda() {
     <span class="iniziali grande"${coloreCli(c) ? ` style="--c:${coloreCli(c)}"` : ''} aria-hidden="true">${sicuro(iniziali(c.nome))}</span>
     <div class="s-info">
       ${c.tipo !== TIPI[0] ? `<span class="etichetta">${c.tipo}</span>` : ''}
-      ${(c.dove || c.tel) ? `<span>${c.dove ? PIN + sicuro(c.dove) : ''}${c.dove && c.tel ? ` · ${TEL}${sicuro(c.tel)}` : c.tel ? TEL + sicuro(c.tel) : ''}</span>` : ''}
-      ${c.ripeti && c.ripeti !== 'no' ? `<span>↻ Si ripete: ${c.ripeti.startsWith('custom:') ? 'personalizzato' : (RIPETI[c.ripeti]?.nome || c.ripeti).toLowerCase()}</span>` : ''}
+      ${c.dove ? `<span>${PIN}${sicuro(c.dove)}</span>` : ''}
+      ${c.tel ? `<span class="s-tel">${TEL}${sicuro(c.tel)}</span>` : ''}
+      ${c.ripeti && c.ripeti !== 'no' ? `<span>${iconaLinea('ripeti')}${c.ripeti.startsWith('custom:') ? 'Si ripete, personalizzato' : (RIPETI[c.ripeti]?.nome || c.ripeti)}</span>` : ''}
       ${c.note ? `<span class="s-note">${sicuro(c.note)}</span>` : ''}
     </div>
     </div>
@@ -354,7 +354,7 @@ function disegnaScheda() {
 function pagaTutto(b) {
   if (b.disabled) return;                       // tocchi ripetuti: ignorati
   const nome = schedaNome, { dovuto } = conto(nome);
-  vibra();
+  vibraConferma();
   const annulla = registraPagamento(nome, dovuto);
   disegnaScheda();
   avvisa(`${nome}: pagato ${euro(dovuto)}`, { etichetta: 'Annulla', fai: () => { annulla(); if (schedaNome === nome) disegnaScheda(); disegnaClienti(); } });
@@ -369,7 +369,7 @@ function pagaParte() {
   $('s-errore').textContent = errore; $('s-errore').hidden = !errore;
   if (errore) return;
   const annulla = registraPagamento(nome, importo, pagaPer);
-  vibra();
+  vibraConferma();
   disegnaScheda();
   const resta = arrotonda(dovuto - importo);
   avvisa(resta ? `Ricevuti ${euro(importo)}, restano ${euro(resta)}` : `${nome}: pagato tutto`,

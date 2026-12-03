@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Testi dell'app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --arancio-tenue: hsl(20 25% 17%);
+  --rosso: #f08a7e; --verde: #4ade80;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.45; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.pagina { max-width: 560px; margin: 0 auto; padding: 20px 16px 160px; }
+h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter-spacing: -.01em; }
+.intro { color: var(--testo-2); margin: 0 0 10px; font-size: 15px; }
+.intro b { color: var(--testo); }
+.regole { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 6px 16px; margin: 18px 0 8px; }
+.regole h2 { font-family: var(--font-titoli); font-size: 20px; margin: 10px 0 4px; }
+.regole ol { margin: 0; padding: 0 0 6px 20px; }
+.regole li { margin: 10px 0; font-size: 15px; color: var(--testo-2); }
+.regole li b { color: var(--testo); }
+.regole .es { display: block; font-size: 14px; margin-top: 2px; }
+.regole .es s { color: var(--rosso); text-decoration-thickness: 1px; }
+.regole .es i { color: var(--verde); font-style: normal; }
+.sezione { margin-top: 34px; }
+.sezione h2 { font-family: var(--font-titoli); font-size: 21px; margin: 0 0 4px; }
+.sezione .sotto { color: var(--testo-2); font-size: 14px; margin: 0 0 12px; }
+.riga { display: grid; grid-template-columns: 34px minmax(0, 1fr) 48px; gap: 0 8px; align-items: start; width: 100%; text-align: left;
+  background: var(--carta); border: 1px solid var(--linea); border-radius: 12px; padding: 12px 8px 12px 12px; margin-bottom: 8px; }
+.riga .n { font-weight: 800; color: var(--arancio); font-size: 15px; padding-top: 1px; font-variant-numeric: tabular-nums; }
+.riga .ora { color: var(--testo-2); font-size: 15px; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--rosso) 70%, transparent); overflow-wrap: anywhere; }
+.riga .nuovo { font-weight: 700; font-size: 16px; margin-top: 4px; overflow-wrap: anywhere; }
+.riga .nuovo::before { content: "→ "; color: var(--verde); font-weight: 800; }
+.riga .perche { color: var(--testo-2); font-size: 13px; margin-top: 6px; }
+.riga .dove { display: inline-block; font-size: 12px; font-weight: 800; color: var(--testo-2); background: var(--carta-2); border-radius: 6px; padding: 1px 7px; margin-bottom: 6px; }
+.riga .no { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--linea); border-radius: 10px; background: var(--carta-2); font-size: 12px; font-weight: 800; color: var(--testo-2); margin-top: -4px; }
+.riga.scartata { opacity: .45; }
+.riga.scartata .no { background: var(--rosso); color: #1a0d0b; border-color: var(--rosso); }
+.riga.scartata .nuovo { text-decoration: line-through; }
+.scelta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.scelta button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--linea); background: var(--carta-2); font-weight: 700; font-size: 15px; }
+.scelta button.on { background: var(--arancio); color: #1d0e05; border-color: var(--arancio); }
+.piede { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--sfondo) 92%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--linea); padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.piede .dentro { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+.piede .riepilogo { flex: 1; min-width: 0; font-size: 14px; color: var(--testo-2); }
+.piede .riepilogo b { color: var(--testo); }
+.piede button { min-height: 48px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--arancio); color: #1d0e05; font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>I testi dell'app</h1>
+  <p class="intro">Ho raccolto <b>tutte le scritte</b> dell'app (circa 700 sullo schermo e 90 messaggi che compaiono per un attimo). Qui ci sono solo quelle che <b>proporrei di cambiare</b>: le altre vanno già bene.</p>
+  <p class="intro">Tocca <b>No</b> sulle proposte che non ti convincono: in fondo compaiono i numeri da lasciare come sono. Le prime tre sono scelte di parole che valgono per tutta l'app.</p>
+
+  <div class="regole">
+    <h2>Le regole dei testi</h2>
+    <ol>
+      <li><b>Una cosa, una parola sola, ovunque.</b> Se in un posto è "Sposta", non diventa "Riprogramma" altrove.
+        <span class="es"><s>Riprogramma</s> · <s>Sposta lavoro</s> → <i>Sposta</i></span></li>
+      <li><b>Sui tasti un verbo</b>, senza "+" scritti davanti (il + è un'icona).
+        <span class="es"><s>+ Aggiungi una spesa</s> → <i>Aggiungi spesa</i></span></li>
+      <li><b>Niente simboli dentro le parole</b>: ✓ ⚠️ 🔄 › → ↻ diventano icone a linea, come nel resto dell'app.
+        <span class="es"><s>Preventivo salvato ✓</s> → <i>Preventivo salvato</i></span></li>
+      <li><b>Niente parole da ufficio o da informatico</b>: AI, demo, browser, scenario, una tantum, stagionalità, stellare.
+        <span class="es"><s>l'AI genera la stima</s> → <i>il preventivo si prepara da solo</i></span></li>
+      <li><b>Numeri e misure scritti come li dice una persona</b>, sempre uguali.
+        <span class="es"><s>8.05 h</s> → <i>8 h 3 min</i> · <s>5.0 €/m</s> → <i>5 €/m</i> · <s>7 g</s> → <i>7 giorni</i></span></li>
+      <li><b>Quando qualcosa non va, dire cosa fare</b>, non solo che c'è un errore.
+        <span class="es"><s>Errore — riprova</s> → <i>Non è andato a buon fine. Riprova tra poco.</i></span></li>
+      <li><b>Scritte corte senza punto finale; spiegazioni intere col punto.</b> Maiuscola solo all'inizio.</li>
+      <li><b>Mai note per noi dentro l'app</b> ("servono per Google Play", "zona di prova").</li>
+    </ol>
+  </div>
+
+  <div id="elenco"><section class="sezione"><h2>Tre scelte di parole per tutta l'app</h2><p class="sotto">Ogni scelta cambia la parola dappertutto. Tocca quella che preferisci.</p><div class="riga" style="grid-template-columns:minmax(0,1fr)"><div><div class="ora" style="text-decoration:none">Il terzo tipo di cliente: oggi è &quot;Fabbrica&quot; nelle scelte ma &quot;Azienda&quot; nell'etichetta e &quot;Altri&quot; nell'elenco Clienti.</div>
+      <div class="scelta" data-id="tipo"><button type="button" class="on" data-v="Azienda">Azienda (consigliata)</button><button type="button" class="" data-v="Fabbrica">Fabbrica</button></div>
+      <div class="perche">&quot;Azienda&quot; va bene anche per uffici, negozi, agriturismi.</div></div></div><div class="riga" style="grid-template-columns:minmax(0,1fr)"><div><div class="ora" style="text-decoration:none">Cambiare il giorno di un lavoro: oggi è &quot;Riprogramma&quot; in un posto e &quot;Sposta lavoro&quot; in un altro.</div>
+      <div class="scelta" data-id="sposta"><button type="button" class="on" data-v="Sposta">Sposta (consigliata)</button><button type="button" class="" data-v="Riprogramma">Riprogramma</button></div>
+      <div class="perche">Più corto e si capisce subito.</div></div></div><div class="riga" style="grid-template-columns:minmax(0,1fr)"><div><div class="ora" style="text-decoration:none">I soldi che i clienti devono ancora: oggi è &quot;Ti devono&quot; in Clienti e &quot;Da incassare&quot; in Conti.</div>
+      <div class="scelta" data-id="devono"><button type="button" class="on" data-v="Ti devono">Ti devono (consigliata)</button><button type="button" class="" data-v="Da incassare">Da incassare</button></div>
+      <div class="perche">È come lo diresti a voce, e c'è già in Clienti.</div></div></div></section><section class="sezione"><h2>Clienti</h2><div class="riga" data-n="1"><span class="n">1</span><div>
+      <span class="dove">titolo del gruppo</span><div class="ora">Altri</div><div class="nuovo">Aziende</div><div class="perche">Il gruppo si chiama come il tipo di cliente (vedi la scelta sopra).</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 1">No</button></div><div class="riga" data-n="2"><span class="n">2</span><div>
+      <span class="dove">nome dell'icona</span><div class="ora">Nuovo cliente manuale</div><div class="nuovo">Nuovo cliente</div><div class="perche">&quot;Manuale&quot; non aggiunge niente.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 2">No</button></div></section><section class="sezione"><h2>Conti</h2><div class="riga" data-n="3"><span class="n">3</span><div>
+      <span class="dove">testata</span><div class="ora">Ti devono 12.353 € (in alto, accanto al titolo)</div><div class="nuovo">tolto</div><div class="perche">La stessa cifra c'è già nel riquadro subito sotto.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 3">No</button></div><div class="riga" data-n="4"><span class="n">4</span><div>
+      <span class="dove">titolo</span><div class="ora">Risultato</div><div class="nuovo">Quanto ti resta</div><div class="perche">Dice cosa trovi nel riquadro.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 4">No</button></div><div class="riga" data-n="5"><span class="n">5</span><div>
+      <span class="dove">riquadro Quanto ti resta</span><div class="ora">Lavori 575 € − costi dei lavori 0 € − spese 340 €</div><div class="nuovo">Lavori 575 € − spese 340 €</div><div class="perche">Le voci a zero non si scrivono.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 5">No</button></div><div class="riga" data-n="6"><span class="n">6</span><div>
+      <span class="dove">riquadro Quanto ti resta</span><div class="ora">Da mettere da parte per le tasse (26%)</div><div class="nuovo">Da tenere da parte per le tasse (26%)  ⓘ</div><div class="perche">Col tondino &quot;i&quot;: «È una stima. La percentuale giusta te la dice il commercialista.»</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 6">No</button></div><div class="riga" data-n="7"><span class="n">7</span><div>
+      <span class="dove">riquadro Quanto ti resta</span><div class="ora">− 61,10 €</div><div class="nuovo">−61,10 €</div><div class="perche">Il segno attaccato alla cifra.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 7">No</button></div><div class="riga" data-n="8"><span class="n">8</span><div>
+      <span class="dove">riquadri</span><div class="ora">Ore di lavoro: 8.05 h</div><div class="nuovo">Ore di lavoro: 8 h 3 min</div><div class="perche">Come nel resto dell'app. &quot;8.05&quot; sembrano 8 ore e 5 minuti, invece sono 8 ore e 3.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 8">No</button></div><div class="riga" data-n="9"><span class="n">9</span><div>
+      <span class="dove">riquadri</span><div class="ora">Tempo medio di pagamento</div><div class="nuovo">In media ti pagano dopo</div><div class="perche">Si legge come una frase: &quot;In media ti pagano dopo 42 giorni&quot;.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 9">No</button></div><div class="riga" data-n="10"><span class="n">10</span><div>
+      <span class="dove">riquadri</span><div class="ora">nessun lavoro del periodo ancora pagato</div><div class="nuovo">Nessun pagamento in questo periodo</div><div class="perche">Più corto.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 10">No</button></div><div class="riga" data-n="11"><span class="n">11</span><div>
+      <span class="dove">Costi fissi</span><div class="ora">+ Aggiungi</div><div class="nuovo">Aggiungi</div><div class="perche">Regola 2.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 11">No</button></div><div class="riga" data-n="12"><span class="n">12</span><div>
+      <span class="dove">Costi fissi</span><div class="ora">Nessun costo fisso. Aggiungi assicurazioni, telefono, abbonamenti…</div><div class="nuovo">Nessun costo fisso. Per esempio: assicurazione, telefono, abbonamenti.</div><div class="perche">Non ripete &quot;Aggiungi&quot;, che è già sul tasto accanto.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 12">No</button></div><div class="riga" data-n="13"><span class="n">13</span><div>
+      <span class="dove">titolo</span><div class="ora">Spese una tantum</div><div class="nuovo">Spese del periodo</div><div class="perche">&quot;Una tantum&quot; è una parola da commercialista.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 13">No</button></div><div class="riga" data-n="14"><span class="n">14</span><div>
+      <span class="dove">Spese</span><div class="ora">Materiali · 80 € all'anno</div><div class="nuovo">Materiali · 80 € quest'anno</div><div class="perche">&quot;All'anno&quot; sembra una spesa che si ripete ogni anno.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 14">No</button></div><div class="riga" data-n="15"><span class="n">15</span><div>
+      <span class="dove">Spese</span><div class="ora">+ Aggiungi una spesa</div><div class="nuovo">Aggiungi spesa</div><div class="perche">Regola 2.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 15">No</button></div><div class="riga" data-n="16"><span class="n">16</span><div>
+      <span class="dove">Come lavoro</span><div class="ora">Lavori più frequenti (ultimi 12 mesi)</div><div class="nuovo">I lavori che fai più spesso · ultimi 12 mesi</div><div class="perche">Senza parentesi: si legge meglio.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 16">No</button></div><div class="riga" data-n="17"><span class="n">17</span><div>
+      <span class="dove">Come lavoro</span><div class="ora">Lavori più redditizi (almeno 3 volte, guadagno medio)</div><div class="nuovo">I lavori che rendono di più · guadagno medio</div><div class="perche">&quot;Redditizi&quot; è da ufficio. La regola &quot;almeno 3 volte&quot; va nel tondino &quot;i&quot;.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 17">No</button></div><div class="riga" data-n="18"><span class="n">18</span><div>
+      <span class="dove">Come lavoro</span><div class="ora">Stagionalità (tutti i lavori completati)</div><div class="nuovo">Quanto lavori nei mesi dell'anno</div><div class="perche">Regola 4.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 18">No</button></div><div class="riga" data-n="19"><span class="n">19</span><div>
+      <span class="dove">grafico</span><div class="ora">Fabbriche (nella legenda del grafico)</div><div class="nuovo">Aziende</div><div class="perche">Vedi la scelta sopra.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 19">No</button></div></section><section class="sezione"><h2>Preventivi</h2><div class="riga" data-n="20"><span class="n">20</span><div>
+      <span class="dove">tasto in alto</span><div class="ora">Tariffe</div><div class="nuovo">I tuoi prezzi</div><div class="perche">Il foglio che si apre si chiama già &quot;I tuoi prezzi&quot;.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 20">No</button></div><div class="riga" data-n="21"><span class="n">21</span><div>
+      <span class="dove">sopra Parla</span><div class="ora">Crea preventivo</div><div class="nuovo">Nuovo preventivo</div><div class="perche">Come &quot;Nuovo lavoro&quot; e &quot;Nuova spesa&quot;.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 21">No</button></div><div class="riga" data-n="22"><span class="n">22</span><div>
+      <span class="dove">quando è vuoto</span><div class="ora">Scrivi o parla nella barra qui sopra — l'AI genera la stima con le voci.</div><div class="nuovo">Tocca Parla e di' cosa c'è da fare e per chi. Il preventivo si prepara da solo, voce per voce.</div><div class="perche">Regola 4. Dice cosa fare, non come funziona.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 22">No</button></div></section><section class="sezione"><h2>Nuovo lavoro</h2><div class="riga" data-n="23"><span class="n">23</span><div>
+      <span class="dove">campo</span><div class="ora">Cosa c'è da fare · tocca o scrivi</div><div class="nuovo">Cosa c'è da fare</div><div class="perche">Le scelte sotto si spiegano da sole.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 23">No</button></div><div class="riga" data-n="24"><span class="n">24</span><div>
+      <span class="dove">campo</span><div class="ora">Verdi (esempio nel campo Indirizzo, dopo &quot;Via&quot;)</div><div class="nuovo">Es. Via Roma 12</div><div class="perche">L'esempio da solo, &quot;Verdi&quot;, non si capisce.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 24">No</button></div><div class="riga" data-n="25"><span class="n">25</span><div>
+      <span class="dove">sezione</span><div class="ora">Impostazioni avanzate</div><div class="nuovo">Altre opzioni</div><div class="perche">&quot;Impostazioni&quot; è già il nome della pagina con l'ingranaggio.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 25">No</button></div><div class="riga" data-n="26"><span class="n">26</span><div>
+      <span class="dove">Tipo cliente</span><div class="ora">Fabbrica</div><div class="nuovo">Azienda</div><div class="perche">Vedi la scelta sopra.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 26">No</button></div><div class="riga" data-n="27"><span class="n">27</span><div>
+      <span class="dove">Durata e orario</span><div class="ora">Qualsiasi</div><div class="nuovo">Qualsiasi ora</div><div class="perche">Da solo non si capisce &quot;qualsiasi cosa&quot;.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 27">No</button></div><div class="riga" data-n="28"><span class="n">28</span><div>
+      <span class="dove">Si ripete</span><div class="ora">prossima: 10 dic 26</div><div class="nuovo">prossima il 10 dic</div><div class="perche">Senza i due punti e senza &quot;26&quot;: l'anno serve solo se è diverso.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 28">No</button></div><div class="riga" data-n="29"><span class="n">29</span><div>
+      <span class="dove">sezione</span><div class="ora">Etichetta colore · No</div><div class="nuovo">Colore del cliente · Nessuno</div><div class="perche">Dice a cosa serve il colore.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 29">No</button></div><div class="riga" data-n="30"><span class="n">30</span><div>
+      <span class="dove">sezione</span><div class="ora">Note personali</div><div class="nuovo">Note</div><div class="perche">Le note sono tutte tue: &quot;personali&quot; non aggiunge niente.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 30">No</button></div></section><section class="sezione"><h2>Scheda cliente</h2><div class="riga" data-n="31"><span class="n">31</span><div>
+      <span class="dove">sotto il nome</span><div class="ora">↻ Si ripete: ogni settimana</div><div class="nuovo">Ogni settimana (con l'icona)</div><div class="perche">L'icona dice già &quot;si ripete&quot;.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 31">No</button></div><div class="riga" data-n="32"><span class="n">32</span><div>
+      <span class="dove">riquadri</span><div class="ora">Ricavi</div><div class="nuovo">Lavori</div><div class="perche">Come in Conti: &quot;Lavori 575 € − spese…&quot;.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 32">No</button></div><div class="riga" data-n="33"><span class="n">33</span><div>
+      <span class="dove">sotto i riquadri</span><div class="ora">Costi segnati su 0 lavori su 32: tocca un lavoro per aggiungerli.</div><div class="nuovo">Nessun costo segnato. Tocca un lavoro per aggiungere i costi.</div><div class="perche">Quando sono zero si dice &quot;nessuno&quot;. Se ce ne sono: «Costi segnati su 5 lavori di 32.»</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 33">No</button></div></section><section class="sezione"><h2>Dettaglio lavoro</h2><div class="riga" data-n="34"><span class="n">34</span><div>
+      <span class="dove">in alto</span><div class="ora">Scheda cliente ›</div><div class="nuovo">Scheda cliente (con la freccia a icona)</div><div class="perche">Regola 3.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 34">No</button></div><div class="riga" data-n="35"><span class="n">35</span><div>
+      <span class="dove">tasto</span><div class="ora">Riprogramma</div><div class="nuovo">Sposta</div><div class="perche">Vedi la scelta sopra.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 35">No</button></div><div class="riga" data-n="36"><span class="n">36</span><div>
+      <span class="dove">Prezzo e orario</span><div class="ora">Ore vere · quanto ci hai messo</div><div class="nuovo">Ore fatte</div><div class="perche">&quot;Vere&quot; fa pensare che le altre siano finte.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 36">No</button></div><div class="riga" data-n="37"><span class="n">37</span><div>
+      <span class="dove">Costi</span><div class="ora">Costi del lavoro · Aggiungi con un tocco:</div><div class="nuovo">Costi del lavoro · Aggiungi un costo</div><div class="perche">Regola 7, niente due punti in fondo.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 37">No</button></div><div class="riga" data-n="38"><span class="n">38</span><div>
+      <span class="dove">Costi</span><div class="ora">+ Personale</div><div class="nuovo">Personale</div><div class="perche">Regola 2.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 38">No</button></div><div class="riga" data-n="39"><span class="n">39</span><div>
+      <span class="dove">riga</span><div class="ora">Note ·</div><div class="nuovo">Note · (le prime parole della nota, in grigio)</div><div class="perche">Il puntino da solo voleva dire &quot;c'è una nota&quot;, ma non si capiva.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 39">No</button></div></section><section class="sezione"><h2>Modifica cliente e fogli piccoli</h2><div class="riga" data-n="40"><span class="n">40</span><div>
+      <span class="dove">Modifica cliente</span><div class="ora">Ripete «Pulizia foglie autunnali», per i prossimi 12 mesi.</div><div class="nuovo">Ripete «Pulizia foglie autunnali» per i prossimi 12 mesi.</div><div class="perche">Virgola di troppo.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 40">No</button></div><div class="riga" data-n="41"><span class="n">41</span><div>
+      <span class="dove">Modifica cliente</span><div class="ora">✓ (tasto)</div><div class="nuovo">Fatto (icona con nome)</div><div class="perche">Regola 3.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 41">No</button></div><div class="riga" data-n="42"><span class="n">42</span><div>
+      <span class="dove">Nuova spesa</span><div class="ora">Testo</div><div class="nuovo">Cosa hai comprato</div><div class="perche">Dice cosa scrivere.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 42">No</button></div><div class="riga" data-n="43"><span class="n">43</span><div>
+      <span class="dove">Nuova spesa</span><div class="ora">Tocca e scrivi (nel campo Importo)</div><div class="nuovo">0 €</div><div class="perche">Mostra com'è fatto un importo.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 43">No</button></div><div class="riga" data-n="44"><span class="n">44</span><div>
+      <span class="dove">foglio del giorno</span><div class="ora">Nota</div><div class="nuovo">Nuova nota</div><div class="perche">Come &quot;Nuovo lavoro&quot; accanto.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 44">No</button></div><div class="riga" data-n="45"><span class="n">45</span><div>
+      <span class="dove">Cosa vuoi aggiungere?</span><div class="ora">Pagamento (senza spiegazione)</div><div class="nuovo">Pagamento · Chi ti ha pagato e quanto</div><div class="perche">Le altre voci hanno tutte la spiegazione sotto.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 45">No</button></div><div class="riga" data-n="46"><span class="n">46</span><div>
+      <span class="dove">Nuova nota</span><div class="ora">Auto… (nel campo Titolo)</div><div class="nuovo">Titolo (facoltativo)</div><div class="perche">&quot;Auto…&quot; non si capisce.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 46">No</button></div><div class="riga" data-n="47"><span class="n">47</span><div>
+      <span class="dove">Note rapide</span><div class="ora">Nessuna nota.</div><div class="nuovo">Nessuna nota. Scrivi qui le cose da ricordare: materiale da comprare, telefonate da fare.</div><div class="perche">La pagina vuota dice a cosa serve.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 47">No</button></div><div class="riga" data-n="48"><span class="n">48</span><div>
+      <span class="dove">Rubrica</span><div class="ora">Cerca…</div><div class="nuovo">Cerca un nome</div><div class="perche">Come &quot;Cerca un cliente&quot;.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 48">No</button></div><div class="riga" data-n="49"><span class="n">49</span><div>
+      <span class="dove">Storico</span><div class="ora">Nessun elemento nello storico.</div><div class="nuovo">Ancora niente qui.</div><div class="perche">&quot;Elemento&quot; è una parola da computer.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 49">No</button></div><div class="riga" data-n="50"><span class="n">50</span><div>
+      <span class="dove">Avvisi</span><div class="ora">Chiama › · Sistema ›</div><div class="nuovo">Chiama · Sistema (con la freccia a icona)</div><div class="perche">Regola 3.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 50">No</button></div><div class="riga" data-n="51"><span class="n">51</span><div>
+      <span class="dove">Avvisi</span><div class="ora">… · non segnato Fatto</div><div class="nuovo">… · non segnato come fatto</div><div class="perche">Si legge come una frase.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 51">No</button></div></section><section class="sezione"><h2>Impostazioni</h2><div class="riga" data-n="52"><span class="n">52</span><div>
+      <span class="dove">Notifiche</span><div class="ora">4 attive su 5 · in arrivo</div><div class="nuovo">Presto disponibili · 4 scelte su 5</div><div class="perche">&quot;In arrivo&quot; sembrava &quot;ti sta arrivando una notifica&quot;.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 52">No</button></div><div class="riga" data-n="53"><span class="n">53</span><div>
+      <span class="dove">Notifiche, aperta</span><div class="ora">In arrivo: per ora si scelgono soltanto</div><div class="nuovo">Le notifiche arriveranno con un prossimo aggiornamento. Intanto puoi scegliere quali vuoi.</div><div class="perche">Frase intera.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 53">No</button></div><div class="riga" data-n="54"><span class="n">54</span><div>
+      <span class="dove">Per iniziare</span><div class="ora">Debiti di prima e clienti dalla rubrica</div><div class="nuovo">Chi ti deve già soldi e i clienti dalla rubrica</div><div class="perche">&quot;Debiti&quot; è dal punto di vista sbagliato: sono crediti tuoi.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 54">No</button></div><div class="riga" data-n="55"><span class="n">55</span><div>
+      <span class="dove">Come si usa</span><div class="ora">Fatto, pagato, dettatura</div><div class="nuovo">Fatto, pagato, voce</div><div class="perche">Più semplice.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 55">No</button></div><div class="riga" data-n="56"><span class="n">56</span><div>
+      <span class="dove">Come si usa</span><div class="ora">Nuovo cliente: il tasto verde in basso. Nome, indirizzo, giorno e Salva.</div><div class="nuovo">Nuovo lavoro: tocca Parla e dillo come lo diresti a qualcuno, oppure tocca + sotto Parla.</div><div class="perche">Il tasto verde non c'è più: la guida era vecchia.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 56">No</button></div><div class="riga" data-n="57"><span class="n">57</span><div>
+      <span class="dove">Come si usa</span><div class="ora">A voce: tocca il microfono e di' le parole chiave prima dei dati: nome, indirizzo, lavoro…</div><div class="nuovo">A voce: «Domani da Rossi, taglio erba, 80 euro». Non servono parole chiave.</div><div class="perche">Anche questa era vecchia: l'assistente capisce le frasi normali.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 57">No</button></div><div class="riga" data-n="58"><span class="n">58</span><div>
+      <span class="dove">Informazioni</span><div class="ora">Versione di prova 0.4 · Prova grafica 0.4</div><div class="nuovo">Versione 0.4 (prova)</div><div class="perche">Lo stesso numero era scritto in due modi.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 58">No</button></div><div class="riga" data-n="59"><span class="n">59</span><div>
+      <span class="dove">Copia dei dati</span><div class="ora">Carica dati demo</div><div class="nuovo">Carica dati di prova</div><div class="perche">Regola 4.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 59">No</button></div><div class="riga" data-n="60"><span class="n">60</span><div>
+      <span class="dove">Vista del calendario</span><div class="ora">✓ Già selezionato</div><div class="nuovo">In uso</div><div class="perche">Regola 3.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 60">No</button></div><div class="riga" data-n="61"><span class="n">61</span><div>
+      <span class="dove">Meteo</span><div class="ora">Previsioni per Monza (zona di prova): si cambia in &quot;La tua zona&quot;.</div><div class="nuovo">Previsioni per Monza. La città si cambia in Profilo › La tua zona.</div><div class="perche">Regola 8, e dice dove andare.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 61">No</button></div><div class="riga" data-n="62"><span class="n">62</span><div>
+      <span class="dove">Privacy</span><div class="ora">Informativa completa e termini: in arrivo (servono per Google Play)</div><div class="nuovo">Informativa completa e termini: presto disponibili</div><div class="perche">Regola 8.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 62">No</button></div><div class="riga" data-n="63"><span class="n">63</span><div>
+      <span class="dove">Chiave</span><div class="ora">Chiave per l'assistente · Chiave assistente vocale</div><div class="nuovo">Chiave dell'assistente vocale</div><div class="perche">Stessa cosa, due nomi.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 63">No</button></div></section><section class="sezione"><h2>Profilo</h2><div class="riga" data-n="64"><span class="n">64</span><div>
+      <span class="dove">sezione</span><div class="ora">Per l'assistente · 0 di 2</div><div class="nuovo">Per l'assistente · 0 di 2 completati</div><div class="perche">Da solo &quot;0 di 2&quot; non dice cosa.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 64">No</button></div><div class="riga" data-n="65"><span class="n">65</span><div>
+      <span class="dove">Ritardo nei pagamenti</span><div class="ora">Arancione dopo 7 g · rosso dopo 21 g</div><div class="nuovo">Arancione dopo 7 giorni · rosso dopo 21</div><div class="perche">Regola 5.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 65">No</button></div><div class="riga" data-n="66"><span class="n">66</span><div>
+      <span class="dove">Costi rapidi</span><div class="ora">Personale 35 €/ora, 50, 80, 100…</div><div class="nuovo">Personale 35 €/ora, 50 €, 80 €, 100 €…</div><div class="perche">Ogni cifra col suo €.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 66">No</button></div><div class="riga" data-n="67"><span class="n">67</span><div>
+      <span class="dove">Durate dei lavori</span><div class="ora">· già scelta: 3 ore</div><div class="nuovo">· di solito 3 ore</div><div class="perche">Dice cosa vuol dire quella scelta.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 67">No</button></div></section><section class="sezione"><h2>I tuoi prezzi (Preventivi)</h2><div class="riga" data-n="68"><span class="n">68</span><div>
+      <span class="dove">tariffe</span><div class="ora">40 €/h · 14 €/h</div><div class="nuovo">40 €/ora · 14 €/ora</div><div class="perche">Regola 5, come nel resto dell'app.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 68">No</button></div><div class="riga" data-n="69"><span class="n">69</span><div>
+      <span class="dove">tariffa base</span><div class="ora">Importo minimo per un lavoro</div><div class="nuovo">Prezzo minimo per un lavoro</div><div class="perche">Parola più semplice.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 69">No</button></div><div class="riga" data-n="70"><span class="n">70</span><div>
+      <span class="dove">Taglio erba</span><div class="ora">Scenario semplice · Scenario difficile</div><div class="nuovo">Prato facile · Prato difficile</div><div class="perche">Regola 4.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 70">No</button></div><div class="riga" data-n="71"><span class="n">71</span><div>
+      <span class="dove">Potatura siepi</span><div class="ora">5.0 €/m · 12.0 €/m</div><div class="nuovo">5 €/m · 12 €/m</div><div class="perche">Regola 5.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 71">No</button></div><div class="riga" data-n="72"><span class="n">72</span><div>
+      <span class="dove">varie righe</span><div class="ora">(5m+, zolla pesante) · (500 m²+, 12 zone, scavi, premium) · (3T+) · 1T</div><div class="nuovo">(oltre 5 m, zolla pesante) · (oltre 500 m², 12 zone, con scavi) · (oltre 3 t) · 1 t</div><div class="perche">Regola 5, e &quot;premium&quot; è da pubblicità.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 72">No</button></div><div class="riga" data-n="73"><span class="n">73</span><div>
+      <span class="dove">titolo</span><div class="ora">Noleggio attrezzature (costo che addebiti al cliente)</div><div class="nuovo">Noleggio attrezzi (quanto lo fai pagare al cliente)</div><div class="perche">Più semplice.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 73">No</button></div><div class="riga" data-n="74"><span class="n">74</span><div>
+      <span class="dove">materiali</span><div class="ora">Quando usi materiali (terra, pali, legacci...)</div><div class="nuovo">Materiali (terra, pali, legacci…): come li fai pagare?</div><div class="perche">È una domanda: la scritta lo dice.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 74">No</button></div><div class="riga" data-n="75"><span class="n">75</span><div>
+      <span class="dove">materiali</span><div class="ora">Rincaro personalizzato (indica nelle note)</div><div class="nuovo">Un altro ricarico (scrivilo nelle note)</div><div class="perche">Sopra c'è &quot;ricarico&quot;: stessa parola.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 75">No</button></div><div class="riga" data-n="76"><span class="n">76</span><div>
+      <span class="dove">Personale</span><div class="ora">Lavori mai con collaboratori?</div><div class="nuovo">Lavori con altre persone?</div><div class="perche">La domanda in negativo confonde.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 76">No</button></div><div class="riga" data-n="77"><span class="n">77</span><div>
+      <span class="dove">titolo</span><div class="ora">Altro che l'AI deve sapere</div><div class="nuovo">Altro che l'assistente deve sapere</div><div class="perche">Regola 4.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 77">No</button></div><div class="riga" data-n="78"><span class="n">78</span><div>
+      <span class="dove">esempi</span><div class="ora">... (tre punti)</div><div class="nuovo">… (un solo segno)</div><div class="perche">Dettaglio tipografico, in tutto il foglio.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 78">No</button></div></section><section class="sezione"><h2>Primo avvio (Per iniziare)</h2><div class="riga" data-n="79"><span class="n">79</span><div>
+      <span class="dove">passo 1</span><div class="ora">Scrivi solo il nome e quanto. Il ritardo parte da &quot;da quanto&quot;.</div><div class="nuovo">Scrivi il nome e quanto ti deve. &quot;Da quanto&quot; serve a capire chi è in ritardo.</div><div class="perche">La seconda frase non si capiva.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 79">No</button></div><div class="riga" data-n="80"><span class="n">80</span><div>
+      <span class="dove">passo 1</span><div class="ora">1-3 mesi</div><div class="nuovo">1–3 mesi</div><div class="perche">Lineetta giusta tra due numeri.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 80">No</button></div><div class="riga" data-n="81"><span class="n">81</span><div>
+      <span class="dove">passo 1</span><div class="ora">+ Un altro</div><div class="nuovo">Aggiungi un altro</div><div class="perche">Regola 2.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 81">No</button></div></section><section class="sezione"><h2>Messaggi che compaiono per un attimo</h2><p class="sotto">Quelli in basso, dopo un tocco (spesso con &quot;Annulla&quot;).</p><div class="riga" data-n="82"><span class="n">82</span><div>
+      <div class="ora">Errore — riprova</div><div class="nuovo">Non è andato a buon fine. Riprova tra poco.</div><div class="perche">Regola 6.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 82">No</button></div><div class="riga" data-n="83"><span class="n">83</span><div>
+      <div class="ora">Errore nella generazione — riprova</div><div class="nuovo">Il preventivo non si è preparato. Riprova tra poco.</div><div class="perche">Regola 6.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 83">No</button></div><div class="riga" data-n="84"><span class="n">84</span><div>
+      <div class="ora">Il microfono non è supportato su questo browser · Microfono non supportato</div><div class="nuovo">Qui il microfono non funziona: scrivi invece di parlare.</div><div class="perche">Due messaggi per la stessa cosa, e &quot;browser&quot; è da informatico.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 84">No</button></div><div class="riga" data-n="85"><span class="n">85</span><div>
+      <div class="ora">Impossibile caricare i dati demo</div><div class="nuovo">I dati di prova non si sono caricati</div><div class="perche">Regola 4.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 85">No</button></div><div class="riga" data-n="86"><span class="n">86</span><div>
+      <div class="ora">Nome mancante · Inserisci il nome… · Scrivi il nome del cliente</div><div class="nuovo">Scrivi il nome del cliente</div><div class="perche">Tre modi per dire la stessa cosa.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 86">No</button></div><div class="riga" data-n="87"><span class="n">87</span><div>
+      <div class="ora">Nome vuoto o già presente</div><div class="nuovo">Questo nome c'è già</div><div class="perche">Il caso &quot;vuoto&quot; ha già il suo messaggio.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 87">No</button></div><div class="riga" data-n="88"><span class="n">88</span><div>
+      <div class="ora">Nota completata ✓ · Preventivo salvato ✓ · Voci aggiornate ✓</div><div class="nuovo">Nota fatta · Preventivo salvato · Voci aggiornate</div><div class="perche">Regola 3; e per le note &quot;fatta&quot; come per i lavori.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 88">No</button></div><div class="riga" data-n="89"><span class="n">89</span><div>
+      <div class="ora">Puoi stellare al massimo 3 costi (anche lavori, tipi)</div><div class="nuovo">Al massimo 3 preferiti: togline uno prima</div><div class="perche">&quot;Stellare&quot; non è italiano.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 89">No</button></div><div class="riga" data-n="90"><span class="n">90</span><div>
+      <div class="ora">Lavoro annullato · lavoro scartato · rimosso</div><div class="nuovo">Lavoro eliminato · eliminato</div><div class="perche">Una cosa, una parola (regola 1).</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 90">No</button></div><div class="riga" data-n="91"><span class="n">91</span><div>
+      <div class="ora">Spesa aggiunta · Spesa salvata</div><div class="nuovo">Spesa salvata</div><div class="perche">Una cosa, una parola.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 91">No</button></div><div class="riga" data-n="92"><span class="n">92</span><div>
+      <div class="ora">Pagamento registrato · Rossi: 80 € registrati</div><div class="nuovo">Pagamento salvato · Rossi: 80 € pagati</div><div class="perche">Come le altre conferme.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 92">No</button></div><div class="riga" data-n="93"><span class="n">93</span><div>
+      <div class="ora">Salvato come nota (motivo), controlla</div><div class="nuovo">Non ho capito bene: l'ho salvato come nota. Controllalo.</div><div class="perche">Spiega cosa è successo e cosa fare.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 93">No</button></div><div class="riga" data-n="94"><span class="n">94</span><div>
+      <div class="ora">Prezzo non valido (es. 80 oppure 80,50)</div><div class="nuovo">Scrivi il prezzo così: 80 oppure 80,50</div><div class="perche">Regola 6.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 94">No</button></div><div class="riga" data-n="95"><span class="n">95</span><div>
+      <div class="ora">Nome del cliente non valido: il nome non è stato cambiato</div><div class="nuovo">Questo nome non va bene: è rimasto quello di prima</div><div class="perche">Più semplice.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 95">No</button></div><div class="riga" data-n="96"><span class="n">96</span><div>
+      <div class="ora">Copia salvata nei download</div><div class="nuovo">Copia salvata nei Download: mandala a te stesso</div><div class="perche">Ricorda il passo dopo.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 96">No</button></div><div class="riga" data-n="97"><span class="n">97</span><div>
+      <div class="ora">Lo ritrovi in Impostazioni → Per iniziare</div><div class="nuovo">Lo ritrovi in Impostazioni › Per iniziare</div><div class="perche">Stesso segno di percorso ovunque.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 97">No</button></div><div class="riga" data-n="98"><span class="n">98</span><div>
+      <div class="ora">Un mese = 22 giorni di lavoro</div><div class="nuovo">Un mese conta 22 giorni di lavoro</div><div class="perche">Niente &quot;=&quot; nelle frasi.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 98">No</button></div><div class="riga" data-n="99"><span class="n">99</span><div>
+      <div class="ora">Ripristinati 266 lavori</div><div class="nuovo">Dati ripristinati: 266 lavori</div><div class="perche">Dice che sono tornati tutti i dati, non solo i lavori.</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero 99">No</button></div></section></div>
+</div>
+
+<div class="piede"><div class="dentro">
+  <div class="riepilogo" id="riepilogo">Dimmi in chat i numeri da lasciare come sono</div>
+  <button type="button" id="copia">Copia</button>
+</div></div>
+
+<script>
+// [ora, proposta, perché, dove]
+const SEZIONI = [
+  { titolo: 'Tre scelte di parole per tutta l\'app', sotto: 'Ogni scelta cambia la parola dappertutto. Tocca quella che preferisci.', scelte: [
+    { id: 'tipo', domanda: 'Il terzo tipo di cliente: oggi è "Fabbrica" nelle scelte ma "Azienda" nell\'etichetta e "Altri" nell\'elenco Clienti.', opzioni: ['Azienda', 'Fabbrica'], consiglio: 'Azienda', perche: '"Azienda" va bene anche per uffici, negozi, agriturismi.' },
+    { id: 'sposta', domanda: 'Cambiare il giorno di un lavoro: oggi è "Riprogramma" in un posto e "Sposta lavoro" in un altro.', opzioni: ['Sposta', 'Riprogramma'], consiglio: 'Sposta', perche: 'Più corto e si capisce subito.' },
+    { id: 'devono', domanda: 'I soldi che i clienti devono ancora: oggi è "Ti devono" in Clienti e "Da incassare" in Conti.', opzioni: ['Ti devono', 'Da incassare'], consiglio: 'Ti devono', perche: 'È come lo diresti a voce, e c\'è già in Clienti.' },
+  ] },
+  { titolo: 'Clienti', righe: [
+    ['Altri', 'Aziende', 'Il gruppo si chiama come il tipo di cliente (vedi la scelta sopra).', 'titolo del gruppo'],
+    ['Nuovo cliente manuale', 'Nuovo cliente', '"Manuale" non aggiunge niente.', 'nome dell\'icona'],
+  ] },
+  { titolo: 'Conti', righe: [
+    ['Ti devono 12.353 € (in alto, accanto al titolo)', 'tolto', 'La stessa cifra c\'è già nel riquadro subito sotto.', 'testata'],
+    ['Risultato', 'Quanto ti resta', 'Dice cosa trovi nel riquadro.', 'titolo'],
+    ['Lavori 575 € − costi dei lavori 0 € − spese 340 €', 'Lavori 575 € − spese 340 €', 'Le voci a zero non si scrivono.', 'riquadro Quanto ti resta'],
+    ['Da mettere da parte per le tasse (26%)', 'Da tenere da parte per le tasse (26%)  ⓘ', 'Col tondino "i": «È una stima. La percentuale giusta te la dice il commercialista.»', 'riquadro Quanto ti resta'],
+    ['− 61,10 €', '−61,10 €', 'Il segno attaccato alla cifra.', 'riquadro Quanto ti resta'],
+    ['Ore di lavoro: 8.05 h', 'Ore di lavoro: 8 h 3 min', 'Come nel resto dell\'app. "8.05" sembrano 8 ore e 5 minuti, invece sono 8 ore e 3.', 'riquadri'],
+    ['Tempo medio di pagamento', 'In media ti pagano dopo', 'Si legge come una frase: "In media ti pagano dopo 42 giorni".', 'riquadri'],
+    ['nessun lavoro del periodo ancora pagato', 'Nessun pagamento in questo periodo', 'Più corto.', 'riquadri'],
+    ['+ Aggiungi', 'Aggiungi', 'Regola 2.', 'Costi fissi'],
+    ['Nessun costo fisso. Aggiungi assicurazioni, telefono, abbonamenti…', 'Nessun costo fisso. Per esempio: assicurazione, telefono, abbonamenti.', 'Non ripete "Aggiungi", che è già sul tasto accanto.', 'Costi fissi'],
+    ['Spese una tantum', 'Spese del periodo', '"Una tantum" è una parola da commercialista.', 'titolo'],
+    ['Materiali · 80 € all\'anno', 'Materiali · 80 € quest\'anno', '"All\'anno" sembra una spesa che si ripete ogni anno.', 'Spese'],
+    ['+ Aggiungi una spesa', 'Aggiungi spesa', 'Regola 2.', 'Spese'],
+    ['Lavori più frequenti (ultimi 12 mesi)', 'I lavori che fai più spesso · ultimi 12 mesi', 'Senza parentesi: si legge meglio.', 'Come lavoro'],
+    ['Lavori più redditizi (almeno 3 volte, guadagno medio)', 'I lavori che rendono di più · guadagno medio', '"Redditizi" è da ufficio. La regola "almeno 3 volte" va nel tondino "i".', 'Come lavoro'],
+    ['Stagionalità (tutti i lavori completati)', 'Quanto lavori nei mesi dell\'anno', 'Regola 4.', 'Come lavoro'],
+    ['Fabbriche (nella legenda del grafico)', 'Aziende', 'Vedi la scelta sopra.', 'grafico'],
+  ] },
+  { titolo: 'Preventivi', righe: [
+    ['Tariffe', 'I tuoi prezzi', 'Il foglio che si apre si chiama già "I tuoi prezzi".', 'tasto in alto'],
+    ['Crea preventivo', 'Nuovo preventivo', 'Come "Nuovo lavoro" e "Nuova spesa".', 'sopra Parla'],
+    ['Scrivi o parla nella barra qui sopra — l\'AI genera la stima con le voci.', 'Tocca Parla e di\' cosa c\'è da fare e per chi. Il preventivo si prepara da solo, voce per voce.', 'Regola 4. Dice cosa fare, non come funziona.', 'quando è vuoto'],
+  ] },
+  { titolo: 'Nuovo lavoro', righe: [
+    ['Cosa c\'è da fare · tocca o scrivi', 'Cosa c\'è da fare', 'Le scelte sotto si spiegano da sole.', 'campo'],
+    ['Verdi (esempio nel campo Indirizzo, dopo "Via")', 'Es. Via Roma 12', 'L\'esempio da solo, "Verdi", non si capisce.', 'campo'],
+    ['Impostazioni avanzate', 'Altre opzioni', '"Impostazioni" è già il nome della pagina con l\'ingranaggio.', 'sezione'],
+    ['Fabbrica', 'Azienda', 'Vedi la scelta sopra.', 'Tipo cliente'],
+    ['Qualsiasi', 'Qualsiasi ora', 'Da solo non si capisce "qualsiasi cosa".', 'Durata e orario'],
+    ['prossima: 10 dic 26', 'prossima il 10 dic', 'Senza i due punti e senza "26": l\'anno serve solo se è diverso.', 'Si ripete'],
+    ['Etichetta colore · No', 'Colore del cliente · Nessuno', 'Dice a cosa serve il colore.', 'sezione'],
+    ['Note personali', 'Note', 'Le note sono tutte tue: "personali" non aggiunge niente.', 'sezione'],
+  ] },
+  { titolo: 'Scheda cliente', righe: [
+    ['↻ Si ripete: ogni settimana', 'Ogni settimana (con l\'icona)', 'L\'icona dice già "si ripete".', 'sotto il nome'],
+    ['Ricavi', 'Lavori', 'Come in Conti: "Lavori 575 € − spese…".', 'riquadri'],
+    ['Costi segnati su 0 lavori su 32: tocca un lavoro per aggiungerli.', 'Nessun costo segnato. Tocca un lavoro per aggiungere i costi.', 'Quando sono zero si dice "nessuno". Se ce ne sono: «Costi segnati su 5 lavori di 32.»', 'sotto i riquadri'],
+  ] },
+  { titolo: 'Dettaglio lavoro', righe: [
+    ['Scheda cliente ›', 'Scheda cliente (con la freccia a icona)', 'Regola 3.', 'in alto'],
+    ['Riprogramma', 'Sposta', 'Vedi la scelta sopra.', 'tasto'],
+    ['Ore vere · quanto ci hai messo', 'Ore fatte', '"Vere" fa pensare che le altre siano finte.', 'Prezzo e orario'],
+    ['Costi del lavoro · Aggiungi con un tocco:', 'Costi del lavoro · Aggiungi un costo', 'Regola 7, niente due punti in fondo.', 'Costi'],
+    ['+ Personale', 'Personale', 'Regola 2.', 'Costi'],
+    ['Note ·', 'Note · (le prime parole della nota, in grigio)', 'Il puntino da solo voleva dire "c\'è una nota", ma non si capiva.', 'riga'],
+  ] },
+  { titolo: 'Modifica cliente e fogli piccoli', righe: [
+    ['Ripete «Pulizia foglie autunnali», per i prossimi 12 mesi.', 'Ripete «Pulizia foglie autunnali» per i prossimi 12 mesi.', 'Virgola di troppo.', 'Modifica cliente'],
+    ['✓ (tasto)', 'Fatto (icona con nome)', 'Regola 3.', 'Modifica cliente'],
+    ['Testo', 'Cosa hai comprato', 'Dice cosa scrivere.', 'Nuova spesa'],
+    ['Tocca e scrivi (nel campo Importo)', '0 €', 'Mostra com\'è fatto un importo.', 'Nuova spesa'],
+    ['Nota', 'Nuova nota', 'Come "Nuovo lavoro" accanto.', 'foglio del giorno'],
+    ['Pagamento (senza spiegazione)', 'Pagamento · Chi ti ha pagato e quanto', 'Le altre voci hanno tutte la spiegazione sotto.', 'Cosa vuoi aggiungere?'],
+    ['Auto… (nel campo Titolo)', 'Titolo (facoltativo)', '"Auto…" non si capisce.', 'Nuova nota'],
+    ['Nessuna nota.', 'Nessuna nota. Scrivi qui le cose da ricordare: materiale da comprare, telefonate da fare.', 'La pagina vuota dice a cosa serve.', 'Note rapide'],
+    ['Cerca…', 'Cerca un nome', 'Come "Cerca un cliente".', 'Rubrica'],
+    ['Nessun elemento nello storico.', 'Ancora niente qui.', '"Elemento" è una parola da computer.', 'Storico'],
+    ['Chiama › · Sistema ›', 'Chiama · Sistema (con la freccia a icona)', 'Regola 3.', 'Avvisi'],
+    ['… · non segnato Fatto', '… · non segnato come fatto', 'Si legge come una frase.', 'Avvisi'],
+  ] },
+  { titolo: 'Impostazioni', righe: [
+    ['4 attive su 5 · in arrivo', 'Presto disponibili · 4 scelte su 5', '"In arrivo" sembrava "ti sta arrivando una notifica".', 'Notifiche'],
+    ['In arrivo: per ora si scelgono soltanto', 'Le notifiche arriveranno con un prossimo aggiornamento. Intanto puoi scegliere quali vuoi.', 'Frase intera.', 'Notifiche, aperta'],
+    ['Debiti di prima e clienti dalla rubrica', 'Chi ti deve già soldi e i clienti dalla rubrica', '"Debiti" è dal punto di vista sbagliato: sono crediti tuoi.', 'Per iniziare'],
+    ['Fatto, pagato, dettatura', 'Fatto, pagato, voce', 'Più semplice.', 'Come si usa'],
+    ['Nuovo cliente: il tasto verde in basso. Nome, indirizzo, giorno e Salva.', 'Nuovo lavoro: tocca Parla e dillo come lo diresti a qualcuno, oppure tocca + sotto Parla.', 'Il tasto verde non c\'è più: la guida era vecchia.', 'Come si usa'],
+    ['A voce: tocca il microfono e di\' le parole chiave prima dei dati: nome, indirizzo, lavoro…', 'A voce: «Domani da Rossi, taglio erba, 80 euro». Non servono parole chiave.', 'Anche questa era vecchia: l\'assistente capisce le frasi normali.', 'Come si usa'],
+    ['Versione di prova 0.4 · Prova grafica 0.4', 'Versione 0.4 (prova)', 'Lo stesso numero era scritto in due modi.', 'Informazioni'],
+    ['Carica dati demo', 'Carica dati di prova', 'Regola 4.', 'Copia dei dati'],
+    ['✓ Già selezionato', 'In uso', 'Regola 3.', 'Vista del calendario'],
+    ['Previsioni per Monza (zona di prova): si cambia in "La tua zona".', 'Previsioni per Monza. La città si cambia in Profilo › La tua zona.', 'Regola 8, e dice dove andare.', 'Meteo'],
+    ['Informativa completa e termini: in arrivo (servono per Google Play)', 'Informativa completa e termini: presto disponibili', 'Regola 8.', 'Privacy'],
+    ['Chiave per l\'assistente · Chiave assistente vocale', 'Chiave dell\'assistente vocale', 'Stessa cosa, due nomi.', 'Chiave'],
+  ] },
+  { titolo: 'Profilo', righe: [
+    ['Per l\'assistente · 0 di 2', 'Per l\'assistente · 0 di 2 completati', 'Da solo "0 di 2" non dice cosa.', 'sezione'],
+    ['Arancione dopo 7 g · rosso dopo 21 g', 'Arancione dopo 7 giorni · rosso dopo 21', 'Regola 5.', 'Ritardo nei pagamenti'],
+    ['Personale 35 €/ora, 50, 80, 100…', 'Personale 35 €/ora, 50 €, 80 €, 100 €…', 'Ogni cifra col suo €.', 'Costi rapidi'],
+    ['· già scelta: 3 ore', '· di solito 3 ore', 'Dice cosa vuol dire quella scelta.', 'Durate dei lavori'],
+  ] },
+  { titolo: 'I tuoi prezzi (Preventivi)', righe: [
+    ['40 €/h · 14 €/h', '40 €/ora · 14 €/ora', 'Regola 5, come nel resto dell\'app.', 'tariffe'],
+    ['Importo minimo per un lavoro', 'Prezzo minimo per un lavoro', 'Parola più semplice.', 'tariffa base'],
+    ['Scenario semplice · Scenario difficile', 'Prato facile · Prato difficile', 'Regola 4.', 'Taglio erba'],
+    ['5.0 €/m · 12.0 €/m', '5 €/m · 12 €/m', 'Regola 5.', 'Potatura siepi'],
+    ['(5m+, zolla pesante) · (500 m²+, 12 zone, scavi, premium) · (3T+) · 1T', '(oltre 5 m, zolla pesante) · (oltre 500 m², 12 zone, con scavi) · (oltre 3 t) · 1 t', 'Regola 5, e "premium" è da pubblicità.', 'varie righe'],
+    ['Noleggio attrezzature (costo che addebiti al cliente)', 'Noleggio attrezzi (quanto lo fai pagare al cliente)', 'Più semplice.', 'titolo'],
+    ['Quando usi materiali (terra, pali, legacci...)', 'Materiali (terra, pali, legacci…): come li fai pagare?', 'È una domanda: la scritta lo dice.', 'materiali'],
+    ['Rincaro personalizzato (indica nelle note)', 'Un altro ricarico (scrivilo nelle note)', 'Sopra c\'è "ricarico": stessa parola.', 'materiali'],
+    ['Lavori mai con collaboratori?', 'Lavori con altre persone?', 'La domanda in negativo confonde.', 'Personale'],
+    ['Altro che l\'AI deve sapere', 'Altro che l\'assistente deve sapere', 'Regola 4.', 'titolo'],
+    ['... (tre punti)', '… (un solo segno)', 'Dettaglio tipografico, in tutto il foglio.', 'esempi'],
+  ] },
+  { titolo: 'Primo avvio (Per iniziare)', righe: [
+    ['Scrivi solo il nome e quanto. Il ritardo parte da "da quanto".', 'Scrivi il nome e quanto ti deve. "Da quanto" serve a capire chi è in ritardo.', 'La seconda frase non si capiva.', 'passo 1'],
+    ['1-3 mesi', '1–3 mesi', 'Lineetta giusta tra due numeri.', 'passo 1'],
+    ['+ Un altro', 'Aggiungi un altro', 'Regola 2.', 'passo 1'],
+  ] },
+  { titolo: 'Messaggi che compaiono per un attimo', sotto: 'Quelli in basso, dopo un tocco (spesso con "Annulla").', righe: [
+    ['Errore — riprova', 'Non è andato a buon fine. Riprova tra poco.', 'Regola 6.', ''],
+    ['Errore nella generazione — riprova', 'Il preventivo non si è preparato. Riprova tra poco.', 'Regola 6.', ''],
+    ['Il microfono non è supportato su questo browser · Microfono non supportato', 'Qui il microfono non funziona: scrivi invece di parlare.', 'Due messaggi per la stessa cosa, e "browser" è da informatico.', ''],
+    ['Impossibile caricare i dati demo', 'I dati di prova non si sono caricati', 'Regola 4.', ''],
+    ['Nome mancante · Inserisci il nome… · Scrivi il nome del cliente', 'Scrivi il nome del cliente', 'Tre modi per dire la stessa cosa.', ''],
+    ['Nome vuoto o già presente', 'Questo nome c\'è già', 'Il caso "vuoto" ha già il suo messaggio.', ''],
+    ['Nota completata ✓ · Preventivo salvato ✓ · Voci aggiornate ✓', 'Nota fatta · Preventivo salvato · Voci aggiornate', 'Regola 3; e per le note "fatta" come per i lavori.', ''],
+    ['Puoi stellare al massimo 3 costi (anche lavori, tipi)', 'Al massimo 3 preferiti: togline uno prima', '"Stellare" non è italiano.', ''],
+    ['Lavoro annullato · lavoro scartato · rimosso', 'Lavoro eliminato · eliminato', 'Una cosa, una parola (regola 1).', ''],
+    ['Spesa aggiunta · Spesa salvata', 'Spesa salvata', 'Una cosa, una parola.', ''],
+    ['Pagamento registrato · Rossi: 80 € registrati', 'Pagamento salvato · Rossi: 80 € pagati', 'Come le altre conferme.', ''],
+    ['Salvato come nota (motivo), controlla', 'Non ho capito bene: l\'ho salvato come nota. Controllalo.', 'Spiega cosa è successo e cosa fare.', ''],
+    ['Prezzo non valido (es. 80 oppure 80,50)', 'Scrivi il prezzo così: 80 oppure 80,50', 'Regola 6.', ''],
+    ['Nome del cliente non valido: il nome non è stato cambiato', 'Questo nome non va bene: è rimasto quello di prima', 'Più semplice.', ''],
+    ['Copia salvata nei download', 'Copia salvata nei Download: mandala a te stesso', 'Ricorda il passo dopo.', ''],
+    ['Lo ritrovi in Impostazioni → Per iniziare', 'Lo ritrovi in Impostazioni › Per iniziare', 'Stesso segno di percorso ovunque.', ''],
+    ['Un mese = 22 giorni di lavoro', 'Un mese conta 22 giorni di lavoro', 'Niente "=" nelle frasi.', ''],
+    ['Ripristinati 266 lavori', 'Dati ripristinati: 266 lavori', 'Dice che sono tornati tutti i dati, non solo i lavori.', ''],
+  ] },
+];
+
+let scartati = new Set(), scelte = {};
+try { scartati = new Set(JSON.parse(localStorage.getItem('testi-no') || '[]')); scelte = JSON.parse(localStorage.getItem('testi-scelte') || '{}'); } catch (e) {}
+const salva = () => { try { localStorage.setItem('testi-no', JSON.stringify([...scartati])); localStorage.setItem('testi-scelte', JSON.stringify(scelte)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let n = 0, html = '';
+for (const s of SEZIONI) {
+  html += `<section class="sezione"><h2>${esc(s.titolo)}</h2>${s.sotto ? `<p class="sotto">${esc(s.sotto)}</p>` : ''}`;
+  for (const c of s.scelte || []) {
+    const v = scelte[c.id] || c.consiglio;
+    html += `<div class="riga" style="grid-template-columns:minmax(0,1fr)"><div><div class="ora" style="text-decoration:none">${esc(c.domanda)}</div>
+      <div class="scelta" data-id="${c.id}">${c.opzioni.map(o => `<button type="button" class="${o === v ? 'on' : ''}" data-v="${esc(o)}">${esc(o)}${o === c.consiglio ? ' (consigliata)' : ''}</button>`).join('')}</div>
+      <div class="perche">${esc(c.perche)}</div></div></div>`;
+  }
+  for (const [ora, nuovo, perche, dove] of s.righe || []) {
+    n++;
+    html += `<div class="riga${scartati.has(n) ? ' scartata' : ''}" data-n="${n}"><span class="n">${n}</span><div>
+      ${dove ? `<span class="dove">${esc(dove)}</span>` : ''}<div class="ora">${esc(ora)}</div><div class="nuovo">${esc(nuovo)}</div><div class="perche">${esc(perche)}</div></div>
+      <button type="button" class="no" aria-label="Lascia com'è il numero ${n}">No</button></div>`;
+  }
+  html += '</section>';
+}
+document.getElementById('elenco').innerHTML = html;
+const totale = n;
+
+function riepilogo() {
+  const no = [...scartati].sort((a, b) => a - b);
+  const sc = SEZIONI[0].scelte.map(c => scelte[c.id] || c.consiglio).join(', ');
+  document.getElementById('riepilogo').innerHTML = `Parole: <b>${esc(sc)}</b><br>${no.length ? `Da lasciare come sono: <b>${no.join(', ')}</b>` : `Tutte le ${totale} proposte vanno bene`}`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.no');
+  if (b) { const r = b.closest('.riga'); const k = +r.dataset.n; scartati.has(k) ? scartati.delete(k) : scartati.add(k); r.classList.toggle('scartata', scartati.has(k)); salva(); riepilogo(); return; }
+  const o = e.target.closest('.scelta button');
+  if (o) { const box = o.parentElement; scelte[box.dataset.id] = o.dataset.v; box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === o)); salva(); riepilogo(); }
+});
+document.getElementById('copia').onclick = async () => {
+  const t = document.getElementById('riepilogo').innerText.replace(/\n/g, ' · ');
+  try { await navigator.clipboard.writeText(t); document.getElementById('copia').textContent = 'Copiato'; } catch (e) { prompt('Copia questo:', t); }
+  setTimeout(() => { document.getElementById('copia').textContent = 'Copia'; }, 1500);
+};
+riepilogo();
+</script>
+</body>
+</html>

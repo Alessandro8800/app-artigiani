@@ -31,7 +31,19 @@ REGOLE PER IL CONTESTO
 
 // Schema: {"operations":[{tipo, nome, lavoro, data, importo, testo, missing_fields}]}
 // Una frase può contenere più operazioni → una card per ognuna (Step 2 in HANDOFF.md).
+// Mentre l'assistente ci pensa, sotto Parla compare la sagoma grigia del lavoro che sta preparando (3/12, versione B).
+// Il contatore serve se si parla due volte di fila: la sagoma sparisce solo quando hanno finito tutte e due.
+let _sagomaN = 0;
+function sagomaAI(d) { _sagomaN = Math.max(0, _sagomaN + d); const e = document.getElementById('ai-sagoma'); if (e) e.hidden = !_sagomaN; }
 async function categorizzaVoceAI(testo) {
+  sagomaAI(1);
+  try {
+    const ris = await _categorizzaVoceAI(testo);
+    if (ris && !ris._fallback && !ris._chiaveErrata) contaVoceCapita();   // per far sparire gli esempi "Prova a dire"
+    return ris;
+  } finally { sagomaAI(-1); }
+}
+async function _categorizzaVoceAI(testo) {
   const chi = datiAttivita.descrizione ? `artigiano italiano. Lavoro: ${datiAttivita.descrizione}` : 'artigiano italiano';
   const system = `Sei l'assistente vocale di un ${chi}.
 Trasformi il suo messaggio in dati. Rispondi SOLO con JSON valido, niente altro.
@@ -213,9 +225,9 @@ const CATEGORIE_VOCALI = {
 const CAT_INFO = {
   lavoro:         { nome: 'Nuovo lavoro',   emoji: '🌿' },
   pagamento:      { nome: 'Pagamento',      emoji: '💶' },
-  sposta:         { nome: 'Sposta lavoro',  emoji: '📅' },
+  sposta:         { nome: 'Sposta',          emoji: '📅' },
   cliente:        { nome: 'Nuovo cliente',  emoji: '👤' },
-  riprogramma:    { nome: 'Riprogramma',    emoji: '📅' },
+  riprogramma:    { nome: 'Sposta',         emoji: '📅' },
   nota:           { nome: 'Nota',           emoji: '📝' },
   paga:           { nome: 'Pagamento',      emoji: '💶' },
   costo:          { nome: 'Spesa',          emoji: '🧾' },
@@ -512,7 +524,7 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
   // Se l'inbox è aperta (mic dentro l'inbox), ridisegna la lista per mostrare le nuove card
   if (inbox && !$('ai-inbox').hidden && _inboxCatCorrente) apriInbox(_inboxCatCorrente);
 
-  if (risultato._fallback) { avvisa(`Salvato come nota${risultato._motivo ? ' (' + risultato._motivo + ')' : ''}, controlla`); return; }
+  if (risultato._fallback) { avvisa("Non ho capito bene: l'ho salvato come nota. Controllalo."); return; }
   if (soloTempo) return;                             // il cronometro ha già dato il suo avviso (con Annulla)
   const pezzi = tempi.filter(Boolean);
   if (inbox) pezzi.push(inbox === 1 ? '1 voce da confermare' : `${inbox} voci da confermare`);
@@ -569,7 +581,7 @@ function aggiungiVoceInbox(testo, risultato) {
       };
       INBOX_ESEMPI.costo.voci.unshift(item);
       aggiornaBadge();
-      avvisa('Spesa aggiunta');
+      avvisa('Spesa salvata');
       return;
     }
 
@@ -591,7 +603,7 @@ function aggiungiVoceInbox(testo, risultato) {
       };
       INBOX_ESEMPI.paga.voci.unshift(item);
       aggiornaBadge();
-      avvisa('Pagamento registrato');
+      avvisa('Pagamento salvato');
       return;
     }
 
@@ -783,7 +795,15 @@ function avviaMicrofono(sorgente) {
   sr.start();
 }
 
-$('ai-mic').onclick = () => avviaMicrofono('globale');
+// Parla al centro della barra (3/12): in Preventivi fa il preventivo, altrove va all'assistente come prima
+$('ai-mic').onclick = () => { if (!$('vista-preventivi').hidden) avviaMicPrevBar(); else avviaMicrofono('globale'); };
+// "Scrivi invece di parlare" dentro il riquadro di ascolto: si chiude il microfono e si apre la casella per scrivere
+// (sotto il calendario; se eri in un'altra schermata, si torna al calendario)
+$('mic-box-scrivi').onclick = () => {
+  chiudiMicBox();
+  if ($('vista-calendario').hidden) document.querySelector('.barra button[data-vista="calendario"]')?.click();
+  cambiaModoAI('home', true);
+};
 
 function toggleAiScrivi() {
   const mic = $('ai-mic'), inp = $('ai-testo-input'), invia = $('ai-testo-invia');

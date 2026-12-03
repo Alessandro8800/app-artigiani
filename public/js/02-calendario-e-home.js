@@ -11,7 +11,7 @@ function calcolaAvvisi() {
     avvisi.push({ gruppo: 'Cronometro', alto: true, titolo: `${cronometro.nome}: cronometro ancora acceso`, sotto: 'Scegli a che ora hai finito', azione: 'Sistema', fai: () => { chiudiAvvisi(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
   // 2. Lavori rimasti in sospeso (giorni passati, non segnati Fatto)
   for (const l of rimastiIndietro())
-    avvisi.push({ gruppo: 'Lavori in sospeso', titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · non segnato Fatto`, azione: 'Sistema', fai: () => { chiudiAvvisi(); apriIndietro(); } });
+    avvisi.push({ gruppo: 'Lavori in sospeso', titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · non segnato come fatto`, azione: 'Sistema', fai: () => { chiudiAvvisi(); apriIndietro(); } });
   // 3. Lavori fatti senza prezzo (non risulterebbero mai da pagare)
   for (const l of lavori.filter(x => x.fatto && !x.memo && !(x.prezzo > 0)))
     avvisi.push({ gruppo: 'Senza prezzo', titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · fatto ma senza prezzo`, azione: 'Metti prezzo', fai: () => { chiudiAvvisi(); apriLavoro(l.id); } });
@@ -43,22 +43,59 @@ function calcolaAvvisi() {
           chiudiAvvisi();
           avvisa(`${r.nome}: segnata come pagata`);
         }},
-        { etichetta: 'Riprogramma', fai: () => { chiudiAvvisi(); apriRiprogrammaRicorrente(r.id); } }
+        { etichetta: 'Sposta', fai: () => { chiudiAvvisi(); apriRiprogrammaRicorrente(r.id); } }
       ]
     });
   }
   return avvisi;
 }
+// La riga degli avvisi sotto Parla dice COSA c'è da fare, non solo quante cose (3/12, versione B).
+// Al massimo due voci, le più urgenti; il resto diventa "altri N". Sparisce quando è tutto a posto.
+const FRASE_AVVISI = {
+  'Cronometro': n => 'cronometro ancora acceso',
+  'Non ti hanno pagato': n => n === 1 ? '1 cliente in ritardo' : `${n} clienti in ritardo`,
+  'Costi fissi': n => n === 1 ? '1 costo fisso da pagare' : `${n} costi fissi da pagare`,
+  'Lavori in sospeso': n => `${n} da segnare`,
+  'Senza prezzo': n => `${n} senza prezzo`,
+};
+function fraseAvvisi(avvisi) {
+  const conta = {};
+  for (const a of avvisi) conta[a.gruppo] = (conta[a.gruppo] || 0) + 1;
+  const gruppi = Object.keys(FRASE_AVVISI).filter(g => conta[g]);
+  const parti = gruppi.slice(0, 2).map(g => FRASE_AVVISI[g](conta[g]));
+  const resto = gruppi.slice(2).reduce((s, g) => s + conta[g], 0);
+  if (resto) parti.push(`altri ${resto}`);
+  const testo = parti.join(' · ');
+  return testo.charAt(0).toUpperCase() + testo.slice(1);
+}
+// Schermate vuote (3/12, versione B di prove/vuoti-avvisi.html): al posto della spiegazione, una frase d'esempio
+// da dire. Toccandola parte il microfono (idMic = il tasto Parla di quella schermata).
+const MIC_LINEA = '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4"/></svg>';
+// L'esempio serve a insegnare che si può parlare: dopo 5 volte che l'assistente ha capito quello che hai detto, sparisce
+// e resta solo il titolo ("Giornata libera"). Si conta sul telefono (localStorage), come le aperture per i nomi delle icone.
+const VOCI_PER_IMPARARE = 5;
+function vociCapite() { try { return Number(localStorage.getItem('vociCapite')) || 0; } catch (e) { return 0; } }
+function contaVoceCapita() { try { localStorage.setItem('vociCapite', String(vociCapite() + 1)); } catch (e) {} }
+function esempioDaDire(frase, idMic) {
+  if (vociCapite() >= VOCI_PER_IMPARARE) return '';
+  return `<button type="button" class="esempio-dire" onclick="document.getElementById('${idMic}')?.click()">${MIC_LINEA}<span>Prova a dire <q>${sicuro(frase)}</q></span></button>`;
+}
+// Giorno senza lavori: oggi e i giorni dopo hanno l'esempio; i giorni passati solo la riga
+function vuotoGiorno(s) {
+  if (s < tra(0)) return '<p class="pan-vuoto">Nessun lavoro in questo giorno.</p>';
+  const quando = s === tra(0) ? 'Oggi' : s === tra(1) ? 'Domani' : nomeGiorno(s);
+  return `<div class="vuoto-dire"><b>${s === tra(0) ? 'Giornata libera' : 'Nessun lavoro'}</b>${esempioDaDire(quando + ' da Rossi, siepe, 80 euro', 'ai-mic')}</div>`;
+}
 function aggiornaAvvisi() {
-  const b = $('av-btn'), n = $('av-badge');
-  if (!b || !n) return;
+  const b = $('av-btn'), t = $('av-testo');
+  if (!b || !t) return;
   let avvisi;
   try { avvisi = calcolaAvvisi(); } catch (e) { return; }   // all'avvio alcune impostazioni non sono ancora pronte
-  const urgenti = avvisi.some(a => a.alto);
-  n.textContent = avvisi.length; n.hidden = !avvisi.length;
-  b.classList.toggle('ci-sono', avvisi.length > 0);
-  b.classList.toggle('urgenti', urgenti);
-  b.setAttribute('aria-label', avvisi.length ? `Avvisi: ${avvisi.length}` : 'Avvisi: nessuno');
+  b.hidden = !avvisi.length;
+  if (!avvisi.length) return;
+  t.textContent = fraseAvvisi(avvisi);
+  b.classList.toggle('urgenti', avvisi.some(a => a.alto));
+  b.setAttribute('aria-label', `Avvisi: ${t.textContent}`);
 }
 function disegnaAvvisi() {
   const avvisi = calcolaAvvisi();
@@ -69,10 +106,10 @@ function disegnaAvvisi() {
   avvisi.forEach((a, i) => {
     if (a.gruppo !== gruppo) { gruppo = a.gruppo; html += `<p class="av-gruppo">${gruppo}</p>`; }
     if (a.azioni) {
-      const azHtml = a.azioni.map((az, j) => `<button type="button" class="av-az" data-i="${i}" data-j="${j}">${sicuro(az.etichetta)} ›</button>`).join('');
+      const azHtml = a.azioni.map((az, j) => `<button type="button" class="av-az" data-i="${i}" data-j="${j}">${sicuro(az.etichetta)}${iconaLinea('avanti')}</button>`).join('');
       html += `<div class="av-voce${a.alto ? ' alto' : ''}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><div class="av-az-grp">${azHtml}</div></div>`;
     } else {
-      html += `<button type="button" class="av-voce${a.alto ? ' alto' : ''}" data-i="${i}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><em>${a.azione} ›</em></button>`;
+      html += `<button type="button" class="av-voce${a.alto ? ' alto' : ''}" data-i="${i}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><em>${a.azione}${iconaLinea('avanti')}</em></button>`;
     }
   });
   $('av-lista').innerHTML = html || '<p class="av-vuoto">✓ Nessun avviso. Tutto in ordine.</p>';
@@ -172,7 +209,8 @@ function puntiGiorno(lista, nRossi) {
     const classe = l.fatto ? 'fatto' : l.memo ? 'nota' : 'lav';
     return `<i class="${classe}"${c ? ` style="background:${c}"` : ''}></i>`;
   })];
-  return tutti.length > 12 ? tutti.slice(0, 11).join('') + `<em class="piu-n">+${tutti.length - 11}</em>` : tutti.join('');
+  // Calendario versione A (3/12): al massimo 3 pallini, poi un + (prima arrivavano a 11 e la casella si riempiva)
+  return tutti.length > 3 ? tutti.slice(0, 3).join('') + '<em class="piu-n">+</em>' : tutti.join('');
 }
 // Disegna i giorni di un mese con i pallini dei lavori (usata dal calendario e dal foglio)
 function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
@@ -189,13 +227,14 @@ function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
   for (let n = 1; n <= quanti; n++) {
     const s = iso(new Date(a, m, n));
     const b = document.createElement('button');
-    b.className = 'g' + (s < tra(0) ? ' passato' : '') + (s === tra(0) ? ' oggi' : '') + ((Array.isArray(scelto) ? scelto.includes(s) : s === scelto) ? ' scelto' : '');
+    const riposo = !giorniLavoro[(new Date(a, m, n).getDay() + 6) % 7];   // giorno in cui non lavori (di solito la domenica): numero grigio
+    b.className = 'g' + (s < tra(0) ? ' passato' : '') + (s === tra(0) ? ' oggi' : '') + (riposo ? ' riposo' : '') + ((Array.isArray(scelto) ? scelto.includes(s) : s === scelto) ? ' scelto' : '');
     const delGiorno = ((mappa[s] || { lavori: [] }).lavori).map(v => v.l);
     const pioggia = livelloPioggia(s);
     if (pioggia) b.classList.add(pioggia === 2 ? 'pioggia-forte' : 'pioggia');
     b.setAttribute('aria-label', `${n}, ${delGiorno.length === 1 ? "1 lavoro" : delGiorno.length + " lavori"}${pioggia ? ', ' + testoPioggia(s) : ''}`);
     const punti = puntiGiorno(delGiorno, (rossi[s] || []).length);
-    b.innerHTML = `<span>${n}${pioggia ? GOCCIA : ''}</span><span class="pallini">${punti}</span>`;
+    b.innerHTML = `<span><b class="num">${n}</b></span>${pioggia ? GOCCIA : ''}<span class="pallini">${punti}</span>`;   // la goccia va nell'angolo
     if (soloFuturi && s < tra(0)) b.disabled = true;
     b.onclick = () => alTocco(s);
     g.appendChild(b);
@@ -208,7 +247,8 @@ function riempiGrigliaSettimane(g) {
   const vuoti = (new Date(a, m, 1).getDay() + 6) % 7;
   const mp = mappaGiorni();
   g.className = 'griglia-sett';
-  g.innerHTML = '';
+  // La riga L M M G V S D, come nel mese: senza, non si capiva che giorno fosse ogni colonna
+  g.innerHTML = `<div class="sett-riga sett-nomi">${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(n => `<div class="nome-g">${n}</div>`).join('')}</div>`;
   const days = Array(vuoti).fill(null).concat(Array.from({ length: quanti }, (_, i) => i + 1));
   while (days.length % 7) days.push(null);
   for (let w = 0; w < days.length; w += 7) {
@@ -326,7 +366,7 @@ function riempiRotella(g) {
     const lavs = (mp[scelto]?.lavori || []);
     const dt = daIso(scelto);
     const titolo = `${NOMI_GIORNI[(dt.getDay() + 6) % 7]} ${dt.getDate()} ${maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(dt))}`;
-    agDiv.innerHTML = `<div style="font-size:13px;color:var(--testo-2);padding:0 2px 4px">${titolo}</div>` +
+    agDiv.innerHTML = `<div style="font-size:var(--t-s);color:var(--testo-2);padding:0 2px 4px">${titolo}</div>` +
       (lavs.length > 0
         ? lavs.map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="rot-av" onclick="apriGiornoPanel('${scelto}')"><div class="rot-av-testo" style="border-color:${c}"><b>${sicuro(v.l.nome)}</b>${v.l.cosa ? `<small>${sicuro(v.l.cosa)}</small>` : ''}</div></div>`; }).join('')
         : '<div class="rot-vuoto">Nessun lavoro</div>');
@@ -461,7 +501,7 @@ function scartaLavoro(id) {
   if (!l) return;
   lavoroRimuovi(l);
   tutto();
-  avvisa(`${l.nome}: lavoro scartato`, { etichetta: 'Annulla', fai: () => { lavoroAggiungi(l); tutto(); } });
+  avvisa(`${l.nome}: lavoro eliminato`, { etichetta: 'Annulla', fai: () => { lavoroAggiungi(l); tutto(); } });
 }
 // Riprogramma: si apre il calendario e si sceglie il nuovo giorno
 function riprogrammaLavoro(id) { apriCalSposta(id); }
@@ -476,11 +516,11 @@ function disegnaAgenda() {
   agendaGiornoVisto = s;
   const att = ((mappa[s] || { lavori: [] }).lavori).filter(v => !v.l.fatto && !v.l.memo).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora));
   const avvisiG = calcolaAvvisi().filter(a => a.giorno === s);
-  const avvisiHtml = avvisiG.map((a, i) => `<button type="button" class="av-voce alto" data-av="${i}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><em>${a.azione} ›</em></button>`).join('');
+  const avvisiHtml = avvisiG.map((a, i) => `<button type="button" class="av-voce alto" data-av="${i}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><em>${a.azione}${iconaLinea('avanti')}</em></button>`).join('');
   document.getElementById('agenda').innerHTML = `<article class="pan-card">
       <div class="pan-titolo"><span>${sicuro(nomeGiorno(s))}</span>${att.length ? `<small>${att.length === 1 ? '1 lavoro' : att.length + ' lavori'}${att.some(v => v.l.prezzo) ? ' · ' + euro(att.reduce((s2, v) => s2 + (v.l.prezzo || 0), 0)) : ''}</small>` : ''}</div>
       ${avvisiHtml}
-      ${att.length ? `<div class="lista">${att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : (avvisiG.length ? '' : '<p class="pan-vuoto">Nessun lavoro in questo giorno.</p>')}
+      ${att.length ? `<div class="lista">${att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : (avvisiG.length ? '' : vuotoGiorno(s))}
     </article>`;
   document.querySelectorAll('[data-av]').forEach(b => { b.onclick = () => avvisiG[+b.dataset.av].fai(); });
   document.querySelectorAll('.lavoro .spunta').forEach(b => { b.onclick = () => segnaFatto(b.closest('.lavoro')); });
@@ -501,7 +541,7 @@ function segnaFatto(carta, prezzoChiesto) {
   if (cronometroDi(l)) fermaCronometro('salva', Date.now(), true, false);   // Fatto ferma anche il tempo
   lavoroSegnaFatto(l, true);
   carta.classList.add('fatto');        // 1. bordo verde + spunta
-  vibra();
+  vibraConferma();
   disegnaTestata(); disegnaCalendario();
   const voce = carta.closest('.indietro-voce') || carta;
   setTimeout(() => voce.classList.add('via'), 800);   // 2. la carta si chiude
@@ -540,7 +580,7 @@ function _gpVistaMain() {
   const entrie = mp[_gpGiorno]?.lavori || [];
   let html = '';
   if (entrie.length === 0) {
-    html = '<p class="gp-vuoto">Nessun lavoro questo giorno.</p>';
+    html = vuotoGiorno(_gpGiorno);   // come sotto il calendario: frase d'esempio da dire (versione B, 3/12)
   } else {
     html = entrie.map(({l, parte, di}) => {
       const c = prendiExtra(l.nome).colore;
@@ -560,8 +600,8 @@ function _gpVistaMain() {
   });
   $('gp-azioni').innerHTML = `
     <button onclick="gpNuovoLavoro()">${iconaLinea('piu')}Nuovo lavoro</button>
-    <button onclick="gpNuovaNota()">${iconaLinea('piu')}Nota</button>
-    <button class="gp-ripr" onclick="_gpVistaRiprogramma()">${iconaLinea('calendario')}Riprogramma</button>`;
+    <button onclick="gpNuovaNota()">${iconaLinea('piu')}Nuova nota</button>
+    <button class="gp-ripr" onclick="_gpVistaRiprogramma()">${iconaLinea('calendario')}Sposta</button>`;
 }
 
 function gpNuovoLavoro() { chiudiGiornoPanel(); apriFoglio(_gpGiorno); }
@@ -665,13 +705,13 @@ let rangeStart = null;     // selezione a intervallo: null = aspetta "da", strin
 let salvando = false;
 // Tipi di cliente: in futuro modificabili dalle Impostazioni
 // Tipi di cliente: il primo è quello già scelto. Si cambiano dalle Impostazioni.
-const TIPI = ['Privato', 'Condominio', 'Fabbrica'];
+const TIPI = ['Privato', 'Condominio', 'Azienda'];
 let tipo = TIPI[0];
-// Tipo di cliente capito dal nome: "Condominio Girasoli" → Condominio, "Ditta Rossi srl" → Fabbrica
+// Tipo di cliente capito dal nome: "Condominio Girasoli" → Condominio, "Ditta Rossi srl" → Azienda
 function tipoDaNome(nome) {
   const n = ' ' + normalizza(nome || '') + ' ';
   if (/\bcondomin/.test(n) && TIPI.includes('Condominio')) return 'Condominio';
-  if (/\b(fabbric|aziend|ditta|srl|s\.r\.l|spa|s\.p\.a|capannon|stabiliment|industri|magazzin)/.test(n) && TIPI.includes('Fabbrica')) return 'Fabbrica';
+  if (/\b(fabbric|aziend|ditta|srl|s\.r\.l|spa|s\.p\.a|capannon|stabiliment|industri|magazzin)/.test(n) && TIPI.includes('Azienda')) return 'Azienda';
   return null;
 }
 

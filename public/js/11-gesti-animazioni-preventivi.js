@@ -219,7 +219,7 @@ function tieniPremutoPer(btn, azione, testo = 'Tieni premuto per eliminare') {
     raf = requestAnimationFrame(passo);
     timer = setTimeout(() => {                             // l'azione dipende dall'orologio, non dal disegno
       timer = 0; cancelAnimationFrame(raf); pieno.style.transform = 'scaleY(1)';
-      vibra(); azione(); setTimeout(svuota, 300);
+      vibraElimina(); azione(); setTimeout(svuota, 300);
     }, DURATA);
   });
   const lascia = () => {
@@ -276,7 +276,7 @@ function aggiornaCaselleAI() {
     const scrivi = casella.closest('.casella-ai').classList.contains('modo-testo');
     const pieno = casella.value.trim() !== '';
     casella.hidden = !scrivi;                 // la casella c'è solo in modalità "scrivi"
-    mic.hidden = scrivi;                      // il tasto grande "Parla" solo in modalità "parla"
+    if (!mic.closest('.barra')) mic.hidden = scrivi;   // Parla nella barra in basso resta sempre
     invia.hidden = !(scrivi && pieno);        // freccia: solo se c'è qualcosa da inviare
     cambia.hidden = scrivi && pieno;          // matita (in "parla") oppure microfono (in "scrivi", casella vuota)
     // sui disegni (SVG) ".hidden" non funziona: serve l'attributo vero
@@ -311,9 +311,9 @@ $('mese-prima').onclick = () => spostaHome(-1);
 $('mese-dopo').onclick = () => spostaHome(1);
 $('c-mese').onclick = () => { vistaHome = vistaHome === 'mesi' ? 'giorni' : 'mesi'; disegnaCalendario(); };
 $('c-anno').onclick = () => { vistaHome = vistaHome === 'anni' ? 'giorni' : 'anni'; disegnaCalendario(); };
-document.querySelectorAll('.barra button').forEach(b => {
+document.querySelectorAll('.barra button[data-vista]').forEach(b => {   // Parla (al centro) non cambia schermata
   b.onclick = () => {
-    document.querySelectorAll('.barra button').forEach(x => x.classList.toggle('attiva', x === b));
+    document.querySelectorAll('.barra button[data-vista]').forEach(x => x.classList.toggle('attiva', x === b));
     $('vista-calendario').hidden = b.dataset.vista !== 'calendario';
     $('vista-clienti').hidden = b.dataset.vista !== 'clienti';
     $('vista-conti').hidden = b.dataset.vista !== 'conti';
@@ -343,18 +343,18 @@ const PREV_FORM = [
   {
     sezione: 'La tua tariffa base',
     domande: [
-      { id: 'tariffa-ora', label: "Quanto prendi all'ora?", tipo: 'slider', min: 20, max: 120, step: 5, unita: '€/h', media: 40,
-        info: { titolo: "Tariffa oraria", testo: "La media per un giardiniere in nord Italia è 35–50 €/h. Usala come punto di partenza: se hai molta esperienza o lavori su zone costose, puoi andare più alto." } },
-      { id: 'minimo', label: "Importo minimo per un lavoro", tipo: 'slider', min: 30, max: 300, step: 10, unita: '€', media: 80,
+      { id: 'tariffa-ora', label: "Quanto prendi all'ora?", tipo: 'slider', min: 20, max: 120, step: 5, unita: '€/ora', media: 40,
+        info: { titolo: "Tariffa oraria", testo: "La media per un giardiniere in nord Italia è 35–50 €/ora. Usala come punto di partenza: se hai molta esperienza o lavori su zone costose, puoi andare più alto." } },
+      { id: 'minimo', label: "Prezzo minimo per un lavoro", tipo: 'slider', min: 30, max: 300, step: 10, unita: '€', media: 80,
         info: { titolo: "Lavoro minimo", testo: "Il minimo copre il tempo di spostamento e preparazione anche per lavori brevi. La maggior parte dei giardinieri usa 60–100 €. Sotto quella cifra spesso non conviene uscire." } },
     ]
   },
   {
     sezione: 'Taglio erba (per 100 m²)',
     domande: [
-      { id: 'erba-ok', label: "Scenario semplice", tipo: 'slider', min: 15, max: 120, step: 5, unita: '€', media: 35,
+      { id: 'erba-ok', label: "Prato facile", tipo: 'slider', min: 15, max: 120, step: 5, unita: '€', media: 35,
         info: { titolo: "Taglio erba semplice", testo: "Prato di 100 m², erba bassa (5–15 cm), nessun ostacolo, non porti via l'erba. È il caso migliore: vai, tagli, finisci in fretta." } },
-      { id: 'erba-no', label: "Scenario difficile", tipo: 'slider', min: 30, max: 200, step: 5, unita: '€', media: 80,
+      { id: 'erba-no', label: "Prato difficile", tipo: 'slider', min: 30, max: 200, step: 5, unita: '€', media: 80,
         info: { titolo: "Taglio erba difficile", testo: "Stesso prato di 100 m², ma erba alta (30–50 cm), pietre o alberi intorno, e devi smaltire il materiale tagliato. Ci vuole il doppio del tempo." } },
     ]
   },
@@ -394,13 +394,13 @@ const PREV_FORM = [
   {
     sezione: 'Piantumazione — manodopera per pianta',
     domande: [
-      { id: 'piant-pianta-eco', label: "Pianta economica (lavanda, rosa, graminacea...)", dot: '#f59e0b', tipo: 'slider', min: 5, max: 60, step: 5, unita: '€/pianta', media: 15,
+      { id: 'piant-pianta-eco', label: "Pianta economica (lavanda, rosa, graminacea…)", dot: '#f59e0b', tipo: 'slider', min: 5, max: 60, step: 5, unita: '€/pianta', media: 15,
         info: { titolo: "🟠 Pianta economica", testo: "Piccola o leggera: lavanda, rosa cespuglio, graminacea ornamentale, piantine stagionali. Scavo piccolo, pochi minuti a pianta. Solo manodopera, la pianta è a parte." } },
-      { id: 'piant-pianta-cara', label: "Pianta costosa (bambù, oleandro grande, fotinia...)", dot: '#8b5cf6', tipo: 'slider', min: 15, max: 120, step: 5, unita: '€/pianta', media: 40,
+      { id: 'piant-pianta-cara', label: "Pianta costosa (bambù, oleandro grande, fotinia…)", dot: '#8b5cf6', tipo: 'slider', min: 15, max: 120, step: 5, unita: '€/pianta', media: 40,
         info: { titolo: "🟣 Pianta costosa", testo: "Grande o pesante: bambù, oleandro alto, pittosporo, fotinia a cespuglio. Scavo più fondo, peso da gestire, spesso serve sistemare il terreno. Solo manodopera." } },
-      { id: 'piant-albero-eco', label: "Albero giovane (cipresso, ulivo piccolo, acero...)", dot: '#22c55e', tipo: 'slider', min: 20, max: 150, step: 10, unita: '€/albero', media: 50,
+      { id: 'piant-albero-eco', label: "Albero giovane (cipresso, ulivo piccolo, acero…)", dot: '#22c55e', tipo: 'slider', min: 20, max: 150, step: 10, unita: '€/albero', media: 50,
         info: { titolo: "🟢 Albero giovane", testo: "Alberello da vivaio fino a 1.5–2 m: cipresso, ulivo giovane, acero ornamentale. Palo tutore, annaffiatura abbondante. Mezz'ora di lavoro. Solo manodopera." } },
-      { id: 'piant-albero-caro', label: "Albero grande / semimaturo (5m+, zolla pesante)", dot: '#ef4444', tipo: 'slider', min: 80, max: 500, step: 20, unita: '€/albero', media: 150,
+      { id: 'piant-albero-caro', label: "Albero grande / semimaturo (oltre 5 m, zolla pesante)", dot: '#ef4444', tipo: 'slider', min: 80, max: 500, step: 20, unita: '€/albero', media: 150,
         info: { titolo: "🔴 Albero grande", testo: "Semimaturo con zolla grossa: platano, quercia, olivo adulto, albero da frutto in vaso grande. Ci vuole la macchina o il cavalletto per sollevarlo, scavo profondo, tutori robusti." } },
     ]
   },
@@ -409,20 +409,20 @@ const PREV_FORM = [
     domande: [
       { id: 'irrigaz-piccolo', label: "Impianto piccolo (100 m², 4 zone, terreno facile)", tipo: 'slider', min: 300, max: 1500, step: 50, unita: '€', media: 650,
         info: { titolo: "Irrigazione piccola", testo: "Giardino di casa, 4 zone (prato + arbusti), tubazioni base, nessuno scavo difficile, terreno normale. Include manodopera e materiale base. Media di mercato: 500–800 €." } },
-      { id: 'irrigaz-grande', label: "Impianto grande (500 m²+, 12 zone, scavi, premium)", tipo: 'slider', min: 1500, max: 8000, step: 200, unita: '€', media: 3500,
+      { id: 'irrigaz-grande', label: "Impianto grande (oltre 500 m², 12 zone, con scavi)", tipo: 'slider', min: 1500, max: 8000, step: 200, unita: '€', media: 3500,
         info: { titolo: "Irrigazione grande", testo: "Parco o giardino ampio, molte zone, tubazioni interrate con scavi, controller programmabile, testine premium anti-vandalo. Lavoro da più giorni. Media: 2500–5000 €, ma dipende moltissimo dai materiali." } },
     ]
   },
   {
-    sezione: 'Noleggio attrezzature (costo che addebiti al cliente)',
+    sezione: 'Noleggio attrezzi (quanto lo fai pagare al cliente)',
     domande: [
       { id: 'noleg-piccolo', label: "Piccoli attrezzi (fresa, soffiatore, trinciatutto)", tipo: 'slider', min: 20, max: 150, step: 10, unita: '€/giorno', media: 60,
         info: { titolo: "Noleggio attrezzatura piccola", testo: "Fresa del terreno, soffiatore professionale, trinciatutto a scoppio. Noleggio di mercato: 40–80 €/giorno. Se è tua la aggiungi come usura, non come noleggio." } },
-      { id: 'noleg-medio', label: "Trattorino, motocarriola, miniescavatore 1T", tipo: 'slider', min: 80, max: 400, step: 20, unita: '€/giorno', media: 160,
+      { id: 'noleg-medio', label: "Trattorino, motocarriola, miniescavatore 1 t", tipo: 'slider', min: 80, max: 400, step: 20, unita: '€/giorno', media: 160,
         info: { titolo: "Noleggio medio", testo: "Trattorino rasaerba da parco, motocarriola cingolata, miniescavatore 1 tonnellata. Noleggio: 100–250 €/giorno. Utile per grandi spazi o movimenti terra leggeri." } },
       { id: 'noleg-grande', label: "Piattaforma aerea (cestello)", tipo: 'slider', min: 200, max: 1000, step: 50, unita: '€/giorno', media: 450,
         info: { titolo: "Noleggio piattaforma aerea", testo: "Cestello semovente fino a 10–14 m: fondamentale per potature alte in sicurezza. Noleggio: 300–600 €/giorno. Considera anche il trasporto se non la guidi tu." } },
-      { id: 'noleg-pesante', label: "Escavatore / mezzo pesante (3T+)", tipo: 'slider', min: 400, max: 2000, step: 100, unita: '€/giorno', media: 850,
+      { id: 'noleg-pesante', label: "Escavatore / mezzo pesante (oltre 3 t)", tipo: 'slider', min: 400, max: 2000, step: 100, unita: '€/giorno', media: 850,
         info: { titolo: "Noleggio mezzo pesante", testo: "Escavatore da 3–8 tonnellate, carro gru, autocaricante. Noleggio: 600–1200 €/giorno, spesso con trasporto su bilico a parte (150–300 €). Usato per impianti grandi, sbancamenti, abbattimenti complessi." } },
     ]
   },
@@ -431,21 +431,21 @@ const PREV_FORM = [
     domande: [
       { id: 'spese-fisse', label: "Aggiungo al preventivo per coprire le spese fisse", tipo: 'slider', min: 0, max: 120, step: 5, unita: '€ per mezza giornata', media: 25,
         info: { titolo: "Spese fisse", testo: "In media un giardiniere aggiunge 20–35 € per mezza giornata per coprire: carburante (8–12 €), usura attrezzatura (5–10 €), assicurazione e telefono (5–8 €). L'AI scala automaticamente in base alla durata del lavoro e alla distanza." } },
-      { id: 'materiali', label: "Quando usi materiali (terra, pali, legacci...)", tipo: 'chips',
-        opzioni: ['Al costo esatto', 'Inclusi nel preventivo', '+15% di ricarico', '+30% di ricarico', 'Rincaro personalizzato (indica nelle note)'], default: 0 },
+      { id: 'materiali', label: "Materiali (terra, pali, legacci…): come li fai pagare?", tipo: 'chips',
+        opzioni: ['Al costo esatto', 'Inclusi nel preventivo', '+15% di ricarico', '+30% di ricarico', 'Un altro ricarico (scrivilo nelle note)'], default: 0 },
     ]
   },
   {
     sezione: 'Personale',
     domande: [
-      { id: 'collaboratori', label: "Lavori mai con collaboratori?", tipo: 'chips',
+      { id: 'collaboratori', label: "Lavori con altre persone?", tipo: 'chips',
         opzioni: ['No, lavoro sempre da solo', 'A volte, per lavori grandi'], default: 0 },
-      { id: 'costo-collab', label: "Costo orario di un collaboratore", tipo: 'slider', min: 8, max: 35, step: 1, unita: '€/h', media: 14,
+      { id: 'costo-collab', label: "Costo orario di un collaboratore", tipo: 'slider', min: 8, max: 35, step: 1, unita: '€/ora', media: 14,
         info: { titolo: "Costo collaboratore", testo: "Se paghi in nero: 10–15 €/h. Con regolare contratto: 14–20 €/h lordi. L'AI lo aggiunge al preventivo solo quando serve un secondo paio di mani." } },
     ]
   },
   {
-    sezione: "Altro che l'AI deve sapere",
+    sezione: "Altro che l'assistente deve sapere",
     domande: [
       { id: 'extra', label: "Note libere", tipo: 'textarea',
         placeholder: "Es. lavoro solo entro 30 km, non salgo su scale oltre 4 m, ho un trincia rami professionale, non faccio siepi di cipresso, rincaro materiali personalizzato: XX%..." },
@@ -453,8 +453,10 @@ const PREV_FORM = [
   },
 ];
 
+// Cifre dei prezzi: 5 e non 5.0; i mezzi con la virgola (5,5)
+function fmtNumeroPrezzo(v) { v = parseFloat(v); return Number.isInteger(v) ? String(v) : v.toFixed(1).replace(".", ","); }
 function sliderLabel(d, val) {
-  return `${d.step < 1 ? parseFloat(val).toFixed(1) : val} ${d.unita}`;
+  return `${fmtNumeroPrezzo(val)} ${d.unita}`;
 }
 
 function marcaMedia(d) {
@@ -480,7 +482,7 @@ function disegnaSezioneForm(s) {
             <div class="prev-slider-bg"></div>
             ${marcaMedia(d)}
             <input type="range" class="prev-slider" id="sl-${d.id}" min="${d.min}" max="${d.max}" step="${d.step}" value="${val}"
-              oninput="const v=parseFloat(this.value);document.getElementById('sv-${d.id}').textContent=(${d.step}<1?v.toFixed(1):v)+' ${d.unita}'">
+              oninput="const v=parseFloat(this.value);document.getElementById('sv-${d.id}').textContent=fmtNumeroPrezzo(v)+' ${d.unita}'">
           </div>
         </div>
       </div>`;
@@ -636,7 +638,7 @@ async function avviaGeneraPreventivo() {
   if (invia) { invia.disabled = true; invia.innerHTML = '<span class="mic-box-elabora"><span></span><span></span><span></span></span>'; }
   const ris = await generaPreventivo(desc);
   if (invia) { invia.disabled = false; invia.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>'; }
-  if (!ris) { avvisa('Errore nella generazione — riprova'); return; }
+  if (!ris) { avvisa('Il preventivo non si è preparato. Riprova tra poco.'); return; }
   txt.value = ''; txt.style.height = 'auto'; cambiaModoAI('prev', false);   // preventivo fatto: torna "Parla"
   const _defIva = ivaArray()[0] ?? 0;
   _prevBozzaVoci = ris.voci.map(v => ({ ...v, iva: v.iva ?? _defIva })); _prevBozzaNote = ris.note; _prevBozzaInput = desc; _prevEditId = null;
@@ -646,18 +648,18 @@ async function avviaGeneraPreventivo() {
 function avviaMicPrevBar() {
   const btn = $('prev-bar-mic'); if (!btn) return;
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) { avvisa('Microfono non supportato'); return; }
+  if (!SpeechRecognition) { avvisa('Qui il microfono non funziona: scrivi invece di parlare.'); return; }
   if (btn.classList.contains('ascolta')) return;
-  btn.classList.add('ascolta'); btn.innerHTML = SVG_MIC + ' In ascolto…';
+  btn.classList.add('ascolta'); btn.innerHTML = SVG_MIC + ' In ascolto…'; $('ai-mic')?.classList.add('ascolta');
   const sr = new SpeechRecognition();
   sr.lang = 'it-IT'; sr.interimResults = false; sr.continuous = false;
   sr.onresult = e => {
     const testo = e.results[0]?.[0]?.transcript || '';
-    btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC + ' Parla';
+    btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC + ' Parla'; $('ai-mic')?.classList.remove('ascolta');
     const txt = $('prev-bar-txt');
     if (txt && testo) { txt.value = testo; cambiaModoAI('prev', true); }   // il testo detto compare nella casella, con la freccia per generare
   };
-  sr.onerror = sr.onend = () => { if (btn.classList.contains('ascolta')) { btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC + ' Parla'; } };
+  sr.onerror = sr.onend = () => { $('ai-mic')?.classList.remove('ascolta'); if (btn.classList.contains('ascolta')) { btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC + ' Parla'; } };
   sr.start();
 }
 
@@ -715,7 +717,7 @@ function salvaPrevBozza(stato = 'bozza', mostraAvviso = true) {
     if (idx >= 0) { p.id = preventivi[idx].id; p.numero = preventivi[idx].numero; preventivi[idx] = p; }
   } else { preventivi.push(p); _prevContatore++; }
   _prevBozzaVoci = []; _prevBozzaNote = ''; _prevEditId = null; _prevBozzaCliente = ''; _prevBozzaIndirizzo = ''; _prevBozzaValidita = 30; _prevBozzaCondPag = null; _prevBozzaInizio = null; _prevVista = 'lista';
-  dbSalva(); disegnaPreventivi(); if (mostraAvviso) avvisa('Preventivo salvato ✓');
+  dbSalva(); disegnaPreventivi(); if (mostraAvviso) avvisa('Preventivo salvato');
 }
 
 function scartaPrev() {
@@ -809,7 +811,7 @@ function cercaClientePrev(input) {
 async function avviaMicPrev() {
   const btn = $('prev-mic-btn'); if (!btn) return;
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) { avvisa('Il microfono non è supportato su questo browser'); return; }
+  if (!SpeechRecognition) { avvisa('Qui il microfono non funziona: scrivi invece di parlare.'); return; }
   if (!ANTHROPIC_KEY) { apriChiaveAI('prev'); return; }
   if (btn.classList.contains('ascolta')) return;
   btn.classList.add('ascolta');
@@ -832,8 +834,8 @@ async function avviaMicPrev() {
       });
       const dati = await risposta.json();
       const ris = JSON.parse(dati.content?.find(b => b?.type === 'text')?.text || 'null');
-      if (ris?.voci?.length) { _prevBozzaVoci = ris.voci; disegnaPrevVoci(); aggiornaTotalePrev(); avvisa('Voci aggiornate ✓'); }
-    } catch (err) { avvisa('Errore — riprova'); }
+      if (ris?.voci?.length) { _prevBozzaVoci = ris.voci; disegnaPrevVoci(); aggiornaTotalePrev(); avvisa('Voci aggiornate'); }
+    } catch (err) { avvisa('Non è andato a buon fine. Riprova tra poco.'); }
     btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC;
   };
   sr.onerror = () => { btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC; };
@@ -926,7 +928,7 @@ function disegnaPreventivi() {
       </div>
       <div class="k-blocco">
         <div class="k-titolo"><h2>Anteprima preventivo</h2></div>
-        <p style="font-size:13px;color:var(--testo-2);margin:0 0 12px">Modifica le voci se vuoi, poi salva o scarta.</p>
+        <p style="font-size:var(--t-s);color:var(--testo-2);margin:0 0 12px">Modifica le voci se vuoi, poi salva o scarta.</p>
         <div class="prev-ant-voci" id="prev-ant-voci"></div>
         <div class="prev-ant-azioni">
           <button class="prev-aggiungi" onclick="prevAggiungiVoce()">+ Aggiungi voce</button>
@@ -936,7 +938,7 @@ function disegnaPreventivi() {
           <span>${!_bd0.length ? 'Totale' : _bd0.length===1 ? `Totale + IVA ${_bd0[0].perc}%` : 'Totale IVA inclusa'}</span>
           <b>${euro(tot + ivaImporto)}</b>
         </div>
-        ${_prevBozzaNote ? `<p style="font-size:14px;color:var(--testo-2);margin:8px 0 0;font-style:italic">${sicuro(_prevBozzaNote)}</p>` : ''}
+        ${_prevBozzaNote ? `<p style="font-size:var(--t-m);color:var(--testo-2);margin:8px 0 0;font-style:italic">${sicuro(_prevBozzaNote)}</p>` : ''}
         <div class="prev-validita-riga">
           <span>Offerta valida per</span>
           <input id="prev-validita-input" class="prev-validita-num" type="number" min="1" max="365" value="${_prevBozzaValidita}" inputmode="numeric">
@@ -991,15 +993,7 @@ function disegnaPreventivi() {
   // Vista lista
   if (!preventivi.length) {
     corpo.innerHTML = `
-      <div class="prev-placeholder" style="padding-top:60px">
-        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:.35">
-          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-          <line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/>
-        </svg>
-        <h2>Nessun preventivo</h2>
-        <p style="color:var(--testo-2);font-size:15px">Scrivi o parla nella barra qui sopra — l'AI genera la stima con le voci.</p>
-      </div>`;
+      <div class="vuoto-dire prev-vuoto"><b>Nessun preventivo</b>${esempioDaDire('Preventivo per Bianchi: potatura di 20 metri di siepe', 'prev-bar-mic')}</div>`;
     return;
   }
 
@@ -1012,7 +1006,7 @@ function disegnaPreventivi() {
         <div class="prev-card-testa">
           <div>
             <div class="prev-card-num">N° ${sicuro(p.numero)} · ${dataBreve(p.data)}${p.stato === 'bozza' ? '<span class="prev-bozza-badge">Bozza</span>' : ''}</div>
-            ${p.clienteNome ? `<div style="font-size:14px;font-weight:700;margin-top:2px">${sicuro(p.clienteNome)}</div>` : ''}
+            ${p.clienteNome ? `<div style="font-size:var(--t-m);font-weight:700;margin-top:2px">${sicuro(p.clienteNome)}</div>` : ''}
           </div>
           <div class="prev-card-tot">${euro(p.totale)}</div>
         </div>
@@ -1028,7 +1022,7 @@ function disegnaPreventivi() {
 (async () => {
   await ARCHIVIO.apri();
   await dbCarica();
-  if (aggiornaCondominiSemestrali()) await dbSalva();
+  if (aggiornaCondominiSemestrali() | aggiornaTipoAzienda()) await dbSalva();   // | e non ||: tutti e due gli aggiornamenti devono girare
   ARCHIVIO.segnaPronto();
   tutto();
   // Auto-resize textarea barra preventivi

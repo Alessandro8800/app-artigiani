@@ -151,6 +151,36 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
 
 ## Da fare
 
+### Piano "da squadra di esperti" (deciso col titolare il 3/12/2026, dopo il confronto con Jobber, Housecall Pro, ServiceM8)
+
+- [x] La pagina si spostava di lato mentre una schermata entrava scivolando (blocco "PULIZIA (03/12)" in `stili.css`).
+- [x] Testi in una scala sola di 8 gradini, e "Grandezza del testo" che funziona (vocabolario, regola 20).
+- [x] Allineamenti, prima parte: calendario a settimane con colonne uguali e riga L M M G V S D; barre di Conti
+  "Come lavoro" della stessa lunghezza; telefono nella scheda cliente che non si spezza più; nomi dei clienti su due
+  righe invece di tagliati.
+- [x] **Testi professionali** (3/12): tutte le proposte di `prove/testi.html` applicate e **confermate dal titolare** (regola 21 del vocabolario).
+  "Fabbrica" ora è "Azienda": i dati salvati si aggiornano da soli all'avvio e dopo un ripristino (`aggiornaTipoAzienda()`).
+  Lasciati com'erano: "80 € all'anno" nelle spese (giusto: è una spesa che si ripete ogni anno) e "No" nel pallino senza colore (non ci sta "Nessuno").
+- [x] **Clienti** (3/12, versione A di `prove/clienti-righe.html`): una riga sola per cliente (iniziali, nome, "da 180 giorni · 6 lavori",
+  cifra, cerchio Pagato). Messaggio e Chiama solo nella scheda. Stile nel blocco "RIGHE DEI CLIENTI (03/12)".
+- **Pagine di prova**: il pannello del browser apre i file `prove/*.html` senza far girare gli script. Il contenuto va scritto
+  dentro la pagina, non disegnato da uno script (altrimenti si vede solo l'introduzione).
+- [x] **Al tocco** (3/12): doppia vibrazione su Fatto e Pagato (`vibraConferma`), una più lunga quando si elimina
+  (`vibraElimina`); i tasti si abbassano quando premuti, le righe degli elenchi si scuriscono (blocco "AL TOCCO (03/12)").
+  Su iPhone il browser non fa vibrare.
+- [x] **Schermate vuote** (3/12, versione B di `prove/vuoti-avvisi.html`): titolo corto + frase d'esempio da dire in un riquadro
+  tratteggiato (toccandola parte il microfono) sotto il calendario, nel foglio del giorno e in Preventivi. Mentre l'assistente ci pensa,
+  sotto Parla c'è la sagoma grigia del lavoro (`sagomaAI` in 06). L'esempio sparisce dopo 5 volte che l'assistente ha capito
+  (`VOCI_PER_IMPARARE` in 02, conteggio `vociCapite` sul telefono): resta solo il titolo.
+- [x] **Avvisi** (3/12, versione B): niente più bolla col numero; sotto Parla una riga con le parole ("12 clienti in ritardo · 17 da segnare",
+  `fraseAvvisi` in 02), gialla o rossa, solo quando c'è qualcosa. Sotto, 3 tasti sempre col nome: Conferme, Note, Nuovo.
+- [x] **Calendario** (3/12, versione A di `prove/calendario.html`): oggi è un tondo pieno del colore dell'app; al massimo 3 pallini
+  e poi "+"; promemoria = cerchietto giallo vuoto; pioggia = goccia nell'angolo (non più la casella azzurra); giorni di riposo
+  (Profilo › Giorni in cui lavoro) col numero grigio. Vale anche per il calendario dentro i fogli. Blocco "CALENDARIO (03/12)".
+- [x] **Barra in basso** (3/12, versione C): piatta a 5 posti con **Parla al centro** (id `ai-mic`, spostato dalla Home). In Preventivi
+  Parla fa il preventivo (`avviaMicPrevBar`). "Scrivi invece di parlare" sta nel riquadro di ascolto (`mic-box-scrivi`) e apre la casella
+  sotto il calendario. **Da provare sul telefono vero nei primi giorni, coi guanti**: se non convince si torna alla A (stessa barra, 4 posti).
+
 ### Importante (deciso dal titolare il 3/12/2026)
 
 - **Controllare i dati veri dopo il difetto di "Modifica cliente"** (corretto il 3/12): i clienti modificati prima del 3/12
@@ -163,15 +193,44 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
   trovare il lavoro di quel giorno (anche se già segnato Fatto), e lo stacco continua dal giorno dopo quello detto.
   Aggiungere i test in `tests/cronometro.test.js` (blocco "ore dette a voce").
 
-### Prossimi passi (concordati il 2/12/2026, in quest'ordine)
+### Prossimi passi (aggiornati il 3/12/2026, in quest'ordine)
 
-1. **Provare sul telefono vero** tutto quello fatto il 2/12: vocabolario, condomini, cronometro sulla carta
-   (▶/⏸, stacco con il dito premuto, Fatto che ferma il tempo). Poi farla usare al giardiniere per una settimana.
+1. **Provare sul telefono vero** (versione pubblicata, commit 71be7ff o successivi). Lista completa in
+   **"Prova sul telefono"** qui sotto. Poi farla usare al giardiniere per una settimana.
 2. **"Parla" dall'icona dell'app** (scorciatoia Android: dito sull'icona → microfono subito). Rimandato dal titolare
    a più avanti; quando si riprende, prima una proposta, poi il codice.
 3. **Chiave AI sul server** (vedi Lavoro tecnico): obbligatorio prima di dare l'app a un secondo artigiano.
 4. **File per Oneclick** (fatture del commercialista): solo dopo aver verificato col commercialista che Oneclick
    importa Excel/CSV. Le fatture restano fuori dalla beta.
+
+### Da scegliere (pagine di prova già pronte)
+
+- **Barra in basso:** `prove/barra.html`, tre versioni (A piatta con pillola dietro l'icona, B isola compatta solo icone,
+  C solo lineetta). Consigliata A. Il titolare non ha ancora scelto (è passato agli angoli). Con la scala degli angoli
+  (regola 18) la pillola della A diventerebbe un rettangolo da 10.
+- **Doppioni da riunire** (scelta più grossa, prima una proposta): due fogli "Nuova spesa" diversi (dal "+" = `ns-pop`,
+  da Conti = `spesa-pop`) e tre modi di scrivere una nota ("Nuova nota" dal "+", "Note rapide" sotto Parla, nota veloce).
+- **Piccoli casi rimasti fuori dalle famiglie di bottoni:** il tondino "i" dei Preventivi (22 px) e il tasto "ore/giorni"
+  della durata.
+
+### Prova sul telefono (da fare prima di tutto il resto)
+
+Sul telefono i dati sono quelli veri: non si azzera niente, si fa prima una copia.
+1. **Copia di sicurezza:** Impostazioni → Copia dei dati → "Salva una copia" (file `lavori-copia-AAAA-MM-GG.json` nei
+   download). Mandarla a sé stessi (WhatsApp o email): se il telefono si rompe, i dati sono lì.
+2. **Aggiornare l'app:** se compare la barra rossa, "Aggiorna app". Controllo: in Impostazioni → Tema c'è "Automatico".
+3. **Difetto di Modifica cliente (corretto il 3/12):** in Clienti aprire i clienti modificati in passato e guardare l'elenco
+   dei lavori. Se tutti hanno la stessa descrizione (e la stessa durata), il difetto li ha toccati. Prezzi, date e pagamenti
+   sono intatti. Rimedio: a mano (aprire ogni lavoro → "Cosa c'è da fare"), oppure "Ripristina da una copia" fatta PRIMA
+   della modifica — ma il ripristino rimette TUTTO com'era quel giorno e cancella quello che è stato fatto dopo.
+4. **Da provare, con i guanti e al sole:**
+   - Calendario: carta del lavoro (Vai apre il navigatore; Inizia/tempo/Fatto; dito tenuto su Inizia mentre il tempo
+     scorre = stacco per oggi); striscia OGGI con il totale.
+   - A voce: "ho lavorato 3 ore da …" (solo ore), "ho finito da …, 2 ore" (Fatto), "… domani continuo" (stacco).
+   - Salvare: Nuovo lavoro / spesa / pagamento hanno Salva sempre visibile; Modifica cliente, dettaglio lavoro, una spesa
+     già salvata e Impostazioni si salvano da soli e mostrano "✓ Salvato" in alto.
+   - Aspetto: angoli (regola 18), margini a 20, tasti da 48, tema chiaro al sole, nomi lunghi che vanno a capo.
+5. Annotare cosa non va (anche con una foto dello schermo) e riportarlo nella sessione successiva.
 
 ### Funzionalità
 
@@ -215,4 +274,4 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
 - Per un telefono simulato usa il preset `mobile` del browser, poi `desktop` quando finisci.
 - Controlla la sintassi con `node --check public/js/<file>.js` (il codice è diviso in file).
 - Gli stili in `public/` non si ricaricano da soli: dopo una modifica al CSS ricarica la pagina.
-- Test automatici: `npm test` (oggi 106, in `tests/`). Il cronometro ha i suoi in `tests/cronometro.test.js`.
+- Test automatici: `npm test` (oggi 113, in `tests/`; l'orologio del cronometro è fermo a mezzogiorno). Il cronometro ha i suoi in `tests/cronometro.test.js`.

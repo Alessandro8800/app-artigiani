@@ -175,7 +175,7 @@ function aggiornaTitoloAuto(val) {
 // ======== NOTE RAPIDE ========
 function disegnaNoteRapide() {
   if (!noteRapide.length) {
-    $('nr-lista').innerHTML = '<div class="vuoto">Nessuna nota.</div>';
+    $('nr-lista').innerHTML = '<div class="vuoto">Nessuna nota. Scrivi qui le cose da ricordare: materiale da comprare, telefonate da fare.</div>';
     return;
   }
   $('nr-lista').innerHTML = noteRapide.map(n =>
@@ -225,7 +225,7 @@ function toggleNota(id) {
   const copia = { ...noteRapide[idx] };
   noteRapide.splice(idx, 1);
   disegnaNoteRapide(); aggiornaBadgeNote();
-  avvisa(copia.fatta ? 'Nota riattivata' : 'Nota completata ✓', { etichetta: 'Annulla', fai: () => { noteRapide.splice(idx, 0, copia); disegnaNoteRapide(); aggiornaBadgeNote(); } });
+  avvisa(copia.fatta ? 'Nota riattivata' : 'Nota fatta', { etichetta: 'Annulla', fai: () => { noteRapide.splice(idx, 0, copia); disegnaNoteRapide(); aggiornaBadgeNote(); } });
 }
 function eliminaNota(id) {
   const idx = noteRapide.findIndex(x => x.id === id);

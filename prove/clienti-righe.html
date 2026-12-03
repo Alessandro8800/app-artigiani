@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Righe dei clienti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --arancio-tenue: hsl(20 25% 17%); --sul-arancio: hsl(20 30% 8%);
+  --ambra: #ffc53d; --rosso: #f08a7e; --verde: #4ade80;
+  --raggio: 10px; --r-tag: 6px; --r-carta: 12px; --r-box: 16px; --tocco: 48px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; cursor: pointer; }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 120px; }
+h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter-spacing: -.01em; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; }
+.intro b { color: var(--testo); }
+
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 22px; }
+.opzione.scelta { border-color: var(--arancio); box-shadow: 0 0 0 1px var(--arancio); }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { width: 32px; height: 32px; border-radius: 99px; display: grid; place-items: center; background: var(--carta); border: 1px solid var(--linea); font-weight: 800; }
+.opzione.scelta .lettera { background: var(--arancio); color: var(--sul-arancio); border-color: var(--arancio); }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-scegli { min-height: 44px; padding: 0 14px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta); font-weight: 700; font-size: 15px; }
+.opzione.scelta .op-scegli { background: var(--arancio); color: var(--sul-arancio); border-color: var(--arancio); }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 12px; }
+.op-idea b { color: var(--testo); }
+.pro-contro { font-size: 13.5px; color: var(--testo-2); margin: 12px 2px 0; padding-left: 18px; }
+.pro-contro li { margin: 4px 0; }
+.pro-contro .si::marker { content: "+  "; color: var(--verde); font-weight: 800; }
+.pro-contro .no::marker { content: "−  "; color: var(--rosso); font-weight: 800; }
+
+/* Il telefono finto: larghezza vera di un telefono (360) */
+.schermo { width: 100%; max-width: 360px; margin: 0 auto; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 22px; padding: 14px 0 6px; overflow: hidden; }
+.s-titolo { font-family: var(--font-titoli); font-size: 24px; font-weight: 700; padding: 0 20px; margin: 0 0 10px; }
+.totale { margin: 0 20px 14px; display: flex; justify-content: space-between; align-items: center; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); padding: 12px 14px; }
+.totale span { font-size: 13px; font-weight: 700; color: var(--testo-2); }
+.totale b { font-size: 24px; color: var(--ambra); }
+.gruppo { display: flex; justify-content: space-between; padding: 14px 20px 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); }
+.elenco { margin: 0 20px; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); overflow: hidden; }
+
+.iniziali { width: 36px; height: 36px; border-radius: 99px; display: grid; place-items: center; flex: none; font-size: 13px; font-weight: 800; border: 2px solid var(--c, var(--testo-2)); color: var(--c, var(--testo)); }
+.cerchio { width: 48px; height: 48px; display: grid; place-items: center; flex: none; border: 0; background: none; padding: 0; margin-right: -6px; }
+.cerchio i { width: 28px; height: 28px; border-radius: 99px; border: 2px solid var(--arancio); display: grid; place-items: center; }
+.cerchio.fatto i { background: var(--arancio); }
+.cerchio.fatto i::after { content: ""; width: 10px; height: 6px; border: 2.4px solid var(--sul-arancio); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+.rosso { color: var(--rosso); } .ambra { color: var(--ambra); }
+.riga + .riga, .rigaB + .rigaB, .scorri + .scorri { border-top: 1px solid var(--linea); }
+
+/* A — riga semplice */
+.riga { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; min-height: 64px; }
+.riga .testo { flex: 1; min-width: 0; }
+.riga .nome { font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.riga .sotto { font-size: 13px; color: var(--testo-2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.riga .cifra { font-weight: 800; font-size: 17px; white-space: nowrap; }
+
+/* B — due righe, cifra in alto, lineetta del cliente */
+.rigaB { position: relative; padding: 12px 6px 10px 18px; }
+.rigaB::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 0 3px 3px 0; background: var(--c, var(--testo-2)); }
+.rigaB .su { display: flex; align-items: baseline; gap: 10px; padding-right: 10px; }
+.rigaB .nome { flex: 1; min-width: 0; font-weight: 800; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rigaB .cifra { font-weight: 800; font-size: 20px; white-space: nowrap; }
+.rigaB .giu { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.rigaB .ritardo { font-size: 12px; font-weight: 800; padding: 3px 7px; border-radius: var(--r-tag); }
+.rigaB .ritardo.rosso { background: color-mix(in srgb, var(--rosso) 16%, transparent); }
+.rigaB .ritardo.ambra { background: color-mix(in srgb, var(--ambra) 16%, transparent); }
+.rigaB .lavori { flex: 1; font-size: 13px; color: var(--testo-2); font-weight: 600; }
+
+/* C — come A, ma si scorre col dito verso sinistra */
+.scorri { position: relative; overflow: hidden; }
+.scorri .azioni { position: absolute; inset: 0 0 0 auto; display: flex; }
+.scorri .azioni button { width: 76px; border: 0; display: grid; place-items: center; align-content: center; gap: 2px; font-size: 12px; font-weight: 800; }
+.scorri .azioni .msg { background: #2b2b2b; }
+.scorri .azioni .tel { background: #353535; }
+.scorri .azioni .pag { background: var(--arancio); color: var(--sul-arancio); }
+.scorri .riga { position: relative; background: var(--carta); transition: transform .2s ease-out; touch-action: pan-y; }
+.scorri.trascina .riga { transition: none; }
+.suggerimento { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 20px 4px; font-size: 13px; color: var(--testo-2); }
+
+/* Sul telefono il telefono finto è largo come lo schermo vero (come nell'app: 20 px di margine ai lati) */
+@media (max-width: 480px) {
+  .opzione { margin-left: -16px; margin-right: -16px; border-radius: 0; border-left: 0; border-right: 0; }
+  .opzione .schermo { width: calc(100% + 28px); max-width: none; margin: 0 -14px; border-radius: 0; border-left: 0; border-right: 0; }
+}
+.schermo { max-width: 375px; }
+.piede { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--sfondo) 92%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--linea); padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 15px; color: var(--testo-2); }
+.piede b { color: var(--testo); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Righe dei clienti</h1>
+  <p class="intro">Oggi ogni cliente che ti deve soldi ha due tasti, <b>Messaggio</b> e <b>Chiama</b>: con 9 clienti sono 18 tasti uguali, e il nome resta stretto (va a capo, "Fabbri / Lucia").</p>
+  <p class="intro">Le tre versioni tolgono quei tasti dalla riga in modi diversi. In tutte: <b>tocchi la riga</b> → si apre la scheda, con Messaggio e Chiama in alto; il <b>cerchio</b> resta per segnare "Pagato".</p>
+  <div id="versioni"><section class="opzione" data-k="A">
+  <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Riga semplice</span><button class="op-scegli" type="button">Scegli</button></div>
+  <p class="op-idea">Come la rubrica del telefono: <b>una riga sola</b> per cliente, con iniziali, nome, da quanto e quanti lavori, la cifra e il cerchio.</p><div class="schermo"><div class="s-titolo">Clienti</div><div class="totale"><span>Ti devono</span><b>5.553 €</b></div><div class="gruppo"><span>Privati</span><span>3</span></div><div class="elenco"><div class="riga"><span class="iniziali" style="--c:#e0703a">FL</span><div class="testo"><div class="nome">Fabbri Lucia</div><div class="sotto"><span class="rosso">da 180 giorni</span> · 6 lavori</div></div><span class="cifra">630 €</span><button class="cerchio" type="button" aria-label="Pagato"><i></i></button></div><div class="riga"><span class="iniziali" style="--c:#d65a8a">RM</span><div class="testo"><div class="nome">Rossi Marco</div><div class="sotto"><span class="rosso">da 136 giorni</span> · 7 lavori</div></div><span class="cifra">1.070 €</span><button class="cerchio" type="button" aria-label="Pagato"><i></i></button></div><div class="riga"><span class="iniziali" style="--c:#3d9a5b">BL</span><div class="testo"><div class="nome">Bianchi Laura</div><div class="sotto"><span class="ambra">da 12 giorni</span> · 1 lavoro</div></div><span class="cifra">180 €</span><button class="cerchio" type="button" aria-label="Pagato"><i></i></button></div></div><div class="gruppo"><span>Aziende</span><span>2</span></div><div class="elenco"><div class="riga"><span class="iniziali" style="--c:#8a5cc7">AL</span><div class="testo"><div class="nome">Agriturismo Le Querce</div><div class="sotto"><span class="rosso">da 84 giorni</span> · 9 lavori</div></div><span class="cifra">2.450 €</span><button class="cerchio" type="button" aria-label="Pagato"><i></i></button></div><div class="riga"><span class="iniziali" style="--c:#3d9a5b">E</span><div class="testo"><div class="nome">Erba & Verde srl</div><div class="sotto"><span class="rosso">da 56 giorni</span> · 5 lavori</div></div><span class="cifra">1.223 €</span><button class="cerchio" type="button" aria-label="Pagato"><i></i></button></div></div></div>
+  <ul class="pro-contro"><li class="si">La più pulita: 5 clienti stanno dove prima ne stavano 2</li><li class="si">Il nome ha tutto lo spazio</li><li class="si">Si capisce senza spiegazioni</li><li class="no">Per telefonare: un tocco in più (apri la scheda, poi Chiama)</li></ul></section><section class="opzione" data-k="B">
+  <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Cifra in evidenza</span><button class="op-scegli" type="button">Scegli</button></div>
+  <p class="op-idea">Due righe: <b>nome e cifra grande</b> sopra, ritardo colorato e lavori sotto. Al posto delle iniziali, la <b>lineetta del colore del cliente</b> (come nella carta del lavoro sotto il calendario).</p><div class="schermo"><div class="s-titolo">Clienti</div><div class="totale"><span>Ti devono</span><b>5.553 €</b></div><div class="gruppo"><span>Privati</span><span>3</span></div><div class="elenco"><div class="rigaB" style="--c:#e0703a"><div class="su"><span class="nome">Fabbri Lucia</span><span class="cifra">630 €</span></div><div class="giu"><span class="ritardo rosso">da 180 giorni</span><span class="lavori">6 lavori da pagare</span><button class="cerchio" type="button" aria-label="Pagato"><i></i></button></div></div><div class="rigaB" style="--c:#d65a8a"><div class="su"><span class="nome">Rossi Marco</span><span class="cifra">1.070 €</span></div><div class="giu"><span class="ritardo rosso">da 136 giorni</span><span class="lavori">7 lavori da pagare</span><button class="cerchio" type="button" aria-label="Pagato"><i></i></button></div></div><div class="rigaB" style="--c:#3d9a5b"><div class="su"><span class="nome">Bianchi Laura</span><span class="cifra">180 €</span></div><div class="giu"><span class="ritardo ambra">da 12 giorni</span><span class="lavori">1 lavoro da pagare</span><button class="cerchio" type="button" aria-label="Pagato"><i></i></button></div></div></div><div class="gruppo"><span>Aziende</span><span>2</span></div><div class="elenco"><div class="rigaB" style="--c:#8a5cc7"><div class="su"><span class="nome">Agriturismo Le Querce</span><span class="cifra">2.450 €</span></div><div class="giu"><span class="ritardo rosso">da 84 giorni</span><span class="lavori">9 lavori da pagare</span><button class="cerchio" type="button" aria-label="Pagato"><i></i></button></div></div><div class="rigaB" style="--c:#3d9a5b"><div class="su"><span class="nome">Erba & Verde srl</span><span class="cifra">1.223 €</span></div><div class="giu"><span class="ritardo rosso">da 56 giorni</span><span class="lavori">5 lavori da pagare</span><button class="cerchio" type="button" aria-label="Pagato"><i></i></button></div></div></div></div>
+  <ul class="pro-contro"><li class="si">La cifra e il ritardo saltano all'occhio</li><li class="si">Stessa lineetta della carta del lavoro: l'app sembra una cosa sola</li><li class="si">Nomi lunghi interi</li><li class="no">Più alta della A: ci stanno meno clienti per schermata</li><li class="no">Per telefonare: un tocco in più</li></ul></section><section class="opzione" data-k="C">
+  <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Riga che si scorre</span><button class="op-scegli" type="button">Scegli</button></div>
+  <p class="op-idea">Come la A, ma <b>trascinando la riga verso sinistra</b> compaiono Messaggio, Chiama e Pagato. Prova sulla prima riga (è già aperta).</p><div class="schermo"><div class="s-titolo">Clienti</div><div class="totale"><span>Ti devono</span><b>5.553 €</b></div><div class="gruppo"><span>Privati</span><span>3</span></div><div class="elenco"><div class="scorri"><div class="azioni"><button class="msg" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Messaggio</button><button class="tel" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>Chiama</button><button class="pag" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pagato</button></div><div class="riga" style="transform:translateX(-228px)"><span class="iniziali" style="--c:#e0703a">FL</span><div class="testo"><div class="nome">Fabbri Lucia</div><div class="sotto"><span class="rosso">da 180 giorni</span> · 6 lavori</div></div><span class="cifra">630 €</span></div></div><div class="scorri"><div class="azioni"><button class="msg" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Messaggio</button><button class="tel" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>Chiama</button><button class="pag" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pagato</button></div><div class="riga"><span class="iniziali" style="--c:#d65a8a">RM</span><div class="testo"><div class="nome">Rossi Marco</div><div class="sotto"><span class="rosso">da 136 giorni</span> · 7 lavori</div></div><span class="cifra">1.070 €</span></div></div><div class="scorri"><div class="azioni"><button class="msg" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Messaggio</button><button class="tel" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>Chiama</button><button class="pag" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pagato</button></div><div class="riga"><span class="iniziali" style="--c:#3d9a5b">BL</span><div class="testo"><div class="nome">Bianchi Laura</div><div class="sotto"><span class="ambra">da 12 giorni</span> · 1 lavoro</div></div><span class="cifra">180 €</span></div></div></div><div class="gruppo"><span>Aziende</span><span>2</span></div><div class="elenco"><div class="scorri"><div class="azioni"><button class="msg" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Messaggio</button><button class="tel" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>Chiama</button><button class="pag" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pagato</button></div><div class="riga"><span class="iniziali" style="--c:#8a5cc7">AL</span><div class="testo"><div class="nome">Agriturismo Le Querce</div><div class="sotto"><span class="rosso">da 84 giorni</span> · 9 lavori</div></div><span class="cifra">2.450 €</span></div></div><div class="scorri"><div class="azioni"><button class="msg" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Messaggio</button><button class="tel" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>Chiama</button><button class="pag" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pagato</button></div><div class="riga"><span class="iniziali" style="--c:#3d9a5b">E</span><div class="testo"><div class="nome">Erba & Verde srl</div><div class="sotto"><span class="rosso">da 56 giorni</span> · 5 lavori</div></div><span class="cifra">1.223 €</span></div></div></div><div class="suggerimento"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M19 12H5M10 7l-5 5 5 5"/></svg>Trascina una riga per chiamare o scrivere</div></div>
+  <ul class="pro-contro"><li class="si">Pulita come la A</li><li class="si">Chiamare resta veloce, senza aprire la scheda</li><li class="no">Il gesto è nascosto: chi non lo sa non lo trova</li><li class="no">Con i guanti trascinare è meno sicuro che toccare</li></ul></section></div>
+</div>
+<div class="piede" id="piede">Dimmi in chat <b>A</b>, <b>B</b> o <b>C</b></div>
+
+<script>
+const CLIENTI = [
+  { g: 'Privati', nome: 'Fabbri Lucia', in: 'FL', c: '#e0703a', cifra: '630 €', giorni: 180, lavori: 6 },
+  { g: 'Privati', nome: 'Rossi Marco', in: 'RM', c: '#d65a8a', cifra: '1.070 €', giorni: 136, lavori: 7 },
+  { g: 'Privati', nome: 'Bianchi Laura', in: 'BL', c: '#3d9a5b', cifra: '180 €', giorni: 12, lavori: 1 },
+  { g: 'Aziende', nome: 'Agriturismo Le Querce', in: 'AL', c: '#8a5cc7', cifra: '2.450 €', giorni: 84, lavori: 9 },
+  { g: 'Aziende', nome: 'Erba & Verde srl', in: 'E', c: '#3d9a5b', cifra: '1.223 €', giorni: 56, lavori: 5 },
+];
+const rit = g => g > 21 ? 'rosso' : 'ambra';
+const ic = {
+  msg: '<svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  tel: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>',
+  ok: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  dito: '<svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M19 12H5M10 7l-5 5 5 5"/></svg>',
+};
+const perGruppo = (riga) => {
+  const gruppi = [...new Set(CLIENTI.map(c => c.g))];
+  return gruppi.map(g => { const cc = CLIENTI.filter(c => c.g === g); return `<div class="gruppo"><span>${g}</span><span>${cc.length}</span></div><div class="elenco">${cc.map(riga).join('')}</div>`; }).join('');
+};
+const cerchio = '<button class="cerchio" type="button" aria-label="Pagato"><i></i></button>';
+const schermo = corpo => `<div class="schermo"><div class="s-titolo">Clienti</div><div class="totale"><span>Ti devono</span><b>5.553 €</b></div>${corpo}</div>`;
+
+const rigaA = c => `<div class="riga"><span class="iniziali" style="--c:${c.c}">${c.in}</span><div class="testo"><div class="nome">${c.nome}</div><div class="sotto"><span class="${rit(c.giorni)}">da ${c.giorni} giorni</span> · ${c.lavori === 1 ? '1 lavoro' : c.lavori + ' lavori'}</div></div><span class="cifra">${c.cifra}</span>${cerchio}</div>`;
+const rigaB = c => `<div class="rigaB" style="--c:${c.c}"><div class="su"><span class="nome">${c.nome}</span><span class="cifra">${c.cifra}</span></div><div class="giu"><span class="ritardo ${rit(c.giorni)}">da ${c.giorni} giorni</span><span class="lavori">${c.lavori === 1 ? '1 lavoro da pagare' : c.lavori + ' lavori da pagare'}</span>${cerchio}</div></div>`;
+const rigaC = (c, i) => `<div class="scorri"><div class="azioni"><button class="msg" type="button">${ic.msg}Messaggio</button><button class="tel" type="button">${ic.tel}Chiama</button><button class="pag" type="button">${ic.ok}Pagato</button></div>${rigaA(c).replace(cerchio, '')}</div>`;
+
+const VERSIONI = [
+  { k: 'A', nome: 'Riga semplice', idea: 'Come la rubrica del telefono: <b>una riga sola</b> per cliente, con iniziali, nome, da quanto e quanti lavori, la cifra e il cerchio.',
+    corpo: perGruppo(rigaA),
+    pro: ['La più pulita: 5 clienti stanno dove prima ne stavano 2', 'Il nome ha tutto lo spazio', 'Si capisce senza spiegazioni'],
+    contro: ['Per telefonare: un tocco in più (apri la scheda, poi Chiama)'] },
+  { k: 'B', nome: 'Cifra in evidenza', idea: 'Due righe: <b>nome e cifra grande</b> sopra, ritardo colorato e lavori sotto. Al posto delle iniziali, la <b>lineetta del colore del cliente</b> (come nella carta del lavoro sotto il calendario).',
+    corpo: perGruppo(rigaB),
+    pro: ['La cifra e il ritardo saltano all\'occhio', 'Stessa lineetta della carta del lavoro: l\'app sembra una cosa sola', 'Nomi lunghi interi'],
+    contro: ['Più alta della A: ci stanno meno clienti per schermata', 'Per telefonare: un tocco in più'] },
+  { k: 'C', nome: 'Riga che si scorre', idea: 'Come la A, ma <b>trascinando la riga verso sinistra</b> compaiono Messaggio, Chiama e Pagato. Prova sulla prima riga (è già aperta).',
+    corpo: perGruppo(rigaC) + `<div class="suggerimento">${ic.dito}Trascina una riga per chiamare o scrivere</div>`,
+    pro: ['Pulita come la A', 'Chiamare resta veloce, senza aprire la scheda'],
+    contro: ['Il gesto è nascosto: chi non lo sa non lo trova', 'Con i guanti trascinare è meno sicuro che toccare'] },
+];
+let scelta = null; try { scelta = localStorage.getItem('clienti-righe'); } catch (e) {}
+document.getElementById('versioni').innerHTML = VERSIONI.map(v => `<section class="opzione${scelta === v.k ? ' scelta' : ''}" data-k="${v.k}">
+  <div class="op-testa"><span class="lettera">${v.k}</span><span class="op-nome">${v.nome}</span><button class="op-scegli" type="button">${scelta === v.k ? 'Scelta' : 'Scegli'}</button></div>
+  <p class="op-idea">${v.idea}</p>${schermo(v.corpo)}
+  <ul class="pro-contro">${v.pro.map(p => `<li class="si">${p}</li>`).join('')}${v.contro.map(p => `<li class="no">${p}</li>`).join('')}</ul></section>`).join('');
+
+function aggiornaPiede() { document.getElementById('piede').innerHTML = scelta ? `Hai scelto la <b>${scelta}</b>: dimmelo in chat` : 'Tocca <b>Scegli</b> sulla versione che preferisci'; }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.op-scegli'); if (b) { scelta = b.closest('.opzione').dataset.k; try { localStorage.setItem('clienti-righe', scelta); } catch (er) {}
+    document.querySelectorAll('.opzione').forEach(o => { const on = o.dataset.k === scelta; o.classList.toggle('scelta', on); o.querySelector('.op-scegli').textContent = on ? 'Scelta' : 'Scegli'; }); aggiornaPiede(); return; }
+  const c = e.target.closest('.cerchio'); if (c) c.classList.toggle('fatto');
+});
+// C: trascinare la riga
+const APERTA = -228;
+document.querySelectorAll('.scorri').forEach((s, i) => {
+  const r = s.querySelector('.riga'); let x0 = null, base = 0;
+  const metti = x => { r.style.transform = `translateX(${x}px)`; };
+  if (i === 0) metti(APERTA);
+  r.addEventListener('pointerdown', e => { x0 = e.clientX; base = new DOMMatrix(getComputedStyle(r).transform).m41; s.classList.add('trascina'); r.setPointerCapture(e.pointerId); });
+  r.addEventListener('pointermove', e => { if (x0 === null) return; metti(Math.min(0, Math.max(APERTA - 30, base + e.clientX - x0))); });
+  const fine = () => { if (x0 === null) return; x0 = null; s.classList.remove('trascina'); const x = new DOMMatrix(getComputedStyle(r).transform).m41; metti(x < APERTA / 2 ? APERTA : 0); };
+  r.addEventListener('pointerup', fine); r.addEventListener('pointercancel', fine);
+});
+aggiornaPiede();
+</script>
+</body>
+</html>

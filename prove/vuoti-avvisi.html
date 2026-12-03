@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schermate vuote e avvisi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --arancio-tenue: hsl(20 25% 17%); --sul-arancio: hsl(20 30% 8%);
+  --ambra: #ffc53d; --rosso: #f08a7e; --verde: #4ade80;
+  --raggio: 10px; --r-tag: 6px; --r-carta: 12px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 110px; }
+h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter-spacing: -.01em; }
+h2.parte { font-family: var(--font-titoli); font-size: 23px; margin: 40px 0 6px; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; }
+.intro b { color: var(--testo); }
+
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 20px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { width: 32px; height: 32px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); font-size: 12px; }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 12px; }
+.op-idea b { color: var(--testo); }
+.caso { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 14px 2px 6px; }
+.pro-contro { font-size: 13.5px; color: var(--testo-2); margin: 12px 2px 0; padding-left: 18px; }
+.pro-contro li { margin: 4px 0; }
+.pro-contro .si::marker { content: "+  "; color: var(--verde); font-weight: 800; }
+.pro-contro .no::marker { content: "−  "; color: var(--rosso); font-weight: 800; }
+
+/* pezzo di schermo finto: largo come il telefono vero, 20 px di margine come nell'app */
+.schermo { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; padding: 14px 20px; max-width: 375px; margin: 0 auto; }
+@media (max-width: 480px) {
+  .opzione { margin-left: -16px; margin-right: -16px; border-radius: 0; border-left: 0; border-right: 0; }
+  .schermo { margin: 0 -14px; border-radius: 0; border-left: 0; border-right: 0; max-width: none; }
+}
+.box { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); overflow: hidden; }
+.striscia { display: flex; justify-content: space-between; background: #111; padding: 9px 14px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); border-bottom: 1px solid var(--linea); }
+.tasto { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta-2); font-weight: 700; font-size: 15px; color: var(--testo); }
+.tasto svg { color: var(--arancio); width: 20px; height: 20px; }
+.parla { display: flex; gap: 8px; }
+.parla .p { flex: 1; min-height: 52px; border-radius: var(--raggio); background: var(--arancio); color: var(--sul-arancio); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 17px; }
+.parla .s { width: 52px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta-2); display: grid; place-items: center; color: var(--arancio); }
+
+/* Schermate vuote — A */
+.vuotoA { padding: 22px 18px; text-align: center; }
+.vuotoA .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--carta-2); border: 1px solid var(--linea); display: grid; place-items: center; margin: 0 auto 10px; color: var(--testo-2); }
+.vuotoA b { display: block; font-size: 17px; }
+.vuotoA p { margin: 4px 0 14px; color: var(--testo-2); font-size: 14px; }
+/* B */
+.vuotoB { padding: 16px; }
+.vuotoB .tit { font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+.esempio { border: 1.5px dashed #3a3a3a; border-radius: var(--r-carta); padding: 12px 14px; color: var(--testo-2); font-size: 15px; display: flex; gap: 10px; align-items: center; }
+.esempio svg { color: var(--arancio); }
+.esempio q { color: var(--testo); font-weight: 700; quotes: "«" "»"; }
+.fantasma { border-radius: var(--r-carta); background: var(--carta-2); padding: 12px 14px; position: relative; overflow: hidden; }
+.fantasma i { display: block; height: 12px; border-radius: 4px; background: #2c2c2c; margin: 6px 0; }
+.fantasma::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.06) 50%, transparent 70%); }
+/* C */
+.vuotoC { padding: 14px 16px; color: var(--testo-2); font-size: 15px; }
+.puntini { display: inline-flex; gap: 5px; }
+.puntini i { width: 7px; height: 7px; border-radius: 99px; background: var(--sul-arancio); opacity: .5; }
+.puntini i:nth-child(2) { opacity: .75; } .puntini i:nth-child(3) { opacity: 1; }
+.attesaA { display: flex; align-items: center; gap: 10px; padding: 14px 16px; font-size: 15px; }
+.giro { width: 20px; height: 20px; border-radius: 99px; border: 2.5px solid #333; border-top-color: var(--arancio); flex: none; }
+
+/* Avvisi e icone */
+.icone { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.ic4 { position: relative; height: 48px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta-2); display: grid; place-items: center; color: var(--testo); }
+.bolla { position: absolute; top: -7px; right: 10px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--rosso); color: #200; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.ic4.urgente { color: var(--rosso); }
+/* A: numero dentro */
+.ic4.conn { display: flex; justify-content: center; gap: 6px; font-weight: 800; font-size: 15px; }
+.ic4.conn.urgente { border-color: color-mix(in srgb, var(--rosso) 45%, var(--linea)); background: color-mix(in srgb, var(--rosso) 10%, var(--carta-2)); }
+.ic4.conn .n { color: var(--rosso); }
+.ic4.conn .n.normale { color: var(--testo); }
+/* B: riga di stato */
+.stato { display: flex; align-items: center; gap: 10px; margin-top: 8px; min-height: 48px; padding: 0 14px; border-radius: var(--raggio); border: 1px solid color-mix(in srgb, var(--rosso) 40%, var(--linea)); background: color-mix(in srgb, var(--rosso) 9%, var(--carta)); font-size: 15px; font-weight: 700; }
+.stato svg { color: var(--rosso); }
+.stato .va { margin-left: auto; color: var(--testo-2); }
+.icone.tre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ic3 { height: 48px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta-2); display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 700; }
+.ic3 svg { width: 20px; height: 20px; color: var(--arancio); }
+.ic3 .n { color: var(--arancio); font-weight: 800; }
+/* C: icone col nome */
+.ic4.nome { height: 64px; align-content: center; gap: 3px; font-size: 12px; font-weight: 700; color: var(--testo-2); }
+.ic4.nome svg { color: var(--testo); }
+.ic4.nome.urgente svg, .ic4.nome.urgente b { color: var(--rosso); }
+.ic4.nome b { color: var(--testo); }
+
+.piede { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--sfondo) 92%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--linea); padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 15px; color: var(--testo-2); }
+.piede b { color: var(--testo); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Schermate vuote e avvisi</h1>
+  <p class="intro">Due scelte separate. Rispondimi in chat con due lettere, per esempio <b>"vuote B, avvisi A"</b>.</p>
+
+  <!-- ================= PARTE 1 ================= -->
+  <h2 class="parte">1. Quando non c'è niente</h2>
+  <p class="intro">Oggi le schermate vuote dicono solo <b>"Nessun lavoro in questo giorno."</b> o <b>"Nessun preventivo"</b>, e mentre l'assistente ci pensa dopo che hai parlato non si vede niente. Ogni versione è mostrata su tre casi.</p>
+
+  <section class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Spiega e un tasto</span></div>
+    <p class="op-idea">Come fanno le app grandi: <b>un'icona, una frase che dice cosa fare, un tasto</b> per farlo subito.</p>
+    <div class="caso">Oggi, nessun lavoro</div>
+    <div class="schermo"><div class="box"><div class="striscia"><span>Oggi</span><span>0 lavori</span></div>
+      <div class="vuotoA"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></div>
+        <b>Giornata libera</b><p>Niente in calendario per oggi.</p>
+        <span class="tasto"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Aggiungi un lavoro</span></div></div></div>
+    <div class="caso">Preventivi, il primo</div>
+    <div class="schermo"><div class="vuotoA"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg></div>
+      <b>Nessun preventivo</b><p>Tocca Parla e di' cosa c'è da fare e per chi: il preventivo si prepara da solo.</p>
+      <div class="parla"><span class="p"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4"/></svg>Parla</span></div></div></div>
+    <div class="caso">Dopo che hai parlato</div>
+    <div class="schermo"><div class="box"><div class="attesaA"><span class="giro"></span><span><b>Sto capendo…</b> <span style="color:var(--testo-2)">«Domani da Rossi, taglio erba»</span></span></div></div></div>
+    <ul class="pro-contro"><li class="si">Chiunque capisce cosa fare, anche il primo giorno</li><li class="si">Mostra quello che hai detto: se ha capito male te ne accorgi subito</li><li class="no">Occupa più spazio quando la giornata è libera</li></ul>
+  </section>
+
+  <section class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Esempio da dire</span></div>
+    <p class="op-idea">Al posto della spiegazione, <b>una frase d'esempio</b> in un riquadro tratteggiato: insegna come si parla all'app. Mentre l'assistente ci pensa compare <b>la sagoma</b> del lavoro che sta preparando.</p>
+    <div class="caso">Oggi, nessun lavoro</div>
+    <div class="schermo"><div class="box"><div class="striscia"><span>Oggi</span><span>0 lavori</span></div>
+      <div class="vuotoB"><div class="tit">Giornata libera</div>
+        <div class="esempio"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4"/></svg><span>Prova a dire <q>Oggi da Rossi, siepe, 80 euro</q></span></div></div></div></div>
+    <div class="caso">Preventivi, il primo</div>
+    <div class="schermo"><div class="vuotoB" style="padding:4px 0"><div class="tit">Nessun preventivo</div>
+      <div class="esempio"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4"/></svg><span>Prova a dire <q>Preventivo per Bianchi: potatura di 20 metri di siepe</q></span></div></div></div>
+    <div class="caso">Dopo che hai parlato</div>
+    <div class="schermo"><div class="fantasma"><i style="width:45%"></i><i style="width:70%"></i><i style="width:35%"></i></div></div>
+    <ul class="pro-contro"><li class="si">Insegna a usare la voce, che è il punto forte dell'app</li><li class="si">La sagoma fa capire che sta arrivando proprio un lavoro</li><li class="no">Chi usa già l'app vede sempre l'esempio (si può far sparire dopo un po')</li></ul>
+  </section>
+
+  <section class="opzione">
+    <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Una riga sola</span></div>
+    <p class="op-idea">Il minimo: <b>una riga grigia</b>, niente icone né tasti. Mentre l'assistente ci pensa, <b>tre puntini dentro il tasto Parla</b>.</p>
+    <div class="caso">Oggi, nessun lavoro</div>
+    <div class="schermo"><div class="box"><div class="striscia"><span>Oggi</span><span>0 lavori</span></div><div class="vuotoC">Giornata libera</div></div></div>
+    <div class="caso">Preventivi, il primo</div>
+    <div class="schermo"><div class="vuotoC" style="padding:4px 0">Ancora nessun preventivo. Tocca Parla per farne uno.</div></div>
+    <div class="caso">Dopo che hai parlato</div>
+    <div class="schermo"><div class="parla"><span class="p"><span class="puntini"><i></i><i></i><i></i></span></span><span class="s"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></div></div>
+    <ul class="pro-contro"><li class="si">La più calma: lo schermo resta pulito</li><li class="si">I puntini stanno dove hai appena toccato</li><li class="no">Chi è nuovo non ha un aiuto su cosa fare</li></ul>
+  </section>
+
+  <!-- ================= PARTE 2 ================= -->
+  <h2 class="parte">2. Avvisi e le 4 icone sotto Parla</h2>
+  <p class="intro">Le icone sono: <b>Avvisi</b> (triangolo), <b>Conferme</b> (campanella: cose dette a voce da confermare), <b>Note</b>, <b>Nuovo</b> (+). Il numero degli avvisi oggi è una bolla rossa nell'angolo in alto a destra.</p>
+
+  <section class="opzione">
+    <div class="op-testa"><span class="lettera ora">ORA</span><span class="op-nome">Com'è adesso</span></div>
+    <div class="schermo"><div class="parla"><span class="p"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4"/></svg>Parla</span><span class="s"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></div>
+      <div class="icone" style="margin-top:14px">
+        <span class="ic4 urgente"><svg class="i" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span class="bolla">29</span></span>
+        <span class="ic4"><svg class="i" viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 004-3V9a8 8 0 1116 0v5a3 3 0 004 3"/><path d="M9 17v1a3 3 0 006 0v-1"/></svg></span>
+        <span class="ic4"><svg class="i" viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z"/><path d="M16 3v5h5M7 13h10M7 17h6"/></svg></span>
+        <span class="ic4"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
+      </div></div>
+  </section>
+
+  <section class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Numero dentro il tasto</span></div>
+    <p class="op-idea">Stesse 4 icone, ma il numero sta <b>accanto all'icona, dentro il tasto</b>. Il tasto degli avvisi si colora appena di rosso quando c'è qualcosa.</p>
+    <div class="schermo"><div class="parla"><span class="p"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4"/></svg>Parla</span><span class="s"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></div>
+      <div class="icone">
+        <span class="ic4 conn urgente"><svg class="i" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span class="n">29</span></span>
+        <span class="ic4 conn"><svg class="i" viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 004-3V9a8 8 0 1116 0v5a3 3 0 004 3"/><path d="M9 17v1a3 3 0 006 0v-1"/></svg><span class="n normale">2</span></span>
+        <span class="ic4"><svg class="i" viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z"/><path d="M16 3v5h5M7 13h10M7 17h6"/></svg></span>
+        <span class="ic4"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
+      </div></div>
+    <ul class="pro-contro"><li class="si">Il cambio più piccolo: tutto resta dov'è</li><li class="si">Niente bolle che escono dai bordi: tutto dritto, dentro i tasti</li><li class="no">Le icone restano senza nome (dopo i primi giorni)</li></ul>
+  </section>
+
+  <section class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Riga degli avvisi</span></div>
+    <p class="op-idea">Gli avvisi diventano <b>una riga con le parole</b> sotto Parla, che compare solo quando c'è qualcosa. Sotto restano 3 tasti, <b>con il nome</b>.</p>
+    <div class="schermo"><div class="parla"><span class="p"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4"/></svg>Parla</span><span class="s"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></div>
+      <div class="stato"><svg class="i" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>12 clienti in ritardo · 17 da segnare<svg class="i va" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+      <div class="icone tre">
+        <span class="ic3"><svg class="i" viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 004-3V9a8 8 0 1116 0v5a3 3 0 004 3"/><path d="M9 17v1a3 3 0 006 0v-1"/></svg>Conferme <span class="n">2</span></span>
+        <span class="ic3"><svg class="i" viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z"/><path d="M16 3v5h5M7 13h10M7 17h6"/></svg>Note</span>
+        <span class="ic3"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Nuovo</span>
+      </div></div>
+    <ul class="pro-contro"><li class="si">Dice <b>cosa</b> c'è da fare, non solo quante cose</li><li class="si">Quando è tutto a posto la riga sparisce: lo schermo si calma da solo</li><li class="no">Una riga in più quando ci sono avvisi</li></ul>
+  </section>
+
+  <section class="opzione">
+    <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Icone col nome</span></div>
+    <p class="op-idea">Le 4 icone restano, ma <b>sempre col nome sotto</b>, e il numero è scritto nel nome ("Avvisi 29").</p>
+    <div class="schermo"><div class="parla"><span class="p"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4"/></svg>Parla</span><span class="s"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></div>
+      <div class="icone">
+        <span class="ic4 nome urgente"><svg class="i" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span>Avvisi <b>29</b></span></span>
+        <span class="ic4 nome"><svg class="i" viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 004-3V9a8 8 0 1116 0v5a3 3 0 004 3"/><path d="M9 17v1a3 3 0 006 0v-1"/></svg><span>Conferme <b>2</b></span></span>
+        <span class="ic4 nome"><svg class="i" viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z"/><path d="M16 3v5h5M7 13h10M7 17h6"/></svg><span>Note</span></span>
+        <span class="ic4 nome"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Nuovo</span></span>
+      </div></div>
+    <ul class="pro-contro"><li class="si">Nessuno deve indovinare cosa fa un'icona</li><li class="no">Più alta: il calendario sale meno</li><li class="no">Va contro la scelta del 2/12 (icone senza nome dopo i primi giorni)</li></ul>
+  </section>
+</div>
+<div class="piede">Rispondimi in chat, per esempio <b>vuote B, avvisi A</b></div>
+</body>
+</html>

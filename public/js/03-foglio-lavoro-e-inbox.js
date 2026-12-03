@@ -67,7 +67,7 @@ function chiudiFoglio() {
   // Modifica cliente: chiudendo si salva quello che è rimasto da salvare (es. un campo ancora col cursore dentro)
   if (modoFoglio === 'modifica' && !$('foglio').hidden) {
     clearTimeout(_salvaModTimer);
-    if (!salvaModifica(false)) avvisa('Nome del cliente non valido: il nome non è stato cambiato');
+    if (!salvaModifica(false)) avvisa('Questo nome non va bene: è rimasto quello di prima');
     modoFoglio = 'nuovo';
   }
   // Ripristina il footer normale se eravamo in conferma-inbox
@@ -105,7 +105,7 @@ function disegnaColori() {
   const doneSvg  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   const bottoni = tutti.map(([c, n]) => {
     if (_etMod && c) return `<button type="button" class="et-togli" data-c="${c}" style="--c:${c}" aria-label="Togli ${n}"><span>✕</span></button>`;
-    return `<button type="button" class="${c ? '' : 'nessuno'}${c === colore ? ' attivo' : ''}" style="--c:${c || 'var(--carta)'}" data-c="${c}" role="radio" aria-checked="${c === colore}" aria-label="${n}">${c ? (c === colore ? '✓' : '') : 'No'}</button>`;
+    return `<button type="button" class="${c ? '' : 'nessuno'}${c === colore ? ' attivo' : ''}" style="--c:${c || 'var(--carta)'}" data-c="${c}" role="radio" aria-checked="${c === colore}" aria-label="${n}">${c ? (c === colore ? iconaLinea('ok') : '') : 'No'}</button>`;
   }).join('');
   $('f-colore').innerHTML = bottoni
     + `<button type="button" class="piu" id="f-colore-piu" aria-label="Un altro colore">${minianello}</button>`
@@ -180,9 +180,9 @@ function disegnaRipeti() {
   const partenza = modoFoglio === 'nuovo' ? quando : m && m.data;
   const opzioni = [
     ['no', 'Non si ripete', ''],
-    ['sett', 'Ogni settimana', partenza ? 'prossima: ' + fmtCorta.format(volta(partenza, 'sett', 1)) : ''],
-    ['mese', 'Ogni mese', partenza ? 'prossima: ' + fmtCorta.format(volta(partenza, 'mese', 1)) : ''],
-    ['anno', 'Ogni anno', partenza ? 'prossima: ' + fmtCorta.format(volta(partenza, 'anno', 1)) : ''],
+    ['sett', 'Ogni settimana', partenza ? 'prossima il ' + dataBreve(iso(volta(partenza, 'sett', 1))) : ''],
+    ['mese', 'Ogni mese', partenza ? 'prossima il ' + dataBreve(iso(volta(partenza, 'mese', 1))) : ''],
+    ['anno', 'Ogni anno', partenza ? 'prossima il ' + dataBreve(iso(volta(partenza, 'anno', 1))) : ''],
     ['custom', 'Personalizzato', ''],
   ];
   const base = ripetiBase(), dataC = ripetiDataCustom();
@@ -201,7 +201,7 @@ function disegnaRipeti() {
     nota = dataC ? `Prossima volta: ${fmtCorta.format(daIso(dataC))}.` : 'Scegli la prossima data.';
   } else {
     nota = modoFoglio === 'nuovo' ? 'Lo segno nel calendario per i prossimi 12 mesi.'
-      : m ? `Ripete «${m.cosa || 'Lavoro'}», per i prossimi 12 mesi.` : 'Serve almeno un lavoro di questo cliente da ripetere.';
+      : m ? `Ripete «${m.cosa || 'Lavoro'}» per i prossimi 12 mesi.` : 'Serve almeno un lavoro di questo cliente da ripetere.';
   }
   $('f-ripeti-nota').textContent = nota; $('f-ripeti-nota').hidden = !nota;
 }
@@ -375,7 +375,7 @@ function creaRotella(el, { dopo } = {}) {
   const tasto = el.querySelector('.rot-tastiera'), aiuto = el.querySelector('.rot-testa small');
   const senza = !!el.dataset.senza, riempi = !!el.dataset.riempi;
   const sugg = document.createElement('div'); sugg.className = 'rot-sugg'; pannello.after(sugg);
-  scrivi.placeholder = senza ? 'Senza prezzo' : 'Tocca e scrivi';
+  scrivi.placeholder = senza ? 'Senza prezzo' : 'Es. 80';
   const r = { livello: 0, centro: null, el, modo: 'tastiera', suggerimenti: el.dataset.sugg ? () => (CIFRE_PRONTE[el.dataset.sugg] || (() => []))(el) : null };
   pannello.addEventListener('click', e => { if (e.target !== scrivi) scrivi.focus(); }); // tutta la casella apre la tastiera
   const base = () => senza ? PREZZO_COARSE : PREZZO_COARSE.filter(v => v != null);
@@ -865,7 +865,7 @@ function salva() {
   const nome = clienteScelto ? clienteScelto.nome : $('f-nome').value.trim();
   const prezzo = leggiPrezzo($('f-prezzo').value);
   const n = quantiGiorni(), mancano = n > 1 ? n - dateScelte.length : 0;
-  const errore = !nome ? 'Scrivi il nome del cliente' : Number.isNaN(prezzo) ? 'Prezzo non valido (es. 80 oppure 80,50)'
+  const errore = !nome ? 'Scrivi il nome del cliente' : Number.isNaN(prezzo) ? 'Scrivi il prezzo così: 80 oppure 80,50'
     : mancano > 0 ? `Scegli ancora ${mancano === 1 ? '1 giorno' : mancano + ' giorni'} nel "Quando"` : '';
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
   if (errore) return;
@@ -1035,7 +1035,7 @@ function leggiFrase(frase) {
   if (grezzi.tipo != null) {
     const t = piatto(grezzi.tipo);
     if (/condomin/.test(t)) risultato.tipo = 'Condominio';
-    else if (/fabbric|aziend|ditta/.test(t)) risultato.tipo = 'Fabbrica';
+    else if (/fabbric|aziend|ditta/.test(t)) risultato.tipo = 'Azienda';
     else if (/privat/.test(t)) risultato.tipo = 'Privato';
     else nonCapiti.push('tipo');
   }
@@ -1116,7 +1116,7 @@ $('f-nome').addEventListener('input', aggiornaCliente);
 const INBOX_ESEMPI = {
   cliente:     { titolo: 'Nuovi lavori',  cat: 'cliente',     badge: 'ai-b-cliente', voci: [] },
   nota:        { titolo: 'Note',          cat: 'nota',        badge: 'ai-b-nota',    voci: [] },
-  riprogramma: { titolo: 'Riprogramma',  cat: 'riprogramma', badge: 'ai-b-riprogramma', voci: [] },
+  riprogramma: { titolo: 'Da spostare',  cat: 'riprogramma', badge: 'ai-b-riprogramma', voci: [] },
   costo:       { titolo: 'Costi',        cat: 'costo',       badge: 'ai-b-costo',   voci: [] },
   paga:        { titolo: 'Pagamenti',    cat: 'paga',        badge: 'ai-b-paga',    voci: [] },
   extra: { titolo: 'Extra', cat: 'extra', badge: null, voci: [] },
@@ -1627,7 +1627,7 @@ function confermaCarta(card, item, cat) {
     if (nome && importo <= 0) importo = conto(nome).dovuto; // usa il dovuto reale se non specificato
     if (nome && importo > 0) {
       registraPagamento(nome, importo);
-      avvisa(`${nome}: ${euro(importo)} registrati`);
+      avvisa(`${nome}: ${euro(importo)} pagati`);
       tutto();
     }
     rimuoviVoceInbox(cat, item, 'ok');
@@ -1682,7 +1682,7 @@ function confermaCarta(card, item, cat) {
 
   if (cat === 'cliente') {
     const nome = getCampo('Nome').trim();
-    if (!nome) { avvisa('Nome mancante'); return; }
+    if (!nome) { avvisa('Scrivi il nome del cliente'); return; }
     const dove = getCampo('Indirizzo') || '';
     const prezzo = parseFloat(getCampo('Prezzo')) || 0;
     const cosa = getCampo('Lavoro') || '';
