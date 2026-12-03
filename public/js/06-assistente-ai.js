@@ -647,12 +647,15 @@ function aggiungiVoceInbox(testo, risultato) {
 
 let _micRiconosc = null;
 let _micFinaleTrovato = false;
+let _micFerma = null;   // ferma l'ascolto e salva subito (toccando di nuovo Parla)
 
 function chiudiMicBox() {
   const box = $('mic-box');
   if (!box || box.hidden) return;
-  if (_micRiconosc) { try { _micRiconosc.stop(); } catch(e){} _micRiconosc = null; }
+  if (_micRiconosc) { const r = _micRiconosc; _micRiconosc = null; try { r.stop(); } catch(e){} }   // null prima: così chiudere con la X non salva
+  _micFerma = null;
   box.hidden = true;
+  const sil = $('mic-box-silenzio'); if (sil) sil.hidden = true;
   box.querySelectorAll('.mic-box-auto-wrap').forEach(e => e.remove()); // la barra del conto alla rovescia non si accumula
   document.body.classList.remove('bloccato');
   if (_micSorgente === 'clienti') {
@@ -683,10 +686,10 @@ function etichettaRisultato(ris) {
 // ---- Microfono unico: stesso percorso (voce → AI → inbox) per tutti e 3 i bottoni ----
 // sorgente: 'globale' (barra in basso) | 'inbox' (dentro le notifiche) | 'clienti' (pagina Clienti)
 const _MIC_BOTTONI = { globale: 'ai-mic', clienti: 'c-btn-mic' };
-const SVG_MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 19v3M9 22h6"/></svg>`;
+const SVG_MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>`;
 
 function avviaMicrofono(sorgente) {
-  if (_micRiconosc) return;
+  if (_micRiconosc) { if (_micFerma) _micFerma(); return; }   // mentre ascolta, toccare Parla = ho finito, salva
   const btn = $(_MIC_BOTTONI[sorgente]);
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
@@ -715,7 +718,8 @@ function avviaMicrofono(sorgente) {
   // Dentro una categoria si mostra quella; in "tutte" niente (decide l'AI)
   const catIniziale = sorgente === 'inbox' ? (_inboxCatCorrente && _inboxCatCorrente !== 'tutto' ? _inboxCatCorrente : null)
                     : sorgente === 'clienti' ? 'cliente' : null;
-  $('mic-box-testo').innerHTML = '<em>Parla pure…</em>';
+  $('mic-box-testo').innerHTML = '<em>Di\' cosa c\'è da fare. Per esempio: «Domani da Rossi, taglio erba, 80 euro»</em>';
+  $('mic-box-stato').textContent = 'Ti ascolto';
   if (catIniziale) {
     const info = CAT_INFO[catIniziale] || CAT_INFO.nota;
     catEl.textContent = info.nome;
@@ -736,74 +740,130 @@ function avviaMicrofono(sorgente) {
   _micRiconosc = sr;
   sr.lang = 'it-IT';
   sr.interimResults = true;
-  sr.continuous = false;
+  sr.continuous = true;      // non chiude il browser alla prima pausa: chiudo io dopo il silenzio, con la barra
   sr.maxAlternatives = 1;
 
-  sr.onresult = (e) => {
-    let interim = '', finale = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      if (e.results[i].isFinal) finale += e.results[i][0].transcript;
-      else interim += e.results[i][0].transcript;
+  // Silenzio: mezzo secondo dopo l'ultima parola compare la barra, che si riempie in 1,3 secondi; piena = salvo.
+  // Se ricomincio a parlare la barra sparisce. Se non dico niente per 8 secondi: "Non ho sentito niente".
+  const PAUSA_MS = 500, BARRA_MS = 1300, ATTESA_MS = 8000;
+  const sil = $('mic-box-silenzio'), silBarra = $('mic-box-silenzio-barra');
+  let finali = '', interimUltimo = '', errore = false, tPausa = 0, tBarra = 0;
+  const ferma = () => { clearTimeout(tPausa); clearTimeout(tBarra); try { sr.stop(); } catch (e) {} };
+  _micFerma = ferma;
+  const nascondiBarra = () => { clearTimeout(tPausa); clearTimeout(tBarra); if (sil) sil.hidden = true; };
+  const riempiBarra = () => {
+    if (sil && silBarra) {
+      sil.hidden = false;
+      silBarra.style.transition = 'none'; silBarra.style.transform = 'scaleX(0)'; void silBarra.offsetWidth;
+      silBarra.style.transition = `transform ${BARRA_MS}ms linear`; silBarra.style.transform = 'scaleX(1)';
     }
-    if (finale) {
-      _micFinaleTrovato = true;
-      $('mic-box-testo').textContent = finale;
-      vibra();
-      // Chiude subito dopo un breve istante — l'AI lavora in background
-      setTimeout(chiudiMicBox, 600);
-      // 4. AI in background: il risultato va nell'inbox senza bloccare l'utente
-      categorizzaVoceAI(finale).then(ris => {
-        aggiungiVoceInbox(finale, ris);
-        if (ris && ris._chiaveErrata) apriChiaveAI(sorgente, 'La chiave salvata non funziona. Incollane una nuova.');
-      }).catch(e => {
-        const motivo = motivoErroreAI(e);
-        const chiaveErrata = e && (e.stato === 401 || e.stato === 403);
-        if (chiaveErrata) { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch(_){} }
-        aggiungiVoceInbox(finale, { operations: [{ tipo: 'nota', testo: finale }], _fallback: true, _motivo: motivo, _chiaveErrata: chiaveErrata });
-      });
-    } else if (interim) {
-      $('mic-box-testo').innerHTML = `<em>${sicuro(interim)}</em>`;
-      // 3. Indovina la categoria mentre si parla: solo per il bottone globale
-      if (sorgente === 'globale') {
-        const cat = categorizzaVoce(interim);
-        if (cat !== 'tutto') {
-          const info = CAT_INFO[cat];
-          catEl.textContent = info.nome;
-          catEl.className = 'mic-box-cat cat-' + cat;
-          catWrap.hidden = false;
-        } else {
-          catWrap.hidden = true;
-        }
+    tBarra = setTimeout(ferma, BARRA_MS);
+  };
+  tPausa = setTimeout(ferma, ATTESA_MS);
+
+  sr.onresult = (e) => {
+    let interim = ''; finali = '';
+    for (let i = 0; i < e.results.length; i++) {
+      const pezzo = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finali += pezzo; else interim += pezzo;
+    }
+    interimUltimo = interim;
+    const detto = (finali + ' ' + interim).trim();
+    if (!detto) return;
+    $('mic-box-testo').innerHTML = sicuro(finali.trim()) + (interim ? ` <em>${sicuro(interim.trim())}</em>` : '');
+    // la pausa ricomincia da capo a ogni parola
+    nascondiBarra();
+    tPausa = setTimeout(riempiBarra, PAUSA_MS);
+    // Indovina la categoria mentre si parla: solo per il bottone globale
+    if (sorgente === 'globale') {
+      const cat = categorizzaVoce(detto);
+      if (cat !== 'tutto') {
+        const info = CAT_INFO[cat];
+        catEl.textContent = info.nome;
+        catEl.className = 'mic-box-cat cat-' + cat;
+        catWrap.hidden = false;
+      } else {
+        catWrap.hidden = true;
       }
     }
   };
   sr.onerror = (e) => {
-    if (e.error === 'no-speech') {
-      $('mic-box-testo').innerHTML = '<em>Non ho sentito niente. Riprova.</em>';
-      catWrap.hidden = true;
-      setTimeout(chiudiMicBox, 1800);
-    } else if (e.error === 'not-allowed') {
-      $('mic-box-testo').innerHTML = '<em>Microfono bloccato. Vai in Impostazioni del browser → Autorizzazioni → Microfono.</em>';
+    if (e.error === 'aborted' || e.error === 'no-speech') return;   // ci pensa onend
+    errore = true;
+    nascondiBarra();
+    if (e.error === 'not-allowed') {
+      $('mic-box-stato').textContent = 'Microfono bloccato';
+      $('mic-box-testo').innerHTML = '<em>Dai il permesso al microfono: Impostazioni del browser › Autorizzazioni › Microfono.</em>';
       setTimeout(chiudiMicBox, 4000);
-    } else if (e.error !== 'aborted') {
-      chiudiMicBox();
-    }
+    } else chiudiMicBox();
   };
   sr.onend = () => {
-    if (!_micFinaleTrovato) setTimeout(() => { if ($('mic-box') && !$('mic-box').hidden) chiudiMicBox(); }, 400);
+    nascondiBarra();
+    if (_micRiconosc !== sr || errore) return;     // chiuso con la X, o già gestito: non salvo niente
+    _micRiconosc = null; _micFerma = null;
+    const finale = (finali + ' ' + interimUltimo).trim();   // di solito fermandosi il browser rende 'finale' anche l'ultimo pezzo
+    if (!finale) {
+      $('mic-box-stato').textContent = 'Non ho sentito niente';
+      $('mic-box-testo').innerHTML = '<em>Riprova toccando Parla.</em>';
+      catWrap.hidden = true;
+      setTimeout(chiudiMicBox, 1800);
+      return;
+    }
+    _micFinaleTrovato = true;
+    $('mic-box-stato').textContent = 'Fatto, ci penso io';
+    $('mic-box-testo').textContent = finale;
+    vibra();
+    // Chiude subito dopo un breve istante — l'AI lavora in background (sotto Parla compare la sagoma)
+    setTimeout(chiudiMicBox, 700);
+    categorizzaVoceAI(finale).then(ris => {
+      aggiungiVoceInbox(finale, ris);
+      if (ris && ris._chiaveErrata) apriChiaveAI(sorgente, 'La chiave salvata non funziona. Incollane una nuova.');
+    }).catch(e => {
+      const motivo = motivoErroreAI(e);
+      const chiaveErrata = e && (e.stato === 401 || e.stato === 403);
+      if (chiaveErrata) { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch(_){} }
+      aggiungiVoceInbox(finale, { operations: [{ tipo: 'nota', testo: finale }], _fallback: true, _motivo: motivo, _chiaveErrata: chiaveErrata });
+    });
   };
   sr.start();
 }
 
 // Parla al centro della barra (3/12): in Preventivi fa il preventivo, altrove va all'assistente come prima
-$('ai-mic').onclick = () => { if (!$('vista-preventivi').hidden) avviaMicPrevBar(); else avviaMicrofono('globale'); };
-// "Scrivi invece di parlare" dentro il riquadro di ascolto: si chiude il microfono e si apre la casella per scrivere
-// (sotto il calendario; se eri in un'altra schermata, si torna al calendario)
-$('mic-box-scrivi').onclick = () => {
-  chiudiMicBox();
+// Tenendo premuto (mezzo secondo) si apre invece la casella per scrivere (idea del titolare, 3/12).
+let _parlaPremuto = false;
+$('ai-mic').onclick = () => {
+  if (_parlaPremuto) { _parlaPremuto = false; return; }   // il dito era rimasto giù: la casella è già aperta
+  if (!$('vista-preventivi').hidden) avviaMicPrevBar(); else avviaMicrofono('globale');
+};
+// Apre la casella per scrivere: in Preventivi quella del preventivo, altrove quella sotto il calendario
+function apriScrivi() {
+  if (!$('vista-preventivi').hidden) { cambiaModoAI('prev', true); return; }
   if ($('vista-calendario').hidden) document.querySelector('.barra button[data-vista="calendario"]')?.click();
   cambiaModoAI('home', true);
-};
+}
+// La scritta "Scrivi invece di parlare" (nel riquadro di ascolto) serve finché non si impara il gesto:
+// dopo 3 volte che si tiene premuto Parla, sparisce. Si conta sul telefono, come gli esempi "Prova a dire".
+const PREMUTO_PER_IMPARARE = 3;
+function volteScriviPremuto() { try { return Number(localStorage.getItem('scriviPremuto')) || 0; } catch (e) { return 0; } }
+function aggiornaScritteScrivi() { const b = $('mic-box-scrivi'); if (b) b.hidden = volteScriviPremuto() >= PREMUTO_PER_IMPARARE; }
+{
+  const b = $('ai-mic'); let timer = 0;
+  const via = () => { clearTimeout(timer); timer = 0; };
+  b.addEventListener('pointerdown', () => {
+    _parlaPremuto = false; via();
+    timer = setTimeout(() => {
+      timer = 0; _parlaPremuto = true; vibra();
+      try { localStorage.setItem('scriviPremuto', String(volteScriviPremuto() + 1)); } catch (e) {}
+      aggiornaScritteScrivi(); apriScrivi();
+    }, 500);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, via));
+  b.addEventListener('contextmenu', e => e.preventDefault());   // niente menu del telefono tenendo premuto
+  aggiornaScritteScrivi();
+}
+// "Scrivi invece di parlare" dentro il riquadro di ascolto: si chiude il microfono e si apre la casella per scrivere
+// (sotto il calendario; se eri in un'altra schermata, si torna al calendario)
+$('mic-box-scrivi').onclick = () => { chiudiMicBox(); apriScrivi(); };
 
 function toggleAiScrivi() {
   const mic = $('ai-mic'), inp = $('ai-testo-input'), invia = $('ai-testo-invia');

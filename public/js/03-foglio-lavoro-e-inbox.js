@@ -769,7 +769,28 @@ function apriCalFoglio() {
   disegnaCalFoglio();
   $('q-pop').hidden = false;
 }
+// Calendario dell'app per QUALSIASI campo data (3/12): al posto del calendario del telefono, che era diverso da tutto il resto.
+// valore = giorno di partenza (aaaa-mm-gg), alScelto(giorno) = cosa fare col giorno scelto.
+let calScegli = null;
+function scegliGiorno(valore, alScelto, { titolo = 'Scegli il giorno', soloFuturi = false } = {}) {
+  calSposta = null; calDa = null; calRipeti = false;
+  calScegli = { valore: valore || tra(0), alScelto, titolo, soloFuturi };
+  const d = daIso(calScegli.valore);
+  meseFoglio = new Date(d.getFullYear(), d.getMonth(), 1);
+  vistaCal = 'giorni';
+  disegnaCalFoglio();
+  $('q-pop').hidden = false;
+}
+// Ogni <input type="date"> dell'app apre questo calendario: il giorno scelto va nel campo e parte "change", come prima
+document.addEventListener('pointerdown', e => { if (e.target.closest('input[type=date]')) e.preventDefault(); }, true);   // niente tastiera né calendario del telefono
+document.addEventListener('click', e => {
+  const inp = e.target.closest('input[type=date]'); if (!inp) return;
+  e.preventDefault();
+  scegliGiorno(inp.value, v => { inp.value = v; inp.dispatchEvent(new Event('change', { bubbles: true })); },
+    { soloFuturi: !!inp.min && inp.min >= tra(0) });
+}, true);
 function chiudiCalFoglio() {
+  calScegli = null;
   $('q-pop').hidden = true;
   rangeStart = null;
   if (calDa === 'indietro') { calDa = null; apriIndietro(); }
@@ -784,7 +805,15 @@ function disegnaCalFoglio() {
   $('q-prima').style.visibility = $('q-dopo').style.visibility = vistaCal === 'anni' ? 'hidden' : '';
   const g = $('q-griglia');
   g.className = vistaCal === 'giorni' ? 'griglia' : 'q-scelte';
-  if (vistaCal === 'giorni' && calSposta != null) {
+  if (vistaCal === 'giorni' && calScegli) {
+    $('q-titolo').textContent = calScegli.titolo;
+    const btnDes = $('q-deseleziona'); if (btnDes) btnDes.hidden = true;
+    riempiGriglia(g, meseFoglio, calScegli.valore, giorno => {
+      const fai = calScegli.alScelto;
+      calScegli.valore = giorno; disegnaCalFoglio();
+      setTimeout(() => { chiudiCalFoglio(); fai(giorno); }, 200);
+    }, calScegli.soloFuturi);
+  } else if (vistaCal === 'giorni' && calSposta != null) {
     const l = lavoroDaId(calSposta);
     $('q-titolo').textContent = `Sposta: ${l.nome}`;
     riempiGriglia(g, meseFoglio, l.data, giorno => {
@@ -830,14 +859,15 @@ function disegnaCalFoglio() {
     }
   } else if (vistaCal === 'mesi') {
     g.innerHTML = Array.from({ length: 12 }, (_, i) => {
-      const passato = a < OGGI.getFullYear() || (a === OGGI.getFullYear() && i < OGGI.getMonth());
+      const passato = !(calScegli && !calScegli.soloFuturi) && (a < OGGI.getFullYear() || (a === OGGI.getFullYear() && i < OGGI.getMonth()));   // per una spesa vanno bene anche i mesi passati
       return `<button data-m="${i}" class="${i === m ? 'attivo' : ''}"${passato ? ' disabled' : ''}>${maiuscola(fmtMeseCorto.format(new Date(a, i, 1)))}</button>`;
     }).join('');
     g.querySelectorAll('button').forEach(b => { b.onclick = () => { meseFoglio = new Date(a, +b.dataset.m, 1); vistaCal = 'giorni'; disegnaCalFoglio(); }; });
   } else {
-    const primo = OGGI.getFullYear();
+    const passatiOk = !!(calScegli && !calScegli.soloFuturi);   // spese e date passate: anche gli anni prima
+    const primo = OGGI.getFullYear() - (passatiOk ? 2 : 0);
     g.innerHTML = Array.from({ length: 6 }, (_, i) => `<button data-a="${primo + i}" class="${primo + i === a ? 'attivo' : ''}">${primo + i}</button>`).join('');
-    g.querySelectorAll('button').forEach(b => { b.onclick = () => { meseFoglio = new Date(+b.dataset.a, m, 1); if (meseFoglio < new Date(OGGI.getFullYear(), OGGI.getMonth(), 1)) meseFoglio = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1); vistaCal = 'mesi'; disegnaCalFoglio(); }; });
+    g.querySelectorAll('button').forEach(b => { b.onclick = () => { meseFoglio = new Date(+b.dataset.a, m, 1); if (!passatiOk && meseFoglio < new Date(OGGI.getFullYear(), OGGI.getMonth(), 1)) meseFoglio = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1); vistaCal = 'mesi'; disegnaCalFoglio(); }; });
   }
 }
 $('q-mese').onclick = () => { vistaCal = vistaCal === 'mesi' ? 'giorni' : 'mesi'; disegnaCalFoglio(); };

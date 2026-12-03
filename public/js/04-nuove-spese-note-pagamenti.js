@@ -130,7 +130,8 @@ function apriSceltaAggiungi() {
 let _nn = { modo: 'cliente', data: null };
 // ======== NUOVA NOTA ========
 function apriNuovaNota(giorno) {
-  _nn = { modo: giorno ? 'giorno' : 'cliente', data: giorno || tra(0) };
+  _nn = { modo: giorno ? 'giorno' : 'cliente', data: giorno || tra(0), lavoroId: null, quanti: 2 };   // si vedono i 2 lavori più vicini, poi "Mostra altri"
+  $('nn-lavoro-cerca').value = '';
   $('nn-cliente').dataset.tutti = '';
   $('nn-titolo').value = ''; $('nn-testo').value = ''; $('nn-cliente').value = '';
   $('nn-errore').hidden = true;
@@ -192,21 +193,47 @@ function nnScegli(modo) {
   disegnaNuovaNota();
 }
 function nnScegliData(iso) { if (iso) { _nn.data = iso; disegnaNuovaNota(); } }
+// Lavori da fare a cui si può attaccare una nota: da oggi in poi (anche i cantieri già iniziati), il più vicino in cima
+function lavoriPerNota() {
+  const oggi = tra(0);
+  return lavori.filter(l => !l.fatto && !l.memo)
+    .map(l => ({ l, quando: (l.date && l.date.length ? l.date : [l.data]).filter(d => d >= oggi).sort()[0] }))
+    .filter(x => x.quando)
+    .sort((a, b) => a.quando.localeCompare(b.quando) || (a.l.ora || '').localeCompare(b.l.ora || ''));
+}
+function disegnaLavoriNota() {
+  const q = normalizza($('nn-lavoro-cerca').value || '');
+  let tutti = lavoriPerNota();
+  if (q) tutti = tutti.filter(({ l }) => normalizza(l.nome + ' ' + (l.cosa || '')).includes(q));
+  if (!_nn.lavoroId && tutti[0]) _nn.lavoroId = tutti[0].l.id;   // di partenza il lavoro più vicino (di solito quello di oggi)
+  const mostra = q ? tutti : tutti.slice(0, _nn.quanti);
+  const quando = d => d === tra(0) ? 'oggi' : d === tra(1) ? 'domani' : nomeGiorno(d).toLowerCase();
+  const el = $('nn-lavori');
+  el.classList.toggle('scorre', q || _nn.quanti > 10);
+  el.innerHTML = (mostra.length ? mostra.map(({ l, quando: d }) => `<button type="button" class="nn-lav${String(l.id) === String(_nn.lavoroId) ? ' attivo' : ''}" data-id="${l.id}" role="radio" aria-checked="${String(l.id) === String(_nn.lavoroId)}">
+      <i class="cerchietto" aria-hidden="true"></i><span><b>${sicuro(l.nome)}</b><small>${sicuro(quando(d))} · ${sicuro(l.cosa || 'Lavoro')}</small></span></button>`).join('')
+      : `<p class="inbox-cerca-titolo">${q ? 'Nessun lavoro da fare con questo nome' : 'Nessun lavoro da fare'}</p>`)
+    + (!q && tutti.length > mostra.length ? `<button type="button" class="nn-altri">${_nn.quanti < 10 ? `Mostra altri (${Math.min(10, tutti.length) - mostra.length})` : `Mostra tutti (${tutti.length})`}</button>` : '');
+  el.querySelectorAll('.nn-lav').forEach(b => { b.onclick = () => { _nn.lavoroId = b.dataset.id; disegnaLavoriNota(); }; });
+  const altri = el.querySelector('.nn-altri'); if (altri) altri.onclick = () => { _nn.quanti = _nn.quanti < 10 ? 10 : 9999; disegnaLavoriNota(); };
+}
 function disegnaNuovaNota() {
-  const cli = _nn.modo === 'cliente';
+  const cli = _nn.modo === 'cliente', lav = _nn.modo === 'lavoro', gio = _nn.modo === 'giorno';
   $('nn-btn-cliente').classList.toggle('attivo', cli);
-  $('nn-btn-giorno').classList.toggle('attivo', !cli);
+  $('nn-btn-lavoro').classList.toggle('attivo', lav);
+  $('nn-btn-giorno').classList.toggle('attivo', gio);
   $('nn-cliente-wrap').hidden = !cli;
-  $('nn-giorno-wrap').hidden = cli;
-  $('nn-titolo-riga').hidden = cli; // la nota del cliente non ha titolo
+  $('nn-lavoro-wrap').hidden = !lav;
+  $('nn-giorno-wrap').hidden = !gio;
+  $('nn-titolo-riga').hidden = !gio; // solo il promemoria del giorno ha il titolo
+  if (lav) disegnaLavoriNota();
   const veloci = [[tra(0), 'Oggi'], [tra(1), 'Domani'], [tra(2), 'Dopodomani']];
   const altro = _nn.data && !veloci.some(([d]) => d === _nn.data);
   $('nn-giorni').innerHTML = veloci.map(([d, n]) => `<button type="button" data-d="${d}" class="${_nn.data === d ? 'attivo' : ''}">${n}</button>`).join('')
     + `<button type="button" data-d="altro" class="${altro ? 'attivo' : ''}">${iconaLinea('calendario')}${altro ? sicuro(nomeGiorno(_nn.data)) : 'Altro giorno'}</button>`;
   $('nn-giorni').querySelectorAll('button').forEach(b => { b.onclick = () => {
     if (b.dataset.d !== 'altro') { _nn.data = b.dataset.d; disegnaNuovaNota(); return; }
-    const inp = $('nn-data'); inp.min = tra(0); inp.value = _nn.data || tra(0);
-    try { inp.showPicker(); } catch (e) { inp.hidden = false; inp.focus(); } // telefoni senza showPicker: si vede la casella
+    scegliGiorno(_nn.data || tra(0), nnScegliData, { titolo: 'Giorno della nota', soloFuturi: true });   // il calendario dell'app, non quello del telefono
   }; });
   aggiornaNuovaNota();
 }
@@ -229,6 +256,16 @@ function salvaNuovaNota() {
     e.note = e.note ? e.note + '\n' + riga : riga;
     chiudiNuovaNota(); tutto();
     avvisa(`Nota salvata nella scheda di ${cliente}`);
+    return;
+  }
+  if (_nn.modo === 'lavoro') {
+    if (!testo) return err('Scrivi la nota');
+    const l = lavoroDaId(_nn.lavoroId);
+    if (!l) return err('Scegli il lavoro');
+    lavoroAggiorna(l, { note: l.note ? l.note + '\n' + testo : testo });   // si aggiunge alle note che c'erano già
+    dbSalva();
+    chiudiNuovaNota(); tutto();
+    avvisa(`Nota aggiunta al lavoro di ${l.nome}`);
     return;
   }
   const titolo = $('nn-titolo').value.trim() || generaTitoloAuto(testo);

@@ -70,7 +70,7 @@ function fraseAvvisi(avvisi) {
 }
 // Schermate vuote (3/12, versione B di prove/vuoti-avvisi.html): al posto della spiegazione, una frase d'esempio
 // da dire. Toccandola parte il microfono (idMic = il tasto Parla di quella schermata).
-const MIC_LINEA = '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4"/></svg>';
+const MIC_LINEA = '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>';
 // L'esempio serve a insegnare che si può parlare: dopo 5 volte che l'assistente ha capito quello che hai detto, sparisce
 // e resta solo il titolo ("Giornata libera"). Si conta sul telefono (localStorage), come le aperture per i nomi delle icone.
 const VOCI_PER_IMPARARE = 5;
@@ -466,6 +466,7 @@ function cartaLavoro(l, parte = 1, di = 1) {
       <span class="nome-riga"><span class="nome">${sicuro(l.nome)}${l.memo ? '<span class="etichetta">Promemoria</span>' : l.tipo && l.tipo !== TIPI[0] ? `<span class="etichetta">${l.tipo}</span>` : ''}${giorni}</span>${l.prezzo ? `<span class="prezzo">${euro(l.prezzo)}</span>` : ''}</span>
       <span class="cosa">${l.ora ? `${OROLOGIO}<span>${nomeOra(l.ora)} · ${sicuro(l.cosa || 'Lavoro')}</span>` : sicuro(l.cosa || 'Lavoro')}</span>
       ${l.dove ? `<span class="dove">${PIN}<span>${sicuro(l.dove)}</span></span>` : ''}
+      ${l.note && !l.memo ? `<span class="nota-lav">${iconaLinea('nota')}<span>${sicuro(l.note.split('\n').pop())}</span></span>` : ''}
       ${l.memo ? '' : rigaCrono(l)}
     </button>
     <div class="card-azioni">

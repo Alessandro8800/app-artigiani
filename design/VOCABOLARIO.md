@@ -48,6 +48,7 @@ Prima c'erano 17 raggi diversi e il 41% delle forme era tondo pieno. Ora solo qu
 | **16** | `--r-box` | Riquadri della schermata: calendario, Parla, Conti, clienti, impostazioni, barra in basso. |
 | **20** | `--r-foglio` | Gli angoli in alto dei fogli che salgono dal basso e le finestre al centro. |
 | **tondo pieno** | — | Solo: cerchio di Fatto/Pagato, iniziali dei clienti, numeretti (29), interruttori, pallini dei colori, il tondino "i". |
+| **tondo grande** | — | **Solo il tasto Parla** al centro della barra (64): unica eccezione voluta, perché è l'unica azione principale (scelta B del 3/12, `prove/tasto-parla.html`). Non usarlo per altro. |
 
 **Tondi annidati:** dentro un riquadro l'angolo interno = esterno − margine (riquadro 16 con margine 4 → dentro 12).
 Se il conto viene troppo piccolo, si usa il raggio della famiglia (bottoni 10).
@@ -138,6 +139,8 @@ Restano come sono (non sono bottoni da famiglia):
   - [x] Famiglie di bottoni (2/12, regole 12-17) su tutta l'app. Conteggio con tutti i fogli aperti: da 109 aspetti diversi a 94; quelli rimasti sono righe, giorni del calendario, chip, pallini dei colori, interruttori e la barra in basso (non sono bottoni da famiglia), più le differenze volute di fondo (`--fondo-tasto`). Cambiati anche: Tema "Automatico" al posto di "Come il telefono"; "Elimina cliente" e "Elimina lavoro" in fondo ai fogli; frecce e spunte scritte (← ↷ ✓ ↺) sostituite da icone a linea.
   - [x] Carta del lavoro sotto il calendario (3/12, versione B di `prove/carta-lavoro-2.html`, al posto della A): "OGGI" in una striscia più scura con a destra quanti lavori e quanto valgono; ogni lavoro è una carta con la lineetta del colore del cliente a sinistra; sopra nome e prezzo, poi ora · lavoro, poi indirizzo; sotto un rettangolo diviso in tre, alto 48: **Vai** (apre il navigatore fino all'indirizzo; spento se non c'è), **Inizia** / tempo che scorre / Riprendi, **Fatto** col cerchietto. Stili nel blocco "CARTA DEL LAVORO (03/12)" in fondo a `stili.css`.
   - [x] Angoli (3/12, regola 18): scala unica applicata a tutta l'app; conteggio da 17 raggi diversi a 11.
+  - [x] Tasti con icona in alto (3/12, famiglia 15): Profilo, Impostazioni, Rubrica, Nuovo cliente, Indietro/+/Modifica della scheda cliente
+    tutti uguali (48, fondo scuro, icona 22 con linea 2). Bianchi; arancioni solo per "nuovo". Rubrica ora disegnata come rubrica con la persona.
   - [ ] Da decidere: il tondino "i" dei Preventivi (22 px, dentro le scritte) e il tasto unità "ore/giorni" della durata restano come sono.
 - I **chip** (Taglio erba, 50 €, Oggi/Domani…) restano a **pillola**: pillola = un suggerimento che riempie un campo. Le **impostazioni** con 2–3 voci fisse usano invece la **barra di scelta** (regola 14).
 - Decisi il 2/12: i **tondi con le iniziali** dei clienti restano così per ora (eccezione alla regola 3); la **barra rossa "Aggiorna app"** resta così perché in futuro verrà tolta.

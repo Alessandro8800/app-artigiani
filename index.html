@@ -21,7 +21,7 @@
 <body>
 <div class="app">
   <div class="esempio gutter">Prova grafica · i tuoi dati si salvano sul telefono</div>
-  <div style="background:#ef4444;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+  <div style="background:#ef4444;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
     <span style="color:#fff;font-size:13px;font-weight:700;">⚠️ Se non vedi gli ultimi aggiornamenti:<br><small id="versione-app" style="font-weight:600;opacity:.9;"></small></span>
     <button onclick="(async()=>{try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.unregister();const keys=await caches.keys();for(const k of keys)await caches.delete(k);}catch(e){}location.replace(location.pathname+'?v='+Date.now());})()" style="background:#fff;color:#ef4444;border:none;border-radius:8px;padding:8px 14px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap;">🔄 Aggiorna app</button>
   </div>
@@ -33,10 +33,10 @@
       <p id="t-riassunto" hidden></p>
       <div class="cal-top-icone">
         <button class="cal-top-ic" onclick="apriProfilo()" aria-label="Profilo">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>
         </button>
         <button class="cal-top-ic" onclick="apriImpostazioni()" aria-label="Impostazioni">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
         </button>
       </div>
     </header>
@@ -64,7 +64,7 @@
           </button>
           <button class="ai-scrivi-btn tasto-cambia" id="ai-scrivi" onclick="toggleAiScrivi()" aria-label="Scrivi invece di parlare">
             <svg id="ai-scrivi-ic-matita" class="ic-matita" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            <svg id="ai-scrivi-ic-mic" class="ic-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 19v3M9 22h6"/></svg>
+            <svg id="ai-scrivi-ic-mic" class="ic-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>
           </button>
         </div>
         <!-- Mentre l'assistente ci pensa: la sagoma del lavoro che sta arrivando (3/12, versione B) -->
@@ -97,8 +97,8 @@
     <header class="testata">
       <h1>Clienti</h1>
       <div class="c-testa-azioni cal-top-icone">
-        <button type="button" class="cal-top-ic" onclick="apriRubrica()" aria-label="Rubrica clienti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></button>
-        <button type="button" class="cal-top-ic" onclick="apriFoglio()" aria-label="Nuovo cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></button>
+        <button type="button" class="cal-top-ic" onclick="apriRubrica()" aria-label="Rubrica clienti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="14" height="18" rx="2"/><circle cx="11" cy="10" r="2.5"/><path d="M7 17a4 4 0 018 0M21 7v3M21 14v3"/></svg></button>
+        <button type="button" class="cal-top-ic azione" onclick="apriFoglio()" aria-label="Nuovo cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20a7 7 0 0114 0M19 8v6M16 11h6"/></svg></button>
       </div>
       <p id="c-quanti" hidden></p>
     </header>
@@ -115,9 +115,8 @@
   </section>
 
   <section id="vista-conti" class="gutter" hidden>
-    <header class="testata"><h1>Conti</h1><p id="k-sotto"></p></header>
+    <header class="testata"><h1>Conti</h1><p id="k-sotto"></p><div class="segmenti" id="k-tipo" role="radiogroup" aria-label="Periodo"></div></header>
     <div class="k-periodo">
-      <div class="segmenti" id="k-tipo" role="radiogroup" aria-label="Periodo"></div>
       <div class="cal-testa k-nav">
         <button class="freccia" id="k-prima" aria-label="Periodo prima"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <strong id="k-nome"></strong>
@@ -136,7 +135,7 @@
         <button id="prev-bar-mic" class="prev-bar-btn tasto-parla" onclick="avviaMicPrevBar()" title="Parla con il microfono" aria-label="Parla con il microfono"></button>
         <button id="prev-bar-scrivi" class="tasto-cambia" onclick="cambiaModoAI('prev')" aria-label="Scrivi invece di parlare"><span class="scrivi-nome">Scrivi il preventivo</span>
           <svg class="ic-matita" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          <svg class="ic-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 19v3M9 22h6"/></svg>
+          <svg class="ic-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>
         </button>
         <button id="prev-bar-invia" class="prev-bar-btn prev-bar-invia tasto-ai" onclick="avviaGeneraPreventivo()" title="Genera preventivo" aria-label="Genera preventivo" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
@@ -187,7 +186,7 @@
     <!-- (24/11) Profilo = tutto ciò che riguarda te e il tuo lavoro: qui sotto "Il lavoro" e "Personalizza"
          (spostati dalle Impostazioni, che ora hanno solo l'app: aspetto, notifiche, dati, aiuto).
          Tolto anche il tasto "Impostazioni app": c'è già l'ingranaggio accanto al profilo. -->
-    <div id="profilo-gruppi" style="margin-top:14px"></div>
+    <div id="profilo-gruppi" style="margin-top:12px"></div>
   </section>
 </div>
 
@@ -201,7 +200,7 @@
     <svg width="28" height="28" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     Clienti
   </button>
-  <button class="barra-parla" id="ai-mic" type="button" aria-label="Parla con l'assistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 19v3M9 22h6"/></svg> Parla</button>
+  <button class="barra-parla" id="ai-mic" type="button" aria-label="Parla con l'assistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg> Parla</button>
   <button data-vista="conti">
     <svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     Conti
@@ -248,7 +247,7 @@
         <textarea id="nr-testo-inp" placeholder="Scrivi la nota…" rows="3" autocapitalize="sentences" oninput="aggiornaTitoloAuto(this.value)"></textarea>
         <div class="nr-form-azioni">
           <button class="nr-form-mic" onclick="avvisa('Microfono non ancora attivo in questa sezione')" aria-label="Dettatura vocale">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="21" x2="12" y2="17"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>
           </button>
           <button class="nr-form-salva" onclick="aggiungiNota()">Salva</button>
         </div>
@@ -289,16 +288,21 @@
 
 <!-- Box microfono vocale -->
 <div id="mic-box" hidden>
+  <!-- Riquadro di ascolto (3/12): cosa sta succedendo, la frase detta, e la barra del silenzio che fa capire quando salva -->
   <div class="mic-box">
     <div class="mic-box-testa">
-      <div class="mic-box-onda"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      <button id="mic-box-chiudi" class="mic-box-chiudi-btn" aria-label="Annulla">✕</button>
+      <strong class="mic-box-stato" id="mic-box-stato">Ti ascolto</strong>
+      <button id="mic-box-chiudi" class="mic-box-chiudi-btn" aria-label="Annulla, non salvare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <p id="mic-box-testo" class="mic-box-testo"><em>Parla pure…</em></p>
     <div id="mic-box-cat-wrap" hidden>
       <span id="mic-box-cat" class="mic-box-cat"></span>
     </div>
-    <button type="button" class="secondario mic-box-scrivi" id="mic-box-scrivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Scrivi invece di parlare</button>
+    <div class="mic-box-silenzio" id="mic-box-silenzio" hidden>
+      <div class="mic-box-silenzio-traccia"><i id="mic-box-silenzio-barra"></i></div>
+      <span><b>Salvo tra un attimo</b> · se non hai finito, continua a parlare</span>
+    </div>
+    <button type="button" class="secondario mic-box-scrivi" id="mic-box-scrivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Scrivi invece di parlare<small>oppure tieni premuto Parla</small></span></button>
   </div>
 </div>
 
@@ -485,15 +489,21 @@
       <strong id="nn-titolo-pop">Nuova nota</strong>
       <button class="chiudi" onclick="chiudiNuovaNota()" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
     </div>
-    <div class="inbox-tipo-row">
-      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-cliente" onclick="nnScegli('cliente')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>A un cliente</button>
-      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-giorno" onclick="nnScegli('giorno')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>A un giorno</button>
+    <div class="inbox-tipo-row nn-tre">
+      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-cliente" onclick="nnScegli('cliente')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>Cliente</button>
+      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-lavoro" onclick="nnScegli('lavoro')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>Lavoro</button>
+      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-giorno" onclick="nnScegli('giorno')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Giorno</button>
     </div>
     <div id="nn-cliente-wrap" hidden>
       <div class="inbox-cerca-cliente">
         <input type="text" id="nn-cliente" placeholder="Cerca cliente…" autocomplete="off" oninput="this.dataset.tutti = ''; cercaClienteNota(this); aggiornaNuovaNota()" onfocus="cercaClienteNota(this)" onchange="aggiornaNuovaNota(); $('nn-testo').focus()">
         <div class="inbox-cerca-risultati" hidden></div>
       </div>
+    </div>
+    <!-- A un lavoro (3/12): i 2 lavori da fare più vicini; "Mostra altri" ne fa vedere 10, poi tutti (l'elenco scorre). Si può cercare. -->
+    <div id="nn-lavoro-wrap" hidden>
+      <input type="search" id="nn-lavoro-cerca" placeholder="Cerca per cliente o lavoro…" autocomplete="off" oninput="disegnaLavoriNota()">
+      <div class="nn-lavori" id="nn-lavori"></div>
     </div>
     <div id="nn-giorno-wrap" hidden>
       <div class="nn-giorni" id="nn-giorni"></div>

@@ -954,7 +954,7 @@ function disegnaPreventivi() {
             <span>Tempi lavori</span>
           </label>
         </div>
-        ${_prevBozzaCondPag !== null ? `<input id="prev-condpag-txt" class="imp-input" style="margin:4px 0 6px" value="${sicuro(_prevBozzaCondPag)}" placeholder="Es. contanti, bonifico, 30% acconto…">` : ''}
+        ${_prevBozzaCondPag !== null ? `<input id="prev-condpag-txt" class="imp-input" style="margin:4px 0 4px" value="${sicuro(_prevBozzaCondPag)}" placeholder="Es. contanti, bonifico, 30% acconto…">` : ''}
         ${_prevBozzaInizio !== null ? `<input id="prev-inizio-txt" class="imp-input" style="margin:4px 0 2px" value="${sicuro(_prevBozzaInizio)}" placeholder="Es. inizio entro 7 giorni, durata 2 giorni">` : ''}
       </div>
       <div class="prev-azioni-ant">

@@ -275,3 +275,47 @@ Sul telefono i dati sono quelli veri: non si azzera niente, si fa prima una copi
 - Controlla la sintassi con `node --check public/js/<file>.js` (il codice è diviso in file).
 - Gli stili in `public/` non si ricaricano da soli: dopo una modifica al CSS ricarica la pagina.
 - Test automatici: `npm test` (oggi 113, in `tests/`; l'orologio del cronometro è fermo a mezzogiorno). Il cronometro ha i suoi in `tests/cronometro.test.js`.
+
+- [x] **Tasti con icona in alto uguali** (3/12): blocco "TASTI CON ICONA IN ALTO (03/12)" in stili.css; da 7 aspetti diversi a 2 (bianco / arancione per "nuovo").
+- [x] **Conti, Mese/Anno** (3/12): in alto a destra accanto al titolo, alto 36 e più largo (area da toccare 48). Blocco "CONTI: MESE / ANNO".
+  Frecce del periodo a 36 (prima 48) con freccia 18, mese più grande (17, carattere dei titoli); area da toccare 48.
+- [x] **Proporzioni, passo 1** (3/12, confermato dal titolare): 3 pesi (600/700/800; b e strong fissi a 800), titoli di sezione a 20, cifre sempre 800
+  (15 · 17 · 24 · 40), ultimi testi fuori scala portati a 11/13. Confronto: http://127.0.0.1:5173/prove/prima-dopo.html
+  Per un nuovo confronto prima/dopo: copiare `public/css/stili.css` in `public/css/zz-stili-prima.css` PRIMA di cambiare lo stile,
+  poi aprire la pagina; a confronto finito cancellare la copia (ora è cancellata).
+- [x] **Proporzioni, passo 2** (3/12): altezze 36 (tasti piccoli in testa) · 44 (chip, barre di scelta) · 48 (tasti, campi, righe a una linea)
+  · 52 (principale) · 56/64 (righe). Restano fuori apposta: tondino "i" 22, pezzi di Mese/Anno 28, casella della rotella 32, barra rossa provvisoria.
+  Blocco "PROPORZIONI 2 (03/12)".
+- [x] **Proporzioni, passo 3** (3/12, confermato dal titolare): spazi sulla scala 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48, a metà strada il più piccolo
+  (da 18 valori a 12, di cui 1–2 px per i dettagli fini). La Home è più compatta: la carta di oggi sale di 15 px.
+  Blocco "PROPORZIONI 3 (03/12)". Il confronto ora mostra solo il passo 3 (`zz-stili-prima.css` = stile dopo i passi 1 e 2).
+- [x] **Calendari: una testa sola** (3/12): Home, "Scegli il giorno", "Sposta" e Conti con la stessa banda scura
+  dietro (angoli 12, alta 44) e le frecce tutte dentro (prima nella Home uscivano sotto). Frecce 36 con bordo (area 48), mese e anno 17 nel carattere dei titoli, testa alta 44. Blocco "CALENDARI: UNA TESTA SOLA".
+- [x] **Un solo calendario** (3/12): ogni <input type="date"> (dettaglio lavoro, spesa, costi fissi) e "Altro giorno" della nota aprono il
+  calendario dell'app (`scegliGiorno` in 03), non più quello del telefono. Per le spese anche giorni/anni passati. Il calendario sta sopra
+  le altre finestre (z-index 40). Resta del telefono solo l'ORA di fine del cronometro (type="time").
+- [x] **Nuova nota "A un lavoro"** (3/12): tre scelte Cliente · Lavoro · Giorno. Lavoro = solo quelli da fare, i 2 più vicini (quello di
+  oggi già scelto), "Mostra altri" → 10, "Mostra tutti" → elenco che scorre; ricerca per cliente o lavoro. La nota si aggiunge a
+  l.note (non sostituisce) e si vede anche sulla carta sotto il calendario (ultima riga, icona nota).
+
+## Road map: fino alla prova di mio fratello (giardiniere) — decisa il 3/12/2026
+
+1. **Prova sul telefono vero** (1–2 sessioni): Aggiorna app, prova coi guanti e al sole, foto di cosa non va → sistemare.
+2. **Chiave dell'assistente su un piccolo server** (1–2 sessioni): un "passacarte" (es. funzione Supabase) che tiene la chiave
+   Anthropic e inoltra le frasi. Nell'app niente più "incolla la chiave". Limite di spesa al giorno per sicurezza.
+3. **Pulizia per l'uso vero** (1 sessione): via "Prova grafica" e la barra rossa "Aggiorna app" (aggiornamento automatico),
+   app vuota con "Per iniziare", promemoria per salvare la copia dei dati.
+4. **Consegna** (½ sessione): installarla sul suo telefono insieme, 10 minuti di spiegazione, foglio con 5 frasi da dire.
+5. **Due settimane d'uso**: ogni sera 2 minuti di domande (cosa hai usato, cosa ti ha bloccato, cosa hai fatto su carta).
+6. **Solo dopo**: account e sincronizzazione, backup sul server, Google Play — in base a come la usa.
+- [x] **Fatto (3/12):** tenendo premuto Parla (mezzo secondo) si apre la casella per scrivere (`apriScrivi` in 06; in Preventivi quella del preventivo).
+  È una scorciatoia: "Scrivi invece di parlare" resta visibile nel riquadro di ascolto (il gesto da solo non si scopre).
+  La scritta "Scrivi invece di parlare · oppure tieni premuto Parla" sparisce dopo 3 volte che si usa il gesto (`PREMUTO_PER_IMPARARE`).
+- **Tasto Parla della barra da rifare (3/12):** al titolare l'icona sembra poco professionale. Va più bello e un po' più grande
+  (più facile coi guanti). **Fatto: B, tondo da 64** con microfono nuovo (capsula piena, ora uguale in tutta l'app). Mentre ascolta il tondo respira e due onde
+  si allargano. Unica eccezione alla regola degli angoli (scritta nel vocabolario). Blocco "TASTO PARLA (03/12)".
+  Il riquadro di ascolto ora sta sopra la barra (si vede Parla con le onde).
+- [x] **Riquadro di ascolto rifatto (3/12):** niente onde in alto a sinistra; in alto lo stato ("Ti ascolto" → "Fatto, ci penso io"), la frase
+  detta grande, la categoria. **Chiude l'app, non il browser** (`continuous = true`): mezzo secondo dopo l'ultima parola compare
+  "Salvo tra un attimo" con una barra che si riempie in 1,3 s; se riparli sparisce; piena = salva. Toccare di nuovo Parla = salva subito;
+  X = non salva. **Da provare sul telefono**: in ascolto continuo Chrome su Android a volte ripete parole.

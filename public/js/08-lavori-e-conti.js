@@ -107,7 +107,7 @@ function disegnaLavoro() {
         <label class="campo"><span>Giorno</span><input id="l-data" type="date" value="${l.data}"></label>
         ${!l.fatto ? `<div class="sposta l-sposta"><small>Sposta a</small><button type="button" class="chip" data-a="${tra(0)}">Oggi</button><button type="button" class="chip" data-a="${tra(1)}">Domani</button><button type="button" class="chip" data-a="${prossimoLavorativo(l.data)}">Giorno di lavoro dopo</button></div>` : ''}
         <div class="campo"><span>Ora</span><div class="chips piccoli" id="l-ora">${[['', 'Qualsiasi ora'], ['mattina', 'Mattina'], ['pomeriggio', 'Pomeriggio']].map(([k, n]) => `<button type="button" class="chip${(l.ora || '') === k ? ' attivo' : ''}" data-o="${k}">${n}</button>`).join('')}<label class="chip${l.ora && l.ora.includes(':') ? ' attivo' : ''}">${l.ora && l.ora.includes(':') ? l.ora : 'Alle…'}<input type="time" id="l-ora-precisa" value="${l.ora && l.ora.includes(':') ? l.ora : '08:00'}" aria-label="Ora precisa"></label></div></div>
-        ${l.fatto ? `<div class="campo"><span>Ore fatte</span><div><div class="durata-casella-wrap"><input type="number" id="l-orevere-input" inputmode="decimal" min="0.25" step="0.25" placeholder="${virgola(l.durata || 2)}" value="${l.oreVere != null ? l.oreVere : ''}"><span class="chip" style="pointer-events:none">h</span></div><div class="chips piccoli" style="margin-top:6px"><button type="button" class="chip" id="l-orevere-prev">come previsto (${nomeDurata(l.durata || 2)})</button>${l.cronoOre ? `<button type="button" class="chip" id="l-orevere-crono">cronometro (${virgola(l.cronoOre)} h)</button>` : ''}</div></div></div>` : ''}
+        ${l.fatto ? `<div class="campo"><span>Ore fatte</span><div><div class="durata-casella-wrap"><input type="number" id="l-orevere-input" inputmode="decimal" min="0.25" step="0.25" placeholder="${virgola(l.durata || 2)}" value="${l.oreVere != null ? l.oreVere : ''}"><span class="chip" style="pointer-events:none">h</span></div><div class="chips piccoli" style="margin-top:4px"><button type="button" class="chip" id="l-orevere-prev">come previsto (${nomeDurata(l.durata || 2)})</button>${l.cronoOre ? `<button type="button" class="chip" id="l-orevere-crono">cronometro (${virgola(l.cronoOre)} h)</button>` : ''}</div></div></div>` : ''}
         <div class="campo"><span>Durata prevista</span>${htmlDurataPicker('l-durata', l.durata || 2)}</div>
         <button type="button" class="secondario" id="l-stato">${l.fatto ? 'Rimetti da fare' : 'Segna come fatto'}</button>
       </div>
@@ -373,9 +373,9 @@ function htmlAnalyticsLavori() {
     <div class="k-titolo"><h2>Come lavoro</h2></div>
     <p class="an-sotto">I lavori che fai più spesso · ultimi 12 mesi</p>
     <div class="k-righe">${topFreq.map(f => `<div class="k-riga"><span>${sicuro(maiuscola(f.nome))}</span><span class="k-traccia"><i style="width:${Math.round(f.n / maxFreq * 100)}%"></i></span><b>${f.n}×</b></div>`).join('')}</div>
-    ${topRed.length ? `<p class="an-sotto" style="margin-top:14px">I lavori che rendono di più · guadagno medio <button type="button" class="prev-info-btn" data-titolo="I lavori che rendono di più" data-testo="Guadagno medio di ogni tipo di lavoro, contando solo quelli che hai fatto almeno 3 volte." onclick="apriPrevInfo(this.dataset.titolo,this.dataset.testo)" aria-label="Spiegazione">i</button></p>
+    ${topRed.length ? `<p class="an-sotto" style="margin-top:12px">I lavori che rendono di più · guadagno medio <button type="button" class="prev-info-btn" data-titolo="I lavori che rendono di più" data-testo="Guadagno medio di ogni tipo di lavoro, contando solo quelli che hai fatto almeno 3 volte." onclick="apriPrevInfo(this.dataset.titolo,this.dataset.testo)" aria-label="Spiegazione">i</button></p>
     <div class="k-righe">${topRed.map(x => `<div class="k-riga"><span>${sicuro(maiuscola(x.nome))}</span><span class="k-traccia"><i style="width:${Math.round(Math.max(0, x.avg) / maxRed * 100)}%"></i></span><b class="${x.avg >= 0 ? 'utile' : 'perdita'}">${euro(x.avg)}</b></div>`).join('')}</div>` : ''}
-    <p class="an-sotto" style="margin-top:14px">Quanto lavori nei mesi dell'anno</p>
+    <p class="an-sotto" style="margin-top:12px">Quanto lavori nei mesi dell'anno</p>
     <div class="an-stagione">${meseBoxes}</div>
   </div>`;
 }
@@ -496,7 +496,7 @@ function disegnaConti() {
         ${tasse && k.utile > 0 ? `<div class="k-tasse"><span>Da tenere da parte per le tasse (${tasse}%) <button type="button" class="prev-info-btn" data-titolo="Tasse" data-testo="È una stima, fatta con la percentuale che hai scelto. Quella giusta per te te la dice il commercialista." onclick="apriPrevInfo(this.dataset.titolo,this.dataset.testo)" aria-label="Spiegazione">i</button></span><b>−${euro(arrotonda(k.utile * tasse / 100))}</b><span>Ti restano</span><b class="utile">${euro(arrotonda(k.utile * (1 - tasse / 100)))}</b></div>` : ''}
       </div>
       ${k.stima ? `<p class="s-nota-costi k-avviso">${nLavori(k.fatti.length - k.conCosti)} senza costi segnati: stimati con la media (${Math.round(k.quota * 100)}% del prezzo) = ${euro(k.stima)}.</p>` : ''}
-      <div class="k-tessere" style="margin-top:10px">
+      <div class="k-tessere" style="margin-top:8px">
         <div><span>Lavori fatti</span><b>${k.fatti.length}</b></div>
         <div><span>Ore di lavoro</span><b>${k.ore ? fmtDurata(k.ore) : '—'}</b></div>
         <div><span>Guadagno all'ora</span><b>${allOra != null ? euro(allOra) : '—'}</b></div>
@@ -516,7 +516,7 @@ function disegnaConti() {
     </div>
 
     <div class="k-blocco">
-      <div class="k-titolo"><h2>Costi fissi</h2><button type="button" class="secondario" id="k-nuova-ricorrente" style="font-size:var(--t-s);padding:5px 12px">${iconaLinea('piu')}Aggiungi</button></div>
+      <div class="k-titolo"><h2>Costi fissi</h2><button type="button" class="secondario" id="k-nuova-ricorrente" style="font-size:var(--t-s);padding:4px 12px">${iconaLinea('piu')}Aggiungi</button></div>
       ${_formRicorrente !== null ? (() => {
         const f = _formRicorrente;
         const FREQ = { mensile: 'Mensile', trimestrale: 'Trimestrale', annuale: 'Annuale' };

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tasto Parla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #f08a7e; --verde: #4ade80;
+  --raggio: 10px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 110px; }
+h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter-spacing: -.01em; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 20px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); font-size: 12px; }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 6px; } .op-idea b { color: var(--testo); }
+.caso { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 14px 2px 6px; }
+.pro-contro { font-size: 13.5px; color: var(--testo-2); margin: 12px 2px 0; padding-left: 18px; } .pro-contro li { margin: 4px 0; }
+.pro-contro .si::marker { content: "+  "; color: var(--verde); font-weight: 800; } .pro-contro .no::marker { content: "−  "; color: var(--rosso); font-weight: 800; }
+.telefono { position: relative; height: 150px; overflow: hidden; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; max-width: 375px; margin: 0 auto; }
+@media (max-width: 480px) {
+  .opzione { margin-left: -16px; margin-right: -16px; border-radius: 0; border-left: 0; border-right: 0; }
+  .telefono { margin: 0 -14px; border-radius: 0; border-left: 0; border-right: 0; max-width: none; }
+}
+.finto { margin: 14px 20px; padding: 12px 14px; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); }
+.finto i { display: block; height: 10px; border-radius: 4px; background: #262626; margin: 6px 0; }
+.home { position: absolute; left: 50%; bottom: 7px; width: 120px; height: 4px; margin-left: -60px; border-radius: 3px; background: #777; z-index: 9; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg .pieno { fill: currentColor; }
+.barra { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; padding-bottom: 20px; display: flex; align-items: stretch; background: var(--carta); border-top: 1px solid var(--linea); z-index: 4; }
+.barra .t { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--testo-2); position: relative; }
+.barra em { font-style: normal; font-size: 11px; font-weight: 700; }
+.barra .t.attiva { color: var(--arancio); } .barra .t.attiva em { font-weight: 800; }
+.barra .t.attiva::after { content: ""; position: absolute; top: -1px; left: 50%; width: 32px; height: 3px; margin-left: -16px; border-radius: 0 0 3px 3px; background: var(--arancio); }
+.parla { flex: 1.15; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding-bottom: 9px; color: var(--testo); }
+.parla em { font-weight: 800; font-style: normal; font-size: 11px; }
+.parla svg { box-sizing: content-box; background: var(--arancio); color: var(--sul-arancio); }
+/* ORA */
+.v-ora .parla svg { width: 24px; height: 24px; padding: 12px; margin-top: -24px; border-radius: var(--r-box); border: 4px solid var(--sfondo); stroke-width: 2.2; }
+/* A */
+.v-a .parla svg { width: 28px; height: 28px; padding: 16px; margin-top: -34px; border-radius: var(--r-box); border: 4px solid var(--sfondo); stroke-width: 2.4; box-shadow: 0 6px 18px color-mix(in srgb, var(--arancio) 35%, transparent); }
+/* B */
+.v-b .parla svg { width: 30px; height: 30px; padding: 17px; margin-top: -38px; border-radius: 99px; border: 4px solid var(--sfondo); stroke-width: 2.4; box-shadow: 0 6px 18px color-mix(in srgb, var(--arancio) 35%, transparent); }
+/* C */
+.v-c .parla { flex: 1.6; flex-direction: row; justify-content: center; align-items: center; gap: 6px; padding: 0; margin: 8px 2px 0; height: 48px; border-radius: var(--raggio); background: var(--arancio); color: var(--sul-arancio); }
+.v-c .parla svg { width: 22px; height: 22px; padding: 0; background: none; stroke-width: 2.4; }
+.v-c .parla em { font-size: 16px; }
+/* mentre ascolta: alone arancione */
+.parla.ascolta svg { box-shadow: 0 0 0 7px color-mix(in srgb, var(--arancio) 28%, transparent), 0 0 0 14px color-mix(in srgb, var(--arancio) 10%, transparent); }
+.v-c .parla.ascolta { box-shadow: 0 0 0 5px color-mix(in srgb, var(--arancio) 28%, transparent); }
+.v-c .parla.ascolta svg { box-shadow: none; }
+/* da vicino: lo stesso tasto ingrandito 2 volte */
+.zoom { display: flex; justify-content: center; padding: 26px 0 10px; }
+.zoom .parla { flex: none; zoom: 2; padding: 0; }
+.zoom.v-ora .parla svg, .zoom.v-a .parla svg, .zoom.v-b .parla svg { margin-top: 0; border-color: var(--carta-2); }
+.zoom.v-c .parla { width: 110px; margin: 0; }
+.piede { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--sfondo) 92%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--linea); padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 15px; color: var(--testo-2); z-index: 20; }
+.piede b { color: var(--testo); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Tasto Parla</h1>
+  <p class="intro">Il tasto più importante dell'app. Nelle tre versioni il <b>microfono è nuovo</b>: una capsula piena con l'arco e l'asta, più netto e leggibile al sole. Cambiano <b>forma e misura</b> del tasto. Per ognuna: nella barra, mentre ascolta, e ingrandito.</p>
+  <section class="opzione">
+  <div class="op-testa"><span class="lettera ora">ORA</span><span class="op-nome">Com'è adesso</span></div>
+  <p class="op-idea">Quadrato da 48 con il microfono a linea sottile.</p>
+  <div class="caso">Nella barra</div><div class="telefono"><div class="finto"><i style="width:60%"></i><i style="width:80%"></i><i style="width:45%"></i></div><nav class="barra v-ora"><span class="t attiva"><svg class="" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="parla"><svg class="mic-ora" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 19v3M9 22h6"/></svg><em>Parla</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav><span class="home"></span></div>
+  <div class="caso">Mentre ascolta</div><div class="telefono"><div class="finto"><i style="width:60%"></i><i style="width:80%"></i><i style="width:45%"></i></div><nav class="barra v-ora"><span class="t attiva"><svg class="" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="parla ascolta"><svg class="mic-ora" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 19v3M9 22h6"/></svg><em>Parla</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav><span class="home"></span></div>
+  <div class="caso">Da vicino</div><div class="zoom v-ora"><span class="parla"><svg class="mic-ora" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 19v3M9 22h6"/></svg><em>Parla</em></span></div>
+  <ul class="pro-contro"><li class="no">Il microfono è sottile: al sole e da lontano si legge poco</li><li class="no">Sembra un'icona qualsiasi, non il tasto più importante</li></ul>
+</section><section class="opzione">
+  <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Quadrato grande, microfono pieno</span></div>
+  <p class="op-idea">Lo stesso quadrato con gli angoli dell'app, ma <b>da 60</b> (prima 48), con il <b>microfono pieno</b> e un'ombra arancione leggera che lo stacca dalla barra.</p>
+  <div class="caso">Nella barra</div><div class="telefono"><div class="finto"><i style="width:60%"></i><i style="width:80%"></i><i style="width:45%"></i></div><nav class="barra v-a"><span class="t attiva"><svg class="" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="parla"><svg class="mic-nuovo" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" class="pieno"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg><em>Parla</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav><span class="home"></span></div>
+  <div class="caso">Mentre ascolta</div><div class="telefono"><div class="finto"><i style="width:60%"></i><i style="width:80%"></i><i style="width:45%"></i></div><nav class="barra v-a"><span class="t attiva"><svg class="" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="parla ascolta"><svg class="mic-nuovo" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" class="pieno"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg><em>Parla</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav><span class="home"></span></div>
+  <div class="caso">Da vicino</div><div class="zoom v-a"><span class="parla"><svg class="mic-nuovo" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" class="pieno"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg><em>Parla</em></span></div>
+  <ul class="pro-contro"><li class="si">Coerente con il resto: angoli 16 come i riquadri</li><li class="si">Più grande: si prende bene anche coi guanti</li><li class="si">Il microfono pieno si riconosce al primo sguardo</li><li class="no">Sporge un po' di più sopra la barra</li></ul>
+</section><section class="opzione">
+  <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Tondo</span></div>
+  <p class="op-idea">Un <b>cerchio da 64</b>, come il tasto della voce di Google e degli assistenti: chi lo vede capisce subito "qui si parla".</p>
+  <div class="caso">Nella barra</div><div class="telefono"><div class="finto"><i style="width:60%"></i><i style="width:80%"></i><i style="width:45%"></i></div><nav class="barra v-b"><span class="t attiva"><svg class="" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="parla"><svg class="mic-nuovo" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" class="pieno"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg><em>Parla</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav><span class="home"></span></div>
+  <div class="caso">Mentre ascolta</div><div class="telefono"><div class="finto"><i style="width:60%"></i><i style="width:80%"></i><i style="width:45%"></i></div><nav class="barra v-b"><span class="t attiva"><svg class="" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="parla ascolta"><svg class="mic-nuovo" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" class="pieno"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg><em>Parla</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav><span class="home"></span></div>
+  <div class="caso">Da vicino</div><div class="zoom v-b"><span class="parla"><svg class="mic-nuovo" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" class="pieno"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg><em>Parla</em></span></div>
+  <ul class="pro-contro"><li class="si">La forma più riconoscibile per "parla con me"</li><li class="si">Il più grande dei tre</li><li class="no">È l'unico tondo grande dell'app: la regola 18 tiene il tondo per gli stati (Fatto, Pagato)</li><li class="no">Più "app famosa", meno "nostra"</li></ul>
+</section><section class="opzione">
+  <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Largo, dentro la barra</span></div>
+  <p class="op-idea">Non sporge: è un <b>tasto largo arancione</b> nel posto centrale, con <b>microfono e "Parla" uno accanto all'altro</b>. La barra resta dritta.</p>
+  <div class="caso">Nella barra</div><div class="telefono"><div class="finto"><i style="width:60%"></i><i style="width:80%"></i><i style="width:45%"></i></div><nav class="barra v-c"><span class="t attiva"><svg class="" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="parla"><svg class="mic-nuovo" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" class="pieno"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg><em>Parla</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav><span class="home"></span></div>
+  <div class="caso">Mentre ascolta</div><div class="telefono"><div class="finto"><i style="width:60%"></i><i style="width:80%"></i><i style="width:45%"></i></div><nav class="barra v-c"><span class="t attiva"><svg class="" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><em>Calendario</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6"/></svg><em>Clienti</em></span><span class="parla ascolta"><svg class="mic-nuovo" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" class="pieno"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg><em>Parla</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><em>Conti</em></span><span class="t"><svg class="" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 12v6M9 15h6"/></svg><em>Preventivi</em></span></nav><span class="home"></span></div>
+  <div class="caso">Da vicino</div><div class="zoom v-c"><span class="parla"><svg class="mic-nuovo" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" class="pieno"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg><em>Parla</em></span></div>
+  <ul class="pro-contro"><li class="si">La barra resta pulita e dritta</li><li class="si">Il più largo da toccare (circa 100 × 48)</li><li class="si">C'è scritto "Parla" grande: nessun dubbio</li><li class="no">Si nota meno che un tasto rialzato</li><li class="no">Gli altri 4 posti diventano un po' più stretti</li></ul>
+</section>
+</div>
+<div class="piede">Rispondimi in chat: <b>A</b>, <b>B</b> o <b>C</b></div>
+</body>
+</html>
