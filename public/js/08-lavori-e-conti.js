@@ -245,7 +245,8 @@ const spese = [];
 // Quanto pesa una spesa tra due date
 function spesaNel(sp, da, a) {
   const d0 = daIso(sp.data), fine = daIso(a), inizio = daIso(da), oggi = OGGI;
-  if (sp.modo === 'una') return sp.data >= da && sp.data <= a ? sp.importo : 0;
+  // (4/12) senza "modo" (spese della demo, copie vecchie) è una spesa sola: prima si contava ogni mese da quel giorno in poi
+  if (!sp.modo || !MODI_SPESA[sp.modo] || sp.modo === 'una') return sp.data >= da && sp.data <= a ? sp.importo : 0;
   let tot = 0;
   const passi = sp.modo === 'anno' ? 12 : 1, quota = sp.modo === 'divisa' ? sp.importo / (sp.mesi || 1) : sp.importo;
   for (let k = 0; k < 600; k++) {

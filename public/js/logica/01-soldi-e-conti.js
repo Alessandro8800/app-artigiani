@@ -99,7 +99,7 @@ function giorniDiPagamento() {
 
 // ======== CONTI (grafici e totali) ========
 function contiDi(da, a, pagatiIl = giorniDiPagamento()) {
-  const fatti = lavori.filter(l => l.fatto && !l.iniziale && l.data >= da && l.data <= a);
+  const fatti = lavori.filter(l => l.fatto && !l.iniziale && !l.memo && l.data >= da && l.data <= a);   // (4/12) i promemoria fatti non sono lavori
   const ricavi = arrotonda(fatti.reduce((t, l) => t + (l.prezzo || 0), 0));
   const conCosti = fatti.filter(l => costiDi(l) != null);
   const costi = arrotonda(conCosti.reduce((t, l) => t + costiDi(l), 0));

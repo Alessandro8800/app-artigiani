@@ -230,6 +230,12 @@ describe('prova sul telefono (4/12)', () => {
     run(`lavori.splice(0, Infinity, { id: 991, nome: 'Fabbri Prova', data: tra(-5), fatto: true, prezzo: 300 }); pagamenti.splice(0, Infinity); registraPagamento('Fabbri Prova', 100, null, 'acconto')`);
     expect(run(`pagamenti[0].nota`)).toBe('acconto');
   });
+  it('cifre assurde (negative, zero, lettere, enormi) non diventano pagamenti', () => {
+    run(`lavori.splice(0, Infinity, { id: 992, nome: 'Strano Prova', data: tra(-5), fatto: true, prezzo: 300 }); pagamenti.splice(0, Infinity)`);
+    run(`for (const v of [-50, 0, NaN, 'abc', 1e9]) registraPagamento('Strano Prova', v)`);
+    expect(run(`pagamenti.length`)).toBe(0);
+    expect(run(`conto('Strano Prova').dovuto`)).toBe(300);
+  });
 });
 
 describe('promemoria (4/12)', () => {
@@ -282,5 +288,29 @@ describe('pagamenti legati ai lavori (4/12)', () => {
   it('il lavoro detto a voce viene scelto tra quelli possibili', () => {
     const o = run(`lavoroDetto([{ id: '1', l: { cosa: 'Taglio prato' } }, { id: '2', l: { cosa: 'Impianto irrigazione' } }], "impianto di irrigazione")`);
     expect(o.id).toBe('2');
+  });
+});
+
+describe('giro libero (4/12)', () => {
+  it('le spese senza "modo" (demo, copie vecchie) contano una volta sola', () => {
+    run(`spese.splice(0, Infinity, { id: 1, tipo: 'Carburante', importo: 70, data: '2026-04-10' })`);
+    expect(run(`speseNel('2026-11-01', '2026-11-30')`)).toBe(0);
+    expect(run(`speseNel('2026-04-01', '2026-04-30')`)).toBe(70);
+  });
+  it('un lavoro con una nota nel vecchio campo resta un lavoro, con la nota', () => {
+    run(`lavori.splice(0, Infinity, { id: 24, nome: 'Rossi Marco', data: '2026-11-02', fatto: true, prezzo: 150, cosa: 'Taglio', memo: 'Pagherà insieme al prossimo lavoro' })`);
+    run(`normalizzaPromemoria()`);
+    expect(run(`!!lavori[0].memo`)).toBe(false);
+    expect(run(`lavori[0].note`)).toContain('Pagherà');
+  });
+  it('i lavori trasformati per errore in promemoria tornano lavori', () => {
+    run(`lavori.splice(0, Infinity, { id: 24, nome: 'Rossi Marco', data: '2026-11-02', fatto: true, prezzo: 150, cosa: 'Taglio', memo: true }, { id: 25, nome: 'Comprare guanti', data: '2026-11-03', fatto: false, prezzo: 0, memo: true })`);
+    run(`normalizzaPromemoria()`);
+    expect(run(`!!lavori[0].memo`)).toBe(false);
+    expect(run(`lavori[1].memo`)).toBe(true);
+  });
+  it('i promemoria fatti non contano tra i lavori del mese', () => {
+    run(`lavori.splice(0, Infinity, { id: 1, nome: 'X', data: '2026-11-05', fatto: true, prezzo: 100 }, { id: 2, nome: 'Comprare semi', data: '2026-11-06', fatto: true, prezzo: 0, memo: true })`);
+    expect(run(`contiDi('2026-11-01', '2026-11-30').fatti.length`)).toBe(1);
   });
 });

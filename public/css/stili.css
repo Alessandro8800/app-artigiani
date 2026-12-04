@@ -2646,3 +2646,9 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .s-pag-sx { display: flex; flex-direction: column; min-width: 0; }
 .s-pag-sx small { font-size: var(--t-xs); font-weight: 600; color: var(--testo-2); margin-top: 2px; }
 .s-acc { color: var(--verde); font-weight: 700; }
+/* (04/12) I pagamenti nella scheda si toccano per correggerli */
+.s-pag { width: 100%; background: none; border: 0; border-top: 1px solid var(--linea); color: var(--testo); text-align: left; cursor: pointer; }
+.s-pag:active { background: var(--fondo-tasto); }
+.pag-foglio .campo .secondario { justify-content: flex-start; gap: 8px; }
+.pag-foglio .pag-elimina { margin-top: 24px; }
+.pag-foglio .pag-elimina small { font-size: var(--t-s); font-weight: 600; opacity: .8; margin-left: 4px; }

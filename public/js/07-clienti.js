@@ -228,6 +228,9 @@ function tastiSollecito(c, k) {
 
 // Registra un pagamento e restituisce la funzione per annullarlo. lavoro = id del lavoro pagato (facoltativo)
 function registraPagamento(nome, importo, lavoro = null, nota = '') {
+  // (4/12) Cifre senza senso (negative, zero, lettere, oltre un milione) non entrano mai nei conti
+  importo = Math.round(Number(importo) * 100) / 100;
+  if (!(importo > 0) || importo > 1e6) return () => {};
   // (4/12) Senza lavoro indicato: se la cifra è esattamente il prezzo di un lavoro fatto e non pagato, è per quel lavoro
   // (il più recente). "Rossi mi ha dato 60 €" paga il taglio erba da 60, non un pezzo del debito vecchio:
   // così il sollecito dopo non dice più "150 € per 2 lavori".
@@ -276,6 +279,52 @@ function apriScheda(nome) {
 function chiudiScheda() { $('scheda').hidden = true; document.body.classList.remove('bloccato'); tutto(); }
 
 let _schedaPagTutti = false;
+// (4/12) Correggere o cancellare un pagamento (prima non si poteva: un "15.000" sbagliato restava per sempre).
+// Cifra, giorno, nota e per quale lavoro; si salva con "Salva". Elimina: tieni premuto, poi "Annulla".
+function apriPagamento(p) {
+  if (!p) return;
+  let el = $('pag-pop');
+  if (!el) { el = document.createElement('div'); el.id = 'pag-pop'; el.className = 'foglio-sfondo'; el.onclick = e => { if (e.target === el) chiudiPagamento(); }; document.body.appendChild(el); }
+  const suoi = lavori.filter(l => !l.memo && l.nome === p.nome).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 8);
+  let lav = p.lavoro != null ? String(p.lavoro) : '';
+  let data = p.data;
+  const chipLav = l => `<button type="button" class="chip${lav === String(l.id) ? ' attivo' : ''}" data-lav="${l.id}">${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}<small>${l.fatto ? 'fatto' : 'da fare'}</small></button>`;
+  el.innerHTML = `<div class="foglio pag-foglio" role="dialog" aria-modal="true" aria-labelledby="pag-tit">
+    <header class="f-testa gutter"><h2 id="pag-tit">Pagamento</h2><button class="chiudi" id="pag-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
+    <div class="f-corpo gutter">
+      <p class="imp-testo">${sicuro(p.nome)}</p>
+      <label class="campo"><span>Quanto</span><span class="con-euro"><input class="imp-input" id="pag-importo" inputmode="decimal" value="${String(p.importo).replace('.', ',')}"></span></label>
+      <div class="campo"><span>Giorno</span><button type="button" class="secondario" id="pag-giorno">${iconaLinea('calendario')}${sicuro(nomeGiorno(p.data))}</button></div>
+      <label class="campo"><span>Nota</span><input class="imp-input" id="pag-nota" value="${sicuro(p.nota || '')}" placeholder="Es. acconto, in contanti"></label>
+      <div class="campo"><span>Per quale lavoro</span><div class="per-lavoro-chips" id="pag-lavori"><button type="button" class="chip${lav === '' ? ' attivo' : ''}" data-lav="">Dal più vecchio</button>${suoi.map(chipLav).join('')}</div></div>
+      <button type="button" class="salva" id="pag-salva">Salva</button>
+      <button type="button" class="pericolo pag-elimina" id="pag-elimina">${iconaLinea('cestino')}Elimina pagamento <small>· tieni premuto</small></button>
+    </div></div>`;
+  el.hidden = false; document.body.classList.add('bloccato');
+  $('pag-chiudi').onclick = chiudiPagamento;
+  $('pag-lavori').querySelectorAll('[data-lav]').forEach(b => { b.onclick = () => { lav = b.dataset.lav; $('pag-lavori').querySelectorAll('.chip').forEach(x => x.classList.toggle('attivo', x === b)); }; });
+  $('pag-giorno').onclick = () => scegliGiorno(data, d => { data = d; $('pag-giorno').innerHTML = iconaLinea('calendario') + sicuro(nomeGiorno(d)); }, { titolo: 'Giorno del pagamento' });
+  $('pag-salva').onclick = () => {
+    const v = leggiImporto($('pag-importo').value);
+    if (!(v > 0)) { avvisa('Scrivi la cifra'); return; }
+    const prima = { ...p };
+    Object.assign(p, { importo: v, data, nota: $('pag-nota').value.trim() });
+    if (!p.nota) delete p.nota;
+    if (lav) p.lavoro = isNaN(+lav) ? lav : +lav; else delete p.lavoro;
+    chiudiPagamento();
+    avvisa('Pagamento corretto', { etichetta: 'Annulla', fai: () => { Object.keys(p).forEach(x => delete p[x]); Object.assign(p, prima); chiudiPagamento(); } });
+  };
+  tieniPremutoPer($('pag-elimina'), () => {
+    const i = pagamenti.indexOf(p); if (i < 0) return;
+    pagamenti.splice(i, 1); chiudiPagamento();
+    avvisa(`Pagamento di ${euro(p.importo)} eliminato`, { etichetta: 'Annulla', fai: () => { pagamenti.splice(i, 0, p); chiudiPagamento(); } });
+  });
+}
+function chiudiPagamento() {
+  const el = $('pag-pop'); if (el) el.hidden = true;
+  dbSalva(); tutto();
+  if (!$('scheda').hidden) disegnaScheda(); else document.body.classList.remove('bloccato');
+}
 // (4/12) Cosa ha pagato un pagamento: "→ Semina prato, Trattamento prato, parte di Manutenzione" / "acconto per Impianto irrigazione"
 function copertoDa(k, p) {
   const c = (k.coperture && k.coperture.get(p)) || [];
@@ -317,7 +366,7 @@ function disegnaScheda() {
   // (4/12) I pagamenti, uno per uno: prima non si vedevano mai ("ha pagato 500 €" spariva dentro i lavori)
   const suoiPag = pagamenti.filter(p => p.nome === schedaNome).sort((a, b) => b.data.localeCompare(a.data));
   const pagHtml = suoiPag.length ? `<div class="s-pagamenti"><div class="s-pag-testa"><h3>Pagamenti</h3><span>${euro(totPagato)} in tutto</span></div>
-      ${suoiPag.slice(0, _schedaPagTutti ? 999 : 5).map(p => `<div class="s-pag"><span class="s-pag-sx"><span>${dataBreve(p.data)}${p.nota ? ` · ${sicuro(p.nota)}` : ''}</span>${copertoDa(k, p)}</span><b>${euro(p.importo)}</b></div>`).join('')}
+      ${suoiPag.slice(0, _schedaPagTutti ? 999 : 5).map(p => `<button type="button" class="s-pag" data-pag="${pagamenti.indexOf(p)}" aria-label="Correggi il pagamento del ${dataBreve(p.data)}"><span class="s-pag-sx"><span>${dataBreve(p.data)}${p.nota ? ` · ${sicuro(p.nota)}` : ''}</span>${copertoDa(k, p)}</span><b>${euro(p.importo)}</b></button>`).join('')}
       ${suoiPag.length > 5 ? `<button type="button" class="mostra-altro" id="s-pag-tutti">${_schedaPagTutti ? 'Mostra meno' : `Mostra tutti (${suoiPag.length})`}</button>` : ''}</div>` : '';
 
   // Storico: tutti i lavori fatti, i più recenti in alto.
@@ -373,6 +422,7 @@ function disegnaScheda() {
   contaNumero(document.querySelector('#scheda .s-dovuto strong'), 'scheda:' + schedaNome, k.dovuto);   // "Ti deve" scende contando
 
   { const spt = $('s-pag-tutti'); if (spt) spt.onclick = () => { _schedaPagTutti = !_schedaPagTutti; disegnaScheda(); }; }   // Mostra tutti ↔ Mostra meno
+  document.querySelectorAll('#scheda .s-pag[data-pag]').forEach(b => { b.onclick = () => apriPagamento(pagamenti[+b.dataset.pag]); });   // (4/12) un pagamento si corregge o si cancella
   if (!k.dovuto) return;
   $('s-tutto').onclick = () => pagaTutto($('s-tutto'));
   $('s-apri-parte').onclick = () => {
@@ -397,7 +447,7 @@ let pagaPer = null;   // lavoro scelto in "Pagato in parte" (null = dal più vec
 function pagaParte() {
   const nome = schedaNome, { dovuto } = conto(nome);
   const importo = leggiPrezzo($('s-importo').value);
-  const errore = !importo || Number.isNaN(importo) ? 'Scrivi quanto ti ha dato (es. 100)'
+  const errore = !(importo > 0) ? 'Scrivi quanto ti ha dato (es. 100)'
     : importo > dovuto ? `È più di quanto deve (${euro(dovuto)})` : '';
   $('s-errore').textContent = errore; $('s-errore').hidden = !errore;
   if (errore) return;

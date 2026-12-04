@@ -516,7 +516,8 @@ let agendaGiornoScelto = null, agendaGiornoVisto = null;
 function disegnaAgenda() {
   const mappa = mappaGiorni();
   const oggi = tra(0);
-  const prossimo = Object.keys(mappa).sort().find(x => x >= oggi && mappa[x].lavori.some(v => !v.l.fatto && !v.l.memo)) || oggi;
+  // (4/12) anche un promemoria da fare conta: se oggi c'è solo un promemoria, sotto il calendario si vede oggi (prima si saltava al giorno dopo)
+  const prossimo = Object.keys(mappa).sort().find(x => x >= oggi && mappa[x].lavori.some(v => !v.l.fatto)) || oggi;
   const s = agendaGiornoScelto || prossimo;
   agendaGiornoVisto = s;
   const att = ((mappa[s] || { lavori: [] }).lavori).filter(v => !v.l.fatto && !v.l.memo).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora));
@@ -746,12 +747,21 @@ function scegli(s) {
 // (4/12) Promemoria salvati nel formato vecchio (nome vuoto e testo in "memo", come nella demo): diventano come i nuovi
 // (nome = la cosa da ricordare, memo = true). Prima nel giorno si vedeva solo la pillola "Promemoria".
 function normalizzaPromemoria() {
-  for (const l of lavori) if (typeof l.memo === 'string') {
-    const t = l.memo.trim();
-    // ATTENZIONE: nei lavori normali della demo "memo" è una stringa VUOTA: quelli restano lavori (memo tolto)
-    if (!t) { delete l.memo; continue; }
-    const [titolo, ...resto] = t.split(/\s+[—–-]\s+/);
-    l.nome = l.nome || titolo || t; l.cosa = l.cosa || resto.join(' — '); l.memo = true;
+  for (const l of lavori) {
+    if (typeof l.memo === 'string') {
+      const t = l.memo.trim();
+      // ATTENZIONE: nei lavori normali della demo "memo" è una stringa VUOTA: quelli restano lavori (memo tolto)
+      if (!t) { delete l.memo; continue; }
+      // ATTENZIONE: un LAVORO con un cliente e un testo in "memo" ("Pagherà insieme al prossimo lavoro") è un lavoro con
+      // una nota, NON un promemoria: il testo va nelle note del lavoro (4/12, errore della prima versione)
+      if (l.nome && l.nome.trim()) { l.note = l.note ? (l.note.includes(t) ? l.note : l.note + '\n' + t) : t; delete l.memo; continue; }
+      const [titolo, ...resto] = t.split(/\s+[—–-]\s+/);
+      l.nome = titolo || t; l.cosa = l.cosa || resto.join(' — '); l.memo = true;
+      continue;
+    }
+    // Riparazione (4/12): lavori veri trasformati per errore in promemoria dalla prima versione:
+    // hanno un prezzo, oppure il nome è quello di un cliente. I promemoria veri non hanno prezzo e hanno per nome la cosa da fare.
+    if (l.memo === true && (l.prezzo > 0 || (extra[l.nome] && (extra[l.nome].tel || extra[l.nome].registrato || lavori.some(x => x !== l && x.nome === l.nome && !x.memo))))) delete l.memo;
   }
 }
 function tutto() { normalizzaPromemoria(); if (typeof disegnaAvvisiHome === 'function') disegnaAvvisiHome(); disegnaTestata(); disegnaCalendario(); disegnaAgenda(); if (typeof disegnaClienti === 'function') disegnaClienti(); dbSalva(); }

@@ -210,6 +210,21 @@ Il giro 6 è il primo senza errori gravi. Correzioni principali (test in `tests/
   già scelto se detto a voce: `lavoroDetto`); un acconto per un lavoro da fare resta messo da parte (`conto().acconti`) e
   vale quando il lavoro è fatto; `conto().coperture` dice cosa ha pagato ogni pagamento (scheda: "→ …", Mostra meno).
 
+## Simulazione veloce (copione, 4/12/2026)
+
+Tre pezzi, da usare dopo ogni modifica:
+1. **Frasi a voce** (`npm test`, gratis): `tests/voci.json` = 43 frasi con il risultato atteso sui clienti della demo;
+   `tests/voci-registrate.json` = le risposte dell'assistente registrate; `tests/voci.test.js` controlla che l'app le
+   trasformi nell'operazione giusta. **Dopo aver cambiato le istruzioni dell'assistente** si registrano di nuovo:
+   su `http://127.0.0.1:5173/?oggi=2026-12-04` con la demo caricata, in console `await import("/prove/copione.js")`,
+   poi `await registraVoci()` (circa 1 minuto, assistente vero) e si salva il risultato in `tests/voci-registrate.json`.
+2. **Data finta** (`public/js/dati/00-data-finta.js`, solo su 127.0.0.1): `?oggi=AAAA-MM-GG` (e `&ora=HH:MM`) fa partire
+   l'app in quel giorno; durante una prova `dataFinta.vaiA("2027-01-08", "18:00")`.
+3. **Copione dei due mesi** (`prove/copione.js`, nel browser su 127.0.0.1): `await eseguiCopione()` = 17 passi (lavori,
+   doppio tocco, frasi vuote, acconto, pagamenti, costi, costi fissi, promemoria, date, cronometro, mezzanotte, copia dei
+   dati, cambio d'anno) con le risposte registrate; restituisce la tabella passato / non passato in circa 20 secondi.
+   Ogni errore nuovo trovato va aggiunto come passo.
+
 ## Da fare
 
 ### Piano "da squadra di esperti" (deciso col titolare il 3/12/2026, dopo il confronto con Jobber, Housecall Pro, ServiceM8)

@@ -1794,9 +1794,11 @@ function confermaCarta(card, item, cat) {
       return;
     }
     if (nome && importo > 0) {
-      registraPagamento(nome, importo, lavPag ? lavPag.id : null, getCampo('Dettagli'));
+      const annullaPag = registraPagamento(nome, importo, lavPag ? lavPag.id : null, getCampo('Dettagli'));
+      // (4/12) con "Annulla", come ogni altra cosa che cambia i soldi
       avvisa(lavPag && !lavPag.fatto ? `${nome}: acconto di ${euro(importo)} per ${(lavPag.cosa || 'il lavoro').toLowerCase()} (${dataBreve(lavPag.data)})`
-        : lavPag ? `${nome}: ${euro(importo)} per ${(lavPag.cosa || 'il lavoro').toLowerCase()}` : `${nome}: ${euro(importo)} pagati`);
+        : lavPag ? `${nome}: ${euro(importo)} per ${(lavPag.cosa || 'il lavoro').toLowerCase()}` : `${nome}: ${euro(importo)} pagati`,
+        { etichetta: 'Annulla', fai: () => { annullaPag(); dbSalva(); tutto(); } });
       tutto();
     }
     rimuoviVoceInbox(cat, item, 'ok');
