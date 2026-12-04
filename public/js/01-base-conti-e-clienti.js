@@ -36,7 +36,7 @@ const extra = {};
 const prendiExtra = nome => extra[nome] || (extra[nome] = { tel: '', colore: '', ripeti: 'no', note: '', mesiSemestrale: [] });
 for (const [n, t] of Object.entries(TELEFONI)) prendiExtra(n).tel = t;
 const COLORI = [['', 'Nessuno'], ['#d64545', 'Rosso'], ['#e08a2e', 'Arancione'], ['#d4b11f', 'Giallo'], ['#3d9a5b', 'Verde'], ['#3b82c4', 'Azzurro'], ['#8a5cc7', 'Viola'], ['#e05591', 'Rosa']];
-const RIPETI = { no: { nome: 'No' }, sett: { nome: 'Ogni settimana', giorni: 7 }, mese: { nome: 'Ogni mese', mesi: 1 }, anno: { nome: 'Ogni anno', mesi: 12 } };
+const RIPETI = { no: { nome: 'No' }, sett: { nome: 'Ogni settimana', giorni: 7 }, '2sett': { nome: 'Ogni 2 settimane', giorni: 14 }, mese: { nome: 'Ogni mese', mesi: 1 }, anno: { nome: 'Ogni anno', mesi: 12 } };
 
 // La k-esima volta dopo la data di partenza (le domeniche passano al lunedì)
 // ======== FUNZIONI DI SUPPORTO (ripetizioni, costi, clienti, date) ========
@@ -139,6 +139,22 @@ const fmtNumero = new Intl.NumberFormat('it-IT', { useGrouping: 'always', maximu
 const fmtCentesimi = new Intl.NumberFormat('it-IT', { useGrouping: 'always', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const euro = n => (Number.isInteger(Math.round(n * 100) / 100) ? fmtNumero : fmtCentesimi).format(n) + ' €';   // 80 € oppure 80,50 €
 const normalizza = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+// (4/12) Il numero come lo vuole WhatsApp: solo cifre, con il prefisso 39 una volta sola.
+// "340 765 4321" → 393407654321; "+39 333 1234567" e "0039 333…" → 393331234567. Un numero estero (+41…) resta com'è.
+function numeroWhatsApp(tel) {
+  const s = String(tel || '').trim();
+  let c = s.replace(/\D/g, '');
+  if (!c) return '';
+  if (c.startsWith('00')) c = c.slice(2);
+  else if (s.startsWith('+')) { /* ha già il prefisso del paese */ }
+  else if (!(c.startsWith('39') && c.length >= 12)) c = '39' + c;   // un cellulare che inizia per 393 (10 cifre) prende comunque il 39
+  return c;
+}
+// (4/12) Il nome di un cliente ridotto all'osso per confrontarlo: senza parentesi, titoli e ordine delle parole.
+// "rossi mario" = "Mario Rossi"; "Condominio Aurora (amm. Zanetti)" = "Condominio Aurora"; "sig.ra Pinzan" = "Pinzan".
+const TITOLI_NOME = new Set(['sig', 'sigra', 'sigr', 'signor', 'signora', 'signore', 'sigg', 'dott', 'dottssa', 'dr', 'dssa', 'ing', 'arch', 'geom', 'avv', 'prof', 'il', 'la', 'lo', 'i', 'le', 'dal', 'dalla', 'da', 'di', 'del', 'della']);
+const paroleNome = s => normalizza(String(s || '').replace(/\([^)]*\)/g, ' ')).replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(p => p && !TITOLI_NOME.has(p));
+const nomeChiave = s => paroleNome(s).sort().join(' ');
 const sicuro = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function nomeGiorno(s) {

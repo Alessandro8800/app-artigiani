@@ -42,6 +42,12 @@ async function dbCarica() {
       if (typeof s.oreGiornata === 'number') oreGiornata = s.oreGiornata;
       if (Array.isArray(s.COSTI_RAPIDI)) COSTI_RAPIDI.splice(0, Infinity, ...s.COSTI_RAPIDI);
       if (typeof s.costoOrario === 'number') costoOrario = s.costoOrario;
+      if (Array.isArray(s.TIPI) && s.TIPI.length) TIPI.splice(0, Infinity, ...s.TIPI);
+      if (Array.isArray(s.TIPI_SPESA) && s.TIPI_SPESA.length) TIPI_SPESA.splice(0, Infinity, ...s.TIPI_SPESA);
+      if (Array.isArray(s.LAVORI_COMUNI)) LAVORI_COMUNI.splice(0, Infinity, ...s.LAVORI_COMUNI);
+      if (Array.isArray(s.giorniLavoro) && s.giorniLavoro.length === 7) s.giorniLavoro.forEach((v, i) => (giorniLavoro[i] = !!v));
+      if (s.soglie) Object.assign(soglie, s.soglie);
+      if (Array.isArray(s.coloriMiei)) coloriMiei.splice(0, Infinity, ...s.coloriMiei);
     }
     if (!r[0]) return; // prima volta: array già vuoti, niente da caricare
     if (r[0]) lavori.splice(0, Infinity, ...JSON.parse(r[0].valore));
@@ -129,7 +135,8 @@ function dbSalvaImpostazioni() {
     { chiave: 'zona',              valore: zonaScelta ? JSON.stringify(zonaMeteo) : '' },
     { chiave: 'datiAttivita',      valore: JSON.stringify(datiAttivita) },
     { chiave: 'sollecito',         valore: JSON.stringify({ firma, messaggi, messaggioAttivoIdx }) },
-    { chiave: 'impostazioniLavoro', valore: JSON.stringify({ DURATE, durataSolita, oreGiornata, COSTI_RAPIDI, costoOrario }) },
+    // (4/12) anche tipi di cliente, tipi di spesa, lavori più comuni, giorni di lavoro, ritardi e colori: prima si perdevano a ogni apertura
+    { chiave: 'impostazioniLavoro', valore: JSON.stringify({ DURATE, durataSolita, oreGiornata, COSTI_RAPIDI, costoOrario, TIPI, TIPI_SPESA, LAVORI_COMUNI, giorniLavoro, soglie, coloriMiei }) },
   ]);
 }
 

@@ -122,7 +122,9 @@ function disegnaClienti() {
         <small>Pagato</small>
       </button>
     </div>`;
-  const rigaSaldato = c => `<button class="apri" data-nome="${sicuro(c.nome)}">${tondo(c)}<span class="nome">${sicuro(c.nome)}</span><small>${ultimo(c.ultimo)}</small></button>`;
+  const rigaSaldato = c => `<button class="apri" data-nome="${sicuro(c.nome)}">${tondo(c)}<span class="nome">${sicuro(c.nome)}</span>${c.ultimo ? `<small>${ultimo(c.ultimo)}</small>` : ''}</button>`;
+  // (4/12) Chi non ha ancora un lavoro fatto non è "tutto pagato": è un cliente e basta, in fondo sotto "Altri clienti"
+  const pagati = r.filter(c => c.ultimo), altri = r.filter(c => !c.ultimo);
 
   const sollecitare = d.filter(c => c.rit.classe), inRegola = d.filter(c => !c.rit.classe);
   $('c-elenco').innerHTML =
@@ -130,8 +132,10 @@ function disegnaClienti() {
       ${perTipo(sollecitare, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
     + (inRegola.length ? `<div class="c-titolo"><h2>In regola</h2><span>${inRegola.length}</span></div>
       ${perTipo(inRegola, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
-    + (r.length ? `<div class="c-titolo"><h2>Tutto pagato</h2><span>${r.length}</span></div>
-      ${perTipo(r, rigaSaldato, x => `<div class="in-regola">${x}</div>`)}` : '')
+    + (pagati.length ? `<div class="c-titolo"><h2>Tutto pagato</h2><span>${pagati.length}</span></div>
+      ${perTipo(pagati, rigaSaldato, x => `<div class="in-regola">${x}</div>`)}` : '')
+    + (altri.length ? `<div class="c-titolo"><h2>Altri clienti</h2><span>${altri.length}</span></div>
+      ${perTipo(altri, rigaSaldato, x => `<div class="in-regola">${x}</div>`)}` : '')
     + (!d.length && !r.length ? `<div class="vuoto" style="margin-top:16px">${$('c-cerca').value.trim()
         ? `Nessun cliente trovato con «${sicuro($('c-cerca').value)}»`
         : 'Ancora nessun cliente. Aggiungilo con "Nuovo", a voce o dalla rubrica.'}</div>` : '');
@@ -208,13 +212,14 @@ let messaggi = MESSAGGI_DEFAULT.map(m => ({ ...m }));
 let messaggioAttivoIdx = 0;
 // ======== SOLLECITI E PAGAMENTI ========
 function testoSollecito(c, k) {
-  const lav = k.daPagare.length === 1 ? (k.daPagare[0].cosa || 'il lavoro').toLowerCase() : `${k.daPagare.length} lavori`;
+  // (4/12) il debito segnato all'inizio non si chiama "da prima dell'app" nel messaggio al cliente
+  const lav = k.daPagare.length === 1 ? (k.daPagare[0].iniziale ? 'i lavori già fatti' : (k.daPagare[0].cosa || 'il lavoro').toLowerCase()) : `${k.daPagare.length} lavori`;
   const tpl = messaggi[messaggioAttivoIdx].testo;
   return tpl.replace('{nome}', c.nome).replace('{importo}', euro(k.dovuto)).replace('{lavoro}', lav).replace('{firma}', firma).trim();
 }
 function tastiSollecito(c, k) {
-  const cifre = String(c.tel || '').replace(/\D/g, '');
-  const wa = `https://wa.me/${cifre ? '39' + cifre : ''}?text=${encodeURIComponent(testoSollecito(c, k))}`;
+  const cifre = String(c.tel || '').replace(/[^\d+]/g, '');   // per "Chiama": il numero così com'è (anche con +39)
+  const wa =`https://wa.me/${numeroWhatsApp(c.tel)}?text=${encodeURIComponent(testoSollecito(c, k))}`;   // (4/12) 39 una volta sola
   // Icone a linea (vocabolario 02/12: bottoni secondari scuri con icona arancione)
   const icMsg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg>';
   const icTel = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
@@ -223,6 +228,14 @@ function tastiSollecito(c, k) {
 
 // Registra un pagamento e restituisce la funzione per annullarlo. lavoro = id del lavoro pagato (facoltativo)
 function registraPagamento(nome, importo, lavoro = null) {
+  // (4/12) Senza lavoro indicato: se la cifra è esattamente il prezzo di un lavoro fatto e non pagato, è per quel lavoro
+  // (il più recente). "Rossi mi ha dato 60 €" paga il taglio erba da 60, non un pezzo del debito vecchio:
+  // così il sollecito dopo non dice più "150 € per 2 lavori".
+  if (lavoro == null) {
+    const k = conto(nome);
+    const giusto = (k.daPagare || []).filter(l => !l.iniziale && Number(l.prezzo) === Number(importo)).sort((a, b) => b.data.localeCompare(a.data))[0];
+    if (giusto) lavoro = giusto.id;
+  }
   const p = { nome, data: tra(0), importo };
   if (lavoro != null) p.lavoro = lavoro;
   pagamentoAggiungi(p);

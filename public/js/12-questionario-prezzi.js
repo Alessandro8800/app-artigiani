@@ -60,7 +60,7 @@ function qVuoto() {
     scelti: [], lavori: {},
     difficile: 50,
     scarti: { si: true, euro: 35 }, materiali: { si: true, perc: 20 }, noleggio: { si: false }, aiutante: { si: false, euro: 25 },
-    arrotonda: 5, sconto: { si: false, perc: 10 }, note: '',
+    arrotonda: 0, sconto: { si: false, perc: 10 }, note: '',   // (4/12) arrotondare si sceglie: non è già acceso
   };
 }
 // Definizione di un lavoro (dei 12, noto o tuo)
@@ -115,15 +115,17 @@ function qPrezzoPer(l, qta) { return l.unita === 'corpo' ? l.prezzo : l.prezzo /
 // Un preventivo d'esempio fatto solo con le risposte (serve per la prova finale e nei test)
 function prevCalcolaEsempio(d, id, { qta, difficile = false, carichi = 0 } = {}) {
   const l = d.lavori[id]; if (!l) return null;
+  // (4/12) Ogni voce in euro interi e il totale è la loro somma: prima "32 € + 19 €" faceva 50
   const righe = [];
-  let lavoro = qPrezzoPer(l, qta ?? l.q);
-  righe.push(['Lavoro', lavoro]);
-  if (difficile && d.difficile) { const piu = lavoro * d.difficile / 100; righe.push([`Difficile +${d.difficile}%`, piu]); lavoro += piu; }
-  let tot = lavoro;
-  if (carichi && d.scarti?.si) { const s = carichi * d.scarti.euro; righe.push([`${carichi} ${carichi === 1 ? 'carico' : 'carichi'} di scarti`, s]); tot += s; }
-  if (tot < d.minimo) { righe.push([`Minimo ${d.minimo} €`, d.minimo - tot]); tot = d.minimo; }
-  if (d.arrotonda) tot = Math.round(tot / d.arrotonda) * d.arrotonda;
-  return { totale: Math.round(tot), righe: righe.map(([t, v]) => [t, Math.round(v)]) };
+  const base = Math.round(qPrezzoPer(l, qta ?? l.q));
+  righe.push(['Lavoro', base]);
+  if (difficile && d.difficile) righe.push([`Difficile +${d.difficile}%`, Math.round(base * d.difficile / 100)]);
+  if (carichi && d.scarti?.si) righe.push([`${carichi} ${carichi === 1 ? 'carico' : 'carichi'} di scarti`, Math.round(carichi * d.scarti.euro)]);
+  let tot = righe.reduce((s, r) => s + r[1], 0);
+  if (tot < d.minimo) { righe.push([`Minimo ${d.minimo} €`, Math.round(d.minimo - tot)]); tot = righe.reduce((s, r) => s + r[1], 0); }
+  // l'arrotondamento si fa sulla voce del lavoro, così le voci tornano sempre col totale
+  if (d.arrotonda) { const giusto = Math.round(tot / d.arrotonda) * d.arrotonda; righe[0][1] += giusto - tot; tot = giusto; }
+  return { totale: tot, righe };
 }
 
 // Le tre prove: tre lavori scelti, uno difficile, uno con gli scarti, uno piccolo (per vedere il minimo)
@@ -186,6 +188,7 @@ function prevProfiloMancante() {
   if (!datiAttivita.ivaScelta && !ivaArray().some(x => x > 0)) m.push('iva');
   return m;
 }
+const qTitoloProfilo = n => n ? `Prima dei preventivi ${n === 1 ? 'manca una cosa' : `mancano ${n} cose`}` : 'I tuoi dati ci sono tutti';
 // Prima di un preventivo: se mancano dati del Profilo si apre il controllo, e dopo si continua
 function prevServeProfilo(poi) {
   if (!prevProfiloMancante().length) return false;
@@ -365,17 +368,20 @@ function disegnaQ() {
 
   let h = '';
   if (passo === 'profilo') {
+    // (4/12) I campi da scrivere restano campi finché il foglio è aperto: niente ridisegno mentre scrivi
+    // (prima la riga giusta diventava una spunta, i campi sotto salivano e il tocco dopo finiva nel posto sbagliato)
     const m = prevProfiloMancante();
-    const riga = (k, t, val, campo) => m.includes(k)
-      ? `<div class="q-ck-riga manca"><span class="q-ck no">!</span><span class="q-ck-campo"><b>${t}</b>${campo}</span></div>`
+    s.daCompilare ||= m.slice();
+    const riga = (k, t, val, campo) => s.daCompilare.includes(k)
+      ? `<div class="q-ck-riga manca" data-riga="${k}"><span class="q-ck${m.includes(k) ? ' no' : ''}">${m.includes(k) ? '!' : qSpunta}</span><span class="q-ck-campo"><b>${t}</b>${campo}</span></div>`
       : `<div class="q-ck-riga"><span class="q-ck">${qSpunta}</span><span><b>${t}</b><small>${sicuro(val)}</small></span></div>`;
     const iva = ivaArray();
-    h = `<p class="q-domanda">${m.length ? `Prima dei preventivi ${m.length === 1 ? 'manca una cosa' : `mancano ${m.length} cose`}` : 'I tuoi dati ci sono tutti'}</p>
+    h = `<p class="q-domanda" id="q-prof-titolo">${qTitoloProfilo(m.length)}</p>
       <p class="q-sotto">Vanno in testa al preventivo. Senza questi dati il preventivo non si può fare. Quello che scrivi qui finisce anche nel Profilo.</p>
       <div class="q-ck-lista">
-        ${riga('nome', 'Nome attività', datiAttivita.nome, `<input class="imp-input" data-att="nome" value="${sicuro(datiAttivita.nome)}" placeholder="Es. Verde Rossi">`)}
-        ${riga('piva', 'Partita IVA', datiAttivita.piva, `<input class="imp-input" data-att="piva" value="${sicuro(datiAttivita.piva)}" placeholder="11 cifre" inputmode="numeric">${datiAttivita.piva ? '<small>Controlla: sono 11 cifre</small>' : ''}`)}
-        ${riga('telefono', 'Telefono', datiAttivita.telefono, `<input class="imp-input" data-att="telefono" type="tel" value="${sicuro(datiAttivita.telefono)}" placeholder="Es. 333 1234567">${datiAttivita.telefono ? '<small>Controlla: almeno 10 cifre</small>' : ''}`)}
+        ${riga('nome', 'Nome attività', datiAttivita.nome, `<input class="imp-input" data-att="nome" value="${sicuro(datiAttivita.nome)}" placeholder="Es. Verde Rossi" autocapitalize="words">`)}
+        ${riga('piva', 'Partita IVA', datiAttivita.piva, `<input class="imp-input" data-att="piva" value="${sicuro(datiAttivita.piva)}" placeholder="11 cifre" inputmode="numeric"><small class="q-controlla" hidden></small>`)}
+        ${riga('telefono', 'Telefono', datiAttivita.telefono, `<input class="imp-input" data-att="telefono" type="tel" value="${sicuro(datiAttivita.telefono)}" placeholder="Es. 333 1234567"><small class="q-controlla" hidden></small>`)}
         ${riga('indirizzo', 'Indirizzo sede', datiAttivita.indirizzo, `<input class="imp-input" data-att="indirizzo" value="${sicuro(datiAttivita.indirizzo)}" placeholder="Es. Via Roma 12, Conegliano">`)}
         ${riga('iva', 'IVA sul preventivo', iva.some(x => x > 0) ? iva.filter(x => x > 0).map(x => x + '%').join(', ') : 'Nessuna (forfettario)', `<span class="q-iva">${[[0, 'Nessuna, forfettario'], [10, '10%'], [22, '22%']].map(([k, t]) => `<button type="button" class="chip${datiAttivita.ivaScelta && iva.includes(k) ? ' attivo' : ''}" data-iva="${k}">${t}</button>`).join('')}</span><small>Se non sai, chiedi al commercialista.</small>`)}
       </div>`;
@@ -463,13 +469,30 @@ function qCollega(passo) {
     inp.onfocus = () => inp.select();
   });
   if (passo === 'profilo') {
+    // Si aggiorna solo la riga toccata (spunta o "!", e "Controlla…") e il titolo: i campi non si muovono
+    const aggiornaRiga = (k, uscito) => {
+      const r = corpo.querySelector(`[data-riga="${k}"]`); if (!r) return;
+      const manca = prevProfiloMancante().includes(k), ic = r.querySelector('.q-ck');
+      ic.classList.toggle('no', manca); ic.innerHTML = manca ? '!' : qSpunta;
+      const c = r.querySelector('.q-controlla'), v = datiAttivita[k] || '';
+      if (c) {
+        const cifre = v.replace(/\D/g, '').length;
+        // la partita IVA: appena supera le 11 cifre o ci sono lettere; il telefono: quando esci dal campo
+        const mostra = manca && v && (uscito || (k === 'piva' && (cifre > 11 || /[^\d\s]/.test(v))));
+        c.hidden = !mostra;
+        c.textContent = k === 'piva' ? `Controlla: sono 11 cifre (ora ${cifre})` : 'Controlla: almeno 10 cifre';
+      }
+      const t = $('q-prof-titolo'); if (t) t.textContent = qTitoloProfilo(prevProfiloMancante().length);
+    };
     corpo.querySelectorAll('[data-att]').forEach(i => {
-      i.oninput = () => { datiAttivita[i.dataset.att] = i.value.trim(); };
-      i.onchange = () => { dbSalva(); if (!prevProfiloMancante().includes(i.dataset.att)) disegnaQ(); };
+      i.oninput = () => { datiAttivita[i.dataset.att] = i.value.trim(); aggiornaRiga(i.dataset.att, false); };
+      i.onchange = () => { dbSalva(); aggiornaRiga(i.dataset.att, true); };
     });
     corpo.querySelectorAll('[data-iva]').forEach(b => { b.onclick = () => {
       const k = +b.dataset.iva;
-      datiAttivita.iva = k === 0 ? [0] : [k]; datiAttivita.ivaScelta = true; dbSalva(); disegnaQ();
+      datiAttivita.iva = k === 0 ? [0] : [k]; datiAttivita.ivaScelta = true; dbSalva();
+      corpo.querySelectorAll('[data-iva]').forEach(x => x.classList.toggle('attivo', x === b));
+      aggiornaRiga('iva', true);
     }; });
   }
   corpo.querySelectorAll('[data-viaggio]').forEach(b => { b.onclick = () => { _q.viaggio.modo = b.dataset.viaggio; disegnaQ(); }; });
@@ -585,8 +608,9 @@ Regole:
 3. Se il lavoro è difficile (lo dice il testo), aggiungi la percentuale del lavoro difficile.
 4. Scarti, materiali, noleggi, aiutante, viaggio: voci a parte solo se servono, secondo le sue regole. Materiali e noleggi senza prezzo nel testo: "fonte":"stima".
 5. Il totale non può stare sotto il minimo: se serve, alza la voce principale.
-6. Importi in euro, numeri interi, senza IVA. Descrizioni brevi e chiare per il cliente (es. "Taglio prato 500 m² con raccolta erba").
+6. Importi in euro, numeri interi, senza IVA. Descrizioni brevi e chiare per il cliente (es. "Taglio prato 500 m² con raccolta erba"). Non scrivere niente sull'IVA, né nelle voci né nelle note: la aggiunge l'app.
 7. Nelle note solo ciò che il cliente deve sapere (es. "Smaltimento escluso", "Misure da verificare al sopralluogo"). Vuota se non serve.
+   Le misure che il giardiniere ha detto (anche rispondendo a una tua domanda, es. "…quanto è grande: 200 m²") sono sue: non chiamarle "stimate" e non metterle tra quelle da verificare. Da verificare solo le misure che hai dovuto supporre tu.
 ${senzaDomande
   ? '8. Non fare domande: se manca una misura, usa una misura tipica, scrivila nella descrizione e aggiungi nelle note "Misure da verificare al sopralluogo".'
   : `8. Se manca un dato SENZA il quale il prezzo cambia di molto (di solito la misura: quanti m², quanti metri, quante piante), non inventarlo: rispondi con

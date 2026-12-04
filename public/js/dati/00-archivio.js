@@ -30,6 +30,14 @@ const ARCHIVIO = (() => {
       if (!db) return;
       try { db.stato.bulkPut(righe); } catch (e) { console.warn('DB salva:', e); }
     },
+    // (4/12) Tutte le righe salvate, per la copia dei dati completa
+    leggiTutto() { return db ? db.stato.toArray() : Promise.resolve([]); },
+    // (4/12) Rimette tutte le righe di una copia (prima svuota). Da qui niente salvataggi: poi l'app si riapre.
+    async sostituisciTutto(righe) {
+      if (!db) return;
+      prontoPerSalvare = false;
+      await db.transaction('rw', db.stato, async () => { await db.stato.clear(); await db.stato.bulkPut(righe); });
+    },
     // Cancella il database del telefono e chiude la connessione. Da qui niente più salvataggi.
     async cancellaTutto() {
       prontoPerSalvare = false;

@@ -97,8 +97,9 @@ async function caricaMeteo() {
 const DA_QUANDO = { poco: ['Da poco', 15], mesi: ['1–3 mesi', 60], tanto: ['Più di 3 mesi', 120] };
 let debitiBozza = [];
 // ======== INIZIO (prima configurazione) ========
+let presiRubrica = [];   // (4/12) chi è stato preso dalla rubrica in questo foglio: si vede e si può togliere
 function apriInizio() {
-  debitiBozza = [{ nome: '', importo: '', da: 'mesi' }];
+  debitiBozza = [{ nome: '', importo: '', da: 'mesi' }]; presiRubrica = [];
   disegnaInizio(); $('inizio').hidden = false; document.body.classList.add('bloccato');
 }
 function chiudiInizio() { $('inizio').hidden = true; if ($('scheda').hidden) document.body.classList.remove('bloccato'); tutto(); }
@@ -114,7 +115,9 @@ function disegnaInizio() {
     <button type="button" class="secondario" id="in-altro">${iconaLinea('piu')}Aggiungi un altro</button>
     <div class="in-passo"><h3>2. I tuoi clienti</h3><p class="imp-testo">Scegli dalla rubrica del telefono: nome e numero si scrivono da soli. L'indirizzo lo aggiungi quando serve.</p></div>
     <button type="button" class="secondario" id="in-rubrica">Prendi dalla rubrica</button>
-    ${rubrica ? '' : '<small class="nota-campo">Qui nella prova la rubrica non c\'è: sul telefono Android si apre quella vera.</small>'}`;
+    ${rubrica ? '' : '<small class="nota-campo">Qui nella prova la rubrica non c\'è: sul telefono Android si apre quella vera.</small>'}
+    ${presiRubrica.length ? `<div class="in-presi"><p class="imp-testo"><b>${presiRubrica.length === 1 ? 'Preso 1 cliente' : `Presi ${presiRubrica.length} clienti`}.</b> Togli chi non è un cliente (parenti, amici…).</p>
+      ${presiRubrica.map((n, i) => `<div class="in-preso"><span><b>${sicuro(n)}</b><small>${sicuro(datiCliente(n).tipo)}${extra[n]?.tel ? ' · ' + sicuro(extra[n].tel) : ''}</small></span><button type="button" class="togli" data-togli="${i}" aria-label="Togli ${sicuro(n)}">✕</button></div>`).join('')}</div>` : ''}`;
   $('in-corpo').querySelectorAll('.in-riga input').forEach(inp => { inp.oninput = () => { debitiBozza[+inp.dataset.i][inp.dataset.k] = inp.value; }; });
   $('in-corpo').querySelectorAll('[data-da]').forEach(b => { b.onclick = () => { debitiBozza[+b.dataset.i].da = b.dataset.da; disegnaInizio(); }; });
   $('in-altro').onclick = () => { debitiBozza.push({ nome: '', importo: '', da: 'mesi' }); disegnaInizio(); const n = $('in-corpo').querySelectorAll('[data-k=nome]'); n[n.length - 1].focus(); };
@@ -122,11 +125,25 @@ function disegnaInizio() {
     if (!rubrica) return avvisa('Nella prova non c\'è la rubrica: sul telefono sì');
     try {
       const scelti = await navigator.contacts.select(['name', 'tel'], { multiple: true });
-      let n = 0;
-      scelti.forEach(c => { const nome = (c.name && c.name[0] || '').trim(); if (!nome) return; const e = prendiExtra(nome); e.registrato = true; if (c.tel && c.tel[0]) e.tel = c.tel[0]; n++; });
-      avvisa(n === 1 ? '1 cliente aggiunto' : `${n} clienti aggiunti`);
+      // (4/12) Se il cliente c'è già (anche scritto "rossi mario"), prende solo il telefono; il tipo si indovina dal nome
+      scelti.forEach(c => {
+        const nomeR = (c.name && c.name[0] || '').trim(); if (!nomeR) return;
+        const gia = trovaCliente(nomeR), nome = gia ? gia.nome : nomeR;
+        const e = prendiExtra(nome); e.registrato = true;
+        if (c.tel && c.tel[0] && !e.tel) e.tel = c.tel[0];
+        if (!gia) { const t = tipoDaNome(nome); if (t) e.tipo = t; }
+        if (!presiRubrica.includes(nome)) presiRubrica.push(nome);
+      });
+      dbSalva(); disegnaInizio();
     } catch { avvisa('La rubrica non si è aperta'); }
   };
+  // La X toglie chi è stato preso per sbaglio (solo se non ha ancora lavori)
+  $('in-corpo').querySelectorAll('[data-togli]').forEach(b => { b.onclick = () => {
+    const nome = presiRubrica[+b.dataset.togli];
+    if (!lavori.some(l => l.nome === nome)) delete extra[nome];
+    presiRubrica.splice(+b.dataset.togli, 1);
+    dbSalva(); disegnaInizio();
+  }; });
 }
 $('in-chiudi').onclick = chiudiInizio;
 $('in-salva').onclick = () => {
@@ -134,12 +151,12 @@ $('in-salva').onclick = () => {
   for (const d of debitiBozza) {
     const nome = d.nome.trim(), importo = leggiImporto(d.importo);
     if (!nome || !importo) continue;
-    const c = clientiConosciuti().find(x => normalizza(x.nome) === normalizza(nome));
+    const c = trovaCliente(nome);   // (4/12) anche "rossi mario" = "Mario Rossi"
     lavoroAggiungi({ id: nuovoIdLavoro(), nome: c ? c.nome : maiuscoleParole(nome), cosa: "Da prima dell'app", prezzo: importo, data: tra(-DA_QUANDO[d.da][1]), fatto: true, iniziale: true, tipo: c ? c.tipo : TIPI[0], dove: c ? c.dove : '', durata: 0 });
     n++;
   }
   chiudiInizio();
-  avvisa(n ? (n === 1 ? '1 debito segnato' : `${n} debiti segnati`) + ': li trovi in Clienti' : 'Nessun debito segnato');
+  avvisa(n ? (n === 1 ? '1 debito segnato: lo trovi in Clienti' : `${n} debiti segnati: li trovi in Clienti`) : 'Nessun debito segnato');
 };
 
 // ======== Dati al sicuro: chiedo al telefono di non cancellarli, e ricordo la copia ========
@@ -201,7 +218,7 @@ function disegnaIndietro() {
       setTimeout(() => { disegnaIndietro(); disegnaAzioni(); }, 100);
     };
   });
-  $('ri-elenco').querySelectorAll('button[data-sp]').forEach(b => { b.onclick = () => { spostaLavoro(lavoroDaId(b.dataset.sp), b.dataset.a); disegnaIndietro(); }; });
+  $('ri-elenco').querySelectorAll('button[data-sp]').forEach(b => { b.onclick = () => { const l = lavoroDaId(b.dataset.sp); spostaLavoro(l, b.dataset.a); disegnaIndietro(); avvisa(`${l.nome} spostato a ${b.dataset.a === tra(0) ? 'oggi' : b.dataset.a === tra(1) ? 'domani' : nomeGiorno(b.dataset.a).toLowerCase()}`); }; });   // (4/12) l'avviso dice dove
   $('ri-elenco').querySelectorAll('[data-cal]').forEach(b => { b.onclick = () => apriCalSposta(+b.dataset.cal, 'indietro'); });
 }
 $('ri-chiudi').onclick = () => { $('indietro-pop').hidden = true; };
@@ -284,7 +301,7 @@ function lavoroPerCronometro(nomeDetto, cosaDetta, scelto) {
   let l = aperti.find(x => x.data === oggi) || aperti.sort((a, b) => Math.abs(daIso(a.data) - oggiMs) - Math.abs(daIso(b.data) - oggiMs))[0];
   let nota = l ? portaAOggi(l) : '';
   if (!l) {
-    l = { id: nuovoIdLavoro(), nome, data: oggi, fatto: false, prezzo: null, dove: (cli && cli.dove) || '', tipo: tipoDaNome(nome) || TIPI[0], durata: durataSolita, cosa: cosaDetta || '' };
+    l = { id: nuovoIdLavoro(), nome, data: oggi, fatto: false, prezzo: null, dove: (cli && cli.dove) || '', tipo: tipoDaNome(nome) || TIPI[0], durata: durataSolita, cosa: cosaComeLavoriComuni(cosaDetta || '') };
     lavoroAggiungi(l);
     nota = 'nuovo lavoro di oggi';
   }
@@ -467,10 +484,22 @@ setInterval(() => {
   if (t) t.textContent = fmtDurata(oreCronometro(cronometro));
   controllaCronometro();
 }, 30000);
-setInterval(() => { if (!document.hidden) segnaAccesso(); }, 5 * 60000);
+// (4/12) Passata la mezzanotte con l'app aperta o in sottofondo: "oggi" diventa il giorno nuovo.
+// OGGI si leggeva solo all'apertura, così la mattina dopo il calendario mostrava ancora ieri e "domani" detto a voce sbagliava giorno.
+function aggiornaOggi() {
+  const ora = new Date(); ora.setHours(0, 0, 0, 0);
+  if (ora.getTime() === OGGI.getTime()) return false;
+  const eraOggi = scelto === iso(OGGI);
+  OGGI.setTime(ora.getTime());
+  if (eraOggi) { scelto = iso(OGGI); meseVisto = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1); }   // guardavi oggi: passi al giorno nuovo
+  try { aggiornaCondominiSemestrali() && dbSalva(); } catch (e) {}
+  tutto();
+  return true;
+}
+setInterval(() => { if (!document.hidden) { aggiornaOggi(); segnaAccesso(); } }, 5 * 60000);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) segnaAccesso();          // esci dall'app: ricordo quando
-  else { controllaCronometro(); disegnaAvvisiHome(); segnaAccesso(); }   // rientri: prima controllo, poi aggiorno
+  else { aggiornaOggi(); controllaCronometro(); disegnaAvvisiHome(); segnaAccesso(); }   // rientri: giorno giusto, poi controllo, poi aggiorno
 });
 
 // Avvisi in cima alla prima pagina: copia dei dati e note da sistemare

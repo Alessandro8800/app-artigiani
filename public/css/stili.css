@@ -2587,3 +2587,18 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .prev-mandato { color: var(--verde) !important; border-color: color-mix(in srgb, var(--verde) 40%, transparent) !important; }
 .prev-benvenuto .prev-salta { align-self: center; justify-content: center; color: var(--testo-2) !important; padding: 0 24px !important; min-height: 48px; }
 #prev-bar-txt, #ai-testo-input { overflow-y: hidden; }   /* cresce da sola: niente frecce di scorrimento per mezzo pixel */
+.q-controlla { color: var(--rosso); font-weight: 700 !important; }
+/* (04/12) Per iniziare: chi è stato preso dalla rubrica, con la X per togliere parenti e amici */
+.in-presi { margin-top: 12px; display: grid; gap: 8px; }
+.in-presi .imp-testo { margin: 0 0 4px; }
+.in-preso { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 4px 4px 16px; border-radius: var(--r-box); background: var(--carta); border: 1px solid var(--linea); }
+.in-preso > span { flex: 1; min-width: 0; }
+.in-preso b { display: block; font-size: var(--t-m); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.in-preso small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
+.in-preso .togli { width: 44px; height: 44px; flex: none; }
+.inbox-card.exit-ok, .inbox-card.exit-no { pointer-events: none; }   /* (04/12) mentre sparisce non si tocca più */
+/* (04/12) Telefono stretto con testo "Grande": i tre tasti della carta del preventivo si dividono lo spazio invece di uscire */
+.prev-card-btn > button { flex: 1 1 0; min-width: 0; padding-inline: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prev-card-tot { white-space: nowrap; flex: none; }
+.prev-card-testa > div:first-child { min-width: 0; }
+.l-btn-annulla small, #l-elimina-btn small { font-size: var(--t-s); font-weight: 600; opacity: .8; margin-left: 4px; }

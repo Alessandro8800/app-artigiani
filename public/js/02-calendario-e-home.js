@@ -377,7 +377,9 @@ function riempiRotella(g) {
     const el = strip.querySelector(`[data-s="${s}"]`);
     if (!el) return;
     const offset = el.offsetLeft - strip.clientWidth / 2 + el.offsetWidth / 2;
-    strip.scrollTo({ left: Math.max(0, offset), behavior: smooth ? 'smooth' : 'instant' });
+    // (4/12) senza animazione si mette subito al posto giusto: con scrollTo "instant" per un secondo si vedeva gennaio 2025
+    if (smooth) strip.scrollTo({ left: Math.max(0, offset), behavior: 'smooth' });
+    else { const s = strip.style.scrollBehavior; strip.style.scrollBehavior = 'auto'; strip.scrollLeft = Math.max(0, offset); strip.style.scrollBehavior = s; }
   }
 
   // Legge il giorno al centro: usa offsetLeft del primo pulsante come padding effettivo
@@ -410,6 +412,7 @@ function riempiRotella(g) {
   }, { passive: true });
 
   // Primo render: scroll al giorno selezionato senza animazione
+  if (strip.clientWidth) { scelto = tra(0); _rotScrolla(scelto, false); }   // (4/12) subito, senza aspettare il disegno successivo
   requestAnimationFrame(() => {
     // Ricalcola i padding ora che il layout è stabile
     const p = pad();
@@ -460,7 +463,8 @@ function cartaLavoro(l, parte = 1, di = 1) {
   const VAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>';
   const vai = l.dove
     ? `<a class="ca-maps" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(indirizzoCompleto(l.dove))}&travelmode=driving" target="_blank" rel="noopener" aria-label="Portami da ${sicuro(l.nome)} col navigatore">${VAI}Vai</a>`
-    : `<button type="button" class="ca-maps spento" disabled aria-label="Nessun indirizzo">${VAI}Vai</button>`;
+    // (4/12) Senza via resta grigio, ma toccandolo si apre il lavoro per scriverla
+    : `<button type="button" class="ca-maps spento" aria-disabled="true" aria-label="Manca l'indirizzo: aggiungilo" onclick="event.stopPropagation();apriLavoro('${sicuro(String(l.id))}');avvisa('Manca l\\'indirizzo: scrivilo qui')">${VAI}Vai</button>`;
   return `<article class="lavoro${c ? ' colorato' : ''}${l.memo ? ' memo' : ''}" data-id="${l.id}"${c ? ` style="--c:${c}"` : ''}>
     <button class="testo" aria-label="Apri il lavoro di ${sicuro(l.nome)}">
       <span class="nome-riga"><span class="nome">${sicuro(l.nome)}${l.memo ? '<span class="etichetta">Promemoria</span>' : l.tipo && l.tipo !== TIPI[0] ? `<span class="etichetta">${l.tipo}</span>` : ''}${giorni}</span>${l.prezzo ? `<span class="prezzo">${euro(l.prezzo)}</span>` : ''}</span>
@@ -712,7 +716,7 @@ let tipo = TIPI[0];
 function tipoDaNome(nome) {
   const n = ' ' + normalizza(nome || '') + ' ';
   if (/\bcondomin/.test(n) && TIPI.includes('Condominio')) return 'Condominio';
-  if (/\b(fabbric|aziend|ditta|srl|s\.r\.l|spa|s\.p\.a|capannon|stabiliment|industri|magazzin)/.test(n) && TIPI.includes('Azienda')) return 'Azienda';
+  if (/\b(fabbric|aziend|ditta|srl|s\.r\.l|spa|s\.p\.a|snc|sas|capannon|stabiliment|industri|magazzin|pizzeri|ristorant|trattori|osteri|hotel|albergo|agriturism|negozi|supermercat|bar |caffe|parrocchi|scuola|asilo|comune di)/.test(n) && TIPI.includes('Azienda')) return 'Azienda';   // (4/12) anche locali e attività
   return null;
 }
 

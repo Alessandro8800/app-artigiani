@@ -181,6 +181,7 @@ function disegnaRipeti() {
   const opzioni = [
     ['no', 'Non si ripete', ''],
     ['sett', 'Ogni settimana', partenza ? 'prossima il ' + dataBreve(iso(volta(partenza, 'sett', 1))) : ''],
+    ['2sett', 'Ogni 2 settimane', partenza ? 'prossima il ' + dataBreve(iso(volta(partenza, '2sett', 1))) : ''],   // (4/12) frequente per i prati in estate
     ['mese', 'Ogni mese', partenza ? 'prossima il ' + dataBreve(iso(volta(partenza, 'mese', 1))) : ''],
     ['anno', 'Ogni anno', partenza ? 'prossima il ' + dataBreve(iso(volta(partenza, 'anno', 1))) : ''],
     ['custom', 'Personalizzato', ''],
@@ -228,7 +229,9 @@ function aggiornaCliente() {
     $('f-trovati').hidden = true;
     return;
   }
-  const trovati = t.length < 2 ? [] : clientiConosciuti().filter(c => normalizza(c.nome).includes(t)).slice(0, 3);
+  // (4/12) si trova anche con le parole in un altro ordine ("rossi mario") o senza quello tra parentesi
+  const pt = paroleNome($('f-nome').value);
+  const trovati = t.length < 2 ? [] : clientiConosciuti().filter(c => normalizza(c.nome).includes(t) || (pt.length && pt.every(p => paroleNome(c.nome).some(q => q.startsWith(p))))).slice(0, 3);
   $('f-trovati').hidden = trovati.length === 0;
   $('f-trovati').innerHTML = trovati.length ? `<p>Ce l'hai già?</p>` + trovati.map((c, i) =>
     `<button class="trovato" data-i="${i}"><span><strong>${sicuro(c.nome)}</strong><small>${sicuro(c.dove || '')}</small></span><em>Usa questo</em></button>`).join('') : '';
@@ -245,7 +248,10 @@ function disegnaOra() {
   const toggle = $('f-ora-toggle');
   if (!toggle) return;
   const ORA_VOCI = ['mattina', '', 'pomeriggio'];
-  const idx = ORA_VOCI.indexOf(ora) < 0 ? 1 : ORA_VOCI.indexOf(ora);
+  const fascia = ORA_VOCI.includes(ora) ? ora : fasciaOra(ora);   // "09:00" → mattina
+  const idx = ORA_VOCI.indexOf(fascia) < 0 ? 1 : ORA_VOCI.indexOf(fascia);
+  const precisa = ora && !ORA_VOCI.includes(ora);
+  toggle.querySelectorAll('.ora-voce').forEach((b, i) => { b.textContent = precisa && i === idx ? 'Alle ' + ora.replace(/^0/, '') : ['Mattina', 'Qualsiasi ora', 'Pomeriggio'][i]; });
   const pill = $('ora-pill');
   pill.style.left = `calc(${idx} * (100% - 8px) / 3 + 4px)`;
   toggle.querySelectorAll('.ora-voce').forEach((b, i) => {
@@ -493,8 +499,14 @@ function creaRotella(el, { dopo } = {}) {
 }
 // Cifre pronte da toccare, per ogni posto (data-sugg sulla cifra). Ognuna dà [{ v, testo }].
 const _metaDebito = nome => { let d = 0; try { d = conto(nome).dovuto || 0; } catch (e) {} return d > 0 ? [{ v: d, testo: 'tutto' }, { v: arrotonda(d / 2), testo: 'metà' }] : []; };
+// (4/12) Il lavoro detto a voce scritto come nei "Lavori più comuni": "taglio erba, potatura" → "Taglio erba, Potatura"
+function cosaComeLavoriComuni(cosa) {
+  return String(cosa || '').split(',').map(p => p.trim()).filter(Boolean)
+    .map(p => LAVORI_COMUNI.find(c => normalizza(c) === normalizza(p)) || maiuscola(p)).join(', ');
+}
 function prezziPronti(nome, cosa, escludi) {
-  const validi = lavori.filter(l => !l.memo && l !== escludi && l.prezzo > 0);
+  // (4/12) senza i debiti di prima dell'app: "150 €" di Rossi non è un prezzo da proporre per un taglio erba
+  const validi = lavori.filter(l => !l.memo && !l.iniziale && l !== escludi && l.prezzo > 0);
   const out = [];
   const delCliente = nome ? validi.filter(l => normalizza(l.nome) === normalizza(nome)).sort((a, b) => b.data.localeCompare(a.data))[0] : null;
   if (delCliente) out.push({ v: delCliente.prezzo, testo: 'ultima volta' });
@@ -957,6 +969,16 @@ function salvaModifica(chiudi = true) {
     lavoroAggiorna(l, { nome: nuovo, dove: $('f-dove').value.trim(), tipo });
   }
   pagamentiRinominaCliente(vecchio, nuovo);
+  if (nuovo !== vecchio) {
+    // (4/12) anche i preventivi e le note rapide del cliente: prima restavano col nome vecchio e WhatsApp partiva senza numero
+    for (const p of preventivi) if (p.clienteNome === vecchio) p.clienteNome = nuovo;
+    for (const n of noteRapide) {
+      if (n.testo && n.testo.startsWith(`[${vecchio}]`)) n.testo = `[${nuovo}]` + n.testo.slice(vecchio.length + 2);
+      if (n.titolo && n.titolo.startsWith(`${vecchio}:`)) n.titolo = nuovo + n.titolo.slice(vecchio.length);
+    }
+    if (_prevBozzaCliente === vecchio) _prevBozzaCliente = nuovo;
+    if (cronometro && cronometro.nome === vecchio) cronometro.nome = nuovo;
+  }
   delete extra[vecchio];
   extra[nuovo] = { ...e, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore, ripeti, semestrale, mesiSemestrale };
   let ripetuti = 0;
@@ -1263,14 +1285,17 @@ function inbox_cardHtml(item, cat) {
     </div>`;
   }
 
-  // Lavori sospesi: nuovi clienti senza dati essenziali (nome, via, giorno)
+  // Lavori sospesi: nuovi clienti senza dati essenziali (nome, giorno).
+  // (4/12) La via non blocca più: si conferma lo stesso e si aggiunge dopo (sulla carta del giorno "Vai" resta grigio).
+  let senzaVia = false;
   if (cat === 'cliente') {
     const campi = item.campi || [];
     const getC = k => (campi.find(([c]) => c === k) || [])[1] || '';
     const mancanti = [];
     if (!getC('Nome'))      mancanti.push('nome');
-    if (!getC('Indirizzo')) mancanti.push('via');
+    senzaVia = !getC('Indirizzo');
     if (!getC('Giorno') && !parseDataRelativa(getC('Data'))) mancanti.push('giorno'); // "lunedì", "25 novembre"… valgono
+    if (mancanti.length && senzaVia) mancanti.push('via');
     if (mancanti.length) {
       return `<div class="inbox-card inbox-card-sospeso" data-cat="${cat}">
         <div class="inbox-card-top">
@@ -1292,7 +1317,8 @@ function inbox_cardHtml(item, cat) {
   // Voci dall'AI con campi mancanti → bordo arancione + "Manca: …"
   const mancantiAI = Array.isArray(item.mancanti) ? item.mancanti : [];
   const classeSosp = mancantiAI.length ? ' inbox-card-sospeso' : '';
-  const rigaManca = mancantiAI.length ? `<div class="inbox-card-suggerimenti">Manca: ${sicuro(mancantiAI.join(', '))}</div>` : '';
+  const rigaManca = mancantiAI.length ? `<div class="inbox-card-suggerimenti">Manca: ${sicuro(mancantiAI.join(', '))}</div>`
+    : senzaVia ? `<div class="inbox-card-suggerimenti inbox-card-piano">Senza via: la aggiungi quando vuoi</div>` : '';
   // Pagamenti dalla voce: si chiede sempre se sono stati davvero ricevuti
   const etichettaOk = (cat === 'paga' && item.stato === 'da_verificare') ? '✓ Ricevuto' : '✓ Conferma';
 
@@ -1339,11 +1365,13 @@ function apriModificaInboxCliente(card, item) {
   // Pre-compila i campi dall'item inbox
   const get = (l) => (item.campi.find(([k]) => k === l) || [])[1] || '';
   $('f-nome').value = get('Nome');
+  { const c = trovaCliente(get('Nome')); if (c) clienteScelto = c; }   // (4/12) cliente già tuo: collegato da solo, senza "Usa questo"
   const tipoNome = tipoDaNome(get('Nome'));
   if (tipoNome) { tipo = tipoNome; disegnaTipo(); } // "Condominio …" → già scelto Condominio
   $('f-dove').value = get('Indirizzo') || get('Dove') || get('Via') || get('Indirizzo completo');
   const lavoro = get('Lavoro') || get('Cosa') || get('Tipo di lavoro');
-  if (lavoro) $('f-cosa').value = lavoro;
+  if (lavoro) { $('f-cosa').value = cosaComeLavoriComuni(lavoro); disegnaComuni(); }   // (4/12) "taglio erba" → "Taglio erba", e il tasto si accende
+  { const r = get('Ripete'); if (r && RIPETI[r]) { ripeti = r; disegnaRipeti(); } }   // (4/12) "ogni due settimane" detto a voce
   const noteVoce = get('Note'); // dettagli in più detti a voce (indirizzo, orario…)
   if (noteVoce) $('f-note').value = noteVoce;
   const prezzoRaw = get('Prezzo') || get('Importo') || get('Costo');
@@ -1353,10 +1381,10 @@ function apriModificaInboxCliente(card, item) {
   if (dataTestuale) {
     const { data: d, ora: o } = parsaDataOra(dataTestuale);
     if (d) { quandoFisso = true; quando = d; dateScelte = []; allineaDate(); }
-    if (o && !ora) { ora = fasciaOra(o); }
+    if (o && !ora) { ora = oraLavoro(o); }
   }
   const oraField = get('Ora');
-  if (oraField) { const f = fasciaOra(oraField); if (f) ora = f; } // "mattina", "pomeriggio" o "09:00" → mattina
+  if (oraField) { const f = oraLavoro(oraField); if (f) ora = f; } // "mattina", "pomeriggio" o "09:00" (resta preciso, 4/12)
   const oreStr = get('OreStimate') || get('Ore stimate') || get('Durata');
   if (oreStr) { const n = parseFloat(oreStr.replace(',', '.')); if (n > 0) { durata = Math.round(n * 2) / 2; } } // durata in ORE (come DURATE); solo questo lavoro, non la durata solita
   aggiornaCliente(); disegnaQuando(); disegnaDurata(); disegnaOra();
@@ -1500,7 +1528,7 @@ function confRiprCalendario() {
     // Anche dal calendario: niente spostamenti allo stesso giorno o nel passato
     if (lavoroTarget && _riprogrammaDataScelta === lavoroTarget.data) { avvisa(`È già fissato per ${nomeGiorno(lavoroTarget.data).toLowerCase()}: scegli un altro giorno`); return; }
     if (_riprogrammaDataScelta < tra(0)) { avvisa('Quel giorno è già passato: scegli un altro giorno'); return; }
-    if (lavoroTarget) { spostaLavoro(lavoroTarget, _riprogrammaDataScelta); avvisa(`${cliente} spostato`); }
+    if (lavoroTarget) { spostaLavoro(lavoroTarget, _riprogrammaDataScelta); avvisa(`${cliente} spostato a ${nomeGiorno(_riprogrammaDataScelta).toLowerCase()}`); }
     if (_riprogrammaItem) rimuoviVoceInbox('riprogramma', _riprogrammaItem, 'ok');
     animaCard(_riprogrammaCard, 'ok');
   }
@@ -1613,6 +1641,7 @@ function rimuoviVoceInbox(cat, item, esito) {
 }
 
 function scartaCarta(card, item, cat) {
+  if (cartaGiaFatta(card, item, cat)) return;
   rimuoviVoceInbox(cat, item, 'no');
   animaCard(card, 'no');
 }
@@ -1634,7 +1663,14 @@ function parseDataRelativa(testo) {
   return parsaDataOra(testo).data;
 }
 
+// (4/12) Una carta già confermata o scartata non si tocca più: col doppio tocco (guanti) il lavoro finiva due volte in agenda
+function cartaGiaFatta(card, item, cat) {
+  if (card && (card.classList.contains('exit-ok') || card.classList.contains('exit-no'))) return true;
+  const cfg = INBOX_ESEMPI[cat];
+  return !!cfg && !cfg.voci.some(v => v.testa === item.testa && v.dati === item.dati);
+}
 function confermaCarta(card, item, cat) {
+  if (cartaGiaFatta(card, item, cat)) return;
   const getCampo = l => (item.campi?.find(([k]) => k === l) || [])[1] || '';
 
   if (cat === 'paga') {
@@ -1655,6 +1691,13 @@ function confermaCarta(card, item, cat) {
     }
     if (!nome && item.stato === 'da_verificare') { avvisa('Scrivi il nome del cliente'); return; }
     if (nome && importo <= 0) importo = conto(nome).dovuto; // usa il dovuto reale se non specificato
+    // (4/12) Cifra molto più alta di quello che deve (es. "1.500" detto invece di "150"): prima di registrarla lo chiedo una volta
+    const dov = nome ? conto(nome).dovuto : 0;
+    if (nome && importo > 0 && importo > Math.max(dov * 1.5, dov + 50) && card.dataset.troppoOk !== '1') {
+      card.dataset.troppoOk = '1';
+      avvisa(dov > 0 ? `${nome} ti deve ${euro(dov)}, non ${euro(importo)}: se è giusto premi di nuovo Ricevuto` : `${nome} non ti deve niente: se ti ha dato ${euro(importo)} davvero, premi di nuovo Ricevuto`);
+      return;
+    }
     if (nome && importo > 0) {
       registraPagamento(nome, importo);
       avvisa(`${nome}: ${euro(importo)} pagati`);
@@ -1678,7 +1721,19 @@ function confermaCarta(card, item, cat) {
     const oggiMs = daIso(tra(0)).getTime();
     const lavoroCliente = cliente ? lavori.filter(l => !l.memo && normalizza(l.nome) === normalizza(cliente))
       .sort((a, b) => Math.abs(daIso(a.data) - oggiMs) - Math.abs(daIso(b.data) - oggiMs))[0] : null;
-    if (importo > 0 && lavoroCliente) {
+    // (4/12) Senza cifra non si registra niente: lo dico e apro la casella per scriverla (prima la carta spariva in silenzio)
+    if (!(importo > 0)) {
+      if (panel && panel.hidden) { panel.hidden = false; montaRotelle(panel); }
+      avvisa('Scrivi quanto hai speso e premi di nuovo Conferma');
+      return;
+    }
+    // (4/12) "Ogni mese pago 45 € di assicurazione": diventa un costo fisso che si ripete (in Conti › Costi fissi)
+    const ripete = getCampo('Ripete');
+    if (ripete && !cliente) {
+      nuovaRicorrente({ nome: maiuscola(desc), importo, frequenza: ripete, prossima: tra(0), categoria: 'Altro' });
+      avvisa(`Costo fisso: ${maiuscola(desc)} ${euro(importo)} ${{ mensile: 'ogni mese', trimestrale: 'ogni 3 mesi', annuale: "ogni anno" }[ripete] || ''}`);
+      tutto();
+    } else if (importo > 0 && lavoroCliente) {
       if (!lavoroCliente.costi) lavoroAggiorna(lavoroCliente, { costi: { generale: null, voci: [] } });
       lavoroCliente.costi.voci.push({ tipo: maiuscola(desc), importo });
       avvisa(`${maiuscola(desc)} ${euro(importo)} nei costi di ${lavoroCliente.nome} (${nomeGiorno(lavoroCliente.data).toLowerCase()})`);
@@ -1701,7 +1756,7 @@ function confermaCarta(card, item, cat) {
       if (!lavoroTarget) { avvisa(`Non trovo un lavoro da spostare per ${cliente || 'questo cliente'}`); return; } // la card resta
       const avviso = avvisoNuovaData(getCampo('A'), lavoroTarget);
       if (avviso) { avvisa(avviso + ': scegli un altro giorno'); apriRiprogrammaInbox(card, item); return; }
-      spostaLavoro(lavoroTarget, dataISO); avvisa(`${lavoroTarget.nome} spostato`);
+      spostaLavoro(lavoroTarget, dataISO); avvisa(`${lavoroTarget.nome} spostato a ${nomeGiorno(dataISO).toLowerCase()}`);
       rimuoviVoceInbox(cat, item, 'ok');
       animaCard(card, 'ok');
     } else {
@@ -1711,19 +1766,23 @@ function confermaCarta(card, item, cat) {
   }
 
   if (cat === 'cliente') {
-    const nome = getCampo('Nome').trim();
-    if (!nome) { avvisa('Scrivi il nome del cliente'); return; }
-    const dove = getCampo('Indirizzo') || '';
+    const detto = getCampo('Nome').trim();
+    if (!detto) { avvisa('Scrivi il nome del cliente'); return; }
+    const cli = trovaCliente(detto), nome = cli ? cli.nome : detto;   // (4/12) cliente già tuo: stesso nome, niente doppioni
+    const dove = getCampo('Indirizzo') || (cli && cli.dove) || '';      // la via può mancare: si aggiunge dopo
     const prezzo = parseFloat(getCampo('Prezzo')) || 0;
-    const cosa = getCampo('Lavoro') || '';
+    const cosa = cosaComeLavoriComuni(getCampo('Lavoro') || '');   // (4/12) con la maiuscola, come i Lavori più comuni
     // Il giorno detto a voce; solo se manca, il primo giorno libero
     const data = parseDataRelativa(getCampo('Giorno') || getCampo('Data')) || giorniMigliori()[0] || tra(1);
     const ore = parseFloat(String(getCampo('OreStimate')).replace(',', '.'));
-    const nuovo = { id: nuovoIdLavoro(), nome, data, fatto: false, prezzo, dove, tipo: tipoDaNome(nome) || TIPI[0], durata: ore > 0 ? Math.round(ore * 2) / 2 : durataSolita, ora: fasciaOra(getCampo('Ora')), cosa };
+    const nuovo = { id: nuovoIdLavoro(), nome, data, fatto: false, prezzo, dove, tipo: (cli && cli.tipo) || tipoDaNome(nome) || TIPI[0], durata: ore > 0 ? Math.round(ore * 2) / 2 : durataSolita, ora: oraLavoro(getCampo('Ora')), cosa };
     lavoroAggiungi(nuovo);
+    // (4/12) "ogni due settimane" detto a voce: si mettono in calendario anche le volte dopo
+    const rip = getCampo('Ripete'); let volte = 0;
+    if (rip && RIPETI[rip] && rip !== 'no') { prendiExtra(nome).ripeti = rip; volte = generaSerie(nuovo, rip); }
     const noteVoce = getCampo('Note');
     if (noteVoce) { const e = prendiExtra(nome); e.note = e.note ? e.note + '\n' + noteVoce : noteVoce; }
-    avvisa(`${nome} aggiunto per ${nomeGiorno(data).toLowerCase()}`);
+    avvisa(`${nome} aggiunto per ${nomeGiorno(data).toLowerCase()}${volte ? ` e altre ${volte} volte (${RIPETI[rip].nome.toLowerCase()})` : ''}`);
     tutto();
     rimuoviVoceInbox(cat, item, 'ok');
     animaCard(card, 'ok');
@@ -1799,7 +1858,7 @@ function apriInbox(key) {
       html += cfg.voci.map(v => inbox_cardHtml(v, cfg.cat)).join('');
     });
     if (!html) html = '<p class="imp-testo">Niente da confermare.</p>';
-    $('ai-inbox-titolo').textContent = 'Tutte le notifiche';
+    $('ai-inbox-titolo').textContent = 'Conferme';   // (4/12) lo stesso nome del tasto
     $('ai-inbox-footer').hidden = true;
   } else {
     const cfg = INBOX_ESEMPI[key];

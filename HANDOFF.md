@@ -179,6 +179,23 @@ Quattro icone grigie, senza nome. Si accendono (colore + numero) solo quando c'�
   (etichette nell'anteprima). Una stima corretta a mano, al salvataggio, propone di entrare nel listino
   (`prevVoceDaImparare`: se la descrizione dice le ore impara il prezzo all'ora). Test: `tests/questionario.test.js`.
 
+## Simulazione utente (4/12/2026)
+
+Sei giri con un utente finto ("Marco") su 127.0.0.1 e l'assistente vero; resoconti in `reports/simulazione-*.md`.
+Il giro 6 è il primo senza errori gravi. Correzioni principali (test in `tests/simulazione-correzioni.test.js`):
+- **Copia dei dati completa** (versione 2: campo `archivio` con tutte le 21 chiavi; il ripristino le rimette e riapre
+  l'app, `ARCHIVIO.leggiTutto` / `sostituisciTutto`). Le copie versione 1 si leggono come prima.
+- **Scelte del Profilo che si perdevano a ogni apertura** (TIPI, TIPI_SPESA, LAVORI_COMUNI, giorniLavoro, soglie,
+  coloriMiei): ora dentro `impostazioniLavoro`.
+- Nomi dei clienti confrontati senza ordine, parentesi e titoli (`nomeChiave`, `trovaCliente`); rinominare un cliente
+  aggiorna anche preventivi, note rapide e cronometro.
+- WhatsApp con il 39 una volta sola (`numeroWhatsApp`); doppio tocco su "Conferma" bloccato (`cartaGiaFatta`);
+  "oggi" riletto al rientro nell'app (`aggiornaOggi`); numero dei preventivi che riparte ogni anno (`nuovoNumeroPrev`).
+- Voce: ora precisa ("alle 9" → 09:00), frasi vuote ignorate, "tutto il giorno / tre giorni", "ogni due settimane"
+  (`RIPETI['2sett']`), "ogni mese pago…" = costo fisso, pagamento più alto del dovuto chiesto due volte.
+- Eliminare (lavoro e cliente) si fa allo stesso modo: tieni premuto, poi "Annulla".
+- Da guardare: un lavoro "ogni 2 settimane" messo a dicembre si ripete per 12 mesi, anche d'inverno.
+
 ## Da fare
 
 ### Piano "da squadra di esperti" (deciso col titolare il 3/12/2026, dopo il confronto con Jobber, Housecall Pro, ServiceM8)

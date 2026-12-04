@@ -703,8 +703,14 @@ function disegnaImpostazioni() {
 }
 
 // Copia dei dati: un file da salvare o mandare a sé stessi
-function esportaCopia() {
-  const dati = { versione: 1, salvato: new Date().toISOString(), lavori, pagamenti, extra, spese, impostazioni: { TIPI, TIPI_SPESA, SPESE_STELLE, COSTI_RAPIDI, costoOrario, LAVORI_COMUNI, LAVORI_STELLE, giorniLavoro, soglie, durataSolita, coloriMiei, DURATE, oreGiornata } };
+// (4/12) Versione 2: dentro c'è TUTTO quello che è salvato sul telefono ("archivio"): anche preventivi, prezzi del
+// questionario, Profilo, note rapide, spese che si ripetono, conferme. Prima mancavano e con un ripristino si perdevano.
+// Le parti della versione 1 restano, così anche una copia nuova si legge come prima.
+async function esportaCopia() {
+  dbSalva();
+  let archivio = [];
+  try { archivio = await ARCHIVIO.leggiTutto(); } catch (e) {}
+  const dati = { versione: 2, salvato: new Date().toISOString(), lavori, pagamenti, extra, spese, impostazioni: { TIPI, TIPI_SPESA, SPESE_STELLE, COSTI_RAPIDI, costoOrario, LAVORI_COMUNI, LAVORI_STELLE, giorniLavoro, soglie, durataSolita, coloriMiei, DURATE, oreGiornata }, archivio };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(dati, null, 2)], { type: 'application/json' }));
   a.download = `lavori-copia-${tra(0)}.json`;
@@ -718,6 +724,13 @@ $('i-ripristina').onchange = async e => {
   try {
     const d = JSON.parse(await f.text());
     if (!Array.isArray(d.lavori) || !Array.isArray(d.pagamenti)) throw new Error();
+    // Copia completa (versione 2): si rimette tutto com'era e l'app si riapre
+    if (Array.isArray(d.archivio) && d.archivio.some(r => r && r.chiave === 'lavori')) {
+      await ARCHIVIO.sostituisciTutto(d.archivio.filter(r => r && typeof r.chiave === 'string'));
+      avvisa(`Dati ripristinati: ${d.lavori.length} lavori. L'app si riapre…`);
+      setTimeout(() => location.reload(), 1200);
+      return;
+    }
     lavori.splice(0, lavori.length, ...d.lavori);
     pagamentiSostituisci(d.pagamenti);
     Object.keys(extra).forEach(k => delete extra[k]); Object.assign(extra, d.extra || {});

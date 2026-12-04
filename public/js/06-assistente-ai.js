@@ -59,6 +59,8 @@ TIPI
 - "pagamento": QUALSIASI cosa che riguarda soldi dati o dovuti da un cliente (pagato, mi ha dato, mi deve, acconto, saldo, bonifico). Obbligatorio: nome.
 - "costo": una spesa fatta DAL giardiniere (materiali, benzina, attrezzi, noleggio). Obbligatorio: importo oppure testo. "nome" = cliente per cui ha speso, se detto.
 - "nota": promemoria, appunti, cose da fare, informazioni su un cliente. Obbligatorio: testo.
+- "preventivo": SOLO quando chiede a te di farlo adesso, con un verbo come "fammi", "fai", "prepara", "crea", "scrivi" il preventivo, E descrive il lavoro ("fammi il preventivo per Rossi: abbattimento di un albero di 12 metri vicino alla casa"). "nome" = il cliente, "testo" = tutta la descrizione del lavoro con misure e dettagli, come detta. Obbligatorio: testo.
+  Se invece racconta che un cliente VUOLE o CHIEDE un preventivo, o chiede di ricordarglielo ("la Pinzan vuole un preventivo per piantare 10 lavande", "ricordami di fare il preventivo a Rossi", "devo passare da Bianchi per un preventivo"), è una "nota" (promemoria), anche se dice di che lavoro si tratta: testo "Fare il preventivo a <nome>: <quel che dice del lavoro>", data quella detta oppure "oggi". Una richiesta di preventivo non è MAI "cliente".
 - "tempo": sta iniziando, mettendo in pausa, riprendendo, staccando o finendo un lavoro ADESSO ("inizio da Rossi", "comincio la siepe dai Verdi", "pausa pranzo", "riprendo", "stacco per oggi", "ho finito da Rossi"). Campo in più "azione": "inizio" | "pausa" | "riprendo" | "stacco" (smette per oggi ma il lavoro continua un altro giorno) | "fine" (lavoro finito). "nome" se detto, "lavoro" se detto. Se parla di un giorno futuro ("domani inizio da Rossi") NON è tempo: è "cliente".
   È "tempo" anche quando dice QUANTE ORE ha lavorato oggi ("ho lavorato 8 ore da Rossi", "da Rossi 6 ore e mezza, domani continuo"): metti il campo "ore" (numero) e come azione "fine" se dice che ha finito, "stacco" se dice che continua un altro giorno, "ore" se non lo dice.
 
@@ -71,7 +73,7 @@ CAMPI
 - sottotipo: solo per "nota". "lavoro" se l'utente dice "nota lavoro" oppure cita un cliente senza specificare (info per quel lavoro specifico: cosa portare, cosa fare); "cliente" se dice "nota cliente" (info permanente del cliente: cancello, cane, codice, orari); null se è una nota generica senza destinatario.
 Solo per "cliente", aggiungi anche questi campi se detti (altrimenti null):
 - indirizzo: via e paese ("via Mazzini 7 Conegliano").
-- ora: "mattina" se dice mattina o un'ora prima delle 13 ("alle 9"), "pomeriggio" se dice pomeriggio o un'ora dalle 13 in poi ("alle 15"), altrimenti null.
+- ora: l'ora precisa in formato "HH:MM" se la dice ("alle 9" → "09:00", "alle 9 e mezza" → "09:30", "alle 3 del pomeriggio" → "15:00"); "mattina" o "pomeriggio" se dice solo quello; altrimenti null.
 - ore: quanto dura il lavoro, in ore come numero (3, 1.5), o null.
 Solo per "tempo", aggiungi anche:
 - ore: le ore lavorate dette ("8 ore" → 8, "6 ore e mezza" → 6.5, "un'ora e un quarto" → 1.25), o null se non le dice.
@@ -259,7 +261,7 @@ const _CAT_TO_INBOX = { 'calendario':'nota', 'nota-cliente':'nota', 'nota-rapida
 // ---- Livello 3: VALIDAZIONE di una operazione arrivata dall'AI ----
 // Il codice (non l'AI) decide cosa manca e forza le regole di sicurezza.
 const _TIPO_ALIAS = { lavoro: 'cliente', sposta: 'riprogramma', paga: 'pagamento', spesa: 'costo', cronometro: 'tempo' };
-const _OBBLIGATORI = { cliente: ['nome', 'lavoro'], riprogramma: ['nome'], pagamento: ['nome'], costo: [], nota: ['testo'], tempo: [] };
+const _OBBLIGATORI = { preventivo: ['testo'], cliente: ['nome', 'lavoro'], riprogramma: ['nome'], pagamento: ['nome'], costo: [], nota: ['testo'], tempo: [] };
 const _AZIONI_TEMPO = ['inizio', 'pausa', 'riprendo', 'stacco', 'fine', 'ore'];
 // Ore lavorate dette a parole: "8 ore", "8 ore e mezza", "6,5 ore", "un'ora", "mezz'ora", "due ore e un quarto"
 const _NUMERI_PAROLE = { un: 1, una: 1, uno: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, undici: 11, dodici: 12 };
@@ -285,6 +287,20 @@ function fasciaOra(v) {
   return '';
 }
 
+// (4/12) L'ora detta resta precisa ("alle 9" → "09:00"); "mattina"/"pomeriggio" solo se si dice così.
+// Un'ora tra l'1 e le 6 senza "mattina" è del pomeriggio (nessun giardiniere comincia alle 3 di notte).
+function oraLavoro(v) {
+  if (!v) return '';
+  const t = String(v).toLowerCase().trim();
+  const m = t.match(/(\d{1,2})(?:[:.,](\d{2})|\s*e\s*(mezza|mezzo|un quarto|tre quarti))?/);
+  if (!m) return fasciaOra(t);
+  let h = +m[1], min = m[2] ? +m[2] : m[3] === 'un quarto' ? 15 : m[3] === 'tre quarti' ? 45 : m[3] ? 30 : 0;
+  if (h > 23 || min > 59) return fasciaOra(t);
+  if (h >= 1 && h <= 6 && !t.includes('mattin')) h += 12;
+  if (h < 12 && /pomerigg|sera/.test(t)) h += 12;
+  return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
+}
+
 function validaOperazione(op, testo) {
   const pulisci = v => (typeof v === 'string' && v.trim()) ? v.trim() : null;
   let tipo = String(op.tipo || '').toLowerCase().trim();
@@ -297,13 +313,31 @@ function validaOperazione(op, testo) {
     lavoro: pulisci(op.lavoro),
     data: pulisci(op.data),
     importo: Number.isFinite(imp) && imp > 0 ? imp : null,
+    importoStrano: Number.isFinite(imp) && imp <= 0,   // (4/12) "meno 20", "0 euro": una cifra detta ma che non va
     testo: pulisci(op.testo),
   };
   if (tipo === 'cliente') {
     o.indirizzo = pulisci(op.indirizzo);
-    o.ora = fasciaOra(pulisci(op.ora));
+    o.ora = oraLavoro(pulisci(op.ora));
     const ore = typeof op.ore === 'number' ? op.ore : parseFloat(String(op.ore ?? '').replace(',', '.'));
     o.ore = Number.isFinite(ore) && ore > 0 && ore <= 24 ? ore : null;
+    // (4/12) "ogni due settimane", "ogni settimana", "ogni mese": il lavoro si ripete (come "Si ripete" nel foglio)
+    { const f = normalizza(testo || '');
+      o.ripeti = /ogni (due|2) settimane|ogni quindici giorni|ogni 15 giorni/.test(f) ? '2sett' : /ogni settimana|tutte le settimane/.test(f) ? 'sett' : /ogni mese|tutti i mesi|una volta al mese/.test(f) ? 'mese' : null; }
+    // (4/12) "tutto il giorno" / "una giornata" = le ore della tua giornata; "mezza giornata" = metà
+    if (o.ore == null) {
+      const f = normalizza(testo || ''), giornata = typeof oreGiornata !== 'undefined' ? oreGiornata : 8;
+      if (/mezza giornata|mezzagiornata/.test(f)) o.ore = giornata / 2;
+      else if (/tutto il giorno|tutta la giornata|giornata intera|una giornata|un giorno intero/.test(f)) o.ore = giornata;
+      else {   // "ci vogliono tre giorni", "2 giornate": più giornate intere
+        const g = f.match(/\b(due|tre|quattro|cinque|sei|sette|otto|nove|dieci|\d+)\s+(giorni|giornate)\b/);
+        if (g) { const n = _NUMERI_PAROLE[g[1]] || +g[1]; if (n > 0 && n <= 60) o.ore = n * giornata; }
+      }
+    }
+  }
+  if (tipo === 'costo') {   // (4/12) spesa che si ripete, detta a voce
+    const f = normalizza(testo || '') + ' ' + normalizza(op.testo || '');
+    o.frequenza = /ogni tre mesi|ogni 3 mesi|trimestr/.test(f) ? 'trimestrale' : /ogni mese|al mese|mensil|tutti i mesi/.test(f) ? 'mensile' : /ogni anno|all'anno|all anno|annual|tutti gli anni/.test(f) ? 'annuale' : null;
   }
   if (tipo === 'nota') {
     o.sottotipo = ['lavoro', 'cliente'].includes(op.sottotipo) ? op.sottotipo : null;
@@ -365,8 +399,12 @@ function trovaCliente(nome) {
   const tutti = clientiConosciuti();
   const esatto = tutti.find(c => normalizza(c.nome) === n);
   if (esatto) return esatto;
-  const parole = n.split(/\s+/);
-  const simili = tutti.filter(c => { const cn = normalizza(c.nome).split(/\s+/); return parole.every(p => cn.includes(p)); });
+  // (4/12) stesse parole in un altro ordine, o con parentesi e titoli ("rossi mario", "Condominio Aurora (amm. Zanetti)")
+  const k = nomeChiave(nome);
+  const uguali = k ? tutti.filter(c => nomeChiave(c.nome) === k) : [];
+  if (uguali.length === 1) return uguali[0];
+  const parole = paroleNome(nome);
+  const simili = parole.length ? tutti.filter(c => { const cn = paroleNome(c.nome); return parole.every(p => cn.includes(p)); }) : [];
   return simili.length === 1 ? simili[0] : null;
 }
 function dovutoDi(nome) { try { return conto(nome).dovuto || 0; } catch (e) { return 0; } }
@@ -396,10 +434,15 @@ function _operazioneInItem(o, giorno) {
     if (o.ore != null) campi.push(['OreStimate', String(o.ore)]);
     if (o.importo != null) campi.push(['Prezzo', String(o.importo)]);
     if (o.testo) campi.push(['Note', o.testo]);
+    if (o.ripeti) campi.push(['Ripete', o.ripeti]);
     // Cliente già conosciuto: la via la prendo dai suoi dati se non è stata detta
-    const giaCliente = o.nome ? clientiConosciuti().find(c => normalizza(c.nome) === normalizza(o.nome)) : null;
+    // (4/12) trovato anche con un altro ordine o senza parentesi: il nome diventa quello già salvato (niente clienti doppi)
+    const giaCliente = o.nome ? trovaCliente(o.nome) : null;
+    if (giaCliente && campi[0] && campi[0][0] === 'Nome') campi[0][1] = giaCliente.nome;
     if (!o.indirizzo && giaCliente && giaCliente.dove) campi.splice(1, 0, ['Indirizzo', giaCliente.dove]);
-    const item = { testa: o.nome || o.lavoro || 'Nuovo lavoro', dati: [o.lavoro, o.data].filter(Boolean).join(' · ') || giorno, campi };
+    // (4/12) sulla carta anche ora e prezzo, così si conferma senza aprirla
+    const oraBreve = o.ora && /^\d/.test(o.ora) ? 'alle ' + o.ora.replace(/^0/, '') : o.ora;
+    const item = { testa: (giaCliente && giaCliente.nome) || o.nome || o.lavoro || 'Nuovo lavoro', dati: [o.lavoro, o.data, oraBreve, o.importo != null ? euro(o.importo) : '', o.ripeti ? RIPETI[o.ripeti].nome.toLowerCase() : ''].filter(Boolean).join(' · ') || giorno, campi };
     // "Luca Bianchi vuole anche…" senza giorno, e Luca ha già un lavoro in agenda → proporre di aggiungerlo a quello
     if (!o.data && o.nome && o.lavoro) {
       const prossimo = lavori.filter(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(o.nome) && l.data >= tra(0))
@@ -423,16 +466,26 @@ function _operazioneInItem(o, giorno) {
       if (dov > 0) { importo = arrotonda(dov * o.parte); spiega = `${nomeParte(o.parte)} di ${euro(dov)}`; }
       else spiega = `${nomeParte(o.parte)} di quanto deve`;
     }
-    const imp = importo != null ? euro(importo) : 'importo da controllare';
+    // (4/12) "Mi ha pagato" senza cifra: se deve qualcosa propongo tutto quello che deve; se non deve niente lo dico subito
+    if (importo == null && o.importoStrano) spiega = 'cifra da controllare';   // non propongo tutto il dovuto se la cifra detta era strana
+    else if (importo == null && !o.parte && nome) {
+      const dov = dovutoDi(nome);
+      if (dov > 0) { importo = dov; spiega = 'tutto quello che doveva'; }
+      else spiega = 'non ti deve niente: quanto ti ha dato?';
+    }
+    const imp = importo != null ? euro(importo) : 'importo da scrivere';
     const campi = [['Cliente', nome || ''], ['Importo', importo != null ? String(importo) : '']];
     if (o.testo) campi.push(['Dettagli', o.testo]);
     return { cat: 'paga', item: { testa: nome || 'Pagamento', dati: `${imp}${spiega ? ` (${spiega})` : ''} · da verificare${o.testo ? ' · ' + o.testo : ''}`, campi, stato: 'da_verificare', mancanti, ...(o.parte ? { parte: o.parte } : {}) } };
   }
   if (o.tipo === 'costo') {
-    const desc = o.testo || o.lavoro || 'Spesa';
+    // (4/12) "ogni mese / ogni anno / ogni 3 mesi": costo fisso che si ripete; la frequenza esce dalla descrizione
+    const desc = (o.testo || o.lavoro || 'Spesa').replace(/[,;]?\s*(ogni|al|all')\s*(mese|anno|tre mesi|3 mesi|trimestre)\b/gi, '').replace(/\s*(mensile|annuale|trimestrale)\b/gi, '').trim() || 'Spesa';
     const campi = [['Descrizione', desc], ['Importo', o.importo != null ? String(o.importo) : '']];
     if (o.nome) campi.push(['Cliente', o.nome]);
-    return { cat: 'costo', item: { testa: desc, dati: [o.importo != null ? euro(o.importo) : '', o.nome ? 'per ' + o.nome : ''].filter(Boolean).join(' · ') || giorno, campi, mancanti } };
+    if (o.frequenza && !o.nome) campi.push(['Ripete', o.frequenza]);
+    const ogni = { mensile: 'ogni mese', trimestrale: 'ogni 3 mesi', annuale: 'ogni anno' }[o.frequenza];
+    return { cat: 'costo', item: { testa: desc, dati: [o.importo != null ? euro(o.importo) : '', o.nome ? 'per ' + o.nome : '', ogni && !o.nome ? ogni + ' · costo fisso' : ''].filter(Boolean).join(' · ') || giorno, campi, mancanti } };
   }
   // nota
   const campi = [['Cliente', o.nome || ''], ['Nota', o.testo]];
@@ -471,15 +524,28 @@ function eseguiTempo(o, silenzioso) {
   return '';
 }
 
+function preventivoDaVoce(o) {
+  const cli = o.nome ? trovaCliente(o.nome) : null, nome = cli ? cli.nome : (o.nome || '');
+  document.querySelector('.barra button[data-vista="preventivi"]')?.click();
+  _prevVista = 'lista'; disegnaPreventivi();
+  const txt = $('prev-bar-txt'); if (!txt) return;
+  txt.value = (nome ? `Preventivo per ${nome}: ` : '') + o.testo;
+  cambiaModoAI('prev', true); txt.blur();
+  _prevBozzaCliente = nome;
+  avviaGeneraPreventivo();
+}
+
 function _aggiungiOperazioni(testo, risultato, giorno) {
   const ops = risultato.operations.filter(op => op && typeof op === 'object').map(op => validaOperazione(op, testo));
   if (!ops.length) ops.push(validaOperazione({ tipo: 'nota', testo }, testo));
-  let note = 0, inbox = 0;
+  let note = 0, inbox = 0, notaScheda = null;
   const tempi = [];                                  // cronometro: avviene subito, non va in inbox
   const soloTempo = ops.every(o => o.tipo === 'tempo');
 
   for (const o of ops) {
     if (o.tipo === 'tempo') { tempi.push(eseguiTempo(o, !soloTempo)); continue; }
+    // (4/12) "Fammi il preventivo per …" con il lavoro descritto: si va in Preventivi e l'assistente lo prepara subito
+    if (o.tipo === 'preventivo') { preventivoDaVoce(o); continue; }
     // Nota per un lavoro: salvata su l.note del prossimo lavoro di quel cliente
     if (o.tipo === 'nota' && o.sottotipo === 'lavoro' && o.nome) {
       const prossimo = lavori
@@ -495,6 +561,15 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
     }
     // Nota permanente del cliente: salvata nelle note rapide con prefisso [Nome]
     if (o.tipo === 'nota' && o.sottotipo === 'cliente') {
+      // (4/12) Cliente già tuo: la nota va nella sua scheda (cancello, cane, codici), dove la cerchi quando sei lì
+      const cliNota = o.nome ? trovaCliente(o.nome) : null;
+      if (cliNota) {
+        const e = prendiExtra(cliNota.nome);
+        e.note = e.note ? e.note.trim() + '\n' + maiuscola(o.testo) : maiuscola(o.testo);
+        notaScheda = cliNota.nome; dbSalva();
+        note++;
+        continue;
+      }
       const nomeVero = o.nome ? (trovaCliente(o.nome)?.nome || o.nome) : null;
       const tNota = nomeVero ? `[${nomeVero}] ${o.testo}` : o.testo;
       const titolo = nomeVero ? `${nomeVero}: ${generaTitoloAuto(o.testo)}` : generaTitoloAuto(o.testo);
@@ -528,11 +603,19 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
   if (soloTempo) return;                             // il cronometro ha già dato il suo avviso (con Annulla)
   const pezzi = tempi.filter(Boolean);
   if (inbox) pezzi.push(inbox === 1 ? '1 voce da confermare' : `${inbox} voci da confermare`);
-  if (note) pezzi.push(note === 1 ? '1 nota salvata' : `${note} note salvate`);
+  if (note) pezzi.push(note === 1 && notaScheda ? `Nota salvata nella scheda di ${notaScheda}` : note === 1 ? '1 nota salvata' : `${note} note salvate`);
   avvisa(pezzi.join(', '));
 }
 
+// (4/12) Frasi senza niente da segnare ("ehm… niente, scusa", "lascia perdere"): non diventano note
+const PAROLE_VUOTE = new Set(['ehm', 'eh', 'uhm', 'mm', 'mmm', 'boh', 'niente', 'nulla', 'scusa', 'scusami', 'no', 'ok', 'okay', 'va', 'bene', 'annulla', 'lascia', 'perdere', 'stop', 'basta', 'aspetta', 'ciao', 'prova', 'si', 'sì', 'non', 'importa', 'fa', 'niente.']);
+function fraseVuota(testo) {
+  const parole = String(testo || '').toLowerCase().replace(/[^a-zàèéìòù\s]/g, ' ').split(/\s+/).filter(Boolean);
+  return !parole.length || parole.every(p => PAROLE_VUOTE.has(p));
+}
+
 function aggiungiVoceInbox(testo, risultato) {
+  if (fraseVuota(testo)) { avvisa('Non ho segnato niente'); return; }
   const giorno = new Date().toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
 
   // Fallback degradato: nessun risultato → la trascrizione diventa una nota, mai persa
@@ -875,6 +958,7 @@ function toggleAiScrivi() {
 function inviaTestoAI() {
   const inp = $('ai-testo-input'); if (!inp) return;
   const testo = inp.value.trim(); if (!testo) return;
+  if (fraseVuota(testo)) { inp.value = ''; cambiaModoAI('home', false); avvisa('Non ho segnato niente'); return; }
   if (!ANTHROPIC_KEY) { apriChiaveAI('globale'); return; }
   inp.value = '';
   cambiaModoAI('home', false);

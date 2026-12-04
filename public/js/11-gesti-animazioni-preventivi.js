@@ -420,6 +420,13 @@ async function avviaGeneraPreventivo(senzaDomande = false) {
   const desc = txt.value.trim();
   if (!desc) { avvisa('Descrivi prima il lavoro da fare'); return; }
   if (prevServeProfilo(() => avviaGeneraPreventivo(senzaDomande))) return;   // senza i dati del Profilo niente preventivi
+  // (4/12) Il cliente nominato nel testo scritto ("Preventivo per Pizzeria Da Gino: …") va da solo nel campo Cliente
+  if (!_prevBozzaCliente) {
+    const d = ' ' + paroleNome(desc).join(' ') + ' ';
+    const nominati = clientiConosciuti().filter(c => { const p = paroleNome(c.nome); return p.length && p.every(x => d.includes(' ' + x + ' ')); });
+    const c = nominati.sort((a, b) => paroleNome(b.nome).length - paroleNome(a.nome).length)[0];
+    if (c) _prevBozzaCliente = c.nome;
+  }
   $('prev-domanda')?.remove();
   const invia = $('prev-bar-invia');
   if (invia) { invia.disabled = true; invia.innerHTML = '<span class="mic-box-elabora"><span></span><span></span><span></span></span>'; }
@@ -501,19 +508,24 @@ function aggiornaTotalePrev() {
   const totRow = $('prev-corpo')?.querySelector('.prev-tot-riga b');
   if (totRow) totRow.textContent = euro(totFinale);
   const totLabel = $('prev-corpo')?.querySelector('.prev-tot-riga span');
-  if (totLabel) totLabel.textContent = !bd.length ? 'Totale' : bd.length === 1 ? `Totale + IVA ${bd[0].perc}%` : 'Totale IVA inclusa';
+  if (totLabel) totLabel.textContent = !bd.length ? 'Totale' : bd.length === 1 ? `Totale con IVA ${bd[0].perc}%` : 'Totale IVA inclusa';
 }
 
 function prevAggiungiVoce() { const att = ivaArray(); _prevBozzaVoci.push({ descrizione: '', importo: 0, iva: att[0] ?? 0 }); disegnaPrevVoci(); aggiornaTotalePrev(); }
 
+// (4/12) Il numero riparte ogni anno: il primo del 2027 è 2027/001 (prima continuava il contatore del 2026)
+function nuovoNumeroPrev() {
+  const anno = new Date().getFullYear();
+  const usati = preventivi.map(p => String(p.numero || '').split('/')).filter(([a]) => +a === anno).map(([, n]) => parseInt(n, 10) || 0);
+  return `${anno}/${String((usati.length ? Math.max(...usati) : 0) + 1).padStart(3, '0')}`;
+}
 function salvaPrevBozza(stato = 'bozza', mostraAvviso = true) {
   // Una stima che hai corretto a mano: si propone di metterla tra i tuoi prezzi, così la prossima volta è già giusta
   const daImparare = _prevBozzaVoci.find(v => v.stima && v.corretta && !v.imparata && v.descrizione.trim() && v.importo > 0);
   if (daImparare) daImparare.imparata = true;
-  const anno = new Date().getFullYear();
   const p = {
     id: Date.now(),
-    numero: `${anno}/${String(_prevContatore).padStart(3, '0')}`,
+    numero: nuovoNumeroPrev(),
     data: tra(0), clienteNome: _prevBozzaCliente, clienteIndirizzo: _prevBozzaIndirizzo,
     validita: _prevBozzaValidita, condPagamento: _prevBozzaCondPag, inizioLavori: _prevBozzaInizio,
     voci: _prevBozzaVoci.map(v => ({ ...v })),
@@ -527,6 +539,7 @@ function salvaPrevBozza(stato = 'bozza', mostraAvviso = true) {
   } else { preventivi.push(p); _prevContatore++; }
   _prevBozzaVoci = []; _prevBozzaNote = ''; _prevEditId = null; _prevBozzaCliente = ''; _prevBozzaIndirizzo = ''; _prevBozzaValidita = 30; _prevBozzaCondPag = null; _prevBozzaInizio = null; _prevVista = 'lista';
   dbSalva(); disegnaPreventivi();
+  _prevUltimoSalvato = p.id;
   const imp = daImparare && prevVoceDaImparare(daImparare.descrizione, daImparare.importo);
   if (daImparare) avvisa(`Salvato. Metto "${imp.nome}" a ${euro(imp.prezzo)}${imp.unita === 'ora' ? " all'ora" : ''} tra i tuoi prezzi?`, { etichetta: 'Sì', fai: () => prevAggiungiAlListino(daImparare.descrizione, daImparare.importo) });
   else if (mostraAvviso) avvisa('Preventivo salvato');
@@ -540,16 +553,30 @@ function scartaPrev() {
   _prevVista = 'lista';
   disegnaPreventivi();
 }
+// Lo stato dopo il salvataggio: se hai cambiato qualcosa torna "Bozza" (la versione nuova non l'hai ancora mandata)
+function statoDopoModifica() {
+  const snapNow = JSON.stringify({ voci: _prevBozzaVoci, note: _prevBozzaNote, cliente: _prevBozzaCliente, indirizzo: _prevBozzaIndirizzo, validita: _prevBozzaValidita, condPag: _prevBozzaCondPag, inizio: _prevBozzaInizio });
+  const cambiato = !_prevBozzaSnapOrig || snapNow !== _prevBozzaSnapOrig;
+  return cambiato ? 'bozza' : _prevBozzaStatoOrig;
+}
 function tornaIndietroConBozza() {
   if (_prevBozzaVoci.length > 0) {
-    const snapNow = JSON.stringify({ voci: _prevBozzaVoci, note: _prevBozzaNote, cliente: _prevBozzaCliente, indirizzo: _prevBozzaIndirizzo, validita: _prevBozzaValidita, condPag: _prevBozzaCondPag, inizio: _prevBozzaInizio });
-    const cambiato = !_prevBozzaSnapOrig || snapNow !== _prevBozzaSnapOrig;
-    const stato = cambiato ? 'bozza' : _prevBozzaStatoOrig;
-    salvaPrevBozza(stato, false);
+    salvaPrevBozza(statoDopoModifica(), false);
   } else { scartaPrev(); }
 }
+// (4/12) "Salva e genera PDF": salva e apre il documento pronto (Stampa / PDF, WhatsApp).
+// Resta "Bozza" finché non lo mandi davvero: prima diventava "Mandato" anche se non usciva dal telefono.
+let _prevUltimoSalvato = null;
 function salvaPrevESaltiAPDF() {
-  salvaPrevBozza('inviato'); // salva e torna alla lista
+  salvaPrevBozza(_prevEditId !== null ? statoDopoModifica() : 'bozza', false);   // cambiato dopo averlo mandato → di nuovo "Bozza"
+  _prevCompletoId = _prevUltimoSalvato; _prevVista = 'completo'; disegnaPreventivi();
+  window.scrollTo(0, 0);
+}
+// Stampa o salva il PDF: anche questo vuol dire che il preventivo esce dal telefono
+function stampaPrev(id) {
+  const p = preventivi.find(x => x.id === id);
+  if (p && p.stato !== 'inviato') { p.stato = 'inviato'; dbSalva(); }
+  window.print();
 }
 
 function modificaPrev(id) {
@@ -586,9 +613,10 @@ function condividiPrevWhatsApp(id) {
     `*Totale: ${euro(totale)}*`,
     p.note ? `\n_${p.note}_` : '',
   ].filter(r => r !== '');
-  const tel = String(extra[p.clienteNome]?.tel || '').replace(/\s+/g, '');
+  const tel = numeroWhatsApp(extra[p.clienteNome]?.tel);   // (4/12) prima senza 39: WhatsApp lo leggeva come numero estero
   const testo = encodeURIComponent(righe.join('\n'));
   window.open(tel ? `https://wa.me/${tel}?text=${testo}` : `https://wa.me/?text=${testo}`);
+  if (p.stato !== 'inviato') { p.stato = 'inviato'; dbSalva(); disegnaPreventivi(); }   // (4/12) "Mandato" solo quando parte davvero
 }
 
 function cercaClientePrev(input) {
@@ -714,7 +742,7 @@ function disegnaPreventivi() {
         ].filter(Boolean).join('<br>')}</div>` : ''}
       </div>
       <div class="prev-azioni-pdf">
-        <button class="prev-stampa" onclick="window.print()">Stampa / Salva PDF</button>
+        <button class="prev-stampa" onclick="stampaPrev(${p.id})">Stampa / Salva PDF</button>
         <button class="prev-wa" onclick="condividiPrevWhatsApp(${p.id})">Manda su WhatsApp</button>
       </div>`;
     $('prev-cliente-input').onchange = e => {
@@ -751,7 +779,7 @@ function disegnaPreventivi() {
           <button class="prev-mic-btn" id="prev-mic-btn" onclick="avviaMicPrev()" title="Modifica con il microfono">${SVG_MIC}</button>
         </div>
         <div class="prev-tot-riga">
-          <span>${!_bd0.length ? 'Totale' : _bd0.length===1 ? `Totale + IVA ${_bd0[0].perc}%` : 'Totale IVA inclusa'}</span>
+          <span>${!_bd0.length ? 'Totale' : _bd0.length===1 ? `Totale con IVA ${_bd0[0].perc}%` : 'Totale IVA inclusa'}</span>
           <b>${euro(tot + ivaImporto)}</b>
         </div>
         ${_prevBozzaNote ? `<p style="font-size:var(--t-m);color:var(--testo-2);margin:8px 0 0;font-style:italic">${sicuro(_prevBozzaNote)}</p>` : ''}
@@ -828,12 +856,12 @@ function disegnaPreventivi() {
     </div>
     ${preventivi.slice().reverse().map(p => `
       <div class="prev-card${p.stato === 'bozza' ? ' prev-card--bozza' : ''}">
-        <div class="prev-card-testa">
+        <div class="prev-card-testa" role="button" tabindex="0" onclick="_prevCompletoId=${p.id};_prevVista='completo';disegnaPreventivi();window.scrollTo(0,0)" aria-label="Apri il preventivo">
           <div>
             <div class="prev-card-num">N° ${sicuro(p.numero)} · ${dataBreve(p.data)}${p.stato === 'bozza' ? '<span class="prev-bozza-badge">Bozza</span>' : p.stato === 'inviato' ? '<span class="prev-bozza-badge prev-mandato">Mandato</span>' : ''}</div>
             ${p.clienteNome ? `<div style="font-size:var(--t-m);font-weight:700;margin-top:2px">${sicuro(p.clienteNome)}</div>` : ''}
           </div>
-          <div class="prev-card-tot">${euro(p.totale)}</div>
+          <div class="prev-card-tot">${euro(p.totale + ivaBreakdown(p.voci, p.iva).reduce((s, r) => s + r.iva, 0))}</div>
         </div>
         <div class="prev-card-voci">${p.voci.slice(0, 3).map(v => sicuro(maiuscola(v.descrizione))).join(' · ')}${p.voci.length > 3 ? ` · +${p.voci.length - 3}` : ''}</div>
         <div class="prev-card-btn">

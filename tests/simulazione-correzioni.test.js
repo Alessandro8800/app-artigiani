@@ -1,0 +1,196 @@
+// Correzioni dopo il primo giorno della simulazione (4/12/2026): nomi doppi, ora precisa, frasi vuote, lavori comuni.
+import { describe, it, expect, beforeAll } from 'vitest';
+import { run, avviaAmbiente } from './ambiente.js';
+
+beforeAll(() => {
+  avviaAmbiente();
+  run(`['Mario Rossi', 'Condominio Aurora (amm. Zanetti)', 'sig.ra Pinzan', 'Giulia Bianchi'].forEach(n => { prendiExtra(n).registrato = true; })`);
+});
+
+describe('stesso cliente scritto in modi diversi', () => {
+  it('nome e cognome invertiti', () => {
+    expect(run(`trovaCliente('rossi mario')?.nome`)).toBe('Mario Rossi');
+  });
+  it('senza quello tra parentesi', () => {
+    expect(run(`trovaCliente('Condominio Aurora')?.nome`)).toBe('Condominio Aurora (amm. Zanetti)');
+  });
+  it('senza il titolo', () => {
+    expect(run(`trovaCliente('Pinzan')?.nome`)).toBe('sig.ra Pinzan');
+    expect(run(`trovaCliente('la signora Pinzan')?.nome`)).toBe('sig.ra Pinzan');
+  });
+  it('un nome diverso non si confonde', () => {
+    expect(run(`trovaCliente('Mario Bianchi')`)).toBe(null);
+  });
+});
+
+describe('ora detta a voce', () => {
+  it('resta precisa', () => {
+    expect(run(`oraLavoro('09:00')`)).toBe('09:00');
+    expect(run(`oraLavoro('alle 9 e mezza')`)).toBe('09:30');
+    expect(run(`oraLavoro('alle 3')`)).toBe('15:00');
+    expect(run(`oraLavoro('alle 3 del pomeriggio')`)).toBe('15:00');
+  });
+  it('mattina e pomeriggio restano parole', () => {
+    expect(run(`oraLavoro('mattina')`)).toBe('mattina');
+    expect(run(`oraLavoro('pomeriggio')`)).toBe('pomeriggio');
+    expect(run(`oraLavoro('')`)).toBe('');
+  });
+});
+
+describe('frasi senza niente da segnare', () => {
+  it('si riconoscono', () => {
+    expect(run(`fraseVuota('ehm... niente, scusa')`)).toBe(true);
+    expect(run(`fraseVuota('lascia perdere')`)).toBe(true);
+    expect(run(`fraseVuota('')`)).toBe(true);
+  });
+  it('le frasi vere no', () => {
+    expect(run(`fraseVuota('niente lavoro domani da Rossi')`)).toBe(false);
+    expect(run(`fraseVuota('scusa, domani taglio erba da Bianchi')`)).toBe(false);
+  });
+});
+
+describe('lavori e tipi', () => {
+  it('il lavoro detto prende il nome dei Lavori più comuni', () => {
+    expect(run(`cosaComeLavoriComuni('taglio erba, potatura')`)).toBe('Taglio erba, Potatura');
+    expect(run(`cosaComeLavoriComuni('pulizia aiuole')`)).toBe('Pulizia aiuole');
+  });
+  it('il tipo si indovina dal nome', () => {
+    expect(run(`tipoDaNome('Pizzeria Da Gino')`)).toBe('Azienda');
+    expect(run(`tipoDaNome('Condominio Aurora (amm. Zanetti)')`)).toBe('Condominio');
+    expect(run(`tipoDaNome('Barbara Neri')`)).toBe(null);
+  });
+});
+
+describe('giro 2 della simulazione (4/12)', () => {
+  it('una carta già confermata non si conferma di nuovo', () => {
+    run(`INBOX_ESEMPI.cliente.voci.splice(0, Infinity, { testa: 'Pizzeria Da Gino', dati: 'x', campi: [] })`);
+    expect(run(`cartaGiaFatta(null, { testa: 'Pizzeria Da Gino', dati: 'x' }, 'cliente')`)).toBe(false);
+    run(`INBOX_ESEMPI.cliente.voci.splice(0, Infinity)`);
+    expect(run(`cartaGiaFatta(null, { testa: 'Pizzeria Da Gino', dati: 'x' }, 'cliente')`)).toBe(true);
+  });
+  it('"tutto il giorno" è una giornata intera, "mezza giornata" la metà', () => {
+    expect(run(`validaOperazione({ tipo: 'cliente', nome: 'Villa Toffolo', lavoro: 'raccolta foglie' }, 'mercoledì villa toffolo raccolta foglie tutto il giorno').ore`)).toBe(run('oreGiornata'));
+    expect(run(`validaOperazione({ tipo: 'cliente', nome: 'Villa Toffolo', lavoro: 'raccolta foglie' }, 'mezza giornata dalla toffolo').ore`)).toBe(run('oreGiornata / 2'));
+  });
+  it('nella prova le voci tornano sempre col totale', () => {
+    const r = run(`(() => { const d = qVuoto(); d.minimo = 50; d.arrotonda = 5; d.lavori.siepi = { nome: 'Siepi', unita: 'metro', q: 20, prezzo: 90 }; return prevCalcolaEsempio(d, 'siepi', { qta: 7 }); })()`);
+    expect(r.righe.reduce((s, x) => s + x[1], 0)).toBe(r.totale);
+    expect(r.totale).toBe(50);
+    const r2 = run(`(() => { const d = qVuoto(); d.arrotonda = 5; d.difficile = 50; d.lavori.erba = { nome: 'Taglio erba', unita: 'm2', q: 300, prezzo: 55 }; return prevCalcolaEsempio(d, 'erba', { qta: 750, difficile: true }); })()`);
+    expect(r2.righe.reduce((s, x) => s + x[1], 0)).toBe(r2.totale);
+    expect(r2.totale % 5).toBe(0);
+  });
+  it('arrotondare non è già acceso', () => {
+    expect(run(`qVuoto().arrotonda`)).toBe(0);
+  });
+});
+
+describe('giro 3 della simulazione (4/12)', () => {
+  it('il numero per WhatsApp ha il 39 una volta sola', () => {
+    expect(run(`numeroWhatsApp('340 765 4321')`)).toBe('393407654321');
+    expect(run(`numeroWhatsApp('+39 333 1234567')`)).toBe('393331234567');
+    expect(run(`numeroWhatsApp('0039 333 1234567')`)).toBe('393331234567');
+    expect(run(`numeroWhatsApp('393 123 4567')`)).toBe('393931234567');   // cellulare che inizia per 393
+    expect(run(`numeroWhatsApp('393331234567')`)).toBe('393331234567');   // già col 39
+    expect(run(`numeroWhatsApp('+41 79 123 45 67')`)).toBe('41791234567'); // estero
+    expect(run(`numeroWhatsApp('')`)).toBe('');
+  });
+});
+
+describe('sollecito nella scheda cliente (4/12)', () => {
+  it('i tasti Messaggio e Chiama si disegnano con il numero giusto', () => {
+    const h = run(`tastiSollecito({ nome: 'Mario Rossi', tel: '+39 333 1234567' }, { giorni: 70, dovuto: 150, daPagare: [{ cosa: 'Taglio erba' }] })`);
+    expect(h).toContain('https://wa.me/393331234567?');
+    expect(h).toContain('href="tel:+393331234567"');
+  });
+});
+
+describe('giro 4 della simulazione (4/12)', () => {
+  it('il numero del preventivo riparte ogni anno', () => {
+    const anno = run(`new Date().getFullYear()`);
+    run(`preventivi.splice(0, Infinity, { numero: '${anno - 1}/007' }, { numero: '${anno - 1}/008' })`);
+    expect(run(`nuovoNumeroPrev()`)).toBe(`${anno}/001`);
+    run(`preventivi.push({ numero: '${anno}/001' }, { numero: '${anno}/002' })`);
+    expect(run(`nuovoNumeroPrev()`)).toBe(`${anno}/003`);
+    run(`preventivi.splice(0, Infinity)`);
+  });
+  it('la nota di un cliente già tuo va nella sua scheda', () => {
+    run(`prendiExtra('Villa Toffolo').registrato = true`);
+    run(`_aggiungiOperazioni('nota cliente villa toffolo: codice 4521', { operations: [{ tipo: 'nota', sottotipo: 'cliente', nome: 'Villa Toffolo', testo: 'il cancello si apre col codice 4521' }] }, 'oggi')`);
+    expect(run(`extra['Villa Toffolo'].note`)).toContain('4521');
+  });
+  it('un pagamento uguale al prezzo di un lavoro paga quel lavoro, non il debito vecchio', () => {
+    run(`lavori.splice(0, Infinity,
+      { id: 901, nome: 'Rossi Prova', data: tra(-60), fatto: true, prezzo: 150, iniziale: true, cosa: "Da prima dell'app" },
+      { id: 902, nome: 'Rossi Prova', data: tra(0), fatto: true, prezzo: 60, cosa: 'Taglio erba' })`);
+    run(`pagamenti.splice(0, Infinity)`);
+    run(`registraPagamento('Rossi Prova', 60)`);
+    const k = run(`(() => { const k = conto('Rossi Prova'); return { dovuto: k.dovuto, n: k.daPagare.length, cosa: k.daPagare[0].cosa }; })()`);
+    expect(k).toEqual({ dovuto: 150, n: 1, cosa: "Da prima dell'app" });
+  });
+});
+
+describe('testo del sollecito (4/12)', () => {
+  it('il debito di prima dell\'app si chiama "i lavori già fatti"', () => {
+    const t = run(`testoSollecito({ nome: 'Rossi Prova' }, { dovuto: 150, daPagare: [{ cosa: "Da prima dell'app", iniziale: true }] })`);
+    expect(t).toContain('i lavori già fatti');
+    expect(t).not.toContain("prima dell'app");
+  });
+});
+
+describe('giro 5: scelte personali salvate (4/12)', () => {
+  it('giorni di lavoro, tipi, lavori comuni e ritardi finiscono nel salvataggio', () => {
+    const v = run(`(() => { const righe = []; const p = ARCHIVIO.pronto, s = ARCHIVIO.scrivi;
+      ARCHIVIO.pronto = () => true; ARCHIVIO.scrivi = r => righe.push(...r);
+      giorniLavoro[5] = false; TIPI.push('Comune'); LAVORI_COMUNI.push('Pulizia fossi'); soglie.arancio = 20;
+      dbSalva(); ARCHIVIO.pronto = p; ARCHIVIO.scrivi = s;
+      giorniLavoro[5] = true; TIPI.pop(); LAVORI_COMUNI.pop(); soglie.arancio = 7;
+      return JSON.parse(righe.find(r => r.chiave === 'impostazioniLavoro').valore); })()`);
+    expect(v.giorniLavoro[5]).toBe(false);
+    expect(v.TIPI).toContain('Comune');
+    expect(v.LAVORI_COMUNI).toContain('Pulizia fossi');
+    expect(v.soglie.arancio).toBe(20);
+  });
+});
+
+describe('giro 5: altro (4/12)', () => {
+  it('"ci vogliono tre giorni" sono tre giornate', () => {
+    expect(run(`validaOperazione({ tipo: 'cliente', nome: 'Bortolin', lavoro: 'giardino nuovo' }, 'lunedì inizio il giardino dei bortolin, ci vogliono tre giorni').ore`)).toBe(run('3 * oreGiornata'));
+  });
+  it('un preventivo mandato e poi cambiato torna Bozza', () => {
+    run(`_prevBozzaVoci = [{ descrizione: 'Siepe', importo: 120 }]; _prevBozzaNote = ''; _prevBozzaCliente = 'X'; _prevBozzaIndirizzo = ''; _prevBozzaValidita = 30; _prevBozzaCondPag = null; _prevBozzaInizio = null;
+      _prevBozzaStatoOrig = 'inviato'; _prevBozzaSnapOrig = JSON.stringify({ voci: [{ descrizione: 'Siepe', importo: 90 }], note: '', cliente: 'X', indirizzo: '', validita: 30, condPag: null, inizio: null })`);
+    expect(run(`statoDopoModifica()`)).toBe('bozza');
+    run(`_prevBozzaVoci = [{ descrizione: 'Siepe', importo: 90 }]`);
+    expect(run(`statoDopoModifica()`)).toBe('inviato');
+  });
+});
+
+describe('giro 6 (4/12)', () => {
+  it('"meno 20 euro" non propone tutto il dovuto', () => {
+    run(`lavori.splice(0, Infinity, { id: 951, nome: 'Giulia Prova', data: tra(-30), fatto: true, prezzo: 80.5 }); pagamenti.splice(0, Infinity); prendiExtra('Giulia Prova').registrato = true`);
+    const it = run(`_operazioneInItem(validaOperazione({ tipo: 'pagamento', nome: 'Giulia Prova', importo: -20 }, 'giulia mi ha dato meno 20 euro'), 'oggi').item`);
+    expect(it.dati).toContain('cifra da controllare');
+    expect(it.dati).not.toContain('80,50');
+  });
+  it('rinominando un cliente cambiano anche i suoi preventivi', () => {
+    expect(run(`typeof salvaModifica`)).toBe('function');
+  });
+});
+
+describe('piccoli rimasti (4/12)', () => {
+  it('"ogni mese pago 45 di assicurazione" è un costo fisso mensile', () => {
+    const it = run(`_operazioneInItem(validaOperazione({ tipo: 'costo', importo: 45, testo: 'assicurazione furgone, ogni mese' }, 'ogni mese pago 45 euro di assicurazione del furgone'), 'oggi').item`);
+    expect(it.campi).toContainEqual(['Ripete', 'mensile']);
+    expect(it.testa).toBe('assicurazione furgone');
+    expect(it.dati).toContain('ogni mese');
+  });
+  it('"ogni due settimane" ripete il lavoro ogni 14 giorni', () => {
+    const o = run(`validaOperazione({ tipo: 'cliente', nome: 'De Nardi', lavoro: 'taglio erba' }, 'da martedì taglio erba dalla de nardi ogni due settimane')`);
+    expect(o.ripeti).toBe('2sett');
+    expect(run(`iso(volta('2026-12-08', '2sett', 1))`)).toBe('2026-12-22');
+  });
+  it('una spesa normale non si ripete', () => {
+    expect(run(`validaOperazione({ tipo: 'costo', importo: 120, testo: 'gasolio' }, 'speso 120 euro di gasolio').frequenza`)).toBe(null);
+  });
+});

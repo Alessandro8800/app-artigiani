@@ -2,6 +2,13 @@
 // Qui dentro: Dettaglio di un lavoro, lavori ricorrenti, conti (grafici e totali), spese.
 
 // ======== DETTAGLIO LAVORO ========
+function eliminaLavoroConAnnulla(l) {
+  const idx = lavori.indexOf(l);
+  if (idx < 0) return;
+  lavoroRimuovi(l);
+  chiudiLavoro(); tutto();
+  avvisa('Lavoro eliminato', { etichetta: 'Annulla', fai: () => { lavoroReinserisci(l, idx); tutto(); } });
+}
 function apriLavoro(id, vai) {
   lavoroAperto = lavoroDaId(id);
   if (!lavoroAperto) return;
@@ -58,17 +65,11 @@ function disegnaLavoro() {
       </div>
       <div class="l-azioni-report">
         <button type="button" class="secondario" id="l-modifica-btn">Modifica</button>
-        <button type="button" class="secondario" id="l-elimina-btn" style="color:var(--testo-2)">Elimina lavoro</button>
+        <button type="button" class="secondario" id="l-elimina-btn" style="color:var(--testo-2)">Elimina lavoro <small>· tieni premuto</small></button>
       </div>`;
     $('l-cliente').onclick = () => { const nome = l.nome; $('lavoro').hidden = true; lavoroModo = 'modifica'; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
     $('l-modifica-btn').onclick = () => { lavoroModo = 'modifica'; disegnaLavoro(); };
-    $('l-elimina-btn').onclick = () => {
-      const idx = lavori.indexOf(l);
-      if (idx < 0) return;
-      lavoroRimuovi(l);
-      chiudiLavoro();
-      avvisa('Lavoro eliminato', { etichetta: 'Annulla', fai: () => { lavoroReinserisci(l, idx); tutto(); } });
-    };
+    tieniPremutoPer($('l-elimina-btn'), () => eliminaLavoroConAnnulla(l));
     return;
   }
   const voci = l.costi.voci;
@@ -144,7 +145,7 @@ function disegnaLavoro() {
     </details>
 
     <div class="in-fondo">
-      <button type="button" class="l-btn-annulla" id="l-btn-annulla">${iconaLinea('cestino')}Elimina lavoro</button>
+      <button type="button" class="l-btn-annulla" id="l-btn-annulla">${iconaLinea('cestino')}Elimina lavoro <small>· tieni premuto</small></button>
       <div class="l-annulla-conto" id="l-annulla-conto" hidden>
         <div class="l-annulla-bar-wrap"><div class="l-annulla-bar-progr" id="l-annulla-progr"></div></div>
         <button type="button" class="l-annulla-conto-btn" id="l-annulla-no">Non eliminare</button>
@@ -159,17 +160,8 @@ function disegnaLavoro() {
 
   $('l-cliente').onclick =() => { const nome = l.nome; $('lavoro').hidden = true; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
   $('l-btn-ripr').onclick = () => { const id = l.id; chiudiLavoro(); apriCalSposta(id); };
-  $('l-btn-annulla').onclick = () => {
-    $('l-annulla-conto').hidden = false;
-    setTimeout(() => { const p = $('l-annulla-progr'); if (p) p.style.width = '0%'; }, 50);
-    _annullaTimer = setTimeout(() => {
-      const idx = lavori.indexOf(l);
-      if (idx < 0) return;
-      lavoroRimuovi(l);
-      chiudiLavoro();
-      avvisa('Lavoro eliminato'); // niente secondo "Annulla": i 5 secondi per ripensarci erano già nella scheda
-    }, 5000);
-  };
+  // (4/12) Come "Elimina cliente": si tiene premuto (un tocco dice "Tieni premuto per eliminare"), poi "Annulla" per 5 secondi
+  tieniPremutoPer($('l-btn-annulla'), () => eliminaLavoroConAnnulla(l));
   $('l-annulla-no').onclick = () => {
     clearTimeout(_annullaTimer);
     $('l-annulla-conto').hidden = true;
@@ -501,7 +493,7 @@ function disegnaConti() {
         <div><span>Ore di lavoro</span><b>${k.ore ? fmtDurata(k.ore) : '—'}</b></div>
         <div><span>Guadagno all'ora</span><b>${allOra != null ? euro(allOra) : '—'}</b></div>
         <div class="larga"><span>In media ti pagano dopo</span><b>${k.mediaPagamento != null ? nGiorni(k.mediaPagamento) : '—'}</b>
-          <small>${gruppi.map((g, i) => attesaGruppo[i] != null ? `${g.nome} ${nGiorni(attesaGruppo[i])}` : '').filter(Boolean).join(' · ') || 'Nessun pagamento in questo periodo'}</small></div>
+          <small>${gruppi.map((g, i) => attesaGruppo[i] != null ? `${g.nome} ${nGiorni(attesaGruppo[i])}` : '').filter(Boolean).join(' · ') || 'Nessun lavoro del periodo ancora pagato del tutto'}</small></div>
       </div>
     </div>
 
