@@ -227,7 +227,7 @@ function tastiSollecito(c, k) {
 }
 
 // Registra un pagamento e restituisce la funzione per annullarlo. lavoro = id del lavoro pagato (facoltativo)
-function registraPagamento(nome, importo, lavoro = null) {
+function registraPagamento(nome, importo, lavoro = null, nota = '') {
   // (4/12) Senza lavoro indicato: se la cifra è esattamente il prezzo di un lavoro fatto e non pagato, è per quel lavoro
   // (il più recente). "Rossi mi ha dato 60 €" paga il taglio erba da 60, non un pezzo del debito vecchio:
   // così il sollecito dopo non dice più "150 € per 2 lavori".
@@ -237,6 +237,7 @@ function registraPagamento(nome, importo, lavoro = null) {
     if (giusto) lavoro = giusto.id;
   }
   const p = { nome, data: tra(0), importo };
+  if (nota) p.nota = String(nota).trim().slice(0, 60);   // (4/12) "acconto", "in contanti"…: si vede nei Pagamenti della scheda
   if (lavoro != null) p.lavoro = lavoro;
   pagamentoAggiungi(p);
   return () => pagamentoRimuovi(p);
@@ -267,13 +268,14 @@ const TEL = '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 4h4l2 5
 
 // ======== SCHEDA CLIENTE ========
 function apriScheda(nome) {
-  schedaNome = nome;
+  schedaNome = nome; _schedaPagTutti = false;
   disegnaScheda();
   $('scheda').hidden = false; document.body.classList.add('bloccato');
   $('s-corpo').scrollTop = 0;
 }
 function chiudiScheda() { $('scheda').hidden = true; document.body.classList.remove('bloccato'); tutto(); }
 
+let _schedaPagTutti = false;
 function disegnaScheda() {
   const c = datiCliente(schedaNome);
   const k = conto(schedaNome);
@@ -283,6 +285,9 @@ function disegnaScheda() {
   // Parte già pagata dei lavori ancora aperti (acconti)
   const lordo = arrotonda(k.daPagare.reduce((s, l) => s + l.prezzo, 0));
   const acconto = arrotonda(lordo - k.dovuto);
+  // (4/12) Pagato più di tutti i lavori fatti (es. "15.000" invece di "150" confermato due volte): si vede
+  const totPagato = arrotonda(pagamenti.filter(p => p.nome === schedaNome).reduce((s, p) => s + p.importo, 0));
+  const credito = arrotonda(totPagato - lavori.filter(l => l.nome === schedaNome && l.fatto && l.prezzo).reduce((s, l) => s + l.prezzo, 0));
   const dovuto = k.dovuto
     ? `<div class="riepilogo s-dovuto">
         <div class="riga-tit"><span>Ti deve</span><span class="ritardo${classe}">${ritardo}</span></div>
@@ -291,7 +296,7 @@ function disegnaScheda() {
           <button class="salva" id="s-tutto">Pagato tutto</button>
           <button class="secondario" id="s-apri-parte">Pagato in parte</button>
         </div>
-        ${acconto ? `<div class="s-acconto">Lavori per ${euro(lordo)} · ha già pagato <b>${euro(acconto)}</b></div>` : ''}
+        <div class="s-acconto">${k.daPagare.length === 1 ? '1 lavoro da pagare' : `${k.daPagare.length} lavori da pagare`}${acconto ? ` · su questi ha già dato <b>${euro(acconto)}</b>` : ''}</div>
         ${classe ? `<div class="s-sollecito"><span>${k.giorni > soglie.rosso ? 'È ora di telefonare' : 'È ora di mandare un messaggio'}</span>${tastiSollecito(c, k)}</div>` : ''}
         <div class="s-parte" id="s-parte" hidden>
           ${k.daPagare.length > 1 ? `<span>Per quale lavoro?</span><div class="chips piccoli" id="s-per"><button type="button" class="chip attivo" data-l="">Dal più vecchio</button>${k.daPagare.map(l => `<button type="button" class="chip" data-l="${l.id}">${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</button>`).join('')}</div>` : ''}
@@ -300,7 +305,12 @@ function disegnaScheda() {
           <p class="errore" id="s-errore" hidden></p>
         </div>
       </div>`
-    : `<div class="s-ok-riga"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutto pagato</div>`;
+    : `<div class="s-ok-riga"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutto pagato${credito > 0 ? ` · <b>ha dato ${euro(credito)} in più</b>` : ''}</div>`;
+  // (4/12) I pagamenti, uno per uno: prima non si vedevano mai ("ha pagato 500 €" spariva dentro i lavori)
+  const suoiPag = pagamenti.filter(p => p.nome === schedaNome).sort((a, b) => b.data.localeCompare(a.data));
+  const pagHtml = suoiPag.length ? `<div class="s-pagamenti"><div class="s-pag-testa"><h3>Pagamenti</h3><span>${euro(totPagato)} in tutto</span></div>
+      ${suoiPag.slice(0, _schedaPagTutti ? 999 : 5).map(p => `<div class="s-pag"><span>${dataBreve(p.data)}${p.nota ? ` · ${sicuro(p.nota)}` : ''}</span><b>${euro(p.importo)}</b></div>`).join('')}
+      ${suoiPag.length > 5 && !_schedaPagTutti ? `<button type="button" class="mostra-altro" id="s-pag-tutti">Mostra tutti (${suoiPag.length})</button>` : ''}</div>` : '';
 
   // Storico: tutti i lavori fatti, i più recenti in alto.
   // Per ognuno: data, lavoro, euro e dopo quanti giorni ha pagato (dal giorno del lavoro).
@@ -346,6 +356,7 @@ function disegnaScheda() {
     </div>
     </div>
     ${dovuto}
+    ${pagHtml}
     <div class="s-sezione"><h3>Lavori</h3><span>${(fatti.length + daFare.length) || ''}</span></div>
     ${resa}
     <div class="s-righe">${tutteRighe.length ? tutteRighe.join('') : '<div class="s-vuoto">Ancora nessun lavoro</div>'}</div>`;
@@ -353,6 +364,7 @@ function disegnaScheda() {
   $('s-corpo').querySelectorAll('.s-riga[data-id]').forEach(b => { b.onclick = () => apriLavoro(+b.dataset.id, b.dataset.fatto ? 'report' : undefined); });
   contaNumero(document.querySelector('#scheda .s-dovuto strong'), 'scheda:' + schedaNome, k.dovuto);   // "Ti deve" scende contando
 
+  { const spt = $('s-pag-tutti'); if (spt) spt.onclick = () => { _schedaPagTutti = true; disegnaScheda(); }; }
   if (!k.dovuto) return;
   $('s-tutto').onclick = () => pagaTutto($('s-tutto'));
   $('s-apri-parte').onclick = () => {

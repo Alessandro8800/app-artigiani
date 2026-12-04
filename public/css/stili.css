@@ -2602,3 +2602,18 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .prev-card-tot { white-space: nowrap; flex: none; }
 .prev-card-testa > div:first-child { min-width: 0; }
 .l-btn-annulla small, #l-elimina-btn small { font-size: var(--t-s); font-weight: 600; opacity: .8; margin-left: 4px; }
+.l-tendina summary .l-sum-dett { display: block; font-size: var(--t-s); font-weight: 600; color: var(--testo-2); margin-top: 2px; }   /* (04/12) le voci dei costi si vedono senza aprire */
+/* (04/12) Scheda cliente: i pagamenti uno per uno */
+.s-pagamenti { margin-top: 16px; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); padding: 12px 16px; }
+.s-pag-testa { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.s-pag-testa h3 { margin: 0; font-size: var(--t-m); font-weight: 800; }
+.s-pag-testa span { font-size: var(--t-s); color: var(--testo-2); font-weight: 700; }
+.s-pag { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--linea); font-size: var(--t-m); }
+.s-pag span { color: var(--testo-2); font-weight: 600; min-width: 0; }
+.s-pag b { font-weight: 800; white-space: nowrap; color: var(--verde); }
+.s-pagamenti .mostra-altro { margin-top: 4px; }
+/* (04/12) Preventivo pronto: Scarica PDF grande, sotto WhatsApp e l'icona della stampa */
+.prev-azioni-riga { display: flex; gap: 8px; align-items: stretch; }
+.prev-azioni-riga .prev-wa { flex: 1; min-width: 0; }
+.prev-azioni-riga .prev-stampa-ic { flex: none; height: auto; min-height: var(--tocco); }
+.prev-azioni-riga .prev-stampa-ic svg { width: 22px; height: 22px; }

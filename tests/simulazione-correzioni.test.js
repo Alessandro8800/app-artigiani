@@ -170,7 +170,7 @@ describe('giro 6 (4/12)', () => {
   it('"meno 20 euro" non propone tutto il dovuto', () => {
     run(`lavori.splice(0, Infinity, { id: 951, nome: 'Giulia Prova', data: tra(-30), fatto: true, prezzo: 80.5 }); pagamenti.splice(0, Infinity); prendiExtra('Giulia Prova').registrato = true`);
     const it = run(`_operazioneInItem(validaOperazione({ tipo: 'pagamento', nome: 'Giulia Prova', importo: -20 }, 'giulia mi ha dato meno 20 euro'), 'oggi').item`);
-    expect(it.dati).toContain('cifra da controllare');
+    expect(it.dati).toContain('Cifra da controllare');
     expect(it.dati).not.toContain('80,50');
   });
   it('rinominando un cliente cambiano anche i suoi preventivi', () => {
@@ -192,5 +192,42 @@ describe('piccoli rimasti (4/12)', () => {
   });
   it('una spesa normale non si ripete', () => {
     expect(run(`validaOperazione({ tipo: 'costo', importo: 120, testo: 'gasolio' }, 'speso 120 euro di gasolio').frequenza`)).toBe(null);
+  });
+});
+
+describe('prova sul telefono (4/12)', () => {
+  const NOMI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+  it('"lunedì 14": vale il numero se il giorno combacia', () => {
+    const k = 12, d = run(`daIso(tra(${k}))`); const g = new Date(d);
+    expect(run(`parseDataRelativa('${NOMI[g.getDay()]} ${g.getDate()}')`)).toBe(run(`tra(${k})`));
+    expect(run(`avvisoGiornoNumero('${NOMI[g.getDay()]} ${g.getDate()}')`)).toBe('');
+  });
+  it('giorno e numero che non combaciano: vince il giorno e la carta lo dice', () => {
+    const g = new Date(run(`daIso(tra(10))`)); const sbagliato = NOMI[(g.getDay() + 1) % 7];
+    expect(run(`avvisoGiornoNumero('${sbagliato} ${g.getDate()}')`)).toContain(`il ${g.getDate()} è`);
+  });
+  it('spostare "al lunedì dopo" va alla settimana dopo, non dove è già', () => {
+    const g = new Date(run(`daIso(tra(3))`)); const nome = NOMI[g.getDay()];
+    run(`lavori.splice(0, Infinity, { id: 971, nome: 'Villa Prova', data: tra(3), fatto: false, prezzo: 100 }); prendiExtra('Villa Prova').registrato = true`);
+    const it = run(`_operazioneInItem(validaOperazione({ tipo: 'riprogramma', nome: 'Villa Prova', data: '${nome}' }, 'sposta villa prova a ${nome}'), 'oggi').item`);
+    expect(it.campi.find(c => c[0] === 'A')[1]).toBe(run(`tra(10)`));
+    expect(it.avviso).toBeUndefined();
+  });
+  it('promemoria con un giorno anche se nomini un cliente', () => {
+    run(`lavori.splice(0, Infinity, { id: 972, nome: 'Belvedere Prova', data: tra(0), fatto: false, prezzo: 100 }); prendiExtra('Belvedere Prova').registrato = true; INBOX_ESEMPI.nota.voci.splice(0, Infinity)`);
+    run(`_aggiungiOperazioni('ricordami venerdì di chiamare il belvedere', { operations: [{ tipo: 'nota', sottotipo: 'lavoro', nome: 'Belvedere Prova', data: 'venerdì', testo: 'chiamare il Belvedere per il bilancio' }] }, 'oggi')`);
+    expect(run(`lavori.find(l => l.id === 972).note || ''`)).toBe('');
+    expect(run(`INBOX_ESEMPI.nota.voci.length`)).toBe(1);
+    expect(run(`INBOX_ESEMPI.nota.voci[0].testa`)).toContain('Chiamare il Belvedere');
+  });
+  it('la spesa per un cliente va sull\'ultimo lavoro fatto, non su uno futuro', () => {
+    run(`lavori.splice(0, Infinity,
+      { id: 981, nome: 'Verdi Prova', data: tra(-9), fatto: true, prezzo: 100 },
+      { id: 982, nome: 'Verdi Prova', data: tra(6), fatto: false, prezzo: 250 })`);
+    expect(run(`lavoroPerCosto('Verdi Prova').id`)).toBe(981);
+  });
+  it('il pagamento ricorda la nota (acconto)', () => {
+    run(`lavori.splice(0, Infinity, { id: 991, nome: 'Fabbri Prova', data: tra(-5), fatto: true, prezzo: 300 }); pagamenti.splice(0, Infinity); registraPagamento('Fabbri Prova', 100, null, 'acconto')`);
+    expect(run(`pagamenti[0].nota`)).toBe('acconto');
   });
 });

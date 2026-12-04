@@ -124,7 +124,7 @@ function disegnaLavoro() {
     </details>
 
     <details class="l-tendina" id="l-costi">
-      <summary>Costi</summary>
+      <summary>Costi${(() => { const v = (l.costi && l.costi.voci) || []; return v.length ? `<small class="l-sum-dett">${v.map(x => `${sicuro(x.tipo)} ${euro(x.importo)}`).join(' · ')}</small>` : ''; })()}</summary>
       <div class="tendina-corpo">
         ${htmlRotella({ idValore: 'l-generale', etichetta: 'Costi del lavoro', valore: l.costi.generale, senza: true, grande: true })}
         <small class="nota-campo">Aggiungi un costo</small>

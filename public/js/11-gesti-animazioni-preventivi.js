@@ -571,12 +571,45 @@ function salvaPrevESaltiAPDF() {
   salvaPrevBozza(_prevEditId !== null ? statoDopoModifica() : 'bozza', false);   // cambiato dopo averlo mandato → di nuovo "Bozza"
   _prevCompletoId = _prevUltimoSalvato; _prevVista = 'completo'; disegnaPreventivi();
   window.scrollTo(0, 0);
+  scaricaPdfPrev(_prevCompletoId);   // (4/12) "Salva e scarica PDF": il file finisce nei Download del telefono
 }
-// Stampa o salva il PDF: anche questo vuol dire che il preventivo esce dal telefono
+// Stampa (icona piccola): anche questo vuol dire che il preventivo esce dal telefono
 function stampaPrev(id) {
   const p = preventivi.find(x => x.id === id);
   if (p && p.stato !== 'inviato') { p.stato = 'inviato'; dbSalva(); }
   window.print();
+}
+// (4/12) Il PDF vero, scaricato nel telefono (Download). Il pezzo che crea il PDF (html2pdf) si carica solo la prima
+// volta che serve, da internet: senza rete si usa la stampa (che su Android ha "Salva come PDF").
+let _html2pdf = null;
+function caricaHtml2pdf() {
+  if (window.html2pdf) return Promise.resolve(window.html2pdf);
+  if (_html2pdf) return _html2pdf;
+  _html2pdf = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    s.onload = () => window.html2pdf ? ok(window.html2pdf) : no(new Error('html2pdf'));
+    s.onerror = () => { _html2pdf = null; no(new Error('rete')); };
+    document.head.appendChild(s);
+  });
+  return _html2pdf;
+}
+function nomeFilePrev(p) {
+  return `Preventivo ${String(p.numero).replace('/', '-')}${p.clienteNome ? ' ' + p.clienteNome : ''}`.replace(/[\\/:*?"<>|]+/g, '').trim() + '.pdf';
+}
+async function scaricaPdfPrev(id) {
+  const p = preventivi.find(x => x.id === id); if (!p) return;
+  const el = document.querySelector('#prev-corpo .prev-doc'); if (!el) return;
+  const btn = $('prev-scarica'); if (btn) { btn.disabled = true; btn.textContent = 'Preparo il PDF…'; }
+  try {
+    const h2p = await caricaHtml2pdf();
+    await h2p().set({ margin: 10, filename: nomeFilePrev(p), image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4' } }).from(el).save();
+    avvisa('PDF salvato nei Download');
+  } catch (e) {
+    avvisa('Serve internet per creare il PDF: usa la stampa (Salva come PDF)', { etichetta: 'Stampa', fai: () => stampaPrev(id) });
+  } finally {
+    const b = $('prev-scarica'); if (b) { b.disabled = false; b.textContent = 'Scarica PDF'; }
+  }
 }
 
 function modificaPrev(id) {
@@ -742,8 +775,11 @@ function disegnaPreventivi() {
         ].filter(Boolean).join('<br>')}</div>` : ''}
       </div>
       <div class="prev-azioni-pdf">
-        <button class="prev-stampa" onclick="stampaPrev(${p.id})">Stampa / Salva PDF</button>
-        <button class="prev-wa" onclick="condividiPrevWhatsApp(${p.id})">Manda su WhatsApp</button>
+        <button class="prev-stampa" id="prev-scarica" onclick="scaricaPdfPrev(${p.id})">Scarica PDF</button>
+        <div class="prev-azioni-riga">
+          <button class="prev-wa" onclick="condividiPrevWhatsApp(${p.id})">Manda su WhatsApp</button>
+          <button class="cal-top-ic prev-stampa-ic" onclick="stampaPrev(${p.id})" aria-label="Stampa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button>
+        </div>
       </div>`;
     $('prev-cliente-input').onchange = e => {
       const idx = preventivi.findIndex(x => x.id === _prevCompletoId);
@@ -802,7 +838,7 @@ function disegnaPreventivi() {
         ${_prevBozzaInizio !== null ? `<input id="prev-inizio-txt" class="imp-input" style="margin:4px 0 2px" value="${sicuro(_prevBozzaInizio)}" placeholder="Es. inizio entro 7 giorni, durata 2 giorni">` : ''}
       </div>
       <div class="prev-azioni-ant">
-        <button class="prev-stampa" onclick="salvaPrevESaltiAPDF()">Salva e genera PDF</button>
+        <button class="prev-stampa" onclick="salvaPrevESaltiAPDF()">Salva e scarica PDF</button>
         <button class="prev-annulla" onclick="scartaPrev()">Annulla</button>
       </div>`;
     disegnaPrevVoci();

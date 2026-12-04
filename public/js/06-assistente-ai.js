@@ -61,7 +61,7 @@ TIPI
 - "nota": promemoria, appunti, cose da fare, informazioni su un cliente. Obbligatorio: testo.
 - "preventivo": SOLO quando chiede a te di farlo adesso, con un verbo come "fammi", "fai", "prepara", "crea", "scrivi" il preventivo, E descrive il lavoro ("fammi il preventivo per Rossi: abbattimento di un albero di 12 metri vicino alla casa"). "nome" = il cliente, "testo" = tutta la descrizione del lavoro con misure e dettagli, come detta. Obbligatorio: testo.
   Se invece racconta che un cliente VUOLE o CHIEDE un preventivo, o chiede di ricordarglielo ("la Pinzan vuole un preventivo per piantare 10 lavande", "ricordami di fare il preventivo a Rossi", "devo passare da Bianchi per un preventivo"), è una "nota" (promemoria), anche se dice di che lavoro si tratta: testo "Fare il preventivo a <nome>: <quel che dice del lavoro>", data quella detta oppure "oggi". Una richiesta di preventivo non è MAI "cliente".
-- "tempo": sta iniziando, mettendo in pausa, riprendendo, staccando o finendo un lavoro ADESSO ("inizio da Rossi", "comincio la siepe dai Verdi", "pausa pranzo", "riprendo", "stacco per oggi", "ho finito da Rossi"). Campo in più "azione": "inizio" | "pausa" | "riprendo" | "stacco" (smette per oggi ma il lavoro continua un altro giorno) | "fine" (lavoro finito). "nome" se detto, "lavoro" se detto. Se parla di un giorno futuro ("domani inizio da Rossi") NON è tempo: è "cliente".
+- "tempo": sta iniziando, mettendo in pausa, riprendendo, staccando o finendo un lavoro ADESSO ("inizio da Rossi", "comincio la siepe dai Verdi", "pausa pranzo", "riprendo", "ricomincio", "si riparte", "si ricomincia, forza al lavoro", "torno al lavoro", "stacco per oggi", "ho finito da Rossi"). Campo in più "azione": "inizio" | "pausa" | "riprendo" | "stacco" (smette per oggi ma il lavoro continua un altro giorno) | "fine" (lavoro finito). "nome" se detto, "lavoro" se detto. Se parla di un giorno futuro ("domani inizio da Rossi") NON è tempo: è "cliente".
   È "tempo" anche quando dice QUANTE ORE ha lavorato oggi ("ho lavorato 8 ore da Rossi", "da Rossi 6 ore e mezza, domani continuo"): metti il campo "ore" (numero) e come azione "fine" se dice che ha finito, "stacco" se dice che continua un altro giorno, "ore" se non lo dice.
 
 CAMPI
@@ -353,7 +353,7 @@ function validaOperazione(op, testo) {
     let a = String(op.azione || '').toLowerCase().trim();
     if (!_AZIONI_TEMPO.includes(a)) {
       const s = normalizza(testo);
-      a = /finit|termin/.test(s) ? 'fine' : /stacc/.test(s) ? 'stacco' : /pausa/.test(s) ? 'pausa' : /ripren|riparto/.test(s) ? 'riprendo' : 'inizio';
+      a = /finit|termin/.test(s) ? 'fine' : /stacc/.test(s) ? 'stacco' : /pausa/.test(s) ? 'pausa' : /ripren|riparto|riparte|ricomincio|ricomincia|torno al lavoro|forza al lavoro/.test(s) ? 'riprendo' : 'inizio';
     }
     const ore = typeof op.ore === 'number' ? op.ore : parseFloat(String(op.ore ?? '').replace(',', '.'));
     o.ore = Number.isFinite(ore) && ore > 0 && ore <= 24 ? ore : oreDaTesto(testo);
@@ -452,10 +452,20 @@ function _operazioneInItem(o, giorno) {
     return { cat: 'cliente', item };
   }
   if (o.tipo === 'riprogramma') {
-    const prossimo = o.nome ? lavori.filter(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(o.nome)).sort((a, b) => a.data.localeCompare(b.data))[0] : null;
+    // (4/12) il lavoro da spostare: il prossimo da fare (da oggi in poi); solo se non c'è, l'ultimo rimasto indietro
+    const cli = o.nome ? trovaCliente(o.nome) : null, nomeCli = cli ? cli.nome : o.nome;
+    const suoi = nomeCli ? lavori.filter(l => !l.fatto && !l.memo && l.nome === nomeCli).sort((a, b) => a.data.localeCompare(b.data)) : [];
+    const prossimo = suoi.find(l => l.data >= tra(0)) || suoi[suoi.length - 1] || null;
     const da = prossimo ? nomeGiorno(prossimo.data) : '';
-    const avviso = o.data ? avvisoNuovaData(o.data, prossimo) : '';
-    return { cat: 'riprogramma', item: { testa: o.nome || 'Lavoro da spostare', dati: o.data ? `→ ${o.data}` : 'Nuovo giorno da scegliere', campi: [['Cliente', prossimo ? prossimo.nome : (o.nome || '')], ['Da', da], ['A', o.data || '']], cal: true, mancanti, ...(avviso ? { avviso } : {}) } };
+    // (4/12) "al lunedì dopo", oppure lo stesso giorno in cui è già: si intende la settimana dopo
+    let nuova = o.data ? parseDataRelativa(o.data) : null;
+    if (nuova && prossimo && (nuova === prossimo.data || /\b(dopo|successiv|seguente)/.test(normalizza(o.data + ' ' + (o.testo || ''))))) {
+      const d = daIso(nuova); while (iso(d) <= prossimo.data) d.setDate(d.getDate() + 7); nuova = iso(d);
+    }
+    const avviso = nuova ? avvisoNuovaData(nuova, prossimo) : (o.data ? avvisoNuovaData(o.data, prossimo) : '');
+    const nota = o.data ? avvisoGiornoNumero(o.data) : '';   // "il 12 è sabato: messo martedì 8"
+    const dati = nuova ? `→ ${nomeGiorno(nuova).toLowerCase()}${nota ? ` (${nota})` : ''}` : o.data ? `→ ${o.data}` : 'Nuovo giorno da scegliere';
+    return { cat: 'riprogramma', item: { testa: nomeCli || 'Lavoro da spostare', dati, campi: [['Cliente', prossimo ? prossimo.nome : (nomeCli || '')], ['Da', da], ['A', nuova || o.data || '']], cal: true, mancanti, ...(avviso ? { avviso } : {}) } };
   }
   if (o.tipo === 'pagamento') {
     const cli = o.nome ? trovaCliente(o.nome) : null;
@@ -476,7 +486,9 @@ function _operazioneInItem(o, giorno) {
     const imp = importo != null ? euro(importo) : 'importo da scrivere';
     const campi = [['Cliente', nome || ''], ['Importo', importo != null ? String(importo) : '']];
     if (o.testo) campi.push(['Dettagli', o.testo]);
-    return { cat: 'paga', item: { testa: nome || 'Pagamento', dati: `${imp}${spiega ? ` (${spiega})` : ''} · da verificare${o.testo ? ' · ' + o.testo : ''}`, campi, stato: 'da_verificare', mancanti, ...(o.parte ? { parte: o.parte } : {}) } };
+    // (4/12) carta più corta: la cifra (o cosa manca), poi le parole dette tra virgolette
+    const dati = importo != null ? `${imp}${spiega ? ` · ${spiega}` : ''}` : maiuscola(spiega || 'quanto ti ha dato?');
+    return { cat: 'paga', item: { testa: nome || 'Pagamento', dati: dati + (o.testo ? ` · «${o.testo}»` : ''), campi, stato: 'da_verificare', mancanti, ...(o.parte ? { parte: o.parte } : {}) } };
   }
   if (o.tipo === 'costo') {
     // (4/12) "ogni mese / ogni anno / ogni 3 mesi": costo fisso che si ripete; la frequenza esce dalla descrizione
@@ -492,7 +504,9 @@ function _operazioneInItem(o, giorno) {
   if (o.data) campi.push(['Giorno', o.data]);
   // Titolo = la frase stessa (accorciata): diventa il nome del promemoria nel calendario
   const titolo = o.testo.length > 40 ? o.testo.slice(0, 38).trim() + '…' : o.testo;
-  return { cat: 'nota', item: { testa: o.nome ? `Nota ${o.nome}` : maiuscola(titolo), dati: o.data || giorno, campi } };
+  // con un giorno è un promemoria: il titolo è la cosa da fare ("Chiamare il Belvedere per il bilancio"), non "Nota Belvedere"
+  const promemoria = o.data && parseDataRelativa(o.data);
+  return { cat: 'nota', item: { testa: promemoria || !o.nome ? maiuscola(titolo) : `Nota ${o.nome}`, dati: promemoria ? [o.data, o.nome].filter(Boolean).join(' · ') : (o.data || giorno), campi } };
 }
 
 // Cronometro a voce: "inizio da…", "pausa", "riprendo", "stacco", "ho finito"
@@ -547,7 +561,10 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
     // (4/12) "Fammi il preventivo per …" con il lavoro descritto: si va in Preventivi e l'assistente lo prepara subito
     if (o.tipo === 'preventivo') { preventivoDaVoce(o); continue; }
     // Nota per un lavoro: salvata su l.note del prossimo lavoro di quel cliente
-    if (o.tipo === 'nota' && o.sottotipo === 'lavoro' && o.nome) {
+    // (4/12) Con un giorno detto ("ricordami venerdì di chiamare il Belvedere") è un PROMEMORIA in quel giorno, anche se
+    // nomini un cliente: prima finiva come nota sul suo prossimo lavoro e il giorno si perdeva.
+    const conGiorno = o.tipo === 'nota' && o.data && parseDataRelativa(o.data);
+    if (o.tipo === 'nota' && o.sottotipo === 'lavoro' && o.nome && !conGiorno) {
       const prossimo = lavori
         .filter(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(o.nome) && l.data >= tra(0))
         .sort((a, b) => a.data.localeCompare(b.data))[0];
@@ -560,7 +577,7 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
       o.sottotipo = null; // nessun lavoro futuro trovato: tratta come nota generica
     }
     // Nota permanente del cliente: salvata nelle note rapide con prefisso [Nome]
-    if (o.tipo === 'nota' && o.sottotipo === 'cliente') {
+    if (o.tipo === 'nota' && o.sottotipo === 'cliente' && !conGiorno) {
       // (4/12) Cliente già tuo: la nota va nella sua scheda (cancello, cane, codici), dove la cerchi quando sei lì
       const cliNota = o.nome ? trovaCliente(o.nome) : null;
       if (cliNota) {

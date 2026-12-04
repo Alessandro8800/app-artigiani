@@ -1524,7 +1524,7 @@ function confRiprCalendario() {
     if (!cliente) { avvisa('Questa voce non dice di quale cliente: scartala e ridilla con il nome'); return; }
     // Lavoro scelto dal "+" → proprio quello; detto a voce → il primo di quel cliente
     const lavoroTarget = (_riprogrammaItem?.lavoroId != null && lavori.find(l => l.id === _riprogrammaItem.lavoroId && !l.fatto))
-      || lavori.filter(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(cliente)).sort((a, b) => a.data.localeCompare(b.data))[0];
+      || lavoroDaSpostare(cliente);
     // Anche dal calendario: niente spostamenti allo stesso giorno o nel passato
     if (lavoroTarget && _riprogrammaDataScelta === lavoroTarget.data) { avvisa(`È già fissato per ${nomeGiorno(lavoroTarget.data).toLowerCase()}: scegli un altro giorno`); return; }
     if (_riprogrammaDataScelta < tra(0)) { avvisa('Quel giorno è già passato: scegli un altro giorno'); return; }
@@ -1646,6 +1646,37 @@ function scartaCarta(card, item, cat) {
   animaCard(card, 'no');
 }
 
+// (4/12) Dove va una spesa fatta per un cliente: il suo lavoro di OGGI; se non c'è, l'ultimo FATTO nell'ultimo mese
+// (la spesa di solito è per un lavoro appena fatto); solo se non c'è nemmeno quello, il prossimo da fare.
+// Prima andava sul lavoro con la data più vicina, anche futura: il concime per Villa Verdi finiva su un lavoro del 10.
+function lavoroPerCosto(cliente) {
+  const suoi = lavori.filter(l => !l.memo && normalizza(l.nome) === normalizza(cliente)).sort((a, b) => a.data.localeCompare(b.data));
+  return suoi.find(l => l.data === tra(0))
+    || suoi.filter(l => l.fatto && l.data < tra(0) && l.data >= tra(-31)).pop()
+    || suoi.find(l => !l.fatto && l.data > tra(0))
+    || suoi.filter(l => l.data < tra(0)).pop() || null;
+}
+// (4/12) Il lavoro da spostare di un cliente: il prossimo da fare (da oggi in poi); solo se non c'è, l'ultimo rimasto indietro
+function lavoroDaSpostare(cliente) {
+  const suoi = lavori.filter(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(cliente)).sort((a, b) => a.data.localeCompare(b.data));
+  return suoi.find(l => l.data >= tra(0)) || suoi[suoi.length - 1] || null;
+}
+// Il numero del giorno detto insieme al giorno della settimana ("lunedì 14", "martedì il 12"); niente "tra 3 giorni"
+function giornoNumero(t) {
+  const m = String(t || '').toLowerCase().match(/(?:^|\s)(?:il\s+)?(\d{1,2})(?!\s*(?:giorni|settimane|ore|mesi))(?:\s|$)/);
+  const n = m ? +m[1] : 0;
+  return n >= 1 && n <= 31 ? n : 0;
+}
+// (4/12) Se giorno e numero non combaciano lo dico sulla carta: "il 12 è sabato: messo martedì 8"
+function avvisoGiornoNumero(testo) {
+  const t = String(testo || '').toLowerCase(), n = giornoNumero(t);
+  const nomiGiorni = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+  const idx = nomiGiorni.findIndex(g => t.includes(g) || t.includes(g.replace('ì', 'i')));
+  if (!n || idx < 0) return '';
+  const data = parseDataRelativa(testo); if (!data || daIso(data).getDate() === n) return '';
+  for (let k = 0; k <= 31; k++) { const d = daIso(tra(k)); if (d.getDate() === n) return `il ${n} è ${nomiGiorni[d.getDay()]}: messo ${fmtSettBreve.format(daIso(data))}`; }
+  return `il ${n} non c'è: messo ${fmtSettBreve.format(daIso(data))}`;
+}
 function parseDataRelativa(testo) {
   if (!testo) return null;
   const t = testo.toLowerCase().trim();
@@ -1653,8 +1684,12 @@ function parseDataRelativa(testo) {
   if (t.includes('domani') && !t.includes('dopodomani')) return tra(1);
   if (t.includes('dopodomani')) return tra(2);
   const nomiGiorni = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
-  const idx = nomiGiorni.findIndex(g => t.includes(g));
+  const idx = nomiGiorni.findIndex(g => t.includes(g) || t.includes(g.replace('ì', 'i')));
   if (idx >= 0) {
+    // (4/12) "lunedì 14": vale il numero se è davvero un lunedì (prima si prendeva il primo lunedì e il 14 spariva).
+    // Se non combacia ("martedì 12" e il 12 è sabato) vince il giorno della settimana; la carta lo segnala (avvisoGiornoNumero).
+    const n = giornoNumero(t);
+    if (n) { for (let k = 1; k <= 28; k++) { const d = daIso(tra(k)); if (d.getDate() === n && d.getDay() === idx) return tra(k); } }   // solo le prossime 4 settimane
     const diff = ((idx - new Date().getDay()) + 7) % 7 || 7;
     return tra(diff);
   }
@@ -1699,7 +1734,7 @@ function confermaCarta(card, item, cat) {
       return;
     }
     if (nome && importo > 0) {
-      registraPagamento(nome, importo);
+      registraPagamento(nome, importo, null, getCampo('Dettagli'));
       avvisa(`${nome}: ${euro(importo)} pagati`);
       tutto();
     }
@@ -1717,10 +1752,8 @@ function confermaCarta(card, item, cat) {
     // Di chi è la spesa: dal pannello se è stato aperto, altrimenti da quello che è stato detto
     const perCliente = panel && !panel.hidden ? !!panel.querySelector('.inbox-tipo-btn.attivo[data-cliente]') : !!getCampo('Cliente');
     const cliente = perCliente ? ((panel && !panel.hidden && panel.querySelector('.costo-cliente')?.value.trim()) || getCampo('Cliente')).trim() : '';
-    // Spesa di un cliente → va nei costi del suo lavoro più vicino a oggi (prezzo, costi e utile si aggiornano)
-    const oggiMs = daIso(tra(0)).getTime();
-    const lavoroCliente = cliente ? lavori.filter(l => !l.memo && normalizza(l.nome) === normalizza(cliente))
-      .sort((a, b) => Math.abs(daIso(a.data) - oggiMs) - Math.abs(daIso(b.data) - oggiMs))[0] : null;
+    // Spesa di un cliente → va nei costi di un suo lavoro (prezzo, costi e utile si aggiornano)
+    const lavoroCliente = cliente ? lavoroPerCosto(trovaCliente(cliente)?.nome || cliente) : null;
     // (4/12) Senza cifra non si registra niente: lo dico e apro la casella per scriverla (prima la carta spariva in silenzio)
     if (!(importo > 0)) {
       if (panel && panel.hidden) { panel.hidden = false; montaRotelle(panel); }
@@ -1752,7 +1785,7 @@ function confermaCarta(card, item, cat) {
     const dataISO = parseDataRelativa(getCampo('A') || getCampo('data_iso'));
     if (dataISO) {
       const cliente = getCampo('Cliente');
-      const lavoroTarget = lavori.filter(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(cliente)).sort((a, b) => a.data.localeCompare(b.data))[0];
+      const lavoroTarget = lavoroDaSpostare(cliente);
       if (!lavoroTarget) { avvisa(`Non trovo un lavoro da spostare per ${cliente || 'questo cliente'}`); return; } // la card resta
       const avviso = avvisoNuovaData(getCampo('A'), lavoroTarget);
       if (avviso) { avvisa(avviso + ': scegli un altro giorno'); apriRiprogrammaInbox(card, item); return; }
@@ -1801,7 +1834,9 @@ function confermaCarta(card, item, cat) {
     }
     if (giorno) {
       const data = parseDataRelativa(giorno) || tra(1);
-      const nomeEvento = (item.testa !== 'Nuova nota' && item.testa) || nota.slice(0, 40);   // nota aggiunta col "+": titolo = il testo
+      let nomeEvento = (item.testa !== 'Nuova nota' && item.testa) || nota.slice(0, 40);   // nota aggiunta col "+": titolo = il testo
+      // (4/12) promemoria per un cliente: il suo nome nel titolo se non c'è già ("Chiamare per il bilancio · Condominio Belvedere")
+      if (cliente && !paroleNome(cliente).some(p => p.length > 2 && normalizza(nomeEvento).includes(p))) nomeEvento += ' · ' + cliente;
       lavoroAggiungi({ id: nuovoIdLavoro(), nome: nomeEvento, data, fatto: false, prezzo: null, dove: '', tipo: TIPI[0], durata: 0.5, cosa: nota, memo: true });
       avvisa(`Promemoria salvato per ${maiuscola(fmtSettBreve.format(daIso(data)))}`);
       tutto();

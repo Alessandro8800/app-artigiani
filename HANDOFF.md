@@ -195,6 +195,12 @@ Il giro 6 è il primo senza errori gravi. Correzioni principali (test in `tests/
   (`RIPETI['2sett']`), "ogni mese pago…" = costo fisso, pagamento più alto del dovuto chiesto due volte.
 - Eliminare (lavoro e cliente) si fa allo stesso modo: tieni premuto, poi "Annulla".
 - Da guardare: un lavoro "ogni 2 settimane" messo a dicembre si ripete per 12 mesi, anche d'inverno.
+- **Dopo la prova sul telefono (4/12, dati demo):** promemoria con un giorno anche se nomini un cliente (prima nota sul
+  lavoro); "lunedì 14" vale il numero (ricerca nelle prossime 4 settimane), se non combacia vince il giorno e la carta
+  lo dice (`avvisoGiornoNumero`); spostare allo stesso giorno o "al lunedì dopo" = settimana dopo (`lavoroDaSpostare`);
+  costo di un cliente sul lavoro di oggi, poi l'ultimo fatto (`lavoroPerCosto`), voci visibili sotto "Costi";
+  pagamenti con nota (`p.nota`) ed elenco "Pagamenti" nella scheda cliente, "ha dato X € in più"; "Scarica PDF" del
+  preventivo con html2pdf 0.10.1 caricato da cdnjs solo quando serve (senza rete: stampa), icona stampa.
 
 ## Da fare
 
