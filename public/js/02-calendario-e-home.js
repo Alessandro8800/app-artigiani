@@ -522,15 +522,73 @@ function disegnaAgenda() {
   const att = ((mappa[s] || { lavori: [] }).lavori).filter(v => !v.l.fatto && !v.l.memo).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora));
   const avvisiG = calcolaAvvisi().filter(a => a.giorno === s);
   const avvisiHtml = avvisiG.map((a, i) => `<button type="button" class="av-voce alto" data-av="${i}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><em>${a.azione}${iconaLinea('avanti')}</em></button>`).join('');
+  // (4/12) I promemoria del giorno (non fatti) prima dei lavori, come carte-nota: prima qui non comparivano mai
+  const promem = ((mappa[s] || { lavori: [] }).lavori).filter(v => v.l.memo && !v.l.fatto).map(v => v.l);
+  const conta = [att.length ? (att.length === 1 ? '1 lavoro' : att.length + ' lavori') : '', promem.length ? (promem.length === 1 ? '1 promemoria' : promem.length + ' promemoria') : ''].filter(Boolean).join(' · ');
   document.getElementById('agenda').innerHTML = `<article class="pan-card">
-      <div class="pan-titolo"><span>${sicuro(nomeGiorno(s))}</span>${att.length ? `<small>${att.length === 1 ? '1 lavoro' : att.length + ' lavori'}${att.some(v => v.l.prezzo) ? ' · ' + euro(att.reduce((s2, v) => s2 + (v.l.prezzo || 0), 0)) : ''}</small>` : ''}</div>
+      <div class="pan-titolo"><span>${sicuro(nomeGiorno(s))}</span>${conta ? `<small>${conta}${att.some(v => v.l.prezzo) ? ' · ' + euro(att.reduce((s2, v) => s2 + (v.l.prezzo || 0), 0)) : ''}</small>` : ''}</div>
       ${avvisiHtml}
-      ${att.length ? `<div class="lista">${att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : (avvisiG.length ? '' : vuotoGiorno(s))}
+      ${promem.length ? `<div class="lista-memo">${promem.map(cartaMemo).join('')}</div>` : ''}
+      ${att.length ? `<div class="lista">${att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : (avvisiG.length || promem.length ? '' : vuotoGiorno(s))}
     </article>`;
+  collegaCarteMemo(document.getElementById('agenda'));
   document.querySelectorAll('[data-av]').forEach(b => { b.onclick = () => avvisiG[+b.dataset.av].fai(); });
   document.querySelectorAll('.lavoro .spunta').forEach(b => { b.onclick = () => segnaFatto(b.closest('.lavoro')); });
   document.querySelectorAll('.lavoro .testo').forEach(b => { b.onclick = () => apriLavoro(+b.closest('.lavoro').dataset.id); });
 }
+// ======== PROMEMORIA (4/12, versione A di prove/promemoria.html, senza sfondo giallo) ========
+// Carta come quella dei lavori ma con la cornice gialla: icona della nota, la cosa da ricordare, sotto il testo in più,
+// a destra il cerchio "fatto". Niente prezzo, Vai o cronometro. Toccandola si apre il foglio piccolo del promemoria.
+function cartaMemo(l) {
+  const sotto = l.cosa && normalizza(l.cosa) !== normalizza(l.nome) ? l.cosa : '';
+  return `<article class="memo-carta" data-memo="${l.id}">
+    <button type="button" class="memo-apri" aria-label="Apri il promemoria"><span class="memo-ic" aria-hidden="true">${iconaLinea('nota')}</span>
+      <span class="memo-tx"><b>${sicuro(l.nome || 'Promemoria')}</b>${sotto ? `<small>${sicuro(sotto)}</small>` : ''}</span></button>
+    <button type="button" class="memo-ok" aria-label="Fatto: ${sicuro(l.nome || 'promemoria')}"></button>
+  </article>`;
+}
+function collegaCarteMemo(dentro) {
+  dentro.querySelectorAll('.memo-carta').forEach(c => {
+    const l = lavoroDaId(c.dataset.memo); if (!l) return;
+    c.querySelector('.memo-apri').onclick = () => apriMemo(l.id);
+    c.querySelector('.memo-ok').onclick = () => {
+      vibraConferma(); c.classList.add('fatto');
+      setTimeout(() => {
+        lavoroAggiorna(l, { fatto: true }); tutto(); if (!$('giorno-panel')?.hidden && typeof _gpVistaMain === 'function') _gpVistaMain();
+        avvisa(`Fatto: ${l.nome}`, { etichetta: 'Annulla', fai: () => { lavoroAggiorna(l, { fatto: false }); tutto(); } });
+      }, 250);
+    };
+  });
+}
+// Foglio piccolo del promemoria: cosa ricordare, testo, giorno; si salva da solo. Sposta, Fatto, Elimina (tieni premuto).
+function apriMemo(id) {
+  const l = lavoroDaId(id); if (!l) return;
+  let el = $('memo-pop');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'memo-pop'; el.className = 'foglio-sfondo';
+    el.onclick = e => { if (e.target === el) chiudiMemo(); };
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<div class="foglio memo-foglio" role="dialog" aria-modal="true" aria-labelledby="memo-tit">
+    <header class="f-testa gutter"><h2 id="memo-tit">Promemoria</h2><button class="chiudi" id="memo-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
+    <div class="f-corpo gutter">
+      <label class="campo"><span>Cosa ricordare</span><input class="imp-input" id="memo-nome" value="${sicuro(l.nome || '')}"></label>
+      <label class="campo"><span>Dettagli</span><textarea class="imp-input" id="memo-cosa" rows="3" placeholder="Facoltativo">${sicuro(normalizza(l.cosa || '') !== normalizza(l.nome || '') ? (l.cosa || '') : '')}</textarea></label>
+      <div class="campo"><span>Giorno</span><button type="button" class="secondario" id="memo-giorno">${iconaLinea('calendario')}${sicuro(nomeGiorno(l.data))}</button></div>
+      <button type="button" class="salva" id="memo-fatto">${l.fatto ? 'Rimetti da fare' : 'Fatto'}</button>
+      <button type="button" class="pericolo memo-elimina" id="memo-elimina">${iconaLinea('cestino')}Elimina promemoria <small>· tieni premuto</small></button>
+    </div>
+  </div>`;
+  el.hidden = false; document.body.classList.add('bloccato');
+  const salva = () => { const n = $('memo-nome').value.trim(); if (!n) return; lavoroAggiorna(l, { nome: n, cosa: $('memo-cosa').value.trim() || n }); dbSalva(); };
+  $('memo-nome').oninput = salva; $('memo-cosa').oninput = salva;
+  $('memo-chiudi').onclick = chiudiMemo;
+  $('memo-giorno').onclick = () => scegliGiorno(l.data, d => { spostaLavoro(l, d); tutto(); apriMemo(l.id); avvisa(`Promemoria spostato a ${nomeGiorno(d).toLowerCase()}`); }, { titolo: 'Sposta il promemoria', soloFuturi: true });
+  $('memo-fatto').onclick = () => { lavoroAggiorna(l, { fatto: !l.fatto }); chiudiMemo(); avvisa(l.fatto ? `Fatto: ${l.nome}` : 'Di nuovo da fare', { etichetta: 'Annulla', fai: () => { lavoroAggiorna(l, { fatto: !l.fatto }); tutto(); } }); };
+  tieniPremutoPer($('memo-elimina'), () => { const i = lavori.indexOf(l); lavoroRimuovi(l); chiudiMemo(); avvisa('Promemoria eliminato', { etichetta: 'Annulla', fai: () => { lavoroReinserisci(l, i); tutto(); } }); });
+}
+function chiudiMemo() { const el = $('memo-pop'); if (el) el.hidden = true; if ($('scheda').hidden && $('lavoro').hidden) document.body.classList.remove('bloccato'); tutto(); if (!$('giorno-panel')?.hidden && typeof _gpVistaMain === 'function') _gpVistaMain(); }
+
 function spostaAgendaGiorno(giorni) {
   const d = daIso(agendaGiornoVisto);
   d.setDate(d.getDate() + giorni);
@@ -587,7 +645,10 @@ function _gpVistaMain() {
   if (entrie.length === 0) {
     html = vuotoGiorno(_gpGiorno);   // come sotto il calendario: frase d'esempio da dire (versione B, 3/12)
   } else {
-    html = entrie.map(({l, parte, di}) => {
+    // (4/12) prima i promemoria come carte-nota (quelli fatti in grigio), poi i lavori
+    const promem = entrie.filter(e => e.l.memo).sort((a, b) => a.l.fatto - b.l.fatto);
+    html = promem.map(e => cartaMemo(e.l).replace('class="memo-carta"', `class="memo-carta${e.l.fatto ? ' fatto' : ''}"`)).join('')
+      + entrie.filter(e => !e.l.memo).map(({l, parte, di}) => {
       const c = prendiExtra(l.nome).colore;
       const fatto = l.fatto;
       return `<article class="gp-card${fatto ? ' gp-fatto' : ''}${c ? ' colorato' : ''}"${c ? ` style="--c:${c}"` : ''} data-id="${l.id}">
@@ -600,6 +661,7 @@ function _gpVistaMain() {
     }).join('');
   }
   $('gp-corpo').innerHTML = html;
+  collegaCarteMemo($('gp-corpo'));
   $('gp-corpo').querySelectorAll('.gp-card').forEach(card => {
     card.querySelector('.gp-card-btn').onclick = () => { chiudiGiornoPanel(); apriLavoro(+card.dataset.id); };
   });
@@ -681,7 +743,18 @@ function scegli(s) {
   apriGiornoPanel(s);
 }
 
-function tutto() { if (typeof disegnaAvvisiHome === 'function') disegnaAvvisiHome(); disegnaTestata(); disegnaCalendario(); disegnaAgenda(); if (typeof disegnaClienti === 'function') disegnaClienti(); dbSalva(); }
+// (4/12) Promemoria salvati nel formato vecchio (nome vuoto e testo in "memo", come nella demo): diventano come i nuovi
+// (nome = la cosa da ricordare, memo = true). Prima nel giorno si vedeva solo la pillola "Promemoria".
+function normalizzaPromemoria() {
+  for (const l of lavori) if (typeof l.memo === 'string') {
+    const t = l.memo.trim();
+    // ATTENZIONE: nei lavori normali della demo "memo" è una stringa VUOTA: quelli restano lavori (memo tolto)
+    if (!t) { delete l.memo; continue; }
+    const [titolo, ...resto] = t.split(/\s+[—–-]\s+/);
+    l.nome = l.nome || titolo || t; l.cosa = l.cosa || resto.join(' — '); l.memo = true;
+  }
+}
+function tutto() { normalizzaPromemoria(); if (typeof disegnaAvvisiHome === 'function') disegnaAvvisiHome(); disegnaTestata(); disegnaCalendario(); disegnaAgenda(); if (typeof disegnaClienti === 'function') disegnaClienti(); dbSalva(); }
 
 let timer;
 function avvisa(testo, azione, azione2) {

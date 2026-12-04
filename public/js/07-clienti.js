@@ -276,6 +276,14 @@ function apriScheda(nome) {
 function chiudiScheda() { $('scheda').hidden = true; document.body.classList.remove('bloccato'); tutto(); }
 
 let _schedaPagTutti = false;
+// (4/12) Cosa ha pagato un pagamento: "→ Semina prato, Trattamento prato, parte di Manutenzione" / "acconto per Impianto irrigazione"
+function copertoDa(k, p) {
+  const c = (k.coperture && k.coperture.get(p)) || [];
+  if (!c.length) return '';
+  const pezzi = c.map(x => x.inPiu ? `${euro(x.inPiu)} in più` : x.acconto ? `acconto per ${sicuro((x.cosa || 'lavoro').toLowerCase())} (${dataBreve(x.data)})` : `${x.intero ? '' : 'parte di '}${sicuro((x.cosa || 'lavoro').toLowerCase())}`);
+  const testo = pezzi.length > 3 ? pezzi.slice(0, 3).join(', ') + (pezzi.length === 4 ? ' e un altro' : ` e altri ${pezzi.length - 3}`) : pezzi.join(', ');
+  return `<small>→ ${maiuscola(testo)}</small>`;
+}
 function disegnaScheda() {
   const c = datiCliente(schedaNome);
   const k = conto(schedaNome);
@@ -309,8 +317,8 @@ function disegnaScheda() {
   // (4/12) I pagamenti, uno per uno: prima non si vedevano mai ("ha pagato 500 €" spariva dentro i lavori)
   const suoiPag = pagamenti.filter(p => p.nome === schedaNome).sort((a, b) => b.data.localeCompare(a.data));
   const pagHtml = suoiPag.length ? `<div class="s-pagamenti"><div class="s-pag-testa"><h3>Pagamenti</h3><span>${euro(totPagato)} in tutto</span></div>
-      ${suoiPag.slice(0, _schedaPagTutti ? 999 : 5).map(p => `<div class="s-pag"><span>${dataBreve(p.data)}${p.nota ? ` · ${sicuro(p.nota)}` : ''}</span><b>${euro(p.importo)}</b></div>`).join('')}
-      ${suoiPag.length > 5 && !_schedaPagTutti ? `<button type="button" class="mostra-altro" id="s-pag-tutti">Mostra tutti (${suoiPag.length})</button>` : ''}</div>` : '';
+      ${suoiPag.slice(0, _schedaPagTutti ? 999 : 5).map(p => `<div class="s-pag"><span class="s-pag-sx"><span>${dataBreve(p.data)}${p.nota ? ` · ${sicuro(p.nota)}` : ''}</span>${copertoDa(k, p)}</span><b>${euro(p.importo)}</b></div>`).join('')}
+      ${suoiPag.length > 5 ? `<button type="button" class="mostra-altro" id="s-pag-tutti">${_schedaPagTutti ? 'Mostra meno' : `Mostra tutti (${suoiPag.length})`}</button>` : ''}</div>` : '';
 
   // Storico: tutti i lavori fatti, i più recenti in alto.
   // Per ognuno: data, lavoro, euro e dopo quanti giorni ha pagato (dal giorno del lavoro).
@@ -334,7 +342,7 @@ function disegnaScheda() {
     return `<button type="button" class="s-riga" data-id="${l.id}" data-fatto="1"><span class="cosa">${sicuro(l.cosa || 'Lavoro')}${l.iniziale ? ' <span class="etichetta">debito di prima</span>' : ''}</span><small>${dataBreve(l.data)}${l.oreVere != null ? ` · ${fmtDurata(l.oreVere)}` : ''}${u != null ? ` · <b class="${u < 0 ? 'perdita' : 'utile'}">guadagno ${euro(u)}</b>` : ''}</small>
       <span class="importo">${l.prezzo ? euro(l.prezzo) : '—'}${stato(l)}</span></button>`;
   });
-  const righeDF = daFare.map(l => `<button type="button" class="s-riga" data-id="${l.id}"><span class="cosa">${sicuro(l.cosa || 'Lavoro')} <span class="etichetta arancio">da fare</span></span><small>${dataBreve(l.data)}</small><span class="importo">${l.prezzo ? euro(l.prezzo) : '—'}</span></button>`);
+  const righeDF = daFare.map(l => `<button type="button" class="s-riga" data-id="${l.id}"><span class="cosa">${sicuro(l.cosa || 'Lavoro')} <span class="etichetta arancio">da fare</span></span><small>${dataBreve(l.data)}${k.acconti && k.acconti[l.id] ? ` · <b class="s-acc">acconto ${euro(k.acconti[l.id])}${l.prezzo ? `, restano ${euro(Math.max(0, l.prezzo - k.acconti[l.id]))}` : ''}</b>` : ''}</small><span class="importo">${l.prezzo ? euro(l.prezzo) : '—'}</span></button>`);   // (4/12) acconto messo da parte
   const tutteRighe = [...righeDF, ...storico];
   // Con questo cliente: quanto valgono i lavori fatti, quanto sono costati, quanto resta
   const conCosti = fatti.filter(l => costiDi(l) != null);
@@ -364,7 +372,7 @@ function disegnaScheda() {
   $('s-corpo').querySelectorAll('.s-riga[data-id]').forEach(b => { b.onclick = () => apriLavoro(+b.dataset.id, b.dataset.fatto ? 'report' : undefined); });
   contaNumero(document.querySelector('#scheda .s-dovuto strong'), 'scheda:' + schedaNome, k.dovuto);   // "Ti deve" scende contando
 
-  { const spt = $('s-pag-tutti'); if (spt) spt.onclick = () => { _schedaPagTutti = true; disegnaScheda(); }; }
+  { const spt = $('s-pag-tutti'); if (spt) spt.onclick = () => { _schedaPagTutti = !_schedaPagTutti; disegnaScheda(); }; }   // Mostra tutti ↔ Mostra meno
   if (!k.dovuto) return;
   $('s-tutto').onclick = () => pagaTutto($('s-tutto'));
   $('s-apri-parte').onclick = () => {

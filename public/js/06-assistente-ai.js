@@ -66,7 +66,7 @@ TIPI
 
 CAMPI
 - nome: nome del cliente come detto ("Villa Verdi", "Rossi"), o null.
-- lavoro: cosa fare ("taglio prato", "potatura"), o null.
+- lavoro: cosa fare ("taglio prato", "potatura"), o null. Per "costo" e "pagamento": il lavoro a cui si riferisce, se lo dice ("concime per l'impianto di irrigazione di Villa Verdi" → "impianto irrigazione"; "acconto per la potatura" → "potatura"), altrimenti null.
 - data: il giorno in parole come detto ("domani", "giovedì", "25 novembre"), o null. Non calcolare date. Le date con il mese scrivile sempre "numero mese" senza "di" ("22 novembre", non "22 di novembre").
 - importo: numero in euro senza simbolo (150), o null. Per "cliente" è il prezzo del lavoro.
 - testo: per "nota" il testo della nota; per "costo" cosa è stato comprato; per gli altri tipi eventuali dettagli in più detti (telefono, cancello…), altrimenti null.
@@ -485,6 +485,7 @@ function _operazioneInItem(o, giorno) {
     }
     const imp = importo != null ? euro(importo) : 'importo da scrivere';
     const campi = [['Cliente', nome || ''], ['Importo', importo != null ? String(importo) : '']];
+    if (o.lavoro) campi.push(['Lavoro', o.lavoro]);   // (4/12) "acconto per la potatura": il lavoro già scelto nella carta
     if (o.testo) campi.push(['Dettagli', o.testo]);
     // (4/12) carta più corta: la cifra (o cosa manca), poi le parole dette tra virgolette
     const dati = importo != null ? `${imp}${spiega ? ` · ${spiega}` : ''}` : maiuscola(spiega || 'quanto ti ha dato?');
@@ -495,6 +496,7 @@ function _operazioneInItem(o, giorno) {
     const desc = (o.testo || o.lavoro || 'Spesa').replace(/[,;]?\s*(ogni|al|all')\s*(mese|anno|tre mesi|3 mesi|trimestre)\b/gi, '').replace(/\s*(mensile|annuale|trimestrale)\b/gi, '').trim() || 'Spesa';
     const campi = [['Descrizione', desc], ['Importo', o.importo != null ? String(o.importo) : '']];
     if (o.nome) campi.push(['Cliente', o.nome]);
+    if (o.nome && o.lavoro) campi.push(['Lavoro', o.lavoro]);   // (4/12) "per l'impianto di irrigazione": il lavoro già scelto nella carta
     if (o.frequenza && !o.nome) campi.push(['Ripete', o.frequenza]);
     const ogni = { mensile: 'ogni mese', trimestrale: 'ogni 3 mesi', annuale: 'ogni anno' }[o.frequenza];
     return { cat: 'costo', item: { testa: desc, dati: [o.importo != null ? euro(o.importo) : '', o.nome ? 'per ' + o.nome : '', ogni && !o.nome ? ogni + ' · costo fisso' : ''].filter(Boolean).join(' · ') || giorno, campi, mancanti } };

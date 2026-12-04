@@ -1223,6 +1223,61 @@ function inboxCampiHtml(item, cat) {
   return '';
 }
 
+// ======== PER QUALE LAVORO? (4/12) — pagamenti e costi nelle Conferme ========
+// Il lavoro detto a voce ("per l'impianto di irrigazione") tra quelli possibili: quello con più parole in comune
+function lavoroDetto(opzioni, detto) {
+  const p = normalizza(detto || '').split(/[^a-z0-9]+/).filter(x => x.length > 3);
+  if (!p.length) return null;
+  let best = null, punti = 0;
+  for (const o of opzioni) {
+    if (!o.id) continue;
+    const c = normalizza(o.l.cosa || '');
+    const n = p.filter(x => c.includes(x.slice(0, -1))).length;   // "irrigazione" trova anche "irrigazioni"
+    if (n > punti) { punti = n; best = o; }
+  }
+  return best;
+}
+// Le scelte: pagamento = "dal più vecchio", i lavori da pagare, i prossimi da fare (acconto); costo = oggi, ultimi fatti, prossimi
+function opzioniLavoro(item, cat) {
+  const get = k => (item.campi?.find(([c]) => c === k) || [])[1] || '';
+  const cli = trovaCliente(get('Cliente')); if (!cli) return null;
+  const suoi = lavori.filter(l => !l.memo && l.nome === cli.nome).sort((a, b) => a.data.localeCompare(b.data));
+  const prossimi = suoi.filter(l => !l.fatto && l.data >= tra(0)).slice(0, 3);
+  const opz = [];
+  const acconto = /acconto|anticip/.test(normalizza(get('Dettagli') + ' ' + get('Descrizione')));
+  if (cat === 'paga') {
+    const k = conto(cli.nome);
+    if (!acconto) {   // per un acconto solo i lavori da fare: i debiti vecchi non c'entrano
+      if (k.daPagare.length > 1) opz.push({ id: '', testo: 'Dal più vecchio' });
+      k.daPagare.slice(-4).forEach(l => opz.push({ id: String(l.id), l, testo: (l.cosa || 'Lavoro') + ' · ' + dataBreve(l.data), sotto: 'restano ' + euro(l.resta) }));
+    }
+    prossimi.slice(0, acconto ? 3 : 2).forEach(l => opz.push({ id: String(l.id), l, testo: (l.cosa || 'Lavoro') + ' · ' + dataBreve(l.data), sotto: 'acconto' }));
+  } else {
+    const oggi = suoi.filter(l => l.data === tra(0));
+    const fatti = suoi.filter(l => l.fatto && l.data < tra(0)).slice(-2).reverse();
+    [...oggi, ...fatti, ...prossimi.filter(l => l.data !== tra(0)).slice(0, 2)].forEach(l => opz.push({ id: String(l.id), l, testo: (l.cosa || 'Lavoro') + ' · ' + (l.data === tra(0) ? 'oggi' : dataBreve(l.data)), sotto: l.fatto ? 'fatto' : 'da fare' }));
+  }
+  if (!opz.some(o => o.id)) return null;
+  // già scelto: il lavoro detto; se no per un acconto il prossimo (se è uno solo); se no "dal più vecchio"; per i costi solo se c'è un lavoro solo
+  let scelto = lavoroDetto(opz, get('Lavoro'));
+  if (!scelto && cat === 'paga') scelto = acconto ? (prossimi.length === 1 ? opz.find(o => o.l === prossimi[0]) : null) : (opz.find(o => o.id === '') || (opz.length === 1 ? opz[0] : null));
+  if (!scelto && cat === 'costo' && opz.length === 1) scelto = opz[0];
+  return { opz, scelto: scelto ? scelto.id : null };
+}
+function htmlPerQualeLavoro(item, cat) {
+  if (cat !== 'paga' && cat !== 'costo') return '';
+  const o = opzioniLavoro(item, cat); if (!o) return '';
+  const chip = x => `<button type="button" class="chip${o.scelto === x.id ? ' attivo' : ''}" data-lav="${x.id}" onclick="sceltaLavoroCarta(this)">${sicuro(x.testo)}${x.sotto ? `<small>${sicuro(x.sotto)}</small>` : ''}</button>`;
+  return `<div class="per-lavoro"${o.scelto != null ? ` data-scelto="${o.scelto}"` : ''}><span>Per quale lavoro?</span><div class="per-lavoro-chips">${o.opz.map(chip).join('')}</div></div>`;
+}
+function sceltaLavoroCarta(b) {
+  const r = b.closest('.per-lavoro'); r.dataset.scelto = b.dataset.lav;
+  r.querySelectorAll('.chip').forEach(x => x.classList.toggle('attivo', x === b));
+  r.classList.remove('manca');
+}
+// Il lavoro scelto nella carta: undefined = c'è la domanda ma nessuna scelta, '' = dal più vecchio, id; null = niente domanda
+function lavoroSceltoInCarta(card) { const r = card.querySelector('.per-lavoro'); return r ? r.dataset.scelto : null; }
+
 // ======== INBOX (cose da confermare) ========
 function inbox_cardHtml(item, cat) {
   const campiHtml = inboxCampiHtml(item, cat);
@@ -1332,6 +1387,7 @@ function inbox_cardHtml(item, cat) {
       ${editBtn}
     </div>
     ${campiHtml}
+    ${htmlPerQualeLavoro(item, cat)}
     <div class="inbox-card-azioni">
       <button class="inbox-btn-ok" onclick="confermaCarta(this.closest('.inbox-card'),${ic},'${cat}')">${etichettaOk}</button>
       <button class="inbox-btn-no" onclick="scartaCarta(this.closest('.inbox-card'),${ic},'${cat}')">Scarta</button>
@@ -1725,17 +1781,22 @@ function confermaCarta(card, item, cat) {
       return;
     }
     if (!nome && item.stato === 'da_verificare') { avvisa('Scrivi il nome del cliente'); return; }
-    if (nome && importo <= 0) importo = conto(nome).dovuto; // usa il dovuto reale se non specificato
+    // (4/12) Per quale lavoro: scelto nella carta. Un acconto senza lavoro scelto non si registra (finirebbe sui debiti vecchi)
+    const sceltoLav = lavoroSceltoInCarta(card);
+    if (sceltoLav === undefined) { card.querySelector('.per-lavoro')?.classList.add('manca'); avvisa('Scegli per quale lavoro è il pagamento'); return; }
+    const lavPag = sceltoLav ? lavoroDaId(sceltoLav) : null;
+    if (nome && importo <= 0) importo = lavPag ? (lavPag.fatto ? (conto(nome).daPagare.find(l => l.id === lavPag.id)?.resta || lavPag.prezzo) : 0) : conto(nome).dovuto; // usa il dovuto reale se non specificato
     // (4/12) Cifra molto più alta di quello che deve (es. "1.500" detto invece di "150"): prima di registrarla lo chiedo una volta
-    const dov = nome ? conto(nome).dovuto : 0;
+    const dov = lavPag ? (lavPag.fatto ? (conto(nome).daPagare.find(l => l.id === lavPag.id)?.resta || 0) : (lavPag.prezzo || importo)) : (nome ? conto(nome).dovuto : 0);
     if (nome && importo > 0 && importo > Math.max(dov * 1.5, dov + 50) && card.dataset.troppoOk !== '1') {
       card.dataset.troppoOk = '1';
       avvisa(dov > 0 ? `${nome} ti deve ${euro(dov)}, non ${euro(importo)}: se è giusto premi di nuovo Ricevuto` : `${nome} non ti deve niente: se ti ha dato ${euro(importo)} davvero, premi di nuovo Ricevuto`);
       return;
     }
     if (nome && importo > 0) {
-      registraPagamento(nome, importo, null, getCampo('Dettagli'));
-      avvisa(`${nome}: ${euro(importo)} pagati`);
+      registraPagamento(nome, importo, lavPag ? lavPag.id : null, getCampo('Dettagli'));
+      avvisa(lavPag && !lavPag.fatto ? `${nome}: acconto di ${euro(importo)} per ${(lavPag.cosa || 'il lavoro').toLowerCase()} (${dataBreve(lavPag.data)})`
+        : lavPag ? `${nome}: ${euro(importo)} per ${(lavPag.cosa || 'il lavoro').toLowerCase()}` : `${nome}: ${euro(importo)} pagati`);
       tutto();
     }
     rimuoviVoceInbox(cat, item, 'ok');
@@ -1752,8 +1813,10 @@ function confermaCarta(card, item, cat) {
     // Di chi è la spesa: dal pannello se è stato aperto, altrimenti da quello che è stato detto
     const perCliente = panel && !panel.hidden ? !!panel.querySelector('.inbox-tipo-btn.attivo[data-cliente]') : !!getCampo('Cliente');
     const cliente = perCliente ? ((panel && !panel.hidden && panel.querySelector('.costo-cliente')?.value.trim()) || getCampo('Cliente')).trim() : '';
-    // Spesa di un cliente → va nei costi di un suo lavoro (prezzo, costi e utile si aggiornano)
-    const lavoroCliente = cliente ? lavoroPerCosto(trovaCliente(cliente)?.nome || cliente) : null;
+    // Spesa di un cliente → va nei costi del lavoro scelto nella carta (4/12: lo sceglie lui, o quello che ha detto)
+    const sceltoCosto = lavoroSceltoInCarta(card);
+    if (cliente && sceltoCosto === undefined) { card.querySelector('.per-lavoro')?.classList.add('manca'); avvisa('Scegli per quale lavoro è la spesa'); return; }
+    const lavoroCliente = cliente ? (sceltoCosto ? lavoroDaId(sceltoCosto) : lavoroPerCosto(trovaCliente(cliente)?.nome || cliente)) : null;
     // (4/12) Senza cifra non si registra niente: lo dico e apro la casella per scriverla (prima la carta spariva in silenzio)
     if (!(importo > 0)) {
       if (panel && panel.hidden) { panel.hidden = false; montaRotelle(panel); }

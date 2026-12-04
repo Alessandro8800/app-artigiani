@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Promemoria</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --giallo: #f5b83d; --giallo-chiaro: rgba(245,184,61,.14); --verde: #4ade80;
+  --raggio: 10px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 20px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); font-size: 12px; }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.consiglio { font-size: 13px; font-weight: 800; color: var(--arancio); }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; } .op-idea b { color: var(--testo); }
+.caso { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 14px 2px 6px; }
+.pro-contro { font-size: 13.5px; color: var(--testo-2); margin: 12px 2px 0; padding-left: 18px; } .pro-contro li { margin: 4px 0; }
+.pro-contro .si::marker { content: "+  "; color: var(--verde); font-weight: 800; } .pro-contro .no::marker { content: "−  "; color: #f08a7e; font-weight: 800; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+/* il giorno sotto il calendario */
+.pan { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); padding: 12px; }
+.pan-titolo { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 0 2px 10px; }
+.lav { background: var(--carta-2); border: 1px solid var(--linea); border-radius: var(--r-box); padding: 12px 14px; }
+.lav + .lav, .memo + .lav, .lav + .memo, .memo + .memo { margin-top: 8px; }
+.lav-riga { display: flex; justify-content: space-between; font-weight: 800; }
+.lav small { display: block; color: var(--testo-2); font-weight: 600; font-size: 13px; margin-top: 2px; }
+.lav-tasti { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+.lav-tasti span { height: 40px; border-radius: var(--raggio); background: var(--carta); border: 1px solid var(--linea); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--testo-2); }
+.lav-tasti span:last-child { color: var(--arancio); }
+/* A: carta-nota */
+.memo-a { display: flex; gap: 12px; align-items: flex-start; background: var(--giallo-chiaro); border: 1px solid rgba(245,184,61,.35); border-radius: var(--r-box); padding: 12px 14px; }
+.memo-a .ic { width: 32px; height: 32px; border-radius: var(--raggio); background: rgba(245,184,61,.2); color: var(--giallo); display: grid; place-items: center; flex: none; }
+.memo-a .tx { flex: 1; min-width: 0; }
+.memo-a b { display: block; font-size: 15px; }
+.memo-a small { display: block; color: var(--testo-2); font-size: 13px; font-weight: 600; margin-top: 2px; }
+.memo-a .ok { width: 40px; height: 40px; border-radius: 99px; border: 2px solid var(--giallo); flex: none; align-self: center; }
+/* B: righe in cima */
+.memo-b { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px dashed var(--linea); font-size: 15px; font-weight: 700; }
+.memo-b:last-of-type { margin-bottom: 10px; }
+.memo-b .q { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--giallo); flex: none; }
+.memo-b small { color: var(--testo-2); font-weight: 600; font-size: 13px; }
+/* C: post-it */
+.memo-c { position: relative; background: #2a2410; border-radius: 4px 16px 16px 16px; padding: 12px 14px 12px 18px; border-left: 4px solid var(--giallo); }
+.memo-c .et { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--giallo); }
+.memo-c b { display: block; font-size: 16px; margin-top: 2px; }
+.memo-c small { display: block; color: var(--testo-2); font-size: 13px; font-weight: 600; margin-top: 2px; }
+.memo-c .fatto { margin-top: 10px; height: 40px; border-radius: var(--raggio); background: rgba(245,184,61,.15); color: var(--giallo); display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+/* foglio del giorno */
+.foglio { background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; }
+.foglio h3 { font-family: var(--font-titoli); font-size: 20px; margin: 0 0 10px; }
+.brutto { display: flex; align-items: center; gap: 8px; background: var(--carta-2); border: 1px solid var(--linea); border-radius: var(--r-box); padding: 14px; }
+.pillola { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; background: #333; color: var(--testo-2); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">Promemoria nel calendario</h1>
+  <p class="intro">Oggi i promemoria <b>non compaiono</b> sotto il calendario. Toccando un giorno si vede solo una pillola "Promemoria". Tre modi di mostrarli, nello stesso giorno con un lavoro: <b>"Chiamare il Belvedere per il bilancio"</b>.</p>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera ora">Oggi</span><span class="op-nome">Com'è adesso</span></div>
+    <p class="op-idea">Sotto il calendario solo il lavoro. Nel foglio del giorno, il promemoria della demo è solo una pillola.</p>
+    <div class="foglio"><h3>Venerdì 11 dicembre</h3><div class="brutto"><span class="pillola">Promemoria</span></div></div>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Carta-nota gialla</span><span class="consiglio">Consigliata</span></div>
+    <p class="op-idea">Una carta come quella dei lavori, ma <b>gialla</b> e senza prezzo, Vai e cronometro: icona della nota, <b>titolo</b>, <b>testo</b> sotto, e a destra un cerchio da toccare quando l'hai fatto. Prima i promemoria, poi i lavori.</p>
+    <div class="caso">Sotto il calendario</div>
+    <div class="pan">
+      <div class="pan-titolo"><span>Venerdì 11 dicembre</span><span>1 lavoro · 1 promemoria</span></div>
+      <div class="memo-a"><span class="ic"><svg viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z"/><path d="M16 3v5h5M7 13h10M7 17h6"/></svg></span><span class="tx"><b>Chiamare il Belvedere per il bilancio</b><small>Condominio Belvedere</small></span><span class="ok"></span></div>
+      <div class="lav"><div class="lav-riga"><span>Villa Verdi</span><span>120 €</span></div><small>Potatura siepe</small><div class="lav-tasti"><span>Vai</span><span>Inizia</span><span>Fatto</span></div></div>
+    </div>
+    <div class="caso">Toccando il giorno</div>
+    <div class="foglio"><h3>Venerdì 11 dicembre</h3>
+      <div class="memo-a"><span class="ic"><svg viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z"/><path d="M16 3v5h5M7 13h10M7 17h6"/></svg></span><span class="tx"><b>Chiamare il Belvedere per il bilancio</b><small>Condominio Belvedere</small></span><span class="ok"></span></div>
+    </div>
+    <ul class="pro-contro"><li class="si">Si vede subito che non è un lavoro (colore e niente prezzo), ma ha lo stesso posto.</li><li class="si">Un tocco sul cerchio = fatto, come i lavori.</li><li class="no">Occupa un po' di spazio se in un giorno ce ne sono tanti.</li></ul>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Lista da spuntare in cima</span></div>
+    <p class="op-idea">In cima al giorno, prima dei lavori, <b>righe semplici</b> con un quadratino da spuntare, come una lista della spesa.</p>
+    <div class="pan">
+      <div class="pan-titolo"><span>Venerdì 11 dicembre</span><span>1 lavoro</span></div>
+      <div class="memo-b"><span class="q"></span><span>Chiamare il Belvedere per il bilancio <small>· Belvedere</small></span></div>
+      <div class="memo-b"><span class="q"></span><span>Comprare guanti taglia L</span></div>
+      <div class="lav"><div class="lav-riga"><span>Villa Verdi</span><span>120 €</span></div><small>Potatura siepe</small><div class="lav-tasti"><span>Vai</span><span>Inizia</span><span>Fatto</span></div></div>
+    </div>
+    <ul class="pro-contro"><li class="si">Compatta: anche 5 promemoria occupano poco.</li><li class="no">Il testo lungo va a capo e si legge peggio; meno "importante" a colpo d'occhio.</li></ul>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Post-it</span></div>
+    <p class="op-idea">Un foglietto giallo scuro con la scritta <b>PROMEMORIA</b>, titolo grande, testo e un tasto largo <b>"Fatto"</b>.</p>
+    <div class="pan">
+      <div class="pan-titolo"><span>Venerdì 11 dicembre</span><span>1 lavoro · 1 promemoria</span></div>
+      <div class="memo-c"><span class="et">Promemoria</span><b>Chiamare il Belvedere per il bilancio</b><small>Condominio Belvedere</small><div class="fatto">Fatto</div></div>
+      <div class="lav"><div class="lav-riga"><span>Villa Verdi</span><span>120 €</span></div><small>Potatura siepe</small><div class="lav-tasti"><span>Vai</span><span>Inizia</span><span>Fatto</span></div></div>
+    </div>
+    <ul class="pro-contro"><li class="si">Si nota moltissimo: non lo dimentichi.</li><li class="no">Il più grande dei tre; con tasto largo coi guanti comodo, ma ruba spazio ai lavori.</li></ul>
+  </div>
+
+  <p class="intro" style="margin-top:20px">In tutti e tre: toccando il promemoria si apre <b>un foglio piccolo</b> con titolo, testo, giorno, "Sposta" e "Elimina" (non il foglio del lavoro con prezzo e orari). E i promemoria della demo salvati nel formato vecchio si leggono giusti.</p>
+</div>
+</body>
+</html>

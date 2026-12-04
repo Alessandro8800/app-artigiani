@@ -30,27 +30,43 @@ function conto(nome) {
   // 1. Un pagamento "per un lavoro preciso" copre prima quel lavoro (quello che avanza vale per gli altri).
   // 2. Gli altri pagamenti, in ordine di data, coprono i lavori dal più vecchio.
   // Per ogni lavoro pagato si ricorda il giorno del pagamento che l'ha finito di coprire.
-  const manca = {}, pagatoIl = {};
+  // 0. (4/12) Un ACCONTO per un lavoro non ancora fatto resta messo da parte per quel lavoro: non copre debiti vecchi.
+  //    Quando il lavoro è fatto, vale come un pagamento per quel lavoro (punto 1).
+  // Per ogni pagamento si ricorda cosa ha coperto (coperture), per mostrarlo nella scheda del cliente.
+  const manca = {}, pagatoIl = {}, acconti = {}, coperture = new Map();
   fatti.forEach(l => { manca[l.id] = l.prezzo; });
+  const perId = id => lavori.find(l => String(l.id) === String(id));
+  const copri = (p, l, preso) => { if (!coperture.has(p)) coperture.set(p, []); coperture.get(p).push({ id: l.id, cosa: l.cosa || 'Lavoro', data: l.data, preso, intero: preso >= l.prezzo }); };
   const liberi = [];
   for (const p of ricevuti) {
     let resto = p.importo;
+    const suo = p.lavoro != null ? perId(p.lavoro) : null;
+    if (suo && !suo.fatto && suo.nome === nome) {
+      acconti[suo.id] = arrotonda((acconti[suo.id] || 0) + resto);
+      if (!coperture.has(p)) coperture.set(p, []);
+      coperture.get(p).push({ id: suo.id, cosa: suo.cosa || 'Lavoro', data: suo.data, preso: resto, acconto: true });
+      continue;
+    }
     if (p.lavoro != null && manca[p.lavoro] > 0) {
       const preso = Math.min(resto, manca[p.lavoro]);
       manca[p.lavoro] = arrotonda(manca[p.lavoro] - preso); resto = arrotonda(resto - preso);
       if (manca[p.lavoro] <= 0) pagatoIl[p.lavoro] = p.data;
+      copri(p, perId(p.lavoro), preso);
     }
-    if (resto > 0) liberi.push({ data: p.data, importo: resto });
+    if (resto > 0) liberi.push({ p, data: p.data, importo: resto });
   }
-  for (const p of liberi) {
-    let resto = p.importo;
+  let inPiu = 0;
+  for (const x of liberi) {
+    let resto = x.importo;
     for (const l of fatti) {
       if (resto <= 0) break;
       if (manca[l.id] <= 0) continue;
       const preso = Math.min(resto, manca[l.id]);
       manca[l.id] = arrotonda(manca[l.id] - preso); resto = arrotonda(resto - preso);
-      if (manca[l.id] <= 0) pagatoIl[l.id] = p.data;
+      if (manca[l.id] <= 0) pagatoIl[l.id] = x.data;
+      copri(x.p, l, preso);
     }
+    if (resto > 0) { inPiu = arrotonda(inPiu + resto); if (!coperture.has(x.p)) coperture.set(x.p, []); coperture.get(x.p).push({ inPiu: resto }); }
   }
   const daPagare = [], saldati = [];
   for (const l of fatti) {
@@ -71,7 +87,7 @@ function conto(nome) {
     scadenza = new Date(annoScad, prossimoMese, 0); // ultimo giorno del mese (es. 30 giugno, 31 dicembre)
     giorni = Math.max(0, Math.round((OGGI - scadenza) / 86400000));
   }
-  return { fatti, ricevuti, daPagare, saldati, dovuto, giorni, scadenza };
+  return { fatti, ricevuti, daPagare, saldati, dovuto, giorni, scadenza, acconti, coperture, inPiu };
 }
 
 // Giorno in cui ogni lavoro fatto è stato pagato tutto (id → data)

@@ -201,6 +201,14 @@ Il giro 6 è il primo senza errori gravi. Correzioni principali (test in `tests/
   costo di un cliente sul lavoro di oggi, poi l'ultimo fatto (`lavoroPerCosto`), voci visibili sotto "Costi";
   pagamenti con nota (`p.nota`) ed elenco "Pagamenti" nella scheda cliente, "ha dato X € in più"; "Scarica PDF" del
   preventivo con html2pdf 0.10.1 caricato da cdnjs solo quando serve (senza rete: stampa), icona stampa.
+- **Promemoria (4/12, versione A di `prove/promemoria.html`, senza sfondo giallo):** carta-nota con cornice gialla
+  (`cartaMemo`) prima dei lavori, sotto il calendario e nel foglio del giorno; cerchio = fatto (con Annulla); toccandola
+  il foglio piccolo `apriMemo` (cosa, dettagli, giorno, Fatto, Elimina tieni premuto). I promemoria del formato vecchio
+  (`memo` = testo, nome vuoto, come nella demo) si convertono in `normalizzaPromemoria()`. **Trappola:** nella demo i
+  lavori normali hanno `memo: ""` (stringa vuota): restano lavori, va solo tolto il campo (c'è un test).
+- **Pagamenti e costi legati a un lavoro (4/12):** nelle Conferme "Per quale lavoro?" (`opzioniLavoro`, `htmlPerQualeLavoro`,
+  già scelto se detto a voce: `lavoroDetto`); un acconto per un lavoro da fare resta messo da parte (`conto().acconti`) e
+  vale quando il lavoro è fatto; `conto().coperture` dice cosa ha pagato ogni pagamento (scheda: "→ …", Mostra meno).
 
 ## Da fare
 

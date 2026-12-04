@@ -231,3 +231,56 @@ describe('prova sul telefono (4/12)', () => {
     expect(run(`pagamenti[0].nota`)).toBe('acconto');
   });
 });
+
+describe('promemoria (4/12)', () => {
+  it('quelli vecchi (testo in "memo", nome vuoto) diventano come i nuovi', () => {
+    run(`lavori.splice(0, Infinity, { id: 263, nome: '', data: tra(8), cosa: '', fatto: false, prezzo: 0, memo: 'Sistemare sito internet — foto lavori da aggiornare' })`);
+    run(`normalizzaPromemoria()`);
+    expect(run(`lavori[0].memo`)).toBe(true);
+    expect(run(`lavori[0].nome`)).toBe('Sistemare sito internet');
+    expect(run(`lavori[0].cosa`)).toBe('foto lavori da aggiornare');
+  });
+  it('la carta-nota mostra titolo e dettagli, senza prezzo', () => {
+    const h = run(`cartaMemo({ id: 5, nome: 'Chiamare il Belvedere', cosa: 'per il bilancio', memo: true })`);
+    expect(h).toContain('Chiamare il Belvedere');
+    expect(h).toContain('per il bilancio');
+    expect(h).not.toContain('€');
+  });
+});
+
+describe('promemoria vecchi: i lavori normali restano lavori (4/12)', () => {
+  it('memo vuoto = lavoro normale, non promemoria', () => {
+    run(`lavori.splice(0, Infinity, { id: 1, nome: 'Rossi Marco', data: tra(3), cosa: 'Taglio prato', fatto: false, prezzo: 100, memo: '' }, { id: 2, nome: '', data: tra(4), cosa: '', fatto: false, prezzo: 0, memo: 'Comprare guanti' })`);
+    run(`normalizzaPromemoria()`);
+    expect(run(`!!lavori[0].memo`)).toBe(false);
+    expect(run(`lavori[0].nome`)).toBe('Rossi Marco');
+    expect(run(`lavori[1].memo`)).toBe(true);
+    expect(run(`lavori[1].nome`)).toBe('Comprare guanti');
+  });
+});
+
+describe('pagamenti legati ai lavori (4/12)', () => {
+  const base = `lavori.splice(0, Infinity,
+    { id: 1, nome: 'Fabbri P', data: tra(-60), fatto: true, prezzo: 200, cosa: 'Taglio prato' },
+    { id: 2, nome: 'Fabbri P', data: tra(10), fatto: false, prezzo: 300, cosa: 'Impianto irrigazione' }); pagamenti.splice(0, Infinity)`;
+  it('un acconto per un lavoro da fare resta messo da parte, non copre il debito vecchio', () => {
+    run(base); run(`registraPagamento('Fabbri P', 100, 2, 'acconto')`);
+    const k = run(`(() => { const k = conto('Fabbri P'); return { dovuto: k.dovuto, acconto: k.acconti[2] }; })()`);
+    expect(k).toEqual({ dovuto: 200, acconto: 100 });
+  });
+  it('quando il lavoro è fatto restano da pagare solo il resto', () => {
+    run(base); run(`registraPagamento('Fabbri P', 100, 2, 'acconto'); lavori[1].fatto = true`);
+    const k = run(`(() => { const k = conto('Fabbri P'); return { dovuto: k.dovuto, resta: k.daPagare.find(l => l.id === 2).resta }; })()`);
+    expect(k).toEqual({ dovuto: 400, resta: 200 });
+  });
+  it('ogni pagamento sa cosa ha coperto', () => {
+    run(base); run(`registraPagamento('Fabbri P', 250)`);
+    const c = run(`(() => { const k = conto('Fabbri P'); return k.coperture.get(pagamenti[0]); })()`);
+    expect(c[0]).toMatchObject({ id: 1, preso: 200, intero: true });
+    expect(c[1]).toMatchObject({ inPiu: 50 });
+  });
+  it('il lavoro detto a voce viene scelto tra quelli possibili', () => {
+    const o = run(`lavoroDetto([{ id: '1', l: { cosa: 'Taglio prato' } }, { id: '2', l: { cosa: 'Impianto irrigazione' } }], "impianto di irrigazione")`);
+    expect(o.id).toBe('2');
+  });
+});
