@@ -2652,3 +2652,40 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .pag-foglio .campo .secondario { justify-content: flex-start; gap: 8px; }
 .pag-foglio .pag-elimina { margin-top: 24px; }
 .pag-foglio .pag-elimina small { font-size: var(--t-s); font-weight: 600; opacity: .8; margin-left: 4px; }
+
+/* ===== Notifiche (4/12, scelta A: tre momenti + al momento giusto) ===== */
+.nt-stato { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--linea); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; color: var(--ambra); }
+.nt-stato span { display: flex; flex-direction: column; gap: 2px; color: var(--testo); }
+.nt-stato b { font-size: var(--t-m); }
+.nt-stato small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
+.nt-stato .ic-linea { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+.nt-stato.bene { color: var(--verde); border-color: color-mix(in srgb, var(--verde) 40%, transparent); }
+.nt-stato.male { color: var(--rosso); border-color: color-mix(in srgb, var(--rosso) 40%, transparent); }
+.nt-mom { border: 1px solid var(--linea); border-radius: 16px; padding: 12px; background: var(--carta); }
+.nt-mom + .nt-mom { margin-top: 8px; }
+.nt-mom.spento .nt-ic, .nt-mom.spento .nt-nome { opacity: .55; }
+.nt-testa { display: flex; align-items: flex-start; gap: 12px; }
+.nt-ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--foglia-chiara); color: var(--foglia); flex: none; }
+.nt-ic svg, .nt-ora svg, .nt-prova svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nt-nome { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.nt-nome b { font-size: var(--t-l); }
+.nt-nome small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
+.nt-ora { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; min-height: 36px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--foglia); background: var(--carta); font-weight: 800; font-size: var(--t-m); }
+.nt-ora svg { width: 15px; height: 15px; color: var(--foglia); }
+.nt-testa .interruttore { margin-top: 2px; }
+.nt-dentro { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.nt-dentro button { min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--testo-2); font-weight: 700; font-size: var(--t-s); }
+.nt-dentro button.si { border-color: var(--foglia); color: var(--testo); }
+.nt-dentro button.si::before { content: '✓ '; color: var(--foglia); font-weight: 800; }
+.nt-prova { margin-top: 14px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.nt-ore-grandi { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 8px 0 14px; }
+.nt-ore-grandi b { font-family: var(--font-titoli); font-size: 44px; font-weight: 700; min-width: 130px; text-align: center; font-variant-numeric: tabular-nums; }
+.nt-ore-grandi button { width: 52px; height: 52px; border-radius: 99px; border: 1.5px solid var(--linea); background: var(--carta); font-size: 26px; font-weight: 800; display: grid; place-items: center; }
+.nt-ore-veloci, .nt-giorni { display: flex; gap: 6px; }
+.nt-ore-veloci button, .nt-giorni button { flex: 1; min-width: 0; height: 44px; border-radius: 10px; border: 1.5px solid var(--linea); background: var(--carta); font-weight: 800; font-size: var(--t-m); color: var(--testo-2); }
+.nt-ore-veloci button.si { border-color: var(--foglia); color: var(--testo); }
+.nt-giorni button.si { background: var(--foglia-chiara); border-color: transparent; color: var(--foglia); }
+.nt-giorni-tit { font-size: var(--t-s); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 18px 2px 8px; }
+.nt-foglio .salva { margin-top: 20px; width: 100%; }
+#nt-pop { z-index: 45; }   /* sopra Impostazioni e Profilo (pagine a schermo intero) */
+.nt-foglio { height: auto; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }

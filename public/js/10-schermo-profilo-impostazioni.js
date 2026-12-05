@@ -519,18 +519,8 @@ const GRUPPI_IMP = [
           <button type="button" class="interruttore${vibrazioneAttiva ? ' acceso' : ''}" id="vib-toggle" role="switch" aria-checked="${vibrazioneAttiva}"><i></i></button></div></div>`;
       el.querySelector('#vib-toggle').onclick = () => { vibrazioneAttiva = !vibrazioneAttiva; ricordaAspetto(); if (vibrazioneAttiva) vibra(); disegnaImpostazioni(); };
     } },
-    { id: 'notifiche', nome: 'Notifiche', valore: () => `${NOTIFICHE.filter(n => n.attiva).length} scelte su ${NOTIFICHE.length} · presto disponibili`, corpo: el => {
-      el.innerHTML = `<span class="imp-in-arrivo">Le notifiche arriveranno con un prossimo aggiornamento. Intanto puoi scegliere quali vuoi.</span>
-        ${NOTIFICHE.map((n, i) => `<div class="notifica">
-          <div class="notifica-testa"><span><strong>${n.nome}</strong><small>${n.spiega}</small></span>
-            <button type="button" class="interruttore${n.attiva ? ' acceso' : ''}" data-i="${i}" role="switch" aria-checked="${n.attiva}" aria-label="${n.nome}"><i></i></button></div>
-          ${n.ora != null && n.attiva ? contatore('ora-' + i, 'Alle', `${String(n.ora).padStart(2, '0')}:00`) : ''}
-        </div>`).join('')}`;
-      el.querySelectorAll('.interruttore').forEach(b => { b.onclick = () => { const n = NOTIFICHE[+b.dataset.i]; n.attiva = !n.attiva; disegnaImpostazioni(); }; });
-      el.querySelectorAll('.contatore button').forEach(b => {
-        b.onclick = () => { const n = NOTIFICHE[+b.dataset.k.slice(4)]; n.ora = (n.ora + +b.dataset.d + 24) % 24; disegnaImpostazioni(); };
-      });
-    } },
+    // (4/12) Rifatta da zero: quattro momenti (13-notifiche.js)
+    { id: 'notifiche', nome: 'Notifiche', valore: () => riassuntoNotifiche(), corpo: el => disegnaNotificheImp(el) },
   ]],
   ['I tuoi dati', [
     { id: 'chiave-ai', nome: 'Chiave dell\'assistente vocale', valore: () => ANTHROPIC_KEY ? `Salvata · …${ANTHROPIC_KEY.slice(-4)}` : 'Nessuna chiave', done: () => !!ANTHROPIC_KEY, corpo: el => {

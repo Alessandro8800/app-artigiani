@@ -568,14 +568,15 @@ let tornaAnno = false;   // true quando il mese è stato aperto dal calendario A
 let vibrazioneAttiva = true;
 const TEMPLATE_CAL = { mensile: 'Mensile', 'per-settimane': 'Per settimane', rotella: 'Rotella', agenda: 'Agenda', anno: 'Anno · Report' };
 let rigaAperta = null;
-// Notifiche: quali vuole e a che ora (nella prova si scelgono soltanto, non arrivano ancora)
-const NOTIFICHE = [
-  { id: 'domani', nome: 'Lavori di domani', spiega: 'La sera prima: chi, dove e cosa.', attiva: true, ora: 20 },
-  { id: 'oggi', nome: 'Lavori di oggi', spiega: 'Al mattino, prima di partire.', attiva: false, ora: 7 },
-  { id: 'nonfatti', nome: 'Lavori non segnati', spiega: 'A fine giornata, se restano lavori di oggi non segnati come fatti.', attiva: true, ora: 19 },
-  { id: 'ritardi', nome: 'Pagamenti in ritardo', spiega: 'Quando un cliente diventa arancione (messaggio) o rosso (telefonata).', attiva: true },
-  { id: 'copia', nome: 'Copia dei dati', spiega: 'Una volta a settimana, se non hai salvato una copia.', attiva: true },
-];
+// Notifiche (4/12): quattro momenti, scelta A di Ale. Testi e invio in 13-notifiche.js.
+// giorni: null = i tuoi giorni di lavoro. inviate: chiave della notifica → giorno in cui è partita (niente doppioni)
+const NOTIFICHE = {
+  mattina: { attiva: true, ora: '07:00', giorni: null, dentro: { lavori: true, promemoria: true, pioggia: true, costi: true } },
+  sera: { attiva: true, ora: '19:00', giorni: null, dentro: { nonfatti: true, conferme: true, tempo: true, domani: true, pioggiaDomani: false } },
+  mese: { attiva: true, ora: '08:00', dentro: { guadagno: true, confronto: true, debiti: true, preventivi: true, copia: true } },
+  momento: { attiva: true, dentro: { promemoria: true, tempo: true } },
+  inviate: {},
+};
 const TEMI = { auto: 'Automatico', light: 'Chiaro', dark: 'Scuro' };
 const TESTI = { piccolo: ['Piccolo', 0.9], normale: ['Normale', 1], grande: ['Grande', 1.12] };
 // Colore dell'app: la tinta (0-360) e quanto è viva

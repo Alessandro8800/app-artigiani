@@ -576,7 +576,7 @@ function salvaPrevESaltiAPDF() {
 // Stampa (icona piccola): anche questo vuol dire che il preventivo esce dal telefono
 function stampaPrev(id) {
   const p = preventivi.find(x => x.id === id);
-  if (p && p.stato !== 'inviato') { p.stato = 'inviato'; dbSalva(); }
+  if (p && p.stato !== 'inviato') { p.stato = 'inviato'; p.inviatoIl = tra(0); dbSalva(); }
   window.print();
 }
 // (4/12) Il PDF vero, scaricato nel telefono (Download). Il pezzo che crea il PDF (html2pdf) si carica solo la prima
@@ -649,7 +649,7 @@ function condividiPrevWhatsApp(id) {
   const tel = numeroWhatsApp(extra[p.clienteNome]?.tel);   // (4/12) prima senza 39: WhatsApp lo leggeva come numero estero
   const testo = encodeURIComponent(righe.join('\n'));
   window.open(tel ? `https://wa.me/${tel}?text=${testo}` : `https://wa.me/?text=${testo}`);
-  if (p.stato !== 'inviato') { p.stato = 'inviato'; dbSalva(); disegnaPreventivi(); }   // (4/12) "Mandato" solo quando parte davvero
+  if (p.stato !== 'inviato') { p.stato = 'inviato'; p.inviatoIl = tra(0); dbSalva(); disegnaPreventivi(); }   // (4/12) "Mandato" solo quando parte davvero
 }
 
 function cercaClientePrev(input) {

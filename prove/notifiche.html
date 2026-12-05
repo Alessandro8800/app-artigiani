@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notifiche</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --giallo: #f5b83d; --verde: #4ade80; --rosso: #f08a7e; --azzurro: #7cc4f5;
+  --raggio: 10px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+h2.sez { font-family: var(--font-titoli); font-size: 21px; margin: 36px 0 6px; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 20px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); font-size: 12px; }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.consiglio { font-size: 13px; font-weight: 800; color: var(--arancio); }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; } .op-idea b { color: var(--testo); }
+.caso { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 16px 2px 6px; }
+.pro-contro { font-size: 13.5px; color: var(--testo-2); margin: 12px 2px 0; padding-left: 18px; } .pro-contro li { margin: 4px 0; }
+.pro-contro .si::marker { content: "+  "; color: var(--verde); font-weight: 800; } .pro-contro .no::marker { content: "−  "; color: var(--rosso); font-weight: 800; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ===== Schermata di blocco del telefono ===== */
+.blocco { border-radius: 28px; padding: 18px 12px 14px; background: linear-gradient(160deg, #1d2a33, #2b1d16 70%); border: 1px solid var(--linea); }
+.blocco .orologio { text-align: center; font-family: var(--font-titoli); font-size: 44px; font-weight: 600; line-height: 1; }
+.blocco .data { text-align: center; font-size: 13px; color: #d6d6d6; margin: 4px 0 14px; }
+.notif { background: rgba(38,38,38,.92); border-radius: 18px; padding: 10px 12px 12px; }
+.notif + .notif { margin-top: 8px; }
+.n-testa { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #c9c9c9; }
+.n-icona { width: 18px; height: 18px; border-radius: 5px; background: var(--arancio); color: var(--sul-arancio); display: grid; place-items: center; font-size: 10px; font-weight: 800; }
+.n-testa .quando { margin-left: auto; }
+.notif b { display: block; font-size: 15px; margin-top: 6px; }
+.notif p { margin: 2px 0 0; font-size: 14px; color: #dedede; }
+.n-tasti { display: flex; gap: 18px; margin-top: 10px; font-size: 13px; font-weight: 800; color: var(--arancio); }
+.dove { font-size: 12.5px; color: var(--testo-2); margin: 8px 4px 0; display: flex; gap: 6px; align-items: flex-start; }
+.dove svg { width: 15px; height: 15px; margin-top: 2px; color: var(--arancio); }
+.niente { border: 1px dashed var(--linea); border-radius: var(--r-box); padding: 12px 14px; color: var(--testo-2); font-size: 14px; }
+.niente b { color: var(--testo); }
+
+/* ===== Impostazioni ===== */
+.imp { background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; }
+.imp-titolo { font-family: var(--font-titoli); font-size: 20px; margin: 0 0 4px; }
+.imp-sotto { color: var(--testo-2); font-size: 13.5px; margin: 0 0 12px; }
+.interruttore { flex: none; width: 52px; height: 32px; border-radius: 99px; background: var(--linea); padding: 4px; display: flex; }
+.interruttore i { width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+.interruttore.acceso { background: var(--arancio); } .interruttore.acceso i { transform: translateX(20px); }
+.stato { display: flex; gap: 10px; align-items: center; background: rgba(74,222,128,.08); border: 1px solid rgba(74,222,128,.3); border-radius: var(--r-box); padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+.stato svg { color: var(--verde); }
+.stato.male { background: rgba(240,138,126,.08); border-color: rgba(240,138,126,.35); } .stato.male svg { color: var(--rosso); }
+.stato small { display: block; color: var(--testo-2); font-size: 12.5px; }
+.tasto { height: 44px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta-2); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 14px; color: var(--testo); margin-top: 12px; }
+.tasto.pieno { background: var(--arancio); color: var(--sul-arancio); border: 0; }
+
+/* A: tre momenti */
+.mom { background: var(--carta-2); border: 1px solid var(--linea); border-radius: var(--r-box); padding: 12px; }
+.mom + .mom { margin-top: 8px; }
+.mom.spento { opacity: .6; }
+.mom-testa { display: flex; align-items: center; gap: 10px; }
+.mom-ic { width: 36px; height: 36px; border-radius: var(--raggio); display: grid; place-items: center; background: var(--carta); color: var(--arancio); flex: none; }
+.mom-nome { flex: 1; min-width: 0; } .mom-nome b { display: block; font-size: 15px; } .mom-nome small { color: var(--testo-2); font-size: 13px; font-weight: 600; }
+.mom-nome small { display: block; }
+.ora-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: 800; font-size: 14px; color: var(--testo); background: var(--carta); border: 1px solid var(--arancio); border-radius: 8px; padding: 3px 10px; }
+.ora-chip::after { content: "✎"; color: var(--arancio); font-size: 13px; }
+.sheet { background: var(--carta); border: 1px solid var(--linea); border-radius: 24px 24px 12px 12px; padding: 10px 14px 14px; }
+.sheet-maniglia { width: 40px; height: 5px; border-radius: 3px; background: var(--linea); margin: 0 auto 10px; }
+.sheet-titolo { font-family: var(--font-titoli); font-size: 18px; font-weight: 700; text-align: center; }
+.ore-grandi { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 12px; }
+.ore-grandi b { font-family: var(--font-titoli); font-size: 44px; font-weight: 700; min-width: 120px; text-align: center; }
+.ore-grandi span { width: 52px; height: 52px; border-radius: 99px; background: var(--carta-2); border: 1px solid var(--linea); display: grid; place-items: center; font-size: 24px; font-weight: 800; }
+.ore-veloci { display: flex; gap: 6px; margin-top: 12px; }
+.ore-veloci span { flex: 1; height: 36px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--carta-2); border: 1px solid var(--linea); color: var(--testo-2); }
+.ore-veloci span.si { border-color: var(--arancio); color: var(--testo); }
+.dentro { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.dentro span { font-size: 12.5px; font-weight: 700; border-radius: 99px; padding: 5px 10px; border: 1px solid var(--linea); color: var(--testo-2); }
+.dentro span.si { border-color: var(--arancio); color: var(--testo); }
+.dentro span.si::before { content: "✓ "; color: var(--arancio); }
+.giorni { display: flex; gap: 4px; margin-top: 10px; }
+.giorni span { flex: 1; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); }
+.giorni span.si { background: rgba(255,140,80,.15); color: var(--arancio); border-color: transparent; }
+.piccolo { font-size: 12.5px; color: var(--testo-2); margin: 8px 2px 0; }
+
+/* B: la giornata */
+.linea-g { position: relative; padding-left: 28px; }
+.linea-g::before { content: ''; position: absolute; left: 10px; top: 6px; bottom: 6px; width: 2px; background: var(--linea); }
+.punto-g { position: relative; padding: 4px 0 14px; }
+.punto-g::before { content: ''; position: absolute; left: -24px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--arancio); box-shadow: 0 0 0 4px var(--carta); }
+.punto-g.spento::before { background: var(--linea); }
+.punto-g .ora { font-family: var(--font-titoli); font-weight: 700; font-size: 18px; }
+.punto-g .ora small { font-family: var(--font-testo); font-size: 12.5px; color: var(--testo-2); font-weight: 700; margin-left: 6px; }
+.punto-g p { margin: 2px 0 0; font-size: 14px; color: var(--testo-2); }
+.punto-g .cambia { font-size: 13px; font-weight: 800; color: var(--arancio); margin-top: 4px; display: inline-block; }
+
+/* C: lista semplice */
+.riga-c { display: flex; align-items: center; gap: 10px; padding: 12px 2px; border-bottom: 1px solid var(--linea); }
+.riga-c:last-of-type { border-bottom: 0; }
+.riga-c .tx { flex: 1; min-width: 0; } .riga-c b { display: block; font-size: 15px; } .riga-c small { color: var(--testo-2); font-size: 13px; font-weight: 600; }
+
+.decidi { background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 6px 14px; margin-top: 12px; }
+.decidi li { margin: 10px 0; font-size: 14.5px; } .decidi li span { color: var(--testo-2); font-size: 13.5px; display: block; }
+.nota-tec { background: rgba(124,196,245,.07); border: 1px solid rgba(124,196,245,.3); border-radius: var(--r-box); padding: 12px 14px; font-size: 14px; color: var(--testo-2); margin-top: 12px; }
+.nota-tec b { color: var(--testo); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">Notifiche</h1>
+  <p class="intro">Oggi in Impostazioni ci sono 5 interruttori, ma <b>nessuna notifica arriva</b> e le scelte non si salvano. Qui la proposta nuova: <b>pochi momenti al giorno</b>, ognuno con tutto quello che serve in quel momento. Prima come arrivano sul telefono, poi tre modi di fare la pagina delle Impostazioni.</p>
+
+  <!-- ================= PARTE 1 ================= -->
+  <h2 class="sez">1 · Come arrivano sul telefono</h2>
+  <p class="intro">Esempi con i dati demo, giovedì 10 dicembre. Toccando la notifica si apre <b>il posto giusto</b> dell'app.</p>
+
+  <div class="caso">Mattina · La tua giornata</div>
+  <div class="blocco">
+    <div class="orologio">7:00</div><div class="data">giovedì 10 dicembre</div>
+    <div class="notif">
+      <div class="n-testa"><span class="n-icona">A</span>Lavori e Pagamenti<span class="quando">ora</span></div>
+      <b>Oggi 3 lavori · primo alle 8:00</b>
+      <p>Rossi Mario, Via Roma 12 — taglio erba. Poi Villa Verdi e Condominio Belvedere.</p>
+      <p>Ricorda: chiamare il Belvedere per il bilancio. Pioggia dalle 15.</p>
+      <div class="n-tasti"><span>Apri il giorno</span><span>Portami da Rossi</span></div>
+    </div>
+  </div>
+  <p class="dove"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Si apre il calendario su oggi. "Portami da Rossi" apre la mappa sul primo indirizzo.</p>
+
+  <div class="caso">Sera · Chiudi la giornata</div>
+  <div class="blocco">
+    <div class="orologio">19:00</div><div class="data">giovedì 10 dicembre</div>
+    <div class="notif">
+      <div class="n-testa"><span class="n-icona">A</span>Lavori e Pagamenti<span class="quando">ora</span></div>
+      <b>2 cose da chiudere</b>
+      <p>Villa Verdi e Belvedere non sono segnati fatti · 1 voce da confermare.</p>
+      <p>Domani: 2 lavori, primo alle 8:30 da Ferrari.</p>
+      <div class="n-tasti"><span>Sistema ora</span><span>Tutto fatto</span></div>
+    </div>
+  </div>
+  <p class="dove"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>"Sistema ora" apre una pagina sola con le cose da chiudere. "Tutto fatto" segna fatti i lavori di oggi senza aprire l'app (con Annulla nell'app).</p>
+
+  <div class="caso">Il 1° del mese · Report del mese</div>
+  <div class="blocco">
+    <div class="orologio">8:00</div><div class="data">martedì 1 dicembre</div>
+    <div class="notif">
+      <div class="n-testa"><span class="n-icona">A</span>Lavori e Pagamenti<span class="quando">ora</span></div>
+      <b>Novembre: hai guadagnato 3.612 €</b>
+      <p>20 lavori per 3.952 €, spese 340 €. 8% in più di ottobre.</p>
+      <p>Ti devono ancora 1.070 € (2 clienti da sollecitare) · 1 preventivo senza risposta.</p>
+      <div class="n-tasti"><span>Vedi il mese</span></div>
+    </div>
+  </div>
+  <p class="dove"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Si apre Conti su novembre. Una volta al mese, a mese chiuso. Se è da più di un mese che non salvi una copia dei dati, lo aggiunge in fondo.</p>
+
+  <div class="caso">Al momento giusto · senza ora da scegliere</div>
+  <div class="blocco">
+    <div class="orologio">15:00</div><div class="data">giovedì 10 dicembre</div>
+    <div class="notif">
+      <div class="n-testa"><span class="n-icona">A</span>Lavori e Pagamenti<span class="quando">ora</span></div>
+      <b>Promemoria: chiamare Mancini</b>
+      <p>Per il preventivo della siepe.</p>
+      <div class="n-tasti"><span>Chiama</span><span>Fatto</span><span>Tra 1 ora</span></div>
+    </div>
+    <div class="notif">
+      <div class="n-testa"><span class="n-icona">A</span>Lavori e Pagamenti<span class="quando">18:40</span></div>
+      <b>Il tempo da Villa Verdi corre ancora</b>
+      <p>Acceso da 9 ore e 10 minuti. Hai finito?</p>
+      <div class="n-tasti"><span>Ferma alle 17:00</span><span>Ferma ora</span><span>Continua</span></div>
+    </div>
+  </div>
+  <p class="dove"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Il promemoria arriva solo se gli hai dato un'ora ("alle 15 chiama Mancini"). Il cronometro avvisa una volta sola, dopo 9 ore.</p>
+
+  <div class="caso">Quando non c'è niente da dire</div>
+  <div class="niente">Domenica, o un giorno senza lavori e senza promemoria: <b>nessuna notifica</b>. La sera, se hai segnato tutto: <b>nessuna notifica</b>. Massimo 2 notifiche fisse al giorno (3 il primo del mese).</div>
+
+  <!-- ================= PARTE 2 ================= -->
+  <h2 class="sez">2 · La pagina in Impostazioni</h2>
+  <p class="intro">Tre forme diverse per scegliere le stesse cose. In tutte: stato del telefono in cima, <b>"Mandami una prova"</b> in fondo.</p>
+
+  <!-- A -->
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Tre momenti</span><span class="consiglio">Consigliata</span></div>
+    <p class="op-idea">Una carta per momento: <b>interruttore</b>, <b>ora</b>, e sotto le <b>cose che ci metto dentro</b> da accendere o spegnere con un tocco. I giorni li prende dai tuoi giorni di lavoro, ma si possono cambiare.</p>
+    <div class="imp">
+      <div class="imp-titolo">Notifiche</div>
+      <div class="stato"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span>Notifiche attive su questo telefono<small>Arrivano anche con l'app chiusa</small></span></div>
+
+      <div class="mom">
+        <div class="mom-testa"><span class="mom-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+          <span class="mom-nome"><b>La tua giornata</b><small>La mattina, prima di partire</small><span class="ora-chip">7:00</span></span><span class="interruttore acceso"><i></i></span></div>
+        <div class="dentro"><span class="si">Lavori di oggi</span><span class="si">Promemoria</span><span class="si">Pioggia</span><span class="si">Costi fissi in scadenza</span></div>
+      </div>
+
+      <div class="mom">
+        <div class="mom-testa"><span class="mom-ic"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></span>
+          <span class="mom-nome"><b>Chiudi la giornata</b><small>La sera, se resta qualcosa</small><span class="ora-chip">19:00</span></span><span class="interruttore acceso"><i></i></span></div>
+        <div class="dentro"><span class="si">Lavori non segnati</span><span class="si">Da confermare</span><span class="si">Tempo acceso</span><span class="si">Domani</span><span>Pioggia domani</span></div>
+      </div>
+
+      <div class="mom">
+        <div class="mom-testa"><span class="mom-ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <span class="mom-nome"><b>Report del mese</b><small>Il 1° del mese, sul mese finito</small><span class="ora-chip">8:00</span></span><span class="interruttore acceso"><i></i></span></div>
+        <div class="dentro"><span class="si">Guadagno</span><span class="si">Confronto col mese prima</span><span class="si">Chi ti deve</span><span class="si">Preventivi senza risposta</span><span class="si">Copia dei dati</span></div>
+      </div>
+
+      <div class="mom">
+        <div class="mom-testa"><span class="mom-ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg></span>
+          <span class="mom-nome"><b>Al momento giusto</b><small>Senza ora da scegliere</small></span><span class="interruttore acceso"><i></i></span></div>
+        <div class="dentro"><span class="si">Promemoria con l'ora</span><span class="si">Tempo dimenticato acceso</span></div>
+      </div>
+
+      <div class="tasto pieno"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/></svg>Mandami una prova</div>
+      <p class="piccolo">Toccando una cosa "dentro" si accende o si spegne. Toccando l'ora si apre il foglio qui sotto.</p>
+    </div>
+    <div class="caso" id="foglio-ora">Toccando l'ora</div>
+    <div class="sheet">
+      <div class="sheet-maniglia"></div>
+      <div class="sheet-titolo">A che ora "La tua giornata"?</div>
+      <div class="ore-grandi"><span>−</span><b>6:30</b><span>+</span></div>
+      <p class="piccolo" style="text-align:center;margin-top:4px">I tasti − e + spostano di un quarto d'ora</p>
+      <div class="ore-veloci"><span>6:00</span><span class="si">6:30</span><span>7:00</span><span>7:30</span><span>8:00</span></div>
+      <div class="caso">Solo in questi giorni</div>
+      <div class="giorni"><span class="si">L</span><span class="si">M</span><span class="si">M</span><span class="si">G</span><span class="si">V</span><span class="si">S</span><span>D</span></div>
+      <div class="tasto pieno">Salva</div>
+    </div>
+    <ul class="pro-contro"><li class="si">Si capisce subito "quando" e "cosa" arriva.</li><li class="si">Puoi togliere una sola cosa (es. il meteo) senza spegnere tutto il momento.</li><li class="no">È la più lunga da scorrere.</li></ul>
+  </div>
+
+  <!-- B -->
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">La tua giornata su una linea</span></div>
+    <p class="op-idea">Una <b>linea del tempo</b> dalla mattina alla sera, con un punto per ogni notifica. Tocchi un punto per cambiare ora o cosa contiene (si apre un foglio).</p>
+    <div class="imp">
+      <div class="imp-titolo">Notifiche</div>
+      <div class="stato"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span>Notifiche attive su questo telefono</span></div>
+      <div class="linea-g">
+        <div class="punto-g"><div class="ora">7:00<small>Lun–Sab</small></div><p>La tua giornata: lavori, promemoria, pioggia</p><span class="cambia">Cambia</span></div>
+        <div class="punto-g"><div class="ora">8:00<small>Il 1° del mese</small></div><p>Report del mese: guadagno, chi ti deve</p><span class="cambia">Cambia</span></div>
+        <div class="punto-g"><div class="ora">Durante il giorno</div><p>Promemoria con l'ora · tempo dimenticato acceso</p><span class="cambia">Cambia</span></div>
+        <div class="punto-g"><div class="ora">19:00<small>Lun–Sab</small></div><p>Chiudi la giornata: non segnati, da confermare, domani</p><span class="cambia">Cambia</span></div>
+        <div class="punto-g spento"><div class="ora">21:00<small>Spenta</small></div><p>Niente dopo quest'ora, mai</p><span class="cambia">Cambia</span></div>
+      </div>
+      <div class="tasto pieno">Mandami una prova</div>
+    </div>
+    <ul class="pro-contro"><li class="si">Si vede tutta la giornata a colpo d'occhio, corta.</li><li class="si">Ha anche l'"ora del silenzio".</li><li class="no">Per cambiare cosa c'è dentro serve un tocco in più.</li></ul>
+  </div>
+
+  <!-- C -->
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Lista semplice</span></div>
+    <p class="op-idea">Come oggi, ma con le notifiche nuove: <b>una riga per momento</b>, interruttore e ora. Niente da scegliere dentro: ogni momento contiene sempre tutto.</p>
+    <div class="imp">
+      <div class="imp-titolo">Notifiche</div>
+      <div class="stato male"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span>Il telefono blocca le notifiche<small>Impostazioni del telefono → App → Lavori e Pagamenti → Notifiche → Consenti</small></span></div>
+      <div class="riga-c"><span class="tx"><b>La tua giornata</b><small>Ogni mattina alle 7:00</small></span><span class="interruttore acceso"><i></i></span></div>
+      <div class="riga-c"><span class="tx"><b>Chiudi la giornata</b><small>Ogni sera alle 19:00</small></span><span class="interruttore acceso"><i></i></span></div>
+      <div class="riga-c"><span class="tx"><b>Report del mese</b><small>Il 1° del mese alle 8:00</small></span><span class="interruttore"><i></i></span></div>
+      <div class="riga-c"><span class="tx"><b>Promemoria con l'ora</b><small>All'ora che hai detto</small></span><span class="interruttore acceso"><i></i></span></div>
+      <div class="riga-c"><span class="tx"><b>Tempo dimenticato acceso</b><small>Dopo 9 ore</small></span><span class="interruttore acceso"><i></i></span></div>
+      <div class="tasto">Mandami una prova</div>
+    </div>
+    <p class="piccolo">(Qui si vede anche come appare la pagina quando il telefono blocca le notifiche: vale per tutte e tre.)</p>
+    <ul class="pro-contro"><li class="si">La più corta e la più semplice.</li><li class="no">Non puoi togliere solo il meteo o solo i costi fissi.</li></ul>
+  </div>
+
+  <!-- ================= PARTE 3 ================= -->
+  <h2 class="sez">3 · Scelte di Ale</h2>
+  <ol class="decidi">
+    <li><b>Forma della pagina: A</b> (tre momenti).</li>
+    <li><b>Momenti:</b> mattina, sera, al momento giusto, e <b>report del mese</b> al posto dei soldi della settimana.<span>I costi fissi in scadenza vanno nella mattina del giorno giusto; chi ti deve e i preventivi senza risposta nel report.</span></li>
+    <li><b>Ore modificabili:</b> si tocca l'ora e si cambia, a quarti d'ora, con i giorni della settimana.<span>Partenza: 7:00, 19:00, report l'1 alle 8:00.</span></li>
+    <li><b>Tasti veloci nelle notifiche:</b> restano così per ora.</li>
+    <li><b>Tempo dimenticato:</b> dopo 9 ore.</li>
+  </ol>
+  <div class="nota-tec"><b>Da sapere:</b> la pagina e il tasto "Mandami una prova" si possono fare subito. Le notifiche all'ora giusta con l'app chiusa arrivano quando facciamo il piccolo server (lo stesso della chiave AI). Il server manda solo "sono le 19": la notifica la scrive il telefono, i nomi dei clienti non escono mai. Su iPhone serve l'app aggiunta alla schermata Home.</div>
+</div>
+</body>
+</html>

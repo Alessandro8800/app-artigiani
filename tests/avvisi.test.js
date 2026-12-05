@@ -10,7 +10,7 @@ function imposta(lavori = [], pagamenti = []) {
   run(`lavori.length = 0; lavori.push(...${JSON.stringify(lavori)}); pagamenti.length = 0; pagamenti.push(...${JSON.stringify(pagamenti)}); spese.length = 0; speseRicorrenti.length = 0;`);
 }
 beforeEach(() => {
-  run(`for (const k of Object.keys(extra)) delete extra[k]; NOTIFICHE.forEach(n => { n.attiva = n.id !== 'oggi'; });`);
+  run(`for (const k of Object.keys(extra)) delete extra[k];`);
   imposta();
 });
 
@@ -119,10 +119,9 @@ describe('avvisi: clienti che non pagano', () => {
     expect(run(`giornoRossoDi('Rossi')`)).toBe(run(`(() => { const d = daIso(${JSON.stringify(fa(30))}); d.setDate(d.getDate() + soglie.rosso + 1); return iso(d); })()`));
   });
 
-  it('con la notifica dei ritardi spenta, nessun avviso di pagamento', () => {
-    run(`NOTIFICHE.find(n => n.id === 'ritardi').attiva = false`);
+  it('(4/12) i ritardi si vedono sempre nell app: l interruttore non c è più', () => {
     imposta([lav({ prezzo: 100, data: fa(30) })]);
-    expect(gruppo('Non ti hanno pagato')).toEqual([]);
+    expect(gruppo('Non ti hanno pagato').length).toBe(1);
   });
 });
 

@@ -16,7 +16,7 @@ function calcolaAvvisi() {
   for (const l of lavori.filter(x => x.fatto && !x.memo && !(x.prezzo > 0)))
     avvisi.push({ gruppo: 'Senza prezzo', titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · fatto ma senza prezzo`, azione: 'Metti prezzo', fai: () => { chiudiAvvisi(); apriLavoro(l.id); } });
   // 4. Chi non ti paga: soglie arancione (messaggio) e rosso (telefonata) delle Impostazioni
-  const ritardiAttivi = NOTIFICHE.find(n => n.id === 'ritardi')?.attiva !== false;   // si spegne da Impostazioni → Notifiche
+  const ritardiAttivi = true;   // (4/12) l'interruttore "Pagamenti in ritardo" non c'è più: i ritardi si vedono sempre nell'app
   if (ritardiAttivi) {
     for (const c of clientiConosciuti()) {
       const k = conto(c.nome);
@@ -193,7 +193,6 @@ function giornoRossoDi(nome) {
 // Giorno in cui un cliente diventa "rosso" (stessa regola dell'avviso): mappa giorno → nomi clienti
 function pagamentiRossiPerGiorno() {
   const m = {};
-  if (NOTIFICHE.find(n => n.id === 'ritardi')?.attiva === false) return m;
   for (const c of clientiConosciuti()) {
     const k = conto(c.nome);
     if (!(k.dovuto > 0) || !k.daPagare.length) continue;

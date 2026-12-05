@@ -17,7 +17,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // Queste pagine non devono essere sostituite dalla principale quando si aprono dal link
-      workbox: { navigateFallbackDenylist: [/\/prove\//, /\/prima-versione\//, /\.json$/] },
+      // (4/12) sw-notifiche.js: cosa succede toccando una notifica (e, col server, le notifiche ad app chiusa)
+      workbox: { navigateFallbackDenylist: [/\/prove\//, /\/prima-versione\//, /\.json$/], importScripts: ['sw-notifiche.js'] },
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg'],
       manifest: {
         name: 'Lavori e Pagamenti',
