@@ -3149,6 +3149,8 @@ body.rp-aperto { overflow: hidden; }
 .durata-picker .durata-suggeriti:has(> :nth-child(6)) { grid-template-columns: repeat(9, 1fr); }
 .durata-picker .durata-suggeriti .chip { min-width: 0; padding-left: 0; padding-right: 0; text-align: center; justify-content: center; }
 /* Matita accanto a "Colore del cliente" */
-.sum-con-tasto { display: inline-flex; align-items: center; gap: 10px; }
-.sum-con-tasto .et-mod-btn { background: none; border: 2px solid var(--linea); color: var(--testo-2); border-radius: 50%; width: 36px; height: 36px; padding: 0; display: inline-grid; place-items: center; }
-.sum-con-tasto .et-mod-btn.attivo { border-color: var(--foglia); color: var(--foglia); }
+.sum-con-tasto { display: inline-flex; align-items: center; gap: 2px; }
+/* solo l'icona piccola, senza cornice (vince sulla regola dei tasti icona grazie a "summary") */
+summary .sum-con-tasto .et-mod-btn { width: 32px; height: 32px; min-width: 32px; min-height: 32px; border: 0 !important; background: none; color: var(--testo-2); padding: 0; display: inline-grid; place-items: center; }
+summary .sum-con-tasto .et-mod-btn svg { width: 18px; height: 18px; }
+summary .sum-con-tasto .et-mod-btn.attivo { color: var(--foglia); }
