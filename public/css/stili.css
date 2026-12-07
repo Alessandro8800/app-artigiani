@@ -3140,3 +3140,15 @@ body.rp-aperto { overflow: hidden; }
 /* ===== COLORE "ALTRO" (07/12): il sesto cerchio è l'anellino di barre delle etichette dei clienti ===== */
 .accenti .accento-mio i.giro-colori { background: none; color: var(--testo); }
 .accenti .accento-mio i.giro-colori svg { width: 40px; height: 40px; }
+
+/* ===== DURATA E MATITA DEI COLORI (07/12) ===== */
+/* I numeri della durata stanno su una riga larga quanto la casella (non vanno sotto il tasto "ore") */
+.durata-picker { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; row-gap: 8px; }
+.durata-picker .durata-riga-top { display: contents; }
+.durata-picker .durata-suggeriti { grid-column: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.durata-picker .durata-suggeriti:has(> :nth-child(6)) { grid-template-columns: repeat(9, 1fr); }
+.durata-picker .durata-suggeriti .chip { min-width: 0; padding-left: 0; padding-right: 0; text-align: center; justify-content: center; }
+/* Matita accanto a "Colore del cliente" */
+.sum-con-tasto { display: inline-flex; align-items: center; gap: 10px; }
+.sum-con-tasto .et-mod-btn { background: none; border: 2px solid var(--linea); color: var(--testo-2); border-radius: 50%; width: 36px; height: 36px; padding: 0; display: inline-grid; place-items: center; }
+.sum-con-tasto .et-mod-btn.attivo { border-color: var(--foglia); color: var(--foglia); }

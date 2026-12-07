@@ -108,8 +108,10 @@ function disegnaColori() {
     return `<button type="button" class="${c ? '' : 'nessuno'}${c === colore ? ' attivo' : ''}" style="--c:${c || 'var(--carta)'}" data-c="${c}" role="radio" aria-checked="${c === colore}" aria-label="${n}">${c ? (c === colore ? iconaLinea('ok') : '') : 'No'}</button>`;
   }).join('');
   $('f-colore').innerHTML = bottoni
-    + `<button type="button" class="piu" id="f-colore-piu" aria-label="Un altro colore">${minianello}</button>`
-    + `<button type="button" class="et-mod-btn${_etMod ? ' attivo' : ''}" id="f-et-mod" aria-label="${_etMod ? 'Fine modifica' : 'Modifica preferiti'}">${_etMod ? doneSvg : matitaSvg}</button>`;
+    + `<button type="button" class="piu" id="f-colore-piu" aria-label="Un altro colore">${minianello}</button>`;
+  // (7/12) La matita sta accanto al titolo "Colore del cliente" (prima era un quadrato sotto i colori)
+  const mod = $('f-et-mod');
+  if (mod) { mod.classList.toggle('attivo', _etMod); mod.setAttribute('aria-label', _etMod ? 'Fine modifica' : 'Modifica i colori'); mod.innerHTML = _etMod ? doneSvg : matitaSvg; }
   $('f-colore').querySelectorAll('button[data-c]').forEach(b => {
     b.onclick = () => {
       if (_etMod) {
@@ -125,7 +127,8 @@ function disegnaColori() {
     if (COLORI.length - 1 + coloriMiei.length >= 7) { avvisa('Massimo 7 colori: togli un colore prima di aggiungerne uno'); return; }
     apriTavolozza(c => { if (!coloriMiei.includes(c)) coloriMiei.push(c); if (!_etMod) colore = c; disegnaColori(); });
   };
-  $('f-et-mod').onclick = () => { _etMod = !_etMod; disegnaColori(); };
+  // dentro il titolo: il tocco non deve aprire/chiudere la tendina, ma se è chiusa la apre
+  if (mod) mod.onclick = e => { e.preventDefault(); e.stopPropagation(); const d = mod.closest('details'); if (d && !d.open) { d.open = true; _etMod = true; } else _etMod = !_etMod; disegnaColori(); };
 }
 
 // Tavolozza: tante barre in cerchio, una per ogni tinta e sfumatura (dal centro: più scura → più chiara)
@@ -572,7 +575,8 @@ const rotellaLavoro = { get r() { return creaRotella($('rot-lavoro')); }, reset(
 function disegnaPrezzoDrum() { rotellaLavoro.r.disegna(); }
 function scorriPrezzoDrum() { rotellaLavoro.r.scorri(); }
 // Picker durata: casella + pill unità (cicla ore→giorni→mesi→ore) + numeri suggeriti
-const DURATA_OPZ_SUGGERITI = [1, 2, 4, 6, 8];
+// (7/12) In ore anche 10, 12, 16, 24 (tutti su una riga, larga quanto la casella); per giorni e mesi bastano i primi 5
+const DURATA_OPZ_SUGGERITI = [1, 2, 4, 6, 8, 10, 12, 16, 24];
 const UNITA_CICLO = ['ore', 'giorni', 'mesi'];
 const ORE_MESE = () => oreGiornata * giorniMese();
 const durataAOre = (n, u) => u === 'ore' ? n : u === 'giorni' ? n * oreGiornata : n * ORE_MESE();
@@ -600,7 +604,7 @@ function montaDurataPicker(prefix, onChange) {
   if (!input || !pill || !suggeriti) return;
   let unita = pill.textContent.trim() || 'ore';
   const ridisegnaSuggeriti = () => {
-    suggeriti.innerHTML = DURATA_OPZ_SUGGERITI
+    suggeriti.innerHTML = (unita === 'ore' ? DURATA_OPZ_SUGGERITI : DURATA_OPZ_SUGGERITI.slice(0, 5))
       .map(v => `<button type="button" class="chip" data-v="${v}">${v}</button>`)
       .join('');
     suggeriti.querySelectorAll('.chip').forEach(b => {
