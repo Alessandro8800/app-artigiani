@@ -49,7 +49,8 @@ Poi:
   (`oraVera`); a voce "giovedì pomeriggio" non dà più un'ora (`oraLavoro` in `06`), "alle 3" sì.
 
 **Da provare sul telefono vero** (sul computer non si è potuto): il tocco sulle barre della tavolozza "Altro"; i 9 tastini
-della durata (27 px di larghezza su un telefono di 375); la finestra "Di quale lavoro?"; l'orologio di "Alle…".
+della durata (27 px di larghezza su un telefono di 375); la finestra "Di quale lavoro?"; le rotelle dell'ora (`chiediOra` in `10`:
+ogni `input type=time` apre quelle, minuti a passi di 5, anche l'ora di fine del cronometro).
 **Da fare**: colore del cliente detto a voce ("metti Rossi blu") — deciso sì il 7/12, da progettare insieme al discorso sull'assistente.
 
 ### Più avanti (da decidere dopo la prova)

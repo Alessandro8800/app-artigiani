@@ -770,6 +770,46 @@ function chiediSceltaTra({ titolo, testo, scelte, no = 'Annulla' }) {
     document.body.appendChild(pop);
   });
 }
+// (7/12) Scegli l'ora: due rotelle (ore e minuti a passi di 5) che scorrono su e giù, nello stile dell'app.
+// Prende il posto dell'orologio del telefono/computer, che era una lista brutta e diversa su ogni telefono.
+// Restituisce "HH:MM" o null (Annulla / tocco fuori).
+const ORA_RIGA = 52;   // altezza di una riga delle rotelle (uguale al CSS)
+function chiediOra(valore, { titolo = 'A che ora?' } = {}) {
+  return new Promise(risolvi => {
+    const [h0, m0] = /^\d{2}:\d{2}$/.test(valore || '') ? valore.split(':').map(Number) : [8, 0];
+    const ore = Array.from({ length: 24 }, (_, i) => i), minuti = Array.from({ length: 12 }, (_, i) => i * 5);
+    const colonna = (voci, cls) => `<div class="ora-ruota ${cls}"><div class="ora-ruota-voci">${voci.map((v, i) => `<div class="ora-ruota-voce" data-i="${i}">${String(v).padStart(2, '0')}</div>`).join('')}</div></div>`;
+    const pop = document.createElement('div');
+    pop.className = 'prev-info-pop';
+    pop.innerHTML = `<div class="prev-info-box ora-box"><h4>${sicuro(titolo)}</h4>
+      <div class="ora-ruote"><div class="ora-fascia"></div>${colonna(ore, 'ruota-ore')}<b class="ora-due-punti">:</b>${colonna(minuti, 'ruota-minuti')}</div>
+      <button type="button" class="salva" data-esito="si">Va bene</button><button type="button" class="secondario" data-esito="no">Annulla</button></div>`;
+    document.body.appendChild(pop);
+    const [rO, rM] = pop.querySelectorAll('.ora-ruota');
+    const indice = r => Math.max(0, Math.min(r.querySelectorAll('.ora-ruota-voce').length - 1, Math.round(r.scrollTop / ORA_RIGA)));
+    const evidenzia = r => { const i = indice(r); r.querySelectorAll('.ora-ruota-voce').forEach((v, j) => v.classList.toggle('scelta', j === i)); };
+    [rO, rM].forEach(r => {
+      r.addEventListener('scroll', () => evidenzia(r), { passive: true });
+      r.onclick = e => { const v = e.target.closest('.ora-ruota-voce'); if (v) r.scrollTo({ top: +v.dataset.i * ORA_RIGA, behavior: 'smooth' }); };
+    });
+    rO.scrollTop = h0 * ORA_RIGA;
+    rM.scrollTop = Math.min(11, Math.round(m0 / 5)) * ORA_RIGA;
+    evidenzia(rO); evidenzia(rM);
+    const chiudi = v => { pop.remove(); risolvi(v); };
+    pop.onclick = e => {
+      const b = e.target.closest('[data-esito]');
+      if (b) chiudi(b.dataset.esito === 'si' ? `${String(ore[indice(rO)]).padStart(2, '0')}:${String(minuti[indice(rM)]).padStart(2, '0')}` : null);
+      else if (e.target === pop) chiudi(null);
+    };
+  });
+}
+// Ogni <input type="time"> dell'app apre le rotelle: l'ora scelta va nel campo e parte "change" (come per le date)
+document.addEventListener('pointerdown', e => { if (e.target.closest('input[type=time]')) e.preventDefault(); }, true);
+document.addEventListener('click', e => {
+  const inp = e.target.closest('input[type=time]'); if (!inp) return;
+  e.preventDefault();
+  chiediOra(inp.value).then(v => { if (v) { inp.value = v; inp.dispatchEvent(new Event('change', { bubbles: true })); } });
+}, true);
 const contaCopia = d => {
   const nomi = new Set([...(d.lavori || []).filter(l => l && !l.memo), ...(d.pagamenti || [])].map(x => x && x.nome).filter(Boolean));   // contati allo stesso modo nella copia e sul telefono
   return `${nomi.size} clienti, ${(d.lavori || []).filter(l => l && !l.memo).length} lavori, ${(d.pagamenti || []).length} pagamenti`;

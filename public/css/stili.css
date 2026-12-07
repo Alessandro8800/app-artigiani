@@ -3157,3 +3157,14 @@ summary .sum-con-tasto .et-mod-btn.attivo { color: var(--foglia); }
 /* (7/12) "Alle…": l'orologio del telefono si apre toccando il tasto; la casella dell'ora resta invisibile sopra */
 label.chip { position: relative; }
 .chip input[type=time] { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+
+/* ===== SCEGLI L'ORA (07/12): due rotelle che scorrono su e giù ===== */
+.ora-ruote { position: relative; display: flex; justify-content: center; align-items: center; gap: 6px; height: 260px; margin: 4px 0 8px; }
+.ora-fascia { position: absolute; left: 0; right: 0; top: 50%; height: 52px; transform: translateY(-50%); border-radius: 14px; background: var(--foglia-chiara); border: 1.5px solid var(--foglia); pointer-events: none; }
+.ora-ruota { position: relative; width: 96px; height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+.ora-ruota::-webkit-scrollbar { display: none; }
+.ora-ruota-voci { padding: 104px 0; }
+.ora-ruota-voce { height: 52px; display: grid; place-items: center; scroll-snap-align: center; font-size: 1.75rem; font-weight: 700; color: var(--testo-2); font-variant-numeric: tabular-nums; cursor: pointer; user-select: none; }
+.ora-ruota-voce.scelta { color: var(--foglia); font-size: 2.25rem; font-weight: 800; }
+.ora-due-punti { position: relative; font-size: 2.25rem; font-weight: 800; color: var(--foglia); }
