@@ -894,18 +894,31 @@ function disegnaPreventivi() {
       <div class="prev-card${p.stato === 'bozza' ? ' prev-card--bozza' : ''}">
         <div class="prev-card-testa" role="button" tabindex="0" onclick="_prevCompletoId=${p.id};_prevVista='completo';disegnaPreventivi();window.scrollTo(0,0)" aria-label="Apri il preventivo">
           <div>
-            <div class="prev-card-num">N° ${sicuro(p.numero)} · ${dataBreve(p.data)}${p.stato === 'bozza' ? '<span class="prev-bozza-badge">Bozza</span>' : p.stato === 'inviato' ? '<span class="prev-bozza-badge prev-mandato">Mandato</span>' : ''}</div>
+            <div class="prev-card-num">N° ${sicuro(p.numero)} · ${dataBreve(p.data)}${p.stato === 'bozza' ? '<span class="prev-bozza-badge">Bozza</span>' : p.esito ? `<button type="button" class="prev-bozza-badge prev-esito-${p.esito}" onclick="event.stopPropagation();segnaEsitoPrev(${p.id}, null)" aria-label="Cambia la risposta">${p.esito === 'accettato' ? 'Accettato' : 'Rifiutato'}</button>` : p.stato === 'inviato' ? '<span class="prev-bozza-badge prev-mandato">Mandato</span>' : ''}</div>
             ${p.clienteNome ? `<div style="font-size:var(--t-m);font-weight:700;margin-top:2px">${sicuro(p.clienteNome)}</div>` : ''}
           </div>
           <div class="prev-card-tot">${euro(p.totale + ivaBreakdown(p.voci, p.iva).reduce((s, r) => s + r.iva, 0))}</div>
         </div>
         <div class="prev-card-voci">${p.voci.slice(0, 3).map(v => sicuro(maiuscola(v.descrizione))).join(' · ')}${p.voci.length > 3 ? ` · +${p.voci.length - 3}` : ''}</div>
+        ${p.stato === 'inviato' && !p.esito ? `<div class="prev-esito"><span>Il cliente ha risposto?</span><button type="button" class="prev-si" onclick="segnaEsitoPrev(${p.id}, 'accettato')">Accettato</button><button type="button" class="prev-no" onclick="segnaEsitoPrev(${p.id}, 'rifiutato')">Rifiutato</button></div>` : ''}
         <div class="prev-card-btn">
           <button class="prev-modifica" onclick="modificaPrev(${p.id})">Modifica</button>
           <button class="prev-wa-card" onclick="condividiPrevWhatsApp(${p.id})">WhatsApp</button>
           <button class="prev-elimina" onclick="eliminaPrev(${p.id})">Elimina</button>
         </div>
       </div>`).join('')}`;
+}
+
+// (6/12) Il cliente ha detto sì o no: serve al report avanzato. Toccando l'etichetta si toglie (con Annulla).
+function segnaEsitoPrev(id, esito) {
+  const p = preventivi.find(x => x.id === id); if (!p) return;
+  const prima = { esito: p.esito, esitoIl: p.esitoIl };
+  if (esito) { p.esito = esito; p.esitoIl = tra(0); p.stato = 'inviato'; } else { delete p.esito; delete p.esitoIl; }
+  dbSalva(); disegnaPreventivi();
+  avvisa(esito ? `Segnato: ${esito}` : 'Risposta tolta', { etichetta: 'Annulla', fai: () => {
+    if (prima.esito) Object.assign(p, prima); else { delete p.esito; delete p.esitoIl; }
+    dbSalva(); disegnaPreventivi();
+  } });
 }
 
 (async () => {

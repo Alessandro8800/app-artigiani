@@ -98,10 +98,14 @@ describe('giro 3 della simulazione (4/12)', () => {
 });
 
 describe('sollecito nella scheda cliente (4/12)', () => {
-  it('i tasti Messaggio e Chiama si disegnano con il numero giusto', () => {
-    const h = run(`tastiSollecito({ nome: 'Mario Rossi', tel: '+39 333 1234567' }, { giorni: 70, dovuto: 150, daPagare: [{ cosa: 'Taglio erba' }] })`);
-    expect(h).toContain('https://wa.me/393331234567?');
-    expect(h).toContain('href="tel:+393331234567"');
+  // (6/12) Un solo tasto: rosso → Chiama, arancione → Manda il sollecito (WhatsApp). Sempre con il numero giusto
+  it('il tasto del sollecito si disegna con il numero giusto', () => {
+    const rosso = run(`tastiSollecito({ nome: 'Mario Rossi', tel: '+39 333 1234567' }, { giorni: 70, dovuto: 150, daPagare: [{ cosa: 'Taglio erba' }] })`);
+    expect(rosso).toContain('href="tel:+393331234567"');
+    expect(rosso).not.toContain('wa.me');
+    const arancio = run(`tastiSollecito({ nome: 'Mario Rossi', tel: '+39 333 1234567' }, { giorni: 10, dovuto: 150, daPagare: [{ cosa: 'Taglio erba' }] })`);
+    expect(arancio).toContain('https://wa.me/393331234567?');
+    expect(arancio).toContain('Manda il sollecito');
   });
 });
 

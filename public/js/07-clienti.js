@@ -217,13 +217,17 @@ function testoSollecito(c, k) {
   const tpl = messaggi[messaggioAttivoIdx].testo;
   return tpl.replace('{nome}', c.nome).replace('{importo}', euro(k.dovuto)).replace('{lavoro}', lav).replace('{firma}', firma).trim();
 }
+// (6/12) Un solo tasto per sollecitare: quello che l'app consiglia (idea del titolare: due erano inutili).
+// Rosso con il numero → Chiama; altrimenti → "Manda il sollecito" (WhatsApp col messaggio già scritto).
+// Per fare l'altra cosa ci sono la cornetta e WhatsApp accanto al numero, nella scheda.
+function azioneSollecito(c, k) {
+  const cifre = cifreTel(c.tel);
+  if (k.giorni > soglie.rosso && cifre) return { etichetta: 'Chiama', link: 'tel:' + cifre, tipo: 'tel' };
+  return { etichetta: 'Manda il sollecito', link: `https://wa.me/${numeroWhatsApp(primoTel(c.tel))}?text=${encodeURIComponent(testoSollecito(c, k))}`, tipo: 'wa' };
+}
 function tastiSollecito(c, k) {
-  const cifre = String(c.tel || '').replace(/[^\d+]/g, '');   // per "Chiama": il numero così com'è (anche con +39)
-  const wa =`https://wa.me/${numeroWhatsApp(c.tel)}?text=${encodeURIComponent(testoSollecito(c, k))}`;   // (4/12) 39 una volta sola
-  // Icone a linea (vocabolario 02/12: bottoni secondari scuri con icona arancione)
-  const icMsg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg>';
-  const icTel = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
-  return `<a class="sol-msg" href="${wa}" target="_blank" rel="noopener">${icMsg}Messaggio</a>${cifre ? `<a class="sol-tel${k.giorni > soglie.rosso ? ' forte' : ''}" href="tel:${cifre}">${icTel}Chiama</a>` : ''}`;
+  const a = azioneSollecito(c, k);
+  return `<a class="sol-unico ${a.tipo}" href="${a.link}"${a.tipo === 'wa' ? ' target="_blank" rel="noopener"' : ''}>${a.tipo === 'tel' ? IC_CHIAMA : IC_WHATSAPP}${a.etichetta}</a>`;
 }
 
 // Registra un pagamento e restituisce la funzione per annullarlo. lavoro = id del lavoro pagato (facoltativo)
@@ -271,14 +275,13 @@ const TEL = '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 4h4l2 5
 
 // ======== SCHEDA CLIENTE ========
 function apriScheda(nome) {
-  schedaNome = nome; _schedaPagTutti = false;
+  schedaNome = nome;
   disegnaScheda();
   $('scheda').hidden = false; document.body.classList.add('bloccato');
   $('s-corpo').scrollTop = 0;
 }
 function chiudiScheda() { $('scheda').hidden = true; document.body.classList.remove('bloccato'); tutto(); }
 
-let _schedaPagTutti = false;
 // (4/12) Correggere o cancellare un pagamento (prima non si poteva: un "15.000" sbagliato restava per sempre).
 // Cifra, giorno, nota e per quale lavoro; si salva con "Salva". Elimina: tieni premuto, poi "Annulla".
 function apriPagamento(p) {
@@ -296,7 +299,11 @@ function apriPagamento(p) {
       <label class="campo"><span>Quanto</span><span class="con-euro"><input class="imp-input" id="pag-importo" inputmode="decimal" value="${String(p.importo).replace('.', ',')}"></span></label>
       <div class="campo"><span>Giorno</span><button type="button" class="secondario" id="pag-giorno">${iconaLinea('calendario')}${sicuro(nomeGiorno(p.data))}</button></div>
       <label class="campo"><span>Nota</span><input class="imp-input" id="pag-nota" value="${sicuro(p.nota || '')}" placeholder="Es. acconto, in contanti"></label>
-      <div class="campo"><span>Per quale lavoro</span><div class="per-lavoro-chips" id="pag-lavori"><button type="button" class="chip${lav === '' ? ' attivo' : ''}" data-lav="">Dal più vecchio</button>${suoi.map(chipLav).join('')}</div></div>
+      <div class="campo"><span>Per quale lavoro</span><div class="per-lavoro-chips" id="pag-lavori"><button type="button" class="chip${lav === '' ? ' attivo' : ''}" data-lav="">Dal più vecchio</button>${(() => {   // (6/12) 3 + "+N"; il lavoro già scelto si deve vedere
+        const chiave = 'pag-lav:' + pagamenti.indexOf(p);
+        if (lav !== '' && suoi.findIndex(l => String(l.id) === lav) >= ELENCO_VISIBILI) _elenchiAperti.add(chiave);
+        return elencoEspandibile(chiave, suoi.map(chipLav), { chip: true });
+      })()}</div></div>
       <button type="button" class="salva" id="pag-salva">Salva</button>
       <button type="button" class="pericolo pag-elimina" id="pag-elimina">${iconaLinea('cestino')}Elimina pagamento <small>· tieni premuto</small></button>
     </div></div>`;
@@ -356,7 +363,7 @@ function disegnaScheda() {
         <div class="s-acconto">${k.daPagare.length === 1 ? '1 lavoro da pagare' : `${k.daPagare.length} lavori da pagare`}${acconto ? ` · su questi ha già dato <b>${euro(acconto)}</b>` : ''}</div>
         ${classe ? `<div class="s-sollecito"><span>${k.giorni > soglie.rosso ? 'È ora di telefonare' : 'È ora di mandare un messaggio'}</span>${tastiSollecito(c, k)}</div>` : ''}
         <div class="s-parte" id="s-parte" hidden>
-          ${k.daPagare.length > 1 ? `<span>Per quale lavoro?</span><div class="chips piccoli" id="s-per"><button type="button" class="chip attivo" data-l="">Dal più vecchio</button>${k.daPagare.map(l => `<button type="button" class="chip" data-l="${l.id}">${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</button>`).join('')}</div>` : ''}
+          ${k.daPagare.length > 1 ? `<span>Per quale lavoro?</span><div class="chips piccoli" id="s-per"><button type="button" class="chip attivo" data-l="">Dal più vecchio</button>${elencoEspandibile('scheda-per:' + schedaNome, k.daPagare.map(l => `<button type="button" class="chip" data-l="${l.id}">${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</button>`), { chip: true })}</div>` : ''}
           ${htmlRotella({ idValore: 's-importo', etichetta: 'Quanto ti ha dato?', riempi: true, grande: true, sugg: 'scheda' })}
           <button class="salva" id="s-segna">Segna pagato</button>
           <p class="errore" id="s-errore" hidden></p>
@@ -366,8 +373,7 @@ function disegnaScheda() {
   // (4/12) I pagamenti, uno per uno: prima non si vedevano mai ("ha pagato 500 €" spariva dentro i lavori)
   const suoiPag = pagamenti.filter(p => p.nome === schedaNome).sort((a, b) => b.data.localeCompare(a.data));
   const pagHtml = suoiPag.length ? `<div class="s-pagamenti"><div class="s-pag-testa"><h3>Pagamenti</h3><span>${euro(totPagato)} in tutto</span></div>
-      ${suoiPag.slice(0, _schedaPagTutti ? 999 : 5).map(p => `<button type="button" class="s-pag" data-pag="${pagamenti.indexOf(p)}" aria-label="Correggi il pagamento del ${dataBreve(p.data)}"><span class="s-pag-sx"><span>${dataBreve(p.data)}${p.nota ? ` · ${sicuro(p.nota)}` : ''}</span>${copertoDa(k, p)}</span><b>${euro(p.importo)}</b></button>`).join('')}
-      ${suoiPag.length > 5 ? `<button type="button" class="mostra-altro" id="s-pag-tutti">${_schedaPagTutti ? 'Mostra meno' : `Mostra tutti (${suoiPag.length})`}</button>` : ''}</div>` : '';
+      ${elencoEspandibile('scheda-pag:' + schedaNome, suoiPag.map(p => `<button type="button" class="s-pag" data-pag="${pagamenti.indexOf(p)}" aria-label="Correggi il pagamento del ${dataBreve(p.data)}"><span class="s-pag-sx"><span>${dataBreve(p.data)}${p.nota ? ` · ${sicuro(p.nota)}` : ''}</span>${copertoDa(k, p)}</span><b>${euro(p.importo)}</b></button>`))}</div>` : '';   // (6/12) 3 righe + Mostra altri
 
   // Storico: tutti i lavori fatti, i più recenti in alto.
   // Per ognuno: data, lavoro, euro e dopo quanti giorni ha pagato (dal giorno del lavoro).
@@ -407,7 +413,7 @@ function disegnaScheda() {
     <div class="s-info">
       ${c.tipo !== TIPI[0] ? `<span class="etichetta">${c.tipo}</span>` : ''}
       ${c.dove ? `<span>${PIN}${sicuro(c.dove)}</span>` : ''}
-      ${c.tel ? `<span class="s-tel">${TEL}${sicuro(c.tel)}</span>` : ''}
+      ${telefoniDi(c.tel).map(t => `<span class="s-tel"><span class="s-tel-num">${sicuro(t)}</span><a class="s-tel-ic chiama" href="tel:${t.replace(/[^\d+]/g, '')}" aria-label="Chiama ${sicuro(t)}">${IC_CHIAMA}</a><a class="s-tel-ic wa" href="https://wa.me/${numeroWhatsApp(t)}" target="_blank" rel="noopener" aria-label="Scrivi su WhatsApp a ${sicuro(t)}">${IC_WHATSAPP}</a></span>`).join('')}
       ${c.ripeti && c.ripeti !== 'no' ? `<span>${iconaLinea('ripeti')}${c.ripeti.startsWith('custom:') ? 'Si ripete, personalizzato' : (RIPETI[c.ripeti]?.nome || c.ripeti)}</span>` : ''}
       ${c.note ? `<span class="s-note">${sicuro(c.note)}</span>` : ''}
     </div>
@@ -416,12 +422,11 @@ function disegnaScheda() {
     ${pagHtml}
     <div class="s-sezione"><h3>Lavori</h3><span>${(fatti.length + daFare.length) || ''}</span></div>
     ${resa}
-    <div class="s-righe">${tutteRighe.length ? tutteRighe.join('') : '<div class="s-vuoto">Ancora nessun lavoro</div>'}</div>`;
+    <div class="s-righe">${tutteRighe.length ? elencoEspandibile('scheda-lav:' + schedaNome, tutteRighe) : '<div class="s-vuoto">Ancora nessun lavoro</div>'}</div>`;
   if (bElimina) $('s-corpo').appendChild(bElimina);
   $('s-corpo').querySelectorAll('.s-riga[data-id]').forEach(b => { b.onclick = () => apriLavoro(+b.dataset.id, b.dataset.fatto ? 'report' : undefined); });
   contaNumero(document.querySelector('#scheda .s-dovuto strong'), 'scheda:' + schedaNome, k.dovuto);   // "Ti deve" scende contando
 
-  { const spt = $('s-pag-tutti'); if (spt) spt.onclick = () => { _schedaPagTutti = !_schedaPagTutti; disegnaScheda(); }; }   // Mostra tutti ↔ Mostra meno
   document.querySelectorAll('#scheda .s-pag[data-pag]').forEach(b => { b.onclick = () => apriPagamento(pagamenti[+b.dataset.pag]); });   // (4/12) un pagamento si corregge o si cancella
   if (!k.dovuto) return;
   $('s-tutto').onclick = () => pagaTutto($('s-tutto'));

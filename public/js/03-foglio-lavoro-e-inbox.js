@@ -924,6 +924,7 @@ function salva() {
   };
   if (n > 1) nuovo.date = dateOrdinate();
   lavoroAggiungi(nuovo);
+  forseChiediNotifiche(nuovo);   // (5/12) primo lavoro per domani: "Te lo ricordo domattina?"
   const e = prendiExtra(nome);
   if (!clienteScelto) {
     const telNuovi = leggiTelefoni();
@@ -1268,7 +1269,10 @@ function htmlPerQualeLavoro(item, cat) {
   if (cat !== 'paga' && cat !== 'costo') return '';
   const o = opzioniLavoro(item, cat); if (!o) return '';
   const chip = x => `<button type="button" class="chip${o.scelto === x.id ? ' attivo' : ''}" data-lav="${x.id}" onclick="sceltaLavoroCarta(this)">${sicuro(x.testo)}${x.sotto ? `<small>${sicuro(x.sotto)}</small>` : ''}</button>`;
-  return `<div class="per-lavoro"${o.scelto != null ? ` data-scelto="${o.scelto}"` : ''}><span>Per quale lavoro?</span><div class="per-lavoro-chips">${o.opz.map(chip).join('')}</div></div>`;
+  // (6/12) 3 bottoncini + "+N"; se quello già scelto sta tra i nascosti, l'elenco parte aperto (la scelta si deve vedere)
+  const chiave = 'conferme-lav:' + (item.id != null ? item.id : item.testo);
+  if (o.scelto != null && o.opz.findIndex(x => x.id === o.scelto) >= ELENCO_VISIBILI) _elenchiAperti.add(chiave);
+  return `<div class="per-lavoro"${o.scelto != null ? ` data-scelto="${o.scelto}"` : ''}><span>Per quale lavoro?</span><div class="per-lavoro-chips">${elencoEspandibile(chiave, o.opz.map(chip), { chip: true })}</div></div>`;
 }
 function sceltaLavoroCarta(b) {
   const r = b.closest('.per-lavoro'); r.dataset.scelto = b.dataset.lav;
@@ -1875,6 +1879,7 @@ function confermaCarta(card, item, cat) {
     const ore = parseFloat(String(getCampo('OreStimate')).replace(',', '.'));
     const nuovo = { id: nuovoIdLavoro(), nome, data, fatto: false, prezzo, dove, tipo: (cli && cli.tipo) || tipoDaNome(nome) || TIPI[0], durata: ore > 0 ? Math.round(ore * 2) / 2 : durataSolita, ora: oraLavoro(getCampo('Ora')), cosa };
     lavoroAggiungi(nuovo);
+    forseChiediNotifiche(nuovo);   // (5/12) primo lavoro per domani: "Te lo ricordo domattina?"
     // (4/12) "ogni due settimane" detto a voce: si mettono in calendario anche le volte dopo
     const rip = getCampo('Ripete'); let volte = 0;
     if (rip && RIPETI[rip] && rip !== 'no') { prendiExtra(nome).ripeti = rip; volte = generaSerie(nuovo, rip); }

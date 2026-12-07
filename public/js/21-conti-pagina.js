@@ -1,0 +1,443 @@
+// ======== CONTI PER TUTTI: la pagina (6/12, decisa con Ale: prove/conti.html) ========
+// In alto il numero grande ("Al 18 dicembre hai guadagnato"), con la barra verso il traguardo del mese.
+// Sotto: Da incassare e Spese, quanto mettere da parte per tasse e INPS, lavori/ore/euro all'ora,
+// il grafico mese per mese, le spese e i costi fissi. In fondo "Report avanzato ›" (apriReport).
+// I calcoli stanno in 20-conti-calcoli.js; qui solo il disegno.
+
+const MEDAGLIA_SVG = '<svg class="kc-medaglia" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 4h16l-4 12h-8z" fill="#c98b16"/><circle cx="24" cy="29" r="14" fill="#f5b83d"/><circle cx="24" cy="29" r="10" fill="none" stroke="#fff3c4" stroke-width="2"/><path d="M24 22l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fff3c4"/></svg>';
+const IC_TASSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>';
+const tastoInfo = (titolo, testo) => `<button type="button" class="prev-info-btn kc-info" data-titolo="${sicuro(titolo)}" data-testo="${sicuro(testo)}" aria-label="Spiegazione">i</button>`;
+const _oroVibrato = new Set();   // il telefono vibra una volta sola per mese superato
+// Il numero di mesi da oggi (0 = questo mese, -1 = il mese scorso)
+const spostDi = d => (d.getFullYear() - OGGI.getFullYear()) * 12 + d.getMonth() - OGGI.getMonth();
+const meseLungo = d => d.toLocaleDateString('it-IT', { month: 'long' });
+
+// ---- Il riquadro grande ----
+function htmlEroe(p, k) {
+  const inCorso = kTipo === 'mese' ? kSpost === 0 : p.inizio.getFullYear() === OGGI.getFullYear();
+  const titolo = kTipo === 'anno'
+    ? (inCorso ? `Dall'inizio del ${p.nome} hai guadagnato` : `Nel ${p.nome} hai guadagnato`)
+    : (inCorso ? `Al ${OGGI.getDate()} ${meseLungo(OGGI)} hai guadagnato` : `A ${meseLungo(p.inizio)} hai guadagnato`);
+  const conto = `Lavori ${euro(k.ricavi)} · ${k.costi || k.speseAtt ? 'costi e spese già tolti' : 'nessuna spesa segnata'}`;
+  let riga = '', classe = '', medaglia = '', traguardo = '';
+
+  if (kTipo === 'mese' && inCorso) {
+    // Mese in corso: la barra verso il mese da battere (stesso mese dell'anno scorso, se no il mese prima)
+    const t = traguardoDi(0);
+    if (t.valore > 0) {
+      const barra = (val, cosa, quanto, oro) => `<div class="kc-traguardo"><div class="kc-barra${oro ? ' oro' : ''}"><i style="width:${Math.max(3, Math.min(100, Math.round(val / quanto * 100)))}%"></i></div><div class="kc-tr-testo"><span>${cosa}</span><span>${euro(Math.round(quanto))}</span></div></div>`;
+      if (k.utile < t.valore) {
+        traguardo = barra(k.utile, `Ti mancano ${euro(Math.round(t.valore - k.utile))} per fare come ${t.nome}`, t.valore);
+      } else {
+        classe = ' oro'; medaglia = MEDAGLIA_SVG;
+        const chiave = p.da; if (!_oroVibrato.has(chiave)) { _oroVibrato.add(chiave); try { vibraConferma(); } catch (e) { /* niente vibrazione */ } }
+        const rec = t.record;
+        if (rec && k.utile < rec.valore && rec.nome !== t.nome) {
+          riga = `<div class="kc-superato">Hai superato ${t.nome} di <b>${euro(Math.round(k.utile - t.valore))}</b></div>`;
+          traguardo = barra(k.utile, `Prossimo traguardo: ${rec.nome}, il tuo mese migliore`, rec.valore, true);
+        } else if (rec && k.utile >= rec.valore) {
+          riga = `<div class="kc-superato"><b>Nuovo record!</b> Il tuo mese migliore</div>`;
+        } else {
+          riga = `<div class="kc-superato">Hai superato ${t.nome} di <b>${euro(Math.round(k.utile - t.valore))}</b></div>`;
+        }
+      }
+    }
+  } else if (kTipo === 'mese' && k.fatti.length) {
+    // Mese finito: una riga solo se è una bella notizia
+    const anno = Array.from({ length: 12 }, (_, i) => periodo('mese', spostDi(new Date(p.inizio.getFullYear(), i, 1))))
+      .filter(q => q.a < tra(0)).map(q => contiDi(q.da, q.a)).filter(x => x.fatti.length);
+    const t = traguardoDi(kSpost);
+    if (anno.length >= 3 && k.utile >= Math.max(...anno.map(x => x.utile))) riga = '<div class="kc-bella">Il tuo mese migliore dell\'anno</div>';
+    else if (t.mesi >= 3 && k.utile > t.media) riga = '<div class="kc-bella">Sopra la tua media</div>';
+  } else if (kTipo === 'anno' && k.fatti.length) {
+    const prima = periodo('anno', kSpost - 1);
+    const fine = inCorso ? (prima.inizio.getFullYear() + tra(0).slice(4)) : prima.a;   // l'anno scorso fino allo stesso giorno
+    const kp = contiDi(prima.da, fine);
+    if (kp.fatti.length && k.utile > kp.utile) riga = `<div class="kc-bella">Più del ${prima.nome}${inCorso ? ' allo stesso giorno' : ''}: +${euro(Math.round(k.utile - kp.utile))}</div>`;
+  }
+
+  return `<div class="kc-eroe${classe}">${medaglia}
+    <small>${titolo}</small>
+    <div class="kc-grande${k.utile < 0 ? ' perdita' : ''}">${euro(Math.round(k.utile))}</div>
+    <div class="kc-conto">${conto}</div>${riga}${traguardo}
+  </div>`;
+}
+
+// ---- Tasse e INPS ----
+function htmlTasse(p) {
+  const s = stimaTasse(p.da, p.a);
+  if (!(s.base > 0)) return '';
+  const F = fiscoAttivo(), quando = kTipo === 'mese' ? `a ${meseLungo(p.inizio)}` : `nel ${p.nome}`;
+  const sotto = !fiscoImpostato()
+    ? `il ${s.perc}% dei soldi arrivati ${quando} (${euro(s.base)}) · <button type="button" class="kc-link" id="kc-fisco">Rendi la stima precisa ›</button>`
+    : F.regime === 'forfettario' ? `sui soldi arrivati ${quando} (${euro(s.base)})` : `il ${s.perc}% dei soldi arrivati ${quando} (${euro(s.base)})`;
+  const spiega = 'È una stima, per non trovarti senza soldi quando arrivano le tasse.\n\n'
+    + s.pezzi.map(([n, v]) => `${n}: ${euro(v)}`).join('\n')
+    + (F.regime === 'forfettario' && F.inps.modo === 'rate' ? '\n\nLa quota fissa INPS non è qui: è nei costi fissi, a rate.' : '')
+    + (F.regime === 'forfettario' ? '\n\nNel forfettario tasse e contributi si pagano su quello che incassi, non sul guadagno.' : '')
+    + '\n\nLe risposte le cambi nel Profilo, in "Tasse e contributi". Il conto giusto te lo fa il commercialista.';
+  return `<div class="kc-tasse"><span class="kc-tasse-ic">${IC_TASSE}</span><span class="kc-tasse-tx">Per tasse e INPS metti da parte <b>circa ${euro(s.tot)}</b><small>${sotto}</small></span>${tastoInfo('Tasse e INPS', spiega)}</div>`;
+}
+
+// ---- Lavori, ore, euro all'ora ----
+function htmlFatti(k) {
+  const circa = k.fatti.length && quotaOreVere(k.fatti) < 0.5, c = circa ? '<small class="kc-circa">circa</small>' : '';
+  const allOra = k.oreFatti ? Math.round(k.utile / k.oreFatti) : null;
+  return `<div class="kc-fatti">
+    <span><b>${k.fatti.length}</b>${k.fatti.length === 1 ? 'lavoro fatto' : 'lavori fatti'}</span>
+    <span>${c}<b>${k.ore ? fmtDurata(k.ore) : '—'}</b>di lavoro</span>
+    <span>${c}<b>${allOra != null && k.fatti.length ? euro(allOra) : '—'}</b>ogni ora</span>
+  </div>${circa ? '<p class="kc-nota-ore">Le ore sono stimate: per averle vere, sul lavoro tocca <b>▶ Inizia</b> quando cominci.</p>' : ''}`;
+}
+
+// ---- Il grafico mese per mese ----
+function htmlGrafico(p) {
+  const mesi = kTipo === 'mese'
+    ? Array.from({ length: 6 }, (_, i) => periodo('mese', kSpost - 5 + i))
+    : Array.from({ length: 12 }, (_, i) => periodo('mese', spostDi(new Date(p.inizio.getFullYear(), i, 1))));
+  const val = mesi.map(m => m.da > tra(0) ? null : contiDi(m.da, m.a).utile);
+  const max = Math.max(1, ...val.map(v => v || 0));
+  const barre = mesi.map((m, i) => {
+    const sp = spostDi(m.inizio), scelto = kTipo === 'mese' && sp === kSpost, corso = sp === 0, futuro = val[i] == null;
+    const h = futuro ? 0 : Math.max(val[i] > 0 ? 4 : 2, Math.round(Math.max(0, val[i]) / max * 100));
+    return `<button type="button" class="kc-colonna${scelto ? ' si' : ''}${corso ? ' in-corso' : ''}" data-sp="${sp}"${futuro ? ' disabled' : ''} aria-label="${maiuscola(meseLungo(m.inizio))}: ${futuro ? 'non ancora' : euro(Math.round(val[i]))}"><i style="height:${h}%"></i><span>${maiuscola(fmtMeseCortoK.format(m.inizio)).replace('.', '')}</span></button>`;
+  }).join('');
+  return `<div class="kc-carta kc-grafico"><small>Guadagno, mese per mese</small><div class="kc-barre${kTipo === 'anno' ? ' dodici' : ''}">${barre}</div></div>`;
+}
+
+// ---- Spese e costi fissi ----
+const FREQ_RIC = { mensile: 'Mensile', trimestrale: 'Trimestrale', annuale: 'Annuale' };
+const CAT_RIC = ['Mezzi', 'Ufficio', 'Personale', 'Altro'];
+function htmlFormRicorrente() {
+  const f = _formRicorrente; if (!f) return '';
+  return `<div class="k-ric-form">
+    <input type="text" id="krf-nome" placeholder="Es. Assicurazione furgone" value="${sicuro(f.nome || '')}" autocomplete="off">
+    <div><div class="k-ric-label">Importo (€)</div><input type="number" id="krf-importo" placeholder="0" value="${f.importo > 0 ? f.importo : ''}" min="0" step="0.01" inputmode="decimal"></div>
+    <div><div class="k-ric-label">Ogni quanto</div><div class="chips piccoli" id="krf-freq">${Object.entries(FREQ_RIC).map(([v, l]) => `<button type="button" class="chip${f.frequenza === v ? ' attivo' : ''}" data-f="${v}">${l}</button>`).join('')}</div></div>
+    <div><div class="k-ric-label">Prossima scadenza</div><input type="date" id="krf-data" value="${f.prossima || ''}"></div>
+    <div><div class="k-ric-label">Categoria</div><div class="chips piccoli" id="krf-cat">${CAT_RIC.map(c => `<button type="button" class="chip${f.categoria === c ? ' attivo' : ''}" data-c="${c}">${c}</button>`).join('')}</div></div>
+    ${f.id === ID_INPS ? '<p class="imp-testo">Questo lo tiene in ordine l\'app, dalle risposte in Profilo › Tasse e contributi.</p>' : ''}
+    <div class="k-ric-form-azioni">${f.id
+      ? `<button type="button" class="k-ric-elimina" id="krf-elimina">${iconaLinea('cestino')}Elimina</button><button type="button" class="secondario" id="krf-annulla">Chiudi</button>`
+      : '<button type="button" class="secondario" id="krf-annulla">Annulla</button><button type="button" class="salva" id="krf-salva">Salva</button>'}</div>
+  </div>`;
+}
+function htmlSpese(p) {
+  const qui = spese.map(sp => ({ sp, v: spesaNel(sp, p.da, p.a) })).filter(x => x.v > 0).sort((a, b) => (b.sp.data || '').localeCompare(a.sp.data || ''));
+  const riga = ({ sp, v }) => `<button type="button" class="kc-sp-riga" data-s="${sp.id}"><span>${sicuro(sp.tipo)}<small>${descriviSpesa(sp)}${sp.nota ? ' · ' + sicuro(sp.nota) : ''}</small></span><b>${euro(v)}</b></button>`;
+  const piedeSpesa = `<button type="button" class="kc-agg" id="k-nuova-spesa">+ Aggiungi una spesa</button>`;
+  const freq = r => r.frequenza === 'mensile' ? 'mese' : r.frequenza === 'trimestrale' ? 'trimestre' : 'anno';
+  const fissi = speseRicorrenti.map(r => `<button type="button" class="kc-sp-riga" data-rid="${sicuro(r.id)}"><span>${sicuro(r.nome)}<small>prossima: ${dataBreve(r.prossima)}</small></span><b>${euro(r.importo)}/${freq(r)}</b></button>`);
+  const quando = kTipo === 'mese' ? `Di ${meseLungo(p.inizio)}` : `Del ${p.nome}`;
+  return `<div class="kc-carta kc-spese" id="k-spese">
+    <div class="kc-titoletto">Spese ${tastoInfo('Spese e costi fissi', 'Spese: le cose che compri ogni tanto (gasolio, un attrezzo).\n\nCosti fissi: quelli che tornano sempre uguali (assicurazione, telefono). Li segni una volta; quando arriva la scadenza l\'app te lo ricorda e, quando li paghi, diventano una spesa.')}</div>
+    <div class="kc-gruppo">${quando}</div>
+    ${qui.length ? elencoEspandibile('conti-spese', qui.map(riga), { piede: piedeSpesa }) : `<p class="kc-vuoto">Nessuna spesa ${kTipo === 'mese' ? 'questo mese' : 'quest\'anno'}.</p>${piedeSpesa}`}
+    <div class="kc-gruppo">Costi fissi</div>
+    ${htmlFormRicorrente()}
+    ${fissi.length ? elencoEspandibile('conti-fissi', fissi, { piede: _formRicorrente ? '' : '<button type="button" class="kc-agg" id="k-nuova-ricorrente">+ Aggiungi un costo fisso</button>' })
+      : `<p class="kc-vuoto">Per esempio: assicurazione, telefono, abbonamenti.</p>${_formRicorrente ? '' : '<button type="button" class="kc-agg" id="k-nuova-ricorrente">+ Aggiungi un costo fisso</button>'}`}
+  </div>`;
+}
+
+// ---- La pagina ----
+function disegnaConti() {
+  quotaCache = null;   // ricalcolo la media dei costi ogni volta che apro la pagina
+  segmenti($('k-tipo'), { mese: 'Mese', anno: 'Anno' }, kTipo, t => { kTipo = t; kSpost = 0; kBarra = null; disegnaConti(); });
+  const p = periodo(kTipo, kSpost), k = contiDi(p.da, p.a < tra(0) ? p.a : tra(0));   // "Al 7 dicembre": solo fino a oggi
+  $('k-nome').textContent = p.nome;
+  $('k-dopo').disabled = kSpost >= 0;
+  $('k-sotto').hidden = true;
+
+  // Ancora nessun lavoro fatto: un invito, niente numeri a zero
+  if (!lavori.some(l => l.fatto && !l.iniziale && !l.memo)) {
+    $('k-corpo').innerHTML = `<div class="kc-vuota"><b>Qui vedrai quanto guadagni</b><p>Appena segni un lavoro come fatto, qui trovi il guadagno del mese, quanto ti devono, le spese e quanto mettere da parte per le tasse.</p><button type="button" class="salva" id="kc-vai-cal">Vai al calendario</button></div>${htmlSpese(p)}`;
+    $('kc-vai-cal').onclick = () => document.querySelector('.barra button[data-vista="calendario"]')?.click();
+    agganciaSpese();
+    return;
+  }
+
+  const devono = clientiConosciuti().map(c => conto(c.nome).dovuto).filter(v => v > 0);
+  const totDevono = Math.round(devono.reduce((t, v) => t + v, 0));
+  $('k-corpo').innerHTML = `
+    ${htmlEroe(p, k)}
+    <div class="kc-due">
+      <button type="button" class="kc-carta" id="kc-incassare"><small>Da incassare</small><span class="kc-num">${euro(totDevono)}</span><span class="kc-vai">${devono.length ? (devono.length === 1 ? '1 cliente' : devono.length + ' clienti') + ' ›' : 'Nessuno ›'}</span></button>
+      <button type="button" class="kc-carta" id="kc-spese-vai"><small>Spese</small><span class="kc-num">${euro(Math.round(k.speseAtt))}</span><span class="kc-vai">Vedi ›</span></button>
+    </div>
+    ${htmlTasse(p)}
+    ${htmlFatti(k)}
+    ${htmlGrafico(p)}
+    ${htmlSpese(p)}
+    <button type="button" class="kc-report" id="kc-report">Report avanzato ›</button>`;
+
+  $('kc-incassare').onclick = () => document.querySelector('.barra button[data-vista="clienti"]')?.click();
+  $('kc-spese-vai').onclick = () => $('k-spese')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('kc-report').onclick = () => apriReport();
+  if ($('kc-fisco')) $('kc-fisco').onclick = () => apriFisco();
+  $('k-corpo').querySelectorAll('.kc-colonna[data-sp]').forEach(b => {
+    b.onclick = () => { kTipo = 'mese'; kSpost = +b.dataset.sp; disegnaConti(); };
+  });
+  agganciaSpese();
+}
+// I tasti "i" della pagina (spiegazioni)
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.kc-info'); if (!b) return;
+  apriPrevInfo(b.dataset.titolo, b.dataset.testo);
+});
+
+function agganciaSpese() {
+  const corpo = $('k-corpo');
+  corpo.querySelectorAll('.kc-sp-riga[data-s]').forEach(b => { b.onclick = () => apriSpesa(spese.find(x => x.id === +b.dataset.s)); });
+  if ($('k-nuova-spesa')) $('k-nuova-spesa').onclick = () => apriSpesa(null);
+  if ($('k-nuova-ricorrente')) $('k-nuova-ricorrente').onclick = () => {
+    _formRicorrente = { nome: '', importo: '', frequenza: 'annuale', prossima: tra(30), categoria: 'Altro' };
+    disegnaConti(); setTimeout(() => $('krf-nome')?.focus(), 50);
+  };
+  corpo.querySelectorAll('.kc-sp-riga[data-rid]').forEach(b => {
+    b.onclick = () => { const r = speseRicorrenti.find(x => x.id === b.dataset.rid); if (r) { _formRicorrente = { ...r }; disegnaConti(); setTimeout(() => $('krf-nome')?.focus(), 50); } };
+  });
+  if (!_formRicorrente) return;
+  // Il modulo del costo fisso
+  const scegli = (id, attr, campo) => $(id)?.querySelectorAll(`.chip[data-${attr}]`).forEach(b => {
+    b.onclick = () => { _formRicorrente[campo] = b.dataset[attr]; $(id).querySelectorAll('.chip').forEach(c => c.classList.toggle('attivo', c === b)); applica(); };
+  });
+  // Costo fisso già salvato: ogni cambio si salva da solo (se nome, importo e data vanno bene)
+  const applica = () => {
+    const f = _formRicorrente; if (!f || !f.id) return;
+    const r = speseRicorrenti.find(x => x.id === f.id); if (!r) return;
+    const nome = $('krf-nome').value.trim(), importo = parseFloat($('krf-importo').value), prossima = $('krf-data').value;
+    if (!nome || !(importo > 0) || !prossima) return;
+    Object.assign(r, { nome, importo, frequenza: f.frequenza, prossima, categoria: f.categoria }); dbSalva();
+    segnaSalvato(document.querySelector('.k-ric-form-azioni'));
+  };
+  scegli('krf-freq', 'f', 'frequenza'); scegli('krf-cat', 'c', 'categoria');
+  for (const id of ['krf-nome', 'krf-importo', 'krf-data']) $(id)?.addEventListener('change', applica);
+  $('krf-annulla').onclick = () => { _formRicorrente = null; disegnaConti(); };
+  if ($('krf-elimina')) $('krf-elimina').onclick = () => {
+    const vecchio = speseRicorrenti.find(x => x.id === _formRicorrente.id); _formRicorrente = null;
+    if (!vecchio) return disegnaConti();
+    const copia = { ...vecchio }; eliminaRicorrente(copia.id);
+    avvisa(`${copia.nome}: eliminato`, { etichetta: 'Annulla', fai: () => { speseRicorrenti.push(copia); dbSalva(); disegnaConti(); } });
+    disegnaConti();
+  };
+  if ($('krf-salva')) $('krf-salva').onclick = () => {
+    const nome = $('krf-nome').value.trim(), importo = parseFloat($('krf-importo').value), prossima = $('krf-data').value;
+    if (!nome) { $('krf-nome').focus(); return avvisa('Scrivi il nome del costo'); }
+    if (!(importo > 0) || importo > 1e6) { $('krf-importo').focus(); return avvisa('Scrivi l\'importo'); }
+    if (!prossima) return avvisa('Scegli la data di scadenza');
+    const f = _formRicorrente;
+    nuovaRicorrente({ nome, importo, frequenza: f.frequenza, prossima, categoria: f.categoria });
+    _formRicorrente = null; disegnaConti();
+  };
+}
+
+// ======== IL REPORT AVANZATO ========
+let _rpTipo = 'mese';
+function apriReport() {
+  let pop = $('report-pop');
+  if (!pop) {
+    pop = document.createElement('div'); pop.id = 'report-pop'; pop.className = 'rp-foglio';
+    pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Report avanzato');
+    document.body.appendChild(pop);
+  }
+  pop.hidden = false; document.body.classList.add('rp-aperto');
+  disegnaReport(); pop.scrollTop = 0;
+}
+function chiudiReport() { const pop = $('report-pop'); if (pop) pop.hidden = true; document.body.classList.remove('rp-aperto'); }
+
+const IC_RP = {
+  su: '<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>',
+  carrello: '<svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>',
+  occhio: '<svg viewBox="0 0 24 24"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg>',
+};
+const rpTesta = (ic, colore, titolo) => `<div class="rp-testa"><span class="rp-ic ${colore}">${IC_RP[ic]}</span><h4>${titolo}</h4></div>`;
+const rpTuttoOk = testo => `<p class="rp-ok">${iconaLinea('ok')}${testo}</p>`;
+const rpConsiglio = testo => `<div class="rp-consiglio">${testo}</div>`;
+const elencoNomi = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+const daQuanto = g => g < 60 ? `da ${g} giorni` : `da ${Math.round(g / 30)} mesi`;
+
+function rpPuntare(R, quando) {
+  let h = rpTesta('su', 'verde', 'Su cosa puntare');
+  // I tipi di lavoro, in euro all'ora
+  const L = R.lavoriOra.slice(0, 7);
+  if (L.length >= 2) {
+    const top = L[0], ult = L[L.length - 1], max = Math.max(...L.map(x => x.ora), R.tariffa || 0, 1);
+    h += `<p class="rp-verdetto">${sicuro(top.nome)} ti rende <b>${euro(top.ora)}</b> ogni ora di lavoro. ${sicuro(ult.nome)} solo <b>${euro(ult.ora)}</b>.</p>`;
+    h += L.map((x, i) => `<div class="rp-hb"><span>${sicuro(x.nome)}</span><div class="rp-tr"><i class="${i < 2 ? 'top' : ''}" style="width:${Math.max(3, Math.round(x.ora / max * 100))}%"></i>${R.tariffa ? `<span class="rp-soglia" style="left:${Math.round(R.tariffa / max * 100)}%"></span>` : ''}</div><b>${euro(x.ora)}</b></div>`).join('');
+    h += `<div class="rp-legenda"><span><i style="background:var(--verde)"></i>rendono di più</span>${R.tariffa ? `<span><i class="rp-leg-soglia"></i>la tua tariffa (${euro(R.tariffa)}/ora, dal listino)</span>` : ''}</div>`;
+    const bassi = L.filter(x => R.tariffa ? x.ora < R.tariffa : x.ora < top.ora / 2).map(x => x.nome.toLowerCase());
+    h += rpConsiglio(`Cerca più lavori di <b>${sicuro(elencoNomi(L.slice(0, 2).map(x => x.nome.toLowerCase())))}</b>.${bassi.length ? ` Per ${sicuro(elencoNomi(bassi.slice(-2)))}, al prossimo preventivo prova ad alzare il prezzo.` : ''}`);
+  } else {
+    h += `<p class="rp-piano">Per confrontare i lavori servono almeno 2 lavori dello stesso tipo ${quando}.</p>`;
+  }
+  if (R.circa && R.fatti.length) h += '<p class="rp-piano">Le ore sono stimate, quindi gli euro all\'ora sono <b>circa</b>. Sul lavoro tocca <b>▶ Inizia</b> per avere le ore vere.</p>';
+
+  // I clienti migliori: guadagno per ogni ora
+  const C = R.clientiOra;
+  if (C.length) {
+    const pari = C.filter(x => x.ora === C[0].ora).slice(0, 2).map(x => x.nome);
+    h += `<p class="rp-verdetto rp-spazio">I tuoi clienti migliori ${quando}: con <b>${sicuro(elencoNomi(pari))}</b> hai guadagnato <b>${euro(C[0].ora)}</b> ogni ora.</p>`;
+    const max = Math.max(1, C[0].ora);
+    h += '<div class="rp-clienti">' + elencoEspandibile('rp-clienti', C.map(x => `<button type="button" class="rp-mc" data-n="${sicuro(x.nome)}"><span class="rp-mc-su"><span class="rp-mc-nome">${sicuro(x.nome)}</span><b>${euro(x.ora)}/h</b></span><span class="rp-mc-giu"><small>${euro(x.euro)} in ${fmtDurata(x.ore)}</small><span class="rp-tr"><i style="width:${Math.max(3, Math.round(x.ora / max * 100))}%"></i></span></span></button>`)) + '</div>';
+    if (R.poco.length) h += `<div class="rp-poco"><b>Rendono poco:</b> ${R.poco.map(x => `${sicuro(x.nome)} <b>${euro(x.ora)}/h</b> (${fmtDurata(x.ore)} per ${euro(x.euro)})`).join(' e ')}. Al prossimo lavoro rivedi il prezzo o i tempi.</div>`;
+    h += rpConsiglio('Migliori = quelli che ti fanno guadagnare <b>di più per ogni ora</b>, non solo di più in tutto. Conta chi ha almeno 2 ore di lavoro.');
+  }
+
+  // I preventivi: quanti diventano lavori
+  const P = R.prev;
+  if (P.tot) {
+    const w = n => Math.round(n / P.tot * 100);
+    h += `<p class="rp-verdetto rp-spazio">Su <b>${P.tot} ${P.tot === 1 ? 'preventivo' : 'preventivi'}</b> mandati, <b>${P.si}</b> ${P.si === 1 ? 'è diventato un lavoro' : 'sono diventati lavori'}.</p>`;
+    h += `<div class="rp-pila">${P.si ? `<i style="width:${w(P.si)}%;background:var(--verde)">${P.si} sì</i>` : ''}${P.no ? `<i class="grigio" style="width:${w(P.no)}%">${P.no} no</i>` : ''}${P.attesa ? `<i style="width:${w(P.attesa)}%;background:var(--ambra)">${P.attesa} in attesa</i>` : ''}</div>`;
+    const cons = [];
+    if (P.vecchi) cons.push(`${P.vecchi === 1 ? 'Un preventivo in attesa è stato mandato' : P.vecchi + ' in attesa sono stati mandati'} più di 2 settimane fa: <b>richiama</b>.`);
+    if (P.no > P.si && P.no >= 2) cons.push('Dicono spesso di no: forse il prezzo è alto per quel lavoro.');
+    if (!P.si && !P.no) cons.push('Quando un cliente risponde, sul preventivo tocca <b>Accettato</b> o <b>Rifiutato</b>.');
+    if (cons.length) h += rpConsiglio(cons.join(' '));
+  }
+  return `<section class="rp-sez">${h}</section>`;
+}
+
+function rpSoldi(R, nomeOra, nomePrima) {
+  let h = rpTesta('carrello', 'giallo', 'Dove vanno i soldi');
+  const T = R.tipiSpesa.filter(x => x.ora || x.prima).slice(0, 5);
+  if (!R.totSpese) return `<section class="rp-sez">${h}${rpTuttoOk(`Nessuna spesa segnata ${nomeOra === 'questo periodo' ? 'in questo periodo' : 'a ' + nomeOra}.`)}</section>`;
+  const s = R.salita;
+  h += s ? `<p class="rp-verdetto">Spese salite per <b>${sicuro(s.tipo.toLowerCase())}</b>: ${euro(s.ora)} ${nomeOra}, ${euro(s.prima)} ${nomePrima}.</p>`
+    : `<p class="rp-verdetto">La spesa più grande è <b>${sicuro(T[0].tipo.toLowerCase())}</b>: ${euro(T[0].ora)}.</p>`;
+  const max = Math.max(1, ...T.flatMap(x => [x.ora, x.prima]));
+  h += T.map(x => `<div class="rp-doppia"><span>${sicuro(x.tipo)}</span><span class="rp-mini"><i class="ora" style="width:${Math.round(x.ora / max * 100)}%"></i><i class="prima" style="width:${Math.round(x.prima / max * 100)}%"></i></span><b>${euro(x.ora)}</b></div>`).join('');
+  h += `<div class="rp-legenda"><span><i style="background:var(--ambra)"></i>${nomeOra}</span><span><i class="grigio"></i>${nomePrima}</span></div>`;
+  if (R.ricavi) {
+    const perc = Math.round(R.totSpese / R.ricavi * 100);
+    h += rpConsiglio(`Le spese sono il <b>${perc}%</b> di quello che hai fatto: ${perc <= 20 ? 'va bene.' : perc <= 35 ? 'tienile d\'occhio.' : 'sono tante, guarda dove puoi risparmiare.'}${s && /carbur|gasol|benzin/i.test(s.tipo) ? ' Controlla il gasolio: forse giri tanto tra un cliente e l\'altro.' : ''}`);
+  }
+  return `<section class="rp-sez">${h}</section>`;
+}
+
+function rpOcchio(R) {
+  let h = rpTesta('occhio', 'rosso', 'Da tenere d\'occhio');
+  const [f1, f2, f3] = R.fasce, tot = f1 + f2 + f3;
+  if (!tot) h += rpTuttoOk('Tutto a posto: nessuno ti deve soldi.');
+  else {
+    h += f3 ? `<p class="rp-verdetto"><b>${euro(f3)}</b> sono fermi da più di 2 mesi${f3 / tot >= 0.4 ? ': quasi metà di quello che devi incassare' : ''}.</p>`
+      : rpTuttoOk('Tutto a posto: nessun soldo fermo da più di 2 mesi.');
+    const w = n => Math.max(n ? 8 : 0, Math.round(n / tot * 100));
+    h += `<div class="rp-pila">${f1 ? `<i style="width:${w(f1)}%;background:var(--verde)">${euro(f1)}</i>` : ''}${f2 ? `<i style="width:${w(f2)}%;background:var(--ambra)">${euro(f2)}</i>` : ''}${f3 ? `<i style="width:${w(f3)}%;background:var(--rosso)">${euro(f3)}</i>` : ''}</div>`;
+    h += '<div class="rp-pila-leg"><span>fino a 1 mese</span><span>1-2 mesi</span><span>più di 2 mesi</span></div>';
+    if (R.inRitardo.length) h += '<div class="rp-ritardi">' + R.inRitardo.slice(0, 3).map(({ c, k }) => {
+      const tel = primoTel(datiCliente(c.nome).tel);
+      return `<div class="rp-cl"><button type="button" class="rp-cl-nome" data-n="${sicuro(c.nome)}">${sicuro(c.nome)}<small>${euro(Math.round(k.dovuto))} · ${daQuanto(k.giorni)}</small></button>${tel ? `<a class="rp-cl-tasto" href="tel:${cifreTel(tel)}">${IC_CHIAMA}Chiama</a>` : `<button type="button" class="rp-cl-tasto" data-n="${sicuro(c.nome)}">Apri</button>`}</div>`;
+    }).join('') + '</div>';
+  }
+  // I mesi senza lavoro
+  if (R.vuoti.length) {
+    const nomi = R.vuoti.map(m => meseLungo(m.p.inizio));
+    h += `<p class="rp-verdetto rp-spazio">Negli ultimi 12 mesi ${R.vuoti.length === 1 ? `a <b>${nomi[0]}</b> non hai lavorato` : `<b>${R.vuoti.length} mesi</b> senza lavori (${elencoNomi(nomi)})`}.</p>`;
+    const max = Math.max(1, ...R.mesi.map(m => m.k.utile));
+    h += '<div class="rp-anno">' + R.mesi.map(m => {
+      const vuoto = !m.k.fatti.length && m.p.a < tra(0);
+      return `<div class="${vuoto ? 'vuoto' : ''}"><i style="height:${vuoto ? 100 : Math.max(3, Math.round(Math.max(0, m.k.utile) / max * 100))}%"></i><span>${meseLungo(m.p.inizio).charAt(0).toUpperCase()}</span></div>`;
+    }).join('') + '</div>';
+    if (R.daParte) h += rpConsiglio(`Un tuo mese normale vale circa <b>${euro(R.mediaMese)}</b>. Per avere lo stesso anche nei mesi senza lavoro, metti da parte circa <b>${euro(R.daParte)} al mese</b> nei mesi in cui lavori.`);
+  }
+  if (R.primo && R.primo.quota >= 15) h += rpConsiglio(`<b>${sicuro(R.primo.nome)}</b> da solo vale il <b>${R.primo.quota}%</b> del tuo lavoro: tienilo stretto, ma non dipendere solo da lui.`);
+  return `<section class="rp-sez">${h}</section>`;
+}
+
+function disegnaReport() {
+  const pop = $('report-pop'); if (!pop) return;
+  // Mese: il mese che guardi nella pagina Conti (se guardi un anno, il mese in corso). 12 mesi: fino a oggi.
+  const mese = periodo('mese', kTipo === 'mese' ? kSpost : 0);
+  const da = _rpTipo === 'mese' ? mese.da : tra(-364), a = _rpTipo === 'mese' ? (mese.a < tra(0) ? mese.a : tra(0)) : tra(0);
+  const R = numeriReport(da, a);
+  const nomeOra = _rpTipo === 'mese' ? meseLungo(mese.inizio) : 'questo periodo';
+  const nomePrima = _rpTipo === 'mese' ? meseLungo(periodo('mese', spostDi(mese.inizio) - 1).inizio) : 'i 12 mesi prima';
+  const quando = _rpTipo === 'mese' ? `di ${nomeOra}` : 'degli ultimi 12 mesi';
+  pop.innerHTML = `<div class="rp-dentro">
+    <div class="rp-cima"><button type="button" class="freccia" id="rp-chiudi" aria-label="Indietro">${iconaLinea('indietro')}</button><h3>Report avanzato</h3><div class="segmenti" id="rp-tipo" role="radiogroup" aria-label="Periodo"></div></div>
+    <p class="rp-periodo">${_rpTipo === 'mese' ? maiuscola(mese.nome) : 'Ultimi 12 mesi'}</p>
+    ${R.fatti.length ? rpPuntare(R, quando) : `<section class="rp-sez">${rpTesta('su', 'verde', 'Su cosa puntare')}<p class="rp-piano">Nessun lavoro fatto ${quando}: qui vedrai quali lavori e quali clienti ti rendono di più.</p></section>`}
+    ${rpSoldi(R, nomeOra, nomePrima)}
+    ${rpOcchio(R)}
+  </div>`;
+  segmenti($('rp-tipo'), { mese: 'Mese', anno: '12 mesi' }, _rpTipo, t => { _rpTipo = t; disegnaReport(); });
+  $('rp-chiudi').onclick = chiudiReport;
+  pop.querySelectorAll('[data-n]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => { chiudiReport(); apriScheda(b.dataset.n); }; });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('report-pop') && !$('report-pop').hidden) chiudiReport(); });
+
+// ======== PROFILO › TASSE E CONTRIBUTI ========
+// Tre domande sulle tasse (regime, da quanto hai aperto, coefficiente) e quattro sull'INPS
+// (gestione, sconto 35%, quota fissa all'anno, come contarla). Le risposte stanno in datiAttivita.fisco.
+function salvaFisco(cambia) {
+  const F = fiscoAttivo();
+  cambia(F);
+  datiAttivita.fisco = F; dbSalva();
+  allineaInpsCostoFisso(); dbSalva();
+}
+const fissoInps = F => Math.round((INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani).fisso * (F.inps.riduzione ? 0.65 : 1) * 100) / 100;
+function riassuntoFisco() {
+  if (!fiscoImpostato()) return 'Da compilare';
+  const F = fiscoAttivo();
+  if (F.regime === 'forfettario') return `Forfettario ${F.nuovo ? '5%' : '15%'} · INPS ${(INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani).nome.toLowerCase()}`;
+  if (F.regime === 'ordinario') return `Ordinario · metti da parte il ${F.perc}%`;
+  return 'Non lo so · stima del 25%';
+}
+const sceltaFisco = (id, voci, attiva) => `<div class="kf-scelte" id="${id}">${voci.map(([v, testo, sotto]) => `<button type="button" class="kf-scelta${String(attiva) === String(v) ? ' attivo' : ''}" data-v="${v}"><b>${testo}</b>${sotto ? `<small>${sotto}</small>` : ''}</button>`).join('')}</div>`;
+
+const VOCE_FISCO = { id: 'fisco', nome: 'Tasse e contributi', valore: riassuntoFisco, done: fiscoImpostato, corpo: el => {
+  const F = fiscoAttivo(), R = INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani;
+  const domanda = (n, testo, info) => `<p class="kf-domanda"><span>${n}</span>${testo}${info ? ' ' + tastoInfo(testo, info) : ''}</p>`;
+  let h = `<p class="imp-testo">Servono per dirti, nella pagina Conti, quanto mettere da parte per tasse e INPS. Se non sai una risposta, chiedila al commercialista.</p>`;
+  h += domanda(1, 'Che regime fiscale hai?', 'Il forfettario è quello di quasi tutte le partite IVA piccole (fino a 85.000 € l\'anno): niente IVA in fattura e tasse più basse. Se non sei sicuro, guarda una tua fattura: se c\'è scritto "regime forfettario", è quello.')
+    + sceltaFisco('kf-regime', [['forfettario', 'Forfettario', 'il più comune'], ['ordinario', 'Ordinario', ''], ['nonso', 'Non lo so', '']], F.regime || (fiscoImpostato() ? '' : ''));
+  if (F.regime === 'forfettario') {
+    h += domanda(2, 'Hai aperto la partita IVA da meno di 5 anni?', 'Nei primi 5 anni le tasse sono al 5% (se è la tua prima attività). Dopo, al 15%.')
+      + sceltaFisco('kf-nuovo', [['si', 'Sì', 'tasse al 5%'], ['no', 'No', 'tasse al 15%']], F.nuovo ? 'si' : 'no');
+    h += domanda(3, 'Coefficiente di redditività', 'Le tasse non si pagano su tutto quello che incassi, ma su una parte. Per i giardinieri (codice ATECO 81.30) è il 67%. Lo trovi nel tuo codice ATECO.')
+      + contatore('coeff', 'Su quanto paghi', `${F.coeff}%`);
+    h += `<p class="kf-sezione">INPS</p>`;
+    h += domanda(4, 'Come sei iscritto all\'INPS?', 'I giardinieri di solito sono nella gestione Artigiani. Chi vende soprattutto merce, nei Commercianti.')
+      + sceltaFisco('kf-gestione', [['artigiani', 'Artigiano', ''], ['commercianti', 'Commerciante', '']], F.inps.gestione);
+    h += domanda(5, 'Hai chiesto lo sconto del 35% sui contributi?', 'Chi è nel forfettario può chiedere all\'INPS di pagare il 35% in meno di contributi. Si paga meno, ma la pensione sarà più bassa.')
+      + sceltaFisco('kf-rid', [['si', 'Sì', 'paghi il 35% in meno'], ['no', 'No', '']], F.inps.riduzione ? 'si' : 'no');
+    h += domanda(6, 'Quanto paghi di INPS fisso all\'anno?', `È la quota che paghi anche se guadagni poco, in 4 rate (maggio, agosto, novembre, febbraio). Nel ${OGGI.getFullYear()} per gli ${R.nome.toLowerCase()} è circa ${euro(Math.round(R.fisso))}${F.inps.riduzione ? ', con lo sconto ' + euro(Math.round(R.fisso * 0.65)) : ''}. Se guadagni di più, sopra paghi il ${String(R.sopra).replace('.', ',')}%: questo lo calcola l'app.`)
+      + `<label class="kf-euro"><input type="number" id="kf-fisso" inputmode="decimal" min="0" step="1" value="${Math.round(F.inps.fisso)}"><span>€ all'anno</span></label>`
+      + (Math.round(F.inps.fisso) !== Math.round(fissoInps(F)) ? `<button type="button" class="kc-link" id="kf-fisso-std">Usa ${euro(Math.round(fissoInps(F)))} (il valore ${OGGI.getFullYear()})</button>` : '');
+    h += domanda(7, 'La quota fissa come la vuoi contare?')
+      + sceltaFisco('kf-modo', [['rate', 'Come costo fisso, a rate', '4 rate: ti ricordo le scadenze'], ['accantona', 'Mettila da parte ogni mese', 'la aggiungo a quanto mettere da parte']], F.inps.modo);
+  } else if (F.regime === 'ordinario') {
+    h += domanda(2, 'Quanto vuoi mettere da parte?', 'Nell\'ordinario le tasse dipendono da tante cose (scaglioni, spese, famiglia). Chiedi al commercialista la percentuale giusta per te; di solito tra il 25% e il 35% di quello che incassi.')
+      + contatore('perc', 'Dei soldi che arrivano', `${F.perc}%`);
+  } else if (F.regime === 'nonso') {
+    h += '<p class="imp-testo">Per ora metto da parte il <b>25%</b> dei soldi che arrivano: per un giardiniere nel forfettario di solito basta. Quando lo sai, torna qui.</p>';
+  }
+  h += '<p class="imp-testo kf-piede">È una stima, non sostituisce il commercialista. I valori INPS sono quelli del ' + OGGI.getFullYear() + '.</p>';
+  el.innerHTML = h;
+
+  const ridisegna = () => { disegnaCorrente(); };
+  const scelte = (id, fai) => $(id)?.querySelectorAll('.kf-scelta').forEach(b => { b.onclick = () => { salvaFisco(F2 => fai(F2, b.dataset.v)); ridisegna(); }; });
+  scelte('kf-regime', (F2, v) => { F2.regime = v; });
+  scelte('kf-nuovo', (F2, v) => { F2.nuovo = v === 'si'; });
+  scelte('kf-gestione', (F2, v) => { const std = Math.round(F2.inps.fisso) === Math.round(fissoInps(F2)); F2.inps.gestione = v; if (std) F2.inps.fisso = fissoInps(F2); });
+  scelte('kf-rid', (F2, v) => { const std = Math.round(F2.inps.fisso) === Math.round(fissoInps(F2)); F2.inps.riduzione = v === 'si'; if (std) F2.inps.fisso = fissoInps(F2); });
+  scelte('kf-modo', (F2, v) => { F2.inps.modo = v; });
+  el.querySelectorAll('[data-k=coeff]').forEach(b => { b.onclick = () => { salvaFisco(F2 => { F2.coeff = Math.min(86, Math.max(40, F2.coeff + +b.dataset.d)); }); ridisegna(); }; });
+  el.querySelectorAll('[data-k=perc]').forEach(b => { b.onclick = () => { salvaFisco(F2 => { F2.perc = Math.min(60, Math.max(5, F2.perc + +b.dataset.d)); }); ridisegna(); }; });
+  if ($('kf-fisso')) $('kf-fisso').onchange = e => {
+    const v = parseFloat(e.target.value);
+    if (!(v >= 0) || v > 50000) { e.target.value = Math.round(fiscoAttivo().inps.fisso); return avvisa('Scrivi quanto paghi all\'anno'); }
+    salvaFisco(F2 => { F2.inps.fisso = v; }); ridisegna();
+  };
+  if ($('kf-fisso-std')) $('kf-fisso-std').onclick = () => { salvaFisco(F2 => { F2.inps.fisso = fissoInps(F2); }); ridisegna(); };
+} };
+VOCI_PROFILO.splice(1, 0, VOCE_FISCO);
+
+// Dalla pagina Conti: apre il Profilo sulla voce "Tasse e contributi"
+function apriFisco() {
+  apriProfilo();
+  rigaApertaProfilo = 'fisco'; disegnaProfilo();
+  setTimeout(() => $('prc-fisco')?.closest('.imp-r')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
+}

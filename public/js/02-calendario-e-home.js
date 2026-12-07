@@ -8,13 +8,13 @@ function calcolaAvvisi() {
   const avvisi = [];
   // 1. Cronometro dimenticato acceso (resta anche la card in alto: è urgente)
   if (cronometro && cronometro.chiedi)
-    avvisi.push({ gruppo: 'Cronometro', alto: true, titolo: `${cronometro.nome}: cronometro ancora acceso`, sotto: 'Scegli a che ora hai finito', azione: 'Sistema', fai: () => { chiudiAvvisi(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+    avvisi.push({ gruppo: 'Cronometro', chiave: `crono:${cronometro.inizio}`, alto: true, titolo: `${cronometro.nome}: cronometro ancora acceso`, sotto: 'Scegli a che ora hai finito', azione: 'Sistema', fai: () => { chiudiAvvisi(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
   // 2. Lavori rimasti in sospeso (giorni passati, non segnati Fatto)
   for (const l of rimastiIndietro())
-    avvisi.push({ gruppo: 'Lavori in sospeso', titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · non segnato come fatto`, azione: 'Sistema', fai: () => { chiudiAvvisi(); apriIndietro(); } });
+    avvisi.push({ gruppo: 'Lavori in sospeso', chiave: `sosp:${l.id}`, titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · non segnato come fatto`, azione: 'Sistema', fai: () => { chiudiAvvisi(); apriIndietro(); } });
   // 3. Lavori fatti senza prezzo (non risulterebbero mai da pagare)
   for (const l of lavori.filter(x => x.fatto && !x.memo && !(x.prezzo > 0)))
-    avvisi.push({ gruppo: 'Senza prezzo', titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · fatto ma senza prezzo`, azione: 'Metti prezzo', fai: () => { chiudiAvvisi(); apriLavoro(l.id); } });
+    avvisi.push({ gruppo: 'Senza prezzo', chiave: `prezzo:${l.id}`, titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · fatto ma senza prezzo`, azione: 'Metti prezzo', fai: () => { chiudiAvvisi(); apriLavoro(l.id); } });
   // 4. Chi non ti paga: soglie arancione (messaggio) e rosso (telefonata) delle Impostazioni
   const ritardiAttivi = true;   // (4/12) l'interruttore "Pagamenti in ritardo" non c'è più: i ritardi si vedono sempre nell'app
   if (ritardiAttivi) {
@@ -22,7 +22,11 @@ function calcolaAvvisi() {
       const k = conto(c.nome);
       if (!(k.dovuto > 0) || k.giorni <= soglie.arancio) continue;
       const rosso = k.giorni > soglie.rosso;
-      avvisi.push({ gruppo: 'Non ti hanno pagato', alto: rosso, giorno: rosso ? giornoRossoDi(c.nome) : null, titolo: `${c.nome} · ${euro(k.dovuto)}`, sotto: `da ${k.giorni} giorni · ${rosso ? 'è ora di telefonare' : 'è ora di mandare un messaggio'}`, azione: rosso ? 'Chiama' : 'Messaggio', giorni: k.giorni, fai: () => { chiudiAvvisi(); apriScheda(c.nome); } });
+      // (6/12) Un solo tasto, che va dritto: rosso col numero → Chiama; se no → "Manda il sollecito" su WhatsApp.
+      // Il nome apre la scheda (lì ci sono anche la cornetta e WhatsApp accanto al numero)
+      const cifre = cifreTel(c.tel);
+      const azioni = [azioneSollecito(c, k)];
+      avvisi.push({ gruppo: 'Non ti hanno pagato', chiave: `pag:${c.nome}:${rosso ? 'rosso' : 'arancio'}`, alto: rosso, giorno: rosso ? giornoRossoDi(c.nome) : null, titolo: `${c.nome} · ${euro(k.dovuto)}`, sotto: `da ${k.giorni} giorni · ${rosso ? 'è ora di telefonare' : 'è ora di mandare un messaggio'}${cifre ? '' : ' · manca il numero'}`, giorni: k.giorni, apri: () => { chiudiAvvisi(); apriScheda(c.nome); }, azioni });
     }
   }
   // 5. Spese ricorrenti in scadenza (entro 30 giorni o già scadute)
@@ -33,6 +37,7 @@ function calcolaAvvisi() {
     const sottoData = passata ? `Scaduta il ${dataBreve(r.prossima)}` : diff === 0 ? 'Scade oggi' : `Tra ${diff} giorno${diff === 1 ? '' : 'i'}`;
     avvisi.push({
       gruppo: 'Costi fissi',
+      chiave: `fisso:${r.id}:${r.prossima}:${passata ? 'scaduto' : 'in-arrivo'}`,   // scadendo cambia chiave: ricompare
       alto: passata,
       titolo: r.nome,
       sotto: `${sottoData} · ${euro(r.importo)}`,
@@ -47,7 +52,17 @@ function calcolaAvvisi() {
       ]
     });
   }
-  return avvisi;
+  // (6/12) Quelli nascosti con la X restano via per 7 giorni (la chiave cambia se la cosa peggiora: allora ricompaiono)
+  return avvisi.filter(a => !(a.chiave && AVVISI_NASCOSTI[a.chiave] && AVVISI_NASCOSTI[a.chiave] >= tra(0)));
+}
+const GIORNI_AVVISO_NASCOSTO = 7;
+function nascondiAvviso(a) {
+  const vecchio = tra(-1);
+  for (const k of Object.keys(AVVISI_NASCOSTI)) if (AVVISI_NASCOSTI[k] < vecchio) delete AVVISI_NASCOSTI[k];   // pulizia
+  AVVISI_NASCOSTI[a.chiave] = tra(GIORNI_AVVISO_NASCOSTO - 1);
+  vibra(); dbSalva(); disegnaAvvisi(); aggiornaAvvisi();
+  if (!calcolaAvvisi().length) chiudiAvvisi();
+  avvisa(`Nascosto per ${GIORNI_AVVISO_NASCOSTO} giorni`, { etichetta: 'Annulla', fai: () => { delete AVVISI_NASCOSTI[a.chiave]; dbSalva(); aggiornaAvvisi(); if (!$('avvisi-foglio').hidden) disegnaAvvisi(); } });
 }
 // La riga degli avvisi sotto Parla dice COSA c'è da fare, non solo quante cose (3/12, versione B).
 // Al massimo due voci, le più urgenti; il resto diventa "altri N". Sparisce quando è tutto a posto.
@@ -102,19 +117,28 @@ function disegnaAvvisi() {
   // Prima i più urgenti: cronometro, poi chi non paga (dal più vecchio), lavori in sospeso, senza prezzo
   const ordine = ['Cronometro', 'Non ti hanno pagato', 'Costi fissi', 'Lavori in sospeso', 'Senza prezzo'];
   avvisi.sort((a, b) => ordine.indexOf(a.gruppo) - ordine.indexOf(b.gruppo) || (b.giorni || 0) - (a.giorni || 0));
-  let gruppo = '', html = '';
+  // (6/12) Ogni avviso: il testo (toccandolo si apre la cosa), i suoi tasti (Messaggio e Chiama vanno dritti a
+  // WhatsApp e al telefono) e la X per nasconderlo 7 giorni
+  const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  // (6/12) ogni gruppo: 3 avvisi + "Mostra altri N" (con 20 lavori in sospeso il foglio era lunghissimo)
+  const perGruppo = new Map();
   avvisi.forEach((a, i) => {
-    if (a.gruppo !== gruppo) { gruppo = a.gruppo; html += `<p class="av-gruppo">${gruppo}</p>`; }
-    if (a.azioni) {
-      const azHtml = a.azioni.map((az, j) => `<button type="button" class="av-az" data-i="${i}" data-j="${j}">${sicuro(az.etichetta)}${iconaLinea('avanti')}</button>`).join('');
-      html += `<div class="av-voce${a.alto ? ' alto' : ''}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><div class="av-az-grp">${azHtml}</div></div>`;
-    } else {
-      html += `<button type="button" class="av-voce${a.alto ? ' alto' : ''}" data-i="${i}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><em>${a.azione}${iconaLinea('avanti')}</em></button>`;
-    }
+    if (!perGruppo.has(a.gruppo)) perGruppo.set(a.gruppo, []);
+    const azioni = a.azioni || [{ etichetta: a.azione, fai: a.fai }];
+    const azHtml = azioni.map((az, j) => az.link
+      ? `<a class="av-az" href="${sicuro(az.link)}"${az.link.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${sicuro(az.etichetta)}${iconaLinea('avanti')}</a>`
+      : `<button type="button" class="av-az" data-i="${i}" data-j="${j}">${sicuro(az.etichetta)}${iconaLinea('avanti')}</button>`).join('');
+    const apre = a.apri || a.fai;
+    perGruppo.get(a.gruppo).push(`<div class="av-voce${a.alto ? ' alto' : ''}"><i class="av-pallino"></i>
+      ${apre ? `<button type="button" class="av-testo" data-apri="${i}">` : '<span class="av-testo">'}<strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small>${apre ? '</button>' : '</span>'}
+      <div class="av-az-grp">${azHtml}</div>
+      ${a.chiave ? `<button type="button" class="av-x" data-x="${i}" aria-label="Nascondi questo avviso per ${GIORNI_AVVISO_NASCOSTO} giorni">${X}</button>` : ''}</div>`);
   });
-  $('av-lista').innerHTML = html || '<p class="av-vuoto">✓ Nessun avviso. Tutto in ordine.</p>';
-  $('av-lista').querySelectorAll('.av-voce[data-i]').forEach(b => { b.onclick = () => avvisi[+b.dataset.i].fai(); });
-  $('av-lista').querySelectorAll('.av-az[data-i]').forEach(b => { b.onclick = e => { e.stopPropagation(); avvisi[+b.dataset.i].azioni[+b.dataset.j].fai(); }; });
+  const html = [...perGruppo].map(([g, righe]) => `<p class="av-gruppo">${g}</p>${elencoEspandibile('avvisi:' + g, righe)}`).join('');
+  $('av-lista').innerHTML = html ||'<p class="av-vuoto">✓ Nessun avviso. Tutto in ordine.</p>';
+  $('av-lista').querySelectorAll('[data-apri]').forEach(b => { b.onclick = () => (avvisi[+b.dataset.apri].apri || avvisi[+b.dataset.apri].fai)(); });
+  $('av-lista').querySelectorAll('.av-az[data-i]').forEach(b => { b.onclick = e => { e.stopPropagation(); const a = avvisi[+b.dataset.i]; (a.azioni ? a.azioni[+b.dataset.j].fai : a.fai)(); }; });
+  $('av-lista').querySelectorAll('[data-x]').forEach(b => { b.onclick = e => { e.stopPropagation(); nascondiAvviso(avvisi[+b.dataset.x]); }; });
 }
 function apriAvvisi() { disegnaAvvisi(); $('avvisi-foglio').hidden = false; document.body.classList.add('bloccato'); }
 function chiudiAvvisi() { $('avvisi-foglio').hidden = true; document.body.classList.remove('bloccato'); }

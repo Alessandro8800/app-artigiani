@@ -67,18 +67,7 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
     <div class="iva-toggle-lista" id="i-att-iva-tog">
       ${[{k:0,label:'Nessuna'},{k:4,label:'4%'},{k:10,label:'10%'},{k:22,label:'22%'}].map(o => `<button type="button" class="iva-tog${ivaArray().includes(o.k) ? ' attivo' : ''}" data-iva="${o.k}">${o.label}</button>`).join('')}
     </div>
-    <p class="imp-testo" style="margin-top:8px">Tasse</p>
-    <div class="iva-toggle-lista" id="i-tasse-quick">
-      ${[{k:5,label:'5%',hint:'Forfettario nuovo'},{k:15,label:'15%',hint:'Forfettario'},{k:26,label:'26%',hint:'Ordinario'}].map(o=>`<button type="button" class="iva-tog${tasse===o.k?' attivo':''}" data-t="${o.k}" title="${o.hint}">${o.label}</button>`).join('')}
-    </div>
-    ${contatore('tasse', 'O inserisci a mano', `${tasse}%`)}
-    <p class="imp-testo">Nome, P.IVA, telefono ed email appaiono nel preventivo. Con le tasse, nella pagina Conti vedi quanto mettere da parte. Per IVA e tasse chiedi al tuo commercialista.</p>`;
-  const _aggTasse = () => {
-    const b = el.querySelector('.contatore b'); if (b) b.textContent = `${tasse}%`;
-    $('i-tasse-quick').querySelectorAll('.iva-tog').forEach(x => x.classList.toggle('attivo', +x.dataset.t === tasse));
-  };
-  $('i-tasse-quick').querySelectorAll('.iva-tog').forEach(b => { b.onclick = () => { tasse = +b.dataset.t; datiAttivita.tasse = tasse; dbSalva(); _aggTasse(); }; });
-  el.querySelectorAll('[data-k=tasse]').forEach(b => { b.onclick = () => { tasse = Math.min(60, Math.max(0, tasse + +b.dataset.d)); datiAttivita.tasse = tasse; dbSalva(); _aggTasse(); }; });
+    <p class="imp-testo">Nome, P.IVA, telefono ed email appaiono nel preventivo. Per l'IVA chiedi al tuo commercialista. Tasse e INPS sono nella voce "Tasse e contributi".</p>`;
   const _spunta = (input, valido) => {
     const ck = input.closest('.campo')?.querySelector('.campo-ck');
     if (!ck) return;
@@ -560,20 +549,24 @@ const GRUPPI_IMP = [
     } },
   ]],
   ['Aiuto e informazioni', [
-    { id: 'guida', nome: 'Come si usa', valore: () => 'Fatto, pagato, voce', corpo: el => {
-      el.innerHTML = `<ul class="guida">
-        <li><b>Nuovo lavoro</b>: tocca Parla e dillo come lo diresti a qualcuno, oppure tocca + sotto Parla.</li>
-        <li><b>Fatto</b>: tocca il cerchio sul lavoro. Se sbagli, "Annulla" per 3 secondi.</li>
-        <li><b>Pagato</b>: nella sezione Clienti, il cerchio accanto a chi deve. Per un acconto apri il cliente e tocca "Pagato in parte".</li>
-        <li><b>A voce</b>: «Domani da Rossi, taglio erba, 80 euro». Non servono parole chiave.</li>
-      </ul>`;
+    // (6/12) Tutto quello che si spiega sta nella guida completa: qui solo i tasti (niente doppioni da tenere aggiornati)
+    { id: 'guida', nome: 'Come si usa', valore: () => 'Guida completa · tutorial', corpo: el => {
+      el.innerHTML = `<button type="button" class="salva" id="i-manuale">Guida completa</button>
+        <button type="button" class="secondario" id="i-guida">Rivedi il tutorial</button>
+        ${appInstallata() ? '' : '<button type="button" class="secondario" id="i-home">Metti l\'app nella schermata Home</button>'}`;
+      $('i-guida').onclick = () => { rigaAperta = null; tornaAlCalendario(); setTimeout(avviaGuida, 250); };   // (5/12)
+      $('i-manuale').onclick = () => apriManuale();   // (5/12) il manuale
+      if ($('i-home')) $('i-home').onclick = mettiInHome;
     } },
     { id: 'contatti', nome: 'Assistenza', valore: () => 'Domande o problemi', corpo: el => {
       el.innerHTML = `<span class="imp-in-arrivo">In arrivo</span><p class="imp-testo">Qui ci sarà il modo di scriverci per domande, problemi o idee.</p>`;
     } },
-    { id: 'privacy', nome: 'Privacy', valore: () => 'I dati restano sul telefono', corpo: el => {
-      el.innerHTML = `<p class="imp-testo">L'app non manda i tuoi dati a nessuno: niente server, niente pubblicità. Restano solo su questo telefono.</p>
+    { id: 'privacy', nome: 'Privacy', valore: () => 'I dati restano su questo telefono', corpo: el => {
+      // (5/12) Detto com'è davvero: le frasi di Parla e i preventivi passano dall'assistente per essere capiti
+      el.innerHTML = `<p class="imp-testo">Clienti, lavori e soldi restano solo su questo telefono: niente account, niente pubblicità. Le frasi che dici a Parla e le richieste di preventivo passano dall'assistente (Claude) solo per essere capite.</p>
+        <button type="button" class="secondario" id="i-privacy-guida">Cosa esce dal telefono, nel dettaglio</button>
         <span class="imp-in-arrivo">Informativa completa e termini: presto disponibili</span>`;
+      $('i-privacy-guida').onclick = () => apriManuale('inizio-dati');
     } },
     { id: 'info', nome: 'Informazioni', valore: () => 'Versione 0.4 (prova)', corpo: el => {
       el.innerHTML = `<div class="imp-riga"><span>Versione</span><span>0.4 (prova)</span></div><div class="imp-riga"><span>Dati di prova</span><span>Inventati</span></div><div class="imp-riga"><span>Meteo</span><span>MET Norway, CC BY 4.0</span></div>`;

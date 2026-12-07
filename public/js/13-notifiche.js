@@ -140,7 +140,7 @@ function notificaMese(g) {
 }
 
 function notificaPromemoria(m) {
-  const tel = extra[m.nome] && extra[m.nome].tel;
+  const tel = extra[m.nome] && primoTel(extra[m.nome].tel);
   const azioni = [];
   if (tel) azioni.push({ azione: 'chiama', titolo: 'Chiama', url: 'tel:' + String(tel).replace(/[^\d+]/g, '') });
   azioni.push({ azione: 'memofatto', titolo: 'Fatto' });

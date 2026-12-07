@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guida completa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --arancio-chiaro: rgba(255,140,80,.13); --sul-arancio: hsl(20 30% 8%); --verde: #4ade80; --rosso: #f08a7e; --azzurro: #7cc4f5; --giallo: #f5b83d;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.45; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+h2.sez { font-family: var(--font-titoli); font-size: 22px; margin: 40px 0 4px; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.caso { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 20px 2px 6px; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.tel { background: var(--sfondo); border: 1px solid #333; border-radius: 28px; padding: 16px 16px 20px; }
+.ind { display: flex; align-items: center; gap: 8px; color: var(--testo-2); font-weight: 800; font-size: 14px; margin-bottom: 14px; }
+.ind svg { width: 20px; height: 20px; }
+.tel h1 { font-family: var(--font-titoli); font-size: 28px; line-height: 1.1; margin: 0 0 6px; }
+.sotto { color: var(--testo-2); font-size: 14.5px; margin: 0 0 14px; }
+.cerca { display: flex; align-items: center; gap: 10px; background: var(--carta); border: 1.5px solid var(--linea); border-radius: 14px; padding: 12px 14px; color: #777; font-size: 15px; margin-bottom: 18px; }
+.cerca svg { color: var(--testo-2); }
+.gruppo { font-size: 11.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--testo-2); margin: 18px 2px 8px; }
+.cap { display: flex; align-items: center; gap: 12px; padding: 11px 12px; background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; }
+.cap + .cap { margin-top: 6px; }
+.cap .ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--arancio-chiaro); color: var(--arancio); flex: none; }
+.cap .tx { flex: 1; min-width: 0; } .cap b { display: block; font-size: 15.5px; } .cap small { color: var(--testo-2); font-size: 13px; font-weight: 600; }
+.cap .n { color: var(--testo-2); font-size: 12.5px; font-weight: 800; }
+.veloci { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.veloce { background: var(--arancio-chiaro); border-radius: 14px; padding: 12px; font-size: 14px; font-weight: 800; }
+.veloce small { display: block; color: var(--testo-2); font-weight: 600; font-size: 12.5px; margin-top: 2px; }
+
+/* articolo */
+.art h1 { font-size: 26px; }
+.meta { color: var(--testo-2); font-size: 12.5px; font-weight: 700; margin-bottom: 14px; }
+.breve { background: var(--arancio-chiaro); border-radius: 16px; padding: 12px 14px; margin-bottom: 18px; }
+.breve .t { font-size: 11.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--arancio); margin-bottom: 4px; }
+.breve ul { margin: 0; padding-left: 18px; font-size: 14.5px; } .breve li { margin: 3px 0; }
+.art h2 { font-family: var(--font-titoli); font-size: 19px; margin: 22px 0 8px; }
+.art h3 { font-size: 15.5px; margin: 16px 0 6px; }
+.art p { margin: 0 0 10px; font-size: 15px; color: #ddd; }
+.passi { counter-reset: p; list-style: none; padding: 0; margin: 0 0 10px; }
+.passi li { counter-increment: p; position: relative; padding: 0 0 12px 38px; font-size: 15px; color: #ddd; }
+.passi li::before { content: counter(p); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 99px; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+.passi li::after { content: ''; position: absolute; left: 12px; top: 28px; bottom: 2px; width: 2px; background: var(--linea); }
+.passi li:last-child::after { display: none; }
+.tasto { display: inline-block; padding: 1px 8px; border-radius: 7px; background: var(--carta-2); border: 1px solid var(--linea); font-weight: 800; font-size: 13.5px; color: var(--testo); white-space: nowrap; }
+.voce { background: var(--carta); border: 1px solid var(--linea); border-left: 3px solid var(--arancio); border-radius: 12px; padding: 10px 12px; margin: 6px 0; font-size: 15px; font-weight: 700; }
+.voce small { display: block; color: var(--testo-2); font-weight: 600; font-size: 13px; margin-top: 3px; }
+.nota-box { display: flex; gap: 10px; border-radius: 14px; padding: 12px; margin: 10px 0; font-size: 14.5px; }
+.nota-box svg { margin-top: 2px; }
+.nota-box.info { background: rgba(124,196,245,.08); border: 1px solid rgba(124,196,245,.3); } .nota-box.info svg { color: var(--azzurro); }
+.nota-box.att { background: rgba(240,138,126,.08); border: 1px solid rgba(240,138,126,.35); } .nota-box.att svg { color: var(--rosso); }
+.nota-box.ok { background: rgba(74,222,128,.07); border: 1px solid rgba(74,222,128,.3); } .nota-box.ok svg { color: var(--verde); }
+.nota-box b { color: var(--testo); }
+.tab { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 12px; }
+.tab th, .tab td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+.tab th { font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--testo-2); }
+.faq { border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
+.faq details { border-top: 1px solid var(--linea); } .faq details:first-child { border-top: 0; }
+.faq summary { padding: 12px 14px; font-weight: 800; font-size: 14.5px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+.faq summary::after { content: '+'; color: var(--arancio); font-size: 18px; line-height: 1; }
+.faq details[open] summary::after { content: '−'; }
+.faq details p { padding: 0 14px 12px; margin: 0; color: var(--testo-2); font-size: 14.5px; }
+.vedi { display: flex; flex-wrap: wrap; gap: 6px; }
+.vedi span { border: 1px solid var(--linea); border-radius: 99px; padding: 6px 12px; font-size: 13.5px; font-weight: 700; color: var(--arancio); }
+.piede-art { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--linea); margin-top: 22px; padding-top: 14px; }
+.piede-art .bt { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 14px; font-weight: 800; font-size: 13.5px; }
+.piede-art .bt.si { background: var(--arancio); color: var(--sul-arancio); border: 0; }
+.mini-schermo { background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 10px; margin: 8px 0 12px; }
+.mini-riga { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--linea); font-size: 14px; font-weight: 700; }
+.mini-riga:last-child { border-bottom: 0; }
+.mini-riga small { color: var(--testo-2); font-weight: 600; display: block; font-size: 12px; }
+.pallino { width: 10px; height: 10px; border-radius: 99px; display: inline-block; margin-right: 6px; }
+.cerchio-ok { width: 26px; height: 26px; border-radius: 99px; border: 2.5px solid var(--arancio); }
+.didascalia { font-size: 12px; color: var(--testo-2); text-align: center; margin-top: -6px; margin-bottom: 12px; }
+
+/* indice completo */
+.indice { background: var(--carta); border: 1px solid var(--linea); border-radius: 18px; padding: 4px 14px; }
+.indice details { border-top: 1px solid var(--linea); } .indice details:first-child { border-top: 0; }
+.indice summary { padding: 12px 0; font-weight: 800; cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+.indice summary i { font-style: normal; color: var(--arancio); font-family: var(--font-titoli); min-width: 22px; }
+.indice summary small { margin-left: auto; color: var(--testo-2); font-size: 12px; }
+.indice ol { margin: 0 0 12px; padding-left: 52px; color: var(--testo-2); font-size: 14px; } .indice li { margin: 4px 0; }
+.indice li.scritto { color: var(--testo); font-weight: 700; } .indice li.scritto::after { content: '  · scritto qui sotto'; color: var(--arancio); font-weight: 800; font-size: 12px; }
+.decidi { background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 6px 14px 6px 32px; margin-top: 12px; }
+.decidi li { margin: 10px 0; font-size: 14.5px; } .decidi li span { color: var(--testo-2); font-size: 13.5px; display: block; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">Guida completa</h1>
+  <p class="intro">In Impostazioni → <b>Come si usa</b> ci saranno due cose: <b>Rivedi la guida</b> (il tutorial con i fumetti) e <b>Guida completa</b>: il manuale dell'app, dove ogni funzione è spiegata per intero, con i passi, le frasi da dire, le cose da sapere e le domande frequenti. Funziona anche senza internet.</p>
+  <p class="intro">Qui sotto: <b>1.</b> com'è fatta la pagina d'ingresso, <b>2.</b> l'indice completo (19 capitoli, 86 articoli), <b>3.</b> due articoli scritti per intero, per vedere il livello di dettaglio.</p>
+
+  <!-- ===== 1. INGRESSO ===== -->
+  <h2 class="sez">1 · L'ingresso</h2>
+  <div class="tel">
+    <div class="ind"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Impostazioni</div>
+    <h1>Guida completa</h1>
+    <p class="sotto">Tutto quello che l'app sa fare, spiegato passo per passo.</p>
+    <div class="cerca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Cerca: "acconto", "sposta", "PDF"…</div>
+    <div class="gruppo">Le domande più fatte</div>
+    <div class="veloci">
+      <div class="veloce">Ho sbagliato un pagamento<small>Correggerlo o toglierlo</small></div>
+      <div class="veloce">Parla non mi sente<small>Microfono e permessi</small></div>
+      <div class="veloce">Spostare un lavoro<small>Per pioggia o imprevisti</small></div>
+      <div class="veloce">Mandare un preventivo<small>PDF e WhatsApp</small></div>
+    </div>
+    <div class="gruppo">Tutti i giorni</div>
+    <div class="cap"><span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span class="tx"><b>Parla, l'assistente</b><small>Dire le cose invece di scriverle</small></span><span class="n">7</span></div>
+    <div class="cap"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tx"><b>Conferme</b><small>Controllare quello che hai detto</small></span><span class="n">5</span></div>
+    <div class="cap"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span class="tx"><b>Il calendario</b><small>Viste, puntini, giorni di riposo</small></span><span class="n">5</span></div>
+    <div class="cap"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg></span><span class="tx"><b>I lavori</b><small>Creare, spostare, segnare fatto</small></span><span class="n">9</span></div>
+    <div class="gruppo">I soldi</div>
+    <div class="cap"><span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span><span class="tx"><b>Pagamenti e chi ti deve</b><small>Incassi, acconti, correzioni</small></span><span class="n">7</span></div>
+    <div class="cap"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="tx"><b>Conti</b><small>Quanto guadagni davvero</small></span><span class="n">5</span></div>
+    <p class="didascalia" style="margin-top:12px">… e gli altri capitoli, divisi in gruppi (vedi l'indice qui sotto).</p>
+  </div>
+
+  <!-- ===== 2. INDICE ===== -->
+  <h2 class="sez">2 · L'indice completo</h2>
+  <p class="intro">Ogni capitolo si apre. In grassetto gli articoli già scritti in questa pagina.</p>
+  <div class="indice">
+    <details open><summary><i>1</i>Per cominciare<small>5</small></summary><ol>
+      <li>Cos'è l'app e cosa fa per te</li><li>La guida della prima volta</li><li>Metterla nella schermata Home</li><li>Dove stanno i tuoi dati</li><li>La chiave dell'assistente</li></ol></details>
+    <details open><summary><i>2</i>Parla, l'assistente<small>7</small></summary><ol>
+      <li class="scritto">Parlare con l'app</li><li>Cosa capisce: tutte le frasi</li><li>Dire più cose insieme</li><li>Scrivere invece di parlare</li><li>Parla nei Preventivi</li><li>Se capisce male</li><li>Il permesso del microfono</li></ol></details>
+    <details><summary><i>3</i>Conferme<small>5</small></summary><ol>
+      <li>Perché c'è la conferma</li><li>Confermare, modificare, scartare</li><li>"Per quale lavoro?"</li><li>Le cifre che sembrano sbagliate</li><li>Annullare dopo aver confermato</li></ol></details>
+    <details><summary><i>4</i>Il calendario<small>5</small></summary><ol>
+      <li>Le quattro viste (e l'anno)</li><li>Puntini e colori</li><li>Il foglio del giorno</li><li>Giorni di riposo</li><li>La pioggia nel calendario</li></ol></details>
+    <details><summary><i>5</i>I lavori<small>9</small></summary><ol>
+      <li>Creare un lavoro (a voce o a mano)</li><li>La carta del lavoro: Vai, Inizia, Fatto</li><li>Modificare un lavoro</li><li>Spostare un lavoro</li><li>Lavori di più giorni</li><li>Lavori che si ripetono</li><li>Prezzo, durata e ora</li><li>Lavori rimasti indietro</li><li>Eliminare un lavoro</li></ol></details>
+    <details><summary><i>6</i>Tempo e ore<small>4</small></summary><ol>
+      <li>Contare le ore col cronometro</li><li>Pausa, stacco e fine</li><li>Ore dette a voce</li><li>Il cronometro dimenticato acceso</li></ol></details>
+    <details><summary><i>7</i>Promemoria e note<small>4</small></summary><ol>
+      <li>I promemoria con un giorno</li><li>Le note veloci</li><li>Note su un cliente</li><li>Segnare fatto un promemoria</li></ol></details>
+    <details><summary><i>8</i>Clienti<small>6</small></summary><ol>
+      <li>L'elenco dei clienti</li><li>Prendere i clienti dalla rubrica</li><li>La scheda del cliente</li><li>Tipi di cliente e colori</li><li>Condomini: pagamenti a giugno e dicembre</li><li>Cambiare nome o unire due clienti</li></ol></details>
+    <details open><summary><i>9</i>Pagamenti e chi ti deve<small>7</small></summary><ol>
+      <li class="scritto">Quando un cliente ti paga</li><li>Pagato in parte e acconti</li><li>Come si calcola quanto ti deve</li><li>Correggere o togliere un pagamento</li><li>Chi ti ha dato soldi in più</li><li>Debiti di prima dell'app</li><li>Cifre che l'app non accetta</li></ol></details>
+    <details><summary><i>10</i>Solleciti<small>4</small></summary><ol>
+      <li>Arancione e rosso: quando sollecitare</li><li>I messaggi pronti e la firma</li><li>Mandare il messaggio su WhatsApp</li><li>Cambiare i giorni di ritardo</li></ol></details>
+    <details><summary><i>11</i>Conti<small>5</small></summary><ol>
+      <li>Mese e anno</li><li>Ricavi, costi, utile: cosa vuol dire ogni numero</li><li>Le tasse da mettere da parte</li><li>Ore e guadagno all'ora</li><li>Tempo medio di pagamento</li></ol></details>
+    <details><summary><i>12</i>Spese e costi<small>6</small></summary><ol>
+      <li>Spese dell'attività</li><li>Costi di un lavoro</li><li>Il lavoratore a ore</li><li>Costi rapidi</li><li>Costi fissi (assicurazione, commercialista…)</li><li>Spese divise su più mesi</li></ol></details>
+    <details><summary><i>13</i>Preventivi<small>7</small></summary><ol>
+      <li>I tuoi prezzi (il questionario)</li><li>Fare un preventivo a voce</li><li>Controllare e correggere le voci</li><li>Scaricare il PDF</li><li>Mandarlo su WhatsApp</li><li>Bozza e Mandato</li><li>Numerazione e IVA</li></ol></details>
+    <details><summary><i>14</i>Avvisi<small>2</small></summary><ol>
+      <li>Cosa compare nella riga degli avvisi</li><li>Sistemare un avviso</li></ol></details>
+    <details><summary><i>15</i>Notifiche<small>4</small></summary><ol>
+      <li>I quattro momenti</li><li>Cambiare ore e giorni</li><li>Il permesso del telefono</li><li>Perché a volte non arrivano</li></ol></details>
+    <details><summary><i>16</i>Profilo e impostazioni<small>4</small></summary><ol>
+      <li>I dati della tua attività</li><li>Il tuo lavoro: tipi, durate, lavori comuni</li><li>Aspetto: tema, colore, testo</li><li>Tutte le impostazioni, una per una</li></ol></details>
+    <details><summary><i>17</i>I tuoi dati<small>4</small></summary><ol>
+      <li>Salvare una copia</li><li>Ripristinare da una copia</li><li>Cambiare telefono</li><li>Ricominciare da zero</li></ol></details>
+    <details><summary><i>18</i>Problemi comuni<small>8</small></summary><ol>
+      <li>Parla non mi sente</li><li>Le notifiche non arrivano</li><li>Non vedo gli ultimi aggiornamenti</li><li>Un cliente compare due volte</li><li>Il navigatore va nel posto sbagliato</li><li>Ho segnato fatto per sbaglio</li><li>Il PDF non si scarica</li><li>I conti non mi tornano</li></ol></details>
+    <details><summary><i>19</i>Parole dell'app<small>1</small></summary><ol>
+      <li>Glossario: Conferme, acconto, utile, soglia…</li></ol></details>
+  </div>
+
+  <!-- ===== 3. ARTICOLI ===== -->
+  <h2 class="sez">3 · Due articoli scritti per intero</h2>
+
+  <div class="caso">Capitolo 2 · Parla, l'assistente</div>
+  <div class="tel art">
+    <div class="ind"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Parla, l'assistente</div>
+    <h1>Parlare con l'app</h1>
+    <div class="meta">Lettura: 3 minuti · Aggiornato il 5 dicembre 2026</div>
+    <div class="breve"><div class="t">In breve</div><ul>
+      <li><b>Tocca</b> Parla e di' quello che hai fatto o devi fare.</li>
+      <li>Quando smetti di parlare, dopo un attimo l'app salva da sola.</li>
+      <li>Quello che hai detto aspetta in <b>Conferme</b>: niente entra nell'app finché non confermi.</li></ul></div>
+
+    <h2>A cosa serve</h2>
+    <p>Parla è il tasto arancione al centro della barra in basso. Serve a segnare le cose <b>senza scrivere</b>: un lavoro da fare, un pagamento ricevuto, una spesa, un promemoria, le ore lavorate. Lo dici come lo diresti a un collega, e l'app lo trasforma in dati ordinati: cliente, giorno, ora, prezzo.</p>
+
+    <h2>Come si fa</h2>
+    <ol class="passi">
+      <li><b>Tocca</b> <span class="tasto">Parla</span> una volta, senza tenere premuto. Si apre il riquadro <b>Ti ascolto</b>.</li>
+      <li>Parla normalmente. Mentre parli vedi comparire le parole che ho capito.</li>
+      <li>Quando hai finito, <b>fermati</b>. Compare la barra <b>Salvo tra un attimo</b>: se non avevi finito, continua a parlare e la barra si ferma.</li>
+      <li>Allo scadere della barra, la frase va all'assistente. Per qualche secondo vedi tre puntini: sta preparando quello che hai detto.</li>
+      <li>Sul tasto <span class="tasto">Conferme</span> compare un numero. Toccalo per controllare e confermare (vedi <i>Confermare, modificare, scartare</i>).</li>
+    </ol>
+    <div class="nota-box info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg><span>Per <b>annullare</b> mentre parli, tocca la <b>X</b> in alto nel riquadro: non viene salvato niente.</span></div>
+
+    <h2>Cosa puoi dire</h2>
+    <p>Non servono parole precise. Questi sono esempi veri, che l'app capisce:</p>
+    <div class="voce">"Domani alle 9 taglio prato da Rossi, 100 euro"<small>Diventa un lavoro: Rossi, domani, ore 9:00, 100 €</small></div>
+    <div class="voce">"Rossi mi ha pagato 100 euro"<small>Diventa un pagamento di Rossi</small></div>
+    <div class="voce">"Speso 60 euro di gasolio e 25 di filo per decespugliatore"<small>Diventano due spese, in una frase sola</small></div>
+    <div class="voce">"Ricordami venerdì di chiamare il Belvedere"<small>Diventa un promemoria per venerdì</small></div>
+    <p>L'elenco completo è nell'articolo <i>Cosa capisce: tutte le frasi</i>.</p>
+
+    <h3>I giorni e le ore</h3>
+    <table class="tab"><tr><th>Se dici</th><th>L'app capisce</th></tr>
+      <tr><td>"domani", "dopodomani"</td><td>il giorno dopo, quello dopo ancora</td></tr>
+      <tr><td>"lunedì"</td><td>il prossimo lunedì</td></tr>
+      <tr><td>"lunedì 14"</td><td>il 14; se il 14 non è lunedì, vince il lunedì e la carta te lo dice</td></tr>
+      <tr><td>"alle 9", "alle 9 e mezza"</td><td>9:00, 9:30</td></tr>
+      <tr><td>"alle 3 del pomeriggio"</td><td>15:00</td></tr>
+      <tr><td>"la mattina", "il pomeriggio"</td><td>senza ora precisa, solo la parte del giorno</td></tr>
+      <tr><td>"tutto il giorno", "tre giorni"</td><td>la durata del lavoro</td></tr></table>
+
+    <h2>Da sapere</h2>
+    <div class="nota-box ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Preferisci scrivere?</b> Tieni premuto Parla per mezzo secondo: si apre la casella per scrivere. Funziona allo stesso modo.</span></div>
+    <div class="nota-box info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg><span>Nella pagina <b>Preventivi</b>, Parla fa un preventivo invece di un lavoro.</span></div>
+    <div class="nota-box att"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg><span><b>Serve internet</b> per capire bene la frase. Senza campo, quello che dici finisce comunque in Conferme così com'è: controllalo con più attenzione prima di confermare.</span></div>
+
+    <h2>Domande frequenti</h2>
+    <div class="faq">
+      <details><summary>Il telefono mi chiede il microfono: cosa faccio?</summary><p>Tocca Consenti. Lo chiede solo la prima volta. Se hai toccato "Non consentire", vedi l'articolo <i>Il permesso del microfono</i>.</p></details>
+      <details><summary>Ho detto il nome sbagliato del cliente</summary><p>Nessun problema: in Conferme tocca la matita sulla carta e correggi il nome prima di confermare.</p></details>
+      <details><summary>Si ferma mentre sto ancora pensando</summary><p>Quando compare "Salvo tra un attimo" continua a parlare: la barra si ferma e ti ascolta ancora.</p></details>
+      <details><summary>Posso dire due cose insieme?</summary><p>Sì: "Rossi mi ha pagato 100 euro e domani vado da Bianchi". In Conferme trovi due carte separate.</p></details>
+    </div>
+    <h2>Vedi anche</h2>
+    <div class="vedi"><span>Cosa capisce: tutte le frasi</span><span>Confermare, modificare, scartare</span><span>Parla non mi sente</span></div>
+    <div class="piede-art"><span style="color:var(--testo-2);font-size:13.5px;font-weight:700">Ti è stato utile?</span><span style="display:flex;gap:8px"><span class="bt">No</span><span class="bt si">Sì</span></span></div>
+  </div>
+
+  <div class="caso">Capitolo 9 · Pagamenti e chi ti deve</div>
+  <div class="tel art">
+    <div class="ind"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Pagamenti e chi ti deve</div>
+    <h1>Quando un cliente ti paga</h1>
+    <div class="meta">Lettura: 4 minuti · Aggiornato il 5 dicembre 2026</div>
+    <div class="breve"><div class="t">In breve</div><ul>
+      <li>Ci sono tre modi: <b>a voce</b>, dal cerchio in <b>Clienti</b>, o da <b>Nuovo</b>.</li>
+      <li>Se non dici per quale lavoro, il pagamento copre <b>prima il lavoro più vecchio</b>.</li>
+      <li>Ogni pagamento si può <b>correggere o togliere</b> dalla scheda del cliente.</li></ul></div>
+
+    <h2>Modo 1 · A voce (il più veloce)</h2>
+    <ol class="passi">
+      <li>Tocca <span class="tasto">Parla</span> e di', per esempio: <i>"Rossi mi ha pagato 100 euro"</i>.</li>
+      <li>Apri <span class="tasto">Conferme</span>: trovi la carta del pagamento.</li>
+      <li>Sotto c'è <b>Per quale lavoro?</b> Se sai a cosa si riferisce, tocca il lavoro; se no lascia <b>Dal più vecchio</b>.</li>
+      <li>Tocca <span class="tasto">✓ Conferma</span>. In basso compare <b>Annulla</b> per qualche secondo, se hai sbagliato.</li>
+    </ol>
+    <div class="voce">"la De Luca mi ha pagato"<small>Senza cifra: l'app usa quanto ti deve in tutto</small></div>
+    <div class="voce">"la Fabbri mi ha dato un acconto di 100"<small>Acconto: ti chiede per quale lavoro, anche se non è ancora fatto</small></div>
+    <div class="voce">"Romano mi ha pagato il taglio prato in contanti, 250"<small>La nota "in contanti" resta scritta sul pagamento</small></div>
+
+    <h2>Modo 2 · Dalla pagina Clienti</h2>
+    <p>Nella pagina <b>Clienti</b>, accanto a chi ti deve soldi c'è un <b>cerchio</b>.</p>
+    <div class="mini-schermo">
+      <div class="mini-riga"><span><span class="pallino" style="background:var(--rosso)"></span>Ferrari Giuseppe<small>da 34 giorni</small></span><span style="display:flex;gap:10px;align-items:center">1.070 €<span class="cerchio-ok"></span></span></div>
+      <div class="mini-riga"><span><span class="pallino" style="background:var(--giallo)"></span>Bruni Anna<small>da 12 giorni</small></span><span style="display:flex;gap:10px;align-items:center">180 €<span class="cerchio-ok"></span></span></div>
+    </div>
+    <p class="didascalia">Il cerchio a destra = "mi ha pagato tutto"</p>
+    <ol class="passi">
+      <li>Tocca il <b>cerchio</b>: il cliente risulta pagato <b>per tutto</b> quello che deve.</li>
+      <li>Ha pagato solo una parte? Tocca il <b>nome</b>: si apre la sua scheda. Tocca <span class="tasto">Pagato in parte</span>, scrivi la cifra e, se vuoi, scegli il lavoro.</li>
+    </ol>
+
+    <h2>Modo 3 · Da Nuovo</h2>
+    <p>Sotto il calendario tocca <span class="tasto">Nuovo</span> → <b>Pagamento</b>, scegli il cliente dall'elenco e scrivi quanto ti ha dato. (Se nessuno ti deve soldi, la voce è grigia.)</p>
+
+    <h2>Quale lavoro copre il pagamento</h2>
+    <table class="tab"><tr><th>Se…</th><th>Allora il pagamento…</th></tr>
+      <tr><td>scegli un lavoro</td><td>va su quel lavoro</td></tr>
+      <tr><td>la cifra è uguale al prezzo di un lavoro da pagare</td><td>va su quel lavoro, da solo</td></tr>
+      <tr><td>non dici niente</td><td>copre prima il lavoro più vecchio, poi il successivo</td></tr>
+      <tr><td>è un acconto per un lavoro non ancora fatto</td><td>resta messo da parte per quel lavoro</td></tr></table>
+    <p>Nella scheda del cliente, sotto <b>Pagamenti</b>, ogni riga dice cosa ha coperto quel pagamento.</p>
+
+    <h2>Da sapere</h2>
+    <div class="nota-box att"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg><span><b>Cifra molto più alta di quanto deve?</b> (per esempio 1.500 invece di 150) L'app si ferma e te lo dice: se è giusta, tocca di nuovo il tasto di conferma.</span></div>
+    <div class="nota-box info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg><span>Se un cliente ti dà più di quanto deve, nella sua scheda vedi <b>"ha dato X € in più"</b>: il resto andrà sui prossimi lavori.</span></div>
+    <div class="nota-box ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Cifre senza senso (negative, zero, lettere) non vengono mai registrate.</span></div>
+
+    <h2>Domande frequenti</h2>
+    <div class="faq">
+      <details><summary>Ho segnato un pagamento sbagliato</summary><p>Apri la scheda del cliente, tocca il pagamento nell'elenco Pagamenti: puoi cambiare cifra, giorno, nota e lavoro, oppure tenere premuto Elimina. C'è sempre Annulla.</p></details>
+      <details><summary>Mi ha pagato in contanti, devo segnarlo?</summary><p>Sì, ogni soldo ricevuto va segnato: è così che l'app sa chi ti deve ancora. Se vuoi, aggiungi la nota "in contanti".</p></details>
+      <details><summary>Perché il cliente è ancora arancione dopo che ha pagato?</summary><p>Perché deve ancora qualcosa su altri lavori. Apri la scheda: vedi quali lavori restano da pagare.</p></details>
+    </div>
+    <h2>Vedi anche</h2>
+    <div class="vedi"><span>Pagato in parte e acconti</span><span>Correggere o togliere un pagamento</span><span>Arancione e rosso</span></div>
+    <div class="piede-art"><span style="color:var(--testo-2);font-size:13.5px;font-weight:700">Ti è stato utile?</span><span style="display:flex;gap:8px"><span class="bt">No</span><span class="bt si">Sì</span></span></div>
+  </div>
+
+  <h2 class="sez">Da decidere</h2>
+  <ol class="decidi">
+    <li><b>L'indice va bene?</b><span>19 capitoli, 86 articoli. Manca qualcosa? Qualcosa è di troppo?</span></li>
+    <li><b>Il livello di dettaglio dei due articoli</b> è quello giusto?<span>Ogni articolo ha: In breve · A cosa serve · Come si fa · Frasi a voce · Da sapere · Domande frequenti · Vedi anche.</span></li>
+    <li><b>"Ti è stato utile?"</b> serve?<span>Oggi la risposta resterebbe sul telefono; con il server potremmo sapere quali articoli non funzionano.</span></li>
+    <li><b>Disegni</b>: bastano i piccoli schermi finti (come quello dei Clienti qui sopra) o vuoi anche schermate vere dell'app?</li>
+  </ol>
+</div>
+</body>
+</html>

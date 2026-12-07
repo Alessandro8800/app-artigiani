@@ -64,12 +64,13 @@ function indirizzoCompleto(dove) {
   return soloVia ? `${d}, ${zonaMeteo.nome}` : d;
 }
 let meteo = {}, meteoStato = 'non caricato';
-let meteoAcceso = true;   // si spegne dalle Impostazioni: niente azzurro, gocce né millimetri
+let meteoAcceso = false;  // (5/12) spento di base (scelta di Ale): si accende dalle Impostazioni
 const PIOGGIA_POSSIBILE = 0.5, PIOGGIA_SICURA = 4;
 const livelloPioggia = s => { if (!meteoAcceso) return 0; const mm = meteo[s]; return mm == null ? 0 : mm >= PIOGGIA_SICURA ? 2 : mm >= PIOGGIA_POSSIBILE ? 1 : 0; };
 const testoPioggia = s => { if (!meteoAcceso) return ''; const mm = meteo[s]; if (mm == null || mm < PIOGGIA_POSSIBILE) return ''; return `${livelloPioggia(s) === 2 ? 'Pioggia' : 'Possibile pioggia'} · ${String(Math.round(mm * 10) / 10).replace('.', ',')} mm`; };
 const GOCCIA = '<svg class="goccia" width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0C5 0 0 5.6 0 8a5 5 0 0010 0C10 5.6 5 0 5 0z" fill="currentColor"/></svg>';
 async function caricaMeteo() {
+  if (!meteoAcceso) { meteoStato = 'spento'; return; }   // (5/12) spento: niente richieste a internet
   meteoStato = 'in caricamento';
   try {
     // Coordinate con al massimo 4 decimali, come chiede MET Norway
@@ -204,10 +205,10 @@ function disegnaAzioni() {
 function apriIndietro() { disegnaIndietro(); $('indietro-pop').hidden = false; }
 function disegnaIndietro() {
   const el = rimastiIndietro();
-  $('ri-elenco').innerHTML = el.length ? el.map(l => `<div class="ri-voce">
+  $('ri-elenco').innerHTML = el.length ? elencoEspandibile('rimasti-indietro', el.map(l => `<div class="ri-voce">
       <div class="ri-testa"><span><strong>${sicuro(l.nome)}</strong><small>${nomeGiorno(l.data)} · ${sicuro(l.cosa || 'Lavoro')}${l.prezzo != null ? ' · ' + euro(l.prezzo) : ''}</small></span><button type="button" class="chip attivo" data-fatto="${l.id}">Fatto</button></div>
       <div class="sposta"><small>Sposta a</small><button type="button" class="chip" data-sp="${l.id}" data-a="${tra(0)}">Oggi</button><button type="button" class="chip" data-sp="${l.id}" data-a="${tra(1)}">Domani</button>
-        <button type="button" class="chip" data-cal="${l.id}">Altro giorno</button></div></div>`).join('')
+        <button type="button" class="chip" data-cal="${l.id}">Altro giorno</button></div></div>`))
     : '<p class="imp-testo">Niente di rimasto indietro.</p>';
   $('ri-elenco').querySelectorAll('[data-fatto]').forEach(b => {
     b.onclick = () => {
@@ -507,10 +508,10 @@ document.addEventListener('visibilitychange', () => {
 function disegnaAvvisiHome() {
   disegnaAzioni();
   // Primo accesso: visibile finché non c'è nessun cliente o finché l'utente non lo chiude con la X
-  const vuota = (!clientiConosciuti().length && !inizioChiuso)
+  const vuota = (!clientiConosciuti().length && !inizioChiuso && GUIDA.vista)   // (5/12) prima c'è la guida
     ? `<div class="banner"><span><strong>Inizia da qui</strong><small>Segna chi ti deve già soldi e prendi i clienti dalla rubrica.</small></span><button type="button" class="salva" id="b-inizio">Inizia</button><button type="button" class="banner-x" id="b-inizio-x" aria-label="Chiudi, lo ritrovi in Impostazioni"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>` : '';
   // (L'avviso della copia dei dati è tolto per ora: con il server dopo la beta la copia sarà automatica)
-  const demoHtml = !lavori.length
+  const demoHtml = false   // (5/12) "Carica demo" tolto dalla home: c'è la guida (resta in Impostazioni › Copia dei dati)
     ? `<div class="banner"><span><strong>Nessun dato</strong><small>Carica i dati demo per esplorare l'app con 264 lavori di esempio.</small></span><button type="button" class="salva" id="b-demo">Carica demo</button></div>`
     : '';
   $('avvisi-home').innerHTML = htmlCronometro() + vuota + demoHtml;
@@ -577,6 +578,10 @@ const NOTIFICHE = {
   momento: { attiva: true, dentro: { promemoria: true, tempo: true } },
   inviate: {},
 };
+// (5/12) Guida della prima volta (14-guida.js): vista = già fatta o saltata; notifiche = permesso già chiesto; microfono = provato nella guida
+const GUIDA = { vista: false, notifiche: '', microfono: false };
+// (6/12) Avvisi nascosti con la X: chiave dell'avviso → ultimo giorno in cui resta nascosto
+const AVVISI_NASCOSTI = {};
 const TEMI = { auto: 'Automatico', light: 'Chiaro', dark: 'Scuro' };
 const TESTI = { piccolo: ['Piccolo', 0.9], normale: ['Normale', 1], grande: ['Grande', 1.12] };
 // Colore dell'app: la tinta (0-360) e quanto è viva

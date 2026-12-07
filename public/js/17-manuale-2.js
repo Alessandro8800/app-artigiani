@@ -1,0 +1,166 @@
+// Guida completa · capitoli 8-13 (5/12)
+
+capitolo({ id: 'clienti', n: 8, gruppo: 'Tutti i giorni', t: 'Clienti', sotto: 'Elenco, rubrica, scheda del cliente',
+  ic: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0M16 4a3 3 0 010 6M21 20a6 6 0 00-4-5.6"/>', art: [
+  { id: 'cli-elenco', t: 'L\'elenco dei clienti', breve: ['In cima: quanto ti devono in tutto.', 'Poi chi ti deve soldi, dal ritardo più grave.', 'Sotto, gli altri clienti.'],
+    c: mP('La pagina ' + mT('Clienti') + ' si apre con <b>Ti devono</b>: la somma di tutto quello che i clienti ti devono, divisa per tipo di cliente.')
+      + mElenco('Sotto trovi <b>chi ti deve soldi</b>: per ognuno quanto e da quanti giorni. Il colore dice quanto è in ritardo (arancione: messaggio; rosso: telefonata).', 'Accanto a ognuno c\'è un <b>cerchio</b>: toccalo quando ti ha pagato tutto.', 'Più in basso, <b>Altri clienti</b>: quelli che non ti devono niente.')
+      + mH('Cercare') + mP('Usa la casella <b>Cerca per cliente o lavoro…</b>: puoi scrivere un pezzo del nome o del lavoro.')
+      + mH('In alto a destra') + mTab(['Icona', 'Cosa fa'], ['la rubrica', 'apre l\'elenco di tutti i clienti dalla A alla Z, con la ricerca'], ['il +', 'crea un nuovo cliente con il suo primo lavoro'])
+      + mH('Chiamare un cliente al volo') + mP('<b>Tieni premuto</b> sul nome di un cliente: si apre il menu rapido con ' + mT('Chiama') + ', ' + mT('WhatsApp') + ', ' + mT('Portami lì') + ', ' + mT('Apri la scheda') + ' e ' + mT('Nuovo lavoro') + '. Un tocco normale apre la scheda come sempre.'),
+    vedi: ['pag-quando', 'sol-colori', 'cli-scheda', 'inizio-gesti'] },
+  { id: 'cli-rubrica', t: 'Prendere i clienti dalla rubrica', parole: 'contatti importare telefono', breve: ['Su Android: scegli i contatti, nome e numero si scrivono da soli.', 'Da Impostazioni → Per iniziare, o alla fine della guida.', 'Togli con la X chi non è un cliente.'],
+    c: mPassi('Apri ' + mT('Impostazioni') + ' → <b>Per iniziare</b> → ' + mT('Apri') + ' (o "Metti i tuoi clienti" alla fine della guida).', 'Tocca <b>Prendi dalla rubrica</b>: si apre la rubrica del telefono.', 'Scegli i contatti che sono clienti e conferma.', 'Li vedi in elenco: tocca la <b>X</b> accanto a parenti e amici presi per sbaglio.')
+      + mInfo('L\'app prova a indovinare il tipo dal nome: "Condominio…" diventa Condominio, "srl" o "snc" diventa Azienda.') + mAtt('La scelta dalla rubrica funziona su Android con Chrome. Su iPhone i clienti si aggiungono a mano o a voce.'),
+    vedi: ['pag-prima', 'cli-tipi'] },
+  { id: 'cli-scheda', t: 'La scheda del cliente', breve: ['Tocca un cliente per aprire la sua scheda.', 'Quanto ti deve, i lavori, i pagamenti, le note.', 'Da qui: pagato, sollecito, nuovo lavoro, modifica.'],
+    c: mH('Cosa c\'è') + mTab(['Parte', 'Cosa mostra'], ['In alto', '+ (nuovo lavoro per questo cliente), matita (modifica cliente)'], ['Sotto il nome', 'indirizzo, e ogni numero di telefono con la cornetta (chiama) e il simbolo di WhatsApp (scrivi)'], ['Ti deve', 'quanto ti deve; i tasti ' + mT('Pagato tutto') + ' e ' + mT('Pagato in parte') + '; se è in ritardo, un tasto: ' + mT('Manda il sollecito') + ' (arancione) o ' + mT('Chiama') + ' (rosso)'], ['Lavori', 'i suoi lavori; quelli da pagare in evidenza, con quanto ha già dato'], ['Pagamenti', 'ogni pagamento ricevuto, con cosa ha coperto; tocca un pagamento per correggerlo'], ['Costi e guadagno', 'quanto hai speso per lui e quanto ti è rimasto'], ['Note', 'le cose da ricordare su di lui'])
+      + mH('Eliminare un cliente') + mP('In fondo alla scheda <b>tieni premuto</b> Elimina cliente: spariscono anche i suoi lavori e pagamenti. Per qualche secondo c\'è ' + mT('Annulla') + '.') + mAtt('Eliminare un cliente toglie i suoi soldi dai conti.'),
+    vedi: ['pag-correggi', 'cli-nome', 'sol-whatsapp'] },
+  { id: 'cli-tipi', t: 'Tipi di cliente e colori', breve: ['Privato, Condominio, Azienda (e altri, se li aggiungi).', 'Ogni tipo ha il suo colore.', 'Ogni cliente può avere un colore suo.'],
+    c: mP('Il tipo serve a dividere i conti ("Ti devono" e i Conti mostrano le parti per tipo) e a dare un colore ai puntini nel calendario. I tipi pronti sono <b>Privato</b>, <b>Condominio</b> e <b>Azienda</b>.')
+      + mPassi('I tipi si cambiano in Profilo → <b>Tipi di cliente</b> (anche con il loro colore).', 'Il colore di un singolo cliente si sceglie quando lo crei o in Modifica cliente → Colore del cliente.'),
+    vedi: ['cal-puntini', 'cli-condomini'] },
+  { id: 'cli-condomini', t: 'Condomini: pagamenti a giugno e dicembre', parole: 'semestrale condominio', breve: ['I condomini di solito pagano due volte l\'anno.', 'L\'app conta il ritardo da giugno e da dicembre.', 'I mesi si possono cambiare per ogni condominio.'],
+    c: mP('Un condominio non paga ogni lavoro subito: di solito salda a fine semestre. Per questo, se il cliente è di tipo <b>Condominio</b>, l\'app considera i suoi pagamenti a <b>giugno e dicembre</b>, e non lo segna in ritardo prima.')
+      + mPassi('Crea il cliente scegliendo il tipo Condominio: compare l\'opzione dei pagamenti a semestre, già accesa.', 'Se paga in altri mesi, scegli i mesi giusti.', 'Se invece paga ogni lavoro, spegni l\'opzione.') + mInfo('Nel calendario un segno rosso indica il giorno in cui un condominio che non ha pagato diventa da sollecitare.'),
+    vedi: ['sol-colori'] },
+  { id: 'cli-nome', t: 'Cambiare il nome di un cliente', breve: ['Scheda del cliente → matita → Nome.', 'Il nome cambia ovunque: lavori, pagamenti, preventivi, note.', 'Non si può dare il nome di un altro cliente.'],
+    c: mPassi('Apri la scheda del cliente e tocca la <b>matita</b> (Modifica cliente).', 'Cambia il nome e salva.') + mP('Il nuovo nome viene messo su tutti i suoi lavori, pagamenti, preventivi e note.')
+      + mAtt('Se esiste già un cliente con quel nome, l\'app dice "Hai già un cliente con questo nome": due clienti non si possono unire cambiando nome.') + mInfo('A voce l\'app riconosce lo stesso cliente scritto in modi diversi ("Rossi Mario", "Mario Rossi", "la signora Pinzan" = "sig.ra Pinzan").'),
+    vedi: ['pb-doppio'] },
+] });
+
+capitolo({ id: 'pagamenti', n: 9, gruppo: 'I soldi', t: 'Pagamenti e chi ti deve', sotto: 'Incassi, acconti, correzioni',
+  ic: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>', art: [
+  { id: 'pag-quando', t: 'Quando un cliente ti paga', parole: 'pagato incasso soldi', breve: ['Tre modi: <b>a voce</b>, dal cerchio in <b>Clienti</b>, da <b>Nuovo</b>.', 'Se non dici per quale lavoro, copre prima il più vecchio.', 'Ogni pagamento si può correggere o togliere.'],
+    c: mH('Modo 1 · A voce') + mPassi('Tocca ' + mT('Parla') + ' e di\': "Rossi mi ha pagato 100 euro".', 'Apri ' + mT('Conferme') + ': trovi la carta del pagamento.', 'In <b>Per quale lavoro?</b> tocca il lavoro, o lascia <b>Dal più vecchio</b>.', 'Tocca ' + mT('✓ Conferma') + '. Per qualche secondo c\'è Annulla.')
+      + mVoce('la De Luca mi ha pagato', 'senza cifra: tutto quello che deve') + mVoce('Romano mi ha pagato il taglio prato in contanti, 250', 'la nota "in contanti" resta sul pagamento')
+      + mH('Modo 2 · Dalla pagina Clienti') + mP('Accanto a chi ti deve soldi c\'è un <b>cerchio</b>: toccalo e il cliente risulta pagato <b>per tutto</b>. Ha pagato solo una parte? Apri la scheda → ' + mT('Pagato in parte') + '.')
+      + mH('Modo 3 · Da Nuovo') + mP(mT('Nuovo') + ' → <b>Pagamento</b>: scegli il cliente dall\'elenco e scrivi quanto ti ha dato. (Se nessuno ti deve soldi, la voce è grigia.)')
+      + mInfo('Ogni soldo ricevuto va segnato, anche in contanti: è così che l\'app sa chi ti deve ancora.'),
+    faq: [['Perché è ancora arancione dopo che ha pagato?', 'Perché deve ancora qualcosa su altri lavori: nella scheda vedi quali.']], vedi: ['pag-parte', 'pag-calcolo', 'pag-correggi'] },
+  { id: 'pag-parte', t: 'Pagato in parte e acconti', parole: 'acconto anticipo parte', breve: ['Pagato in parte: una cifra minore del totale.', 'Acconto: soldi dati prima di fare il lavoro.', 'L\'acconto resta messo da parte per quel lavoro.'],
+    c: mH('Pagato in parte') + mPassi('Apri la scheda del cliente.', 'Tocca ' + mT('Pagato in parte') + ', scrivi la cifra.', 'In <b>Per quale lavoro?</b> scegli il lavoro, o lascia Dal più vecchio.', 'Tocca ' + mT('Segna pagato') + '.')
+      + mAtt('Non si può segnare più di quanto ti deve: l\'app scrive "È più di quanto deve".')
+      + mH('Acconto') + mVoce('la Fabbri mi ha dato un acconto di 100') + mP('In Conferme scegli per quale lavoro (ti mostra solo quelli ancora da fare): la scelta è obbligatoria. L\'acconto resta legato a quel lavoro e lo vedi sulla sua carta nella scheda. Quando il lavoro sarà fatto, il cliente ti dovrà il prezzo meno l\'acconto.')
+      + mInfo('Se l\'acconto è più alto del prezzo del lavoro, la parte in più copre gli altri lavori. Se il lavoro viene eliminato, l\'acconto torna a coprire il lavoro più vecchio da pagare.'),
+    vedi: ['conf-lavoro', 'pag-calcolo'] },
+  { id: 'pag-calcolo', t: 'Come si calcola quanto ti deve', breve: ['Prezzi dei lavori fatti, meno quello che ha pagato.', 'I lavori da fare non contano (tranne gli acconti).', 'Il ritardo conta dal lavoro più vecchio non pagato.'],
+    c: mTab(['Conta', 'Non conta'], ['lavori segnati Fatto, con il loro prezzo', 'lavori ancora da fare'], ['debiti segnati all\'inizio (da prima dell\'app)', 'promemoria'], ['meno i pagamenti ricevuti', 'gli acconti messi da parte per lavori da fare'])
+      + mH('Quale lavoro viene pagato prima') + mTab(['Se…', 'Il pagamento…'], ['scegli un lavoro', 'va su quel lavoro'], ['la cifra è uguale al prezzo di un lavoro da pagare', 'va su quel lavoro, da solo'], ['non dici niente', 'copre prima il lavoro più vecchio, poi il successivo'], ['è un acconto per un lavoro da fare', 'resta messo da parte per quel lavoro'])
+      + mP('Il <b>ritardo</b> sono i giorni passati dal lavoro più vecchio ancora da pagare. Per i condomini conta dal mese di pagamento (giugno o dicembre).'),
+    vedi: ['sol-colori', 'cli-condomini'] },
+  { id: 'pag-correggi', t: 'Correggere o togliere un pagamento', parole: 'sbagliato errore modificare eliminare', breve: ['Scheda del cliente → Pagamenti → tocca il pagamento.', 'Cambi cifra, giorno, nota, lavoro → Salva.', 'Per toglierlo: tieni premuto Elimina. C\'è sempre Annulla.'],
+    c: mPassi('Apri la scheda del cliente.', 'Nella parte <b>Pagamenti</b> tocca il pagamento sbagliato (se non lo vedi, tocca Mostra altri).', 'Si apre il foglio <b>Pagamento</b>: cambia <b>Quanto</b>, <b>Giorno</b>, <b>Nota</b> o <b>Per quale lavoro</b>.', 'Tocca ' + mT('Salva') + '. Compare "Pagamento corretto" con Annulla.')
+      + mH('Toglierlo del tutto') + mP('Nello stesso foglio <b>tieni premuto</b> Elimina: il pagamento sparisce e il cliente torna a doverti quella cifra. Per qualche secondo c\'è ' + mT('Annulla') + '.')
+      + mOk('Esempio: Ferrari ti deve 1.070 €. Per sbaglio segni 15.000 €: ora risulta "ha dato 13.930 € in più". Correggi a 150: ti deve 920 €. Tutto torna.'),
+    vedi: ['pag-piu', 'conf-annulla'] },
+  { id: 'pag-piu', t: 'Chi ti ha dato soldi in più', breve: ['Se un cliente paga più di quanto deve, la differenza resta.', 'Nella scheda vedi "ha dato X € in più".', 'Coprirà i prossimi lavori.'],
+    c: mP('Capita che un cliente paghi in anticipo, o arrotondi. La differenza non si perde: nella sua scheda compare <b>ha dato X € in più</b>, e coprirà da sola i prossimi lavori fatti.')
+      + mInfo('Se la cifra più alta è un errore, correggila: ' + mL('pag-correggi', 'Correggere o togliere un pagamento') + '.'), vedi: ['conf-cifre'] },
+  { id: 'pag-prima', t: 'Debiti di prima dell\'app', parole: 'inizio vecchi debiti', breve: ['Chi ti doveva soldi prima di usare l\'app.', 'Si segnano in Impostazioni → Per iniziare.', 'Contano come un lavoro già fatto.'],
+    c: mPassi('Apri ' + mT('Impostazioni') + ' → <b>Per iniziare</b> → ' + mT('Apri') + '.', 'In <b>Chi ti deve già soldi?</b> scrivi il nome e quanto ti deve.', 'In "da quanto" scegli Da poco, 1–3 mesi o Più di 3 mesi: serve a capire chi è già in ritardo.', 'Con ' + mT('Aggiungi un altro') + ' ne metti quanti vuoi, poi salva.')
+      + mInfo('Nei messaggi di sollecito questi debiti si chiamano "i lavori già fatti", non "da prima dell\'app".'), vedi: ['cli-rubrica'] },
+  { id: 'pag-rifiutate', t: 'Cifre che l\'app non accetta', breve: ['Negative, zero, lettere, oltre un milione: rifiutate.', 'Nei prezzi si accetta "80", "80,50", "1.200".', 'Così un errore di battitura non rovina i conti.'],
+    c: mTab(['Scrivi', 'Succede'], ['80 · 80,50 · 1.200 · 1.200,50', 'va bene'], ['-50', 'rifiutato: "Scrivi quanto ti ha dato"'], ['0 o vuoto', 'rifiutato'], ['lettere', 'rifiutato'], ['più di un milione', 'rifiutato']),
+    vedi: ['conf-cifre'] },
+] });
+
+capitolo({ id: 'solleciti', n: 10, gruppo: 'I soldi', t: 'Solleciti', sotto: 'Quando e come chiedere i soldi',
+  ic: '<path d="M4 5h16v11H9l-5 4V5z"/>', art: [
+  { id: 'sol-colori', t: 'Arancione e rosso: quando sollecitare', parole: 'ritardo soglia', breve: ['Arancione: è ora di un messaggio gentile.', 'Rosso: è ora di insistere o telefonare.', 'Di base: arancione dopo 7 giorni, rosso dopo 21.'],
+    c: mTab(['Colore', 'Quando', 'Cosa fare'], ['nessuno', 'meno di 7 giorni', 'niente, è presto'], ['arancione', 'più di 7 giorni', 'mandare un messaggio leggero'], ['rosso', 'più di 21 giorni', 'messaggio urgente o telefonata'])
+      + mP('I giorni sono quelli passati dal lavoro più vecchio non pagato. I clienti in ritardo compaiono anche nella riga degli avvisi e nel report di inizio mese.')
+      + mInfo('I giorni si cambiano: ' + mL('sol-giorni', 'Cambiare i giorni di ritardo') + '.'), vedi: ['sol-whatsapp'] },
+  { id: 'sol-messaggi', t: 'I messaggi pronti e la firma', breve: ['Due modelli: Leggero e Urgente.', 'Nome, cifra e lavoro si scrivono da soli.', 'Si cambiano in Profilo → Messaggi per chi deve pagare.'],
+    c: mP('L\'app prepara il messaggio al posto tuo. Nei modelli, le parole tra graffe vengono sostituite:') + mTab(['Nel modello', 'Diventa'], ['{nome}', 'il nome del cliente'], ['{importo}', 'quanto ti deve'], ['{lavoro}', 'il lavoro, o "3 lavori"'], ['{firma}', 'la tua firma'])
+      + mVoce('Ciao {nome}, ti ricordo il pagamento di {importo} per {lavoro}. Grazie! {firma}', 'il modello Leggero')
+      + mPassi('Apri Profilo → <b>Messaggi per chi deve pagare</b>.', 'Scrivi <b>la tua firma</b> (es. "Marco, giardiniere").', 'Scegli il modello da usare e, se vuoi, cambiane il testo.'),
+    vedi: ['sol-whatsapp'] },
+  { id: 'sol-whatsapp', t: 'Mandare il sollecito', parole: 'messaggio whatsapp chiamare sollecito', breve: ['Un solo tasto, quello che l\'app consiglia.', 'Arancione: Manda il sollecito (WhatsApp col testo pronto).', 'Rosso: Chiama.'],
+    c: mP('Per chi è in ritardo c\'è <b>un solo tasto</b>, nel foglio degli <b>Avvisi</b> (gruppo "Non ti hanno pagato") e nella <b>scheda del cliente</b>, sotto "È ora di mandare un messaggio" (o "di telefonare").')
+      + mTab(['Il cliente è…', 'Il tasto', 'Cosa fa'], ['arancione', mT('Manda il sollecito'), 'apre WhatsApp sulla chat del cliente, con il messaggio già scritto: controlli e invii'], ['rosso (con il numero)', mT('Chiama'), 'apre il telefono con il numero già composto'], ['senza numero', mT('Manda il sollecito'), 'apre WhatsApp col messaggio: scegli tu a chi mandarlo'])
+      + mInfo('Vuoi fare l\'altra cosa (scrivere a uno in rosso, chiamare uno in arancione)? Nella scheda, accanto al numero, ci sono sempre la cornetta e il simbolo di WhatsApp. Oppure tieni premuto il cliente: menu rapido.')
+      + mAtt('Il prefisso +39 viene aggiunto da solo, una volta sola. Se il cliente ha più numeri, si usa il primo.'), vedi: ['sol-messaggi', 'inizio-gesti'] },
+  { id: 'sol-giorni', t: 'Cambiare i giorni di ritardo', breve: ['Impostazioni → Ritardo nei pagamenti.', 'Arancione e rosso, con − e +.', 'Si sceglie anche nella guida della prima volta.'],
+    c: mPassi('Apri Profilo → <b>Ritardo nei pagamenti</b> (o "Chi ti deve soldi" nella guida).', 'Con − e + scegli dopo quanti giorni l\'arancione e dopo quanti il rosso.') + mInfo('Il rosso viene sempre dopo l\'arancione, e il massimo è 180 giorni.'),
+    vedi: ['sol-colori'] },
+] });
+
+capitolo({ id: 'conti', n: 11, gruppo: 'I soldi', t: 'Conti', sotto: 'Quanto guadagni davvero',
+  ic: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', art: [
+  { id: 'conti-periodo', t: 'Mese e anno', breve: ['In alto a destra scegli Mese o Anno.', 'Con le frecce vai avanti e indietro.', 'Tutti i numeri sotto sono di quel periodo.'],
+    c: mPassi('Apri ' + mT('Conti') + ' dalla barra in basso.', 'In alto scegli <b>Mese</b> o <b>Anno</b>.', 'Con le frecce ‹ › passi al periodo prima o dopo (non oltre quello di oggi).')
+      + mInfo('Il report di inizio mese (notifica) apre Conti direttamente sul mese appena finito.'), vedi: ['conti-numeri'] },
+  { id: 'conti-numeri', t: 'Ricavi, costi, utile: cosa vuol dire ogni numero', parole: 'guadagno incassato spese utile', breve: ['Lavori fatti: il valore dei lavori del periodo.', 'Spese: quello che hai speso per l\'attività.', 'Quanto ti resta: lavori meno costi meno spese.'],
+    c: mTab(['Numero', 'Cosa vuol dire'], ['Lavori fatti', 'la somma dei prezzi dei lavori segnati Fatto nel periodo'], ['Costi dei lavori', 'quello che hai speso per quei lavori (materiale, personale)'], ['Spese', 'le spese dell\'attività del periodo (carburante, assicurazione, attrezzi…)'], ['Quanto ti resta', 'lavori fatti − costi dei lavori − spese: il tuo guadagno'], ['Incassato', 'i soldi davvero ricevuti nel periodo'], ['Ti devono', 'quanto ti devono oggi, in tutto'])
+      + mInfo('<b>Guadagno (stimato)</b>: se in alcuni lavori non hai segnato i costi, l\'app li stima con la media degli altri lavori, così il guadagno non risulta gonfiato.')
+      + mH('Le altre parti') + mElenco('<b>Guadagno dei lavori, mese per mese</b>: le barre degli ultimi 6 mesi; tocca una barra per vedere quel mese.', '<b>Clienti che rendono di più</b>: chi ti fa guadagnare di più.', '<b>Costi fissi</b>: le spese che tornano (vedi Spese e costi).'),
+    faq: [['"Incassato" e "Lavori fatti" sono diversi: perché?', 'Lavori fatti è quanto vale il lavoro del periodo; Incassato è quanto hai ricevuto, anche per lavori di mesi prima.']], vedi: ['conti-tasse', 'spe-attivita', 'pb-conti'] },
+  { id: 'conti-tasse', t: 'Le tasse da mettere da parte', breve: ['Scegli una percentuale nel Profilo.', 'In Conti vedi quanto tenere da parte.', 'È una stima: per i numeri veri chiedi al commercialista.'],
+    c: mPassi('Apri il Profilo → <b>Il nome della tua attività</b> → <b>Tasse</b>.', 'Scegli la percentuale da mettere da parte.') + mP('In Conti, sotto il guadagno, compare <b>Da tenere da parte per le tasse</b>, e il guadagno si chiama "prima delle tasse".')
+      + mAtt('È solo un aiuto per non spendere soldi che serviranno: non sostituisce il commercialista.'), vedi: ['conti-numeri'] },
+  { id: 'conti-ore', t: 'Ore e guadagno all\'ora', breve: ['Le ore vengono dal cronometro o da quanto hai detto.', 'Senza ore vere, conta la durata del lavoro.', 'Guadagno all\'ora: quanto ti resta diviso le ore.'],
+    c: mTab(['Numero', 'Da dove viene'], ['Ore di lavoro', 'le ore vere (cronometro o dette a voce); se mancano, la durata del lavoro'], ['Guadagno all\'ora', 'il guadagno dei lavori diviso per le ore'])
+      + mInfo('Per avere numeri veri usa il cronometro: ' + mL('tempo-crono', 'Contare le ore col cronometro') + '.'), vedi: ['tempo-crono'] },
+  { id: 'conti-attesa', t: 'Tempo medio di pagamento', breve: ['"In media ti pagano dopo N giorni".', 'Dal giorno del lavoro al giorno in cui è pagato tutto.', 'Ti dice quanto aspettare prima di preoccuparti.'],
+    c: mP('Per i lavori del periodo già pagati per intero, l\'app conta i giorni tra il lavoro e il pagamento, e fa la media. Se è alta, conviene sollecitare prima (vedi ' + mL('sol-giorni', 'Cambiare i giorni di ritardo') + ').'), vedi: ['sol-colori'] },
+] });
+
+capitolo({ id: 'spese', n: 12, gruppo: 'I soldi', t: 'Spese e costi', sotto: 'Attività, lavori, costi fissi',
+  ic: '<path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>', art: [
+  { id: 'spe-attivita', t: 'Spese dell\'attività', parole: 'carburante gasolio benzina spesa', breve: ['Le spese generali: carburante, attrezzi, telefono…', 'A voce: "speso 60 euro di gasolio".', 'O da Nuovo → Spesa → Dell\'attività.'],
+    c: mVoce('speso 120 euro di benzina') + mVoce('speso 60 euro di gasolio e 25 di filo per decespugliatore', 'due spese')
+      + mH('A mano') + mPassi(mT('Nuovo') + ' → <b>Spesa</b> → <b>Dell\'attività</b>.', 'Scegli il tipo (Carburante, Attrezzi nuovi, Manutenzione mezzi, Assicurazione, Telefono, Commercialista, Altro) e la cifra.', 'Salva: la ritrovi in Conti, nelle spese del periodo.')
+      + mH('Come conta nel tempo') + mTab(['Modo', 'Come si divide'], ['Una volta', 'tutta nel giorno della spesa'], ['Ogni mese / Ogni anno', 'si ripete'], ['Divisa in mesi', 'una spesa grossa spalmata su più mesi (es. un tagliaerba)'])
+      + mInfo('Toccando una spesa in Conti la correggi; per toglierla c\'è Togli, con Annulla. I tipi di spesa si cambiano in Profilo → Tipi di spesa dell\'attività.'),
+    vedi: ['spe-fissi', 'spe-lavoro'] },
+  { id: 'spe-lavoro', t: 'Costi di un lavoro', parole: 'materiale concime costo lavoro', breve: ['Il materiale comprato per un cliente.', 'Va sul lavoro: così sai quanto ti è rimasto.', 'A voce: "ho comprato concime per Villa Verdi, 40 euro".'],
+    c: mVoce('ho comprato concime per Villa Verdi, 40 euro') + mVoce('per il lavoro di Villa Verdi sull\'impianto di irrigazione ho comprato tubi per 40 euro', 'lavoro già scelto')
+      + mP('In Conferme, se non hai detto il lavoro, scegli tu quale (vedi ' + mL('conf-lavoro', '"Per quale lavoro?"') + ').')
+      + mH('A mano') + mPassi(mT('Nuovo') + ' → <b>Spesa</b> → <b>Di un cliente</b>.', 'Scegli il cliente e la cifra (o uno dei costi rapidi: Terra, Piante, Concime…).', 'Salva: va sul suo lavoro più vicino a oggi.') + mP('Dal lavoro aperto c\'è anche ' + mT('Nuova spesa') + '.')
+      + mInfo('Un costo per un cliente che non ha lavori va tra le spese generali.'), vedi: ['spe-lavoratore', 'spe-rapidi'] },
+  { id: 'spe-lavoratore', t: 'Il lavoratore a ore', breve: ['Per chi ti aiuta su un lavoro.', 'Ore × euro all\'ora.', 'Va nei costi di quel lavoro.'],
+    c: mPassi(mT('Nuovo') + ' → <b>Spesa</b> → <b>Di un cliente</b> → scegli <b>Lavoratore</b>.', 'Al posto della rotella scrivi le <b>ore</b> e il <b>costo all\'ora</b>.', 'Salva: il totale va nei costi del lavoro.') + mInfo('Il costo all\'ora del personale si imposta in Profilo → Costi rapidi (di base 15 €/ora).'),
+    vedi: ['spe-rapidi'] },
+  { id: 'spe-rapidi', t: 'Costi rapidi', breve: ['I materiali che compri più spesso, pronti da toccare.', 'Terra, Piante, Concime, Attrezzature, Noleggio, Carburante, Smaltimento.', 'Si cambiano in Profilo → Costi rapidi.'],
+    c: mP('Quando segni un costo per un lavoro, invece di scrivere tocchi una delle voci pronte. Puoi aggiungerne, toglierne e cambiare il costo all\'ora del personale in Profilo → <b>Costi rapidi</b>.'), vedi: ['spe-lavoro'] },
+  { id: 'spe-fissi', t: 'Costi fissi', parole: 'assicurazione commercialista ricorrente scadenza', breve: ['Le spese che tornano: assicurazione, commercialista…', 'Ogni mese, ogni 3 mesi o ogni anno.', 'Prima della scadenza compare un avviso.'],
+    c: mVoce('ogni mese pago 45 euro di assicurazione del furgone') + mVoce('ogni anno pago 300 euro di commercialista')
+      + mH('A mano') + mPassi('In ' + mT('Conti') + ' → <b>Costi fissi</b> → aggiungi.', 'Scrivi il nome, l\'importo, la frequenza (Mensile, Trimestrale, Annuale), la prossima scadenza e la categoria.', 'Salva.')
+      + mH('Alla scadenza') + mP('Da 30 giorni prima, nella riga degli avvisi compare <b>Costi fissi</b>: "Tra N giorni · 45 €". Tocca ' + mT('Pagata') + ': diventa una spesa e la scadenza passa alla volta dopo. Oppure ' + mT('Sposta') + ' per cambiare la data.')
+      + mInfo('Con le notifiche accese, la mattina della scadenza te lo ricorda anche "La tua giornata".'), vedi: ['avv-cosa'] },
+  { id: 'spe-divisa', t: 'Spese divise su più mesi', breve: ['Per gli acquisti grossi: un tagliaerba, un furgone.', 'Scegli "Divisa in mesi" e quanti mesi.', 'Così un mese non sembra in perdita.'],
+    c: mPassi('Segna la spesa (Nuovo → Spesa → Dell\'attività).', 'Aprila da Conti e scegli <b>Divisa in mesi</b>.', 'Con − e + scegli su quanti mesi dividerla (da 2 a 120).') + mP('Ogni mese porta la sua parte: i Conti di ogni mese restano realistici.'), vedi: ['spe-attivita'] },
+] });
+
+capitolo({ id: 'preventivi', n: 13, gruppo: 'I soldi', t: 'Preventivi', sotto: 'Con i tuoi prezzi, in un minuto',
+  ic: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>', art: [
+  { id: 'prev-prezzi', t: 'I tuoi prezzi (il questionario)', parole: 'listino prezzi questionario', breve: ['Prima del primo preventivo, l\'app ti chiede i prezzi.', 'Prezzo all\'ora, minimo, viaggio e i lavori che fai di più.', 'Più è completo, più i preventivi sono giusti.'],
+    c: mH('Prima: i dati per il preventivo') + mP('Un preventivo deve avere i tuoi dati. Se mancano, l\'app li chiede: nome, partita IVA, telefono, indirizzo e l\'IVA da usare.')
+      + mH('Poi: i prezzi') + mPassi('Nella pagina Preventivi tocca ' + mT('Imposta i prezzi') + ' (poi diventa una piccola icona).', 'Rispondi: quanto chiedi all\'ora, il minimo per un intervento, il costo del viaggio.', 'Scegli i lavori che fai di più (tra i 12 più comuni, quelli del tuo profilo, o "Un lavoro che non c\'è").', 'Per ogni lavoro: il prezzo e come lo conti (a lavoro, al metro, all\'ora…).', 'Aggiungi, se vuoi, quanto in più per i lavori difficili, le voci extra e le tue regole.', 'Alla fine l\'app ti mostra 3 preventivi di prova calcolati con i tuoi prezzi: controlla che tornino.')
+      + mInfo('Quando correggi a mano una voce stimata, l\'app ti propone di metterla nel listino: la prossima volta è già giusta.'),
+    vedi: ['prev-voce', 'imp-attivita'] },
+  { id: 'prev-voce', t: 'Fare un preventivo a voce', breve: ['Nella pagina Preventivi tocca Parla e descrivi il lavoro.', 'L\'app scrive le voci con i tuoi prezzi.', 'Può farti una domanda (per esempio i metri).'],
+    c: mPassi('Apri ' + mT('Preventivi') + ' e tocca ' + mT('Parla') + ' (o di\' "fammi il preventivo…" da qualunque pagina).', 'Descrivi il lavoro e per chi.', 'Se manca un dato importante (es. quanti metri), l\'app ti fa <b>una</b> domanda.', 'Arriva la bozza: voci, quantità, prezzi e totale.')
+      + mVoce('fammi il preventivo per Villa Verdi: taglio della siepe di lauro e potatura di tre ulivi') + mVoce('prepara un preventivo per Ferrari, abbattimento di un pino di 15 metri vicino alla casa')
+      + mTab(['Etichetta sulla voce', 'Vuol dire'], ['Dal tuo listino', 'prezzo preso dai tuoi prezzi'], ['Stima · controlla', 'prezzo stimato: controllalo prima di mandare']),
+    vedi: ['prev-voci', 'parla-prev'] },
+  { id: 'prev-voci', t: 'Controllare e correggere le voci', breve: ['Prima di mandare, controlla ogni voce.', 'Tocca Modifica per cambiare descrizione, quantità, prezzi.', 'Un preventivo modificato torna Bozza.'],
+    c: mPassi('Apri il preventivo e tocca ' + mT('Modifica') + '.', 'Cambia le voci: descrizione, quantità, prezzo; togli o aggiungi.', 'Salva. Il totale si ricalcola da solo, con l\'IVA scelta.') + mAtt('Se il preventivo era già "Mandato" e lo modifichi, torna <b>Bozza</b>: va rimandato.'),
+    vedi: ['prev-stati'] },
+  { id: 'prev-pdf', t: 'Scaricare il PDF', parole: 'pdf stampa scarica', breve: ['Tocca Scarica PDF: il file va nei Download.', 'Ha i tuoi dati, le voci, il totale, le condizioni.', 'C\'è anche l\'icona per stampare.'],
+    c: mPassi('Apri il preventivo.', 'Tocca ' + mT('Scarica PDF') + ' (o ' + mT('Salva e scarica PDF') + ' da una bozza nuova).', 'Il file arriva nei <b>Download</b> del telefono, pronto da mandare o stampare.')
+      + mP('Nel PDF: i tuoi dati in cima, il cliente, le voci, imponibile, IVA e totale, e le condizioni (validità dell\'offerta, tempi, pagamento).') + mInfo('La prima volta serve internet: l\'app scarica lo strumento che crea il PDF.'),
+    vedi: ['prev-whatsapp', 'pb-pdf'] },
+  { id: 'prev-whatsapp', t: 'Mandarlo su WhatsApp', breve: ['Tocca WhatsApp sul preventivo.', 'Si apre la chat del cliente con il riepilogo.', 'Il preventivo diventa "Mandato".'],
+    c: mPassi('Apri il preventivo e tocca ' + mT('WhatsApp') + '.', 'Si apre WhatsApp (sulla chat del cliente, se c\'è il suo numero) con il riepilogo del preventivo.', 'Invia. Se vuoi mandare anche il file, allega il PDF scaricato.') + mInfo('Dopo l\'invio il preventivo è segnato <b>Mandato</b>. Se dopo 7 giorni non c\'è risposta, lo trovi nel report di inizio mese.'),
+    vedi: ['prev-stati', 'prev-pdf'] },
+  { id: 'prev-stati', t: 'Bozza e Mandato', breve: ['Bozza: preparato, non ancora mandato.', 'Mandato: uscito dal telefono (WhatsApp o stampa).', 'Se lo modifichi, torna Bozza.'],
+    c: mTab(['Etichetta', 'Vuol dire'], ['Bozza', 'preparato ma non ancora mandato'], ['Mandato', 'mandato su WhatsApp o stampato']) + mP('L\'elenco dei preventivi mostra numero, data e stato di ognuno. Per toglierne uno, ' + mT('Elimina') + '.'), vedi: ['prev-numeri'] },
+  { id: 'prev-numeri', t: 'Numerazione e IVA', breve: ['I numeri sono per anno: 2026/001, 2026/002…', 'Ogni anno si riparte da 001.', 'L\'IVA si sceglie nei dati dell\'attività.'],
+    c: mP('Ogni preventivo prende il numero successivo dell\'anno: <b>2026/001</b>, <b>2026/002</b>… Dal primo gennaio si riparte da 001.')
+      + mH('IVA') + mP('Nel Profilo → <b>Il nome della tua attività</b> scegli l\'IVA da usare: Nessuna (regime forfettario), 4%, 10% o 22% (anche più d\'una). Nel preventivo vedi imponibile, IVA e totale.'),
+    vedi: ['imp-attivita'] },
+] });

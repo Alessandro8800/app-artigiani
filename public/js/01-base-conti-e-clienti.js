@@ -5,6 +5,36 @@
 const ICONE_LINEA = {"calendario":"<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/>","persona":"<circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M5 20a7 7 0 0 1 14 0\"/>","casa":"<path d=\"M4 11l8-7 8 7v9H4v-9z\"/><path d=\"M10 20v-5h4v5\"/>","avviso":"<path d=\"M12 4l9 16H3l9-16z\"/><path d=\"M12 10v4M12 17v.5\"/>","piu":"<path d=\"M12 5v14M5 12h14\"/>","indietro":"<path d=\"M15 5l-7 7 7 7\"/>","ok":"<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>","avanti":"<path d=\"M9 5l7 7-7 7\"/>","ripeti":"<path d=\"M4 12a8 8 0 0 1 14-5.3M20 4v5h-5M20 12a8 8 0 0 1-14 5.3M4 20v-5h5\"/>","nota":"<path d=\"M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z\"/><path d=\"M16 3v5h5M7 13h10M7 17h6\"/>","cestino":"<path d=\"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6\"/>"};
 function iconaLinea(nome) { return '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true">' + (ICONE_LINEA[nome] || '') + '</svg>'; }
 
+// ======== ELENCHI CHE SI ALLUNGANO (6/12, regola unica di tutta l'app) ========
+// Si vedono le prime 3 righe; sotto "Mostra altri N" → "Mostra meno". Se le righe in più sarebbero una sola,
+// si mostra tutto (nascondere una riga non ha senso). chiave = quale elenco (es. 'scheda-lavori:Rossi'):
+// resta aperto finché non lo chiudi, anche quando la pagina si ridisegna.
+// Le righe nascoste stanno in un contenitore "display: contents": per lo stile restano figlie dell'elenco.
+// chip: per le file di bottoncini (es. "Per quale lavoro?") il tasto è un bottoncino "+N" / "Meno".
+const ELENCO_VISIBILI = 3;
+const _elenchiAperti = new Set();
+// piede: un tasto da mettere sotto le righe e sopra "Mostra altri" (es. "+ Aggiungi una spesa", 6/12)
+function elencoEspandibile(chiave, righe, { visibili = ELENCO_VISIBILI, chip = false, piede = '' } = {}) {
+  if (righe.length <= visibili + 1) return righe.join('') + piede;
+  const aperto = _elenchiAperti.has(chiave), altri = righe.length - visibili;
+  const testo = aperto ? (chip ? 'Meno' : 'Mostra meno') : (chip ? `+${altri}` : `Mostra altri ${altri}`);
+  return righe.slice(0, visibili).join('')
+    + `<div class="esp-oltre"${aperto ? '' : ' hidden'}>${righe.slice(visibili).join('')}</div>` + piede
+    + `<button type="button" class="${chip ? 'chip esp-chip' : 'esp-tasto'}" data-esp="${String(chiave).replace(/"/g, '&quot;')}" data-altri="${altri}" aria-expanded="${aperto}">${testo}</button>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-esp]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const chiave = b.dataset.esp, aperto = !_elenchiAperti.has(chiave), chip = b.classList.contains('esp-chip');
+  if (aperto) _elenchiAperti.add(chiave); else _elenchiAperti.delete(chiave);
+  let oltre = b.previousElementSibling;   // fra le righe nascoste e il tasto può esserci il "piede"
+  while (oltre && !oltre.classList.contains('esp-oltre')) oltre = oltre.previousElementSibling;
+  if (oltre) oltre.hidden = !aperto;
+  b.setAttribute('aria-expanded', aperto);
+  b.textContent = aperto ? (chip ? 'Meno' : 'Mostra meno') : (chip ? `+${b.dataset.altri}` : `Mostra altri ${b.dataset.altri}`);
+  if (!aperto) b.scrollIntoView({ block: 'nearest' });   // chiudendo, il tasto resta sotto gli occhi
+});
+
 const OGGI = new Date(); OGGI.setHours(0, 0, 0, 0);
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const tra = n => { const d = new Date(OGGI); d.setDate(d.getDate() + n); return iso(d); };
@@ -139,6 +169,14 @@ const fmtNumero = new Intl.NumberFormat('it-IT', { useGrouping: 'always', maximu
 const fmtCentesimi = new Intl.NumberFormat('it-IT', { useGrouping: 'always', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const euro = n => (Number.isInteger(Math.round(n * 100) / 100) ? fmtNumero : fmtCentesimi).format(n) + ' €';   // 80 € oppure 80,50 €
 const normalizza = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+// (6/12) Un cliente può avere più numeri (uno per riga): telefoniDi li separa, primoTel dà il primo.
+// Prima Chiama e WhatsApp univano le cifre di tutti i numeri in un numero sbagliato.
+const telefoniDi = tel => String(tel || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+const primoTel = tel => telefoniDi(tel)[0] || '';
+const cifreTel = tel => primoTel(tel).replace(/[^\d+]/g, '');   // per tel: il primo numero (anche con +39)
+// (6/12) Icone per chiamare e scrivere: la cornetta e il simbolo di WhatsApp (fumetto con la cornetta dentro)
+const IC_CHIAMA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 006.5 6.5l1.5-2 4 1.5V19a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>';
+const IC_WHATSAPP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.2-4.3a8.6 8.6 0 113.2 3.1z"/><path d="M9.2 8.1c-.4 0-.9.4-.9 1.2 0 2.6 3.7 6.3 6.3 6.3.8 0 1.2-.5 1.2-.9l-.2-.7-1.8-.8-.9.9a4.6 4.6 0 01-2.6-2.6l.9-.9-.8-1.8z"/></svg>';
 // (4/12) Il numero come lo vuole WhatsApp: solo cifre, con il prefisso 39 una volta sola.
 // "340 765 4321" → 393407654321; "+39 333 1234567" e "0039 333…" → 393331234567. Un numero estero (+41…) resta com'è.
 function numeroWhatsApp(tel) {

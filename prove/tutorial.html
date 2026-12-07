@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guida della prima volta</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --giallo: #f5b83d; --verde: #4ade80; --rosso: #f08a7e;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+h2.sez { font-family: var(--font-titoli); font-size: 22px; margin: 40px 0 4px; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.caso { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 20px 2px 6px; }
+.nota { font-size: 13px; color: var(--testo-2); margin: 8px 4px 0; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ===== telefono ===== */
+.tel { position: relative; background: var(--sfondo); border: 1px solid #333; border-radius: 28px; padding: 14px 12px 0; height: 640px; display: flex; flex-direction: column; overflow: hidden; }
+.testata { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-titoli); font-size: 19px; font-weight: 700; margin: 0 2px 10px; }
+.testata .ic { display: flex; gap: 8px; } .testata .ic span { width: 34px; height: 34px; border-radius: 99px; border: 1px solid var(--linea); display: grid; place-items: center; color: var(--testo-2); }
+.cal { border-radius: 16px; background: var(--carta); border: 1px solid var(--linea); padding: 10px 8px; }
+.cal-testa { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; padding: 0 6px 8px; }
+.griglia { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 2px; font-size: 12px; font-weight: 700; color: var(--testo); text-align: center; }
+.griglia b { color: var(--testo-2); font-size: 10px; } .griglia span { height: 26px; display: grid; place-items: center; }
+.griglia .oggi { background: var(--arancio); color: var(--sul-arancio); border-radius: 99px; width: 26px; margin: 0 auto; }
+.griglia .p { position: relative; } .griglia .p::after { content: ''; position: absolute; bottom: 1px; width: 4px; height: 4px; border-radius: 9px; background: var(--arancio); }
+.avvisi { display: flex; align-items: center; gap: 8px; margin-top: 10px; background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 10px 12px; font-size: 13.5px; font-weight: 700; }
+.avvisi svg { color: var(--rosso); width: 16px; height: 16px; } .avvisi .fr { margin-left: auto; color: var(--testo-2); }
+.gestione { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.gestione span { height: 40px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 800; }
+.gestione svg { width: 15px; height: 15px; color: var(--arancio); }
+.carta { margin-top: 10px; background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px; }
+.carta-riga { display: flex; justify-content: space-between; font-weight: 800; } .carta small { display: block; color: var(--testo-2); font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+.carta-tasti { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+.carta-tasti span { height: 36px; border-radius: 10px; background: var(--carta-2); border: 1px solid var(--linea); display: grid; place-items: center; font-size: 12.5px; font-weight: 800; color: var(--testo-2); }
+.carta-tasti span:last-child { color: var(--arancio); }
+.spazio { flex: 1; }
+.barra { display: flex; justify-content: space-around; align-items: flex-end; border-top: 1px solid var(--linea); margin: 0 -12px; padding: 6px 4px 12px; background: var(--sfondo); }
+.barra > span { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; color: var(--testo-2); width: 58px; }
+.barra > span svg { width: 20px; height: 20px; }
+.barra .parla { width: 56px; height: 56px; border-radius: 99px; background: var(--arancio); color: var(--sul-arancio); display: grid; place-items: center; margin-top: -26px; }
+.barra .parla svg { width: 26px; height: 26px; stroke-width: 2.2; }
+
+/* ===== guida: velo e luci ===== */
+.velo { position: absolute; inset: 0; background: rgba(0,0,0,.74); z-index: 1; }
+.luce { position: relative; z-index: 2; border-radius: 16px; box-shadow: 0 0 0 3px var(--arancio), 0 0 0 9px rgba(255,140,80,.22); background-color: inherit; }
+.barra .luce { border-radius: 99px; }
+.barra.luce-tab { position: relative; z-index: 2; background: transparent; border-top-color: transparent; }
+.barra.luce-tab > span.tab { position: relative; z-index: 2; background: var(--sfondo); border-radius: 12px; padding: 4px 0; box-shadow: 0 0 0 2px var(--arancio); color: var(--testo); }
+.barra.luce-tab > span.tab::before { content: attr(data-n); position: absolute; top: -9px; right: 4px; width: 18px; height: 18px; border-radius: 99px; background: var(--arancio); color: var(--sul-arancio); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+.barra.luce-tab .parla { opacity: .18; }
+.fumetto { position: absolute; left: 12px; right: 12px; z-index: 3; background: #fff; color: #161616; border-radius: 18px; padding: 14px; font-size: 14.5px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.fumetto .passo { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #b44a12; margin-bottom: 4px; }
+.fumetto .passo i { font-style: normal; color: #999; }
+.fumetto h4 { font-family: var(--font-titoli); font-size: 19px; margin: 0 0 4px; color: #111; }
+.fumetto p { margin: 0; color: #333; } .fumetto p + p { margin-top: 6px; }
+.fumetto .righe { margin: 4px 0 0; padding: 0; list-style: none; } .fumetto .righe li { display: flex; gap: 8px; margin: 6px 0; color: #333; }
+.fumetto .righe li b { min-width: 0; color: #111; } .fumetto .n { width: 18px; height: 18px; border-radius: 99px; background: var(--arancio); color: var(--sul-arancio); font-size: 11px; font-weight: 800; display: grid; place-items: center; flex: none; margin-top: 2px; }
+.fumetto .piede { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.fumetto .piede .salta { color: #888; font-weight: 800; font-size: 13.5px; }
+.fumetto .piede .avanti { background: #161616; color: #fff; border-radius: 12px; padding: 10px 18px; font-weight: 800; font-size: 14px; }
+.fumetto.giu::after { content: ''; position: absolute; bottom: -9px; left: var(--punta, 50%); margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.fumetto.su::after { content: ''; position: absolute; top: -9px; left: var(--punta, 50%); margin-left: -9px; border: 9px solid transparent; border-top: 0; border-bottom-color: #fff; }
+.puntini { display: flex; gap: 5px; } .puntini i { width: 6px; height: 6px; border-radius: 9px; background: #ddd; } .puntini i.si { width: 16px; background: var(--arancio); }
+
+/* ===== Raccontami di te ===== */
+.passo-in { font-size: 12px; font-weight: 800; color: var(--arancio); letter-spacing: .06em; text-transform: uppercase; display: flex; justify-content: space-between; margin: 6px 2px 0; }
+.passo-in span:last-child { color: var(--testo-2); }
+.barretta { height: 5px; border-radius: 9px; background: var(--linea); margin: 8px 2px 18px; overflow: hidden; } .barretta i { display: block; height: 100%; background: var(--arancio); border-radius: 9px; }
+.tel h3 { font-family: var(--font-titoli); font-size: 26px; line-height: 1.12; margin: 0 2px 8px; }
+.tel .spiega { color: var(--testo-2); font-size: 14.5px; margin: 0 2px 16px; }
+.campo { background: var(--carta); border: 1.5px solid var(--arancio); border-radius: 14px; padding: 12px 14px; font-size: 17px; font-weight: 700; }
+.campo small { display: block; font-size: 12px; color: var(--testo-2); font-weight: 700; margin-bottom: 2px; }
+.sugg { margin-top: 6px; border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; }
+.sugg div { padding: 11px 14px; font-size: 15px; font-weight: 700; border-top: 1px solid var(--linea); background: var(--carta); } .sugg div:first-child { border-top: 0; }
+.sugg small { color: var(--testo-2); font-weight: 600; margin-left: 6px; }
+.sotto-tit { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 4px 2px 8px; }
+.giorni { display: flex; gap: 5px; margin-bottom: 18px; }
+.giorni span { flex: 1; height: 44px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; background: var(--carta); border: 1px solid var(--linea); color: var(--testo-2); }
+.giorni span.si { background: rgba(255,140,80,.16); border-color: transparent; color: var(--arancio); }
+.viste { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.vista { background: var(--carta); border: 1.5px solid var(--linea); border-radius: 14px; padding: 10px; font-size: 13.5px; font-weight: 800; }
+.vista.si { border-color: var(--arancio); }
+.mini { height: 54px; border-radius: 8px; background: var(--carta-2); margin-bottom: 8px; padding: 6px; display: grid; gap: 3px; }
+.mini.mese { grid-template-columns: repeat(7, 1fr); } .mini.mese i { background: #333; border-radius: 2px; } .mini.mese i.o { background: var(--arancio); }
+.mini.sett { grid-template-rows: repeat(3, 1fr); } .mini.sett i { background: #333; border-radius: 3px; } .mini.sett i:first-child { background: rgba(255,140,80,.5); }
+.mini.rot { display: flex; gap: 4px; align-items: center; } .mini.rot i { flex: 1; height: 30px; background: #333; border-radius: 6px; } .mini.rot i.o { height: 40px; background: var(--arancio); }
+.mini.ag { grid-template-rows: repeat(4, 1fr); } .mini.ag i { background: #333; border-radius: 3px; } .mini.ag i:nth-child(odd) { width: 40%; background: #555; }
+.tasto-grande { height: 54px; border-radius: 14px; display: grid; place-items: center; font-weight: 800; font-size: 16px; background: var(--arancio); color: var(--sul-arancio); margin-bottom: 8px; }
+.tasto-grande.chiaro { background: var(--carta); color: var(--testo); border: 1px solid var(--linea); }
+.tasto-grande.testo { background: none; color: var(--testo-2); height: 40px; }
+.salta-alto { text-align: right; color: var(--testo-2); font-size: 14px; font-weight: 800; margin: 0 2px; }
+/* finale */
+.scelta { display: flex; gap: 12px; align-items: center; background: var(--carta); border: 1.5px solid var(--linea); border-radius: 18px; padding: 14px; margin-bottom: 10px; }
+.scelta.prima { border-color: var(--arancio); }
+.scelta .ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: rgba(255,140,80,.15); color: var(--arancio); flex: none; }
+.scelta .ic svg { width: 24px; height: 24px; }
+.scelta b { display: block; font-size: 17px; } .scelta small { color: var(--testo-2); font-size: 13.5px; font-weight: 600; }
+/* permesso notifiche */
+.chiede { position: absolute; left: 12px; right: 12px; bottom: 96px; z-index: 3; background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.chiede .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,140,80,.15); color: var(--arancio); margin-bottom: 8px; }
+.chiede b { display: block; font-size: 17px; margin-bottom: 4px; } .chiede p { margin: 0 0 12px; color: var(--testo-2); font-size: 14px; }
+.chiede .due { display: flex; gap: 8px; } .chiede .due span { flex: 1; height: 46px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 14.5px; border: 1px solid var(--linea); color: var(--testo-2); }
+.chiede .due span.si { background: var(--arancio); color: var(--sul-arancio); border: 0; }
+.avviso-basso { position: absolute; left: 12px; right: 12px; bottom: 96px; background: var(--testo); color: var(--sfondo); border-radius: 14px; padding: 12px 14px; font-weight: 700; font-size: 14px; z-index: 0; }
+.decidi { background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 6px 14px 6px 32px; margin-top: 12px; }
+.decidi li { margin: 10px 0; font-size: 14.5px; } .decidi li span { color: var(--testo-2); font-size: 13.5px; display: block; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">Guida della prima volta</h1>
+  <p class="intro">Come l'abbiamo decisa: <b>1.</b> visita guidata della schermata principale, <b>2.</b> "Raccontami di te", <b>3.</b> da dove cominci. Si può sempre saltare e si rivede da Impostazioni → <b>Rivedi la guida</b>. Al posto di "Carica demo".</p>
+
+  <!-- ================= PARTE 1 ================= -->
+  <h2 class="sez">1 · La visita guidata</h2>
+  <p class="intro">Lo schermo si scurisce, resta acceso solo quello di cui si parla. Si tocca <b>Avanti</b> (o lo schermo) per passare al successivo. 4 passi.</p>
+
+  <!-- passo 1 -->
+  <div class="caso">Passo 1 · Parla</div>
+  <div class="tel">
+    <div class="testata"><span>Sabato 5 dicembre</span><span class="ic"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg></span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></span></span></div>
+    <div class="cal"><div class="cal-testa"><span>‹</span><span>Dicembre 2026</span><span>›</span></div><div class="griglia"><b>L</b><b>M</b><b>M</b><b>G</b><b>V</b><b>S</b><b>D</b><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span class="oggi">5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span></div></div>
+    <div class="gestione"><span>Conferme</span><span>Note</span><span>Nuovo</span></div>
+    <div class="spazio"></div>
+    <div class="velo"></div>
+    <div class="fumetto giu" style="bottom: 96px">
+      <div class="passo"><span>Passo 1 di 4</span><span class="puntini"><i class="si"></i><i></i><i></i><i></i></span></div>
+      <h4>Parla</h4>
+      <p>Il tasto più importante. <b>Tienilo premuto e di' quello che hai fatto o devi fare</b>: un lavoro, un pagamento, una spesa, un promemoria.</p>
+      <p>Quello che dici finisce in <b>Conferme</b>: te le mostro tra poco.</p>
+      <div class="piede"><span class="salta">Salta la guida</span><span class="avanti">Avanti</span></div>
+    </div>
+    <div class="barra"><span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendario</span><span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0M16 4a3 3 0 010 6M21 20a6 6 0 00-4-5.6"/></svg>Clienti</span><span class="parla luce"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Conti</span><span><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Preventivi</span></div>
+  </div>
+
+  <!-- passo 2 -->
+  <div class="caso">Passo 2 · Le altre pagine (tutte insieme)</div>
+  <div class="tel">
+    <div class="testata"><span>Sabato 5 dicembre</span></div>
+    <div class="cal"><div class="cal-testa"><span>‹</span><span>Dicembre 2026</span><span>›</span></div><div class="griglia"><b>L</b><b>M</b><b>M</b><b>G</b><b>V</b><b>S</b><b>D</b><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span class="oggi">5</span><span>6</span></div></div>
+    <div class="spazio"></div>
+    <div class="velo"></div>
+    <div class="fumetto giu" style="bottom: 96px; --punta: 22%">
+      <div class="passo"><span>Passo 2 di 4</span><span class="puntini"><i></i><i class="si"></i><i></i><i></i></span></div>
+      <h4>Le tue pagine</h4>
+      <ul class="righe">
+        <li><span class="n">1</span><span><b>Calendario</b> — i tuoi lavori, giorno per giorno</span></li>
+        <li><span class="n">2</span><span><b>Clienti</b> — chi ti deve soldi e da quanto</span></li>
+        <li><span class="n">3</span><span><b>Conti</b> — quanto guadagni ogni mese, tolte le spese</span></li>
+        <li><span class="n">4</span><span><b>Preventivi</b> — li fai parlando, coi tuoi prezzi</span></li>
+      </ul>
+      <div class="piede"><span class="salta">Salta la guida</span><span class="avanti">Avanti</span></div>
+    </div>
+    <div class="barra luce-tab"><span class="tab" data-n="1"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendario</span><span class="tab" data-n="2"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0M16 4a3 3 0 010 6M21 20a6 6 0 00-4-5.6"/></svg>Clienti</span><span class="parla"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span class="tab" data-n="3"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Conti</span><span class="tab" data-n="4"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Preventivi</span></div>
+  </div>
+
+  <!-- passo 3 -->
+  <div class="caso">Passo 3 · Il cuore: il calendario</div>
+  <div class="tel">
+    <div class="testata"><span>Sabato 5 dicembre</span></div>
+    <div class="luce" style="border-radius:16px">
+      <div class="cal"><div class="cal-testa"><span>‹</span><span>Dicembre 2026</span><span>›</span></div><div class="griglia"><b>L</b><b>M</b><b>M</b><b>G</b><b>V</b><b>S</b><b>D</b><span></span><span>1</span><span class="p">2</span><span>3</span><span class="p">4</span><span class="oggi">5</span><span>6</span><span class="p">7</span><span>8</span><span class="p">9</span><span>10</span><span>11</span><span>12</span><span>13</span></div></div>
+      <div class="carta" style="margin-top:0;border-top:0;border-radius:0 0 16px 16px"><div class="carta-riga"><span>Esempio · Rossi</span><span>60 €</span></div><small>Oggi 9:00 · taglio erba · via Roma 12</small><div class="carta-tasti"><span>Vai</span><span>▶ Tempo</span><span>○ Fatto</span></div></div>
+    </div>
+    <div class="velo"></div>
+    <div class="fumetto su" style="top: 330px; --punta: 50%">
+      <div class="passo"><span>Passo 3 di 4</span><span class="puntini"><i></i><i></i><i class="si"></i><i></i></span></div>
+      <h4>Il calendario</h4>
+      <p>Il cuore dell'app. Il <b>puntino</b> vuol dire che quel giorno hai lavori: tocca il giorno per vederli qui sotto.</p>
+      <p>Su ogni lavoro: <b>Vai</b> ti porta lì col navigatore, <b>▶</b> conta le ore, <b>Fatto</b> quando hai finito (e il cliente ti deve i soldi).</p>
+      <div class="piede"><span class="salta">Salta la guida</span><span class="avanti">Avanti</span></div>
+    </div>
+    <div class="spazio"></div>
+    <div class="barra"><span>Calendario</span><span>Clienti</span><span class="parla"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span>Conti</span><span>Preventivi</span></div>
+  </div>
+  <p class="nota">La carta "Esempio · Rossi" la mette la guida solo per mostrare i tasti, e sparisce alla fine.</p>
+
+  <!-- passo 4 -->
+  <div class="caso">Passo 4 · I tasti di gestione (tutti insieme)</div>
+  <div class="tel">
+    <div class="testata"><span>Sabato 5 dicembre</span></div>
+    <div class="cal"><div class="cal-testa"><span>‹</span><span>Dicembre 2026</span><span>›</span></div><div class="griglia"><b>L</b><b>M</b><b>M</b><b>G</b><b>V</b><b>S</b><b>D</b><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span class="oggi">5</span><span>6</span></div></div>
+    <div class="luce" style="margin-top:10px;padding:6px;border-radius:18px;background:var(--sfondo)">
+      <div class="avvisi" style="margin-top:0"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg>2 clienti in ritardo · 1 da segnare<span class="fr">›</span></div>
+      <div class="gestione"><span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Conferme</span><span><svg viewBox="0 0 24 24"><path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z"/><path d="M16 3v5h5"/></svg>Note</span><span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nuovo</span></div>
+    </div>
+    <div class="velo"></div>
+    <div class="fumetto su" style="top: 300px">
+      <div class="passo"><span>Passo 4 di 4</span><span class="puntini"><i></i><i></i><i></i><i class="si"></i></span></div>
+      <h4>Le cose da sistemare</h4>
+      <ul class="righe">
+        <li><span class="n">!</span><span><b>Avvisi</b> — chi è in ritardo coi pagamenti, lavori da segnare</span></li>
+        <li><span class="n">✓</span><span><b>Conferme</b> — quello che hai detto a Parla, da controllare</span></li>
+        <li><span class="n">✎</span><span><b>Note</b> — appunti veloci</span></li>
+        <li><span class="n">+</span><span><b>Nuovo</b> — un lavoro, un pagamento o una spesa a mano</span></li>
+      </ul>
+      <div class="piede"><span class="salta">&nbsp;</span><span class="avanti">Ho capito</span></div>
+    </div>
+    <div class="spazio"></div>
+    <div class="barra"><span>Calendario</span><span>Clienti</span><span class="parla"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span>Conti</span><span>Preventivi</span></div>
+  </div>
+  <p class="nota">La riga degli avvisi c'è solo quando c'è qualcosa: nella guida si mostra sempre, con un esempio.</p>
+
+  <!-- ================= PARTE 2 ================= -->
+  <h2 class="sez">2 · Raccontami di te</h2>
+  <p class="intro">Tre schermate, una cosa per volta. Tutte saltabili; si cambiano quando vuoi da Impostazioni.</p>
+
+  <div class="caso">1 di 3 · Il nome</div>
+  <div class="tel">
+    <div class="salta-alto">Salta</div>
+    <div class="passo-in"><span>Raccontami di te</span><span>1 di 3</span></div>
+    <div class="barretta"><i style="width:33%"></i></div>
+    <h3>Come si chiama la tua attività?</h3>
+    <p class="spiega">Va in cima ai preventivi e nei messaggi ai clienti. Partita IVA e indirizzo te li chiedo al primo preventivo.</p>
+    <div class="campo"><small>Nome dell'attività</small>Il Giardino di Marco</div>
+    <div class="spazio"></div>
+    <div class="tasto-grande">Avanti</div>
+    <div class="tasto-grande testo">Lo metto dopo</div>
+  </div>
+
+  <div class="caso">2 di 3 · Il tuo calendario</div>
+  <div class="tel">
+    <div class="salta-alto">Salta</div>
+    <div class="passo-in"><span>Raccontami di te</span><span>2 di 3</span></div>
+    <div class="barretta"><i style="width:66%"></i></div>
+    <h3>Il tuo calendario</h3>
+    <p class="spiega">Nei giorni di riposo non ti propongo lavori.</p>
+    <div class="sotto-tit">Giorni in cui lavori</div>
+    <div class="giorni"><span class="si">L</span><span class="si">M</span><span class="si">M</span><span class="si">G</span><span class="si">V</span><span class="si">S</span><span>D</span></div>
+    <div class="sotto-tit">Come lo vuoi vedere</div>
+    <div class="viste">
+      <div class="vista si"><div class="mini mese"><i></i><i></i><i></i><i></i><i></i><i class="o"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>Mese</div>
+      <div class="vista"><div class="mini sett"><i></i><i></i><i></i></div>Settimane</div>
+      <div class="vista"><div class="mini rot"><i></i><i></i><i class="o"></i><i></i><i></i></div>Rotella</div>
+      <div class="vista"><div class="mini ag"><i></i><i></i><i></i><i></i></div>Agenda</div>
+    </div>
+    <div class="spazio"></div>
+    <div class="tasto-grande" style="margin-top:12px">Avanti</div>
+  </div>
+
+  <div class="caso">3 di 3 · Il paese</div>
+  <div class="tel">
+    <div class="salta-alto">Salta</div>
+    <div class="passo-in"><span>Raccontami di te</span><span>3 di 3</span></div>
+    <div class="barretta"><i style="width:100%"></i></div>
+    <h3>In che paese lavori di solito?</h3>
+    <p class="spiega">Così quando dici "via Roma 12", il navigatore sa dove andare.</p>
+    <div class="campo"><small>Paese o città</small>Coneg</div>
+    <div class="sugg"><div>Conegliano<small>Treviso</small></div><div>Conegliano Veneto<small>frazione</small></div></div>
+    <div class="spazio"></div>
+    <div class="tasto-grande">Avanti</div>
+  </div>
+  <p class="nota">Il meteo nel calendario parte <b>spento</b>; si accende da Impostazioni se lo vuoi.</p>
+
+  <!-- ================= PARTE 3 ================= -->
+  <h2 class="sez">3 · Da dove cominci?</h2>
+  <div class="tel">
+    <div style="height:30px"></div>
+    <h3>Tutto pronto!</h3>
+    <p class="spiega">Da dove vuoi cominciare? Puoi fare tutte e due le cose, una dopo l'altra.</p>
+    <div class="scelta prima"><span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span><b>Prova il microfono</b><small>Ti do una frase da dire: vedi come finisce in Conferme e nel calendario</small></span></div>
+    <div class="scelta"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0M16 4a3 3 0 010 6M21 20a6 6 0 00-4-5.6"/></svg></span><span><b>Metti i tuoi clienti</b><small>Dalla rubrica, e chi ti deve già soldi</small></span></div>
+    <div class="spazio"></div>
+    <div class="tasto-grande testo">Più tardi</div>
+  </div>
+  <p class="nota">Finito "Prova il microfono" propone "Metti i tuoi clienti", e viceversa. "Più tardi" chiude: la guida resta in Impostazioni.</p>
+
+  <!-- ================= Notifiche ================= -->
+  <h2 class="sez">Il permesso delle notifiche</h2>
+  <p class="intro">Non nella guida. Si chiede <b>la prima volta che confermi un lavoro per domani</b>: è il momento in cui serve davvero.</p>
+  <div class="tel">
+    <div class="testata"><span>Sabato 5 dicembre</span></div>
+    <div class="cal"><div class="cal-testa"><span>‹</span><span>Dicembre 2026</span><span>›</span></div><div class="griglia"><b>L</b><b>M</b><b>M</b><b>G</b><b>V</b><b>S</b><b>D</b><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span class="oggi">5</span><span class="p">6</span></div></div>
+    <div class="spazio"></div>
+    <div class="velo" style="background:rgba(0,0,0,.45)"></div>
+    <div class="chiede">
+      <span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg></span>
+      <b>Te lo ricordo domattina?</b>
+      <p>Alle 7 ti scrivo i lavori del giorno, la sera cosa resta da chiudere. Lo cambi quando vuoi da Impostazioni → Notifiche.</p>
+      <div class="due"><span>No grazie</span><span class="si">Sì, avvisami</span></div>
+    </div>
+    <div class="barra" style="position:relative;z-index:0"><span>Calendario</span><span>Clienti</span><span class="parla"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span>Conti</span><span>Preventivi</span></div>
+  </div>
+  <p class="nota">"Sì, avvisami" fa comparire la richiesta del telefono (Consenti / Non consentire). Se dice "No grazie" non lo richiedo più.</p>
+
+  <h2 class="sez">Da decidere</h2>
+  <ol class="decidi">
+    <li><b>I testi dei fumetti vanno bene?</b><span>Corti apposta: una cosa per riga.</span></li>
+    <li><b>Il lavoro d'esempio "Rossi" nel passo 3</b>: va bene mostrarlo finto e poi toglierlo?</li>
+    <li><b>La richiesta delle notifiche</b> al primo lavoro per domani: va bene così?</li>
+  </ol>
+</div>
+</body>
+</html>

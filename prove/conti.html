@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conti semplici</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --arancio-chiaro: rgba(255,140,80,.13); --sul-arancio: hsl(20 30% 8%);
+  --verde: #4ade80; --verde-chiaro: rgba(74,222,128,.13); --rosso: #f08a7e; --rosso-chiaro: rgba(240,138,126,.13); --giallo: #f5b83d; --giallo-chiaro: rgba(245,184,61,.13);
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+h2.sez { font-family: var(--font-titoli); font-size: 22px; margin: 40px 0 4px; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.caso { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 20px 2px 6px; }
+.nota { font-size: 13px; color: var(--testo-2); margin: 8px 4px 0; } .nota b { color: var(--testo); }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.tel { background: var(--sfondo); border: 1px solid #333; border-radius: 28px; padding: 16px 14px 18px; }
+.k-testa { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.k-testa h3 { font-family: var(--font-titoli); font-size: 26px; margin: 0; }
+.seg { display: flex; background: var(--carta); border: 1px solid var(--linea); border-radius: 10px; padding: 3px; font-size: 13px; font-weight: 800; }
+.seg span { padding: 5px 10px; border-radius: 7px; color: var(--testo-2); } .seg .si { background: var(--carta-2); color: var(--testo); }
+.mese { display: flex; justify-content: space-between; align-items: center; font-weight: 800; margin-bottom: 12px; }
+.mese i { font-style: normal; width: 34px; height: 34px; border-radius: 99px; border: 1px solid var(--linea); display: grid; place-items: center; color: var(--testo-2); }
+.carta { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px; }
+.carta small, .etich { font-size: 13px; font-weight: 700; color: var(--testo-2); display: block; }
+.num { font-family: var(--font-titoli); font-size: 26px; font-weight: 700; margin: 2px 0; }
+.vai { font-size: 13px; font-weight: 800; color: var(--arancio); }
+.due { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+
+/* il numero grande */
+.eroe { background: linear-gradient(160deg, rgba(74,222,128,.14), rgba(74,222,128,.03)); border: 1px solid rgba(74,222,128,.3); border-radius: 20px; padding: 16px; }
+.eroe small { font-size: 14px; font-weight: 800; color: #cfe9d6; }
+.eroe .grande { font-family: var(--font-titoli); font-size: 46px; font-weight: 700; line-height: 1.05; margin: 2px 0 4px; }
+.eroe .conto { font-size: 13.5px; color: #cfe9d6; }
+.eroe .confronto { display: inline-flex; gap: 6px; align-items: center; margin-top: 10px; background: rgba(0,0,0,.25); border-radius: 99px; padding: 5px 11px; font-size: 13px; font-weight: 800; }
+.traguardo { margin-top: 12px; }
+.traguardo .barra { height: 10px; border-radius: 9px; background: rgba(0,0,0,.35); overflow: hidden; } .traguardo .barra i { display: block; height: 100%; width: 64%; background: var(--verde); border-radius: 9px; }
+.traguardo .testo { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; color: #cfe9d6; margin-top: 6px; }
+.barre { display: flex; align-items: flex-end; gap: 8px; height: 90px; margin-top: 12px; padding: 0 2px; }
+.barre div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.barre i { width: 100%; border-radius: 6px 6px 2px 2px; background: #3a3a3a; }
+.barre .si i { background: var(--verde); }
+.barre span { font-size: 11px; color: var(--testo-2); font-weight: 700; } .barre .si span { color: var(--testo); }
+.fatti { display: flex; gap: 6px; margin-top: 8px; }
+.fatti span { flex: 1; text-align: center; background: var(--carta); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 4px; font-size: 12px; color: var(--testo-2); font-weight: 700; }
+.fatti b { display: block; font-size: 18px; color: var(--testo); font-family: var(--font-titoli); }
+
+/* spese piccole */
+.spese { margin-top: 8px; }
+.spese .titoletto { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: var(--testo-2); margin: 0 2px 6px; }
+.info { width: 20px; height: 20px; border-radius: 99px; border: 1.5px solid var(--testo-2); display: grid; place-items: center; font-size: 11px; font-weight: 800; font-style: italic; font-family: Georgia, serif; color: var(--testo-2); }
+.sp-riga { display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-top: 1px solid var(--linea); font-size: 14.5px; }
+.sp-riga:first-of-type { border-top: 0; }
+.sp-riga > span:first-child { flex: 1; } .sp-riga small { display: block; color: var(--testo-2); font-size: 12px; font-weight: 600; }
+.sp-riga b { font-variant-numeric: tabular-nums; }
+.sp-piu { width: 32px; height: 32px; border-radius: 99px; border: 1.5px solid var(--linea); display: grid; place-items: center; color: var(--arancio); font-weight: 800; font-size: 18px; flex: none; }
+.fumetto-i { margin-top: 8px; background: #fff; color: #222; border-radius: 12px; padding: 10px 12px; font-size: 13px; position: relative; }
+.fumetto-i::before { content: ''; position: absolute; top: -7px; left: 70px; border: 7px solid transparent; border-top: 0; border-bottom-color: #fff; }
+.fumetto-i b { color: #000; }
+.piu-dett { margin-top: 12px; height: 50px; border-radius: 14px; border: 1.5px solid var(--linea); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; color: var(--arancio); font-size: 15px; }
+
+/* report */
+.rp-sez { margin-top: 14px; }
+.rp-testa { display: flex; align-items: center; gap: 10px; margin: 0 2px 8px; }
+.rp-ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex: none; }
+.rp-ic.verde { background: var(--verde-chiaro); color: var(--verde); } .rp-ic.giallo { background: var(--giallo-chiaro); color: var(--giallo); } .rp-ic.rosso { background: var(--rosso-chiaro); color: var(--rosso); }
+.rp-testa h4 { font-family: var(--font-titoli); font-size: 20px; margin: 0; }
+.verdetto { font-size: 15.5px; font-weight: 700; line-height: 1.4; margin: 0 0 10px; } .verdetto b { font-family: var(--font-titoli); font-size: 17px; }
+.hb { display: grid; grid-template-columns: 112px 1fr 50px; align-items: center; gap: 8px; font-size: 13px; margin: 7px 0; }
+.hb span { color: #ddd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb .tr { height: 14px; background: #262626; border-radius: 4px; position: relative; overflow: visible; }
+.hb .tr i { display: block; height: 100%; border-radius: 4px; background: #555; }
+.hb .tr i.top { background: var(--verde); } .hb .tr i.basso { background: #6b6b6b; }
+.hb b { text-align: right; font-variant-numeric: tabular-nums; }
+.soglia { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--giallo); }
+.legenda { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--testo-2); margin-top: 8px; }
+.legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.consiglio-box { margin-top: 10px; background: var(--carta-2); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: #ddd; }
+.consiglio-box b { color: var(--testo); }
+.doppia { display: grid; grid-template-columns: 96px 1fr 1fr; gap: 6px; align-items: center; font-size: 13px; margin: 8px 0; }
+.doppia .mini { display: flex; flex-direction: column; gap: 3px; }
+.doppia .mini i { display: block; height: 8px; border-radius: 3px; }
+.pila { display: flex; height: 26px; border-radius: 8px; overflow: hidden; margin: 6px 0 4px; }
+.pila i { display: grid; place-items: center; font-style: normal; font-size: 11.5px; font-weight: 800; color: #0b0b0b; }
+.pila-leg { display: flex; justify-content: space-between; font-size: 12px; color: var(--testo-2); font-weight: 700; }
+.cl-riga { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-top: 1px solid var(--linea); font-size: 14px; }
+.cl-riga > span:first-child { flex: 1; } .cl-riga small { display: block; color: var(--rosso); font-weight: 700; font-size: 12px; }
+.cl-tasto { font-size: 12.5px; font-weight: 800; color: var(--arancio); border: 1.5px solid var(--linea); border-radius: 99px; padding: 5px 10px; }
+.anno { display: flex; align-items: flex-end; gap: 4px; height: 64px; margin-top: 8px; }
+.anno div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; justify-content: flex-end; }
+.anno i { width: 100%; border-radius: 4px 4px 1px 1px; background: #444; min-height: 3px; }
+.anno .vuoto i { background: var(--rosso-chiaro); border: 1px dashed var(--rosso); height: 100%; }
+.anno span { font-size: 10px; color: var(--testo-2); font-weight: 700; }
+.parole { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+.parole td { padding: 8px 6px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+.parole td:first-child { color: var(--testo-2); white-space: nowrap; }
+.parole td:last-child { font-weight: 700; }
+.decidi { background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 6px 14px 6px 32px; margin-top: 12px; }
+.decidi li { margin: 10px 0; font-size: 14.5px; } .decidi li span { color: var(--testo-2); font-size: 13.5px; display: block; }
+.fonti { font-size: 12.5px; color: var(--testo-2); margin-top: 10px; } .fonti a { color: var(--arancio); }
+.gara { margin-top: 10px; font-size: 14px; font-weight: 700; color: #cfe9d6; } .gara .su { color: var(--verde); font-family: var(--font-titoli); font-size: 16px; }
+.linee { width: 100%; height: 118px; margin-top: 10px; display: block; }
+.linee-leg { display: flex; gap: 14px; font-size: 11.5px; color: #cfe9d6; font-weight: 700; margin-top: 4px; }
+.linee-leg i { display: inline-block; width: 16px; height: 0; border-top: 3px solid var(--verde); margin-right: 5px; vertical-align: 3px; }
+.linee-leg i.l-trat { border-top: 2px dashed rgba(207,233,214,.6); }
+.eroe.festa { background: linear-gradient(160deg, rgba(245,184,61,.22), rgba(74,222,128,.08)); border-color: rgba(245,184,61,.45); }
+.badge-festa { display: inline-block; margin-top: 6px; background: var(--giallo); color: #241a05; border-radius: 99px; padding: 6px 12px; font-weight: 800; font-size: 14px; }
+.sp-gruppo { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 10px 2px 2px; }
+.sp-altri { text-align: center; font-weight: 800; color: var(--arancio); font-size: 14px; border: 1.5px dashed var(--linea); border-radius: 12px; padding: 9px; margin: 6px 0; }
+.sp-agg { font-weight: 800; color: var(--arancio); font-size: 14px; padding: 8px 4px; }
+.barre .in-corso i { background: repeating-linear-gradient(135deg, #4ade80 0 6px, rgba(74,222,128,.45) 6px 12px); }
+.eroe.oro { position: relative; background: radial-gradient(circle at 85% 10%, rgba(255,226,140,.35), transparent 45%), linear-gradient(160deg, #3a2a08, #1d1606 70%); border-color: rgba(245,184,61,.6); box-shadow: 0 0 0 1px rgba(245,184,61,.15), 0 10px 30px rgba(245,184,61,.12); }
+.eroe.oro small, .eroe.oro .traguardo .testo { color: #f3dfa8; }
+.eroe.oro .grande { background: linear-gradient(180deg, #fff3c4, #f5b83d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.medaglia { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; filter: drop-shadow(0 4px 10px rgba(245,184,61,.35)); }
+.superato { font-size: 16px; font-weight: 700; color: #f3dfa8; margin-top: 2px; } .superato b { color: #fff3c4; font-family: var(--font-titoli); font-size: 19px; }
+.traguardo .barra.oro i { background: linear-gradient(90deg, #f5b83d, #fff3c4); }
+.mc-riga { display: grid; grid-template-columns: 1fr 70px 62px; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--linea); }
+.mc-nome { font-size: 14px; font-weight: 700; min-width: 0; } .mc-nome small { display: block; font-size: 12px; color: var(--testo-2); font-weight: 600; }
+.mc-riga .tr { height: 10px; background: #262626; border-radius: 4px; overflow: hidden; } .mc-riga .tr i { display: block; height: 100%; background: var(--verde); border-radius: 4px; }
+.mc-riga b { text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--verde); }
+.mc-altri { text-align: center; font-weight: 800; color: var(--arancio); font-size: 14px; border: 1.5px dashed var(--linea); border-radius: 12px; padding: 8px; margin: 6px 0; }
+.mc-poco { font-size: 13.5px; color: #ddd; background: var(--rosso-chiaro); border-radius: 12px; padding: 10px 12px; margin-top: 6px; } .mc-poco b { color: var(--rosso); }
+.mc-riga { display: block; padding: 10px 2px; border-top: 1px solid rgba(255,255,255,.06); }
+.mc-riga:first-of-type { border-top: 0; }
+.mc-su { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.mc-su .mc-nome { font-size: 15px; font-weight: 800; color: #e9d9c8; }
+.mc-su b { font-family: var(--font-titoli); font-size: 17px; color: var(--verde); white-space: nowrap; }
+.mc-giu { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.mc-giu small { font-size: 12.5px; color: var(--testo-2); font-weight: 600; white-space: nowrap; }
+.mc-giu .tr { flex: 1; height: 4px; background: #262626; border-radius: 4px; overflow: hidden; } .mc-giu .tr i { display: block; height: 100%; background: rgba(74,222,128,.7); }
+.k-tasse { margin-top: 8px; display: flex; align-items: center; gap: 10px; background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px; }
+.k-tasse .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--giallo-chiaro); color: var(--giallo); flex: none; }
+.k-tasse .tx { flex: 1; min-width: 0; font-size: 14px; color: #ddd; } .k-tasse .tx b { font-family: var(--font-titoli); font-size: 18px; color: var(--testo); }
+.k-tasse .tx small { display: block; color: var(--testo-2); font-size: 12px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">Conti per tutti · quarta versione</h1>
+  <p class="intro">Con le tue correzioni: nel mese in corso <b>tutti i riquadri fino a oggi</b> e <b>solo la barra</b> del traguardo; il traguardo superato <b>in oro, con una medaglia</b> (niente pill); <b>+ Aggiungi</b> sopra Mostra altri; nel report i <b>migliori clienti per ogni ora</b> di lavoro.</p>
+
+  <!-- ===== 1. CONTI ===== -->
+  <h2 class="sez">1 · La pagina Conti</h2>
+
+  <div class="caso">Il mese in corso · tutto fino a oggi</div>
+  <div class="tel">
+    <div class="k-testa"><h3>Conti</h3><span class="seg"><span class="si">Mese</span><span>Anno</span></span></div>
+    <div class="mese"><i>‹</i>Dicembre 2026<i>›</i></div>
+    <div class="eroe">
+      <small>Al 18 dicembre hai guadagnato</small>
+      <div class="grande">2.310 €</div>
+      <div class="conto">Lavori 2.480 € · spese già tolte</div>
+      <div class="traguardo"><div class="barra"><i></i></div><div class="testo"><span>Ti mancano 1.302 € per fare come novembre</span><span>3.612 €</span></div></div>
+    </div>
+    <div class="due">
+      <div class="carta"><small>Da incassare</small><div class="num">10.308 €</div><span class="vai">13 clienti ›</span></div>
+      <div class="carta"><small>Spese</small><div class="num">170 €</div><span class="vai">Vedi ›</span></div>
+    </div>
+    <div class="fatti"><span><b>12</b>lavori fatti</span><span><b>38 h</b>di lavoro</span><span><b>61 €</b>ogni ora</span></div>
+    <div class="carta" style="margin-top:8px">
+      <small>Guadagno, mese per mese</small>
+      <div class="barre">
+        <div><i style="height:90%"></i><span>Lug</span></div><div><i style="height:68%"></i><span>Ago</span></div><div><i style="height:100%"></i><span>Set</span></div><div><i style="height:96%"></i><span>Ott</span></div><div><i style="height:85%"></i><span>Nov</span></div><div class="si in-corso"><i style="height:54%"></i><span>Dic</span></div>
+      </div>
+    </div>
+    <div class="piu-dett">Report avanzato ›</div>
+  </div>
+  <p class="nota">Tutti gli stessi riquadri del mese finito, con i numeri <b>fino a oggi</b>: lavori fatti, ore, euro all'ora, spese. La barra di dicembre nel grafico è a righe perché il mese non è finito. (Numeri di esempio: nella demo dicembre è appena iniziato.)</p>
+
+  <div class="caso">Quando superi il mese scorso</div>
+  <div class="tel">
+    <div class="eroe oro">
+      <svg class="medaglia" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 4h16l-4 12h-8z" fill="#c98b16"/><circle cx="24" cy="29" r="14" fill="#f5b83d"/><circle cx="24" cy="29" r="10" fill="none" stroke="#fff3c4" stroke-width="2"/><path d="M24 22l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fff3c4"/></svg>
+      <small>Al 27 dicembre hai guadagnato</small>
+      <div class="grande">3.851 €</div>
+      <div class="superato">Hai superato novembre di <b>239 €</b></div>
+      <div class="traguardo"><div class="barra oro"><i style="width:91%"></i></div><div class="testo"><span>Prossimo traguardo: settembre, il tuo mese migliore</span><span>4.240 €</span></div></div>
+    </div>
+    <p class="nota" style="margin-top:8px">Il riquadro diventa oro, con la medaglia; la scritta è parte del riquadro, niente bottoni o pill. Il telefono vibra una volta. Superato anche il mese migliore: <b>"Nuovo record!"</b>.</p>
+  </div>
+
+  <div class="caso">Un mese finito</div>
+  <div class="tel">
+    <div class="k-testa"><h3>Conti</h3><span class="seg"><span class="si">Mese</span><span>Anno</span></span></div>
+    <div class="mese"><i>‹</i>Novembre 2026<i>›</i></div>
+    <div class="eroe">
+      <small>A novembre hai guadagnato</small>
+      <div class="grande">3.612 €</div>
+      <div class="conto">Lavori fatti 3.952 € · spese già tolte</div>
+    </div>
+    <div class="due">
+      <div class="carta"><small>Da incassare</small><div class="num">10.308 €</div><span class="vai">13 clienti ›</span></div>
+      <div class="carta"><small>Spese</small><div class="num">340 €</div><span class="vai">Vedi ›</span></div>
+    </div>
+    <div class="carta" style="margin-top:8px">
+      <small>Guadagno, mese per mese</small>
+      <div class="barre">
+        <div><i style="height:62%"></i><span>Giu</span></div><div><i style="height:90%"></i><span>Lug</span></div><div><i style="height:68%"></i><span>Ago</span></div><div><i style="height:100%"></i><span>Set</span></div><div><i style="height:96%"></i><span>Ott</span></div><div class="si"><i style="height:85%"></i><span>Nov</span></div>
+      </div>
+    </div>
+    <div class="k-tasse"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span class="tx">Per tasse e INPS metti da parte <b>circa 890 €</b><small>il 25% dei soldi arrivati a novembre (3.553 €)</small></span><span class="info">i</span></div>
+    <div class="fatti"><span><b>20</b>lavori fatti</span><span><b>59 h</b>di lavoro</span><span><b>61 €</b>ogni ora</span></div>
+
+    <div class="carta spese">
+      <div class="titoletto">Spese <span class="info">i</span></div>
+      <div class="sp-gruppo">Di novembre</div>
+      <div class="sp-riga"><span>Carburante<small>28 nov</small></span><b>100 €</b></div>
+      <div class="sp-riga"><span>Materiali<small>20 nov · concime</small></span><b>110 €</b></div>
+      <div class="sp-riga"><span>Carburante<small>14 nov</small></span><b>70 €</b></div>
+      <div class="sp-agg">+ Aggiungi una spesa</div>
+      <div class="sp-altri">Mostra altri 2</div>
+      <div class="sp-gruppo">Costi fissi</div>
+      <div class="sp-riga"><span>Assicurazione del furgone<small>prossima: 4 gennaio</small></span><b>45 €/mese</b></div>
+      <div class="sp-agg">+ Aggiungi un costo fisso</div>
+      <div class="fumetto-i"><b>Spese</b>: le cose che compri ogni tanto (gasolio, un attrezzo). <b>Costi fissi</b>: quelli che tornano sempre uguali (assicurazione, telefono): li segni una volta e l'app li conta da sola.</div>
+    </div>
+    <div class="piu-dett">Report avanzato ›</div>
+  </div>
+  <p class="nota"><b>Tasse e INPS</b>: la "i" spiega: <i>"È una stima. Nel regime forfettario tasse e contributi si pagano su quello che incassi, non sul guadagno: per un giardiniere di solito servono il 20-25% di quello che entra. La percentuale la cambi nel Profilo: chiedi al commercialista la tua."</i></p>
+  <p class="nota">Il riquadro <b>Spese</b> in alto porta qui. Le spese si vedono 3 alla volta, poi <b>Mostra altri</b> (la regola di tutta l'app). Il fumetto si apre toccando la <b>i</b>.</p>
+  <p class="nota"><b>Il confronto scritto con gli altri mesi è tolto</b>: lo dice già il grafico. Al suo posto, solo quando è una bella notizia, una riga sotto il numero: <b>"Il tuo mese migliore dell'anno"</b> oppure <b>"Sopra la tua media"</b>. Novembre è appena sotto la media (3.625 €), quindi niente riga.</p>
+
+  <!-- ===== 2. REPORT ===== -->
+  <h2 class="sez">2 · Il report avanzato</h2>
+  <p class="intro">Tre parti, sempre nello stesso ordine. Ognuna ha un colore, <b>una frase che dice cosa succede</b>, e un grafico solo. Niente tabelle.</p>
+
+  <div class="tel">
+    <div class="k-testa"><h3 style="font-size:22px">Report avanzato</h3><span class="seg"><span>Mese</span><span class="si">12 mesi</span></span></div>
+
+    <!-- su cosa puntare -->
+    <div class="rp-sez carta">
+      <div class="rp-testa"><span class="rp-ic verde"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span><h4>Su cosa puntare</h4></div>
+      <p class="verdetto">L'<b>abbattimento alberi</b> ti rende <b>131 €</b> ogni ora di lavoro. La <b>sistemazione aiuole</b> solo <b>47 €</b>.</p>
+      <div class="hb"><span>Abbattimento</span><div class="tr"><i class="top" style="width:100%"></i><span class="soglia" style="left:27%"></span></div><b>131 €</b></div>
+      <div class="hb"><span>Potatura alberi</span><div class="tr"><i class="top" style="width:82%"></i><span class="soglia" style="left:27%"></span></div><b>108 €</b></div>
+      <div class="hb"><span>Manutenzione</span><div class="tr"><i style="width:73%"></i><span class="soglia" style="left:27%"></span></div><b>96 €</b></div>
+      <div class="hb"><span>Sfalcio</span><div class="tr"><i style="width:72%"></i><span class="soglia" style="left:27%"></span></div><b>94 €</b></div>
+      <div class="hb"><span>Irrigazione</span><div class="tr"><i style="width:50%"></i><span class="soglia" style="left:27%"></span></div><b>66 €</b></div>
+      <div class="hb"><span>Semina prato</span><div class="tr"><i class="basso" style="width:39%"></i><span class="soglia" style="left:27%"></span></div><b>51 €</b></div>
+      <div class="hb"><span>Aiuole</span><div class="tr"><i class="basso" style="width:36%"></i><span class="soglia" style="left:27%"></span></div><b>47 €</b></div>
+      <div class="legenda"><span><i style="background:var(--verde)"></i>rendono di più</span><span><i style="background:var(--giallo);width:3px"></i>la tua tariffa oraria, dal listino (qui 35 €/ora)</span></div>
+      <div class="consiglio-box">Cerca più lavori di <b>potatura e abbattimento</b>. Per le aiuole e la semina, al prossimo preventivo prova ad alzare il prezzo.</div>
+
+      <p class="verdetto" style="margin-top:16px">I tuoi clienti migliori di novembre: con <b>Le Querce</b> e <b>Romano</b> hai guadagnato <b>125 €</b> ogni ora.</p>
+      <div class="mc-riga"><div class="mc-su"><span class="mc-nome">Agriturismo Le Querce</span><b>125 €/h</b></div><div class="mc-giu"><small>375 € in 3 ore</small><div class="tr"><i style="width:100%"></i></div></div></div>
+      <div class="mc-riga"><div class="mc-su"><span class="mc-nome">Romano Claudio</span><b>125 €/h</b></div><div class="mc-giu"><small>250 € in 2 ore</small><div class="tr"><i style="width:100%"></i></div></div></div>
+      <div class="mc-riga"><div class="mc-su"><span class="mc-nome">Condominio Belvedere</span><b>109 €/h</b></div><div class="mc-giu"><small>652 € in 6 ore</small><div class="tr"><i style="width:87%"></i></div></div></div>
+      <div class="mc-altri">Mostra altri 9</div>
+      <div class="mc-poco"><b>Rendono poco:</b> Palazzi <b>20 €/h</b> (6 ore per 120 €) e De Luca <b>15 €/h</b>. Al prossimo lavoro rivedi il prezzo o i tempi.</div>
+      <div class="consiglio-box">Migliori = quelli che ti fanno guadagnare <b>di più per ogni ora</b>, non solo di più in tutto. Conta chi ha almeno 2 ore di lavoro nel mese.</div>
+
+      <p class="verdetto" style="margin-top:16px">Su <b>10 preventivi</b> mandati, <b>4</b> sono diventati lavori.</p>
+      <div class="pila"><i style="width:40%;background:var(--verde)">4 sì</i><i style="width:30%;background:#555;color:var(--testo)">3 no</i><i style="width:30%;background:var(--giallo)">3 in attesa</i></div>
+      <div class="consiglio-box">I 3 in attesa sono stati mandati più di 2 settimane fa: <b>richiamali</b>. Se dicono spesso di no, il prezzo forse è alto per quel lavoro.</div>
+      <p class="nota" style="margin:8px 2px 0">Esempio: nella demo non ci sono preventivi. Per sapere i "sì" e i "no" serve un tasto nuovo sui preventivi: <b>Accettato / Rifiutato</b> (oggi c'è solo Bozza e Mandato).</p>
+    </div>
+
+    <!-- dove vanno i soldi -->
+    <div class="rp-sez carta">
+      <div class="rp-testa"><span class="rp-ic giallo"><svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg></span><h4>Dove vanno i soldi</h4></div>
+      <p class="verdetto">Il <b>carburante</b> è salito: <b>230 €</b> a novembre, <b>60 €</b> a ottobre.</p>
+      <div class="doppia"><span>Carburante</span><div class="mini"><i style="width:100%;background:var(--giallo)"></i><i style="width:26%;background:#555"></i></div><b style="text-align:right">230 €</b></div>
+      <div class="doppia"><span>Materiali</span><div class="mini"><i style="width:48%;background:var(--giallo)"></i><i style="width:0%;background:#555"></i></div><b style="text-align:right">110 €</b></div>
+      <div class="doppia"><span>Noleggio</span><div class="mini"><i style="width:0%;background:var(--giallo)"></i><i style="width:52%;background:#555"></i></div><b style="text-align:right">0 €</b></div>
+      <div class="legenda"><span><i style="background:var(--giallo)"></i>novembre</span><span><i style="background:#555"></i>ottobre</span></div>
+      <div class="consiglio-box">Le spese sono il <b>9%</b> di quello che hai fatto: va bene. Controlla il gasolio: forse giri tanto tra un cliente e l'altro.</div>
+    </div>
+
+    <!-- da tenere d'occhio -->
+    <div class="rp-sez carta">
+      <div class="rp-testa"><span class="rp-ic rosso"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg></span><h4>Da tenere d'occhio</h4></div>
+      <p class="verdetto"><b>4.386 €</b> sono fermi da più di 2 mesi: quasi metà di quello che devi incassare.</p>
+      <div class="pila"><i style="width:30%;background:var(--verde)">3.082</i><i style="width:27%;background:var(--giallo)">2.840</i><i style="width:43%;background:var(--rosso)">4.386</i></div>
+      <div class="pila-leg"><span>fino a 1 mese</span><span>1-2 mesi</span><span>più di 2 mesi</span></div>
+      <div style="margin-top:10px">
+        <div class="cl-riga"><span>Fabbri Lucia<small>da 6 mesi</small></span><span class="cl-tasto">Chiama</span></div>
+        <div class="cl-riga"><span>Palazzi Arch. Gino<small>da 5 mesi</small></span><span class="cl-tasto">Chiama</span></div>
+        <div class="cl-riga"><span>Rossi Marco<small>da 4 mesi e mezzo</small></span><span class="cl-tasto">Chiama</span></div>
+      </div>
+      <p class="verdetto" style="margin-top:14px">L'inverno è vicino: <b>da gennaio a marzo</b> non hai lavori segnati.</p>
+      <div class="anno">
+        <div class="vuoto"><i></i><span>G</span></div><div class="vuoto"><i></i><span>F</span></div><div class="vuoto"><i></i><span>M</span></div>
+        <div><i style="height:85%"></i><span>A</span></div><div><i style="height:98%"></i><span>M</span></div><div><i style="height:62%"></i><span>G</span></div><div><i style="height:90%"></i><span>L</span></div><div><i style="height:68%"></i><span>A</span></div><div><i style="height:100%"></i><span>S</span></div><div><i style="height:96%"></i><span>O</span></div><div><i style="height:85%"></i><span>N</span></div><div><i style="height:6%"></i><span>D</span></div>
+      </div>
+      <div class="consiglio-box">Un tuo mese normale vale circa <b>3.600 €</b>. Per avere lo stesso nei 3 mesi d'inverno ti servono <b>10.800 €</b>: sono circa <b>1.200 € al mese</b> da mettere da parte nei 9 mesi in cui lavori. E <b>Erba &amp; Verde</b> da sola vale il <b>19%</b> del tuo lavoro: tienila stretta, ma non dipendere solo da lei.</div>
+    </div>
+  </div>
+  <p class="nota">Le frasi cambiano da sole con i tuoi numeri. Se una parte non ha niente da dire (per esempio nessun soldo fermo da più di un mese), mostra una riga verde: "Tutto a posto".</p>
+
+  <h2 class="sez">Da decidere</h2>
+  <ol class="decidi">
+    <li><b>Il mese in corso</b> con tutti i riquadri fino a oggi e solo la barra del traguardo: va bene?</li>
+    <li><b>Superato il mese scorso</b>: riquadro oro con la medaglia. Va bene così?</li><li><b>I migliori clienti</b> per euro all'ora (almeno 2 ore nel mese), con "Rendono poco" sotto: va bene?</li>
+    <li><b>Mese finito</b>: niente confronto scritto, solo la riga positiva quando c'è ("il tuo mese migliore", "sopra la tua media"). Va bene?</li>
+    <li><b>Il tasto Accettato / Rifiutato sui preventivi</b>: lo aggiungiamo? Serve per sapere quanti preventivi diventano lavori.</li>
+  </ol>
+  <p class="fonti">Da dove vengono le scelte del report (guide per imprese di giardinaggio e piccole imprese): <a href="https://beancount.io/blog/2026/08/13/landscaping-accounting-profitability-revenue-per-hour-guide.md">guadagno per ora di lavoro</a>, <a href="https://www.getjobber.com/events/five-numbers-to-grow-your-business/">guadagno lavoro per lavoro</a>, <a href="https://profitbooks.net/how-to-build-monthly-finance-dashboard/">soldi fermi per fasce di tempo</a>, <a href="https://fitsmallbusiness.com/accounting/financial-dashboard/">pochi numeri, solo quelli che servono a decidere</a>, <a href="https://blog.landscapeprofessionals.org/knowing-your-numbers-essential-metrics-to-master/">clienti che tornano e preventivi accettati (associazione dei giardinieri USA)</a>, <a href="https://lawnandlandscape.com/news/lawn-landscape-companies-should-be-tracking-these-3-key-performance-indicators">i 3 numeri da tenere d'occhio</a>.</p>
+</div>
+</body>
+</html>
