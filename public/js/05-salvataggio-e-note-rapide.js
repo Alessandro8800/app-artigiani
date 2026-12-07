@@ -370,10 +370,12 @@ async function chiamaClaude({ system, testo, max_tokens = 1200, attesa = 30000 }
 // (7/12) La chiamata completa: più messaggi e, se servono, gli attrezzi (tools). Restituisce la risposta intera
 // (content, stop_reason, usage). La usano chiamaClaude (testo semplice) e l'assistente con gli attrezzi (23).
 // cache: l'elenco degli attrezzi e le istruzioni restano in memoria da una frase all'altra (costano molto meno).
-async function chiamaClaudeMessaggi({ system, messages, tools, max_tokens = 1200, attesa = 30000, modello = MODELLO_AI }) {
+async function chiamaClaudeMessaggi({ system, messages, tools, max_tokens = 1200, attesa = 30000, modello = MODELLO_AI, thinking, effort }) {
   if (!ANTHROPIC_KEY) { const e = new Error('senza chiave'); e.stato = 401; throw e; }
   const ctrl = new AbortController(), scadenza = setTimeout(() => ctrl.abort(), attesa);
   const corpo = { model: modello, max_tokens, system, messages };
+  if (thinking) corpo.thinking = thinking;   // { type: 'disabled' } = risponde senza ragionare prima (più veloce)
+  if (effort) corpo.output_config = { effort };   // 'low' = ragiona poco
   if (tools && tools.length) { corpo.tools = tools; corpo.cache_control = { type: 'ephemeral' }; }
   let resp;
   try {

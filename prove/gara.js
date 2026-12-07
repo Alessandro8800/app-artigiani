@@ -46,7 +46,8 @@ function controlla(frase, ops, atteso) {
   return err.join('; ');
 }
 
-export async function gara({ solo } = {}) {
+// vecchio: false = salta il vecchio; modi: { nome: impostazione di MODO_AI_ATTREZZI } per provare più versioni del nuovo
+export async function gara({ solo, vecchio = true, modi = { nuovo: null } } = {}) {
   if (location.hostname !== '127.0.0.1') throw new Error('Solo su 127.0.0.1');
   if (!ANTHROPIC_KEY) throw new Error('Manca la chiave: mettila in Impostazioni');
   const { frasi } = await leggiJson('/tests/voci.json');
@@ -70,15 +71,16 @@ export async function gara({ solo } = {}) {
   const righe = [];
   try {
     for (const { frase, atteso } of elenco) {
-      const riga = { frase };
-      // vecchio
-      try {
+      const riga = { frase, atteso: !!atteso };
+      if (vecchio) try {
         const t0 = performance.now();
         const ris = fraseVuota(frase) ? { operations: [] } : await categorizzaVoceAI(frase);
         riga.vecchio = { ops: ris.operations || [], secondi: +((performance.now() - t0) / 1000).toFixed(1), ...misura() };
         if (atteso) riga.vecchio.errore = controlla(frase, riga.vecchio.ops, atteso);
       } catch (e) { riga.vecchio = { rotto: String(e), ...misura() }; }
-      // nuovo
+      const modoPrima = MODO_AI_ATTREZZI;
+      for (const [chi, modo] of Object.entries(modi)) {
+      if (modo) MODO_AI_ATTREZZI = modo;
       usati = []; domande = [];
       try {
         const t0 = performance.now();
@@ -88,25 +90,25 @@ export async function gara({ solo } = {}) {
           .map(u => ({ tipo: 'riprogramma', nome: lavoroDaId(+u.input.id_lavoro)?.nome, data: u.input.giorno }));
         [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } });
         const ops = [...g.comePrima, ...fatteComeOps];
-        riga.nuovo = { ops, fatti: g.fatti, risposta: g.risposta, attrezzi: usati.map(u => u.nome), domande: [...domande],
+        riga[chi] = { ops, fatti: g.fatti, risposta: g.risposta, attrezzi: usati.map(u => u.nome), domande: [...domande],
           secondi: +((performance.now() - t0) / 1000).toFixed(1), ...misura() };
-        if (atteso) riga.nuovo.errore = controlla(frase, ops, atteso);
-      } catch (e) { riga.nuovo = { rotto: String(e), ...misura() }; }
+        if (atteso) riga[chi].errore = controlla(frase, ops, atteso);
+      } catch (e) { riga[chi] = { rotto: String(e), ...misura() }; }
+      MODO_AI_ATTREZZI = modoPrima;
+      }
       righe.push(riga);
-      console.log(righe.length, frase, '| vecchio:', riga.vecchio.errore ?? riga.vecchio.rotto ?? '-', '| nuovo:', riga.nuovo.errore ?? riga.nuovo.rotto ?? '-');
+      console.log(righe.length, frase, ...['vecchio', ...Object.keys(modi)].filter(k => riga[k]).map(k => `| ${k}: ${riga[k].errore ?? riga[k].rotto ?? '-'}`));
     }
   } finally {
     chiamaClaudeMessaggi = vera; chiediSceltaTra = sceltaVera; tutto();
   }
   const somma = (k, chi) => righe.reduce((s, r) => s + (r[chi]?.[k] || 0), 0);
-  const conAtteso = righe.filter(r => r.vecchio.errore !== undefined);
-  const totale = {
-    frasi: righe.length,
-    vecchio_giuste: conAtteso.filter(r => r.vecchio.errore === '').length,
-    nuovo_giuste: conAtteso.filter(r => r.nuovo.errore === '').length,
-    su: conAtteso.length,
-    vecchio_dollari: +somma('dollari', 'vecchio').toFixed(4), nuovo_dollari: +somma('dollari', 'nuovo').toFixed(4),
-    vecchio_secondi: +somma('secondi', 'vecchio').toFixed(1), nuovo_secondi: +somma('secondi', 'nuovo').toFixed(1),
+  const conAtteso = righe.filter(r => r.atteso);
+  const totale = { frasi: righe.length, su: conAtteso.length };
+  for (const chi of [...(vecchio ? ['vecchio'] : []), ...Object.keys(modi)]) totale[chi] = {
+    giuste: conAtteso.filter(r => r[chi]?.errore === '').length,
+    dollari: +somma('dollari', chi).toFixed(4), secondi: +somma('secondi', chi).toFixed(1),
+    una_chiamata: righe.filter(r => r[chi]?.chiamate === 1).length, piu_lenta: Math.max(...righe.map(r => r[chi]?.secondi || 0)),
   };
   return { fatta: new Date().toISOString().slice(0, 10), oggi: tra(0), totale, righe };
 }

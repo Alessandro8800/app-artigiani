@@ -66,6 +66,11 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
 - **Passo 2 (fatto 7/12)**: gara vecchio contro nuovo (`prove/gara.js`, risultati in `prove/gara-risultati.md`): 43 su 43
   tutti e due, dopo aver corretto le istruzioni; costo ~0,075 centesimi a frase (~0,40 $ al mese a persona); il nuovo è
   più lento (3 s contro 1,7). Per rifarla serve la chiave su 127.0.0.1 e costa ~4 centesimi: chiedere prima.
+- **Passo 2b (fatto 7/12 sera), velocità**: contesto subito (clienti + lavori da -7 a +14 giorni, `contestoPerAI`), fine del
+  giro dopo le azioni (`SERVE_ALTRO_GIRO`), Haiku senza ragionamento (`MODO_AI_ATTREZZI`). Gara 3: **1,3 s a frase contro
+  1,7 del vecchio, mai sopra 2,8 s**, 42 su 43 (l'unica "sbagliata" ha la data giusta scritta in cifre). `gara({ vecchio: false,
+  modi: {...} })` prova più impostazioni insieme.
+- **Da decidere insieme**: "Ricevuto" subito e lavoro in sottofondo (se si chiude l'app la frase resta e si sistema dopo).
 - **Poi**: lavori nuovi e pagamenti subito con Annulla; domande ("quanto mi deve Rossi?", "quanto ho fatto a novembre?");
   chiedere quando mancano dati; Sonnet per i preventivi; tetto di spesa per frase.
 

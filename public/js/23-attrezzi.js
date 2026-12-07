@@ -14,6 +14,13 @@
 
 const assistenteNuovoAcceso = () => { try { return SUL_COMPUTER && localStorage.getItem('assistenteNuovo') === '1'; } catch (e) { return false; } };
 const GIRI_MASSIMI = 6;   // quante volte l'AI può usare attrezzi per una frase sola, poi si ferma
+// Velocità (gara del 7/12): l'AI riceve subito clienti e lavori vicini (contestoPerAI), così di solito basta UNA chiamata.
+// Dopo attrezzi che FANNO qualcosa il giro finisce lì: l'avviso lo scrive l'app, senza richiamare l'AI.
+// Solo dopo questi serve un altro giro (l'AI deve leggere il risultato):
+const SERVE_ALTRO_GIRO = new Set(['cerca_cliente', 'lavori_del_giorno', 'lavori_del_cliente', 'chiedi_quale']);
+const GIORNI_CONTESTO = [-7, 14];   // lavori da una settimana fa a due settimane avanti
+// Quanto ragiona Haiku prima di rispondere (la gara dice quale tenere)
+let MODO_AI_ATTREZZI = { thinking: { type: 'disabled' } };
 
 // I colori delle etichette detti a parole (gli stessi di COLORI in 01)
 const COLORI_A_PAROLE = { rosso: '#d64545', arancione: '#e08a2e', arancio: '#e08a2e', giallo: '#d4b11f', verde: '#3d9a5b',
@@ -116,6 +123,7 @@ const ATTREZZI = [
     fai: ({ id_lavoro, giorno }, giro) => {
       const l = lavoroDaIdAI(id_lavoro), g = giornoDaParole(giorno, false);
       if (!g) return { errore: `non capisco il giorno "${giorno}"` };
+      if (g === l.data) return { ok: true, nota: 'era già quel giorno' };
       const prima = { data: l.data, date: l.date ? [...l.date] : undefined };
       const d = Math.round((daIso(g) - daIso(l.data)) / 86400000);
       lavoroAggiorna(l, { data: g });
@@ -164,17 +172,34 @@ const ATTREZZI = [
 const ATTREZZI_API = ATTREZZI.map(a => ({ name: a.nome, description: a.descrizione,
   input_schema: { type: 'object', properties: a.campi, required: a.obbligatori || [] } }));
 
+// Quello che l'app sa già, scritto corto: clienti e lavori vicini con il loro id
+function contestoPerAI() {
+  const clienti = clientiConosciuti().slice(0, 300).map(c => c.nome + (c.tipo && normalizza(c.tipo) !== 'privato' ? ` (${c.tipo})` : '')).join('; ');
+  const [da, a] = GIORNI_CONTESTO.map(tra);
+  const vicini = lavori.filter(l => l.data >= da && l.data <= a).sort((x, y) => (x.data + (oraVera(x.ora) || '')).localeCompare(y.data + (oraVera(y.ora) || ''))).slice(0, 120)
+    .map(l => [`id ${l.id}`, `${l.data} ${nomeGiorno(l.data).split(' ')[0].toLowerCase()}`, oraVera(l.ora) || '', l.memo ? 'PROMEMORIA' : l.nome, l.cosa || '',
+      l.prezzo != null ? euro(l.prezzo) : '', l.durata ? l.durata + ' h' : '', l.fatto ? 'fatto' : ''].filter(Boolean).join(' | '));
+  return `CLIENTI: ${clienti || 'nessuno'}
+LAVORI dal ${da} al ${a}:
+${vicini.join('\n') || 'nessuno'}`;
+}
+
 function istruzioniAttrezzi() {
   const chi = datiAttivita.descrizione ? `un artigiano italiano (${datiAttivita.descrizione})` : 'un artigiano italiano';
   return `Sei l'assistente dell'app di ${chi}. Lui ti parla mentre lavora: frasi corte, a volte dettate male.
 Fai quello che chiede usando gli attrezzi. Regole:
-- Prima di cambiare un lavoro che c'è già, trovalo (lavori_del_giorno o lavori_del_cliente) e usa il suo id. Non inventare id, nomi, date o importi.
+- Qui sotto hai già i clienti e i lavori vicini con il loro id: usali direttamente, senza cercarli. Usa gli attrezzi per guardare solo se ti serve altro (un giorno fuori da questi, i lavori vecchi di un cliente). Non inventare id, nomi, date o importi.
+- Usa per i clienti il nome esatto della lista. Se il nome detto non è nella lista, scrivilo come detto.
 - Se la frase può voler dire più cose e non lo capisci dai dati, usa chiedi_quale. Se lui annulla, non fare niente.
 - Una frase può chiedere più cose: falle tutte. Ma non aggiungere note che ripetono quello che hai già messo con un altro attrezzo.
 - Se fa una domanda, guarda con gli attrezzi e rispondi.
 - I giorni scrivili come detti ("domani", "giovedì"); non calcolare date.
-- Alla fine scrivi UNA frase corta in italiano: la risposta alla domanda, oppure cosa hai fatto. Niente elenchi, niente formattazione.
-Oggi è ${nomeGiorno(tra(0)).toLowerCase()} (${tra(0)}).`;
+- Un lavoro detto ("domani da Ferrari potatura") è sempre un lavoro NUOVO (nuovo_lavoro), anche se ce n'è uno simile in lista: lui controlla. Sposta un lavoro solo se dice sposta, rimanda, anticipa.
+- Un promemoria o una nota detti si creano sempre, anche se ce n'è uno simile. "Il cliente vuole un preventivo" è una nota.
+- Non scrivere ragionamenti né spiegazioni: chiama subito gli attrezzi. Quando fai qualcosa non scrivere niente: l'avviso lo fa l'app. Scrivi solo per rispondere a una domanda: UNA frase corta in italiano, niente elenchi né formattazione.
+Oggi è ${nomeGiorno(tra(0)).toLowerCase()} (${tra(0)}).
+
+${contestoPerAI()}`;
 }
 
 // Il giro completo per una frase: chiede, esegue gli attrezzi, richiede, finché l'AI ha finito (al massimo GIRI_MASSIMI volte).
@@ -182,11 +207,12 @@ Oggi è ${nomeGiorno(tra(0)).toLowerCase()} (${tra(0)}).`;
 async function assistenteConAttrezzi(testo) {
   const giro = { fatti: [], annulla: [], comePrima: [] };
   const messages = [{ role: 'user', content: testo }];
-  let risposta = '';
+  const system = istruzioniAttrezzi();   // una volta sola: uguale in tutti i giri
+  let risposta = '', errori = 0;
   sagomaAI(1);
   try {
     for (let n = 0; n < GIRI_MASSIMI; n++) {
-      const r = await chiamaClaudeMessaggi({ system: istruzioniAttrezzi(), messages, tools: ATTREZZI_API, max_tokens: 1500 });
+      const r = await chiamaClaudeMessaggi({ system, messages, tools: ATTREZZI_API, max_tokens: 1500, ...MODO_AI_ATTREZZI });
       const blocchi = Array.isArray(r.content) ? r.content : [];
       messages.push({ role: 'assistant', content: blocchi });
       risposta = blocchi.filter(b => b.type === 'text').map(b => b.text || '').join(' ').trim() || risposta;
@@ -198,10 +224,13 @@ async function assistenteConAttrezzi(testo) {
         let esito, errore = false;
         try { esito = a ? await a.fai(u.input || {}, giro) : { errore: `attrezzo ${u.name} sconosciuto` }; }
         catch (e) { esito = { errore: e.message || String(e) }; }
-        if (esito && esito.errore) errore = true;
+        if (esito && esito.errore) { errore = true; errori++; }
         risultati.push({ type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(esito ?? { ok: true }), ...(errore ? { is_error: true } : {}) });
       }
       messages.push({ role: 'user', content: risultati });   // tutti i risultati insieme, in un solo messaggio
+      // Ha solo FATTO cose ed è andato tutto bene: finito, senza richiamare l'AI (l'avviso lo scrive l'app)
+      if (!errori && usi.every(u => !SERVE_ALTRO_GIRO.has(u.name))) break;
+      errori = 0;
     }
   } finally { sagomaAI(-1); }
   return { risposta, ...giro };

@@ -45,7 +45,7 @@ describe('il giro con l\'AI finta', () => {
     ]);
     expect(run(`extra['Rossi Mario'].colore`)).toBe('#3b82c4');
     expect(esito.fatti).toEqual(['Rossi Mario: blu']);
-    expect(esito.risposta).toBe('Rossi Mario ora è blu.');
+    expect(visti.length).toBe(2);   // dopo aver FATTO non richiama l'AI: l'avviso lo scrive l'app
     // al secondo giro l'AI ha letto il risultato della ricerca, con il nome vero
     const risultato = visti[1].at(-1).content[0];
     expect(risultato.type).toBe('tool_result');
@@ -144,5 +144,30 @@ describe('il giro con l\'AI finta', () => {
 
   it('acceso solo sul computer e solo con l\'interruttore', () => {
     expect(run(`assistenteNuovoAcceso()`)).toBe(false);
+  });
+
+  it('velocità: con il contesto basta UNA chiamata per fare una cosa', async () => {
+    const { esito, visti } = await giro('metti Rossi blu', [passo(usa('a', 'colore_cliente', { nome: 'Rossi Mario', colore: 'blu' })), fine('non deve servire')]);
+    expect(visti.length).toBe(1);
+    expect(esito.fatti).toEqual(['Rossi Mario: blu']);
+  });
+
+  it('velocità: dopo un errore richiama l\'AI per correggere', async () => {
+    const { visti } = await giro('x', [passo(usa('a', 'segna_fatto', { id_lavoro: '99', fatto: true })), passo(usa('b', 'segna_fatto', { id_lavoro: '2', fatto: true })), fine('no')]);
+    expect(visti.length).toBe(2);
+    expect(run('lavoroDaId(2).fatto')).toBe(true);
+  });
+
+  it('il contesto dato all\'AI ha i clienti e i lavori vicini con il loro id', () => {
+    const t = run('istruzioniAttrezzi()');
+    expect(t).toContain('Rossi Mario');
+    expect(t).toContain('id 2 | ' + run('tra(0)'));
+    expect(t).toContain('Taglio prato');
+  });
+
+  it('chiede ad Haiku di non ragionare prima (più veloce)', async () => {
+    run(`var _corpo = null; chiamaClaudeMessaggi = async b => { _corpo = b; return { stop_reason: 'end_turn', content: [] }; }; assistenteConAttrezzi('x');`);
+    for (let i = 0; i < 10 && !run('_corpo'); i++) await new Promise(r => setTimeout(r, 0));
+    expect(run('_corpo.thinking')).toEqual({ type: 'disabled' });
   });
 });
