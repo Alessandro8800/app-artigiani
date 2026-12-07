@@ -2,12 +2,46 @@
 
 Leggi questo file prima di toccare il codice.
 
+## Dove siamo (aggiornato il 7/12/2026)
+
+**Obiettivo:** dare l'app al fratello del titolare (giardiniere), unico utente per ora. Niente server per adesso.
+
+**Piano di consegna (deciso il 7/12), in quest'ordine:**
+1. [x] **App pulita** (49e9aaa): via la striscia "Prova grafica" e la barra rossa; "Aggiorna app" ora sta in
+   Impostazioni › Versione dell'app. "Carica dati di prova" solo sul computer (`SUL_COMPUTER`: localhost / 127.0.0.1).
+2. [x] **Segnala un problema** (56936d2): `00-registro-errori.js` (ultimi 30 errori sul telefono, avviso "Qualcosa non è
+   andato" una volta per apertura; errori di rete annotati senza avviso) e `22-segnala.js` (controllo dei dati, testo da
+   mandare su WhatsApp con versione, telefono, conteggi, errori: **mai nomi, telefoni o cifre**). Impostazioni › Segnala un problema.
+3. [x] **Copia dei dati** (2ac520c): avviso "Copia dei dati" ogni 7 giorni (dopo i primi 3 lavori); "Salva copia" usa
+   Condividi (WhatsApp, Drive, email) con un file `.txt` (Android non condivide i `.json`), altrimenti scarica il `.json`.
+   Il ripristino accetta `.json` e `.txt` e chiede conferma prima. `ultimaCopia` resta salvata.
+4. [x] **Chiave dell'assistente** (68fcddf): tutte le chiamate passano da `chiamaClaude()` in `05` (modello `claude-haiku-5-5`);
+   contatore delle richieste del mese (`usoAI`, in Impostazioni › chiave); credito finito o limite di spesa → avviso chiaro
+   una volta sola; chiave sbagliata → tolta. Tasto **Incolla** nella finestra della chiave.
+   **Da fare dal titolare, non dall'app:** creare una chiave apposta per il fratello e mettere il limite di spesa sul sito Anthropic.
+5. [~] **Settimana di prova** — parte finta fatta (02e786b): app vuota su `127.0.0.2`, dal 7 al 12/12 con data finta e risposte
+   registrate. Corretti: stima dei costi dei lavori con un solo lavoro di esempio (ora servono almeno 3 lavori con i costi,
+   `MIN_LAVORI_PER_STIMA`), promemoria scritto due volte, registrazione del service worker senza `.catch`.
+   **Manca:** la prova del titolare su un **Android vero** (microfono, tasto Incolla, menu Condividi della copia).
+6. [ ] **Installazione insieme al fratello.**
+
+Poi, più avanti: server per le notifiche puntuali e per tenere la chiave fuori dal telefono.
+
+**Fatto anche il 5-7/12:** nuova pagina Conti (`21-conti-pagina.js`: traguardo del mese, tasse e INPS da mettere da parte,
+ore, grafico, spese) + Report; Profilo › Tasse e contributi (7 domande, `20-conti-calcoli.js`); preventivi Accettato/Rifiutato;
+tutorial della prima volta; Guida aggiornata (capitoli Conti, copia, segnala, chiave).
+
+**Prove sul computer:** `localhost` = la scheda del titolare (mai toccarla); `127.0.0.1` = prove con la demo;
+`127.0.0.2` = app vuota "prima volta". La data finta (`?oggi=AAAA-MM-GG&ora=HH:MM`) ora vale su tutti i `127.0.0.x`.
+`await import('/prove/aiuti.js')` dà `dici(frase)` (risposta registrata nelle Conferme, gratis) e `conferma(testo)`.
+Test: `npm test` (294, tutti passano).
+
 ## Regole di lavoro
 
 - Spiegazioni in italiano semplice: il titolare non sa programmare.
 - Il codice è diviso in file: `public/js/` (comportamento), `public/css/stili.css` (stili), `index.html` (struttura). Vedi `MAPPA.md`.
 - Prima di ogni commit: `npm test` e `npm run build` devono passare.
-- Nessun `git push` finché il titolare non lo chiede esplicitamente.
+- Nessun `git push` finché il titolare non lo chiede esplicitamente (e non va mai proposto a fine lavoro).
 - Per cambiamenti grandi, il titolare vuole prima le proposte e poi il codice.
 - Dati solo sul telefono, letti e scritti solo tramite `public/js/dati/00-archivio.js` (oggi Dexie). Niente server per ora.
 
@@ -43,12 +77,12 @@ già applicate a tutte le schermate e ai fogli. Gli stili sono nei blocchi **"VO
   rosso = in ritardo/urgente **oppure Elimina**; verde = soldi entrati; grigio = spese, bozze, passato. Niente verde WhatsApp.
 - **Parole:** si dice "lavoro" ("Nuovo lavoro") e "Guadagno" (mai "Utile" o "Margine netto").
 - **Carta del lavoro sotto il calendario** (versione B, 3/12): "OGGI" in una striscia scura; lineetta del colore del cliente a sinistra; nome e prezzo, ora · lavoro, indirizzo; sotto tre tasti in un rettangolo: Vai (navigatore), tempo, Fatto.
-- **Lasciati così di proposito:** i tondi con le iniziali dei clienti e la barra rossa "Aggiorna app" (verrà tolta).
+- **Lasciati così di proposito:** i tondi con le iniziali dei clienti. (La barra rossa "Aggiorna app" è stata tolta il 7/12.)
 
 ## Cos'è l'app
 
 PWA per un giardiniere (artigiano che lavora da solo). Parte vuota, senza dati di esempio.
-Pubblicazione: push su `main` → GitHub Pages. Sul telefono: "Aggiorna app" nella barra rossa.
+Pubblicazione: push su `main` → GitHub Pages. Sul telefono: Impostazioni › Versione dell'app › "Aggiorna app".
 Sviluppo in locale: server `vite` già avviato dal titolare sulla porta 5173. `localhost:5173` e `127.0.0.1:5173`
 hanno **dati separati**: il titolare di solito usa `localhost`, le prove si fanno sull'altro (mai reset o dati finti nella sua scheda).
 Sul telefono (stesso Wi-Fi): `http://192.168.1.51:5173`.
@@ -218,7 +252,7 @@ Tre pezzi, da usare dopo ogni modifica:
    trasformi nell'operazione giusta. **Dopo aver cambiato le istruzioni dell'assistente** si registrano di nuovo:
    su `http://127.0.0.1:5173/?oggi=2026-12-04` con la demo caricata, in console `await import("/prove/copione.js")`,
    poi `await registraVoci()` (circa 1 minuto, assistente vero) e si salva il risultato in `tests/voci-registrate.json`.
-2. **Data finta** (`public/js/dati/00-data-finta.js`, solo su 127.0.0.1): `?oggi=AAAA-MM-GG` (e `&ora=HH:MM`) fa partire
+2. **Data finta** (`public/js/dati/00-data-finta.js`, solo su 127.0.0.x): `?oggi=AAAA-MM-GG` (e `&ora=HH:MM`) fa partire
    l'app in quel giorno; durante una prova `dataFinta.vaiA("2027-01-08", "18:00")`.
 3. **Copione dei due mesi** (`prove/copione.js`, nel browser su 127.0.0.1): `await eseguiCopione()` = 17 passi (lavori,
    doppio tocco, frasi vuote, acconto, pagamenti, costi, costi fissi, promemoria, date, cronometro, mezzanotte, copia dei
@@ -269,7 +303,7 @@ Tre pezzi, da usare dopo ogni modifica:
   trovare il lavoro di quel giorno (anche se già segnato Fatto), e lo stacco continua dal giorno dopo quello detto.
   Aggiungere i test in `tests/cronometro.test.js` (blocco "ore dette a voce").
 
-### Prossimi passi (aggiornati il 3/12/2026, in quest'ordine)
+### Prossimi passi (3/12/2026 — superati dal piano del 7/12 in cima al file)
 
 1. **Provare sul telefono vero** (versione pubblicata, commit 71be7ff o successivi). Lista completa in
    **"Prova sul telefono"** qui sotto. Poi farla usare al giardiniere per una settimana.
@@ -294,7 +328,7 @@ Tre pezzi, da usare dopo ogni modifica:
 Sul telefono i dati sono quelli veri: non si azzera niente, si fa prima una copia.
 1. **Copia di sicurezza:** Impostazioni → Copia dei dati → "Salva una copia" (file `lavori-copia-AAAA-MM-GG.json` nei
    download). Mandarla a sé stessi (WhatsApp o email): se il telefono si rompe, i dati sono lì.
-2. **Aggiornare l'app:** se compare la barra rossa, "Aggiorna app". Controllo: in Impostazioni → Tema c'è "Automatico".
+2. **Aggiornare l'app:** Impostazioni › Versione dell'app › "Aggiorna app". Controllo: in Impostazioni → Tema c'è "Automatico".
 3. **Difetto di Modifica cliente (corretto il 3/12):** in Clienti aprire i clienti modificati in passato e guardare l'elenco
    dei lavori. Se tutti hanno la stessa descrizione (e la stessa durata), il difetto li ha toccati. Prezzi, date e pagamenti
    sono intatti. Rimedio: a mano (aprire ogni lavoro → "Cosa c'è da fare"), oppure "Ripristina da una copia" fatta PRIMA
@@ -354,7 +388,7 @@ Sul telefono i dati sono quelli veri: non si azzera niente, si fa prima una copi
 - Per un telefono simulato usa il preset `mobile` del browser, poi `desktop` quando finisci.
 - Controlla la sintassi con `node --check public/js/<file>.js` (il codice è diviso in file).
 - Gli stili in `public/` non si ricaricano da soli: dopo una modifica al CSS ricarica la pagina.
-- Test automatici: `npm test` (oggi 113, in `tests/`; l'orologio del cronometro è fermo a mezzogiorno). Il cronometro ha i suoi in `tests/cronometro.test.js`.
+- Test automatici: `npm test` (294 al 7/12, in `tests/`; l'orologio del cronometro è fermo a mezzogiorno). Il cronometro ha i suoi in `tests/cronometro.test.js`.
 
 - [x] **Tasti con icona in alto uguali** (3/12): blocco "TASTI CON ICONA IN ALTO (03/12)" in stili.css; da 7 aspetti diversi a 2 (bianco / arancione per "nuovo").
 - [x] **Conti, Mese/Anno** (3/12): in alto a destra accanto al titolo, alto 36 e più largo (area da toccare 48). Blocco "CONTI: MESE / ANNO".
@@ -378,7 +412,7 @@ Sul telefono i dati sono quelli veri: non si azzera niente, si fa prima una copi
   oggi già scelto), "Mostra altri" → 10, "Mostra tutti" → elenco che scorre; ricerca per cliente o lavoro. La nota si aggiunge a
   l.note (non sostituisce) e si vede anche sulla carta sotto il calendario (ultima riga, icona nota).
 
-## Road map: fino alla prova di mio fratello (giardiniere) — decisa il 3/12/2026
+## Road map del 3/12/2026 (superata dal piano del 7/12 in cima al file)
 
 1. **Prova sul telefono vero** (1–2 sessioni): Aggiorna app, prova coi guanti e al sole, foto di cosa non va → sistemare.
 2. **Chiave dell'assistente su un piccolo server** (1–2 sessioni): un "passacarte" (es. funzione Supabase) che tiene la chiave
