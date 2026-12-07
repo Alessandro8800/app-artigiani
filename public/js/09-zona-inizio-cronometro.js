@@ -320,7 +320,8 @@ function lavoroDelGiornoPassato(nomeDetto, cosaDetta, giorno) {
   const quando = nomeGiorno(giorno).toLowerCase();
   if (!nome) {
     if (quelGiorno.length === 1) return { lavoro: quelGiorno[0], nota: '' };
-    return { errore: quelGiorno.length ? `${maiuscola(quando)} avevi più lavori: di' anche il nome del cliente` : `Di chi? Di' le ore e il nome del cliente` };
+    if (quelGiorno.length > 1) return { scegli: quelGiorno };   // (7/12) più lavori quel giorno: li sceglie lui
+    return { errore: `${maiuscola(quando)} non avevi lavori: di' anche il nome del cliente` };
   }
   if (quelGiorno.length) return { lavoro: quelGiorno[0], nota: '' };
   const giornoMs = daIso(giorno).getTime();
@@ -396,7 +397,20 @@ function registraOre(l, giorno, ore, modo) {
 // Ore dette a voce ("ho lavorato 8 ore da Rossi"): per chi si è dimenticato il cronometro.
 // Si segnano sulla giornata di oggi. Se il cronometro era acceso su quel lavoro vince il numero detto
 // (il cronometro viene spento senza contare il suo tempo). Dopo c'è sempre "Annulla".
-function segnaOreDette(nome, cosa, ore, modo, silenzioso, giorno) {
+// (7/12) "Lunedì ho fatto 8 ore" senza dire il cliente, e lunedì c'erano più lavori: si chiede quale
+async function chiediLavoroPerOre(lista, cosa, ore, modo, giorno) {
+  const quando = nomeGiorno(giorno).toLowerCase();
+  const id = await chiediSceltaTra({
+    titolo: `Di quale lavoro di ${quando}?`,
+    testo: `${fmtDurata(ore)} da segnare: tocca il lavoro.`,
+    scelte: lista.map(l => ({ valore: l.id, testo: l.nome, sotto: [l.cosa, l.fatto ? 'fatto' : 'da fare'].filter(Boolean).join(' · ') })),
+  });
+  const l = id == null ? null : lista.find(x => x.id === id);
+  if (!l) { avvisa('Ore non segnate'); return; }
+  segnaOreDette(l.nome, cosa, ore, modo, false, giorno, l);
+}
+
+function segnaOreDette(nome, cosa, ore, modo, silenzioso, giorno, scelto) {
   ore = alMinuto(ore);
   const passato = giorno && giorno < tra(0) ? giorno : null;   // (7/12) "ieri ho fatto 8 ore": quel giorno, non oggi
   const nomeVero = nome ? (trovaCliente(nome)?.nome || nome) : null;
@@ -405,7 +419,8 @@ function segnaOreDette(nome, cosa, ore, modo, silenzioso, giorno) {
   let l, nota = '', creato = false, spostaA = null;
   if (sulCrono) l = delCrono;
   else if (passato) {
-    const r = lavoroDelGiornoPassato(nome, cosa, passato);
+    const r = scelto ? { lavoro: scelto, nota: '' } : lavoroDelGiornoPassato(nome, cosa, passato);
+    if (r.scegli) { chiediLavoroPerOre(r.scegli, cosa, ore, modo, passato); return `Di quale lavoro di ${nomeGiorno(passato).toLowerCase()}? Scegli`; }
     if (r.errore) { if (!silenzioso) avvisa(r.errore); return r.errore; }
     l = r.lavoro; nota = r.nota; creato = !!r.creato; spostaA = r.sposta ? passato : null;
   } else {

@@ -750,6 +750,19 @@ function chiediConferma({ titolo, testo, si, no = 'Annulla', pericolo = false })
     document.body.appendChild(pop);
   });
 }
+// (7/12) Come chiediConferma, ma con più scelte (una per riga): restituisce il valore scelto, o null con Annulla
+function chiediSceltaTra({ titolo, testo, scelte, no = 'Annulla' }) {
+  return new Promise(risolvi => {
+    const pop = document.createElement('div');
+    pop.className = 'prev-info-pop';
+    pop.innerHTML = `<div class="prev-info-box"><h4>${sicuro(titolo)}</h4>${testo ? `<p>${sicuro(testo)}</p>` : ''}
+      ${scelte.map((s, i) => `<button type="button" class="secondario scelta-tra-voce" data-i="${i}"><b>${sicuro(s.testo)}</b>${s.sotto ? `<small>${sicuro(s.sotto)}</small>` : ''}</button>`).join('')}
+      <button type="button" class="secondario" data-i="-1">${sicuro(no)}</button></div>`;
+    const chiudi = v => { pop.remove(); risolvi(v); };
+    pop.onclick = e => { const b = e.target.closest('[data-i]'); if (b) chiudi(+b.dataset.i >= 0 ? scelte[+b.dataset.i].valore : null); else if (e.target === pop) chiudi(null); };
+    document.body.appendChild(pop);
+  });
+}
 const contaCopia = d => {
   const nomi = new Set([...(d.lavori || []).filter(l => l && !l.memo), ...(d.pagamenti || [])].map(x => x && x.nome).filter(Boolean));   // contati allo stesso modo nella copia e sul telefono
   return `${nomi.size} clienti, ${(d.lavori || []).filter(l => l && !l.memo).length} lavori, ${(d.pagamenti || []).length} pagamenti`;

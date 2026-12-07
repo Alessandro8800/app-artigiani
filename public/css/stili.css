@@ -3132,3 +3132,7 @@ body.rp-aperto { overflow: hidden; }
 .chiave-riga { display: flex; gap: 8px; align-items: stretch; }
 .chiave-riga #chiave-input { flex: 1; min-width: 0; }
 .chiave-riga #chiave-incolla { flex: none; padding: 0 14px; }
+
+/* ======== SCEGLI TRA (07/12): finestra con una scelta per riga (es. di quale lavoro sono le ore dette) ======== */
+.prev-info-box .scelta-tra-voce { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; gap: 2px; min-height: 56px; }
+.prev-info-box .scelta-tra-voce small { color: var(--testo-2); font-weight: 600; font-size: 13px; }

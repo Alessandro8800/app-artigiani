@@ -31,8 +31,9 @@ Il piano di consegna del 7/12, tutto fatto:
 - (Fatto 7/12) "Ogni 2 settimane": ora si sceglie **fino a quando** (`scelteFinoA`, `htmlFinoA` in `01`/`03`, salvato in `extra[nome].ripetiFino`); ridetto a voce sostituisce la serie vecchia.
 - **Preventivi mai provati con l'assistente vero**: controllare che i prezzi tornino con quelli del questionario.
 - **Ripristino diretto da WhatsApp**: l'app tra le scelte di Condividi ("Condividi → Lavori → Ripristinare?"). Solo con l'app installata.
-- **Ore dette per "lunedì" passato** ("lunedì ho fatto 8 ore"): oggi si capiscono solo "ieri", "l'altro ieri" e le date
-  AAAA-MM-GG (`giornoPassatoDetto` in `06`); i giorni della settimana vanno sempre in avanti (`parseDataRelativa`).
+- (Fatto 7/12) **Ore dette per "lunedì"** ("lunedì ho fatto 8 ore"): il lunedì appena passato (1-7 giorni fa,
+  `giornoPassatoDetto` in `06`; "continuo lunedì" resta oggi). Senza cliente: un solo lavoro quel giorno → quello;
+  più lavori → finestra di scelta (`chiediLavoroPerOre` in `09`, `chiediSceltaTra` in `10`).
 
 Fatto il 7/12 sera: ore dette per ieri / l'altro ieri (`lavoroDelGiornoPassato` in `09`, test in `cronometro.test.js`);
 "Metti prezzo" apre già la tendina del prezzo (`apriLavoro(id, 'prezzo')`); avviso dei promemoria senza frase ripetuta

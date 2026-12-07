@@ -63,7 +63,7 @@ TIPI
   Se invece racconta che un cliente VUOLE o CHIEDE un preventivo, o chiede di ricordarglielo ("la Pinzan vuole un preventivo per piantare 10 lavande", "ricordami di fare il preventivo a Rossi", "devo passare da Bianchi per un preventivo"), è una "nota" (promemoria), anche se dice di che lavoro si tratta: testo "Fare il preventivo a <nome>: <quel che dice del lavoro>", data quella detta oppure "oggi". Una richiesta di preventivo non è MAI "cliente".
 - "tempo": sta iniziando, mettendo in pausa, riprendendo, staccando o finendo un lavoro ADESSO ("inizio da Rossi", "comincio la siepe dai Verdi", "pausa pranzo", "riprendo", "ricomincio", "si riparte", "si ricomincia, forza al lavoro", "torno al lavoro", "stacco per oggi", "ho finito da Rossi"). Campo in più "azione": "inizio" | "pausa" | "riprendo" | "stacco" (smette per oggi ma il lavoro continua un altro giorno) | "fine" (lavoro finito). "nome" se detto, "lavoro" se detto. Se parla di un giorno futuro ("domani inizio da Rossi") NON è tempo: è "cliente".
   È "tempo" anche quando dice QUANTE ORE ha lavorato oggi ("ho lavorato 8 ore da Rossi", "da Rossi 6 ore e mezza, domani continuo"): metti il campo "ore" (numero) e come azione "fine" se dice che ha finito, "stacco" se dice che continua un altro giorno, "ore" se non lo dice.
-  Vale anche per un giorno PASSATO ("ieri ho fatto 8 ore da Rossi", "l'altro ieri dai Verdi 5 ore"): è "tempo" con le ore, e in "data" metti "ieri" o "l'altro ieri".
+  Vale anche per un giorno PASSATO ("ieri ho fatto 8 ore da Rossi", "l'altro ieri dai Verdi 5 ore"): è "tempo" con le ore, e in "data" metti "ieri", "l'altro ieri" o il giorno della settimana detto ("lunedì ho fatto 8 ore" → "lunedì"). In "data" va solo il giorno in cui HA LAVORATO, mai quello in cui continuerà ("8 ore da Rossi, continuo lunedì" → data null).
 
 CAMPI
 - nome: nome del cliente come detto ("Villa Verdi", "Rossi"), o null.
@@ -494,8 +494,19 @@ function giornoPassatoDetto(data, testo) {
   if (/\bl['’ ]?altro ?ieri\b|\baltroieri\b/.test(s)) return tra(-2);
   if (/\bieri\b/.test(s)) return tra(-1);
   const d = String(data || '').trim();
-  return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < tra(0) ? d : null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d < tra(0) ? d : null;
+  // (7/12) "lunedì ho fatto 8 ore": il lunedì appena passato (da 1 a 7 giorni fa, mai oggi).
+  // Nella frase il giorno deve venire PRIMA delle ore: "8 ore da Rossi, continuo lunedì" è oggi (e lunedì si continua).
+  const t = normalizza(testo || ''), dn = normalizza(d), posOre = t.search(/\bor[ae]\b/);
+  for (let i = 0; i < 7; i++) {
+    const re = new RegExp(`\\b${GIORNI_SETTIMANA[i]}\\b`), posT = t.search(re);
+    if (!re.test(dn) && posT < 0) continue;
+    if (posT >= 0 && posOre >= 0 && posT > posOre) continue;
+    return tra(-((new Date().getDay() - i + 7) % 7 || 7));
+  }
+  return null;
 }
+const GIORNI_SETTIMANA = ['domenica', 'lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato'];   // come getDay(), senza accenti
 
 // Cronometro a voce: "inizio da…", "pausa", "riprendo", "stacco", "ho finito"
 function eseguiTempo(o, silenzioso) {

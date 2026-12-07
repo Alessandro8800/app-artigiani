@@ -234,6 +234,48 @@ describe('ore dette a voce (cronometro dimenticato)', () => {
     expect(l.oreVere).toBe(2);
   });
 
+  // (7/12) Un giorno della settimana: quello appena passato
+  // Il giorno della settimana di "n giorni fa", come lo dice lui ("lunedì")
+  const NOMI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+  const nomeDi = n => NOMI[run(`daIso(tra(${-n})).getDay()`)];
+  it('"lunedì ho fatto 8 ore": il lunedì appena passato, da 1 a 7 giorni fa (mai oggi)', () => {
+    for (let n = 1; n <= 7; n++) {
+      const g = nomeDi(n);
+      expect(run(`giornoPassatoDetto(${JSON.stringify(g)}, ${JSON.stringify(g + ' ho fatto 8 ore da Rossi')})`)).toBe(run(`tra(${-n})`));
+    }
+  });
+  it('il giorno capito anche solo dalla frase; "8 ore, continuo lunedì" invece è oggi', () => {
+    const g = nomeDi(3);
+    expect(run(`giornoPassatoDetto(null, ${JSON.stringify('ho lavorato ' + g + ' 6 ore dai Verdi')})`)).toBe(run(`tra(-3)`));
+    expect(run(`giornoPassatoDetto(null, ${JSON.stringify('8 ore da Rossi, continuo ' + g)})`)).toBe(null);
+    expect(run(`giornoPassatoDetto(${JSON.stringify(g)}, ${JSON.stringify('8 ore da Rossi, continuo ' + g)})`)).toBe(null);
+  });
+  it('senza il cliente e con un solo lavoro quel giorno: è quello', () => {
+    const g = nomeDi(2);
+    imposta([lav({ data: run(`tra(-2)`) }), lav({ id: 2, nome: 'Verdi', data: run(`tra(-1)`) })]);
+    voce({ azione: 'fine', ore: 7, data: g }, `${g} ho fatto 7 ore, finito`);
+    expect(lavoro(1).sessioni).toEqual([{ data: run(`tra(-2)`), ore: 7 }]);
+    expect(lavoro(2).cronoOre).toBeUndefined();
+  });
+  it('senza il cliente e con più lavori quel giorno: chiede quale, e segna su quello scelto', async () => {
+    const g = nomeDi(2), giorno = run(`tra(-2)`);
+    imposta([lav({ data: giorno }), lav({ id: 2, nome: 'Verdi', data: giorno, cosa: 'Siepe' })]);
+    // la finestra di scelta: si tiene da parte cosa mostra e si "tocca" Verdi
+    run(`var _domanda = null; chiediSceltaTra = async d => { _domanda = d; return d.scelte[1].valore; }`);
+    const t = voce({ ore: 5, data: g }, `${g} 5 ore`);
+    expect(t).toContain('Di quale lavoro');
+    await new Promise(r => setTimeout(r, 0));
+    expect(run(`_domanda.scelte.map(s => s.testo)`)).toEqual(['Rossi', 'Verdi']);
+    expect(lavoro(2).sessioni).toEqual([{ data: giorno, ore: 5 }]);
+    expect(lavoro(1).cronoOre).toBeUndefined();
+  });
+  it('con più lavori quel giorno ma il cliente detto: niente domanda', () => {
+    const g = nomeDi(2), giorno = run(`tra(-2)`);
+    imposta([lav({ data: giorno }), lav({ id: 2, nome: 'Verdi', data: giorno })]);
+    voce({ ore: 4, nome: 'Verdi', data: g }, `${g} dai Verdi 4 ore`);
+    expect(lavoro(2).sessioni).toEqual([{ data: giorno, ore: 4 }]);
+  });
+
   it('"ieri … domani continuo": ore su ieri e il lavoro continua dal prossimo giorno di lavoro', () => {
     imposta([lav({ data: ieri() })]);
     voce({ azione: 'stacco', ore: 6, nome: 'Rossi', data: 'ieri' }, 'ieri da Rossi 6 ore, domani continuo');
