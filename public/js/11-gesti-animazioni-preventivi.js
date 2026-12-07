@@ -386,31 +386,20 @@ function ivaBreakdown(voci, ivaSrc) {
   return Object.entries(gruppi).filter(([,i]) => i > 0)
     .map(([p, imp]) => ({ perc: +p, imponibile: imp, iva: arrotonda(imp * +p / 100) }));
 }
+let _ultimoErrorePrev = null;
 async function generaPreventivo(descrizione, senzaDomande = false) {
+  _ultimoErrorePrev = null;
   if (!ANTHROPIC_KEY) { apriChiaveAI('preventivi'); return null; }
   const system = promptPreventivo(senzaDomande);
-  const ctrl = new AbortController();
-  const scadenza = setTimeout(() => ctrl.abort(), 20000);
   try {
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      signal: ctrl.signal, method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_KEY, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 1200, system, messages: [{ role: 'user', content: descrizione }] })
-    }).finally(() => clearTimeout(scadenza));
-    if (!resp.ok) {
-      const err = new Error('API ' + resp.status); err.stato = resp.status;
-      try { err.dettaglio = (await resp.json())?.error?.message || ''; } catch (_) {}
-      throw err;
-    }
-    const json = await resp.json();
-    const raw = (Array.isArray(json.content) ? json.content : []).filter(b => b?.type === 'text').map(b => b.text || '').join('').trim();
+    const raw = await chiamaClaude({ system, testo: descrizione, max_tokens: 1200, attesa: 20000 });
     const match = raw.match(/\{[\s\S]*\}/);
     const dati = JSON.parse(match ? match[0] : raw);
     const dom = dati.domanda && dati.domanda.testo && !(dati.voci || []).length ? { testo: String(dati.domanda.testo), opzioni: (dati.domanda.opzioni || []).slice(0, 4).map(String) } : null;
     // fonte "stima" = lavoro fuori dal listino: nel preventivo si vede l'etichetta "Stima · controlla"
     return { domanda: dom, voci: (dati.voci || []).map(v => ({ descrizione: v.descrizione || '', importo: +(v.importo) || 0, ...(v.fonte === 'stima' ? { stima: true } : { listino: true }) })), note: dati.note || '' };
   } catch (e) {
-    if (e.stato === 401) { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch(_){} }
+    _ultimoErrorePrev = e;   // (7/12) per dire perché non si è preparato (la chiave sbagliata si toglie in chiamaClaude)
     return null;
   }
 }
@@ -432,7 +421,7 @@ async function avviaGeneraPreventivo(senzaDomande = false) {
   if (invia) { invia.disabled = true; invia.innerHTML = '<span class="mic-box-elabora"><span></span><span></span><span></span></span>'; }
   const ris = await generaPreventivo(desc, senzaDomande === true);
   if (invia) { invia.disabled = false; invia.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>'; }
-  if (!ris) { avvisa('Il preventivo non si è preparato. Riprova tra poco.'); return; }
+  if (!ris) { avvisa(_ultimoErrorePrev && _ultimoErrorePrev.stato ? `Il preventivo non si è preparato: ${motivoErroreAI(_ultimoErrorePrev)}` : 'Il preventivo non si è preparato. Riprova tra poco.'); return; }
   if (ris.domanda) { mostraDomandaPrev(ris.domanda); return; }   // manca un dato importante (es. i m²): lo chiede invece di inventarlo
   txt.value = ''; txt.style.height = 'auto'; cambiaModoAI('prev', false);   // preventivo fatto: torna "Parla"
   const _defIva = ivaArray()[0] ?? 0;
@@ -696,19 +685,12 @@ async function avviaMicPrev() {
     if (!testo) { btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC; return; }
     try {
       const vociJson = JSON.stringify(_prevBozzaVoci.map(v => ({ descrizione: v.descrizione, importo: v.importo })));
-      const risposta = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'x-api-key': ANTHROPIC_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({
-          model: 'claude-haiku-5-5', max_tokens: 600,
-          system: 'Sei un assistente per preventivi di artigiani. Rispondi SOLO con JSON valido, nient\'altro.',
-          messages: [{ role: 'user', content: `Voci preventivo attuali: ${vociJson}\n\nL\'artigiano ha detto: "${testo}"\n\nAggiorna le voci di conseguenza (modifica, aggiungi o togli voci). Rispondi SOLO con JSON: {"voci":[{"descrizione":"...","importo":0}]}` }]
-        })
-      });
-      const dati = await risposta.json();
-      const ris = JSON.parse(dati.content?.find(b => b?.type === 'text')?.text || 'null');
+      const raw = await chiamaClaude({ max_tokens: 600, attesa: 20000,
+        system: 'Sei un assistente per preventivi di artigiani. Rispondi SOLO con JSON valido, nient’altro.',
+        testo: `Voci preventivo attuali: ${vociJson}\n\nL\'artigiano ha detto: "${testo}"\n\nAggiorna le voci di conseguenza (modifica, aggiungi o togli voci). Rispondi SOLO con JSON: {"voci":[{"descrizione":"...","importo":0}]}` });
+      const m = raw.match(/\{[\s\S]*\}/), ris = JSON.parse(m ? m[0] : 'null');
       if (ris?.voci?.length) { _prevBozzaVoci = ris.voci; disegnaPrevVoci(); aggiornaTotalePrev(); avvisa('Voci aggiornate'); }
-    } catch (err) { avvisa('Non è andato a buon fine. Riprova tra poco.'); }
+    } catch (err) { avvisa(err && err.stato ? `Non è andato a buon fine: ${motivoErroreAI(err)}` : 'Non è andato a buon fine. Riprova tra poco.'); }
     btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC;
   };
   sr.onerror = () => { btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC; };

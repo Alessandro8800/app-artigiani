@@ -140,35 +140,8 @@ ESEMPI
   const notaGrezza = { operations: [{ tipo: 'nota', nome: null, lavoro: null, data: null, importo: null, testo, missing_fields: [] }], _fallback: true, _motivo: 'risposta AI incompleta' };
 
   // Tempo massimo 30 secondi (rete del telefono lenta): oltre, la chiamata si interrompe e scatta il fallback "nota"
-  const ctrl = new AbortController();
-  const scadenza = setTimeout(() => ctrl.abort(), 30000);
-  const resp = await fetch('https://api.anthropic.com/v1/messages', {
-    signal: ctrl.signal,
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': ANTHROPIC_KEY,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
-    body: JSON.stringify({
-      model: 'claude-haiku-5-5',
-      max_tokens: 2000, // spazio anche per il "ragionamento" che il modello a volte fa prima di rispondere
-      system,
-      messages: [{ role: 'user', content: testo }]
-    })
-  }).finally(() => clearTimeout(scadenza));
-  if (!resp.ok) {
-    const err = new Error('API ' + resp.status);
-    err.stato = resp.status;
-    try { err.dettaglio = (await resp.json())?.error?.message || ''; } catch (_) {}
-    throw err;
-  }
-  const json = await resp.json();
+  const raw = await chiamaClaude({ system, testo, max_tokens: 2000, attesa: 30000 });   // (7/12) 2000: spazio anche per il "ragionamento"
   try {
-    // La risposta può avere più blocchi (es. un blocco "thinking" prima del testo): prendo solo il testo.
-    const raw = (Array.isArray(json.content) ? json.content : [])
-      .filter(b => b && b.type === 'text').map(b => b.text || '').join('').trim();
     let ops = [];
     try {
       const match = raw.match(/\{[\s\S]*\}/);

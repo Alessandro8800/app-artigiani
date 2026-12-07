@@ -574,7 +574,10 @@
     </div>
     <p class="chiave-motivo" id="chiave-motivo" hidden></p>
     <p class="chiave-spiega">Incolla la chiave Anthropic (inizia con <b>sk-ant-</b>). Resta salvata solo su questo telefono.</p>
-    <input type="text" id="chiave-input" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="chiave-riga">
+      <input type="text" id="chiave-input" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="button" class="secondario" id="chiave-incolla">Incolla</button>
+    </div>
     <p class="errore" id="chiave-errore" hidden></p>
     <button class="salva" id="chiave-salva" type="button">Salva e parla</button>
   </div>

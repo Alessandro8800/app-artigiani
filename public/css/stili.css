@@ -3128,3 +3128,7 @@ body.rp-aperto { overflow: hidden; }
 .prev-info-box button.salva, .prev-info-box button.pericolo, .prev-info-box button.secondario { align-self: stretch; height: 48px; border-radius: 99px; font-size: var(--t-m); }
 .prev-info-box button.pericolo { background: var(--rosso); color: #fff; }
 .prev-info-box button.secondario { background: none; color: var(--testo); border: 1.5px solid var(--linea); }
+/* (7/12) Chiave: casella + Incolla sulla stessa riga */
+.chiave-riga { display: flex; gap: 8px; align-items: stretch; }
+.chiave-riga #chiave-input { flex: 1; min-width: 0; }
+.chiave-riga #chiave-incolla { flex: none; padding: 0 14px; }

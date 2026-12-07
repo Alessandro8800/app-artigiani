@@ -304,6 +304,11 @@ function chiudiChiaveAI() { $('chiave-pop').hidden = true; _chiaveSorgente = nul
 $('chiave-chiudi').onclick = chiudiChiaveAI;
 $('chiave-pop').addEventListener('click', e => { if (e.target === $('chiave-pop')) chiudiChiaveAI(); });
 $('chiave-input').addEventListener('keydown', e => { if (e.key === 'Enter') $('chiave-salva').click(); });
+// (7/12) Incolla: la chiave arriva su WhatsApp e si incolla con un tocco (il telefono può chiedere il permesso)
+$('chiave-incolla').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); if (t) { $('chiave-input').value = t.trim(); $('chiave-errore').hidden = true; return; } } catch (e) { /* permesso negato */ }
+  $('chiave-input').focus(); avvisa('Tieni premuto nella casella e scegli Incolla');
+};
 $('chiave-salva').onclick = () => {
   const k = $('chiave-input').value.replace(/\s+/g, ''); // toglie spazi e a capo incollati per sbaglio
   if (!k.startsWith('sk-ant-') || k.length < 30) {
@@ -329,6 +334,55 @@ function motivoErroreAI(e) {
   if (s >= 500) return 'il servizio AI ha un problema';
   if (s) return 'errore ' + s;
   return 'niente internet';
+}
+
+// ======== UNA SOLA STRADA PER L'ASSISTENTE (7/12) ========
+// Tutte le chiamate (Parla, preventivi, voci del preventivo a voce) passano da qui: così si conta quante
+// volte l'assistente lavora nel mese, e se qualcosa non va (credito finito, chiave sbagliata) lo si dice chiaro.
+const MODELLO_AI = 'claude-haiku-5-5';
+const USO_AI_CHIAVE = 'uso-ai';
+const errCredito = e => e && e.stato === 400 && /credit|balance|usage limit|spend/i.test(e.dettaglio || '');
+function usoAI() {
+  const mese = tra(0).slice(0, 7);
+  try { const u = JSON.parse(localStorage.getItem(USO_AI_CHIAVE) || 'null'); if (u && u.mese === mese) return u; } catch (e) { /* niente */ }
+  return { mese, richieste: 0, entrata: 0, uscita: 0 };
+}
+function contaUsoAI(usage) {
+  const u = usoAI();
+  u.richieste++; u.entrata += (usage && +usage.input_tokens) || 0; u.uscita += (usage && +usage.output_tokens) || 0;
+  try { localStorage.setItem(USO_AI_CHIAVE, JSON.stringify(u)); } catch (e) { /* niente */ }
+}
+let _creditoAvvisato = false;
+function problemaAI(err) {
+  if (err.stato === 401 || err.stato === 403) { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch (_) { /* niente */ } }
+  if (typeof registraErrore === 'function') registraErrore({ messaggio: `Assistente: ${motivoErroreAI(err)}${err.dettaglio ? ' (' + String(err.dettaglio).slice(0, 80) + ')' : ''}`, tipo: 'ai' });
+  // Credito finito o limite di spesa raggiunto: lo deve sapere chi ha dato l'app, una volta per apertura
+  if (errCredito(err) && !_creditoAvvisato) {
+    _creditoAvvisato = true;
+    setTimeout(() => avvisa('L’assistente ha finito il credito del mese: avvisa chi ti ha dato l’app', { etichetta: 'Segnala', fai: () => apriSegnala() }), 400);
+  }
+}
+// Manda una richiesta all'assistente e restituisce il testo della risposta (senza i blocchi di "ragionamento")
+async function chiamaClaude({ system, testo, max_tokens = 1200, attesa = 30000 }) {
+  if (!ANTHROPIC_KEY) { const e = new Error('senza chiave'); e.stato = 401; throw e; }
+  const ctrl = new AbortController(), scadenza = setTimeout(() => ctrl.abort(), attesa);
+  let resp;
+  try {
+    resp = await fetch('https://api.anthropic.com/v1/messages', {
+      signal: ctrl.signal, method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_KEY, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: MODELLO_AI, max_tokens, system, messages: [{ role: 'user', content: testo }] })
+    });
+  } finally { clearTimeout(scadenza); }
+  if (!resp.ok) {
+    const err = new Error('API ' + resp.status); err.stato = resp.status;
+    try { err.dettaglio = (await resp.json())?.error?.message || ''; } catch (_) { /* niente */ }
+    problemaAI(err);
+    throw err;
+  }
+  const json = await resp.json();
+  contaUsoAI(json.usage);
+  return (Array.isArray(json.content) ? json.content : []).filter(b => b && b.type === 'text').map(b => b.text || '').join('').trim();
 }
 
 // STEP 6 — Contesto per l'AI: nomi dei clienti e prossimi lavori, così capisce
