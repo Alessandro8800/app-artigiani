@@ -139,6 +139,7 @@ const ATTREZZI = [
   { nome: 'nuovo_lavoro', descrizione: 'Un lavoro nuovo da fare per un cliente (nuovo o già noto). Scrivi i dati come detti, non calcolare date.',
     campi: { nome: { type: 'string' }, lavoro: { type: 'string', description: 'cosa fare' }, data: { type: 'string', description: 'il giorno come detto' },
       importo: { type: 'number', description: 'prezzo in euro' }, ora: { type: 'string', description: '"HH:MM" se detta' }, ore: { type: 'number', description: 'quanto dura, in ore' },
+      ripeti: { type: 'string', enum: ['sett', '2sett', 'mese'], description: 'se si ripete: ogni settimana, ogni due settimane, ogni mese' },
       indirizzo: { type: 'string' }, testo: { type: 'string', description: 'altri dettagli detti (telefono, cancello…)' } }, obbligatori: ['nome', 'lavoro'],
     fai: comePrima('cliente') },
   { nome: 'pagamento', descrizione: 'Soldi ricevuti o dovuti da un cliente (pagato, acconto, saldo, mi deve).',
@@ -151,11 +152,11 @@ const ATTREZZI = [
     campi: { testo: { type: 'string' }, nome: { type: 'string', description: 'cliente, se detto' }, data: { type: 'string', description: 'il giorno, se detto' },
       sottotipo: { type: 'string', enum: ['lavoro', 'cliente'], description: '"cliente" = informazione che vale sempre per quel cliente' } }, obbligatori: ['testo'],
     fai: comePrima('nota') },
-  { nome: 'tempo', descrizione: 'Inizia, mette in pausa, riprende o finisce un lavoro ADESSO, oppure segna le ore fatte (anche in un giorno passato).',
+  { nome: 'tempo', descrizione: 'Il cronometro del lavoro, ADESSO: "inizio da Rossi" = inizio; "pausa pranzo" = pausa; "riprendo", "si ricomincia" = riprendi; "ho finito da Rossi" = fine (anche se oggi non ha lavori: ci pensa l\'app). Le ore fatte dette ("oggi 6 ore dalla Bianchi, domani continuo", "ieri 4 ore") = stacco con le ore, e basta.',
     campi: { azione: { type: 'string', enum: ['inizio', 'pausa', 'riprendi', 'stacco', 'fine'] }, nome: { type: 'string' }, lavoro: { type: 'string' },
       ore: { type: 'number' }, data: { type: 'string', description: '"ieri", "l\'altro ieri" o il giorno della settimana, se passato' } }, obbligatori: ['azione'],
     fai: comePrima('tempo') },
-  { nome: 'preventivo', descrizione: 'SOLO se chiede a te di fare adesso un preventivo e descrive il lavoro ("fammi il preventivo per…").',
+  { nome: 'preventivo', descrizione: 'SOLO se chiede a te di fare adesso un preventivo e descrive il lavoro ("fammi il preventivo per…"). Se dice che un cliente VUOLE un preventivo, o "ricordami il preventivo", è una nota.',
     campi: { nome: { type: 'string' }, lavoro: { type: 'string' }, testo: { type: 'string', description: 'la descrizione detta' } }, obbligatori: ['lavoro'],
     fai: comePrima('preventivo') },
 ];
@@ -169,7 +170,7 @@ function istruzioniAttrezzi() {
 Fai quello che chiede usando gli attrezzi. Regole:
 - Prima di cambiare un lavoro che c'è già, trovalo (lavori_del_giorno o lavori_del_cliente) e usa il suo id. Non inventare id, nomi, date o importi.
 - Se la frase può voler dire più cose e non lo capisci dai dati, usa chiedi_quale. Se lui annulla, non fare niente.
-- Una frase può chiedere più cose: falle tutte.
+- Una frase può chiedere più cose: falle tutte. Ma non aggiungere note che ripetono quello che hai già messo con un altro attrezzo.
 - Se fa una domanda, guarda con gli attrezzi e rispondi.
 - I giorni scrivili come detti ("domani", "giovedì"); non calcolare date.
 - Alla fine scrivi UNA frase corta in italiano: la risposta alla domanda, oppure cosa hai fatto. Niente elenchi, niente formattazione.

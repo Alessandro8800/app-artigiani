@@ -63,8 +63,9 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   Lavoro nuovo, pagamento, costo, nota, tempo e preventivo passano ancora da "Da confermare" come prima.
   **Acceso solo sul computer** (localhost / 127.0.0.1) con `localStorage.assistenteNuovo = '1'`; il telefono usa il vecchio.
   Test con l'AI finta: `tests/attrezzi.test.js`.
-- **Passo 2**: la "gara" vecchio contro nuovo sulle frasi di `tests/voci.json`, con la chiave vera (costa qualche centesimo:
-  chiedere prima al titolare). Misurare il costo per frase.
+- **Passo 2 (fatto 7/12)**: gara vecchio contro nuovo (`prove/gara.js`, risultati in `prove/gara-risultati.md`): 43 su 43
+  tutti e due, dopo aver corretto le istruzioni; costo ~0,075 centesimi a frase (~0,40 $ al mese a persona); il nuovo è
+  più lento (3 s contro 1,7). Per rifarla serve la chiave su 127.0.0.1 e costa ~4 centesimi: chiedere prima.
 - **Poi**: lavori nuovi e pagamenti subito con Annulla; domande ("quanto mi deve Rossi?", "quanto ho fatto a novembre?");
   chiedere quando mancano dati; Sonnet per i preventivi; tetto di spesa per frase.
 
