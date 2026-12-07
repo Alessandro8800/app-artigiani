@@ -392,7 +392,8 @@ async function generaPreventivo(descrizione, senzaDomande = false) {
   if (!ANTHROPIC_KEY) { apriChiaveAI('preventivi'); return null; }
   const system = promptPreventivo(senzaDomande);
   try {
-    const raw = await chiamaClaude({ system, testo: descrizione, max_tokens: 1200, attesa: 20000 });
+    // (7/12) Sonnet: i prezzi devono essere giusti, qui conta più la testa che la velocità (costa ~20 volte Haiku, ma è raro)
+    const raw = await chiamaClaude({ system, testo: descrizione, max_tokens: 6000, attesa: 60000, modello: MODELLO_PREVENTIVI, effort: 'medium' });
     const match = raw.match(/\{[\s\S]*\}/);
     const dati = JSON.parse(match ? match[0] : raw);
     const dom = dati.domanda && dati.domanda.testo && !(dati.voci || []).length ? { testo: String(dati.domanda.testo), opzioni: (dati.domanda.opzioni || []).slice(0, 4).map(String) } : null;
@@ -915,6 +916,7 @@ function segnaEsitoPrev(id, esito) {
   aggiornaBadge(); aggiornaBadgeNote(); // numeri dell'inbox e delle note ricaricati dal telefono
   if (zonaScelta) caricaMeteo();        // previsioni della tua zona (all'avvio erano partite con quella di prova)
   controllaCronometro(); disegnaAvvisiHome(); segnaAccesso();   // cronometro dimenticato acceso? prima controllo, poi segno l'accesso
+  if (typeof riprendiFrasiInSospeso === 'function') riprendiFrasiInSospeso();   // (7/12) frasi rimaste a metà: in "Da controllare"
 })();
 
 // PROVA "Salva sopra la tastiera" (solo foglio Nuovo cliente).

@@ -20,7 +20,7 @@ async function giro(frase, copione, sceltaFinta) {
 }
 
 beforeEach(() => {
-  run(`lavori.length = 0; for (const k of Object.keys(extra)) delete extra[k];`);
+  run(`lavori.length = 0; for (const k of Object.keys(extra)) delete extra[k]; pagamenti.length = 0; spese.length = 0;`);
   run(`lavori.push(${JSON.stringify(lav())}, ${JSON.stringify(lav({ id: 2, nome: 'Verdi', cosa: 'Siepe', data: run('tra(0)') }))})`);
 });
 
@@ -118,16 +118,108 @@ describe('il giro con l\'AI finta', () => {
     expect(r.content).toContain('nessun lavoro con id 99');
   });
 
-  it('lavoro nuovo, pagamento e nota passano dal canale di prima (Da confermare)', async () => {
-    const { esito } = await giro('domani taglio prato dai Bianchi 100 euro, Rossi mi ha dato 50', [
+  it('lavoro nuovo e pagamento: fatti SUBITO, e Annulla toglie tutto', async () => {
+    const nLav = run('lavori.length');
+    const { esito, visti } = await giro('domani taglio prato dai Bianchi 100 euro, Rossi mi ha dato 50', [
       passo(usa('a', 'nuovo_lavoro', { nome: 'Bianchi', lavoro: 'taglio prato', data: 'domani', importo: 100 }), usa('b', 'pagamento', { nome: 'Rossi Mario', importo: 50 })),
-      fine('Messo in Da confermare.'),
+      fine('non deve servire'),
     ]);
-    expect(esito.comePrima).toEqual([
-      { tipo: 'cliente', nome: 'Bianchi', lavoro: 'taglio prato', data: 'domani', importo: 100 },
-      { tipo: 'pagamento', nome: 'Rossi Mario', importo: 50 },
+    expect(visti.length).toBe(1);
+    expect(run('lavori.length')).toBe(nLav + 1);
+    const nuovo = run('lavori.at(-1)');
+    expect([nuovo.nome, nuovo.data, nuovo.prezzo, nuovo.cosa]).toEqual(['Bianchi', run('tra(1)'), 100, 'Taglio prato']);
+    expect(run('pagamenti.length')).toBe(1);
+    expect(run('pagamenti[0].lavoro')).toBe(1);   // Rossi non deve niente: è un acconto per il suo prossimo lavoro
+    expect(esito.fatti[0]).toContain('Bianchi: taglio prato');
+    expect(esito.fatti[1]).toContain('acconto');
+    expect(esito.comePrima).toEqual([]);
+    run(`[..._esito.annulla].reverse().forEach(f => f())`);
+    expect(run('lavori.length')).toBe(nLav);
+    expect(run('pagamenti.length')).toBe(0);
+  });
+
+  it('dati che mancano: niente indovinare, va in Da confermare con il motivo', async () => {
+    const nLav = run('lavori.length');
+    const { esito } = await giro('taglio prato dai Bianchi; Gialli mi ha dato 50; speso gasolio', [
+      passo(usa('a', 'nuovo_lavoro', { nome: 'Bianchi', lavoro: 'taglio prato' }), usa('b', 'pagamento', { nome: 'Gialli', importo: 50 }), usa('c', 'costo', { testo: 'gasolio' })),
     ]);
-    expect(esito.fatti).toEqual([]);
+    expect(run('lavori.length')).toBe(nLav);
+    expect(run('pagamenti.length')).toBe(0);
+    expect(esito.comePrima.map(o => o.tipo)).toEqual(['cliente', 'pagamento', 'costo']);
+    expect(esito.inConferma).toEqual(['manca il giorno', 'non trovo Gialli tra i clienti', 'manca quanto hai speso']);
+  });
+
+  it('pagamento: cifra troppo alta o "meno 30" → Da confermare', async () => {
+    run(`lavoroDaId(2).fatto = true; lavoroDaId(2).prezzo = 80`);   // Verdi deve 80
+    const a = await giro('Verdi mi ha dato 800', [passo(usa('a', 'pagamento', { nome: 'Verdi', importo: 800 }))]);
+    expect(a.esito.inConferma[0]).toContain('ti deve');
+    const b = await giro('Verdi mi ha dato meno 30 euro', [passo(usa('a', 'pagamento', { nome: 'Verdi', importo: 30 }))]);
+    expect(b.esito.inConferma).toEqual(['cifra da controllare']);
+    const c = await giro('Verdi mi ha pagato', [passo(usa('a', 'pagamento', { nome: 'Verdi' }))]);
+    expect(run('pagamenti.at(-1).importo')).toBe(80);   // senza cifra: tutto quello che deve
+    expect(c.esito.fatti[0]).toContain('pagati');
+  });
+
+  it('spese: generale, per un cliente (nei costi del lavoro), fissa ogni mese', async () => {
+    await giro('x', [passo(usa('a', 'costo', { importo: 60, testo: 'gasolio' }), usa('b', 'costo', { importo: 40, testo: 'concime', nome: 'Rossi Mario' }))]);
+    expect(run('spese.at(-1).tipo')).toBe('gasolio');
+    expect(run('lavoroDaId(1).costi.voci[0]')).toEqual({ tipo: 'Concime', importo: 40 });
+    const n = run('speseRicorrenti.length');
+    const { esito } = await giro('ogni mese pago 45 euro di assicurazione', [passo(usa('a', 'costo', { importo: 45, testo: 'assicurazione furgone' }))]);
+    expect(run('speseRicorrenti.length')).toBe(n + 1);
+    expect(run('speseRicorrenti.at(-1).frequenza')).toBe('mensile');
+    run(`_esito.annulla.forEach(f => f())`);
+    expect(run('speseRicorrenti.length')).toBe(n);
+    expect(esito.fatti[0]).toContain('Costo fisso');
+  });
+
+  it('note: con un giorno è un promemoria nel calendario; per un cliente va nella sua scheda', async () => {
+    await giro('x', [passo(usa('a', 'nota', { testo: 'chiamare il Belvedere', data: 'domani' }), usa('b', 'nota', { testo: 'il cancello ha il codice 12', nome: 'Rossi Mario', sottotipo: 'cliente' }))]);
+    const memo = run('lavori.at(-1)');
+    expect([memo.memo, memo.data, memo.nome]).toEqual([true, run('tra(1)'), 'Chiamare il Belvedere']);
+    expect(run(`extra['Rossi Mario'].note`)).toContain('Il cancello ha il codice 12');
+  });
+
+  it('cancellare: chiede sempre prima; "no" non tocca niente', async () => {
+    const n = run('lavori.length');
+    const no = await giro('cancella il lavoro di Verdi', [passo(usa('a', 'cancella_lavoro', { id_lavoro: '2' }))], 'no');
+    expect(no.domanda.titolo).toContain('Cancello Verdi');
+    expect(run('lavori.length')).toBe(n);
+    const si = await giro('cancella il lavoro di Verdi', [passo(usa('a', 'cancella_lavoro', { id_lavoro: '2' }))], 'si');
+    expect(run('lavori.length')).toBe(n - 1);
+    run(`_esito.annulla.forEach(f => f())`);
+    expect(run('lavoroDaId(2).nome')).toBe('Verdi');
+    expect(si.esito.fatti[0]).toContain('Cancellato');
+  });
+
+  it('domande sui soldi: chi deve soldi è già nel contesto; soldi_cliente dà il dettaglio', () => {
+    run(`lavoroDaId(2).fatto = true; lavoroDaId(2).prezzo = 80`);
+    expect(run('contestoPerAI()')).toContain('CHI TI DEVE SOLDI: Verdi 80');
+    const r = run(`ATTREZZI.find(a => a.nome === 'soldi_cliente').fai({ nome: 'Verdi' })`);
+    expect(r.deve).toBe(80);
+    expect(r.lavori_da_pagare[0].cosa).toBe('Siepe');
+    expect(run(`SERVE_ALTRO_GIRO.has('soldi_cliente') && SERVE_ALTRO_GIRO.has('conti_periodo')`)).toBe(true);
+  });
+
+  it('spostare a "martedì 12" quando il 12 non è martedì: non indovina, fa chiedere', () => {
+    const NOMI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+    const detto = `${NOMI[run('daIso(tra(3)).getDay()')]} ${run('daIso(tra(4)).getDate()')}`;
+    const r = run(`ATTREZZI.find(a => a.nome === 'sposta_lavoro').fai({ id_lavoro: '1', giorno: ${JSON.stringify(detto)} }, { fatti: [], annulla: [], fatte: [] })`);
+    expect(r.errore).toContain('chiedi_quale');
+    expect(run('lavoroDaId(1).data')).toBe(run('tra(1)'));
+  });
+
+  it('frase rimasta a metà (app chiusa): alla riapertura va in "Da controllare", non si perde', () => {
+    // nell'ambiente finto localStorage non ricorda niente: qui per un momento sì
+    run(`var _lsPrima = { ...localStorage }, _ls = {}; localStorage.getItem = k => _ls[k] ?? null; localStorage.setItem = (k, v) => { _ls[k] = String(v); }; localStorage.removeItem = k => { delete _ls[k]; };`);
+    run(`segnaFraseInCorso('domani da Rossi 100 euro', true)`);
+    expect(run('frasiInCorso().length')).toBe(1);
+    const n = run('noteRapide.length');
+    run('riprendiFrasiInSospeso()');
+    expect(run('noteRapide.length')).toBe(n + 1);
+    expect(run('noteRapide[0].titolo')).toContain('app chiusa');
+    expect(run('frasiInCorso().length')).toBe(0);
+    run(`Object.assign(localStorage, _lsPrima)`);
   });
 
   it('si ferma dopo GIRI_MASSIMI anche se l\'AI continua a chiedere attrezzi', async () => {
@@ -169,5 +261,14 @@ describe('il giro con l\'AI finta', () => {
     run(`var _corpo = null; chiamaClaudeMessaggi = async b => { _corpo = b; return { stop_reason: 'end_turn', content: [] }; }; assistenteConAttrezzi('x');`);
     for (let i = 0; i < 10 && !run('_corpo'); i++) await new Promise(r => setTimeout(r, 0));
     expect(run('_corpo.thinking')).toEqual({ type: 'disabled' });
+  });
+});
+
+describe('Annulla rimette i dati esattamente com\'erano', () => {
+  it('spesa nei costi di un lavoro che non ne aveva: niente casella vuota rimasta', async () => {
+    run(`lavori.length = 0; lavori.push(${JSON.stringify({ id: 1, nome: 'Rossi Mario', data: '2026-12-01', fatto: true, prezzo: 80, cosa: 'Taglio prato' })})`);
+    const prima = run('JSON.stringify(lavori)');
+    run(`var _g = { frase: 'x', fatti: [], annulla: [], fatte: [], comePrima: [], inConferma: [] }; ATTREZZI.find(a => a.nome === 'costo').fai({ importo: 40, testo: 'concime', nome: 'Rossi Mario' }, _g); _g.annulla.forEach(f => f());`);
+    expect(run('JSON.stringify(lavori)')).toBe(prima);
   });
 });

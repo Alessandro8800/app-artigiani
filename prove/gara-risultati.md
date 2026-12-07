@@ -1,5 +1,33 @@
 # Gara vecchio contro nuovo assistente — 7/12/2026
 
+## Gara 4: il nuovo FA le cose subito (7/12 notte)
+
+Ora lavori, pagamenti, spese e note li fa subito con Annulla; se manca un dato va in Da confermare con il motivo;
+cancellare chiede prima; risponde alle domande sui soldi. 52 frasi (43 con risultato atteso + 9 nuove).
+
+| | Nuovo, gara 4 |
+|---|---|
+| Frasi giuste (su 43) | 42 (*) |
+| Tempo totale 52 frasi | 64,7 s |
+| Tempo medio per frase | **1,2 s** |
+| Frase più lenta | 3,0 s ("domani taglio prato": prima chiede "Per quale cliente?") |
+| Frasi con una sola chiamata | 43 su 52 |
+| Costo 52 frasi | 0,043 $ (~0,08 centesimi a frase) |
+
+(*) "sposta Ferrari a martedì 12" (il 12 è sabato): ora chiede quale giorno; nella gara il tasto finto sceglie la prima
+risposta, che era il giorno dove già si trovava. Giusto che chieda.
+In Da confermare, con il motivo: "ogni due settimane" (serve fino a quando), "Ferrari mi ha pagato 15.000" (non deve
+niente), "Bruni mi ha dato meno 30" (cifra da controllare), "Erba e Verde vuole anche il diserbo" (manca il giorno).
+Frasi nuove: "chi mi deve ancora dei soldi?" 1,3 s con l'elenco; "quanto ho guadagnato a novembre?" 2,7 s (i numeri
+erano mescolati: corretta la spiegazione dei campi in `conti_periodo`); "cancella il promemoria di chiamare il Belvedere"
+→ chiede "Cancello…?" e poi cancella.
+Dopo la gara i dati di prova sono tornati identici (controllato), a parte una casella "costi" vuota: corretto.
+
+**Preventivo con Sonnet** (Villa Verdi: siepe di lauro 30 m + 3 ulivi): 2,0 s, ~0,5 centesimi, prezzi dal questionario,
+note giuste (smaltimento escluso, misure da verificare).
+
+---
+
 ## Gara 3: il nuovo reso veloce (7/12 sera) — VINCE IL NUOVO
 
 Cambiato nel nuovo: (1) riceve subito clienti e lavori da 7 giorni fa a 14 avanti (`contestoPerAI`), così non deve cercarli;

@@ -340,6 +340,9 @@ function motivoErroreAI(e) {
 // Tutte le chiamate (Parla, preventivi, voci del preventivo a voce) passano da qui: così si conta quante
 // volte l'assistente lavora nel mese, e se qualcosa non va (credito finito, chiave sbagliata) lo si dice chiaro.
 const MODELLO_AI = 'claude-haiku-5-5';
+const MODELLO_PREVENTIVI = 'claude-sonnet-5-5';   // (7/12) solo per fare i preventivi: più bravo con i prezzi
+// Prezzi in dollari per milione di token (entrata, uscita), per sapere quanto costa l'assistente nel mese
+const PREZZI_AI = { 'claude-haiku-5-5': [0.10, 0.50], 'claude-sonnet-5-5': [2, 10] };
 const USO_AI_CHIAVE = 'uso-ai';
 const errCredito = e => e && e.stato === 400 && /credit|balance|usage limit|spend/i.test(e.dettaglio || '');
 function usoAI() {
@@ -347,9 +350,14 @@ function usoAI() {
   try { const u = JSON.parse(localStorage.getItem(USO_AI_CHIAVE) || 'null'); if (u && u.mese === mese) return u; } catch (e) { /* niente */ }
   return { mese, richieste: 0, entrata: 0, uscita: 0 };
 }
-function contaUsoAI(usage) {
+function contaUsoAI(usage, modello = MODELLO_AI) {
   const u = usoAI();
-  u.richieste++; u.entrata += (usage && +usage.input_tokens) || 0; u.uscita += (usage && +usage.output_tokens) || 0;
+  const ent = ((usage && +usage.input_tokens) || 0) + ((usage && +usage.cache_creation_input_tokens) || 0) + ((usage && +usage.cache_read_input_tokens) || 0);
+  const usc = (usage && +usage.output_tokens) || 0;
+  u.richieste++; u.entrata += ent; u.uscita += usc;
+  // (7/12) quanto è costato nel mese, in dollari (per i limiti di spesa e per sapere se l'app ci sta dentro)
+  const [pe, pu] = PREZZI_AI[modello] || PREZZI_AI[MODELLO_AI];
+  u.dollari = Math.round(((u.dollari || 0) + (ent * pe + usc * pu) / 1e6) * 1e5) / 1e5;
   try { localStorage.setItem(USO_AI_CHIAVE, JSON.stringify(u)); } catch (e) { /* niente */ }
 }
 let _creditoAvvisato = false;
@@ -363,8 +371,8 @@ function problemaAI(err) {
   }
 }
 // Manda una richiesta all'assistente e restituisce il testo della risposta (senza i blocchi di "ragionamento")
-async function chiamaClaude({ system, testo, max_tokens = 1200, attesa = 30000 }) {
-  const json = await chiamaClaudeMessaggi({ system, messages: [{ role: 'user', content: testo }], max_tokens, attesa });
+async function chiamaClaude({ system, testo, max_tokens = 1200, attesa = 30000, modello, effort }) {
+  const json = await chiamaClaudeMessaggi({ system, messages: [{ role: 'user', content: testo }], max_tokens, attesa, ...(modello ? { modello } : {}), ...(effort ? { effort } : {}) });
   return (Array.isArray(json.content) ? json.content : []).filter(b => b && b.type === 'text').map(b => b.text || '').join('').trim();
 }
 // (7/12) La chiamata completa: più messaggi e, se servono, gli attrezzi (tools). Restituisce la risposta intera
@@ -392,7 +400,7 @@ async function chiamaClaudeMessaggi({ system, messages, tools, max_tokens = 1200
     throw err;
   }
   const json = await resp.json();
-  contaUsoAI(json.usage);
+  contaUsoAI(json.usage, modello);
   return json;
 }
 

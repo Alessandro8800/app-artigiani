@@ -43,7 +43,7 @@ L'ordine conta: una funzione definita in un file dopo sostituirebbe quella con l
 | `20-conti-calcoli.js` | Tasse e INPS (`stimaTasse`), report |
 | `21-conti-pagina.js` | Pagina Conti, Report, Profilo › Tasse e contributi |
 | `22-segnala.js` | Segnala un problema, controllo dei dati |
-| `23-attrezzi.js` | Nuovo assistente ad attrezzi (`ATTREZZI`, `assistenteConAttrezzi`); per ora acceso solo sul computer |
+| `23-attrezzi.js` | Nuovo assistente ad attrezzi (`ATTREZZI`, `assistenteConAttrezzi`, `contestoPerAI`, frasi a metà): fa subito con Annulla, se mancano dati "Da confermare"; per ora acceso solo sul computer |
 
 ## Fuori dall'app
 

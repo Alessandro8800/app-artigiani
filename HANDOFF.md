@@ -70,9 +70,22 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   giro dopo le azioni (`SERVE_ALTRO_GIRO`), Haiku senza ragionamento (`MODO_AI_ATTREZZI`). Gara 3: **1,3 s a frase contro
   1,7 del vecchio, mai sopra 2,8 s**, 42 su 43 (l'unica "sbagliata" ha la data giusta scritta in cifre). `gara({ vecchio: false,
   modi: {...} })` prova più impostazioni insieme.
-- **Da decidere insieme**: "Ricevuto" subito e lavoro in sottofondo (se si chiude l'app la frase resta e si sistema dopo).
-- **Poi**: lavori nuovi e pagamenti subito con Annulla; domande ("quanto mi deve Rossi?", "quanto ho fatto a novembre?");
-  chiedere quando mancano dati; Sonnet per i preventivi; tetto di spesa per frase.
+- **Passo 3 (fatto 7/12 notte)**, tutto in `23-attrezzi.js`:
+  - **Subito con Annulla**: lavoro nuovo, pagamento (acconto se non deve niente e ha un solo lavoro in arrivo), spesa
+    (generale / nei costi del lavoro del cliente / costo fisso se "ogni mese"), nota (promemoria se c'è un giorno, scheda
+    del cliente, note rapide). Stesse strade dei tasti (`lavoroAggiungi`, `registraPagamento`, `nuovaRicorrente`…).
+  - **Mancano dati o cosa strana → "Da confermare"** (`vaInConferma`, motivo nell'avviso): lavoro senza cliente, cosa o
+    giorno; giorno passato; "si ripete" (serve "fino a quando"); pagamento di cliente sconosciuto, "meno 30", cifra troppo
+    alta, acconto senza lavoro chiaro; spesa senza cifra. Senza cliente l'AI prima chiede "Per quale cliente?".
+  - **Cancellare** (`cancella_lavoro`): chiede sempre "Cancello …?" Sì/No.
+  - **Domande sui soldi**: chi deve soldi è nel contesto; `soldi_cliente`, `conti_periodo` (usa `contiDi`).
+  - "martedì 12" quando il 12 non è martedì: chiede quale giorno (`avvisoGiornoNumero`).
+  - **App chiusa a metà**: la frase resta in `localStorage.frasiInCorso`; alla riapertura va in note "Da controllare
+    (app chiusa prima della fine)" (`riprendiFrasiInSospeso`, chiamata in `11`). Il "Ricevuto" c'era già ("Fatto, ci penso io").
+  - **Sonnet per i preventivi** (`MODELLO_PREVENTIVI` in `05`, effort medium, in `generaPreventivo` di `11`).
+  - **Spesa del mese in dollari**: `usoAI().dollari` (prezzi in `PREZZI_AI`). Tetto per frase: `GIRI_MASSIMI` = 6.
+- **Da fare**: accenderlo sul telefono (decide il titolare, dopo averlo provato); aggiornare la Guida (16-18) con le cose
+  nuove che si possono dire; un tetto di spesa vero solo con il server (vedi "Più avanti").
 
 ### Più avanti (da decidere dopo la prova)
 - **Server** (Cloudflare Workers, gratis): chiave dell'assistente fuori dal telefono con limite al giorno, e notifiche

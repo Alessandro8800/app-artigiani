@@ -13,6 +13,9 @@ const NUOVE = [
   'il lavoro di domani di Rossi mettilo alle 8',
   'quanto mi deve Bruni?',
   'domani taglio prato',
+  'chi mi deve ancora dei soldi?',
+  'quanto ho guadagnato a novembre?',
+  'cancella il promemoria di chiamare il Belvedere',
 ];
 
 // Prezzi Haiku 5.5 in dollari per milione di token (scrittura cache = 1,25 volte, lettura cache = 0,1 volte)
@@ -84,13 +87,11 @@ export async function gara({ solo, vecchio = true, modi = { nuovo: null } } = {}
       usati = []; domande = [];
       try {
         const t0 = performance.now();
-        const g = fraseVuota(frase) ? { risposta: '', fatti: [], annulla: [], comePrima: [] } : await assistenteConAttrezzi(frase);
-        // le cose fatte subito diventano operazioni confrontabili (spostare = riprogramma)
-        const fatteComeOps = usati.filter(u => u.nome === 'sposta_lavoro')
-          .map(u => ({ tipo: 'riprogramma', nome: lavoroDaId(+u.input.id_lavoro)?.nome, data: u.input.giorno }));
+        const g = fraseVuota(frase) ? { risposta: '', fatti: [], annulla: [], fatte: [], comePrima: [], inConferma: [] } : await assistenteConAttrezzi(frase);
+        // le cose fatte subito (giro.fatte) e quelle in Da confermare (comePrima) si confrontano con l'atteso; poi si annulla tutto
         [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } });
-        const ops = [...g.comePrima, ...fatteComeOps];
-        riga[chi] = { ops, fatti: g.fatti, risposta: g.risposta, attrezzi: usati.map(u => u.nome), domande: [...domande],
+        const ops = [...g.comePrima, ...g.fatte];
+        riga[chi] = { ops, fatti: g.fatti, inConferma: g.inConferma, risposta: g.risposta, attrezzi: usati.map(u => u.nome), domande: [...domande],
           secondi: +((performance.now() - t0) / 1000).toFixed(1), ...misura() };
         if (atteso) riga[chi].errore = controlla(frase, ops, atteso);
       } catch (e) { riga[chi] = { rotto: String(e), ...misura() }; }
