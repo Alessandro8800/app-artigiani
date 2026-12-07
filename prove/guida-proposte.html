@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guida: tre proposte</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a3a3a3; --testo-3: #6b6b6b; --linea: #262626;
+  --acc: #6cc4c9; --acc-tenue: rgba(108,196,201,.13); --sul-acc: #0d1d1e; --rosso: #f08a7e;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 15px; line-height: 1.5; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+
+/* ---- scelta della proposta (fuori dal "telefono") ---- */
+.sopra { max-width: 420px; margin: 0 auto; padding: 16px 16px 6px; }
+.sopra h1 { font-family: var(--font-titoli); font-size: 22px; margin: 0 0 4px; }
+.sopra p { margin: 0 0 12px; color: var(--testo-2); font-size: 13.5px; }
+.scegli { display: flex; gap: 6px; }
+.scegli button { flex: 1; text-align: center; padding: 9px 4px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); font-weight: 700; font-size: 13.5px; }
+.scegli button.on { background: var(--acc); color: var(--sul-acc); border-color: var(--acc); }
+.idea { margin: 10px 0 0; font-size: 13.5px; color: var(--testo-2); min-height: 40px; }
+.idea b { color: var(--testo); }
+
+/* ---- il "telefono" ---- */
+.tel { max-width: 390px; margin: 10px auto 40px; border: 1px solid var(--linea); border-radius: 28px; overflow: hidden; background: var(--sfondo); min-height: 720px; position: relative; }
+.schermo { padding: 14px 18px 40px; }
+.barra-su { display: flex; align-items: center; justify-content: space-between; height: 36px; margin-bottom: 6px; }
+.indietro { color: var(--testo-2); font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+.chiudi { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: var(--testo-2); }
+h2.tit { font-family: var(--font-titoli); font-size: 23px; line-height: 1.2; margin: 4px 0 6px; }
+.sotto { color: var(--testo-2); font-size: 14px; margin: 0 0 14px; }
+.cerca { display: flex; align-items: center; gap: 8px; background: var(--carta); border-radius: 12px; padding: 10px 12px; color: var(--testo-3); font-size: 14px; margin-bottom: 18px; }
+.etich { font-size: 11.5px; font-weight: 700; color: var(--testo-3); letter-spacing: .05em; text-transform: uppercase; margin: 20px 0 8px; }
+svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* progresso */
+.prog { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--testo-2); }
+.prog-barra { flex: 1; height: 4px; border-radius: 4px; background: var(--carta-2); overflow: hidden; }
+.prog-barra i { display: block; height: 100%; background: var(--acc); border-radius: 4px; transition: width .4s; }
+
+/* righe semplici */
+.riga { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 0; border-bottom: 1px solid var(--linea); font-size: 15px; }
+.riga:last-child { border-bottom: 0; }
+.riga .t { flex: 1; }
+.riga .t small { display: block; color: var(--testo-3); font-size: 12.5px; }
+.riga .freccia { color: var(--testo-3); }
+.pallino { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--testo-3); display: grid; place-items: center; flex: none; }
+.pallino.letto { background: var(--acc); border-color: var(--acc); color: var(--sul-acc); }
+.pallino.letto::after { content: ""; width: 7px; height: 4px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg) translate(1px,-1px); }
+.riga.prossimo .t { color: var(--acc); font-weight: 700; }
+.riga.prossimo .pallino { border-color: var(--acc); }
+
+/* articolo */
+.art-p { margin: 0 0 14px; font-size: 15.5px; }
+.passi { list-style: none; counter-reset: p; padding: 0; margin: 0 0 16px; }
+.passi li { counter-increment: p; position: relative; padding: 0 0 10px 26px; font-size: 15px; }
+.passi li::before { content: counter(p); position: absolute; left: 0; top: 2px; font-size: 12px; font-weight: 800; color: var(--acc); width: 18px; text-align: center; }
+.tasto { display: inline-block; padding: 0 7px; border-radius: 6px; background: var(--carta-2); font-weight: 700; font-size: 13.5px; }
+.nota { font-size: 13.5px; color: var(--testo-2); border-left: 2px solid var(--linea); padding: 2px 0 2px 10px; margin: 0 0 16px; }
+details.altro { border-top: 1px solid var(--linea); padding-top: 4px; margin-top: 8px; }
+details.altro summary { list-style: none; cursor: pointer; padding: 10px 0; color: var(--testo-2); font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; }
+details.altro summary::-webkit-details-marker { display: none; }
+details.altro summary::after { content: "+"; color: var(--testo-3); }
+details.altro[open] summary::after { content: "–"; }
+details.altro .dentro { font-size: 14px; color: var(--testo-2); padding-bottom: 8px; }
+details.altro .dentro b { color: var(--testo); }
+table.tab { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0 12px; }
+table.tab td { padding: 6px 4px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+table.tab td:first-child { color: var(--testo); width: 48%; }
+.piede { display: flex; align-items: center; justify-content: space-between; margin-top: 22px; font-size: 13px; color: var(--testo-3); }
+.pollici { display: flex; gap: 4px; }
+.pollici button { width: 34px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--testo-3); }
+.pollici button.on { color: var(--acc); background: var(--acc-tenue); }
+
+/* disegnini: pezzi veri dell'app in piccolo */
+.disegno { background: var(--carta); border-radius: 16px; padding: 16px 14px; margin: 0 0 16px; display: grid; gap: 10px; justify-items: center; }
+.disegno small { color: var(--testo-3); font-size: 12px; }
+.m-avviso { width: 100%; display: flex; align-items: center; gap: 10px; background: #262626; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.m-avviso span { flex: 1; }
+.m-avviso b { color: var(--acc); font-size: 13px; }
+.m-parla { width: 52px; height: 52px; border-radius: 50%; background: var(--acc); color: var(--sul-acc); display: grid; place-items: center; box-shadow: 0 0 0 6px var(--acc-tenue); }
+.m-parla svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.m-ascolto { width: 100%; background: var(--carta-2); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--testo-2); }
+.m-ascolto i { display: block; height: 3px; border-radius: 3px; background: var(--acc); width: 60%; margin-top: 8px; }
+.m-dom { width: 100%; background: var(--carta-2); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.m-dom div { display: flex; gap: 6px; margin-top: 8px; }
+.m-dom span { flex: 1; text-align: center; padding: 6px; border-radius: 8px; background: #2b2b2b; font-weight: 700; }
+
+/* B: schede */
+.puntini { display: flex; gap: 4px; margin: 2px 0 14px; }
+.puntini i { flex: 1; height: 3px; border-radius: 3px; background: var(--carta-2); }
+.puntini i.on { background: var(--acc); }
+.scheda { min-height: 470px; display: flex; flex-direction: column; }
+.scheda .disegno { padding: 26px 14px; }
+.scheda h3 { font-family: var(--font-titoli); font-size: 21px; margin: 4px 0 8px; line-height: 1.25; }
+.scheda p { margin: 0 0 10px; font-size: 16px; }
+.scheda-tasti { display: flex; gap: 8px; margin-top: auto; padding-top: 16px; }
+.scheda-tasti button { flex: 1; text-align: center; padding: 12px; border-radius: 12px; background: var(--carta); font-weight: 700; }
+.scheda-tasti button.av { background: var(--acc); color: var(--sul-acc); }
+.griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tess { background: var(--carta); border-radius: 14px; padding: 12px; min-height: 84px; display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; }
+.tess svg.ic { color: var(--testo-2); }
+.tess .mini { margin-top: auto; height: 3px; border-radius: 3px; background: var(--carta-2); overflow: hidden; }
+.tess .mini i { display: block; height: 100%; background: var(--acc); }
+
+/* C: domande */
+.momento { display: flex; align-items: center; gap: 8px; }
+.momento svg.ic { color: var(--testo-3); width: 16px; height: 16px; }
+.dom { display: block; width: 100%; padding: 10px 0; font-size: 15px; border-bottom: 1px solid var(--linea); }
+.dom:last-child { border-bottom: 0; }
+.dom.letto { color: var(--testo-3); }
+.dom.letto::after { content: " ✓"; color: var(--acc); font-size: 12px; }
+.risposta { font-size: 17px; font-weight: 700; margin: 0 0 14px; line-height: 1.4; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: var(--carta); font-size: 12.5px; color: var(--testo-2); }
+</style>
+</head>
+<body>
+<div class="sopra">
+  <h1>La Guida, più leggera</h1>
+  <p>Tre modi diversi di fare la stessa Guida. Il contenuto è lo stesso (c'è tutto), cambia <b>come lo trovi e come lo leggi</b>.
+    Tocca le cose dentro il telefono: funzionano.</p>
+  <div class="scegli" id="scegli">
+    <button data-p="A" class="on">A · Percorso</button>
+    <button data-p="B">B · Schede</button>
+    <button data-p="C">C · Domande</button>
+  </div>
+  <p class="idea" id="idea"></p>
+</div>
+<div class="tel"><div class="schermo" id="schermo"></div></div>
+
+<script>
+const IC = {
+  x: '<path d="M6 6l12 12M18 6L6 18"/>', su: '<path d="M15 6l-6 6 6 6"/>', dx: '<path d="M9 6l6 6-6 6"/>',
+  cerca: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+  cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  soldi: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  persone: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 010 7M18 14c2 .6 3 2.6 3 6"/>',
+  doc: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>',
+  ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', ingr: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+  sole: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  luna: '<path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/>',
+  su_pollice: '<path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 012 2v4h5a2 2 0 012 2.3l-1.2 6A2 2 0 0116.8 20H7"/>',
+  giu_pollice: '<path d="M7 13V4H4v9zM7 13l4 7a2 2 0 002-2v-4h5a2 2 0 002-2.3l-1.2-6A2 2 0 0016.8 4H7"/>',
+};
+const ic = (n, c = 'ic') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+
+// --- i disegnini (pezzi veri dell'app, in piccolo) ---
+const D = {
+  parla: `<div class="disegno"><div class="m-parla">${ic('mic', '')}</div><small>il tasto Parla, al centro in basso</small></div>`,
+  ascolto: `<div class="disegno"><div class="m-ascolto">«domani alle 9 taglio prato da Rossi, 100 euro»<i></i></div><small>quando ti fermi, la barra finisce e il riquadro si chiude</small></div>`,
+  avviso: `<div class="disegno"><div class="m-avviso"><span>Rossi: taglio prato sab 5 alle 9 · 100 €</span><b>Annulla</b></div><small>il messaggio in basso: dice cosa ho fatto</small></div>`,
+  domanda: `<div class="disegno"><div class="m-dom">Per quale cliente?<div><span>Rossi</span><span>Bianchi</span></div></div><small>se non è sicuro, chiede con dei tasti</small></div>`,
+};
+
+// --- l'articolo d'esempio, in tre pezzi: l'essenziale, i passi, i dettagli ---
+const DETTAGLI = `
+  <details class="altro"><summary>Quando non fa da solo</summary><div class="dentro">
+    <table class="tab">
+      <tr><td>Non è sicuro (due clienti simili, manca il cliente)</td><td>ti chiede con dei tasti</td></tr>
+      <tr><td>Manca il giorno o la cifra, o la cifra è strana</td><td>va in <b>Conferme</b>, e il messaggio dice cosa manca</td></tr>
+      <tr><td>Vuoi cancellare qualcosa</td><td>chiede sempre "Cancello…?"</td></tr>
+      <tr><td>Manca solo il prezzo</td><td>lo crea lo stesso, il prezzo lo metti dopo</td></tr>
+    </table></div></details>
+  <details class="altro"><summary>Come capisce i giorni e le ore</summary><div class="dentro">
+    <table class="tab">
+      <tr><td>"lunedì"</td><td>il prossimo lunedì</td></tr>
+      <tr><td>"lunedì 14"</td><td>se il 14 non è lunedì, chiede quale</td></tr>
+      <tr><td>"alle 3 del pomeriggio"</td><td>15:00</td></tr>
+      <tr><td>"tutto il giorno", "tre giorni"</td><td>quanto dura il lavoro</td></tr>
+    </table></div></details>
+  <details class="altro"><summary>Senza internet</summary><div class="dentro">
+    Quello che dici finisce in <b>Conferme</b> come nota, così com'è: lo sistemi dopo. Lo stesso se chiudi l'app prima che abbia finito.</div></details>
+  <details class="altro"><summary>Domande frequenti</summary><div class="dentro">
+    <p><b>Si ferma mentre sto pensando.</b> Quando compare "Salvo tra un attimo" continua a parlare: la barra si ferma.</p>
+    <p><b>Ho detto il nome sbagliato.</b> Tocca Annulla e ridillo. Se Annulla è sparito, correggi il lavoro dal calendario.</p></div></details>`;
+
+// --- stato finto della lettura ---
+let letti = new Set(['cose', 'tutorial', 'home']);
+let pollice = '';
+let prop = 'A', vista = 'home', scheda = 0;
+
+const DIECI = [
+  ['cose', 'Cos\'è l\'app'], ['tutorial', 'La guida della prima volta'], ['home', 'Metterla nella schermata Home'],
+  ['parla', 'Parlare con l\'app'], ['frasi', 'Cosa puoi dire'], ['annulla', 'Se sbaglia: Annulla'],
+  ['conferme', 'Cosa va in Conferme'], ['lavoro', 'La carta del lavoro'], ['pagato', 'Quando un cliente paga'], ['conti', 'Quanto guadagni'],
+];
+const RESTO = [['cal', 'Calendario', 'viste, puntini, riposo, pioggia'], ['persone', 'Clienti e solleciti', 'scheda, rubrica, messaggi'],
+  ['soldi', 'Soldi', 'pagamenti, spese, costi fissi, tasse'], ['doc', 'Preventivi', 'prezzi, PDF, WhatsApp'], ['ingr', 'Impostazioni e dati', 'copia, notifiche, problemi']];
+
+const IDEE = {
+  A: '<b>Percorso.</b> In cima le 10 cose da sapere, con una barra sottile e una spunta su quelle lette. Il resto è un elenco piccolo, da aprire quando serve. L\'articolo sta in una schermata; il dettaglio è chiuso sotto.',
+  B: '<b>Schede.</b> Ogni argomento è una serie di 3-4 schede da sfogliare, una cosa per scheda, con il disegno grande. I trattini in alto dicono a che punto sei. Il dettaglio è nell\'ultima.',
+  C: '<b>Domande.</b> Niente capitoli: domande come le faresti tu, divise per momento della giornata. Si apre la risposta in una riga, poi i passi. Una pillola piccola conta quante ne conosci.',
+};
+
+function barraSu(sinistra) {
+  return `<div class="barra-su">${sinistra ? `<button class="indietro" data-va="home">${ic('su')} ${sinistra}</button>` : '<span class="indietro">' + ic('su') + ' Impostazioni</span>'}<span class="chiudi">${ic('x')}</span></div>`;
+}
+function piede() {
+  return `<div class="piede"><span>Ti è servito?</span><span class="pollici">
+    <button data-pollice="su" class="${pollice === 'su' ? 'on' : ''}" aria-label="Sì">${ic('su_pollice')}</button>
+    <button data-pollice="giu" class="${pollice === 'giu' ? 'on' : ''}" aria-label="No">${ic('giu_pollice')}</button></span></div>`;
+}
+const progresso = () => `<div class="prog"><div class="prog-barra"><i style="width:${letti.size * 10}%"></i></div><span>${letti.size} di 10</span></div>`;
+
+// ================= A · Percorso =================
+function homeA() {
+  const prossimo = DIECI.find(([id]) => !letti.has(id));
+  return barraSu() + `<h2 class="tit">Guida</h2>
+    <div class="cerca">${ic('cerca')} Cerca: "acconto", "sposta"…</div>
+    <div class="etich">Le 10 cose da sapere</div>${progresso()}
+    <div style="margin-top:6px">${DIECI.map(([id, t]) => `<button class="riga ${prossimo && prossimo[0] === id ? 'prossimo' : ''}" data-va="art" data-id="${id}">
+      <span class="pallino ${letti.has(id) ? 'letto' : ''}"></span><span class="t">${t}</span></button>`).join('')}</div>
+    <div class="etich">Tutto il resto</div>
+    ${RESTO.map(([i, t, s]) => `<button class="riga">${ic(i)}<span class="t">${t}<small>${s}</small></span><span class="freccia">${ic('dx')}</span></button>`).join('')}`;
+}
+function artA() {
+  return barraSu('Guida') + `<h2 class="tit">Parlare con l'app</h2>
+    <p class="art-p">Tocca <span class="tasto">Parla</span> e di' quello che hai fatto o devi fare. L'app <b>lo fa subito</b> e in basso ti dice cosa ha fatto.</p>
+    ${D.avviso}
+    <ol class="passi"><li>Tocca <span class="tasto">Parla</span> una volta.</li><li>Parla normalmente, poi fermati.</li><li>Leggi il messaggio in basso. Sbagliato? Tocca <b>Annulla</b>.</li></ol>
+    <p class="nota">Puoi anche fare domande: "cosa ho domani?", "quanto mi deve Bruni?".</p>
+    ${DETTAGLI}${piede()}`;
+}
+
+// ================= B · Schede =================
+const SCHEDE = [
+  { d: D.parla, h: 'Tocca Parla e di\' quello che hai fatto', p: 'Come lo diresti a un collega: "domani alle 9 taglio prato da Rossi, 100 euro".' },
+  { d: D.ascolto, h: 'Quando hai finito, fermati', p: 'Dopo un attimo il riquadro si chiude da solo. Se stavi solo pensando, continua a parlare.' },
+  { d: D.avviso, h: 'Lo fa subito', p: 'In basso leggi cosa ho fatto. Se è sbagliato, tocca <b>Annulla</b>: torna tutto com\'era.' },
+  { d: D.domanda, h: 'Se non è sicuro, chiede', p: 'Se manca qualcosa di importante lo mette in <b>Conferme</b> e ti dice cosa manca.', ultimo: true },
+];
+function homeB() {
+  const pezzi = [['mic', 'Parlare', 100], ['cal', 'Calendario', 60], ['persone', 'Clienti', 30], ['soldi', 'Soldi', 0], ['doc', 'Preventivi', 0], ['ingr', 'Impostazioni', 0]];
+  return barraSu() + `<h2 class="tit">Guida</h2>
+    <div class="cerca">${ic('cerca')} Cerca: "acconto", "sposta"…</div>
+    <div class="etich">Comincia da qui</div>
+    <button class="riga" data-va="art"><span class="pallino"></span><span class="t">Parlare con l'app<small>4 schede · 1 minuto</small></span><span class="freccia">${ic('dx')}</span></button>
+    <div class="etich">Argomenti</div>
+    <div class="griglia">${pezzi.map(([i, t, v]) => `<button class="tess" data-va="art">${ic(i)}<span>${t}</span><span class="mini"><i style="width:${v}%"></i></span></button>`).join('')}</div>`;
+}
+function artB() {
+  const s = SCHEDE[scheda];
+  return barraSu('Guida') + `<div class="puntini">${SCHEDE.map((_, i) => `<i class="${i <= scheda ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="scheda">${s.d}<h3>${s.h}</h3><p>${s.p}</p>
+    ${s.ultimo ? DETTAGLI + piede() : ''}
+    <div class="scheda-tasti">${scheda > 0 ? '<button data-scheda="-1">Indietro</button>' : ''}<button class="av" data-scheda="${s.ultimo ? 'fine' : '1'}">${s.ultimo ? 'Finito' : 'Avanti'}</button></div></div>`;
+}
+
+// ================= C · Domande =================
+const MOMENTI = [
+  ['sole', 'La mattina', [['Cosa ho da fare oggi?'], ['Come arrivo dal cliente?']]],
+  ['mic', 'Mentre lavori', [['Come segno un lavoro a voce?', 'parla'], ['Ho sbagliato: come torno indietro?'], ['Come conto le ore?']]],
+  ['luna', 'La sera', [['Cosa c\'è in Conferme, e perché?'], ['Come segno che un cliente ha pagato?']]],
+  ['soldi', 'I soldi', [['Chi mi deve ancora dei soldi?'], ['Quanto ho guadagnato questo mese?'], ['Quanto mettere da parte per le tasse?']]],
+];
+function homeC() {
+  return barraSu() + `<h2 class="tit">Come si fa…?</h2>
+    <div class="cerca">${ic('cerca')} Scrivi la tua domanda</div>
+    <span class="chip">${ic('ok')} Ne conosci 3 su 40</span>
+    ${MOMENTI.map(([i, t, dd]) => `<div class="etich momento">${ic(i)} ${t}</div>
+      ${dd.map(([q, id]) => `<button class="dom ${id && letti.has(id) ? 'letto' : ''}" data-va="art">${q}</button>`).join('')}`).join('')}
+    <div class="etich">Tutto, in ordine</div>
+    <button class="riga">${ic('doc')}<span class="t">L'indice completo<small>tutte le 40 risposte, per argomento</small></span><span class="freccia">${ic('dx')}</span></button>`;
+}
+function artC() {
+  return barraSu('Domande') + `<h2 class="tit">Come segno un lavoro a voce?</h2>
+    <p class="risposta">Tocca Parla e dillo. L'app lo segna subito; se sbaglia, tocchi Annulla.</p>
+    ${D.avviso}
+    <ol class="passi"><li>Tocca <span class="tasto">Parla</span>.</li><li>Di': "domani alle 9 taglio prato da Rossi, 100 euro".</li><li>Fermati, e leggi il messaggio in basso.</li></ol>
+    ${DETTAGLI}${piede()}
+    <div class="etich">Ti potrebbe servire</div>
+    <button class="dom">Ho sbagliato: come torno indietro?</button><button class="dom">Cosa c'è in Conferme, e perché?</button>`;
+}
+
+const DISEGNA = { A: [homeA, artA], B: [homeB, artB], C: [homeC, artC] };
+function disegna() {
+  document.querySelectorAll('#scegli button').forEach(b => b.classList.toggle('on', b.dataset.p === prop));
+  document.getElementById('idea').innerHTML = IDEE[prop];
+  document.getElementById('schermo').innerHTML = DISEGNA[prop][vista === 'home' ? 0 : 1]();
+}
+document.getElementById('scegli').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; prop = b.dataset.p; vista = 'home'; scheda = 0; disegna(); };
+document.getElementById('schermo').onclick = e => {
+  const va = e.target.closest('[data-va]'), sc = e.target.closest('[data-scheda]'), po = e.target.closest('[data-pollice]');
+  if (po) { pollice = po.dataset.pollice; disegna(); return; }
+  if (sc) {
+    if (sc.dataset.scheda === 'fine') { letti.add('parla'); vista = 'home'; scheda = 0; }
+    else scheda += +sc.dataset.scheda;
+    disegna(); document.querySelector('.tel').scrollIntoView({ block: 'start' }); return;
+  }
+  if (va) {
+    if (va.dataset.va === 'art') { vista = 'art'; scheda = 0; if (prop !== 'B') letti.add(va.dataset.id || 'parla'); }
+    else vista = 'home';
+    disegna(); document.querySelector('.tel').scrollIntoView({ block: 'start' });
+  }
+};
+disegna();
+</script>
+</body>
+</html>
