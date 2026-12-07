@@ -527,7 +527,7 @@ const GRUPPI_IMP = [
       $('i-inizio').onclick = apriInizio;
     } },
     { id: 'copia', nome: 'Copia dei dati', valore: () => (ultimaCopia ? `Ultima copia: ${nomeGiorno(ultimaCopia).toLowerCase()}` : 'Nessuna copia salvata') + (datiProtetti ? ' · dati protetti' : ''), corpo: el => {
-      el.innerHTML = `<p class="imp-testo">Clienti, lavori e pagamenti restano solo su questo telefono. Ogni tanto salva una copia e mandala a te stesso (WhatsApp o email): se cambi o perdi il telefono, la ripristini.</p>
+      el.innerHTML = `<p class="imp-testo">Clienti, lavori e pagamenti restano solo su questo telefono. Se lo perdi o lo cambi, li riprendi solo da una copia. Tocca <b>Salva una copia</b> e mandala a te stesso (WhatsApp, Drive o email): una volta a settimana te lo ricordo io.</p>
         <button class="salva" id="i-esporta">Salva una copia</button>
         <button class="secondario" id="i-carica">Ripristina da una copia</button>
         ${SUL_COMPUTER ? '<button class="secondario" id="i-demo">Carica dati di prova</button>' : ''}`;
@@ -692,24 +692,77 @@ function disegnaImpostazioni() {
 // (4/12) Versione 2: dentro c'è TUTTO quello che è salvato sul telefono ("archivio"): anche preventivi, prezzi del
 // questionario, Profilo, note rapide, spese che si ripetono, conferme. Prima mancavano e con un ripristino si perdevano.
 // Le parti della versione 1 restano, così anche una copia nuova si legge come prima.
-async function esportaCopia() {
-  dbSalva();
+// (7/12) Ogni quanto ricordare la copia: una settimana. Serve solo quando ci sono già dei lavori veri.
+const GIORNI_COPIA = 7;
+function copiaDaFare() {
+  if (lavori.filter(l => !l.iniziale && !l.memo).length < 3) return null;
+  if (!ultimaCopia) return { giorni: null };
+  const g = Math.round((OGGI - daIso(ultimaCopia)) / 86400000);
+  return g >= GIORNI_COPIA ? { giorni: g } : null;
+}
+async function datiDellaCopia() {
   let archivio = [];
   try { archivio = await ARCHIVIO.leggiTutto(); } catch (e) {}
-  const dati = { versione: 2, salvato: new Date().toISOString(), lavori, pagamenti, extra, spese, impostazioni: { TIPI, TIPI_SPESA, SPESE_STELLE, COSTI_RAPIDI, costoOrario, LAVORI_COMUNI, LAVORI_STELLE, giorniLavoro, soglie, durataSolita, coloriMiei, DURATE, oreGiornata }, archivio };
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(dati, null, 2)], { type: 'application/json' }));
-  a.download = `lavori-copia-${tra(0)}.json`;
-  a.click(); URL.revokeObjectURL(a.href);
-  ultimaCopia = tra(0); disegnaImpostazioni();
-  avvisa('Copia salvata nei Download: mandala a te stesso');
+  return { versione: 2, salvato: new Date().toISOString(), lavori, pagamenti, extra, spese, impostazioni: { TIPI, TIPI_SPESA, SPESE_STELLE, COSTI_RAPIDI, costoOrario, LAVORI_COMUNI, LAVORI_STELLE, giorniLavoro, soglie, durataSolita, coloriMiei, DURATE, oreGiornata }, archivio };
 }
+// (7/12) Sul telefono la copia si manda subito dove vuoi (WhatsApp a te stesso, Drive, email) con il menu
+// "Condividi". Il file è un .txt perché Android non lascia condividere i .json; dentro è lo stesso.
+// Se il telefono non sa condividere file, si scarica nei Download come prima.
+async function esportaCopia() {
+  dbSalva();
+  const testo = JSON.stringify(await datiDellaCopia());
+  const nome = `copia-lavori-${tra(0)}`;
+  let come = '';
+  try {
+    const file = new File([testo], nome + '.txt', { type: 'text/plain' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Copia dei dati', text: `Copia dei dati dell'app, ${dataBreve(tra(0))}` });
+      come = 'condivisa';
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') { avvisa('Copia non salvata'); return; }   // ha chiuso il menu Condividi
+  }
+  if (!come) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([testo], { type: 'application/json' }));
+    a.download = nome + '.json';
+    a.click(); URL.revokeObjectURL(a.href);
+    come = 'scaricata';
+  }
+  ultimaCopia = tra(0); dbSalva();   // (7/12) prima la data non veniva salvata
+  if (!$('vista-impostazioni').hidden) disegnaImpostazioni();
+  aggiornaAvvisi();
+  avvisa(come === 'condivisa' ? 'Copia salvata' : 'Copia salvata nei Download: mandala a te stesso');
+}
+
+// Una domanda con due tasti (Sì / No): restituisce true o false
+function chiediConferma({ titolo, testo, si, no = 'Annulla', pericolo = false }) {
+  return new Promise(risolvi => {
+    const pop = document.createElement('div');
+    pop.className = 'prev-info-pop';
+    pop.innerHTML = `<div class="prev-info-box"><h4>${sicuro(titolo)}</h4><p>${sicuro(testo)}</p>
+      <button type="button" class="${pericolo ? 'pericolo' : 'salva'}" data-r="1">${sicuro(si)}</button><button type="button" class="secondario" data-r="0">${sicuro(no)}</button></div>`;
+    const chiudi = r => { pop.remove(); risolvi(r); };
+    pop.onclick = e => { const b = e.target.closest('[data-r]'); if (b) chiudi(b.dataset.r === '1'); else if (e.target === pop) chiudi(false); };
+    document.body.appendChild(pop);
+  });
+}
+const contaCopia = d => {
+  const nomi = new Set([...(d.lavori || []).filter(l => l && !l.memo), ...(d.pagamenti || [])].map(x => x && x.nome).filter(Boolean));   // contati allo stesso modo nella copia e sul telefono
+  return `${nomi.size} clienti, ${(d.lavori || []).filter(l => l && !l.memo).length} lavori, ${(d.pagamenti || []).length} pagamenti`;
+};
 $('i-ripristina').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
   try {
     const d = JSON.parse(await f.text());
     if (!Array.isArray(d.lavori) || !Array.isArray(d.pagamenti)) throw new Error();
+    // (7/12) Prima di sostituire tutto, si chiede: si vede di che giorno è la copia e cosa c'è dentro
+    const giorno = d.salvato && !isNaN(new Date(d.salvato)) ? new Date(d.salvato).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : 'senza data';
+    const ok = await chiediConferma({ titolo: 'Ripristinare questa copia?',
+      testo: `Copia del ${giorno}: ${contaCopia(d)}.\n\nPrende il posto di tutto quello che c'è adesso sul telefono (${contaCopia({ lavori, pagamenti })}). Non si può annullare.`,
+      si: 'Sì, ripristina', pericolo: true });
+    if (!ok) return;
     // Copia completa (versione 2): si rimette tutto com'era e l'app si riapre
     if (Array.isArray(d.archivio) && d.archivio.some(r => r && r.chiave === 'lavori')) {
       await ARCHIVIO.sostituisciTutto(d.archivio.filter(r => r && typeof r.chiave === 'string'));

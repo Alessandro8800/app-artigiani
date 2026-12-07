@@ -52,6 +52,11 @@ function calcolaAvvisi() {
       ]
     });
   }
+  // (7/12) La copia dei dati: tutto sta solo sul telefono. Ogni settimana (dopo i primi lavori) un promemoria.
+  const daCopiare = copiaDaFare();
+  if (daCopiare) avvisi.push({ gruppo: 'Copia dei dati', chiave: `copia:${ultimaCopia || 'mai'}`, titolo: 'Salva una copia dei dati',
+    sotto: `${daCopiare.giorni == null ? 'Non l’hai ancora mai fatta' : `L’ultima è di ${daCopiare.giorni} giorni fa`} · se perdi il telefono, la ripristini`,
+    azioni: [{ etichetta: 'Salva copia', fai: () => { chiudiAvvisi(); esportaCopia(); } }] });
   // (6/12) Quelli nascosti con la X restano via per 7 giorni (la chiave cambia se la cosa peggiora: allora ricompaiono)
   return avvisi.filter(a => !(a.chiave && AVVISI_NASCOSTI[a.chiave] && AVVISI_NASCOSTI[a.chiave] >= tra(0)));
 }
@@ -72,6 +77,7 @@ const FRASE_AVVISI = {
   'Costi fissi': n => n === 1 ? '1 costo fisso da pagare' : `${n} costi fissi da pagare`,
   'Lavori in sospeso': n => `${n} da segnare`,
   'Senza prezzo': n => `${n} senza prezzo`,
+  'Copia dei dati': n => 'copia dei dati da salvare',
 };
 function fraseAvvisi(avvisi) {
   const conta = {};
@@ -115,7 +121,7 @@ function aggiornaAvvisi() {
 function disegnaAvvisi() {
   const avvisi = calcolaAvvisi();
   // Prima i più urgenti: cronometro, poi chi non paga (dal più vecchio), lavori in sospeso, senza prezzo
-  const ordine = ['Cronometro', 'Non ti hanno pagato', 'Costi fissi', 'Lavori in sospeso', 'Senza prezzo'];
+  const ordine = ['Cronometro', 'Non ti hanno pagato', 'Costi fissi', 'Lavori in sospeso', 'Senza prezzo', 'Copia dei dati'];
   avvisi.sort((a, b) => ordine.indexOf(a.gruppo) - ordine.indexOf(b.gruppo) || (b.giorni || 0) - (a.giorni || 0));
   // (6/12) Ogni avviso: il testo (toccandolo si apre la cosa), i suoi tasti (Messaggio e Chiama vanno dritti a
   // WhatsApp e al telefono) e la X per nasconderlo 7 giorni

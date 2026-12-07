@@ -3124,3 +3124,7 @@ body.rp-aperto { overflow: hidden; }
 .sg-wa { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
 .sg-wa svg { width: 20px; height: 20px; }
 .sg-svuota { margin-top: 10px; font-size: var(--t-s); color: var(--testo-2); }
+/* (7/12) Domanda Sì / No (chiediConferma): tasti larghi, "Sì" rosso se cancella qualcosa */
+.prev-info-box button.salva, .prev-info-box button.pericolo, .prev-info-box button.secondario { align-self: stretch; height: 48px; border-radius: 99px; font-size: var(--t-m); }
+.prev-info-box button.pericolo { background: var(--rosso); color: #fff; }
+.prev-info-box button.secondario { background: none; color: var(--testo); border: 1.5px solid var(--linea); }
