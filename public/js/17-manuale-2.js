@@ -34,7 +34,7 @@ capitolo({ id: 'clienti', n: 8, gruppo: 'Tutti i giorni', t: 'Clienti', sotto: '
 capitolo({ id: 'pagamenti', n: 9, gruppo: 'I soldi', t: 'Pagamenti e chi ti deve', sotto: 'Incassi, acconti, correzioni',
   ic: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>', art: [
   { id: 'pag-quando', t: 'Quando un cliente ti paga', parole: 'pagato incasso soldi', breve: ['Tre modi: <b>a voce</b>, dal cerchio in <b>Clienti</b>, da <b>Nuovo</b>.', 'Se non dici per quale lavoro, copre prima il più vecchio.', 'Ogni pagamento si può correggere o togliere.'],
-    c: mH('Modo 1 · A voce') + mPassi('Tocca ' + mT('Parla') + ' e di\': "Rossi mi ha pagato 100 euro".', 'Apri ' + mT('Conferme') + ': trovi la carta del pagamento.', 'In <b>Per quale lavoro?</b> tocca il lavoro, o lascia <b>Dal più vecchio</b>.', 'Tocca ' + mT('✓ Conferma') + '. Per qualche secondo c\'è Annulla.')
+    c: mH('Modo 1 · A voce') + mPassi('Tocca ' + mT('Parla') + ' e di\': "Rossi mi ha pagato 100 euro".', 'Il pagamento è segnato subito: in basso leggi "Rossi Mario: 100 € pagati", con ' + mT('Annulla') + '.', 'Copre prima il lavoro più vecchio da pagare (o quello che hai detto).') + mP('Se il cliente non ti deve niente, o la cifra è molto più alta di quanto deve, il pagamento aspetta in ' + mT('Conferme') + ': lì scegli <b>Per quale lavoro?</b> e confermi.')
       + mVoce('la De Luca mi ha pagato', 'senza cifra: tutto quello che deve') + mVoce('Romano mi ha pagato il taglio prato in contanti, 250', 'la nota "in contanti" resta sul pagamento')
       + mH('Modo 2 · Dalla pagina Clienti') + mP('Accanto a chi ti deve soldi c\'è un <b>cerchio</b>: toccalo e il cliente risulta pagato <b>per tutto</b>. Ha pagato solo una parte? Apri la scheda → ' + mT('Pagato in parte') + '.')
       + mH('Modo 3 · Da Nuovo') + mP(mT('Nuovo') + ' → <b>Pagamento</b>: scegli il cliente dall\'elenco e scrivi quanto ti ha dato. (Se nessuno ti deve soldi, la voce è grigia.)')
@@ -43,7 +43,7 @@ capitolo({ id: 'pagamenti', n: 9, gruppo: 'I soldi', t: 'Pagamenti e chi ti deve
   { id: 'pag-parte', t: 'Pagato in parte e acconti', parole: 'acconto anticipo parte', breve: ['Pagato in parte: una cifra minore del totale.', 'Acconto: soldi dati prima di fare il lavoro.', 'L\'acconto resta messo da parte per quel lavoro.'],
     c: mH('Pagato in parte') + mPassi('Apri la scheda del cliente.', 'Tocca ' + mT('Pagato in parte') + ', scrivi la cifra.', 'In <b>Per quale lavoro?</b> scegli il lavoro, o lascia Dal più vecchio.', 'Tocca ' + mT('Segna pagato') + '.')
       + mAtt('Non si può segnare più di quanto ti deve: l\'app scrive "È più di quanto deve".')
-      + mH('Acconto') + mVoce('la Fabbri mi ha dato un acconto di 100') + mP('In Conferme scegli per quale lavoro (ti mostra solo quelli ancora da fare): la scelta è obbligatoria. L\'acconto resta legato a quel lavoro e lo vedi sulla sua carta nella scheda. Quando il lavoro sarà fatto, il cliente ti dovrà il prezzo meno l\'acconto.')
+      + mH('Acconto') + mVoce('la Fabbri mi ha dato un acconto di 100') + mP('Se il cliente ha un solo lavoro da fare, l\'acconto va subito su quello. Se ne ha di più, va in Conferme: scegli per quale lavoro (ti mostra solo quelli ancora da fare). L\'acconto resta legato a quel lavoro e lo vedi sulla sua carta nella scheda. Quando il lavoro sarà fatto, il cliente ti dovrà il prezzo meno l\'acconto.')
       + mInfo('Se l\'acconto è più alto del prezzo del lavoro, la parte in più copre gli altri lavori. Se il lavoro viene eliminato, l\'acconto torna a coprire il lavoro più vecchio da pagare.'),
     vedi: ['conf-lavoro', 'pag-calcolo'] },
   { id: 'pag-calcolo', t: 'Come si calcola quanto ti deve', breve: ['Prezzi dei lavori fatti, meno quello che ha pagato.', 'I lavori da fare non contano (tranne gli acconti).', 'Il ritardo conta dal lavoro più vecchio non pagato.'],
@@ -132,7 +132,7 @@ capitolo({ id: 'spese', n: 12, gruppo: 'I soldi', t: 'Spese e costi', sotto: 'At
     vedi: ['spe-fissi', 'spe-lavoro'] },
   { id: 'spe-lavoro', t: 'Costi di un lavoro', parole: 'materiale concime costo lavoro', breve: ['Il materiale comprato per un cliente.', 'Va sul lavoro: così sai quanto ti è rimasto.', 'A voce: "ho comprato concime per Villa Verdi, 40 euro".'],
     c: mVoce('ho comprato concime per Villa Verdi, 40 euro') + mVoce('per il lavoro di Villa Verdi sull\'impianto di irrigazione ho comprato tubi per 40 euro', 'lavoro già scelto')
-      + mP('In Conferme, se non hai detto il lavoro, scegli tu quale (vedi ' + mL('conf-lavoro', '"Per quale lavoro?"') + ').')
+      + mP('Va subito sui costi del lavoro di quel cliente più vicino a oggi (o di quello che hai detto); il messaggio in basso dice quale, con ' + mT('Annulla') + '.')
       + mH('A mano') + mPassi(mT('Nuovo') + ' → <b>Spesa</b> → <b>Di un cliente</b>.', 'Scegli il cliente e la cifra (o uno dei costi rapidi: Terra, Piante, Concime…).', 'Salva: va sul suo lavoro più vicino a oggi.') + mP('Dal lavoro aperto c\'è anche ' + mT('Nuova spesa') + '.')
       + mInfo('Un costo per un cliente che non ha lavori va tra le spese generali.'), vedi: ['spe-lavoratore', 'spe-rapidi'] },
   { id: 'spe-lavoratore', t: 'Il lavoratore a ore', breve: ['Per chi ti aiuta su un lavoro.', 'Ore × euro all\'ora.', 'Va nei costi di quel lavoro.'],

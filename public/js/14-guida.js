@@ -2,7 +2,7 @@
 // 1. Visita guidata: lo schermo si scurisce, resta acceso solo quello di cui si parla, un fumetto spiega.
 //    Parla → le pagine della barra → il calendario (con un lavoro d'esempio finto) → avvisi e tasti di gestione.
 // 2. "Raccontami di te": nome dell'attività, giorni e vista del calendario, paese dove lavori.
-// 3. Da dove cominci: prova il microfono (accompagnato fino alle Conferme) o metti i clienti.
+// 3. Da dove cominci: prova il microfono (accompagnato fino al lavoro nel calendario, o alle Conferme se manca qualcosa) o metti i clienti.
 // Parte da sola solo con l'app vuota; si rivede da Impostazioni → Come si usa → Rivedi la guida.
 // Fuori dalla guida: il permesso delle notifiche si chiede al primo lavoro confermato per domani.
 // Lo stato (GUIDA) sta in 09 e si salva con le impostazioni del lavoro (05).
@@ -116,7 +116,7 @@ const PASSI_GUIDA = [
   { n: 3, luci: ['#agenda .guida-esempio'], titolo: 'Ogni lavoro', prima: () => mettiEsempio(), testo: `<ul class="gf-righe">
       ${riga('➜', 'Vai', 'ti porta lì')}${riga('▶', 'Inizia', 'conta le ore')}${riga('✓', 'Fatto', 'lavoro finito, da farsi pagare')}</ul>` },
   { n: 4, luci: ['#av-btn', '#vista-calendario .ai-ic-row'], titolo: 'Da sistemare', prima: () => mostraAvvisoFinto(), avanti: 'Ho capito', testo: `<ul class="gf-righe">
-      ${riga('!', 'Avvisi', 'cosa c\'è da fare')}${riga('✓', 'Conferme', 'quello che hai detto')}${riga('✎', 'Note', 'appunti veloci')}${riga('+', 'Nuovo', 'aggiungi a mano')}</ul>` },
+      ${riga('!', 'Avvisi', 'cosa c\'è da fare')}${riga('✓', 'Conferme', 'le cose da controllare')}${riga('✎', 'Note', 'appunti veloci')}${riga('+', 'Nuovo', 'aggiungi a mano')}</ul>` },
 ];
 
 function avviaGuida() {
@@ -358,6 +358,8 @@ function provaMicrofono() {
     // mentre ascolta o prepara la risposta, il velo si toglie di mezzo
     const occupato = !$('mic-box').hidden || ($('ai-sagoma') && !$('ai-sagoma').hidden);
     if (fase === 'parla') {
+      // (7/12) col nuovo assistente il lavoro entra subito nel calendario: la prova è già finita
+      if (!occupato && lavori.filter(l => !l.memo).length > lavori0) { fineProva(); return; }
       if (totaleConferme() > conferme0) { fase = 'conferme'; mostraConferme(); }
       else if (occupato) $('guida').hidden = true;
       else if ($('guida').hidden) mostraParla();

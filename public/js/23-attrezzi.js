@@ -138,6 +138,7 @@ const ATTREZZI = [
         tipo: (cli && cli.tipo) || tipoDaNome(nome) || TIPI[0], durata: o.ore > 0 ? Math.round(o.ore * 2) / 2 : durataSolita, ora: o.ora || '',
         cosa: cosaComeLavoriComuni(o.lavoro) };
       lavoroAggiungi(nuovo);
+      if (typeof forseChiediNotifiche === 'function') forseChiediNotifiche(nuovo);   // primo lavoro per domani: "Te lo ricordo domattina?"
       const toglieNota = o.testo ? aggiungiRiga(prendiExtra(nome), 'note', o.testo) : null;
       giro.fatti.push(`${nome}: ${(nuovo.cosa || 'lavoro').toLowerCase()} ${giornoBreve(data)}${nuovo.ora ? ' alle ' + nuovo.ora.replace(/^0/, '') : ''}${o.importo ? ' · ' + euro(o.importo) : ''}${cli ? '' : ' (cliente nuovo)'}`);
       giro.fatte.push(op);

@@ -114,7 +114,7 @@ capitolo({ id: 'glossario', n: 19, gruppo: 'Aiuto', t: 'Parole dell\'app', sotto
       ['Avvisi', 'la riga sotto il calendario con le cose da sistemare'],
       ['Bozza', 'preventivo preparato ma non ancora mandato'],
       ['Carta', 'il riquadro di un lavoro o di un promemoria'],
-      ['Conferme', 'dove aspetta quello che hai detto a Parla, prima di entrare nei dati'],
+      ['Conferme', 'dove aspetta quello che hai detto a Parla quando manca qualcosa o una cifra è strana'],
       ['Costi del lavoro', 'quello che hai speso per un lavoro (materiale, personale)'],
       ['Costi fissi', 'spese che tornano: assicurazione, commercialista…'],
       ['Cronometro', 'conta le ore di un lavoro (Inizia / Fatto)'],

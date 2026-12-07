@@ -21,6 +21,7 @@ const ICONE_FRASI = {
   sposta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   ore: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   preventivo: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  domanda: '<path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5a2 2 0 113 1.7c-.6.4-1 .8-1 1.5M12 13.5v.5"/>',
 };
 const mHIc = (ic, t) => `<h2 class="mn-h-ic"><span class="mn-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE_FRASI[ic]}</svg></span>${t}</h2>`;
 const mPassi = (...l) => `<ol class="mn-passi">${l.map(x => `<li>${x}</li>`).join('')}</ol>`;

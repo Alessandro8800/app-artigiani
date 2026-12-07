@@ -51,7 +51,7 @@ Poi:
 **Da provare sul telefono vero** (sul computer non si è potuto): il tocco sulle barre della tavolozza "Altro"; i 9 tastini
 della durata (27 px di larghezza su un telefono di 375); la finestra "Di quale lavoro?"; le rotelle dell'ora (`chiediOra` in `10`:
 ogni `input type=time` apre quelle, minuti a passi di 5, anche l'ora di fine del cronometro).
-**Da fare**: colore del cliente detto a voce ("metti Rossi blu") — deciso sì il 7/12, da progettare insieme al discorso sull'assistente.
+Colore del cliente detto a voce ("metti Rossi blu"): fatto col nuovo assistente (attrezzo `colore_cliente` in `23`).
 
 ### Nuovo assistente "ad attrezzi" (deciso il 7/12, proposta in `prove/assistente-attrezzi.html`)
 L'AI non riempie più un modulo: usa degli **attrezzi** (guarda i lavori, cerca un cliente, cambia, sposta, segna fatto,
@@ -84,8 +84,12 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
     (app chiusa prima della fine)" (`riprendiFrasiInSospeso`, chiamata in `11`). Il "Ricevuto" c'era già ("Fatto, ci penso io").
   - **Sonnet per i preventivi** (`MODELLO_PREVENTIVI` in `05`, effort medium, in `generaPreventivo` di `11`).
   - **Spesa del mese in dollari**: `usoAI().dollari` (prezzi in `PREZZI_AI`). Tetto per frase: `GIRI_MASSIMI` = 6.
-- **Da fare**: aggiornare la Guida (16-18) con le cose
-  nuove che si possono dire; un tetto di spesa vero solo con il server (vedi "Più avanti").
+- **Guida aggiornata (7/12 notte)**: capitoli Parla e Conferme riscritti (fa subito con Annulla, cosa va in Conferme e
+  perché, le domande con l'icona nuova `domanda` in `15`), più lavori/spostare/pagamenti/acconti/costi a voce in `16`-`17`.
+  Guida della prima volta (`14`): la prova del microfono finisce quando il lavoro entra nel calendario (prima aspettava
+  le Conferme e col nuovo assistente restava ferma). Il lavoro fatto a voce per domani chiede anche "Te lo ricordo domattina?".
+- **Da fare**: un tetto di spesa vero solo con il server (vedi "Più avanti"). Provare sul telefono vero il nuovo assistente
+  e la prova del microfono della guida della prima volta.
 
 ### Più avanti (da decidere dopo la prova)
 - **Server** (Cloudflare Workers, gratis): chiave dell'assistente fuori dal telefono con limite al giorno, e notifiche
