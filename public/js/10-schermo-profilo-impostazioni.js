@@ -112,11 +112,20 @@ const GRUPPI_IMP = [
         disegnaImpostazioni();
       });
     } },
-    { id: 'accento', nome: 'Colore dell\'app', valore: () => ACCENTI[accento][0], corpo: el => {
+    { id: 'accento', nome: 'Colore dell\'app', valore: nomeAccento, corpo: el => {
+      // (7/12) 5 colori pronti + il sesto cerchio "Altro" (arcobaleno) che apre la scelta dei colori del telefono
+      const mio = accento === 'mio' && accentoMio;
       el.innerHTML = `<div class="accenti">${Object.entries(ACCENTI).map(([k, [n, h, sat]]) =>
-        `<button type="button" class="${k === accento ? 'attivo' : ''}" data-k="${k}" style="--c:hsl(${h} ${sat}% 40%)"><i>${k === accento ? '✓' : ''}</i>${n}</button>`).join('')}</div>
-        <p class="imp-testo">È il colore dei tasti e delle cose scelte. I colori delle etichette dei clienti non cambiano.</p>`;
-      el.querySelectorAll('.accenti button').forEach(b => { b.onclick = () => { accento = b.dataset.k; applicaAccento(); ricordaAspetto(); disegnaImpostazioni(); }; });
+        `<button type="button" class="${k === accento ? 'attivo' : ''}" data-k="${k}" style="--c:hsl(${h} ${sat}% 40%)"><i>${k === accento ? '✓' : ''}</i>${n}</button>`).join('')}
+        <button type="button" class="accento-mio ${mio ? 'attivo' : ''}" data-k="mio"${mio ? ` style="--c:hsl(${accentoMio[0]} ${accentoMio[1]}% 40%)"` : ''}><i>${mio ? '✓' : ''}</i>Altro</button>
+        <input type="color" class="accento-scegli" value="${mio ? hslInHex(accentoMio[0], accentoMio[1], 40) : '#2e7d6b'}" aria-label="Scegli un altro colore"></div>
+        <p class="imp-testo">È il colore dei tasti e delle cose scelte. Tocca "Altro" per sceglierne uno tuo. I colori delle etichette dei clienti non cambiano.</p>`;
+      el.querySelectorAll('.accenti button:not(.accento-mio)').forEach(b => { b.onclick = () => { accento = b.dataset.k; applicaAccento(); ricordaAspetto(); disegnaImpostazioni(); }; });
+      const scegli = el.querySelector('.accento-scegli');
+      el.querySelector('.accento-mio').onclick = () => { if (scegli.showPicker) { try { scegli.showPicker(); return; } catch (e) {} } scegli.click(); };
+      // mentre sceglie l'app cambia subito colore; quando chiude la finestra si ridisegna con la spunta
+      scegli.oninput = () => { accentoMio = accentoDaHex(scegli.value); accento = 'mio'; applicaAccento(); };
+      scegli.onchange = () => { accentoMio = accentoDaHex(scegli.value); accento = 'mio'; applicaAccento(); ricordaAspetto(); disegnaImpostazioni(); };
     } },
     { id: 'testo', nome: 'Grandezza del testo', valore: () => TESTI[testo][0], corpo: el => {
       el.innerHTML = '<div class="segmenti"></div>';
@@ -1043,7 +1052,23 @@ function parsaDataOra(testo) {
 
 // Estrae un indirizzo da testo libero (note vocali) — usata dall'AI quando elabora nuovi clienti
 // Tema, colore e grandezza del testo scelti nelle Impostazioni: ora si ricordano (prima si perdevano a ogni apertura)
-function ricordaAspetto() { try { localStorage.setItem('aspetto', JSON.stringify({ tema, accento, testo, vibrazione: vibrazioneAttiva })); } catch (e) {} }
+function ricordaAspetto() { try { localStorage.setItem('aspetto', JSON.stringify({ tema, accento, accentoMio, testo, vibrazione: vibrazioneAttiva })); } catch (e) {} }
+// (7/12) Colore "Altro": dal colore scelto (#rrggbb) teniamo la tinta e quanto è vivo; la luce la decide l'app,
+// così le scritte bianche sui tasti si leggono sempre (arancioni e gialli un po' più chiari, se no diventano marroni)
+function accentoDaHex(hex) {
+  const n = parseInt(String(hex).slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  const tinta = Math.round(h * 60), viva = Math.round(Math.min(s, 1) * 100);
+  return [tinta, viva, tinta >= 15 && tinta <= 50 && viva > 50 ? 40 : 30];
+}
+function hslInHex(h, s, l) {
+  s /= 100; l /= 100;
+  const f = k => { const x = (k + h / 30) % 12, c = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(x - 3, 9 - x, 1)); return Math.round(c * 255).toString(16).padStart(2, '0'); };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
 // Vibrazione leggera e breve (Fatto, Pagato, Elimina, pressione lunga). Si spegne da Impostazioni → Vibrazione.
 function vibra(ms = 12) { if (vibrazioneAttiva && navigator.vibrate) navigator.vibrate(ms); }
 // Due colpi brevi = fatto, pagato (come la conferma dei telefoni). Uno più lungo = stai eliminando.
@@ -1052,7 +1077,11 @@ function vibraElimina() { vibra(40); }
 try {
   const a = JSON.parse(localStorage.getItem('aspetto') || '{}');
   if (typeof a.vibrazione === 'boolean') vibrazioneAttiva = a.vibrazione;
-  if (ACCENTI[a.accento]) accento = a.accento;
+  if (Array.isArray(a.accentoMio) && a.accentoMio.length === 3) accentoMio = a.accentoMio;
+  if (ACCENTI[a.accento] || (a.accento === 'mio' && accentoMio)) accento = a.accento;
+  // (7/12) Terracotta e Ottanio tolti: chi li aveva li ritrova come colore "Altro", identici
+  else if (a.accento === 'terracotta') { accento = 'mio'; accentoMio = [16, 50, 30]; }
+  else if (a.accento === 'ottanio') { accento = 'mio'; accentoMio = [186, 45, 30]; }
   if (TEMI[a.tema]) { tema = a.tema; if (tema !== 'auto') document.documentElement.dataset.theme = tema; }
   if (TESTI[a.testo]) { testo = a.testo; document.documentElement.style.fontSize = (TESTI[testo][1] * 100) + '%'; }
 } catch (e) {}

@@ -633,12 +633,15 @@ const TEMI = { auto: 'Automatico', light: 'Chiaro', dark: 'Scuro' };
 const TESTI = { piccolo: ['Piccolo', 0.9], normale: ['Normale', 1], grande: ['Grande', 1.12] };
 // Colore dell'app: la tinta (0-360) e quanto è viva
 // (il quarto numero, se c'è, è quanto è chiaro il colore nel tema chiaro: l'arancio a 30 diventava marrone)
-const ACCENTI = { arancio: ['Arancio', 20, 100, 42], verde: ['Foglia', 140, 40], blu: ['Mare', 212, 45], terracotta: ['Terracotta', 16, 50], viola: ['Lavanda', 268, 35], ottanio: ['Ottanio', 186, 45], grafite: ['Grafite', 150, 4] };
+const ACCENTI = { arancio: ['Arancio', 20, 100, 42], verde: ['Foglia', 140, 40], blu: ['Mare', 212, 45], viola: ['Lavanda', 268, 35], grafite: ['Grafite', 150, 4] };
+// (7/12) Il sesto cerchio, "Altro": un colore scelto da lui (accento = 'mio'), salvato come [tinta, quanto è viva]
+let accentoMio = null;
+const nomeAccento = () => accento === 'mio' ? 'Altro' : (ACCENTI[accento] || ACCENTI.arancio)[0];
 const NOMI_GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
 
 // Applica il colore dell'app ai due temi (chiaro e scuro)
 function applicaAccento() {
-  const [, h, sat, luce = 30] = ACCENTI[accento] || ACCENTI.verde;
+  const [, h, sat, luce = 30] = accento === 'mio' && accentoMio ? ['Altro', ...accentoMio] : (ACCENTI[accento] || ACCENTI.arancio);
   const chiaro = `--foglia: hsl(${h} ${sat}% ${luce}%); --foglia-chiara: hsl(${h} ${Math.min(sat, 35)}% 91%); --sul-foglia: #fff;`;
   const scuro = `--foglia: hsl(${h} ${sat}% 62%); --foglia-chiara: hsl(${h} ${Math.min(sat, 25)}% 17%); --sul-foglia: hsl(${h} 30% 8%);`;
   let st = $('stile-accento');
