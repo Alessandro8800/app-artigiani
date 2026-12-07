@@ -9,7 +9,7 @@ grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `d3ef83f`. Dopo, salvato e **non pubblicato**: tutto quello che c'è in "Fatto il 7/12 sera" qui sotto
+Versione pubblicata: `d5c3671`. Dopo, salvato e **non pubblicato**: la proposta e il passo 1 del nuovo assistente ad attrezzi (vedi sotto)
 (controlla con `git log origin/main..HEAD`).
 
 Il piano di consegna del 7/12, tutto fatto:
@@ -52,6 +52,21 @@ Poi:
 della durata (27 px di larghezza su un telefono di 375); la finestra "Di quale lavoro?"; le rotelle dell'ora (`chiediOra` in `10`:
 ogni `input type=time` apre quelle, minuti a passi di 5, anche l'ora di fine del cronometro).
 **Da fare**: colore del cliente detto a voce ("metti Rossi blu") — deciso sì il 7/12, da progettare insieme al discorso sull'assistente.
+
+### Nuovo assistente "ad attrezzi" (deciso il 7/12, proposta in `prove/assistente-attrezzi.html`)
+L'AI non riempie più un modulo: usa degli **attrezzi** (guarda i lavori, cerca un cliente, cambia, sposta, segna fatto,
+colore del cliente, chiede "quale?") e fa da sola, con **Annulla** nell'avviso. Haiku per tutto, Sonnet solo per i preventivi.
+Scelte del titolare: lavori nuovi detti a voce **subito con Annulla**; cancellare a voce sì ma **chiede sempre prima**;
+risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chiede subito con dei tasti; se non risponde →
+"Da confermare" con scritto cosa manca; se manca solo il prezzo → crea lo stesso (c'è già "Metti prezzo").
+- **Passo 1 (fatto, spento)**: `23-attrezzi.js` (attrezzi, giro con l'AI, avviso con Annulla) e `chiamaClaudeMessaggi` in `05`.
+  Lavoro nuovo, pagamento, costo, nota, tempo e preventivo passano ancora da "Da confermare" come prima.
+  **Acceso solo sul computer** (localhost / 127.0.0.1) con `localStorage.assistenteNuovo = '1'`; il telefono usa il vecchio.
+  Test con l'AI finta: `tests/attrezzi.test.js`.
+- **Passo 2**: la "gara" vecchio contro nuovo sulle frasi di `tests/voci.json`, con la chiave vera (costa qualche centesimo:
+  chiedere prima al titolare). Misurare il costo per frase.
+- **Poi**: lavori nuovi e pagamenti subito con Annulla; domande ("quanto mi deve Rossi?", "quanto ho fatto a novembre?");
+  chiedere quando mancano dati; Sonnet per i preventivi; tetto di spesa per frase.
 
 ### Più avanti (da decidere dopo la prova)
 - **Server** (Cloudflare Workers, gratis): chiave dell'assistente fuori dal telefono con limite al giorno, e notifiche

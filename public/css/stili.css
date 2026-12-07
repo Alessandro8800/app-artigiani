@@ -3171,3 +3171,6 @@ label.chip { position: relative; }
 
 /* ===== ORE FATTE (07/12): come la Durata ===== */
 .ore-previste { font-weight: 600; color: var(--testo-2); margin-left: 6px; }
+
+/* ===== RISPOSTA DELL'ASSISTENTE (07/12) ===== */
+.prev-info-box .risposta-ai { font-size: var(--t-l); font-weight: 700; line-height: 1.4; margin: 4px 0 8px; color: var(--testo); }

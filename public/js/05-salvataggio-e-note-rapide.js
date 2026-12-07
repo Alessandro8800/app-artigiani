@@ -364,14 +364,23 @@ function problemaAI(err) {
 }
 // Manda una richiesta all'assistente e restituisce il testo della risposta (senza i blocchi di "ragionamento")
 async function chiamaClaude({ system, testo, max_tokens = 1200, attesa = 30000 }) {
+  const json = await chiamaClaudeMessaggi({ system, messages: [{ role: 'user', content: testo }], max_tokens, attesa });
+  return (Array.isArray(json.content) ? json.content : []).filter(b => b && b.type === 'text').map(b => b.text || '').join('').trim();
+}
+// (7/12) La chiamata completa: più messaggi e, se servono, gli attrezzi (tools). Restituisce la risposta intera
+// (content, stop_reason, usage). La usano chiamaClaude (testo semplice) e l'assistente con gli attrezzi (23).
+// cache: l'elenco degli attrezzi e le istruzioni restano in memoria da una frase all'altra (costano molto meno).
+async function chiamaClaudeMessaggi({ system, messages, tools, max_tokens = 1200, attesa = 30000, modello = MODELLO_AI }) {
   if (!ANTHROPIC_KEY) { const e = new Error('senza chiave'); e.stato = 401; throw e; }
   const ctrl = new AbortController(), scadenza = setTimeout(() => ctrl.abort(), attesa);
+  const corpo = { model: modello, max_tokens, system, messages };
+  if (tools && tools.length) { corpo.tools = tools; corpo.cache_control = { type: 'ephemeral' }; }
   let resp;
   try {
     resp = await fetch('https://api.anthropic.com/v1/messages', {
       signal: ctrl.signal, method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_KEY, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: JSON.stringify({ model: MODELLO_AI, max_tokens, system, messages: [{ role: 'user', content: testo }] })
+      body: JSON.stringify(corpo)
     });
   } finally { clearTimeout(scadenza); }
   if (!resp.ok) {
@@ -382,7 +391,7 @@ async function chiamaClaude({ system, testo, max_tokens = 1200, attesa = 30000 }
   }
   const json = await resp.json();
   contaUsoAI(json.usage);
-  return (Array.isArray(json.content) ? json.content : []).filter(b => b && b.type === 'text').map(b => b.text || '').join('').trim();
+  return json;
 }
 
 // STEP 6 — Contesto per l'AI: nomi dei clienti e prossimi lavori, così capisce
