@@ -558,9 +558,8 @@ const GRUPPI_IMP = [
       $('i-manuale').onclick = () => apriManuale();   // (5/12) il manuale
       if ($('i-home')) $('i-home').onclick = mettiInHome;
     } },
-    { id: 'contatti', nome: 'Assistenza', valore: () => 'Domande o problemi', corpo: el => {
-      el.innerHTML = `<span class="imp-in-arrivo">In arrivo</span><p class="imp-testo">Qui ci sarà il modo di scriverci per domande, problemi o idee.</p>`;
-    } },
+    // (7/12) Segnala un problema: il corpo è in 22-segnala.js
+    { id: 'contatti', nome: 'Segnala un problema', valore: () => { const n = leggiRegistro().filter(x => x.tipo !== 'rete').length; return n ? `Problemi o idee · ${n === 1 ? '1 errore annotato' : n + ' errori annotati'}` : 'Problemi, domande o idee'; }, corpo: el => disegnaSegnala(el) },
     { id: 'privacy', nome: 'Privacy', valore: () => 'I dati restano su questo telefono', corpo: el => {
       // (5/12) Detto com'è davvero: le frasi di Parla e i preventivi passano dall'assistente per essere capiti
       el.innerHTML = `<p class="imp-testo">Clienti, lavori e soldi restano solo su questo telefono: niente account, niente pubblicità. Le frasi che dici a Parla e le richieste di preventivo passano dall'assistente (Claude) solo per essere capite.</p>
