@@ -9,6 +9,14 @@ function eliminaLavoroConAnnulla(l) {
   chiudiLavoro(); tutto();
   avvisa('Lavoro eliminato', { etichetta: 'Annulla', fai: () => { lavoroReinserisci(l, idx); tutto(); } });
 }
+// (7/12) Ore fatte: come la Durata (casella + "ore" + numeri rapidi su una riga). Vuota = come previsto (si vede in grigio).
+function htmlOreFatte(l) {
+  const v = l.oreVere != null ? l.oreVere : null;
+  return `<div class="durata-picker">
+    <div class="durata-riga-top"><input type="number" id="l-orevere-input" inputmode="decimal" min="0.25" step="0.25" placeholder="${virgola(l.durata || 2)}" value="${v != null ? v : ''}"><span class="durata-pill-unita fisso">ore</span></div>
+    <div class="durata-suggeriti" id="l-orevere-suggeriti">${DURATA_OPZ_SUGGERITI.map(n => `<button type="button" class="chip${v === n ? ' attivo' : ''}" data-v="${n}">${n}</button>`).join('')}</div>
+  </div>${l.cronoOre ? `<div class="chips piccoli" style="margin-top:8px"><button type="button" class="chip" id="l-orevere-crono">Dal cronometro: ${virgola(l.cronoOre)} ore</button></div>` : ''}`;
+}
 function apriLavoro(id, vai) {
   lavoroAperto = lavoroDaId(id);
   if (!lavoroAperto) return;
@@ -110,7 +118,7 @@ function disegnaLavoro() {
         <label class="campo"><span>Giorno</span><input id="l-data" type="date" value="${l.data}"></label>
         ${!l.fatto ? `<div class="sposta l-sposta"><small>Sposta a</small><button type="button" class="chip" data-a="${tra(0)}">Oggi</button><button type="button" class="chip" data-a="${tra(1)}">Domani</button><button type="button" class="chip" data-a="${prossimoLavorativo(l.data)}">Giorno di lavoro dopo</button></div>` : ''}
         <div class="campo"><span>Ora (se serve)</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}</div></div>
-        ${l.fatto ? `<div class="campo"><span>Ore fatte</span><div><div class="durata-casella-wrap"><input type="number" id="l-orevere-input" inputmode="decimal" min="0.25" step="0.25" placeholder="${virgola(l.durata || 2)}" value="${l.oreVere != null ? l.oreVere : ''}"><span class="chip" style="pointer-events:none">h</span></div><div class="chips piccoli" style="margin-top:4px"><button type="button" class="chip" id="l-orevere-prev">come previsto (${nomeDurata(l.durata || 2)})</button>${l.cronoOre ? `<button type="button" class="chip" id="l-orevere-crono">cronometro (${virgola(l.cronoOre)} h)</button>` : ''}</div></div></div>` : ''}
+        ${l.fatto ? `<div class="campo"><span>Ore fatte <small class="ore-previste">previste ${nomeDurata(l.durata || 2)}</small></span>${htmlOreFatte(l)}</div>` : ''}
         <div class="campo"><span>Durata prevista</span>${htmlDurataPicker('l-durata', l.durata || 2)}</div>
         <button type="button" class="secondario" id="l-stato">${l.fatto ? 'Rimetti da fare' : 'Segna come fatto'}</button>
       </div>
@@ -206,7 +214,7 @@ function disegnaLavoro() {
   montaDurataPicker('l-durata', (oreVal) => { lavoroAggiorna(l, { durata: oreVal }); lavoroTogliCampo(l, 'date'); dbSalva(); });
   if ($('l-orevere-input')) {
     $('l-orevere-input').onchange = e => { const v = parseFloat(e.target.value); if (v > 0) { lavoroAggiorna(l, { oreVere: v }); disegnaLavoro(); } else if (!e.target.value.trim()) { lavoroAggiorna(l, { oreVere: null }); disegnaLavoro(); } };
-    if ($('l-orevere-prev')) $('l-orevere-prev').onclick = () => { lavoroAggiorna(l, { oreVere: l.durata || 2 }); disegnaLavoro(); };
+    document.querySelectorAll('#l-orevere-suggeriti .chip').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { oreVere: +b.dataset.v }); disegnaLavoro(); }; });
     if ($('l-orevere-crono')) $('l-orevere-crono').onclick = () => { lavoroAggiorna(l, { oreVere: l.cronoOre }); disegnaLavoro(); };
   }
   $('l-corpo').querySelectorAll('.l-sposta [data-a]').forEach(b => { b.onclick = () => { spostaLavoro(l, b.dataset.a); disegnaLavoro(); }; });
