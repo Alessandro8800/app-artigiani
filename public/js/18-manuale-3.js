@@ -76,8 +76,9 @@ capitolo({ id: 'problemi', n: 18, gruppo: 'Aiuto', t: 'Problemi comuni', sotto: 
   { id: 'pb-notifiche', t: 'Le notifiche non arrivano', breve: ['Controlla lo stato in Impostazioni → Notifiche.', 'Prova "Mandami una prova".', 'Per ora arrivano con l\'app aperta o in sottofondo.'],
     c: mPassi('Apri Impostazioni → <b>Notifiche</b> e leggi lo stato in cima.', 'Tocca ' + mT('Mandami una prova') + ': se arriva, il telefono è a posto.', 'Se è bloccato, sbloccalo: ' + mL('not-permesso', 'Il permesso del telefono') + '.') + mP('Se la prova arriva ma le altre no, leggi ' + mL('not-limiti', 'Perché a volte non arrivano') + '.'),
     vedi: ['not-limiti'] },
-  { id: 'pb-aggiorna', t: 'Non vedo gli ultimi aggiornamenti', parole: 'aggiorna app versione', breve: ['C\'è la barra rossa "Aggiorna app" in alto.', 'Toccala: l\'app scarica la versione nuova e si riapre.', 'I tuoi dati restano.'],
-    c: mP('Mentre l\'app è in prova, in cima c\'è una barra rossa con la data della versione e il tasto ' + mT('Aggiorna app') + '. Toccalo quando ti diciamo che c\'è una novità: l\'app prende la versione nuova e si riapre.') + mOk('I tuoi dati non vengono toccati.'),
+  { id: 'pb-aggiorna', t: 'Non vedo gli ultimi aggiornamenti', parole: 'aggiorna app versione', breve: ['L’app si aggiorna da sola.', 'Se una novità non compare: Impostazioni → Versione dell’app → Aggiorna app.', 'I tuoi dati restano.'],
+    c: mP('Di solito non devi fare niente: la versione nuova arriva da sola la volta dopo che apri l’app.')
+      + mPassi('Se una novità non compare, apri ' + mT('Impostazioni') + ' → <b>Versione dell’app</b>.', 'Lì vedi la data della versione che hai. Tocca ' + mT('Aggiorna app') + ': l’app prende la versione nuova e si riapre.') + mOk('I tuoi dati non vengono toccati.'),
     vedi: [] },
   { id: 'pb-doppio', t: 'Un cliente compare due volte', breve: ['Di solito il nome è scritto in due modi diversi.', 'L\'app riconosce molti casi da sola.', 'Se no, cambia nome a uno dei due.'],
     c: mP('L\'app riconosce come la stessa persona "Rossi Mario" e "Mario Rossi", "la signora Pinzan" e "sig.ra Pinzan", "Condominio Aurora" e "Condominio Aurora (amm. Zanetti)". Ma se un nome è scritto davvero diverso, nascono due clienti.')

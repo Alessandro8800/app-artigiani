@@ -956,8 +956,18 @@ if (window.visualViewport) {
   visualViewport.addEventListener('scroll', adattaFoglioTastiera);
 }
 
+// (7/12) Versione e aggiornamento: stanno in Impostazioni › Versione dell'app
 // Data della versione in uso (quando è stata pubblicata): serve a capire se il telefono ha l'ultima
-try {
-  const v = new Date(document.lastModified);
-  if (!isNaN(v)) $('versione-app').textContent = 'Versione del ' + v.toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-} catch (e) {}
+function versioneApp() {
+  try { const v = new Date(document.lastModified); return isNaN(v) ? '' : 'del ' + v.toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+}
+// Scarica di nuovo l'app (toglie la copia vecchia salvata dal telefono). I dati dell'utente non si toccano.
+async function aggiornaApp() {
+  try {
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    for (const k of await caches.keys()) await caches.delete(k);
+  } catch (e) { /* niente da togliere */ }
+  location.replace(location.pathname + '?v=' + Date.now());
+}
+// Sul computer (indirizzi di prova) restano gli strumenti per le prove, come i dati di prova
+const SUL_COMPUTER = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);

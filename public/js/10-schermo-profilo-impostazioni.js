@@ -530,10 +530,10 @@ const GRUPPI_IMP = [
       el.innerHTML = `<p class="imp-testo">Clienti, lavori e pagamenti restano solo su questo telefono. Ogni tanto salva una copia e mandala a te stesso (WhatsApp o email): se cambi o perdi il telefono, la ripristini.</p>
         <button class="salva" id="i-esporta">Salva una copia</button>
         <button class="secondario" id="i-carica">Ripristina da una copia</button>
-        <button class="secondario" id="i-demo">Carica dati di prova</button>`;
+        ${SUL_COMPUTER ? '<button class="secondario" id="i-demo">Carica dati di prova</button>' : ''}`;
       $('i-esporta').onclick = esportaCopia;
       $('i-carica').onclick = () => $('i-ripristina').click();
-      $('i-demo').onclick = caricaDatiDemo;
+      if ($('i-demo')) $('i-demo').onclick = caricaDatiDemo;   // (7/12) solo sul computer: cancella i dati veri
     } },
     { id: 'cancella', nome: 'Ricomincia da zero', valore: () => 'Cancella tutto quello che hai inserito', corpo: el => {
       el.innerHTML = `<p class="imp-testo">Toglie da questo telefono <b>tutto</b>: clienti (anche quelli presi dalla rubrica), lavori, pagamenti, spese, note, promemoria, notifiche da confermare e preventivi. Poi l'app si riapre vuota, come la prima volta. Non si può annullare: se vuoi tenere qualcosa, prima salva una copia.</p>
@@ -568,8 +568,12 @@ const GRUPPI_IMP = [
         <span class="imp-in-arrivo">Informativa completa e termini: presto disponibili</span>`;
       $('i-privacy-guida').onclick = () => apriManuale('inizio-dati');
     } },
-    { id: 'info', nome: 'Informazioni', valore: () => 'Versione 0.4 (prova)', corpo: el => {
-      el.innerHTML = `<div class="imp-riga"><span>Versione</span><span>0.4 (prova)</span></div><div class="imp-riga"><span>Dati di prova</span><span>Inventati</span></div><div class="imp-riga"><span>Meteo</span><span>MET Norway, CC BY 4.0</span></div>`;
+    // (7/12) La versione e il tasto "Aggiorna app" (prima erano in una striscia rossa sopra il calendario)
+    { id: 'info', nome: 'Versione dell\'app', valore: () => versioneApp() || 'Informazioni', corpo: el => {
+      el.innerHTML = `<div class="imp-riga"><span>Versione</span><span>${versioneApp() || '—'}</span></div><div class="imp-riga"><span>Meteo</span><span>MET Norway, CC BY 4.0</span></div>
+        <p class="imp-testo">L'app si aggiorna da sola. Se una novità non compare, tocca qui: scarica l'ultima versione e si riapre. I tuoi dati restano.</p>
+        <button type="button" class="secondario" id="i-aggiorna">Aggiorna app</button>`;
+      $('i-aggiorna').onclick = aggiornaApp;
     } },
   ]],
 ];
