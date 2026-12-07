@@ -17,6 +17,8 @@ function apriLavoro(id, vai) {
   $('lavoro').hidden = false; document.body.classList.add('bloccato');
   $('l-corpo').scrollTop = 0;
   if (vai === 'costi') { const d = $('l-costi'); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 80); } }
+  // (7/12) "Metti prezzo" dagli avvisi: la tendina del prezzo è già aperta (prima servivano altri 2 tocchi)
+  if (vai === 'prezzo') { const d = $('l-tendina-prezzo'); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 80); } }
 }
 function chiudiLavoro() {
   lavoroModo = 'modifica';
@@ -101,7 +103,7 @@ function disegnaLavoro() {
       </div>
     </details>
 
-    <details class="l-tendina">
+    <details class="l-tendina" id="l-tendina-prezzo">
       <summary>Prezzo e orario</summary>
       <div class="tendina-corpo">
         <div class="campo">${htmlRotella({ idValore: 'l-prezzo', etichetta: 'Prezzo', valore: l.prezzo, senza: true, grande: true, sugg: 'lavoro-aperto' })}</div>

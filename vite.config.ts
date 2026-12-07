@@ -29,8 +29,8 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#ffffff',
-        theme_color: '#1f6f43',
+        background_color: '#0b0b0b',
+        theme_color: '#0b0b0b',   // (7/12) lo sfondo scuro dell'app (prima il verde della prima versione)
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

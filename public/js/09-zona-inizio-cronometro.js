@@ -309,6 +309,29 @@ function lavoroPerCronometro(nomeDetto, cosaDetta, scelto) {
   return { lavoro: l, nota };
 }
 
+// (7/12) Il lavoro per le ore dette di un giorno passato ("ieri ho fatto 8 ore da Rossi"):
+// 1. quello del cliente in quel giorno (anche se già segnato Fatto);
+// 2. se non c'è, il suo lavoro da fare più vicino a quel giorno, che va spostato lì (sposta: true);
+// 3. se non ha lavori da fare, uno nuovo in quel giorno.
+function lavoroDelGiornoPassato(nomeDetto, cosaDetta, giorno) {
+  const cli = nomeDetto ? trovaCliente(nomeDetto) : null;
+  const nome = cli ? cli.nome : nomeDetto;
+  const quelGiorno = lavori.filter(l => !l.memo && giorniDel(l).some(x => x[0] === giorno) && (!nome || normalizza(l.nome) === normalizza(nome)));
+  const quando = nomeGiorno(giorno).toLowerCase();
+  if (!nome) {
+    if (quelGiorno.length === 1) return { lavoro: quelGiorno[0], nota: '' };
+    return { errore: quelGiorno.length ? `${maiuscola(quando)} avevi più lavori: di' anche il nome del cliente` : `Di chi? Di' le ore e il nome del cliente` };
+  }
+  if (quelGiorno.length) return { lavoro: quelGiorno[0], nota: '' };
+  const giornoMs = daIso(giorno).getTime();
+  const aperto = lavori.filter(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(nome) && giorniDel(l).length <= 1)
+    .sort((a, b) => Math.abs(daIso(a.data) - giornoMs) - Math.abs(daIso(b.data) - giornoMs))[0];
+  if (aperto) return { lavoro: aperto, nota: `spostato a ${quando} (era ${nomeGiorno(aperto.data).toLowerCase()})`, sposta: true };
+  const l = { id: nuovoIdLavoro(), nome, data: giorno, fatto: false, prezzo: null, dove: (cli && cli.dove) || '', tipo: tipoDaNome(nome) || TIPI[0], durata: durataSolita, cosa: cosaComeLavoriComuni(cosaDetta || '') };
+  lavoroAggiungi(l);
+  return { lavoro: l, nota: `nuovo lavoro di ${quando}`, creato: true };
+}
+
 function avviaCronometro(nome, cosa, silenzioso, scelto) {
   if (cronometro) {
     const stesso = scelto ? cronometro.lavoroId === scelto.id && cronometro.nome === scelto.nome
@@ -373,24 +396,33 @@ function registraOre(l, giorno, ore, modo) {
 // Ore dette a voce ("ho lavorato 8 ore da Rossi"): per chi si è dimenticato il cronometro.
 // Si segnano sulla giornata di oggi. Se il cronometro era acceso su quel lavoro vince il numero detto
 // (il cronometro viene spento senza contare il suo tempo). Dopo c'è sempre "Annulla".
-function segnaOreDette(nome, cosa, ore, modo, silenzioso) {
+function segnaOreDette(nome, cosa, ore, modo, silenzioso, giorno) {
   ore = alMinuto(ore);
+  const passato = giorno && giorno < tra(0) ? giorno : null;   // (7/12) "ieri ho fatto 8 ore": quel giorno, non oggi
   const nomeVero = nome ? (trovaCliente(nome)?.nome || nome) : null;
   const delCrono = lavoroDelCronometro();
-  const sulCrono = delCrono && (!nomeVero || normalizza(nomeVero) === normalizza(delCrono.nome));
-  let l, nota = '', creato = false;
+  const sulCrono = !passato && delCrono && (!nomeVero || normalizza(nomeVero) === normalizza(delCrono.nome));
+  let l, nota = '', creato = false, spostaA = null;
   if (sulCrono) l = delCrono;
-  else {
+  else if (passato) {
+    const r = lavoroDelGiornoPassato(nome, cosa, passato);
+    if (r.errore) { if (!silenzioso) avvisa(r.errore); return r.errore; }
+    l = r.lavoro; nota = r.nota; creato = !!r.creato; spostaA = r.sposta ? passato : null;
+  } else {
     const r = lavoroPerCronometro(nome, cosa);
     if (r.errore) { const t = r.errore.replace('"inizio da" e ', ''); if (!silenzioso) avvisa(t); return t; }
     l = r.lavoro; nota = r.nota; creato = nota === 'nuovo lavoro di oggi';
   }
   const crono = sulCrono ? JSON.parse(JSON.stringify(cronometro)) : null;
   if (sulCrono) cronometro = null;
-  const { prima, dopo } = registraOre(l, tra(0), ore, modo);
+  // Un lavoro da fare messo in un altro giorno, ma fatto "ieri": va su quel giorno (Annulla lo rimette dov'era)
+  const daRimettere = spostaA ? { data: l.data, date: l.date } : null;
+  if (spostaA) { lavoroAggiorna(l, { data: spostaA }); if (l.date) lavoroAggiorna(l, { date: [spostaA] }); }
+  const { prima, dopo } = registraOre(l, passato || tra(0), ore, modo);
+  if (daRimettere) Object.assign(prima, daRimettere);
   dbSalva(); tutto();
-  const cosaFatta = modo === 'fine' ? 'fatto' : modo === 'stacco' ? 'stacco per oggi' : 'ore segnate';
-  const t = `${l.nome}: ${cosaFatta} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}${dopo ? ` · continua ${nomeGiorno(dopo).toLowerCase()}` : ''}${nota ? ' · ' + nota : ''}`;
+  const cosaFatta = modo === 'fine' ? 'fatto' : modo === 'stacco' ? (passato ? 'stacco' : 'stacco per oggi') : 'ore segnate';
+  const t = `${l.nome}: ${cosaFatta}${passato ? ' ' + nomeGiorno(passato).toLowerCase() : ''} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}${dopo ? ` · continua ${nomeGiorno(dopo).toLowerCase()}` : ''}${nota ? ' · ' + nota : ''}`;
   if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => {
     if (creato) lavoroRimuovi(l); else Object.assign(l, prima);
     if (crono) cronometro = crono;

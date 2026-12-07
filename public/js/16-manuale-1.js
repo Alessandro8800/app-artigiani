@@ -217,7 +217,7 @@ capitolo({ id: 'tempo', n: 6, gruppo: 'Tutti i giorni', t: 'Tempo e ore', sotto:
     vedi: ['lav-giorni'] },
   { id: 'tempo-voce', t: 'Ore dette a voce', breve: ['Se non hai usato il cronometro, dillo a fine giornata.', '"ho lavorato 8 ore da Rossi".', 'Le ore vanno sul lavoro di quel cliente.'],
     c: mVoce('oggi dalla Bianchi 6 ore, domani continuo', '6 ore segnate oggi; il lavoro resta da finire') + mVoce('ho lavorato 8 ore da Rossi', '8 ore sul lavoro di Rossi')
-      + mAtt('Le ore dette per un giorno passato ("ieri ho fatto 8 ore") per ora non vengono gestite: dille il giorno stesso.'),
+      + mInfo('Vale anche per i giorni prima: "ieri ho fatto 8 ore da Rossi" o "l\'altro ieri…" segna le ore su quel giorno. Se Rossi quel giorno non aveva lavori, ci sposta il suo prossimo lavoro (con Annulla per rimetterlo).'),
     vedi: ['tempo-crono'] },
   { id: 'tempo-dimenticato', t: 'Il cronometro dimenticato acceso', breve: ['Se il tempo resta acceso troppo, l\'app te lo chiede.', 'Scegli a che ora avevi finito.', 'Dopo 9 ore arriva anche una notifica.'],
     c: mP('Capita di dimenticare il cronometro acceso e accorgersene la sera. Quando riapri l\'app, se il tempo è acceso da troppo, in cima compare l\'avviso <b>cronometro ancora acceso</b> con ' + mT('Sistema') + ': scegli a che ora avevi finito davvero, e le ore vengono segnate giuste.')

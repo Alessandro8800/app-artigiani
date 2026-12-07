@@ -63,6 +63,7 @@ TIPI
   Se invece racconta che un cliente VUOLE o CHIEDE un preventivo, o chiede di ricordarglielo ("la Pinzan vuole un preventivo per piantare 10 lavande", "ricordami di fare il preventivo a Rossi", "devo passare da Bianchi per un preventivo"), è una "nota" (promemoria), anche se dice di che lavoro si tratta: testo "Fare il preventivo a <nome>: <quel che dice del lavoro>", data quella detta oppure "oggi". Una richiesta di preventivo non è MAI "cliente".
 - "tempo": sta iniziando, mettendo in pausa, riprendendo, staccando o finendo un lavoro ADESSO ("inizio da Rossi", "comincio la siepe dai Verdi", "pausa pranzo", "riprendo", "ricomincio", "si riparte", "si ricomincia, forza al lavoro", "torno al lavoro", "stacco per oggi", "ho finito da Rossi"). Campo in più "azione": "inizio" | "pausa" | "riprendo" | "stacco" (smette per oggi ma il lavoro continua un altro giorno) | "fine" (lavoro finito). "nome" se detto, "lavoro" se detto. Se parla di un giorno futuro ("domani inizio da Rossi") NON è tempo: è "cliente".
   È "tempo" anche quando dice QUANTE ORE ha lavorato oggi ("ho lavorato 8 ore da Rossi", "da Rossi 6 ore e mezza, domani continuo"): metti il campo "ore" (numero) e come azione "fine" se dice che ha finito, "stacco" se dice che continua un altro giorno, "ore" se non lo dice.
+  Vale anche per un giorno PASSATO ("ieri ho fatto 8 ore da Rossi", "l'altro ieri dai Verdi 5 ore"): è "tempo" con le ore, e in "data" metti "ieri" o "l'altro ieri".
 
 CAMPI
 - nome: nome del cliente come detto ("Villa Verdi", "Rossi"), o null.
@@ -337,6 +338,8 @@ function validaOperazione(op, testo) {
     }
     if (a === 'ore' && !o.ore) a = /finit|termin/.test(normalizza(testo)) ? 'fine' : 'inizio';   // "ore" senza numero: non c'è niente da segnare
     o.azione = a;
+    // (7/12) "ieri ho fatto 8 ore da Rossi": le ore vanno su quel giorno, non su oggi
+    o.giorno = o.ore ? giornoPassatoDetto(o.data, testo) : null;
     o.missing_fields = [];
   }
   if (tipo === 'pagamento') {
@@ -484,11 +487,21 @@ function _operazioneInItem(o, giorno) {
   return { cat: 'nota', item: { testa: promemoria || !o.nome ? maiuscola(titolo) : `Nota ${o.nome}`, dati: promemoria ? [o.data, o.nome].filter(Boolean).join(' · ') : (o.data || giorno), campi } };
 }
 
+// (7/12) Il giorno passato detto insieme alle ore: "ieri", "l'altro ieri" (nella data dell'assistente o nella frase),
+// oppure una data AAAA-MM-GG prima di oggi. Altrimenti null (= oggi).
+function giornoPassatoDetto(data, testo) {
+  const s = normalizza(`${data || ''} ${testo || ''}`);
+  if (/\bl['’ ]?altro ?ieri\b|\baltroieri\b/.test(s)) return tra(-2);
+  if (/\bieri\b/.test(s)) return tra(-1);
+  const d = String(data || '').trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < tra(0) ? d : null;
+}
+
 // Cronometro a voce: "inizio da…", "pausa", "riprendo", "stacco", "ho finito"
 function eseguiTempo(o, silenzioso) {
   const nomeVero = o.nome ? (trovaCliente(o.nome)?.nome || o.nome) : null;
   const altroNome = cronometro && nomeVero && normalizza(nomeVero) !== normalizza(cronometro.nome);
-  if (o.ore && ['fine', 'stacco', 'ore'].includes(o.azione)) return segnaOreDette(o.nome, o.lavoro, o.ore, o.azione, silenzioso);
+  if (o.ore && ['fine', 'stacco', 'ore'].includes(o.azione)) return segnaOreDette(o.nome, o.lavoro, o.ore, o.azione, silenzioso, o.giorno);
   switch (o.azione) {
     case 'inizio': return avviaCronometro(o.nome, o.lavoro, silenzioso);
     case 'pausa': return pausaCronometro(silenzioso);

@@ -186,6 +186,62 @@ describe('ore dette a voce (cronometro dimenticato)', () => {
     expect(l.cronoOre).toBe(3);
   });
 
+  // (7/12) Ore dette per un giorno passato
+  const ieri = () => run(`tra(-1)`);
+  it('"ieri ho fatto 8 ore da Rossi, ho finito": va sul lavoro di ieri, non su oggi', () => {
+    imposta([lav({ data: ieri() }), lav({ id: 2, data: oggi(), cosa: 'Prato' })]);
+    voce({ azione: 'fine', ore: 8, nome: 'Rossi', data: 'ieri' }, 'ieri ho fatto 8 ore da Rossi, ho finito');
+    expect(lavoro(1).fatto).toBe(true);
+    expect(lavoro(1).sessioni).toEqual([{ data: ieri(), ore: 8 }]);
+    expect(lavoro(2).cronoOre).toBeUndefined();   // il lavoro di oggi non si tocca
+  });
+
+  it('"ieri" capito anche solo dalla frase, e funziona su un lavoro già segnato Fatto', () => {
+    imposta([lav({ data: ieri(), fatto: true })]);
+    voce({ ore: 5, nome: 'Rossi' }, 'ieri da Rossi 5 ore');
+    expect(lavoro().sessioni).toEqual([{ data: ieri(), ore: 5 }]);
+    expect(lavoro().oreVere).toBe(5);
+  });
+
+  it('"l\'altro ieri": due giorni fa', () => {
+    imposta([lav({ data: run(`tra(-2)`) })]);
+    voce({ azione: 'fine', ore: 4, nome: 'Rossi' }, "l'altro ieri dai Rossi 4 ore, finito");
+    expect(lavoro().sessioni).toEqual([{ data: run(`tra(-2)`), ore: 4 }]);
+  });
+
+  it('lavoro da fare messo un altro giorno: va su ieri; Annulla lo rimette dov\'era', () => {
+    const domani = run(`tra(1)`);
+    imposta([lav({ data: domani })]);
+    // non silenzioso, così compare l'avviso con "Annulla": si tiene da parte l'azione del tasto
+    run(`var _vecchioAvvisa = avvisa, _annulla = null; avvisa = (t, a) => { _annulla = a; }`);
+    const t = run(`segnaOreDette('Rossi', null, 3, 'fine', false, tra(-1))`);
+    run(`avvisa = _vecchioAvvisa`);
+    expect(t).toContain('spostato a ieri');
+    expect(lavoro().data).toBe(ieri());
+    expect(lavoro().fatto).toBe(true);
+    run(`_annulla.fai()`);   // tocca Annulla
+    expect(lavoro().data).toBe(domani);
+    expect(lavoro().fatto).toBe(false);
+    expect(lavoro().cronoOre).toBeUndefined();
+  });
+
+  it('nessun lavoro del cliente: ne crea uno nel giorno detto', () => {
+    imposta([]);
+    voce({ azione: 'fine', ore: 2, nome: 'Bianchi', data: 'ieri' }, 'ieri dalla Bianchi 2 ore, finito');
+    const l = JSON.parse(run(`JSON.stringify(lavori.find(l => l.nome === 'Bianchi'))`));
+    expect(l.data).toBe(ieri());
+    expect(l.fatto).toBe(true);
+    expect(l.oreVere).toBe(2);
+  });
+
+  it('"ieri … domani continuo": ore su ieri e il lavoro continua dal prossimo giorno di lavoro', () => {
+    imposta([lav({ data: ieri() })]);
+    voce({ azione: 'stacco', ore: 6, nome: 'Rossi', data: 'ieri' }, 'ieri da Rossi 6 ore, domani continuo');
+    expect(lavoro().sessioni).toEqual([{ data: ieri(), ore: 6 }]);
+    expect(lavoro().fatto).toBe(false);
+    expect(lavoro().data >= oggi()).toBe(true);
+  });
+
   it('se il cronometro era acceso su quel lavoro, vince il numero detto e il cronometro si spegne', () => {
     imposta([lav({})]);
     acceso(1, 2);

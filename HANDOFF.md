@@ -28,15 +28,15 @@ Il piano di consegna del 7/12, tutto fatto:
 ## Cose da fare
 
 ### Dopo le prime impressioni del fratello (l'ordine si decide con lui)
-- **Ore dette a voce per un giorno passato.** "Ieri ho fatto 8 ore da Rossi" finisce su oggi. Serve: l'assistente riporta
-  il giorno (`data`), `segnaOreDette` (`09`) lo usa al posto di `tra(0)` e trova il lavoro di quel giorno (anche se già
-  Fatto); lo stacco continua dal giorno dopo quello detto. Test in `tests/cronometro.test.js`.
-- **"Ogni 2 settimane" messo a dicembre si ripete per 12 mesi**, anche d'inverno.
-- **"Metti prezzo" negli avvisi** apre il lavoro, poi servono 2 tocchi per arrivare al prezzo: aprire subito il prezzo.
-- **Avviso "Lavori in sospeso" dei promemoria**: titolo tagliato e sotto la stessa frase (la carta è già corretta in `cartaMemo`).
+- **"Ogni 2 settimane" messo a dicembre si ripete per 12 mesi**, anche d'inverno. Da decidere col titolare: fermarsi d'inverno? chiedere fino a quando?
 - **Preventivi mai provati con l'assistente vero**: controllare che i prezzi tornino con quelli del questionario.
 - **Ripristino diretto da WhatsApp**: l'app tra le scelte di Condividi ("Condividi → Lavori → Ripristinare?"). Solo con l'app installata.
-- **Colore della barra del telefono**: nel manifest (`vite.config.ts`) `theme_color` è ancora il verde vecchio `#1f6f43`.
+- **Ore dette per "lunedì" passato** ("lunedì ho fatto 8 ore"): oggi si capiscono solo "ieri", "l'altro ieri" e le date
+  AAAA-MM-GG (`giornoPassatoDetto` in `06`); i giorni della settimana vanno sempre in avanti (`parseDataRelativa`).
+
+Fatto il 7/12 sera: ore dette per ieri / l'altro ieri (`lavoroDelGiornoPassato` in `09`, test in `cronometro.test.js`);
+"Metti prezzo" apre già la tendina del prezzo (`apriLavoro(id, 'prezzo')`); avviso dei promemoria senza frase ripetuta
+(`testoMemo` in `02`); barra del telefono del colore dello sfondo (`coloreBarraTelefono` in `10`, manifest `#0b0b0b`).
 
 ### Più avanti (da decidere dopo la prova)
 - **Server** (Cloudflare Workers, gratis): chiave dell'assistente fuori dal telefono con limite al giorno, e notifiche
@@ -87,5 +87,5 @@ Il piano di consegna del 7/12, tutto fatto:
 - **Copione di due mesi** (127.0.0.1 con la demo, `?oggi=2026-12-04`): `await import('/prove/copione.js')`, `await eseguiCopione()`.
   Dopo aver cambiato le istruzioni dell'assistente: `await registraVoci()` e salvare il risultato in `tests/voci-registrate.json`.
 - Telefono simulato: preset `mobile` del browser, poi `desktop`. Sul telefono vero (stesso Wi-Fi): `http://192.168.1.51:5173`.
-- Test: `npm test` (294 al 7/12). Costruzione: `npm run build`.
+- Test: `npm test` (293 al 7/12). Costruzione: `npm run build`.
 - Pubblicazione: `git push` su `main` → GitHub Pages; sul telefono Impostazioni › Versione dell'app › Aggiorna app.

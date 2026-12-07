@@ -10,11 +10,14 @@ function calcolaAvvisi() {
   if (cronometro && cronometro.chiedi)
     avvisi.push({ gruppo: 'Cronometro', chiave: `crono:${cronometro.inizio}`, alto: true, titolo: `${cronometro.nome}: cronometro ancora acceso`, sotto: 'Scegli a che ora hai finito', azione: 'Sistema', fai: () => { chiudiAvvisi(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
   // 2. Lavori rimasti in sospeso (giorni passati, non segnati Fatto)
-  for (const l of rimastiIndietro())
-    avvisi.push({ gruppo: 'Lavori in sospeso', chiave: `sosp:${l.id}`, titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · non segnato come fatto`, azione: 'Sistema', fai: () => { chiudiAvvisi(); apriIndietro(); } });
+  for (const l of rimastiIndietro()) {
+    // (7/12) un promemoria non ripete la sua frase due volte (vedi testoMemo)
+    const m = l.memo ? testoMemo(l) : null;
+    avvisi.push({ gruppo: 'Lavori in sospeso', chiave: `sosp:${l.id}`, titolo: m ? m.titolo : l.nome, sotto: m ? `${nomeGiorno(l.data)}${m.sotto ? ' · ' + m.sotto : ''} · non segnato come fatto` : `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · non segnato come fatto`, azione: 'Sistema', fai: () => { chiudiAvvisi(); apriIndietro(); } });
+  }
   // 3. Lavori fatti senza prezzo (non risulterebbero mai da pagare)
   for (const l of lavori.filter(x => x.fatto && !x.memo && !(x.prezzo > 0)))
-    avvisi.push({ gruppo: 'Senza prezzo', chiave: `prezzo:${l.id}`, titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · fatto ma senza prezzo`, azione: 'Metti prezzo', fai: () => { chiudiAvvisi(); apriLavoro(l.id); } });
+    avvisi.push({ gruppo: 'Senza prezzo', chiave: `prezzo:${l.id}`, titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · fatto ma senza prezzo`, azione: 'Metti prezzo', fai: () => { chiudiAvvisi(); apriLavoro(l.id, 'prezzo'); } });
   // 4. Chi non ti paga: soglie arancione (messaggio) e rosso (telefonata) delle Impostazioni
   const ritardiAttivi = true;   // (4/12) l'interruttore "Pagamenti in ritardo" non c'è più: i ritardi si vedono sempre nell'app
   if (ritardiAttivi) {
@@ -569,13 +572,15 @@ function disegnaAgenda() {
 // ======== PROMEMORIA (4/12, versione A di prove/promemoria.html, senza sfondo giallo) ========
 // Carta come quella dei lavori ma con la cornice gialla: icona della nota, la cosa da ricordare, sotto il testo in più,
 // a destra il cerchio "fatto". Niente prezzo, Vai o cronometro. Toccandola si apre il foglio piccolo del promemoria.
-function cartaMemo(l) {
-  // (7/12) Titolo tagliato ("Fare il preventivo a Mancini Famiglia:…") e sotto la stessa frase intera: si vedeva due volte.
-  // Se il testo comincia come il titolo e non è lungo, si mostra una volta sola, intero.
+// (7/12) Titolo tagliato ("Fare il preventivo a Mancini Famiglia:…") e sotto la stessa frase intera: si vedeva due volte.
+// Se il testo comincia come il titolo e non è lungo, si mostra una volta sola, intero. Usato dalla carta e dagli avvisi.
+function testoMemo(l) {
   const inizio = (l.nome || '').replace(/[:,;.\s]*…$/, '');
-  const ripete = l.cosa && /…$/.test(l.nome || '') && normalizza(l.cosa).startsWith(normalizza(inizio)) && l.cosa.length <= 90;
-  const titolo = ripete ? l.cosa : l.nome;
-  const sotto = !ripete && l.cosa && normalizza(l.cosa) !== normalizza(l.nome) ? l.cosa : '';
+  const ripete = !!l.cosa && /…$/.test(l.nome || '') && normalizza(l.cosa).startsWith(normalizza(inizio)) && l.cosa.length <= 90;
+  return { titolo: ripete ? l.cosa : l.nome, sotto: !ripete && l.cosa && normalizza(l.cosa) !== normalizza(l.nome) ? l.cosa : '' };
+}
+function cartaMemo(l) {
+  const { titolo, sotto } = testoMemo(l);
   return `<article class="memo-carta" data-memo="${l.id}">
     <button type="button" class="memo-apri" aria-label="Apri il promemoria"><span class="memo-ic" aria-hidden="true">${iconaLinea('nota')}</span>
       <span class="memo-tx"><b>${sicuro(titolo || 'Promemoria')}</b>${sotto ? `<small>${sicuro(sotto)}</small>` : ''}</span></button>

@@ -107,6 +107,7 @@ const GRUPPI_IMP = [
       segmenti(el.firstChild, TEMI, tema, k => {
         tema = k;
         if (k === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = k;
+        coloreBarraTelefono();
         ricordaAspetto();
         disegnaImpostazioni();
       });
@@ -1043,6 +1044,14 @@ try {
   if (TESTI[a.testo]) { testo = a.testo; document.documentElement.style.fontSize = (TESTI[testo][1] * 100) + '%'; }
 } catch (e) {}
 applicaAccento();
+// (7/12) La barra in alto del telefono prende il colore dello sfondo dell'app (prima era il verde della prima versione)
+function coloreBarraTelefono() {
+  const m = document.querySelector('meta[name="theme-color"]'); if (!m) return;
+  const c = getComputedStyle(document.documentElement).getPropertyValue('--sfondo').trim();
+  if (c) m.setAttribute('content', c);
+}
+coloreBarraTelefono();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', coloreBarraTelefono);
 // Tasto Salva: al tocco manda un'onda di luce (solo un effetto, non cambia cosa fa il tasto)
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('.salva');
