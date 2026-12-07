@@ -9,7 +9,7 @@ beforeAll(avviaAmbiente);
 // Prepara i dati di un test: lavori e pagamenti puliti
 function imposta(lavori = [], pagamenti = []) {
   // lavori, pagamenti e spese sono costanti nell'app: si svuotano e si riempiono, non si riassegnano
-  run(`lavori.length = 0; lavori.push(...${JSON.stringify(lavori)}); pagamenti.length = 0; pagamenti.push(...${JSON.stringify(pagamenti)}); spese.length = 0;`);
+  run(`lavori.length = 0; lavori.push(...${JSON.stringify(lavori)}); pagamenti.length = 0; pagamenti.push(...${JSON.stringify(pagamenti)}); spese.length = 0; quotaCache = null;`);
 }
 beforeEach(() => {
   run(`for (const k of Object.keys(extra)) delete extra[k];`);
@@ -201,9 +201,22 @@ describe('costi e utile di un lavoro', () => {
     ]);
     const r = JSON.parse(run(`JSON.stringify(contiDi('2026-03-01', '2026-03-31'))`));
     expect(r.ricavi).toBe(300);
-    // Il lavoro 2 non ha i costi segnati: l'app stima i suoi costi con la proporzione degli altri (50 su 100 = metà).
-    // Quindi costi = 50 + 200 × 0,5 = 150.
-    expect(r.costi).toBe(150);
+    // (7/12) Un solo lavoro con i costi non basta per stimare gli altri: il lavoro 2 resta senza costi.
+    expect(r.costi).toBe(50);
+    expect(r.stima).toBe(0);
+  });
+
+  it('contiDi: con almeno 3 lavori con i costi, stima quelli senza con la stessa proporzione', () => {
+    imposta([
+      lav({ id: 1, prezzo: 100, data: '2026-03-10', costi: { generale: 50, voci: [] } }),
+      lav({ id: 2, prezzo: 100, data: '2026-03-11', costi: { generale: 50, voci: [] } }),
+      lav({ id: 3, prezzo: 100, data: '2026-03-12', costi: { generale: 50, voci: [] } }),
+      lav({ id: 4, prezzo: 200, data: '2026-03-15' }),
+    ]);
+    const r = JSON.parse(run(`JSON.stringify(contiDi('2026-03-01', '2026-03-31'))`));
+    // 150 su 300 = metà: il lavoro 4 (200 €) viene stimato 100 €. Costi = 150 + 100 = 250.
+    expect(r.stima).toBe(100);
+    expect(r.costi).toBe(250);
   });
 });
 

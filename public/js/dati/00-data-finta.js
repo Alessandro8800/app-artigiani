@@ -1,9 +1,9 @@
-// DATA FINTA, solo per le prove su 127.0.0.1 (4/12/2026).
+// DATA FINTA, solo per le prove su 127.0.0.x (4/12/2026).
 // http://127.0.0.1:5173/?oggi=2027-01-08  → l'app parte come se oggi fosse l'8 gennaio 2027 (alle 8:00, o &ora=14:30).
 // Durante una prova: dataFinta.vaiA('2027-01-09', '18:00') sposta l'orologio e aggiorna "oggi" senza ricaricare.
 // Su qualsiasi altro indirizzo (il telefono, localhost) questo file non fa niente.
 (() => {
-  if (location.hostname !== '127.0.0.1') return;
+  if (!/^127\.0\.0\.\d+$/.test(location.hostname)) return;   // 127.0.0.1, 127.0.0.2 ...: solo il computer
   const Vera = Date;
   let scarto = 0;
   class DataFinta extends Vera {

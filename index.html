@@ -11,7 +11,7 @@
 <title>Lavori e Pagamenti</title>
 <script>
   // Si può installare come app sul telefono (solo sul sito pubblicato, non in prova sul computer)
-  if ('serviceWorker' in navigator && !/^(localhost|127.0.0.1)$/.test(location.hostname)) navigator.serviceWorker.register('./sw.js');
+  if ('serviceWorker' in navigator && !/^(localhost|127.0.0.1)$/.test(location.hostname)) navigator.serviceWorker.register('./sw.js').catch(() => {});   // (7/12) se non riesce, l'app va lo stesso: niente avviso di errore
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

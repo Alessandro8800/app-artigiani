@@ -296,9 +296,13 @@ function periodo(tipo, spost) {
 }
 // Quanto costano in media i lavori, rispetto al prezzo (dai lavori con i costi segnati)
 let quotaCache = null;
+const MIN_LAVORI_PER_STIMA = 3;
 function quotaCosti() {
   if (quotaCache != null) return quotaCache;
   const con = lavori.filter(l => l.fatto && !l.iniziale && l.prezzo && costiDi(l) != null);
+  // (7/12) Con meno di 3 lavori con i costi la media non vuol dire niente: un concime da 40 € su un lavoro da 120 €
+  // faceva togliere un terzo a tutti gli altri lavori. Finché non ce ne sono 3, niente stima.
+  if (con.length < MIN_LAVORI_PER_STIMA) return (quotaCache = 0);
   const p = con.reduce((t, l) => t + l.prezzo, 0), c = con.reduce((t, l) => t + costiDi(l), 0);
   return (quotaCache = p ? Math.min(c / p, 0.95) : 0);
 }

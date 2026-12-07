@@ -570,10 +570,15 @@ function disegnaAgenda() {
 // Carta come quella dei lavori ma con la cornice gialla: icona della nota, la cosa da ricordare, sotto il testo in più,
 // a destra il cerchio "fatto". Niente prezzo, Vai o cronometro. Toccandola si apre il foglio piccolo del promemoria.
 function cartaMemo(l) {
-  const sotto = l.cosa && normalizza(l.cosa) !== normalizza(l.nome) ? l.cosa : '';
+  // (7/12) Titolo tagliato ("Fare il preventivo a Mancini Famiglia:…") e sotto la stessa frase intera: si vedeva due volte.
+  // Se il testo comincia come il titolo e non è lungo, si mostra una volta sola, intero.
+  const inizio = (l.nome || '').replace(/[:,;.\s]*…$/, '');
+  const ripete = l.cosa && /…$/.test(l.nome || '') && normalizza(l.cosa).startsWith(normalizza(inizio)) && l.cosa.length <= 90;
+  const titolo = ripete ? l.cosa : l.nome;
+  const sotto = !ripete && l.cosa && normalizza(l.cosa) !== normalizza(l.nome) ? l.cosa : '';
   return `<article class="memo-carta" data-memo="${l.id}">
     <button type="button" class="memo-apri" aria-label="Apri il promemoria"><span class="memo-ic" aria-hidden="true">${iconaLinea('nota')}</span>
-      <span class="memo-tx"><b>${sicuro(l.nome || 'Promemoria')}</b>${sotto ? `<small>${sicuro(sotto)}</small>` : ''}</span></button>
+      <span class="memo-tx"><b>${sicuro(titolo || 'Promemoria')}</b>${sotto ? `<small>${sicuro(sotto)}</small>` : ''}</span></button>
     <button type="button" class="memo-ok" aria-label="Fatto: ${sicuro(l.nome || 'promemoria')}"></button>
   </article>`;
 }
