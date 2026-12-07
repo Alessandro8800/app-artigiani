@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assistente: gli attrezzi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --verde: #4ade80; --giallo: #f5b83d; --rosso: #f08a7e;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.45; }
+.pagina { max-width: 560px; margin: 0 auto; padding: 20px 16px 80px; }
+h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+h2 { font-family: var(--font-titoli); font-size: 21px; margin: 34px 0 6px; }
+.intro { color: var(--testo-2); margin: 0 0 10px; font-size: 15px; } .intro b { color: var(--testo); }
+.box { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 18px; padding: 14px; margin-top: 12px; }
+.legenda { display: grid; gap: 8px; font-size: 14px; color: var(--testo-2); }
+.legenda b { color: var(--testo); }
+.gruppo { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 22px 2px 8px; }
+.att { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px 14px; }
+.att + .att { margin-top: 8px; }
+.att-testa { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.att-nome { font-weight: 800; flex: 1; min-width: 150px; }
+.frase { margin: 6px 0 0; color: var(--testo); font-style: italic; }
+.frase::before { content: "🎤 "; font-style: normal; }
+.esito { margin: 4px 0 0; font-size: 14px; color: var(--testo-2); }
+.tag { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.t-gia { background: rgba(74,222,128,.13); color: var(--verde); }
+.t-parte { background: rgba(245,184,61,.14); color: var(--giallo); }
+.t-nuovo { background: hsl(20 100% 62% / .16); color: var(--arancio); }
+.t-subito { background: var(--carta-2); color: var(--testo); border: 1px solid var(--linea); }
+.t-conferma { background: rgba(240,138,126,.13); color: var(--rosso); }
+.t-guarda { background: rgba(96,165,250,.14); color: #93c5fd; }
+.domanda { background: var(--carta-2); border: 1.5px solid var(--arancio); border-radius: 18px; padding: 14px; margin-top: 12px; }
+.domanda b { display: block; margin-bottom: 4px; }
+.domanda ul { margin: 6px 0 0; padding-left: 20px; color: var(--testo-2); font-size: 14.5px; } .domanda li { margin: 3px 0; }
+.domanda li b { display: inline; color: var(--testo); }
+.ritorno { display: flex; gap: 8px; margin-top: 8px; }
+.ritorno span { flex: 1; text-align: center; background: var(--carta); border: 1px solid var(--linea); border-radius: 12px; padding: 10px; font-weight: 800; }
+ol.passi { padding-left: 20px; color: var(--testo-2); } ol.passi li { margin: 6px 0; } ol.passi b { color: var(--testo); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>L'assistente con gli attrezzi</h1>
+  <p class="intro">Oggi l'assistente <b>smista</b> la frase in 7 caselle fisse. L'idea nuova: gli diamo <b>gli stessi attrezzi dei tasti</b>,
+    e lui sceglie quali usare. Qui sotto c'è l'elenco: per ognuno una frase d'esempio e cosa succede.</p>
+  <p class="intro">Ogni volta che aggiungiamo una cosa a mano, diventa un attrezzo in più: <b>la voce la sa fare subito</b>.</p>
+
+  <div class="box legenda">
+    <div><span class="tag t-gia">c'è già</span> a voce funziona già oggi · <span class="tag t-parte">in parte</span> funziona solo in certi casi · <span class="tag t-nuovo">nuovo</span> oggi solo a mano</div>
+    <div><span class="tag t-subito">subito</span> lo fa e compare <b>Annulla</b> &nbsp;·&nbsp; <span class="tag t-conferma">chiede prima</span> per le cose pesanti &nbsp;·&nbsp; <span class="tag t-guarda">risponde</span> guarda e basta, non cambia niente</div>
+  </div>
+
+  <h2>Attrezzi per fare</h2>
+
+  <div class="gruppo">Lavori</div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Nuovo lavoro</span><span class="tag t-gia">c'è già</span><span class="tag t-subito">subito</span></div>
+    <p class="frase">domani alle 9 taglio prato da Rossi, 100 euro</p><p class="esito">Va nel calendario. Cliente nuovo: chiede telefono e indirizzo solo se li vuoi.</p></div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Sposta</span><span class="tag t-gia">c'è già</span><span class="tag t-subito">subito</span></div>
+    <p class="frase">il lavoro di Rossi spostalo a venerdì</p><p class="esito">Prima guarda quali lavori ha Rossi, poi sposta quello giusto.</p></div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Fatto / rimetti da fare</span><span class="tag t-nuovo">nuovo</span><span class="tag t-subito">subito</span></div>
+    <p class="frase">ho finito dai Verdi</p><p class="esito">Il lavoro di oggi dei Verdi diventa fatto.</p></div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Cambia prezzo, durata, ora</span><span class="tag t-nuovo">nuovo</span><span class="tag t-subito">subito</span></div>
+    <p class="frase">il lavoro di Rossi di domani mettilo a 120 e alle 8</p><p class="esito">Cambia solo quello che hai detto.</p></div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Si ripete</span><span class="tag t-gia">c'è già</span><span class="tag t-subito">subito</span></div>
+    <p class="frase">da Rossi ogni 2 settimane fino a fine ottobre</p></div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Cancella un lavoro</span><span class="tag t-parte">in parte</span><span class="tag t-conferma">chiede prima</span></div>
+    <p class="frase">togli il lavoro di Bianchi di giovedì</p><p class="esito">"Cancello Bianchi, giovedì, siepe?" → Sì / No.</p></div>
+
+  <div class="gruppo">Tempo</div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Inizio, pausa, fine, ore fatte</span><span class="tag t-gia">c'è già</span><span class="tag t-subito">subito</span></div>
+    <p class="frase">lunedì ho fatto 8 ore</p><p class="esito">Come adesso: un solo lavoro quel giorno → quello; più lavori → chiede quale.</p></div>
+
+  <div class="gruppo">Soldi</div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Pagamento ricevuto</span><span class="tag t-gia">c'è già</span><span class="tag t-subito">subito</span></div>
+    <p class="frase">Rossi mi ha dato 200 euro</p></div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Costo di un lavoro, spesa generale</span><span class="tag t-gia">c'è già</span><span class="tag t-subito">subito</span></div>
+    <p class="frase">30 euro di concime per i Verdi · 60 di gasolio</p></div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Costo fisso (ogni mese)</span><span class="tag t-nuovo">nuovo</span><span class="tag t-conferma">chiede prima</span></div>
+    <p class="frase">l'assicurazione del furgone è 45 euro al mese</p></div>
+
+  <div class="gruppo">Clienti</div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Colore dell'etichetta</span><span class="tag t-nuovo">nuovo</span><span class="tag t-subito">subito</span></div>
+    <p class="frase">metti Rossi blu</p></div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Telefono, indirizzo, tipo</span><span class="tag t-parte">in parte</span><span class="tag t-subito">subito</span></div>
+    <p class="frase">il numero di Rossi è 333 1234567 · i Verdi sono un condominio</p></div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Nota e promemoria</span><span class="tag t-gia">c'è già</span><span class="tag t-subito">subito</span></div>
+    <p class="frase">ricordami venerdì di comprare il decespugliatore</p></div>
+
+  <div class="gruppo">Preventivi (qui il cervello più bravo, Sonnet)</div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Fai il preventivo</span><span class="tag t-gia">c'è già</span><span class="tag t-subito">subito</span></div>
+    <p class="frase">fammi il preventivo per Rossi: potatura di 3 ulivi grandi</p><p class="esito">Prepara la bozza con i tuoi prezzi del questionario; la controlli tu prima di mandarla.</p></div>
+
+  <h2>Attrezzi per guardare (le domande)</h2>
+  <p class="intro">Tutte nuove. Non cambiano niente: rispondono in una finestrella, con il tasto per aprire quello di cui parlano.</p>
+  <div class="att"><div class="att-testa"><span class="att-nome">L'agenda</span><span class="tag t-nuovo">nuovo</span><span class="tag t-guarda">risponde</span></div>
+    <p class="frase">cosa ho domani? · ho un buco la settimana prossima?</p></div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Chi deve soldi</span><span class="tag t-nuovo">nuovo</span><span class="tag t-guarda">risponde</span></div>
+    <p class="frase">quanto mi deve Rossi? · chi non mi ha ancora pagato?</p></div>
+  <div class="att"><div class="att-testa"><span class="att-nome">I conti</span><span class="tag t-nuovo">nuovo</span><span class="tag t-guarda">risponde</span></div>
+    <p class="frase">quanto ho guadagnato a novembre? · quanto ho speso di gasolio?</p></div>
+  <div class="att"><div class="att-testa"><span class="att-nome">Lo storico di un cliente</span><span class="tag t-nuovo">nuovo</span><span class="tag t-guarda">risponde</span></div>
+    <p class="frase">quando sono stato l'ultima volta dai Verdi? · quante ore ho fatto da Rossi questo mese?</p></div>
+
+  <h2>Quando non è sicuro, chiede</h2>
+  <div class="box">
+    <p class="frase">sposta Rossi a venerdì</p>
+    <p class="esito">Ci sono due Rossi: invece di indovinare, chiede con due tasti.</p>
+    <div class="ritorno"><span>Rossi Mario</span><span>Rossi Anna</span></div>
+  </div>
+
+  <h2>Tre cose da decidere insieme</h2>
+  <div class="domanda"><b>1. Un lavoro detto a voce: subito nel calendario, o prima in "Da confermare"?</b>
+    <ul><li><b>Subito, con Annulla</b> (il mio consiglio): più veloce; se ha capito male tocchi Annulla o lo correggi.</li>
+      <li><b>Come oggi, in "Da confermare"</b>: più sicuro, ma la sera c'è da confermare tutto.</li></ul></div>
+  <div class="domanda"><b>2. Cancellare a voce si può?</b>
+    <ul><li><b>Sì, ma chiede sempre prima</b> (il mio consiglio).</li><li><b>No</b>: cancellare solo a mano.</li></ul></div>
+  <div class="domanda"><b>3. Le risposte alle domande: solo scritte, o anche lette ad alta voce?</b>
+    <ul><li><b>Scritte</b> (il mio consiglio per iniziare): in giardino col rumore la voce si sente poco.</li><li><b>Anche lette</b>: comodo in macchina.</li></ul></div>
+
+  <h2>Come procediamo</h2>
+  <ol class="passi">
+    <li><b>Un elenco unico delle azioni</b>, usato dai tasti e dalla voce. Prima gli attrezzi "c'è già" e il colore del cliente.</li>
+    <li><b>La gara</b>: le frasi vere registrate passano dal sistema vecchio e da quello nuovo; contiamo quante ne capisce bene ognuno e quanto costa ogni frase.</li>
+    <li>Se il nuovo vince: gli attrezzi nuovi, poi le domande, poi le domande di ritorno.</li>
+  </ol>
+  <p class="intro">Costi: Haiku per tutto, Sonnet solo per i preventivi. Prima di dare l'app a sconosciuti a pagamento misuriamo il costo vero per persona al mese, e mettiamo un tetto.</p>
+</div>
+</body>
+</html>
