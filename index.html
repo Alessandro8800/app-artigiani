@@ -156,7 +156,9 @@
     </button>
     <header class="testata"><h1>Impostazioni</h1></header>
     <div id="i-elenco"></div>
-    <input type="file" id="i-ripristina" accept="application/json,.json,text/plain,.txt" hidden>
+    <!-- (7/12) Nessun filtro sul tipo: WhatsApp e Drive a volte salvano la copia come "documento generico" e il telefono
+         la nascondeva o la mostrava in grigio. Si può scegliere qualsiasi file: è l'app a controllare che sia una copia. -->
+    <input type="file" id="i-ripristina" hidden>
   </section>
 
   <section id="vista-profilo" class="gutter" data-autosalva hidden>

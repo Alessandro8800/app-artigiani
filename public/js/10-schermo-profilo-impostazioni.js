@@ -795,7 +795,7 @@ $('i-ripristina').onchange = async e => {
     aggiornaTipoAzienda(); dbSalva();   // una copia vecchia può avere ancora il tipo "Fabbrica"
     tutto(); disegnaImpostazioni();
     avvisa(`Dati ripristinati: ${lavori.length} lavori`);
-  } catch { avvisa('Questo file non è una copia dei dati'); }
+  } catch { avvisa('Questo file non è una copia dei dati: cerca quello che si chiama «copia-lavori-…»'); }
 };
 async function caricaDatiDemo() {
   try {
