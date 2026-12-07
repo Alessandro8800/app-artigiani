@@ -1,30 +1,31 @@
 # App artigiani — Regole del progetto
 
 App Android (web app installabile, PWA) per un artigiano che lavora da solo.
-Primo utente: un giardiniere. La specifica è in `SPEC.md`.
+Primo utente: il fratello del titolare, giardiniere (app consegnata il 7/12/2026).
+
+**Prima di toccare il codice leggi `HANDOFF.md`** (stato, cose da fare, trappole) e `MAPPA.md` (dove sta ogni cosa).
+Prima di cambiare un bottone, un'icona o un colore leggi `design/VOCABOLARIO.md`.
 
 ## Regole di lavoro
 
-1. **Spiegazioni in italiano semplice.** Chi segue il progetto non sa programmare:
-   frasi brevi, niente gergo non necessario.
-2. **Più veloce del foglio di carta.** Testo e tasti grandi, pochi colori,
-   massimo 3 tocchi per le azioni principali. Tutta l'interfaccia è in italiano.
-3. **Dati solo sul telefono** (IndexedDB tramite Dexie). Nessun server nella beta.
-   Ogni record ha `owner_id` (per ora fisso: `locale`).
-4. **Tutto modificabile nel tempo**: cliente, descrizione, prezzo, data, pagamenti.
-5. **Salvare con git prima di procedere**, solo con codice che si costruisce
-   (`npm run build`) e test che passano (`npm test`).
+1. **Spiegazioni in italiano semplice.** Il titolare non sa programmare: frasi brevi, niente gergo.
+   Tutto quello che legge è in italiano, anche i riassunti finali.
+2. **Più veloce del foglio di carta.** Testo e tasti grandi, pochi colori, massimo 3 tocchi per le azioni principali.
+   Tutta l'interfaccia è in italiano.
+3. **Prima si decide insieme, poi il codice.** Per cambiamenti grandi: proposte (pagine in `prove/`), poi la scelta, poi il codice.
+4. **Dati solo sul telefono** (IndexedDB tramite Dexie, solo da `public/js/dati/00-archivio.js`). Nessun server per ora.
+5. **Tutto modificabile nel tempo**: cliente, descrizione, prezzo, data, pagamenti.
+6. **Salvare con git** solo con `npm test` e `npm run build` che passano.
+   **Mai `git push`** se il titolare non lo chiede (e non proporlo a fine lavoro): il push pubblica sul telefono di chi la usa.
+7. **Prove solo sugli indirizzi 127.0.0.x**, mai su `localhost` (è la scheda del titolare, con i suoi dati).
+8. **La chiave Anthropic non va mai nel codice.** Chiavi e limiti di spesa li gestisce il titolare.
 
-## Struttura
+## Struttura in breve
 
-- `index.html` — **la prova grafica approvata** (un unico file, dati inventati, si azzera a ogni
-  apertura). È la pagina principale del sito. Le decisioni sono in `PRODOTTO.md`.
-- `prima-versione/index.html` — la prima versione dell'app (bocciata), che usa i file in `src/`.
-  Resta online in `/prima-versione/` per non perdere i suoi dati.
-
-- `src/logica.ts` — tipi dei dati e calcoli (chi deve quanto, stati). Testato in `logica.test.ts`.
-- `src/db.ts` — lettura e scrittura dei dati sul telefono.
-- `src/backup.ts` — esportazione JSON/CSV e ripristino.
-- `src/ui.tsx` — pezzi comuni (navigazione, scelta cliente, foglio "Pagato").
-- `src/schermate/` — una schermata per file.
-- Importi sempre in **centesimi** (numeri interi). Date come testo `AAAA-MM-GG`.
+- `index.html` — la pagina dell'app (schermate e richiamo degli script).
+- `public/js/` — il comportamento, in file numerati che si caricano in ordine; `public/css/stili.css` — gli stili.
+- `tests/` — i test (`npm test`), che caricano i veri file di `public/js/` in un ambiente finto.
+- `prove/` — pagine di scelta grafica e strumenti per le prove nel browser.
+- `prima-versione/` + `src/` — la prima app (bocciata). Resta online in `/prima-versione/` per non perdere i suoi dati: non toccarla.
+- `archivio/` — documenti vecchi.
+- Importi in **euro** con i decimali (arrotondati con `arrotonda`). Date come testo `AAAA-MM-GG`.
