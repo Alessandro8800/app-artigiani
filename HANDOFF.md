@@ -61,7 +61,7 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
 "Da confermare" con scritto cosa manca; se manca solo il prezzo → crea lo stesso (c'è già "Metti prezzo").
 - **Passo 1 (fatto, spento)**: `23-attrezzi.js` (attrezzi, giro con l'AI, avviso con Annulla) e `chiamaClaudeMessaggi` in `05`.
   Lavoro nuovo, pagamento, costo, nota, tempo e preventivo passano ancora da "Da confermare" come prima.
-  **Acceso solo sul computer** (localhost / 127.0.0.1) con `localStorage.assistenteNuovo = '1'`; il telefono usa il vecchio.
+  **Acceso dappertutto, anche sul telefono** (dal 7/12 sera, deciso dal titolare). Emergenza: `localStorage.assistenteNuovo = '0'` torna al vecchio (06, ancora nel codice).
   Test con l'AI finta: `tests/attrezzi.test.js`.
 - **Passo 2 (fatto 7/12)**: gara vecchio contro nuovo (`prove/gara.js`, risultati in `prove/gara-risultati.md`): 43 su 43
   tutti e due, dopo aver corretto le istruzioni; costo ~0,075 centesimi a frase (~0,40 $ al mese a persona); il nuovo è
@@ -84,7 +84,7 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
     (app chiusa prima della fine)" (`riprendiFrasiInSospeso`, chiamata in `11`). Il "Ricevuto" c'era già ("Fatto, ci penso io").
   - **Sonnet per i preventivi** (`MODELLO_PREVENTIVI` in `05`, effort medium, in `generaPreventivo` di `11`).
   - **Spesa del mese in dollari**: `usoAI().dollari` (prezzi in `PREZZI_AI`). Tetto per frase: `GIRI_MASSIMI` = 6.
-- **Da fare**: accenderlo sul telefono (decide il titolare, dopo averlo provato); aggiornare la Guida (16-18) con le cose
+- **Da fare**: aggiornare la Guida (16-18) con le cose
   nuove che si possono dire; un tetto di spesa vero solo con il server (vedi "Più avanti").
 
 ### Più avanti (da decidere dopo la prova)

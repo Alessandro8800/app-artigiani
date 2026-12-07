@@ -2,8 +2,8 @@
 // Invece di smistare la frase in 7 caselle, l'assistente riceve gli ATTREZZI dell'app (gli stessi dei tasti) e sceglie
 // quali usare: può guardare prima di agire, fare più cose con una frase, e chiedere quando non è sicuro.
 //
-// Per ora è acceso solo sul computer per le prove: localStorage 'assistenteNuovo' = '1' (vedi assistenteNuovoAcceso).
-// Sul telefono del fratello resta l'assistente di prima (06), finché il titolare non decide di accenderlo.
+// Acceso dappertutto, anche sul telefono (deciso dal titolare il 7/12/2026).
+// Interruttore d'emergenza: localStorage 'assistenteNuovo' = '0' torna all'assistente di prima (06), che resta nel codice.
 //
 // Ogni attrezzo: { nome, descrizione, campi (schema JSON), fai(input, giro) }.
 //  - fai restituisce quello che l'AI legge (oggetto semplice); per errori { errore: '...' }.
@@ -15,7 +15,7 @@
 //  - Cancellare: chiede SEMPRE prima.
 // Regola per il futuro: ogni funzione nuova fatta a mano va aggiunta anche qui, così la voce la sa fare subito.
 
-const assistenteNuovoAcceso = () => { try { return SUL_COMPUTER && localStorage.getItem('assistenteNuovo') === '1'; } catch (e) { return false; } };
+const assistenteNuovoAcceso = () => { try { return localStorage.getItem('assistenteNuovo') !== '0'; } catch (e) { return true; } };
 const GIRI_MASSIMI = 6;   // quante volte l'AI può usare attrezzi per una frase sola, poi si ferma (anche tetto di spesa per frase)
 // Velocità (gara del 7/12): l'AI riceve subito clienti, lavori vicini e chi deve soldi (contestoPerAI), così di solito basta
 // UNA chiamata. Dopo attrezzi che FANNO qualcosa il giro finisce lì: l'avviso lo scrive l'app, senza richiamare l'AI.

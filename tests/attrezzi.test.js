@@ -234,8 +234,8 @@ describe('il giro con l\'AI finta', () => {
     expect(run(`ATTREZZI.find(a => a.nome === 'lavori_del_giorno').fai({ giorno: ${JSON.stringify(g)}, passato: true }).giorno`)).toBe(run('tra(-3)'));
   });
 
-  it('acceso solo sul computer e solo con l\'interruttore', () => {
-    expect(run(`assistenteNuovoAcceso()`)).toBe(false);
+  it('acceso dappertutto, anche sul telefono', () => {
+    expect(run(`assistenteNuovoAcceso()`)).toBe(true);
   });
 
   it('velocità: con il contesto basta UNA chiamata per fare una cosa', async () => {
