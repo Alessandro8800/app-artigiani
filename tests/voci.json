@@ -2,7 +2,7 @@
   "nota": "Frasi da dire all'assistente con il risultato atteso, sui clienti della demo (public/demo-dati.json). Le risposte dell'assistente sono in voci-registrate.json: per rifarle, su 127.0.0.1 con la demo caricata, prove/copione.js → registraVoci().",
   "frasi": [
     { "frase": "domani alle 9 taglio prato da Rossi, 100 euro", "atteso": [{ "tipo": "cliente", "nome": "Rossi Marco", "data": "domani", "importo": 100, "ora": "09:00" }] },
-    { "frase": "giovedì pomeriggio potatura siepe a Villa Verdi, 120", "atteso": [{ "tipo": "cliente", "nome": "Villa Verdi", "data": "gioved", "importo": 120, "ora": "pomeriggio" }] },
+    { "frase": "giovedì pomeriggio potatura siepe a Villa Verdi, 120", "atteso": [{ "tipo": "cliente", "nome": "Villa Verdi", "data": "gioved", "importo": 120 }] },
     { "frase": "lunedì Belvedere sfalcio aree comuni, tutto il giorno, 300 euro", "atteso": [{ "tipo": "cliente", "nome": "Condominio Belvedere", "data": "luned", "importo": 300, "oreGiornata": 1 }] },
     { "frase": "da martedì taglio prato dalla Bianchi ogni due settimane, 80 euro", "atteso": [{ "tipo": "cliente", "nome": "Bianchi Laura", "ripeti": "2sett", "importo": 80 }] },
     { "frase": "il 20 all'agriturismo Le Querce impianto irrigazione, ci vogliono tre giorni, 1500 euro", "atteso": [{ "tipo": "cliente", "nome": "Agriturismo Le Querce", "importo": 1500, "oreGiornata": 3 }] },

@@ -74,7 +74,7 @@ CAMPI
 - sottotipo: solo per "nota". "lavoro" se l'utente dice "nota lavoro" oppure cita un cliente senza specificare (info per quel lavoro specifico: cosa portare, cosa fare); "cliente" se dice "nota cliente" (info permanente del cliente: cancello, cane, codice, orari); null se è una nota generica senza destinatario.
 Solo per "cliente", aggiungi anche questi campi se detti (altrimenti null):
 - indirizzo: via e paese ("via Mazzini 7 Conegliano").
-- ora: l'ora precisa in formato "HH:MM" se la dice ("alle 9" → "09:00", "alle 9 e mezza" → "09:30", "alle 3 del pomeriggio" → "15:00"); "mattina" o "pomeriggio" se dice solo quello; altrimenti null.
+- ora: l'ora precisa in formato "HH:MM" se la dice ("alle 9" → "09:00", "alle 9 e mezza" → "09:30", "alle 3 del pomeriggio" → "15:00"); se dice solo "mattina" o "pomeriggio" senza un'ora, null.
 - ore: quanto dura il lavoro, in ore come numero (3, 1.5), o null.
 Solo per "tempo", aggiungi anche:
 - ore: le ore lavorate dette ("8 ore" → 8, "6 ore e mezza" → 6.5, "un'ora e un quarto" → 1.25), o null se non le dice.
@@ -250,26 +250,15 @@ function oreDaTesto(testo) {
 }
 const _NOMI_CAMPI = { nome: 'nome', lavoro: 'lavoro', data: 'giorno', importo: 'importo', testo: 'testo' };
 
-// Il foglio conosce solo "mattina", "pomeriggio" o niente: un'ora precisa diventa una delle due
-function fasciaOra(v) {
-  if (!v) return '';
-  const t = String(v).toLowerCase();
-  if (t.includes('mattin')) return 'mattina';
-  if (t.includes('pomerigg')) return 'pomeriggio';
-  const m = t.match(/(\d{1,2})(?::\d{2})?/);
-  if (m && +m[1] <= 23) return +m[1] < 13 ? 'mattina' : 'pomeriggio';
-  return '';
-}
-
-// (4/12) L'ora detta resta precisa ("alle 9" → "09:00"); "mattina"/"pomeriggio" solo se si dice così.
+// (4/12) L'ora detta resta precisa ("alle 9" → "09:00"); (7/12) "mattina"/"pomeriggio" da soli non sono un'ora.
 // Un'ora tra l'1 e le 6 senza "mattina" è del pomeriggio (nessun giardiniere comincia alle 3 di notte).
 function oraLavoro(v) {
   if (!v) return '';
   const t = String(v).toLowerCase().trim();
   const m = t.match(/(\d{1,2})(?:[:.,](\d{2})|\s*e\s*(mezza|mezzo|un quarto|tre quarti))?/);
-  if (!m) return fasciaOra(t);
+  if (!m) return '';   // (7/12) "mattina"/"pomeriggio" da soli: nessuna ora (non si usano più)
   let h = +m[1], min = m[2] ? +m[2] : m[3] === 'un quarto' ? 15 : m[3] === 'tre quarti' ? 45 : m[3] ? 30 : 0;
-  if (h > 23 || min > 59) return fasciaOra(t);
+  if (h > 23 || min > 59) return '';
   if (h >= 1 && h <= 6 && !t.includes('mattin')) h += 12;
   if (h < 12 && /pomerigg|sera/.test(t)) h += 12;
   return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');

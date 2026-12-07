@@ -30,9 +30,12 @@ describe('ora detta a voce', () => {
     expect(run(`oraLavoro('alle 3')`)).toBe('15:00');
     expect(run(`oraLavoro('alle 3 del pomeriggio')`)).toBe('15:00');
   });
-  it('mattina e pomeriggio restano parole', () => {
-    expect(run(`oraLavoro('mattina')`)).toBe('mattina');
-    expect(run(`oraLavoro('pomeriggio')`)).toBe('pomeriggio');
+  it("mattina e pomeriggio da soli non sono un'ora (7/12: tolti ovunque)", () => {
+    expect(run(`oraLavoro('mattina')`)).toBe('');
+    expect(run(`oraLavoro('pomeriggio')`)).toBe('');
+    expect(run(`oraVera('mattina')`)).toBe('');
+    expect(run(`minutiOra('pomeriggio')`)).toBe(9999);
+    expect(run(`oraVera('09:30')`)).toBe('09:30');
     expect(run(`oraLavoro('')`)).toBe('');
   });
 });

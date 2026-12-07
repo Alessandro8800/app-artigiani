@@ -500,7 +500,7 @@ function cartaLavoro(l, parte = 1, di = 1) {
   return `<article class="lavoro${c ? ' colorato' : ''}${l.memo ? ' memo' : ''}" data-id="${l.id}"${c ? ` style="--c:${c}"` : ''}>
     <button class="testo" aria-label="Apri il lavoro di ${sicuro(l.nome)}">
       <span class="nome-riga"><span class="nome">${sicuro(l.nome)}${l.memo ? '<span class="etichetta">Promemoria</span>' : l.tipo && l.tipo !== TIPI[0] ? `<span class="etichetta">${l.tipo}</span>` : ''}${giorni}</span>${l.prezzo ? `<span class="prezzo">${euro(l.prezzo)}</span>` : ''}</span>
-      <span class="cosa">${l.ora ? `${OROLOGIO}<span>${nomeOra(l.ora)} · ${sicuro(l.cosa || 'Lavoro')}</span>` : sicuro(l.cosa || 'Lavoro')}</span>
+      <span class="cosa">${oraVera(l.ora) ? `${OROLOGIO}<span>${nomeOra(l.ora)} · ${sicuro(l.cosa || 'Lavoro')}</span>` : sicuro(l.cosa || 'Lavoro')}</span>
       ${l.dove ? `<span class="dove">${PIN}<span>${sicuro(l.dove)}</span></span>` : ''}
       ${l.note && !l.memo ? `<span class="nota-lav">${iconaLinea('nota')}<span>${sicuro(l.note.split('\n').pop())}</span></span>` : ''}
       ${l.memo ? '' : rigaCrono(l)}

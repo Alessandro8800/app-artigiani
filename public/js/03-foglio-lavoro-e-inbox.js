@@ -272,28 +272,20 @@ function aggiornaCliente() {
   });
 }
 
-// ---- A che ora (facoltativo): mattina, pomeriggio o un'ora precisa ----
+// ---- A che ora (facoltativo): solo un'ora precisa ("09:00") o niente ----
+// (7/12) Mattina/Pomeriggio tolti ovunque: i lavori vecchi segnati così contano come "senza ora"
+const oraVera = o => /^\d{2}:\d{2}$/.test(o || '') ? o : '';
+// Le scelte dell'ora, uguali in Nuovo lavoro e nella scheda del lavoro: "Nessuna ora" o "Alle…" (orologio del telefono)
+const htmlOraScelte = (o, idInput) => { const p = oraVera(o); return `<button type="button" class="chip${p ? '' : ' attivo'}" data-o="">Nessuna ora</button><label class="chip${p ? ' attivo' : ''}">${p ? 'Alle ' + p.replace(/^0/, '') : 'Alle…'}<input type="time" id="${idInput}" value="${p || '08:00'}" aria-label="Ora precisa"></label>`; };
 let ora = '', semestrale = false, mesiSemestrale = [], semCfgAperto = false, prezzoFine = false, prezzoFineCentro = null;
-const nomeOra = o => o === 'mattina' ? 'Mattina' : o === 'pomeriggio' ? 'Pomeriggio' : o;
-const minutiOra = o => !o ? 9999 : o === 'mattina' ? 480 : o === 'pomeriggio' ? 840 : (+o.slice(0, 2)) * 60 + (+o.slice(3, 5));
+const nomeOra = o => oraVera(o);
+const minutiOra = o => !oraVera(o) ? 9999 : (+o.slice(0, 2)) * 60 + (+o.slice(3, 5));
 function disegnaOra() {
-  const toggle = $('f-ora-toggle');
-  if (!toggle) return;
-  const ORA_VOCI = ['mattina', '', 'pomeriggio'];
-  const fascia = ORA_VOCI.includes(ora) ? ora : fasciaOra(ora);   // "09:00" → mattina
-  const idx = ORA_VOCI.indexOf(fascia) < 0 ? 1 : ORA_VOCI.indexOf(fascia);
-  const precisa = ora && !ORA_VOCI.includes(ora);
-  toggle.querySelectorAll('.ora-voce').forEach((b, i) => { b.textContent = precisa && i === idx ? 'Alle ' + ora.replace(/^0/, '') : ['Mattina', 'Qualsiasi ora', 'Pomeriggio'][i]; });
-  const pill = $('ora-pill');
-  pill.style.left = `calc(${idx} * (100% - 8px) / 3 + 4px)`;
-  toggle.querySelectorAll('.ora-voce').forEach((b, i) => {
-    b.classList.toggle('attivo', i === idx);
-    b.setAttribute('aria-checked', String(i === idx));
-  });
-  if (!toggle.dataset.init) {
-    toggle.dataset.init = '1';
-    toggle.querySelectorAll('.ora-voce').forEach(b => { b.onclick = () => { ora = b.dataset.o; disegnaOra(); }; });
-  }
+  const el = $('f-ora');
+  if (!el) return;
+  el.innerHTML = htmlOraScelte(ora, 'f-ora-precisa');
+  el.querySelector('[data-o]').onclick = () => { ora = ''; disegnaOra(); };
+  $('f-ora-precisa').onchange = e => { ora = e.target.value || ''; disegnaOra(); };
 }
 const MESI_BREVI = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
 const MESI_ESTESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
@@ -1503,7 +1495,7 @@ function apriModificaInboxCliente(card, item) {
     if (o && !ora) { ora = oraLavoro(o); }
   }
   const oraField = get('Ora');
-  if (oraField) { const f = oraLavoro(oraField); if (f) ora = f; } // "mattina", "pomeriggio" o "09:00" (resta preciso, 4/12)
+  if (oraField) { const f = oraLavoro(oraField); if (f) ora = f; } // solo un'ora precisa, "09:00" (7/12)
   const oreStr = get('OreStimate') || get('Ore stimate') || get('Durata');
   if (oreStr) { const n = parseFloat(oreStr.replace(',', '.')); if (n > 0) { durata = Math.round(n * 2) / 2; } } // durata in ORE (come DURATE); solo questo lavoro, non la durata solita
   aggiornaCliente(); disegnaQuando(); disegnaDurata(); disegnaOra();

@@ -9,8 +9,8 @@ grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `d3ef83f`. Dopo, salvato e **non pubblicato**: `1691c88` (Ripristina mostra tutti i file) e il riordino
-dei documenti.
+Versione pubblicata: `d3ef83f`. Dopo, salvato e **non pubblicato**: tutto quello che c'è in "Fatto il 7/12 sera" qui sotto
+(controlla con `git log origin/main..HEAD`).
 
 Il piano di consegna del 7/12, tutto fatto:
 1. **App pulita**: niente striscia di prova né barra rossa; "Aggiorna app" in Impostazioni › Versione dell'app.
@@ -38,6 +38,19 @@ Il piano di consegna del 7/12, tutto fatto:
 Fatto il 7/12 sera: ore dette per ieri / l'altro ieri (`lavoroDelGiornoPassato` in `09`, test in `cronometro.test.js`);
 "Metti prezzo" apre già la tendina del prezzo (`apriLavoro(id, 'prezzo')`); avviso dei promemoria senza frase ripetuta
 (`testoMemo` in `02`); barra del telefono del colore dello sfondo (`coloreBarraTelefono` in `10`, manifest `#0b0b0b`).
+Poi:
+- **Colore dell'app**: tolti Terracotta e Ottanio; 5 pronti (`ACCENTI` in `09`) + sesto cerchio "Altro" che apre la stessa
+  tavolozza delle etichette (`apriTavolozza`); salvato come `accento = 'mio'` + `accentoMio` [tinta, vivacità, luce 28-45]
+  (`accentoDaColore` in `10`). Chi aveva Terracotta/Ottanio li ritrova uguali come "Altro".
+- **Nuovo lavoro**: durate rapide 1-24 su una riga larga quanto la casella (`DURATA_OPZ_SUGGERITI` in `03`; per giorni/mesi
+  solo le prime 5); matita dei colori del cliente come iconcina accanto al titolo (`#f-et-mod` in `index.html`).
+- **Ora del lavoro solo precisa, ovunque**: via Mattina/Qualsiasi ora/Pomeriggio da Nuovo lavoro e dalla scheda del lavoro;
+  ora c'è "Nessuna ora" / "Alle…" (`htmlOraScelte` in `03`). I lavori vecchi "mattina"/"pomeriggio" contano come senza ora
+  (`oraVera`); a voce "giovedì pomeriggio" non dà più un'ora (`oraLavoro` in `06`), "alle 3" sì.
+
+**Da provare sul telefono vero** (sul computer non si è potuto): il tocco sulle barre della tavolozza "Altro"; i 9 tastini
+della durata (27 px di larghezza su un telefono di 375); la finestra "Di quale lavoro?"; l'orologio di "Alle…".
+**Da fare**: colore del cliente detto a voce ("metti Rossi blu") — deciso sì il 7/12, da progettare insieme al discorso sull'assistente.
 
 ### Più avanti (da decidere dopo la prova)
 - **Server** (Cloudflare Workers, gratis): chiave dell'assistente fuori dal telefono con limite al giorno, e notifiche

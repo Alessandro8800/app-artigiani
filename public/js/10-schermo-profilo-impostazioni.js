@@ -970,11 +970,7 @@ function parsaDataOra(testo) {
   const mOra = basso.match(new RegExp(`alle?\\s+(\\d{1,2})(?::(\\d{2}))?\\b(?!\\s*°?\\s*(?:${RE_MESI}))`));
   if (mOra && +mOra[1] <= 23) {
     ora = mOra[1].padStart(2, '0') + ':' + (mOra[2] || '00').padStart(2, '0');
-  } else if (basso.includes('mattina') && !basso.includes('pomeriggio')) {
-    ora = '09:00';
-  } else if (basso.includes('pomeriggio')) {
-    ora = '14:00';
-  }
+  }   // (7/12) "mattina"/"pomeriggio" da soli non danno un'ora
   // Formato HH:MM diretto
   if (!ora) { const mHM = basso.match(/\b(\d{1,2}):(\d{2})\b/); if (mHM) ora = mHM[1].padStart(2,'0') + ':' + mHM[2]; }
   // Data
