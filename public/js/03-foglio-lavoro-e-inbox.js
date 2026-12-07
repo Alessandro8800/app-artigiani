@@ -20,7 +20,7 @@ function apriFoglio(giorno, perCliente) {
   notaInCorso = null;
   // Giorno già scelto: quello toccato sul calendario; altrimenti il primo dei giorni migliori
   const g = giorno || (scelto > tra(0) ? scelto : null);
-  tipo = TIPI[0]; durata = durataSolita; colore = ''; ripeti = 'no'; ora = ''; semestrale = false; mesiSemestrale = []; semCfgAperto = false; rotellaLavoro.reset();
+  tipo = TIPI[0]; durata = durataSolita; colore = ''; ripeti = 'no'; ripetiFino = ''; ora = ''; semestrale = false; mesiSemestrale = []; semCfgAperto = false; rotellaLavoro.reset();
   quandoFisso = !!g;
   quando = g || giorniMigliori()[0];
   dateScelte = []; allineaDate();
@@ -48,7 +48,7 @@ function apriModifica(nome) {
   preparaFoglio('modifica');
   nomeInModifica = nome;
   const c = datiCliente(nome);
-  tipo = c.tipo; colore = c.colore; ripeti = c.ripeti; semestrale = pagaASemestri(nome);
+  tipo = c.tipo; colore = c.colore; ripeti = c.ripeti; ripetiFino = prendiExtra(nome).ripetiFino || ''; semestrale = pagaASemestri(nome);
   mesiSemestrale = semestrale ? ((c.mesiSemestrale && c.mesiSemestrale.length) ? c.mesiSemestrale : [6, 12]) : [];
   semCfgAperto = false; disegnaSemestrale();
   $('f-nome').value = c.nome; $('f-dove').value = c.dove; $('f-note').value = c.note;
@@ -192,20 +192,49 @@ function disegnaRipeti() {
       <input type="radio" name="f-ripeti-r" value="${k}"${base === k ? ' checked' : ''}>
       <span>${n}${hint ? ` <small style="font-weight:600;color:var(--testo-2)">${hint}</small>` : ''}</span>
     </label>
-    ${k === 'custom' && base === 'custom' && dataC ? `<button type="button" class="ripeti-data-btn">${iconaLinea('calendario')}${nomeGiorno(dataC)}</button>` : ''}`).join('');
+    ${k === 'custom' && base === 'custom' && dataC ? `<button type="button" class="ripeti-data-btn">${iconaLinea('calendario')}${nomeGiorno(dataC)}</button>` : ''}
+    ${k === base && chiedeFinoA(k) && partenza ? htmlFinoA(partenza, ripetiFino) : ''}`).join('');
   elenco.querySelectorAll('input[type=radio]').forEach(r => { r.onchange = () => { ripeti = r.value; disegnaRipeti(); if (r.value === 'custom') apriCalRipeti(); }; });
   const dataBt = elenco.querySelector('.ripeti-data-btn');
   if (dataBt) dataBt.onclick = () => apriCalRipeti();
+  // (7/12) Fino a quando: tocco su una scelta, o "Altro giorno…" col calendario dell'app
+  const fino = elenco.querySelector('.fino-a');
+  if (fino) agganciaFinoA(fino, partenza, g => {
+    ripetiFino = g; disegnaRipeti();
+    if ($('f-errore').textContent === 'Scegli fino a quando si ripete') $('f-errore').hidden = true;   // scelto: via l'errore
+    if (modoFoglio === 'modifica') salvaModificaPresto();
+  });
   let nota = '';
   if (base === 'no') { nota = ''; }
   else if (base === 'custom') {
     nota = dataC ? `Prossima volta: ${fmtCorta.format(daIso(dataC))}.` : 'Scegli la prossima data.';
+  } else if (chiedeFinoA(base) && !ripetiFino) {
+    nota = modoFoglio === 'nuovo' || m ? 'Scegli fino a quando si ripete.' : 'Serve almeno un lavoro di questo cliente da ripetere.';
   } else {
-    nota = modoFoglio === 'nuovo' ? 'Lo segno nel calendario per i prossimi 12 mesi.'
-      : m ? `Ripete «${m.cosa || 'Lavoro'}» per i prossimi 12 mesi.` : 'Serve almeno un lavoro di questo cliente da ripetere.';
+    const fin = chiedeFinoA(base) ? `fino al ${dataBreve(ripetiFino)}` : 'per i prossimi 12 mesi';
+    nota = modoFoglio === 'nuovo' ? `Lo segno nel calendario ${fin}.`
+      : m ? `Ripete «${m.cosa || 'Lavoro'}» ${fin}.` : 'Serve almeno un lavoro di questo cliente da ripetere.';
   }
   $('f-ripeti-nota').textContent = nota; $('f-ripeti-nota').hidden = !nota;
 }
+// (7/12) "Fino a quando?": stesse scelte nel foglio e nelle Conferme. scelto = giorno già scelto ('' = nessuno).
+function htmlFinoA(partenza, scelto) {
+  const scelte = scelteFinoA(partenza), altro = scelto && !scelte.some(x => x[2] === scelto);
+  const chip = (g, testo, sotto) => `<button type="button" class="chip${scelto === g ? ' attivo' : ''}" data-fino="${g}">${testo}${sotto ? `<small>${sotto}</small>` : ''}</button>`;
+  return `<div class="per-lavoro fino-a" data-partenza="${partenza}"${scelto ? ` data-scelto="${scelto}"` : ''}><span>Fino a quando?</span><div class="per-lavoro-chips">`
+    + scelte.map(([, n, g]) => chip(g, n, dataBreve(g))).join('')
+    + `<button type="button" class="chip${altro ? ' attivo' : ''}" data-fino="altro">${altro ? 'Fino al' : 'Altro giorno…'}${altro ? `<small>${dataBreve(scelto)}</small>` : ''}</button>`
+    + '</div></div>';
+}
+function agganciaFinoA(el, partenza, alScelto) {
+  el.querySelectorAll('[data-fino]').forEach(b => { b.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    const fatto = g => { el.dataset.scelto = g; el.classList.remove('manca'); alScelto(g); };
+    if (b.dataset.fino === 'altro') scegliGiorno(el.dataset.scelto || partenza, fatto, { titolo: 'Fino a quando si ripete?', soloFuturi: true });
+    else fatto(b.dataset.fino);
+  }; });
+}
+
 // Il lavoro da ripetere: il prossimo da fare (non già ripetuto), altrimenti l'ultimo fatto
 function modelloRipetizione(nome) {
   const suoi = lavori.filter(l => l.nome === nome && !l.ripetuto).sort((a, b) => a.data.localeCompare(b.data));
@@ -908,7 +937,8 @@ function salva() {
   const prezzo = leggiPrezzo($('f-prezzo').value);
   const n = quantiGiorni(), mancano = n > 1 ? n - dateScelte.length : 0;
   const errore = !nome ? 'Scrivi il nome del cliente' : Number.isNaN(prezzo) ? 'Scrivi il prezzo così: 80 oppure 80,50'
-    : mancano > 0 ? `Scegli ancora ${mancano === 1 ? '1 giorno' : mancano + ' giorni'} nel "Quando"` : '';
+    : mancano > 0 ? `Scegli ancora ${mancano === 1 ? '1 giorno' : mancano + ' giorni'} nel "Quando"`
+    : chiedeFinoA(ripeti) && !ripetiFino ? 'Scegli fino a quando si ripete' : '';
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
   if (errore) return;
   salvando = true;
@@ -935,7 +965,7 @@ function salva() {
     if (semestrale || tipo === 'Condominio') { e.semestrale = semestrale; e.mesiSemestrale = mesiSemestrale; } // condominio: si ricorda anche il "no"
   }
   let ripetuti = 0;
-  if (ripeti !== 'no') { e.ripeti = ripeti; togliRipetuti(nome); ripetuti = generaSerie(nuovo, ripeti); }
+  if (ripeti !== 'no') { e.ripeti = ripeti; e.ripetiFino = chiedeFinoA(ripeti) ? ripetiFino : ''; togliRipetuti(nome); ripetuti = generaSerie(nuovo, ripeti, e.ripetiFino); }
   setTimeout(() => {
     // Dopo il salvataggio non si apre il giorno: si torna a dove eri (home, o le notifiche se venivi da lì)
     chiudiFoglio();
@@ -965,7 +995,7 @@ function salvaModifica(chiudi = true) {
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
   if (errore) return false;
   const e = prendiExtra(vecchio);
-  const ripetiPrima = e.ripeti;
+  const ripetiPrima = e.ripeti, finoPrima = e.ripetiFino || '';
   for (const l of lavori) if (l.nome === vecchio) {
     lavoroAggiorna(l, { nome: nuovo, dove: $('f-dove').value.trim(), tipo });
   }
@@ -981,12 +1011,13 @@ function salvaModifica(chiudi = true) {
     if (cronometro && cronometro.nome === vecchio) cronometro.nome = nuovo;
   }
   delete extra[vecchio];
-  extra[nuovo] = { ...e, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore, ripeti, semestrale, mesiSemestrale };
+  extra[nuovo] = { ...e, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore, ripeti, ripetiFino: chiedeFinoA(ripeti) ? ripetiFino : '', semestrale, mesiSemestrale };
   let ripetuti = 0;
-  if (ripeti !== ripetiPrima) {
+  // (7/12) si rifà la serie quando cambia la ripetizione o il "fino a"; se manca ancora il "fino a", si aspetta che lo scelga
+  if ((ripeti !== ripetiPrima || (chiedeFinoA(ripeti) ? ripetiFino : '') !== finoPrima) && !(chiedeFinoA(ripeti) && !ripetiFino)) {
     togliRipetuti(nuovo);
     const m = modelloRipetizione(nuovo);
-    if (m && ripeti !== 'no') ripetuti = generaSerie(m, ripeti);
+    if (m && ripeti !== 'no') ripetuti = generaSerie(m, ripeti, ripetiFino);
   }
   nomeInModifica = nuovo;
   schedaNome = nuovo;
@@ -1279,6 +1310,29 @@ function sceltaLavoroCarta(b) {
   r.querySelectorAll('.chip').forEach(x => x.classList.toggle('attivo', x === b));
   r.classList.remove('manca');
 }
+// (7/12) Lavoro detto "ogni 2 settimane": nella carta si chiede fino a quando (si parte dal giorno detto)
+function partenzaCarta(item) {
+  const campo = k => (item.campi?.find(([c]) => c === k) || [])[1] || '';
+  return parseDataRelativa(campo('Giorno') || campo('Data')) || tra(1);
+}
+function htmlFinoACarta(item, cat) {
+  if (cat !== 'cliente') return '';
+  const rip = (item.campi?.find(([c]) => c === 'Ripete') || [])[1];
+  return chiedeFinoA(rip) ? htmlFinoA(partenzaCarta(item), '') : '';
+}
+// Le carte si disegnano come testo: i tocchi su "Fino a quando?" si agganciano dopo (vedi collegaFinoCarte)
+function collegaFinoCarte(dentro) {
+  dentro.querySelectorAll('.inbox-card .fino-a').forEach(el => {
+    if (el._agganciato) return; el._agganciato = true;
+    const partenza = el.dataset.partenza || tra(1);
+    agganciaFinoA(el, partenza, g => {
+      const pronta = scelteFinoA(partenza).some(x => x[2] === g);
+      el.querySelectorAll('[data-fino]').forEach(b => b.classList.toggle('attivo', b.dataset.fino === g || (b.dataset.fino === 'altro' && !pronta)));
+      const altro = el.querySelector('[data-fino="altro"]');
+      if (altro) altro.innerHTML = pronta ? 'Altro giorno…' : `Fino al<small>${dataBreve(g)}</small>`;
+    });
+  });
+}
 // Il lavoro scelto nella carta: undefined = c'è la domanda ma nessuna scelta, '' = dal più vecchio, id; null = niente domanda
 function lavoroSceltoInCarta(card) { const r = card.querySelector('.per-lavoro'); return r ? r.dataset.scelto : null; }
 
@@ -1392,6 +1446,7 @@ function inbox_cardHtml(item, cat) {
     </div>
     ${campiHtml}
     ${htmlPerQualeLavoro(item, cat)}
+    ${htmlFinoACarta(item, cat)}
     <div class="inbox-card-azioni">
       <button class="inbox-btn-ok" onclick="confermaCarta(this.closest('.inbox-card'),${ic},'${cat}')">${etichettaOk}</button>
       <button class="inbox-btn-no" onclick="scartaCarta(this.closest('.inbox-card'),${ic},'${cat}')">Scarta</button>
@@ -1413,7 +1468,7 @@ function apriModificaInboxCliente(card, item) {
   _inboxCat = 'cliente';
   // Init completo come apriFoglio (senza mostraFoglio) per disegnare tutti i drum
   notaInCorso = null;
-  tipo = TIPI[0]; durata = durataSolita; colore = ''; ripeti = 'no'; ora = '';
+  tipo = TIPI[0]; durata = durataSolita; colore = ''; ripeti = 'no'; ripetiFino = ''; ora = '';
   semestrale = false; mesiSemestrale = []; semCfgAperto = false;
   rotellaLavoro.reset();
   quandoFisso = false; quando = giorniMigliori()[0]; dateScelte = []; allineaDate();
@@ -1870,6 +1925,10 @@ function confermaCarta(card, item, cat) {
   if (cat === 'cliente') {
     const detto = getCampo('Nome').trim();
     if (!detto) { avvisa('Scrivi il nome del cliente'); return; }
+    // (7/12) Lavoro che si ripete: prima si sceglie fino a quando (come "Per quale lavoro?" dei pagamenti)
+    const rip = getCampo('Ripete'), finoEl = card && card.querySelector('.fino-a');
+    const fino = chiedeFinoA(rip) ? (finoEl ? finoEl.dataset.scelto || '' : '') : '';
+    if (chiedeFinoA(rip) && finoEl && !fino) { finoEl.classList.add('manca'); avvisa('Scegli fino a quando si ripete'); return; }
     const cli = trovaCliente(detto), nome = cli ? cli.nome : detto;   // (4/12) cliente già tuo: stesso nome, niente doppioni
     const dove = getCampo('Indirizzo') || (cli && cli.dove) || '';      // la via può mancare: si aggiunge dopo
     const prezzo = parseFloat(getCampo('Prezzo')) || 0;
@@ -1881,11 +1940,12 @@ function confermaCarta(card, item, cat) {
     lavoroAggiungi(nuovo);
     forseChiediNotifiche(nuovo);   // (5/12) primo lavoro per domani: "Te lo ricordo domattina?"
     // (4/12) "ogni due settimane" detto a voce: si mettono in calendario anche le volte dopo
-    const rip = getCampo('Ripete'); let volte = 0;
-    if (rip && RIPETI[rip] && rip !== 'no') { prendiExtra(nome).ripeti = rip; volte = generaSerie(nuovo, rip); }
+    let volte = 0;
+    // (7/12) la ripetizione nuova prende il posto di quella vecchia (come nel foglio): prima le due serie si sommavano
+    if (rip && RIPETI[rip] && rip !== 'no') { prendiExtra(nome).ripeti = rip; prendiExtra(nome).ripetiFino = fino; togliRipetuti(nome); volte = generaSerie(nuovo, rip, fino); }
     const noteVoce = getCampo('Note');
     if (noteVoce) { const e = prendiExtra(nome); e.note = e.note ? e.note + '\n' + noteVoce : noteVoce; }
-    avvisa(`${nome} aggiunto per ${nomeGiorno(data).toLowerCase()}${volte ? ` e altre ${volte} volte (${RIPETI[rip].nome.toLowerCase()})` : ''}`);
+    avvisa(`${nome} aggiunto per ${nomeGiorno(data).toLowerCase()}${volte ? ` e altre ${volte} volte (${RIPETI[rip].nome.toLowerCase()}${fino ? ', fino al ' + dataBreve(fino) : ''})` : ''}`);
     tutto();
     rimuoviVoceInbox(cat, item, 'ok');
     animaCard(card, 'ok');
@@ -1973,6 +2033,7 @@ function apriInbox(key) {
     $('ai-inbox-footer').hidden = true;
   }
   lista.innerHTML = html;
+  collegaFinoCarte(lista);   // (7/12) "Fino a quando?" nelle carte dei lavori che si ripetono
   // Footer "Vedi in dettaglio"
   const footer = $('ai-inbox-footer');
   if (key === 'tutto') {

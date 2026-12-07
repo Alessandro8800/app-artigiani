@@ -76,8 +76,19 @@ function volta(partenza, regola, k) {
   if (d.getDay() === 0) d.setDate(d.getDate() + 1);
   return d;
 }
-// Lavoro che si ripete: copie dello stesso lavoro nei prossimi 12 mesi
-function generaSerie(modello, regola) {
+// (7/12) Fino a quando si ripete (lo sceglie lui, scelto il 7/12 col titolare): scelte pronte dal primo giorno, in ordine di data.
+// Prima si ripeteva sempre per 12 mesi, anche d'inverno.
+function scelteFinoA(partenza) {
+  const d = daIso(partenza || tra(0));
+  const piu = m => { const x = new Date(d); x.setMonth(x.getMonth() + m); return iso(x); };
+  const ott = new Date(d.getFullYear(), 9, 31); if (ott <= d) ott.setFullYear(ott.getFullYear() + 1);
+  return [['1m', 'Per 1 mese', piu(1)], ['3m', 'Per 3 mesi', piu(3)], ['ott', 'Fino a fine ottobre', iso(ott)], ['anno', 'Per un anno', piu(12)]]
+    .sort((a, b) => a[2].localeCompare(b[2]));
+}
+// Le ripetizioni per cui si chiede "fino a quando" ("ogni anno" e la data singola no)
+const chiedeFinoA = regola => ['sett', '2sett', 'mese'].includes(regola);
+// Lavoro che si ripete: copie dello stesso lavoro fino al giorno scelto (se non c'è, per 12 mesi)
+function generaSerie(modello, regola, fino) {
   if (regola && regola.startsWith('custom:')) {
     const data = regola.slice(7);
     if (!data) return 0;
@@ -85,7 +96,7 @@ function generaSerie(modello, regola) {
     return 1;
   }
   if (!RIPETI[regola] || regola === 'no') return 0;
-  const fine = daIso(tra(365));
+  const fine = daIso(fino && fino > modello.data ? fino : tra(365));
   let n = 0;
   for (let k = 1; k < 60; k++) {
     const d = volta(modello.data, regola, k);

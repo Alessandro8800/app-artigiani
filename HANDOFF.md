@@ -28,7 +28,7 @@ Il piano di consegna del 7/12, tutto fatto:
 ## Cose da fare
 
 ### Dopo le prime impressioni del fratello (l'ordine si decide con lui)
-- **"Ogni 2 settimane" messo a dicembre si ripete per 12 mesi**, anche d'inverno. Da decidere col titolare: fermarsi d'inverno? chiedere fino a quando?
+- (Fatto 7/12) "Ogni 2 settimane": ora si sceglie **fino a quando** (`scelteFinoA`, `htmlFinoA` in `01`/`03`, salvato in `extra[nome].ripetiFino`); ridetto a voce sostituisce la serie vecchia.
 - **Preventivi mai provati con l'assistente vero**: controllare che i prezzi tornino con quelli del questionario.
 - **Ripristino diretto da WhatsApp**: l'app tra le scelte di Condividi ("Condividi → Lavori → Ripristinare?"). Solo con l'app installata.
 - **Ore dette per "lunedì" passato** ("lunedì ho fatto 8 ore"): oggi si capiscono solo "ieri", "l'altro ieri" e le date
@@ -87,5 +87,5 @@ Fatto il 7/12 sera: ore dette per ieri / l'altro ieri (`lavoroDelGiornoPassato` 
 - **Copione di due mesi** (127.0.0.1 con la demo, `?oggi=2026-12-04`): `await import('/prove/copione.js')`, `await eseguiCopione()`.
   Dopo aver cambiato le istruzioni dell'assistente: `await registraVoci()` e salvare il risultato in `tests/voci-registrate.json`.
 - Telefono simulato: preset `mobile` del browser, poi `desktop`. Sul telefono vero (stesso Wi-Fi): `http://192.168.1.51:5173`.
-- Test: `npm test` (293 al 7/12). Costruzione: `npm run build`.
+- Test: `npm test` (299 al 7/12). Costruzione: `npm run build`.
 - Pubblicazione: `git push` su `main` → GitHub Pages; sul telefono Impostazioni › Versione dell'app › Aggiorna app.

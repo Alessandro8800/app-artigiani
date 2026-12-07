@@ -855,7 +855,7 @@ function disegnaTipo() {
 // Lo stesso foglio serve per "Nuovo cliente" e per "Modifica cliente"
 let modoFoglio = 'nuovo';       // 'nuovo' oppure 'modifica'
 let nomeInModifica = null;
-let colore = '', ripeti = 'no';
+let colore = '', ripeti = 'no', ripetiFino = '';   // (7/12) ripetiFino: fino a quando si ripete (AAAA-MM-GG)
 
 // ===== VOCABOLARIO (02/12): icone sotto "Parla" =====
 // Di regola solo icone. Nelle prime 10 aperture dell'app hanno il nome sotto, per impararle.

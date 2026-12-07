@@ -414,7 +414,7 @@ function disegnaScheda() {
       ${c.tipo !== TIPI[0] ? `<span class="etichetta">${c.tipo}</span>` : ''}
       ${c.dove ? `<span>${PIN}${sicuro(c.dove)}</span>` : ''}
       ${telefoniDi(c.tel).map(t => `<span class="s-tel"><span class="s-tel-num">${sicuro(t)}</span><a class="s-tel-ic chiama" href="tel:${t.replace(/[^\d+]/g, '')}" aria-label="Chiama ${sicuro(t)}">${IC_CHIAMA}</a><a class="s-tel-ic wa" href="https://wa.me/${numeroWhatsApp(t)}" target="_blank" rel="noopener" aria-label="Scrivi su WhatsApp a ${sicuro(t)}">${IC_WHATSAPP}</a></span>`).join('')}
-      ${c.ripeti && c.ripeti !== 'no' ? `<span>${iconaLinea('ripeti')}${c.ripeti.startsWith('custom:') ? 'Si ripete, personalizzato' : (RIPETI[c.ripeti]?.nome || c.ripeti)}</span>` : ''}
+      ${c.ripeti && c.ripeti !== 'no' ? `<span>${iconaLinea('ripeti')}${c.ripeti.startsWith('custom:') ? 'Si ripete, personalizzato' : (RIPETI[c.ripeti]?.nome || c.ripeti)}${c.ripetiFino && chiedeFinoA(c.ripeti) ? ' fino al ' + dataBreve(c.ripetiFino) : ''}</span>` : ''}
       ${c.note ? `<span class="s-note">${sicuro(c.note)}</span>` : ''}
     </div>
     </div>
