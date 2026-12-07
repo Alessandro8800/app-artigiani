@@ -3170,5 +3170,4 @@ label.chip { position: relative; }
 .ora-due-punti { position: relative; font-size: 2.25rem; font-weight: 800; color: var(--foglia); }
 
 /* ===== ORE FATTE (07/12): come la Durata ===== */
-.durata-pill-unita.fisso { cursor: default; }
 .ore-previste { font-weight: 600; color: var(--testo-2); margin-left: 6px; }

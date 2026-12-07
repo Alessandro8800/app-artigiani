@@ -9,11 +9,11 @@ function eliminaLavoroConAnnulla(l) {
   chiudiLavoro(); tutto();
   avvisa('Lavoro eliminato', { etichetta: 'Annulla', fai: () => { lavoroReinserisci(l, idx); tutto(); } });
 }
-// (7/12) Ore fatte: come la Durata (casella + "ore" + numeri rapidi su una riga). Vuota = come previsto (si vede in grigio).
+// (7/12) Ore fatte: come la Durata (casella + numeri rapidi su una riga), senza il tasto "ore": il titolo dice già ore. Vuota = come previsto (si vede in grigio).
 function htmlOreFatte(l) {
   const v = l.oreVere != null ? l.oreVere : null;
   return `<div class="durata-picker">
-    <div class="durata-riga-top"><input type="number" id="l-orevere-input" inputmode="decimal" min="0.25" step="0.25" placeholder="${virgola(l.durata || 2)}" value="${v != null ? v : ''}"><span class="durata-pill-unita fisso">ore</span></div>
+    <div class="durata-riga-top"><input type="number" id="l-orevere-input" inputmode="decimal" min="0.25" step="0.25" placeholder="${virgola(l.durata || 2)}" value="${v != null ? v : ''}"></div>
     <div class="durata-suggeriti" id="l-orevere-suggeriti">${DURATA_OPZ_SUGGERITI.map(n => `<button type="button" class="chip${v === n ? ' attivo' : ''}" data-v="${n}">${n}</button>`).join('')}</div>
   </div>${l.cronoOre ? `<div class="chips piccoli" style="margin-top:8px"><button type="button" class="chip" id="l-orevere-crono">Dal cronometro: ${virgola(l.cronoOre)} ore</button></div>` : ''}`;
 }
