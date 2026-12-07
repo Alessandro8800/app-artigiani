@@ -117,15 +117,13 @@ const GRUPPI_IMP = [
       const mio = accento === 'mio' && accentoMio;
       el.innerHTML = `<div class="accenti">${Object.entries(ACCENTI).map(([k, [n, h, sat]]) =>
         `<button type="button" class="${k === accento ? 'attivo' : ''}" data-k="${k}" style="--c:hsl(${h} ${sat}% 40%)"><i>${k === accento ? '✓' : ''}</i>${n}</button>`).join('')}
-        <button type="button" class="accento-mio ${mio ? 'attivo' : ''}" data-k="mio"${mio ? ` style="--c:hsl(${accentoMio[0]} ${accentoMio[1]}% 40%)"` : ''}><i>${mio ? '✓' : ''}</i>Altro</button>
-        <input type="color" class="accento-scegli" value="${mio ? hslInHex(accentoMio[0], accentoMio[1], 40) : '#2e7d6b'}" aria-label="Scegli un altro colore"></div>
+        <button type="button" class="accento-mio ${mio ? 'attivo' : ''}" data-k="mio" aria-label="Altro colore"${mio ? ` style="--c:hsl(${accentoMio[0]} ${accentoMio[1]}% ${accentoMio[2]}%)"` : ''}>${mio ? '<i>✓</i>' : `<i class="giro-colori">${minianello}</i>`}Altro</button></div>
         <p class="imp-testo">È il colore dei tasti e delle cose scelte. Tocca "Altro" per sceglierne uno tuo. I colori delle etichette dei clienti non cambiano.</p>`;
       el.querySelectorAll('.accenti button:not(.accento-mio)').forEach(b => { b.onclick = () => { accento = b.dataset.k; applicaAccento(); ricordaAspetto(); disegnaImpostazioni(); }; });
-      const scegli = el.querySelector('.accento-scegli');
-      el.querySelector('.accento-mio').onclick = () => { if (scegli.showPicker) { try { scegli.showPicker(); return; } catch (e) {} } scegli.click(); };
-      // mentre sceglie l'app cambia subito colore; quando chiude la finestra si ridisegna con la spunta
-      scegli.oninput = () => { accentoMio = accentoDaHex(scegli.value); accento = 'mio'; applicaAccento(); };
-      scegli.onchange = () => { accentoMio = accentoDaHex(scegli.value); accento = 'mio'; applicaAccento(); ricordaAspetto(); disegnaImpostazioni(); };
+      // (7/12) "Altro" apre la stessa tavolozza delle etichette dei clienti (anello di barre + Salva)
+      el.querySelector('.accento-mio').onclick = () => apriTavolozza(c => {
+        accentoMio = accentoDaColore(c); accento = 'mio'; applicaAccento(); ricordaAspetto(); disegnaImpostazioni();
+      });
     } },
     { id: 'testo', nome: 'Grandezza del testo', valore: () => TESTI[testo][0], corpo: el => {
       el.innerHTML = '<div class="segmenti"></div>';
@@ -1053,21 +1051,19 @@ function parsaDataOra(testo) {
 // Estrae un indirizzo da testo libero (note vocali) — usata dall'AI quando elabora nuovi clienti
 // Tema, colore e grandezza del testo scelti nelle Impostazioni: ora si ricordano (prima si perdevano a ogni apertura)
 function ricordaAspetto() { try { localStorage.setItem('aspetto', JSON.stringify({ tema, accento, accentoMio, testo, vibrazione: vibrazioneAttiva })); } catch (e) {} }
-// (7/12) Colore "Altro": dal colore scelto (#rrggbb) teniamo la tinta e quanto è vivo; la luce la decide l'app,
-// così le scritte bianche sui tasti si leggono sempre (arancioni e gialli un po' più chiari, se no diventano marroni)
-function accentoDaHex(hex) {
-  const n = parseInt(String(hex).slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
-  let h = 0;
-  if (d) h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
-  const tinta = Math.round(h * 60), viva = Math.round(Math.min(s, 1) * 100);
-  return [tinta, viva, tinta >= 15 && tinta <= 50 && viva > 50 ? 40 : 30];
-}
-function hslInHex(h, s, l) {
-  s /= 100; l /= 100;
-  const f = k => { const x = (k + h / 30) % 12, c = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(x - 3, 9 - x, 1)); return Math.round(c * 255).toString(16).padStart(2, '0'); };
-  return `#${f(0)}${f(8)}${f(4)}`;
+// (7/12) Colore "Altro": dal colore della tavolozza ("hsl(h, s%, l%)" o un grigio "#rrggbb") teniamo tinta, vivacità
+// e luce, ma la luce resta tra 28 e 45: le scritte bianche sui tasti si leggono sempre (nel tema scuro la decide l'app)
+function accentoDaColore(c) {
+  let h = 0, s = 0, l = 30;
+  const m = String(c).match(/hsl\(\s*([\d.]+)[ ,]+([\d.]+)%[ ,]+([\d.]+)%/);
+  if (m) { h = +m[1]; s = +m[2]; l = +m[3]; }
+  else if (/^#[0-9a-f]{6}$/i.test(c)) {
+    const n = parseInt(c.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    l = (max + min) / 2 * 100;
+    if (d) { s = d / (1 - Math.abs(max + min - 1)) * 100; h = (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; }
+  }
+  return [Math.round(h), Math.round(s), Math.round(Math.min(45, Math.max(28, l)))];
 }
 // Vibrazione leggera e breve (Fatto, Pagato, Elimina, pressione lunga). Si spegne da Impostazioni → Vibrazione.
 function vibra(ms = 12) { if (vibrazioneAttiva && navigator.vibrate) navigator.vibrate(ms); }
