@@ -760,7 +760,7 @@ function chiudiMicBox() {
   if (_micRiconosc) { const r = _micRiconosc; _micRiconosc = null; try { r.stop(); } catch(e){} }   // null prima: così chiudere con la X non salva
   _micFerma = null;
   box.hidden = true;
-  const sil = $('mic-box-silenzio'); if (sil) sil.hidden = true;
+  const sil = $('mic-box-silenzio'); if (sil) sil.classList.remove('attivo');
   document.body.classList.remove('bloccato');
   if (_micSorgente === 'clienti') {
     const cb = $('c-btn-mic');
@@ -847,23 +847,35 @@ function avviaMicrofono(sorgente) {
   sr.continuous = true;      // non chiude il browser alla prima pausa: chiudo io dopo il silenzio, con la barra
   sr.maxAlternatives = 1;
 
-  // Silenzio: 0,4 secondi dopo l'ultima parola compare la barra, che si riempie in 0,8 secondi; piena = salvo.
-  // (9/12) prima 0,5 + 1,3 s: il titolare la trovava lenta. Se taglia le frasi a metà, alzare BARRA_MS.
-  // Se ricomincio a parlare la barra sparisce. Se non dico niente per 8 secondi: "Non ho sentito niente".
-  const PAUSA_MS = 400, BARRA_MS = 800, ATTESA_MS = 8000;
+  // Silenzio (9/12, seconda versione): la barra ha sempre il suo posto (il riquadro non salta più) e parte solo
+  // quando il telefono dice che la frase è finita (risultato "finale", niente parole in sospeso): dopo PAUSA_MS
+  // si riempie in BARRA_MS; piena = salvo. Se ci sono ancora parole in sospeso e non arriva niente per
+  // PAUSA_LUNGA_MS, parte lo stesso (certi telefoni tardano il "finale"). Se riprendo a parlare torna vuota piano.
+  // Prima partiva a ogni pausa di 0,4 s e il riquadro si allungava e accorciava di continuo: fastidioso.
+  // Se non dico niente per 8 secondi: "Non ho sentito niente".
+  const PAUSA_MS = 150, PAUSA_LUNGA_MS = 1400, BARRA_MS = 800, ATTESA_MS = 8000;
   const sil = $('mic-box-silenzio'), silBarra = $('mic-box-silenzio-barra');
-  let finali = '', interimUltimo = '', errore = false, tPausa = 0, tBarra = 0;
+  let finali = '', interimUltimo = '', dettoUltimo = '', errore = false, tPausa = 0, tBarra = 0, barraPiena = false;
   const ferma = () => { clearTimeout(tPausa); clearTimeout(tBarra); try { sr.stop(); } catch (e) {} };
   _micFerma = ferma;
-  const nascondiBarra = () => { clearTimeout(tPausa); clearTimeout(tBarra); if (sil) sil.hidden = true; };
+  const svuotaBarra = () => {
+    clearTimeout(tPausa); clearTimeout(tBarra);
+    if (!barraPiena) return;
+    barraPiena = false;
+    if (sil) sil.classList.remove('attivo');
+    if (silBarra) { silBarra.style.transition = 'transform .2s ease-out'; silBarra.style.transform = 'scaleX(0)'; }
+  };
   const riempiBarra = () => {
+    barraPiena = true;
     if (sil && silBarra) {
-      sil.hidden = false;
+      sil.classList.add('attivo');
       silBarra.style.transition = 'none'; silBarra.style.transform = 'scaleX(0)'; void silBarra.offsetWidth;
       silBarra.style.transition = `transform ${BARRA_MS}ms linear`; silBarra.style.transform = 'scaleX(1)';
     }
     tBarra = setTimeout(ferma, BARRA_MS);
   };
+  if (sil) sil.classList.remove('attivo');
+  if (silBarra) { silBarra.style.transition = 'none'; silBarra.style.transform = 'scaleX(0)'; }
   tPausa = setTimeout(ferma, ATTESA_MS);
 
   sr.onresult = (e) => {
@@ -875,10 +887,13 @@ function avviaMicrofono(sorgente) {
     interimUltimo = interim;
     const detto = (finali + ' ' + interim).trim();
     if (!detto) return;
+    // Lo stesso testo ripetuto (succede su Android) non è parlare di nuovo: la barra non si tocca
+    const chiave = finali.trim() + '|' + interim.trim();
+    if (chiave === dettoUltimo) return;
+    dettoUltimo = chiave;
     $('mic-box-testo').innerHTML = sicuro(finali.trim()) + (interim ? ` <em>${sicuro(interim.trim())}</em>` : '');
-    // la pausa ricomincia da capo a ogni parola
-    nascondiBarra();
-    tPausa = setTimeout(riempiBarra, PAUSA_MS);
+    svuotaBarra();   // ho detto qualcosa di nuovo: la barra torna vuota (piano) e il conto ricomincia
+    tPausa = setTimeout(riempiBarra, interim.trim() ? PAUSA_LUNGA_MS : PAUSA_MS);
     // Indovina la categoria mentre si parla: solo per il bottone globale
     if (sorgente === 'globale') {
       const cat = categorizzaVoce(detto);
@@ -895,7 +910,7 @@ function avviaMicrofono(sorgente) {
   sr.onerror = (e) => {
     if (e.error === 'aborted' || e.error === 'no-speech') return;   // ci pensa onend
     errore = true;
-    nascondiBarra();
+    clearTimeout(tPausa); clearTimeout(tBarra);
     if (e.error === 'not-allowed') {
       $('mic-box-stato').textContent = 'Microfono bloccato';
       $('mic-box-testo').innerHTML = '<em>Dai il permesso al microfono: Impostazioni del browser › Autorizzazioni › Microfono.</em>';
@@ -903,7 +918,7 @@ function avviaMicrofono(sorgente) {
     } else chiudiMicBox();
   };
   sr.onend = () => {
-    nascondiBarra();
+    clearTimeout(tPausa); clearTimeout(tBarra);
     if (_micRiconosc !== sr || errore) return;     // chiuso con la X, o già gestito: non salvo niente
     _micRiconosc = null; _micFerma = null;
     const finale = (finali + ' ' + interimUltimo).trim();   // di solito fermandosi il browser rende 'finale' anche l'ultimo pezzo

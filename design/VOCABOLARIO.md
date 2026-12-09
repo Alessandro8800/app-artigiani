@@ -112,7 +112,7 @@ Ogni striscia, barra o animazione di attesa appartiene a **una sola di tre famig
 
 | Famiglia | Quando | Come si vede | Tempi |
 |---|---|---|---|
-| **A — "sta per succedere da solo"** | l'app farà una cosa tra poco, se non tocchi niente | lineetta sottile **arancione** che si riempie | silenzio del microfono: parte dopo **0,4 s**, si riempie in **0,8 s** (`PAUSA_MS`, `BARRA_MS`). Avviso con **Annulla**: da 5 a 10 s secondo la lunghezza del testo; avviso senza tasti: da 2,5 a 6 s (`durataAvviso`). **Col dito sopra l'avviso il tempo si ferma** |
+| **A — "sta per succedere da solo"** | l'app farà una cosa tra poco, se non tocchi niente | lineetta sottile **arancione** che si riempie | silenzio del microfono: la barra ha sempre il suo posto (il riquadro non salta) e parte solo quando il telefono dice che la frase è finita (dopo **0,15 s**; se restano parole in sospeso, dopo **1,4 s**), si riempie in **0,8 s** (`PAUSA_MS`, `PAUSA_LUNGA_MS`, `BARRA_MS`). Avviso con **Annulla**: da 5 a 10 s secondo la lunghezza del testo; avviso senza tasti: da 2,5 a 6 s (`durataAvviso`). **Col dito sopra l'avviso il tempo si ferma** |
 | **B — "sto lavorando"** | l'app aspetta qualcosa (l'AI, un file) | righe grigie con una luce che passa, oppure una rotellina piccola **dentro il bottone** | compare solo dopo **0,3 s** (se finisce prima, non si vede niente); se compare resta almeno **0,5 s**; dopo **10 s** aggiunge "Ci metto più del solito: c’è poco campo?" (`sagomaAI`) |
 | **C — "pericoloso"** | eliminare qualcosa | "tieni premuto": il bottone si riempie di **rosso** | **1,3 s** (`tieniPremutoPer`); poi sempre Annulla |
 

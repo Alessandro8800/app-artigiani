@@ -2321,13 +2321,19 @@ body:has(#mic-box:not([hidden])) .barra { z-index: 26; }
 .mic-box-testo em { color: var(--testo-2); font-weight: 600; }
 #mic-box-cat-wrap { margin-top: 8px; }
 .mic-box-cat { border-radius: var(--r-tag); padding: 4px 8px; font-size: var(--t-s); }
-/* La barra del silenzio: si riempie quando smetti di parlare. Piena = salvo. */
+/* La barra del silenzio (9/12): ha sempre il suo posto, così il riquadro non salta su e giù mentre parli.
+   Mentre parli: lineetta grigia e scritta calma. Quando la frase è finita: si riempie di arancione; piena = salvo.
+   Se riprendi a parlare torna vuota con calma (niente scatti). Anche l'etichetta della categoria tiene il suo posto. */
 .mic-box-silenzio { margin-top: 12px; }
-.mic-box-silenzio[hidden] { display: none; }
 .mic-box-silenzio-traccia { height: 4px; border-radius: 3px; background: var(--linea); overflow: hidden; }
 .mic-box-silenzio-traccia i { display: block; height: 100%; background: var(--foglia); transform-origin: left; transform: scaleX(0); }
-.mic-box-silenzio span { display: block; margin-top: 4px; font-size: var(--t-s); color: var(--testo-2); }
+.mic-box-silenzio-scritte { display: grid; margin: 4px 0 0; font-size: var(--t-s); color: var(--testo-2); }
+.mic-box-silenzio-scritte > span { grid-area: 1 / 1; transition: opacity .2s; }
+.mic-box-silenzio .sil-attiva { opacity: 0; }
+.mic-box-silenzio.attivo .sil-attiva { opacity: 1; }
+.mic-box-silenzio.attivo .sil-calma { opacity: 0; }
 .mic-box-silenzio b { color: var(--testo); }
+#mic-box-cat-wrap[hidden] { display: block; visibility: hidden; }
 
 /* ===== TASTI CON ICONA IN ALTO (03/12) — tutti uguali, famiglia 15 ===== */
 /* Calendario (Profilo, Impostazioni), Clienti (Rubrica, Nuovo cliente), scheda cliente (Indietro, +, Modifica):

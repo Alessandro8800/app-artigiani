@@ -9,7 +9,7 @@ grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `4384e67` (nuovo assistente acceso). Dopo, salvato e **non pubblicato**: Guida nuova, `cambia_cliente`, tempi (vedi sotto)
+Versione pubblicata: `3aec910` (Guida nuova, `cambia_cliente`, tempi, Fatto animato). Dopo, salvato e **non pubblicato**: barra del microfono che non salta più
 (controlla con `git log origin/main..HEAD`).
 
 Il piano di consegna del 7/12, tutto fatto:
@@ -104,13 +104,13 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
     Corretto anche un errore vecchio: la prima apertura della Guida non entrava nella cronologia (l'indietro usciva dall'app).
 - **Attese e tempi uguali in tutta l'app (9/12)**: scelta in `prove/strisce-e-tempi.html`, regole in `design/VOCABOLARIO.md`
   sezione 23 (tre famiglie: A linea arancione che si riempie, B righe grigie o rotellina, C tieni premuto rosso).
-  Microfono: silenzio 0,4 s + barra 0,8 s (`PAUSA_MS`, `BARRA_MS` in `06`). Avvisi: `durataAvviso` in `02` (Annulla 5–10 s,
+  Microfono: la barra del silenzio parte quando la frase è "finale" (0,15 s, o 1,4 s con parole in sospeso) e si riempie in 0,8 s; tiene sempre il suo posto (`PAUSA_MS`, `PAUSA_LUNGA_MS`, `BARRA_MS` in `06`). Avvisi: `durataAvviso` in `02` (Annulla 5–10 s,
   senza tasti 2,5–6 s), col dito sopra si fermano. Righe grigie dell'AI (`sagomaAI` in `06`): dopo 0,3 s, almeno 0,5 s,
   dopo 10 s "Ci metto più del solito". "Sto pensando" del microfono = rotellina. Tutte le animazioni a giro durano 1,2 s.
   Tolto CSS morto (`ai-microfono`, `mic-box-onda`, `mic-box-auto`).
 - **Da fare**: un tetto di spesa vero solo con il server (vedi "Più avanti"). Provare sul telefono vero il nuovo assistente,
   la prova del microfono della guida della prima volta e la Guida nuova (il dito verso destra, le parti che si aprono).
-  Microfono: se la barra più svelta taglia le frasi a metà, alzare `BARRA_MS`.
+  Microfono: se la barra taglia le frasi a metà, alzare `BARRA_MS`; se parte troppo tardi, abbassare `PAUSA_LUNGA_MS`.
 
 ### Più avanti (da decidere dopo la prova)
 - **Server** (Cloudflare Workers, gratis): chiave dell'assistente fuori dal telefono con limite al giorno, e notifiche
