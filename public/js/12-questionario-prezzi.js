@@ -394,7 +394,7 @@ function disegnaQ() {
   } else if (passo === 'viaggio') {
     const v = _q.viaggio, da = datiAttivita.indirizzo ? `da ${sicuro(datiAttivita.indirizzo.split(',').pop().trim())}` : 'dalla tua sede';
     h = `<p class="q-domanda">Fai pagare il viaggio?</p>
-      <div class="q-scelte">
+      <div class="q-opzioni">
         ${qScelta(v.modo === 'mai', 'No, mai', '', 'data-viaggio="mai"')}
         ${qScelta(v.modo === 'lontano', 'Solo se è lontano', v.modo === 'lontano' ? '' : `Oltre ${v.km} km ${da}`, 'data-viaggio="lontano"')}
         ${v.modo === 'lontano' ? `<div class="q-dentro">${qCifra('viaggio.km', v.km, `gratis entro, ${da}`)}${qCifra('viaggio.euroKm', v.euroKm, 'al km, oltre', true)}</div>` : ''}
@@ -423,11 +423,11 @@ function disegnaQ() {
       ${l.tuo ? `<button type="button" class="q-togli" data-togli="${id}">Togli questo lavoro</button>` : ''}`;
   } else if (passo === 'difficile') {
     h = `<p class="q-domanda">Quando il lavoro è difficile, quanto aumenti?</p><p class="q-sotto">Erba alta, terreno in pendenza, siepe oltre 2 m, si entra da un lato solo…</p>
-      <div class="q-scelte">${[[25, 'Poco', 'circa +25%'], [50, 'La metà in più', '+50%'], [100, 'Il doppio', '+100%']].map(([k, t, st]) => qScelta(_q.difficile === k, t, st, `data-diff="${k}"`)).join('')}</div>`;
+      <div class="q-opzioni">${[[25, 'Poco', 'circa +25%'], [50, 'La metà in più', '+50%'], [100, 'Il doppio', '+100%']].map(([k, t, st]) => qScelta(_q.difficile === k, t, st, `data-diff="${k}"`)).join('')}</div>`;
   } else if (passo === 'extra') {
     const costo = typeof costoOrario !== 'undefined' ? costoOrario : 15;
     h = `<p class="q-domanda">Cosa aggiungi di solito?</p><p class="q-sotto">Le voci che nei preventivi si dimenticano.</p>
-      <div class="q-scelte">
+      <div class="q-opzioni">
         ${qSpuntabile(_q.scarti.si, 'Porto via gli scarti verdi', '', 'data-extra="scarti"')}
         ${_q.scarti.si ? `<div class="q-dentro">${qCifra('scarti.euro', _q.scarti.euro, 'a carico di furgone')}</div>` : ''}
         ${qSpuntabile(_q.materiali.si, 'Ricarico sui materiali', 'Terra, piante, pali, prodotti', 'data-extra="materiali"')}
@@ -467,6 +467,9 @@ function qCollega(passo) {
     c.querySelector('.q-piu').onclick = () => { const v = +qLeggi(k) || 0; metti(v + qPassoCifra(v, fine)); };
     inp.onchange = () => { const v = parseFloat(inp.value.replace(',', '.')); if (!isNaN(v)) metti(v); else disegnaQ(); };
     inp.onfocus = () => inp.select();
+    // (9/12) la casella è larga quanto il numero: così numero e € stanno davvero al centro
+    const misura = () => { inp.style.width = (Math.max(1, inp.value.length) + 0.1) + "ch"; };
+    misura(); inp.oninput = misura;
   });
   if (passo === 'profilo') {
     // Si aggiorna solo la riga toccata (spunta o "!", e "Controlla…") e il titolo: i campi non si muovono
