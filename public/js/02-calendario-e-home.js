@@ -508,7 +508,7 @@ function cartaLavoro(l, parte = 1, di = 1) {
     <div class="card-azioni">
       ${vai}
       ${l.memo ? '' : tastoCrono(l)}
-      <button class="ca-fatto spunta" aria-label="Segna come fatto"><i class="cerchietto" aria-hidden="true"></i>Fatto</button>
+      <button class="ca-fatto spunta" aria-label="Segna come fatto"><svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg>Fatto</button>
     </div>
   </article>`;
 }

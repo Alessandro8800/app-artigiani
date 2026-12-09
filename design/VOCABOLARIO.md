@@ -12,7 +12,7 @@ Gli stili che applicano le regole sono nel blocco **"VOCABOLARIO (02/12)"** in f
 |---|---|---|---|
 | 1 | Bottone principale | Arancione pieno, **rettangolo arrotondato** (angoli `--raggio`, 10 px dal 3/12), come i campi da scrivere. Uno solo per schermata. | B |
 | 2 | Bottoni secondari | **Scuri** con bordo sottile, icona arancione, testo chiaro. Stessi angoli del principale. | A |
-| 3 | Fatto / Pagato | **Cerchio** senza scritta: vuoto = da fare, pieno = fatto o pagato. Il cerchio si usa solo per gli stati. | A |
+| 3 | Fatto / Pagato | **Cerchio** senza scritta: vuoto = da fare, pieno = fatto o pagato. Il cerchio si usa solo per gli stati. Dentro c'è sempre la spunta accennata; toccandolo salta, si riempie e la spunta si disegna (Pagato in Clienti, Fatto nella carta: dal 9/12 uguali). | A |
 | 4 | Icone | **Solo a linea**, ovunque. Niente emoji. | A |
 | 5 | Chiudere un foglio | **X in alto a destra**. La freccia a sinistra resta solo per "indietro" (scheda cliente, dettaglio lavoro). | A |
 | 6 | Margini ai lati | **20 px** in tutte le schermate (`.gutter`). Da verificare sul telefono vero: se nomi o cifre vanno a capo, si torna a 16. | B |
