@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strisce, attese e tempi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a3a3a3; --linea: #2a2a2a;
+  --acc: #6cc4c9; --acc-tenue: rgba(108,196,201,.15); --sul-acc: #0d1d1e; --rosso: #f08a7e; --giallo: #f5b83d; --verde: #4ade80;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 15px; line-height: 1.5; }
+.pagina { max-width: 560px; margin: 0 auto; padding: 20px 16px 80px; }
+h1 { font-family: var(--font-titoli); font-size: 26px; margin: 4px 0 8px; line-height: 1.2; }
+h2 { font-family: var(--font-titoli); font-size: 20px; margin: 36px 0 6px; }
+.intro { color: var(--testo-2); margin: 0 0 10px; } .intro b { color: var(--testo); }
+.carta { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 14px; margin-top: 10px; }
+.testa { display: flex; align-items: center; gap: 8px; }
+.testa b { flex: 1; font-size: 15.5px; }
+.voto { font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+.v-ok { background: rgba(74,222,128,.13); color: var(--verde); }
+.v-quasi { background: rgba(245,184,61,.14); color: var(--giallo); }
+.v-no { background: rgba(240,138,126,.13); color: var(--rosso); }
+.dove { color: var(--testo-2); font-size: 13.5px; margin: 2px 0 8px; }
+.giudizio { font-size: 13.5px; color: var(--testo-2); margin: 8px 0 0; } .giudizio b { color: var(--testo); }
+.tab { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+.tab td, .tab th { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+.tab th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--testo-2); }
+.tab td:nth-child(2), .tab td:nth-child(3) { white-space: nowrap; }
+.nuovo { color: var(--acc); font-weight: 800; }
+.fonti { font-size: 12.5px; color: var(--testo-2); } .fonti a { color: var(--acc); }
+.regola { display: grid; grid-template-columns: 34px 1fr; gap: 10px; margin-top: 12px; }
+.regola .n { width: 30px; height: 30px; border-radius: 50%; background: var(--acc-tenue); color: var(--acc); display: grid; place-items: center; font-weight: 800; }
+.regola p { margin: 0; } .regola small { display: block; color: var(--testo-2); }
+
+/* le prove dal vivo */
+.palco { background: var(--sfondo); border-radius: 12px; padding: 12px; margin-top: 6px; display: grid; gap: 8px; }
+.riga-demo { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--testo-2); }
+.riga-demo > span:first-child { width: 52px; flex: none; font-weight: 700; }
+.riga-demo .area { flex: 1; min-width: 0; }
+.rifai { margin-top: 8px; background: var(--carta-2); border: 1px solid var(--linea); color: var(--testo); border-radius: 10px; padding: 7px 12px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+.traccia { height: 4px; border-radius: 3px; background: var(--linea); overflow: hidden; }
+.traccia i { display: block; height: 100%; background: var(--acc); transform-origin: left; transform: scaleX(0); }
+.avv { position: relative; overflow: hidden; background: var(--carta-2); border-radius: 12px; padding: 9px 12px; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--testo); }
+.avv span { flex: 1; } .avv b { color: var(--acc); }
+.avv .t { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--acc); transform-origin: left; transform: scaleX(0); }
+.sag { position: relative; overflow: hidden; background: var(--carta-2); border-radius: 10px; padding: 6px 10px; }
+.sag i { display: block; height: 8px; margin: 4px 0; border-radius: 4px; background: var(--linea); }
+.sag i:nth-child(1) { width: 45%; } .sag i:nth-child(2) { width: 70%; } .sag i:nth-child(3) { width: 30%; }
+.sag::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.08) 50%, transparent 70%); animation: luce var(--d, 1.3s) linear infinite; }
+@keyframes luce { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.tieni { position: relative; overflow: hidden; isolation: isolate; border: 1px solid var(--linea); background: var(--carta-2); color: var(--rosso); border-radius: 10px; padding: 9px 14px; font: inherit; font-weight: 800; font-size: 13px; cursor: pointer; user-select: none; touch-action: none; }
+.tieni i { position: absolute; inset: 0; z-index: -1; background: rgba(240,138,126,.4); transform: scaleY(0); transform-origin: bottom; }
+.punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--acc); animation: batte var(--d, 1.2s) ease-in-out infinite; vertical-align: middle; }
+@keyframes batte { 50% { opacity: .25; } }
+.tondo { display: inline-block; width: 34px; height: 34px; border-radius: 50%; background: var(--acc); vertical-align: middle; margin-left: 12px; animation: respira var(--d, 1.6s) ease-in-out infinite; }
+@keyframes respira { 50% { transform: scale(1.08); box-shadow: 0 0 0 8px var(--acc-tenue); } }
+.gira { display: inline-block; width: 16px; height: 16px; border: 2.5px solid var(--acc); border-right-color: transparent; border-radius: 50%; animation: giro .8s linear infinite; vertical-align: middle; }
+@keyframes giro { to { transform: rotate(360deg); } }
+.nascosto { visibility: hidden; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Strisce, attese e tempi</h1>
+  <p class="intro">Nell'app ci sono <b>8 cose che si muovono per dire "aspetta"</b>: strisce che si riempiono, righe grigie con la luce, pallini che battono.
+    Qui sotto: cosa c'è oggi (con i tempi veri, tocca <b>Riproduci</b>), cosa dicono le regole che si usano nel mondo, e la proposta.</p>
+
+  <h2>1 · Cosa c'è oggi</h2>
+
+  <div class="carta">
+    <div class="testa"><b>Barra "Salvo tra un attimo"</b><span class="voto v-ok">va bene</span></div>
+    <div class="dove">Nel riquadro "Ti ascolto", quando smetti di parlare. Piena = la frase parte.</div>
+    <div class="palco">
+      <div class="riga-demo"><span>prima</span><div class="area"><div class="traccia"><i data-riempi="500,1300"></i></div></div></div>
+      <div class="riga-demo"><span>ora</span><div class="area"><div class="traccia"><i data-riempi="400,800"></i></div></div></div>
+    </div>
+    <button class="rifai" data-rifai>▶ Riproduci</button>
+    <p class="giudizio">Ora 0,4 + 0,8 = <b>1,2 secondi</b>. Gli assistenti vocali aspettano di solito tra 0,5 e 1 secondo di silenzio: siamo appena sopra, giusto per chi parla piano.</p>
+  </div>
+
+  <div class="carta">
+    <div class="testa"><b>Il messaggio in basso con Annulla</b><span class="voto v-quasi">da sistemare</span></div>
+    <div class="dove">Dopo ogni cosa fatta: "Rossi: taglio prato sab 5 · 100 € · Annulla". Una linea sotto mostra il tempo che resta.</div>
+    <div class="palco">
+      <div class="avv"><span>Rossi Mario: 100 € pagati</span><b>Annulla</b><i class="t" data-riempi="0,5000"></i></div>
+      <div class="avv"><span>Rossi Mario: taglio prato sab 5 alle 9 · 100 € · Bianchi: siepe mar 9 · da confermare: manca il giorno</span><b>Annulla</b><i class="t" data-riempi="0,5000"></i></div>
+    </div>
+    <button class="rifai" data-rifai>▶ Riproduci</button>
+    <p class="giudizio">Sempre <b>5 secondi</b>, sia per due parole sia per un messaggio lungo dell'assistente: il secondo non si fa in tempo a leggerlo.
+      Toccandolo non si ferma. (E nel codice c'è scritto "3 secondi": sbagliato.)</p>
+  </div>
+
+  <div class="carta">
+    <div class="testa"><b>Il messaggio in basso senza tasti</b><span class="voto v-quasi">da sistemare</span></div>
+    <div class="dove">"Grazie!", "Chiave tolta", "Non ho segnato niente"…</div>
+    <p class="giudizio">Sempre <b>2,5 secondi</b>, senza linea. Per le frasi corte va bene; per "Da confermare: manca il giorno, cifra da controllare" è poco.</p>
+  </div>
+
+  <div class="carta">
+    <div class="testa"><b>Le righe grigie con la luce (l'assistente lavora)</b><span class="voto v-quasi">da sistemare</span></div>
+    <div class="dove">Sotto il calendario, mentre l'assistente prepara quello che hai detto.</div>
+    <div class="palco"><div class="sag"><i></i><i></i><i></i></div></div>
+    <p class="giudizio">Compare <b>subito</b> e sparisce appena finisce: con il nuovo assistente (1,2 secondi) spesso è un lampo che appare e scompare.
+      Se invece ci mette tanto (campagna, poco campo) non dice mai niente.</p>
+  </div>
+
+  <div class="carta">
+    <div class="testa"><b>Tieni premuto per eliminare</b><span class="voto v-ok">va bene</span></div>
+    <div class="dove">Elimina lavoro, cliente, pagamento, promemoria. Il tasto si riempie di rosso dal basso.</div>
+    <div class="palco"><div><button class="tieni" data-tieni="1300"><i></i>Tieni premuto per eliminare</button></div></div>
+    <p class="giudizio"><b>1,3 secondi</b>, prima veloce e poi più lento. La pressione lunga normale del telefono è circa mezzo secondo; per le cose pericolose si usa
+      di più apposta. Giusto così.</p>
+  </div>
+
+  <div class="carta">
+    <div class="testa"><b>"Ti ascolto": tre cose che battono insieme</b><span class="voto v-no">incoerente</span></div>
+    <div class="dove">Mentre parli: il pallino accanto a "Ti ascolto", il tondo di Parla che respira, le onde intorno.</div>
+    <div class="palco">
+      <div class="riga-demo"><span>oggi</span><div class="area"><span class="punto" style="--d:1.2s"></span><span class="tondo" style="--d:1.6s"></span></div></div>
+      <div class="riga-demo"><span>dopo</span><div class="area"><span class="punto" style="--d:1.2s"></span><span class="tondo" style="--d:1.2s"></span></div></div>
+    </div>
+    <p class="giudizio">Il pallino batte ogni <b>1,2 s</b>, il tondo ogni <b>1,6 s</b>: vanno fuori tempo tra loro e danno un senso di agitazione. Nella riga "dopo" battono insieme.</p>
+  </div>
+
+  <div class="carta">
+    <div class="testa"><b>La rotellina che gira</b><span class="voto v-ok">va bene</span></div>
+    <div class="dove">Dentro il tasto, mentre cerca il paese della zona di lavoro.</div>
+    <div class="palco"><div><span class="gira"></span> <span style="font-size:13px;color:var(--testo-2)">Cerco…</span></div></div>
+    <p class="giudizio">Piccola e dentro il tasto che hai toccato: è il posto giusto per lei.</p>
+  </div>
+
+  <div class="carta">
+    <div class="testa"><b>Pezzi vecchi nel codice</b><span class="voto v-no">da togliere</span></div>
+    <p class="giudizio">Tre animazioni del vecchio microfono non si usano più (un tondo rosso che pulsava, le onde rosse, una barra di 4 secondi).
+      Non si vedono, ma confondono chi lavora sul codice.</p>
+  </div>
+
+  <h2>2 · Cosa dicono le regole</h2>
+  <div class="regola"><span class="n">1</span><p><b>0,1 · 1 · 10 secondi.</b> Sotto 0,1 s sembra immediato; fino a 1 s non serve far vedere niente; fino a 10 s basta un segno "sto lavorando"; oltre 10 s bisogna dire quanto manca.<small>Jakob Nielsen (Nielsen Norman Group), la regola più usata da 30 anni.</small></p></div>
+  <div class="regola"><span class="n">2</span><p><b>Niente lampi.</b> Un segno di attesa si fa vedere solo se l'attesa supera circa 0,3 s, e poi resta almeno 0,4–0,5 s, se no sembra un difetto.<small>Firefox, SAP e varie librerie usate da tutti.</small></p></div>
+  <div class="regola"><span class="n">3</span><p><b>Silenzio prima di chiudere la frase:</b> di solito tra 0,5 e 1 secondo. Più corto taglia chi parla piano; più lungo rende lento l'assistente.<small>Documenti di Deepgram, Nuance, Microsoft.</small></p></div>
+  <div class="regola"><span class="n">4</span><p><b>Annulla deve restare abbastanza da leggerlo e toccarlo.</b> Chi ha difficoltà ci mette di più: il tempo cresce con la lunghezza del messaggio, e toccarlo lo ferma.<small>Material Design (Google) e le regole sull'accessibilità.</small></p></div>
+  <div class="regola"><span class="n">5</span><p><b>I movimenti di passaggio</b> (aprire un foglio, cambiare pagina) durano 0,15–0,3 s.<small>Material Design, Atlassian.</small></p></div>
+  <p class="fonti">Fonti: <a href="https://www.nngroup.com/articles/progress-indicators/">Nielsen, indicatori di attesa</a> ·
+    <a href="https://www.nngroup.com/videos/3-response-time-limits-interaction-design/">Nielsen, i 3 limiti</a> ·
+    <a href="https://acorn.firefox.com/latest/foundations/global-patterns/loading-indicators-SKyqf3Lj">Firefox, indicatori di caricamento</a> ·
+    <a href="https://www.sap.com/design-system/fiori-design-web/v1-154/foundations/interaction/timing">SAP, tempi</a> ·
+    <a href="https://developers.deepgram.com/docs/endpointing">Deepgram, fine frase</a> ·
+    <a href="https://docs.nuance.com/nvp-for-speech-suite/appdev/reco-timeouts.html">Nuance, tempi di silenzio</a> ·
+    <a href="https://material.io/components/snackbars">Material, messaggi con Annulla</a> ·
+    <a href="https://m1.material.io/motion/duration-easing.html">Material, durata dei movimenti</a></p>
+
+  <h2>3 · La proposta: tre tipi soli, un tempo per ognuno</h2>
+  <p class="intro">Ogni cosa che si muove per dire "aspetta" diventa uno di questi tre. Stesso aspetto, stesso colore, stessi tempi in tutta l'app.</p>
+
+  <div class="carta">
+    <div class="testa"><b>A · "Sta per succedere da solo"</b></div>
+    <div class="dove">Una <b>linea sottile del colore principale che si riempie</b>. Piena = succede. Si usa per: la barra del silenzio, il messaggio con Annulla.</div>
+    <table class="tab">
+      <tr><th>Dove</th><th>Oggi</th><th>Proposta</th></tr>
+      <tr><td>Silenzio prima di salvare</td><td>1,2 s</td><td>1,2 s (resta)</td></tr>
+      <tr><td>Messaggio con Annulla, corto</td><td>5 s</td><td class="nuovo">5 s</td></tr>
+      <tr><td>Messaggio con Annulla, lungo</td><td>5 s</td><td class="nuovo">fino a 10 s, secondo quanto è lungo</td></tr>
+      <tr><td>Toccare il messaggio</td><td>niente</td><td class="nuovo">la linea si ferma finché non lo lasci</td></tr>
+    </table>
+    <div class="palco">
+      <div class="avv"><span>Rossi Mario: 100 € pagati</span><b>Annulla</b><i class="t" data-riempi="0,5000"></i></div>
+      <div class="avv"><span>Rossi Mario: taglio prato sab 5 alle 9 · 100 € · Bianchi: siepe mar 9 · da confermare: manca il giorno</span><b>Annulla</b><i class="t" data-riempi="0,9000"></i></div>
+    </div>
+    <button class="rifai" data-rifai>▶ Riproduci</button>
+  </div>
+
+  <div class="carta">
+    <div class="testa"><b>B · "Sto lavorando, aspetta"</b></div>
+    <div class="dove">Le <b>righe grigie con la luce</b> quando c'è uno spazio (sotto il calendario); la <b>rotellina</b> quando è dentro un tasto.</div>
+    <table class="tab">
+      <tr><th>Regola</th><th>Oggi</th><th>Proposta</th></tr>
+      <tr><td>Quando compare</td><td>subito</td><td class="nuovo">solo se ci mette più di 0,3 s</td></tr>
+      <tr><td>Quanto resta, al minimo</td><td>niente</td><td class="nuovo">0,5 s (niente lampi)</td></tr>
+      <tr><td>Se ci mette più di 10 s</td><td>niente</td><td class="nuovo">sotto compare "Ci metto più del solito: c'è poco campo?"</td></tr>
+    </table>
+    <div class="palco"><div class="sag" id="sag-prova"><i></i><i></i><i></i></div><div id="sag-testo" style="font-size:12.5px;color:var(--testo-2)"></div></div>
+    <button class="rifai" id="sag-rifai">▶ Prova: risposta veloce (0,2 s), poi una lenta (11 s)</button>
+  </div>
+
+  <div class="carta">
+    <div class="testa"><b>C · "Attento, è pericoloso"</b></div>
+    <div class="dove"><b>Tieni premuto</b>, il tasto si riempie di rosso dal basso. Solo per eliminare.</div>
+    <table class="tab">
+      <tr><th>Regola</th><th>Oggi</th><th>Proposta</th></tr>
+      <tr><td>Tieni premuto per eliminare</td><td>1,3 s</td><td>1,3 s (resta)</td></tr>
+      <tr><td>Pressione lunga per i menu</td><td>0,5 s</td><td>0,5 s (resta)</td></tr>
+    </table>
+  </div>
+
+  <div class="carta">
+    <div class="testa"><b>E in più</b></div>
+    <table class="tab">
+      <tr><td>Tutto quello che batte o respira (ascolto)</td><td class="nuovo">un solo ritmo: 1,2 s</td></tr>
+      <tr><td>La luce delle righe grigie</td><td class="nuovo">1,2 s (oggi 1,3)</td></tr>
+      <tr><td>Pezzi vecchi del codice</td><td class="nuovo">tolti</td></tr>
+      <tr><td>Le regole scritte</td><td class="nuovo">in <code>design/VOCABOLARIO.md</code>, così restano per sempre</td></tr>
+    </table>
+  </div>
+</div>
+
+<script>
+// Barre che si riempiono: data-riempi="attesa,durata" (millisecondi)
+function riproduci(scope) {
+  scope.querySelectorAll('[data-riempi]').forEach(el => {
+    const [att, dur] = el.dataset.riempi.split(',').map(Number);
+    el.style.transition = 'none'; el.style.transform = 'scaleX(0)'; void el.offsetWidth;
+    setTimeout(() => { el.style.transition = `transform ${dur}ms linear`; el.style.transform = 'scaleX(1)'; }, att);
+  });
+}
+document.querySelectorAll('[data-rifai]').forEach(b => b.onclick = () => riproduci(b.closest('.carta')));
+document.querySelectorAll('.carta').forEach(c => riproduci(c));
+// Tieni premuto: come nell'app (veloce all'inizio, poi più lento)
+document.querySelectorAll('[data-tieni]').forEach(btn => {
+  const pieno = btn.querySelector('i'), D = +btn.dataset.tieni, curva = p => p < .25 ? p / .25 * .45 : .45 + (p - .25) / .75 * .55;
+  let raf = 0, t0 = 0;
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); t0 = performance.now(); pieno.style.transition = 'none';
+    const passo = t => { const p = Math.min(1, (t - t0) / D); pieno.style.transform = `scaleY(${curva(p)})`; if (p < 1) raf = requestAnimationFrame(passo); else btn.lastChild.textContent = 'Eliminato'; };
+    raf = requestAnimationFrame(passo); });
+  const lascia = () => { cancelAnimationFrame(raf); pieno.style.transition = 'transform .25s'; pieno.style.transform = 'scaleY(0)'; setTimeout(() => { btn.lastChild.textContent = 'Tieni premuto per eliminare'; }, 900); };
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, lascia));
+});
+// B: la regola "niente lampi" e "oltre 10 secondi lo dico"
+const sag = document.getElementById('sag-prova'), sagT = document.getElementById('sag-testo');
+sag.classList.add('nascosto');
+function attesa(ms) {
+  return new Promise(fine => {
+    let visibile = false, dal = 0;
+    const mostra = setTimeout(() => { visibile = true; dal = Date.now(); sag.classList.remove('nascosto'); }, 300);
+    const lungo = setTimeout(() => { sagT.textContent = 'Ci metto più del solito: c\'è poco campo?'; }, 10000);
+    setTimeout(() => {
+      clearTimeout(mostra); clearTimeout(lungo);
+      const resta = visibile ? Math.max(0, 500 - (Date.now() - dal)) : 0;
+      setTimeout(() => { sag.classList.add('nascosto'); sagT.textContent = ''; fine(); }, resta);
+    }, ms);
+  });
+}
+document.getElementById('sag-rifai').onclick = async () => {
+  sagT.textContent = 'Risposta in 0,2 s: non compare niente…';
+  await new Promise(r => setTimeout(r, 900));
+  sagT.textContent = '';
+  await attesa(200);
+  sagT.textContent = 'Ora una risposta lenta…';
+  await new Promise(r => setTimeout(r, 900)); sagT.textContent = '';
+  await attesa(11000);
+  sagT.textContent = 'Fatto.';
+};
+</script>
+</body>
+</html>
