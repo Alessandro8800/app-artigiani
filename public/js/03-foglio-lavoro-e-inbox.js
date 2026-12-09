@@ -11,7 +11,17 @@ function preparaFoglio(modo) {
   $('f-salva').disabled = false; $('f-salva').textContent = 'Salva';
   // Modifica cliente: niente tasto Salva, ogni cambio si salva da solo (vocabolario: cose nuove = Salva, modifiche = da sole)
   const riga = $('f-salva').closest('.f-piede-riga'); if (riga) riga.hidden = modo === 'modifica';
+  const pw = $('f-prev-wrap'); if (pw) pw.hidden = modo !== 'modifica';   // (9/12) "Cliente impegnativo" solo per un cliente che c'è già
 }
+// (9/12) Cliente impegnativo: l'interruttore nel foglio Modifica cliente (si salva da solo, come il resto)
+function mettiImpegnativo(si) {
+  const b = $('f-impegnativo'); if (!b) return;
+  b.classList.toggle('acceso', si); b.setAttribute('aria-checked', si ? 'true' : 'false');
+  const perc = typeof prevDatiV2 === 'function' && prevDatiV2(prevDati)?.scomodo?.cliente;
+  const sotto = $('f-impegnativo-sotto');
+  if (sotto) sotto.textContent = perc ? `Nei suoi preventivi il lavoro costa il ${perc}% in più. Lui non lo vede.` : 'Nei suoi preventivi il prezzo sale. Lui non lo vede.';
+}
+if ($('f-impegnativo')) $('f-impegnativo').onclick = () => mettiImpegnativo($('f-impegnativo').getAttribute('aria-checked') !== 'true');
 function mostraFoglio() { salvando = false; // ogni apertura riabilita Salva (dopo un salvataggio il blocco restava attivo)
   $('foglio').hidden = false; document.body.classList.add('bloccato'); $('foglio').querySelector('.f-corpo').scrollTop = 0; }
 
@@ -52,6 +62,7 @@ function apriModifica(nome) {
   mesiSemestrale = semestrale ? ((c.mesiSemestrale && c.mesiSemestrale.length) ? c.mesiSemestrale : [6, 12]) : [];
   semCfgAperto = false; disegnaSemestrale();
   $('f-nome').value = c.nome; $('f-dove').value = c.dove; $('f-note').value = c.note;
+  mettiImpegnativo(!!c.impegnativo);
   const telsM = (c.tel || '').split('\n').filter(Boolean);
   const wrapM = $('f-tel-wrap');
   wrapM.querySelectorAll('.tel-riga:not(:first-of-type)').forEach(r => r.remove());
@@ -1007,7 +1018,7 @@ function salvaModifica(chiudi = true) {
     if (cronometro && cronometro.nome === vecchio) cronometro.nome = nuovo;
   }
   delete extra[vecchio];
-  extra[nuovo] = { ...e, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore, ripeti, ripetiFino: chiedeFinoA(ripeti) ? ripetiFino : '', semestrale, mesiSemestrale };
+  extra[nuovo] = { ...e, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore, ripeti, ripetiFino: chiedeFinoA(ripeti) ? ripetiFino : '', semestrale, mesiSemestrale, impegnativo: $('f-impegnativo')?.getAttribute?.('aria-checked') === 'true' };
   let ripetuti = 0;
   // (7/12) si rifà la serie quando cambia la ripetizione o il "fino a"; se manca ancora il "fino a", si aspetta che lo scelga
   if ((ripeti !== ripetiPrima || (chiedeFinoA(ripeti) ? ripetiFino : '') !== finoPrima) && !(chiedeFinoA(ripeti) && !ripetiFino)) {

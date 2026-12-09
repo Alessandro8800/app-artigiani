@@ -2493,6 +2493,13 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .q-lav small { font-size: var(--t-xs); font-weight: 700; color: var(--testo-2); margin-top: 2px; }
 .q-lav.si { border-color: var(--foglia); background: var(--foglia-chiara); color: var(--foglia); }
 .q-lav.si small { color: var(--foglia); }
+/* (9/12) Cosa ti fa alzare il prezzo: una riga per situazione, sotto 5 tasti (No, +10%, +20%, +30%, +50%) */
+.q-scomodi { display: grid; gap: 16px; }
+.q-sc-nome { margin: 0 0 8px; font-size: var(--t-m); font-weight: 700; }
+.q-sc-nome small { display: block; font-size: var(--t-s); font-weight: 600; color: var(--testo-2); margin-top: 2px; }
+.q-sc-scelte { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.q-sc-scelte button { min-height: 48px; padding: 0 2px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta); color: var(--testo); font-size: var(--t-s); font-weight: 700; font-variant-numeric: tabular-nums; }
+.q-sc-scelte button.si { border-color: var(--foglia); background: var(--foglia-chiara); color: var(--foglia); }
 .q-nuovo { margin-top: 16px; display: flex; gap: 8px; }
 .q-nuovo .imp-input { flex: 1; min-width: 0; }
 .q-nuovo .salva { width: auto; height: 52px; padding: 0 20px; font-size: var(--t-m); }

@@ -9,7 +9,7 @@ grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `3aec910` (Guida nuova, `cambia_cliente`, tempi, Fatto animato). Dopo, salvato e **non pubblicato**: barra del microfono che non salta più
+Versione pubblicata: `7f15e0e` (Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono). Dopo, salvato e **non pubblicato**: domande dei prezzi in colonna, cosa fa alzare il prezzo
 (controlla con `git log origin/main..HEAD`).
 
 Il piano di consegna del 7/12, tutto fatto:
@@ -111,6 +111,13 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
 - **Da fare**: un tetto di spesa vero solo con il server (vedi "Più avanti"). Provare sul telefono vero il nuovo assistente,
   la prova del microfono della guida della prima volta e la Guida nuova (il dito verso destra, le parti che si aprono).
   Microfono: se la barra taglia le frasi a metà, alzare `BARRA_MS`; se parte troppo tardi, abbassare `PAUSA_LUNGA_MS`.
+- **Preventivi: cosa fa alzare il prezzo (9/12)**: il fratello del titolare dice che il prezzo cambia molto se il lavoro è scomodo.
+  In `12` la domanda "lavoro difficile" (una % sola) è diventata `scomodo`: 7 situazioni (`Q_SCOMODO`: pendenza, si arriva male,
+  in alto, trascurato, ostacoli, urgente, cliente impegnativo), ognuna No/+10/+20/+30/+50%. Sempre 12 domande. Chi aveva già
+  risposto riceve gli aumenti di partenza (`prevDatiV2`). `difficile` resta nei dati ma non conta più.
+  Cliente impegnativo: interruttore in Modifica cliente › "Nei preventivi" (`extra[nome].impegnativo`, in `03`); l'assistente lo
+  applica dentro la voce del lavoro e non lo scrive mai. Correzioni: ogni voce fatta dall'assistente tiene `proposto`; se la cifra
+  salvata è diversa, `prevCorrezioni()` la passa all'assistente nei preventivi dopo (le ultime 12), così impara il suo livello.
 
 ### Più avanti (da decidere dopo la prova)
 - **Server** (Cloudflare Workers, gratis): chiave dell'assistente fuori dal telefono con limite al giorno, e notifiche

@@ -35,7 +35,7 @@ L'ordine conta: una funzione definita in un file dopo sostituirebbe quella con l
 | `09-zona-inizio-cronometro.js` | Meteo, zona di lavoro, **cronometro** e ore dette a voce (`segnaOreDette`) |
 | `10-schermo-profilo-impostazioni.js` | Profilo, Impostazioni, aspetto, **copia dei dati e ripristino** (`esportaCopia`) |
 | `11-gesti-animazioni-preventivi.js` | Gesti col dito, animazioni, **Preventivi** (`generaPreventivo`), versione e Aggiorna app |
-| `12-questionario-prezzi.js` | Le domande sui prezzi per i preventivi |
+| `12-questionario-prezzi.js` | Le domande sui prezzi per i preventivi (anche cosa fa alzare il prezzo, `Q_SCOMODO`) e le istruzioni per l'assistente che li fa (`promptPreventivo`, con le correzioni `prevCorrezioni`) |
 | `13-notifiche.js` | Notifiche (quattro momenti della giornata) |
 | `14-guida.js` | Guida della prima volta (`avviaGuida`) |
 | `15-manuale.js` + `16/17/18-manuale-*.js` | Guida (`apriManuale`): percorso "Le 10 cose da sapere" (`DIECI_COSE`), argomenti (`ARGOMENTI_MANUALE`), disegnini, gesti per tornare indietro (15); i testi dei 19 capitoli in 16-18 |

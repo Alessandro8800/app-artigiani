@@ -402,7 +402,7 @@ async function generaPreventivo(descrizione, senzaDomande = false) {
     const dati = JSON.parse(match ? match[0] : raw);
     const dom = dati.domanda && dati.domanda.testo && !(dati.voci || []).length ? { testo: String(dati.domanda.testo), opzioni: (dati.domanda.opzioni || []).slice(0, 4).map(String) } : null;
     // fonte "stima" = lavoro fuori dal listino: nel preventivo si vede l'etichetta "Stima · controlla"
-    return { domanda: dom, voci: (dati.voci || []).map(v => ({ descrizione: v.descrizione || '', importo: +(v.importo) || 0, ...(v.fonte === 'stima' ? { stima: true } : { listino: true }) })), note: dati.note || '' };
+    return { domanda: dom, voci: (dati.voci || []).map(v => ({ descrizione: v.descrizione || '', importo: +(v.importo) || 0, proposto: +(v.importo) || 0, ...(v.fonte === 'stima' ? { stima: true } : { listino: true }) })), note: dati.note || '' };
   } catch (e) {
     _ultimoErrorePrev = e;   // (7/12) per dire perché non si è preparato (la chiave sbagliata si toglie in chiamaClaude)
     return null;
@@ -694,7 +694,10 @@ async function avviaMicPrev() {
         system: 'Sei un assistente per preventivi di artigiani. Rispondi SOLO con JSON valido, nient’altro.',
         testo: `Voci preventivo attuali: ${vociJson}\n\nL\'artigiano ha detto: "${testo}"\n\nAggiorna le voci di conseguenza (modifica, aggiungi o togli voci). Rispondi SOLO con JSON: {"voci":[{"descrizione":"...","importo":0}]}` });
       const m = raw.match(/\{[\s\S]*\}/), ris = JSON.parse(m ? m[0] : 'null');
-      if (ris?.voci?.length) { _prevBozzaVoci = ris.voci; disegnaPrevVoci(); aggiornaTotalePrev(); avvisa('Voci aggiornate'); }
+      if (ris?.voci?.length) {
+        // (9/12) la cifra proposta dall'assistente resta attaccata alla voce: se la cambi a voce, l'app impara la correzione
+        const prima = _prevBozzaVoci, stessa = prima.length === ris.voci.length;
+        _prevBozzaVoci = ris.voci.map((v, i) => { const x = prima.find(p => p.descrizione === v.descrizione) || (stessa ? prima[i] : null); return x && x.proposto != null ? { ...v, proposto: x.proposto } : v; }); disegnaPrevVoci(); aggiornaTotalePrev(); avvisa('Voci aggiornate'); }
     } catch (err) { avvisa(err && err.stato ? `Non è andato a buon fine: ${motivoErroreAI(err)}` : 'Non è andato a buon fine. Riprova tra poco.'); }
     btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC;
   };

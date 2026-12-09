@@ -79,7 +79,7 @@ describe('giro 2 della simulazione (4/12)', () => {
     const r = run(`(() => { const d = qVuoto(); d.minimo = 50; d.arrotonda = 5; d.lavori.siepi = { nome: 'Siepi', unita: 'metro', q: 20, prezzo: 90 }; return prevCalcolaEsempio(d, 'siepi', { qta: 7 }); })()`);
     expect(r.righe.reduce((s, x) => s + x[1], 0)).toBe(r.totale);
     expect(r.totale).toBe(50);
-    const r2 = run(`(() => { const d = qVuoto(); d.arrotonda = 5; d.difficile = 50; d.lavori.erba = { nome: 'Taglio erba', unita: 'm2', q: 300, prezzo: 55 }; return prevCalcolaEsempio(d, 'erba', { qta: 750, difficile: true }); })()`);
+    const r2 = run(`(() => { const d = qVuoto(); d.arrotonda = 5; d.scomodo.pendenza = 50; d.lavori.erba = { nome: 'Taglio erba', unita: 'm2', q: 300, prezzo: 55 }; return prevCalcolaEsempio(d, 'erba', { qta: 750, difficile: 'pendenza' }); })()`);
     expect(r2.righe.reduce((s, x) => s + x[1], 0)).toBe(r2.totale);
     expect(r2.totale % 5).toBe(0);
   });

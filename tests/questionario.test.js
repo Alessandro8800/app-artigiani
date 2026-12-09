@@ -32,15 +32,15 @@ describe('dati vecchi', () => {
 });
 
 describe('conti della prova', () => {
-  const base = `(() => { const d = qVuoto(); d.ora = 40; d.minimo = 60; d.arrotonda = 5; d.difficile = 50; d.scarti = { si: true, euro: 35 };
+  const base = `(() => { const d = qVuoto(); d.ora = 40; d.minimo = 60; d.arrotonda = 5; d.scomodo.pendenza = 50; d.scarti = { si: true, euro: 35 };
     d.scelti = ['erba']; d.lavori.erba = { nome: 'Taglio erba', unita: 'm2', q: 300, prezzo: 75 }; return d; })()`;
   it('in proporzione alla misura', () => {
     expect(run(`prevCalcolaEsempio(${base}, 'erba', { qta: 600 })`).totale).toBe(150);
   });
-  it('difficile e scarti si aggiungono', () => {
-    const r = run(`prevCalcolaEsempio(${base}, 'erba', { qta: 600, difficile: true, carichi: 1 })`);
+  it('scomodo e scarti si aggiungono', () => {
+    const r = run(`prevCalcolaEsempio(${base}, 'erba', { qta: 600, difficile: 'pendenza', carichi: 1 })`);
     expect(r.totale).toBe(150 + 75 + 35);
-    expect(r.righe.map(x => x[0])).toEqual(['Lavoro', 'Difficile +50%', '1 carico di scarti']);
+    expect(r.righe.map(x => x[0])).toEqual(['Lavoro', 'In pendenza +50%', '1 carico di scarti']);
   });
   it('mai sotto il minimo', () => {
     expect(run(`prevCalcolaEsempio(${base}, 'erba', { qta: 50 })`).totale).toBe(60);
@@ -51,7 +51,7 @@ describe('conti della prova', () => {
   it('tre prove con i lavori scelti', () => {
     const p = run(`(() => { const d = ${base}; d.scelti.push('siepi', 'piantare'); d.lavori.siepi = qLavoroNuovo(d, 'siepi'); d.lavori.piantare = qLavoroNuovo(d, 'piantare'); return qProve(d); })()`);
     expect(p).toHaveLength(3);
-    expect(p[0].titolo).toContain('difficile');
+    expect(p[0].titolo).toContain('in pendenza');
     p.forEach(x => expect(x.totale).toBeGreaterThanOrEqual(60));
   });
 });
@@ -90,5 +90,40 @@ describe('impara dalle stime corrette', () => {
   });
   it('senza ore impara la cifra fissa', () => {
     expect(run(`prevVoceDaImparare('pulizia gronde', 80)`)).toEqual({ nome: 'Pulizia gronde', unita: 'corpo', prezzo: 80 });
+  });
+});
+
+describe('(9/12) cosa fa alzare il prezzo', () => {
+  it('ogni situazione ha il suo aumento, e chi aveva già risposto li riceve', () => {
+    expect(run(`Object.keys(qVuoto().scomodo)`)).toEqual(['pendenza', 'accesso', 'altezza', 'trascurato', 'ostacoli', 'urgente', 'cliente']);
+    expect(run(`(() => { const d = qVuoto(); delete d.scomodo; return prevDatiV2(d).scomodo.pendenza; })()`)).toBe(20);
+    expect(run(`(() => { _q = qVuoto(); const p = qPassi(); _q = null; return p.includes('scomodo') && !p.includes('difficile'); })()`)).toBe(true);
+  });
+  it("l'assistente legge gli aumenti; il cliente impegnativo non si scrive mai nel preventivo", () => {
+    const t = run(`(() => { const d = qVuoto(); d.scomodo.ostacoli = 0; return prevDatiTesto(d); })()`);
+    expect(t).toContain('terreno in pendenza +20%');
+    expect(t).not.toContain('tanti ostacoli');
+    expect(t).toContain('Cliente impegnativo: +20%');
+    expect(t).toContain('non scriverlo MAI');
+    const nessuno = run(`(() => { const d = qVuoto(); Object.keys(d.scomodo).forEach(k => d.scomodo[k] = 0); return prevDatiTesto(d); })()`);
+    expect(nessuno).toContain('non aumenta il prezzo');
+    expect(nessuno).not.toContain('Cliente impegnativo');
+  });
+  it('il cliente segnato come impegnativo entra nelle istruzioni del suo preventivo', () => {
+    const t = run(`(() => { prevDati = qVuoto(); extra['Ferrari'] = { ...(extra['Ferrari'] || {}), impegnativo: true }; _prevBozzaCliente = 'Ferrari';
+      const si = promptPreventivo(); _prevBozzaCliente = 'Bianchi'; const no = promptPreventivo(); delete extra['Ferrari'].impegnativo; _prevBozzaCliente = ''; prevDati = null; return [si, no]; })()`);
+    expect(t[0]).toContain('(Ferrari) è segnato come impegnativo');
+    expect(t[1]).not.toContain('è segnato come impegnativo');
+  });
+});
+
+describe('(9/12) le correzioni ai preventivi', () => {
+  it('ricorda le cifre cambiate, le più recenti prima, e le passa all\'assistente', () => {
+    const r = run(`(() => { const prima = preventivi.slice(); preventivi.length = 0;
+      preventivi.push({ id: 1, voci: [{ descrizione: 'Taglio prato 500 m²', importo: 110, proposto: 90 }, { descrizione: 'Smaltimento', importo: 35, proposto: 35 }] });
+      preventivi.push({ id: 2, voci: [{ descrizione: 'Siepe 30 m', importo: 150, proposto: 180 }, { descrizione: 'Voce mia', importo: 20 }] });
+      const c = prevCorrezioni(); const p = promptPreventivo(); preventivi.length = 0; preventivi.push(...prima); return [c, p]; })()`);
+    expect(r[0]).toEqual([{ descrizione: 'Siepe 30 m', proposto: 180, messo: 150 }, { descrizione: 'Taglio prato 500 m²', proposto: 90, messo: 110 }]);
+    expect(r[1]).toContain('"Taglio prato 500 m²": avevi messo 90 €, lui ha messo 110 €');
   });
 });

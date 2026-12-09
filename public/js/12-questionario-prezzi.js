@@ -39,6 +39,23 @@ const Q_LAVORI_NOTI = {
 // Nomi del Profilo che sono già uno dei 12
 const Q_ALIAS = { 'taglio siepe': 'siepi', 'taglio siepi': 'siepi', 'siepe': 'siepi', 'potatura': 'arbusti', 'raccolta foglie': 'foglie', 'pulizia giardino': 'foglie', 'pulizia': 'foglie', 'taglio prato': 'erba', 'sfalcio': 'erba', 'diserbo': 'erbacce', 'piantumazione': 'piantare', 'semina prato': 'prato', 'trattamenti': 'concime', 'impianto irrigazione': 'irrigaz', 'abbattimento alberi': 'abbatt' };
 
+// (9/12) Cosa fa alzare il prezzo: ogni situazione ha il suo aumento (0 = no). Prima c'era un solo "lavoro difficile" uguale per tutto;
+// il fratello del titolare: "il prezzo cambia di molto in base a quanto è scomodo". Il cliente impegnativo si segna sulla sua scheda.
+const Q_SCOMODO = [
+  { k: 'pendenza',   nome: 'Terreno in pendenza',      sotto: '',                                              breve: 'in pendenza', base: 20 },
+  { k: 'accesso',    nome: 'Si arriva male',           sotto: 'Furgone lontano, carriola, gradini',            breve: 'si arriva male', base: 20 },
+  { k: 'altezza',    nome: 'Lavoro in alto',           sotto: 'Scala, trabattello, siepe oltre 2 m',           breve: 'in alto', base: 30 },
+  { k: 'trascurato', nome: 'Erba alta o abbandonato',  sotto: 'Rovi, non tagliato da mesi',                    breve: 'trascurato', base: 50 },
+  { k: 'ostacoli',   nome: 'Tanti ostacoli',           sotto: 'Vasi, giochi, aiuole da girare',                breve: 'con ostacoli', base: 10 },
+  { k: 'urgente',    nome: 'Urgente o di sabato',      sotto: 'Entro un giorno o due, o nel fine settimana',   breve: 'urgente', base: 20 },
+  { k: 'cliente',    nome: 'Cliente impegnativo',      sotto: 'Lo segni nella scheda del cliente. Sul preventivo non si vede.', breve: 'cliente impegnativo', base: 20 },
+];
+const Q_SCOMODO_SCELTE = [0, 10, 20, 30, 50];
+const qScomodoBase = () => Object.fromEntries(Q_SCOMODO.map(s => [s.k, s.base]));
+const qScomodoAttivi = d => Q_SCOMODO.filter(s => +(d.scomodo || {})[s.k] > 0);
+// Cliente segnato come impegnativo (nella sua scheda: Modifica › Nei preventivi)
+const clienteImpegnativo = nome => !!(nome && typeof prendiExtra === 'function' && prendiExtra(nome).impegnativo);
+
 const Q_SCARTI = ['erba', 'siepi', 'arbusti', 'alberi', 'foglie', 'erbacce', 'abbatt', 'incolti'];   // lavori che fanno scarti verdi
 
 const qArr5 = n => Math.max(5, Math.round(n / 5) * 5);
@@ -58,7 +75,8 @@ function qVuoto() {
     v: 2, ora: 38, minimo: 60,
     viaggio: { modo: 'lontano', km: 20, euroKm: 0.5, fisso: 15 },
     scelti: [], lavori: {},
-    difficile: 50,
+    difficile: 50,   // vecchio (prima del 9/12): ora conta "scomodo"
+    scomodo: qScomodoBase(),
     scarti: { si: true, euro: 35 }, materiali: { si: true, perc: 20 }, noleggio: { si: false }, aiutante: { si: false, euro: 25 },
     arrotonda: 0, sconto: { si: false, perc: 10 }, note: '',   // (4/12) arrotondare si sceglie: non è già acceso
   };
@@ -92,7 +110,7 @@ const qIdProfilo = n => 'p-' + normalizza(n).replace(/[^a-z0-9]+/g, '-');
 // Porta i dati vecchi (questionario a barre) nel formato nuovo, tenendo i numeri che si possono tenere
 function prevDatiV2(d) {
   if (!d || typeof d !== 'object') return null;
-  if (d.v === 2) return d;
+  if (d.v === 2) { if (!d.scomodo) d.scomodo = qScomodoBase(); return d; }   // (9/12) chi aveva già risposto: aumenti di partenza
   const n = qVuoto();
   if (+d['tariffa-ora']) n.ora = +d['tariffa-ora'];
   if (+d.minimo) n.minimo = +d.minimo;
@@ -119,7 +137,10 @@ function prevCalcolaEsempio(d, id, { qta, difficile = false, carichi = 0 } = {})
   const righe = [];
   const base = Math.round(qPrezzoPer(l, qta ?? l.q));
   righe.push(['Lavoro', base]);
-  if (difficile && d.difficile) righe.push([`Difficile +${d.difficile}%`, Math.round(base * d.difficile / 100)]);
+  // difficile: il nome di una situazione scomoda (es. 'pendenza'), oppure true = la prima che fa alzare il prezzo
+  const sc = difficile === true ? qScomodoAttivi(d)[0] : Q_SCOMODO.find(s => s.k === difficile);
+  const perc = sc ? +(d.scomodo || {})[sc.k] || 0 : 0;
+  if (perc) righe.push([`${maiuscola(sc.breve)} +${perc}%`, Math.round(base * perc / 100)]);
   if (carichi && d.scarti?.si) righe.push([`${carichi} ${carichi === 1 ? 'carico' : 'carichi'} di scarti`, Math.round(carichi * d.scarti.euro)]);
   let tot = righe.reduce((s, r) => s + r[1], 0);
   if (tot < d.minimo) { righe.push([`Minimo ${d.minimo} €`, Math.round(d.minimo - tot)]); tot = righe.reduce((s, r) => s + r[1], 0); }
@@ -136,7 +157,7 @@ function qProve(d) {
     const l = d.lavori[id], def = qDef(id, l.nome);
     const nomeUnita = (n) => l.unita === 'm2' ? `${n} m²` : l.unita === 'metro' ? `${n} metri` : l.unita === 'ora' ? `${n} ${n === 1 ? 'ora' : 'ore'}` : l.unita === 'giornata' ? `${n} ${n === 1 ? 'giornata' : 'giornate'}` : l.unita === 'pezzo' ? `${n} ${(def.pezzo || ['pezzo', 'pezzi'])[n === 1 ? 0 : 1]}` : '';
     let qta, difficile = false, carichi = 0, dove = '';
-    if (i === 0) { qta = l.unita === 'corpo' ? 1 : Math.max(1, Math.round((l.q || 1) * 2.5)); difficile = true; dove = ', difficile'; }
+    if (i === 0) { qta = l.unita === 'corpo' ? 1 : Math.max(1, Math.round((l.q || 1) * 2.5)); const sc = qScomodoAttivi(d).find(s => s.k !== 'cliente'); if (sc) { difficile = sc.k; dove = ', ' + sc.breve; } }
     else if (i === 1) { qta = l.unita === 'corpo' ? 1 : Math.max(1, Math.round((l.q || 1) * 2)); carichi = Q_SCARTI.includes(id) ? 2 : 0; }
     else { qta = l.unita === 'corpo' ? 1 : Math.max(1, Math.round((l.q || 1) / 3)); }
     const r = prevCalcolaEsempio(d, id, { qta, difficile, carichi });
@@ -166,7 +187,11 @@ function prevDatiTesto(d) {
     return `- ${l.nome}: ${quanto}.${es}`;
   });
   if (righe.length) r.push('Listino (prezzi per un lavoro normale, senza IVA):\n' + righe.join('\n'));
-  r.push(`Lavoro difficile (erba alta, pendenza, siepe oltre 2 m, accesso da un lato solo, ostacoli): +${d.difficile}% sul lavoro.`);
+  const sc = qScomodoAttivi(d).filter(s => s.k !== 'cliente');
+  r.push(sc.length
+    ? `Lavoro scomodo: aumenti sul prezzo del lavoro, solo per le situazioni che ci sono davvero (dette nel testo): ${sc.map(s => `${s.nome.toLowerCase()}${s.sotto ? ` (${s.sotto.toLowerCase()})` : ''} +${d.scomodo[s.k]}%`).join('; ')}. Se ce n'è più d'una si sommano, al massimo +100%. L'aumento va dentro la voce del lavoro, non come voce a parte; nella descrizione puoi dire il perché (es. "terreno in pendenza").`
+    : 'Lavoro scomodo: non aumenta il prezzo.');
+  if (+d.scomodo?.cliente > 0) r.push(`Cliente impegnativo: +${d.scomodo.cliente}% sul lavoro, SOLO se più sotto c'è scritto che il cliente è impegnativo. Mettilo dentro la voce del lavoro e non scriverlo MAI nel preventivo (né nelle voci né nelle note): il cliente lo legge.`);
   r.push(d.scarti.si ? `Scarti verdi: li porta via lui, ${qNum(d.scarti.euro)} € a carico di furgone, voce a parte.` : 'Scarti verdi: non li porta via, restano al cliente (scrivilo nelle note).');
   r.push(d.materiali.si ? `Materiali (terra, piante, pali, prodotti): costo + ${d.materiali.perc}% di ricarico, voce a parte.` : 'Materiali: al costo, senza ricarico, voce a parte.');
   r.push(d.noleggio.si ? 'Noleggi (cestello, mezzi): li fa pagare al cliente, voce a parte.' : 'Noleggi: non ne usa; se un lavoro richiede un cestello o un mezzo, scrivilo nelle note.');
@@ -207,7 +232,7 @@ function qPassi() {
   if (prevProfiloMancante().length) p.push('profilo');
   p.push('ora', 'minimo', 'viaggio', 'lavori');
   _q.scelti.forEach(id => p.push('l:' + id));
-  p.push('difficile', 'extra', 'regole', 'prova');
+  p.push('scomodo', 'extra', 'regole', 'prova');
   return p;
 }
 
@@ -341,7 +366,7 @@ function disegnaQ() {
       ['viaggio', 'Viaggio', v.modo === 'mai' ? 'Mai' : v.modo === 'fisso' ? `${qNum(v.fisso)} € fissi` : `Oltre ${v.km} km, ${qNum(v.euroKm)} €/km`],
       ['lavori', 'Lavori che fai', `${lav.length}`],
       ...lav.map(id => { const l = _q.lavori[id], def = qDef(id, l.nome); return ['l:' + id, l.nome, `${qNum(l.prezzo)} € ${qNomeUnita(l, def, l.q)}`, true]; }),
-      ['difficile', 'Lavoro difficile', `+${_q.difficile}%`],
+      ['scomodo', 'Cosa alza il prezzo', (n => n ? (n === 1 ? '1 situazione' : `${n} situazioni`) : 'Niente')(qScomodoAttivi(_q).length)],
       ['extra', 'Voci extra', [_q.scarti.si && 'scarti', _q.materiali.si && 'materiali', _q.noleggio.si && 'noleggi', _q.aiutante.si && 'aiutante'].filter(Boolean).join(', ') || 'Nessuna'],
       ['regole', 'Le tue regole', [_q.arrotonda && `arrotondo a ${_q.arrotonda} €`, _q.sconto.si && `sconto fissi ${_q.sconto.perc}%`, _q.note && 'note'].filter(Boolean).join(', ') || 'Nessuna'],
       ['prova', 'Prova con 3 esempi', ''],
@@ -421,9 +446,12 @@ function disegnaQ() {
       ${qCifra('lavori.' + id + '.prezzo', l.prezzo, qNomeUnita(l, def, l.q), l.prezzo < 5)}
       ${ore ? `<p class="q-zona"><span>Vuol dire</span><b>circa ${qOre(ore)} del tuo tempo</b></p>` : l.unita === 'giornata' ? `<p class="q-zona"><span>Su ${typeof oreGiornata !== 'undefined' ? oreGiornata : 8} ore sono</span><b>${qNum(Math.round(l.prezzo / (oreGiornata || 8)))} € l'ora</b></p>` : ''}
       ${l.tuo ? `<button type="button" class="q-togli" data-togli="${id}">Togli questo lavoro</button>` : ''}`;
-  } else if (passo === 'difficile') {
-    h = `<p class="q-domanda">Quando il lavoro è difficile, quanto aumenti?</p><p class="q-sotto">Erba alta, terreno in pendenza, siepe oltre 2 m, si entra da un lato solo…</p>
-      <div class="q-opzioni">${[[25, 'Poco', 'circa +25%'], [50, 'La metà in più', '+50%'], [100, 'Il doppio', '+100%']].map(([k, t, st]) => qScelta(_q.difficile === k, t, st, `data-diff="${k}"`)).join('')}</div>`;
+  } else if (passo === 'scomodo') {
+    h = `<p class="q-domanda">Cosa ti fa alzare il prezzo?</p><p class="q-sotto">Per ognuna, quanto aggiungi al lavoro. Nel preventivo conta solo quello che c'è davvero.</p>
+      <div class="q-scomodi">${Q_SCOMODO.map(s => `<div class="q-sc">
+        <p class="q-sc-nome">${sicuro(s.nome)}${s.sotto ? `<small>${sicuro(s.sotto)}</small>` : ''}</p>
+        <div class="q-sc-scelte" role="radiogroup" aria-label="${sicuro(s.nome)}">${Q_SCOMODO_SCELTE.map(p => `<button type="button" class="${+_q.scomodo[s.k] === p ? 'si' : ''}" data-sc="${s.k}" data-perc="${p}" role="radio" aria-checked="${+_q.scomodo[s.k] === p}">${p ? `+${p}%` : 'No'}</button>`).join('')}</div>
+      </div>`).join('')}</div>`;
   } else if (passo === 'extra') {
     const costo = typeof costoOrario !== 'undefined' ? costoOrario : 15;
     h = `<p class="q-domanda">Cosa aggiungi di solito?</p><p class="q-sotto">Le voci che nei preventivi si dimenticano.</p>
@@ -499,7 +527,10 @@ function qCollega(passo) {
     }; });
   }
   corpo.querySelectorAll('[data-viaggio]').forEach(b => { b.onclick = () => { _q.viaggio.modo = b.dataset.viaggio; disegnaQ(); }; });
-  corpo.querySelectorAll('[data-diff]').forEach(b => { b.onclick = () => { _q.difficile = +b.dataset.diff; disegnaQ(); }; });
+  corpo.querySelectorAll('[data-sc]').forEach(b => { b.onclick = () => {   // si cambia solo la riga toccata: la pagina non salta
+    _q.scomodo[b.dataset.sc] = +b.dataset.perc;
+    b.parentElement.querySelectorAll('button').forEach(x => { const si = x === b; x.classList.toggle('si', si); x.setAttribute('aria-checked', si); });
+  }; });
   corpo.querySelectorAll('[data-extra]').forEach(b => { b.onclick = () => { const e = _q[b.dataset.extra]; e.si = !e.si; disegnaQ(); }; });
   corpo.querySelectorAll('[data-arr]').forEach(b => { b.onclick = () => { _q.arrotonda = _q.arrotonda === +b.dataset.arr ? 0 : +b.dataset.arr; disegnaQ(); }; });
   corpo.querySelectorAll('[data-sconto]').forEach(b => { b.onclick = () => { _q.sconto.si = !_q.sconto.si; disegnaQ(); }; });
@@ -593,6 +624,19 @@ function prevAggiungiAlListino(descrizione, importo) {
   avvisa('Aggiunto ai tuoi prezzi');
 }
 
+// (9/12) Le cifre che ha cambiato nei preventivi salvati (proposta dell'assistente → la sua), le più recenti prima.
+// Così l'assistente impara il suo livello vero: se sbaglia sempre per difetto, la volta dopo alza.
+function prevCorrezioni(max = 12) {
+  const out = [];
+  const elenco = (typeof preventivi !== 'undefined' ? preventivi : []).slice().sort((a, b) => (b.id || 0) - (a.id || 0));
+  for (const p of elenco) for (const v of p.voci || []) {
+    if (v.proposto == null || !v.descrizione || !(+v.importo > 0) || Math.round(+v.importo) === Math.round(+v.proposto)) continue;
+    out.push({ descrizione: v.descrizione, proposto: Math.round(+v.proposto), messo: Math.round(+v.importo) });
+    if (out.length >= max) return out;
+  }
+  return out;
+}
+
 // ---------- le istruzioni per l'assistente che fa il preventivo ----------
 // senzaDomande: alla seconda volta (dopo la risposta a una domanda) non può più chiedere, deve stimare
 function promptPreventivo(senzaDomande) {
@@ -601,6 +645,8 @@ function promptPreventivo(senzaDomande) {
     .slice(-20)
     .map(l => `- ${l.cosa || 'lavoro'} → ${euro(l.prezzo)}${typeof costiDi === 'function' && costiDi(l) ? ` (costi ${euro(costiDi(l))})` : ''}`);
   const testo = prevDatiTesto(prevDati);
+  const correzioni = prevCorrezioni().map(c => `- "${c.descrizione}": avevi messo ${c.proposto} €, lui ha messo ${c.messo} €`);
+  const cliente = typeof _prevBozzaCliente !== 'undefined' ? _prevBozzaCliente : '';
   return `Sei l'assistente di un giardiniere italiano che lavora da solo. Prepari i suoi preventivi con i SUOI prezzi.
 Rispondi SOLO con un oggetto JSON valido, nessun testo fuori:
 {"domanda":null,"voci":[{"descrizione":"...","importo":100,"fonte":"listino"}],"note":""}
@@ -608,7 +654,7 @@ Rispondi SOLO con un oggetto JSON valido, nessun testo fuori:
 Regole:
 1. Ogni lavoro del listino si calcola con il suo prezzo, in proporzione alla quantità (es. 600 m² con un prezzo per 300 m² = il doppio). "fonte":"listino".
 2. Un lavoro che NON è nel listino: stima le ore che servono a una persona sola e moltiplica per la tariffa oraria. "fonte":"stima". Nella descrizione scrivi le ore (es. "circa 6 ore").
-3. Se il lavoro è difficile (lo dice il testo), aggiungi la percentuale del lavoro difficile.
+3. Se il lavoro è scomodo (lo dice il testo: pendenza, si arriva male, in alto, trascurato, ostacoli, urgente), aggiungi gli aumenti delle sue regole sul lavoro scomodo. Se il testo non lo dice, niente aumenti.
 4. Scarti, materiali, noleggi, aiutante, viaggio: voci a parte solo se servono, secondo le sue regole. Materiali e noleggi senza prezzo nel testo: "fonte":"stima".
 5. Il totale non può stare sotto il minimo: se serve, alza la voce principale.
 6. Importi in euro, numeri interi, senza IVA. Descrizioni brevi e chiare per il cliente (es. "Taglio prato 500 m² con raccolta erba"). Non scrivere niente sull'IVA, né nelle voci né nelle note: la aggiunge l'app.
@@ -622,5 +668,9 @@ Una sola domanda, breve, con 3 risposte tipiche. Se il dato non cambia molto il 
 
 ${testo ? `I SUOI PREZZI:\n${testo}` : `Non ha ancora impostato i suoi prezzi: usa prezzi medi italiani per un giardiniere (circa 35 € l'ora, minimo 50 €) e metti "fonte":"stima" su tutte le voci.`}
 
-${campioni.length ? `Lavori che ha già fatto, con il prezzo che ha preso (usali per capire il suo livello di prezzi):\n${campioni.join('\n')}` : ''}`;
+${campioni.length ? `Lavori che ha già fatto, con il prezzo che ha preso (usali per capire il suo livello di prezzi):\n${campioni.join('\n')}` : ''}
+
+${correzioni.length ? `Cifre dei tuoi preventivi che lui ha corretto (le più recenti prima). Per lavori simili usa le sue cifre; se correggeva sempre nello stesso verso, regolati:\n${correzioni.join('\n')}` : ''}
+
+${cliente && clienteImpegnativo(cliente) && +prevDatiV2(prevDati)?.scomodo?.cliente > 0 ? `Il cliente di questo preventivo (${cliente}) è segnato come impegnativo: applica l'aumento del cliente impegnativo, senza scriverlo.` : ''}`;
 }
