@@ -1324,10 +1324,14 @@ button.s-riga:first-child { border-top: 0; }
 .pers-campo { min-width: 0; min-height: 48px; }
 .pers-campo input { width: 100%; }
 /* Costo "Altro": il nome si scrive nella riga, al posto dell'etichetta */
-.costo-voce.riga-unica .costo-nome { flex: 1; min-width: 0; min-height: 44px; border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font-size: var(--t-m); font-weight: 700; padding: 0 4px; }
-.costo-voce.riga-unica .costo-nome:focus { outline: none; border-bottom-color: var(--foglia); }
+/* (9/12) Nome e cifra: caselle scure come ore e € all'ora del personale (niente bordo chiaro, niente freccia) */
+.costo-voce.riga-unica .costo-nome, .costo-voce.riga-unica .con-euro input { min-height: 48px; border: 0; border-radius: 10px; background: var(--sfondo); color: var(--testo); box-shadow: none; outline: none; }
+.costo-voce.riga-unica .costo-nome { flex: 1; min-width: 0; font-size: var(--t-m); font-weight: 700; padding: 0 12px; }
 .costo-voce.riga-unica .con-euro { flex: none; width: 104px; }
-.costo-voce.riga-unica .con-euro input { width: 100%; min-width: 0; box-sizing: border-box; }
+.costo-voce.riga-unica .con-euro input { width: 100%; min-width: 0; box-sizing: border-box; padding: 0 30px 0 8px; text-align: right; font-size: var(--t-l); font-weight: 800; font-variant-numeric: tabular-nums; }
+.costo-voce.riga-unica .con-euro::after { right: 12px; font-size: var(--t-m); }
+.costo-voce.riga-unica .costo-nome:focus, .costo-voce.riga-unica .con-euro input:focus { box-shadow: inset 0 0 0 1.5px var(--foglia); }
+.costo-voce.riga-unica .con-euro input::placeholder, .costo-voce.riga-unica .costo-nome::placeholder { color: var(--testo-2); font-weight: 600; }
 .costo-voce.riga-unica { min-width: 0; }
 #l-costi .costi-voci { margin-bottom: 12px; }
 /* Rotella delle cifre: scritta + icona tastiera sopra, rotella sotto, casella per scrivere a mano */

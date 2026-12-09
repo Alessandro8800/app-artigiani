@@ -95,7 +95,7 @@ function disegnaLavoro() {
   const riga = (v, i) => v.tipo === 'Personale'
     ? `<div class="costo-voce"><div class="costo-testa"><span class="etichetta">Personale${quantiPers > 1 ? ' ' + (++nPers) : ''}</span><b>${euro(importoVoce(v))}</b>${togli(i)}</div>
         <div class="personale"><label class="pers-campo"><span>ore</span><input type="number" data-i="${i}" data-k="ore" inputmode="decimal" min="0" step="0.5" value="${virgola(v.ore)}"></label><label class="pers-campo"><span>€ all'ora</span><input type="number" data-i="${i}" data-k="tariffa" inputmode="decimal" min="0" step="1" value="${virgola(v.tariffa)}"></label></div></div>`
-    : `<div class="costo-voce riga-unica">${v.libero ? `<input class="costo-nome" data-nome="${i}" value="${sicuro(v.tipo)}" placeholder="Cosa? Es. benzina" autocapitalize="sentences" aria-label="Cos'è questo costo" list="l-nomi-costi">` : `<span class="etichetta">${sicuro(v.tipo)}</span>`}<span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo || 'costo')}"></span>${togli(i)}</div>`;
+    : `<div class="costo-voce riga-unica">${v.libero ? `<input class="costo-nome" data-nome="${i}" value="${sicuro(v.tipo)}" placeholder="Es. benzina" autocapitalize="sentences" aria-label="Cos'è questo costo">` : `<span class="etichetta">${sicuro(v.tipo)}</span>`}<span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo || 'costo')}"></span>${togli(i)}</div>`;
   const nomiCosti = costiNomi();
   const principali = nomiCosti.filter(n => costiPrincipali().includes(n)).slice(0, 3);
 
@@ -155,7 +155,6 @@ function disegnaLavoro() {
           ${principali.map(t => `<button type="button" class="chip rapido" data-t="${sicuro(t)}">+ ${sicuro(t)}</button>`).join('')}
           <button type="button" class="chip rapido" data-t="" data-libero="1">+ Altro</button>
         </div>
-        <datalist id="l-nomi-costi">${nomiCosti.map(n => `<option value="${sicuro(n)}">`).join('')}</datalist>
         ${costi != null && voci.length > 1 ? `<div class="l-totale-voci"><span>Totale costi</span><b>${euro(costi)}</b></div>` : ''}
       </div>
     </details>
