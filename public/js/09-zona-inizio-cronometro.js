@@ -126,9 +126,13 @@ function disegnaInizio() {
     if (!rubrica) return avvisa('Nella prova non c\'è la rubrica: sul telefono sì');
     try {
       const scelti = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+      // (9/12) Il fratello non vedeva arrivare niente e nessuno gli diceva perché: ora l'app dice sempre cosa è successo
+      if (!scelti || !scelti.length) return avvisa('Nessun contatto preso. Nella rubrica tocca i nomi, poi il tasto in alto per confermare');
+      let presi = 0, senzaNome = 0;
       // (4/12) Se il cliente c'è già (anche scritto "rossi mario"), prende solo il telefono; il tipo si indovina dal nome
       scelti.forEach(c => {
-        const nomeR = (c.name && c.name[0] || '').trim(); if (!nomeR) return;
+        const nomeR = String(c.name && c.name[0] || '').trim(); if (!nomeR) { senzaNome++; return; }
+        presi++;
         const gia = trovaCliente(nomeR), nome = gia ? gia.nome : nomeR;
         const e = prendiExtra(nome); e.registrato = true;
         if (c.tel && c.tel[0] && !e.tel) e.tel = c.tel[0];
@@ -136,7 +140,12 @@ function disegnaInizio() {
         if (!presiRubrica.includes(nome)) presiRubrica.push(nome);
       });
       dbSalva(); disegnaInizio();
-    } catch { avvisa('La rubrica non si è aperta'); }
+      avvisa(presi ? `${presi === 1 ? 'Preso 1 cliente' : `Presi ${presi} clienti`}${senzaNome ? ` (${senzaNome} senza nome saltati)` : ''}`
+        : 'I contatti scelti non hanno un nome: aggiungilo nella rubrica e riprova');
+    } catch (e) {
+      registraErrore({ messaggio: `Rubrica: ${e && e.name || ''} ${e && e.message || ''}`, dove: 'rubrica' });   // si vede in "Segnala un problema"
+      avvisa('La rubrica non si è aperta: riprova. Se non va, tocca "Segnala un problema"');
+    }
   };
   // La X toglie chi è stato preso per sbaglio (solo se non ha ancora lavori)
   $('in-corpo').querySelectorAll('[data-togli]').forEach(b => { b.onclick = () => {

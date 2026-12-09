@@ -34,6 +34,9 @@ Il piano di consegna del 7/12, tutto fatto:
   dei Conti e "Costo di un lavoro" sceglie il lavoro e apre i suoi Costi (tolta la vecchia "Nuova spesa" `ns-pop`). Una sola "Nuova nota"
   (`nn-pop`) dal tasto Note e dal Nuovo: prima si scrive, poi "Dove la metto?" (Solo nota di partenza, cliente, lavoro, giorno).
   Tolti il modulo delle Note col microfono finto e le vecchie "note da sistemare" (`nota-pop`): quelle salvate passano nelle Note al caricamento.
+- (Fatto 9/12) **Rubrica: l'app dice cosa è successo** (`09`, "Prendi dalla rubrica"): niente scelto → "tocca i nomi, poi il tasto in alto per
+  confermare"; presi → "Presi N clienti"; senza nome → lo dice; errore → scritto nel registro (si vede in "Segnala un problema").
+  Il fratello (Samsung, ora con Chrome predefinito) vedeva la rubrica ma non arrivava nessun contatto: causa da confermare con lui.
 - **Da fare: "Apri con Chrome"** (9/12, proposta in `prove/apri-con-chrome.html`, scelta ancora da fare; il mio consiglio 1A + 2A).
   Il fratello ha un Samsung e la rubrica non gli si apre; al titolare sì. Causa più probabile: il link si apre con Samsung Internet,
   e la rubrica (`navigator.contacts.select`, in `09`) va di sicuro solo con Chrome su Android. I dati restano nel browser dove sono stati messi.
