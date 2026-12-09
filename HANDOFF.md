@@ -9,7 +9,7 @@ grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `d0dd892` (9/12 sera: doppioni riuniti (spesa e nota), Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono, domande dei prezzi, cosa fa alzare il prezzo, costi del lavoro, "A che ora inizi").
+Versione pubblicata: `5ca72d6` (9/12 sera: messaggi della rubrica, doppioni riuniti (spesa e nota), Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono, domande dei prezzi, cosa fa alzare il prezzo, costi del lavoro, "A che ora inizi").
 (controlla con `git log origin/main..HEAD`).
 
 Il piano di consegna del 7/12, tutto fatto:
@@ -37,6 +37,8 @@ Il piano di consegna del 7/12, tutto fatto:
 - (Fatto 9/12) **Rubrica: l'app dice cosa è successo** (`09`, "Prendi dalla rubrica"): niente scelto → "tocca i nomi, poi il tasto in alto per
   confermare"; presi → "Presi N clienti"; senza nome → lo dice; errore → scritto nel registro (si vede in "Segnala un problema").
   Il fratello (Samsung, ora con Chrome predefinito) vedeva la rubrica ma non arrivava nessun contatto: causa da confermare con lui.
+- (Fatto 9/12) **Paese che non si completava dopo la guida**: Photon a volte non risponde e la casella restava su "Cerco…";
+  ora `fetchConTempo` (`09`) smette dopo 3,5 s e si passa a Nominatim (anche per le vie). **Email** della guida sotto il telefono.
 - **Da fare: "Apri con Chrome"** (9/12, proposta in `prove/apri-con-chrome.html`, scelta ancora da fare; il mio consiglio 1A + 2A).
   Il fratello ha un Samsung e la rubrica non gli si apre; al titolare sì. Causa più probabile: il link si apre con Samsung Internet,
   e la rubrica (`navigator.contacts.select`, in `09`) va di sicuro solo con Chrome su Android. I dati restano nel browser dove sono stati messi.

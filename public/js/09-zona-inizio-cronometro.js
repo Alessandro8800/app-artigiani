@@ -38,16 +38,29 @@ async function zonaDaPosizione(lat, lon) {
   const a = (await r.json()).address || {};
   return { nome: a.city || a.town || a.village || a.municipality || 'La tua zona', dettaglio: [a.county, a.state].filter(Boolean).join(', '), lat, lon };
 }
-// Ricerca mentre scrivi ("conegl" → Conegliano, Treviso): Photon (OpenStreetMap, gratis) capisce le parole a metà
+// (9/12) Photon a volte non risponde per niente: la casella restava su "Cerco…" per sempre (il fratello, subito dopo la guida).
+// Ora dopo qualche secondo si smette di aspettare e si passa all'altro servizio (Nominatim).
+async function fetchConTempo(url, opz = {}, ms = 3500) {
+  const ctrl = new AbortController(); let scaduto = false;
+  const t = setTimeout(() => { scaduto = true; ctrl.abort(); }, ms);
+  const fuori = opz.signal;
+  if (fuori) { if (fuori.aborted) ctrl.abort(); else fuori.addEventListener('abort', () => ctrl.abort(), { once: true }); }
+  try { return await fetch(url, { ...opz, signal: ctrl.signal }); }
+  catch (e) { if (scaduto) throw new Error('Il servizio non risponde'); throw e; }
+  finally { clearTimeout(t); }
+}
+// Ricerca mentre scrivi ("conegl" → Conegliano, Treviso): Photon (OpenStreetMap, gratis) capisce le parole a metà.
+// Se Photon non risponde: elenco vuoto (non salvato), e chi chiama prova con cercaZona.
 const _zonaCache = new Map();
 async function cercaZonaRapida(testo) {
   const q = normalizza(testo);
   if (_zonaCache.has(q)) return _zonaCache.get(q);
   const PAESI = ['city', 'town', 'village', 'municipality', 'suburb', 'hamlet'];
   const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(testo)}&limit=10&osm_tag=place&bbox=6.6,35.4,18.6,47.1`;
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(r.status);
-  const trovati = (await r.json()).features
+  let dati;
+  try { const r = await fetchConTempo(url); if (!r.ok) throw new Error(r.status); dati = await r.json(); }
+  catch (e) { return []; }
+  const trovati = dati.features
     .filter(f => f.properties.countrycode === 'IT' && PAESI.includes(f.properties.osm_value))
     .map(f => ({ nome: f.properties.name, dettaglio: [f.properties.county, f.properties.state].filter(Boolean).join(', '), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }))
     .filter((z, i, tutti) => tutti.findIndex(y => y.nome === z.nome && y.dettaglio === z.dettaglio) === i)

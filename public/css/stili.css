@@ -2770,8 +2770,6 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .gt-tit { font-size: 30px; }
 .guida-foglio .campo { margin-bottom: 12px; }
 .guida-foglio .campo em { color: var(--foglia); font-style: normal; }
-.gt-due { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.gt-due .campo { min-width: 0; } .gt-due input { min-width: 0; width: 100%; }
 .gt-sotto { margin-top: 18px; }
 .gt-soglia { display: flex; align-items: center; gap: 12px; background: var(--carta); border: 1.5px solid var(--linea); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
 .gt-pallino { width: 14px; height: 14px; border-radius: 99px; flex: none; } .gt-pallino.arancio { background: var(--ambra); } .gt-pallino.rosso { background: var(--rosso); }

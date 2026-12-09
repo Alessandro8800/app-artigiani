@@ -296,7 +296,7 @@ const GRUPPI_IMP = [
             if (!r.length) r = await cercaZona(t);          // riserva: l'altro servizio, con il nome intero
             if (mio !== giro) return;                       // nel frattempo hai scritto altro
             trovati = r;
-            if (!r.length) return mostra('<p class="imp-testo">Non trovo questo paese in Italia. Controlla come è scritto.</p>');
+            if (!r.length) return mostra('<p class="imp-testo">Non trovo questo paese. Scrivilo per intero (es. Conegliano) e controlla come è scritto.</p>');
             mostra(r.map((z, i) => `<button type="button" data-i="${i}"><strong>${sicuro(z.nome)}</strong><small>${sicuro(z.dettaglio)}</small></button>`).join(''));
             box.querySelectorAll('button').forEach(b => { b.onclick = () => scegli(trovati[+b.dataset.i]); });
           } catch (e) { if (mio === giro) mostra('<p class="imp-testo">Serve internet per cercare il paese.</p>'); }
@@ -916,7 +916,7 @@ async function _photonVie(q, signal) {
   const civico = mc ? mc[2].replace(/\s+/g, '') : '';
   const cerca = mc ? mc[1].trim() : q;
   const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(cerca)}&limit=10&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&location_bias_scale=0.5&bbox=6.6,35.4,18.6,47.1`;
-  const r = await fetch(url, { signal });
+  const r = await fetchConTempo(url, { signal });   // (9/12) se Photon non risponde, si passa a Nominatim
   if (!r.ok) throw new Error(r.status);
   const testi = [];
   for (const f of (await r.json()).features) {

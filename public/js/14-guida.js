@@ -217,8 +217,8 @@ function disegnaRaccontami() {
       <p class="gt-spiega">Va sui preventivi e nei messaggi ai clienti. Solo il nome è obbligatorio.</p>
       ${campoTe('gt-nome', 'Nome <em>*</em>', datiAttivita.nome, 'placeholder="Es. Il Giardino di Marco" autocapitalize="words" enterkeyhint="next"')}
       ${campoTe('gt-indirizzo', 'Indirizzo', datiAttivita.indirizzo, 'placeholder="Es. Via Roma 12, Conegliano" autocapitalize="words" enterkeyhint="next"')}
-      <div class="gt-due">${campoTe('gt-tel', 'Telefono', datiAttivita.telefono, 'type="tel" inputmode="tel" placeholder="333 1234567" enterkeyhint="next"')}
-      ${campoTe('gt-email', 'Email', datiAttivita.email, 'type="email" inputmode="email" placeholder="nome@email.it" autocapitalize="off" enterkeyhint="done"')}</div>`;
+      ${campoTe('gt-tel', 'Telefono', datiAttivita.telefono, 'type="tel" inputmode="tel" placeholder="333 1234567" enterkeyhint="next"')}
+      ${campoTe('gt-email', 'Email', datiAttivita.email, 'type="email" inputmode="email" placeholder="nome@email.it" autocapitalize="off" enterkeyhint="done"')}`;   // (9/12) email sotto il telefono: affiancata non si leggeva per intero
   } else if (_teFoglio === 1) {
     corpo = `<h2 class="gt-tit">Dove e quando lavori</h2>
       <p class="gt-spiega">Il paese serve al navigatore: se dici "via Roma 12", sa dove andare.</p>
@@ -310,7 +310,7 @@ function collegaPaeseGuida() {
         if (!r.length) r = await cercaZona(t);
         if (mio !== giro) return;
         trovati = r;
-        if (!r.length) return mostra('<p class="imp-testo">Non trovo questo paese in Italia. Controlla come è scritto.</p>');
+        if (!r.length) return mostra('<p class="imp-testo">Non trovo questo paese. Scrivilo per intero (es. Conegliano) e controlla come è scritto.</p>');
         mostra(r.map((z, i) => `<button type="button" data-i="${i}"><strong>${sicuro(z.nome)}</strong><small>${sicuro(z.dettaglio)}</small></button>`).join(''));
         box.querySelectorAll('button').forEach(b => { b.onclick = () => { _teScelta = trovati[+b.dataset.i]; vibra(); disegnaRaccontami(); }; });
       } catch (e) { if (mio === giro) mostra('<p class="imp-testo">Serve internet per cercare il paese: puoi farlo dopo da Impostazioni.</p>'); }
