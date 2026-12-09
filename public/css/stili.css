@@ -2584,7 +2584,7 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .in-preso small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
 .in-preso .togli { width: 44px; height: 44px; flex: none; }
 /* (9/12) Per iniziare in due passi: clienti, poi "Da incassare" */
-.in-conta { display: block; color: var(--testo-2); font-size: var(--t-s); font-weight: 700; margin-top: 4px; }
+.in-conta { display: block; color: var(--testo-2); font-family: var(--font-testo); font-size: var(--t-s); font-weight: 700; margin-bottom: 2px; letter-spacing: 0; }
 .in-scrivi { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
 .in-scrivi input { min-width: 0; min-height: 48px; padding: 8px 12px; border-radius: var(--raggio); border: 0; background: var(--carta); color: var(--testo); font-size: var(--t-m); }
 .in-chrome { display: grid; gap: 8px; }

@@ -141,12 +141,13 @@ function senzaRubricaHtml() {
 function disegnaInizio() {
   const rubrica = 'contacts' in navigator && 'select' in navigator.contacts;
   const passo2 = _inPasso === 2;
-  $('in-titolo').textContent = passo2 ? 'Da incassare' : 'I tuoi clienti';
+  // (9/12) "Passo 1 di 2" in alto, sopra il titolo
+  $('in-titolo').innerHTML = `<small class="in-conta">Passo ${passo2 ? 2 : 1} di 2</small>${passo2 ? 'Da incassare' : 'I tuoi clienti'}`;
   $('in-salva').textContent = passo2 ? 'Salva' : 'Avanti';
   $('in-indietro').hidden = !passo2;
   if (!passo2) {
     $('in-corpo').innerHTML = `
-      <div class="in-passo"><small class="in-conta">Passo 1 di 2</small><p class="imp-testo">Prendili dalla rubrica del telefono: nome e numero si scrivono da soli. L'indirizzo lo aggiungi quando serve.</p></div>
+      <div class="in-passo"><p class="imp-testo">Prendili dalla rubrica del telefono: nome e numero si scrivono da soli. L'indirizzo lo aggiungi quando serve.</p></div>
       ${rubrica ? '<button type="button" class="secondario" id="in-rubrica">Prendi dalla rubrica</button>' : senzaRubricaHtml()}
       <div class="in-scrivi"><input id="in-nuovo" placeholder="O scrivi un nome" autocapitalize="words" enterkeyhint="done" aria-label="Nome di un cliente"><button type="button" class="secondario" id="in-aggiungi">Aggiungi</button></div>
       ${presiRubrica.length ? `<div class="in-presi"><p class="imp-testo"><b>${presiRubrica.length === 1 ? 'Preso 1 cliente' : `Presi ${presiRubrica.length} clienti`}.</b> Togli chi non è un cliente (parenti, amici…).</p>
@@ -158,7 +159,7 @@ function disegnaInizio() {
   const altri = clientiConosciuti().map(c => c.nome).filter(n => !presiRubrica.includes(n)).sort((a, b) => a.localeCompare(b, 'it'));
   const elenco = [...presiRubrica, ...altri];
   $('in-corpo').innerHTML = `
-    <div class="in-passo"><small class="in-conta">Passo 2 di 2</small><p class="imp-testo">Accendi chi ha <b>pagamenti da incassare</b> da prima di usare l'app. "Da quanto" serve a capire chi è in ritardo. Nessuno? Tocca Salva.</p></div>
+    <div class="in-passo"><p class="imp-testo">Accendi chi ha <b>pagamenti da incassare</b> da prima di usare l'app. "Da quanto" serve a capire chi è in ritardo. Nessuno? Tocca Salva.</p></div>
     ${elenco.length ? `<div class="in-incassi">${elenco.map((n, i) => {
       const d = daIncassare[n];
       return `<div class="in-incasso${d ? ' aperto' : ''}">
