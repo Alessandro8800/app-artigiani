@@ -450,8 +450,26 @@ async function mettiInHome() {
   el.onclick = e => { if (e.target === el) el.hidden = true; };
 }
 
+// (9/12, proposta 1A di prove/apri-con-chrome.html) Primo avvio su Android con un browser senza rubrica (es. Samsung Internet):
+// prima di tutto, con l'app ancora vuota, si propone Chrome. "Resto qui lo stesso" fa partire la guida come sempre.
+function apriConChromePrima(poi) {
+  let el = $('guida-chrome');
+  if (!el) { el = document.createElement('div'); el.id = 'guida-chrome'; el.className = 'foglio-sfondo'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="gn-carta" role="dialog" aria-modal="true" aria-labelledby="gc-tit">
+    <span class="gn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg></span>
+    <b id="gc-tit">Apri l'app con Chrome</b>
+    <p>Con questo browser <b class="in-riga-b">la rubrica non si apre</b>. Con Chrome funziona tutto.</p>
+    <p>Fallo adesso: i lavori che metti qui restano qui, e in Chrome non li ritrovi.</p>
+    <a class="salva gc-chrome" href="${linkChrome()}">Apri con Chrome</a>
+    <button type="button" class="gt-dopo" id="gc-resto">Resto qui lo stesso</button></div>`;
+  el.hidden = false; document.body.classList.add('bloccato');
+  $('gc-resto').onclick = () => { el.hidden = true; document.body.classList.remove('bloccato'); poi(); };
+}
 // ---------- Partenza: solo la prima volta, con l'app vuota ----------
 (function aspettaGuida(n = 0) {
   if (!ARCHIVIO.pronto()) { if (n < 100) setTimeout(() => aspettaGuida(n + 1), 100); return; }
-  if (!GUIDA.vista && !lavori.length && !clientiConosciuti().length && !new URLSearchParams(location.search).get('notifica')) setTimeout(avviaGuida, 600);
+  if (!GUIDA.vista && !lavori.length && !clientiConosciuti().length && !new URLSearchParams(location.search).get('notifica')) {
+    if (serveChrome()) apriConChromePrima(() => setTimeout(avviaGuida, 300));
+    else setTimeout(avviaGuida, 600);
+  }
 })();

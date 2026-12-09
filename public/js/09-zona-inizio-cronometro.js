@@ -128,18 +128,22 @@ function prendiClienteInizio(nomeR, tel) {
   if (!presiRubrica.includes(nome)) presiRubrica.push(nome);
   return nome;
 }
-// Senza rubrica: sul computer è la prova; su Android è il browser (Samsung Internet & co.): si passa a Chrome
+// La rubrica si apre solo con Chrome su Android. Su Android senza rubrica (Samsung Internet & co.) si propone Chrome:
+// il link "intent" apre la stessa pagina direttamente in Chrome. I dati però restano nel browser dove sono stati messi.
+const rubricaPresente = () => 'contacts' in navigator && 'select' in navigator.contacts;
+const serveChrome = () => !SUL_COMPUTER && /Android/i.test(navigator.userAgent) && !rubricaPresente();
+const linkChrome = () => `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+// Senza rubrica: sul computer è la prova; su Android è il browser: si passa a Chrome
 function senzaRubricaHtml() {
   if (SUL_COMPUTER) return '<small class="nota-campo">Qui nella prova la rubrica non c\'è: sul telefono Android si apre quella vera.</small>';
   if (!/Android/i.test(navigator.userAgent)) return '<small class="nota-campo">Su questo telefono la rubrica non si apre: scrivi i clienti qui sotto.</small>';
   const ciSonoDati = lavori.length > 0 || clientiConosciuti().length > 0;
-  const chrome = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
   return `<div class="in-chrome"><p class="imp-testo"><b>Con questo browser la rubrica non si apre.</b> Con Chrome sì.
     ${ciSonoDati ? 'I dati non passano da soli: prima salva una copia (Impostazioni › Copia dei dati), poi in Chrome tocca Ripristina.' : ''}</p>
-    <a class="secondario" href="${chrome}">Apri con Chrome</a></div>`;
+    <a class="secondario" href="${linkChrome()}">Apri con Chrome</a></div>`;
 }
 function disegnaInizio() {
-  const rubrica = 'contacts' in navigator && 'select' in navigator.contacts;
+  const rubrica = rubricaPresente();
   const passo2 = _inPasso === 2;
   // (9/12) "Passo 1 di 2" in alto, sopra il titolo
   $('in-titolo').innerHTML = `<small class="in-conta">Passo ${passo2 ? 2 : 1} di 2</small>${passo2 ? 'Da incassare' : 'I tuoi clienti'}`;

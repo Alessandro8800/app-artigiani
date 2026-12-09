@@ -43,14 +43,12 @@ Il piano di consegna del 7/12, tutto fatto:
   (rubrica o scritti, `prendiClienteInizio` riusa chi c'è già), passo 2 un interruttore per cliente con cifra e "da quanto"
   (`salvaIncassiInizio`). Niente più nomi scritti a mano per i debiti: niente clienti doppi. Senza rubrica su Android compare già
   "Apri con Chrome" (la 2A qui sotto); resta da fare la schermata del primo avvio (1A).
-- **Da fare: "Apri con Chrome"** (9/12, proposta in `prove/apri-con-chrome.html`, scelta ancora da fare; il mio consiglio 1A + 2A).
-  Il fratello ha un Samsung e la rubrica non gli si apre; al titolare sì. Causa più probabile: il link si apre con Samsung Internet,
-  e la rubrica (`navigator.contacts.select`, in `09`) va di sicuro solo con Chrome su Android. I dati restano nel browser dove sono stati messi.
-  Per verificarlo: "Segnala un problema" del fratello mostra il browser (`22-segnala.js`, es. `SamsungBrowser/…`).
-  1A: al primo avvio, app vuota e non in Chrome → schermata "Apri l'app con Chrome" prima della guida, con "Resto qui lo stesso".
-  2A: chi è già dentro e tocca "Prendi dalla rubrica" senza rubrica → finestrella "1. Salva copia, 2. Apri con Chrome" (poi Ripristina),
-  al posto della scritta sbagliata "Nella prova non c'è la rubrica: sul telefono sì". Il bottone usa un link `intent://…;package=com.android.chrome`
-  (da provare sul Samsung vero). Più avanti, per tutti: l'app sul Play Store (gira sempre con Chrome).
+- (Fatto 9/12) **"Apri con Chrome"** (`prove/apri-con-chrome.html`, 1A + 2A). Il fratello (Samsung) apriva l'app con Samsung Internet: lì la rubrica
+  (`navigator.contacts.select`) non c'è. `serveChrome()` in `09` = Android, non sul computer, senza rubrica. Primo avvio con l'app vuota:
+  carta "Apri l'app con Chrome" prima della guida (`apriConChromePrima` in `14`), "Resto qui lo stesso" fa partire la guida.
+  In Per iniziare: spiegazione + "Apri con Chrome" (e "salva prima una copia" se ci sono dati). Link `linkChrome()` = `intent://…;package=com.android.chrome`:
+  **da provare sul Samsung vero**. Più avanti, per tutti: l'app sul Play Store (gira sempre con Chrome).
+  Rubrica del fratello con Chrome: vede la rubrica ma i contatti non arrivano; causa ancora da capire (serve il messaggio che vede).
 - **Ripristino diretto da WhatsApp**: l'app tra le scelte di Condividi ("Condividi → Lavori → Ripristinare?"). Solo con l'app installata.
 - (Fatto 7/12) **Ore dette per "lunedì"** ("lunedì ho fatto 8 ore"): il lunedì appena passato (1-7 giorni fa,
   `giornoPassatoDetto` in `06`; "continuo lunedì" resta oggi). Senza cliente: un solo lavoro quel giorno → quello;
