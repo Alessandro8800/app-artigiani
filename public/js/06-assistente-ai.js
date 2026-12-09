@@ -831,9 +831,10 @@ function avviaMicrofono(sorgente) {
   sr.continuous = true;      // non chiude il browser alla prima pausa: chiudo io dopo il silenzio, con la barra
   sr.maxAlternatives = 1;
 
-  // Silenzio: mezzo secondo dopo l'ultima parola compare la barra, che si riempie in 1,3 secondi; piena = salvo.
+  // Silenzio: 0,4 secondi dopo l'ultima parola compare la barra, che si riempie in 0,8 secondi; piena = salvo.
+  // (9/12) prima 0,5 + 1,3 s: il titolare la trovava lenta. Se taglia le frasi a metà, alzare BARRA_MS.
   // Se ricomincio a parlare la barra sparisce. Se non dico niente per 8 secondi: "Non ho sentito niente".
-  const PAUSA_MS = 500, BARRA_MS = 1300, ATTESA_MS = 8000;
+  const PAUSA_MS = 400, BARRA_MS = 800, ATTESA_MS = 8000;
   const sil = $('mic-box-silenzio'), silBarra = $('mic-box-silenzio-barra');
   let finali = '', interimUltimo = '', errore = false, tPausa = 0, tBarra = 0;
   const ferma = () => { clearTimeout(tPausa); clearTimeout(tBarra); try { sr.stop(); } catch (e) {} };
@@ -902,7 +903,7 @@ function avviaMicrofono(sorgente) {
     $('mic-box-testo').textContent = finale;
     vibra();
     // Chiude subito dopo un breve istante — l'AI lavora in background (sotto Parla compare la sagoma)
-    setTimeout(chiudiMicBox, 700);
+    setTimeout(chiudiMicBox, 450);
     if (assistenteNuovoAcceso()) { frasePerAssistenteNuovo(finale); return; }   // (7/12) prova dell'assistente con gli attrezzi (23)
     categorizzaVoceAI(finale).then(ris => {
       aggiungiVoceInbox(finale, ris);
