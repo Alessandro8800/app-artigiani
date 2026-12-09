@@ -1319,6 +1319,17 @@ button.s-riga:first-child { border-top: 0; }
 .pers-campo > span { font-size: var(--t-s); font-weight: 700; color: var(--testo-2); flex-shrink: 0; }
 .pers-campo input { flex: 1; min-width: 0; border: none; background: none; font-size: var(--t-l); font-weight: 800; color: var(--testo); outline: none; text-align: right; }
 .pers-campo input::-webkit-inner-spin-button, .pers-campo input::-webkit-outer-spin-button { -webkit-appearance: none; }
+/* (9/12) Personale: ore e costo all'ora affiancati, sempre dentro lo schermo (prima il secondo campo usciva a destra) */
+.personale { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pers-campo { min-width: 0; min-height: 48px; }
+.pers-campo input { width: 100%; }
+/* Costo "Altro": il nome si scrive nella riga, al posto dell'etichetta */
+.costo-voce.riga-unica .costo-nome { flex: 1; min-width: 0; min-height: 44px; border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font-size: var(--t-m); font-weight: 700; padding: 0 4px; }
+.costo-voce.riga-unica .costo-nome:focus { outline: none; border-bottom-color: var(--foglia); }
+.costo-voce.riga-unica .con-euro { flex: none; width: 104px; }
+.costo-voce.riga-unica .con-euro input { width: 100%; min-width: 0; box-sizing: border-box; }
+.costo-voce.riga-unica { min-width: 0; }
+#l-costi .costi-voci { margin-bottom: 12px; }
 /* Rotella delle cifre: scritta + icona tastiera sopra, rotella sotto, casella per scrivere a mano */
 .rot { display: flex; flex-direction: column; gap: 4px; }
 .rot-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

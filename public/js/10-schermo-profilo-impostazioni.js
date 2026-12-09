@@ -421,7 +421,7 @@ const GRUPPI_IMP = [
       });
       el.insertAdjacentHTML('beforeend', '<p class="imp-testo">★ = compare subito nel form (max 3). Gli altri si vedono con ···.</p>');
     } },
-    { id: 'costirapidi', nome: 'Costi rapidi', valore: () => `Personale ${costoOrario} €/ora, ${COSTI_RAPIDI.map(v => euro(v)).join(', ')}`, corpo: el => {
+    { id: 'costirapidi', nome: 'Costi rapidi', valore: () => `Personale ${costoOrario} €/ora, ${costiNomi().join(', ')}`, corpo: el => {
       el.innerHTML = contatore('orario', 'Personale: costo all\'ora', `${costoOrario} €`) + '<div id="i-rapidi"></div>';
       el.querySelectorAll('[data-k=orario]').forEach(b => { b.onclick = () => { const v = costoOrario + +b.dataset.d; if (v < 1 || v > 200) return; costoOrario = v; disegnaImpostazioni(); }; });
       listaModificabile($('i-rapidi'), COSTI_RAPIDI, { segnaposto: 'Nuovo costo, es. Sale', rinomina: (v, n) => { lavori.forEach(l => ((l.costi && l.costi.voci) || []).forEach(x => { if (x.tipo === v) x.tipo = n; })); const s = costiStelle(), i = s.indexOf(v); if (i >= 0) s[i] = n; }, puoiTogliere: () => true,

@@ -64,7 +64,7 @@ function disegnaLavoro() {
         <div class="l-soldi-riga"><span>Costi</span><b>${costi != null ? '− ' + euro(costi) : 'non segnati'}</b></div>
         <div class="l-soldi-riga utile-riga"><span>Guadagno</span><strong class="${utile != null && utile < 0 ? 'perdita' : 'utile'}">${utile != null ? euro(utile) : '—'}</strong></div>
       </div>
-      ${vociR.length ? `<div class="l-report-voci">${vociR.map(v => v.tipo === 'Personale' ? `<div class="l-report-voce"><span>Personale</span><b>${euro(importoVoce(v))}</b><small>${virgola(v.ore)} h × ${virgola(v.tariffa)} €/h</small></div>` : `<div class="l-report-voce"><span>${sicuro(v.tipo)}</span><b>${v.importo != null ? euro(v.importo) : '—'}</b></div>`).join('')}</div>` : ''}
+      ${vociR.length ? `<div class="l-report-voci">${vociR.map(v => v.tipo === 'Personale' ? `<div class="l-report-voce"><span>Personale</span><b>${euro(importoVoce(v))}</b><small>${virgola(v.ore)} h × ${virgola(v.tariffa)} €/h</small></div>` : `<div class="l-report-voce"><span>${sicuro(v.tipo || 'Altro')}</span><b>${v.importo != null ? euro(v.importo) : '—'}</b></div>`).join('')}</div>` : ''}
       <div class="l-report-info">
         <div class="l-report-riga"><span>Data</span><b>${dataBreve(l.data)}</b></div>
         <div class="l-report-riga"><span>Pagamento</span><b>${pgInfo}</b></div>
@@ -82,14 +82,27 @@ function disegnaLavoro() {
     tieniPremutoPer($('l-elimina-btn'), () => eliminaLavoroConAnnulla(l));
     return;
   }
+  // (9/12) Il vecchio "Costi del lavoro" senza nome diventa una voce come le altre (si vede cos'è e si può togliere)
+  if (l.costi.generale != null) {
+    if (l.costi.generale > 0) l.costi.voci.unshift({ tipo: 'Costi senza nome', importo: l.costi.generale });
+    l.costi.generale = null; dbSalva();
+  }
   const voci = l.costi.voci;
+  const quantiPers = voci.filter(v => v.tipo === 'Personale').length;
+  let nPers = 0;
+  const togli = i => `<button type="button" class="togli" data-i="${i}" aria-label="Togli">✕</button>`;
+  // Personale: una riga per persona (se aiuta solo metà del lavoro, metti le sue ore); altro costo: nome e cifra
   const riga = (v, i) => v.tipo === 'Personale'
-    ? `<div class="costo-voce"><div class="costo-testa"><span class="etichetta">Personale</span><b>${euro(importoVoce(v))}</b><button type="button" class="togli" data-i="${i}" aria-label="Togli">✕</button></div>
-        <div class="personale"><div class="pers-campo"><span>€/ora</span><input type="number" data-i="${i}" data-k="tariffa" inputmode="decimal" min="0" step="1" value="${virgola(v.tariffa)}"></div><div class="pers-campo"><span>ore</span><input type="number" data-i="${i}" data-k="ore" inputmode="decimal" min="0" step="0.5" value="${virgola(v.ore)}"></div></div></div>`
-    : `<div class="costo-voce riga-unica"><span class="etichetta">${sicuro(v.tipo)}</span><span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo)}"></span><button type="button" class="togli" data-i="${i}" aria-label="Togli">✕</button></div>`;
+    ? `<div class="costo-voce"><div class="costo-testa"><span class="etichetta">Personale${quantiPers > 1 ? ' ' + (++nPers) : ''}</span><b>${euro(importoVoce(v))}</b>${togli(i)}</div>
+        <div class="personale"><label class="pers-campo"><span>ore</span><input type="number" data-i="${i}" data-k="ore" inputmode="decimal" min="0" step="0.5" value="${virgola(v.ore)}"></label><label class="pers-campo"><span>€ all'ora</span><input type="number" data-i="${i}" data-k="tariffa" inputmode="decimal" min="0" step="1" value="${virgola(v.tariffa)}"></label></div></div>`
+    : `<div class="costo-voce riga-unica">${v.libero ? `<input class="costo-nome" data-nome="${i}" value="${sicuro(v.tipo)}" placeholder="Cosa? Es. benzina" autocapitalize="sentences" aria-label="Cos'è questo costo" list="l-nomi-costi">` : `<span class="etichetta">${sicuro(v.tipo)}</span>`}<span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo || 'costo')}"></span>${togli(i)}</div>`;
+  const nomiCosti = costiNomi();
+  const principali = nomiCosti.filter(n => costiPrincipali().includes(n)).slice(0, 3);
 
-  // Ridisegnando (es. dopo aver girato la rotella del prezzo) le tendine aperte restano aperte e la pagina non salta
-  const tendineAperte = [...$('l-corpo').querySelectorAll('details[open] > summary')].map(s => s.textContent);
+  // Ridisegnando (es. dopo aver girato la rotella del prezzo) le tendine aperte restano aperte e la pagina non salta.
+  // (9/12) Si riconoscono dal titolo senza il riassunto accanto: prima "Costi" diventava "Costi Personale 70 €" e la tendina si chiudeva
+  const titoloTendina = s => (s.firstChild ? s.firstChild.textContent : s.textContent).trim();
+  const tendineAperte = [...$('l-corpo').querySelectorAll('details[open] > summary')].map(titoloTendina);
   const scorrevole = $('l-corpo').closest('.f-corpo') || $('l-corpo'), scrollPrima = scorrevole.scrollTop;
   $('l-corpo').innerHTML = `
     <button type="button" class="l-cliente" id="l-cliente">${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span><em>Scheda cliente${iconaLinea('avanti')}</em></button>
@@ -134,16 +147,16 @@ function disegnaLavoro() {
     </details>
 
     <details class="l-tendina" id="l-costi">
-      <summary>Costi${(() => { const v = (l.costi && l.costi.voci) || []; return v.length ? `<small class="l-sum-dett">${v.map(x => `${sicuro(x.tipo)} ${euro(x.importo)}`).join(' · ')}</small>` : ''; })()}</summary>
+      <summary>Costi${costi ? `<small class="l-sum-dett">${euro(costi)}</small>` : ''}</summary>
       <div class="tendina-corpo">
-        ${htmlRotella({ idValore: 'l-generale', etichetta: 'Costi del lavoro', valore: l.costi.generale, senza: true, grande: true })}
-        <small class="nota-campo">Aggiungi un costo</small>
+        ${voci.length ? `<div class="costi-voci">${elencoEspandibile('lavoro-costi:' + l.id, voci.map(riga))}</div>` : '<small class="nota-campo">Quanto ti è costato questo lavoro: tocca cosa aggiungere.</small>'}
         <div class="chips piccoli" id="l-rapidi">
-          <button type="button" class="chip rapido" data-t="Personale">Personale</button>
-          ${COSTI_RAPIDI.map(t => `<button type="button" class="chip rapido" data-t="${sicuro(t)}">+ ${sicuro(t)}</button>`).join('')}
+          <button type="button" class="chip rapido" data-t="Personale">+ Personale</button>
+          ${principali.map(t => `<button type="button" class="chip rapido" data-t="${sicuro(t)}">+ ${sicuro(t)}</button>`).join('')}
+          <button type="button" class="chip rapido" data-t="" data-libero="1">+ Altro</button>
         </div>
-        ${voci.length ? `<div class="costi-voci">${elencoEspandibile('lavoro-costi:' + l.id, voci.map(riga))}</div>` : ''}
-        ${costi != null ? `<div class="l-totale-voci"><span>Totale costi</span><b>${euro(costi)}</b></div>` : ''}
+        <datalist id="l-nomi-costi">${nomiCosti.map(n => `<option value="${sicuro(n)}">`).join('')}</datalist>
+        ${costi != null && voci.length > 1 ? `<div class="l-totale-voci"><span>Totale costi</span><b>${euro(costi)}</b></div>` : ''}
       </div>
     </details>
 
@@ -162,7 +175,7 @@ function disegnaLavoro() {
       </div>
     </div>`;
   $('l-corpo').querySelectorAll('details.l-tendina').forEach(d => {
-    if (tendineAperte.includes(d.querySelector('summary').textContent)) d.open = true;
+    if (tendineAperte.includes(titoloTendina(d.querySelector('summary')))) d.open = true;
     d.addEventListener('toggle', () => { if (d.open) montaRotelle(d); }); // la rotella si posiziona quando si vede
     if (d.open) montaRotelle(d);
   });
@@ -179,25 +192,29 @@ function disegnaLavoro() {
     p.style.transition = 'none'; p.style.width = '100%';
     setTimeout(() => { p.style.transition = ''; }, 50);
   };
-  // Costo generale
-  $('l-generale').onchange = e => { l.costi.generale = leggiImporto(e.target.value); disegnaLavoro(); };
-  // Costi rapidi: si aggiunge la voce; il personale parte dalle ore del lavoro e dal costo all'ora delle Impostazioni
+  // Costi rapidi: si aggiunge la voce; il personale parte dalle ore del lavoro e dal costo all'ora delle Impostazioni.
+  // "Altro": una voce col nome da scrivere. La tendina resta aperta e si va subito alla casella giusta.
   $('l-rapidi').querySelectorAll('.rapido').forEach(b => {
     b.onclick = () => {
       const t = b.dataset.t;
-      voci.push(t === 'Personale' ? { tipo: t, ore: l.oreVere != null ? l.oreVere : Math.min(l.durata || 2, oreGiornata * 10), tariffa: costoOrario } : { tipo: t, importo: null });
-      disegnaLavoro();
-      if (t !== 'Personale') { const ii = $('l-corpo').querySelectorAll('.costo-voce input'); ii[ii.length - 1].focus(); }
+      voci.push(t === 'Personale' ? { tipo: t, ore: l.oreVere != null ? l.oreVere : Math.min(l.durata || 2, oreGiornata * 10), tariffa: costoOrario }
+        : b.dataset.libero ? { tipo: '', importo: null, libero: true } : { tipo: t, importo: null });
+      dbSalva(); disegnaLavoro();
+      const ultima = [...$('l-corpo').querySelectorAll('.costo-voce')].pop();
+      const casella = ultima && (b.dataset.libero ? ultima.querySelector('.costo-nome') : t === 'Personale' ? ultima.querySelector('[data-k="ore"]') : ultima.querySelector('.con-euro input'));
+      if (casella) { casella.focus(); casella.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     };
   });
-  // Importi delle voci
-  $('l-corpo').querySelectorAll('.costo-voce input[data-i]').forEach(inp => { inp.onchange = () => { voci[+inp.dataset.i].importo = leggiImporto(inp.value); disegnaLavoro(); }; });
+  // Importi delle voci (non il personale, che ha ore e costo all'ora)
+  $('l-corpo').querySelectorAll('.costo-voce .con-euro input[data-i]').forEach(inp => { inp.onchange = () => { voci[+inp.dataset.i].importo = leggiImporto(inp.value); dbSalva(); disegnaLavoro(); }; });
+  // Nome di un costo "Altro": si salva senza ridisegnare (così non si perde il punto in cui scrivi)
+  $('l-corpo').querySelectorAll('.costo-nome').forEach(inp => { inp.onchange = () => { voci[+inp.dataset.nome].tipo = maiuscola(inp.value.trim()); dbSalva(); }; });
   $('l-corpo').querySelectorAll('.costo-voce .togli').forEach(b => {
-    b.onclick = () => { const i = +b.dataset.i, tolta = voci.splice(i, 1)[0]; disegnaLavoro(); avvisa(`Tolto: ${tolta.tipo}`, { etichetta: 'Annulla', fai: () => { voci.splice(i, 0, tolta); disegnaLavoro(); } }); };
+    b.onclick = () => { const i = +b.dataset.i, tolta = voci.splice(i, 1)[0]; dbSalva(); disegnaLavoro(); avvisa(`Tolto: ${tolta.tipo || 'costo'}`, { etichetta: 'Annulla', fai: () => { voci.splice(i, 0, tolta); dbSalva(); if (!$('lavoro').hidden) disegnaLavoro(); } }); };
   });
   // Personale: casella diretta per ore e costo all'ora
   $('l-corpo').querySelectorAll('.personale input').forEach(inp => {
-    inp.onchange = () => { const v = leggiImporto(inp.value); if (v != null) voci[+inp.dataset.i][inp.dataset.k] = v; disegnaLavoro(); };
+    inp.onchange = () => { const v = leggiImporto(inp.value); if (v != null) voci[+inp.dataset.i][inp.dataset.k] = v; dbSalva(); disegnaLavoro(); };
     inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
   });
   // Dati del lavoro: si salvano appena cambiano
@@ -248,7 +265,10 @@ const TIPI_SPESA = ['Carburante', 'Attrezzi nuovi', 'Manutenzione mezzi', 'Assic
 const SPESE_STELLE = [];
 const speseprincipali = () => { const s = SPESE_STELLE.filter(n => TIPI_SPESA.includes(n)).slice(0, 3); return s.length ? s : TIPI_SPESA.slice(0, 3); };
 const costiStelle = () => datiAttivita.costiStelle || (datiAttivita.costiStelle = []);
-const costiPrincipali = () => { const s = COSTI_RAPIDI.filter(n => costiStelle().includes(n)).slice(0, 3); return s.length ? s : COSTI_RAPIDI.slice(0, 3); };
+// (9/12) I nomi dei costi (Terra, Piante…). In certi telefoni erano rimasti importi vecchi (50, 80, 100…): non sono nomi, si usano quelli di base
+const COSTI_DI_BASE = ['Terra', 'Piante', 'Concime', 'Attrezzature', 'Noleggio', 'Carburante', 'Smaltimento'];
+const costiNomi = () => { const n = COSTI_RAPIDI.filter(t => typeof t === 'string' && t.trim() && isNaN(+t)); return n.length ? n : COSTI_DI_BASE; };
+const costiPrincipali = () => { const tutti = costiNomi(), s = tutti.filter(n => costiStelle().includes(n)).slice(0, 3); return s.length ? s : tutti.slice(0, 3); };
 let _nsEspanso = false;
 const MODI_SPESA = { una: 'Una volta', mese: 'Ogni mese', anno: 'Ogni anno', divisa: 'Divisa in mesi' };
 const spese = [];

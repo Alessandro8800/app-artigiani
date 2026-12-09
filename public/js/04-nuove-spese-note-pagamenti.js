@@ -38,7 +38,7 @@ function disegnaNuovaSpesa() {
   $('ns-btn-cliente').classList.toggle('attivo', cli);
   $('ns-cliente-wrap').hidden = !cli;
   $('ns-testo').placeholder = cli ? 'Es. 5 sacchi di terriccio' : 'Es. Cambio olio del furgone';
-  const princ = costiPrincipali(), altri = COSTI_RAPIDI.filter(t => !princ.includes(t));
+  const princ = costiPrincipali(), altri = costiNomi().filter(t => !princ.includes(t));
   const spesePrinc = TIPI_SPESA.filter(t => SPESE_STELLE.includes(t));
   const speseAltri = TIPI_SPESA.filter(t => !SPESE_STELLE.includes(t));
   const scelte = cli

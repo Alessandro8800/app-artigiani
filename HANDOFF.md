@@ -9,7 +9,7 @@ grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `7f15e0e` (Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono). Dopo, salvato e **non pubblicato**: domande dei prezzi in colonna, cosa fa alzare il prezzo
+Versione pubblicata: `7f15e0e` (Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono). Dopo, salvato e **non pubblicato**: domande dei prezzi in colonna, cosa fa alzare il prezzo, costi del lavoro rifatti
 (controlla con `git log origin/main..HEAD`).
 
 Il piano di consegna del 7/12, tutto fatto:
@@ -118,6 +118,12 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   Cliente impegnativo: interruttore in Modifica cliente › "Nei preventivi" (`extra[nome].impegnativo`, in `03`); l'assistente lo
   applica dentro la voce del lavoro e non lo scrive mai. Correzioni: ogni voce fatta dall'assistente tiene `proposto`; se la cifra
   salvata è diversa, `prevCorrezioni()` la passa all'assistente nei preventivi dopo (le ultime 12), così impara il suo livello.
+- **Costi del lavoro rifatti (9/12)** in `08`: la tendina Costi non si chiude più aggiungendo un costo (le tendine si riconoscono dal
+  titolo senza il riassunto) e niente più "NaN" accanto; tolta la rotella "Costi del lavoro" senza nome (un vecchio valore diventa la voce
+  "Costi senza nome"). Tasti: + Personale, i 3 costi principali, + Altro (nome da scrivere). Personale: una riga per persona, ore e
+  € all'ora affiancati (prima il secondo campo usciva dallo schermo). Ogni cambio si salva subito (prima solo chiudendo il foglio).
+  `costiNomi()`: in certi telefoni `COSTI_RAPIDI` conteneva importi vecchi (50, 80, 100…) e nascevano costi "100" senza nome;
+  ora si usano i nomi di base, e al caricamento (`05`) gli importi si scartano.
 
 ### Più avanti (da decidere dopo la prova)
 - **Server** (Cloudflare Workers, gratis): chiave dell'assistente fuori dal telefono con limite al giorno, e notifiche
