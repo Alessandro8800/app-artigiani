@@ -268,7 +268,6 @@ const costiStelle = () => datiAttivita.costiStelle || (datiAttivita.costiStelle 
 const COSTI_DI_BASE = ['Terra', 'Piante', 'Concime', 'Attrezzature', 'Noleggio', 'Carburante', 'Smaltimento'];
 const costiNomi = () => { const n = COSTI_RAPIDI.filter(t => typeof t === 'string' && t.trim() && isNaN(+t)); return n.length ? n : COSTI_DI_BASE; };
 const costiPrincipali = () => { const tutti = costiNomi(), s = tutti.filter(n => costiStelle().includes(n)).slice(0, 3); return s.length ? s : tutti.slice(0, 3); };
-let _nsEspanso = false;
 const MODI_SPESA = { una: 'Una volta', mese: 'Ogni mese', anno: 'Ogni anno', divisa: 'Divisa in mesi' };
 const spese = [];
 // Quanto pesa una spesa tra due date

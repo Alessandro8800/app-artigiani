@@ -175,16 +175,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .nr-open-btn { width: 100%; height: 50px; border-radius: 14px; border: 1.5px dashed var(--linea); background: none; color: var(--testo-2); font-size: var(--t-m); font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .nr-open-btn:active { background: var(--carta); }
 /* Form aggiunta nota espandibile */
-.nr-form { display: flex; flex-direction: column; gap: 8px; }
-.nr-form-titolo-row { display: flex; align-items: center; gap: 4px; }
-.nr-form-titolo-row label { font-size: var(--t-s); font-weight: 800; color: var(--testo-2); white-space: nowrap; text-transform: uppercase; letter-spacing: .04em; }
-.nr-form-titolo-inp { flex: 1; height: 36px; border-radius: 10px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--testo); padding: 0 8px; font-size: var(--t-m); font-weight: 700; min-width: 0; }
-.nr-form-titolo-inp:focus { outline: none; border-color: #d97706; }
-.nr-form textarea { width: 100%; border-radius: 14px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--testo); padding: 12px 12px; font-size: var(--t-l); resize: none; min-height: 80px; box-sizing: border-box; font-family: inherit; line-height: 1.4; }
-.nr-form textarea:focus { outline: none; border-color: var(--foglia); }
-.nr-form-azioni { display: flex; gap: 8px; }
-.nr-form-mic { width: 50px; height: 50px; border-radius: 14px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--testo-2); font-size: var(--t-xl); cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
-.nr-form-salva { flex: 1; height: 50px; border-radius: 14px; border: none; background: #d97706; color: #fff; font-size: var(--t-l); font-weight: 800; cursor: pointer; }
 /* Footer "Vedi in dettaglio" nell'inbox */
 .inbox-vedi-btn { width: 100%; padding: 12px 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: none; border: none; color: var(--testo-2); font-size: var(--t-m); font-weight: 700; cursor: pointer; }
 .inbox-vedi-btn svg { flex-shrink: 0; }
@@ -1196,13 +1186,9 @@ button.s-riga:first-child { border-top: 0; }
 .nn-giorni { display: flex; flex-wrap: wrap; gap: 4px; }
 .nn-giorni button { flex: 1 1 auto; height: 40px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--linea); background: none; color: var(--testo); font-size: var(--t-m); font-weight: 700; }
 .nn-giorni button.attivo { background: var(--foglia); color: var(--sul-foglia); border-color: var(--foglia); }
-#nn-salva:disabled, #ns-salva:disabled { opacity: .45; }
+#nn-salva:disabled { opacity: .45; }
 .nn-etichetta { font-size: var(--t-s); font-weight: 700; color: var(--testo-2); margin-bottom: 4px; }
 .nn-etichetta small { font-weight: 600; }
-#ns-chips:empty { display: none; }
-.ns-lav-riga { display: flex; gap: 8px; }
-.ns-lav-riga label { flex: 1; }
-.ns-totale { margin-top: 4px; font-size: var(--t-m); font-weight: 800; text-align: center; color: var(--testo); }
 .inbox-cerca-risultati button.nn-cli { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .inbox-cerca-risultati .nn-cli small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; white-space: nowrap; }
 .inbox-cerca-risultati .nn-tutti { color: var(--foglia) !important; font-weight: 700; text-align: center !important; justify-content: center; }
@@ -1603,10 +1589,10 @@ button.s-riga:first-child { border-top: 0; }
 .secondario { background: var(--carta); border: 1px solid var(--linea); color: var(--testo); transition: transform .12s ease-out; }
 .secondario:active { transform: scale(.97); }
 
-.campo input, .campo textarea, .imp-input, .imp-voce input, .gnf-titolo, .gnf-testo, .k-ric-form input[type="text"], .k-ric-form input[type="number"], .k-ric-form input[type="date"], .inbox-edit-panel input, .inbox-edit-panel textarea, .nr-form textarea, .nr-form-titolo-inp {
+.campo input, .campo textarea, .imp-input, .imp-voce input, .gnf-titolo, .gnf-testo, .k-ric-form input[type="text"], .k-ric-form input[type="number"], .k-ric-form input[type="date"], .inbox-edit-panel input, .inbox-edit-panel textarea {
   border: 1px solid var(--linea); border-radius: 16px; background: var(--carta); transition: border-color .2s, box-shadow .2s;
 }
-.campo input:focus, .campo textarea:focus, .imp-input:focus, .imp-voce input:focus, .gnf-titolo:focus, .gnf-testo:focus, .inbox-edit-panel input:focus, .inbox-edit-panel textarea:focus, .nr-form textarea:focus, .nr-form-titolo-inp:focus {
+.campo input:focus, .campo textarea:focus, .imp-input:focus, .imp-voce input:focus, .gnf-titolo:focus, .gnf-testo:focus, .inbox-edit-panel input:focus, .inbox-edit-panel textarea:focus {
   outline: none; border-color: var(--foglia); box-shadow: 0 0 0 3px var(--foglia-chiara);
 }
 .campo > span { font-size: var(--t-m); color: var(--testo-2); }
@@ -1646,7 +1632,6 @@ button.s-riga:first-child { border-top: 0; }
 .av-voce:active { transform: scale(.98); }
 .nr-nota-tick { transition: transform .3s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
 .nr-nota.fatta .nr-nota-tick { transform: scale(1.1); }
-.nr-form-salva, .nr-form-mic { border-radius: 16px; }
 
 /* Preventivi */
 .prev-bar-inner { border-width: 1px; border-radius: 26px; background: var(--carta); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
@@ -1934,12 +1919,12 @@ html { scrollbar-gutter: stable; }
 .imp-r, .inbox-card, .prev-card, .s-dovuto, #agenda .card, .gp-card, .casella-ai { --fondo-tasto: var(--sfondo); }
 
 /* 12. PRINCIPALE — arancione pieno, alto 52, angoli 14, scritta 17 grassetto */
-.salva, .prev-stampa, .inbox-btn-ok, .nr-form-salva, #ripr-conferma-btn, .cal-car-scegli.attivo, .prev-bar-btn.tasto-parla {
+.salva, .prev-stampa, .inbox-btn-ok, #ripr-conferma-btn, .cal-car-scegli.attivo, .prev-bar-btn.tasto-parla {
   height: 52px; min-height: 52px; border: 0; border-radius: var(--raggio); box-shadow: none;
   background: var(--foglia); color: var(--sul-foglia); font-size: var(--t-l); font-weight: 800;
   display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px;
 }
-.salva .ic-linea, .nr-form-salva .ic-linea { stroke: currentColor; }
+.salva .ic-linea { stroke: currentColor; }
 
 /* 13. SECONDARIO — scuro con bordo, alto 48, angoli 14, scritta 15, icona arancione */
 .secondario, .prev-wa, .prev-annulla, .prev-aggiungi, .prev-modifica, .prev-hint-pill, .nr-open-btn,
@@ -1977,7 +1962,7 @@ html { scrollbar-gutter: stable; }
 
 /* 15. BOTTONE CON SOLA ICONA — quadrato 48, angoli 14, scuro con bordo.
    Icona bianca = normale, arancione = l'azione da fare, rossa = elimina; pieno arancione = invia */
-.chiudi, .cal-top-ic, .freccia, #vista-calendario .freccia, #vista-conti .freccia, .tasto-cambia, .ai-scrivi-btn, .microfono, .nr-form-mic, .prev-mic-btn,
+.chiudi, .cal-top-ic, .freccia, #vista-calendario .freccia, #vista-conti .freccia, .tasto-cambia, .ai-scrivi-btn, .microfono, .prev-mic-btn,
 .tel-piu, .et-mod-btn, .cal-car-nav-btn, .s-ic, .inbox-ic, .mic-box-chiudi-btn, .inbox-card-edit-btn, .banner-x, .rot-tastiera,
 .togli, .stella, .nr-nota-del, .prev-voce-togli, .q-rimuovi, .tasto-ai, .contatore button, .contatore-mini button:not(.num) {
   width: var(--tocco); height: var(--tocco); min-width: var(--tocco); min-height: var(--tocco); flex: none; padding: 0;
@@ -1986,7 +1971,7 @@ html { scrollbar-gutter: stable; }
 }
 /* accanto a un bottone principale il quadrato è alto come lui (52) */
 .casella-ai .tasto-cambia, .ai-barra .ai-scrivi-btn, .f-piede .microfono, .prev-bar .prev-mic-btn { width: 52px; height: 52px; min-height: 52px; flex: 0 0 52px; }
-.tasto-cambia, .ai-scrivi-btn, .microfono, .nr-form-mic, .prev-mic-btn, .tel-piu, .s-ic.verde, .rot-tastiera { color: var(--foglia); }
+.tasto-cambia, .ai-scrivi-btn, .microfono, .prev-mic-btn, .tel-piu, .s-ic.verde, .rot-tastiera { color: var(--foglia); }
 .s-ic { color: var(--testo); }
 .s-ic.rosso, .togli, .nr-nota-del, .prev-voce-togli, .q-rimuovi { color: var(--rosso); }
 .tasto-ai { background: var(--foglia); border-color: var(--foglia) !important; color: var(--sul-foglia); }
@@ -2029,10 +2014,9 @@ html { scrollbar-gutter: stable; }
 .gp-azioni .gp-torna { justify-self: start; }
 .gp-azioni button { padding: 0 8px; white-space: nowrap; }
 /* Note rapide: il microfono accanto ad "Aggiungi" è alto come lui */
-.nr-form-mic { width: 52px; height: 52px; min-height: 52px; flex: 0 0 52px; }
 /* Ultimi scarti trovati col conteggio: alcune regole più vecchie (legate a una schermata) vincevano ancora */
-.chiudi, .cal-top-ic, .s-ic, .et-mod-btn, .freccia, .cal-car-nav-btn, .tasto-cambia, .ai-scrivi-btn, .microfono, .nr-form-mic, .togli, .stella { border-radius: var(--raggio) !important; }
-.salva, .prev-stampa, .inbox-btn-ok, .nr-form-salva, #ripr-conferma-btn { font-size: var(--t-l) !important; }
+.chiudi, .cal-top-ic, .s-ic, .et-mod-btn, .freccia, .cal-car-nav-btn, .tasto-cambia, .ai-scrivi-btn, .microfono, .togli, .stella { border-radius: var(--raggio) !important; }
+.salva, .prev-stampa, .inbox-btn-ok, #ripr-conferma-btn { font-size: var(--t-l) !important; }
 .secondario, .prev-wa, .prev-annulla, .prev-aggiungi, .prev-hint-pill, .nr-open-btn, .l-btn-ripr, .gp-azioni button, .pericolo, .l-btn-annulla { font-size: var(--t-m) !important; }
 /* risposte del preventivo e caselle dei giorni: stessi angoli e bordo di tutto il resto */
 .prev-chip { border-width: 1px !important; border-radius: var(--raggio); }
@@ -2441,10 +2425,12 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 #q-pop { z-index: 40 !important; }
 
 /* ===== NUOVA NOTA: A UN LAVORO (03/12) ===== */
-/* Tre scelte corte: Cliente · Lavoro · Giorno (barra di scelta, regola 14) */
-.nn-tre > .inbox-tipo-btn { flex: 1; min-width: 0; gap: 6px; padding-inline: 4px; }
-.nn-tre > .inbox-tipo-btn .ic-linea { width: 18px; height: 18px; flex: none; }
+/* Quattro scelte: Solo nota · Cliente · Lavoro · Giorno (barra di scelta in 2 righe, regola 14) */
+.inbox-tipo-row.nn-quattro { display: grid; grid-template-columns: 1fr 1fr; }   /* (9/12) "Dove la metto?": 4 scelte in 2 righe */
+.nn-quattro > .inbox-tipo-btn { min-width: 0; gap: 6px; padding-inline: 4px; }
+.nn-quattro > .inbox-tipo-btn .ic-linea { width: 18px; height: 18px; flex: none; }
 #nn-lavoro-wrap { display: flex; flex-direction: column; gap: 8px; }
+#nn-giorno-wrap { display: flex; flex-direction: column; gap: 8px; }
 #nn-lavoro-wrap[hidden] { display: none; }
 /* L'elenco: righe da 56 con il cerchietto di scelta; con "Mostra tutti" o la ricerca scorre dentro (non diventa un listone) */
 .nn-lavori { display: flex; flex-direction: column; border: 1px solid var(--linea); border-radius: var(--r-carta); overflow: hidden; }

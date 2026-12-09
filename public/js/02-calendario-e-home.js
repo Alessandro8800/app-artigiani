@@ -649,7 +649,7 @@ function segnaFatto(carta, prezzoChiesto) {
   const voce = carta.closest('.indietro-voce') || carta;
   setTimeout(() => voce.classList.add('via'), 800);   // 2. la carta si chiude
   setTimeout(() => {                                    // 3. sparisce dalla lista
-    disegnaAgenda(); disegnaAzioni();   // anche i numerini di Note e Indietro
+    disegnaAgenda();
     avvisa(`${l.nome}: fatto`, { etichetta: 'Annulla', fai: () => { lavoroSegnaFatto(l, false); tutto(); } });
   }, 1250);
 }

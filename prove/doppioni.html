@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doppioni: spese e note</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --fondo-tasto: #1c1c1c;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #e5484d;
+  --raggio: 10px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+h2.sezione { font-family: var(--font-titoli); font-size: 23px; margin: 40px 0 6px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 18px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; font-size: 13px; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; } .op-idea b { color: var(--testo); }
+ul.pro { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: var(--testo-2); } ul.pro li { margin: 3px 0; } ul.pro b { color: var(--testo); }
+.consiglio { margin-top: 10px; font-size: 14px; color: var(--arancio); font-weight: 700; }
+
+/* finti schermi */
+.schermi { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.schermo { flex: 1 0 210px; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; padding: 12px; font-size: 13px; }
+.schermo .da { font-size: 11px; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.schermo .tit { font-family: var(--font-titoli); font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.schermo .tit i { font-style: normal; color: var(--testo-2); font-size: 15px; }
+.barra-sc { display: flex; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 3px; gap: 3px; margin-bottom: 8px; }
+.barra-sc span { flex: 1; text-align: center; padding: 6px 2px; border-radius: 7px; font-weight: 700; font-size: 12px; color: var(--testo-2); }
+.barra-sc span.si { background: var(--arancio); color: var(--sul-arancio); }
+.campo { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; color: var(--testo-2); }
+.campo b { color: var(--testo); font-weight: 700; }
+.campo.grande { min-height: 54px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+.chips span { padding: 4px 9px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); font-size: 12px; }
+.chips span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; font-weight: 700; }
+.rotella { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; text-align: center; font-family: var(--font-titoli); font-size: 20px; font-weight: 700; }
+.rotella small { display: block; font-family: var(--font-testo); font-size: 11px; color: var(--testo-2); font-weight: 600; text-align: left; }
+.salva { background: var(--arancio); color: var(--sul-arancio); border-radius: var(--raggio); padding: 9px; text-align: center; font-weight: 800; }
+.sec { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 8px; text-align: center; font-weight: 700; margin-bottom: 7px; }
+.piega { color: var(--arancio); font-weight: 700; font-size: 12px; margin: 2px 0 8px; }
+.riga { display: flex; justify-content: space-between; align-items: center; background: var(--carta); border-radius: var(--raggio); padding: 7px 10px; margin-bottom: 5px; }
+.riga small { color: var(--testo-2); display: block; font-size: 11px; }
+.riga .att { color: var(--arancio); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dove { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+.dove span { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 7px 4px; text-align: center; font-weight: 700; font-size: 12px; }
+.dove span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; }
+.rotto { color: var(--rosso); font-size: 12px; font-weight: 700; }
+.freccia-tra { align-self: center; color: var(--testo-2); font-size: 20px; flex: none; }
+.tasti3 { display: flex; gap: 5px; margin-top: 4px; }
+.tasti3 span { flex: 1; text-align: center; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 7px 2px; font-size: 11px; font-weight: 700; }
+.tasti3 span.si { border-color: var(--arancio); color: var(--arancio); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">Doppioni: spese e note</h1>
+  <p class="intro">Oggi per fare <b>la stessa cosa</b> ci sono strade diverse, con finestre diverse. Chi usa l'app non sa quale scegliere, e le due strade non fanno le stesse cose.</p>
+  <p class="intro">Qui sotto: <b>com'è oggi</b>, poi <b>due proposte</b> per le spese e <b>due</b> per le note. Scegli una lettera per ciascuna.</p>
+
+  <!-- ================= SPESE ================= -->
+  <h2 class="sezione">1. La spesa</h2>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera ora">Oggi</span><span class="op-nome">Due finestre "Nuova spesa"</span></div>
+    <p class="op-idea">Si chiamano uguali ma sono diverse. Quella dei Conti sa dire <b>"ogni mese"</b> o il <b>giorno</b>, quella del Nuovo no. Quella del Nuovo sa mettere una spesa <b>nel lavoro di un cliente</b>, quella dei Conti no.</p>
+    <div class="schermi">
+      <div class="schermo">
+        <div class="da">Da Nuovo → Spesa</div>
+        <div class="tit">Nuova spesa <i>✕</i></div>
+        <div class="barra-sc"><span class="si">Dell'attività</span><span>Di un cliente</span></div>
+        <div class="campo">Cosa hai comprato</div>
+        <div class="chips"><span>Carburante</span><span>Attrezzi</span><span>···</span></div>
+        <div class="rotella"><small>Importo</small>40 €</div>
+        <div class="salva">Salva</div>
+        <p class="rotto">Niente giorno, niente "ogni mese"</p>
+      </div>
+      <div class="schermo">
+        <div class="da">Da Conti → + Aggiungi una spesa</div>
+        <div class="tit">Nuova spesa <i>✕</i></div>
+        <div class="chips"><span class="si">Carburante</span><span>Attrezzi</span><span>···</span></div>
+        <div class="rotella"><small>Quanto</small>40 €</div>
+        <div class="campo">Nota · facoltativa</div>
+        <div class="campo">Giorno <b>9 dic</b></div>
+        <div class="chips"><span class="si">Una volta</span><span>Ogni mese</span><span>Ogni anno</span><span>Divisa</span></div>
+        <div class="salva">Salva</div>
+        <p class="rotto">Non si può dare a un cliente</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Una sola finestra, che sa fare tutto</span></div>
+    <p class="op-idea">Resta <b>una finestra</b>, uguale da qualunque parte la apri. In cima scegli <b>Dell'attività / Di un cliente</b>. Le cose che servono di rado (giorno, ogni mese) stanno <b>piegate</b> sotto "Altro": chi ha fretta non le vede.</p>
+    <div class="schermi">
+      <div class="schermo">
+        <div class="da">Da Nuovo o da Conti</div>
+        <div class="tit">Nuova spesa <i>✕</i></div>
+        <div class="barra-sc"><span class="si">Dell'attività</span><span>Di un cliente</span></div>
+        <div class="chips"><span class="si">Carburante</span><span>Attrezzi</span><span>···</span></div>
+        <div class="rotella"><small>Quanto</small>40 €</div>
+        <div class="piega">▸ Altro: giorno, ogni mese, nota</div>
+        <div class="salva">Salva</div>
+      </div>
+      <div class="schermo">
+        <div class="da">"Di un cliente"</div>
+        <div class="tit">Nuova spesa <i>✕</i></div>
+        <div class="barra-sc"><span>Dell'attività</span><span class="si">Di un cliente</span></div>
+        <div class="campo"><b>Rossi</b> · lavoro di giovedì</div>
+        <div class="chips"><span class="si">Terra</span><span>Piante</span><span>Personale</span></div>
+        <div class="rotella"><small>Quanto</small>25 €</div>
+        <div class="salva">Salva</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li><b>Una cosa sola da imparare</b>: la spesa si mette sempre nello stesso modo.</li>
+      <li>Dai Conti si apre già su "Dell'attività"; da un cliente già su di lui.</li>
+      <li>Toccando una spesa vecchia nei Conti si apre questa stessa finestra, con <b>Elimina</b> in fondo.</li>
+    </ul>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Due cose diverse, con due nomi diversi</span></div>
+    <p class="op-idea">Si toglie la finestra del Nuovo. Nel Nuovo compaiono <b>due voci</b>: <b>"Spesa dell'attività"</b> apre la finestra dei Conti (quella completa); <b>"Costo di un lavoro"</b> chiede il cliente e apre <b>i Costi del suo lavoro</b>, quelli appena rifatti.</p>
+    <div class="schermi">
+      <div class="schermo">
+        <div class="da">Nuovo</div>
+        <div class="tit">Cosa vuoi aggiungere? <i>✕</i></div>
+        <div class="riga"><span><b>Spesa dell'attività</b><small>Benzina, attrezzi, assicurazione</small></span></div>
+        <div class="riga"><span><b>Costo di un lavoro</b><small>Terra, piante, personale</small></span></div>
+        <div class="riga"><span>Nota</span></div>
+        <div class="riga"><span>Pagamento</span></div>
+      </div>
+      <span class="freccia-tra">→</span>
+      <div class="schermo">
+        <div class="da">"Costo di un lavoro" → Rossi</div>
+        <div class="tit">Rossi · giovedì <i>‹</i></div>
+        <div class="campo">Costi <b>25 €</b></div>
+        <div class="riga"><span>Terra</span><span>25 €</span></div>
+        <div class="tasti3"><span class="si">+ Personale</span><span>+ Terra</span><span>+ Altro</span></div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li>Nessuna finestra nuova: si usano <b>le due che ci sono già</b> e funzionano.</li>
+      <li>I nomi dicono subito la differenza: della ditta o del lavoro.</li>
+      <li>Un tocco in più per il costo di un lavoro (prima scegli il cliente, poi il costo).</li>
+    </ul>
+  </div>
+  <p class="consiglio">Il mio consiglio: B. Toglie una finestra intera invece di farne una più grande, e il costo del lavoro finisce nel posto dove poi lo vai a guardare.</p>
+
+  <!-- ================= NOTE ================= -->
+  <h2 class="sezione">2. La nota</h2>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera ora">Oggi</span><span class="op-nome">Tre strade, tre posti diversi</span></div>
+    <p class="op-idea">
+      <b>1.</b> Tasto <b>Note</b> sotto il calendario: un elenco di note "sciolte" con la spunta, e un suo "Nuova nota" (con un microfono finto che dice "non ancora attivo").<br>
+      <b>2.</b> <b>Nuovo → Nota</b>: un'altra finestra, che attacca la nota a un <b>cliente</b>, un <b>lavoro</b> o un <b>giorno</b>. Da qui una nota sciolta <b>non si può</b> scrivere.<br>
+      <b>3.</b> <b>Parlando</b> all'assistente: decide lui dove metterla.<br>
+      In più c'è un pezzo vecchio ("note da sistemare") che non si apre più da nessuna parte.
+    </p>
+    <div class="schermi">
+      <div class="schermo">
+        <div class="da">Tasto Note</div>
+        <div class="tit">Note rapide <i>✕</i></div>
+        <div class="riga"><span>○ Comprare filo decespugliatore</span></div>
+        <div class="riga"><span>○ Chiamare vivaio</span></div>
+        <div class="campo">Titolo (facoltativo)</div>
+        <div class="campo grande">Scrivi la nota…</div>
+        <div class="salva">Salva</div>
+      </div>
+      <div class="schermo">
+        <div class="da">Nuovo → Nota</div>
+        <div class="tit">Nuova nota <i>✕</i></div>
+        <div class="barra-sc"><span class="si">Cliente</span><span>Lavoro</span><span>Giorno</span></div>
+        <div class="campo">Cerca cliente…</div>
+        <div class="campo grande">Testo</div>
+        <div class="salva">Salva</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Una finestra: prima scrivi, poi "dove la metto?"</span></div>
+    <p class="op-idea">Una sola <b>"Nuova nota"</b>, uguale dal tasto Note e dal Nuovo. In cima <b>scrivi</b> (o detti). Sotto, <b>quattro scelte</b>: <b>Solo nota</b> (già scelta), Cliente, Lavoro, Giorno. Se non tocchi niente, finisce nell'elenco Note.</p>
+    <div class="schermi">
+      <div class="schermo">
+        <div class="da">Dal tasto Note o da Nuovo</div>
+        <div class="tit">Nuova nota <i>✕</i></div>
+        <div class="campo grande">Comprare filo decespugliatore</div>
+        <div class="dove"><span class="si">Solo nota</span><span>A un cliente</span><span>A un lavoro</span><span>A un giorno</span></div>
+        <div class="salva">Salva</div>
+      </div>
+      <div class="schermo">
+        <div class="da">"A un cliente"</div>
+        <div class="tit">Nuova nota <i>✕</i></div>
+        <div class="campo grande">Il cancello si apre col codice 1234</div>
+        <div class="dove"><span>Solo nota</span><span class="si">A un cliente</span><span>A un lavoro</span><span>A un giorno</span></div>
+        <div class="campo"><b>Rossi</b></div>
+        <div class="salva">Salva</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li><b>Una finestra sola</b>; la nota "veloce" resta veloce: scrivi e Salva, 2 tocchi.</li>
+      <li>Si toglie il microfono finto e il pezzo vecchio che non si apre più.</li>
+      <li>La voce continua a fare da sola, come adesso.</li>
+    </ul>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Scrivi sempre nelle Note, attacchi dopo</span></div>
+    <p class="op-idea">Si toglie <b>Nota</b> dal Nuovo. Le note si scrivono <b>solo</b> dal tasto Note, sempre sciolte. Su ogni nota c'è <b>"Attacca a…"</b>: quando hai tempo la sposti su un cliente, un lavoro o un giorno.</p>
+    <div class="schermi">
+      <div class="schermo">
+        <div class="da">Tasto Note</div>
+        <div class="tit">Note <i>✕</i></div>
+        <div class="riga"><span>○ Codice cancello 1234</span><span class="att">Attacca a…</span></div>
+        <div class="riga"><span>○ Chiamare vivaio</span><span class="att">Attacca a…</span></div>
+        <div class="campo grande">Scrivi la nota…</div>
+        <div class="salva">Salva</div>
+      </div>
+      <span class="freccia-tra">→</span>
+      <div class="schermo">
+        <div class="da">"Attacca a…"</div>
+        <div class="tit">Dove la metto? <i>✕</i></div>
+        <div class="riga"><span>A un cliente</span></div>
+        <div class="riga"><span>A un lavoro</span></div>
+        <div class="riga"><span>A un giorno (promemoria)</span></div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li>Un solo posto dove si scrive: <b>sempre lo stesso gesto</b>.</li>
+      <li>Ma per mettere una nota su un cliente servono <b>più tocchi</b> (scrivi, Salva, Attacca, scegli).</li>
+    </ul>
+  </div>
+  <p class="consiglio">Il mio consiglio: A. È come oggi il Nuovo → Nota, solo con "Solo nota" in più: chi ha fretta scrive e salva, chi vuole la attacca subito.</p>
+</div>
+</body>
+</html>

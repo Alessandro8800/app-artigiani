@@ -30,6 +30,10 @@ Il piano di consegna del 7/12, tutto fatto:
 ### Dopo le prime impressioni del fratello (l'ordine si decide con lui)
 - (Fatto 7/12) "Ogni 2 settimane": ora si sceglie **fino a quando** (`scelteFinoA`, `htmlFinoA` in `01`/`03`, salvato in `extra[nome].ripetiFino`); ridetto a voce sostituisce la serie vecchia.
 - (Fatto 9/12) **Preventivi provati con l'assistente vero**: 4 prove, i prezzi tornano col questionario (scomodo, cliente impegnativo, correzioni).
+- (Fatto 9/12) **Doppioni riuniti** (`prove/doppioni.html`, scelte spesa B e nota A): nel Nuovo "Spesa dell'attività" apre la finestra
+  dei Conti e "Costo di un lavoro" sceglie il lavoro e apre i suoi Costi (tolta la vecchia "Nuova spesa" `ns-pop`). Una sola "Nuova nota"
+  (`nn-pop`) dal tasto Note e dal Nuovo: prima si scrive, poi "Dove la metto?" (Solo nota di partenza, cliente, lavoro, giorno).
+  Tolti il modulo delle Note col microfono finto e le vecchie "note da sistemare" (`nota-pop`): quelle salvate passano nelle Note al caricamento.
 - **Ripristino diretto da WhatsApp**: l'app tra le scelte di Condividi ("Condividi → Lavori → Ripristinare?"). Solo con l'app installata.
 - (Fatto 7/12) **Ore dette per "lunedì"** ("lunedì ho fatto 8 ore"): il lunedì appena passato (1-7 giorni fa,
   `giornoPassatoDetto` in `06`; "continuo lunedì" resta oggi). Senza cliente: un solo lavoro quel giorno → quello;
@@ -131,8 +135,6 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
 - **Copia automatica / account** (Supabase): solo se la copia a mano pesa, o con un secondo artigiano.
 - **Errori automatici** (Sentry): solo con più utenti.
 - **"Parla" dall'icona dell'app** (scorciatoia Android): prima una proposta.
-- **Doppioni da riunire** (prima una proposta): due fogli "Nuova spesa" (`ns-pop` dal "+", `spesa-pop` da Conti) e tre modi
-  di scrivere una nota.
 - **File per Oneclick** (commercialista): solo dopo aver verificato che importa Excel/CSV.
 - Idee: abbonamento, iscrizione con Google, dettatura senza parole chiave, colore per tipo di cliente.
 

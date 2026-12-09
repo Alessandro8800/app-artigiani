@@ -27,7 +27,6 @@ function mostraFoglio() { salvando = false; // ogni apertura riabilita Salva (do
 
 function apriFoglio(giorno, perCliente) {
   preparaFoglio('nuovo');
-  notaInCorso = null;
   // Giorno già scelto: quello toccato sul calendario; altrimenti il primo dei giorni migliori
   const g = giorno || (scelto > tra(0) ? scelto : null);
   tipo = TIPI[0]; durata = durataSolita; colore = ''; ripeti = 'no'; ripetiFino = ''; ora = ''; semestrale = false; mesiSemestrale = []; semCfgAperto = false; rotellaLavoro.reset();
@@ -567,7 +566,6 @@ const CIFRE_PRONTE = {
   foglio: () => prezziPronti(clienteScelto ? clienteScelto.nome : $('f-nome').value.trim(), $('f-cosa').value.trim()),
   'lavoro-aperto': () => lavoroAperto ? prezziPronti(lavoroAperto.nome, lavoroAperto.cosa, lavoroAperto) : [],
   'lavoro-fatto': () => { const l = fattoInAttesa && lavoroDaId(fattoInAttesa.dataset.id); return l ? prezziPronti(l.nome, l.cosa, l) : []; },
-  ns: () => spesePronte($('ns-testo').value.trim(), _ns.modo === 'cliente'),
   conti: () => spesaBozza ? spesePronte(spesaBozza.tipo, false) : [],
 };
 // Accende e disegna tutte le rotelle dentro un pezzo di pagina (dopo che è visibile)
@@ -982,8 +980,6 @@ function salva() {
     avvisa(`Salvato: ${nome}, ${nomeGiorno(quando).toLowerCase()}${ripetuti ? ` (+${ripetuti} ripetuti)` : ''}`);
     if (!$('scheda').hidden) disegnaScheda();
   }, 350);
-  // Se veniva da una nota veloce, la nota è sistemata
-  if (notaInCorso) { const i = daSistemare.findIndex(n => n.id === notaInCorso); if (i >= 0) daSistemare.splice(i, 1); notaInCorso = null; disegnaAvvisiHome(); }
 }
 
 // Modifica cliente: i dati cambiano su tutti i suoi lavori e pagamenti.
@@ -1474,7 +1470,6 @@ function apriModificaInboxCliente(card, item) {
   _inboxItem = item;
   _inboxCat = 'cliente';
   // Init completo come apriFoglio (senza mostraFoglio) per disegnare tutti i drum
-  notaInCorso = null;
   tipo = TIPI[0]; durata = durataSolita; colore = ''; ripeti = 'no'; ripetiFino = ''; ora = '';
   semestrale = false; mesiSemestrale = []; semCfgAperto = false;
   rotellaLavoro.reset();
@@ -2059,18 +2054,9 @@ function chiudiInbox() { $('ai-inbox').hidden = true; document.body.classList.re
 // Una voce nuova si apre già con il pannello da compilare.
 const INBOX_AGGIUNGI = {
   cliente: { nome: 'Nuovo lavoro', emoji: '👤', spiega: 'Cliente, giorno e prezzo', fai: () => { _ritornaInboxKey = _inboxCatCorrente || 'cliente'; chiudiInbox(); apriFoglio(); } }, // chiudendo si torna dove eri ("tutte" o "Nuovi lavori")
-  nota:    { nome: 'Nota',         emoji: '📝', spiega: 'Per un cliente o per un giorno', fai: () => apriNuovaNota() },
-  costo:   { nome: 'Spesa',        emoji: '🧾', spiega: 'Dell\'attività o di un cliente', fai: () => apriNuovaSpesa() },
+  nota:    { nome: 'Nota',         emoji: '📝', spiega: 'Da ricordare, o per un cliente o un giorno', fai: () => apriNuovaNota() },
+  // (9/12, proposta B di prove/doppioni.html) Due cose diverse con due nomi: della ditta (finestra dei Conti) o di un lavoro (i suoi Costi)
+  spesa:   { nome: 'Spesa dell\'attività', emoji: '🧾', spiega: 'Benzina, attrezzi, assicurazione', fai: () => apriSpesa(null) },
+  costo:   { nome: 'Costo di un lavoro',   emoji: '🧾', spiega: 'Terra, piante, personale', vuoto: 'Nessun lavoro', attivo: () => lavoriPerCosto().length > 0,
+             fai: () => apriSceltaCosto() },
 };
-
-// --- Nuova spesa: dell'attività o di un cliente (uguale alla nota) ---
-// Attività → nelle spese della pagina Conti. Cliente → nei costi del suo lavoro più vicino a oggi.
-// "Lavoratore" (solo per un cliente): ore × € all'ora invece della rotella.
-let _ns = { modo: 'attivita', chip: '' };
-const rotellaSpesa = () => creaRotella($('ns-importo-wrap'), { dopo: () => aggiornaNuovaSpesa() });
-const LAVORATORE = 'Lavoratore';
-function lavoroVicinoDi(cliente) {
-  const oggiMs = daIso(tra(0)).getTime();
-  return lavori.filter(l => !l.memo && normalizza(l.nome) === normalizza(cliente))
-    .sort((a, b) => Math.abs(daIso(a.data) - oggiMs) - Math.abs(daIso(b.data) - oggiMs))[0] || null;
-}

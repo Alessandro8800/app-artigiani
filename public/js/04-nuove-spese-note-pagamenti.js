@@ -1,100 +1,6 @@
 // Parte 04 di 11: nuove spese note pagamenti
-// Qui dentro: Form per aggiungere una spesa, una nota, un pagamento, e lo storico.
+// Qui dentro: le scelte del "Nuovo" (costo di un lavoro, pagamento, sposta), la nuova nota, il nuovo pagamento e lo storico.
 
-// ======== NUOVA SPESA ========
-function apriNuovaSpesa() {
-  _ns = { modo: 'attivita', chip: '' };
-  $('ns-cliente').dataset.tutti = '';
-  for (const id of ['ns-cliente', 'ns-testo', 'ns-importo', 'ns-ore']) $(id).value = '';
-  $('ns-tariffa').value = costoOrario;
-  $('ns-errore').hidden = true;
-  $('ns-pop').querySelector('.inbox-cerca-risultati').hidden = true;
-  rotellaSpesa().reset();
-  $('ns-pop').hidden = false;
-  disegnaNuovaSpesa();
-  rotellaSpesa().disegna(); // dopo che la scheda è visibile, così la rotella sa dove posizionarsi
-}
-function chiudiNuovaSpesa() { $('ns-pop').hidden = true; }
-function nsScegli(modo) {
-  _ns.modo = modo;
-  if (_ns.chip === LAVORATORE && modo === 'attivita') { _ns.chip = ''; $('ns-testo').value = ''; }
-  $('ns-errore').hidden = true;
-  disegnaNuovaSpesa();
-}
-function nsClienteScelto() {
-  // Lavoratore: le ore sono quelle del lavoro del cliente
-  const l = lavoroVicinoDi($('ns-cliente').value.trim());
-  if (l && !$('ns-ore').value) $('ns-ore').value = l.oreVere != null ? l.oreVere : (l.durata || 2);
-  aggiornaNuovaSpesa();
-}
-function nsTestoScritto() {
-  if (_ns.chip && $('ns-testo').value.trim() !== _ns.chip.replace('👷 ', '')) { _ns.chip = ''; disegnaNuovaSpesa(); return; }
-  $('ns-importo-wrap')._rot?.aggiornaSugg(); // le cifre pronte dipendono da che spesa è
-  aggiornaNuovaSpesa();
-}
-function disegnaNuovaSpesa() {
-  const cli = _ns.modo === 'cliente';
-  $('ns-btn-attivita').classList.toggle('attivo', !cli);
-  $('ns-btn-cliente').classList.toggle('attivo', cli);
-  $('ns-cliente-wrap').hidden = !cli;
-  $('ns-testo').placeholder = cli ? 'Es. 5 sacchi di terriccio' : 'Es. Cambio olio del furgone';
-  const princ = costiPrincipali(), altri = costiNomi().filter(t => !princ.includes(t));
-  const spesePrinc = TIPI_SPESA.filter(t => SPESE_STELLE.includes(t));
-  const speseAltri = TIPI_SPESA.filter(t => !SPESE_STELLE.includes(t));
-  const scelte = cli
-    ? [...princ, ...(_nsEspanso ? altri : []), LAVORATORE]
-    : (spesePrinc.length ? [...spesePrinc, ...(_nsEspanso ? speseAltri : [])] : TIPI_SPESA);
-  const mostraEspandiSpese = !cli && spesePrinc.length && speseAltri.length && !_nsEspanso;
-  $('ns-chips').innerHTML = scelte.map(t => `<button type="button" class="chip${t === _ns.chip ? ' attivo' : ''}" data-t="${sicuro(t)}">${sicuro(t)}</button>`).join('')
-    + ((cli && altri.length && !_nsEspanso) || mostraEspandiSpese ? '<button type="button" class="chip-espandi" id="ns-espandi">···</button>' : '');
-  const espandi = $('ns-espandi');
-  if (espandi) espandi.onclick = () => { _nsEspanso = true; disegnaNuovaSpesa(); };
-  $('ns-chips').querySelectorAll('.chip').forEach(b => { b.onclick = () => {
-    _ns.chip = _ns.chip === b.dataset.t ? '' : b.dataset.t;
-    $('ns-testo').value = _ns.chip.replace('👷 ', '');
-    if (_ns.chip === LAVORATORE) nsClienteScelto();
-    disegnaNuovaSpesa();
-  }; });
-  const lav = _ns.chip === LAVORATORE;
-  $('ns-importo-wrap').hidden = lav;
-  $('ns-lavoratore').hidden = !lav;
-  $('ns-importo-wrap')._rot?.aggiornaSugg();
-  aggiornaNuovaSpesa();
-}
-function importoNuovaSpesa() {
-  if (_ns.chip === LAVORATORE) return arrotonda((parseFloat($('ns-ore').value) || 0) * (parseFloat($('ns-tariffa').value) || 0));
-  return parseFloat($('ns-importo').value) || 0;
-}
-function aggiornaNuovaSpesa() {
-  const imp = importoNuovaSpesa();
-  if (_ns.chip === LAVORATORE) $('ns-totale').textContent = `Totale ${euro(imp)}`;
-  $('ns-salva').disabled = !$('ns-testo').value.trim() || !(imp > 0);
-}
-function salvaNuovaSpesa() {
-  const err = t => { $('ns-errore').textContent = t; $('ns-errore').hidden = false; };
-  const testo = $('ns-testo').value.trim();
-  const importo = importoNuovaSpesa();
-  if (!testo) return err('Scrivi di che spesa si tratta');
-  if (!(importo > 0)) return err('Scegli l\'importo');
-  if (_ns.modo === 'attivita') {
-    const tipo = TIPI_SPESA.find(t => normalizza(t) === normalizza(testo));
-    const altro = TIPI_SPESA.find(t => normalizza(t) === 'altro');
-    spesaAggiungi({ id: Math.max(0, ...spese.map(x => x.id)) + 1, tipo: tipo || altro || maiuscola(testo), nota: tipo || !altro ? '' : testo, importo, data: tra(0), modo: 'una' });
-    chiudiNuovaSpesa(); tutto();
-    avvisa(`Spesa salvata nei Conti: ${maiuscola(testo)} ${euro(importo)}`);
-    return;
-  }
-  const scritto = $('ns-cliente').value.trim();
-  const cliente = nomiClienti().find(n => normalizza(n) === normalizza(scritto));
-  if (!cliente) return err(scritto ? `Non trovo "${scritto}" tra i clienti: sceglilo dall'elenco` : 'Scegli il cliente');
-  const l = lavoroVicinoDi(cliente);
-  if (!l) return err(`${cliente} non ha lavori: mettila come spesa dell'attività`);
-  if (!l.costi) lavoroAggiorna(l, { costi: { generale: null, voci: [] } });
-  if (_ns.chip === LAVORATORE) l.costi.voci.push({ tipo: 'Personale', ore: parseFloat($('ns-ore').value) || 0, tariffa: parseFloat($('ns-tariffa').value) || 0 });
-  else l.costi.voci.push({ tipo: maiuscola(testo), importo });
-  chiudiNuovaSpesa(); tutto();
-  avvisa(`${maiuscola(testo)} ${euro(importo)} nei costi di ${l.nome} (${nomeGiorno(l.data).toLowerCase()})`);
-}
 // Pagamento e Sposta lavoro: agiscono su cose che esistono già, quindi solo da "tutte" e solo se c'è qualcosa da fare
 const chiDeveSoldi = () => nomiClienti().filter(n => { try { return conto(n).dovuto > 0; } catch (e) { return false; } });
 const lavoriDaSpostare = () => lavori.filter(l => !l.fatto && !l.memo).sort((a, b) => a.data.localeCompare(b.data));
@@ -109,7 +15,8 @@ const _svgLinea = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 const ICONE_SCELTA = {
   cliente:     _svgLinea('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/>'),
   nota:        _svgLinea('<path d="M6 3h9l4 4v14H6V3z"/><path d="M9 11h7M9 15h5"/>'),
-  costo:       _svgLinea('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>'),
+  spesa:       _svgLinea('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>'),
+  costo:       _svgLinea('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>'),
   paga:        _svgLinea('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),
   riprogramma: _svgLinea('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15h6M13 13l2 2-2 2"/>'),
 };
@@ -124,13 +31,13 @@ function apriSceltaAggiungi() {
   $('scegli-lista').querySelectorAll('.scegli-voce').forEach(b => { b.onclick = () => { $('scegli-pop').hidden = true; (INBOX_AGGIUNGI[b.dataset.k] || SCELTA_EXTRA[b.dataset.k]).fai(); }; });
   $('scegli-pop').hidden = false;
 }
-// --- Nuova nota: a un cliente e/o a un giorno ---
-// Una delle due è sempre scelta (di partenza "A un cliente"; dalla scheda di un giorno "A un giorno").
-// Cliente → in fondo alla sua scheda (senza titolo). Giorno → promemoria nel calendario (titolo + testo).
-let _nn = { modo: 'cliente', data: null };
+// --- Nuova nota (9/12): una sola finestra, dal tasto Note e da Nuovo. Prima si scrive, poi "dove la metto".
+// Solo nota (di partenza) → elenco Note. Cliente → in fondo alla sua scheda. Lavoro → note del lavoro.
+// Giorno (di partenza dalla scheda di un giorno) → promemoria nel calendario (titolo facoltativo + testo).
+let _nn = { modo: 'nota', data: null };
 // ======== NUOVA NOTA ========
 function apriNuovaNota(giorno) {
-  _nn = { modo: giorno ? 'giorno' : 'cliente', data: giorno || tra(0), lavoroId: null, quanti: 2 };   // si vedono i 2 lavori più vicini, poi "Mostra altri"
+  _nn = { modo: giorno ? 'giorno' : 'nota', data: giorno || tra(0), lavoroId: null, quanti: 2 };   // si vedono i 2 lavori più vicini, poi "Mostra altri"
   $('nn-lavoro-cerca').value = '';
   $('nn-cliente').dataset.tutti = '';
   $('nn-titolo').value = ''; $('nn-testo').value = ''; $('nn-cliente').value = '';
@@ -138,6 +45,7 @@ function apriNuovaNota(giorno) {
   $('nn-pop').querySelector('.inbox-cerca-risultati').hidden = true;
   disegnaNuovaNota();
   $('nn-pop').hidden = false;
+  setTimeout(() => $('nn-testo').focus(), 100);   // si scrive subito
 }
 function chiudiNuovaNota() { $('nn-pop').hidden = true; }
 // Lista clienti della nota: i 3 più probabili (lavoro in arrivo, poi visti da poco), "Mostra tutti" per gli altri.
@@ -219,13 +127,13 @@ function disegnaLavoriNota() {
 }
 function disegnaNuovaNota() {
   const cli = _nn.modo === 'cliente', lav = _nn.modo === 'lavoro', gio = _nn.modo === 'giorno';
-  $('nn-btn-cliente').classList.toggle('attivo', cli);
-  $('nn-btn-lavoro').classList.toggle('attivo', lav);
-  $('nn-btn-giorno').classList.toggle('attivo', gio);
+  for (const m of ['nota', 'cliente', 'lavoro', 'giorno']) {
+    $('nn-btn-' + m).classList.toggle('attivo', _nn.modo === m);
+    $('nn-btn-' + m).setAttribute('aria-checked', String(_nn.modo === m));
+  }
   $('nn-cliente-wrap').hidden = !cli;
   $('nn-lavoro-wrap').hidden = !lav;
   $('nn-giorno-wrap').hidden = !gio;
-  $('nn-titolo-riga').hidden = !gio; // solo il promemoria del giorno ha il titolo
   if (lav) disegnaLavoriNota();
   const veloci = [[tra(0), 'Oggi'], [tra(1), 'Domani'], [tra(2), 'Dopodomani']];
   const altro = _nn.data && !veloci.some(([d]) => d === _nn.data);
@@ -238,13 +146,21 @@ function disegnaNuovaNota() {
   aggiornaNuovaNota();
 }
 function aggiornaNuovaNota() {
-  const titoloVisibile = !$('nn-titolo-riga').hidden;
-  const scritta = $('nn-testo').value.trim() || (titoloVisibile && $('nn-titolo').value.trim());
+  const scritta = $('nn-testo').value.trim() || (_nn.modo === 'giorno' && $('nn-titolo').value.trim());
   $('nn-salva').disabled = !scritta;
 }
 function salvaNuovaNota() {
   const err = t => { $('nn-errore').textContent = t; $('nn-errore').hidden = false; };
   const testo = $('nn-testo').value.trim();
+  if (_nn.modo === 'nota') {
+    if (!testo) return err('Scrivi la nota');
+    noteRapide.unshift({ id: ++_nrId, titolo: generaTitoloAuto(testo), testo, fatta: false });
+    chiudiNuovaNota();
+    if (!$('note-rapide').hidden) disegnaNoteRapide();
+    aggiornaBadgeNote();
+    avvisa('Nota salvata nelle Note');
+    return;
+  }
   if (_nn.modo === 'cliente') {
     if (!testo) return err('Scrivi la nota');
     const scritto = $('nn-cliente').value.trim();
@@ -317,6 +233,24 @@ function salvaNuovoPagamento() {
   registraPagamento(nome, importo);
   chiudiNuovoPagamento(); tutto();
   avvisa(`${nome}: ${euro(importo)} pagati`);
+}
+
+// Costo di un lavoro (9/12): prima si sceglie il lavoro, poi si aprono i suoi Costi (quelli della scheda del lavoro)
+// I lavori più vicini a oggi in cima (di solito quello di oggi o di ieri), senza i promemoria
+function lavoriPerCosto() {
+  const oggiMs = daIso(tra(0)).getTime();
+  return lavori.filter(l => !l.memo && l.data)
+    .sort((a, b) => Math.abs(daIso(a.data) - oggiMs) - Math.abs(daIso(b.data) - oggiMs));
+}
+function apriSceltaCosto(tutti) {
+  $('scegli-titolo').textContent = 'Di quale lavoro?';
+  const ls = lavoriPerCosto(), mostra = tutti ? ls : ls.slice(0, 6);
+  $('scegli-lista').innerHTML = mostra.map(l =>
+    `<button type="button" class="scegli-voce" data-id="${l.id}"><span class="scegli-ic">${ICONE_SCELTA.costo}</span><span><strong>${sicuro(l.nome)}</strong><small>${sicuro(nomeGiorno(l.data))}${l.cosa ? ' · ' + sicuro(l.cosa) : ''}</small></span></button>`).join('')
+    + (ls.length > mostra.length ? `<button type="button" class="scegli-voce scegli-altri"><span><strong>Mostra tutti (${ls.length})</strong></span></button>` : '');
+  $('scegli-lista').querySelectorAll('.scegli-voce[data-id]').forEach(b => { b.onclick = () => { $('scegli-pop').hidden = true; apriLavoro(b.dataset.id, 'costi'); }; });
+  const altri = $('scegli-lista').querySelector('.scegli-altri'); if (altri) altri.onclick = () => apriSceltaCosto(true);
+  $('scegli-pop').hidden = false;
 }
 
 // Sposta lavoro: prima si sceglie il lavoro, poi il giorno nel calendario

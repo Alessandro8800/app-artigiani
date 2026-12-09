@@ -226,23 +226,10 @@
     </header>
     <div class="f-corpo gutter" id="nr-lista"></div>
     <footer class="f-piede gutter" id="nr-footer">
-      <button class="nr-open-btn" id="nr-open-btn" onclick="apriFormNota()">
+      <button class="nr-open-btn" id="nr-open-btn" onclick="apriNuovaNota()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Nuova nota
       </button>
-      <div class="nr-form" id="nr-form" hidden>
-        <div class="nr-form-titolo-row">
-          <label for="nr-titolo-inp">Titolo</label>
-          <input type="text" id="nr-titolo-inp" class="nr-form-titolo-inp" placeholder="Titolo (facoltativo)" autocomplete="off">
-        </div>
-        <textarea id="nr-testo-inp" placeholder="Scrivi la nota…" rows="3" autocapitalize="sentences" oninput="aggiornaTitoloAuto(this.value)"></textarea>
-        <div class="nr-form-azioni">
-          <button class="nr-form-mic" onclick="avvisa('Microfono non ancora attivo in questa sezione')" aria-label="Dettatura vocale">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>
-          </button>
-          <button class="nr-form-salva" onclick="aggiungiNota()">Salva</button>
-        </div>
-      </div>
     </footer>
   </div>
 </div>
@@ -479,21 +466,25 @@
 </div>
 
 <!-- Chiave AI: si chiede qui (mai con prompt), poi il microfono parte subito -->
-<!-- Nuova nota: a un cliente (in fondo alla sua scheda) e/o a un giorno (promemoria nel calendario) -->
+<!-- Nuova nota (9/12, proposta A di prove/doppioni.html): una sola finestra, dal tasto Note e da Nuovo.
+     Prima si scrive, poi "dove la metto": Solo nota (elenco Note), cliente (in fondo alla sua scheda), lavoro, giorno (promemoria nel calendario) -->
 <div class="q-pop" id="nn-pop" hidden onclick="if (event.target === this) chiudiNuovaNota()">
   <div class="q-pop-box chiave-box nn-box inbox-edit-panel" role="dialog" aria-modal="true" aria-labelledby="nn-titolo-pop">
     <div class="chiave-testa">
       <strong id="nn-titolo-pop">Nuova nota</strong>
       <button class="chiudi" onclick="chiudiNuovaNota()" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
     </div>
-    <div class="inbox-tipo-row nn-tre">
-      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-cliente" onclick="nnScegli('cliente')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>Cliente</button>
-      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-lavoro" onclick="nnScegli('lavoro')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>Lavoro</button>
-      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-giorno" onclick="nnScegli('giorno')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Giorno</button>
+    <textarea id="nn-testo" rows="3" placeholder="Scrivi qui la nota" aria-label="Nota" oninput="aggiornaNuovaNota()"></textarea>
+    <div class="nn-etichetta">Dove la metto?</div>
+    <div class="inbox-tipo-row nn-quattro" role="radiogroup" aria-label="Dove la metto?">
+      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-nota" onclick="nnScegli('nota')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z"/><path d="M16 3v5h5M8 13h8M8 17h5"/></svg>Solo nota</button>
+      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-cliente" onclick="nnScegli('cliente')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>A un cliente</button>
+      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-lavoro" onclick="nnScegli('lavoro')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>A un lavoro</button>
+      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-giorno" onclick="nnScegli('giorno')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>A un giorno</button>
     </div>
     <div id="nn-cliente-wrap" hidden>
       <div class="inbox-cerca-cliente">
-        <input type="text" id="nn-cliente" placeholder="Cerca cliente…" autocomplete="off" oninput="this.dataset.tutti = ''; cercaClienteNota(this); aggiornaNuovaNota()" onfocus="cercaClienteNota(this)" onchange="aggiornaNuovaNota(); $('nn-testo').focus()">
+        <input type="text" id="nn-cliente" placeholder="Cerca cliente…" autocomplete="off" oninput="this.dataset.tutti = ''; cercaClienteNota(this); aggiornaNuovaNota()" onfocus="cercaClienteNota(this)" onchange="aggiornaNuovaNota()">
         <div class="inbox-cerca-risultati" hidden></div>
       </div>
     </div>
@@ -505,9 +496,8 @@
     <div id="nn-giorno-wrap" hidden>
       <div class="nn-giorni" id="nn-giorni"></div>
       <input type="date" id="nn-data" hidden onchange="nnScegliData(this.value)">
+      <label id="nn-titolo-riga">Titolo (facoltativo)<input type="text" id="nn-titolo" placeholder="Es. Portare la scala" oninput="aggiornaNuovaNota()"></label>
     </div>
-    <label id="nn-titolo-riga">Titolo<input type="text" id="nn-titolo" placeholder="Es. Portare la scala" oninput="aggiornaNuovaNota()"></label>
-    <label>Testo<textarea id="nn-testo" rows="3" placeholder="Scrivi qui la nota" oninput="aggiornaNuovaNota()"></textarea></label>
     <p class="errore" id="nn-errore" hidden></p>
     <button class="salva" id="nn-salva" type="button" onclick="salvaNuovaNota()" disabled>Salva</button>
   </div>
@@ -534,43 +524,6 @@
     </div>
     <p class="errore" id="np-errore" hidden></p>
     <button class="salva" id="np-salva" type="button" onclick="salvaNuovoPagamento()" disabled>Salva</button>
-  </div>
-</div>
-
-<!-- Nuova spesa: dell'attività (pagina Conti) o di un cliente (costi del suo lavoro più vicino) -->
-<div class="q-pop" id="ns-pop" hidden onclick="if (event.target === this) chiudiNuovaSpesa()">
-  <div class="q-pop-box chiave-box nn-box inbox-edit-panel" role="dialog" aria-modal="true" aria-labelledby="ns-titolo-pop">
-    <div class="chiave-testa">
-      <strong id="ns-titolo-pop">Nuova spesa</strong>
-      <button class="chiudi" onclick="chiudiNuovaSpesa()" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
-    </div>
-    <div class="inbox-tipo-row">
-      <button type="button" class="inbox-tipo-btn" id="ns-btn-attivita" onclick="nsScegli('attivita')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4v-9z"/><path d="M10 20v-5h4v5"/></svg>Dell'attività</button>
-      <button type="button" class="inbox-tipo-btn" id="ns-btn-cliente" onclick="nsScegli('cliente')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Di un cliente</button>
-    </div>
-    <div id="ns-cliente-wrap" hidden>
-      <div class="inbox-cerca-cliente">
-        <input type="text" id="ns-cliente" placeholder="Cerca cliente…" autocomplete="off" oninput="this.dataset.tutti = ''; cercaClienteNota(this); aggiornaNuovaSpesa()" onfocus="cercaClienteNota(this)" onchange="nsClienteScelto()">
-        <div class="inbox-cerca-risultati" hidden></div>
-      </div>
-    </div>
-    <label>Cosa hai comprato<input type="text" id="ns-testo" oninput="nsTestoScritto()"></label>
-    <div class="chips piccoli" id="ns-chips"></div>
-    <div class="rot" id="ns-importo-wrap" data-riempi="1" data-sugg="ns">
-      <div class="rot-testa"><span>Importo <small>· tieni premuto per il dettaglio</small></span><button type="button" class="rot-tastiera" aria-label="Scrivi la cifra con la tastiera"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/></svg></button></div>
-      <div class="drum-contenitore drum-prezzo-contenitore"><div class="drum-scorribile" aria-label="Importo della spesa"></div></div>
-      <div class="prezzo-edit-panel" hidden><input type="text" class="rot-scrivi" inputmode="decimal" autocomplete="off" placeholder="Scrivi la cifra"><span>€</span></div>
-      <input type="hidden" class="rot-valore" id="ns-importo">
-    </div>
-    <div id="ns-lavoratore" hidden>
-      <div class="ns-lav-riga">
-        <label>Ore<input type="number" id="ns-ore" inputmode="decimal" min="0" step="0.5" oninput="aggiornaNuovaSpesa()"></label>
-        <label>€ all'ora<input type="number" id="ns-tariffa" inputmode="decimal" min="0" step="1" oninput="aggiornaNuovaSpesa()"></label>
-      </div>
-      <div class="ns-totale" id="ns-totale"></div>
-    </div>
-    <p class="errore" id="ns-errore" hidden></p>
-    <button class="salva" id="ns-salva" type="button" onclick="salvaNuovaSpesa()" disabled>Salva</button>
   </div>
 </div>
 
@@ -642,16 +595,6 @@
   <div class="q-pop-box pal-box" role="dialog" aria-modal="true" aria-labelledby="sp-titolo">
     <div class="q-pop-testa"><strong class="pal-titolo" id="sp-titolo">Nuova spesa</strong><button class="chiudi" id="sp-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
     <div class="sp-corpo" id="sp-corpo"></div>
-  </div>
-</div>
-
-<!-- Nota veloce: un tocco, scrivi o detta, sistemi dopo -->
-<div class="q-pop" id="nota-pop" hidden>
-  <div class="q-pop-box pal-box" role="dialog" aria-modal="true" aria-labelledby="nv-titolo">
-    <div class="q-pop-testa"><strong class="pal-titolo" id="nv-titolo">Note</strong><button class="chiudi" id="nv-annulla" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
-    <textarea id="nv-testo" rows="2" class="nv-testo" placeholder="Scrivi o detta, come viene. Es. Rossi via Manzoni, siepe, giovedì, 80"></textarea>
-    <button type="button" class="salva" id="nv-salva">Salva</button>
-    <div class="nv-elenco" id="nv-elenco"></div>
   </div>
 </div>
 

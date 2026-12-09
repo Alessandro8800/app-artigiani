@@ -63,6 +63,8 @@ async function dbCarica() {
     if (r[2]) { Object.keys(extra).forEach(k => delete extra[k]); Object.assign(extra, JSON.parse(r[2].valore)); }
     if (r[3]) noteRapide.splice(0, Infinity, ...JSON.parse(r[3].valore));
     if (r[4]) _nrId = r[4].valore;
+    // (9/12) Le vecchie "note da sistemare" (r[10], lette sopra) non si vedevano più da nessuna parte: passano nelle Note
+    for (const n of daSistemare.splice(0)) noteRapide.push({ id: ++_nrId, titolo: generaTitoloAuto(n.testo), testo: n.testo, fatta: false });
     if (r[5] && r[5].valore != null) prevDati = r[5].valore;
   } catch (e) { console.warn('DB carica:', e); }
 }
@@ -182,11 +184,6 @@ function generaTitoloAuto(testo) {
   return testo.split(/\s+/).slice(0,2).join(' ');
 }
 
-function aggiornaTitoloAuto(val) {
-  const inp = $('nr-titolo-inp');
-  if (inp && !inp.dataset.modificato) inp.value = generaTitoloAuto(val);
-}
-
 // ======== NOTE RAPIDE ========
 function disegnaNoteRapide() {
   if (!noteRapide.length) {
@@ -206,32 +203,14 @@ function disegnaNoteRapide() {
 }
 
 function apriNoteRapide() {
-  chiudiFormNota();
   disegnaNoteRapide();
   $('note-rapide').hidden = false;
   document.body.classList.add('bloccato');
 }
 function chiudiNoteRapide() {
-  if ($('note-rapide').dataset.modoNuova) {
-    delete $('note-rapide').dataset.modoNuova;
-    $('nr-lista').hidden = false;
-    $('nr-open-btn').hidden = false;
-    document.querySelector('#note-rapide h2').textContent = 'Note rapide';
-  }
   $('note-rapide').hidden = true;
   document.body.classList.remove('bloccato');
   aggiornaBadgeNote();
-}
-
-function apriFormNota() {
-  $('nr-open-btn').hidden = true;
-  $('nr-form').hidden = false;
-  const t = $('nr-testo-inp'); if (t) { t.value = ''; t.focus(); }
-  const ti = $('nr-titolo-inp'); if (ti) { ti.value = ''; delete ti.dataset.modificato; }
-}
-function chiudiFormNota() {
-  if ($('nr-open-btn')) $('nr-open-btn').hidden = false;
-  if ($('nr-form')) $('nr-form').hidden = true;
 }
 
 function toggleNota(id) {
@@ -249,15 +228,6 @@ function eliminaNota(id) {
   noteRapide.splice(idx, 1);
   disegnaNoteRapide(); aggiornaBadgeNote();
   avvisa('Nota eliminata', { etichetta: 'Annulla', fai: () => { noteRapide.splice(idx, 0, copia); disegnaNoteRapide(); aggiornaBadgeNote(); } });
-}
-function aggiungiNota() {
-  const testoInp = $('nr-testo-inp'), titoloInp = $('nr-titolo-inp');
-  const testo = (testoInp?.value || '').trim();
-  if (!testo) { testoInp?.focus(); return; }
-  const titolo = (titoloInp?.value || '').trim() || generaTitoloAuto(testo);
-  noteRapide.unshift({ id: ++_nrId, titolo, testo, fatta: false });
-  chiudiFormNota();
-  disegnaNoteRapide(); aggiornaBadgeNote();
 }
 // Badge iniziale al caricamento
 document.addEventListener('DOMContentLoaded', aggiornaBadgeNote);

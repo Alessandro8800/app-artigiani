@@ -164,42 +164,8 @@ $('in-salva').onclick = () => {
 let datiProtetti = null;
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(v => { datiProtetti = v; }).catch(() => {});
 
-// ======== Nota veloce: si scrive o si detta in un tocco, si sistema dopo ========
+// (9/12) Le vecchie "note da sistemare" (finestra che non si apriva più) vanno nelle Note al caricamento: qui resta solo l'elenco salvato
 const daSistemare = [];
-let notaInCorso = null;
-// ======== NOTE ========
-function apriNota() { $('nv-testo').value = ''; disegnaNote(); $('nota-pop').hidden = false; }
-function disegnaNote() {
-  $('nv-elenco').innerHTML = daSistemare.length
-    ? daSistemare.map(n => `<div class="nota-riga"><button type="button" class="nota-testo" data-n="${n.id}"><span>${sicuro(n.testo)}</span><small>${nomeGiorno(n.data)} · tocca per farne un lavoro</small></button><button type="button" class="togli" data-t="${n.id}" aria-label="Togli la nota">✕</button></div>`).join('')
-    : '<p class="imp-testo">Nessuna nota salvata.</p>';
-  $('nv-elenco').querySelectorAll('.nota-testo').forEach(b => { b.onclick = () => { $('nota-pop').hidden = true; sistemaNota(daSistemare.find(n => n.id === +b.dataset.n)); }; });
-  $('nv-elenco').querySelectorAll('.nota-riga .togli').forEach(b => {
-    b.onclick = () => { const i = daSistemare.findIndex(n => n.id === +b.dataset.t), tolta = daSistemare.splice(i, 1)[0]; disegnaNote(); disegnaAzioni(); avvisa('Nota tolta', { etichetta: 'Annulla', fai: () => { daSistemare.splice(i, 0, tolta); disegnaNote(); disegnaAzioni(); } }); };
-  });
-}
-$('nv-annulla').onclick = () => { $('nota-pop').hidden = true; };
-$('nv-salva').onclick = () => {
-  const t = $('nv-testo').value.trim();
-  if (!t) return $('nv-testo').focus();
-  daSistemare.unshift({ id: Date.now(), testo: t, data: tra(0) });
-  $('nv-testo').value = ''; disegnaNote(); disegnaAzioni(); avvisa('Nota salvata');
-};
-
-// Riga di tasti al centro: Nuovo cliente (metà), Note e Rimasti indietro con il loro numero
-const ICONA_NOTA = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const ICONA_INDIETRO = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 7v5l3 2M3.5 12a8.5 8.5 0 102.5-6M3 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const numerino = n => n ? `<b class="numerino">${n}</b>` : '';
-function disegnaAzioni() {
-  const nNote = daSistemare.length, nInd = rimastiIndietro().length;
-  const nuovo = '<button type="button" class="nuovo a-nuovo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Nuovo cliente</button>';
-  const note = `<button type="button" class="a-piccolo a-note" aria-label="Note: ${nNote}">${ICONA_NOTA}<small>Note</small>${numerino(nNote)}</button>`;
-  // "Rimasti indietro" ora sta negli Avvisi (icona accanto alle note rapide): qui niente doppione
-  if ($('azioni-cli')) $('azioni-cli').innerHTML = nuovo + note;
-  document.querySelectorAll('.a-nuovo').forEach(b => { b.onclick = () => apriFoglio(); });
-  document.querySelectorAll('.a-note').forEach(b => { b.onclick = apriNota; });
-  document.querySelectorAll('.a-indietro').forEach(b => { b.onclick = apriIndietro; });
-}
 
 // Finestra "Rimasti indietro": Fatto oppure sposta a Oggi / Domani / Altro giorno
 function apriIndietro() { disegnaIndietro(); $('indietro-pop').hidden = false; }
@@ -216,7 +182,7 @@ function disegnaIndietro() {
       const carta = document.createElement('article'); carta.dataset.id = b.dataset.fatto;   // segnaFatto lavora su una "carta"
       $('indietro-pop').hidden = !(lavoroDaId(b.dataset.fatto).prezzo != null);   // se chiede il prezzo, lascio spazio alla sua finestra
       segnaFatto(carta);
-      setTimeout(() => { disegnaIndietro(); disegnaAzioni(); }, 100);
+      setTimeout(() => { disegnaIndietro(); }, 100);
     };
   });
   $('ri-elenco').querySelectorAll('button[data-sp]').forEach(b => { b.onclick = () => { const l = lavoroDaId(b.dataset.sp); spostaLavoro(l, b.dataset.a); disegnaIndietro(); avvisa(`${l.nome} spostato a ${b.dataset.a === tra(0) ? 'oggi' : b.dataset.a === tra(1) ? 'domani' : nomeGiorno(b.dataset.a).toLowerCase()}`); }; });   // (4/12) l'avviso dice dove
@@ -224,13 +190,6 @@ function disegnaIndietro() {
 }
 $('ri-chiudi').onclick = () => { $('indietro-pop').hidden = true; };
 $('indietro-pop').addEventListener('click', e => { if (e.target === $('indietro-pop')) $('indietro-pop').hidden = true; });
-$('nota-pop').addEventListener('click', e => { if (e.target === $('nota-pop')) $('nota-pop').hidden = true; });
-function sistemaNota(n) {
-  apriFoglio();
-  notaInCorso = n.id;            // salvando, la nota sparisce da "Da sistemare"
-  compila(n.testo);            // le parole chiave si leggono; altrimenti tutto va in "Cosa c'è da fare"
-}
-
 // ======== CRONOMETRO DEI LAVORI ========
 // "inizio da Rossi" → parte; "pausa"/"riprendo"; "stacco" (fine per oggi, il lavoro continua);
 // "ho finito" → ore vere nel lavoro + Fatto. Uno alla volta. Le ore vanno in l.oreVere (le usa la pagina Conti).
@@ -553,7 +512,6 @@ document.addEventListener('visibilitychange', () => {
 // Avvisi in cima alla prima pagina: copia dei dati e note da sistemare
 // ======== AVVISI IN HOME (lavori indietro) ========
 function disegnaAvvisiHome() {
-  disegnaAzioni();
   // Primo accesso: visibile finché non c'è nessun cliente o finché l'utente non lo chiude con la X
   const vuota = (!clientiConosciuti().length && !inizioChiuso && GUIDA.vista)   // (5/12) prima c'è la guida
     ? `<div class="banner"><span><strong>Inizia da qui</strong><small>Segna chi ti deve già soldi e prendi i clienti dalla rubrica.</small></span><button type="button" class="salva" id="b-inizio">Inizia</button><button type="button" class="banner-x" id="b-inizio-x" aria-label="Chiudi, lo ritrovi in Impostazioni"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>` : '';

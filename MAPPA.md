@@ -27,7 +27,7 @@ L'ordine conta: una funzione definita in un file dopo sostituirebbe quella con l
 | `01-base-conti-e-clienti.js` | Date, euro, clienti conosciuti, elenchi "3 + Mostra altri" (`elencoEspandibile`) |
 | `02-calendario-e-home.js` | **Avvisi** (`calcolaAvvisi`), calendario (tutte le viste), carte dei lavori e dei promemoria, `segnaFatto`, `tutto` (ridisegna), `$` |
 | `03-foglio-lavoro-e-inbox.js` | Foglio Nuovo/Modifica lavoro, scelta del giorno, **Conferme** (le carte dopo che hai parlato) |
-| `04-nuove-spese-note-pagamenti.js` | Fogli Nuova spesa, Nuova nota, Nuovo pagamento, storico |
+| `04-nuove-spese-note-pagamenti.js` | Scelte del "Nuovo" (Costo di un lavoro → `apriSceltaCosto`), **Nuova nota** (una sola finestra: Solo nota / cliente / lavoro / giorno), Nuovo pagamento, storico. La spesa della ditta è la finestra dei Conti (`apriSpesa` in `08`) |
 | `05-salvataggio-e-note-rapide.js` | Caricare e salvare i dati (`dbSalva`), note rapide, **chiave e chiamate all'assistente** (`chiamaClaude`) |
 | `06-assistente-ai.js` | Cosa capisce l'assistente dalle frasi (istruzioni, `categorizzaVoceAI`), microfono, tasto Parla |
 | `07-clienti.js` | Pagina Clienti, rubrica, solleciti, scheda cliente (`apriScheda`) |
