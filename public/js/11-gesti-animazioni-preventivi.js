@@ -38,6 +38,10 @@ window.addEventListener('popstate', () => {
   if (passiStoria === 0) return;
   passiStoria--;
   const cima = cimaAperta();
+  // (7/12) dentro la Guida l'indietro torna alla pagina di prima (e la Guida resta aperta: rimetto il passo)
+  if (cima && cima.id === 'manuale' && typeof manualeTornaIndietro === 'function' && manualeTornaIndietro()) {
+    history.pushState({ app: passiStoria + 1 }, ''); passiStoria++; return;
+  }
   if (cima) chiudiSopra(cima); else tornaAlCalendario();
 });
 

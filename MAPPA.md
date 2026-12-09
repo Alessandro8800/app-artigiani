@@ -38,7 +38,7 @@ L'ordine conta: una funzione definita in un file dopo sostituirebbe quella con l
 | `12-questionario-prezzi.js` | Le domande sui prezzi per i preventivi |
 | `13-notifiche.js` | Notifiche (quattro momenti della giornata) |
 | `14-guida.js` | Guida della prima volta (`avviaGuida`) |
-| `15-manuale.js` + `16/17/18-manuale-*.js` | Guida completa (`apriManuale`) e i suoi 19 capitoli; le icone delle frasi in `ICONE_FRASI` (15) |
+| `15-manuale.js` + `16/17/18-manuale-*.js` | Guida (`apriManuale`): percorso "Le 10 cose da sapere" (`DIECI_COSE`), argomenti (`ARGOMENTI_MANUALE`), disegnini, gesti per tornare indietro (15); i testi dei 19 capitoli in 16-18 |
 | `19-menu-rapido.js` | Menu che compare tenendo premuto |
 | `20-conti-calcoli.js` | Tasse e INPS (`stimaTasse`), report |
 | `21-conti-pagina.js` | Pagina Conti, Report, Profilo › Tasse e contributi |

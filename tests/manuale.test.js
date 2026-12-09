@@ -17,10 +17,38 @@ describe('guida completa', () => {
         for (const v of a.vedi || []) if (!ok(v)) out.push(a.id + ' -> ' + v);
         for (const m of a.c.matchAll(/data-art="([^"]+)"/g)) if (!ok(m[1])) out.push(a.id + ' link -> ' + m[1]);
       }
-      for (const [id] of DOMANDE_TOP) if (!ok(id)) out.push('domanda -> ' + id);
+      for (const id of DIECI_COSE) if (!ok(id)) out.push('10 cose -> ' + id);
       return out;
     })()`);
     expect(rotti).toEqual([]);
+  });
+  it('(7/12) le 10 cose sono 10, e ogni capitolo sta in un argomento solo di "Tutto il resto"', () => {
+    expect(run(`DIECI_COSE.length`)).toBe(10);
+    expect(run(`MANUALE.filter(c => ARGOMENTI_MANUALE.filter(g => g.cap.includes(c.id)).length !== 1).map(c => c.id)`)).toEqual([]);
+    expect(run(`ARGOMENTI_MANUALE.flatMap(g => g.cap).filter(id => !MANUALE.some(c => c.id === id))`)).toEqual([]);
+    expect(run(`Object.keys(DISEGNO_ART).filter(id => !artManuale(id) || !DISEGNI_MANUALE[DISEGNO_ART[id]])`)).toEqual([]);
+  });
+  it('(7/12) l\'articolo diviso in parti non perde niente: ogni titolo diventa una parte, una sola aperta', () => {
+    const r = run(`(() => {
+      const a = artManuale('parla-come').a, h = partiArticolo(a.c);
+      return { titoli: (a.c.match(/<h2[ >]/g) || []).length, parti: (h.match(/<details class="mn-parte"/g) || []).length,
+        aperte: (h.match(/ open>/g) || []).length, testo: testoSemplice(h).length >= testoSemplice(a.c).length };
+    })()`);
+    expect(r.parti).toBe(r.titoli);
+    expect(r.aperte).toBe(1);
+    expect(r.testo).toBe(true);
+  });
+  it('(7/12) si apre, va avanti e torna indietro (anche col gesto del telefono)', () => {
+    run(`apriManuale()`);
+    const cima = () => run(`_mnPila[_mnPila.length - 1]`);
+    expect(cima()).toEqual({ v: 'indice' });
+    run(`vaiManuale({ v: 'arg', id: 'a-soldi' }); vaiManuale({ v: 'art', id: 'pag-parte' })`);
+    expect(cima()).toEqual({ v: 'art', id: 'pag-parte' });
+    expect(run(`manualeTornaIndietro()`)).toBe(true);
+    expect(cima()).toEqual({ v: 'arg', id: 'a-soldi' });
+    run(`manualeTornaIndietro()`);
+    expect(run(`manualeTornaIndietro()`)).toBe(false);   // dalla prima pagina il telefono chiude la guida
+    run(`chiudiManuale()`);
   });
   it('la ricerca trova l\'articolo giusto, anche senza accenti', () => {
     expect(run(`cercaManuale('acconto')[0].a.id`)).toBe('pag-parte');

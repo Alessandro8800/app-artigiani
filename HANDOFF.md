@@ -88,8 +88,20 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   perché, le domande con l'icona nuova `domanda` in `15`), più lavori/spostare/pagamenti/acconti/costi a voce in `16`-`17`.
   Guida della prima volta (`14`): la prova del microfono finisce quando il lavoro entra nel calendario (prima aspettava
   le Conferme e col nuovo assistente restava ferma). Il lavoro fatto a voce per domani chiede anche "Te lo ricordo domattina?".
-- **Da fare**: un tetto di spesa vero solo con il server (vedi "Più avanti"). Provare sul telefono vero il nuovo assistente
-  e la prova del microfono della guida della prima volta.
+- **Guida rifatta come percorso (9/12)**: scelta del titolare in `prove/guida-proposte.html` (proposta A, "Percorso").
+  Tutto in `15-manuale.js`, i testi in `16`-`18` non sono cambiati.
+  - Inizio: "Le 10 cose da sapere" (`DIECI_COSE`) con barra sottile e spunta su quelle lette (`manualeLetti` in
+    localStorage, `segnaLetto`); il prossimo da leggere è colorato. Sotto, "Tutto il resto" in 7 argomenti
+    (`ARGOMENTI_MANUALE`, ognuno con i suoi capitoli). Tolti: domande più fatte, numeri dei capitoli, conteggi.
+  - Articolo: le righe di `breve` diventano l'inizio (niente riquadro "In breve"), un disegnino se c'è (`DISEGNO_ART`,
+    `DISEGNI_MANUALE`), poi ogni titolo del testo è una parte che si apre col dito (`partiArticolo`): aperta da sola
+    solo la prima con i passi. Domande frequenti chiuse; "Vedi anche" in una riga piccola; due pollici piccoli.
+    Tolti "Articolo successivo", "lettura N min", "Aggiornato il".
+  - Gesti: dito da sinistra a destra = indietro (`scorriPerTornare`, non dal bordo); l'indietro del telefono torna
+    alla pagina di prima e chiude solo dall'inizio (`manualeTornaIndietro`, chiamato in `11`).
+    Corretto anche un errore vecchio: la prima apertura della Guida non entrava nella cronologia (l'indietro usciva dall'app).
+- **Da fare**: un tetto di spesa vero solo con il server (vedi "Più avanti"). Provare sul telefono vero il nuovo assistente,
+  la prova del microfono della guida della prima volta e la Guida nuova (il dito verso destra, le parti che si aprono).
 
 ### Più avanti (da decidere dopo la prova)
 - **Server** (Cloudflare Workers, gratis): chiave dell'assistente fuori dal telefono con limite al giorno, e notifiche
