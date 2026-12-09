@@ -250,6 +250,37 @@ const ATTREZZI = [
       giro.annulla.push(() => { prendiExtra(c.nome).colore = prima; });
       return { ok: true };
     } },
+  // (9/12) "ho sbagliato l'indirizzo di Rossi, è via Roma 5", "Rossi ha cambiato numero": prima finiva in una nota
+  { nome: 'cambia_cliente', descrizione: 'Cambia l\'indirizzo o il telefono di un cliente: quando dice che è sbagliato, cambiato, che si è trasferito, o detta quello nuovo. Mai una nota per questo.',
+    campi: { nome: { type: 'string', description: 'il nome esatto del cliente' }, indirizzo: { type: 'string', description: 'il nuovo indirizzo, come detto (via, numero, paese)' },
+      telefono: { type: 'string', description: 'il nuovo numero, solo cifre' }, aggiungi_telefono: { type: 'boolean', description: 'true se è un numero IN PIÙ ("anche questo numero"), false se sostituisce' } }, obbligatori: ['nome'],
+    fai: (inp, giro) => {
+      const c = trovaCliente(inp.nome); if (!c) return { errore: `cliente "${inp.nome}" non trovato: usa cerca_cliente` };
+      const e = prendiExtra(c.nome), detto = [], indietro = [];
+      const dove = String(inp.indirizzo || '').trim().replace(/\.$/, '');
+      if (dove) {
+        const nuovo = maiuscola(dove), suoi = lavori.filter(l => l.nome === c.nome), primaDove = e.dove;
+        const prima = suoi.map(l => [l, l.dove]);
+        // come "Modifica cliente": l'indirizzo cambia su tutti i suoi lavori (è da lì che l'app lo legge)
+        suoi.forEach(l => lavoroAggiorna(l, { dove: nuovo }));
+        e.dove = nuovo;
+        detto.push(nuovo);
+        indietro.push(() => { prima.forEach(([l, d]) => lavoroAggiorna(l, { dove: d })); if (primaDove === undefined) delete e.dove; else e.dove = primaDove; });
+      }
+      const cifre = String(inp.telefono || '').replace(/[^\d+]/g, '');
+      if (cifre) {
+        if (cifre.replace(/\D/g, '').length < 6) return { errore: `il numero "${inp.telefono}" è troppo corto: chiedi di ripeterlo` };
+        const primaTel = e.tel || '';
+        e.tel = inp.aggiungi_telefono && primaTel ? primaTel + '\n' + cifre : cifre;
+        detto.push((inp.aggiungi_telefono && primaTel ? 'numero in più ' : 'telefono ') + cifre);
+        indietro.push(() => { e.tel = primaTel; });
+      }
+      if (!detto.length) return { errore: 'niente da cambiare: serve il nuovo indirizzo o il nuovo numero' };
+      giro.fatti.push(`${c.nome}: ${detto.join(', ')}`);
+      giro.fatte.push({ tipo: 'cliente', nome: c.nome, indirizzo: dove || undefined, telefono: cifre || undefined });
+      giro.annulla.push(() => indietro.reverse().forEach(f => f()));
+      return { ok: true };
+    } },
   { nome: 'segna_fatto', descrizione: 'Segna un lavoro come fatto (o lo rimette da fare). Per "segna fatto", "segnalo fatto", "l\'ho fatto" detto di un lavoro preciso. Serve l\'id del lavoro.',
     campi: { id_lavoro: { type: 'string' }, fatto: { type: 'boolean', description: 'true = fatto, false = rimetti da fare' } }, obbligatori: ['id_lavoro', 'fatto'],
     fai: ({ id_lavoro, fatto }, giro) => {
@@ -363,6 +394,7 @@ Fai quello che chiede usando gli attrezzi: le cose le fai SUBITO (lui ha il tast
 - I giorni scrivili come detti ("domani", "giovedì"); non calcolare date (tranne in conti_periodo).
 - Un lavoro detto ("domani da Ferrari potatura") è sempre un lavoro NUOVO (nuovo_lavoro), anche se ce n'è uno simile in lista: lui controlla. Sposta un lavoro solo se dice sposta, rimanda, anticipa. Cancella solo se dice cancella, togli, elimina.
 - Un promemoria o una nota detti si creano sempre, anche se ce n'è uno simile. "Il cliente vuole un preventivo" è una nota.
+- Indirizzo o telefono di un cliente sbagliato, cambiato o nuovo: cambia_cliente, non una nota.
 - Non scrivere ragionamenti né spiegazioni: chiama subito gli attrezzi. Quando fai qualcosa non scrivere niente: l'avviso lo fa l'app. Scrivi solo per rispondere a una domanda: UNA frase corta in italiano, con le cifre in euro, niente elenchi né formattazione.
 Oggi è ${giornoBreve(tra(0))} (${tra(0)}).
 

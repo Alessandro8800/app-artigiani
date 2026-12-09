@@ -52,6 +52,8 @@ Poi:
 della durata (27 px di larghezza su un telefono di 375); la finestra "Di quale lavoro?"; le rotelle dell'ora (`chiediOra` in `10`:
 ogni `input type=time` apre quelle, minuti a passi di 5, anche l'ora di fine del cronometro).
 Colore del cliente detto a voce ("metti Rossi blu"): fatto col nuovo assistente (attrezzo `colore_cliente` in `23`).
+Indirizzo e telefono detti a voce (9/12): attrezzo `cambia_cliente` in `23` (prima finivano in una nota). L'indirizzo cambia su
+tutti i lavori del cliente e in `extra`, come il foglio "Modifica cliente"; il telefono sostituisce, o si aggiunge con "anche questo".
 
 ### Nuovo assistente "ad attrezzi" (deciso il 7/12, proposta in `prove/assistente-attrezzi.html`)
 L'AI non riempie più un modulo: usa degli **attrezzi** (guarda i lavori, cerca un cliente, cambia, sposta, segna fatto,

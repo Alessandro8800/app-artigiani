@@ -272,3 +272,31 @@ describe('Annulla rimette i dati esattamente com\'erano', () => {
     expect(run('JSON.stringify(lavori)')).toBe(prima);
   });
 });
+
+describe('(9/12) indirizzo e telefono del cliente detti a voce', () => {
+  it('"ho sbagliato l\'indirizzo di Rossi, è via Roma 5": cambia su tutti i suoi lavori, e Annulla lo rimette', async () => {
+    run(`lavori.push(${JSON.stringify(lav({ id: 3, data: run('tra(-10)'), fatto: true, dove: 'Via Vecchia 1' }))}); lavori[0].dove = 'Via Vecchia 1'; prendiExtra('Rossi Mario').dove = 'Via Vecchia 1';`);
+    const { esito, visti } = await giro('ho sbagliato l\'indirizzo di Rossi, è via Roma 5', [passo(usa('a', 'cambia_cliente', { nome: 'Rossi Mario', indirizzo: 'via Roma 5' })), fine('non deve servire')]);
+    expect(visti.length).toBe(1);
+    expect(esito.fatti).toEqual(['Rossi Mario: Via Roma 5']);
+    expect(run(`lavori.filter(l => l.nome === 'Rossi Mario').map(l => l.dove)`)).toEqual(['Via Roma 5', 'Via Roma 5']);
+    expect(run(`datiCliente('Rossi Mario').dove`)).toBe('Via Roma 5');
+    expect(run(`lavori.find(l => l.nome === 'Verdi').dove`)).toBeUndefined();   // gli altri clienti non si toccano
+    run(`_esito.annulla.forEach(f => f())`);
+    expect(run(`lavori.filter(l => l.nome === 'Rossi Mario').map(l => l.dove)`)).toEqual(['Via Vecchia 1', 'Via Vecchia 1']);
+    expect(run(`prendiExtra('Rossi Mario').dove`)).toBe('Via Vecchia 1');
+  });
+  it('telefono: sostituisce, o si aggiunge se è "anche questo"; un numero troppo corto non si scrive', () => {
+    const fai = inp => run(`(() => { var g = { frase: 'x', fatti: [], annulla: [], fatte: [], comePrima: [], inConferma: [] }; const r = ATTREZZI.find(a => a.nome === 'cambia_cliente').fai(${JSON.stringify(inp)}, g); return { r, g }; })()`);
+    run(`prendiExtra('Rossi Mario').tel = '333 1111111'`);
+    expect(fai({ nome: 'Rossi Mario', telefono: '347 222 3333' }).g.fatti).toEqual(['Rossi Mario: telefono 3472223333']);
+    expect(run(`prendiExtra('Rossi Mario').tel`)).toBe('3472223333');
+    fai({ nome: 'Rossi Mario', telefono: '0521 444555', aggiungi_telefono: true });
+    expect(run(`prendiExtra('Rossi Mario').tel`)).toBe('3472223333\n0521444555');
+    expect(fai({ nome: 'Rossi Mario', telefono: '12' }).r.errore).toMatch(/corto/);
+    expect(fai({ nome: 'Nessuno', indirizzo: 'via X' }).r.errore).toMatch(/non trovato/);
+  });
+  it('le istruzioni dicono di usarlo invece di una nota', () => {
+    expect(run('istruzioniAttrezzi()')).toMatch(/cambia_cliente, non una nota/);
+  });
+});
