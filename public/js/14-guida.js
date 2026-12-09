@@ -248,7 +248,7 @@ function disegnaRaccontami() {
       <h2 class="gt-tit">Tutto pronto!</h2>
       <p class="gt-spiega">Da dove vuoi cominciare? Puoi fare tutte e due le cose.</p>
       <button type="button" class="gt-scelta prima" id="gt-mic"><span class="gt-ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span><b>Prova il microfono</b><small>Ti do una frase da dire</small></span></button>
-      <button type="button" class="gt-scelta" id="gt-clienti"><span class="gt-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0M16 4a3 3 0 010 6M21 20a6 6 0 00-4-5.6"/></svg></span><span><b>Metti i tuoi clienti</b><small>Dalla rubrica, e chi ti deve già soldi</small></span></button>
+      <button type="button" class="gt-scelta" id="gt-clienti"><span class="gt-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0M16 4a3 3 0 010 6M21 20a6 6 0 00-4-5.6"/></svg></span><span><b>Metti i tuoi clienti</b><small>Dalla rubrica, e i pagamenti da incassare</small></span></button>
       ${appInstallata() ? '' : `<button type="button" class="gt-home dopo" id="gt-home"><span class="gt-ic"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><span><b>Mettila nella schermata Home</b><small>Si apre come un'app, e le notifiche arrivano</small></span><em>Aggiungi</em></button>`}</div>`;
   }
   const piede = finale ? '<button type="button" class="gt-dopo" id="gt-tardi">Più tardi</button>'
@@ -382,7 +382,7 @@ function provaMicrofono() {
       const testo = nuovo ? '<p>Il lavoro è nel calendario. Quando l\'hai finito tocca <b>Fatto</b> sulla sua carta: il cliente ti dovrà i soldi.</p>'
         : '<p>Quello che confermi va al posto giusto: lavori nel calendario, pagamenti nei clienti, spese nei conti.</p>';
       // poi le frasi che può dire; se c'è solo il cliente appena detto, propongo la rubrica
-      const dopo = clientiConosciuti().length <= 1 ? () => propostaGuida('Ora i tuoi clienti?', '<p>Prendili dalla rubrica, e segna chi ti deve già soldi.</p>', 'Metti i clienti', clientiDallaGuida) : null;
+      const dopo = clientiConosciuti().length <= 1 ? () => propostaGuida('Ora i tuoi clienti?', '<p>Prendili dalla rubrica, e segna i pagamenti da incassare.</p>', 'Metti i clienti', clientiDallaGuida) : null;
       mostraLuce({ luci: [], html: fumetto({ titolo: 'Fatto!', testo, salta: false, avanti: 'Cosa posso dire?' }), azioni: { avanti: () => { nascondiLuce(); apriManuale('parla-frasi', dopo); } } });
   }
 }

@@ -106,51 +106,92 @@ async function caricaMeteo() {
   if (!$('vista-impostazioni').hidden) disegnaImpostazioni();
 }
 
-// ======== Per iniziare: debiti di prima e clienti dalla rubrica ========
+// ======== Per iniziare: clienti dalla rubrica, poi chi deve ancora pagare ========
+// (9/12, proposta A di prove/per-iniziare.html) Prima si prendono i clienti (rubrica o scritti), poi tra loro si sceglie
+// chi ha pagamenti da incassare e da quanto. Il nome non si riscrive: niente clienti doppi ("Mario" e "Mario Rossi").
 // Senza questo il primo giorno l'app è vuota: oggi gli devono già circa 8.000 €.
 const DA_QUANDO = { poco: ['Da poco', 15], mesi: ['1–3 mesi', 60], tanto: ['Più di 3 mesi', 120] };
-let debitiBozza = [];
-// ======== INIZIO (prima configurazione) ========
-let presiRubrica = [];   // (4/12) chi è stato preso dalla rubrica in questo foglio: si vede e si può togliere
+let _inPasso = 1;
+let presiRubrica = [];   // chi è stato preso (rubrica o scritto) in questo foglio: si vede e si può togliere
+let daIncassare = {};    // nome → { importo, da } per chi ha l'interruttore acceso
 function apriInizio() {
-  debitiBozza = [{ nome: '', importo: '', da: 'mesi' }]; presiRubrica = [];
+  _inPasso = 1; presiRubrica = []; daIncassare = {};
   disegnaInizio(); $('inizio').hidden = false; document.body.classList.add('bloccato');
 }
 function chiudiInizio() { $('inizio').hidden = true; if ($('scheda').hidden) document.body.classList.remove('bloccato'); tutto(); }
+// Un cliente preso (dalla rubrica o scritto): se c'è già, anche scritto "rossi mario", si usa quello
+function prendiClienteInizio(nomeR, tel) {
+  const gia = trovaCliente(nomeR), nome = gia ? gia.nome : nomeR;
+  const e = prendiExtra(nome); e.registrato = true;
+  if (tel && !e.tel) e.tel = tel;
+  if (!gia) { const t = tipoDaNome(nome); if (t) e.tipo = t; }
+  if (!presiRubrica.includes(nome)) presiRubrica.push(nome);
+  return nome;
+}
+// Senza rubrica: sul computer è la prova; su Android è il browser (Samsung Internet & co.): si passa a Chrome
+function senzaRubricaHtml() {
+  if (SUL_COMPUTER) return '<small class="nota-campo">Qui nella prova la rubrica non c\'è: sul telefono Android si apre quella vera.</small>';
+  if (!/Android/i.test(navigator.userAgent)) return '<small class="nota-campo">Su questo telefono la rubrica non si apre: scrivi i clienti qui sotto.</small>';
+  const ciSonoDati = lavori.length > 0 || clientiConosciuti().length > 0;
+  const chrome = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+  return `<div class="in-chrome"><p class="imp-testo"><b>Con questo browser la rubrica non si apre.</b> Con Chrome sì.
+    ${ciSonoDati ? 'I dati non passano da soli: prima salva una copia (Impostazioni › Copia dei dati), poi in Chrome tocca Ripristina.' : ''}</p>
+    <a class="secondario" href="${chrome}">Apri con Chrome</a></div>`;
+}
 function disegnaInizio() {
   const rubrica = 'contacts' in navigator && 'select' in navigator.contacts;
+  const passo2 = _inPasso === 2;
+  $('in-titolo').textContent = passo2 ? 'Da incassare' : 'I tuoi clienti';
+  $('in-salva').textContent = passo2 ? 'Salva' : 'Avanti';
+  $('in-indietro').hidden = !passo2;
+  if (!passo2) {
+    $('in-corpo').innerHTML = `
+      <div class="in-passo"><small class="in-conta">Passo 1 di 2</small><p class="imp-testo">Prendili dalla rubrica del telefono: nome e numero si scrivono da soli. L'indirizzo lo aggiungi quando serve.</p></div>
+      ${rubrica ? '<button type="button" class="secondario" id="in-rubrica">Prendi dalla rubrica</button>' : senzaRubricaHtml()}
+      <div class="in-scrivi"><input id="in-nuovo" placeholder="O scrivi un nome" autocapitalize="words" enterkeyhint="done" aria-label="Nome di un cliente"><button type="button" class="secondario" id="in-aggiungi">Aggiungi</button></div>
+      ${presiRubrica.length ? `<div class="in-presi"><p class="imp-testo"><b>${presiRubrica.length === 1 ? 'Preso 1 cliente' : `Presi ${presiRubrica.length} clienti`}.</b> Togli chi non è un cliente (parenti, amici…).</p>
+        ${presiRubrica.map((n, i) => `<div class="in-preso"><span><b>${sicuro(n)}</b><small>${sicuro(datiCliente(n).tipo)}${extra[n]?.tel ? ' · ' + sicuro(extra[n].tel) : ''}</small></span><button type="button" class="togli" data-togli="${i}" aria-label="Togli ${sicuro(n)}">✕</button></div>`).join('')}</div>` : ''}`;
+    collegaPasso1(rubrica);
+    return;
+  }
+  // Passo 2: prima quelli appena presi, poi gli altri clienti già nell'app
+  const altri = clientiConosciuti().map(c => c.nome).filter(n => !presiRubrica.includes(n)).sort((a, b) => a.localeCompare(b, 'it'));
+  const elenco = [...presiRubrica, ...altri];
   $('in-corpo').innerHTML = `
-    <div class="in-passo"><h3>1. Chi ti deve già soldi?</h3><p class="imp-testo">Scrivi il nome e quanto ti deve. "Da quanto" serve a capire chi è in ritardo.</p></div>
-    ${debitiBozza.map((d, i) => `<div class="in-debito">
-      <div class="in-riga"><input data-i="${i}" data-k="nome" value="${sicuro(d.nome)}" placeholder="Nome, es. Mario Rossi" autocapitalize="words" aria-label="Nome">
-        <span class="con-euro"><input data-i="${i}" data-k="importo" value="${sicuro(d.importo)}" inputmode="decimal" placeholder="0" aria-label="Quanto ti deve"></span></div>
-      <div class="segmenti">${Object.entries(DA_QUANDO).map(([k, [n]]) => `<button type="button" data-i="${i}" data-da="${k}" class="${d.da === k ? 'attivo' : ''}">${n}</button>`).join('')}</div>
-    </div>`).join('')}
-    <button type="button" class="secondario" id="in-altro">${iconaLinea('piu')}Aggiungi un altro</button>
-    <div class="in-passo"><h3>2. I tuoi clienti</h3><p class="imp-testo">Scegli dalla rubrica del telefono: nome e numero si scrivono da soli. L'indirizzo lo aggiungi quando serve.</p></div>
-    <button type="button" class="secondario" id="in-rubrica">Prendi dalla rubrica</button>
-    ${rubrica ? '' : '<small class="nota-campo">Qui nella prova la rubrica non c\'è: sul telefono Android si apre quella vera.</small>'}
-    ${presiRubrica.length ? `<div class="in-presi"><p class="imp-testo"><b>${presiRubrica.length === 1 ? 'Preso 1 cliente' : `Presi ${presiRubrica.length} clienti`}.</b> Togli chi non è un cliente (parenti, amici…).</p>
-      ${presiRubrica.map((n, i) => `<div class="in-preso"><span><b>${sicuro(n)}</b><small>${sicuro(datiCliente(n).tipo)}${extra[n]?.tel ? ' · ' + sicuro(extra[n].tel) : ''}</small></span><button type="button" class="togli" data-togli="${i}" aria-label="Togli ${sicuro(n)}">✕</button></div>`).join('')}</div>` : ''}`;
-  $('in-corpo').querySelectorAll('.in-riga input').forEach(inp => { inp.oninput = () => { debitiBozza[+inp.dataset.i][inp.dataset.k] = inp.value; }; });
-  $('in-corpo').querySelectorAll('[data-da]').forEach(b => { b.onclick = () => { debitiBozza[+b.dataset.i].da = b.dataset.da; disegnaInizio(); }; });
-  $('in-altro').onclick = () => { debitiBozza.push({ nome: '', importo: '', da: 'mesi' }); disegnaInizio(); const n = $('in-corpo').querySelectorAll('[data-k=nome]'); n[n.length - 1].focus(); };
-  $('in-rubrica').onclick = async () => {
-    if (!rubrica) return avvisa('Nella prova non c\'è la rubrica: sul telefono sì');
+    <div class="in-passo"><small class="in-conta">Passo 2 di 2</small><p class="imp-testo">Accendi chi ha <b>pagamenti da incassare</b> da prima di usare l'app. "Da quanto" serve a capire chi è in ritardo. Nessuno? Tocca Salva.</p></div>
+    ${elenco.length ? `<div class="in-incassi">${elenco.map((n, i) => {
+      const d = daIncassare[n];
+      return `<div class="in-incasso${d ? ' aperto' : ''}">
+        <div class="in-incasso-testa"><b>${sicuro(n)}</b><button type="button" class="interruttore${d ? ' acceso' : ''}" data-i="${i}" role="switch" aria-checked="${!!d}" aria-label="${sicuro(n)}: da incassare"><i></i></button></div>
+        ${d ? `<div class="in-riga"><span class="in-quanto">Quanto</span><span class="con-euro"><input data-i="${i}" value="${sicuro(d.importo)}" inputmode="decimal" placeholder="0" aria-label="Quanto deve ancora pagare ${sicuro(n)}"></span></div>
+          <div class="segmenti">${Object.entries(DA_QUANDO).map(([k, [nn]]) => `<button type="button" data-i="${i}" data-da="${k}" class="${d.da === k ? 'attivo' : ''}">${nn}</button>`).join('')}</div>` : ''}
+      </div>`; }).join('')}</div>`
+      : '<p class="imp-testo">Nessun cliente ancora: torna indietro e prendili dalla rubrica.</p>'}`;
+  $('in-corpo').querySelectorAll('.interruttore').forEach(b => { b.onclick = () => {
+    const n = elenco[+b.dataset.i];
+    if (daIncassare[n]) delete daIncassare[n]; else daIncassare[n] = { importo: '', da: 'mesi' };
+    disegnaInizio();
+    if (daIncassare[n]) $('in-corpo').querySelector(`input[data-i="${b.dataset.i}"]`)?.focus();
+  }; });
+  $('in-corpo').querySelectorAll('.in-incasso input').forEach(inp => { inp.oninput = () => { daIncassare[elenco[+inp.dataset.i]].importo = inp.value; }; });
+  $('in-corpo').querySelectorAll('[data-da]').forEach(b => { b.onclick = () => { daIncassare[elenco[+b.dataset.i]].da = b.dataset.da; disegnaInizio(); }; });
+}
+function collegaPasso1(rubrica) {
+  const aggiungi = () => {
+    const t = $('in-nuovo').value.trim(); if (!t) return $('in-nuovo').focus();
+    prendiClienteInizio(maiuscoleParole(t)); dbSalva(); disegnaInizio();
+  };
+  $('in-aggiungi').onclick = aggiungi;
+  $('in-nuovo').onkeydown = e => { if (e.key === 'Enter') aggiungi(); };
+  if (rubrica) $('in-rubrica').onclick = async () => {
     try {
       const scelti = await navigator.contacts.select(['name', 'tel'], { multiple: true });
       // (9/12) Il fratello non vedeva arrivare niente e nessuno gli diceva perché: ora l'app dice sempre cosa è successo
       if (!scelti || !scelti.length) return avvisa('Nessun contatto preso. Nella rubrica tocca i nomi, poi il tasto in alto per confermare');
       let presi = 0, senzaNome = 0;
-      // (4/12) Se il cliente c'è già (anche scritto "rossi mario"), prende solo il telefono; il tipo si indovina dal nome
       scelti.forEach(c => {
         const nomeR = String(c.name && c.name[0] || '').trim(); if (!nomeR) { senzaNome++; return; }
-        presi++;
-        const gia = trovaCliente(nomeR), nome = gia ? gia.nome : nomeR;
-        const e = prendiExtra(nome); e.registrato = true;
-        if (c.tel && c.tel[0] && !e.tel) e.tel = c.tel[0];
-        if (!gia) { const t = tipoDaNome(nome); if (t) e.tipo = t; }
-        if (!presiRubrica.includes(nome)) presiRubrica.push(nome);
+        presi++; prendiClienteInizio(nomeR, c.tel && c.tel[0]);
       });
       dbSalva(); disegnaInizio();
       avvisa(presi ? `${presi === 1 ? 'Preso 1 cliente' : `Presi ${presi} clienti`}${senzaNome ? ` (${senzaNome} senza nome saltati)` : ''}`
@@ -164,22 +205,29 @@ function disegnaInizio() {
   $('in-corpo').querySelectorAll('[data-togli]').forEach(b => { b.onclick = () => {
     const nome = presiRubrica[+b.dataset.togli];
     if (!lavori.some(l => l.nome === nome)) delete extra[nome];
-    presiRubrica.splice(+b.dataset.togli, 1);
+    presiRubrica.splice(+b.dataset.togli, 1); delete daIncassare[nome];
     dbSalva(); disegnaInizio();
   }; });
 }
 $('in-chiudi').onclick = chiudiInizio;
-$('in-salva').onclick = () => {
+$('in-indietro').onclick = () => { _inPasso = 1; disegnaInizio(); $('in-corpo').scrollTop = 0; };
+// Salva per ogni cliente acceso un lavoro "Da prima dell'app", già fatto e non pagato
+function salvaIncassiInizio() {
   let n = 0;
-  for (const d of debitiBozza) {
-    const nome = d.nome.trim(), importo = leggiImporto(d.importo);
-    if (!nome || !importo) continue;
-    const c = trovaCliente(nome);   // (4/12) anche "rossi mario" = "Mario Rossi"
-    lavoroAggiungi({ id: nuovoIdLavoro(), nome: c ? c.nome : maiuscoleParole(nome), cosa: "Da prima dell'app", prezzo: importo, data: tra(-DA_QUANDO[d.da][1]), fatto: true, iniziale: true, tipo: c ? c.tipo : TIPI[0], dove: c ? c.dove : '', durata: 0 });
+  for (const [nome, d] of Object.entries(daIncassare)) {
+    const importo = leggiImporto(d.importo);
+    if (!importo) continue;
+    const c = trovaCliente(nome);
+    lavoroAggiungi({ id: nuovoIdLavoro(), nome: c ? c.nome : nome, cosa: "Da prima dell'app", prezzo: importo, data: tra(-DA_QUANDO[d.da][1]), fatto: true, iniziale: true, tipo: c ? c.tipo : TIPI[0], dove: c ? c.dove : '', durata: 0 });
     n++;
   }
+  return n;
+}
+$('in-salva').onclick = () => {
+  if (_inPasso === 1) { _inPasso = 2; disegnaInizio(); $('in-corpo').scrollTop = 0; return; }
+  const n = salvaIncassiInizio();
   chiudiInizio();
-  avvisa(n ? (n === 1 ? '1 debito segnato: lo trovi in Clienti' : `${n} debiti segnati: li trovi in Clienti`) : 'Nessun debito segnato');
+  avvisa(n ? (n === 1 ? '1 pagamento da incassare segnato: lo trovi in Clienti' : `${n} pagamenti da incassare segnati: li trovi in Clienti`) : 'Clienti salvati');
 };
 
 // ======== Dati al sicuro: chiedo al telefono di non cancellarli, e ricordo la copia ========
@@ -536,7 +584,7 @@ document.addEventListener('visibilitychange', () => {
 function disegnaAvvisiHome() {
   // Primo accesso: visibile finché non c'è nessun cliente o finché l'utente non lo chiude con la X
   const vuota = (!clientiConosciuti().length && !inizioChiuso && GUIDA.vista)   // (5/12) prima c'è la guida
-    ? `<div class="banner"><span><strong>Inizia da qui</strong><small>Segna chi ti deve già soldi e prendi i clienti dalla rubrica.</small></span><button type="button" class="salva" id="b-inizio">Inizia</button><button type="button" class="banner-x" id="b-inizio-x" aria-label="Chiudi, lo ritrovi in Impostazioni"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>` : '';
+    ? `<div class="banner"><span><strong>Inizia da qui</strong><small>Prendi i clienti dalla rubrica e segna i pagamenti da incassare.</small></span><button type="button" class="salva" id="b-inizio">Inizia</button><button type="button" class="banner-x" id="b-inizio-x" aria-label="Chiudi, lo ritrovi in Impostazioni"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>` : '';
   // (L'avviso della copia dei dati è tolto per ora: con il server dopo la beta la copia sarà automatica)
   const demoHtml = false   // (5/12) "Carica demo" tolto dalla home: c'è la guida (resta in Impostazioni › Copia dei dati)
     ? `<div class="banner"><span><strong>Nessun dato</strong><small>Carica i dati demo per esplorare l'app con 264 lavori di esempio.</small></span><button type="button" class="salva" id="b-demo">Carica demo</button></div>`

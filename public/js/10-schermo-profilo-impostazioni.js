@@ -532,8 +532,8 @@ const GRUPPI_IMP = [
         avvisa('Chiave tolta'); disegnaImpostazioni();
       };
     } },
-    { id: 'inizio', nome: 'Per iniziare', valore: () => 'Chi ti deve già soldi e i clienti dalla rubrica', corpo: el => {
-      el.innerHTML = '<p class="imp-testo">Per segnare chi ti deve già soldi da prima di usare l\'app, e per prendere i clienti dalla rubrica del telefono.</p><button type="button" class="salva" id="i-inizio">Apri</button>';
+    { id: 'inizio', nome: 'Per iniziare', valore: () => 'Clienti dalla rubrica e pagamenti da incassare', corpo: el => {
+      el.innerHTML = '<p class="imp-testo">Per prendere i clienti dalla rubrica del telefono e segnare i pagamenti da incassare da prima di usare l\x27app.</p><button type="button" class="salva" id="i-inizio">Apri</button>';
       $('i-inizio').onclick = apriInizio;
     } },
     { id: 'copia', nome: 'Copia dei dati', valore: () => (ultimaCopia ? `Ultima copia: ${nomeGiorno(ultimaCopia).toLowerCase()}` : 'Nessuna copia salvata') + (datiProtetti ? ' · dati protetti' : ''), corpo: el => {

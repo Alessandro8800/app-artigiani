@@ -365,11 +365,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .sposta .chip { min-height: 36px; padding: 0 12px; font-size: var(--t-m); }
 .s-nuovo-lavoro { height: 52px; font-size: var(--t-l); border-radius: 14px; }
 .in-passo h3 { font-family: var(--font-titoli); font-size: var(--t-xl); margin: 4px 0 2px; }
-.in-debito { display: flex; flex-direction: column; gap: 4px; background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 8px; }
 .in-riga { display: grid; grid-template-columns: 1fr 110px; gap: 4px; }
 .in-riga input { width: 100%; min-height: 46px; padding: 8px 12px; border-radius: 11px; border: 1.5px solid var(--linea); background: var(--sfondo); font-size: var(--t-l); font-weight: 600; }
 .in-riga .con-euro input { padding-right: 32px; }
-.in-debito .segmenti button { font-size: var(--t-s); }
 
 /* Problemi medi: sollecito, ora, piove, tasse */
 .cliente { flex-wrap: wrap; }
@@ -1958,7 +1956,6 @@ html { scrollbar-gutter: stable; }
 .ora-toggle { position: relative; }
 .ora-pill { top: 4px; bottom: 4px; width: calc((100% - 8px) / 3); background: var(--foglia); border: 0; border-radius: 10px; }
 .ora-voce.attivo { color: var(--sul-foglia); }
-.in-debito .segmenti > button { font-size: var(--t-s); }
 
 /* 15. BOTTONE CON SOLA ICONA — quadrato 48, angoli 14, scuro con bordo.
    Icona bianca = normale, arancione = l'azione da fare, rossa = elimina; pieno arancione = invia */
@@ -2082,7 +2079,7 @@ html { scrollbar-gutter: stable; }
 .k-tessere > div, .larga, .riepilogo, .l-tendina, .profilo-ai-box, .lista, .in-regola, .imp-gruppo, .prev-domanda, .s-righe, .barra { border-radius: var(--r-box) !important; }
 .barra-luce { border-radius: calc(var(--r-box) - 4px) !important; }
 /* 12 — carte dentro un riquadro */
-.ai-barra-top, .prev-bar-inner, .casella-ai, #agenda .lavoro, .av-voce, .in-debito, .cal-car-anteprima, .inbox-cerca-risultati, .vuoto,
+.ai-barra-top, .prev-bar-inner, .casella-ai, #agenda .lavoro, .av-voce, .cal-car-anteprima, .inbox-cerca-risultati, .vuoto,
 .rubrica-lista .in-regola, .inbox-card, .prev-card, .gp-card { border-radius: var(--r-carta) !important; }
 /* 20 — fogli che salgono dal basso (solo in alto) e finestre al centro */
 .foglio { border-radius: var(--r-foglio) var(--r-foglio) 0 0 !important; }
@@ -2586,6 +2583,20 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .in-preso b { display: block; font-size: var(--t-m); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .in-preso small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
 .in-preso .togli { width: 44px; height: 44px; flex: none; }
+/* (9/12) Per iniziare in due passi: clienti, poi "Da incassare" */
+.in-conta { display: block; color: var(--testo-2); font-size: var(--t-s); font-weight: 700; margin-top: 4px; }
+.in-scrivi { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+.in-scrivi input { min-width: 0; min-height: 48px; padding: 8px 12px; border-radius: var(--raggio); border: 0; background: var(--carta); color: var(--testo); font-size: var(--t-m); }
+.in-chrome { display: grid; gap: 8px; }
+.in-chrome .secondario { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.in-incassi { display: grid; gap: 8px; margin-top: 8px; }
+.in-incasso { display: grid; gap: 8px; padding: 8px 8px 8px 16px; border-radius: var(--r-box); background: var(--carta); border: 1px solid transparent; }
+.in-incasso.aperto { border-color: var(--foglia); padding-bottom: 12px; padding-right: 12px; }
+.in-incasso-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.in-incasso-testa b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-m); }
+.in-incasso .in-riga { grid-template-columns: 1fr 120px; align-items: center; }
+.in-quanto { color: var(--testo-2); font-weight: 700; font-size: var(--t-s); }
+.in-incasso .segmenti button { font-size: var(--t-s); }
 .inbox-card.exit-ok, .inbox-card.exit-no { pointer-events: none; }   /* (04/12) mentre sparisce non si tocca più */
 /* (04/12) Telefono stretto con testo "Grande": i tre tasti della carta del preventivo si dividono lo spazio invece di uscire */
 .prev-card-btn > button { flex: 1 1 0; min-width: 0; padding-inline: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

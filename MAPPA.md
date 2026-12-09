@@ -32,7 +32,7 @@ L'ordine conta: una funzione definita in un file dopo sostituirebbe quella con l
 | `06-assistente-ai.js` | Cosa capisce l'assistente dalle frasi (istruzioni, `categorizzaVoceAI`), microfono, tasto Parla |
 | `07-clienti.js` | Pagina Clienti, rubrica, solleciti, scheda cliente (`apriScheda`) |
 | `08-lavori-e-conti.js` | Dettaglio di un lavoro (`apriLavoro`), costi fissi, stima dei costi (`quotaCosti`) |
-| `09-zona-inizio-cronometro.js` | Meteo, zona di lavoro, **cronometro** e ore dette a voce (`segnaOreDette`) |
+| `09-zona-inizio-cronometro.js` | Meteo, zona di lavoro (`fetchConTempo`), **Per iniziare** in due passi (clienti, poi "Da incassare": `apriInizio`), **cronometro** e ore dette a voce (`segnaOreDette`) |
 | `10-schermo-profilo-impostazioni.js` | Profilo, Impostazioni, aspetto, **copia dei dati e ripristino** (`esportaCopia`) |
 | `11-gesti-animazioni-preventivi.js` | Gesti col dito, animazioni, **Preventivi** (`generaPreventivo`), versione e Aggiorna app |
 | `12-questionario-prezzi.js` | Le domande sui prezzi per i preventivi (anche cosa fa alzare il prezzo, `Q_SCOMODO`) e le istruzioni per l'assistente che li fa (`promptPreventivo`, con le correzioni `prevCorrezioni`) |

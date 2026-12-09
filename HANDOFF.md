@@ -39,6 +39,10 @@ Il piano di consegna del 7/12, tutto fatto:
   Il fratello (Samsung, ora con Chrome predefinito) vedeva la rubrica ma non arrivava nessun contatto: causa da confermare con lui.
 - (Fatto 9/12) **Paese che non si completava dopo la guida**: Photon a volte non risponde e la casella restava su "Cerco…";
   ora `fetchConTempo` (`09`) smette dopo 3,5 s e si passa a Nominatim (anche per le vie). **Email** della guida sotto il telefono.
+- (Fatto 9/12) **Per iniziare in due passi** (`prove/per-iniziare.html`, scelta A; parola "Da incassare" al posto di "ti deve"): passo 1 i clienti
+  (rubrica o scritti, `prendiClienteInizio` riusa chi c'è già), passo 2 un interruttore per cliente con cifra e "da quanto"
+  (`salvaIncassiInizio`). Niente più nomi scritti a mano per i debiti: niente clienti doppi. Senza rubrica su Android compare già
+  "Apri con Chrome" (la 2A qui sotto); resta da fare la schermata del primo avvio (1A).
 - **Da fare: "Apri con Chrome"** (9/12, proposta in `prove/apri-con-chrome.html`, scelta ancora da fare; il mio consiglio 1A + 2A).
   Il fratello ha un Samsung e la rubrica non gli si apre; al titolare sì. Causa più probabile: il link si apre con Samsung Internet,
   e la rubrica (`navigator.contacts.select`, in `09`) va di sicuro solo con Chrome su Android. I dati restano nel browser dove sono stati messi.

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Per iniziare</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --fondo-tasto: #1c1c1c;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #e5484d;
+  --raggio: 10px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+h2.sezione { font-family: var(--font-titoli); font-size: 23px; margin: 40px 0 6px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 18px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; font-size: 13px; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; } .op-idea b { color: var(--testo); }
+ul.pro { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: var(--testo-2); } ul.pro li { margin: 3px 0; } ul.pro b { color: var(--testo); }
+.consiglio { margin-top: 10px; font-size: 14px; color: var(--arancio); font-weight: 700; }
+
+/* finti schermi */
+.schermi { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.schermo { flex: 1 0 210px; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; padding: 12px; font-size: 13px; }
+.schermo .da { font-size: 11px; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.schermo .tit { font-family: var(--font-titoli); font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.schermo .tit i { font-style: normal; color: var(--testo-2); font-size: 15px; }
+.barra-sc { display: flex; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 3px; gap: 3px; margin-bottom: 8px; }
+.barra-sc span { flex: 1; text-align: center; padding: 6px 2px; border-radius: 7px; font-weight: 700; font-size: 12px; color: var(--testo-2); }
+.barra-sc span.si { background: var(--arancio); color: var(--sul-arancio); }
+.campo { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; color: var(--testo-2); }
+.campo b { color: var(--testo); font-weight: 700; }
+.campo.grande { min-height: 54px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+.chips span { padding: 4px 9px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); font-size: 12px; }
+.chips span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; font-weight: 700; }
+.rotella { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; text-align: center; font-family: var(--font-titoli); font-size: 20px; font-weight: 700; }
+.rotella small { display: block; font-family: var(--font-testo); font-size: 11px; color: var(--testo-2); font-weight: 600; text-align: left; }
+.salva { background: var(--arancio); color: var(--sul-arancio); border-radius: var(--raggio); padding: 9px; text-align: center; font-weight: 800; }
+.sec { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 8px; text-align: center; font-weight: 700; margin-bottom: 7px; }
+.piega { color: var(--arancio); font-weight: 700; font-size: 12px; margin: 2px 0 8px; }
+.riga { display: flex; justify-content: space-between; align-items: center; background: var(--carta); border-radius: var(--raggio); padding: 7px 10px; margin-bottom: 5px; }
+.riga small { color: var(--testo-2); display: block; font-size: 11px; }
+.riga .att { color: var(--arancio); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dove { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+.dove span { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 7px 4px; text-align: center; font-weight: 700; font-size: 12px; }
+.dove span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; }
+.rotto { color: var(--rosso); font-size: 12px; font-weight: 700; }
+.freccia-tra { align-self: center; color: var(--testo-2); font-size: 20px; flex: none; }
+.schermo.alto { min-height: 330px; display: flex; flex-direction: column; }
+.schermo .spinta { flex: 1; }
+.grande-tit { font-family: var(--font-titoli); font-size: 19px; font-weight: 700; margin: 6px 0; line-height: 1.2; }
+.spiega { color: var(--testo-2); font-size: 12.5px; margin: 0 0 8px; } .spiega b { color: var(--testo); }
+.icona-tonda { width: 44px; height: 44px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); display: grid; place-items: center; color: var(--arancio); font-weight: 800; margin-top: 6px; }
+.striscia { display: flex; gap: 8px; align-items: center; background: var(--carta); border: 1px solid var(--linea); border-left: 3px solid var(--arancio); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
+.striscia b { display: block; font-size: 12.5px; }
+.striscia .va { margin-left: auto; color: var(--arancio); font-weight: 800; white-space: nowrap; }
+.cal-finto { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+.cal-finto i { height: 18px; border-radius: 5px; background: var(--carta); }
+.vecchia { text-decoration: line-through; color: var(--rosso); font-size: 12px; }
+.piccola { color: var(--testo-2); font-size: 11.5px; text-align: center; margin-top: 7px; }
+
+.riga .deve { color: var(--arancio); font-weight: 800; font-size: 12px; white-space: nowrap; }
+.riga.aperta { flex-direction: column; align-items: stretch; gap: 6px; border: 1px solid var(--arancio); }
+.riga .testa { display: flex; justify-content: space-between; align-items: center; }
+.mini { display: flex; gap: 5px; align-items: center; }
+.mini .euro { background: var(--sfondo); border-radius: 8px; padding: 6px 8px; font-weight: 800; min-width: 64px; text-align: right; }
+.mini .seg { display: flex; flex: 1; gap: 3px; } .mini .seg span { flex: 1; text-align: center; font-size: 10.5px; font-weight: 700; padding: 6px 2px; border-radius: 7px; background: var(--sfondo); color: var(--testo-2); }
+.mini .seg span.si { background: var(--arancio); color: var(--sul-arancio); }
+.passo { font-family: var(--font-titoli); font-weight: 700; font-size: 14px; margin: 6px 0 5px; }
+.inter { width: 34px; height: 20px; border-radius: 99px; background: var(--linea); position: relative; flex: none; }
+.inter::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 99px; background: var(--testo-2); }
+.inter.on { background: var(--arancio); } .inter.on::after { left: 17px; background: var(--sul-arancio); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">Per iniziare</h1>
+  <p class="intro">Oggi la finestra chiede <b>prima</b> chi ti deve soldi (scrivendo il nome a mano) e <b>poi</b> la rubrica. Se scrivi "Mario" e in rubrica c'è "Mario Rossi", nascono <b>due clienti</b>.</p>
+  <p class="intro">Nuovo ordine, come hai detto: <b>prima la rubrica</b>, poi tra quelli presi scegli <b>chi ti deve soldi e da quanto</b>. Il nome non si scrive più: si tocca. Così niente doppioni.</p>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Due passi: prima i clienti, poi i soldi</span></div>
+    <p class="op-idea">Passo 1 solo la rubrica. "Avanti" porta al passo 2: l'elenco di chi hai preso, e su ognuno un <b>interruttore "Mi deve soldi"</b>. Acceso, compaiono la cifra e "da quanto".</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Passo 1 di 2</div>
+        <div class="tit">I tuoi clienti <i>✕</i></div>
+        <p class="spiega">Prendili dalla rubrica: nome e numero si scrivono da soli.</p>
+        <div class="sec">Prendi dalla rubrica</div>
+        <div class="riga"><span>Bianchi Luca</span><span>✕</span></div>
+        <div class="riga"><span>Condominio Aurora</span><span>✕</span></div>
+        <div class="riga"><span>Ferrari Giuseppe</span><span>✕</span></div>
+        <div class="piccola">+ Scrivi un cliente che non è in rubrica</div>
+        <div class="spinta"></div>
+        <div class="salva">Avanti</div>
+      </div>
+      <span class="freccia-tra">→</span>
+      <div class="schermo alto">
+        <div class="da">Passo 2 di 2</div>
+        <div class="tit">Chi ti deve già soldi? <i>‹</i></div>
+        <div class="riga"><span>Bianchi Luca</span><span class="inter"></span></div>
+        <div class="riga aperta"><div class="testa"><span>Condominio Aurora</span><span class="inter on"></span></div>
+          <div class="mini"><span class="euro">250 €</span><span class="seg"><span>Da poco</span><span class="si">1-3 mesi</span><span>Più di 3</span></span></div></div>
+        <div class="riga"><span>Ferrari Giuseppe</span><span class="inter"></span></div>
+        <div class="spinta"></div>
+        <div class="salva">Salva</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li><b>Una cosa per volta</b>: prima chi sono, poi i soldi.</li>
+      <li>Nessuno ti deve niente? Al passo 2 tocchi subito Salva.</li>
+    </ul>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Un solo elenco, con "Mi deve" su ogni riga</span></div>
+    <p class="op-idea">Una schermata sola. Prendi dalla rubrica; ogni cliente preso ha già accanto <b>"Mi deve?"</b>. Toccandolo si apre la cifra e "da quanto" sotto quel nome.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Una schermata</div>
+        <div class="tit">Per iniziare <i>✕</i></div>
+        <div class="sec">Prendi dalla rubrica</div>
+        <div class="riga"><span>Bianchi Luca</span><span class="deve">Mi deve?</span></div>
+        <div class="riga aperta"><div class="testa"><span>Condominio Aurora</span><span class="deve">✕</span></div>
+          <div class="mini"><span class="euro">250 €</span><span class="seg"><span>Da poco</span><span class="si">1-3 mesi</span><span>Più di 3</span></span></div></div>
+        <div class="riga"><span>Ferrari Giuseppe</span><span class="deve">Mi deve?</span></div>
+        <div class="piccola">+ Scrivi un cliente che non è in rubrica</div>
+        <div class="spinta"></div>
+        <div class="salva">Salva</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li>Meno tocchi (niente "Avanti").</li>
+      <li>Ma con tanti clienti l'elenco si allunga e ci si perde.</li>
+    </ul>
+  </div>
+  <p class="consiglio">Il mio consiglio: A. Si prendono anche 30-40 contatti: dividerlo in due passi tiene ogni schermata semplice.</p>
+  <p class="intro" style="margin-top:16px">In tutte e due: se la rubrica non c'è (browser senza rubrica), al posto di "Prendi dalla rubrica" compare la spiegazione con "Apri con Chrome" (la proposta 2A dell'altra pagina).</p>
+</div>
+</body>
+</html>
