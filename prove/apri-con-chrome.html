@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apri con Chrome</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --fondo-tasto: #1c1c1c;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #e5484d;
+  --raggio: 10px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+h2.sezione { font-family: var(--font-titoli); font-size: 23px; margin: 40px 0 6px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 18px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; font-size: 13px; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; } .op-idea b { color: var(--testo); }
+ul.pro { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: var(--testo-2); } ul.pro li { margin: 3px 0; } ul.pro b { color: var(--testo); }
+.consiglio { margin-top: 10px; font-size: 14px; color: var(--arancio); font-weight: 700; }
+
+/* finti schermi */
+.schermi { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.schermo { flex: 1 0 210px; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; padding: 12px; font-size: 13px; }
+.schermo .da { font-size: 11px; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.schermo .tit { font-family: var(--font-titoli); font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.schermo .tit i { font-style: normal; color: var(--testo-2); font-size: 15px; }
+.barra-sc { display: flex; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 3px; gap: 3px; margin-bottom: 8px; }
+.barra-sc span { flex: 1; text-align: center; padding: 6px 2px; border-radius: 7px; font-weight: 700; font-size: 12px; color: var(--testo-2); }
+.barra-sc span.si { background: var(--arancio); color: var(--sul-arancio); }
+.campo { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; color: var(--testo-2); }
+.campo b { color: var(--testo); font-weight: 700; }
+.campo.grande { min-height: 54px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+.chips span { padding: 4px 9px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); font-size: 12px; }
+.chips span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; font-weight: 700; }
+.rotella { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; text-align: center; font-family: var(--font-titoli); font-size: 20px; font-weight: 700; }
+.rotella small { display: block; font-family: var(--font-testo); font-size: 11px; color: var(--testo-2); font-weight: 600; text-align: left; }
+.salva { background: var(--arancio); color: var(--sul-arancio); border-radius: var(--raggio); padding: 9px; text-align: center; font-weight: 800; }
+.sec { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 8px; text-align: center; font-weight: 700; margin-bottom: 7px; }
+.piega { color: var(--arancio); font-weight: 700; font-size: 12px; margin: 2px 0 8px; }
+.riga { display: flex; justify-content: space-between; align-items: center; background: var(--carta); border-radius: var(--raggio); padding: 7px 10px; margin-bottom: 5px; }
+.riga small { color: var(--testo-2); display: block; font-size: 11px; }
+.riga .att { color: var(--arancio); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dove { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+.dove span { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 7px 4px; text-align: center; font-weight: 700; font-size: 12px; }
+.dove span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; }
+.rotto { color: var(--rosso); font-size: 12px; font-weight: 700; }
+.freccia-tra { align-self: center; color: var(--testo-2); font-size: 20px; flex: none; }
+.schermo.alto { min-height: 330px; display: flex; flex-direction: column; }
+.schermo .spinta { flex: 1; }
+.grande-tit { font-family: var(--font-titoli); font-size: 19px; font-weight: 700; margin: 6px 0; line-height: 1.2; }
+.spiega { color: var(--testo-2); font-size: 12.5px; margin: 0 0 8px; } .spiega b { color: var(--testo); }
+.icona-tonda { width: 44px; height: 44px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); display: grid; place-items: center; color: var(--arancio); font-weight: 800; margin-top: 6px; }
+.striscia { display: flex; gap: 8px; align-items: center; background: var(--carta); border: 1px solid var(--linea); border-left: 3px solid var(--arancio); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
+.striscia b { display: block; font-size: 12.5px; }
+.striscia .va { margin-left: auto; color: var(--arancio); font-weight: 800; white-space: nowrap; }
+.cal-finto { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+.cal-finto i { height: 18px; border-radius: 5px; background: var(--carta); }
+.vecchia { text-decoration: line-through; color: var(--rosso); font-size: 12px; }
+.piccola { color: var(--testo-2); font-size: 11.5px; text-align: center; margin-top: 7px; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">Apri con Chrome</h1>
+  <p class="intro">Sui Samsung il link si apre con <b>Samsung Internet</b>, e lì la rubrica non si apre. In più <b>i dati restano chiusi nel browser</b> dove li hai messi: chi cambia browser dopo trova l'app vuota.</p>
+  <p class="intro">Il bottone <b>"Apri con Chrome"</b> apre la stessa app direttamente in Chrome, senza scrivere indirizzi. Sugli iPhone non serve: lì non compare niente.</p>
+
+  <!-- ================= PRIMO AVVIO ================= -->
+  <h2 class="sezione">1. Al primo avvio, prima di mettere dati</h2>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Una schermata prima della guida</span></div>
+    <p class="op-idea">Solo se l'app è vuota e <b>non</b> è aperta con Chrome. Viene prima di tutto il resto: chi tocca "Apri con Chrome" ricomincia lì, senza aver perso niente.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Primo avvio, con Samsung Internet</div>
+        <div class="icona-tonda">!</div>
+        <div class="grande-tit">Apri l'app con Chrome</div>
+        <p class="spiega">Con questo browser <b>la rubrica non si apre</b>. Con Chrome funziona tutto.</p>
+        <p class="spiega">Fallo adesso: i lavori che metti qui <b>restano qui</b> e in Chrome non li ritrovi.</p>
+        <div class="spinta"></div>
+        <div class="salva">Apri con Chrome</div>
+        <div class="piccola">Resto qui lo stesso</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li><b>Non si può non vederla</b>: è la prima cosa.</li>
+      <li>"Resto qui lo stesso" per chi non ha Chrome: l'app va comunque, senza rubrica.</li>
+    </ul>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Una riga nel primo foglio della guida</span></div>
+    <p class="op-idea">La guida parte come oggi; nel suo primo foglio, in cima, una <b>striscia</b> con "Apri con Chrome".</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Guida, primo foglio</div>
+        <div class="striscia"><span><b>Meglio con Chrome</b>Qui la rubrica non si apre</span><span class="va">Apri ›</span></div>
+        <div class="grande-tit">La tua attività</div>
+        <div class="campo">Nome</div>
+        <div class="campo">…</div>
+        <div class="spinta"></div>
+        <div class="salva">Avanti</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li>Meno invadente, ma <b>si salta facilmente</b> (tuo fratello avrebbe toccato "Avanti").</li>
+    </ul>
+  </div>
+  <p class="consiglio">Il mio consiglio: A. È il momento giusto, perché l'app è ancora vuota e cambiare non costa niente.</p>
+
+  <!-- ================= DOPO ================= -->
+  <h2 class="sezione">2. Chi usa già l'app senza Chrome (come tuo fratello)</h2>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Quando tocca "Prendi dalla rubrica"</span></div>
+    <p class="op-idea">Al posto della scritta sbagliata (<span class="vecchia">"Nella prova non c'è la rubrica: sul telefono sì"</span>) si apre una finestrella che spiega e porta i dati con sé: <b>prima salva la copia, poi apre Chrome</b>; lì si fa Ripristina.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Tocca "Prendi dalla rubrica"</div>
+        <div class="tit">La rubrica non si apre qui <i>✕</i></div>
+        <p class="spiega">Con questo browser (Samsung Internet) la rubrica non funziona. Con <b>Chrome</b> sì.</p>
+        <p class="spiega">Per portarti i lavori: <b>1.</b> salva la copia, <b>2.</b> apri con Chrome, <b>3.</b> lì tocca Ripristina.</p>
+        <div class="spinta"></div>
+        <div class="sec">1. Salva copia</div>
+        <div class="salva">2. Apri con Chrome</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li>Compare <b>solo quando serve</b>, nel momento in cui uno ci prova.</li>
+      <li>Vale anche per chi ha l'iPhone, ma senza "Apri con Chrome": solo la spiegazione e "a mano: scrivi il nome".</li>
+    </ul>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Anche una striscia fissa in Calendario</span></div>
+    <p class="op-idea">Oltre alla finestrella di A, una riga sopra il calendario finché non passa a Chrome. Si può chiudere con la X.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Calendario</div>
+        <div class="striscia"><span><b>Meglio con Chrome</b>Rubrica e tutto il resto</span><span class="va">Come ›</span></div>
+        <div class="cal-finto"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="campo">Oggi · 1 lavoro</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li>Lo vede anche chi la rubrica non la tocca mai.</li>
+      <li>Ma è <b>una riga in più</b> nella prima pagina, tutti i giorni finché non la chiude.</li>
+    </ul>
+  </div>
+  <p class="consiglio">Il mio consiglio: A da sola. Con la schermata del primo avvio, i nuovi utenti partono già da Chrome; la finestrella serve solo a chi c'era prima.</p>
+</div>
+</body>
+</html>

@@ -9,7 +9,7 @@ grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `40ae8e3` (9/12 sera: Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono, domande dei prezzi, cosa fa alzare il prezzo, costi del lavoro, "A che ora inizi").
+Versione pubblicata: `d0dd892` (9/12 sera: doppioni riuniti (spesa e nota), Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono, domande dei prezzi, cosa fa alzare il prezzo, costi del lavoro, "A che ora inizi").
 (controlla con `git log origin/main..HEAD`).
 
 Il piano di consegna del 7/12, tutto fatto:
@@ -34,6 +34,14 @@ Il piano di consegna del 7/12, tutto fatto:
   dei Conti e "Costo di un lavoro" sceglie il lavoro e apre i suoi Costi (tolta la vecchia "Nuova spesa" `ns-pop`). Una sola "Nuova nota"
   (`nn-pop`) dal tasto Note e dal Nuovo: prima si scrive, poi "Dove la metto?" (Solo nota di partenza, cliente, lavoro, giorno).
   Tolti il modulo delle Note col microfono finto e le vecchie "note da sistemare" (`nota-pop`): quelle salvate passano nelle Note al caricamento.
+- **Da fare: "Apri con Chrome"** (9/12, proposta in `prove/apri-con-chrome.html`, scelta ancora da fare; il mio consiglio 1A + 2A).
+  Il fratello ha un Samsung e la rubrica non gli si apre; al titolare sì. Causa più probabile: il link si apre con Samsung Internet,
+  e la rubrica (`navigator.contacts.select`, in `09`) va di sicuro solo con Chrome su Android. I dati restano nel browser dove sono stati messi.
+  Per verificarlo: "Segnala un problema" del fratello mostra il browser (`22-segnala.js`, es. `SamsungBrowser/…`).
+  1A: al primo avvio, app vuota e non in Chrome → schermata "Apri l'app con Chrome" prima della guida, con "Resto qui lo stesso".
+  2A: chi è già dentro e tocca "Prendi dalla rubrica" senza rubrica → finestrella "1. Salva copia, 2. Apri con Chrome" (poi Ripristina),
+  al posto della scritta sbagliata "Nella prova non c'è la rubrica: sul telefono sì". Il bottone usa un link `intent://…;package=com.android.chrome`
+  (da provare sul Samsung vero). Più avanti, per tutti: l'app sul Play Store (gira sempre con Chrome).
 - **Ripristino diretto da WhatsApp**: l'app tra le scelte di Condividi ("Condividi → Lavori → Ripristinare?"). Solo con l'app installata.
 - (Fatto 7/12) **Ore dette per "lunedì"** ("lunedì ho fatto 8 ore"): il lunedì appena passato (1-7 giorni fa,
   `giornoPassatoDetto` in `06`; "continuo lunedì" resta oggi). Senza cliente: un solo lavoro quel giorno → quello;
