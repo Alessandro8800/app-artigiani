@@ -805,7 +805,12 @@ function normalizzaPromemoria() {
 }
 function tutto() { normalizzaPromemoria(); if (typeof disegnaAvvisiHome === 'function') disegnaAvvisiHome(); disegnaTestata(); disegnaCalendario(); disegnaAgenda(); if (typeof disegnaClienti === 'function') disegnaClienti(); dbSalva(); }
 
-let timer;
+// (9/12) Regole dei tempi (design/VOCABOLARIO.md, "Attese e tempi"): il messaggio resta il tempo per leggerlo.
+// Con un tasto (Annulla): da 5 a 10 secondi secondo la lunghezza; senza tasti: da 2,5 a 6 secondi.
+const durataAvviso = (testo, conTasti) => conTasti
+  ? Math.max(5000, Math.min(10000, 3000 + String(testo).length * 70))
+  : Math.max(2500, Math.min(6000, 1500 + String(testo).length * 50));
+let timer, _avvisoResta = 0, _avvisoDal = 0;
 function avvisa(testo, azione, azione2) {
   const a = document.getElementById('avviso');
   const b = document.getElementById('avviso-azione'), b2 = document.getElementById('avviso-azione2');
@@ -814,13 +819,24 @@ function avvisa(testo, azione, azione2) {
   if (azione) { b.textContent = azione.etichetta; b.onclick = () => { azione.fai(); a.hidden = true; }; }
   b2.hidden = !azione2;   // secondo tasto, es. "Costi" dopo "Fatto"
   if (azione2) { b2.textContent = azione2.etichetta; b2.onclick = () => { a.hidden = true; azione2.fai(); }; }
-  // Con "Annulla": 3 secondi, e la linea in basso mostra il tempo che resta
-  const t = document.getElementById('avviso-tempo'), conTasti = azione || azione2;
+  // Con un tasto, la linea in basso si riempie nel tempo che resta (piena = il messaggio sparisce)
+  const t = document.getElementById('avviso-tempo'), conTasti = azione || azione2, durata = durataAvviso(testo, conTasti);
   t.hidden = !conTasti;
+  t.style.animationDuration = durata + 'ms'; t.style.animationPlayState = 'running';
   t.classList.remove('corre'); void t.offsetWidth; if (conTasti) t.classList.add('corre');
   a.hidden = false;
-  clearTimeout(timer); timer = setTimeout(() => (a.hidden = true), conTasti ? 5000 : 2500);
+  clearTimeout(timer); _avvisoResta = durata; _avvisoDal = Date.now();
+  timer = setTimeout(() => (a.hidden = true), durata);
 }
+// Col dito sopra il messaggio il tempo si ferma (per leggerlo con calma); lasciandolo riparte da dove era
+(() => {
+  const a = document.getElementById('avviso'), t = document.getElementById('avviso-tempo');
+  if (!a || !a.addEventListener) return;
+  const ferma = () => { if (a.hidden || !_avvisoDal) return; clearTimeout(timer); _avvisoResta = Math.max(800, _avvisoResta - (Date.now() - _avvisoDal)); _avvisoDal = 0; t.style.animationPlayState = 'paused'; };
+  const riparti = () => { if (a.hidden || _avvisoDal) return; _avvisoDal = Date.now(); t.style.animationPlayState = 'running'; timer = setTimeout(() => (a.hidden = true), _avvisoResta); };
+  a.addEventListener('pointerdown', ferma);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => a.addEventListener(ev, riparti));
+})();
 
 // ---- Foglio "Nuovo cliente" ----
 const $ = id => document.getElementById(id);

@@ -106,6 +106,27 @@ Conti, Preventivi. La scheda attiva ha la **lineetta arancione** sul bordo in al
 in Preventivi fa il preventivo, altrove va all'assistente. Il Parla grande sotto il calendario e in Preventivi non c'è più;
 "Scrivi invece di parlare" è dentro il riquadro di ascolto (in Preventivi: "Scrivi il preventivo"). Blocco "BARRA IN BASSO (03/12)".
 
+## 23. Attese e tempi (scelta il 9/12 dalla pagina `prove/strisce-e-tempi.html`)
+
+Ogni striscia, barra o animazione di attesa appartiene a **una sola di tre famiglie**. Una nuova attesa si sceglie da qui, non si inventa.
+
+| Famiglia | Quando | Come si vede | Tempi |
+|---|---|---|---|
+| **A — "sta per succedere da solo"** | l'app farà una cosa tra poco, se non tocchi niente | lineetta sottile **arancione** che si riempie | silenzio del microfono: parte dopo **0,4 s**, si riempie in **0,8 s** (`PAUSA_MS`, `BARRA_MS`). Avviso con **Annulla**: da 5 a 10 s secondo la lunghezza del testo; avviso senza tasti: da 2,5 a 6 s (`durataAvviso`). **Col dito sopra l'avviso il tempo si ferma** |
+| **B — "sto lavorando"** | l'app aspetta qualcosa (l'AI, un file) | righe grigie con una luce che passa, oppure una rotellina piccola **dentro il bottone** | compare solo dopo **0,3 s** (se finisce prima, non si vede niente); se compare resta almeno **0,5 s**; dopo **10 s** aggiunge "Ci metto più del solito: c’è poco campo?" (`sagomaAI`) |
+| **C — "pericoloso"** | eliminare qualcosa | "tieni premuto": il bottone si riempie di **rosso** | **1,3 s** (`tieniPremutoPer`); poi sempre Annulla |
+
+Regole comuni:
+- **Un solo ritmo**: tutto ciò che gira o pulsa in giro continuo dura **1,2 s** a giro (respiro del Parla, onde, luce delle righe grigie).
+  La rotellina piccola gira in 0,8 s.
+- Passaggi tra schermate e fogli: **0,15–0,3 s**. Mai più lenti.
+- Niente barre "finte" che si riempiono senza un motivo; niente due attese della stessa cosa nello stesso momento.
+- Se un tempo sembra sbagliato al telefono, si cambia il numero qui **e** nel codice, insieme.
+
+Da dove vengono i numeri: Nielsen (0,1 s sembra immediato, 1 s non interrompe il pensiero, 10 s è il limite dell'attenzione);
+Material Design e Apple (indicatori di attesa mostrati solo dopo un attimo e tenuti abbastanza da non lampeggiare; transizioni 150–300 ms);
+assistenti vocali (fine frase dopo 0,5–1 s di silenzio); WCAG 2.2.1 (un messaggio a tempo si deve poter fermare: per questo il dito lo ferma).
+
 ## Famiglie di bottoni (scelte il 2/12 dalla pagina `prove/bottoni.html`: 3B 4C 6A 7A)
 
 Ogni bottone dell'app appartiene a **una sola** di queste famiglie. Niente bottoni "a parte".

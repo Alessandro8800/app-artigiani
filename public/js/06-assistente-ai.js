@@ -34,7 +34,24 @@ REGOLE PER IL CONTESTO
 // Mentre l'assistente ci pensa, sotto Parla compare la sagoma grigia del lavoro che sta preparando (3/12, versione B).
 // Il contatore serve se si parla due volte di fila: la sagoma sparisce solo quando hanno finito tutte e due.
 let _sagomaN = 0;
-function sagomaAI(d) { _sagomaN = Math.max(0, _sagomaN + d); const e = document.getElementById('ai-sagoma'); if (e) e.hidden = !_sagomaN; }
+// (9/12) Regole dei tempi (design/VOCABOLARIO.md): compare solo se ci mette più di 0,3 s, poi resta almeno 0,5 s
+// (niente lampi); dopo 10 s dice che ci mette più del solito.
+let _sagomaVisibileDal = 0, _sagomaT = {};
+function sagomaAI(d) {
+  _sagomaN = Math.max(0, _sagomaN + d);
+  const e = document.getElementById('ai-sagoma'); if (!e) return;
+  const lento = () => { let l = e.querySelector('.ai-sagoma-lento'); if (!l) { l = document.createElement('small'); l.className = 'ai-sagoma-lento'; e.appendChild(l); } return l; };
+  clearTimeout(_sagomaT.nascondi);
+  if (_sagomaN && d > 0 && _sagomaN === 1) {
+    clearTimeout(_sagomaT.mostra); clearTimeout(_sagomaT.lungo);
+    _sagomaT.mostra = setTimeout(() => { if (_sagomaN) { e.hidden = false; _sagomaVisibileDal = Date.now(); } }, 300);
+    _sagomaT.lungo = setTimeout(() => { if (_sagomaN) lento().textContent = 'Ci metto più del solito: c’è poco campo?'; }, 10000);
+  } else if (!_sagomaN) {
+    clearTimeout(_sagomaT.mostra); clearTimeout(_sagomaT.lungo);
+    const resta = e.hidden ? 0 : Math.max(0, 500 - (Date.now() - _sagomaVisibileDal));
+    _sagomaT.nascondi = setTimeout(() => { if (!_sagomaN) { e.hidden = true; const l = e.querySelector('.ai-sagoma-lento'); if (l) l.textContent = ''; } }, resta);
+  }
+}
 async function categorizzaVoceAI(testo) {
   sagomaAI(1);
   try {
@@ -744,7 +761,6 @@ function chiudiMicBox() {
   _micFerma = null;
   box.hidden = true;
   const sil = $('mic-box-silenzio'); if (sil) sil.hidden = true;
-  box.querySelectorAll('.mic-box-auto-wrap').forEach(e => e.remove()); // la barra del conto alla rovescia non si accumula
   document.body.classList.remove('bloccato');
   if (_micSorgente === 'clienti') {
     const cb = $('c-btn-mic');

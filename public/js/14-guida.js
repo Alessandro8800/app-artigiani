@@ -356,7 +356,7 @@ function provaMicrofono() {
   mostraParla();
   _guidaGiro = setInterval(() => {
     // mentre ascolta o prepara la risposta, il velo si toglie di mezzo
-    const occupato = !$('mic-box').hidden || ($('ai-sagoma') && !$('ai-sagoma').hidden);
+    const occupato = !$('mic-box').hidden || (typeof _sagomaN === 'number' && _sagomaN > 0) || ($('ai-sagoma') && !$('ai-sagoma').hidden);
     if (fase === 'parla') {
       // (7/12) col nuovo assistente il lavoro entra subito nel calendario: la prova è già finita
       if (!occupato && lavori.filter(l => !l.memo).length > lavori0) { fineProva(); return; }

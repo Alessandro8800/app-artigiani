@@ -9,7 +9,7 @@ grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `d5c3671`. Dopo, salvato e **non pubblicato**: la proposta e il passo 1 del nuovo assistente ad attrezzi (vedi sotto)
+Versione pubblicata: `4384e67` (nuovo assistente acceso). Dopo, salvato e **non pubblicato**: Guida nuova, `cambia_cliente`, tempi (vedi sotto)
 (controlla con `git log origin/main..HEAD`).
 
 Il piano di consegna del 7/12, tutto fatto:
@@ -102,8 +102,15 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   - Gesti: dito da sinistra a destra = indietro (`scorriPerTornare`, non dal bordo); l'indietro del telefono torna
     alla pagina di prima e chiude solo dall'inizio (`manualeTornaIndietro`, chiamato in `11`).
     Corretto anche un errore vecchio: la prima apertura della Guida non entrava nella cronologia (l'indietro usciva dall'app).
+- **Attese e tempi uguali in tutta l'app (9/12)**: scelta in `prove/strisce-e-tempi.html`, regole in `design/VOCABOLARIO.md`
+  sezione 23 (tre famiglie: A linea arancione che si riempie, B righe grigie o rotellina, C tieni premuto rosso).
+  Microfono: silenzio 0,4 s + barra 0,8 s (`PAUSA_MS`, `BARRA_MS` in `06`). Avvisi: `durataAvviso` in `02` (Annulla 5–10 s,
+  senza tasti 2,5–6 s), col dito sopra si fermano. Righe grigie dell'AI (`sagomaAI` in `06`): dopo 0,3 s, almeno 0,5 s,
+  dopo 10 s "Ci metto più del solito". "Sto pensando" del microfono = rotellina. Tutte le animazioni a giro durano 1,2 s.
+  Tolto CSS morto (`ai-microfono`, `mic-box-onda`, `mic-box-auto`).
 - **Da fare**: un tetto di spesa vero solo con il server (vedi "Più avanti"). Provare sul telefono vero il nuovo assistente,
   la prova del microfono della guida della prima volta e la Guida nuova (il dito verso destra, le parti che si aprono).
+  Microfono: se la barra più svelta taglia le frasi a metà, alzare `BARRA_MS`.
 
 ### Più avanti (da decidere dopo la prova)
 - **Server** (Cloudflare Workers, gratis): chiave dell'assistente fuori dal telefono con limite al giorno, e notifiche
