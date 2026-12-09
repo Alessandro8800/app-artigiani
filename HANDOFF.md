@@ -9,7 +9,7 @@ grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `7f15e0e` (Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono). Dopo, salvato e **non pubblicato**: domande dei prezzi in colonna, cosa fa alzare il prezzo, costi del lavoro rifatti
+Versione pubblicata: `40ae8e3` (9/12 sera: Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono, domande dei prezzi, cosa fa alzare il prezzo, costi del lavoro, "A che ora inizi").
 (controlla con `git log origin/main..HEAD`).
 
 Il piano di consegna del 7/12, tutto fatto:
@@ -29,7 +29,7 @@ Il piano di consegna del 7/12, tutto fatto:
 
 ### Dopo le prime impressioni del fratello (l'ordine si decide con lui)
 - (Fatto 7/12) "Ogni 2 settimane": ora si sceglie **fino a quando** (`scelteFinoA`, `htmlFinoA` in `01`/`03`, salvato in `extra[nome].ripetiFino`); ridetto a voce sostituisce la serie vecchia.
-- **Preventivi mai provati con l'assistente vero**: controllare che i prezzi tornino con quelli del questionario.
+- (Fatto 9/12) **Preventivi provati con l'assistente vero**: 4 prove, i prezzi tornano col questionario (scomodo, cliente impegnativo, correzioni).
 - **Ripristino diretto da WhatsApp**: l'app tra le scelte di Condividi ("Condividi → Lavori → Ripristinare?"). Solo con l'app installata.
 - (Fatto 7/12) **Ore dette per "lunedì"** ("lunedì ho fatto 8 ore"): il lunedì appena passato (1-7 giorni fa,
   `giornoPassatoDetto` in `06`; "continuo lunedì" resta oggi). Senza cliente: un solo lavoro quel giorno → quello;
