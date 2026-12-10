@@ -158,6 +158,11 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
 - `calcolaAvvisi` (`02`): dividere il calcolo dal disegno.
 - BUG-21 (accettato): "cancella tutto" in Impostazioni ridisegna dopo 4 secondi se si chiude la riga prima.
 
+- (Fatto 10/12) **Pagina per installare l'app**: `scarica/index.html` → online in `alessandro8800.github.io/app-artigiani/scarica/`.
+  Scelta C (installazione guidata) di `prove/pagina-installa.html`. Niente APK né Play Store: l'app installata da Chrome è un'icona come le altre.
+  **Da provare sul telefono vero** (dopo la pubblicazione): il tasto Installa (sul computer di prova non installa), "Apri con Chrome" da Samsung
+  Internet, il QR. Il QR punta sempre a quell'indirizzo: se un giorno si cambia indirizzo va rifatto (`npx qrcode`, file `public/qr-scarica.svg`).
+
 ### Prima di dare l'app ad altri (privacy e regole, idea del 10/12; non serve finché la usa solo il fratello)
 Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. Prima della vendita: farla vedere a un consulente privacy.
 - **Informativa privacy** (in Impostazioni › Privacy oggi c'è "presto disponibili"). Deve dire: i dati restano sul telefono; niente cookie

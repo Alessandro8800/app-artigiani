@@ -9,16 +9,25 @@ export default defineConfig({
   // La prima versione resta in .../prima-versione/ (con i suoi dati), il vecchio link della prova porta alla principale.
   build: {
     rollupOptions: {
-      input: { app: 'index.html', primaVersione: 'prima-versione/index.html', vecchioLink: 'prove/prima-pagina.html' },
+      input: { app: 'index.html', primaVersione: 'prima-versione/index.html', vecchioLink: 'prove/prima-pagina.html', scarica: 'scarica/index.html' },
     },
   },
   plugins: [
     preact(),
+    // (10/12) La pagina /scarica/ ha già i suoi collegamenti (../manifest, ../sw.js): togliamo quelli aggiunti da VitePWA,
+    // che lì punterebbero a ./manifest.webmanifest e ./registerSW.js, file che in /scarica/ non esistono
+    { name: 'scarica-senza-doppioni', apply: 'build', enforce: 'post', generateBundle(_, bundle) {
+      const f = bundle['scarica/index.html'];
+      if (f && f.type === 'asset') f.source = String(f.source)
+        .replace('<link rel="manifest" href="./manifest.webmanifest">', '')
+        .replace('<script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script>', '');
+    } },
     VitePWA({
       registerType: 'autoUpdate',
       // Queste pagine non devono essere sostituite dalla principale quando si aprono dal link
       // (4/12) sw-notifiche.js: cosa succede toccando una notifica (e, col server, le notifiche ad app chiusa)
-      workbox: { navigateFallbackDenylist: [/\/prove\//, /\/prima-versione\//, /\.json$/], importScripts: ['sw-notifiche.js'] },
+      // (10/12) anche /scarica/, la pagina per installare l'app
+      workbox: { navigateFallbackDenylist: [/\/prove\//, /\/prima-versione\//, /\/scarica\//, /\.json$/], importScripts: ['sw-notifiche.js'] },
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg'],
       manifest: {
         name: 'Lavori e Pagamenti',

@@ -51,6 +51,9 @@ L'ordine conta: una funzione definita in un file dopo sostituirebbe quella con l
   `voci-registrate.json` sono le frasi dette e le risposte dell'assistente registrate.
 - `prove/` — pagine con le proposte grafiche scelte col titolare (`*.html`) e strumenti per le prove nel browser
   (`aiuti.js`, `copione.js`). `prove/prima-pagina.html` serve anche a un vecchio link: non toglierla.
+- `scarica/index.html` — (10/12) la pagina per **installare l'app** (proposta C di `prove/pagina-installa.html`): capisce il telefono
+  (Android con Chrome: tasto Installa; altro browser Android: "Apri con Chrome"; iPhone: i tre tocchi; computer: QR `public/qr-scarica.svg`).
+  In `vite.config.ts` è tra le pagine costruite e fuori dal "fallback" del service worker.
 - `design/` — vocabolario grafico, colori e diario del nuovo look.
 - `prima-versione/` + `src/` — la prima app (bocciata), ancora online in `/prima-versione/` per i suoi dati. Non toccarla.
 - `archivio/` — documenti vecchi (vedi `archivio/LEGGIMI.md`).

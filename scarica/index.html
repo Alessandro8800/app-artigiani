@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Installa Lavori e Pagamenti</title>
+<meta name="description" content="L'agenda dell'artigiano che lavora da solo: installala sul telefono in un tocco.">
+<meta name="theme-color" content="#0b0b0b">
+<!-- (10/12) Pagina per installare l'app (proposta C di prove/pagina-installa.html).
+     Sta dentro lo "scope" del manifest, così Chrome su Android offre l'installazione anche da qui. -->
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../favicon.ico">
+<link rel="apple-touch-icon" href="../apple-touch-icon-180x180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --verde: #3dd68c;
+  --raggio: 12px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 18px; line-height: 1.45; }
+.pagina { max-width: 460px; margin: 0 auto; padding: 28px 20px calc(32px + env(safe-area-inset-bottom)); min-height: 100vh; display: flex; flex-direction: column; }
+.testa { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.testa img { width: 64px; height: 64px; border-radius: 16px; }
+.testa h1 { font-family: var(--font-titoli); font-size: 26px; line-height: 1.1; margin: 0; }
+.testa p { margin: 2px 0 0; color: var(--testo-2); font-size: 16px; }
+.telefoni { display: flex; gap: 6px; margin: 4px 0 18px; }
+.telefoni button { flex: 1; font: inherit; font-size: 15px; font-weight: 700; padding: 9px 4px; border-radius: 99px; border: 1px solid var(--linea); background: transparent; color: var(--testo-2); cursor: pointer; }
+.telefoni button[aria-pressed="true"] { border-color: var(--arancio); color: var(--arancio); }
+.carta { background: var(--carta); border: 1px solid var(--linea); border-radius: 20px; padding: 20px 18px; }
+.carta h2 { font-family: var(--font-titoli); font-size: 26px; line-height: 1.15; margin: 0 0 8px; }
+.carta p { margin: 0 0 14px; color: var(--testo-2); }
+.carta p b, .carta li b { color: var(--testo); }
+ol.passi { margin: 0 0 16px; padding: 0; list-style: none; counter-reset: p; }
+ol.passi li { counter-increment: p; position: relative; padding: 6px 0 10px 44px; color: var(--testo-2); }
+ol.passi li::before { content: counter(p); position: absolute; left: 0; top: 2px; width: 32px; height: 32px; border-radius: 99px; background: var(--carta-2); border: 1px solid var(--linea); color: var(--arancio); font-weight: 800; display: grid; place-items: center; font-size: 16px; }
+.segno { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px; background: var(--carta-2); border: 1px solid var(--linea); color: var(--testo); vertical-align: middle; margin: 0 2px; }
+.segno svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tasto { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; border: 0; border-radius: var(--raggio); background: var(--arancio); color: var(--sul-arancio); font: inherit; font-size: 20px; font-weight: 800; text-decoration: none; cursor: pointer; }
+.tasto.secondo { background: transparent; color: var(--testo); border: 1px solid var(--linea); font-size: 17px; min-height: 50px; margin-top: 10px; }
+.fatto { color: var(--verde); font-weight: 800; }
+.qr { display: block; width: 200px; height: 200px; margin: 6px auto 14px; border-radius: 12px; background: #fff; padding: 6px; }
+.indirizzo { text-align: center; font-size: 15px; color: var(--testo); word-break: break-all; background: var(--carta-2); border-radius: var(--raggio); padding: 10px; margin: 0; }
+.cosa { margin: 22px 4px 0; padding: 0; list-style: none; font-size: 16px; }
+.cosa li { padding: 4px 0 4px 26px; position: relative; color: var(--testo-2); }
+.cosa li::before { content: '✓'; position: absolute; left: 0; color: var(--arancio); font-weight: 800; }
+.cosa b { color: var(--testo); }
+.spinta { flex: 1; }
+.piede { margin-top: 24px; text-align: center; color: var(--testo-2); font-size: 14px; }
+.piede a { color: var(--testo); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="pagina">
+  <header class="testa">
+    <img src="../pwa-192x192.png" alt="">
+    <div><h1>Lavori e Pagamenti</h1><p>L'agenda dell'artigiano. Parli, e scrive lei.</p></div>
+  </header>
+
+  <div class="telefoni" role="group" aria-label="Il tuo telefono">
+    <button type="button" data-tel="android" aria-pressed="false">Android</button>
+    <button type="button" data-tel="iphone" aria-pressed="false">iPhone</button>
+    <button type="button" data-tel="computer" aria-pressed="false">Computer</button>
+  </div>
+
+  <!-- Android con Chrome: un tocco -->
+  <section class="carta" id="v-chrome" hidden>
+    <h2 id="chrome-titolo">Un tocco e hai l'app</h2>
+    <div id="chrome-tasto">
+      <p>Tocca il tasto, poi <b>Installa</b>. L'icona compare tra le tue app, come WhatsApp.</p>
+      <button type="button" class="tasto" id="installa">Installa l'app</button>
+    </div>
+    <div id="chrome-mano" hidden>
+      <ol class="passi">
+        <li>Tocca i <b>tre puntini</b> <span class="segno">⋮</span> in alto a destra</li>
+        <li>Tocca <b>Installa app</b> (o <b>Aggiungi a schermata Home</b>)</li>
+        <li>Tocca <b>Installa</b>: l'icona compare tra le tue app</li>
+      </ol>
+    </div>
+    <div id="chrome-fatto" hidden>
+      <p class="fatto">Fatto! L'app è tra le tue app.</p>
+      <p>Da adesso aprila sempre dall'icona.</p>
+    </div>
+    <a class="tasto secondo" href="../">Ce l'ho già: apri l'app</a>
+  </section>
+
+  <!-- Android con un altro browser (Samsung Internet, WhatsApp, ...): prima Chrome -->
+  <section class="carta" id="v-altro" hidden>
+    <h2>Prima apri con Chrome</h2>
+    <p>Con questo browser l'app <b>funziona a metà</b>: per esempio non apre la rubrica. Con Chrome va tutto.</p>
+    <ol class="passi">
+      <li>Tocca <b>Apri con Chrome</b> qui sotto</li>
+      <li>In Chrome tocca <b>Installa l'app</b></li>
+    </ol>
+    <a class="tasto" id="apri-chrome" href="#">Apri con Chrome</a>
+    <p style="margin:12px 0 0;font-size:15px">Non hai Chrome? Scaricalo gratis dal Play Store, poi riapri questo link.</p>
+  </section>
+
+  <!-- iPhone: Condividi > Aggiungi alla schermata Home -->
+  <section class="carta" id="v-iphone" hidden>
+    <h2>Tre tocchi in Safari</h2>
+    <ol class="passi">
+      <li>Tocca <b>Condividi</b> <span class="segno"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg></span> in basso (il quadrato con la freccia)</li>
+      <li>Scorri e tocca <b>Aggiungi alla schermata Home</b> <span class="segno"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span></li>
+      <li>Tocca <b>Aggiungi</b>: l'icona compare sulla schermata Home</li>
+    </ol>
+    <p style="margin:0;font-size:15px">Aprila sempre dall'icona: solo così arrivano le notifiche.</p>
+  </section>
+
+  <!-- Computer: QR da inquadrare -->
+  <section class="carta" id="v-computer" hidden>
+    <h2>Inquadra col telefono</h2>
+    <p>L'app è fatta per il telefono. Apri la fotocamera e inquadra il codice.</p>
+    <img class="qr" src="../qr-scarica.svg" alt="Codice QR per aprire questa pagina sul telefono">
+    <p class="indirizzo" id="indirizzo">alessandro8800.github.io/app-artigiani/scarica</p>
+  </section>
+
+  <ul class="cosa">
+    <li><b>Lavori</b> nel calendario, anche a voce</li>
+    <li><b>Chi deve pagare</b>, sempre sotto gli occhi</li>
+    <li><b>Preventivi</b> in PDF da mandare su WhatsApp</li>
+  </ul>
+
+  <div class="spinta"></div>
+  <p class="piede">Gratis · I dati restano sul tuo telefono</p>
+</main>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const ua = navigator.userAgent;
+  const iphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  // Chrome "vero": non Samsung Internet, Edge, Opera, Firefox, Xiaomi... e non il browser dentro un'altra app (WhatsApp, Facebook: "wv")
+  const chrome = android && /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|OPR|Firefox|MiuiBrowser|UCBrowser|YaBrowser|HuaweiBrowser|DuckDuckGo|Brave|; wv\)/i.test(ua);
+
+  // Già aperta come app installata: si va dritti all'app
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) { location.replace('../'); return; }
+
+  // Il link "intent" apre questa stessa pagina in Chrome
+  $('apri-chrome').href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+  $('indirizzo').textContent = (location.host + location.pathname).replace(/\/$/, '');
+
+  const aMano = () => { $('chrome-tasto').hidden = true; $('chrome-mano').hidden = false; $('chrome-titolo').textContent = 'Tre tocchi e hai l\'app'; };
+  function mostra(tel) {
+    document.querySelectorAll('.telefoni button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tel === tel)));
+    $('v-chrome').hidden = !(tel === 'android' && (chrome || !android));
+    $('v-altro').hidden = !(tel === 'android' && android && !chrome);
+    $('v-iphone').hidden = tel !== 'iphone';
+    $('v-computer').hidden = tel !== 'computer';
+  }
+  document.querySelectorAll('.telefoni button').forEach(b => { b.onclick = () => mostra(b.dataset.tel); });
+  mostra(iphone ? 'iphone' : android ? 'android' : 'computer');
+
+  // Il tasto "Installa" usa la richiesta di Chrome; se Chrome non la offre (già installata, o altro) si mostrano i passi a mano
+  let richiesta = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); richiesta = e; });
+  $('installa').onclick = async () => {
+    if (!richiesta) { aMano(); return; }
+    richiesta.prompt();
+    const scelta = await richiesta.userChoice.catch(() => ({}));
+    richiesta = null;
+    if (scelta.outcome !== 'accepted') aMano();
+  };
+  addEventListener('appinstalled', () => { $('chrome-tasto').hidden = true; $('chrome-mano').hidden = true; $('chrome-fatto').hidden = false; });
+
+  // Lo stesso "motore" dell'app (serve a Chrome per offrire l'installazione); sul computer di prova no
+  if ('serviceWorker' in navigator && !/^(localhost|127\.0\.0\.\d+)$/.test(location.hostname)) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+})();
+</script>
+</body>
+</html>
