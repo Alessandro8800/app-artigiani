@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notifiche: come le fanno i grandi</title>
+<link rel="stylesheet" href="../fonts/caratteri.css">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --fondo-tasto: #1c1c1c;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #e5484d;
+  --raggio: 10px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+h2.sezione { font-family: var(--font-titoli); font-size: 23px; margin: 40px 0 6px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 18px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; font-size: 13px; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; } .op-idea b { color: var(--testo); }
+ul.pro { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: var(--testo-2); } ul.pro li { margin: 3px 0; } ul.pro b { color: var(--testo); }
+.consiglio { margin-top: 10px; font-size: 14px; color: var(--arancio); font-weight: 700; }
+
+/* finti schermi */
+.schermi { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.schermo { flex: 1 0 210px; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; padding: 12px; font-size: 13px; }
+.schermo .da { font-size: 11px; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.schermo .tit { font-family: var(--font-titoli); font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.schermo .tit i { font-style: normal; color: var(--testo-2); font-size: 15px; }
+.barra-sc { display: flex; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 3px; gap: 3px; margin-bottom: 8px; }
+.barra-sc span { flex: 1; text-align: center; padding: 6px 2px; border-radius: 7px; font-weight: 700; font-size: 12px; color: var(--testo-2); }
+.barra-sc span.si { background: var(--arancio); color: var(--sul-arancio); }
+.campo { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; color: var(--testo-2); }
+.campo b { color: var(--testo); font-weight: 700; }
+.campo.grande { min-height: 54px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+.chips span { padding: 4px 9px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); font-size: 12px; }
+.chips span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; font-weight: 700; }
+.rotella { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; text-align: center; font-family: var(--font-titoli); font-size: 20px; font-weight: 700; }
+.rotella small { display: block; font-family: var(--font-testo); font-size: 11px; color: var(--testo-2); font-weight: 600; text-align: left; }
+.salva { background: var(--arancio); color: var(--sul-arancio); border-radius: var(--raggio); padding: 9px; text-align: center; font-weight: 800; }
+.sec { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 8px; text-align: center; font-weight: 700; margin-bottom: 7px; }
+.piega { color: var(--arancio); font-weight: 700; font-size: 12px; margin: 2px 0 8px; }
+.riga { display: flex; justify-content: space-between; align-items: center; background: var(--carta); border-radius: var(--raggio); padding: 7px 10px; margin-bottom: 5px; }
+.riga small { color: var(--testo-2); display: block; font-size: 11px; }
+.riga .att { color: var(--arancio); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dove { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+.dove span { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 7px 4px; text-align: center; font-weight: 700; font-size: 12px; }
+.dove span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; }
+.rotto { color: var(--rosso); font-size: 12px; font-weight: 700; }
+.freccia-tra { align-self: center; color: var(--testo-2); font-size: 20px; flex: none; }
+.schermo.alto { min-height: 330px; display: flex; flex-direction: column; }
+.schermo .spinta { flex: 1; }
+.grande-tit { font-family: var(--font-titoli); font-size: 19px; font-weight: 700; margin: 6px 0; line-height: 1.2; }
+.spiega { color: var(--testo-2); font-size: 12.5px; margin: 0 0 8px; } .spiega b { color: var(--testo); }
+.icona-tonda { width: 44px; height: 44px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); display: grid; place-items: center; color: var(--arancio); font-weight: 800; margin-top: 6px; }
+.striscia { display: flex; gap: 8px; align-items: center; background: var(--carta); border: 1px solid var(--linea); border-left: 3px solid var(--arancio); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
+.striscia b { display: block; font-size: 12.5px; }
+.striscia .va { margin-left: auto; color: var(--arancio); font-weight: 800; white-space: nowrap; }
+.cal-finto { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+.cal-finto i { height: 18px; border-radius: 5px; background: var(--carta); }
+.vecchia { text-decoration: line-through; color: var(--rosso); font-size: 12px; }
+.piccola { color: var(--testo-2); font-size: 11.5px; text-align: center; margin-top: 7px; }
+
+.schema { display: flex; align-items: center; gap: 6px; margin: 10px 0 4px; flex-wrap: wrap; }
+.schema span { background: var(--carta); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 10px; font-size: 13px; font-weight: 700; text-align: center; flex: 1; min-width: 80px; }
+.schema span small { display: block; color: var(--testo-2); font-weight: 600; font-size: 11px; }
+.schema span.nuovo { border-color: var(--arancio); color: var(--arancio); }
+.schema i { font-style: normal; color: var(--testo-2); }
+.tabella { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+.tabella td, .tabella th { border-bottom: 1px solid var(--linea); padding: 7px 4px; text-align: left; }
+.tabella th { color: var(--testo-2); font-weight: 700; font-size: 12px; }
+.tabella td.n { text-align: right; font-weight: 800; white-space: nowrap; }
+.codice { font-family: ui-monospace, Consolas, monospace; background: var(--carta); border: 1px dashed var(--arancio); border-radius: 8px; padding: 6px 8px; text-align: center; font-weight: 800; letter-spacing: .06em; margin-bottom: 8px; }
+.persona { display: flex; justify-content: space-between; align-items: center; background: var(--carta); border-radius: var(--raggio); padding: 7px 10px; margin-bottom: 5px; font-size: 12px; }
+.persona small { display: block; color: var(--testo-2); font-size: 11px; }
+.persona .on { color: var(--arancio); font-weight: 800; } .persona .off { color: var(--testo-2); font-weight: 800; }
+.barretta { height: 6px; border-radius: 99px; background: var(--carta); overflow: hidden; margin: 4px 0 8px; } .barretta i { display: block; height: 100%; background: var(--arancio); }
+.nota { background: var(--carta); border-left: 3px solid var(--arancio); border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--testo-2); margin-top: 12px; } .nota b { color: var(--testo); }
+
+.numeri { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.numeri span { background: var(--carta); border-radius: 10px; padding: 7px 8px; font-size: 11px; color: var(--testo-2); }
+.numeri b { display: block; font-family: var(--font-titoli); font-size: 18px; color: var(--testo); }
+.numeri b.su { color: var(--arancio); }
+.barre { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.barre div { display: grid; grid-template-columns: 78px 1fr 28px; gap: 6px; align-items: center; font-size: 11px; color: var(--testo-2); }
+.barre i { display: block; height: 8px; border-radius: 99px; background: var(--arancio); }
+.barre em { font-style: normal; text-align: right; color: var(--testo); font-weight: 700; }
+.colonne { display: flex; align-items: flex-end; gap: 3px; height: 54px; margin: 4px 0 2px; }
+.colonne i { flex: 1; background: var(--arancio); border-radius: 3px 3px 0 0; opacity: .85; }
+.giorni { display: flex; justify-content: space-between; font-size: 9px; color: var(--testo-2); margin-bottom: 8px; }
+.domanda { font-weight: 800; font-size: 13px; margin: 8px 0 4px; }
+.risposta { background: var(--carta); border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--testo-2); margin-bottom: 6px; } .risposta b { color: var(--testo); }
+.cod { display: flex; justify-content: space-between; font-size: 12px; background: var(--carta); border-radius: 8px; padding: 6px 9px; margin-bottom: 4px; font-family: ui-monospace, Consolas, monospace; }
+.cod em { font-style: normal; font-family: var(--font-testo); font-weight: 700; color: var(--testo-2); } .cod em.si { color: var(--arancio); }
+.due-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.due-col div { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 16px; padding: 12px; font-size: 14px; }
+.due-col h3 { margin: 0 0 6px; font-size: 15px; } .due-col ul { margin: 0; padding-left: 16px; color: var(--testo-2); } .due-col li { margin: 3px 0; }
+.due-col .no h3 { color: var(--rosso); } .due-col .si h3 { color: var(--arancio); }
+@media (max-width: 420px) { .due-col { grid-template-columns: 1fr; } }
+.schermi { scrollbar-width: none; } .schermi::-webkit-scrollbar { display: none; }
+
+.grandi { display: grid; gap: 8px; margin: 10px 0; }
+.grande { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 14px; padding: 10px 12px; font-size: 14px; }
+.grande b { color: var(--testo); } .grande small { display: block; color: var(--testo-2); font-size: 12px; margin-top: 2px; }
+.grande a { color: var(--testo-2); font-size: 12px; }
+.notif { background: #2b2b2b; border-radius: 14px; padding: 8px 10px; font-size: 11px; margin-bottom: 6px; color: var(--testo-2); }
+.notif b { color: var(--testo); display: block; font-size: 12px; } .notif i { font-style: normal; float: right; font-size: 10px; }
+.riga { display: flex; justify-content: space-between; align-items: center; background: var(--carta); border-radius: 10px; padding: 7px 9px; margin-bottom: 5px; font-size: 12px; }
+.riga small { display: block; color: var(--testo-2); font-size: 10px; }
+.int { width: 30px; height: 18px; border-radius: 99px; background: var(--arancio); position: relative; flex: none; }
+.int::after { content: ''; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--sul-arancio); }
+.int.off { background: var(--linea); } .int.off::after { right: auto; left: 2px; background: var(--testo-2); }
+.linea-giorno { position: relative; padding-left: 16px; border-left: 2px solid var(--linea); margin-left: 6px; }
+.tappa { position: relative; margin-bottom: 8px; font-size: 12px; }
+.tappa::before { content: ''; position: absolute; left: -22px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--arancio); }
+.tappa.off::before { background: var(--linea); } .tappa.off { color: var(--testo-2); }
+.tappa b { display: block; } .tappa small { color: var(--testo-2); font-size: 10px; }
+.tappa em { font-style: normal; font-weight: 800; color: var(--arancio); margin-right: 4px; }
+.livelli { display: flex; gap: 3px; } .livelli span { font-size: 9px; padding: 3px 5px; border-radius: 6px; background: var(--carta-2); color: var(--testo-2); border: 1px solid var(--linea); }
+.livelli span.si { background: var(--arancio); color: var(--sul-arancio); border-color: var(--arancio); font-weight: 800; }
+.pausa { background: var(--carta); border: 1px dashed var(--arancio); border-radius: 12px; padding: 8px 10px; font-size: 12px; margin-top: 6px; }
+.schermi { scrollbar-width: none; } .schermi::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">Notifiche: come le fanno i grandi, e come le facciamo noi</h1>
+  <p class="intro">Oggi le notifiche si scelgono in Impostazioni con <b>quattro carte</b> (La tua giornata, Chiudi la giornata, Report del mese, Al momento giusto) e tante caselline dentro. Funzionano, ma arrivano <b>solo se l'app è stata aperta da poco</b>. Con il server arriveranno sempre: è il momento giusto per rifarle bene.</p>
+
+  <h2 class="sezione">Cosa fanno le app grandi</h2>
+  <div class="grandi">
+    <div class="grande"><b>Jobber</b> (l'app più usata dagli artigiani in America): una notifica alle <b>6 del mattino, solo nei giorni con lavori</b>, con il riassunto della giornata. Più un avviso se il programma di oggi cambia. <b>Quasi niente da regolare.</b>
+      <small><a href="https://help.getjobber.com/en/articles/push-notifications-from-the-jobber-app/">help.getjobber.com</a></small></div>
+    <div class="grande"><b>iPhone e Todoist</b>: il <b>riassunto a orari fissi</b> (di solito 8 e 18). Le cose non urgenti aspettano il riassunto; <b>solo quelle urgenti</b> suonano subito.
+      <small><a href="https://www.macrumors.com/how-to/use-notification-summary">macrumors.com</a> · <a href="https://www.todoist.com/help/articles/manage-your-notifications-in-todoist-QxQGXkMu">todoist.com</a></small></div>
+    <div class="grande"><b>Google Calendar</b>: un <b>avviso prima di ogni appuntamento</b> (di base 10 minuti), uguale per tutti, e lo cambi nel singolo evento se serve.
+      <small><a href="https://support.google.com/calendar/answer/37242">support.google.com</a></small></div>
+    <div class="grande"><b>Android</b>: ogni tipo di notifica ha il suo <b>"quanto forte"</b> (suona e compare in alto · arriva in silenzio · mai). Così spegni un tipo senza spegnere tutto.
+      <small><a href="https://developer.android.com/develop/ui/views/notifications/channels">developer.android.com</a></small></div>
+    <div class="grande"><b>Slack</b>: le <b>ore di silenzio</b> (es. niente la domenica, niente dopo le 20) e la <b>pausa</b> ("silenzio fino a…") per le ferie.
+      <small><a href="https://slack.com/help/articles/214908388-Pause-and-schedule-notifications">slack.com</a></small></div>
+    <div class="grande"><b>Le regole che dicono tutti</b>: <b>poche notifiche ma utili</b> (Facebook ha visto che meno notifiche = gente più contenta), parole semplici, <b>si salva da solo</b>, partenza già giusta senza dover regolare niente, e la prova per vedere com'è.
+      <small><a href="https://smashingmagazine.com/2025/07/design-guidelines-better-notifications-ux/">smashingmagazine.com</a> · <a href="https://slack.engineering/how-slack-rebuilt-notifications/">slack.engineering</a></small></div>
+  </div>
+  <p class="consiglio">La nostra idea di partenza (mattina + sera + mese) è la stessa dei grandi. Quello che manca: l'avviso prima di un lavoro, "quanto forte", la pausa per le ferie, e meno caselline.</p>
+
+  <h2 class="sezione">Tre modi di farle per noi</h2>
+
+  <!-- A -->
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Come Jobber: già giuste, quasi niente da toccare</span></div>
+    <p class="op-idea">Partono già regolate bene. In Impostazioni solo <b>tre interruttori</b> con una frase che dice cosa arriva. Le ore e i dettagli stanno dietro "Cambia".</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Impostazioni › Notifiche</div>
+        <div class="riga"><span><b>La mattina</b><small>7:00 · solo nei giorni con lavori</small></span><span class="int"></span></div>
+        <div class="riga"><span><b>La sera</b><small>19:00 · solo se resta qualcosa</small></span><span class="int"></span></div>
+        <div class="riga"><span><b>Il 1° del mese</b><small>com'è andato il mese</small></span><span class="int"></span></div>
+        <div class="spinta"></div>
+        <div class="salva">Mandami una prova</div>
+      </div>
+    </div>
+    <ul class="pro"><li><b>Il più semplice</b>: per tuo fratello quasi niente da capire.</li><li>Chi vuole cambiare l'ora o togliere "pioggia" deve cercare un passo più in là.</li></ul>
+  </div>
+
+  <!-- B -->
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">La tua giornata in fila</span></div>
+    <p class="op-idea">Le notifiche messe <b>sulla linea della giornata</b>, dalla mattina alla sera: vedi subito <b>quando il telefono ti chiamerà</b>. Tocchi un punto per cambiarlo o spegnerlo.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Quando ti scrivo</div>
+        <div class="linea-giorno">
+          <div class="tappa"><em>7:00</em><b>Cosa c'è oggi</b><small>lavori, promemoria, pioggia</small></div>
+          <div class="tappa"><em>30 min prima</em><b>Si parte</b><small>"Alle 8 da Rossi, Via Manzoni 4"</small></div>
+          <div class="tappa"><em>all'ora</em><b>Promemoria</b><small>quelli con l'ora</small></div>
+          <div class="tappa"><em>19:00</em><b>Chiudi la giornata</b><small>solo se resta qualcosa</small></div>
+          <div class="tappa off"><em>1° del mese</em><b>Com'è andato il mese</b><small>spento</small></div>
+        </div>
+        <div class="pausa">Silenzio la domenica · <b>In ferie?</b> Pausa fino al…</div>
+      </div>
+    </div>
+    <ul class="pro"><li>Si capisce <b>a colpo d'occhio</b>, come guardare l'agenda.</li><li>Ci sta anche il <b>"si parte"</b> prima di ogni lavoro (come Google Calendar) e la <b>pausa per le ferie</b>.</li></ul>
+  </div>
+
+  <!-- C -->
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Ogni tipo con "quanto forte"</span></div>
+    <p class="op-idea">Un elenco di tipi di notifica e, per ognuno, <b>tre scelte</b>: Suona · Silenzio · Mai. Come fa Android, ma detto semplice.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Impostazioni › Notifiche</div>
+        <div class="riga"><span><b>Cosa c'è oggi</b><small>7:00</small></span><span class="livelli"><span>Suona</span><span class="si">Silenzio</span><span>Mai</span></span></div>
+        <div class="riga"><span><b>Si parte</b><small>30 min prima</small></span><span class="livelli"><span class="si">Suona</span><span>Silenzio</span><span>Mai</span></span></div>
+        <div class="riga"><span><b>Promemoria</b><small>all'ora</small></span><span class="livelli"><span class="si">Suona</span><span>Silenzio</span><span>Mai</span></span></div>
+        <div class="riga"><span><b>Chiudi la giornata</b><small>19:00</small></span><span class="livelli"><span>Suona</span><span class="si">Silenzio</span><span>Mai</span></span></div>
+        <div class="riga"><span><b>Il mese</b><small>il 1°</small></span><span class="livelli"><span>Suona</span><span>Silenzio</span><span class="si">Mai</span></span></div>
+      </div>
+    </div>
+    <ul class="pro"><li>Il riassunto arriva <b>in silenzio</b>, il "si parte" <b>suona</b>: niente fastidio inutile.</li><li>Più scelte da capire: va bene per chi è pratico.</li></ul>
+  </div>
+
+  <h2 class="sezione">Uguale in tutti e tre</h2>
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera ora">·</span><span class="op-nome">L'anteprima vera</span></div>
+    <p class="op-idea">In fondo alle notifiche: <b>"Ecco cosa ti arriverà domattina"</b>, con i tuoi lavori veri. Meglio della prova finta di oggi.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Domattina alle 7:00</div>
+        <div class="notif"><i>7:00</i><b>Venerdì: 3 lavori</b>Rossi alle 8 · Bianchi · Villa Verdi. Pioggia dalle 15.</div>
+        <div class="notif"><i>7:30</i><b>Si parte: Rossi alle 8</b>Via Manzoni 4 · tocca per il navigatore</div>
+        <div class="notif"><i>19:00</i><b>Resta da segnare: Bianchi</b>Fatto? Tocca per segnarlo.</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li>Le notifiche le scrive <b>il telefono</b> con i suoi dati: il server manda solo la "sveglia" all'ora giusta, non sa niente dei lavori.</li>
+      <li>Funzionano con <b>l'app installata</b> sulla schermata Home (Android sì; iPhone dalla versione 16.4).</li>
+    </ul>
+  </div>
+  <p class="consiglio">Il mio consiglio: B (la giornata in fila) con le scelte di A già pronte, così non devi toccare niente; "quanto forte" della C solo per il "si parte" e i promemoria, che suonano, mentre i riassunti arrivano in silenzio.</p>
+</div>
+</body>
+</html>
