@@ -27,7 +27,8 @@ export default defineConfig({
       // Queste pagine non devono essere sostituite dalla principale quando si aprono dal link
       // (4/12) sw-notifiche.js: cosa succede toccando una notifica (e, col server, le notifiche ad app chiusa)
       // (10/12) anche /scarica/, la pagina per installare l'app
-      workbox: { navigateFallbackDenylist: [/\/prove\//, /\/prima-versione\//, /\/scarica\//, /\.json$/], importScripts: ['sw-notifiche.js'] },
+      // (10/12) anche i caratteri (.woff2), così l'app ha le sue scritte anche senza internet
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'], navigateFallbackDenylist: [/\/prove\//, /\/prima-versione\//, /\/scarica\//, /\.json$/], importScripts: ['sw-notifiche.js'] },
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg'],
       manifest: {
         name: 'Lavori e Pagamenti',

@@ -13,9 +13,8 @@
   // Si può installare come app sul telefono (solo sul sito pubblicato, non in prova sul computer)
   if ('serviceWorker' in navigator && !/^(localhost|127.0.0.1)$/.test(location.hostname)) navigator.serviceWorker.register('./sw.js').catch(() => {});   // (7/12) se non riesce, l'app va lo stesso: niente avviso di errore
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<!-- (10/12) caratteri dentro l'app (prima da Google Fonts) -->
+<link rel="stylesheet" href="./fonts/caratteri.css">
 <link rel="stylesheet" href="./css/stili.css">
 </head>
 <body>
@@ -697,7 +696,7 @@
 </div>
 
 <script src="./js/00-registro-errori.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dexie/4.0.8/dexie.min.js"></script>
+<script src="./vendor/dexie.min.js"></script>   <!-- (10/12) Dexie 4.0.8, dentro l'app (prima da cdnjs) -->
 <script src="./js/dati/00-data-finta.js"></script>
 <script src="./js/dati/00-archivio.js"></script>
 <script src="./js/logica/01-soldi-e-conti.js"></script>

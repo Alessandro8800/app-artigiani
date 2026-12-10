@@ -182,8 +182,9 @@ Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. 
 - **Informativa privacy** (in Impostazioni › Privacy oggi c'è "presto disponibili"). Deve dire: i dati restano sul telefono; niente cookie
   né statistiche (quindi niente banner); cosa esce e verso chi: paese/zona a Photon e Nominatim, meteo a met.no, la frase detta ad Anthropic
   (assistente), la voce a Google (microfono di Chrome); come cancellare tutto ("Ricomincia da zero").
-- **Caratteri e librerie dentro l'app**: oggi Google Fonts (`index.html`, righe 16-18) e cdnjs (Dexie in `index.html`, html2pdf in `11`)
-  si scaricano da fuori. Google Fonts da fuori è stato multato in Germania (2022): metterli in `public/` è facile.
+- (Fatto 10/12) **Caratteri e librerie dentro l'app**: `public/fonts/` (Bricolage Grotesque e Manrope, solo latino, `caratteri.css`)
+  e `public/vendor/` (Dexie 4.0.8, html2pdf 0.10.1, stesse versioni di prima). Niente più Google Fonts né cdnjs nell'app e in `scarica/`
+  (le pagine di `prove/` e `design/` li usano ancora: non vanno online per gli utenti). I .woff2 sono nella cache del service worker.
 - **Quando si vende**: termini e condizioni, diritto di recesso, P.IVA e dati aziendali nel sito di vendita, niente recensioni finte
   né promesse senza prove. Licenze già a posto (Bricolage Grotesque, Manrope, Dexie, html2pdf: gratis anche per uso commerciale).
 - Già a posto: pochi dati e solo quelli utili, niente trucchi né costi nascosti, buon contrasto e testo grande.

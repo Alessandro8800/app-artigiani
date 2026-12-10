@@ -574,14 +574,14 @@ function stampaPrev(id) {
   window.print();
 }
 // (4/12) Il PDF vero, scaricato nel telefono (Download). Il pezzo che crea il PDF (html2pdf) si carica solo la prima
-// volta che serve, da internet: senza rete si usa la stampa (che su Android ha "Salva come PDF").
+// volta che serve (10/12: dal telefono stesso, prima da internet); se non si carica si usa la stampa (Android: "Salva come PDF").
 let _html2pdf = null;
 function caricaHtml2pdf() {
   if (window.html2pdf) return Promise.resolve(window.html2pdf);
   if (_html2pdf) return _html2pdf;
   _html2pdf = new Promise((ok, no) => {
     const s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    s.src = './vendor/html2pdf.bundle.min.js';   // (10/12) html2pdf 0.10.1, dentro l'app (prima da cdnjs)
     s.onload = () => window.html2pdf ? ok(window.html2pdf) : no(new Error('html2pdf'));
     s.onerror = () => { _html2pdf = null; no(new Error('rete')); };
     document.head.appendChild(s);
