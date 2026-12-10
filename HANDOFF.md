@@ -177,6 +177,12 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   che scorrono in su e giù hanno `overflow-x: hidden`. "Nuova spesa" scorreva di lato (la fascia Annulla/Salva era 16px più larga del
   contenuto): ora scorre la finestra intera. Controllate a 360px Clienti, Conti, Preventivi, Per iniziare, Impostazioni, Profilo, Nuovo, Note, manuale.
 
+- (Deciso 10/12) **Piccolo server dell'assistente** (`prove/server-assistente.html`): 1) **codici** preparati prima (es. 20), il titolare ne dà
+  uno a ogni persona e lei lo scrive in Impostazioni dove oggi c'è la chiave ("Metti qui il codice per attivare l'assistente"); 2) tetto in
+  **frasi al giorno** (+ preventivi al mese) e un tetto in euro per tutti che vede solo il titolare; 3) **paginetta del titolare con
+  statistiche fatte bene**, non solo acceso/spento (da proporre: cosa si misura e cosa no — mai frasi né nomi dei clienti).
+  Cloudflare (Workers + D1): prima si prova tutto in locale, poi il titolare crea l'account e mette lui la chiave nei "secret".
+
 ### Prima di dare l'app ad altri (privacy e regole, idea del 10/12; non serve finché la usa solo il fratello)
 Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. Prima della vendita: farla vedere a un consulente privacy.
 - **Informativa privacy** (in Impostazioni › Privacy oggi c'è "presto disponibili"). Deve dire: i dati restano sul telefono; niente cookie
