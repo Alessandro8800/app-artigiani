@@ -467,7 +467,7 @@ function apriConChromePrima(poi) {
 }
 // ---------- Partenza: solo la prima volta, con l'app vuota ----------
 // (10/12) Non se l'app si è aperta per ripristinare una copia arrivata con Condividi (telefono nuovo: l'app è vuota)
-const _apertaPerRipristino = new URLSearchParams(location.search).has('ripristina');
+const _apertaPerRipristino = (() => { try { return /[?&]ripristina\b/.test(location.search); } catch (e) { return false; } })();
 (function aspettaGuida(n = 0) {
   if (!ARCHIVIO.pronto()) { if (n < 100) setTimeout(() => aspettaGuida(n + 1), 100); return; }
   if (!GUIDA.vista && !lavori.length && !clientiConosciuti().length && !new URLSearchParams(location.search).get('notifica') && !_apertaPerRipristino) {
