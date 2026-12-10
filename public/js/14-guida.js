@@ -466,9 +466,11 @@ function apriConChromePrima(poi) {
   $('gc-resto').onclick = () => { el.hidden = true; document.body.classList.remove('bloccato'); poi(); };
 }
 // ---------- Partenza: solo la prima volta, con l'app vuota ----------
+// (10/12) Non se l'app si è aperta per ripristinare una copia arrivata con Condividi (telefono nuovo: l'app è vuota)
+const _apertaPerRipristino = new URLSearchParams(location.search).has('ripristina');
 (function aspettaGuida(n = 0) {
   if (!ARCHIVIO.pronto()) { if (n < 100) setTimeout(() => aspettaGuida(n + 1), 100); return; }
-  if (!GUIDA.vista && !lavori.length && !clientiConosciuti().length && !new URLSearchParams(location.search).get('notifica')) {
+  if (!GUIDA.vista && !lavori.length && !clientiConosciuti().length && !new URLSearchParams(location.search).get('notifica') && !_apertaPerRipristino) {
     if (serveChrome()) apriConChromePrima(() => setTimeout(avviaGuida, 300));
     else setTimeout(avviaGuida, 600);
   }

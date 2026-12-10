@@ -814,9 +814,9 @@ const contaCopia = d => {
   const nomi = new Set([...(d.lavori || []).filter(l => l && !l.memo), ...(d.pagamenti || [])].map(x => x && x.nome).filter(Boolean));   // contati allo stesso modo nella copia e sul telefono
   return `${nomi.size} clienti, ${(d.lavori || []).filter(l => l && !l.memo).length} lavori, ${(d.pagamenti || []).length} pagamenti`;
 };
-$('i-ripristina').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = '';
-  if (!f) return;
+$('i-ripristina').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) ripristinaDaFile(f); };
+// (10/12) Usata anche dalla copia arrivata con Condividi (WhatsApp → l'app): vedi leggiCopiaCondivisa
+async function ripristinaDaFile(f) {
   try {
     const d = JSON.parse(await f.text());
     if (!Array.isArray(d.lavori) || !Array.isArray(d.pagamenti)) throw new Error();
@@ -857,7 +857,7 @@ $('i-ripristina').onchange = async e => {
     tutto(); disegnaImpostazioni();
     avvisa(`Dati ripristinati: ${lavori.length} lavori`);
   } catch { avvisa('Questo file non è una copia dei dati: cerca quello che si chiama «copia-lavori-…»'); }
-};
+}
 async function caricaDatiDemo() {
   try {
     const r = await fetch('./demo-dati.json');

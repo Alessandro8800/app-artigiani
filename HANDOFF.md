@@ -49,7 +49,11 @@ Il piano di consegna del 7/12, tutto fatto:
   In Per iniziare: spiegazione + "Apri con Chrome" (e "salva prima una copia" se ci sono dati). Link `linkChrome()` = `intent://…;package=com.android.chrome`:
   **da provare sul Samsung vero**. Più avanti, per tutti: l'app sul Play Store (gira sempre con Chrome).
   Rubrica del fratello con Chrome: vede la rubrica ma i contatti non arrivano; causa ancora da capire (serve il messaggio che vede).
-- **Ripristino diretto da WhatsApp**: l'app tra le scelte di Condividi ("Condividi → Lavori → Ripristinare?"). Solo con l'app installata.
+- (Fatto 10/12) **Ripristino diretto da WhatsApp**: nel manifest `share_target` (vite.config.ts): con l'app **installata**, Condividi sulla copia
+  (.txt/.json) → l'app. Il service worker (`public/sw-notifiche.js`) mette il file nella cache "condivisi" e apre `?ripristina=1`;
+  `leggiCopiaCondivisa` (`13`) chiama `ripristinaDaFile` (`10`, la stessa domanda di "Ripristina da una copia"). Con `?ripristina` la guida
+  della prima volta non parte. Provato nel browser solo il lato app; **da provare sul telefono vero** (Android aggiorna l'app installata
+  col manifest nuovo dopo un po', fino a un giorno; se non compare tra le scelte, reinstallarla).
 - (Fatto 7/12) **Ore dette per "lunedì"** ("lunedì ho fatto 8 ore"): il lunedì appena passato (1-7 giorni fa,
   `giornoPassatoDetto` in `06`; "continuo lunedì" resta oggi). Senza cliente: un solo lavoro quel giorno → quello;
   più lavori → finestra di scelta (`chiediLavoroPerOre` in `09`, `chiediSceltaTra` in `10`).

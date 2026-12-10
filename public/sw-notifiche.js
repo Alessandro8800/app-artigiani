@@ -41,3 +41,22 @@ async function mostraQuelleDovute() {
 }
 self.addEventListener('push', event => event.waitUntil(mostraQuelleDovute()));
 self.addEventListener('periodicsync', event => { if (event.tag === 'notifiche') event.waitUntil(mostraQuelleDovute()); });
+
+// (10/12) Ripristino diretto da WhatsApp. Nel manifest (vite.config → share_target) l'app compare tra le scelte di
+// "Condividi" per i file di testo; Android manda il file qui (POST a ./condividi). Lo mettiamo nella cache "condivisi"
+// e apriamo l'app con ?ripristina=1: l'app (13-notifiche.js → leggiCopiaCondivisa) chiede "Ripristinare?".
+self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'POST' || !url.pathname.endsWith('/condividi')) return;
+  event.respondWith((async () => {
+    try {
+      const dati = await event.request.formData();
+      const file = dati.get('copia');
+      if (file && typeof file !== 'string') {
+        const c = await caches.open('condivisi');
+        await c.put('./copia-condivisa', new Response(file, { headers: { 'X-Nome': encodeURIComponent(file.name || 'copia.txt') } }));
+      }
+    } catch (e) { /* l'app dirà che la copia non è arrivata */ }
+    return Response.redirect(new URL('./?ripristina=1', self.registration.scope).href, 303);
+  })());
+});

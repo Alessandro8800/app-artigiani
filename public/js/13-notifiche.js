@@ -356,4 +356,24 @@ function apriOraNotifica(k) {
 // Se le scelte sono state lette dal telefono prima che questo file fosse pronto (05 le ha messe da parte)
 if (window._notificheSalvate) { caricaNotifiche(window._notificheSalvate); delete window._notificheSalvate; }
 // L'app aperta dal tocco su una notifica (indirizzo ?notifica=…): aspetto che i dati siano caricati
-(function aspettaDati(n = 0) { if (ARCHIVIO.pronto()) leggiNotificaDaIndirizzo(); else if (n < 100) setTimeout(() => aspettaDati(n + 1), 100); })();
+// (10/12) Ripristino diretto da WhatsApp: con l'app installata, "Condividi" sulla copia dei dati → l'app.
+// Il service worker (sw-notifiche.js) mette il file nella cache "condivisi" e apre l'app con ?ripristina=1:
+// qui lo si riprende e si fa la stessa domanda di "Ripristina da una copia".
+async function leggiCopiaCondivisa() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('ripristina')) return;
+  q.delete('ripristina');
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+  try {
+    const c = await caches.open('condivisi');
+    const r = await c.match('./copia-condivisa');
+    if (!r) return avvisa('La copia non è arrivata: riprova con Condividi, o da Impostazioni › Copia dei dati');
+    const file = new File([await r.blob()], decodeURIComponent(r.headers.get('X-Nome') || 'copia.txt'));
+    await c.delete('./copia-condivisa');
+    await ripristinaDaFile(file);
+  } catch (e) {
+    registraErrore({ messaggio: `Copia condivisa: ${e && e.message || e}`, dove: 'ripristino' });
+    avvisa('La copia non si è aperta: riprova da Impostazioni › Copia dei dati');
+  }
+}
+(function aspettaDati(n = 0) { if (ARCHIVIO.pronto()) { leggiNotificaDaIndirizzo(); leggiCopiaCondivisa(); } else if (n < 100) setTimeout(() => aspettaDati(n + 1), 100); })();
