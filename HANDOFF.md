@@ -149,7 +149,7 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   ora si usano i nomi di base, e al caricamento (`05`) gli importi si scartano.
 
 ### Più avanti (da decidere dopo la prova)
-- **Notifiche ad app chiusa (10/12, fatto, NON ancora pubblicato)**: scelta B di `prove/notifiche-come-i-grandi.html`
+- **Notifiche ad app chiusa (10/12, fatto e pubblicato: 38acbe1)**: scelta B di `prove/notifiche-come-i-grandi.html`
   ("la giornata in fila"). Il telefono scrive le notifiche dei prossimi 7 giorni nella cache `notifiche`
   (`prossime-notifiche.json`) e manda al server SOLO le ore (`POST /sveglie`, `sincronizzaSveglie` in `13`).
   Il server (cron ogni minuto, `suonaSveglie`) manda una sveglia vuota (Web Push con VAPID) e il service worker mostra quelle dovute.
