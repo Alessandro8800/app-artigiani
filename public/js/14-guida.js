@@ -410,6 +410,7 @@ function forseChiediNotifiche(l) {
     $('gn-si').onclick = async () => {
       chiudi();
       const p = await Notification.requestPermission();
+      if (p === 'granted' && typeof preparaNotificheTraPoco === 'function') preparaNotificheTraPoco();   // (10/12) le sveglie del server
       avvisa(p === 'granted' ? `Perfetto: domattina alle ${oraBella(NOTIFICHE.mattina.ora)} ti scrivo i lavori` : 'Va bene: le accendi quando vuoi da Impostazioni › Notifiche');
     };
   };

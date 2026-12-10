@@ -149,8 +149,15 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   ora si usano i nomi di base, e al caricamento (`05`) gli importi si scartano.
 
 ### Più avanti (da decidere dopo la prova)
-- **Server** (Cloudflare Workers, gratis): chiave dell'assistente fuori dal telefono con limite al giorno, e notifiche
-  all'ora giusta ad app chiusa. Obbligatorio prima di un secondo utente. Piani vecchi: `archivio/ARCHITETTURA.md`, `archivio/PIANO-DATI.md`.
+- **Notifiche ad app chiusa (10/12, fatto, NON ancora pubblicato)**: scelta B di `prove/notifiche-come-i-grandi.html`
+  ("la giornata in fila"). Il telefono scrive le notifiche dei prossimi 7 giorni nella cache `notifiche`
+  (`prossime-notifiche.json`) e manda al server SOLO le ore (`POST /sveglie`, `sincronizzaSveglie` in `13`).
+  Il server (cron ogni minuto, `suonaSveglie`) manda una sveglia vuota (Web Push con VAPID) e il service worker mostra quelle dovute.
+  Nuovo: "Si parte" N minuti prima di ogni lavoro con l'ora, suona/in silenzio per ogni tappa, pausa "In ferie?" (`pausaFino`),
+  anteprima "Ecco cosa ti arriverà domani". **Da provare sul telefono vero** (nel browser del computer la sveglia non si può provare).
+  Chiave VAPID: la pubblica è in `server/wrangler.toml` e in `13-notifiche.js` (devono essere uguali), la privata è il segreto
+  `VAPID_JWK` su Cloudflare. Se si perde: nuova coppia, si cambiano tutte e due, i telefoni si riscrivono da soli.
+- **Server** (Cloudflare Workers, gratis): fatto il 10/12 (codici, tetti, statistiche, sveglie). Piani vecchi: `archivio/ARCHITETTURA.md`, `archivio/PIANO-DATI.md`.
 - **Copia automatica / account** (Supabase): solo se la copia a mano pesa, o con un secondo artigiano.
 - **Errori automatici** (Sentry): solo con più utenti.
 - **"Parla" dall'icona dell'app** (scorciatoia Android): prima una proposta.

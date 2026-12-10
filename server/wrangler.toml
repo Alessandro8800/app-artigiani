@@ -15,7 +15,13 @@ binding = "DB"
 database_name = "dettalo-assistente"
 database_id = "fd1fb44a-fe9a-4850-a99a-6f7053f869ad"
 
+# Ogni minuto: le sveglie delle notifiche (suonaSveglie)
+[triggers]
+crons = ["* * * * *"]
+
 [vars]
+# La chiave pubblica delle notifiche (la privata è il segreto VAPID_JWK)
+VAPID_PUBBLICA = "BLox--OrzhWJ22CJuJZJ3VG1G4YX2Ux7zT3KB3j-_OgB6C9Z8YFpsuc-FGxOBTyWhwIrgTnpl-cKvmsTlnbD8-Q"
 FRASI_GIORNO = "150"
 CHIAMATE_GIORNO = "600"
 PREVENTIVI_MESE = "10"

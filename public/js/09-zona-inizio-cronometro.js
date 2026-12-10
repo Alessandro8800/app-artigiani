@@ -651,11 +651,15 @@ const TEMPLATE_CAL = { mensile: 'Mensile', 'per-settimane': 'Per settimane', rot
 let rigaAperta = null;
 // Notifiche (4/12): quattro momenti, scelta A di Ale. Testi e invio in 13-notifiche.js.
 // giorni: null = i tuoi giorni di lavoro. inviate: chiave della notifica → giorno in cui è partita (niente doppioni)
+// (10/12, scelta B di prove/notifiche-come-i-grandi.html) suona: false = arriva in silenzio (i riassunti), true = suona;
+// parti = "Si parte" N minuti prima di ogni lavoro con l'ora; pausaFino = "in ferie": niente notifiche fino a quel giorno compreso
 const NOTIFICHE = {
-  mattina: { attiva: true, ora: '07:00', giorni: null, dentro: { lavori: true, promemoria: true, pioggia: true, costi: true } },
-  sera: { attiva: true, ora: '19:00', giorni: null, dentro: { nonfatti: true, conferme: true, tempo: true, domani: true, pioggiaDomani: false } },
-  mese: { attiva: true, ora: '08:00', dentro: { guadagno: true, confronto: true, debiti: true, preventivi: true, copia: true } },
-  momento: { attiva: true, dentro: { promemoria: true, tempo: true } },
+  mattina: { attiva: true, ora: '07:00', giorni: null, suona: false, dentro: { lavori: true, promemoria: true, pioggia: true, costi: true } },
+  parti: { attiva: true, minuti: 30, suona: true, dentro: {} },
+  sera: { attiva: true, ora: '19:00', giorni: null, suona: false, dentro: { nonfatti: true, conferme: true, tempo: true, domani: true, pioggiaDomani: false } },
+  mese: { attiva: true, ora: '08:00', suona: false, dentro: { guadagno: true, confronto: true, debiti: true, preventivi: true, copia: true } },
+  momento: { attiva: true, suona: true, dentro: { promemoria: true, tempo: true } },
+  pausaFino: null,
   inviate: {},
 };
 // (5/12) Guida della prima volta (14-guida.js): vista = già fatta o saltata; notifiche = permesso già chiesto; microfono = provato nella guida

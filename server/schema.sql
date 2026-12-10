@@ -39,3 +39,14 @@ CREATE TABLE IF NOT EXISTS tentativi (
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (chi, ora)
 );
+
+-- (10/12) Notifiche ad app chiusa: le "sveglie". Il server sa SOLO a che ora svegliare un telefono:
+-- la notifica la scrive il telefono con i suoi dati (public/sw-notifiche.js). Niente nomi, niente lavori.
+CREATE TABLE IF NOT EXISTS iscritti (
+  endpoint TEXT PRIMARY KEY,        -- l'indirizzo del servizio push del telefono (Google, Apple, Mozilla, Microsoft)
+  dispositivo TEXT, aggiornato TEXT
+);
+CREATE TABLE IF NOT EXISTS sveglie (
+  endpoint TEXT NOT NULL, quando INTEGER NOT NULL,   -- millisecondi
+  PRIMARY KEY (endpoint, quando)
+);

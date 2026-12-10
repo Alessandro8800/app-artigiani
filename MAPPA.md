@@ -8,7 +8,7 @@ Aggiornare questa mappa quando si aggiunge un file o si sposta un pezzo grande.
 - `index.html` — tutte le schermate e i fogli (nascosti finché non servono) e, in fondo, il richiamo degli script.
 - `public/css/stili.css` — tutti gli stili. I blocchi più in basso vincono su quelli più in alto (es. "VOCABOLARIO",
   "ANGOLI", "PROPORZIONI"). Regole grafiche: `design/VOCABOLARIO.md`.
-- `public/sw-notifiche.js` — cosa succede toccando una notifica. Il resto del service worker lo crea `vite-plugin-pwa` (`vite.config.ts`).
+- `public/sw-notifiche.js` — cosa succede toccando una notifica, e la sveglia dal server (mostra le notifiche pronte in `prossime-notifiche.json`). Il resto del service worker lo crea `vite-plugin-pwa` (`vite.config.ts`).
 - `public/demo-dati.json` — i dati di prova (solo sul computer). `public/reset.html` — pagina per azzerare tutto.
 
 ## Gli script, nell'ordine in cui si caricano
@@ -36,7 +36,7 @@ L'ordine conta: una funzione definita in un file dopo sostituirebbe quella con l
 | `10-schermo-profilo-impostazioni.js` | Profilo, Impostazioni, aspetto, **copia dei dati e ripristino** (`esportaCopia`) |
 | `11-gesti-animazioni-preventivi.js` | Gesti col dito, animazioni, **Preventivi** (`generaPreventivo`), versione e Aggiorna app |
 | `12-questionario-prezzi.js` | Le domande sui prezzi per i preventivi (anche cosa fa alzare il prezzo, `Q_SCOMODO`) e le istruzioni per l'assistente che li fa (`promptPreventivo`, con le correzioni `prevCorrezioni`) |
-| `13-notifiche.js` | Notifiche (quattro momenti della giornata) |
+| `13-notifiche.js` | Notifiche: la giornata in fila (mattina, Si parte, promemoria, sera, mese, tempo dimenticato), pausa ferie, sveglie del server |
 | `14-guida.js` | Guida della prima volta (`avviaGuida`) |
 | `15-manuale.js` + `16/17/18-manuale-*.js` | Guida (`apriManuale`): percorso "Le 10 cose da sapere" (`DIECI_COSE`), argomenti (`ARGOMENTI_MANUALE`), disegnini, gesti per tornare indietro (15); i testi dei 19 capitoli in 16-18 |
 | `19-menu-rapido.js` | Menu che compare tenendo premuto |

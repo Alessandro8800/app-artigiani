@@ -3205,3 +3205,30 @@ label.chip { position: relative; }
 /* Nuova spesa: scorre la finestra intera (la fascia Annulla/Salva resta in fondo e larga quanto la finestra),
    non più anche il suo contenuto, che era 16px più stretto della fascia e faceva comparire lo scorrimento di lato */
 #spesa-pop .sp-corpo { max-height: none; overflow: visible; }
+
+/* ======== NOTIFICHE: la giornata in fila (10/12, scelta B di prove/notifiche-come-i-grandi.html) ======== */
+.nt-linea { position: relative; margin: 4px 0 14px 8px; padding-left: 18px; border-left: 2px solid var(--linea); }
+.nt-tappa { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; min-height: var(--tocco, 48px);
+  text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--linea); border-radius: var(--raggio); background: var(--carta); color: var(--testo); }
+.nt-tappa::before { content: ''; position: absolute; left: -26px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--foglia); box-shadow: 0 0 0 3px var(--sfondo, #0b0b0b); }
+.nt-tappa em { font-style: normal; font-weight: 800; font-size: var(--t-s); color: var(--foglia); }
+.nt-tappa b { font-size: var(--t-m); }
+.nt-tappa small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
+.nt-tappa.spenta::before { background: var(--linea); }
+.nt-tappa.spenta em, .nt-tappa.spenta b { color: var(--testo-2); }
+.nt-pausa { display: flex; align-items: center; gap: 10px; border: 1px dashed var(--linea); border-radius: 14px; padding: 10px 12px; }
+.nt-pausa.attiva { border-color: var(--foglia); }
+.nt-pausa span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nt-pausa small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
+.nt-pausa .secondario { flex: none; }
+.nt-anteprima { display: flex; flex-direction: column; gap: 1px; background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 9px 12px; margin-bottom: 6px; }
+.nt-anteprima i { font-style: normal; font-size: var(--t-s); color: var(--testo-2); font-weight: 700; }
+.nt-anteprima span { color: var(--testo-2); font-size: var(--t-s); }
+.nt-vuoto { color: var(--testo-2); font-size: var(--t-s); margin: 6px 2px; }
+.nt-riga-acc { display: flex; align-items: center; gap: 12px; padding: 4px 0 2px; }
+.nt-riga-acc span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.nt-riga-acc small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
+.nt-pausa-scelte { display: grid; gap: 8px; }
+.nt-pausa-scelte .secondario { display: flex; flex-direction: column; align-items: flex-start; height: auto; min-height: 56px; padding: 8px 14px; }
+.nt-pausa-scelte small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
+#nt-fino { width: 100%; min-height: 48px; font: inherit; padding: 0 12px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta); color: var(--testo); color-scheme: dark; }

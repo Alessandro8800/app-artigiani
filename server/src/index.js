@@ -11,6 +11,8 @@
 //   POST /v1/messages     corpo come quello di Anthropic       → controlla, passa all'assistente, conta
 //        intestazioni: X-Codice, X-Dispositivo, X-Tipo (frase | giro | preventivo | altro)
 //   POST /conta           { codice, dispositivo, annullate, conferme }   → i tocchi su Annulla e le cose in "Da confermare"
+//   POST /sveglie         { endpoint, dispositivo, quando: [ms] }   → le ore in cui svegliare il telefono (notifiche)
+//   (ogni minuto, cron)   suonaSveglie: manda la sveglia vuota a chi deve suonare
 //   GET  /pannello/api/dati?da=AAAA-MM-GG                 → tutto per la paginetta (password)
 //   POST /pannello/api/crea   { quanti }                   → codici nuovi
 //   POST /pannello/api/cambia { codice, nome?, stato? }    → cambia nome, spegni, riaccendi
@@ -266,7 +268,70 @@ async function pannello(request, env, url) {
   return no(404, 'strada', 'Strada sconosciuta');
 }
 
+// ======== NOTIFICHE AD APP CHIUSA: le sveglie (10/12, scelta B di prove/notifiche-come-i-grandi.html) ========
+// Il telefono manda l'indirizzo del suo servizio push e le ORE in cui deve suonare (solo numeri).
+// Ogni minuto (cron) il server manda una sveglia VUOTA a chi deve suonare: il telefono si sveglia e mostra
+// le notifiche che si era già scritto da solo (public/sw-notifiche.js → mostraQuelleDovute).
+// Solo i servizi push veri (niente indirizzi a caso: il server non deve chiamare chiunque)
+const SERVIZI_PUSH = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
+const MAX_SVEGLIE = 120, GIORNI_AVANTI = 9;
+export const endpointValido = e => typeof e === 'string' && e.length < 1000 && SERVIZI_PUSH.test(e);
+
+// POST /sveglie { endpoint, dispositivo, quando: [ms, ...] } → sostituisce le sveglie future di quel telefono
+async function sveglie(request, env) {
+  const db = env.DB;
+  const corpo = await request.json().catch(() => ({}));
+  if (!endpointValido(corpo.endpoint)) return no(400, 'endpoint', 'Indirizzo push non valido');
+  const adesso = Date.now();
+  const quando = [...new Set((Array.isArray(corpo.quando) ? corpo.quando : []).map(Number)
+    .filter(q => Number.isFinite(q) && q > adesso - 60000 && q < adesso + GIORNI_AVANTI * 864e5).map(q => Math.round(q / 1000) * 1000))]
+    .sort((a, b) => a - b).slice(0, MAX_SVEGLIE);
+  const lista = [db.prepare('DELETE FROM sveglie WHERE endpoint = ?').bind(corpo.endpoint)];
+  if (quando.length) {
+    lista.push(db.prepare('INSERT INTO iscritti (endpoint, dispositivo, aggiornato) VALUES (?, ?, ?) ON CONFLICT (endpoint) DO UPDATE SET dispositivo = excluded.dispositivo, aggiornato = excluded.aggiornato')
+      .bind(corpo.endpoint, String(corpo.dispositivo || '').slice(0, 64), ora()));
+    quando.forEach(q => lista.push(db.prepare('INSERT INTO sveglie (endpoint, quando) VALUES (?, ?)').bind(corpo.endpoint, q)));
+  } else lista.push(db.prepare('DELETE FROM iscritti WHERE endpoint = ?').bind(corpo.endpoint));
+  await db.batch(lista);
+  return json({ ok: true, sveglie: quando.length });
+}
+
+// La "firma" VAPID: dice al servizio push che la sveglia viene da noi (chiave privata = segreto VAPID_JWK)
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64urlTesto = s => b64url(new TextEncoder().encode(s));
+let _chiaveVapid = null, _chiaveDi = '';
+async function firmaVapid(env, endpoint) {
+  if (_chiaveDi !== env.VAPID_JWK) { _chiaveDi = env.VAPID_JWK; _chiaveVapid = await crypto.subtle.importKey('jwk', { ...JSON.parse(env.VAPID_JWK), key_ops: ['sign'], ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']); }
+  const aud = new URL(endpoint).origin;
+  const testa = b64urlTesto(JSON.stringify({ typ: 'JWT', alg: 'ES256' }));
+  const dati = b64urlTesto(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_CONTATTO || 'https://alessandro8800.github.io/app-artigiani/' }));
+  const firma = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, _chiaveVapid, new TextEncoder().encode(`${testa}.${dati}`));
+  return `vapid t=${testa}.${dati}.${b64url(firma)}, k=${env.VAPID_PUBBLICA}`;
+}
+// Ogni minuto: chi deve suonare adesso riceve la sveglia (vuota). Le sveglie vecchie si buttano.
+export async function suonaSveglie(env, adesso = Date.now()) {
+  const db = env.DB;
+  const dovute = (await db.prepare('SELECT DISTINCT endpoint FROM sveglie WHERE quando <= ? AND quando > ?').bind(adesso, adesso - 30 * 60000).all()).results;
+  let mandate = 0;
+  for (const { endpoint } of dovute.slice(0, 40)) {
+    try {
+      const r = await fetch(endpoint, { method: 'POST', headers: { Authorization: await firmaVapid(env, endpoint), TTL: '1800', Urgency: 'high', 'Content-Length': '0' } });
+      if (r.status === 404 || r.status === 410) {   // il telefono non c'è più (app tolta, permesso tolto)
+        await db.batch([db.prepare('DELETE FROM sveglie WHERE endpoint = ?').bind(endpoint), db.prepare('DELETE FROM iscritti WHERE endpoint = ?').bind(endpoint)]);
+        continue;
+      }
+      if (r.ok) mandate++;
+    } catch (e) { /* riprova al prossimo giro? no: la sveglia è passata; il telefono la recupera quando si apre */ }
+    await db.prepare('DELETE FROM sveglie WHERE endpoint = ? AND quando <= ?').bind(endpoint, adesso).run();
+  }
+  await db.prepare('DELETE FROM sveglie WHERE quando <= ?').bind(adesso - 30 * 60000).run();
+  return mandate;
+}
+
 export default {
+  async scheduled(evento, env, ctx) {
+    if (env.VAPID_JWK && env.VAPID_PUBBLICA) ctx.waitUntil(suonaSveglie(env));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -274,6 +339,7 @@ export default {
       if (request.method === 'POST' && url.pathname === '/attiva') return await attiva(request, env);
       if (request.method === 'POST' && url.pathname === '/v1/messages') return await messaggi(request, env);
       if (request.method === 'POST' && url.pathname === '/conta') return await conta(request, env);
+      if (request.method === 'POST' && url.pathname === '/sveglie') return await sveglie(request, env);
       if (url.pathname.startsWith('/pannello/api/')) return await pannello(request, env, url);
       if (env.ASSETS) return env.ASSETS.fetch(request);   // la paginetta (pubblico/index.html)
       return no(404, 'strada', 'Strada sconosciuta');

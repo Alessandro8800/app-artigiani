@@ -125,3 +125,38 @@ describe('scelte salvate', () => {
     expect(run(`[NOTIFICHE.sera.ora, NOTIFICHE.sera.dentro.domani, NOTIFICHE.sera.dentro.nonfatti]`)).toEqual(['20:15', false, true]);
   });
 });
+
+// (10/12) La giornata in fila: "Si parte", suona/in silenzio, pausa per le ferie, l'anteprima
+describe('si parte, silenzio e pausa', () => {
+  beforeEach(() => { run(`NOTIFICHE.parti.attiva = true; NOTIFICHE.parti.minuti = 30; NOTIFICHE.mattina.suona = false; NOTIFICHE.parti.suona = true; NOTIFICHE.momento.suona = true`); });
+  it('"Si parte" 30 minuti prima di ogni lavoro con l\'ora, col navigatore; senza ora niente', () => {
+    run(`lavori.push({ id: 1, nome: 'Rossi Mario', data: tra(1), ora: '08:00', fatto: false, prezzo: 60, cosa: 'siepe', dove: 'Via Roma 12' },
+      { id: 2, nome: 'Bianchi', data: tra(1), fatto: false, prezzo: 60 })`);
+    const p = run(`prossimeNotifiche(OGGI).filter(n => n.momento === 'parti').map(n => ({ t: n.titolo, c: n.corpo, h: new Date(n.quando).toTimeString().slice(0, 5), a: n.azioni[0].azione, s: n.silenzio }))`);
+    expect(p).toEqual([{ t: 'Si parte: Rossi Mario alle 8:00', c: 'Via Roma 12 · siepe', h: '07:30', a: 'vai', s: false }]);
+    run(`NOTIFICHE.parti.minuti = 60`);
+    expect(run(`new Date(prossimeNotifiche(OGGI).find(n => n.momento === 'parti').quando).toTimeString().slice(0, 5)`)).toBe('07:00');
+  });
+  it('i riassunti arrivano in silenzio, i promemoria suonano', () => {
+    run(`lavori.push({ id: 1, nome: 'Rossi', data: tra(1), ora: '09:00', fatto: false, prezzo: 60 }, { id: 2, nome: 'Chiamare', data: tra(1), ora: '15:00', fatto: false, prezzo: 0, memo: true });
+      NOTIFICHE.mattina.giorni = [true, true, true, true, true, true, true]`);
+    const l = run(`Object.fromEntries(prossimeNotifiche(OGGI).filter(n => n.giorno === tra(1)).map(n => [n.momento, n.silenzio]))`);
+    expect(l).toMatchObject({ mattina: true, parti: false, promemoria: false });
+  });
+  it('in pausa fino a un giorno: niente notifiche fino a quel giorno compreso, poi ripartono', () => {
+    run(`for (let i = 0; i < 4; i++) lavori.push({ id: 10 + i, nome: 'Rossi', data: tra(i), ora: '09:00', fatto: false, prezzo: 50 }); NOTIFICHE.pausaFino = tra(2)`);
+    expect(run(`[...new Set(prossimeNotifiche(OGGI, 3).map(n => n.giorno))]`)).toEqual([run('tra(3)')]);
+    expect(run(`riassuntoNotifiche()`)).toContain('In pausa fino a');
+  });
+  it('le scelte nuove si salvano e si rileggono (suona, minuti, pausa)', () => {
+    run(`caricaNotifiche({ parti: { attiva: false, minuti: 45, suona: false }, mattina: { suona: true }, pausaFino: '2099-01-01' })`);
+    expect(run(`[NOTIFICHE.parti.attiva, NOTIFICHE.parti.minuti, NOTIFICHE.parti.suona, NOTIFICHE.mattina.suona, NOTIFICHE.pausaFino]`)).toEqual([false, 45, false, true, '2099-01-01']);
+    run(`caricaNotifiche({ parti: { minuti: 7 }, pausaFino: 'boh' })`);
+    expect(run(`[NOTIFICHE.parti.minuti, NOTIFICHE.pausaFino]`)).toEqual([45, null]);
+  });
+  it('la schermata: le sei tappe in fila e l\'anteprima di domani con i lavori veri', () => {
+    run(`lavori.push({ id: 1, nome: 'Rossi', data: tra(1), ora: '08:00', fatto: false, prezzo: 60, dove: 'Via Roma 1' }); var _el = { innerHTML: '', querySelectorAll: () => [], querySelector: () => ({}) }; try { disegnaNotificheImp(_el); } catch (e) { /* i tasti nel finto ambiente */ }`);
+    expect(run(`[..._el.innerHTML.matchAll(/data-tappa="([a-z]+)"/g)].map(m => m[1])`)).toEqual(['mattina', 'parti', 'promemoria', 'sera', 'mese', 'tempo']);
+    expect(run(`_el.innerHTML`)).toContain('Si parte: Rossi alle 8:00');
+  });
+});

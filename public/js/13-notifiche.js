@@ -18,7 +18,10 @@ const MOMENTI_NOTIFICHE = {
     oreVeloci: ['07:00', '08:00', '09:00', '12:00', '18:00'] },
   momento: { nome: 'Al momento giusto', sotto: 'Senza ora da scegliere', icona: '<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/>',
     dentro: { promemoria: "Promemoria con l'ora", tempo: 'Tempo dimenticato acceso' } },
+  // (10/12) "Si parte": N minuti prima di ogni lavoro con l'ora, con il tasto per il navigatore (come l'avviso di Google Calendar)
+  parti: { nome: 'Si parte', sotto: "Prima di ogni lavoro con l'ora", icona: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', dentro: {} },
 };
+const MINUTI_PARTI = [15, 30, 45, 60];
 const ORE_TEMPO_DIMENTICATO = 9;   // scelto da Ale
 const GIORNI_PREVENTIVO_SENZA_RISPOSTA = 7;
 
@@ -31,7 +34,10 @@ function caricaNotifiche(s) {
     if (typeof v.ora === 'string' && /^\d\d:\d\d$/.test(v.ora)) NOTIFICHE[k].ora = v.ora;
     if (Array.isArray(v.giorni) && v.giorni.length === 7) NOTIFICHE[k].giorni = v.giorni.map(Boolean);
     if (v.dentro) for (const d of Object.keys(NOTIFICHE[k].dentro)) if (typeof v.dentro[d] === 'boolean') NOTIFICHE[k].dentro[d] = v.dentro[d];
+    if (typeof v.suona === 'boolean') NOTIFICHE[k].suona = v.suona;
+    if (MINUTI_PARTI.includes(v.minuti)) NOTIFICHE[k].minuti = v.minuti;
   }
+  NOTIFICHE.pausaFino = typeof s.pausaFino === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.pausaFino) ? s.pausaFino : null;
   if (s.inviate && typeof s.inviate === 'object') NOTIFICHE.inviate = s.inviate;
 }
 
@@ -156,25 +162,40 @@ function notificaTempo(adesso = Date.now()) {
     azioni: [{ azione: 'fermatempo', titolo: 'Ferma ora' }, { azione: 'chiudi', titolo: 'Continua' }] };
 }
 
+// (10/12) "Si parte: Rossi alle 8", con il tasto per il navigatore
+function notificaParti(l) {
+  const azioni = [];
+  if (l.dove) azioni.push({ azione: 'vai', titolo: `Portami da ${nomeCorto(l.nome)}`, url: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(indirizzoCompleto(l.dove))}&travelmode=driving` });
+  azioni.push({ azione: 'apri', titolo: 'Apri il lavoro' });
+  const righe = [l.dove ? indirizzoCompleto(l.dove) : '', l.cosa || ''].filter(Boolean);
+  return { momento: 'parti', giorno: l.data, id: l.id, titolo: `Si parte: ${l.nome} alle ${oraBella(l.ora)}`, corpo: righe.join(' · ') || 'Tra poco il lavoro', azioni };
+}
+const notifichePausa = g => !!NOTIFICHE.pausaFino && g <= NOTIFICHE.pausaFino;
+
 // Le notifiche dei prossimi giorni, con l'ora in cui devono partire (millisecondi).
-// Servono al controllo dell'app aperta in sottofondo e, domani, al server (che le legge dal telefono stesso).
+// Servono al controllo dell'app aperta in sottofondo e al service worker: il server sa solo le ore (sincronizzaSveglie).
+// silenzio = arriva senza suonare (i riassunti); in pausa (ferie) niente, tranne il tempo dimenticato acceso.
 function prossimeNotifiche(adesso = new Date(), giorni = 2) {
   const out = [], oggi = iso(adesso);
   const alle = (g, ora) => { const d = daIso(g); d.setHours(+ora.slice(0, 2), +ora.slice(3, 5), 0, 0); return d.getTime(); };
+  const metti = (k, n, chiave, quando) => out.push({ ...n, chiave, quando, silenzio: !NOTIFICHE[k].suona });
   for (let i = 0; i <= giorni; i++) {
     const g = giornoDopo(oggi, i);
-    if (NOTIFICHE.mattina.attiva && giornoDelMomento('mattina', g)) { const n = notificaMattina(g); if (n) out.push({ ...n, chiave: 'mattina-' + g, quando: alle(g, NOTIFICHE.mattina.ora) }); }
-    if (NOTIFICHE.sera.attiva && giornoDelMomento('sera', g)) { const n = notificaSera(g); if (n) out.push({ ...n, chiave: 'sera-' + g, quando: alle(g, NOTIFICHE.sera.ora) }); }
-    if (NOTIFICHE.mese.attiva && g.endsWith('-01')) { const n = notificaMese(g); if (n) out.push({ ...n, chiave: 'mese-' + g, quando: alle(g, NOTIFICHE.mese.ora) }); }
+    if (notifichePausa(g)) continue;
+    if (NOTIFICHE.mattina.attiva && giornoDelMomento('mattina', g)) { const n = notificaMattina(g); if (n) metti('mattina', n, 'mattina-' + g, alle(g, NOTIFICHE.mattina.ora)); }
+    if (NOTIFICHE.parti.attiva)
+      for (const l of lavoriNotifica(g).filter(l => !l.fatto && oraVera(l.ora))) metti('parti', notificaParti(l), `parti-${l.id}-${g}-${l.ora}`, alle(g, l.ora) - NOTIFICHE.parti.minuti * 60000);
+    if (NOTIFICHE.sera.attiva && giornoDelMomento('sera', g)) { const n = notificaSera(g); if (n) metti('sera', n, 'sera-' + g, alle(g, NOTIFICHE.sera.ora)); }
+    if (NOTIFICHE.mese.attiva && g.endsWith('-01')) { const n = notificaMese(g); if (n) metti('mese', n, 'mese-' + g, alle(g, NOTIFICHE.mese.ora)); }
     if (NOTIFICHE.momento.attiva && NOTIFICHE.momento.dentro.promemoria)
-      for (const m of promemoriaNotifica(g).filter(m => /^\d\d:\d\d$/.test(m.ora || ''))) out.push({ ...notificaPromemoria(m), chiave: `promemoria-${m.id}-${g}-${m.ora}`, quando: alle(g, m.ora) });
+      for (const m of promemoriaNotifica(g).filter(m => /^\d\d:\d\d$/.test(m.ora || ''))) metti('momento', notificaPromemoria(m), `promemoria-${m.id}-${g}-${m.ora}`, alle(g, m.ora));
   }
   if (NOTIFICHE.momento.attiva && NOTIFICHE.momento.dentro.tempo && cronometro) {
     // quando il tempo arriva a 9 ore (le pause spostano l'ora in avanti)
     const manca = (ORE_TEMPO_DIMENTICATO - oreCronometro(cronometro, adesso.getTime())) * 3600000;
     const quando = adesso.getTime() + Math.max(0, manca);
     const n = notificaTempo(quando);
-    if (n) out.push({ ...n, chiave: `tempo-${cronometro.lavoroId}-${cronometro.inizio}`, quando });
+    if (n) metti('momento', n, `tempo-${cronometro.lavoroId}-${cronometro.inizio}`, quando);
   }
   return out.sort((a, b) => a.quando - b.quando);
 }
@@ -184,7 +205,7 @@ const ICONA_NOTIFICA = './pwa-192x192.png';
 async function mostraNotifica(n) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return false;
   const dati = { momento: n.momento, giorno: n.giorno, id: n.id ?? null, conferme: !!n.conferme, azioni: Object.fromEntries((n.azioni || []).map(a => [a.azione, a.url || ''])) };
-  const opzioni = { body: n.corpo, icon: ICONA_NOTIFICA, badge: ICONA_NOTIFICA, tag: n.chiave || n.momento, data: dati,
+  const opzioni = { body: n.corpo, icon: ICONA_NOTIFICA, badge: ICONA_NOTIFICA, tag: n.chiave || n.momento, data: dati, silent: !!n.silenzio,
     actions: (n.azioni || []).slice(0, 2).map(a => ({ action: a.azione, title: a.titolo })) };
   try {
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
@@ -207,6 +228,7 @@ async function provaNotifica() {
   const n = notificaMattina(oggi) || notificaSera(oggi) || notificaMattina(domani) || notificaMese(iso(new Date(OGGI.getFullYear(), OGGI.getMonth(), 1)))
     || { momento: 'mattina', giorno: oggi, titolo: 'Così arrivano le notifiche', corpo: 'La mattina i lavori del giorno, la sera quello che resta da chiudere.', azioni: [{ azione: 'apri', titolo: 'Apri' }] };
   const ok = await mostraNotifica({ ...n, chiave: 'prova' });
+  preparaNotificheTraPoco();   // (10/12) col permesso appena dato si accendono anche le sveglie ad app chiusa
   avvisa(ok ? 'Notifica mandata: guarda in alto sul telefono' : 'Non sono riuscito a mandarla');
   disegnaImpostazioni();
 }
@@ -253,14 +275,16 @@ if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message',
 
 // ---- Con l'app aperta in sottofondo: controllo ogni minuto se è l'ora di una notifica ----
 // Se sei dentro l'app non ti disturbo: la segno come già vista (il promemoria con l'ora diventa un avviso in basso).
+// (10/12) Con le sveglie del server attive, ad app chiusa la mostra il service worker: qui non la rimando (niente doppioni).
+const sveglieAttive = () => { try { return !!localStorage.getItem('sveglie-inviate'); } catch (e) { return false; } };
 function controllaNotifiche(adesso = Date.now()) {
   if (!ARCHIVIO.pronto()) return;
   let cambiato = false;
   for (const n of prossimeNotifiche(new Date(adesso - 3600000), 1)) {
     if (n.quando > adesso || adesso - n.quando > 3600000 || NOTIFICHE.inviate[n.chiave]) continue;
     NOTIFICHE.inviate[n.chiave] = tra(0); cambiato = true;
-    if (document.hidden) mostraNotifica(n);
-    else if (n.momento === 'promemoria' || n.momento === 'tempo') avvisa(n.titolo);
+    if (document.hidden) { if (!sveglieAttive()) mostraNotifica(n); }
+    else if (n.momento === 'promemoria' || n.momento === 'tempo' || n.momento === 'parti') avvisa(n.titolo);
   }
   if (cambiato) {   // tengo solo le ultime due settimane
     const vecchio = tra(-14);
@@ -268,24 +292,82 @@ function controllaNotifiche(adesso = Date.now()) {
     dbSalva();
   }
 }
-// Le prossime notifiche, pronte per il service worker (servirà col server: legge da qui, il server non sa niente)
+
+// ======== NOTIFICHE AD APP CHIUSA (10/12): le sveglie del piccolo server ========
+// Il telefono scrive le notifiche dei prossimi 7 giorni e le lascia al service worker (prossime-notifiche.json);
+// al server manda SOLO le ore. All'ora giusta il server manda una sveglia vuota e il service worker mostra quelle dovute.
+const VAPID_PUBBLICA = 'BLox--OrzhWJ22CJuJZJ3VG1G4YX2Ux7zT3KB3j-_OgB6C9Z8YFpsuc-FGxOBTyWhwIrgTnpl-cKvmsTlnbD8-Q';   // = server/wrangler.toml
+const GIORNI_SVEGLIE = 7;
+const b64uInByte = s => { const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function iscrizionePush() {
+  if (typeof serverAssistente !== 'function' || !serverAssistente() || !('PushManager' in window) || !navigator.serviceWorker) return null;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return null;
+  const reg = await navigator.serviceWorker.getRegistration();
+  if (!reg || !reg.active || !reg.pushManager) return null;
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && localStorage.getItem('push-chiave') !== VAPID_PUBBLICA) { await sub.unsubscribe().catch(() => {}); sub = null; }   // chiave cambiata
+  if (!sub) {
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uInByte(VAPID_PUBBLICA) });
+    localStorage.setItem('push-chiave', VAPID_PUBBLICA);
+  }
+  return sub;
+}
+// Manda al server le ore (solo se sono cambiate dall'ultima volta)
+async function sincronizzaSveglie(lista) {
+  try {
+    const sub = await iscrizionePush();
+    if (!sub) return false;
+    const adesso = Date.now();
+    const quando = [...new Set(lista.filter(n => n.quando > adesso).map(n => n.quando))];
+    const firma = sub.endpoint + '|' + quando.join(',');
+    if (localStorage.getItem('sveglie-inviate') === firma) return true;
+    const r = await fetch(serverAssistente() + '/sveglie', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint: sub.endpoint, dispositivo: dispositivoAssistente(), quando }) });
+    if (r.ok) localStorage.setItem('sveglie-inviate', firma);
+    return r.ok;
+  } catch (e) { return false; }
+}
+// Le prossime notifiche, pronte per il service worker, e le ore al server
+let _preparaTimer = null;
 async function preparaNotificheSW() {
   try {
-    if (!('caches' in window)) return;
-    const c = await caches.open('notifiche');
-    await c.put('./prossime-notifiche.json', new Response(JSON.stringify(prossimeNotifiche()), { headers: { 'Content-Type': 'application/json' } }));
+    if (!ARCHIVIO.pronto()) return;
+    const lista = prossimeNotifiche(new Date(), GIORNI_SVEGLIE);
+    if ('caches' in window) {
+      const c = await caches.open('notifiche');
+      await c.put('./prossime-notifiche.json', new Response(JSON.stringify(lista), { headers: { 'Content-Type': 'application/json' } }));
+    }
+    await sincronizzaSveglie(lista);
   } catch (e) {}
 }
+// Dopo un cambio (scelte delle notifiche, lavori): un attimo dopo, una volta sola
+const preparaNotificheTraPoco = () => { clearTimeout(_preparaTimer); _preparaTimer = setTimeout(preparaNotificheSW, 1500); };
 setInterval(() => controllaNotifiche(), 60000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { controllaNotifiche(); preparaNotificheSW(); } });
 
-// ---- Impostazioni → Notifiche ----
+// ---- Impostazioni → Notifiche (10/12, scelta B: la giornata in fila) ----
 const notificheSuIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
-function riassuntoNotifiche() {
-  const accese = Object.keys(MOMENTI_NOTIFICHE).filter(k => NOTIFICHE[k].attiva).length;
-  const stato = !('Notification' in window) ? ' · non disponibili qui' : Notification.permission === 'denied' ? ' · bloccate dal telefono' : Notification.permission === 'default' ? ' · da attivare' : '';
-  return `${accese} momenti su 4${stato}`;
+// Le tappe della giornata, nell'ordine in cui arrivano
+const TAPPE_NOTIFICHE = ['mattina', 'parti', 'promemoria', 'sera', 'mese', 'tempo'];
+const tappaAccesa = t => t === 'promemoria' || t === 'tempo' ? NOTIFICHE.momento.attiva && NOTIFICHE.momento.dentro[t] : NOTIFICHE[t].attiva;
+const momentoDiTappa = t => t === 'promemoria' || t === 'tempo' ? 'momento' : t;
+function tappaNotifica(t) {
+  const N = NOTIFICHE[momentoDiTappa(t)];
+  const suona = N.suona ? 'suona' : 'in silenzio';
+  const cosa = k => Object.entries(MOMENTI_NOTIFICHE[k].dentro).filter(([d]) => NOTIFICHE[k].dentro[d]).map(([, n]) => n.toLowerCase()).join(', ');
+  if (t === 'mattina') return { quando: oraBella(N.ora), nome: 'Cosa c\'è oggi', sotto: `${giorniBrevi(N.giorni || giorniLavoro)} · ${cosa('mattina') || 'niente'}` };
+  if (t === 'parti') return { quando: `${N.minuti} min prima`, nome: 'Si parte', sotto: `Prima di ogni lavoro con l'ora · ${suona}` };
+  if (t === 'promemoria') return { quando: 'all\'ora', nome: 'Promemoria', sotto: `Quelli con l'ora · ${suona}` };
+  if (t === 'sera') return { quando: oraBella(N.ora), nome: 'Chiudi la giornata', sotto: `Solo se resta qualcosa · ${giorniBrevi(N.giorni || giorniLavoro)}` };
+  if (t === 'mese') return { quando: `1° del mese`, nome: 'Com\'è andato il mese', sotto: `alle ${oraBella(N.ora)} · ${suona}` };
+  return { quando: `dopo ${ORE_TEMPO_DIMENTICATO} ore`, nome: 'Tempo dimenticato acceso', sotto: `Se il cronometro corre ancora · ${suona}` };
 }
+function riassuntoNotifiche() {
+  const stato = !('Notification' in window) ? ' · non disponibili qui' : Notification.permission === 'denied' ? ' · bloccate dal telefono' : Notification.permission === 'default' ? ' · da attivare' : '';
+  if (NOTIFICHE.pausaFino && NOTIFICHE.pausaFino >= tra(0)) return `In pausa fino a ${nomeGiornoBreve(NOTIFICHE.pausaFino)}${stato}`;
+  return `${TAPPE_NOTIFICHE.filter(tappaAccesa).length} su ${TAPPE_NOTIFICHE.length} accese${stato}`;
+}
+const nomeGiornoBreve = g => daIso(g).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
 const nomiGiorniBrevi = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
 function giorniBrevi(g) {
   const si = g.map((v, i) => v ? i : -1).filter(i => i >= 0);
@@ -301,56 +383,103 @@ function statoPermessoNotifiche() {
     : `<div class="nt-stato male">${iconaLinea('avviso')}<span><b>Qui le notifiche non arrivano</b><small>Questo browser non le permette.</small></span></div>`;
   if (Notification.permission === 'denied') return `<div class="nt-stato male">${iconaLinea('avviso')}<span><b>Il telefono blocca le notifiche</b><small>Impostazioni del telefono → App → Lavori e Pagamenti (o Chrome) → Notifiche → Consenti.</small></span></div>`;
   if (Notification.permission === 'default') return `<div class="nt-stato">${iconaLinea('avviso')}<span><b>Notifiche da attivare</b><small>Tocca "Mandami una prova": il telefono ti chiede il permesso.</small></span></div>`;
-  return `<div class="nt-stato bene">${iconaLinea('ok')}<span><b>Notifiche attive su questo telefono</b><small>Per ora arrivano con l'app aperta in sottofondo. Ad app chiusa, all'ora giusta, con un prossimo aggiornamento.</small></span></div>`;
+  return sveglieAttive()
+    ? `<div class="nt-stato bene">${iconaLinea('ok')}<span><b>Notifiche attive, anche ad app chiusa</b><small>Arrivano all'ora giusta. I tuoi lavori restano sul telefono: al server va solo l'ora.</small></span></div>`
+    : `<div class="nt-stato bene">${iconaLinea('ok')}<span><b>Notifiche attive su questo telefono</b><small>Ad app chiusa arrivano se l'app è installata sulla schermata Home.</small></span></div>`;
 }
 function disegnaNotificheImp(el) {
-  const carta = k => {
-    const M = MOMENTI_NOTIFICHE[k], N = NOTIFICHE[k];
-    const ora = N.ora ? `<button type="button" class="nt-ora" data-ora="${k}" aria-label="Cambia l'ora di ${M.nome}">${oraBella(N.ora)}${k !== 'mese' ? ` · ${giorniBrevi(N.giorni || giorniLavoro)}` : ''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button>` : '';
-    return `<div class="nt-mom${N.attiva ? '' : ' spento'}">
-      <div class="nt-testa"><span class="nt-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${M.icona}</svg></span>
-        <span class="nt-nome"><b>${M.nome}</b><small>${M.sotto}</small>${ora}</span>
-        <button type="button" class="interruttore${N.attiva ? ' acceso' : ''}" data-mom="${k}" role="switch" aria-checked="${N.attiva}" aria-label="${M.nome}"><i></i></button></div>
-      ${N.attiva ? `<div class="nt-dentro">${Object.entries(M.dentro).map(([d, t]) => `<button type="button" class="${N.dentro[d] ? 'si' : ''}" data-mom="${k}" data-d="${d}" aria-pressed="${N.dentro[d]}">${t}</button>`).join('')}</div>` : ''}
-    </div>`;
+  const pausa = NOTIFICHE.pausaFino && NOTIFICHE.pausaFino >= tra(0);
+  const tappa = t => {
+    const x = tappaNotifica(t), acc = tappaAccesa(t);
+    return `<button type="button" class="nt-tappa${acc ? '' : ' spenta'}" data-tappa="${t}"><em>${x.quando}</em><b>${x.nome}</b><small>${acc ? x.sotto : 'spenta'}</small></button>`;
   };
-  el.innerHTML = `${statoPermessoNotifiche()}${Object.keys(MOMENTI_NOTIFICHE).map(carta).join('')}
+  // L'anteprima vera: cosa arriverà domani, con i lavori veri
+  const domani = tra(1);
+  const ant = prossimeNotifiche(new Date(), 1).filter(n => n.giorno === domani && n.momento !== 'tempo');
+  const anteprima = notifichePausa(domani) ? '<p class="nt-vuoto">Domani sei in pausa: niente notifiche.</p>'
+    : ant.length ? ant.map(n => `<div class="nt-anteprima"><i>${new Date(n.quando).toTimeString().slice(0, 5).replace(/^0/, '')}${n.silenzio ? ' · in silenzio' : ''}</i><b>${sicuro(n.titolo)}</b><span>${sicuro(String(n.corpo || '').split('\n')[0])}</span></div>`).join('')
+    : '<p class="nt-vuoto">Domani per ora niente: nessun lavoro né promemoria.</p>';
+  el.innerHTML = `${statoPermessoNotifiche()}
+    <div class="nt-linea">${TAPPE_NOTIFICHE.map(tappa).join('')}</div>
+    <div class="nt-pausa${pausa ? ' attiva' : ''}">${pausa
+      ? `<span><b>In pausa fino a ${nomeGiornoBreve(NOTIFICHE.pausaFino)}</b><small>Niente notifiche fino ad allora.</small></span><button type="button" class="secondario" id="nt-pausa-togli">Togli la pausa</button>`
+      : `<span><b>In ferie?</b><small>Fermi tutte le notifiche fino al giorno che scegli.</small></span><button type="button" class="secondario" id="nt-pausa">Metti in pausa</button>`}</div>
+    <div class="nt-giorni-tit">Ecco cosa ti arriverà domani</div>
+    ${anteprima}
     <button type="button" class="salva nt-prova" id="nt-prova"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg>Mandami una prova</button>`;
-  el.querySelectorAll('.interruttore[data-mom]').forEach(b => { b.onclick = () => { const N = NOTIFICHE[b.dataset.mom]; N.attiva = !N.attiva; vibra(); dbSalva(); disegnaImpostazioni(); }; });
-  el.querySelectorAll('.nt-dentro button').forEach(b => { b.onclick = () => { const N = NOTIFICHE[b.dataset.mom]; N.dentro[b.dataset.d] = !N.dentro[b.dataset.d]; b.classList.toggle('si'); b.setAttribute('aria-pressed', N.dentro[b.dataset.d]); vibra(); dbSalva(); }; });
-  el.querySelectorAll('.nt-ora').forEach(b => { b.onclick = () => apriOraNotifica(b.dataset.ora); });
+  el.querySelectorAll('[data-tappa]').forEach(b => { b.onclick = () => apriTappaNotifica(b.dataset.tappa); });
+  if ($('nt-pausa')) $('nt-pausa').onclick = apriPausaNotifiche;
+  if ($('nt-pausa-togli')) $('nt-pausa-togli').onclick = () => { NOTIFICHE.pausaFino = null; vibra(); salvaNotifiche(); avvisa('Notifiche ripartite'); };
   el.querySelector('#nt-prova').onclick = provaNotifica;
 }
-
-// Foglio "A che ora?": − e + di un quarto d'ora, ore veloci, giorni della settimana
-function apriOraNotifica(k) {
-  const M = MOMENTI_NOTIFICHE[k], N = NOTIFICHE[k];
-  let ora = N.ora, giorni = (N.giorni || giorniLavoro).slice();
+// Ogni cambio si salva subito (regola 19), si ridisegna e le sveglie si aggiornano
+function salvaNotifiche() { dbSalva(); disegnaImpostazioni(); preparaNotificheTraPoco(); }
+function foglioNotifiche() {
   let el = $('nt-pop');
   if (!el) { el = document.createElement('div'); el.id = 'nt-pop'; el.className = 'foglio-sfondo'; el.onclick = e => { if (e.target === el) el.hidden = true; }; document.body.appendChild(el); }
-  const sposta = (o, min) => { let t = (+o.slice(0, 2)) * 60 + (+o.slice(3, 5)) + min; t = (t + 1440) % 1440; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+  return el;
+}
+const X_FOGLIO = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+
+// Il foglio di una tappa: accesa/spenta, l'ora (o quanti minuti prima), i giorni, cosa dice, se suona
+function apriTappaNotifica(t) {
+  const k = momentoDiTappa(t), M = MOMENTI_NOTIFICHE[k], N = NOTIFICHE[k], el = foglioNotifiche();
+  const sposta = (o, min) => { let x = (+o.slice(0, 2)) * 60 + (+o.slice(3, 5)) + min; x = (x + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+  const cambia = f => { f(); vibra(); salvaNotifiche(); disegna(); };
   const disegna = () => {
-    el.innerHTML = `<div class="foglio nt-foglio" role="dialog" aria-modal="true" aria-labelledby="nt-tit">
-      <header class="f-testa gutter"><h2 id="nt-tit">A che ora "${M.nome}"?</h2><button class="chiudi" id="nt-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
+    const x = tappaNotifica(t), acc = tappaAccesa(t), giorni = (N.giorni || giorniLavoro);
+    el.innerHTML = `<div class="foglio nt-foglio" role="dialog" aria-modal="true" aria-labelledby="nt-tit" data-autosalva>
+      <header class="f-testa gutter"><h2 id="nt-tit">${x.nome}</h2><button class="chiudi" id="nt-chiudi" aria-label="Chiudi">${X_FOGLIO}</button></header>
       <div class="f-corpo gutter">
-        <div class="nt-ore-grandi"><button type="button" data-min="-15" aria-label="Un quarto d'ora prima">−</button><b>${oraBella(ora)}</b><button type="button" data-min="15" aria-label="Un quarto d'ora dopo">+</button></div>
-        <div class="nt-ore-veloci">${M.oreVeloci.map(o => `<button type="button" class="${o === ora ? 'si' : ''}" data-o="${o}">${oraBella(o)}</button>`).join('')}</div>
-        ${k !== 'mese' ? `<div class="nt-giorni-tit">Solo in questi giorni</div><div class="nt-giorni">${nomiGiorniBrevi.map((g, i) => `<button type="button" class="${giorni[i] ? 'si' : ''}" data-g="${i}" aria-pressed="${giorni[i]}">${g}</button>`).join('')}</div>` : ''}
-        <button type="button" class="salva" id="nt-salva">Salva</button>
+        <div class="nt-riga-acc"><span><b>${acc ? 'Accesa' : 'Spenta'}</b><small>${M.sotto && t !== 'promemoria' && t !== 'tempo' ? M.sotto : x.sotto.split(' · ')[0]}</small></span>
+          <button type="button" class="interruttore${acc ? ' acceso' : ''}" id="nt-acc" role="switch" aria-checked="${acc}" aria-label="${x.nome}"><i></i></button></div>
+        ${acc && N.ora && t !== 'tempo' && t !== 'promemoria' ? `<div class="nt-giorni-tit">A che ora</div>
+          <div class="nt-ore-grandi"><button type="button" data-min="-15" aria-label="Un quarto d'ora prima">−</button><b>${oraBella(N.ora)}</b><button type="button" data-min="15" aria-label="Un quarto d'ora dopo">+</button></div>
+          <div class="nt-ore-veloci">${M.oreVeloci.map(o => `<button type="button" class="${o === N.ora ? 'si' : ''}" data-o="${o}">${oraBella(o)}</button>`).join('')}</div>` : ''}
+        ${acc && t === 'parti' ? `<div class="nt-giorni-tit">Quanto prima del lavoro</div>
+          <div class="nt-ore-veloci">${MINUTI_PARTI.map(m => `<button type="button" class="${m === N.minuti ? 'si' : ''}" data-minuti="${m}">${m === 60 ? '1 ora' : m + ' min'}</button>`).join('')}</div>` : ''}
+        ${acc && (t === 'mattina' || t === 'sera') ? `<div class="nt-giorni-tit">In questi giorni</div><div class="nt-giorni">${nomiGiorniBrevi.map((g, i) => `<button type="button" class="${giorni[i] ? 'si' : ''}" data-g="${i}" aria-pressed="${!!giorni[i]}">${g}</button>`).join('')}</div>` : ''}
+        ${acc && Object.keys(M.dentro).length && t !== 'promemoria' && t !== 'tempo' ? `<div class="nt-giorni-tit">Cosa ti dico</div><div class="nt-dentro">${Object.entries(M.dentro).map(([d, n]) => `<button type="button" class="${N.dentro[d] ? 'si' : ''}" data-d="${d}" aria-pressed="${N.dentro[d]}">${n}</button>`).join('')}</div>` : ''}
+        ${acc ? `<div class="nt-giorni-tit">Come arriva</div><div class="segmenti" id="nt-suona"></div>
+          ${t === 'promemoria' || t === 'tempo' ? '<p class="nt-vuoto">Vale per i promemoria e per il tempo dimenticato acceso.</p>' : ''}` : ''}
       </div></div>`;
     el.querySelector('#nt-chiudi').onclick = () => { el.hidden = true; };
-    el.querySelectorAll('[data-min]').forEach(b => { b.onclick = () => { ora = sposta(ora, +b.dataset.min); vibra(); disegna(); }; });
-    el.querySelectorAll('[data-o]').forEach(b => { b.onclick = () => { ora = b.dataset.o; vibra(); disegna(); }; });
-    el.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => { giorni[+b.dataset.g] = !giorni[+b.dataset.g]; vibra(); disegna(); }; });
-    el.querySelector('#nt-salva').onclick = () => {
-      if (k !== 'mese' && !giorni.some(Boolean)) { avvisa('Scegli almeno un giorno'); return; }
-      N.ora = ora;
-      if (k !== 'mese') N.giorni = giorni.every((v, i) => v === giorniLavoro[i]) ? null : giorni;   // uguali ai giorni di lavoro: seguono quelli
-      el.hidden = true; vibraConferma(); dbSalva(); disegnaImpostazioni();
-      avvisa(`${M.nome}: alle ${oraBella(ora)}`);
-    };
+    el.querySelector('#nt-acc').onclick = () => cambia(() => {
+      if (k === 'momento') { N.dentro[t] = !acc; if (N.dentro[t]) N.attiva = true; } else N.attiva = !acc;
+    });
+    el.querySelectorAll('[data-min]').forEach(b => { b.onclick = () => cambia(() => { N.ora = sposta(N.ora, +b.dataset.min); }); });
+    el.querySelectorAll('[data-o]').forEach(b => { b.onclick = () => cambia(() => { N.ora = b.dataset.o; }); });
+    el.querySelectorAll('[data-minuti]').forEach(b => { b.onclick = () => cambia(() => { N.minuti = +b.dataset.minuti; }); });
+    el.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => {
+      const g = giorni.slice(); g[+b.dataset.g] = !g[+b.dataset.g];
+      if (!g.some(Boolean)) { avvisa('Lascia almeno un giorno, o spegnila'); return; }
+      cambia(() => { N.giorni = g.every((v, i) => v === giorniLavoro[i]) ? null : g; });   // uguali ai giorni di lavoro: seguono quelli
+    }; });
+    el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => cambia(() => { N.dentro[b.dataset.d] = !N.dentro[b.dataset.d]; }); });
+    if ($('nt-suona')) segmenti($('nt-suona'), { si: 'Suona', no: 'In silenzio' }, N.suona ? 'si' : 'no', v => cambia(() => { N.suona = v === 'si'; }));
   };
   disegna(); el.hidden = false;
+}
+// "In ferie?": fino a quale giorno niente notifiche
+function apriPausaNotifiche() {
+  const el = foglioNotifiche(), oggi = OGGI;
+  const domenica = iso(new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + ((7 - oggi.getDay()) % 7 || 7)));
+  const scelte = [['Fino a domenica', domenica], ['Una settimana', tra(7)], ['Due settimane', tra(14)]];
+  el.innerHTML = `<div class="foglio nt-foglio" role="dialog" aria-modal="true" aria-labelledby="nt-tit">
+    <header class="f-testa gutter"><h2 id="nt-tit">Pausa delle notifiche</h2><button class="chiudi" id="nt-chiudi" aria-label="Chiudi">${X_FOGLIO}</button></header>
+    <div class="f-corpo gutter">
+      <p class="imp-testo">Niente notifiche fino al giorno compreso. Poi ripartono da sole.</p>
+      <div class="nt-pausa-scelte">${scelte.map(([n, g]) => `<button type="button" class="secondario" data-fino="${g}"><b>${n}</b><small>fino a ${nomeGiornoBreve(g)}</small></button>`).join('')}</div>
+      <div class="nt-giorni-tit">Oppure scegli il giorno</div>
+      <input type="date" id="nt-fino" min="${tra(0)}" value="${tra(7)}">
+      <button type="button" class="salva" id="nt-fino-ok">Metti in pausa</button>
+    </div></div>`;
+  const metti = g => { if (!/^\d{4}-\d{2}-\d{2}$/.test(g || '') || g < tra(0)) { avvisa('Scegli un giorno da oggi in poi'); return; }
+    NOTIFICHE.pausaFino = g; el.hidden = true; vibraConferma(); salvaNotifiche(); avvisa(`Notifiche in pausa fino a ${nomeGiornoBreve(g)}`); };
+  el.querySelector('#nt-chiudi').onclick = () => { el.hidden = true; };
+  el.querySelectorAll('[data-fino]').forEach(b => { b.onclick = () => metti(b.dataset.fino); });
+  el.querySelector('#nt-fino-ok').onclick = () => metti($('nt-fino').value);
+  el.hidden = false;
 }
 
 // Se le scelte sono state lette dal telefono prima che questo file fosse pronto (05 le ha messe da parte)
@@ -376,4 +505,4 @@ async function leggiCopiaCondivisa() {
     avvisa('La copia non si è aperta: riprova da Impostazioni › Copia dei dati');
   }
 }
-(function aspettaDati(n = 0) { if (ARCHIVIO.pronto()) { leggiNotificaDaIndirizzo(); leggiCopiaCondivisa(); } else if (n < 100) setTimeout(() => aspettaDati(n + 1), 100); })();
+(function aspettaDati(n = 0) { if (ARCHIVIO.pronto()) { leggiNotificaDaIndirizzo(); leggiCopiaCondivisa(); preparaNotificheTraPoco(); } else if (n < 100) setTimeout(() => aspettaDati(n + 1), 100); })();

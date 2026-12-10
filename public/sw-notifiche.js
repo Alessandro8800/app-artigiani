@@ -20,8 +20,9 @@ self.addEventListener('notificationclick', event => {
   })());
 });
 
-// Domani, col piccolo server: arriva solo la sveglia, e qui si mostrano le notifiche già pronte
-// che l'app ha lasciato sul telefono (prossime-notifiche.json). Il server non conosce i nomi.
+// (10/12) Col piccolo server: arriva solo la sveglia (vuota), e qui si mostrano le notifiche già pronte
+// che l'app ha lasciato sul telefono (prossime-notifiche.json). Il server conosce solo le ore, non i nomi.
+// silenzio = arriva senza suonare (i riassunti della mattina e della sera).
 async function mostraQuelleDovute() {
   const c = await caches.open('notifiche');
   const r = await c.match('./prossime-notifiche.json');
@@ -32,7 +33,7 @@ async function mostraQuelleDovute() {
     if (n.quando > adesso || adesso - n.quando > 3600000 || inviate[n.chiave]) continue;
     inviate[n.chiave] = adesso;
     await self.registration.showNotification(n.titolo, {
-      body: n.corpo, icon: './pwa-192x192.png', badge: './pwa-192x192.png', tag: n.chiave,
+      body: n.corpo, icon: './pwa-192x192.png', badge: './pwa-192x192.png', tag: n.chiave, silent: !!n.silenzio,
       data: { momento: n.momento, giorno: n.giorno, id: n.id ?? null, conferme: !!n.conferme, azioni: Object.fromEntries((n.azioni || []).map(a => [a.azione, a.url || ''])) },
       actions: (n.azioni || []).slice(0, 2).map(a => ({ action: a.azione, title: a.titolo })),
     });

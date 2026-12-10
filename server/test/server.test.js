@@ -126,3 +126,58 @@ describe('paginetta', () => {
     expect(riga(`SELECT nome FROM codici WHERE codice='GUFO17'`).nome).toBe('Luca idraulico');
   });
 });
+
+// (10/12) Notifiche ad app chiusa: il server tiene solo le ore e manda una sveglia vuota, firmata
+import { suonaSveglie, endpointValido } from '../src/index.js';
+import { generateKeyPairSync, createPublicKey, verify } from 'node:crypto';
+describe('sveglie', () => {
+  const EP = 'https://fcm.googleapis.com/fcm/send/abc123';
+  let jwk, pubblica;
+  beforeEach(() => {
+    const k = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+    jwk = k.privateKey.export({ format: 'jwk' });
+    pubblica = Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x, 'base64url'), Buffer.from(jwk.y, 'base64url')]).toString('base64url');
+    env.VAPID_JWK = JSON.stringify(jwk); env.VAPID_PUBBLICA = pubblica;
+  });
+  it('accetta solo i servizi push veri', () => {
+    expect(endpointValido(EP)).toBe(true);
+    expect(endpointValido('https://web.push.apple.com/QGx')).toBe(true);
+    expect(endpointValido('https://cattivo.example.com/x')).toBe(false);
+    expect(endpointValido('http://fcm.googleapis.com/x')).toBe(false);
+  });
+  it('salva le ore future e sostituisce quelle di prima', async () => {
+    const t = Date.now() + 3600000;
+    await chiedi('/sveglie', { corpo: { endpoint: EP, dispositivo: 'tel', quando: [t, t, t + 60000, Date.now() - 864e5, 'boh'] } });
+    expect(riga(`SELECT COUNT(*) n FROM sveglie`).n).toBe(2);
+    await chiedi('/sveglie', { corpo: { endpoint: EP, quando: [t + 120000] } });
+    expect(riga(`SELECT COUNT(*) n FROM sveglie`).n).toBe(1);
+    await chiedi('/sveglie', { corpo: { endpoint: EP, quando: [] } });
+    expect(riga(`SELECT COUNT(*) n FROM iscritti`).n).toBe(0);
+    expect((await chiedi('/sveglie', { corpo: { endpoint: 'https://cattivo.example.com/x', quando: [t] } })).status).toBe(400);
+  });
+  it('all\'ora giusta manda la sveglia vuota con la firma giusta, poi la toglie', async () => {
+    const t = Date.now() + 60000;
+    await chiedi('/sveglie', { corpo: { endpoint: EP, quando: [t, t + 3600000] } });
+    expect(await suonaSveglie(env, t - 1000)).toBe(0);            // non ancora
+    expect(chiamate.length).toBe(0);
+    globalThis.fetch = vi.fn(async (url, opz) => { chiamate.push({ url, opz }); return new Response('', { status: 201 }); });
+    expect(await suonaSveglie(env, t + 1000)).toBe(1);
+    expect(chiamate[0].url).toBe(EP);
+    expect(chiamate[0].opz.headers['Content-Length']).toBe('0');
+    const [, jwt, k] = chiamate[0].opz.headers.Authorization.match(/^vapid t=([^,]+), k=(.+)$/);
+    expect(k).toBe(pubblica);
+    const [a, b, firma] = jwt.split('.');
+    expect(JSON.parse(Buffer.from(b, 'base64url'))).toMatchObject({ aud: 'https://fcm.googleapis.com' });
+    const pub = createPublicKey({ key: { ...jwk, d: undefined }, format: 'jwk' });
+    expect(verify('sha256', Buffer.from(`${a}.${b}`), { key: pub, dsaEncoding: 'ieee-p1363' }, Buffer.from(firma, 'base64url'))).toBe(true);
+    expect(riga(`SELECT COUNT(*) n FROM sveglie`).n).toBe(1);   // resta quella di dopo
+  });
+  it('telefono sparito (410): lo dimentica', async () => {
+    const t = Date.now() + 60000;
+    await chiedi('/sveglie', { corpo: { endpoint: EP, quando: [t, t + 3600000] } });
+    globalThis.fetch = vi.fn(async () => new Response('', { status: 410 }));
+    await suonaSveglie(env, t + 1000);
+    expect(riga(`SELECT COUNT(*) n FROM sveglie`).n).toBe(0);
+    expect(riga(`SELECT COUNT(*) n FROM iscritti`).n).toBe(0);
+  });
+});
