@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La paginetta delle statistiche</title>
+<link rel="stylesheet" href="../fonts/caratteri.css">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --fondo-tasto: #1c1c1c;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #e5484d;
+  --raggio: 10px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+h2.sezione { font-family: var(--font-titoli); font-size: 23px; margin: 40px 0 6px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 18px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; font-size: 13px; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; } .op-idea b { color: var(--testo); }
+ul.pro { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: var(--testo-2); } ul.pro li { margin: 3px 0; } ul.pro b { color: var(--testo); }
+.consiglio { margin-top: 10px; font-size: 14px; color: var(--arancio); font-weight: 700; }
+
+/* finti schermi */
+.schermi { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.schermo { flex: 1 0 210px; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; padding: 12px; font-size: 13px; }
+.schermo .da { font-size: 11px; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.schermo .tit { font-family: var(--font-titoli); font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.schermo .tit i { font-style: normal; color: var(--testo-2); font-size: 15px; }
+.barra-sc { display: flex; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 3px; gap: 3px; margin-bottom: 8px; }
+.barra-sc span { flex: 1; text-align: center; padding: 6px 2px; border-radius: 7px; font-weight: 700; font-size: 12px; color: var(--testo-2); }
+.barra-sc span.si { background: var(--arancio); color: var(--sul-arancio); }
+.campo { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; color: var(--testo-2); }
+.campo b { color: var(--testo); font-weight: 700; }
+.campo.grande { min-height: 54px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+.chips span { padding: 4px 9px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); font-size: 12px; }
+.chips span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; font-weight: 700; }
+.rotella { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; text-align: center; font-family: var(--font-titoli); font-size: 20px; font-weight: 700; }
+.rotella small { display: block; font-family: var(--font-testo); font-size: 11px; color: var(--testo-2); font-weight: 600; text-align: left; }
+.salva { background: var(--arancio); color: var(--sul-arancio); border-radius: var(--raggio); padding: 9px; text-align: center; font-weight: 800; }
+.sec { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 8px; text-align: center; font-weight: 700; margin-bottom: 7px; }
+.piega { color: var(--arancio); font-weight: 700; font-size: 12px; margin: 2px 0 8px; }
+.riga { display: flex; justify-content: space-between; align-items: center; background: var(--carta); border-radius: var(--raggio); padding: 7px 10px; margin-bottom: 5px; }
+.riga small { color: var(--testo-2); display: block; font-size: 11px; }
+.riga .att { color: var(--arancio); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dove { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+.dove span { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 7px 4px; text-align: center; font-weight: 700; font-size: 12px; }
+.dove span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; }
+.rotto { color: var(--rosso); font-size: 12px; font-weight: 700; }
+.freccia-tra { align-self: center; color: var(--testo-2); font-size: 20px; flex: none; }
+.schermo.alto { min-height: 330px; display: flex; flex-direction: column; }
+.schermo .spinta { flex: 1; }
+.grande-tit { font-family: var(--font-titoli); font-size: 19px; font-weight: 700; margin: 6px 0; line-height: 1.2; }
+.spiega { color: var(--testo-2); font-size: 12.5px; margin: 0 0 8px; } .spiega b { color: var(--testo); }
+.icona-tonda { width: 44px; height: 44px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); display: grid; place-items: center; color: var(--arancio); font-weight: 800; margin-top: 6px; }
+.striscia { display: flex; gap: 8px; align-items: center; background: var(--carta); border: 1px solid var(--linea); border-left: 3px solid var(--arancio); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
+.striscia b { display: block; font-size: 12.5px; }
+.striscia .va { margin-left: auto; color: var(--arancio); font-weight: 800; white-space: nowrap; }
+.cal-finto { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+.cal-finto i { height: 18px; border-radius: 5px; background: var(--carta); }
+.vecchia { text-decoration: line-through; color: var(--rosso); font-size: 12px; }
+.piccola { color: var(--testo-2); font-size: 11.5px; text-align: center; margin-top: 7px; }
+
+.schema { display: flex; align-items: center; gap: 6px; margin: 10px 0 4px; flex-wrap: wrap; }
+.schema span { background: var(--carta); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 10px; font-size: 13px; font-weight: 700; text-align: center; flex: 1; min-width: 80px; }
+.schema span small { display: block; color: var(--testo-2); font-weight: 600; font-size: 11px; }
+.schema span.nuovo { border-color: var(--arancio); color: var(--arancio); }
+.schema i { font-style: normal; color: var(--testo-2); }
+.tabella { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+.tabella td, .tabella th { border-bottom: 1px solid var(--linea); padding: 7px 4px; text-align: left; }
+.tabella th { color: var(--testo-2); font-weight: 700; font-size: 12px; }
+.tabella td.n { text-align: right; font-weight: 800; white-space: nowrap; }
+.codice { font-family: ui-monospace, Consolas, monospace; background: var(--carta); border: 1px dashed var(--arancio); border-radius: 8px; padding: 6px 8px; text-align: center; font-weight: 800; letter-spacing: .06em; margin-bottom: 8px; }
+.persona { display: flex; justify-content: space-between; align-items: center; background: var(--carta); border-radius: var(--raggio); padding: 7px 10px; margin-bottom: 5px; font-size: 12px; }
+.persona small { display: block; color: var(--testo-2); font-size: 11px; }
+.persona .on { color: var(--arancio); font-weight: 800; } .persona .off { color: var(--testo-2); font-weight: 800; }
+.barretta { height: 6px; border-radius: 99px; background: var(--carta); overflow: hidden; margin: 4px 0 8px; } .barretta i { display: block; height: 100%; background: var(--arancio); }
+.nota { background: var(--carta); border-left: 3px solid var(--arancio); border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--testo-2); margin-top: 12px; } .nota b { color: var(--testo); }
+
+.numeri { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.numeri span { background: var(--carta); border-radius: 10px; padding: 7px 8px; font-size: 11px; color: var(--testo-2); }
+.numeri b { display: block; font-family: var(--font-titoli); font-size: 18px; color: var(--testo); }
+.numeri b.su { color: var(--arancio); }
+.barre { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.barre div { display: grid; grid-template-columns: 78px 1fr 28px; gap: 6px; align-items: center; font-size: 11px; color: var(--testo-2); }
+.barre i { display: block; height: 8px; border-radius: 99px; background: var(--arancio); }
+.barre em { font-style: normal; text-align: right; color: var(--testo); font-weight: 700; }
+.colonne { display: flex; align-items: flex-end; gap: 3px; height: 54px; margin: 4px 0 2px; }
+.colonne i { flex: 1; background: var(--arancio); border-radius: 3px 3px 0 0; opacity: .85; }
+.giorni { display: flex; justify-content: space-between; font-size: 9px; color: var(--testo-2); margin-bottom: 8px; }
+.domanda { font-weight: 800; font-size: 13px; margin: 8px 0 4px; }
+.risposta { background: var(--carta); border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--testo-2); margin-bottom: 6px; } .risposta b { color: var(--testo); }
+.cod { display: flex; justify-content: space-between; font-size: 12px; background: var(--carta); border-radius: 8px; padding: 6px 9px; margin-bottom: 4px; font-family: ui-monospace, Consolas, monospace; }
+.cod em { font-style: normal; font-family: var(--font-testo); font-weight: 700; color: var(--testo-2); } .cod em.si { color: var(--arancio); }
+.due-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.due-col div { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 16px; padding: 12px; font-size: 14px; }
+.due-col h3 { margin: 0 0 6px; font-size: 15px; } .due-col ul { margin: 0; padding-left: 16px; color: var(--testo-2); } .due-col li { margin: 3px 0; }
+.due-col .no h3 { color: var(--rosso); } .due-col .si h3 { color: var(--arancio); }
+@media (max-width: 420px) { .due-col { grid-template-columns: 1fr; } }
+.schermi { scrollbar-width: none; } .schermi::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">La tua paginetta: codici e statistiche</h1>
+  <p class="intro">Una pagina che apri <b>solo tu</b>, dal telefono o dal computer. Ci entri con un codice che ti arriva <b>sulla tua email</b> (lo fa Cloudflare: niente password da ricordare).</p>
+  <p class="intro">Serve a due cose: <b>dare i codici</b> alle persone nuove, e <b>capire come usano l'app</b> per migliorarla.</p>
+
+  <h2 class="sezione">Cosa si misura (e cosa mai)</h2>
+  <div class="due-col">
+    <div class="si"><h3>Sì, si conta</h3><ul>
+      <li>quando ha attivato il codice e l'ultimo giorno che l'ha usata</li>
+      <li>frasi al giorno e preventivi fatti</li>
+      <li><b>cosa chiede</b> all'assistente: lavoro nuovo, pagamento, spesa, sposta, segna fatto, domanda sui soldi…</li>
+      <li>quante volte finisce in <b>"Da confermare"</b>, quante volte tocca <b>Annulla</b> (= l'assistente ha sbagliato)</li>
+      <li>quanto ci mette a rispondere, gli errori</li>
+      <li>quanto costa, persona per persona</li>
+    </ul></div>
+    <div class="no"><h3>No, mai</h3><ul>
+      <li>le <b>frasi dette</b></li>
+      <li>i <b>nomi dei clienti</b>, indirizzi, telefoni</li>
+      <li>le <b>cifre</b> dei lavori e dei pagamenti</li>
+      <li>dove si trova la persona</li>
+    </ul><p style="margin:8px 0 0;font-size:13px;color:var(--testo-2)">Così i numeri sono utili ma puliti: anche se qualcuno entrasse nel server, non troverebbe niente di privato.</p></div>
+  </div>
+  <p class="consiglio">"Annulla" è il numero più prezioso: ci dice dove l'assistente capisce male.</p>
+
+  <!-- ================= COME APPARE ================= -->
+  <h2 class="sezione">Come si presenta la paginetta</h2>
+  <p class="intro">Tre modi diversi di mettere in fila le stesse informazioni.</p>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Cruscotto</span></div>
+    <p class="op-idea">In alto <b>quattro numeri</b> della settimana, sotto un grafico dei giorni e <b>cosa chiedono</b>, poi l'elenco delle persone. Tocchi una persona e vedi i suoi numeri.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Questa settimana</div>
+        <div class="numeri">
+          <span>Persone attive<b>4 di 6</b></span>
+          <span>Frasi<b>312</b></span>
+          <span>Annullate<b class="su">7%</b></span>
+          <span>Costo<b>0,90 €</b></span>
+        </div>
+        <div class="colonne"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:10%"></i></div>
+        <div class="giorni"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>
+        <div class="barre">
+          <div>Lavoro nuovo<i style="width:100%"></i><em>48%</em></div>
+          <div>Pagamento<i style="width:45%"></i><em>22%</em></div>
+          <div>Sposta<i style="width:25%"></i><em>12%</em></div>
+          <div>Spesa<i style="width:18%"></i><em>9%</em></div>
+        </div>
+      </div>
+      <div class="schermo alto">
+        <div class="da">Scorrendo: le persone</div>
+        <div class="persona"><span><b>Fratello</b><small>ieri · 18 frasi al giorno</small></span><span class="on">●</span></div>
+        <div class="persona"><span><b>Mario</b><small>oggi · 9 frasi al giorno</small></span><span class="on">●</span></div>
+        <div class="persona"><span><b>Luca</b><small>12 giorni fa · si è fermato</small></span><span class="off">●</span></div>
+        <div class="spinta"></div>
+        <div class="salva">Codici</div>
+      </div>
+    </div>
+    <ul class="pro"><li><b>Vedi tutto in un colpo</b>. È il modo classico.</li><li>Tanti numeri: va letto con calma.</li></ul>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Persona per persona</span></div>
+    <p class="op-idea">Una <b>scheda per ogni persona</b>, come i clienti nell'app: il suo andamento, cosa chiede di più, dove l'assistente sbaglia con lui. Il totale in fondo.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Scheda di Mario</div>
+        <div class="tit">Mario <i>da 9 giorni</i></div>
+        <div class="colonne"><i style="height:20%"></i><i style="height:35%"></i><i style="height:50%"></i><i style="height:45%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:85%"></i></div>
+        <div class="giorni"><span>9 giorni fa</span><span>oggi</span></div>
+        <div class="risposta">Chiede di più: <b>lavori nuovi</b> e <b>pagamenti</b></div>
+        <div class="risposta">Annullate: <b>3 su 64</b>, tutte "sposta"</div>
+        <div class="risposta">Costo: <b>0,12 €</b> · Preventivi: <b>1</b></div>
+      </div>
+    </div>
+    <ul class="pro"><li>Utile con <b>poche persone</b> che conosci bene.</li><li>Con 20 persone è lungo da girare, e il quadro d'insieme si perde.</li></ul>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Le risposte alle tue domande</span></div>
+    <p class="op-idea">Niente cruscotto: la pagina <b>risponde a frasi</b>, in italiano, una sotto l'altra. Sotto ogni risposta, il dettaglio se ti serve.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Questa settimana</div>
+        <div class="domanda">Chi la usa davvero?</div>
+        <div class="risposta"><b>4 persone su 6</b>. Luca non la apre da 12 giorni.</div>
+        <div class="domanda">Cosa chiedono?</div>
+        <div class="risposta">Quasi la metà sono <b>lavori nuovi</b>, poi pagamenti.</div>
+        <div class="domanda">Dove sbaglia l'assistente?</div>
+        <div class="risposta">Su <b>"sposta"</b>: 1 volta su 6 viene annullato.</div>
+        <div class="domanda">Quanto costa?</div>
+        <div class="risposta"><b>0,90 €</b> questa settimana (circa 3,90 € al mese).</div>
+      </div>
+    </div>
+    <ul class="pro"><li><b>Si capisce subito</b>, senza saper leggere i grafici.</li><li>Le frasi le scrive la pagina da sola, dai numeri: niente AI, niente costi.</li></ul>
+  </div>
+  <p class="consiglio">Il mio consiglio: C in alto (le risposte) e sotto l'elenco delle persone, che si apre come la B.</p>
+
+  <!-- ================= CODICI ================= -->
+  <h2 class="sezione">I codici</h2>
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera ora">·</span><span class="op-nome">Uguale per tutte le proposte</span></div>
+    <p class="op-idea">Una lista dei codici: liberi, attivati (con il nome che scrivi tu, es. "Mario idraulico"), spenti. Un tasto per crearne altri.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Codici</div>
+        <div class="cod">LAMPIONE34 <em class="si">Mario · attivo</em></div>
+        <div class="cod">CARRIOLA71 <em class="si">Fratello · attivo</em></div>
+        <div class="cod">BADILE58 <em>libero</em></div>
+        <div class="cod">FORBICE12 <em>libero</em></div>
+        <div class="cod">RASTRELLO90 <em>spento</em></div>
+        <div class="spinta"></div>
+        <div class="salva">+ Crea 10 codici</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li>Codici fatti di <b>parola + numero</b>: si dettano al telefono senza sbagliare. Maiuscole e minuscole uguali.</li>
+      <li>Un codice si usa su <b>un telefono alla volta</b>: se lo passa a un amico, il primo telefono si spegne e lo vedi.</li>
+      <li>Troppi tentativi sbagliati da un telefono → bloccato per un'ora.</li>
+    </ul>
+  </div>
+
+  <!-- ================= ANCHE L'APP? ================= -->
+  <h2 class="sezione">Contare anche l'uso dell'app?</h2>
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Solo l'assistente</span></div>
+    <p class="op-idea">Si conta solo quello che passa già dal server. Semplice, niente di nuovo che esce dal telefono.</p>
+  </div>
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Anche quali parti dell'app usa</span></div>
+    <p class="op-idea">Una volta al giorno il telefono manda <b>solo dei conteggi</b>: quante volte ha aperto Clienti, Conti, Preventivi, quanti lavori ha messo a mano e quanti a voce. Mai cosa c'è dentro.</p>
+    <ul class="pro"><li>Dice <b>quali parti nessuno usa</b> (da semplificare) e cosa fanno ancora a mano.</li><li>Va scritto nell'informativa e si può spegnere in Impostazioni.</li></ul>
+  </div>
+  <p class="consiglio">Il mio consiglio: A adesso, B quando le persone sono 5 o più (prima basta chiedere a voce).</p>
+</div>
+</body>
+</html>
