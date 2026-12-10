@@ -9,7 +9,7 @@ grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `5ca72d6` (9/12 sera: messaggi della rubrica, doppioni riuniti (spesa e nota), Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono, domande dei prezzi, cosa fa alzare il prezzo, costi del lavoro, "A che ora inizi").
+Versione pubblicata: `4a94710` (10/12: Per iniziare in due passi, "Apri con Chrome", pagina scarica/; prima, 9/12 sera: messaggi della rubrica, doppioni riuniti (spesa e nota), Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono, domande dei prezzi, cosa fa alzare il prezzo, costi del lavoro, "A che ora inizi").
 (controlla con `git log origin/main..HEAD`).
 
 Il piano di consegna del 7/12, tutto fatto:
@@ -42,7 +42,7 @@ Il piano di consegna del 7/12, tutto fatto:
 - (Fatto 9/12) **Per iniziare in due passi** (`prove/per-iniziare.html`, scelta A; parola "Da incassare" al posto di "ti deve"): passo 1 i clienti
   (rubrica o scritti, `prendiClienteInizio` riusa chi c'è già), passo 2 un interruttore per cliente con cifra e "da quanto"
   (`salvaIncassiInizio`). Niente più nomi scritti a mano per i debiti: niente clienti doppi. Senza rubrica su Android compare già
-  "Apri con Chrome" (la 2A qui sotto); resta da fare la schermata del primo avvio (1A).
+  "Apri con Chrome" (la 2A qui sotto); anche la schermata del primo avvio (1A) è fatta (4c05871).
 - (Fatto 9/12) **"Apri con Chrome"** (`prove/apri-con-chrome.html`, 1A + 2A). Il fratello (Samsung) apriva l'app con Samsung Internet: lì la rubrica
   (`navigator.contacts.select`) non c'è. `serveChrome()` in `09` = Android, non sul computer, senza rubrica. Primo avvio con l'app vuota:
   carta "Apri l'app con Chrome" prima della guida (`apriConChromePrima` in `14`), "Resto qui lo stesso" fa partire la guida.
