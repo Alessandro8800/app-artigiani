@@ -158,6 +158,17 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
 - `calcolaAvvisi` (`02`): dividere il calcolo dal disegno.
 - BUG-21 (accettato): "cancella tutto" in Impostazioni ridisegna dopo 4 secondi se si chiude la riga prima.
 
+### Prima di dare l'app ad altri (privacy e regole, idea del 10/12; non serve finché la usa solo il fratello)
+Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. Prima della vendita: farla vedere a un consulente privacy.
+- **Informativa privacy** (in Impostazioni › Privacy oggi c'è "presto disponibili"). Deve dire: i dati restano sul telefono; niente cookie
+  né statistiche (quindi niente banner); cosa esce e verso chi: paese/zona a Photon e Nominatim, meteo a met.no, la frase detta ad Anthropic
+  (assistente), la voce a Google (microfono di Chrome); come cancellare tutto ("Ricomincia da zero").
+- **Caratteri e librerie dentro l'app**: oggi Google Fonts (`index.html`, righe 16-18) e cdnjs (Dexie in `index.html`, html2pdf in `11`)
+  si scaricano da fuori. Google Fonts da fuori è stato multato in Germania (2022): metterli in `public/` è facile.
+- **Quando si vende**: termini e condizioni, diritto di recesso, P.IVA e dati aziendali nel sito di vendita, niente recensioni finte
+  né promesse senza prove. Licenze già a posto (Bricolage Grotesque, Manrope, Dexie, html2pdf: gratis anche per uso commerciale).
+- Già a posto: pochi dati e solo quelli utili, niente trucchi né costi nascosti, buon contrasto e testo grande.
+
 ## Trappole da ricordare
 
 - **Gli script si caricano in ordine** (vedi `index.html`) e una funzione definita più avanti **sostituisce** quella con lo
