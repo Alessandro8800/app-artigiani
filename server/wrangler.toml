@@ -13,7 +13,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "dettalo-assistente"
-database_id = "da-mettere-dopo-wrangler-d1-create"
+database_id = "fd1fb44a-fe9a-4850-a99a-6f7053f869ad"
 
 [vars]
 FRASI_GIORNO = "150"

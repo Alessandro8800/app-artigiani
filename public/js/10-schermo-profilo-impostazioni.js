@@ -559,7 +559,7 @@ const GRUPPI_IMP = [
     } },
     { id: 'cancella', nome: 'Ricomincia da zero', valore: () => 'Cancella tutto quello che hai inserito', corpo: el => {
       el.innerHTML = `<p class="imp-testo">Toglie da questo telefono <b>tutto</b>: clienti (anche quelli presi dalla rubrica), lavori, pagamenti, spese, note, promemoria, notifiche da confermare e preventivi. Poi l'app si riapre vuota, come la prima volta. Non si può annullare: se vuoi tenere qualcosa, prima salva una copia.</p>
-        <p class="imp-testo">La chiave dell'assistente vocale resta (si toglie da "Chiave dell'assistente vocale").</p>
+        <p class="imp-testo">Il codice dell'assistente resta (si toglie da "Assistente vocale").</p>
         <button class="pericolo" id="i-cancella">Ricomincia da zero</button>`;
       let pronto = false, t;
       $('i-cancella').onclick = async () => {

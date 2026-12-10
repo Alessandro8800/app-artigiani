@@ -67,7 +67,7 @@ capitolo({ id: 'dati', n: 17, gruppo: 'Impostazioni e dati', t: 'I tuoi dati', s
     vedi: ['inizio-chiave', 'inizio-home'] },
   { id: 'dati-zero', t: 'Ricominciare da zero', breve: ['Impostazioni → Ricomincia da zero.', 'Toglie tutto: clienti, lavori, soldi, note, preventivi.', 'Non si può annullare.'],
     c: mPassi('Se vuoi tenere qualcosa, prima ' + mL('dati-copia', 'salva una copia') + '.', 'Apri ' + mT('Impostazioni') + ' → <b>Ricomincia da zero</b>.', 'Tocca il tasto rosso, poi toccalo <b>di nuovo</b> entro 4 secondi per confermare.', 'L\'app si riapre vuota, come la prima volta, con la guida.')
-      + mAtt('Non si può annullare.') + mInfo('La chiave dell\'assistente resta: si toglie a parte.'), vedi: ['dati-copia'] },
+      + mAtt('Non si può annullare.') + mInfo('Il codice dell\'assistente resta: si toglie a parte.'), vedi: ['dati-copia'] },
 ] });
 
 capitolo({ id: 'problemi', n: 18, gruppo: 'Aiuto', t: 'Problemi comuni', sotto: 'Cosa fare quando qualcosa non va',

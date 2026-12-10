@@ -259,9 +259,9 @@ try { ANTHROPIC_KEY = localStorage.getItem('anthropic_key') || ''; } catch(e){}
 
 // (10/12) Il piccolo server dell'assistente (cartella server/): ogni persona ha un CODICE (es. PANDA42) invece della chiave.
 // La chiave Anthropic sta solo sul server; il server conta l'uso (mai frasi o nomi) per la paginetta del titolare.
-// Finché SERVER_ASSISTENTE è vuoto (server non ancora pubblicato) si usa solo la chiave, come prima.
+// Chi ha ancora la chiave sul telefono continua a usarla; chi non ce l'ha mette il codice.
 // Per le prove sul computer: localStorage 'server-assistente' = 'http://127.0.0.7:8787'.
-const SERVER_ASSISTENTE_PUBBLICATO = '';   // da mettere dopo la pubblicazione su Cloudflare (es. https://dettalo-assistente.xxx.workers.dev)
+const SERVER_ASSISTENTE_PUBBLICATO = 'https://dettalo-assistente.dettalo-assistente.workers.dev';   // pubblicato su Cloudflare il 10/12
 const serverAssistente = () => { try { return localStorage.getItem('server-assistente') || SERVER_ASSISTENTE_PUBBLICATO; } catch (e) { return SERVER_ASSISTENTE_PUBBLICATO; } };
 let ASSISTENTE_CODICE = '';
 try { ASSISTENTE_CODICE = localStorage.getItem('assistente-codice') || ''; } catch(e){}
