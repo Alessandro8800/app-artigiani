@@ -28,7 +28,7 @@ L'ordine conta: una funzione definita in un file dopo sostituirebbe quella con l
 | `02-calendario-e-home.js` | **Avvisi** (`calcolaAvvisi`), calendario (tutte le viste), carte dei lavori e dei promemoria, `segnaFatto`, `tutto` (ridisegna), `$` |
 | `03-foglio-lavoro-e-inbox.js` | Foglio Nuovo/Modifica lavoro, scelta del giorno, **Conferme** (le carte dopo che hai parlato) |
 | `04-nuove-spese-note-pagamenti.js` | Scelte del "Nuovo" (Costo di un lavoro → `apriSceltaCosto`), **Nuova nota** (una sola finestra: Solo nota / cliente / lavoro / giorno), Nuovo pagamento, storico. La spesa della ditta è la finestra dei Conti (`apriSpesa` in `08`) |
-| `05-salvataggio-e-note-rapide.js` | Caricare e salvare i dati (`dbSalva`), note rapide, **chiave e chiamate all'assistente** (`chiamaClaude`) |
+| `05-salvataggio-e-note-rapide.js` | Caricare e salvare i dati (`dbSalva`), note rapide, **chiave o codice e chiamate all'assistente** (`chiamaClaude`; con il codice passa dal server, `serverAssistente`) |
 | `06-assistente-ai.js` | Cosa capisce l'assistente dalle frasi (istruzioni, `categorizzaVoceAI`), microfono, tasto Parla |
 | `07-clienti.js` | Pagina Clienti, rubrica, solleciti, scheda cliente (`apriScheda`) |
 | `08-lavori-e-conti.js` | Dettaglio di un lavoro (`apriLavoro`), costi fissi, stima dei costi (`quotaCosti`) |
@@ -51,6 +51,7 @@ L'ordine conta: una funzione definita in un file dopo sostituirebbe quella con l
   `voci-registrate.json` sono le frasi dette e le risposte dell'assistente registrate.
 - `prove/` — pagine con le proposte grafiche scelte col titolare (`*.html`) e strumenti per le prove nel browser
   (`aiuti.js`, `copione.js`). `prove/prima-pagina.html` serve anche a un vecchio link: non toglierla.
+- `server/` — (10/12) il **piccolo server dell'assistente** (Cloudflare Worker + D1): `src/index.js` (codici, tetti, conteggi), `schema.sql`, `pubblico/index.html` (la paginetta del titolare con le statistiche), `test/`. Ha il suo `package.json` (wrangler).
 - `scarica/index.html` — (10/12) la pagina per **installare l'app** (proposta C di `prove/pagina-installa.html`): capisce il telefono
   (Android con Chrome: tasto Installa; altro browser Android: "Apri con Chrome"; iPhone: i tre tocchi; computer: QR `public/qr-scarica.svg`).
   In `vite.config.ts` è tra le pagine costruite e fuori dal "fallback" del service worker.

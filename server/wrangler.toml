@@ -1,0 +1,24 @@
+# (10/12) Il piccolo server dell'assistente. Si prova sul computer con:  npx wrangler dev  (dentro server/)
+# La chiave Anthropic e la password della paginetta NON stanno qui: sono "segreti" che mette il titolare
+#   npx wrangler secret put ANTHROPIC_KEY
+#   npx wrangler secret put PASSWORD_PANNELLO
+name = "dettalo-assistente"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./pubblico"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dettalo-assistente"
+database_id = "da-mettere-dopo-wrangler-d1-create"
+
+[vars]
+FRASI_GIORNO = "150"
+CHIAMATE_GIORNO = "600"
+PREVENTIVI_MESE = "10"
+TETTO_MESE_EURO = "30"
+EURO_PER_DOLLARO = "0.86"
+TENTATIVI_ORA = "10"

@@ -158,7 +158,7 @@ ESEMPI
   const notaGrezza = { operations: [{ tipo: 'nota', nome: null, lavoro: null, data: null, importo: null, testo, missing_fields: [] }], _fallback: true, _motivo: 'risposta AI incompleta' };
 
   // Tempo massimo 30 secondi (rete del telefono lenta): oltre, la chiamata si interrompe e scatta il fallback "nota"
-  const raw = await chiamaClaude({ system, testo, max_tokens: 2000, attesa: 30000 });   // (7/12) 2000: spazio anche per il "ragionamento"
+  const raw = await chiamaClaude({ system, testo, max_tokens: 2000, attesa: 30000, tipo: 'frase' });   // (7/12) 2000: spazio anche per il "ragionamento"
   try {
     let ops = [];
     try {
@@ -814,7 +814,7 @@ function avviaMicrofono(sorgente) {
   }
 
   // 0. Senza chiave: prima il popup della chiave, poi il microfono parte da solo
-  if (!ANTHROPIC_KEY) { apriChiaveAI(sorgente); return; }
+  if (!assistenteAttivo()) { apriChiaveAI(sorgente); return; }
 
   // 1. Resetta lo stato e apre il riquadro
   const catWrap = $('mic-box-cat-wrap');
@@ -938,10 +938,10 @@ function avviaMicrofono(sorgente) {
     if (assistenteNuovoAcceso()) { frasePerAssistenteNuovo(finale); return; }   // (7/12) prova dell'assistente con gli attrezzi (23)
     categorizzaVoceAI(finale).then(ris => {
       aggiungiVoceInbox(finale, ris);
-      if (ris && ris._chiaveErrata) apriChiaveAI(sorgente, 'La chiave salvata non funziona. Incollane una nuova.');
+      if (ris && ris._chiaveErrata) apriChiaveAI(sorgente, serverAssistente() ? 'L’assistente non è più attivo su questo telefono. Rimetti il codice.' : 'La chiave salvata non funziona. Incollane una nuova.');
     }).catch(e => {
       const motivo = motivoErroreAI(e);
-      const chiaveErrata = e && (e.stato === 401 || e.stato === 403);
+      const chiaveErrata = e && !e.motivo && (e.stato === 401 || e.stato === 403);   // (10/12) i no del server li gestisce problemaAI
       if (chiaveErrata) { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch(_){} }
       aggiungiVoceInbox(finale, { operations: [{ tipo: 'nota', testo: finale }], _fallback: true, _motivo: motivo, _chiaveErrata: chiaveErrata });
     });
@@ -997,7 +997,7 @@ function inviaTestoAI() {
   const inp = $('ai-testo-input'); if (!inp) return;
   const testo = inp.value.trim(); if (!testo) return;
   if (fraseVuota(testo)) { inp.value = ''; cambiaModoAI('home', false); avvisa('Non ho segnato niente'); return; }
-  if (!ANTHROPIC_KEY) { apriChiaveAI('globale'); return; }
+  if (!assistenteAttivo()) { apriChiaveAI('globale'); return; }
   inp.value = '';
   cambiaModoAI('home', false);
   vibra();

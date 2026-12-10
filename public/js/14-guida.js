@@ -340,8 +340,8 @@ function clientiDallaGuida() {
 }
 function provaMicrofono() {
   fermaGiro();
-  if (!ANTHROPIC_KEY) {
-    return propostaGuida('L\'assistente non è ancora attivo', '<p>Su questo telefono manca la chiave dell\'assistente vocale (Impostazioni › Chiave dell\'assistente vocale). Intanto puoi mettere i tuoi clienti.</p>', 'Metti i clienti', clientiDallaGuida);
+  if (!assistenteAttivo()) {
+    return propostaGuida('L\'assistente non è ancora attivo', '<p>Su questo telefono manca ' + (serverAssistente() ? 'il codice dell\'assistente (Impostazioni › Assistente vocale)' : 'la chiave dell\'assistente vocale (Impostazioni › Chiave dell\'assistente vocale)') + '. Intanto puoi mettere i tuoi clienti.</p>', 'Metti i clienti', clientiDallaGuida);
   }
   document.querySelector('.barra button[data-vista="calendario"]')?.click();
   window.scrollTo(0, 0);

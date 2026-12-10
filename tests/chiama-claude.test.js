@@ -42,3 +42,29 @@ describe('chiamaClaude', () => {
     expect(run('_chiamato')).toBe(false);
   });
 });
+
+// (10/12) Con il codice la richiesta va al piccolo server (che ha la chiave), con codice, telefono e tipo
+describe('con il codice del server', () => {
+  beforeEach(() => { run(`ANTHROPIC_KEY = ''; _mem['server-assistente'] = 'http://server.prova'; ASSISTENTE_CODICE = 'PANDA42'; _limiteAvvisato = '';`); });
+  it('manda al server, senza chiave, e dice che tipo di richiesta è', async () => {
+    run(`var _rich = null; fetch = async (url, o) => { _rich = { url, o }; return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: 'ok' }], usage: {} }) }; }`);
+    expect(await run(`chiamaClaude({ system: 's', testo: 't', tipo: 'frase' })`)).toBe('ok');
+    expect(run('_rich.url')).toBe('http://server.prova/v1/messages');
+    expect(run('_rich.o.headers')).toMatchObject({ 'X-Codice': 'PANDA42', 'X-Tipo': 'frase' });
+    expect(run(`'x-api-key' in _rich.o.headers`)).toBe(false);
+    expect(run('assistenteAttivo()')).toBe(true);
+  });
+  it('codice non più valido: lo toglie; frasi finite: lo tiene e lo dice chiaro', async () => {
+    rispondi(429, { motivo: 'limite_giorno', error: { message: 'Frasi di oggi finite' } });
+    await expect(run(`chiamaClaude({ system: 's', testo: 't' })`)).rejects.toMatchObject({ stato: 429, motivo: 'limite_giorno' });
+    expect(run('ASSISTENTE_CODICE')).toBe('PANDA42');
+    expect(run(`motivoErroreAI({ stato: 429, motivo: 'limite_giorno' })`)).toContain('domani si riparte');
+    rispondi(401, { motivo: 'altro_telefono', error: { message: 'altro telefono' } });
+    await expect(run(`chiamaClaude({ system: 's', testo: 't' })`)).rejects.toMatchObject({ motivo: 'altro_telefono' });
+    expect(run('ASSISTENTE_CODICE')).toBe('');
+    expect(run('assistenteAttivo()')).toBe(false);
+  });
+  it('il codice si scrive come capita', () => {
+    expect(run(`pulisciCodiceAssistente(' panda 42 ')`)).toBe('PANDA42');
+  });
+});

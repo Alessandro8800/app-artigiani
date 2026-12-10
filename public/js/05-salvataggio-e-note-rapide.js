@@ -257,11 +257,49 @@ $('ai-tutto').onclick = () => apriInbox('tutto');
 let ANTHROPIC_KEY = '';
 try { ANTHROPIC_KEY = localStorage.getItem('anthropic_key') || ''; } catch(e){}
 
+// (10/12) Il piccolo server dell'assistente (cartella server/): ogni persona ha un CODICE (es. PANDA42) invece della chiave.
+// La chiave Anthropic sta solo sul server; il server conta l'uso (mai frasi o nomi) per la paginetta del titolare.
+// Finché SERVER_ASSISTENTE è vuoto (server non ancora pubblicato) si usa solo la chiave, come prima.
+// Per le prove sul computer: localStorage 'server-assistente' = 'http://127.0.0.7:8787'.
+const SERVER_ASSISTENTE_PUBBLICATO = '';   // da mettere dopo la pubblicazione su Cloudflare (es. https://dettalo-assistente.xxx.workers.dev)
+const serverAssistente = () => { try { return localStorage.getItem('server-assistente') || SERVER_ASSISTENTE_PUBBLICATO; } catch (e) { return SERVER_ASSISTENTE_PUBBLICATO; } };
+let ASSISTENTE_CODICE = '';
+try { ASSISTENTE_CODICE = localStorage.getItem('assistente-codice') || ''; } catch(e){}
+// Un numero a caso che dice "questo telefono" (un codice funziona su un telefono alla volta)
+function dispositivoAssistente() {
+  try {
+    let d = localStorage.getItem('dispositivo');
+    if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem('dispositivo', d); }
+    return d;
+  } catch (e) { return 'senza-memoria'; }
+}
+const conCodice = () => !!(ASSISTENTE_CODICE && serverAssistente());
+// L'assistente può lavorare: c'è il codice (con il server) o la chiave
+const assistenteAttivo = () => conCodice() || !!ANTHROPIC_KEY;
+function togliCodice() { ASSISTENTE_CODICE = ''; try { localStorage.removeItem('assistente-codice'); } catch (e) { /* niente */ } }
+// Codice scritto come capita ("panda 42") → PANDA42
+const pulisciCodiceAssistente = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+// Annulla e "Da confermare" li sa solo il telefono: li manda al server (solo numeri), senza aspettare
+function contaAssistente(campi) {
+  if (!conCodice()) return;
+  try {
+    fetch(serverAssistente() + '/conta', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codice: ASSISTENTE_CODICE, dispositivo: dispositivoAssistente(), ...campi }) }).catch(() => {});
+  } catch (e) { /* niente */ }
+}
+
 // Popup della chiave: si apre prima di ascoltare se la chiave manca, o dopo un errore "chiave non valida".
 // Dopo "Salva e parla" il microfono riparte subito dalla stessa sorgente.
 let _chiaveSorgente = null;
 function apriChiaveAI(sorgente, motivo) {
   _chiaveSorgente = sorgente || 'globale';
+  // (10/12) Con il server: si scrive il codice (la chiave si può ancora incollare nella stessa casella)
+  const codice = !!serverAssistente();
+  $('chiave-titolo').textContent = codice ? 'Attiva l\'assistente' : 'Chiave dell\'assistente vocale';
+  $('chiave-spiega').innerHTML = codice ? 'Metti qui il <b>codice</b> per attivare l\'assistente (te lo dà chi ti ha dato l\'app).'
+    : 'Incolla la chiave Anthropic (inizia con <b>sk-ant-</b>). Resta salvata solo su questo telefono.';
+  $('chiave-input').placeholder = codice ? 'es. PANDA42' : 'sk-ant-…';
+  $('chiave-input').autocapitalize = codice ? 'characters' : 'off';
   $('chiave-salva').textContent = _chiaveSorgente === 'impostazioni' ? 'Salva' : 'Salva e parla';
   $('chiave-motivo').textContent = motivo || '';
   $('chiave-motivo').hidden = !motivo;
@@ -279,8 +317,9 @@ $('chiave-incolla').onclick = async () => {
   try { const t = await navigator.clipboard.readText(); if (t) { $('chiave-input').value = t.trim(); $('chiave-errore').hidden = true; return; } } catch (e) { /* permesso negato */ }
   $('chiave-input').focus(); avvisa('Tieni premuto nella casella e scegli Incolla');
 };
-$('chiave-salva').onclick = () => {
+$('chiave-salva').onclick = async () => {
   const k = $('chiave-input').value.replace(/\s+/g, ''); // toglie spazi e a capo incollati per sbaglio
+  if (serverAssistente() && !k.startsWith('sk-ant-')) return salvaCodiceAssistente(k);
   if (!k.startsWith('sk-ant-') || k.length < 30) {
     $('chiave-errore').textContent = 'Non sembra una chiave giusta: deve iniziare con sk-ant-';
     $('chiave-errore').hidden = false;
@@ -293,9 +332,39 @@ $('chiave-salva').onclick = () => {
   if (sorgente === 'impostazioni') { avvisa('Chiave salvata'); disegnaImpostazioni(); return; }
   avviaMicrofono(sorgente); // si parla subito (il tocco su "Salva" permette di accendere il microfono)
 };
+// (10/12) Il codice si controlla subito col server: se è giusto resta su questo telefono
+async function salvaCodiceAssistente(scritto) {
+  const errore = t => { $('chiave-errore').textContent = t; $('chiave-errore').hidden = false; };
+  const codice = pulisciCodiceAssistente(scritto);
+  if (codice.length < 4) return errore('Scrivi il codice che ti hanno dato (es. PANDA42)');
+  const tasto = $('chiave-salva'), testo = tasto.textContent;
+  tasto.disabled = true; tasto.textContent = 'Controllo…';
+  let r, dati = {};
+  try {
+    r = await fetch(serverAssistente() + '/attiva', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codice, dispositivo: dispositivoAssistente() }) });
+    dati = await r.json().catch(() => ({}));
+  } catch (e) { r = null; }
+  finally { tasto.disabled = false; tasto.textContent = testo; }
+  if (!r) return errore('Niente internet: riprova tra poco');
+  if (!r.ok) return errore(dati.motivo === 'spento' ? 'Questo codice è stato spento: chiedi a chi ti ha dato l\'app'
+    : dati.motivo === 'troppi_tentativi' ? 'Troppi codici sbagliati: riprova tra un\'ora' : 'Codice sbagliato: controlla le lettere e i numeri');
+  ASSISTENTE_CODICE = codice;
+  try { localStorage.setItem('assistente-codice', codice); } catch (e) { /* niente */ }
+  const sorgente = _chiaveSorgente;
+  chiudiChiaveAI();
+  if (sorgente === 'impostazioni') { avvisa('Assistente attivo'); disegnaImpostazioni(); return; }
+  avvisa('Assistente attivo');
+  avviaMicrofono(sorgente);
+}
 
 // Spiega in parole semplici perché l'AI non ha risposto
+// (10/12) I no del server dell'assistente, detti chiari
+const MOTIVI_SERVER = { codice_sbagliato: 'il codice non è valido', altro_telefono: 'il codice è stato attivato su un altro telefono',
+  spento: 'l’assistente è stato spento da chi ti ha dato l’app', limite_giorno: 'per oggi basta assistente: domani si riparte',
+  limite_preventivi: 'i preventivi di questo mese sono finiti', tetto: 'l’assistente di questo mese è finito', troppi_tentativi: 'troppi codici sbagliati, riprova tra un’ora' };
 function motivoErroreAI(e) {
+  if (e && e.motivo && MOTIVI_SERVER[e.motivo]) return MOTIVI_SERVER[e.motivo];
   if (e && e.name === 'AbortError') return 'ci ha messo troppo';
   const s = e && e.stato;
   if (s === 401 || s === 403) return 'la chiave non è valida';
@@ -331,7 +400,18 @@ function contaUsoAI(usage, modello = MODELLO_AI) {
   try { localStorage.setItem(USO_AI_CHIAVE, JSON.stringify(u)); } catch (e) { /* niente */ }
 }
 let _creditoAvvisato = false;
+let _limiteAvvisato = '';
 function problemaAI(err) {
+  if (err.motivo) {   // (10/12) un no del server: il codice si toglie solo se non vale più su questo telefono
+    if (err.motivo === 'codice_sbagliato' || err.motivo === 'altro_telefono') togliCodice();
+    if (typeof registraErrore === 'function') registraErrore({ messaggio: `Assistente: ${motivoErroreAI(err)}`, tipo: 'ai' });
+    if (_limiteAvvisato !== err.motivo && /^(limite_giorno|limite_preventivi|tetto|spento|altro_telefono)$/.test(err.motivo)) {
+      _limiteAvvisato = err.motivo;
+      const t = motivoErroreAI(err);
+      setTimeout(() => avvisa(t.charAt(0).toUpperCase() + t.slice(1) + '. I tasti funzionano come sempre.'), 400);
+    }
+    return;
+  }
   if (err.stato === 401 || err.stato === 403) { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch (_) { /* niente */ } }
   if (typeof registraErrore === 'function') registraErrore({ messaggio: `Assistente: ${motivoErroreAI(err)}${err.dettaglio ? ' (' + String(err.dettaglio).slice(0, 80) + ')' : ''}`, tipo: 'ai' });
   // Credito finito o limite di spesa raggiunto: lo deve sapere chi ha dato l'app, una volta per apertura
@@ -341,15 +421,17 @@ function problemaAI(err) {
   }
 }
 // Manda una richiesta all'assistente e restituisce il testo della risposta (senza i blocchi di "ragionamento")
-async function chiamaClaude({ system, testo, max_tokens = 1200, attesa = 30000, modello, effort }) {
-  const json = await chiamaClaudeMessaggi({ system, messages: [{ role: 'user', content: testo }], max_tokens, attesa, ...(modello ? { modello } : {}), ...(effort ? { effort } : {}) });
+async function chiamaClaude({ system, testo, max_tokens = 1200, attesa = 30000, modello, effort, tipo }) {
+  const json = await chiamaClaudeMessaggi({ system, messages: [{ role: 'user', content: testo }], max_tokens, attesa, tipo, ...(modello ? { modello } : {}), ...(effort ? { effort } : {}) });
   return (Array.isArray(json.content) ? json.content : []).filter(b => b && b.type === 'text').map(b => b.text || '').join('').trim();
 }
 // (7/12) La chiamata completa: più messaggi e, se servono, gli attrezzi (tools). Restituisce la risposta intera
 // (content, stop_reason, usage). La usano chiamaClaude (testo semplice) e l'assistente con gli attrezzi (23).
 // cache: l'elenco degli attrezzi e le istruzioni restano in memoria da una frase all'altra (costano molto meno).
-async function chiamaClaudeMessaggi({ system, messages, tools, max_tokens = 1200, attesa = 30000, modello = MODELLO_AI, thinking, effort }) {
-  if (!ANTHROPIC_KEY) { const e = new Error('senza chiave'); e.stato = 401; throw e; }
+// tipo (per i conteggi del server): 'frase' = una frase nuova detta a Parla, 'giro' = la stessa frase che continua, 'altro'
+async function chiamaClaudeMessaggi({ system, messages, tools, max_tokens = 1200, attesa = 30000, modello = MODELLO_AI, thinking, effort, tipo = 'altro' }) {
+  const codice = conCodice();
+  if (!codice && !ANTHROPIC_KEY) { const e = new Error('senza chiave'); e.stato = 401; throw e; }
   const ctrl = new AbortController(), scadenza = setTimeout(() => ctrl.abort(), attesa);
   const corpo = { model: modello, max_tokens, system, messages };
   if (thinking) corpo.thinking = thinking;   // { type: 'disabled' } = risponde senza ragionare prima (più veloce)
@@ -357,15 +439,21 @@ async function chiamaClaudeMessaggi({ system, messages, tools, max_tokens = 1200
   if (tools && tools.length) { corpo.tools = tools; corpo.cache_control = { type: 'ephemeral' }; }
   let resp;
   try {
-    resp = await fetch('https://api.anthropic.com/v1/messages', {
-      signal: ctrl.signal, method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_KEY, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-      body: JSON.stringify(corpo)
-    });
+    // (10/12) Con il codice la richiesta va al piccolo server, che ha la chiave; altrimenti dritta ad Anthropic con la chiave
+    resp = codice
+      ? await fetch(serverAssistente() + '/v1/messages', {
+        signal: ctrl.signal, method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Codice': ASSISTENTE_CODICE, 'X-Dispositivo': dispositivoAssistente(), 'X-Tipo': tipo },
+        body: JSON.stringify(corpo) })
+      : await fetch('https://api.anthropic.com/v1/messages', {
+        signal: ctrl.signal, method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_KEY, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify(corpo)
+      });
   } finally { clearTimeout(scadenza); }
   if (!resp.ok) {
     const err = new Error('API ' + resp.status); err.stato = resp.status;
-    try { err.dettaglio = (await resp.json())?.error?.message || ''; } catch (_) { /* niente */ }
+    try { const j = await resp.json(); err.dettaglio = j?.error?.message || ''; if (codice && j?.motivo) err.motivo = j.motivo; } catch (_) { /* niente */ }
     problemaAI(err);
     throw err;
   }

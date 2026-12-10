@@ -1,0 +1,284 @@
+// (10/12/2026) Il piccolo server dell'assistente (Cloudflare Worker + database D1).
+// Scelte del titolare in prove/server-assistente.html e prove/statistiche-assistente.html:
+//  - la chiave Anthropic sta QUI (segreto ANTHROPIC_KEY), mai nei telefoni né nel codice;
+//  - ogni persona ha un CODICE (es. PANDA42) che scrive una volta in Impostazioni;
+//  - tetto di frasi al giorno e preventivi al mese per persona + tetto in euro al mese per tutti;
+//  - conta (mai frasi, nomi o cifre): frasi, preventivi, cosa chiede, Annulla, Da confermare, tempi, errori, costo.
+// La paginetta del titolare (pubblico/index.html) legge i conteggi da /pannello/api con la sua password.
+//
+// Strade:
+//   POST /attiva          { codice, dispositivo }            → accende il codice su questo telefono
+//   POST /v1/messages     corpo come quello di Anthropic       → controlla, passa all'assistente, conta
+//        intestazioni: X-Codice, X-Dispositivo, X-Tipo (frase | giro | preventivo | altro)
+//   POST /conta           { codice, dispositivo, annullate, conferme }   → i tocchi su Annulla e le cose in "Da confermare"
+//   GET  /pannello/api/dati?da=AAAA-MM-GG                 → tutto per la paginetta (password)
+//   POST /pannello/api/crea   { quanti }                   → codici nuovi
+//   POST /pannello/api/cambia { codice, nome?, stato? }    → cambia nome, spegni, riaccendi
+
+// Prezzi in dollari per milione di token (entrata, uscita): gli stessi di PREZZI_AI nell'app
+export const PREZZI = { 'claude-haiku-5-5': [0.10, 0.50], 'claude-sonnet-5-5': [2, 10] };
+const MODELLO_PREVENTIVI = 'claude-sonnet-5-5';
+const MAX_TOKENS = 8000;
+
+// Parole per i codici: animali e dolci (si dettano al telefono senza sbagliare, niente accenti)
+export const PAROLE = ['PANDA', 'GUFO', 'POLPO', 'KOALA', 'PINGUINO', 'LAMA', 'CANGURO', 'TUCANO', 'RICCIO', 'CRICETO',
+  'BRADIPO', 'LONTRA', 'MARMOTTA', 'TRICHECO', 'PAPERA', 'GIRAFFA', 'ZEBRA', 'CAMALEONTE', 'FENICOTTERO', 'ORSETTO',
+  'TIRAMISU', 'CANNOLO', 'ARANCINO', 'PANDORO', 'BOMBOLONE', 'MERINGA', 'POLPETTA', 'FRITTELLA', 'CIAMBELLA',
+  'BISCOTTO', 'PIADINA', 'CROSTATA', 'SUPPLI', 'BIGNE', 'CASSATA', 'SFOGLIATELLA', 'PANETTONE', 'GELATO', 'BABA', 'STRUDEL'];
+
+const numero = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+const limiti = env => ({
+  frasiGiorno: numero(env.FRASI_GIORNO, 150),
+  chiamateGiorno: numero(env.CHIAMATE_GIORNO, 600),   // giri con l'AI: tetto di sicurezza (una frase ne fa 1-2)
+  preventiviMese: numero(env.PREVENTIVI_MESE, 10),
+  tettoMeseEuro: numero(env.TETTO_MESE_EURO, 30),     // per tutti insieme
+  euroPerDollaro: numero(env.EURO_PER_DOLLARO, 0.86),
+  tentativiOra: numero(env.TENTATIVI_ORA, 10),
+});
+
+// Il giorno in Italia (AAAA-MM-GG), anche se il server sta altrove
+export const oggi = (d = new Date()) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+const ora = () => new Date().toISOString();
+
+export const pulisciCodice = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 40);
+
+// Quanto costa una risposta, in dollari (la cache costa meno: lettura 0,1×, scrittura 1,25×)
+export function costoDollari(usage, modello) {
+  const [pe, pu] = PREZZI[modello] || PREZZI['claude-haiku-5-5'];
+  const u = usage || {};
+  const ent = (+u.input_tokens || 0) * pe + (+u.cache_creation_input_tokens || 0) * pe * 1.25 + (+u.cache_read_input_tokens || 0) * pe * 0.1;
+  return (ent + (+u.output_tokens || 0) * pu) / 1e6;
+}
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Codice, X-Dispositivo, X-Tipo',
+  'Access-Control-Max-Age': '86400',
+};
+const json = (dati, stato = 200) => new Response(JSON.stringify(dati), { status: stato, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });
+// Un no detto chiaro: l'app legge "motivo" e mostra la frase giusta
+const no = (stato, motivo, messaggio) => json({ type: 'error', motivo, error: { type: motivo, message: messaggio } }, stato);
+
+// ---------- Tentativi sbagliati: chi tira a indovinare i codici viene fermato per un'ora ----------
+async function impronta(request, env) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'locale';
+  const dati = new TextEncoder().encode((env.SALE || 'dettalo') + ip);
+  const h = await crypto.subtle.digest('SHA-256', dati);
+  return [...new Uint8Array(h)].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const oraTonda = () => new Date().toISOString().slice(0, 13);
+async function troppiTentativi(db, chi, env) {
+  const r = await db.prepare('SELECT n FROM tentativi WHERE chi = ? AND ora = ?').bind(chi, oraTonda()).first();
+  return !!r && r.n >= limiti(env).tentativiOra;
+}
+async function segnaTentativo(db, chi) {
+  await db.prepare('INSERT INTO tentativi (chi, ora, n) VALUES (?, ?, 1) ON CONFLICT (chi, ora) DO UPDATE SET n = n + 1').bind(chi, oraTonda()).run();
+}
+
+// ---------- Il codice: c'è, è acceso, è su questo telefono? ----------
+async function controllaCodice(request, env, codice, dispositivo) {
+  const db = env.DB;
+  const chi = await impronta(request, env);
+  if (await troppiTentativi(db, chi, env)) return { errore: no(429, 'troppi_tentativi', 'Troppi codici sbagliati: riprova tra un\'ora') };
+  const riga = codice ? await db.prepare('SELECT * FROM codici WHERE codice = ?').bind(codice).first() : null;
+  if (!riga || riga.stato === 'libero') { await segnaTentativo(db, chi); return { errore: no(401, 'codice_sbagliato', 'Codice non valido') }; }
+  if (riga.stato === 'spento') return { errore: no(403, 'spento', 'Questo codice è stato spento') };
+  if (riga.dispositivo !== dispositivo) return { errore: no(401, 'altro_telefono', 'Il codice è stato attivato su un altro telefono') };
+  return { riga };
+}
+
+// ---------- POST /attiva ----------
+async function attiva(request, env) {
+  const db = env.DB;
+  const corpo = await request.json().catch(() => ({}));
+  const codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
+  if (!dispositivo) return no(400, 'senza_dispositivo', 'Manca il telefono');
+  const chi = await impronta(request, env);
+  if (await troppiTentativi(db, chi, env)) return no(429, 'troppi_tentativi', 'Troppi codici sbagliati: riprova tra un\'ora');
+  const riga = codice ? await db.prepare('SELECT * FROM codici WHERE codice = ?').bind(codice).first() : null;
+  if (!riga) { await segnaTentativo(db, chi); return no(401, 'codice_sbagliato', 'Codice non valido'); }
+  if (riga.stato === 'spento') return no(403, 'spento', 'Questo codice è stato spento');
+  if (riga.dispositivo === dispositivo) return json({ ok: true, nome: riga.nome || '' });
+  // Primo telefono, o un telefono nuovo: il vecchio smette di funzionare (e nella paginetta si vede)
+  const cambio = riga.stato === 'attivo' && riga.dispositivo ? 1 : 0;
+  await db.prepare(`UPDATE codici SET stato = 'attivo', dispositivo = ?, attivato = COALESCE(attivato, ?), cambi_telefono = cambi_telefono + ? WHERE codice = ?`)
+    .bind(dispositivo, ora(), cambio, codice).run();
+  return json({ ok: true, nome: riga.nome || '' });
+}
+
+// ---------- Conteggi ----------
+const CAMPI_USO = ['frasi', 'chiamate', 'preventivi', 'annullate', 'conferme', 'errori', 'ms', 'token_in', 'token_out', 'costo_usd'];
+async function aggiungiUso(db, codice, giorno, piu) {
+  const campi = CAMPI_USO.filter(c => piu[c]);
+  if (!campi.length) return;
+  await db.prepare(`INSERT INTO uso (codice, giorno, ${campi.join(', ')}) VALUES (?, ?, ${campi.map(() => '?').join(', ')})
+    ON CONFLICT (codice, giorno) DO UPDATE SET ${campi.map(c => `${c} = ${c} + excluded.${c}`).join(', ')}`)
+    .bind(codice, giorno, ...campi.map(c => piu[c])).run();
+}
+async function aggiungiAzioni(db, codice, giorno, nomi) {
+  const conta = {};
+  nomi.forEach(n => { const k = String(n).replace(/[^a-z_]/g, '').slice(0, 40); if (k) conta[k] = (conta[k] || 0) + 1; });
+  for (const [azione, n] of Object.entries(conta)) {
+    await db.prepare('INSERT INTO azioni (codice, giorno, azione, n) VALUES (?, ?, ?, ?) ON CONFLICT (codice, giorno, azione) DO UPDATE SET n = n + excluded.n')
+      .bind(codice, giorno, azione, n).run();
+  }
+}
+
+// ---------- POST /v1/messages: il cuore ----------
+async function messaggi(request, env) {
+  const db = env.DB, L = limiti(env);
+  const codice = pulisciCodice(request.headers.get('X-Codice'));
+  const dispositivo = String(request.headers.get('X-Dispositivo') || '').slice(0, 64);
+  const c = await controllaCodice(request, env, codice, dispositivo);
+  if (c.errore) return c.errore;
+
+  let corpo;
+  try { corpo = await request.json(); } catch (e) { return no(400, 'corpo', 'Richiesta non leggibile'); }
+  const modello = corpo.model in PREZZI ? corpo.model : 'claude-haiku-5-5';
+  corpo.model = modello;
+  corpo.max_tokens = Math.min(numero(corpo.max_tokens, 1200), MAX_TOKENS);
+  const preventivo = modello === MODELLO_PREVENTIVI;
+  const tipo = String(request.headers.get('X-Tipo') || 'altro');
+  const frase = !preventivo && tipo === 'frase';
+
+  // I tetti: oggi, questo mese per lui, questo mese per tutti
+  const giorno = oggi(), mese = giorno.slice(0, 7) + '-01';
+  const usoOggi = await db.prepare('SELECT frasi, chiamate FROM uso WHERE codice = ? AND giorno = ?').bind(codice, giorno).first() || { frasi: 0, chiamate: 0 };
+  if (frase && usoOggi.frasi >= L.frasiGiorno) return no(429, 'limite_giorno', 'Frasi di oggi finite');
+  if (usoOggi.chiamate >= L.chiamateGiorno) return no(429, 'limite_giorno', 'Frasi di oggi finite');
+  if (preventivo) {
+    const p = await db.prepare('SELECT COALESCE(SUM(preventivi), 0) AS n FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
+    if (p.n >= L.preventiviMese) return no(429, 'limite_preventivi', 'Preventivi del mese finiti');
+  }
+  const tutti = await db.prepare('SELECT COALESCE(SUM(costo_usd), 0) AS usd FROM uso WHERE giorno >= ?').bind(mese).first();
+  if (tutti.usd * L.euroPerDollaro >= L.tettoMeseEuro) return no(429, 'tetto', 'Assistente del mese finito per tutti');
+
+  // Passa la richiesta all'assistente con la chiave che sta solo qui
+  const inizio = Date.now();
+  let resp, risposta;
+  try {
+    resp = await chiamaAnthropic(env, corpo);
+    risposta = await resp.text();
+  } catch (e) {
+    await aggiungiUso(db, codice, giorno, { errori: 1 });
+    return no(502, 'rete', 'Il servizio AI non risponde');
+  }
+  const ms = Date.now() - inizio;
+  await db.prepare('UPDATE codici SET ultimo_uso = ? WHERE codice = ?').bind(ora(), codice).run();
+  if (!resp.ok) {
+    await aggiungiUso(db, codice, giorno, { errori: 1, ms, chiamate: 1 });
+    return new Response(risposta, { status: resp.status, headers: { 'Content-Type': 'application/json', ...CORS } });
+  }
+  let dati = {};
+  try { dati = JSON.parse(risposta); } catch (e) { /* niente */ }
+  const u = dati.usage || {};
+  await aggiungiUso(db, codice, giorno, {
+    chiamate: 1, frasi: frase ? 1 : 0, preventivi: preventivo ? 1 : 0, ms,
+    token_in: (+u.input_tokens || 0) + (+u.cache_creation_input_tokens || 0) + (+u.cache_read_input_tokens || 0),
+    token_out: +u.output_tokens || 0, costo_usd: costoDollari(u, modello),
+  });
+  // Cosa chiede: i nomi degli attrezzi usati (nuovo_lavoro, pagamento...), mai il contenuto
+  const usati = (Array.isArray(dati.content) ? dati.content : []).filter(b => b && b.type === 'tool_use').map(b => b.name);
+  if (preventivo) usati.push('preventivo');
+  await aggiungiAzioni(db, codice, giorno, usati);
+  return new Response(risposta, { status: 200, headers: { 'Content-Type': 'application/json', ...CORS } });
+}
+
+// La vera chiamata. Senza chiave e con PROVA=1 (solo sul computer) risponde una risposta finta: niente soldi spesi.
+async function chiamaAnthropic(env, corpo) {
+  if (!env.ANTHROPIC_KEY && env.PROVA === '1') {
+    return new Response(JSON.stringify({ content: [{ type: 'text', text: 'Risposta di prova (server senza chiave)' }], stop_reason: 'end_turn',
+      usage: { input_tokens: 2000, output_tokens: 60 } }), { status: 200 });
+  }
+  if (!env.ANTHROPIC_KEY) return new Response(JSON.stringify({ type: 'error', error: { type: 'senza_chiave', message: 'Manca la chiave sul server' } }), { status: 500 });
+  return fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify(corpo),
+  });
+}
+
+// ---------- POST /conta: Annulla e "Da confermare" (li sa solo il telefono) ----------
+async function conta(request, env) {
+  const corpo = await request.json().catch(() => ({}));
+  const codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
+  const c = await controllaCodice(request, env, codice, dispositivo);
+  if (c.errore) return c.errore;
+  const n = v => Math.max(0, Math.min(20, Math.round(numero(v, 0))));
+  await aggiungiUso(env.DB, codice, oggi(), { annullate: n(corpo.annullate), conferme: n(corpo.conferme) });
+  return json({ ok: true });
+}
+
+// ---------- La paginetta del titolare ----------
+function passwordGiusta(request, env) {
+  const vera = String(env.PASSWORD_PANNELLO || '');
+  const data = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (vera.length < 8 || data.length !== vera.length) return false;
+  let diff = 0;
+  for (let i = 0; i < vera.length; i++) diff |= vera.charCodeAt(i) ^ data.charCodeAt(i);
+  return diff === 0;
+}
+export function codiceNuovo(esistenti, caso = Math.random) {
+  for (let i = 0; i < 1000; i++) {
+    const c = PAROLE[Math.floor(caso() * PAROLE.length)] + (10 + Math.floor(caso() * 90));
+    if (!esistenti.has(c)) return c;
+  }
+  throw new Error('niente codici liberi');
+}
+async function pannello(request, env, url) {
+  if (!passwordGiusta(request, env)) {
+    await new Promise(r => setTimeout(r, 400));   // chi prova password a caso va piano
+    return no(401, 'password', 'Password sbagliata');
+  }
+  const db = env.DB, L = limiti(env);
+  const strada = url.pathname.replace('/pannello/api/', '');
+  if (request.method === 'GET' && strada === 'dati') {
+    const da = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('da') || '') ? url.searchParams.get('da') : oggi().slice(0, 7) + '-01';
+    const [codici, uso, azioni] = await Promise.all([
+      db.prepare('SELECT codice, nome, stato, creato, attivato, ultimo_uso, cambi_telefono FROM codici ORDER BY creato, codice').all(),
+      db.prepare('SELECT * FROM uso WHERE giorno >= ? ORDER BY giorno').bind(da).all(),
+      db.prepare('SELECT * FROM azioni WHERE giorno >= ?').bind(da).all(),
+    ]);
+    return json({ oggi: oggi(), da, limiti: L, codici: codici.results, uso: uso.results, azioni: azioni.results });
+  }
+  if (request.method === 'POST' && strada === 'crea') {
+    const corpo = await request.json().catch(() => ({}));
+    const quanti = Math.max(1, Math.min(50, Math.round(numero(corpo.quanti, 10))));
+    const esistenti = new Set((await db.prepare('SELECT codice FROM codici').all()).results.map(r => r.codice));
+    const nuovi = [];
+    for (let i = 0; i < quanti; i++) { const c = codiceNuovo(esistenti); esistenti.add(c); nuovi.push(c); }
+    const quando = ora();
+    await db.batch(nuovi.map(c => db.prepare('INSERT INTO codici (codice, creato) VALUES (?, ?)').bind(c, quando)));
+    return json({ ok: true, nuovi });
+  }
+  if (request.method === 'POST' && strada === 'cambia') {
+    const corpo = await request.json().catch(() => ({}));
+    const codice = pulisciCodice(corpo.codice);
+    const riga = await db.prepare('SELECT * FROM codici WHERE codice = ?').bind(codice).first();
+    if (!riga) return no(404, 'codice_sbagliato', 'Codice non trovato');
+    if (typeof corpo.nome === 'string') await db.prepare('UPDATE codici SET nome = ? WHERE codice = ?').bind(corpo.nome.trim().slice(0, 60), codice).run();
+    if (corpo.stato === 'spento') await db.prepare(`UPDATE codici SET stato = 'spento' WHERE codice = ?`).bind(codice).run();
+    // Riaccendere: torna com'era (attivo se aveva già un telefono, altrimenti libero)
+    if (corpo.stato === 'acceso') await db.prepare(`UPDATE codici SET stato = CASE WHEN dispositivo IS NULL THEN 'libero' ELSE 'attivo' END WHERE codice = ?`).bind(codice).run();
+    return json({ ok: true });
+  }
+  return no(404, 'strada', 'Strada sconosciuta');
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    try {
+      if (request.method === 'POST' && url.pathname === '/attiva') return await attiva(request, env);
+      if (request.method === 'POST' && url.pathname === '/v1/messages') return await messaggi(request, env);
+      if (request.method === 'POST' && url.pathname === '/conta') return await conta(request, env);
+      if (url.pathname.startsWith('/pannello/api/')) return await pannello(request, env, url);
+      if (env.ASSETS) return env.ASSETS.fetch(request);   // la paginetta (pubblico/index.html)
+      return no(404, 'strada', 'Strada sconosciuta');
+    } catch (e) {
+      return no(500, 'server', 'Errore del server');
+    }
+  },
+};

@@ -520,8 +520,20 @@ const GRUPPI_IMP = [
     { id: 'notifiche', nome: 'Notifiche', valore: () => riassuntoNotifiche(), corpo: el => disegnaNotificheImp(el) },
   ]],
   ['I tuoi dati', [
-    { id: 'chiave-ai', nome: 'Chiave dell\'assistente vocale', valore: () => ANTHROPIC_KEY ? `Salvata · …${ANTHROPIC_KEY.slice(-4)}` : 'Nessuna chiave', done: () => !!ANTHROPIC_KEY, corpo: el => {
+    // (10/12) Con il piccolo server si mette il CODICE (es. PANDA42); senza server, la chiave come prima
+    { id: 'chiave-ai', nome: serverAssistente() ? 'Assistente vocale' : 'Chiave dell\'assistente vocale',
+      valore: () => conCodice() ? `Attivo · ${ASSISTENTE_CODICE}` : ANTHROPIC_KEY ? `Salvata · …${ANTHROPIC_KEY.slice(-4)}` : serverAssistente() ? 'Da attivare' : 'Nessuna chiave',
+      done: () => assistenteAttivo(), corpo: el => {
       const u = usoAI();   // (7/12) quante volte l'assistente ha lavorato questo mese
+      if (serverAssistente() && !ANTHROPIC_KEY) {
+        el.innerHTML = `<p class="imp-testo">${conCodice() ? `L'assistente è attivo con il codice <b>${sicuro(ASSISTENTE_CODICE)}</b>.` : 'Metti qui il codice per attivare l\'assistente: te lo dà chi ti ha dato l\'app.'}</p>
+          ${conCodice() ? `<div class="imp-riga"><span>Questo mese l’assistente ha lavorato</span><span>${u.richieste === 1 ? '1 volta' : u.richieste + ' volte'}</span></div>` : ''}
+          <button type="button" class="salva" id="i-chiave">${conCodice() ? 'Cambia codice' : 'Metti il codice'}</button>
+          ${conCodice() ? '<button type="button" class="secondario" id="i-chiave-togli">Togli il codice</button>' : ''}`;
+        $('i-chiave').onclick = () => apriChiaveAI('impostazioni');
+        if ($('i-chiave-togli')) $('i-chiave-togli').onclick = () => { togliCodice(); avvisa('Codice tolto'); disegnaImpostazioni(); };
+        return;
+      }
       el.innerHTML = `<p class="imp-testo">Serve all'assistente vocale per capire quello che dici. Resta salvata solo su questo telefono.</p>
         ${ANTHROPIC_KEY ? `<div class="imp-riga"><span>Questo mese l’assistente ha lavorato</span><span>${u.richieste === 1 ? '1 volta' : u.richieste + ' volte'}</span></div>` : ''}
         <button type="button" class="salva" id="i-chiave">${ANTHROPIC_KEY ? 'Cambia chiave' : 'Metti la chiave'}</button>

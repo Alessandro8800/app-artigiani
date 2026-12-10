@@ -182,6 +182,19 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   **frasi al giorno** (+ preventivi al mese) e un tetto in euro per tutti che vede solo il titolare; 3) **paginetta del titolare con
   statistiche fatte bene**, non solo acceso/spento (da proporre: cosa si misura e cosa no — mai frasi né nomi dei clienti).
   Cloudflare (Workers + D1): prima si prova tutto in locale, poi il titolare crea l'account e mette lui la chiave nei "secret".
+- (Fatto 10/12, NON ancora su Cloudflare) **Il server dell'assistente** in `server/` (Worker + D1, istruzioni in `server/wrangler.toml`):
+  codici tipo PANDA42 (animali e dolci, scelta del titolare: niente attrezzi da giardino), un codice = un telefono alla volta,
+  150 frasi al giorno, 10 preventivi al mese, tetto 30 € al mese per tutti (in `[vars]`). Conta: frasi, giri, preventivi, cosa
+  chiede (nomi degli attrezzi), Annulla, Da confermare, tempi, errori, costo. **Paginetta** `server/pubblico/index.html`
+  (scelta "A + soldi veri di C": risposte in italiano, numeri in euro, grafico, cosa chiedono, persone con scheda, codici),
+  password = segreto PASSWORD_PANNELLO. Test: `server/test/server.test.js` (D1 finto con node:sqlite). Prova sul computer:
+  `cd server; npm run dev` (127.0.0.7:8787; con `.dev.vars` PROVA=1 risponde finto, niente soldi).
+  Nell'app: `SERVER_ASSISTENTE_PUBBLICATO` in 05 è **vuoto** → tutto come prima (chiave). Quando c'è l'indirizzo: la casella
+  della chiave diventa "Attiva l'assistente" (accetta il codice; una chiave sk-ant- funziona ancora). Per provare:
+  localStorage `server-assistente`. **Da fare quando si pubblica:** account Cloudflare (titolare), `wrangler login`,
+  `wrangler d1 create` + id in wrangler.toml + schema, segreti ANTHROPIC_KEY e PASSWORD_PANNELLO (li scrive il titolare),
+  `wrangler deploy`, mettere l'indirizzo in 05, aggiornare il manuale (16: "La chiave dell'assistente" → il codice),
+  dare un codice al fratello e togliergli la chiave.
 
 ### Prima di dare l'app ad altri (privacy e regole, idea del 10/12; non serve finché la usa solo il fratello)
 Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. Prima della vendita: farla vedere a un consulente privacy.

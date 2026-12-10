@@ -411,7 +411,7 @@ async function assistenteConAttrezzi(testo) {
   sagomaAI(1);
   try {
     for (let n = 0; n < GIRI_MASSIMI; n++) {
-      const r = await chiamaClaudeMessaggi({ system, messages, tools: ATTREZZI_API, max_tokens: 1500, ...MODO_AI_ATTREZZI });
+      const r = await chiamaClaudeMessaggi({ system, messages, tools: ATTREZZI_API, max_tokens: 1500, tipo: n === 0 ? 'frase' : 'giro', ...MODO_AI_ATTREZZI });
       const blocchi = Array.isArray(r.content) ? r.content : [];
       messages.push({ role: 'assistant', content: blocchi });
       risposta = blocchi.filter(b => b.type === 'text').map(b => b.text || '').join(' ').trim() || risposta;
@@ -463,8 +463,9 @@ async function frasePerAssistenteNuovo(testo) {
   segnaFraseInCorso(testo, false);
   if (g.fatti.length) tutto();
   if (g.comePrima.length) aggiungiVoceInbox(testo, { operations: g.comePrima });   // il suo avviso ("1 voce da confermare")
+  if (g.inConferma.length) contaAssistente({ conferme: g.inConferma.length });   // (10/12) per la paginetta del titolare (solo il numero)
   if (g.fatti.length) {
-    const annullaTutto = () => { [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } }); tutto(); };
+    const annullaTutto = () => { [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } }); tutto(); contaAssistente({ annullate: 1 }); };
     const conferma = g.inConferma.length ? ` · da confermare: ${g.inConferma.join(', ')}` : '';
     avvisa(g.fatti.join(' · ') + conferma, { etichetta: 'Annulla', fai: annullaTutto });
   } else if (g.inConferma.length) {

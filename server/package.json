@@ -1,0 +1,12 @@
+{
+  "name": "dettalo-assistente",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --ip 127.0.0.7 --port 8787",
+    "db-locale": "wrangler d1 execute dettalo-assistente --local --file=schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}

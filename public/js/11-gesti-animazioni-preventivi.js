@@ -393,7 +393,7 @@ function ivaBreakdown(voci, ivaSrc) {
 let _ultimoErrorePrev = null;
 async function generaPreventivo(descrizione, senzaDomande = false) {
   _ultimoErrorePrev = null;
-  if (!ANTHROPIC_KEY) { apriChiaveAI('preventivi'); return null; }
+  if (!assistenteAttivo()) { apriChiaveAI('preventivi'); return null; }
   const system = promptPreventivo(senzaDomande);
   try {
     // (7/12) Sonnet: i prezzi devono essere giusti, qui conta più la testa che la velocità (costa ~20 volte Haiku, ma è raro)
@@ -679,7 +679,7 @@ async function avviaMicPrev() {
   const btn = $('prev-mic-btn'); if (!btn) return;
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) { avvisa('Qui il microfono non funziona: scrivi invece di parlare.'); return; }
-  if (!ANTHROPIC_KEY) { apriChiaveAI('prev'); return; }
+  if (!assistenteAttivo()) { apriChiaveAI('prev'); return; }
   if (btn.classList.contains('ascolta')) return;
   btn.classList.add('ascolta');
   btn.innerHTML = '<span class="mic-box-elabora"><span></span><span></span><span></span></span>';
