@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Il piccolo server per l'assistente</title>
+<link rel="stylesheet" href="../fonts/caratteri.css">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --fondo-tasto: #1c1c1c;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #e5484d;
+  --raggio: 10px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+h2.sezione { font-family: var(--font-titoli); font-size: 23px; margin: 40px 0 6px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 18px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; font-size: 13px; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; } .op-idea b { color: var(--testo); }
+ul.pro { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: var(--testo-2); } ul.pro li { margin: 3px 0; } ul.pro b { color: var(--testo); }
+.consiglio { margin-top: 10px; font-size: 14px; color: var(--arancio); font-weight: 700; }
+
+/* finti schermi */
+.schermi { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.schermo { flex: 1 0 210px; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; padding: 12px; font-size: 13px; }
+.schermo .da { font-size: 11px; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.schermo .tit { font-family: var(--font-titoli); font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.schermo .tit i { font-style: normal; color: var(--testo-2); font-size: 15px; }
+.barra-sc { display: flex; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 3px; gap: 3px; margin-bottom: 8px; }
+.barra-sc span { flex: 1; text-align: center; padding: 6px 2px; border-radius: 7px; font-weight: 700; font-size: 12px; color: var(--testo-2); }
+.barra-sc span.si { background: var(--arancio); color: var(--sul-arancio); }
+.campo { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; color: var(--testo-2); }
+.campo b { color: var(--testo); font-weight: 700; }
+.campo.grande { min-height: 54px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+.chips span { padding: 4px 9px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); font-size: 12px; }
+.chips span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; font-weight: 700; }
+.rotella { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; text-align: center; font-family: var(--font-titoli); font-size: 20px; font-weight: 700; }
+.rotella small { display: block; font-family: var(--font-testo); font-size: 11px; color: var(--testo-2); font-weight: 600; text-align: left; }
+.salva { background: var(--arancio); color: var(--sul-arancio); border-radius: var(--raggio); padding: 9px; text-align: center; font-weight: 800; }
+.sec { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 8px; text-align: center; font-weight: 700; margin-bottom: 7px; }
+.piega { color: var(--arancio); font-weight: 700; font-size: 12px; margin: 2px 0 8px; }
+.riga { display: flex; justify-content: space-between; align-items: center; background: var(--carta); border-radius: var(--raggio); padding: 7px 10px; margin-bottom: 5px; }
+.riga small { color: var(--testo-2); display: block; font-size: 11px; }
+.riga .att { color: var(--arancio); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dove { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+.dove span { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 7px 4px; text-align: center; font-weight: 700; font-size: 12px; }
+.dove span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; }
+.rotto { color: var(--rosso); font-size: 12px; font-weight: 700; }
+.freccia-tra { align-self: center; color: var(--testo-2); font-size: 20px; flex: none; }
+.schermo.alto { min-height: 330px; display: flex; flex-direction: column; }
+.schermo .spinta { flex: 1; }
+.grande-tit { font-family: var(--font-titoli); font-size: 19px; font-weight: 700; margin: 6px 0; line-height: 1.2; }
+.spiega { color: var(--testo-2); font-size: 12.5px; margin: 0 0 8px; } .spiega b { color: var(--testo); }
+.icona-tonda { width: 44px; height: 44px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); display: grid; place-items: center; color: var(--arancio); font-weight: 800; margin-top: 6px; }
+.striscia { display: flex; gap: 8px; align-items: center; background: var(--carta); border: 1px solid var(--linea); border-left: 3px solid var(--arancio); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
+.striscia b { display: block; font-size: 12.5px; }
+.striscia .va { margin-left: auto; color: var(--arancio); font-weight: 800; white-space: nowrap; }
+.cal-finto { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+.cal-finto i { height: 18px; border-radius: 5px; background: var(--carta); }
+.vecchia { text-decoration: line-through; color: var(--rosso); font-size: 12px; }
+.piccola { color: var(--testo-2); font-size: 11.5px; text-align: center; margin-top: 7px; }
+
+.schema { display: flex; align-items: center; gap: 6px; margin: 10px 0 4px; flex-wrap: wrap; }
+.schema span { background: var(--carta); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 10px; font-size: 13px; font-weight: 700; text-align: center; flex: 1; min-width: 80px; }
+.schema span small { display: block; color: var(--testo-2); font-weight: 600; font-size: 11px; }
+.schema span.nuovo { border-color: var(--arancio); color: var(--arancio); }
+.schema i { font-style: normal; color: var(--testo-2); }
+.tabella { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+.tabella td, .tabella th { border-bottom: 1px solid var(--linea); padding: 7px 4px; text-align: left; }
+.tabella th { color: var(--testo-2); font-weight: 700; font-size: 12px; }
+.tabella td.n { text-align: right; font-weight: 800; white-space: nowrap; }
+.codice { font-family: ui-monospace, Consolas, monospace; background: var(--carta); border: 1px dashed var(--arancio); border-radius: 8px; padding: 6px 8px; text-align: center; font-weight: 800; letter-spacing: .06em; margin-bottom: 8px; }
+.persona { display: flex; justify-content: space-between; align-items: center; background: var(--carta); border-radius: var(--raggio); padding: 7px 10px; margin-bottom: 5px; font-size: 12px; }
+.persona small { display: block; color: var(--testo-2); font-size: 11px; }
+.persona .on { color: var(--arancio); font-weight: 800; } .persona .off { color: var(--testo-2); font-weight: 800; }
+.barretta { height: 6px; border-radius: 99px; background: var(--carta); overflow: hidden; margin: 4px 0 8px; } .barretta i { display: block; height: 100%; background: var(--arancio); }
+.nota { background: var(--carta); border-left: 3px solid var(--arancio); border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--testo-2); margin-top: 12px; } .nota b { color: var(--testo); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">Il piccolo server per l'assistente</h1>
+  <p class="intro">Oggi la <b>chiave dell'assistente</b> (quella di Anthropic) si scrive nel telefono. Per tuo fratello va bene; per altre persone no: <b>vedrebbero la tua chiave</b>, potrebbero passarla ad altri, e non potresti spegnerla a uno solo.</p>
+  <p class="intro">La soluzione: un <b>piccolo server in mezzo</b>. Tiene lui la chiave, chiusa a chiave. Ogni persona ha un suo <b>codice</b>: il server controlla il codice e quanto ha già usato, poi passa la frase all'assistente.</p>
+
+  <div class="schema">
+    <span>Telefono<small>frase + codice</small></span><i>→</i>
+    <span class="nuovo">Piccolo server<small>controlla, conta</small></span><i>→</i>
+    <span>Assistente<small>Anthropic</small></span>
+  </div>
+  <ul class="pro">
+    <li><b>I dati restano sul telefono</b> come oggi: dal server passa solo quello che va già all'assistente (la frase e i clienti/lavori vicini che servono a capirla). Il server <b>non salva niente</b>, conta solo quante frasi.</li>
+    <li>Costo: <b>zero</b> fino a 100.000 frasi al giorno (Cloudflare, piano gratis). Paghi solo l'assistente, come oggi.</li>
+    <li>Nell'app cambia <b>un punto solo</b>: dove va la frase. Tutto il resto uguale.</li>
+  </ul>
+
+  <!-- ================= 1. COME SI ENTRA ================= -->
+  <h2 class="sezione">1. Come una persona riceve l'assistente</h2>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Un link personale su WhatsApp</span></div>
+    <p class="op-idea">Tu mandi un link fatto per lui. Lo tocca, si apre l'app (o la pagina per installarla) e <b>l'assistente è già acceso</b>. Non deve scrivere niente.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">WhatsApp di Mario</div>
+        <div class="campo">Ciao Mario, ecco l'app: <b>alessandro8800.github.io/…/scarica/?invito=mario-4821</b></div>
+        <div class="freccia-tra" style="align-self:center">↓</div>
+        <div class="grande-tit">Assistente acceso ✓</div>
+        <p class="spiega">Tocca <b>Parla</b> e di' cosa hai fatto.</p>
+        <div class="spinta"></div>
+        <div class="salva">Prova adesso</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li><b>Zero fatica</b> per lui: un tocco.</li>
+      <li>Se cambia telefono, gli rimandi lo stesso link.</li>
+    </ul>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Un codice da scrivere</span></div>
+    <p class="op-idea">Come oggi con la chiave, ma <b>corto e leggibile</b>: in Impostazioni › Assistente scrive il codice che gli hai dato.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Impostazioni › Assistente</div>
+        <div class="tit">Il tuo codice</div>
+        <div class="codice">MARIO-4821</div>
+        <p class="spiega">Te lo dà chi ti ha dato l'app.</p>
+        <div class="spinta"></div>
+        <div class="salva">Attiva l'assistente</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li>Si può dettare anche al telefono.</li>
+      <li>Ma va scritto giusto: per un artigiano è <b>un passo in più</b>.</li>
+    </ul>
+  </div>
+  <p class="consiglio">Il mio consiglio: A, con dentro anche il codice (se il link non va, si scrive a mano).</p>
+
+  <!-- ================= 2. QUANTO PUÒ USARE ================= -->
+  <h2 class="sezione">2. Quanto può usarlo ognuno</h2>
+  <p class="intro">Una frase all'assistente costa circa <b>0,1 centesimi</b>; un preventivo fatto dall'assistente circa <b>3–5 centesimi</b>. Stima dalle prove: circa <b>0,40 € al mese a persona</b>.</p>
+  <table class="tabella">
+    <tr><th>Persone</th><th>Uso normale</th><th>Uso pesante</th></tr>
+    <tr><td>5</td><td class="n">~2 € al mese</td><td class="n">~8 €</td></tr>
+    <tr><td>20</td><td class="n">~8 € al mese</td><td class="n">~30 €</td></tr>
+  </table>
+  <p class="op-idea" style="margin-top:6px">Cifre indicative, dalle prove del 7/12 (Haiku per le frasi, Sonnet per i preventivi).</p>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Frasi al giorno</span></div>
+    <p class="op-idea">Ognuno ha per esempio <b>150 frasi al giorno</b> e <b>10 preventivi al mese</b>. Facile da capire: domani si riparte.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Quando finiscono</div>
+        <div class="grande-tit">Per oggi basta assistente</div>
+        <p class="spiega">Hai usato le 150 frasi di oggi. <b>Domani si riparte.</b> Intanto i tasti funzionano come sempre.</p>
+        <div class="spinta"></div>
+        <div class="salva">Ho capito</div>
+      </div>
+    </div>
+    <ul class="pro"><li>150 frasi sono tantissime: un giardiniere ne dice 10–20. Il tetto serve solo <b>contro gli abusi</b> (o un errore che si ripete).</li></ul>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Euro al mese</span></div>
+    <p class="op-idea">Ognuno ha per esempio <b>2 € al mese</b> di assistente; nell'app vede una barretta che si riempie.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Impostazioni › Assistente</div>
+        <div class="tit">Assistente di dicembre</div>
+        <div class="barretta"><i style="width:35%"></i></div>
+        <p class="spiega">Usato il 35%. Si ricarica il 1° del mese.</p>
+      </div>
+    </div>
+    <ul class="pro"><li>Più preciso sui soldi, ma <b>per lui "euro" spaventa</b>: sembra che paghi a ogni frase.</li></ul>
+  </div>
+  <p class="consiglio">Il mio consiglio: A per loro (frasi al giorno, senza parlare di soldi) + un tetto in euro al mese per tutti insieme che vedi solo tu, come rete di sicurezza.</p>
+
+  <!-- ================= 3. COME LO GESTISCI TU ================= -->
+  <h2 class="sezione">3. Come lo gestisci tu</h2>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Una paginetta tutta tua</span></div>
+    <p class="op-idea">Una pagina che apri solo tu: l'elenco delle persone, quanto hanno usato, e tre tasti: <b>Nuovo invito</b>, <b>Spegni</b>, <b>Riaccendi</b>.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Solo per te</div>
+        <div class="tit">Assistente · dicembre <i>3,10 €</i></div>
+        <div class="persona"><span><b>Fratello</b><small>412 frasi · 2 preventivi</small></span><span class="on">Acceso</span></div>
+        <div class="persona"><span><b>Mario</b><small>96 frasi · 0 preventivi</small></span><span class="on">Acceso</span></div>
+        <div class="persona"><span><b>Luca</b><small>0 frasi</small></span><span class="off">Spento</span></div>
+        <div class="spinta"></div>
+        <div class="salva">+ Nuovo invito</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li><b>Nuovo invito</b> crea il link da mandare su WhatsApp.</li>
+      <li>Vedi chi la usa davvero: utile anche per capire se l'app piace.</li>
+    </ul>
+  </div>
+
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Niente pagina: lo faccio io quando serve</span></div>
+    <p class="op-idea">Le persone le aggiungo io su tua richiesta, direttamente sul server.</p>
+    <ul class="pro"><li>Meno lavoro adesso, ma <b>dipendi da me</b> per ogni persona nuova.</li></ul>
+  </div>
+  <p class="consiglio">Il mio consiglio: A. Con 3–5 persone basterebbe anche B, ma con 20 la paginetta serve.</p>
+
+  <!-- ================= COSA SERVE ================= -->
+  <h2 class="sezione">Cosa serve da te</h2>
+  <ul class="pro">
+    <li><b>Un account Cloudflare</b> (gratis): lo crei tu, con la tua email. Io poi preparo il server e ti dico i passi.</li>
+    <li><b>La chiave Anthropic</b> la metti tu nel server, nella "cassaforte" di Cloudflare: io non la vedo e non va nel codice.</li>
+    <li>Sul sito di Anthropic lasci anche il <b>limite di spesa</b>: è la seconda rete di sicurezza.</li>
+    <li>Tuo fratello passa al codice anche lui: gli mandi il suo link e la chiave sparisce dal suo telefono.</li>
+  </ul>
+  <div class="nota"><b>Insieme si possono fare dopo, con lo stesso server:</b> le notifiche all'ora giusta anche ad app chiusa (per quelle serve proprio un server). Non adesso: prima l'assistente.</div>
+</div>
+</body>
+</html>
