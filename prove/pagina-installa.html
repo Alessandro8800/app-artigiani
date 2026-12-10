@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pagina "Installa l'app"</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --fondo-tasto: #1c1c1c;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #e5484d;
+  --raggio: 10px; --r-box: 16px;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1.titolo { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; }
+h2.sezione { font-family: var(--font-titoli); font-size: 23px; margin: 40px 0 6px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 18px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { min-width: 32px; height: 32px; padding: 0 10px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; font-size: 13px; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; } .op-idea b { color: var(--testo); }
+ul.pro { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: var(--testo-2); } ul.pro li { margin: 3px 0; } ul.pro b { color: var(--testo); }
+.consiglio { margin-top: 10px; font-size: 14px; color: var(--arancio); font-weight: 700; }
+
+/* finti schermi */
+.schermi { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.schermo { flex: 1 0 210px; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 18px; padding: 12px; font-size: 13px; }
+.schermo .da { font-size: 11px; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.schermo .tit { font-family: var(--font-titoli); font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.schermo .tit i { font-style: normal; color: var(--testo-2); font-size: 15px; }
+.barra-sc { display: flex; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 3px; gap: 3px; margin-bottom: 8px; }
+.barra-sc span { flex: 1; text-align: center; padding: 6px 2px; border-radius: 7px; font-weight: 700; font-size: 12px; color: var(--testo-2); }
+.barra-sc span.si { background: var(--arancio); color: var(--sul-arancio); }
+.campo { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; color: var(--testo-2); }
+.campo b { color: var(--testo); font-weight: 700; }
+.campo.grande { min-height: 54px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+.chips span { padding: 4px 9px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); font-size: 12px; }
+.chips span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; font-weight: 700; }
+.rotella { background: var(--carta); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 7px; text-align: center; font-family: var(--font-titoli); font-size: 20px; font-weight: 700; }
+.rotella small { display: block; font-family: var(--font-testo); font-size: 11px; color: var(--testo-2); font-weight: 600; text-align: left; }
+.salva { background: var(--arancio); color: var(--sul-arancio); border-radius: var(--raggio); padding: 9px; text-align: center; font-weight: 800; }
+.sec { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 8px; text-align: center; font-weight: 700; margin-bottom: 7px; }
+.piega { color: var(--arancio); font-weight: 700; font-size: 12px; margin: 2px 0 8px; }
+.riga { display: flex; justify-content: space-between; align-items: center; background: var(--carta); border-radius: var(--raggio); padding: 7px 10px; margin-bottom: 5px; }
+.riga small { color: var(--testo-2); display: block; font-size: 11px; }
+.riga .att { color: var(--arancio); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.dove { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+.dove span { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 7px 4px; text-align: center; font-weight: 700; font-size: 12px; }
+.dove span.si { background: var(--arancio); color: var(--sul-arancio); border-color: transparent; }
+.rotto { color: var(--rosso); font-size: 12px; font-weight: 700; }
+.freccia-tra { align-self: center; color: var(--testo-2); font-size: 20px; flex: none; }
+.schermo.alto { min-height: 330px; display: flex; flex-direction: column; }
+.schermo .spinta { flex: 1; }
+.grande-tit { font-family: var(--font-titoli); font-size: 19px; font-weight: 700; margin: 6px 0; line-height: 1.2; }
+.spiega { color: var(--testo-2); font-size: 12.5px; margin: 0 0 8px; } .spiega b { color: var(--testo); }
+.icona-tonda { width: 44px; height: 44px; border-radius: 99px; background: var(--carta); border: 1px solid var(--linea); display: grid; place-items: center; color: var(--arancio); font-weight: 800; margin-top: 6px; }
+.striscia { display: flex; gap: 8px; align-items: center; background: var(--carta); border: 1px solid var(--linea); border-left: 3px solid var(--arancio); border-radius: var(--raggio); padding: 8px 10px; margin-bottom: 8px; font-size: 12px; }
+.striscia b { display: block; font-size: 12.5px; }
+.striscia .va { margin-left: auto; color: var(--arancio); font-weight: 800; white-space: nowrap; }
+.cal-finto { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+.cal-finto i { height: 18px; border-radius: 5px; background: var(--carta); }
+.vecchia { text-decoration: line-through; color: var(--rosso); font-size: 12px; }
+.piccola { color: var(--testo-2); font-size: 11.5px; text-align: center; margin-top: 7px; }
+
+.app-ic { width: 46px; height: 46px; border-radius: 12px; background: var(--arancio); color: var(--sul-arancio); display: grid; place-items: center; font-family: var(--font-titoli); font-weight: 700; font-size: 22px; margin: 4px 0 6px; }
+.punti { margin: 0 0 8px; padding: 0; list-style: none; font-size: 12px; } .punti li { padding: 4px 0 4px 18px; position: relative; color: var(--testo-2); } .punti li::before { content: '✓'; position: absolute; left: 0; color: var(--arancio); font-weight: 800; } .punti b { color: var(--testo); }
+.foto { background: var(--carta); border: 1px solid var(--linea); border-radius: 12px; padding: 8px; margin-bottom: 8px; }
+.foto b { display: block; font-size: 12.5px; margin-bottom: 4px; }
+.foto .mini { height: 54px; border-radius: 8px; background: linear-gradient(180deg, var(--carta-2), var(--sfondo)); border: 1px dashed var(--linea); display: grid; place-items: center; color: var(--testo-2); font-size: 11px; }
+.passi-sc { margin: 0 0 8px; padding-left: 18px; font-size: 12px; color: var(--testo-2); } .passi-sc li { margin: 4px 0; } .passi-sc b { color: var(--testo); }
+.scheda-tel { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; } .scheda-tel span { font-size: 11px; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--linea); color: var(--testo-2); } .scheda-tel span.si { border-color: var(--arancio); color: var(--arancio); font-weight: 700; }
+.qr { width: 96px; height: 96px; margin: 6px auto 8px; border-radius: 8px; background: repeating-conic-gradient(var(--testo) 0 25%, var(--sfondo) 0 50%) 0 0 / 12px 12px; border: 6px solid var(--testo); }
+.indirizzo { background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); padding: 6px 10px; font-size: 11.5px; color: var(--testo-2); margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1 class="titolo">La pagina per installare l'app</h1>
+  <p class="intro">Una pagina internet con un tasto <b>"Installa l'app"</b>: chi lo tocca da Chrome su Android si ritrova l'icona tra le app, come WhatsApp. Niente Play Store, niente server: sta su GitHub, nello stesso posto dell'app.</p>
+  <p class="intro">Indirizzo, per esempio: <b>alessandro8800.github.io/app-artigiani/scarica</b> (più avanti, se vuoi, un nome tutto vostro).</p>
+  <p class="intro">Le tre proposte sono diverse nell'<b>idea</b>, non nei colori: che cosa deve fare la pagina.</p>
+
+  <!-- ================= A ================= -->
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Biglietto da visita</span></div>
+    <p class="op-idea">Una schermata sola, si legge in 5 secondi: <b>che cos'è, tre cose che fa, il tasto</b>. Per chi ha già sentito parlare dell'app da te (tuo fratello, un amico artigiano).</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">La pagina, tutta</div>
+        <div class="app-ic">L</div>
+        <div class="grande-tit">Lavori e Pagamenti</div>
+        <p class="spiega">L'agenda dell'artigiano che lavora da solo. <b>Parli, e scrive lei.</b></p>
+        <ul class="punti">
+          <li><b>Lavori</b> nel calendario, anche a voce</li>
+          <li><b>Chi deve pagare</b>, sempre sotto gli occhi</li>
+          <li><b>Preventivi</b> in PDF da mandare su WhatsApp</li>
+        </ul>
+        <div class="spinta"></div>
+        <div class="salva">Installa l'app</div>
+        <div class="piccola">Gratis · I dati restano sul tuo telefono</div>
+        <div class="piccola">Hai un iPhone? · Non si installa?</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li><b>Si fa in fretta</b> e non c'è niente da sbagliare.</li>
+      <li>Non "vende": a chi non conosce l'app dice poco.</li>
+    </ul>
+  </div>
+
+  <!-- ================= B ================= -->
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Vetrina</span></div>
+    <p class="op-idea">Una pagina lunga che <b>mostra l'app</b>: quattro schermate vere con una frase sotto (Parla, Calendario, Clienti, Preventivi), poi il tasto. Per convincere <b>chi non la conosce</b>, quando la darai ad altri artigiani.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Inizio pagina</div>
+        <div class="grande-tit">Basta fogli e quaderni</div>
+        <p class="spiega">Dici "oggi da Rossi, siepe, 80 euro" e il lavoro è segnato.</p>
+        <div class="salva">Installa l'app</div>
+        <div class="spinta"></div>
+        <div class="piccola">↓ scorri</div>
+      </div>
+      <div class="schermo alto">
+        <div class="da">Scorrendo</div>
+        <div class="foto"><b>Parla, scrive lei</b><div class="mini">foto dello schermo</div></div>
+        <div class="foto"><b>Chi deve pagare</b><div class="mini">foto dello schermo</div></div>
+        <div class="foto"><b>Preventivi in PDF</b><div class="mini">foto dello schermo</div></div>
+        <div class="spinta"></div>
+        <div class="salva">Installa l'app</div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li><b>Spiega l'app</b> anche a chi non ti conosce: è quella che servirà per venderla.</li>
+      <li>Più lavoro: le foto vanno rifatte quando l'app cambia.</li>
+      <li>Per tuo fratello oggi è troppo.</li>
+    </ul>
+  </div>
+
+  <!-- ================= C ================= -->
+  <div class="opzione">
+    <div class="op-testa"><span class="lettera">C</span><span class="op-nome">Installazione guidata</span></div>
+    <p class="op-idea">La pagina <b>capisce da che telefono la apri</b> e mostra solo i passi giusti. Pensata perché l'installazione <b>riesca sempre</b>, anche a chi non è pratico col telefono.</p>
+    <div class="schermi">
+      <div class="schermo alto">
+        <div class="da">Android con Chrome</div>
+        <div class="scheda-tel"><span class="si">Android</span><span>iPhone</span><span>Computer</span></div>
+        <div class="grande-tit">Un tocco e hai l'app</div>
+        <p class="spiega">Tocca il tasto, poi <b>"Installa"</b>. L'icona compare tra le tue app.</p>
+        <div class="spinta"></div>
+        <div class="salva">Installa l'app</div>
+      </div>
+      <div class="schermo alto">
+        <div class="da">Android con Samsung Internet</div>
+        <div class="grande-tit">Prima apri con Chrome</div>
+        <p class="spiega">Con questo browser l'app funziona a metà (niente rubrica).</p>
+        <ol class="passi-sc"><li>Tocca <b>Apri con Chrome</b></li><li>Lì tocca <b>Installa l'app</b></li></ol>
+        <div class="spinta"></div>
+        <div class="salva">Apri con Chrome</div>
+      </div>
+      <div class="schermo alto">
+        <div class="da">iPhone</div>
+        <div class="grande-tit">Tre tocchi in Safari</div>
+        <ol class="passi-sc"><li>Tocca <b>Condividi</b> (il quadrato con la freccia)</li><li>Tocca <b>Aggiungi alla schermata Home</b></li><li>Tocca <b>Aggiungi</b></li></ol>
+        <div class="spinta"></div>
+        <div class="piccola">Con un disegno per ogni passo</div>
+      </div>
+      <div class="schermo alto">
+        <div class="da">Computer</div>
+        <div class="grande-tit">Inquadra col telefono</div>
+        <p class="spiega">L'app è fatta per il telefono.</p>
+        <div class="qr"></div>
+        <div class="indirizzo">alessandro8800.github.io/…/scarica</div>
+        <div class="spinta"></div>
+      </div>
+    </div>
+    <ul class="pro">
+      <li><b>Nessuno resta bloccato</b>: risolve anche il problema Samsung Internet prima ancora di aprire l'app.</li>
+      <li>Utile quando mandi il link su WhatsApp: ognuno vede la sua strada.</li>
+      <li>Da sola è un po' fredda: non racconta l'app.</li>
+    </ul>
+  </div>
+
+  <p class="consiglio">Il mio consiglio: A + C. In alto il biglietto da visita (che cos'è, tre cose, il tasto); sotto, i passi giusti per il telefono che hai. Le foto della B le aggiungiamo quando la darai ad altri artigiani.</p>
+
+  <h2 class="sezione">Uguale per tutte</h2>
+  <ul class="pro">
+    <li><b>Già installata?</b> La pagina se ne accorge e mostra "Apri l'app" al posto di "Installa".</li>
+    <li>In fondo: <b>"I dati restano sul tuo telefono"</b>, e più avanti il link all'informativa privacy.</li>
+    <li>Gli aggiornamenti arrivano da soli, come oggi: la pagina non cambia niente per chi l'app ce l'ha già.</li>
+    <li><b>Da provare sul telefono vero</b>: il tasto "Installa" funziona solo con Chrome e su un indirizzo internet vero (sul computer di prova si vede, ma non installa).</li>
+  </ul>
+</div>
+</body>
+</html>
