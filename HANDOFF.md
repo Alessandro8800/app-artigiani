@@ -163,6 +163,12 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   **Da provare sul telefono vero** (dopo la pubblicazione): il tasto Installa (sul computer di prova non installa), "Apri con Chrome" da Samsung
   Internet, il QR. Il QR punta sempre a quell'indirizzo: se un giorno si cambia indirizzo va rifatto (`npx qrcode`, file `public/qr-scarica.svg`).
 
+- (Scelto 10/12) **Nome dell'app: "Dettalo"** (slogan "Dettalo, ed è fatto."). Resoconto in `reports/Nome per app artigiani.md`
+  (scartati: Devo e Dimmi marchi UE di software; Detto, Segnato, Quaderno, Bottega già usati; Sbrigo "duro"). L'assistente resta senza
+  nome (tasto "Parla": un nome di persona si confonde coi clienti). Controllo veloce 10/12: dettalo.it e dettalo.app senza DNS, nessuna app
+  né marchio trovati sul web. **Da fare prima di spendere**: cercarlo a mano su TMview (classi 9 e 42; dal nostro browser la pagina è
+  bloccata), comprare i domini, sentire un consulente marchi. **L'app non è ancora rinominata** (manifest, titoli, pagina scarica/).
+
 ### Prima di dare l'app ad altri (privacy e regole, idea del 10/12; non serve finché la usa solo il fratello)
 Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. Prima della vendita: farla vedere a un consulente privacy.
 - **Informativa privacy** (in Impostazioni › Privacy oggi c'è "presto disponibili"). Deve dire: i dati restano sul telefono; niente cookie
