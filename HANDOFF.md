@@ -169,6 +169,10 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   né marchio trovati sul web. **Da fare prima di spendere**: cercarlo a mano su TMview (classi 9 e 42; dal nostro browser la pagina è
   bloccata), comprare i domini, sentire un consulente marchi. **L'app non è ancora rinominata** (manifest, titoli, pagina scarica/).
 
+- (Fatto 10/12) **Niente barre di scorrimento né scorrimento di lato**: in fondo a `stili.css` le barre sono nascoste ovunque e le zone
+  che scorrono in su e giù hanno `overflow-x: hidden`. "Nuova spesa" scorreva di lato (la fascia Annulla/Salva era 16px più larga del
+  contenuto): ora scorre la finestra intera. Controllate a 360px Clienti, Conti, Preventivi, Per iniziare, Impostazioni, Profilo, Nuovo, Note, manuale.
+
 ### Prima di dare l'app ad altri (privacy e regole, idea del 10/12; non serve finché la usa solo il fratello)
 Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. Prima della vendita: farla vedere a un consulente privacy.
 - **Informativa privacy** (in Impostazioni › Privacy oggi c'è "presto disponibili"). Deve dire: i dati restano sul telefono; niente cookie

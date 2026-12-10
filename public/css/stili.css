@@ -1761,7 +1761,7 @@ button.s-riga:first-child { border-top: 0; }
 /* 6. Margini: 20 ai lati, uguali in tutte le schermate */
 .gutter { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 /* sul computer la barra di scorrimento che compare e sparisce faceva "saltare" il contenuto */
-html { scrollbar-gutter: stable; }
+html { scrollbar-gutter: auto; }   /* (10/12) niente spazio per la barra: le barre di scorrimento sono nascoste */
 
 /* 1. Bottone principale: rettangolo arrotondato */
 .casella-ai .tasto-parla { border-radius: var(--raggio); }
@@ -3194,3 +3194,14 @@ label.chip { position: relative; }
 #guida-chrome .gn-carta b.in-riga-b { display: inline; font-size: inherit; margin: 0; color: var(--testo); }
 #guida-chrome .gc-chrome { display: flex; align-items: center; justify-content: center; width: 100%; text-decoration: none; }
 #guida-chrome .gt-dopo { width: 100%; margin-top: 8px; }
+
+/* (10/12) Niente barre di scorrimento e niente scorrimento di lato.
+   Sul telefono si scorre col dito e si capisce da solo: le barre grigie (che si vedono soprattutto sul computer) tolte ovunque.
+   Le zone che scorrono in su e in giù non devono mai scorrere anche di lato. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+.rubrica-lista, .nv-elenco, .inbox-cerca-risultati, .sp-corpo, .rot-agenda, .f-corpo, .scegli-lista, .nn-box,
+#spesa-pop .pal-box, .nn-lavori.scorre, .mn-scorre, .rp-foglio { overflow-x: hidden; }
+/* Nuova spesa: scorre la finestra intera (la fascia Annulla/Salva resta in fondo e larga quanto la finestra),
+   non più anche il suo contenuto, che era 16px più stretto della fascia e faceva comparire lo scorrimento di lato */
+#spesa-pop .sp-corpo { max-height: none; overflow: visible; }
