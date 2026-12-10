@@ -522,16 +522,19 @@ const GRUPPI_IMP = [
   ['I tuoi dati', [
     // (10/12) Con il piccolo server si mette il CODICE (es. PANDA42); senza server, la chiave come prima
     { id: 'chiave-ai', nome: serverAssistente() ? 'Assistente vocale' : 'Chiave dell\'assistente vocale',
-      valore: () => conCodice() ? `Attivo · ${ASSISTENTE_CODICE}` : ANTHROPIC_KEY ? `Salvata · …${ANTHROPIC_KEY.slice(-4)}` : serverAssistente() ? 'Da attivare' : 'Nessuna chiave',
+      valore: () => conCodice() ? `Attivo · ${ASSISTENTE_CODICE}` : ANTHROPIC_KEY ? (serverAssistente() ? 'Con la chiave vecchia · metti il codice' : `Salvata · …${ANTHROPIC_KEY.slice(-4)}`) : serverAssistente() ? 'Da attivare' : 'Nessuna chiave',
       done: () => assistenteAttivo(), corpo: el => {
       const u = usoAI();   // (7/12) quante volte l'assistente ha lavorato questo mese
-      if (serverAssistente() && !ANTHROPIC_KEY) {
+      // (10/12) Col server si chiede sempre il codice; la chiave vecchia, se c'è, si può togliere (col codice non serve più)
+      if (serverAssistente()) {
         el.innerHTML = `<p class="imp-testo">${conCodice() ? `L'assistente è attivo con il codice <b>${sicuro(ASSISTENTE_CODICE)}</b>.` : 'Metti qui il codice per attivare l\'assistente: te lo dà chi ti ha dato l\'app.'}</p>
           ${conCodice() ? `<div class="imp-riga"><span>Questo mese l’assistente ha lavorato</span><span>${u.richieste === 1 ? '1 volta' : u.richieste + ' volte'}</span></div>` : ''}
           <button type="button" class="salva" id="i-chiave">${conCodice() ? 'Cambia codice' : 'Metti il codice'}</button>
-          ${conCodice() ? '<button type="button" class="secondario" id="i-chiave-togli">Togli il codice</button>' : ''}`;
+          ${conCodice() ? '<button type="button" class="secondario" id="i-chiave-togli">Togli il codice</button>' : ''}
+          ${ANTHROPIC_KEY ? `<p class="imp-testo">${conCodice() ? 'Sul telefono c’è ancora la chiave vecchia: con il codice non serve più.' : 'Per ora l’assistente usa la chiave vecchia (…' + sicuro(ANTHROPIC_KEY.slice(-4)) + '). Quando metti il codice, usa quello.'}</p><button type="button" class="secondario" id="i-chiave-vecchia">Togli la chiave vecchia</button>` : ''}`;
         $('i-chiave').onclick = () => apriChiaveAI('impostazioni');
         if ($('i-chiave-togli')) $('i-chiave-togli').onclick = () => { togliCodice(); avvisa('Codice tolto'); disegnaImpostazioni(); };
+        if ($('i-chiave-vecchia')) $('i-chiave-vecchia').onclick = () => { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch (e) {} avvisa('Chiave vecchia tolta'); disegnaImpostazioni(); };
         return;
       }
       el.innerHTML = `<p class="imp-testo">Serve all'assistente vocale per capire quello che dici. Resta salvata solo su questo telefono.</p>
