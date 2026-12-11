@@ -60,7 +60,7 @@ Se il conto viene troppo piccolo, si usa il raggio della famiglia (bottoni 10).
   (mai da cercare scorrendo). La X in alto chiude.
 - **Modificare una cosa che c'è già** (dettaglio lavoro, Modifica cliente, una spesa o un costo fisso già salvati, Impostazioni,
   Profilo): **nessun tasto Salva**. Ogni cambio si salva da solo e compare per un attimo **"Salvato"** nella testa
-  (`segnaSalvato()` in `05-salvataggio-e-note-rapide.js`; le zone hanno l'attributo `data-autosalva`).
+  (`segnaSalvato()` in `05-salvataggio.js`; le zone hanno l'attributo `data-autosalva`).
 - **Le azioni che non sono "salvare"** tengono il loro verbo: "Pagato tutto", "Segna pagato", "Segna fatto", "Inizia", "Conferma"
   (cose dette a voce da confermare), "Salva e genera PDF".
 

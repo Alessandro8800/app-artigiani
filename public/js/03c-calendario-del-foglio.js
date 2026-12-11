@@ -1,0 +1,225 @@
+// 03c-calendario-del-foglio.js — Il foglio calendario (ripetizioni, scegliere un giorno: scegliGiorno) e il Salva del foglio lavoro (salva).
+
+// ======== FOGLIO CALENDARIO (ripetizioni, spostamenti) ========
+function apriCalFoglio() {
+  calSposta = null; calDa = null;
+  meseFoglio = new Date(daIso(quando).getFullYear(), daIso(quando).getMonth(), 1);
+  vistaCal = 'giorni';
+  disegnaCalFoglio();
+  $('q-pop').hidden = false;
+}
+// Calendario dell'app per QUALSIASI campo data (3/12): al posto del calendario del telefono, che era diverso da tutto il resto.
+// valore = giorno di partenza (aaaa-mm-gg), alScelto(giorno) = cosa fare col giorno scelto.
+let calScegli = null;
+function scegliGiorno(valore, alScelto, { titolo = 'Scegli il giorno', soloFuturi = false } = {}) {
+  calSposta = null; calDa = null; calRipeti = false;
+  calScegli = { valore: valore || tra(0), alScelto, titolo, soloFuturi };
+  const d = daIso(calScegli.valore);
+  meseFoglio = new Date(d.getFullYear(), d.getMonth(), 1);
+  vistaCal = 'giorni';
+  disegnaCalFoglio();
+  $('q-pop').hidden = false;
+}
+// Ogni <input type="date"> dell'app apre questo calendario: il giorno scelto va nel campo e parte "change", come prima
+document.addEventListener('pointerdown', e => { if (e.target.closest('input[type=date]')) e.preventDefault(); }, true);   // niente tastiera né calendario del telefono
+document.addEventListener('click', e => {
+  const inp = e.target.closest('input[type=date]'); if (!inp) return;
+  e.preventDefault();
+  scegliGiorno(inp.value, v => { inp.value = v; inp.dispatchEvent(new Event('change', { bubbles: true })); },
+    { soloFuturi: !!inp.min && inp.min >= tra(0) });
+}, true);
+function chiudiCalFoglio() {
+  calScegli = null;
+  $('q-pop').hidden = true;
+  rangeStart = null;
+  if (calDa === 'indietro') { calDa = null; apriIndietro(); }
+  calSposta = null; calRipeti = false;
+}
+function disegnaCalFoglio() {
+  const a = meseFoglio.getFullYear(), m = meseFoglio.getMonth();
+  $('q-mese').textContent = maiuscola(fmtMeseSolo.format(meseFoglio));
+  $('q-anno').textContent = a;
+  $('q-mese').classList.toggle('attivo', vistaCal === 'mesi');
+  $('q-anno').classList.toggle('attivo', vistaCal === 'anni');
+  $('q-prima').style.visibility = $('q-dopo').style.visibility = vistaCal === 'anni' ? 'hidden' : '';
+  const g = $('q-griglia');
+  g.className = vistaCal === 'giorni' ? 'griglia' : 'q-scelte';
+  if (vistaCal === 'giorni' && calScegli) {
+    $('q-titolo').textContent = calScegli.titolo;
+    const btnDes = $('q-deseleziona'); if (btnDes) btnDes.hidden = true;
+    riempiGriglia(g, meseFoglio, calScegli.valore, giorno => {
+      const fai = calScegli.alScelto;
+      calScegli.valore = giorno; disegnaCalFoglio();
+      setTimeout(() => { chiudiCalFoglio(); fai(giorno); }, 200);
+    }, calScegli.soloFuturi);
+  } else if (vistaCal === 'giorni' && calSposta != null) {
+    const l = lavoroDaId(calSposta);
+    $('q-titolo').textContent = `Sposta: ${l.nome}`;
+    riempiGriglia(g, meseFoglio, l.data, giorno => {
+      spostaLavoro(l, giorno); disegnaCalFoglio();
+      setTimeout(chiudiCalFoglio, 250);
+    }, true);
+  } else if (vistaCal === 'giorni' && calRipeti) {
+    $('q-titolo').textContent = 'Scegli la data';
+    const dataRip = ripeti.startsWith('custom:') ? ripeti.slice(7) : quando;
+    riempiGriglia(g, meseFoglio, dataRip, giorno => {
+      ripeti = 'custom:' + giorno; disegnaRipeti();
+      setTimeout(chiudiCalFoglio, 250);
+    }, false);
+  } else if (vistaCal === 'giorni') {
+    const n = quantiGiorni();
+    if (n > 1) {
+      $('q-titolo').textContent = rangeStart
+        ? `Fino a… (da ${breveGiorno(rangeStart)})`
+        : 'Da quando?';
+      const evidenziati = rangeStart ? [...dateScelte, rangeStart] : dateScelte;
+      riempiGriglia(g, meseFoglio, evidenziati, s => {
+        const eraRange = rangeStart !== null;
+        tocca(s);
+        if (eraRange) { durata = dateScelte.length * oreGiornata; disegnaDurata(); }
+        disegnaCalFoglio(); disegnaQuando();
+        if (eraRange) setTimeout(chiudiCalFoglio, 300);  // range completato: chiudi
+      }, true);
+      const btnDes = $('q-deseleziona');
+      if (btnDes) {
+        btnDes.hidden = dateScelte.length === 0;
+        btnDes.onclick = () => {
+          dateScelte = []; rangeStart = null; quandoFisso = false;
+          disegnaCalFoglio(); disegnaQuando();
+        };
+      }
+    } else {
+      const btnDes = $('q-deseleziona'); if (btnDes) btnDes.hidden = true;
+      $('q-titolo').textContent = 'Scegli il giorno';
+      riempiGriglia(g, meseFoglio, quando, s => {
+        quando = s; quandoFisso = true; disegnaCalFoglio(); disegnaQuando();
+        setTimeout(chiudiCalFoglio, 200);
+      }, true);
+    }
+  } else if (vistaCal === 'mesi') {
+    g.innerHTML = Array.from({ length: 12 }, (_, i) => {
+      const passato = !(calScegli && !calScegli.soloFuturi) && (a < OGGI.getFullYear() || (a === OGGI.getFullYear() && i < OGGI.getMonth()));   // per una spesa vanno bene anche i mesi passati
+      return `<button data-m="${i}" class="${i === m ? 'attivo' : ''}"${passato ? ' disabled' : ''}>${maiuscola(fmtMeseCorto.format(new Date(a, i, 1)))}</button>`;
+    }).join('');
+    g.querySelectorAll('button').forEach(b => { b.onclick = () => { meseFoglio = new Date(a, +b.dataset.m, 1); vistaCal = 'giorni'; disegnaCalFoglio(); }; });
+  } else {
+    const passatiOk = !!(calScegli && !calScegli.soloFuturi);   // spese e date passate: anche gli anni prima
+    const primo = OGGI.getFullYear() - (passatiOk ? 2 : 0);
+    g.innerHTML = Array.from({ length: 6 }, (_, i) => `<button data-a="${primo + i}" class="${primo + i === a ? 'attivo' : ''}">${primo + i}</button>`).join('');
+    g.querySelectorAll('button').forEach(b => { b.onclick = () => { meseFoglio = new Date(+b.dataset.a, m, 1); if (!passatiOk && meseFoglio < new Date(OGGI.getFullYear(), OGGI.getMonth(), 1)) meseFoglio = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1); vistaCal = 'mesi'; disegnaCalFoglio(); }; });
+  }
+}
+$('q-mese').onclick = () => { vistaCal = vistaCal === 'mesi' ? 'giorni' : 'mesi'; disegnaCalFoglio(); };
+$('q-anno').onclick = () => { vistaCal = vistaCal === 'anni' ? 'giorni' : 'anni'; disegnaCalFoglio(); };
+// Le frecce: nei giorni cambiano mese, nei mesi cambiano anno
+const sposta = n => { meseFoglio = vistaCal === 'mesi' ? new Date(meseFoglio.getFullYear() + n, meseFoglio.getMonth(), 1) : new Date(meseFoglio.getFullYear(), meseFoglio.getMonth() + n, 1); disegnaCalFoglio(); };
+$('q-prima').onclick = () => sposta(-1);
+$('q-dopo').onclick = () => sposta(1);
+$('q-chiudi').onclick = chiudiCalFoglio;
+$('q-pop').addEventListener('click', e => { if (e.target === $('q-pop')) chiudiCalFoglio(); });
+
+function leggiPrezzo(t) {
+  t = t.replace(/[€\s]/g, '');
+  // Con la virgola, i punti sono separatori delle migliaia (1.200,50 = 1200,50)
+  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
+  // Senza virgola, 1.200 o 12.345 (punto e tre cifre) sono migliaia, non decimali
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  if (t === '') return null;
+  return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
+}
+
+function salva() {
+  if (salvando) return;                      // niente doppioni con tocchi ripetuti
+  if (modoFoglio === 'modifica') return salvaModifica(true);
+  const nome = clienteScelto ? clienteScelto.nome : $('f-nome').value.trim();
+  const prezzo = leggiPrezzo($('f-prezzo').value);
+  const n = quantiGiorni(), mancano = n > 1 ? n - dateScelte.length : 0;
+  const errore = !nome ? 'Scrivi il nome del cliente' : Number.isNaN(prezzo) ? 'Scrivi il prezzo così: 80 oppure 80,50'
+    : mancano > 0 ? `Scegli ancora ${mancano === 1 ? '1 giorno' : mancano + ' giorni'} nel "Quando"`
+    : chiedeFinoA(ripeti) && !ripetiFino ? 'Scegli fino a quando si ripete' : '';
+  $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
+  if (errore) return;
+  salvando = true;
+  const salvaBt = $('f-salva');
+  if (salvaBt) { salvaBt.disabled = true; salvaBt.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Salvato'; }
+  const nuovo = {
+    id: nuovoIdLavoro(), nome, data: quando, fatto: false, prezzo,
+    dove: (clienteScelto && clienteScelto.dove) || ($('f-dove').value.trim() === 'Via' ? '' : $('f-dove').value.trim()),
+    tipo: clienteScelto ? clienteScelto.tipo : tipo,
+    durata,
+    ora,
+    cosa: $('f-cosa').value.trim(),
+  };
+  if (n > 1) nuovo.date = dateOrdinate();
+  lavoroAggiungi(nuovo);
+  forseChiediNotifiche(nuovo);   // (5/12) primo lavoro per domani: "Te lo ricordo domattina?"
+  const e = prendiExtra(nome);
+  if (!clienteScelto) {
+    const telNuovi = leggiTelefoni();
+    if (telNuovi && telNuovi.length) e.tel = telNuovi;
+    if (colore) e.colore = colore; // il campo vuoto non cancella il colore di un cliente già esistente
+    const noteNuove = $('f-note').value.trim();
+    if (noteNuove) e.note = noteNuove;
+    if (semestrale || tipo === 'Condominio') { e.semestrale = semestrale; e.mesiSemestrale = mesiSemestrale; } // condominio: si ricorda anche il "no"
+  }
+  let ripetuti = 0;
+  if (ripeti !== 'no') { e.ripeti = ripeti; e.ripetiFino = chiedeFinoA(ripeti) ? ripetiFino : ''; togliRipetuti(nome); ripetuti = generaSerie(nuovo, ripeti, e.ripetiFino); }
+  setTimeout(() => {
+    // Dopo il salvataggio non si apre il giorno: si torna a dove eri (home, o le notifiche se venivi da lì)
+    chiudiFoglio();
+    tutto();
+    const nuovaCarta = document.querySelector(`#agenda .lavoro[data-id="${nuovo.id}"]`);   // il lavoro appena salvato si illumina
+    if (nuovaCarta) nuovaCarta.classList.add('appena-salvato');
+    avvisa(`Salvato: ${nome}, ${nomeGiorno(quando).toLowerCase()}${ripetuti ? ` (+${ripetuti} ripetuti)` : ''}`);
+    if (!$('scheda').hidden) disegnaScheda();
+  }, 350);
+}
+
+// Modifica cliente: i dati cambiano su tutti i suoi lavori e pagamenti.
+// Si salva da solo a ogni cambio (chiudi = false) e quando il foglio si chiude.
+// Non tocca "cosa c'è da fare" né la durata dei lavori: in questo foglio quei campi non ci sono
+// (prima li prendeva dall'ultimo "Nuovo lavoro" aperto e li scriveva su TUTTI i lavori del cliente).
+let _salvaModTimer = 0;
+function salvaModificaPresto() { clearTimeout(_salvaModTimer); _salvaModTimer = setTimeout(() => { if (modoFoglio === 'modifica' && !$('foglio').hidden && salvaModifica(false)) segnaSalvato($('foglio')); }, 300); }
+$('foglio').addEventListener('change', () => { if (modoFoglio === 'modifica') salvaModificaPresto(); });
+$('foglio').addEventListener('click', e => { if (modoFoglio === 'modifica' && e.target.closest('button') && !e.target.closest('.chiudi')) salvaModificaPresto(); });
+function salvaModifica(chiudi = true) {
+  _ritornaInboxKey = null;
+  const vecchio = nomeInModifica, nuovo = $('f-nome').value.trim();
+  const doppio = nuovo !== vecchio && clientiConosciuti().some(x => normalizza(x.nome) === normalizza(nuovo));
+  const errore = !nuovo ? 'Scrivi il nome del cliente' : doppio ? 'Hai già un cliente con questo nome' : '';
+  $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
+  if (errore) return false;
+  const e = prendiExtra(vecchio);
+  const ripetiPrima = e.ripeti, finoPrima = e.ripetiFino || '';
+  for (const l of lavori) if (l.nome === vecchio) {
+    lavoroAggiorna(l, { nome: nuovo, dove: $('f-dove').value.trim(), tipo });
+  }
+  pagamentiRinominaCliente(vecchio, nuovo);
+  if (nuovo !== vecchio) {
+    // (4/12) anche i preventivi e le note rapide del cliente: prima restavano col nome vecchio e WhatsApp partiva senza numero
+    for (const p of preventivi) if (p.clienteNome === vecchio) p.clienteNome = nuovo;
+    for (const n of noteRapide) {
+      if (n.testo && n.testo.startsWith(`[${vecchio}]`)) n.testo = `[${nuovo}]` + n.testo.slice(vecchio.length + 2);
+      if (n.titolo && n.titolo.startsWith(`${vecchio}:`)) n.titolo = nuovo + n.titolo.slice(vecchio.length);
+    }
+    if (_prevBozzaCliente === vecchio) _prevBozzaCliente = nuovo;
+    if (cronometro && cronometro.nome === vecchio) cronometro.nome = nuovo;
+  }
+  delete extra[vecchio];
+  extra[nuovo] = { ...e, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore, ripeti, ripetiFino: chiedeFinoA(ripeti) ? ripetiFino : '', semestrale, mesiSemestrale, impegnativo: $('f-impegnativo')?.getAttribute?.('aria-checked') === 'true' };
+  let ripetuti = 0;
+  // (7/12) si rifà la serie quando cambia la ripetizione o il "fino a"; se manca ancora il "fino a", si aspetta che lo scelga
+  if ((ripeti !== ripetiPrima || (chiedeFinoA(ripeti) ? ripetiFino : '') !== finoPrima) && !(chiedeFinoA(ripeti) && !ripetiFino)) {
+    togliRipetuti(nuovo);
+    const m = modelloRipetizione(nuovo);
+    if (m && ripeti !== 'no') ripetuti = generaSerie(m, ripeti, ripetiFino);
+  }
+  nomeInModifica = nuovo;
+  schedaNome = nuovo;
+  dbSalva();
+  if (chiudi) { modoFoglio = 'nuovo'; chiudiFoglio(); }
+  tutto(); if (!$('scheda').hidden) disegnaScheda();
+  if (ripetuti) avvisa(`${ripetuti} lavori messi in calendario`);
+  return true;
+}

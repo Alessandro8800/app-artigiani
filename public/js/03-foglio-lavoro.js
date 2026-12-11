@@ -1,0 +1,365 @@
+// 03-foglio-lavoro.js — Il foglio per aggiungere o modificare un lavoro: cliente, tipo, colore, ripetizioni, a che ora, quanto dura.
+
+// ======== FOGLIO NUOVO LAVORO / MODIFICA ========
+function preparaFoglio(modo) {
+  modoFoglio = modo; salvando = false; clienteScelto = null;
+  $('f-titolo').textContent = modo === 'nuovo' ? 'Nuovo lavoro' : 'Modifica cliente';
+  $('f-lavoro').hidden = modo !== 'nuovo';
+  $('f-micro').hidden = modo !== 'nuovo';
+  $('f-errore').hidden = true;
+  $('f-salva').disabled = false; $('f-salva').textContent = 'Salva';
+  // Modifica cliente: niente tasto Salva, ogni cambio si salva da solo (vocabolario: cose nuove = Salva, modifiche = da sole)
+  const riga = $('f-salva').closest('.f-piede-riga'); if (riga) riga.hidden = modo === 'modifica';
+  const pw = $('f-prev-wrap'); if (pw) pw.hidden = modo !== 'modifica';   // (9/12) "Cliente impegnativo" solo per un cliente che c'è già
+}
+// (9/12) Cliente impegnativo: l'interruttore nel foglio Modifica cliente (si salva da solo, come il resto)
+function mettiImpegnativo(si) {
+  const b = $('f-impegnativo'); if (!b) return;
+  b.classList.toggle('acceso', si); b.setAttribute('aria-checked', si ? 'true' : 'false');
+  const perc = typeof prevDatiV2 === 'function' && prevDatiV2(prevDati)?.scomodo?.cliente;
+  const sotto = $('f-impegnativo-sotto');
+  if (sotto) sotto.textContent = perc ? `Nei suoi preventivi il lavoro costa il ${perc}% in più. Lui non lo vede.` : 'Nei suoi preventivi il prezzo sale. Lui non lo vede.';
+}
+if ($('f-impegnativo')) $('f-impegnativo').onclick = () => mettiImpegnativo($('f-impegnativo').getAttribute('aria-checked') !== 'true');
+function mostraFoglio() { salvando = false; // ogni apertura riabilita Salva (dopo un salvataggio il blocco restava attivo)
+  $('foglio').hidden = false; document.body.classList.add('bloccato'); $('foglio').querySelector('.f-corpo').scrollTop = 0; }
+
+function apriFoglio(giorno, perCliente) {
+  preparaFoglio('nuovo');
+  // Giorno già scelto: quello toccato sul calendario; altrimenti il primo dei giorni migliori
+  const g = giorno || (scelto > tra(0) ? scelto : null);
+  tipo = TIPI[0]; durata = durataSolita; colore = ''; ripeti = 'no'; ripetiFino = ''; ora = ''; semestrale = false; mesiSemestrale = []; semCfgAperto = false; rotellaLavoro.reset();
+  quandoFisso = !!g;
+  quando = g || giorniMigliori()[0];
+  dateScelte = []; allineaDate();
+  for (const id of ['f-nome', 'f-dove', 'f-tel', 'f-note', 'f-cosa', 'f-prezzo']) $(id).value = '';
+  $('f-dove').value = 'Via ';
+  $('f-tel-wrap').querySelectorAll('.tel-riga:not(:first-of-type)').forEach(r => r.remove());
+  aggiornaPlusTel();
+  $('f-avanzate').open = false;
+  disegnaTipo(); disegnaDurata(); disegnaPrezzoDrum(); disegnaColori(); disegnaRipeti(); disegnaComuni(); disegnaOra(); disegnaSemestrale();
+  // Dalla scheda cliente: cliente già scelto, e il suo ultimo lavoro già scritto (cosa, prezzo, durata)
+  if (perCliente) {
+    clienteScelto = datiCliente(perCliente);
+    const ultimo = lavori.filter(l => l.nome === perCliente && !l.iniziale).sort((a, b) => b.data.localeCompare(a.data))[0];
+    if (ultimo) { $('f-cosa').value = ultimo.cosa || ''; $('f-prezzo').value = ultimo.prezzo != null ? String(ultimo.prezzo).replace('.', ',') : ''; durata = ultimo.durata || durataSolita; }
+    disegnaDurata(); disegnaPrezzoDrum(); disegnaComuni();
+    if (!quandoFisso) quando = giorniMigliori()[0] || quando;
+    dateScelte = []; allineaDate();
+  }
+  aggiornaCliente(); disegnaQuando();
+  mostraFoglio();
+  if (!perCliente) setTimeout(() => $('f-nome').focus(), 50);
+}
+
+function apriModifica(nome) {
+  preparaFoglio('modifica');
+  nomeInModifica = nome;
+  const c = datiCliente(nome);
+  tipo = c.tipo; colore = c.colore; ripeti = c.ripeti; ripetiFino = prendiExtra(nome).ripetiFino || ''; semestrale = pagaASemestri(nome);
+  mesiSemestrale = semestrale ? ((c.mesiSemestrale && c.mesiSemestrale.length) ? c.mesiSemestrale : [6, 12]) : [];
+  semCfgAperto = false; disegnaSemestrale();
+  $('f-nome').value = c.nome; $('f-dove').value = c.dove; $('f-note').value = c.note;
+  mettiImpegnativo(!!c.impegnativo);
+  const telsM = (c.tel || '').split('\n').filter(Boolean);
+  const wrapM = $('f-tel-wrap');
+  wrapM.querySelectorAll('.tel-riga:not(:first-of-type)').forEach(r => r.remove());
+  $('f-tel').value = telsM[0] || '';
+  telsM.slice(1).forEach(t => { const inp = aggiungiTelInput(); if (inp) inp.value = t; });
+  aggiornaPlusTel();
+  $('f-avanzate').open = true;
+  disegnaTipo(); disegnaColori(); disegnaRipeti();
+  aggiornaCliente();
+  mostraFoglio();
+}
+function chiudiFoglio() {
+  // Modifica cliente: chiudendo si salva quello che è rimasto da salvare (es. un campo ancora col cursore dentro)
+  if (modoFoglio === 'modifica' && !$('foglio').hidden) {
+    clearTimeout(_salvaModTimer);
+    if (!salvaModifica(false)) avvisa('Questo nome non va bene: è rimasto quello di prima');
+    modoFoglio = 'nuovo';
+  }
+  // Ripristina il footer normale se eravamo in conferma-inbox
+  if (modoFoglio === 'conferma-inbox') {
+    $('f-piede').innerHTML = `<p class="errore" id="f-errore" hidden></p>
+      <div class="f-piede-riga">
+        <button class="salva" id="f-salva">Salva</button>
+        <button class="microfono" id="f-micro" aria-label="Detta tutto a voce"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      </div>`;
+    $('f-salva').onclick = salva;
+    $('f-micro').onclick = ascolta;
+    modoFoglio = 'nuovo';
+  }
+  $('foglio').hidden = true;
+  if ($('scheda').hidden) document.body.classList.remove('bloccato');
+  if (_ritornaInboxKey) { const k = _ritornaInboxKey; _ritornaInboxKey = null; apriInbox(k); }
+}
+
+// Etichetta: i colori pronti, quelli scelti dalla tavolozza, e il tasto "+" per sceglierne un altro
+const coloriMiei = [];
+// Piccolo anello di barre per il tasto "+": anticipa com'è fatta la tavolozza
+const minianello = (() => {
+  let s = '<svg width="34" height="34" viewBox="0 0 40 40">';
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * 2 * Math.PI, x1 = 20 + 11 * Math.cos(a), y1 = 20 + 11 * Math.sin(a), x2 = 20 + 18 * Math.cos(a), y2 = 20 + 18 * Math.sin(a);
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="hsl(${i * 15},75%,55%)" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  return s + '<text x="20" y="25" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">+</text></svg>';
+})();
+let _etMod = false;
+function disegnaColori() {
+  const tutti = [...COLORI, ...coloriMiei.map(c => [c, 'Colore scelto'])];
+  if (colore && !tutti.some(([c]) => c === colore)) tutti.push([colore, 'Colore scelto']);
+  const matitaSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+  const doneSvg  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const bottoni = tutti.map(([c, n]) => {
+    if (_etMod && c) return `<button type="button" class="et-togli" data-c="${c}" style="--c:${c}" aria-label="Togli ${n}"><span>✕</span></button>`;
+    return `<button type="button" class="${c ? '' : 'nessuno'}${c === colore ? ' attivo' : ''}" style="--c:${c || 'var(--carta)'}" data-c="${c}" role="radio" aria-checked="${c === colore}" aria-label="${n}">${c ? (c === colore ? iconaLinea('ok') : '') : 'No'}</button>`;
+  }).join('');
+  $('f-colore').innerHTML = bottoni
+    + `<button type="button" class="piu" id="f-colore-piu" aria-label="Un altro colore">${minianello}</button>`;
+  // (7/12) La matita sta accanto al titolo "Colore del cliente" (prima era un quadrato sotto i colori)
+  const mod = $('f-et-mod');
+  if (mod) { mod.classList.toggle('attivo', _etMod); mod.setAttribute('aria-label', _etMod ? 'Fine modifica' : 'Modifica i colori'); mod.innerHTML = _etMod ? doneSvg : matitaSvg; }
+  $('f-colore').querySelectorAll('button[data-c]').forEach(b => {
+    b.onclick = () => {
+      if (_etMod) {
+        const c = b.dataset.c;
+        const iPronto = COLORI.findIndex(([x]) => x === c);
+        if (iPronto > 0) COLORI.splice(iPronto, 1); else { const iM = coloriMiei.indexOf(c); if (iM >= 0) coloriMiei.splice(iM, 1); }
+        if (colore === c) colore = '';
+      } else { colore = b.dataset.c; }
+      disegnaColori();
+    };
+  });
+  $('f-colore-piu').onclick = () => {
+    if (COLORI.length - 1 + coloriMiei.length >= 7) { avvisa('Massimo 7 colori: togli un colore prima di aggiungerne uno'); return; }
+    apriTavolozza(c => { if (!coloriMiei.includes(c)) coloriMiei.push(c); if (!_etMod) colore = c; disegnaColori(); });
+  };
+  // dentro il titolo: il tocco non deve aprire/chiudere la tendina, ma se è chiusa la apre
+  if (mod) mod.onclick = e => { e.preventDefault(); e.stopPropagation(); const d = mod.closest('details'); if (d && !d.open) { d.open = true; _etMod = true; } else _etMod = !_etMod; disegnaColori(); };
+}
+
+// Tavolozza: tante barre in cerchio, una per ogni tinta e sfumatura (dal centro: più scura → più chiara)
+let coloreProva = '', dopoTavolozza = null;
+function apriTavolozza(fatto) {
+  dopoTavolozza = fatto;
+  const TINTE = 36, SFUMATURE = [32, 45, 58, 72];
+  let s = '';
+  for (let i = 0; i < TINTE; i++) {
+    const a = (i / TINTE) * 2 * Math.PI - Math.PI / 2;
+    SFUMATURE.forEach((luce, j) => {
+      const r1 = 52 + j * 24, r2 = r1 + 18;
+      const c = `hsl(${i * 10}, ${j === 3 ? 70 : 75}%, ${luce}%)`;
+      s += `<line x1="${150 + r1 * Math.cos(a)}" y1="${150 + r1 * Math.sin(a)}" x2="${150 + r2 * Math.cos(a)}" y2="${150 + r2 * Math.sin(a)}" stroke="${c}" stroke-width="8" data-c="${c}"/>`;
+    });
+  }
+  // Al centro i grigi, per chi vuole un'etichetta neutra
+  ['#3a3f3b', '#7b837d', '#b8bfb9'].forEach((g, j) => { s += `<circle cx="${150 + (j - 1) * 20}" cy="150" r="8" fill="${g}" data-c="${g}" style="cursor:pointer"/>`; });
+  $('pal-anello').innerHTML = s;
+  coloreProva = '';
+  mostraProva();
+  $('pal-anello').querySelectorAll('[data-c]').forEach(el => {
+    el.onclick = () => {
+      $('pal-anello').querySelectorAll('.sel').forEach(x => x.classList.remove('sel'));
+      el.classList.add('sel'); coloreProva = el.dataset.c; mostraProva();
+    };
+  });
+  $('pal-pop').hidden = false;
+}
+function mostraProva() {
+  const l = $('pal-linea');
+  l.classList.toggle('piena', !!coloreProva);
+  l.style.background = coloreProva || '';
+  l.innerHTML = coloreProva ? '' : '<span>Tocca una barra</span>';
+  $('pal-salva').disabled = !coloreProva;
+}
+$('pal-indietro').onclick = () => { $('pal-pop').hidden = true; };
+$('pal-salva').onclick = () => {
+  if (!coloreProva) return;
+  $('pal-pop').hidden = true;
+  if (dopoTavolozza) dopoTavolozza(coloreProva);
+};
+$('pal-pop').addEventListener('click', e => { if (e.target === $('pal-pop')) $('pal-pop').hidden = true; });
+
+// Si ripete: opzioni dirette, senza toggle
+const fmtCorta = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: '2-digit' });
+const ripetiBase = () => ripeti.startsWith('custom:') ? 'custom' : ripeti;
+const ripetiDataCustom = () => ripeti.startsWith('custom:') ? ripeti.slice(7) : '';
+function disegnaRipeti() {
+  const elenco = $('f-ripeti');
+  const m = modoFoglio === 'modifica' ? modelloRipetizione(nomeInModifica) : null;
+  const partenza = modoFoglio === 'nuovo' ? quando : m && m.data;
+  const opzioni = [
+    ['no', 'Non si ripete', ''],
+    ['sett', 'Ogni settimana', partenza ? 'prossima il ' + dataBreve(iso(volta(partenza, 'sett', 1))) : ''],
+    ['2sett', 'Ogni 2 settimane', partenza ? 'prossima il ' + dataBreve(iso(volta(partenza, '2sett', 1))) : ''],   // (4/12) frequente per i prati in estate
+    ['mese', 'Ogni mese', partenza ? 'prossima il ' + dataBreve(iso(volta(partenza, 'mese', 1))) : ''],
+    ['anno', 'Ogni anno', partenza ? 'prossima il ' + dataBreve(iso(volta(partenza, 'anno', 1))) : ''],
+    ['custom', 'Personalizzato', ''],
+  ];
+  const base = ripetiBase(), dataC = ripetiDataCustom();
+  elenco.innerHTML = opzioni.map(([k, n, hint]) => `
+    <label class="ripeti-opz${base === k ? ' attivo' : ''}">
+      <input type="radio" name="f-ripeti-r" value="${k}"${base === k ? ' checked' : ''}>
+      <span>${n}${hint ? ` <small style="font-weight:600;color:var(--testo-2)">${hint}</small>` : ''}</span>
+    </label>
+    ${k === 'custom' && base === 'custom' && dataC ? `<button type="button" class="ripeti-data-btn">${iconaLinea('calendario')}${nomeGiorno(dataC)}</button>` : ''}
+    ${k === base && chiedeFinoA(k) && partenza ? htmlFinoA(partenza, ripetiFino) : ''}`).join('');
+  elenco.querySelectorAll('input[type=radio]').forEach(r => { r.onchange = () => { ripeti = r.value; disegnaRipeti(); if (r.value === 'custom') apriCalRipeti(); }; });
+  const dataBt = elenco.querySelector('.ripeti-data-btn');
+  if (dataBt) dataBt.onclick = () => apriCalRipeti();
+  // (7/12) Fino a quando: tocco su una scelta, o "Altro giorno…" col calendario dell'app
+  const fino = elenco.querySelector('.fino-a');
+  if (fino) agganciaFinoA(fino, partenza, g => {
+    ripetiFino = g; disegnaRipeti();
+    if ($('f-errore').textContent === 'Scegli fino a quando si ripete') $('f-errore').hidden = true;   // scelto: via l'errore
+    if (modoFoglio === 'modifica') salvaModificaPresto();
+  });
+  let nota = '';
+  if (base === 'no') { nota = ''; }
+  else if (base === 'custom') {
+    nota = dataC ? `Prossima volta: ${fmtCorta.format(daIso(dataC))}.` : 'Scegli la prossima data.';
+  } else if (chiedeFinoA(base) && !ripetiFino) {
+    nota = modoFoglio === 'nuovo' || m ? 'Scegli fino a quando si ripete.' : 'Serve almeno un lavoro di questo cliente da ripetere.';
+  } else {
+    const fin = chiedeFinoA(base) ? `fino al ${dataBreve(ripetiFino)}` : 'per i prossimi 12 mesi';
+    nota = modoFoglio === 'nuovo' ? `Lo segno nel calendario ${fin}.`
+      : m ? `Ripete «${m.cosa || 'Lavoro'}» ${fin}.` : 'Serve almeno un lavoro di questo cliente da ripetere.';
+  }
+  $('f-ripeti-nota').textContent = nota; $('f-ripeti-nota').hidden = !nota;
+}
+// (7/12) "Fino a quando?": stesse scelte nel foglio e nelle Conferme. scelto = giorno già scelto ('' = nessuno).
+function htmlFinoA(partenza, scelto) {
+  const scelte = scelteFinoA(partenza), altro = scelto && !scelte.some(x => x[2] === scelto);
+  const chip = (g, testo, sotto) => `<button type="button" class="chip${scelto === g ? ' attivo' : ''}" data-fino="${g}">${testo}${sotto ? `<small>${sotto}</small>` : ''}</button>`;
+  return `<div class="per-lavoro fino-a" data-partenza="${partenza}"${scelto ? ` data-scelto="${scelto}"` : ''}><span>Fino a quando?</span><div class="per-lavoro-chips">`
+    + scelte.map(([, n, g]) => chip(g, n, dataBreve(g))).join('')
+    + `<button type="button" class="chip${altro ? ' attivo' : ''}" data-fino="altro">${altro ? 'Fino al' : 'Altro giorno…'}${altro ? `<small>${dataBreve(scelto)}</small>` : ''}</button>`
+    + '</div></div>';
+}
+function agganciaFinoA(el, partenza, alScelto) {
+  el.querySelectorAll('[data-fino]').forEach(b => { b.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    const fatto = g => { el.dataset.scelto = g; el.classList.remove('manca'); alScelto(g); };
+    if (b.dataset.fino === 'altro') scegliGiorno(el.dataset.scelto || partenza, fatto, { titolo: 'Fino a quando si ripete?', soloFuturi: true });
+    else fatto(b.dataset.fino);
+  }; });
+}
+
+// Il lavoro da ripetere: il prossimo da fare (non già ripetuto), altrimenti l'ultimo fatto
+function modelloRipetizione(nome) {
+  const suoi = lavori.filter(l => l.nome === nome && !l.ripetuto).sort((a, b) => a.data.localeCompare(b.data));
+  return suoi.find(l => !l.fatto && l.data >= tra(0)) || suoi[suoi.length - 1] || null;
+}
+
+// Mentre scrive il nome, mostra i clienti che ha già con quel nome
+function aggiornaCliente() {
+  const t = normalizza($('f-nome').value);
+  $('campo-nome').hidden = !!clienteScelto;
+  $('campo-tipo').hidden = !!clienteScelto;   // il tipo di un cliente già esistente è già noto
+  $('f-scelto').hidden = !clienteScelto;
+  $('campo-dove').hidden = !!clienteScelto && !!clienteScelto.dove; // cliente della rubrica senza via: la via si può ancora scrivere
+  // Telefoni e colore sono del cliente: se è già tuo, si cambiano da "Modifica cliente"
+  for (const id of ['f-tel', 'f-colore', 'f-note']) $(id).closest('.campo').hidden = !!clienteScelto;
+  $('campo-semestrale').hidden = !!clienteScelto || tipo !== 'Condominio';
+  if (modoFoglio === 'modifica') { $('f-trovati').hidden = true; return; }
+  if (clienteScelto) {
+    $('f-scelto').innerHTML = `<span><strong>${sicuro(clienteScelto.nome)}</strong><small>${sicuro(clienteScelto.dove || '')} · cliente già tuo</small></span><button id="f-cambia">Cambia</button>`;
+    $('f-cambia').onclick = () => { clienteScelto = null; aggiornaCliente(); $('f-nome').focus(); };
+    $('f-trovati').hidden = true;
+    return;
+  }
+  // (4/12) si trova anche con le parole in un altro ordine ("rossi mario") o senza quello tra parentesi
+  const pt = paroleNome($('f-nome').value);
+  const trovati = t.length < 2 ? [] : clientiConosciuti().filter(c => normalizza(c.nome).includes(t) || (pt.length && pt.every(p => paroleNome(c.nome).some(q => q.startsWith(p))))).slice(0, 3);
+  $('f-trovati').hidden = trovati.length === 0;
+  $('f-trovati').innerHTML = trovati.length ? `<p>Ce l'hai già?</p>` + trovati.map((c, i) =>
+    `<button class="trovato" data-i="${i}"><span><strong>${sicuro(c.nome)}</strong><small>${sicuro(c.dove || '')}</small></span><em>Usa questo</em></button>`).join('') : '';
+  $('f-trovati').querySelectorAll('.trovato').forEach(b => {
+    b.onclick = () => { clienteScelto = trovati[b.dataset.i]; aggiornaCliente(); $('f-cosa').focus(); };
+  });
+}
+
+// ---- A che ora (facoltativo): solo un'ora precisa ("09:00") o niente ----
+// (7/12) Mattina/Pomeriggio tolti ovunque: i lavori vecchi segnati così contano come "senza ora"
+const oraVera = o => /^\d{2}:\d{2}$/.test(o || '') ? o : '';
+// Le scelte dell'ora, uguali in Nuovo lavoro e nella scheda del lavoro: "Nessuna ora" o "Alle…" (orologio del telefono)
+const htmlOraScelte = (o, idInput) => { const p = oraVera(o); return `<button type="button" class="chip${p ? '' : ' attivo'}" data-o="">Nessuna ora</button><label class="chip${p ? ' attivo' : ''}">${p ? 'Alle ' + p.replace(/^0/, '') : 'Alle…'}<input type="time" id="${idInput}" value="${p || '08:00'}" aria-label="Ora precisa"></label>`; };
+let ora = '', semestrale = false, mesiSemestrale = [], semCfgAperto = false, prezzoFine = false, prezzoFineCentro = null;
+const nomeOra = o => oraVera(o);
+const minutiOra = o => !oraVera(o) ? 9999 : (+o.slice(0, 2)) * 60 + (+o.slice(3, 5));
+function disegnaOra() {
+  const el = $('f-ora');
+  if (!el) return;
+  el.innerHTML = htmlOraScelte(ora, 'f-ora-precisa');
+  el.querySelector('[data-o]').onclick = () => { ora = ''; disegnaOra(); };
+  $('f-ora-precisa').onchange = e => { ora = e.target.value || ''; disegnaOra(); };
+}
+const MESI_BREVI = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+const MESI_ESTESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+// Condominio nuovo: giugno e dicembre già scelti (si cambiano toccando i mesi). Altri tipi: niente.
+function semestraleDaTipo() {
+  semestrale = tipo === 'Condominio'; mesiSemestrale = semestrale ? [6, 12] : []; semCfgAperto = false; disegnaSemestrale();
+}
+function disegnaSemestrale() {
+  const cfgPanel = $('f-sem-mesi'), desc = $('f-sem-desc');
+  if (!cfgPanel) return;
+  cfgPanel.innerHTML = MESI_BREVI.map((m, i) => {
+    const n = i + 1, sel = mesiSemestrale.includes(n);
+    return `<button type="button" class="sem-chip${sel ? ' attivo' : ''}" data-m="${n}">${m}</button>`;
+  }).join('');
+  cfgPanel.querySelectorAll('.sem-chip').forEach(chip => {
+    chip.onclick = () => {
+      const m = +chip.dataset.m;
+      mesiSemestrale = mesiSemestrale.includes(m) ? mesiSemestrale.filter(x => x !== m) : [...mesiSemestrale, m].sort((a, b) => a - b);
+      semestrale = mesiSemestrale.length > 0;
+      disegnaSemestrale();
+    };
+  });
+  desc.textContent = mesiSemestrale.length === 0 ? 'Tocca i mesi per attivare' : mesiSemestrale.map(m => MESI_ESTESI[m-1]).join(', ');
+}
+
+// ---- Quanto dura: in ore. Serve a capire quanto è pieno un giorno ----
+// Le durate proposte si cambiano dalle Impostazioni; oltre una giornata il lavoro occupa più giorni.
+let oreGiornata = 8;                 // ore di lavoro in una giornata
+const DURATE = [1, 2, 4, 8, 16];     // in ore: 1 ora, 2 ore, 4 ore, 1 giornata, 2 giorni
+let durataSolita = 2;                // quella già scelta nel foglio
+let durata = durataSolita;
+const MAX_DURATE = 10;               // massimo quante durate in lista
+const giorniMese = () => datiAttivita.giorniMese || 24;   // quanti giorni di lavoro fanno un mese (scelto dall'utente)
+let durataInModifica = null;         // form aperto: { i, unita, n, g }; i = 'nuova' per una nuova durata
+function nomeDurata(ore) {
+  if (ore < oreGiornata) return ore === 1 ? '1 ora' : `${ore} ore`;
+  if (ore % oreGiornata) return `${ore} ore`;
+  const g = ore / oreGiornata;
+  if (g < giorniMese()) return g === 1 ? '1 giornata' : `${g} giorni`;
+  const mesi = Math.floor(g / giorniMese()), giorni = g % giorniMese();
+  const testoMesi = mesi === 1 ? '1 mese' : `${mesi} mesi`;
+  if (!giorni) return testoMesi;
+  return `${testoMesi} e ${giorni === 1 ? '1 giorno' : `${giorni} giorni`}`;
+}
+function durataComeCampi(ore) {
+  if (ore < oreGiornata || ore % oreGiornata) return { unita: 'ore', n: ore, g: 0 };
+  const g = ore / oreGiornata;
+  if (g >= giorniMese()) return { unita: 'mesi', n: Math.floor(g / giorniMese()), g: g % giorniMese() };
+  return { unita: 'giorni', n: g, g: 0 };
+}
+function oreDaCampi(unita, n, g) {
+  if (unita === 'ore') return Math.round(n * 2) / 2;
+  if (unita === 'giorni') return n * oreGiornata;
+  return (n * giorniMese() + g) * oreGiornata;
+}
+function htmlEditorDurata(m) {
+  const etichetta = m.unita === 'ore' ? 'Ore' : m.unita === 'giorni' ? 'Giorni' : 'Mesi';
+  return `<div class="durata-form">
+    <b>${m.i === 'nuova' ? 'Nuova durata' : 'Modifica durata'}</b>
+    <div class="durata-unita">${['ore', 'giorni', 'mesi'].map(u => `<button type="button" class="durata-pill-unita${m.unita === u ? ' attivo' : ''}" data-u="${u}">${u}</button>`).join('')}<button type="button" class="durata-gm-btn" id="dur-gm-btn" aria-label="Quanti giorni fanno un mese">⚙</button></div>
+    <div class="durata-campi">
+      <label><span>${etichetta}</span><input id="dur-n" type="number" inputmode="decimal" min="0" step="${m.unita === 'ore' ? '0.5' : '1'}" value="${m.n}"></label>
+      ${m.unita === 'mesi' ? `<label><span>Più giorni</span><input id="dur-g" type="number" inputmode="numeric" min="0" max="${giorniMese() - 1}" step="1" value="${m.g}"></label>` : ''}
+    </div>
+    ${m.gmAperto ? `<label class="durata-gm-campo"><span>Giorni di lavoro in un mese</span><input id="dur-gm" type="number" inputmode="numeric" min="1" max="31" step="1" value="${giorniMese()}"></label>` : ''}
+    <div class="durata-azioni"><button type="button" class="secondario" id="dur-annulla">Annulla</button><button type="button" id="dur-ok">Salva</button></div>
+  </div>`;
+}

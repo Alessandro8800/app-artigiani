@@ -1,0 +1,53 @@
+// 09d-avvisi-home.js — Avvisi in cima alla prima pagina e "Fatto" su un lavoro senza prezzo.
+
+// Avvisi in cima alla prima pagina: copia dei dati e note da sistemare
+// ======== AVVISI IN HOME (lavori indietro) ========
+function disegnaAvvisiHome() {
+  // Primo accesso: visibile finché non c'è nessun cliente o finché l'utente non lo chiude con la X
+  const vuota = (!clientiConosciuti().length && !inizioChiuso && GUIDA.vista)   // (5/12) prima c'è la guida
+    ? `<div class="banner"><span><strong>Inizia da qui</strong><small>Prendi i clienti dalla rubrica e segna i pagamenti da incassare.</small></span><button type="button" class="salva" id="b-inizio">Inizia</button><button type="button" class="banner-x" id="b-inizio-x" aria-label="Chiudi, lo ritrovi in Impostazioni"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>` : '';
+  // (L'avviso della copia dei dati è tolto per ora: con il server dopo la beta la copia sarà automatica)
+  const demoHtml = false   // (5/12) "Carica demo" tolto dalla home: c'è la guida (resta in Impostazioni › Copia dei dati)
+    ? `<div class="banner"><span><strong>Nessun dato</strong><small>Carica i dati demo per esplorare l'app con 264 lavori di esempio.</small></span><button type="button" class="salva" id="b-demo">Carica demo</button></div>`
+    : '';
+  $('avvisi-home').innerHTML = htmlCronometro() + vuota + demoHtml;
+  collegaCronometro();
+  // pallino arancione su "Calendario" nella barra in basso: c'è un lavoro col tempo che scorre
+  document.querySelector('.barra button')?.classList.toggle('crono-acceso', !!cronometro && !cronometro.chiedi);
+  aggiornaAvvisi();   // anche il cronometro dimenticato conta negli Avvisi
+  if ($('b-inizio')) $('b-inizio').onclick = apriInizio;
+  if ($('b-inizio-x')) $('b-inizio-x').onclick = () => {
+    inizioChiuso = true; dbSalva(); disegnaAvvisiHome();
+    avvisa('Lo ritrovi in Impostazioni › Per iniziare');
+  };
+  if ($('b-demo')) $('b-demo').onclick = caricaDatiDemo;
+}
+
+function spostaLavoro(l, nuovaData) {
+  const d = Math.round((daIso(nuovaData) - daIso(l.data)) / 86400000);
+  lavoroAggiorna(l, { data: nuovaData });
+  if (l.date) lavoroAggiorna(l, { date: l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); }) });
+  tutto();
+  avvisa(`${l.nome}: spostato a ${nomeGiorno(nuovaData).toLowerCase()}`);
+}
+
+function prossimoLavorativo(da) { const d = daIso(da); do d.setDate(d.getDate() + 1); while (!lavorativo(d)); return iso(d); }
+let riprogramma = null;   // il giorno in cui si stanno spostando i lavori (null = nessuno)
+
+// ======== Fatto su un lavoro senza prezzo: prima chiede quanto ========
+let fattoInAttesa = null;
+function chiediPrezzo(carta) {
+  const l = lavoroDaId(carta.dataset.id);
+  fattoInAttesa = carta;
+  $('pp-chi').textContent = `${l.nome} · ${l.cosa || 'Lavoro'}. Senza prezzo non risulta da pagare.`;
+  $('pp-importo').value = '';
+  $('prezzo-pop').hidden = false;
+  const r = creaRotella($('rot-pp')); r.reset(); r.disegna();
+}
+$('pp-salva').onclick = () => {
+  const p = leggiImporto($('pp-importo').value);
+  if (!p) return;
+  lavoroDaId(fattoInAttesa.dataset.id).prezzo = p;
+  $('prezzo-pop').hidden = true; segnaFatto(fattoInAttesa, true);
+};
+$('pp-senza').onclick = () => { $('prezzo-pop').hidden = true; segnaFatto(fattoInAttesa, true); };

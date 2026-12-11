@@ -1,4 +1,4 @@
-# Mappa del codice — app-artigiani (7/12/2026)
+# Mappa del codice — app-artigiani (11/12/2026)
 
 Dove sta ogni cosa. Non ci sono numeri di riga (cambiano sempre): per trovare una funzione, cercala per nome.
 Aggiornare questa mappa quando si aggiunge un file o si sposta un pezzo grande.
@@ -14,6 +14,8 @@ Aggiornare questa mappa quando si aggiunge un file o si sposta un pezzo grande.
 ## Gli script, nell'ordine in cui si caricano
 
 L'ordine conta: una funzione definita in un file dopo sostituirebbe quella con lo stesso nome definita prima.
+(11/12) I file troppo pieni sono stati divisi nello stesso ordine (03 → 03, 03b, 03c, 03d…): il comportamento non è cambiato.
+Ogni file deve stare in piedi da solo (una funzione non può cominciare in un file e finire nel successivo): lo controlla `tests/file-separati.test.js`.
 
 | File | Cosa contiene |
 |---|---|
@@ -26,15 +28,30 @@ L'ordine conta: una funzione definita in un file dopo sostituirebbe quella con l
 | `logica/02-lavori.js` | Lavori per id, lavori rimasti indietro |
 | `01-base-conti-e-clienti.js` | Date, euro, clienti conosciuti, elenchi "3 + Mostra altri" (`elencoEspandibile`) |
 | `02-calendario-e-home.js` | **Avvisi** (`calcolaAvvisi`), calendario (tutte le viste), carte dei lavori e dei promemoria, `segnaFatto`, `tutto` (ridisegna), `$` |
-| `03-foglio-lavoro-e-inbox.js` | Foglio Nuovo/Modifica lavoro, scelta del giorno, **Conferme** (le carte dopo che hai parlato) |
+| `03-foglio-lavoro.js` | Foglio Nuovo/Modifica lavoro: cliente, tipo, colore, ripetizioni, ora, durata (`apriFoglio`) |
+| `03b-rotelle-durate-e-giorni.js` | Rotelle delle cifre (prezzi, importi: `creaRotella`), durate, giorni consigliati, lavori di più giorni, sposta un lavoro (`apriCalSposta`) |
+| `03c-calendario-del-foglio.js` | Foglio calendario: ripetizioni, spostamenti, scegliere un giorno (`scegliGiorno`) e il Salva del lavoro (`salva`) |
+| `03d-frase-dettata-e-conferme.js` | Frase dettata letta senza assistente, **Conferme** (le carte dopo che hai parlato: `apriInbox`) |
 | `04-nuove-spese-note-pagamenti.js` | Scelte del "Nuovo" (Costo di un lavoro → `apriSceltaCosto`), **Nuova nota** (una sola finestra: Solo nota / cliente / lavoro / giorno), Nuovo pagamento, storico. La spesa della ditta è la finestra dei Conti (`apriSpesa` in `08`) |
-| `05-salvataggio-e-note-rapide.js` | Caricare e salvare i dati (`dbSalva`), note rapide, **chiave o codice e chiamate all'assistente** (`chiamaClaude`; con il codice passa dal server, `serverAssistente`) |
+| `05-salvataggio.js` | Caricare e salvare i dati (`dbSalva`), la scritta "Salvato" (`segnaSalvato`) |
+| `05b-note-rapide.js` | Note rapide |
+| `05c-chiamate-assistente.js` | **Codice o chiave e chiamate all'assistente** (`chiamaClaude`; con il codice passa dal server, `serverAssistente`), limiti e conteggi |
 | `06-assistente-ai.js` | Cosa capisce l'assistente dalle frasi (istruzioni, `categorizzaVoceAI`), microfono, tasto Parla |
 | `07-clienti.js` | Pagina Clienti, rubrica, solleciti, scheda cliente (`apriScheda`) |
 | `08-lavori-e-conti.js` | Dettaglio di un lavoro (`apriLavoro`), costi fissi, stima dei costi (`quotaCosti`) |
-| `09-zona-inizio-cronometro.js` | Meteo, zona di lavoro (`fetchConTempo`), **Per iniziare** in due passi (clienti, poi "Da incassare": `apriInizio`), **cronometro** e ore dette a voce (`segnaOreDette`) |
-| `10-schermo-profilo-impostazioni.js` | Profilo, Impostazioni, aspetto, **copia dei dati e ripristino** (`esportaCopia`) |
-| `11-gesti-animazioni-preventivi.js` | Gesti col dito, animazioni, **Preventivi** (`generaPreventivo`), versione e Aggiorna app |
+| `09-meteo-e-zona.js` | Meteo nel calendario, zona di lavoro (`fetchConTempo`) |
+| `09b-per-iniziare.js` | **Per iniziare** in due passi (clienti, poi "Da incassare": `apriInizio`), dati al sicuro, lavori rimasti indietro |
+| `09c-cronometro.js` | **Cronometro** e ore dette a voce (`segnaOreDette`) |
+| `09d-avvisi-home.js` | Avvisi in cima alla prima pagina, "Fatto" su un lavoro senza prezzo |
+| `09e-impostazioni-di-base.js` | Le scelte salvate e i loro valori di partenza (`giorniLavoro`, `soglie`, `NOTIFICHE`, tema…) |
+| `10-voci-impostazioni.js` | Elenchi modificabili e tutte le voci delle Impostazioni (`GRUPPI_IMP`) |
+| `10b-profilo-e-impostazioni.js` | Pagine Profilo e Impostazioni (`disegnaImpostazioni`) |
+| `10c-copia-dei-dati.js` | **Copia dei dati e ripristino** (`esportaCopia`), domande Sì/No e "A che ora?" (`chiediConferma`, `chiediOra`) |
+| `10d-indirizzi-e-date.js` | Indirizzi suggeriti (OpenStreetMap), date dette a parole (`parsaDataOra`) |
+| `10e-aspetto-e-vibrazione.js` | Tema e colore ricordati, vibrazione, colore della barra del telefono |
+| `11-gesti-e-animazioni.js` | Gesti col dito, animazioni |
+| `11b-preventivi.js` | **Preventivi** (`generaPreventivo`, PDF, WhatsApp) |
+| `11c-tastiera-e-versione.js` | Foglio sopra la tastiera, versione e Aggiorna app |
 | `12-questionario-prezzi.js` | Le domande sui prezzi per i preventivi (anche cosa fa alzare il prezzo, `Q_SCOMODO`) e le istruzioni per l'assistente che li fa (`promptPreventivo`, con le correzioni `prevCorrezioni`) |
 | `13-notifiche.js` | Notifiche: la giornata in fila (mattina, Si parte, promemoria, sera, mese, tempo dimenticato), pausa ferie, sveglie del server |
 | `14-guida.js` | Guida della prima volta (`avviaGuida`) |

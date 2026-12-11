@@ -1,0 +1,193 @@
+// 10c-copia-dei-dati.js — Copia dei dati e ripristino; le domande Sì/No, a scelta e "A che ora?" (chiediConferma, chiediOra).
+
+// Copia dei dati: un file da salvare o mandare a sé stessi
+// (4/12) Versione 2: dentro c'è TUTTO quello che è salvato sul telefono ("archivio"): anche preventivi, prezzi del
+// questionario, Profilo, note rapide, spese che si ripetono, conferme. Prima mancavano e con un ripristino si perdevano.
+// Le parti della versione 1 restano, così anche una copia nuova si legge come prima.
+// (7/12) Ogni quanto ricordare la copia: una settimana. Serve solo quando ci sono già dei lavori veri.
+const GIORNI_COPIA = 7;
+function copiaDaFare() {
+  if (lavori.filter(l => !l.iniziale && !l.memo).length < 3) return null;
+  if (!ultimaCopia) return { giorni: null };
+  const g = Math.round((OGGI - daIso(ultimaCopia)) / 86400000);
+  return g >= GIORNI_COPIA ? { giorni: g } : null;
+}
+async function datiDellaCopia() {
+  let archivio = [];
+  try { archivio = await ARCHIVIO.leggiTutto(); } catch (e) {}
+  return { versione: 2, salvato: new Date().toISOString(), lavori, pagamenti, extra, spese, impostazioni: { TIPI, TIPI_SPESA, SPESE_STELLE, COSTI_RAPIDI, costoOrario, LAVORI_COMUNI, LAVORI_STELLE, giorniLavoro, soglie, durataSolita, coloriMiei, DURATE, oreGiornata }, archivio };
+}
+// (7/12) Sul telefono la copia si manda subito dove vuoi (WhatsApp a te stesso, Drive, email) con il menu
+// "Condividi". Il file è un .txt perché Android non lascia condividere i .json; dentro è lo stesso.
+// Se il telefono non sa condividere file, si scarica nei Download come prima.
+async function esportaCopia() {
+  dbSalva();
+  const testo = JSON.stringify(await datiDellaCopia());
+  const nome = `copia-lavori-${tra(0)}`;
+  let come = '';
+  try {
+    const file = new File([testo], nome + '.txt', { type: 'text/plain' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Copia dei dati', text: `Copia dei dati dell'app, ${dataBreve(tra(0))}` });
+      come = 'condivisa';
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') { avvisa('Copia non salvata'); return; }   // ha chiuso il menu Condividi
+  }
+  if (!come) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([testo], { type: 'application/json' }));
+    a.download = nome + '.json';
+    a.click(); URL.revokeObjectURL(a.href);
+    come = 'scaricata';
+  }
+  ultimaCopia = tra(0); dbSalva();   // (7/12) prima la data non veniva salvata
+  if (!$('vista-impostazioni').hidden) disegnaImpostazioni();
+  aggiornaAvvisi();
+  avvisa(come === 'condivisa' ? 'Copia salvata' : 'Copia salvata nei Download: mandala a te stesso');
+}
+
+// Una domanda con due tasti (Sì / No): restituisce true o false
+function chiediConferma({ titolo, testo, si, no = 'Annulla', pericolo = false }) {
+  return new Promise(risolvi => {
+    const pop = document.createElement('div');
+    pop.className = 'prev-info-pop';
+    pop.innerHTML = `<div class="prev-info-box"><h4>${sicuro(titolo)}</h4><p>${sicuro(testo)}</p>
+      <button type="button" class="${pericolo ? 'pericolo' : 'salva'}" data-r="1">${sicuro(si)}</button><button type="button" class="secondario" data-r="0">${sicuro(no)}</button></div>`;
+    const chiudi = r => { pop.remove(); risolvi(r); };
+    pop.onclick = e => { const b = e.target.closest('[data-r]'); if (b) chiudi(b.dataset.r === '1'); else if (e.target === pop) chiudi(false); };
+    document.body.appendChild(pop);
+  });
+}
+// (7/12) Come chiediConferma, ma con più scelte (una per riga): restituisce il valore scelto, o null con Annulla
+function chiediSceltaTra({ titolo, testo, scelte, no = 'Annulla' }) {
+  return new Promise(risolvi => {
+    const pop = document.createElement('div');
+    pop.className = 'prev-info-pop';
+    pop.innerHTML = `<div class="prev-info-box"><h4>${sicuro(titolo)}</h4>${testo ? `<p>${sicuro(testo)}</p>` : ''}
+      ${scelte.map((s, i) => `<button type="button" class="secondario scelta-tra-voce" data-i="${i}"><b>${sicuro(s.testo)}</b>${s.sotto ? `<small>${sicuro(s.sotto)}</small>` : ''}</button>`).join('')}
+      <button type="button" class="secondario" data-i="-1">${sicuro(no)}</button></div>`;
+    const chiudi = v => { pop.remove(); risolvi(v); };
+    pop.onclick = e => { const b = e.target.closest('[data-i]'); if (b) chiudi(+b.dataset.i >= 0 ? scelte[+b.dataset.i].valore : null); else if (e.target === pop) chiudi(null); };
+    document.body.appendChild(pop);
+  });
+}
+// (7/12) Scegli l'ora: due rotelle (ore e minuti a passi di 5) che scorrono su e giù, nello stile dell'app.
+// Prende il posto dell'orologio del telefono/computer, che era una lista brutta e diversa su ogni telefono.
+// Restituisce "HH:MM" o null (Annulla / tocco fuori).
+const ORA_RIGA = 52;   // altezza di una riga delle rotelle (uguale al CSS)
+function chiediOra(valore, { titolo = 'A che ora?' } = {}) {
+  return new Promise(risolvi => {
+    const [h0, m0] = /^\d{2}:\d{2}$/.test(valore || '') ? valore.split(':').map(Number) : [8, 0];
+    const ore = Array.from({ length: 24 }, (_, i) => i), minuti = Array.from({ length: 12 }, (_, i) => i * 5);
+    const colonna = (voci, cls) => `<div class="ora-ruota ${cls}"><div class="ora-ruota-voci">${voci.map((v, i) => `<div class="ora-ruota-voce" data-i="${i}">${String(v).padStart(2, '0')}</div>`).join('')}</div></div>`;
+    const pop = document.createElement('div');
+    pop.className = 'prev-info-pop';
+    pop.innerHTML = `<div class="prev-info-box ora-box"><h4>${sicuro(titolo)}</h4>
+      <div class="ora-ruote"><div class="ora-fascia"></div>${colonna(ore, 'ruota-ore')}<b class="ora-due-punti">:</b>${colonna(minuti, 'ruota-minuti')}</div>
+      <button type="button" class="salva" data-esito="si">Va bene</button><button type="button" class="secondario" data-esito="no">Annulla</button></div>`;
+    document.body.appendChild(pop);
+    const [rO, rM] = pop.querySelectorAll('.ora-ruota');
+    const indice = r => Math.max(0, Math.min(r.querySelectorAll('.ora-ruota-voce').length - 1, Math.round(r.scrollTop / ORA_RIGA)));
+    const evidenzia = r => { const i = indice(r); r.querySelectorAll('.ora-ruota-voce').forEach((v, j) => v.classList.toggle('scelta', j === i)); };
+    [rO, rM].forEach(r => {
+      r.addEventListener('scroll', () => evidenzia(r), { passive: true });
+      r.onclick = e => { const v = e.target.closest('.ora-ruota-voce'); if (v) r.scrollTo({ top: +v.dataset.i * ORA_RIGA, behavior: 'smooth' }); };
+    });
+    rO.scrollTop = h0 * ORA_RIGA;
+    rM.scrollTop = Math.min(11, Math.round(m0 / 5)) * ORA_RIGA;
+    evidenzia(rO); evidenzia(rM);
+    const chiudi = v => { pop.remove(); risolvi(v); };
+    pop.onclick = e => {
+      const b = e.target.closest('[data-esito]');
+      if (b) chiudi(b.dataset.esito === 'si' ? `${String(ore[indice(rO)]).padStart(2, '0')}:${String(minuti[indice(rM)]).padStart(2, '0')}` : null);
+      else if (e.target === pop) chiudi(null);
+    };
+  });
+}
+// Ogni <input type="time"> dell'app apre le rotelle: l'ora scelta va nel campo e parte "change" (come per le date)
+document.addEventListener('pointerdown', e => { if (e.target.closest('input[type=time]')) e.preventDefault(); }, true);
+document.addEventListener('click', e => {
+  const inp = e.target.closest('input[type=time]'); if (!inp) return;
+  e.preventDefault();
+  chiediOra(inp.value).then(v => { if (v) { inp.value = v; inp.dispatchEvent(new Event('change', { bubbles: true })); } });
+}, true);
+const contaCopia = d => {
+  const nomi = new Set([...(d.lavori || []).filter(l => l && !l.memo), ...(d.pagamenti || [])].map(x => x && x.nome).filter(Boolean));   // contati allo stesso modo nella copia e sul telefono
+  return `${nomi.size} clienti, ${(d.lavori || []).filter(l => l && !l.memo).length} lavori, ${(d.pagamenti || []).length} pagamenti`;
+};
+$('i-ripristina').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) ripristinaDaFile(f); };
+// (10/12) Usata anche dalla copia arrivata con Condividi (WhatsApp → l'app): vedi leggiCopiaCondivisa
+async function ripristinaDaFile(f) {
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.lavori) || !Array.isArray(d.pagamenti)) throw new Error();
+    // (7/12) Prima di sostituire tutto, si chiede: si vede di che giorno è la copia e cosa c'è dentro
+    const giorno = d.salvato && !isNaN(new Date(d.salvato)) ? new Date(d.salvato).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : 'senza data';
+    const ok = await chiediConferma({ titolo: 'Ripristinare questa copia?',
+      testo: `Copia del ${giorno}: ${contaCopia(d)}.\n\nPrende il posto di tutto quello che c'è adesso sul telefono (${contaCopia({ lavori, pagamenti })}). Non si può annullare.`,
+      si: 'Sì, ripristina', pericolo: true });
+    if (!ok) return;
+    // Copia completa (versione 2): si rimette tutto com'era e l'app si riapre
+    if (Array.isArray(d.archivio) && d.archivio.some(r => r && r.chiave === 'lavori')) {
+      await ARCHIVIO.sostituisciTutto(d.archivio.filter(r => r && typeof r.chiave === 'string'));
+      avvisa(`Dati ripristinati: ${d.lavori.length} lavori. L'app si riapre…`);
+      setTimeout(() => location.reload(), 1200);
+      return;
+    }
+    lavori.splice(0, lavori.length, ...d.lavori);
+    pagamentiSostituisci(d.pagamenti);
+    Object.keys(extra).forEach(k => delete extra[k]); Object.assign(extra, d.extra || {});
+    const im = d.impostazioni;
+    if (im) {
+      if (im.TIPI) TIPI.splice(0, TIPI.length, ...im.TIPI);
+      if (im.TIPI_SPESA) TIPI_SPESA.splice(0, TIPI_SPESA.length, ...im.TIPI_SPESA);
+      if (Array.isArray(d.spese)) speseSostituisci(d.spese);
+      if (im.COSTI_RAPIDI) COSTI_RAPIDI.splice(0, COSTI_RAPIDI.length, ...im.COSTI_RAPIDI);
+      if (im.costoOrario) costoOrario = im.costoOrario;
+      if (im.LAVORI_COMUNI) LAVORI_COMUNI.splice(0, LAVORI_COMUNI.length, ...im.LAVORI_COMUNI);
+      if (im.LAVORI_STELLE) LAVORI_STELLE.splice(0, LAVORI_STELLE.length, ...im.LAVORI_STELLE);
+      if (im.SPESE_STELLE) SPESE_STELLE.splice(0, SPESE_STELLE.length, ...im.SPESE_STELLE);
+      if (Array.isArray(im.giorniLavoro)) im.giorniLavoro.forEach((v, i) => (giorniLavoro[i] = v));
+      if (im.soglie) Object.assign(soglie, im.soglie);
+      if (im.DURATE) DURATE.splice(0, DURATE.length, ...im.DURATE);
+      if (im.oreGiornata) oreGiornata = im.oreGiornata;
+      if (typeof im.durataSolita === 'number') durataSolita = im.durataSolita;
+      if (im.coloriMiei) coloriMiei.splice(0, coloriMiei.length, ...im.coloriMiei);
+    }
+    aggiornaTipoAzienda(); dbSalva();   // una copia vecchia può avere ancora il tipo "Fabbrica"
+    tutto(); disegnaImpostazioni();
+    avvisa(`Dati ripristinati: ${lavori.length} lavori`);
+  } catch { avvisa('Questo file non è una copia dei dati: cerca quello che si chiama «copia-lavori-…»'); }
+}
+async function caricaDatiDemo() {
+  try {
+    const r = await fetch('./demo-dati.json');
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    if (!Array.isArray(d.lavori) || !Array.isArray(d.pagamenti)) throw new Error();
+    lavori.splice(0, lavori.length, ...d.lavori);
+    pagamentiSostituisci(d.pagamenti);
+    Object.keys(extra).forEach(k => delete extra[k]); Object.assign(extra, d.extra || {});
+    const im = d.impostazioni;
+    if (im) {
+      if (im.TIPI) TIPI.splice(0, TIPI.length, ...im.TIPI);
+      if (im.TIPI_SPESA) TIPI_SPESA.splice(0, TIPI_SPESA.length, ...im.TIPI_SPESA);
+      if (Array.isArray(d.spese)) speseSostituisci(d.spese);
+      if (im.COSTI_RAPIDI) COSTI_RAPIDI.splice(0, COSTI_RAPIDI.length, ...im.COSTI_RAPIDI);
+      if (im.costoOrario) costoOrario = im.costoOrario;
+      if (im.LAVORI_COMUNI) LAVORI_COMUNI.splice(0, LAVORI_COMUNI.length, ...im.LAVORI_COMUNI);
+      if (im.LAVORI_STELLE) LAVORI_STELLE.splice(0, LAVORI_STELLE.length, ...im.LAVORI_STELLE);
+      if (im.SPESE_STELLE) SPESE_STELLE.splice(0, SPESE_STELLE.length, ...im.SPESE_STELLE);
+      if (Array.isArray(im.giorniLavoro)) im.giorniLavoro.forEach((v, i) => (giorniLavoro[i] = v));
+      if (im.soglie) Object.assign(soglie, im.soglie);
+      if (im.DURATE) DURATE.splice(0, DURATE.length, ...im.DURATE);
+      if (im.oreGiornata) oreGiornata = im.oreGiornata;
+      if (typeof im.durataSolita === 'number') durataSolita = im.durataSolita;
+      if (im.coloriMiei) coloriMiei.splice(0, coloriMiei.length, ...im.coloriMiei);
+    }
+    aggiornaTipoAzienda(); dbSalva();   // una copia vecchia può avere ancora il tipo "Fabbrica"
+    tutto(); disegnaImpostazioni();
+    avvisa(`Dati ripristinati: ${lavori.length} lavori`);
+  } catch { avvisa('I dati di prova non si sono caricati'); }
+}

@@ -148,6 +148,11 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   `costiNomi()`: in certi telefoni `COSTI_RAPIDI` conteneva importi vecchi (50, 80, 100…) e nascevano costi "100" senza nome;
   ora si usano i nomi di base, e al caricamento (`05`) gli importi si scartano.
 
+- **Riordino del codice (11/12, passi 1 e 2 fatti, non pubblicato)**: tolti 15 pezzi di codice e 234 regole di stile mai usati;
+  divisi i file troppo pieni (03, 05, 09, 10, 11 → 03b, 03c… vedi MAPPA), stesso ordine e stesso contenuto. Schermate confrontate
+  stile per stile prima/dopo: uguali. Nuovo test `file-separati`. **Resta il passo 3**: riunire gli strati di `stili.css`
+  (lo stesso pezzo disegnato in 5-6 blocchi per data, 82 `!important`), una schermata alla volta con foto prima/dopo.
+
 ### Più avanti (da decidere dopo la prova)
 - **Notifiche ad app chiusa (10/12, fatto e pubblicato: 38acbe1)**: scelta B di `prove/notifiche-come-i-grandi.html`
   ("la giornata in fila"). Il telefono scrive le notifiche dei prossimi 7 giorni nella cache `notifiche`
@@ -228,7 +233,7 @@ Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. 
 
 ## Dati salvati
 
-- Database: `public/js/dati/00-archivio.js` (Dexie). Salvataggio in `05-salvataggio-e-note-rapide.js`, diviso per argomento
+- Database: `public/js/dati/00-archivio.js` (Dexie). Salvataggio in `05-salvataggio.js`, diviso per argomento
   (`dbSalvaLavori`, `dbSalvaSoldi`, `dbSalvaNote`, `dbSalvaInbox`, `dbSalvaPreventivi`, `dbSalvaImpostazioni`); `dbSalva()` le chiama tutte.
 - **Non cambiare i nomi delle 21 chiavi**: i dati già sul telefono si ritrovano solo con quei nomi. I campi nuovi si
   aggiungono dentro le chiavi esistenti (es. `ultimaCopia`, `avvisiNascosti`, `guida` dentro `impostazioniLavoro`; `fisco` dentro `datiAttivita`).

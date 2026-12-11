@@ -1,4 +1,4 @@
-// Test del salvataggio diviso per argomento (public/js/05-salvataggio-e-note-rapide.js).
+// Test del salvataggio diviso per argomento (public/js/05-salvataggio.js).
 // Finge il database (ARCHIVIO) e controlla quali chiavi scrive ogni funzione.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { run, avviaAmbiente } from './ambiente.js';
