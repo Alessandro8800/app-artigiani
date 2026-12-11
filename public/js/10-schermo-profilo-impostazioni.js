@@ -46,7 +46,6 @@ function riassuntoGiorni() {
   return consecutivi && on.length > 2 ? `${corto(on[0])}–${corto(on[on.length - 1])}` : on.map(corto).join(', ');
 }
 
-const tastoTavolozza = () => `<button type="button" class="piu-anello" aria-label="Un altro colore">${minianello}</button>`;
 
 // Le righe, divise in gruppi. Ogni riga: nome, valore attuale, e cosa c'è dentro quando si apre.
 const _valida = {

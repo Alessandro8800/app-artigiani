@@ -773,19 +773,6 @@ function chiudiMicBox() {
   _micSorgente = null;
 }
 
-// Cosa scrivere nel riquadro del microfono dopo la risposta dell'AI
-function etichettaRisultato(ris) {
-  if (ris && typeof ris === 'object' && Array.isArray(ris.operations)) {
-    if (ris._fallback) return { cat: 'nota', testo: `Salvo come nota (${ris._motivo || 'AI non raggiungibile'})` };
-    const tipi = ris.operations.map(o => _TIPO_ALIAS[o.tipo] || o.tipo);
-    const info = t => CAT_INFO[t] || CAT_INFO.nota;
-    if (tipi.length === 1) return { cat: tipi[0], testo: info(tipi[0]).nome };
-    return { cat: 'tutto', testo: `${tipi.length} operazioni: ${tipi.map(t => info(t).nome).join(', ')}` };
-  }
-  const cat = (ris && typeof ris === 'object') ? (ris.tipo || ris.categoria || 'tutto') : (ris || 'tutto');
-  const info = CAT_INFO[cat] || CAT_INFO.tutto;
-  return { cat, testo: info.nome };
-}
 
 // ---- Microfono unico: stesso percorso (voce → AI → inbox) per tutti e 3 i bottoni ----
 // sorgente: 'globale' (barra in basso) | 'inbox' (dentro le notifiche) | 'clienti' (pagina Clienti)

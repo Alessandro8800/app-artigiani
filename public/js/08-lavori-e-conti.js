@@ -249,12 +249,7 @@ let kTipo = 'mese', kSpost = 0, kBarra = null, _formRicorrente = null;
 const fmtMeseAnno = new Intl.DateTimeFormat('it-IT', { month: 'long', year: 'numeric' });
 const fmtMeseCortoK = new Intl.DateTimeFormat('it-IT', { month: 'short' });
 const nLavori = n => n === 1 ? '1 lavoro' : n + ' lavori';
-const nGiorni = n => n === 1 ? '1 giorno' : n + ' giorni';
 
-// Colori del grafico per tipo di cliente (controllati con il validatore: chiaro e scuro, anche per i daltonici).
-// Un tipo aggiunto dalle Impostazioni va in "Altri".
-const COLORI_TIPO = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100'];
-const COLORI_TIPO_SCURO = ['#3987e5', '#d95926', '#199e70', '#c98500'];
 const gruppiTipo = () => { const g = TIPI.slice(0, 3).map(t => ({ nome: PLURALI_TIPO[t] || t, tipi: [t] })); if (TIPI.length > 3) g.push({ nome: 'Altri', tipi: TIPI.slice(3) }); return g; };
 const PLURALI_TIPO = { Privato: 'Privati', Condominio: 'Condomini', Azienda: 'Aziende' };
 

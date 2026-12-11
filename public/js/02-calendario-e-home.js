@@ -540,8 +540,6 @@ function scartaLavoro(id) {
   tutto();
   avvisa(`${l.nome}: lavoro eliminato`, { etichetta: 'Annulla', fai: () => { lavoroAggiungi(l); tutto(); } });
 }
-// Riprogramma: si apre il calendario e si sceglie il nuovo giorno
-function riprogrammaLavoro(id) { apriCalSposta(id); }
 
 // Calendario: in cima un giorno alla volta (di partenza il prossimo con lavori); si scorre a destra e sinistra
 let agendaGiornoScelto = null, agendaGiornoVisto = null;

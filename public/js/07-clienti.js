@@ -72,7 +72,6 @@ $('foglio').addEventListener('click', e => { if (e.target === $('foglio')) chiud
 // ---- Sezione Clienti ----
 // Un cliente "deve" i lavori fatti e non pagati. Il ritardo si conta dal lavoro non pagato più vecchio.
 let cFiltro = 'ritardo-desc';
-const FILTRO_LABEL = { 'ritardo-desc': 'i più in ritardo', 'ritardo-asc': 'i meno in ritardo', 'importo-desc': 'i più costosi', 'importo-asc': 'i meno costosi' };
 // ======== ELENCO CLIENTI ========
 function disegnaClienti() {
   const t = normalizza($('c-cerca').value);
@@ -153,10 +152,6 @@ function iniziali(nome) {
   return lettere || '?';
 }
 
-// Filtro ordinamento "Devono pagare"
-function toggleFiltroMenu() { const m = $('c-filtro-menu'); if (m) m.hidden = !m.hidden; }
-function scegliFiltroCli(f) { cFiltro = f; const m = $('c-filtro-menu'); if (m) m.hidden = true; disegnaClienti(); }
-document.addEventListener('click', e => { if (!e.target.closest('.c-filtro-wrap')) { const m = $('c-filtro-menu'); if (m) m.hidden = true; } });
 
 // Rubrica clienti (bottom sheet A-Z)
 // ======== RUBRICA (contatti del telefono) ========
@@ -271,7 +266,6 @@ const fmtData = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short
 const fmtDataAnno = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
 const dataBreve = s => (daIso(s).getFullYear() === OGGI.getFullYear() ? fmtData : fmtDataAnno).format(daIso(s));
 const PIN = '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z M12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-const TEL = '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
 // ======== SCHEDA CLIENTE ========
 function apriScheda(nome) {

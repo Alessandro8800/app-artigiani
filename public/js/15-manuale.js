@@ -4,13 +4,10 @@
 // Tutto dentro l'app: funziona anche senza internet. I testi stanno in 16/17/18-manuale-*.js (capitoli 1-7, 8-13, 14-19).
 
 const MANUALE = [];
-const MANUALE_AGGIORNATO = '5 dicembre 2026';
-const GRUPPI_MANUALE = ['Per cominciare', 'Tutti i giorni', 'I soldi', 'Impostazioni e dati', 'Aiuto'];
 
 // ---- Piccoli aiuti per scrivere gli articoli ----
 const mP = t => `<p>${t}</p>`;
 const mH = t => `<h2>${t}</h2>`;
-const mH3 = t => `<h3>${t}</h3>`;
 // Titolo con icona (le sezioni di "Cosa capisce: tutte le frasi": prima era il foglio "Cosa puoi dire a Parla")
 const ICONE_FRASI = {
   lavoro: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
