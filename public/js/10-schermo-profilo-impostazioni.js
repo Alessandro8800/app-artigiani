@@ -585,9 +585,12 @@ const GRUPPI_IMP = [
     } },
     // (7/12) Segnala un problema: il corpo è in 22-segnala.js
     { id: 'contatti', nome: 'Segnala un problema', valore: () => { const n = leggiRegistro().filter(x => x.tipo !== 'rete').length; return n ? `Problemi o idee · ${n === 1 ? '1 errore annotato' : n + ' errori annotati'}` : 'Problemi, domande o idee'; }, corpo: el => disegnaSegnala(el) },
-    { id: 'privacy', nome: 'Privacy', valore: () => 'I dati restano su questo telefono', corpo: el => {
-      // (5/12) Detto com'è davvero: le frasi di Parla e i preventivi passano dall'assistente per essere capiti
-      el.innerHTML = `<p class="imp-testo">Clienti, lavori e soldi restano solo su questo telefono: niente account, niente pubblicità. Le frasi che dici a Parla e le richieste di preventivo passano dall'assistente (Claude) solo per essere capite.</p>
+    { id: 'privacy', nome: 'Privacy', valore: () => 'I lavori restano su questo telefono', corpo: el => {
+      // (11/12) Detto com'è davvero, col piccolo server: frasi non salvate, solo conteggi e orari delle notifiche
+      el.innerHTML = `<p class="imp-testo">Clienti, lavori e soldi restano <b>solo su questo telefono</b>: niente account, niente pubblicità.</p>
+        <p class="imp-testo">Le frasi che dici a Parla e le richieste di preventivo passano da un piccolo server e arrivano all'assistente (Claude), solo per essere capite. <b>Non vengono salvate.</b></p>
+        <p class="imp-testo">Il server tiene solo dei <b>conteggi</b>: quante frasi e quanti preventivi al giorno, e quanto costano. Servono per i limiti e per far funzionare bene l'assistente.</p>
+        <p class="imp-testo">Per le notifiche ad app chiusa il server sa solo <b>a che ora</b> svegliare il telefono, non cosa c'è scritto.</p>
         <button type="button" class="secondario" id="i-privacy-guida">Cosa esce dal telefono, nel dettaglio</button>
         <span class="imp-in-arrivo">Informativa completa e termini: presto disponibili</span>`;
       $('i-privacy-guida').onclick = () => apriManuale('inizio-dati');
