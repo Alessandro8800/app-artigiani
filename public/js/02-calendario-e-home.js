@@ -584,7 +584,7 @@ function cartaMemo(l) {
   return `<article class="memo-carta" data-memo="${l.id}">
     <button type="button" class="memo-apri" aria-label="Apri il promemoria"><span class="memo-ic" aria-hidden="true">${iconaLinea('nota')}</span>
       <span class="memo-tx"><b>${sicuro(titolo || 'Promemoria')}</b>${sotto ? `<small>${sicuro(sotto)}</small>` : ''}</span></button>
-    <button type="button" class="memo-ok" aria-label="Fatto: ${sicuro(l.nome || 'promemoria')}"></button>
+    <button type="button" class="memo-ok" aria-label="Fatto: ${sicuro(l.nome || 'promemoria')}"><svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg></button>
   </article>`;
 }
 function collegaCarteMemo(dentro) {

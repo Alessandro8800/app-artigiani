@@ -2620,6 +2620,7 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .prev-azioni-riga .prev-stampa-ic svg { width: 22px; height: 22px; }
 /* (04/12) Promemoria: carta come i lavori, cornice gialla e sfondo normale (versione A, senza sfondo giallo) */
 .lista-memo { display: grid; gap: 8px; margin-bottom: 8px; }
+#agenda .lista-memo { margin: 0 1px 8px; }   /* (11/12) la cornice gialla staccata di un pixel dal riquadro del giorno */
 #gp-corpo .memo-carta { margin-bottom: 8px; }
 .memo-carta { display: flex; align-items: center; gap: 8px; background: var(--carta); border: 1.5px solid var(--ambra); border-radius: var(--r-box); padding: 4px 8px 4px 4px; transition: opacity .25s; }
 .memo-apri { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px; background: none; border: 0; color: var(--testo); text-align: left; }
@@ -2628,11 +2629,16 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .memo-tx { min-width: 0; }
 .memo-tx b { display: block; font-size: var(--t-m); font-weight: 700; }
 .memo-tx small { display: block; color: var(--testo-2); font-size: var(--t-s); font-weight: 600; margin-top: 2px; }
-.memo-ok { width: 44px; height: 44px; flex: none; border-radius: 99px; border: 2px solid var(--ambra); background: none; position: relative; }
-.memo-ok::after { content: ''; position: absolute; inset: -6px; }   /* area da toccare più grande */
+/* (11/12) Il cerchio di Fatto come quello dei lavori (regola 3): spunta accennata, toccandolo salta, si riempie e la spunta si disegna */
+.memo-ok { width: var(--tocco, 48px); height: var(--tocco, 48px); flex: none; border: 0; padding: 0; background: none; display: grid; place-items: center; }
+.memo-ok .cf-segno { width: 26px; height: 26px; overflow: visible; border-radius: 50%; }
+.memo-ok .cf-anello { fill: transparent; stroke: var(--ambra); stroke-width: 2; transition: fill .25s .1s ease-out; }
+.memo-ok .cf-spunta { fill: none; stroke: var(--ambra); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .45; stroke-dasharray: 100; }
 .memo-carta.fatto { opacity: .5; border-color: var(--linea); }
 .memo-carta.fatto .memo-tx b { text-decoration: line-through; }
-.memo-carta.fatto .memo-ok { background: var(--ambra); border-color: var(--ambra); }
+.memo-carta.fatto .memo-ok .cf-segno { animation: cf-salta .45s cubic-bezier(.3, 1.6, .5, 1); }
+.memo-carta.fatto .memo-ok .cf-anello { fill: var(--ambra); }
+.memo-carta.fatto .memo-ok .cf-spunta { stroke: var(--sfondo, #111); opacity: 1; animation: cf-disegna .3s .2s ease-out both; }
 .memo-foglio .campo .secondario { justify-content: flex-start; gap: 8px; }
 .memo-foglio .memo-elimina { margin-top: 24px; }
 .memo-foglio .memo-elimina small { font-size: var(--t-s); font-weight: 600; opacity: .8; margin-left: 4px; }
