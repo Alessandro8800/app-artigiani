@@ -13,9 +13,6 @@
   --ambra-chiara: #fbecd9;
   --rosso: #b42318;         /* ritardo lungo */
   --rosso-chiaro: #fde4e1;
-  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
-  --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
-  --barra: 68px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -24,12 +21,10 @@
     --foglia: #6fbf86; --foglia-chiara: #1f3326; --sul-foglia: #0f1a12; --ambra: #ffc53d; --ambra-chiara: #3a3115; --rosso: #f08a7e; --rosso-chiaro: #3d1f1c; --verde: #4ade80; color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
-  --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
-  --foglia: #6fbf86; --foglia-chiara: #1f3326; --sul-foglia: #0f1a12; --ambra: #ffc53d; --ambra-chiara: #3a3115; --rosso: #f08a7e; --rosso-chiaro: #3d1f1c; --verde: #4ade80; color-scheme: dark;
+:root[data-theme="dark"] { color-scheme: dark;
 }
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
 body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: var(--t-l); line-height: 1.35; }
@@ -60,7 +55,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .g.scelto { background: none; color: var(--testo); box-shadow: inset 0 0 0 1px var(--foglia); }
 /* Pioggia prevista: casella azzurra (chiaro = possibile, forte = pioggia) + goccia, così non conta solo il colore */
 :root { --pioggia-1: #dcecfb; --pioggia-2: #a9cff3; --goccia: #1c5cab; }
-:root[data-theme="dark"] { --pioggia-1: #17304a; --pioggia-2: #1f4f80; --goccia: #86b6ef; }
+:root[data-theme="dark"] { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --foglia: #6fbf86; --foglia-chiara: #1f3326; --sul-foglia: #0f1a12; --ambra: #ffc53d; --ambra-chiara: #3a3115; --rosso: #f08a7e; --rosso-chiaro: #3d1f1c; --verde: #4ade80; --pioggia-1: #17304a; --pioggia-2: #1f4f80; --goccia: #86b6ef; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pioggia-1: #17304a; --pioggia-2: #1f4f80; --goccia: #86b6ef; } }
 .g.pioggia { background: var(--pioggia-1); }
 .g.pioggia-forte { background: var(--pioggia-2); }
@@ -344,8 +339,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .nota-testo { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 8px 8px; display: flex; flex-direction: column; gap: 2px; }
 .nota-testo span { font-weight: 700; font-size: var(--t-l); }
 .nota-testo small { font-size: var(--t-s); color: var(--foglia); font-weight: 700; }
-.pp-importo { width: 100%; padding: 12px 12px; border-radius: 12px; border: 1.5px solid var(--linea); background: var(--sfondo); font-size: var(--t-l); font-weight: 600; resize: none; }
-.pp-importo { min-height: 52px; padding-right: 40px; }
+.pp-importo { width: 100%; padding: 12px 12px; border-radius: 12px; border: 1.5px solid var(--linea); background: var(--sfondo); font-size: var(--t-l); font-weight: 600; resize: none; min-height: 52px; padding-right: 40px; }
 .sposta { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 0 4px 4px; }
 .sposta small { font-size: var(--t-s); font-weight: 700; color: var(--testo-2); margin-right: 2px; }
 .sposta .chip { min-height: 36px; padding: 0 12px; font-size: var(--t-m); }
@@ -462,9 +456,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .inbox-cerca-cliente input { width: 100%; }
 /* L'elenco sta dentro la card (la card si allunga) e scorre se le persone sono tante: non finisce mai fuori schermo */
 .inbox-cerca-risultati { position: static; margin-top: 4px; background: var(--carta); border: 1.5px solid var(--linea); border-radius: 10px; max-height: 236px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.inbox-cerca-risultati button { width: 100%; padding: 8px 12px; border: none; background: none; color: var(--testo); font-size: var(--t-m); text-align: left; cursor: pointer; border-bottom: 1px solid var(--linea); }
+.inbox-cerca-risultati button { border: none; border-bottom: 1px solid var(--linea); }
 .inbox-cerca-risultati button:last-child { border-bottom: none; }
-.inbox-cerca-risultati button { display: flex; justify-content: space-between; gap: 8px; }
+.inbox-cerca-risultati button { width: 100%; padding: 8px 12px; background: none; color: var(--testo); font-size: var(--t-m); text-align: left; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
 .inbox-cerca-risultati button b { color: var(--ambra); font-variant-numeric: tabular-nums; }
 .inbox-cerca-titolo { margin: 0; padding: 8px 12px 4px; font-size: var(--t-s); font-weight: 800; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; }
 .inbox-cerca-risultati button:active { background: var(--foglia-chiara); }
@@ -514,8 +508,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .sett-g.oggi { box-shadow: inset 0 0 0 1px var(--foglia); border-radius: 12px; }
 #rot-striscia { position: relative; }
 .rot-g { height: 66px; justify-content: center !important; box-sizing: border-box; padding: 0 !important; position: relative; }
-.rot-g .rot-pallini { position: absolute; left: 0; right: 0; bottom: 5px; margin: 0 auto; width: 36px; }
-.rot-g .rot-pallini { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 0; }
+.rot-g .rot-pallini { position: absolute; left: 0; right: 0; bottom: 5px; margin: 0 auto; width: 36px; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 0; }
 .rot-g .rot-pallini i { width: 4px; height: 4px; background: #3b82f6; }
 .rot-g .rot-pallini i.nota { background: #d97706; }
 .rot-g .rot-pallini i.pag { background: var(--rosso); }
@@ -997,11 +990,11 @@ button.s-riga:first-child { border-top: 0; }
 .q-pop-testa { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .q-pop-testa strong { font-family: var(--font-titoli); font-size: var(--t-xl); color: #fff; }
 .q-pop .g:disabled { opacity: .35; }
-.scegli-lista { display: flex; flex-direction: column; gap: 8px; }
+.scegli-lista { display: flex; gap: 8px; }
 .scegli-voce { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; border: 1.5px solid var(--linea); background: var(--sfondo); color: var(--testo); text-align: left; }
 .scegli-voce:active { background: var(--foglia-chiara); border-color: var(--foglia); }
 .scegli-voce:disabled { opacity: .4; filter: grayscale(1); pointer-events: none; }
-.scegli-lista { max-height: 62vh; overflow-y: auto; }
+.scegli-lista { flex-direction: column; max-height: 62vh; overflow-y: auto; }
 .scegli-emoji { font-size: var(--t-2xl); width: 32px; text-align: center; }
 .scegli-voce span:last-child { display: flex; flex-direction: column; gap: 2px; }
 .scegli-voce strong { font-size: var(--t-l); }
@@ -1126,14 +1119,14 @@ button.s-riga:first-child { border-top: 0; }
 .durata-pill-unita { background: var(--foglia-chiara); border: 1.5px solid var(--foglia); color: var(--foglia); border-radius: 20px; padding: 8px 12px; font-size: var(--t-m); font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
 .durata-suggeriti { display: flex; flex-wrap: wrap; gap: 4px; }
 /* Personale: una riga, €/ora prima */
-.pers-campo { flex: 1; display: flex; align-items: center; gap: 4px; background: var(--sfondo); border-radius: 10px; padding: 8px 8px; }
+.pers-campo { flex: 1; display: flex; gap: 4px; background: var(--sfondo); border-radius: 10px; }
 .pers-campo > span { font-size: var(--t-s); font-weight: 700; color: var(--testo-2); flex-shrink: 0; }
-.pers-campo input { flex: 1; min-width: 0; border: none; background: none; font-size: var(--t-l); font-weight: 800; color: var(--testo); outline: none; text-align: right; }
+.pers-campo input { min-width: 0; }
 .pers-campo input::-webkit-inner-spin-button, .pers-campo input::-webkit-outer-spin-button { -webkit-appearance: none; }
 /* (9/12) Personale: ore e costo all'ora affiancati, sempre dentro lo schermo (prima il secondo campo usciva a destra) */
 .personale { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.pers-campo { min-width: 0; min-height: 48px; }
-.pers-campo input { width: 100%; }
+.pers-campo { align-items: center; padding: 8px 8px; min-width: 0; min-height: 48px; }
+.pers-campo input { flex: 1; border: none; background: none; font-size: var(--t-l); font-weight: 800; color: var(--testo); outline: none; text-align: right; width: 100%; }
 /* Costo "Altro": il nome si scrive nella riga, al posto dell'etichetta */
 /* (9/12) Nome e cifra: caselle scure come ore e € all'ora del personale (niente bordo chiaro, niente freccia) */
 .costo-voce.riga-unica .costo-nome, .costo-voce.riga-unica .con-euro input { min-height: 48px; border: 0; border-radius: 10px; background: var(--sfondo); color: var(--testo); box-shadow: none; outline: none; }
@@ -1504,7 +1497,7 @@ button.s-riga:first-child { border-top: 0; }
 .casella-ai .tasto-ai.ascolta { background: var(--rosso); color: #fff; }
 /* Modalità "parla" (di base): il tasto grande arancio "Parla" occupa la casella, accanto la matita */
 .casella-ai:not(.modo-testo) { padding-left: 4px; align-items: center; }
-.casella-ai .tasto-parla { flex: 1; min-width: 0; width: auto; height: 52px; padding: 0 16px; border: 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--foglia); color: var(--sul-foglia); font: 800 var(--t-l) var(--font-testo); box-shadow: 0 8px 22px color-mix(in srgb, var(--foglia) 35%, transparent); transition: transform .12s ease-out, background .2s; }
+.casella-ai .tasto-parla { flex: 1; min-width: 0; width: auto; height: 52px; padding: 0 16px; border: 0; display: flex; align-items: center; justify-content: center; background: var(--foglia); color: var(--sul-foglia); transition: transform .12s ease-out, background .2s; }
 .casella-ai .tasto-parla svg { width: 22px; height: 22px; flex: none; }
 .casella-ai .tasto-parla:active { transform: scale(.97); }
 .casella-ai .tasto-parla.ascolta { background: var(--rosso); color: #fff; }
@@ -1525,14 +1518,13 @@ button.s-riga:first-child { border-top: 0; }
 /* ===== VOCABOLARIO (02/12) — regole uguali in tutta l'app =====
    Le regole sono in design/VOCABOLARIO.md. Si applicano una schermata alla volta: qui il Calendario
    (più i pezzi comuni che si aprono da lì: menu "+", testata dei fogli, margini). */
-:root { --tocco: 48px; }
 /* 6. Margini: 20 ai lati, uguali in tutte le schermate */
 .gutter { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 /* sul computer la barra di scorrimento che compare e sparisce faceva "saltare" il contenuto */
 html { scrollbar-gutter: auto; }   /* (10/12) niente spazio per la barra: le barre di scorrimento sono nascoste */
 
 /* 1. Bottone principale: rettangolo arrotondato */
-.casella-ai .tasto-parla { border-radius: var(--raggio); }
+.casella-ai .tasto-parla { gap: 8px; font: 800 var(--t-l) var(--font-testo); box-shadow: 0 8px 22px color-mix(in srgb, var(--foglia) 35%, transparent); border-radius: var(--raggio); }
 .casella-ai { border-radius: calc(var(--raggio) + 6px); }
 /* 2. Bottoni secondari: scuri, bordo sottile, icona arancione, stessi angoli */
 .casella-ai .tasto-cambia, .ai-barra .ai-scrivi-btn { width: 52px; height: 52px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta); color: var(--foglia); }
@@ -1561,7 +1553,7 @@ html { scrollbar-gutter: auto; }   /* (10/12) niente spazio per la barra: le bar
 .scegli-voce .scegli-ic svg { width: 24px; height: 24px; display: block; }
 
 /* 5. Chiudere un foglio: X in alto a destra (la freccia "indietro" resta a sinistra) */
-.f-testa .chiudi:not(#l-chiudi):not(#s-chiudi) { order: 9; margin-left: 0; }
+.f-testa .chiudi:not(#l-chiudi):not(#s-chiudi) { margin-left: 0; }
 
 /* ===== VOCABOLARIO (02/12) — Clienti ===== */
 /* 1. Campi e ricerca con gli stessi angoli dei bottoni */
@@ -1731,7 +1723,7 @@ html { scrollbar-gutter: auto; }   /* (10/12) niente spazio per la barra: le bar
 .stella.attiva, .stella.on { color: var(--foglia); }
 /* − / +: due quadrati con il numero in mezzo, senza il fondo grigio attorno */
 .contatore div, .durata-voce .contatore-mini { background: none; padding: 0; gap: 8px; }
-.f-testa .chiudi:not(#l-chiudi):not(#s-chiudi) { margin-right: 0; }
+.f-testa .chiudi:not(#l-chiudi):not(#s-chiudi) { order: 9; margin-right: 0; }
 
 /* 16. SCRITTA CHE SI TOCCA — arancione 15 grassetto, con freccia, alta 48, sempre in un angolo */
 .imp-torna-btn, .prev-torna, .gp-azioni .gp-torna, .nn-tutti, .inbox-vedi-btn, .prev-salta, .l-annulla-conto-btn {
@@ -1796,8 +1788,7 @@ html { scrollbar-gutter: auto; }   /* (10/12) niente spazio per la barra: le bar
 #agenda .lavoro .crono-riga { margin-top: 4px; font-size: var(--t-s); }
 /* i tre tasti: un rettangolo diviso in tre, alto 48 */
 #agenda .card-azioni { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 12px; padding: 0; border: 1px solid var(--linea); border-radius: var(--raggio); background: var(--sfondo); overflow: hidden; }
-#agenda .card-azioni > * { position: relative; width: auto; height: 48px; min-height: 48px; margin: 0; padding: 0 4px; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none;
-  display: flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--t-m); font-weight: 700; color: var(--testo); text-decoration: none; grid-column: auto; grid-row: auto; z-index: auto; }
+#agenda .card-azioni > * { width: auto; height: 48px; min-height: 48px; border: 0 !important; border-radius: 0 !important; background: none; align-items: center; justify-content: center; font-size: var(--t-m); font-weight: 700; color: var(--testo); }
 #agenda .card-azioni > * + * { border-left: 1px solid var(--linea) !important; }
 #agenda .card-azioni > *::after { content: none; }
 #agenda .card-azioni svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--foglia); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1821,12 +1812,11 @@ html { scrollbar-gutter: auto; }   /* (10/12) niente spazio per la barra: le bar
 #agenda .card-azioni > *:active { background: var(--foglia-chiara); }
 #agenda .lavoro { align-items: stretch; }
 #agenda .card-azioni { width: 100%; align-self: stretch; }
-#agenda .card-azioni > * { flex-direction: row; }
+#agenda .card-azioni > * { position: relative; margin: 0; padding: 0 4px; box-shadow: none !important; display: flex; gap: 8px; text-decoration: none; grid-column: auto; grid-row: auto; z-index: auto; flex-direction: row; }
 
 /* ===== ANGOLI (03/12) — regola 18 di design/VOCABOLARIO.md, scelta B di prove/angoli.html =====
    Una scala sola: 0 · 3 · 6 (etichette) · 10 (bottoni, campi, chip) · 12 (carte dentro un riquadro) · 16 (riquadri) · 20 (fogli).
    Tondo pieno solo per stati, iniziali, numeretti, interruttori, pallini. Questo blocco è l'ultima parola sugli angoli. */
-:root { --raggio: 10px; --r-tag: 6px; --r-carta: 12px; --r-box: 16px; --r-foglio: 20px; }
 
 /* 16 — riquadri della schermata (e la barra in basso) */
 .calendario, .ai-barra, .vetro, .pan-card, #agenda .pan-card, .c-riepilogo, .k-blocco > svg, .larga, .riepilogo, .l-tendina, .profilo-ai-box, .lista, .in-regola, .imp-gruppo, .prev-domanda, .s-righe, .barra { border-radius: var(--r-box) !important; }
@@ -1864,7 +1854,7 @@ html { scrollbar-gutter: auto; }   /* (10/12) niente spazio per la barra: le bar
 /* ===== TESTI (03/12) — una scala sola di grandezze, in misure relative ===== */
 /* Ogni testo dell'app usa uno di questi 8 gradini. Sono in rem: "Grandezza del testo" (Impostazioni)
    cambia la base della pagina (90% / 100% / 112%) e tutti i testi seguono insieme. */
-:root {
+:root { --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif; --barra: 68px; --tocco: 48px; --raggio: 10px; --r-tag: 6px; --r-carta: 12px; --r-box: 16px; --r-foglio: 20px;
   --t-xs: 0.6875rem;   /* 11 — etichette minime: giorni della settimana, "da 55 giorni" */
   --t-s: 0.8125rem;    /* 13 — sottotesti, spiegazioni, date */
   --t-m: 0.9375rem;    /* 15 — testo normale, tasti secondari */
@@ -1997,7 +1987,7 @@ button:not(:disabled):active, a.ca-maps:active { transform: scale(.96); }
 .barra button[data-vista].attiva svg { transform: none; }
 /* Parla: un quadrato arancione da 52 che sporge sopra la barra, con il nome sotto */
 .barra .barra-parla { flex: 1.15; min-width: 0; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding: 0 0 9px;
-  border: 0; background: none; color: var(--testo); font-size: var(--t-xs); font-weight: 800; white-space: nowrap; }
+  border: 0; background: none; color: var(--testo); font-size: var(--t-xs); font-weight: 800; }
 .barra .barra-parla svg { box-sizing: content-box; background: var(--foglia); color: var(--sul-foglia); border: 4px solid var(--sfondo); }
 .barra .barra-parla:active svg { filter: brightness(.9); }
 .barra .barra-parla.ascolta svg { box-shadow: 0 0 0 6px color-mix(in srgb, var(--foglia) 30%, transparent); }
@@ -2023,7 +2013,6 @@ button:not(:disabled):active, a.ca-maps:active { transform: scale(.96); }
 .mic-box-scrivi { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; }
 .mic-box-scrivi svg { width: 20px; height: 20px; color: var(--foglia); }
 /* Tenere premuto Parla apre la casella per scrivere: niente selezione del testo né menu del telefono */
-.barra .barra-parla { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .mic-box-scrivi[hidden] { display: none; }
 .mic-box-scrivi span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
 .mic-box-scrivi small { font-size: var(--t-xs); font-weight: 600; color: var(--testo-2); }
@@ -2031,7 +2020,7 @@ button:not(:disabled):active, a.ca-maps:active { transform: scale(.96); }
 /* ===== TASTO PARLA (03/12, versione B di prove/tasto-parla.html) ===== */
 /* Un tondo da 64 che sporge sopra la barra: è l'unica eccezione voluta alla regola degli angoli (18),
    perché è l'unica azione principale dell'app. Microfono nuovo: capsula piena, si legge meglio al sole. */
-.barra .barra-parla { padding-bottom: 8px; }
+.barra .barra-parla { white-space: nowrap; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; padding-bottom: 8px; }
 .barra .barra-parla svg { width: 30px; height: 30px; padding: 17px; margin-top: -38px; border-radius: 99px; stroke-width: 2.4;
   box-shadow: 0 6px 18px color-mix(in srgb, var(--foglia) 35%, transparent); }
 /* Mentre ascolta: il tondo "respira" piano e due onde arancioni si allargano e svaniscono, una dentro l'altra */
@@ -2308,7 +2297,7 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .prev-benv-passi b { font-weight: 700; }
 .prev-benv-passi small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
 .prev-benvenuto .salva { height: 56px; }
-.prev-benvenuto .prev-salta { height: 48px; margin-top: 4px; text-decoration: none; font-weight: 700; }
+.prev-benvenuto .prev-salta { height: 48px; margin-top: 4px; font-weight: 700; }
 .prev-come { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border-radius: var(--r-box); background: var(--carta); border: 1px solid var(--linea); font-size: var(--t-s); color: var(--testo-2); }
 .prev-come b { color: var(--testo); }
 .prev-come-mic { width: 36px; height: 36px; border-radius: 99px; background: var(--foglia-chiara); color: var(--foglia); display: grid; place-items: center; flex: none; }
@@ -2318,7 +2307,7 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .prev-lista-header { align-items: baseline; }
 .prev-lista-header small { font-size: var(--t-s); font-weight: 700; color: var(--testo-2); }
 .prev-mandato { color: var(--verde) !important; border-color: color-mix(in srgb, var(--verde) 40%, transparent) !important; }
-.prev-benvenuto .prev-salta { align-self: center; justify-content: center; color: var(--testo-2) !important; padding: 0 24px !important; min-height: 48px; }
+.prev-benvenuto .prev-salta { text-decoration: none; align-self: center; justify-content: center; color: var(--testo-2) !important; padding: 0 24px !important; min-height: 48px; }
 #prev-bar-txt, #ai-testo-input { overflow-y: hidden; }   /* cresce da sola: niente frecce di scorrimento per mezzo pixel */
 .q-controlla { color: var(--rosso); font-weight: 700 !important; }
 /* (04/12) Per iniziare: chi è stato preso dalla rubrica, con la X per togliere parenti e amici */
@@ -2458,9 +2447,9 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .guida-foglio { height: 100%; border-radius: 0; }
 .guida-foglio::before { display: none; }
 .guida-foglio .f-corpo { flex: 1; overflow-y: auto; padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
-.gt-tit { font-family: var(--font-titoli); line-height: 1.12; margin: 0 0 8px; }
+.gt-tit { font-family: var(--font-titoli); margin: 0 0 8px; }
 .gt-spiega { color: var(--testo-2); margin: 0 0 18px; font-size: var(--t-m); }
-.gt-sotto { font-size: var(--t-s); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 4px 0 8px; }
+.gt-sotto { font-size: var(--t-s); font-weight: 800; text-transform: uppercase; color: var(--testo-2); margin: 4px 0 8px; }
 .gt-giorni { display: flex; gap: 6px; margin-bottom: 22px; }
 .gt-giorni button { flex: 1; min-width: 0; height: 48px; border-radius: 12px; border: 1.5px solid var(--linea); background: var(--carta); font-weight: 800; color: var(--testo-2); }
 .gt-giorni button.si { background: var(--foglia-chiara); border-color: transparent; color: var(--foglia); }
@@ -2515,10 +2504,10 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .gt-icona { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--foglia-chiara); color: var(--foglia); margin-bottom: 14px; }
 .gt-icona svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .gt-icona.grande { width: 72px; height: 72px; border-radius: 99px; margin: 0 0 18px; } .gt-icona.grande svg { width: 36px; height: 36px; stroke-width: 2.6; }
-.gt-tit { font-size: 30px; }
+.gt-tit { line-height: 1.12; font-size: 30px; }
 .guida-foglio .campo { margin-bottom: 12px; }
 .guida-foglio .campo em { color: var(--foglia); font-style: normal; }
-.gt-sotto { margin-top: 18px; }
+.gt-sotto { letter-spacing: .06em; margin-top: 18px; }
 .gt-soglia { display: flex; align-items: center; gap: 12px; background: var(--carta); border: 1.5px solid var(--linea); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
 .gt-pallino { width: 14px; height: 14px; border-radius: 99px; flex: none; } .gt-pallino.arancio { background: var(--ambra); } .gt-pallino.rosso { background: var(--rosso); }
 .gt-soglia-testo { flex: 1; min-width: 0; display: flex; flex-direction: column; } .gt-soglia-testo b { font-size: var(--t-l); } .gt-soglia-testo small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
@@ -2529,7 +2518,7 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .gt-esempio { color: var(--testo-2); font-size: var(--t-s); margin: 6px 2px 0; } .gt-esempio b { color: var(--testo); }
 .gt-colori { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .gt-colori button { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; font-size: var(--t-s); font-weight: 700; color: var(--testo-2); padding: 4px 0; }
-.gt-colori i { border-radius: 99px; background: var(--c); box-shadow: 0 0 0 3px var(--sfondo), 0 0 0 4px transparent; transition: box-shadow .2s; display: grid; place-items: center; }
+.gt-colori i { border-radius: 99px; background: var(--c); box-shadow: 0 0 0 3px var(--sfondo), 0 0 0 4px transparent; display: grid; place-items: center; }
 .gt-colori button.si { color: var(--testo); } .gt-colori button.si i { box-shadow: 0 0 0 3px var(--sfondo), 0 0 0 5.5px var(--c); }
 .gt-colori button.si i::after { content: '✓'; color: #fff; font-weight: 800; font-size: 18px; }
 .gt-fine { padding-top: 48px; }
@@ -2543,7 +2532,7 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .gt-mini.gm-sett { grid-template-rows: repeat(3, 1fr); } .gt-mini.gm-sett i:first-child { background: var(--foglia-chiara); }
 .gt-mini.gm-rot { display: flex; align-items: center; gap: 3px; } .gt-mini.gm-rot i { flex: 1; height: 22px; border-radius: 5px; } .gt-mini.gm-rot i.o { height: 32px; }
 .gt-mini.gm-ag { grid-template-rows: repeat(4, 1fr); } .gt-mini.gm-ag i:nth-child(odd) { width: 45%; }
-.gt-colori i { width: 40px; height: 40px; }
+.gt-colori i { transition: box-shadow .2s; width: 40px; height: 40px; }
 /* (5/12) Guida, terza passata: lineette su tutta la guida (8), spazio per scorrere sopra la barra */
 body.in-guida #vista-calendario { padding-bottom: 50vh; }
 .gf-testa { justify-content: flex-start; }
@@ -2935,7 +2924,7 @@ label.chip { position: relative; }
 /* (10/12) Niente barre di scorrimento e niente scorrimento di lato.
    Sul telefono si scorre col dito e si capisce da solo: le barre grigie (che si vedono soprattutto sul computer) tolte ovunque.
    Le zone che scorrono in su e in giù non devono mai scorrere anche di lato. */
-* { scrollbar-width: none; }
+* { -webkit-tap-highlight-color: transparent; scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
 .rubrica-lista, .nv-elenco, .inbox-cerca-risultati, .sp-corpo, .rot-agenda, .f-corpo, .scegli-lista, .nn-box,
 #spesa-pop .pal-box, .nn-lavori.scorre, .mn-scorre, .rp-foglio { overflow-x: hidden; }
