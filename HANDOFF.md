@@ -148,10 +148,12 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   `costiNomi()`: in certi telefoni `COSTI_RAPIDI` conteneva importi vecchi (50, 80, 100…) e nascevano costi "100" senza nome;
   ora si usano i nomi di base, e al caricamento (`05`) gli importi si scartano.
 
-- **Riordino del codice (11/12, passi 1 e 2 fatti, non pubblicato)**: tolti 15 pezzi di codice e 234 regole di stile mai usati;
-  divisi i file troppo pieni (03, 05, 09, 10, 11 → 03b, 03c… vedi MAPPA), stesso ordine e stesso contenuto. Schermate confrontate
-  stile per stile prima/dopo: uguali. Nuovo test `file-separati`. **Resta il passo 3**: riunire gli strati di `stili.css`
-  (lo stesso pezzo disegnato in 5-6 blocchi per data, 82 `!important`), una schermata alla volta con foto prima/dopo.
+- **Riordino del codice (11/12, pubblicati i passi 1 e 2; passo 3 salvato, non pubblicato)**: tolti 15 pezzi di codice e 234 regole
+  di stile mai usati; divisi i file troppo pieni (03, 05, 09, 10, 11 → 03b, 03c… vedi MAPPA), stesso ordine e contenuto; nuovo test
+  `file-separati`. Passo 3 (stili): tolte 256 righe coperte da una uguale più sotto e riunite 78 righe nel blocco più in basso
+  dello stesso pezzo (solo dove niente in mezzo poteva cambiare il risultato). `stili.css` da 3.241 a 2.960 righe. Ogni volta
+  ~20 schermate confrontate stile per stile prima/dopo, scuro e chiaro: uguali. **Resta** (a mano, con foto prima/dopo): 148 pezzi
+  ancora scritti in più blocchi per data e 76 `!important`. Consiglio: sistemarli schermata per schermata quando la si ritocca.
 
 ### Più avanti (da decidere dopo la prova)
 - **Notifiche ad app chiusa (10/12, fatto e pubblicato: 38acbe1)**: scelta B di `prove/notifiche-come-i-grandi.html`
