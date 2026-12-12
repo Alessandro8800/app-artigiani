@@ -11,7 +11,8 @@
     "percorsi": "node prove/giro/percorsi.mjs",
     "giro": "node prove/giro/giro.mjs",
     "dati": "node prove/giro/dati.mjs",
-    "gatto": "node prove/giro/gatto.mjs"
+    "gatto": "node prove/giro/gatto.mjs",
+    "telefono": "node prove/giro/telefono.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",

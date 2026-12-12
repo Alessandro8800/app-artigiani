@@ -621,7 +621,7 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
   // Se l'inbox è aperta (mic dentro l'inbox), ridisegna la lista per mostrare le nuove card
   if (inbox && !$('ai-inbox').hidden && _inboxCatCorrente) apriInbox(_inboxCatCorrente);
 
-  if (risultato._fallback) { avvisa("Non ho capito bene: l'ho salvato come nota. Controllalo."); return; }
+  if (risultato._fallback) { avvisa(navigator.onLine === false ? "Niente internet: l'ho salvato come nota, lo sistemi dopo." : "Non ho capito bene: l'ho salvato come nota. Controllalo."); return; }   // (12/12) senza internet si dice il vero motivo
   if (soloTempo) return;                             // il cronometro ha già dato il suo avviso (con Annulla)
   const pezzi = tempi.filter(Boolean);
   if (inbox) pezzi.push(inbox === 1 ? '1 voce da confermare' : `${inbox} voci da confermare`);

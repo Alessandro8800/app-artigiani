@@ -79,6 +79,8 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
   scomodi) con velocità e conti; date difficili (capodanno, 29 febbraio, cambio d'ora, app aperta a mezzanotte); copia e ripristino uguali.
   `prove/giro/gatto.mjs` (12/12, `npm run gatto [minuti] [telefoni]`) — **il gatto sulla tastiera**: tocchi e scritte a caso, indietro,
   ricarica; annota ogni errore con gli ultimi passi e controlla che i dati restino sani. Risultati in `prove/giro/risultati-gatto/`.
+  `prove/giro/telefono.mjs` (12/12, `npm run telefono`) — **cose da telefono vero**: tasto indietro, app chiusa a metà (cronometro,
+  pagamento); con `--nuova <build> --vecchia <build>` anche aggiornamento da una versione vecchia e app senza internet (Parla compreso).
 - `server/` — (10/12) il **piccolo server dell'assistente** (Cloudflare Worker + D1): `src/index.js` (codici, tetti, conteggi), `schema.sql`, `pubblico/index.html` (la paginetta del titolare con le statistiche), `test/`. Ha il suo `package.json` (wrangler).
 - `scarica/index.html` — (10/12) la pagina per **installare l'app** (proposta C di `prove/pagina-installa.html`): capisce il telefono
   (Android con Chrome: tasto Installa; altro browser Android: "Apri con Chrome"; iPhone: i tre tocchi; computer: QR `public/qr-scarica.svg`).
