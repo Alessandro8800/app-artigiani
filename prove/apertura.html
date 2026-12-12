@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apertura dell'app: animazione del logo</title>
+<style>
+  :root { --ar: #ff7e3d; --sc: #1b120e; --sfondo: #0b0b0b; --testo: #f5f5f5; --testo-2: #a8a8a8; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #e9e9e9; color: #111; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 19px; margin: 0 0 4px; } p { margin: 4px 0 12px; line-height: 1.45; max-width: 760px; }
+  .fila { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; margin-top: 18px; }
+  .prop { width: 300px; }
+  .tel { width: 300px; height: 560px; background: var(--sfondo); border-radius: 30px; box-shadow: 0 6px 24px #0003; position: relative; overflow: hidden;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+  .icona { width: 112px; height: 112px; border-radius: 28px; background: var(--ar); display: grid; place-items: center; }
+  .icona svg { width: 100%; height: 100%; }
+  .nome { color: var(--testo); font-weight: 800; font-size: 26px; letter-spacing: .01em; height: 32px; white-space: nowrap; overflow: hidden; }
+  .app-finta { position: absolute; inset: 0; background: var(--sfondo); opacity: 0; padding: 22px 16px; pointer-events: none; }
+  .app-finta div { height: 54px; background: #171717; border: 1px solid #2a2a2a; border-radius: 16px; margin-bottom: 10px; }
+  .app-finta div:first-child { height: 30px; width: 60%; background: none; border: 0; color: var(--testo); font-weight: 800; font-size: 22px; }
+  button.rivedi { margin-top: 10px; width: 300px; min-height: 46px; border-radius: 12px; border: 0; background: #111; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .dur { color: #555; font-size: 14px; }
+  .nota { background: #fff; border-radius: 12px; padding: 12px 16px; max-width: 980px; margin-top: 26px; }
+
+  /* A: la riga si disegna da sola, poi il punto */
+  .A .riga { stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .A.vai .riga { animation: disegna .55s cubic-bezier(.6,0,.3,1) forwards; }
+  .A .punto { transform-box: fill-box; transform-origin: center; transform: scale(0); }
+  .A.vai .punto { animation: punto .25s .5s cubic-bezier(.3,1.6,.5,1) forwards; }
+
+  /* B: la voce che si calma: l'onda alta si abbassa fino a diventare la riga del logo */
+  .B.vai .riga { animation: calma .7s cubic-bezier(.4,0,.2,1) forwards; }
+  .B .punto { transform-box: fill-box; transform-origin: center; transform: scale(0); }
+  .B.vai .punto { animation: punto .25s .62s cubic-bezier(.3,1.6,.5,1) forwards; }
+
+  /* C: come A, poi accanto si scrive il nome lettera per lettera */
+  .C .riga { stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .C.vai .riga { animation: disegna .5s cubic-bezier(.6,0,.3,1) forwards; }
+  .C .punto { transform-box: fill-box; transform-origin: center; transform: scale(0); }
+  .C.vai .punto { animation: punto .22s .45s cubic-bezier(.3,1.6,.5,1) forwards; }
+  .C .nome { width: 0; }
+  .C.vai .nome { animation: scrivi .5s .6s steps(8) forwards; }
+
+  /* uscita uguale per tutte: si apre l'app */
+  .vai .app-finta { animation: entra .25s var(--fine) forwards; }
+  .A { --fine: .95s; } .B { --fine: 1.1s; } .C { --fine: 1.35s; }
+
+  @keyframes disegna { to { stroke-dashoffset: 0; } }
+  @keyframes punto { to { transform: scale(1); } }
+  @keyframes scrivi { to { width: 7.2ch; } }
+  @keyframes entra { to { opacity: 1; } }
+  @keyframes calma {
+    0%   { d: path("M106 256C118 60 148 60 160 256S202 452 214 256S242 90 254 256S276 400 286 256L350 256"); }
+    100% { d: path("M106 256C118 150 148 150 160 256S202 362 214 256S242 190 254 256S276 290 286 256L350 256"); }
+  }
+  @media (prefers-reduced-motion: reduce) { .vai * { animation-duration: .01s !important; animation-delay: 0s !important; } }
+</style></head><body>
+<h1>Quando si apre l'app: il logo che si muove</h1>
+<p>Il primo istante lo disegna Android: logo fermo su sfondo scuro, e quello non si può animare. Subito dopo tocca all'app. Lì mettiamo un'animazione che parte <b>dallo stesso logo, nello stesso punto</b>, così sembra un movimento solo. Poi si apre l'app.</p>
+<p><b>Regola</b>: deve durare <b>meno di un secondo e mezzo</b> e solo quando l'app parte da chiusa. Quando torni nell'app già aperta, niente animazione: chi è di fretta non aspetta. Tocca un telefono per rivederla.</p>
+
+<div class="fila">
+  <div class="prop">
+    <h2>A · La riga che si scrive</h2>
+    <p class="dur">La riga si disegna da sinistra a destra, come una penna, e alla fine compare il punto. <b>Circa 1 secondo.</b></p>
+    <div class="tel A" data-t="A">
+      <div class="icona"><svg viewBox="0 0 512 512"><path class="riga" pathLength="100" d="M106 256C118 150 148 150 160 256S202 362 214 256S242 190 254 256S276 290 286 256L350 256" fill="none" stroke="#1b120e" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle class="punto" cx="396" cy="256" r="24" fill="#1b120e"/></svg></div>
+      <div class="app-finta"><div>Oggi</div><div></div><div></div><div></div></div>
+    </div>
+    <button class="rivedi" data-t="A">Rivedi A</button>
+  </div>
+
+  <div class="prop">
+    <h2>B · La voce che si calma</h2>
+    <p class="dur">Parte con onde alte, come una voce che parla, e si calma fino alla riga del logo. Poi il punto. Racconta l'app: <b>parli, e lei mette in ordine</b>. <b>Circa 1 secondo.</b></p>
+    <div class="tel B" data-t="B">
+      <div class="icona"><svg viewBox="0 0 512 512"><path class="riga" pathLength="100" d="M106 256C118 150 148 150 160 256S202 362 214 256S242 190 254 256S276 290 286 256L350 256" fill="none" stroke="#1b120e" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle class="punto" cx="396" cy="256" r="24" fill="#1b120e"/></svg></div>
+      <div class="app-finta"><div>Oggi</div><div></div><div></div><div></div></div>
+    </div>
+    <button class="rivedi" data-t="B">Rivedi B</button>
+  </div>
+
+  <div class="prop">
+    <h2>C · Con il nome (più avanti)</h2>
+    <p class="dur">Come la A, poi sotto il nome si scrive lettera per lettera. Si fa quando avrete deciso il nome: qui c'è "Annotalo" solo come esempio. <b>Circa 1,5 secondi.</b></p>
+    <div class="tel C" data-t="C">
+      <div class="icona"><svg viewBox="0 0 512 512"><path class="riga" pathLength="100" d="M106 256C118 150 148 150 160 256S202 362 214 256S242 190 254 256S276 290 286 256L350 256" fill="none" stroke="#1b120e" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle class="punto" cx="396" cy="256" r="24" fill="#1b120e"/></svg></div>
+      <div class="nome">Annotalo</div>
+      <div class="app-finta"><div>Oggi</div><div></div><div></div><div></div></div>
+    </div>
+    <button class="rivedi" data-t="C">Rivedi C</button>
+  </div>
+</div>
+
+<div class="nota">
+  <p><b>Il mio consiglio: la B.</b> È la più "nostra": la voce che diventa una riga in ordine è proprio quello che fa l'app quando premi Parla. Dura un secondo, e chi ha attivato "riduci animazioni" sul telefono non la vede. Quando avrete il nome, si aggiunge il nome che si scrive come nella C.</p>
+</div>
+
+<script>
+const vai = t => { const el = document.querySelector('.tel.' + t); el.classList.remove('vai'); void el.offsetWidth; el.classList.add('vai'); };
+document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => vai(b.dataset.t)));
+setTimeout(() => ['A', 'B', 'C'].forEach(vai), 400);
+</script>
+</body></html>
