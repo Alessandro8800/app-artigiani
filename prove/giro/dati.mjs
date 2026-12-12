@@ -146,7 +146,7 @@ console.log('\n3. Copia e ripristino');
   // telefono nuovo e vuoto: ripristino la copia
   const b = await telefono();
   await b.p.evaluate(testo => { ripristinaDaFile(new File([testo], 'copia.txt')); }, copia);
-  await b.p.getByRole('button', { name: 'Sì, ripristina' }).click({ timeout: 5000 });
+  await b.p.getByRole('button', { name: 'Sì, rimetti i miei dati' }).click({ timeout: 5000 });
   await b.p.waitForTimeout(2500);   // l'app si riapre da sola
   await b.p.waitForFunction(() => typeof lavori === 'object' && lavori.length > 0, null, { timeout: 15000 }).catch(() => {});
   const dopo = await b.p.evaluate(foto);

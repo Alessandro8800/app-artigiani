@@ -557,11 +557,11 @@ const GRUPPI_IMP = [
     } },
     { id: 'copia', nome: 'Copia dei dati', valore: () => (ultimaCopia ? `Ultima copia: ${nomeGiorno(ultimaCopia).toLowerCase()}` : 'Nessuna copia salvata') + (datiProtetti ? ' · dati protetti' : ''), corpo: el => {
       el.innerHTML = `<p class="imp-testo">Clienti, lavori e pagamenti restano solo su questo telefono. Se lo perdi o lo cambi, li riprendi solo da una copia. Tocca <b>Salva una copia</b> e mandala a te stesso (WhatsApp, Drive o email): una volta a settimana te lo ricordo io.</p>
-        <button class="salva" id="i-esporta">Salva una copia</button>
-        <button class="secondario" id="i-carica">Ripristina da una copia</button>
+        <button class="salva" id="i-esporta">Manda la copia a me su WhatsApp</button>
+        <button class="secondario" id="i-carica">Rimetti i dati da una copia</button>
         ${SUL_COMPUTER ? '<button class="secondario" id="i-demo">Carica dati di prova</button>' : ''}`;
-      $('i-esporta').onclick = esportaCopia;
-      $('i-carica').onclick = () => $('i-ripristina').click();
+      $('i-esporta').onclick = mandaCopia;
+      $('i-carica').onclick = rimettiCopia;
       if ($('i-demo')) $('i-demo').onclick = caricaDatiDemo;   // (7/12) solo sul computer: cancella i dati veri
     } },
     { id: 'cancella', nome: 'Ricomincia da zero', valore: () => 'Cancella tutto quello che hai inserito', corpo: el => {

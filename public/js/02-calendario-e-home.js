@@ -55,7 +55,8 @@ function calcolaAvvisi() {
     });
   }
   // (7/12) La copia dei dati: tutto sta solo sul telefono. Ogni settimana (dopo i primi lavori) un promemoria.
-  const daCopiare = copiaDaFare();
+  // (12/12) Il promemoria della copia ora sta in cima a Oggi (09d), non più qui: nella campanella si vedeva poco
+  const daCopiare = false;
   if (daCopiare) avvisi.push({ gruppo: 'Copia dei dati', chiave: `copia:${ultimaCopia || 'mai'}`, titolo: 'Salva una copia dei dati',
     sotto: `${daCopiare.giorni == null ? 'Non l’hai ancora mai fatta' : `L’ultima è di ${daCopiare.giorni} giorni fa`} · se perdi il telefono, la ripristini`,
     azioni: [{ etichetta: 'Salva copia', fai: () => { chiudiAvvisi(); esportaCopia(); } }] });

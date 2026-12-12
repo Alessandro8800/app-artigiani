@@ -47,6 +47,39 @@ async function esportaCopia() {
   avvisa(come === 'condivisa' ? 'Copia salvata' : 'Copia salvata nei Download: mandala a te stesso');
 }
 
+// (12/12, scelta A in prove/copia.html) Copia su WhatsApp guidata passo per passo.
+// Una finestra con i passi numerati: restituisce 'si', 'altro' o null (Annulla / tocco fuori)
+function mostraPassi({ titolo, testo = '', passi, si, altro = '', no = 'Annulla' }) {
+  return new Promise(risolvi => {
+    const pop = document.createElement('div');
+    pop.className = 'prev-info-pop';
+    pop.innerHTML = `<div class="prev-info-box passi-box"><h4>${sicuro(titolo)}</h4>${testo ? `<p>${sicuro(testo)}</p>` : ''}
+      <ol class="passi-lista">${passi.map(p => `<li><span>${p}</span></li>`).join('')}</ol>
+      <button type="button" class="salva" data-r="si">${sicuro(si)}</button>${altro ? `<button type="button" class="secondario" data-r="altro">${sicuro(altro)}</button>` : ''}<button type="button" class="secondario" data-r="no">${sicuro(no)}</button></div>`;
+    const chiudi = r => { pop.remove(); risolvi(r === 'no' ? null : r); };
+    pop.onclick = e => { const b = e.target.closest('[data-r]'); if (b) chiudi(b.dataset.r); else if (e.target === pop) chiudi(null); };
+    document.body.appendChild(pop);
+  });
+}
+// Il tasto "Manda la copia a me su WhatsApp": le prime 3 volte spiega cosa toccare nel menu di Android
+async function mandaCopia() {
+  let viste = 0; try { viste = +localStorage.getItem('copia-passi-visti') || 0; } catch (e) {}
+  if (viste < 3) {
+    const r = await mostraPassi({ titolo: 'Ora scegli WhatsApp', passi: ['Nella lista che si apre tocca <b>WhatsApp</b>', 'Scegli la chat con <b>te stesso</b> (il tuo nome, "Tu" o "Messaggi a te stesso")', 'Tocca <b>Invia</b>'], si: 'Ho capito, vai' });
+    if (!r) return;
+    try { localStorage.setItem('copia-passi-visti', viste + 1); } catch (e) {}
+  }
+  esportaCopia();
+}
+// Rimettere i dati: la strada facile parte da WhatsApp (Condividi → l'app); cercare il file nel telefono è la seconda
+async function rimettiCopia() {
+  const r = await mostraPassi({ titolo: 'Rimettere i tuoi dati', testo: 'Dalla copia che hai mandato su WhatsApp:',
+    passi: ['Apri <b>WhatsApp</b> e la chat dove c’è la copia', 'Tieni premuto il file <b>copia-lavori</b>, poi tocca <b>Condividi</b> (la freccia o i tre puntini)', 'Scegli <b>questa app</b>: fa tutto lei'],
+    si: 'Apri WhatsApp', altro: 'Cerca il file nel telefono' });
+  if (r === 'si') location.href = 'intent://#Intent;package=com.whatsapp;end';
+  else if (r === 'altro') $('i-ripristina').click();
+}
+
 // Una domanda con due tasti (Sì / No): restituisce true o false
 function chiediConferma({ titolo, testo, si, no = 'Annulla', pericolo = false }) {
   return new Promise(risolvi => {
@@ -124,9 +157,9 @@ async function ripristinaDaFile(f) {
     if (!Array.isArray(d.lavori) || !Array.isArray(d.pagamenti)) throw new Error();
     // (7/12) Prima di sostituire tutto, si chiede: si vede di che giorno è la copia e cosa c'è dentro
     const giorno = d.salvato && !isNaN(new Date(d.salvato)) ? new Date(d.salvato).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : 'senza data';
-    const ok = await chiediConferma({ titolo: 'Ripristinare questa copia?',
+    const ok = await chiediConferma({ titolo: 'Rimettere questa copia?',
       testo: `Copia del ${giorno}: ${contaCopia(d)}.\n\nPrende il posto di tutto quello che c'è adesso sul telefono (${contaCopia({ lavori, pagamenti })}). Non si può annullare.`,
-      si: 'Sì, ripristina', pericolo: true });
+      si: 'Sì, rimetti i miei dati', pericolo: true });
     if (!ok) return;
     // Copia completa (versione 2): si rimette tutto com'era e l'app si riapre
     if (Array.isArray(d.archivio) && d.archivio.some(r => r && r.chiave === 'lavori')) {

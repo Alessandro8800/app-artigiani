@@ -3047,3 +3047,9 @@ label.chip { position: relative; }
 .rp-cento-iva { background: color-mix(in srgb, var(--testo-2) 22%, var(--carta)); color: var(--testo); min-width: 46px; }
 .rp-cento-inps { background: color-mix(in srgb, var(--ambra) 26%, var(--carta)); color: var(--ambra); min-width: 46px; }
 .kc-tasse-tx small.kc-tasse-due { color: var(--testo); font-weight: 700; }
+
+/* (12/12) Copia su WhatsApp guidata: i passi numerati (mostraPassi in 10c) */
+.passi-lista { list-style: none; counter-reset: passo; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.passi-lista li { counter-increment: passo; display: flex; gap: 12px; align-items: flex-start; font-size: var(--t-m); line-height: 1.45; }
+.passi-lista li::before { content: counter(passo); flex: none; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--foglia) 18%, var(--carta)); color: var(--foglia); font-weight: 800; display: grid; place-items: center; }
+.passi-box button { align-self: stretch; min-height: 52px; font-size: var(--t-m); }
