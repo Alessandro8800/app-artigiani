@@ -73,7 +73,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
   scrive in `prove/giro/risultati/` (non salvato in git) l'elenco `problemi.json` e le foto dei problemi. Molti "tasto coperto" dentro
   sezioni chiuse (<details>) sono falsi allarmi.
   `prove/giro/percorsi.mjs` (12/12, `npm run percorsi`) — **prove fisse dei percorsi principali**: tocca i tasti veri (nuovo lavoro, fatto,
-  pagamento, spesa, chiudi e riapri, Conti, Clienti) e controlla i conti. Si ferma al primo passo che non va, con la foto. ~15 s.
+  pagamento, spesa, chiudi e riapri, Conti, Clienti, preventivo con un assistente finto che non costa) e controlla i conti. Si ferma al primo passo che non va, con la foto. ~15 s.
   `node prove/giro/giro.mjs --leggibilita` — controllo di leggibilità (axe) su un telefono, chiaro e scuro (~4 min).
 - `server/` — (10/12) il **piccolo server dell'assistente** (Cloudflare Worker + D1): `src/index.js` (codici, tetti, conteggi), `schema.sql`, `pubblico/index.html` (la paginetta del titolare con le statistiche), `test/`. Ha il suo `package.json` (wrangler).
 - `scarica/index.html` — (10/12) la pagina per **installare l'app** (proposta C di `prove/pagina-installa.html`): capisce il telefono

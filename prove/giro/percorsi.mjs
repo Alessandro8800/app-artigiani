@@ -11,6 +11,11 @@ const FOTO = path.resolve('prove/giro/percorsi-errore.png');
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'it-IT', timezoneId: 'Europe/Rome' });
 await ctx.route('**/*', r => { const u = new URL(r.request().url()); return (u.host === new URL(BASE).host || /fonts\.(googleapis|gstatic)\.com/.test(u.host)) ? r.continue() : r.abort(); });
+// L'assistente finto (per il preventivo): risponde sempre le stesse voci, non chiama il server vero e non costa niente
+await ctx.addInitScript(() => { try { localStorage.setItem('assistente-codice', 'PROVA'); localStorage.setItem('server-assistente', 'http://assistente.finto'); } catch (e) {} });
+const VOCI_FINTE = { voci: [{ descrizione: 'Potatura siepe di lauro, 20 metri', importo: 240 }, { descrizione: 'Smaltimento del verde', importo: 60 }], note: '' };
+await ctx.route('http://assistente.finto/**', r => r.fulfill({ status: 200, contentType: 'application/json',
+  body: JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(VOCI_FINTE) }], stop_reason: 'end_turn', usage: { input_tokens: 0, output_tokens: 0 } }) }));
 const p = await ctx.newPage();
 const errori = [];
 p.on('pageerror', e => errori.push(e.message));
@@ -119,7 +124,27 @@ await passo('Clienti: Rossi c\'è e deve 30 €', async () => {
   controlla(await p.getByText(/30\s?€/).filter({ visible: true }).count(), 'nella scheda di Rossi non vedo i 30 € da incassare');
 });
 
-controlla(true);
+await passo('Preventivo: lo scrivo a parole, l’assistente (finto) prepara le voci, salvo (300 €)', async () => {
+  // il Profilo dell'attività serve per i preventivi: lo si riempie prima (non è il percorso da provare)
+  await dati(() => { Object.assign(datiAttivita, { nome: 'Verde Prova', piva: '12345678903', telefono: '333 1234567', indirizzo: 'Via Roma 1, Conegliano', ivaScelta: true }); dbSalva(); });
+  if (await p.locator('#s-chiudi').isVisible()) await tocca(p.locator('#s-chiudi'));   // chiude la scheda del cliente del passo prima
+  await tocca(tasto('Preventivi'));
+  const salta = p.getByRole('button', { name: 'Salta per ora' }); if (await salta.isVisible()) await tocca(salta);
+  if (!(await p.locator('#prev-bar-txt').isVisible())) {   // si tiene premuto Parla per scrivere
+    const b = await p.locator('#ai-mic').boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await p.mouse.down(); await p.waitForTimeout(900); await p.mouse.up(); await p.waitForTimeout(400);
+  }
+  await p.locator('#prev-bar-txt').fill('Preventivo per Prova Rossi: potatura siepe di lauro 20 metri');
+  await tocca(p.locator('#prev-bar-invia'));
+  await p.waitForTimeout(800);
+  await tocca(p.locator('#vista-preventivi').getByRole('button', { name: /^Salva/ }).filter({ visible: true }).first());
+  await p.waitForTimeout(500);
+  const pr = await dati(() => preventivi.map(x => ({ cliente: x.clienteNome, totale: x.totale, voci: x.voci.length })));
+  controlla(pr.length === 1, `preventivi: ${pr.length} (ne aspettavo 1)`);
+  controlla(pr[0].totale === 300 && pr[0].voci === 2, `preventivo: ${JSON.stringify(pr[0])} (aspettavo 2 voci, 300 €)`);
+  controlla(pr[0].cliente === CLIENTE, `cliente del preventivo: "${pr[0].cliente}" (aspettavo ${CLIENTE})`);
+});
+
 if (errori.length) { console.log('  ✗ errori nel programma durante il giro:', errori); await browser.close(); process.exit(1); }
 console.log(`Tutto a posto: ${passati} passi in ${Math.round((Date.now() - t0) / 1000)} s`);
 await browser.close();

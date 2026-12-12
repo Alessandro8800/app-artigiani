@@ -1022,7 +1022,7 @@ function chiudiInbox() { $('ai-inbox').hidden = true; document.body.classList.re
 // Il "+" dell'inbox: cosa fa in ogni categoria. Da "tutte" si sceglie prima la categoria e poi fa la stessa cosa.
 // Una voce nuova si apre già con il pannello da compilare.
 const INBOX_AGGIUNGI = {
-  cliente: { nome: 'Nuovo lavoro', emoji: '👤', spiega: 'Cliente, giorno e prezzo', fai: () => { _ritornaInboxKey = $('ai-inbox').hidden ? null : (_inboxCatCorrente || 'cliente'); chiudiInbox(); apriFoglio(); } }, // chiudendo si torna dove eri ("tutte" o "Nuovi lavori"); (12/12) dal tasto Nuovo del calendario si torna al calendario: prima si apriva "Nuovi lavori" vuoto
+  cliente: { nome: 'Nuovo lavoro', emoji: '👤', spiega: 'Cliente, giorno e prezzo', fai: () => { _ritornaInboxKey = null; chiudiInbox(); apriFoglio(); } }, // (12/12, scelta del titolare) dopo il nuovo lavoro si torna al calendario, mai più a Conferme (prima si riapriva, anche vuota)
   nota:    { nome: 'Nota',         emoji: '📝', spiega: 'Da ricordare, o per un cliente o un giorno', fai: () => apriNuovaNota() },
   // (9/12, proposta B di prove/doppioni.html) Due cose diverse con due nomi: della ditta (finestra dei Conti) o di un lavoro (i suoi Costi)
   spesa:   { nome: 'Spesa dell\'attività', emoji: '🧾', spiega: 'Benzina, attrezzi, assicurazione', fai: () => apriSpesa(null) },
