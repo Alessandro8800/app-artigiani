@@ -74,7 +74,7 @@ function htmlTasse(p) {
   const giorni = prossima ? Math.round((daIso(prossima.data) - OGGI) / 86400000) : 0;
   const tetto = anno === y ? avvisoTetto(s.inc) : '';
   return `<div class="kc-tasse kc-tasse-anno">
-    <button type="button" class="kc-tasse-su" id="kc-tasse"><span class="kc-tasse-ic">${IC_TASSE}</span><span class="kc-tasse-tx"><small class="kc-tasse-tit">Tasse e INPS del ${anno}</small><b>circa ${euro(s.tot)}</b>${s.tasse != null ? `<small class="kc-tasse-due">tasse ${euro(s.tasse)} · INPS ${euro(s.inps)}</small>` : ''}<small>su ${euro(Math.round(s.inc))} incassati ${anno === y ? "quest'anno" : 'nel ' + anno}</small></span><span class="kc-vai">›</span></button>
+    <button type="button" class="kc-tasse-su" id="kc-tasse"><span class="kc-tasse-ic">${IC_TASSE}</span><span class="kc-tasse-tx"><small class="kc-tasse-tit">Tasse e INPS del ${anno}</small><b>circa ${euro(s.tot)}</b>${s.tasse != null ? `<small class="kc-tasse-due">tasse ${euro(s.tasse)} · INPS ${euro(s.inps)}${s.iva > 0 ? ` · IVA ${euro(s.iva)}` : ''}</small>` : ''}<small>su ${euro(Math.round(s.inc))} incassati ${anno === y ? "quest'anno" : 'nel ' + anno}</small></span><span class="kc-vai">›</span></button>
     ${prossima ? `<button type="button" class="kc-tasse-prossima" id="kc-tasse-prossima"><span>Prossima: <b>${fmtGiornoLungo.format(daIso(prossima.data))}</b>${giorni <= 14 ? ` <em>${giorni === 0 ? 'oggi' : giorni === 1 ? 'domani' : 'tra ' + giorni + ' giorni'}</em>` : ''}</span><b>${prossima.importo ? 'INPS ' + euro(Math.round(prossima.importo)) : sicuro(prossima.cosa)}</b></button>` : ''}
     ${tetto ? `<p class="kc-tasse-tetto">${tetto}</p>` : ''}
     ${!fiscoImpostato() ? '<button type="button" class="kc-link kc-tasse-link" id="kc-fisco">Rendi la stima precisa ›</button>' : ''}
@@ -95,7 +95,8 @@ function apriTasse(anno = OGGI.getFullYear()) {
       ${s.pezzi.map(([n, v]) => `<div class="tp-riga"><span>${n}</span><b>${euro(v)}</b></div>`).join('')}
       ${tetto ? `<p class="kc-tasse-tetto">${tetto}</p>` : ''}</div>
     ${scad.length ? `<h4 class="tp-titolo">Le prossime scadenze</h4><div class="tp-carta">${scad.map((x, i) => `<div class="tp-scad${i === 0 ? ' prossima' : ''}"><span class="tp-data"><b>${mese(x.data)[0]}</b><small>${mese(x.data)[1].slice(0, 3)}</small></span><span class="tp-cosa"><b>${x.cosa}</b><small>${x.sotto}</small></span>${x.importo ? `<b class="tp-quanto">${euro(Math.round(x.importo))}</b>` : ''}</div>`).join('')}</div>
-    <p class="tp-nota">Si paga col modulo F24, che di solito prepara il commercialista. Se la data cade di sabato o domenica, si paga il lunedì dopo.${F.regime === 'forfettario' && F.inps.modo === 'rate' ? ' Le rate INPS sono anche nei costi fissi.' : ''}</p>` : ''}
+    <p class="tp-nota">Si paga col modulo F24, che di solito prepara il commercialista. Se la data cade di sabato o domenica, si paga il lunedì dopo.${F.regime === 'forfettario' && F.inps.modo === 'rate' ? ' Le rate INPS sono anche nei costi fissi.' : ''}${s.iva > 0 ? ' L’IVA si versa ogni mese o ogni 3 mesi, il giorno 16: le date te le dà il commercialista.' : ''}</p>` : ''}
+    ${F.regime === 'ordinario' && !F.usaPerc ? '<p class="tp-nota">Il calcolo toglie le spese che hai segnato nell’app: se non le segni tutte, la cifra viene più alta del vero.</p>' : ''}${F.regime !== 'forfettario' && F.regime !== 'ordinario' ? '<p class="tp-nota">Non sai se sei nel forfettario: l’app tiene la cifra più alta tra i due modi di calcolo.</p>' : ''}
     <p class="tp-nota">È una stima per non trovarti senza soldi: il conto giusto lo fa il commercialista.</p>
     <button type="button" class="kc-report" id="tp-risposte">${fiscoImpostato() ? 'Cambia le risposte ›' : 'Rendi la stima precisa ›'}</button>
   </div>`;
@@ -348,16 +349,16 @@ function rpCento() {
   const due = s.percTasse != null;   // forfettario: tasse e INPS separati (sono due cose diverse: Stato e pensione)
   const pezzo = (cl, w, testo) => w > 0 ? `<div class="${cl}" style="width:${w}%">${testo}</div>` : '';
   const barra = due
-    ? pezzo('rp-cento-tuoi', tuoi, `${tuoi} € tuoi`) + pezzo('rp-cento-tasse', s.percTasse, `${s.percTasse} €`) + pezzo('rp-cento-inps', s.percInps, `${s.percInps} €`)
+    ? pezzo('rp-cento-tuoi', tuoi, `${tuoi} € tuoi`) + pezzo('rp-cento-tasse', s.percTasse, `${s.percTasse} €`) + pezzo('rp-cento-inps', s.percInps, `${s.percInps} €`) + pezzo('rp-cento-iva', s.percIva, `${s.percIva} €`)
     : pezzo('rp-cento-tuoi', tuoi, `${tuoi} € tuoi`) + pezzo('rp-cento-tasse', t, `${t} €`);
   const legenda = due
-    ? '<span><i style="background:var(--verde)"></i>restano a te</span><span><i style="background:var(--foglia)"></i>tasse (allo Stato)</span><span><i style="background:var(--ambra)"></i>INPS (la tua pensione)</span>'
+    ? '<span><i style="background:var(--verde)"></i>restano a te</span><span><i style="background:var(--foglia)"></i>tasse (allo Stato)</span><span><i style="background:var(--ambra)"></i>INPS (la tua pensione)</span>' + (s.percIva > 0 ? '<span><i style="background:var(--testo-2)"></i>IVA (dei clienti, va versata)</span>' : '')
     : '<span><i style="background:var(--verde)"></i>restano a te</span><span><i style="background:var(--foglia)"></i>tasse e INPS</span>';
   const frase = due
-    ? `Quest'anno, di ogni 100 € che ti pagano, circa <b>${s.percTasse} €</b> sono tasse e <b>${s.percInps} €</b> sono INPS.${s.percInps > s.percTasse ? ' L’INPS pesa di più perché c’è una quota fissa, che si paga anche se incassi poco.' : ''}`
+    ? `Quest'anno, di ogni 100 € che ti pagano, circa <b>${s.percTasse} €</b> sono tasse e <b>${s.percInps} €</b> sono INPS${s.percIva > 0 ? `; altri <b>${s.percIva} €</b> sono IVA, che non è tua` : ''}.${s.percInps > s.percTasse ? ' L’INPS pesa di più perché c’è una quota fissa, che si paga anche se incassi poco.' : ''}`
     : `Quest'anno, di ogni 100 € che ti pagano, circa <b>${t} €</b> non sono tuoi: sono tasse e INPS.`;
   return `<section class="rp-sez">${rpTesta('tasse', 'giallo', 'Di ogni 100 € che incassi')}
-    <div class="rp-cento" role="img" aria-label="${due ? `${tuoi} euro tuoi, ${s.percTasse} di tasse, ${s.percInps} di INPS` : `${tuoi} euro tuoi, ${t} di tasse e INPS`}">${barra}</div>
+    <div class="rp-cento" role="img" aria-label="${due ? `${tuoi} euro tuoi, ${s.percTasse} di tasse, ${s.percInps} di INPS${s.percIva > 0 ? `, ${s.percIva} di IVA` : ''}` : `${tuoi} euro tuoi, ${t} di tasse e INPS`}">${barra}</div>
     <div class="rp-legenda">${legenda}</div>
     <p class="rp-verdetto">${frase}</p>
     ${rpConsiglio(`Quando ti pagano, metti subito da parte <b>${t} € ogni 100 €</b>: così alle scadenze i soldi ci sono.`)}
@@ -448,8 +449,8 @@ function riassuntoFisco() {
   if (!fiscoImpostato()) return 'Da compilare';
   const F = fiscoAttivo();
   if (F.regime === 'forfettario') return `Forfettario ${F.nuovo ? '5%' : '15%'} · INPS ${(INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani).nome.toLowerCase()}`;
-  if (F.regime === 'ordinario') return `Ordinario · metti da parte il ${F.perc}%`;
-  return 'Non lo so · stima del 25%';
+  if (F.regime === 'ordinario') return F.usaPerc ? `Ordinario · il ${F.perc}% del commercialista` : 'Ordinario · IRPEF, IVA e INPS';
+  return 'Non lo so · stima prudente';
 }
 const sceltaFisco = (id, voci, attiva) => `<div class="kf-scelte" id="${id}">${voci.map(([v, testo, sotto]) => `<button type="button" class="kf-scelta${String(attiva) === String(v) ? ' attivo' : ''}" data-v="${v}"><b>${testo}</b>${sotto ? `<small>${sotto}</small>` : ''}</button>`).join('')}</div>`;
 
@@ -464,8 +465,11 @@ const VOCE_FISCO = { id: 'fisco', nome: 'Tasse e contributi', valore: riassuntoF
   if (F.regime === 'forfettario') {
     h += domanda(2, 'Hai aperto la partita IVA da meno di 5 anni?', 'Nei primi 5 anni le tasse sono al 5% (se è la tua prima attività). Dopo, al 15%.')
       + sceltaFisco('kf-nuovo', [['si', 'Sì', 'tasse al 5%'], ['no', 'No', 'tasse al 15%']], F.nuovo ? 'si' : 'no');
+    // (12/12) Il coefficiente cambia molto da mestiere a mestiere: per l'edilizia è 86%, non 67%
+    h += domanda(3, 'Che lavoro fai?', 'Le tasse si pagano su una parte di quello che incassi, e la parte dipende dal mestiere (codice ATECO). Per altri mestieri chiedi al commercialista e cambialo sotto "Per chi ne sa di più".')
+      + sceltaFisco('kf-mestiere', [[67, 'Giardiniere, pulizie, altri artigiani', 'conta il 67%'], [86, 'Edilizia: muratore, idraulico, elettricista, imbianchino', 'conta l’86%']], F.coeff);
     h += `<details class="kf-avanzate"${_kfAvanzate ? ' open' : ''}><summary>Per chi ne sa di più</summary><p class="imp-testo">Già pronti per un artigiano: cambiali solo se il commercialista ti dice altro.</p>`;
-    h += domanda('·', 'Coefficiente di redditività', 'Le tasse non si pagano su tutto quello che incassi, ma su una parte. Per i giardinieri (codice ATECO 81.30) è il 67%.')
+    h += domanda('·', 'Coefficiente di redditività', 'La parte di quello che incassi su cui si pagano tasse e INPS. 67% giardinieri e altri artigiani, 86% edilizia, 78% professionisti, 62% agenti di commercio, 54% ambulanti, 40% negozi, bar e ristoranti.')
       + contatore('coeff', 'Su quanto paghi', `${F.coeff}%`);
     h += domanda('·', 'Come sei iscritto all’INPS?', 'I giardinieri di solito sono nella gestione Artigiani. Chi vende soprattutto merce, nei Commercianti.')
       + sceltaFisco('kf-gestione', [['artigiani', 'Artigiano', ''], ['commercianti', 'Commerciante', '']], F.inps.gestione);
@@ -478,10 +482,18 @@ const VOCE_FISCO = { id: 'fisco', nome: 'Tasse e contributi', valore: riassuntoF
       + sceltaFisco('kf-modo', [['rate', 'Sì', 'ti ricordo le scadenze'], ['accantona', 'No', '']], F.inps.modo);
     h += '</details>';
   } else if (F.regime === 'ordinario') {
-    h += domanda(2, 'Quanto vuoi mettere da parte?', 'Nell’ordinario le tasse dipendono da tante cose (scaglioni, spese, famiglia). Chiedi al commercialista la percentuale giusta per te; di solito tra il 25% e il 35% di quello che incassi.')
-      + contatore('perc', 'Dei soldi che arrivano', `${F.perc}%`);
+    h += domanda(2, 'I prezzi che segni nell’app hanno dentro l’IVA?', 'Se fai fattura con l’IVA, su 122 € che ti pagano 22 € sono IVA: non sono tuoi, vanno versati. L’app li mette da parte.')
+      + sceltaFisco('kf-iva', [['si', 'Sì', 'IVA 22% dentro'], ['no', 'No', 'senza IVA']], F.conIva ? 'si' : 'no');
+    h += '<p class="imp-testo">L’app calcola IRPEF (23%, 33%, 43%), addizionali, INPS e IVA da quello che incassi meno <b>le spese che segni</b>: più spese segni, più la stima è giusta.</p>';
+    h += `<details class="kf-avanzate"${_kfAvanzate ? ' open' : ''}><summary>Per chi ne sa di più</summary>`;
+    h += domanda('·', 'Il commercialista ti ha dato una percentuale da mettere da parte?', 'Se sì, l’app usa quella invece del suo calcolo.')
+      + sceltaFisco('kf-usaperc', [['no', 'No', 'calcola l’app'], ['si', 'Sì', 'uso la sua']], F.usaPerc ? 'si' : 'no');
+    if (F.usaPerc) h += contatore('perc', 'Dei soldi che arrivano', `${F.perc}%`);
+    h += domanda('·', 'Come sei iscritto all’INPS?', 'I giardinieri di solito sono nella gestione Artigiani. Chi vende soprattutto merce, nei Commercianti.')
+      + sceltaFisco('kf-gestione', [['artigiani', 'Artigiano', ''], ['commercianti', 'Commerciante', '']], F.inps.gestione);
+    h += '</details>';
   } else if (F.regime === 'nonso') {
-    h += '<p class="imp-testo">Per ora conto il <b>25%</b> dei soldi che arrivano: per un giardiniere nel forfettario di solito basta. Quando lo sai, torna qui.</p>';
+    h += '<p class="imp-testo">Finché non lo sai, l’app calcola sia il forfettario sia l’ordinario e tiene <b>la cifra più alta</b>, per non restare senza soldi. Guarda una tua fattura, o chiedi al commercialista, e torna qui.</p>';
   }
   h += '<p class="imp-testo kf-piede">È una stima, non sostituisce il commercialista. I valori INPS sono quelli del ' + OGGI.getFullYear() + '.</p>';
   el.innerHTML = h;
@@ -494,6 +506,9 @@ const VOCE_FISCO = { id: 'fisco', nome: 'Tasse e contributi', valore: riassuntoF
   scelte('kf-gestione', (F2, v) => { const std = Math.round(F2.inps.fisso) === Math.round(fissoInps(F2)); F2.inps.gestione = v; if (std) F2.inps.fisso = fissoInps(F2); });
   scelte('kf-rid', (F2, v) => { const std = Math.round(F2.inps.fisso) === Math.round(fissoInps(F2)); F2.inps.riduzione = v === 'si'; if (std) F2.inps.fisso = fissoInps(F2); });
   scelte('kf-modo', (F2, v) => { F2.inps.modo = v; });
+  scelte('kf-mestiere', (F2, v) => { F2.coeff = +v; });
+  scelte('kf-iva', (F2, v) => { F2.conIva = v === 'si'; });
+  scelte('kf-usaperc', (F2, v) => { F2.usaPerc = v === 'si'; });
   el.querySelectorAll('[data-k=coeff]').forEach(b => { b.onclick = () => { salvaFisco(F2 => { F2.coeff = Math.min(86, Math.max(40, F2.coeff + +b.dataset.d)); }); ridisegna(); }; });
   el.querySelectorAll('[data-k=perc]').forEach(b => { b.onclick = () => { salvaFisco(F2 => { F2.perc = Math.min(60, Math.max(5, F2.perc + +b.dataset.d)); }); ridisegna(); }; });
   if ($('kf-fisso')) $('kf-fisso').onchange = e => {

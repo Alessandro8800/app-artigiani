@@ -125,8 +125,35 @@ describe('Tasse e INPS sull\'anno, scadenze, tetto (12/12)', () => {
     run(`pagamenti.push({ nome: 'Rossi', importo: 10000, data: (OGGI.getFullYear() - 1) + '-05-10' })`);
     fisco({ regime: 'forfettario', nuovo: true, coeff: 67, inps: { fisso: 4800 } });
     expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBe(Math.round((10000 * 0.67 - 4800) * 0.05) + 4800);
-    fisco({ regime: 'ordinario', perc: 30 });
+    fisco({ regime: 'ordinario', perc: 30, usaPerc: true });
     expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBe(3000);
+  });
+  // Conti fatti a mano (12/12) sulle regole 2026: IVA 22/122, INPS 4.521 + 24% sopra 18.808,
+  // IRPEF 23% fino a 28.000 meno la detrazione 500 + 765 × (28.000 − reddito) / 22.500, addizionali 2,5%
+  it('ordinario con IVA: 40.000 € incassati senza spese', () => {
+    run('spese.length = 0');
+    run(`pagamenti.push({ nome: 'Rossi', importo: 40000, data: (OGGI.getFullYear() - 1) + '-05-10' })`);
+    fisco({ regime: 'ordinario', conIva: true });
+    expect(run(`tasseAnno(OGGI.getFullYear() - 1)`)).toMatchObject({ iva: 7213, inps: 4521 + 3355, tasse: 5747, tot: 7213 + 7876 + 5747 });
+    fisco({ regime: 'ordinario', conIva: false });
+    expect(run(`tasseAnno(OGGI.getFullYear() - 1).iva`)).toBe(0);
+  });
+  it('la detrazione e l’IRPEF a scaglioni', () => {
+    expect(run('detrazioneAutonomi(20000)')).toBe(772);
+    expect(run('detrazioneAutonomi(5000)')).toBe(1265);
+    expect(run('detrazioneAutonomi(15000)')).toBeCloseTo(500 + 765 * 13000 / 22500 + 50);
+    expect(run('detrazioneAutonomi(60000)')).toBe(0);
+    expect(run('irpefLorda(60000)')).toBe(28000 * 0.23 + 22000 * 0.33 + 10000 * 0.43);
+  });
+  it('non lo so: tiene la cifra più alta; edilizia conta l’86%', () => {
+    run('spese.length = 0');
+    run(`pagamenti.push({ nome: 'Rossi', importo: 30000, data: (OGGI.getFullYear() - 1) + '-05-10' })`);
+    fisco({ regime: 'forfettario', coeff: 67, inps: { fisso: 4521.36 } }); const fo = run(`tasseAnno(OGGI.getFullYear() - 1).tot`);
+    fisco({ regime: 'ordinario', conIva: false }); const or = run(`tasseAnno(OGGI.getFullYear() - 1).tot`);
+    fisco({ regime: 'nonso' });
+    expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBe(Math.max(fo, or));
+    fisco({ regime: 'forfettario', coeff: 86, inps: { fisso: 4521.36 } });
+    expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBeGreaterThan(fo);
   });
   it('le scadenze: in ordine, da oggi in poi, mai di sabato o domenica, rate INPS da un quarto', () => {
     fisco({ regime: 'forfettario', inps: { fisso: 4800 } });

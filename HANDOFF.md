@@ -199,6 +199,10 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   (12/12 notte, non pubblicato) **Tasse e INPS rifatti** (scelta "A + B" in `prove/tasse.html`): in Conti il totale dell'anno e la prossima
   scadenza (`tasseAnno`, `scadenzeFisco`, `avvisoTetto` in 20); pagina `apriTasse` con tutte le date; Profilo con 2 domande + "Per chi ne sa
   di più"; nel report "Di ogni 100 € che incassi". Report avanzato chiuso fino a 10 lavori fatti con prezzo. Indietro chiude report e tasse.
+  **Calcolo tasse controllato sulle regole 2026 (12/12)**, in `20-conti-calcoli.js`: forfettario = 5/15% di (incassato × coeff − INPS),
+  coeff 67% artigiani / 86% edilizia (Allegato 4 L. 190/2014); ordinario = IVA 22/122 + INPS + IRPEF 23/33/43% su (incassato − IVA − spese − INPS)
+  meno detrazione art. 13 c. 5 TUIR (+50 € tra 11 e 17 mila) + addizionali 2,5% prudenti; "non lo so" = la più alta delle due.
+  **Da aggiornare ogni anno**: `INPS_REGOLE` (circolare INPS di febbraio), `IRPEF_SCAGLIONI`, `TETTO_FORFETTARIO` (legge di bilancio 2027: forse 100.000).
 - (Fatto e pubblicato 12/12) **Meteo rifatto** (scelta del titolare in `prove/meteo.html`, "La tua scelta"): spento di base; usa **solo la zona
   del Profilo** (prima, senza zona, usava Monza in silenzio; ora accendendolo la chiede); **nessun segno nel calendario**; il tempo sta
   nel titolo del giorno sotto il calendario (grigio "0°–9°", azzurro "Pioggia 13–18"; "1 lavoro · 140 €" tolto dal titolo,
