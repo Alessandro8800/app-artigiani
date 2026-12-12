@@ -133,3 +133,40 @@ describe('Preventivi: Accettato / Rifiutato', () => {
     expect(run('preventivi[0].esito')).toBeUndefined();
   });
 });
+
+describe('Tasse e INPS sull\'anno, scadenze, tetto (12/12)', () => {
+  const anno = () => run('OGGI.getFullYear()');
+  it('forfettario 15%: tasse sul 67% + quota fissa per i mesi passati', () => {
+    run(`pagamenti.push({ nome: 'Rossi', importo: 24300, data: OGGI.getFullYear() + '-01-15' })`);
+    fisco({ regime: 'forfettario', nuovo: false, coeff: 67, inps: { fisso: 4800 } });
+    const s = run(`tasseAnno(OGGI.getFullYear())`), mesi = run('OGGI.getMonth() + 1');
+    expect(s.inc).toBe(24300);
+    expect(s.tot).toBe(Math.round(24300 * 0.67 * 0.15) + Math.round(4800 * mesi / 12));
+    expect(s.perc).toBe(Math.round(s.tot / 24300 * 100));
+  });
+  it('anno passato: la quota fissa intera; ordinario: la percentuale scelta', () => {
+    run(`pagamenti.push({ nome: 'Rossi', importo: 10000, data: (OGGI.getFullYear() - 1) + '-05-10' })`);
+    fisco({ regime: 'forfettario', nuovo: true, coeff: 67, inps: { fisso: 4800 } });
+    expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBe(Math.round(10000 * 0.67 * 0.05) + 4800);
+    fisco({ regime: 'ordinario', perc: 30 });
+    expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBe(3000);
+  });
+  it('le scadenze: in ordine, da oggi in poi, mai di sabato o domenica, rate INPS da un quarto', () => {
+    fisco({ regime: 'forfettario', inps: { fisso: 4800 } });
+    const sc = run(`scadenzeFisco('2027-01-10', 8)`);
+    expect(sc.map(x => x.data)).toEqual([...sc.map(x => x.data)].sort());
+    expect(sc[0]).toMatchObject({ data: '2027-02-16', cosa: 'INPS, 4ª rata', importo: 1200 });
+    expect(sc.some(x => x.cosa === 'Tasse del 2026' && x.data === '2027-06-30')).toBe(true);
+    for (const x of sc) expect([0, 6]).not.toContain(new Date(x.data + 'T12:00:00').getDay());
+    expect(run(`scadenzeFisco('2026-05-16', 1)[0].data`)).toBe('2026-05-18');   // il 16/5/2026 è sabato
+  });
+  it('il tetto del forfettario: niente sotto 70.000, avviso sopra, "subito" sopra 100.000', () => {
+    fisco({ regime: 'forfettario' });
+    expect(run('avvisoTetto(50000)')).toBe('');
+    expect(run('avvisoTetto(79000)')).toMatch(/85\.000/);
+    expect(run('avvisoTetto(90000)')).toMatch(/anno prossimo/);
+    expect(run('avvisoTetto(120000)')).toMatch(/subito/);
+    fisco({ regime: 'ordinario', perc: 30 });
+    expect(run('avvisoTetto(120000)')).toBe('');
+  });
+});

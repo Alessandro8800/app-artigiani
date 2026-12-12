@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tasse e INPS: tre modi nuovi</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root { --sfondo: #0b0b0b; --carta: #171717; --carta-2: #202020; --linea: #2a2a2a; --testo: #f5f5f5; --testo-2: #a8a8a8; --acc: #f26a1b; --verde: #4ade80; --giallo: #fbbf24; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #e9e9e9; color: #111; padding: 16px; }
+  h1 { font-size: 23px; margin: 0 0 6px; } h2 { font-size: 20px; margin: 36px 0 4px; } p { margin: 4px 0 12px; line-height: 1.45; max-width: 780px; }
+  .fila { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .tel { width: 320px; background: var(--sfondo); color: var(--testo); border-radius: 26px; padding: 16px 14px 18px; box-shadow: 0 6px 24px #0003; font-size: 15px; }
+  .tel > h3 { margin: 0 0 10px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); }
+  .carta { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+  .piccolo { font-size: 13px; color: var(--testo-2); }
+  .grande { font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
+  .medio { font-size: 18px; font-weight: 800; }
+  .acc { color: var(--acc); }
+  .riga { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid var(--linea); }
+  .riga:first-of-type { border-top: 0; }
+  .riga b { font-size: 16px; } .riga span { color: var(--testo-2); font-size: 14px; }
+  .barra { height: 12px; border-radius: 6px; background: var(--linea); overflow: hidden; margin: 10px 0 6px; } .barra i { display: block; height: 100%; background: var(--acc); }
+  .tasto { display: block; width: 100%; min-height: 50px; border-radius: 14px; border: 1.5px solid var(--linea); background: var(--carta-2); color: var(--acc); font: inherit; font-weight: 800; font-size: 16px; margin-top: 10px; }
+  .tasto.pieno { background: var(--acc); color: #fff; border: 0; }
+  .avviso { background: #3a2a10; color: var(--giallo); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 700; margin-top: 10px; }
+  .data { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 12px; background: var(--carta-2); border: 1px solid var(--linea); flex: none; }
+  .data b { font-size: 19px; line-height: 1; } .data small { font-size: 11px; color: var(--testo-2); text-transform: uppercase; font-weight: 800; }
+  .scad { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--linea); }
+  .scad:first-of-type { border-top: 0; }
+  .scad .cosa { flex: 1; } .scad .cosa b { display: block; font-size: 15px; } .scad .cosa span { font-size: 13px; color: var(--testo-2); }
+  .scad .quanto { font-weight: 800; font-size: 16px; }
+  .scad.prossima .data { border-color: var(--acc); } .scad.prossima .data b { color: var(--acc); }
+  .cento { display: flex; height: 44px; border-radius: 10px; overflow: hidden; margin: 10px 0 8px; font-size: 13px; font-weight: 800; }
+  .cento div { display: flex; align-items: center; justify-content: center; }
+  .domanda { margin: 14px 0 6px; font-weight: 800; font-size: 16px; }
+  .scelte { display: flex; gap: 8px; flex-wrap: wrap; }
+  .scelta { flex: 1 1 0; min-height: 48px; border-radius: 12px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--testo); font: inherit; font-weight: 700; padding: 8px; text-align: center; }
+  .scelta.si { border-color: var(--acc); color: var(--acc); }
+  .scelta small { display: block; font-size: 12px; color: var(--testo-2); font-weight: 600; }
+  .nota { background: #fff; border-radius: 12px; padding: 12px 14px; max-width: 780px; }
+  .oggi { opacity: .9; }
+  ul { margin: 6px 0 12px; padding-left: 20px; max-width: 780px; } li { margin: 3px 0; line-height: 1.4; }
+</style></head><body>
+
+<h1>Tasse e INPS: rifatto da capo</h1>
+<p>Cosa non va oggi:</p>
+<ul>
+  <li>Il conto è <b>sul mese</b> ("metti da parte 157.492 € sui soldi arrivati a dicembre"), ma le tasse non si pagano a mesi: si pagano <b>in poche date dell'anno</b>.</li>
+  <li>Nel Profilo ci sono <b>7 domande da commercialista</b>: coefficiente di redditività, gestione INPS, sconto 35%, quota fissa, come contarla…</li>
+  <li>Non dice <b>quando</b> pagare né <b>quanto</b> per ogni scadenza, che è la cosa che serve davvero.</li>
+  <li>Non avvisa se ti avvicini al tetto del forfettario (85.000 € l'anno).</li>
+</ul>
+<p>Le tre idee sotto rispondono a domande diverse. Esempio per tutte: un giardiniere nel forfettario, aperto da più di 5 anni,
+che dall'inizio dell'anno ha <b>incassato 24.300 €</b>. Oggi è il 12 dicembre.</p>
+
+<h2>Com'è oggi</h2>
+<div class="fila oggi">
+  <div class="tel"><h3>Oggi · Conti, mese di dicembre</h3>
+    <div class="carta"><div>Per tasse e INPS metti da parte <b>circa 1.180 €</b></div><div class="piccolo">sui soldi arrivati a dicembre (2.950 €) · ⓘ</div></div>
+    <p class="piccolo" style="margin:0">+ 7 domande nel Profilo</p></div>
+</div>
+
+<h2>A — Il salvadanaio: "quanto dovresti avere da parte"</h2>
+<p><b>Una cifra sola, sull'anno</b>: quanto ti costeranno le tasse e l'INPS per quello che hai incassato finora. Sotto, la prossima cosa da pagare.
+È la domanda che si fa chiunque: "ho abbastanza soldi da parte?". Se vuoi, segni quanto hai già messo da parte e la barra si riempie.</p>
+<div class="fila">
+  <div class="tel"><h3>Conti · il riquadro</h3>
+    <div class="carta">
+      <div class="piccolo">Tasse e INPS del 2026</div>
+      <div class="grande">6.960 €</div>
+      <div class="piccolo">dovresti averli da parte, su 24.300 € incassati</div>
+      <div class="barra"><i style="width:62%"></i></div>
+      <div class="piccolo">Già da parte: <b style="color:var(--testo)">4.300 €</b> · mancano 2.660 €</div>
+      <div class="riga" style="margin-top:8px;border-top:1px solid var(--linea)"><span>Prossima: <b style="color:var(--testo)">16 febbraio</b></span><b>INPS 1.130 €</b></div>
+    </div>
+  </div>
+  <div class="tel"><h3>Toccandolo · da dove viene</h3>
+    <div class="carta">
+      <div class="medio">6.960 € nel 2026</div>
+      <div class="riga"><span>Tasse (15%)</span><b>2.440 €</b></div>
+      <div class="riga"><span>INPS fisso</span><b>4.520 €</b></div>
+      <div class="riga"><span>INPS in più</span><b>0 €</b></div>
+      <p class="piccolo" style="margin:10px 0 0">L'INPS fisso si paga anche se guadagni poco. Le tasse sono il 15% di una parte di quello che incassi.</p>
+      <button class="tasto">Ho messo da parte… </button>
+    </div>
+  </div>
+</div>
+
+<h2>B — Le scadenze: "cosa pago, e quando"</h2>
+<p><b>Un piccolo calendario dei pagamenti</b> dell'anno, con la cifra stimata per ognuno. La prossima è in evidenza.
+È il modo più vicino a come funzionano davvero: le date sono quelle, uguali ogni anno. Nel calendario dell'app compaiono anche come promemoria.</p>
+<div class="fila">
+  <div class="tel"><h3>Conti · il riquadro</h3>
+    <div class="carta">
+      <div class="piccolo">Tasse e INPS · le prossime</div>
+      <div class="scad prossima"><div class="data"><b>16</b><small>feb</small></div><div class="cosa"><b>INPS, 4ª rata</b><span>la quota fissa</span></div><div class="quanto">1.130 €</div></div>
+      <div class="scad"><div class="data"><b>16</b><small>mag</small></div><div class="cosa"><b>INPS, 1ª rata 2027</b><span>la quota fissa</span></div><div class="quanto">1.130 €</div></div>
+      <div class="scad"><div class="data"><b>30</b><small>giu</small></div><div class="cosa"><b>Tasse del 2026</b><span>saldo + primo acconto</span></div><div class="quanto">≈ 3.410 €</div></div>
+      <button class="tasto">Tutte le scadenze ›</button>
+    </div>
+  </div>
+  <div class="tel"><h3>Quando manca poco</h3>
+    <div class="carta">
+      <div class="scad prossima"><div class="data"><b>16</b><small>feb</small></div><div class="cosa"><b>INPS, 4ª rata</b><span>tra 5 giorni</span></div><div class="quanto">1.130 €</div></div>
+      <div class="avviso">Tra 5 giorni: INPS 1.130 €. Il commercialista ti manda il modulo (F24).</div>
+      <button class="tasto pieno">Fatto, l'ho pagata</button>
+    </div>
+  </div>
+</div>
+
+<h2>C — La regola dei 100 €: "di ogni incasso, quanto tengo"</h2>
+<p><b>Una regola da tenere a mente</b>: "di ogni 100 € che incassi, 29 non sono tuoi". La percentuale la calcola l'app dalla tua situazione.
+Ogni volta che segni un pagamento, sotto c'è quanto mettere da parte di quello. Il più semplice di tutti, ma non dice le date.</p>
+<div class="fila">
+  <div class="tel"><h3>Conti · il riquadro</h3>
+    <div class="carta">
+      <div class="piccolo">Di ogni 100 € che incassi</div>
+      <div class="cento"><div style="width:71%;background:#1f3a28;color:var(--verde)">71 € tuoi</div><div style="width:29%;background:#3a2414;color:var(--acc)">29 € tasse</div></div>
+      <div class="riga" style="border-top:1px solid var(--linea)"><span>Quest'anno hai incassato</span><b>24.300 €</b></div>
+      <div class="riga"><span>Da tenere da parte</span><b class="acc">6.960 €</b></div>
+    </div>
+  </div>
+  <div class="tel"><h3>Quando segni un pagamento</h3>
+    <div class="carta">
+      <div class="medio">Rossi: 200 € pagati</div>
+      <div class="piccolo" style="margin-top:6px">Di questi, <b style="color:var(--acc)">58 €</b> mettili da parte per tasse e INPS</div>
+    </div>
+  </div>
+</div>
+
+<h2>In tutte e tre: le domande diventano 2 (prima 7)</h2>
+<p>Il resto l'app lo sa già per un artigiano (coefficiente del giardiniere 67%, INPS artigiani, quota fissa dell'anno).
+Chi vuole cambiare un numero lo trova in fondo, sotto "Per chi ne sa di più".</p>
+<div class="fila">
+  <div class="tel"><h3>Profilo · Tasse e contributi</h3>
+    <div class="domanda">Sulle tue fatture c'è scritto "regime forfettario"?</div>
+    <div class="scelte"><button class="scelta si">Sì</button><button class="scelta">No</button><button class="scelta">Non lo so</button></div>
+    <div class="domanda">Hai aperto la partita IVA da meno di 5 anni?</div>
+    <div class="scelte"><button class="scelta">Sì<small>tasse al 5%</small></button><button class="scelta si">No<small>tasse al 15%</small></button></div>
+    <p class="piccolo" style="margin-top:14px">Per chi ne sa di più ›</p>
+    <p class="piccolo">È una stima per non trovarti senza soldi. Il conto giusto lo fa il commercialista.</p>
+  </div>
+  <div class="tel"><h3>Il tetto del forfettario</h3>
+    <div class="carta">
+      <div class="piccolo">Tasse e INPS del 2026</div><div class="grande">22.100 €</div>
+      <div class="avviso">Hai incassato 79.000 € quest'anno. Sopra 85.000 € esci dal forfettario: parlane col commercialista.</div>
+    </div>
+  </div>
+</div>
+
+<h2>Il mio consiglio</h2>
+<p class="nota"><b>A + B insieme</b>, nello stesso riquadro: in alto la cifra sull'anno ("dovresti avere da parte 6.960 €"), sotto la prossima scadenza con la data.
+Toccandolo si apre la lista di tutte le scadenze. La parte "Già da parte" (la barra) la lascerei fuori all'inizio: è una cosa in più da segnare.
+Con 2 domande invece di 7. Le cifre restano sempre "circa": il commercialista fa il conto vero.</p>
+</body></html>

@@ -6,7 +6,7 @@
 //    se si è già sul Calendario, il telefono esce dall'app come sempre.
 //    Come funziona: per ogni cosa aperta l'app aggiunge un passo alla "cronologia" del browser;
 //    l'indietro del telefono toglie un passo e qui chiudiamo la cosa in cima.
-const SEL_SOPRA = '.foglio-sfondo:not([hidden]), .q-pop:not([hidden]), #mic-box:not([hidden])';
+const SEL_SOPRA = '.foglio-sfondo:not([hidden]), .q-pop:not([hidden]), #mic-box:not([hidden]), .rp-foglio:not([hidden])';   // (12/12) anche report e tasse: prima l'indietro li lasciava aperti
 const sopraAperti = () => [...document.querySelectorAll(SEL_SOPRA)];
 function livelliAperti() {
   const altraVista = ['clienti', 'conti', 'preventivi', 'impostazioni', 'profilo'].some(v => { const el = document.getElementById('vista-' + v); return el && !el.hidden; });

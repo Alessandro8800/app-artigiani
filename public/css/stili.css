@@ -3012,3 +3012,35 @@ label.chip { position: relative; }
 .kc-rc-sopra { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 2px; padding: 8px 12px; }
 .kc-rc-sopra b { font-size: var(--t-m); color: var(--testo); }
 .kc-rc-sopra small { font-size: var(--t-s); font-weight: 700; color: var(--testo-2); }
+
+/* (12/12) Tasse e INPS sull'anno: il riquadro in Conti e la pagina delle scadenze */
+.kc-tasse-anno { flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; }
+.kc-tasse-su { display: flex; align-items: center; gap: 10px; padding: 12px; background: none; border: 0; font: inherit; color: var(--testo); text-align: left; cursor: pointer; width: 100%; }
+.kc-tasse-su .kc-vai { color: var(--testo-2); font-size: 1.4rem; font-weight: 700; }
+.kc-tasse-tx .kc-tasse-tit { margin: 0 0 2px; }
+.kc-tasse-prossima { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 11px 12px; border: 0; border-top: 1px solid var(--linea); background: none; font: inherit; font-size: var(--t-s); color: var(--testo-2); text-align: left; cursor: pointer; width: 100%; }
+.kc-tasse-prossima b { color: var(--testo); }
+.kc-tasse-prossima em { font-style: normal; font-weight: 800; color: var(--foglia); }
+.kc-tasse-tetto { margin: 0; padding: 10px 12px; background: var(--ambra-chiara); color: var(--ambra); font-size: var(--t-s); font-weight: 700; line-height: 1.35; }
+.kc-tasse-link { padding: 10px 12px 12px; text-align: left; font-size: var(--t-s); }
+.tp-carta { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 14px; margin-top: 14px; overflow: hidden; }
+.tp-carta > small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
+.tp-carta .kc-tasse-tetto { margin: 10px -14px -14px; }
+.tp-grande { font-family: var(--font-titoli); font-size: 1.9rem; font-weight: 800; margin: 2px 0 6px; }
+.tp-riga { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--linea); font-size: var(--t-s); color: var(--testo-2); }
+.tp-riga b { color: var(--testo); font-size: var(--t-m); white-space: nowrap; }
+.tp-titolo { margin: 22px 0 0; font-family: var(--font-titoli); font-size: var(--t-l); }
+.tp-scad { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--linea); }
+.tp-scad:first-child { border-top: 0; padding-top: 0; }
+.tp-data { width: 50px; height: 50px; flex: none; border-radius: 12px; border: 1px solid var(--linea); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.tp-data b { font-size: 1.15rem; line-height: 1; } .tp-data small { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--testo-2); }
+.tp-scad.prossima .tp-data { border-color: var(--foglia); color: var(--foglia); }
+.tp-cosa { flex: 1; min-width: 0; } .tp-cosa b { display: block; font-size: var(--t-m); } .tp-cosa small { color: var(--testo-2); font-size: var(--t-s); line-height: 1.3; display: block; }
+.tp-quanto { font-size: var(--t-m); white-space: nowrap; }
+.tp-nota { color: var(--testo-2); font-size: var(--t-s); line-height: 1.4; margin: 12px 2px 0; }
+
+/* (12/12) Report: di ogni 100 € che incassi */
+.rp-cento { display: flex; height: 46px; border-radius: 12px; overflow: hidden; margin: 10px 0 8px; font-weight: 800; font-size: var(--t-s); }
+.rp-cento > div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+.rp-cento-tuoi { background: color-mix(in srgb, var(--verde) 22%, var(--carta)); color: var(--verde); }
+.rp-cento-tasse { background: color-mix(in srgb, var(--foglia) 22%, var(--carta)); color: var(--foglia); min-width: 46px; }

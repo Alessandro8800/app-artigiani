@@ -53,6 +53,50 @@ function stimaTasse(da, a) {
   return { tot: Math.round(imposta + variabile + fisso), base: inc, pezzi };
 }
 
+// ---------- 1b. Sull'anno, le scadenze, il tetto (12/12, rifatto: scelta del titolare "A + B") ----------
+// Le tasse non si pagano a mesi ma in poche date: la pagina Conti mostra il totale dell'anno (per i soldi
+// arrivati fin qui) e le prossime scadenze. La quota fissa INPS conta per i mesi già passati dell'anno.
+const TETTO_FORFETTARIO = 85000, TETTO_SUBITO = 100000;
+function tasseAnno(anno) {
+  const F = fiscoAttivo(), y = OGGI.getFullYear();
+  const inc = incassatoTra(`${anno}-01-01`, `${anno}-12-31`);
+  const mesi = anno < y ? 12 : anno > y ? 0 : OGGI.getMonth() + 1;
+  if (F.regime !== 'forfettario') {
+    const perc = F.regime === 'ordinario' ? F.perc : 25, tot = Math.round(inc * perc / 100);
+    return { tot, inc, perc, regime: F.regime, pezzi: [[`Tasse e INPS (il ${perc}% di quello che incassi)`, tot]] };
+  }
+  const c = F.coeff / 100, R = INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani, rid = F.inps.riduzione ? 0.65 : 1;
+  const imposta = Math.round(inc * c * (F.nuovo ? 0.05 : 0.15));
+  const variabile = Math.round(Math.max(0, inc * c - R.minimo) * R.sopra / 100 * rid);
+  const fisso = Math.round(F.inps.fisso * mesi / 12);
+  const pezzi = [[`Tasse (il ${F.nuovo ? 5 : 15}% su una parte di quello che incassi)`, imposta], [mesi === 12 ? 'INPS fisso' : `INPS fisso (${mesi} mesi su 12)`, fisso]];
+  if (variabile > 0) pezzi.push(['INPS in più (guadagni sopra il minimo)', variabile]);
+  const tot = imposta + fisso + variabile;
+  return { tot, inc, perc: inc > 0 ? Math.round(tot / inc * 100) : null, regime: 'forfettario', pezzi };
+}
+// Le date dei pagamenti (uguali ogni anno). Sabato o domenica: si paga il lunedì dopo.
+function giornoUtile(g) { const d = daIso(g); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return iso(d); }
+function scadenzeFisco(daGiorno = tra(0), quante = 6) {
+  const F = fiscoAttivo(), y = +daGiorno.slice(0, 4), rata = arrotonda(F.inps.fisso / 4), out = [];
+  for (const a of [y - 1, y, y + 1]) {
+    [['05-16', 1], ['08-20', 2], ['11-16', 3]].forEach(([md, n]) => out.push({ data: `${a}-${md}`, cosa: `INPS, ${n}ª rata`, sotto: `la quota fissa del ${a}`, importo: rata }));
+    out.push({ data: `${a + 1}-02-16`, cosa: 'INPS, 4ª rata', sotto: `la quota fissa del ${a}`, importo: rata });
+    out.push({ data: `${a}-06-30`, cosa: `Tasse del ${a - 1}`, sotto: 'saldo e primo acconto: la cifra te la dà il commercialista', importo: null });
+    out.push({ data: `${a}-11-30`, cosa: `Tasse del ${a}`, sotto: 'secondo acconto: la cifra te la dà il commercialista', importo: null });
+  }
+  const viste = new Set();
+  return out.map(s => ({ ...s, data: giornoUtile(s.data) }))
+    .filter(s => s.data >= daGiorno && !viste.has(s.data + s.cosa) && viste.add(s.data + s.cosa))
+    .sort((x, z) => x.data.localeCompare(z.data)).slice(0, quante);
+}
+// Il tetto del forfettario: sopra 85.000 € l'anno dopo si esce; sopra 100.000 € si esce subito
+function avvisoTetto(inc) {
+  if (fiscoAttivo().regime !== 'forfettario' || !(inc > 70000)) return '';
+  if (inc > TETTO_SUBITO) return `Hai incassato ${euro(Math.round(inc))} quest'anno: sopra 100.000 € si esce subito dal forfettario. Parlane col commercialista.`;
+  if (inc > TETTO_FORFETTARIO) return `Hai incassato ${euro(Math.round(inc))} quest'anno: sopra 85.000 €, dall'anno prossimo esci dal forfettario. Parlane col commercialista.`;
+  return `Hai incassato ${euro(Math.round(inc))} quest'anno. Sopra 85.000 € esci dal forfettario: parlane col commercialista.`;
+}
+
 // La quota fissa INPS come costo fisso a rate (16 maggio, 20 agosto, 16 novembre, 16 febbraio): così finisce nelle
 // spese quando la paghi e gli avvisi ti ricordano la scadenza. Si crea, si aggiorna o si toglie dalle risposte.
 const ID_INPS = 'inps-fisso';

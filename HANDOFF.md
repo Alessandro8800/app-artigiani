@@ -196,6 +196,9 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   anche aggiornamento dal 7/12 e senza internet): tutto passa. Parla senza internet dice "Niente internet". **Bozza del nuovo lavoro**:
   quello che scrivi resta da parte (localStorage `bozza-lavoro`, un giorno) finché non premi Salva; riga "Ripreso… · Svuota".
   Restano: 50 frasi vere all'assistente (costa, da decidere), prova con il fratello che usa l'app senza aiuto.
+  (12/12 notte, non pubblicato) **Tasse e INPS rifatti** (scelta "A + B" in `prove/tasse.html`): in Conti il totale dell'anno e la prossima
+  scadenza (`tasseAnno`, `scadenzeFisco`, `avvisoTetto` in 20); pagina `apriTasse` con tutte le date; Profilo con 2 domande + "Per chi ne sa
+  di più"; nel report "Di ogni 100 € che incassi". Report avanzato chiuso fino a 10 lavori fatti con prezzo. Indietro chiude report e tasse.
 - (Fatto e pubblicato 12/12) **Meteo rifatto** (scelta del titolare in `prove/meteo.html`, "La tua scelta"): spento di base; usa **solo la zona
   del Profilo** (prima, senza zona, usava Monza in silenzio; ora accendendolo la chiede); **nessun segno nel calendario**; il tempo sta
   nel titolo del giorno sotto il calendario (grigio "0°–9°", azzurro "Pioggia 13–18"; "1 lavoro · 140 €" tolto dal titolo,
