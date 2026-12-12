@@ -33,8 +33,8 @@ const AVVISI_NASCOSTI = {};
 const TEMI = { auto: 'Automatico', light: 'Chiaro', dark: 'Scuro' };
 const TESTI = { piccolo: ['Piccolo', 0.9], normale: ['Normale', 1], grande: ['Grande', 1.12] };
 // Colore dell'app: la tinta (0-360) e quanto è viva
-// (il quarto numero, se c'è, è quanto è chiaro il colore nel tema chiaro: l'arancio a 30 diventava marrone)
-const ACCENTI = { arancio: ['Arancio', 20, 100, 42], verde: ['Foglia', 140, 40], blu: ['Mare', 212, 45], viola: ['Lavanda', 268, 35], grafite: ['Grafite', 150, 4] };
+// (il quarto numero, se c'è, è quanto è chiaro il colore nel tema chiaro: l'arancio a 30 diventava marrone); (12/12) arancio 42 → 39: a 42 era appena sotto la soglia di leggibilità su bianco
+const ACCENTI = { arancio: ['Arancio', 20, 100, 39], verde: ['Foglia', 140, 40], blu: ['Mare', 212, 45], viola: ['Lavanda', 268, 35], grafite: ['Grafite', 150, 4] };
 // (7/12) Il sesto cerchio, "Altro": un colore scelto da lui (accento = 'mio'), salvato come [tinta, quanto è viva]
 let accentoMio = null;
 const nomeAccento = () => accento === 'mio' ? 'Altro' : (ACCENTI[accento] || ACCENTI.arancio)[0];
