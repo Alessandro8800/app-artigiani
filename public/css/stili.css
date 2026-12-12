@@ -7,9 +7,11 @@
   --linea: #dfe6de;
   --foglia: #2d6a3e;        /* colore principale */
   --foglia-chiara: #e2efe4;
-  --verde: #22c55e;          /* verde vivo per stato attivo mic */
+  --verde: #15803d;          /* verde vivo per stato attivo mic */
   --sul-foglia: #ffffff;    /* testo sopra il verde */
-  --ambra: #b5651d;         /* lavori da fare, ritardo medio */
+  --ambra: #9a5418;          /* (12/12) era #b5651d: poco leggibile sul chiaro */
+  --nota: #a14a07;           /* (12/12) titoli e etichette delle note (era #d97706, poco leggibile sul chiaro) */
+  --passato: 68%;            /* (12/12) quanto si vedono i giorni passati nel calendario */         /* lavori da fare, ritardo medio */
   --ambra-chiara: #fbecd9;
   --rosso: #b42318;         /* ritardo lungo */
   --rosso-chiaro: #fde4e1;
@@ -18,7 +20,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
-    --foglia: #6fbf86; --foglia-chiara: #1f3326; --sul-foglia: #0f1a12; --ambra: #ffc53d; --ambra-chiara: #3a3115; --rosso: #f08a7e; --rosso-chiaro: #3d1f1c; --verde: #4ade80; color-scheme: dark;
+    --foglia: #6fbf86; --foglia-chiara: #1f3326; --sul-foglia: #0f1a12; --ambra: #ffc53d; --ambra-chiara: #3a3115; --rosso: #f08a7e; --rosso-chiaro: #3d1f1c; --verde: #4ade80; --nota: #d97706; --passato: 55%; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] { color-scheme: dark;
@@ -55,7 +57,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .g.scelto { background: none; color: var(--testo); box-shadow: inset 0 0 0 1px var(--foglia); }
 /* Meteo (12/12): azzurro per pioggia, gelo e vento nella riga del tempo */
 :root { --pioggia-1: #dcecfb; --pioggia-2: #a9cff3; --goccia: #1c5cab; }
-:root[data-theme="dark"] { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --foglia: #6fbf86; --foglia-chiara: #1f3326; --sul-foglia: #0f1a12; --ambra: #ffc53d; --ambra-chiara: #3a3115; --rosso: #f08a7e; --rosso-chiaro: #3d1f1c; --verde: #4ade80; --pioggia-1: #17304a; --pioggia-2: #1f4f80; --goccia: #86b6ef; }
+:root[data-theme="dark"] { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --foglia: #6fbf86; --foglia-chiara: #1f3326; --sul-foglia: #0f1a12; --ambra: #ffc53d; --ambra-chiara: #3a3115; --rosso: #f08a7e; --rosso-chiaro: #3d1f1c; --verde: #4ade80; --nota: #d97706; --passato: 55%; --pioggia-1: #17304a; --pioggia-2: #1f4f80; --goccia: #86b6ef; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pioggia-1: #17304a; --pioggia-2: #1f4f80; --goccia: #86b6ef; } }
 .pallini { display: flex; gap: 4px; height: 6px; }
 .pallini i { width: 6px; height: 6px; border-radius: 50%; }
@@ -97,7 +99,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .lavoro.fatto .anello { stroke-dashoffset: 0; }
 .lavoro.fatto .anello-base { fill: var(--foglia-chiara); }
 .lavoro.fatto .segno { animation: disegna .3s .3s ease-out both; }
-.lavoro.fatto .nome { opacity: .55; }
+.lavoro.fatto .nome { opacity: .7; }   /* (12/12) era .55: troppo spento */
 @keyframes disegna { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 .lavoro.via { transition: opacity .25s, max-height .3s .15s, padding .3s .15s, margin .3s .15s, border-width .3s .15s; opacity: 0; max-height: 0; padding-block: 0; margin-top: -8px; border-width: 0; }
 
@@ -118,7 +120,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .cerca:focus-within { border-color: var(--foglia); }
 #storico { z-index: 21; }
 /* Post-it / note rapide nella testata home */
-.nr-btn { width: 34px; height: 34px; border: none; background: none; cursor: pointer; display: grid; place-items: center; position: relative; padding: 0; color: #d97706; flex-shrink: 0; }
+.nr-btn { width: 34px; height: 34px; border: none; background: none; cursor: pointer; display: grid; place-items: center; position: relative; padding: 0; color: var(--nota); flex-shrink: 0; }
 .nr-btn svg { filter: drop-shadow(0 1px 2px rgba(217,119,6,.25)); }
 .nr-btn:active { opacity: .7; }
 /* Avvisi: grigia se non c'è niente, arancione se c'è qualcosa, rossa se c'è qualcosa di urgente */
@@ -144,7 +146,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .nr-nota { display: flex; align-items: flex-start; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
 .nr-nota:last-child { border-bottom: none; }
 .nr-nota-corpo { flex: 1; min-width: 0; padding-top: 1px; }
-.nr-nota-titolo { font-size: var(--t-xs); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #d97706; margin-bottom: 4px; }
+.nr-nota-titolo { font-size: var(--t-xs); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--nota); margin-bottom: 4px; }
 .nr-nota-testo { font-size: var(--t-m); color: var(--testo); line-height: 1.4; }
 .nr-nota.fatta .nr-nota-titolo { opacity: .4; }
 .nr-nota.fatta .nr-nota-testo { text-decoration: line-through; opacity: .45; }
@@ -260,7 +262,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .s-ic.verde { background: var(--foglia); color: #fff; }
 .s-ic.rosso { color: var(--rosso, #e53e3e); }
 .s-ok-riga { display: flex; align-items: center; gap: 8px; color: var(--foglia); font-weight: 800; font-size: var(--t-l); padding: 8px 2px; }
-.etichetta.arancio { background: rgba(217,119,6,.12); color: #d97706; }
+.etichetta.arancio { background: rgba(217,119,6,.12); color: var(--nota); }
 .l-report-voci { background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
 .l-report-voce { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: var(--t-m); }
 .l-report-voce span { flex: 1; color: var(--testo-2); font-size: var(--t-m); }
@@ -393,7 +395,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .gp-card-btn { flex: 1; text-align: left; background: none; border: none; cursor: pointer; padding: 0; min-width: 0; }
 .gp-nome { display: block; font-size: var(--t-l); font-weight: 800; color: var(--testo); }
 .gp-cosa { display: block; font-size: var(--t-m); font-weight: 600; color: var(--testo-2); margin-top: 2px; }
-.gp-card.gp-fatto .gp-nome, .gp-card.gp-fatto .gp-cosa { opacity: .45; }
+.gp-card.gp-fatto .gp-nome, .gp-card.gp-fatto .gp-cosa { opacity: .7; }
 .gp-card.colorato { border-left: 3px solid var(--c); padding-left: 8px; }
 .gp-spunta-fatto { width: 28px; height: 28px; border-radius: 50%; background: var(--foglia-chiara); color: var(--foglia); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .gp-spunta-fatto svg { width: 16px; height: 16px; }
@@ -1960,7 +1962,7 @@ button:not(:disabled):active, a.ca-maps:active { transform: scale(.96); }
 .griglia .g.oggi.scelto { box-shadow: inset 0 0 0 1px var(--foglia); }
 /* Giorni in cui non lavori (Profilo › Giorni in cui lavoro): numero grigio. I passati più chiari. */
 .griglia .g.riposo .num { color: var(--testo-2); }
-.griglia .g.passato .num { color: color-mix(in srgb, var(--testo) 55%, transparent); }   /* (12/12) era 40%: troppo spento (controllo leggibilità) */
+.griglia .g.passato .num { color: color-mix(in srgb, var(--testo) var(--passato), transparent); }   /* (12/12) era 40%: troppo spento (controllo leggibilità) */
 /* Al massimo 3 pallini in fila, poi "+". Promemoria = cerchietto giallo vuoto. Pagamento in ritardo = rosso. */
 .griglia .g .pallini { flex-wrap: nowrap; width: auto; gap: 4px; align-items: center; bottom: 7px; }
 .griglia .g .pallini i { width: 5px; height: 5px; }
@@ -2426,7 +2428,7 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .gf-frase { background: #f2f2f2; border-radius: 10px; padding: 8px 10px; font-weight: 800; color: #111 !important; }
 .gf-piede { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .gf-destra { display: flex; align-items: center; gap: 12px; }
-.gf-salta { background: none; border: 0; color: #777; font-weight: 800; font-size: var(--t-s); padding: 10px 4px; }
+.gf-salta { background: none; border: 0; color: #5f5f5f; font-weight: 800; font-size: var(--t-s); padding: 10px 4px; }
 .gf-avanti { background: #161616; color: #fff; border: 0; border-radius: 12px; min-height: 44px; padding: 0 20px; font-weight: 800; font-size: var(--t-m); }
 .guida-fumetto.su::after, .guida-fumetto.giu::after { content: ''; position: absolute; left: var(--punta, 50%); margin-left: -9px; border: 9px solid transparent; }
 .guida-fumetto.su::after { top: -9px; border-top: 0; border-bottom-color: #fff; }
@@ -2482,7 +2484,7 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .gf-righe li b { margin-right: 2px; }
 .gf-n { width: 22px; height: 22px; margin-top: 0; }
 .gf-piede { margin-top: 12px; }
-.gf-indietro { background: none; border: 0; color: #777; font-weight: 800; font-size: var(--t-m); padding: 10px 4px; }
+.gf-indietro { background: none; border: 0; color: #5f5f5f; font-weight: 800; font-size: var(--t-m); padding: 10px 4px; }
 .gf-avanti { display: inline-flex; align-items: center; gap: 6px; }
 .gf-avanti svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* Raccontami di te */
@@ -2529,13 +2531,13 @@ body.in-guida #vista-calendario { padding-bottom: 50vh; }
 .gf-testa { justify-content: flex-start; }
 .gf-barra { display: flex; gap: 3px; flex: 1; max-width: 150px; }
 .gf-barra i { height: 4px; }
-.gf-conta { font-size: var(--t-s); font-weight: 800; color: #888; font-variant-numeric: tabular-nums; }
+.gf-conta { font-size: var(--t-s); font-weight: 800; color: #5f5f5f; font-variant-numeric: tabular-nums; }
 .gf-testa .gf-x { margin-left: auto; }
 .gt-linee { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .gt-linee .gf-conta { color: var(--testo-2); }
 .gt-segmenti { flex: 1; gap: 3px; }
 /* (5/12) Schermata Home · nota del microfono */
-.gf-nota { margin-top: 8px !important; font-size: var(--t-s) !important; color: #777 !important; }
+.gf-nota { margin-top: 8px !important; font-size: var(--t-s) !important; color: #5f5f5f !important; }
 #guida-home { z-index: 67; align-items: flex-end; padding: 16px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 .gh-passi { margin: 6px 0 12px; padding-left: 20px; color: var(--testo); font-size: var(--t-m); } .gh-passi li { margin: 6px 0; }
 .gn-carta > p { margin: 0 0 12px; color: var(--testo-2); font-size: var(--t-s); }
@@ -2985,3 +2987,5 @@ label.chip { position: relative; }
 @media (max-width: 359px) { .prev-prezzi--invito { white-space: normal; height: auto; min-height: 44px; line-height: 1.15; text-align: left; } }
 /* "Elimina lavoro · tieni premuto": va a capo invece di tagliarsi */
 #l-elimina-btn { flex-wrap: wrap; justify-content: center; white-space: normal; height: auto; padding-top: 8px; padding-bottom: 8px; }
+/* (12/12) scritta piccola dentro un tasto scelto (arancio pieno): tutta bianca, se no non si legge */
+.attivo > small { opacity: 1 !important; color: inherit !important; }
