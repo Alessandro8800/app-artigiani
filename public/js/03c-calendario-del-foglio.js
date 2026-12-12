@@ -140,6 +140,7 @@ function salva() {
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
   if (errore) return;
   salvando = true;
+  buttaBozza();   // (12/12) salvato: la bozza non serve più
   const salvaBt = $('f-salva');
   if (salvaBt) { salvaBt.disabled = true; salvaBt.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Salvato'; }
   const nuovo = {

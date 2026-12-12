@@ -62,7 +62,7 @@ if (!NUOVA) {
   await p.click('#ai-nuovo'); await p.waitForTimeout(400);
   await p.getByRole('button', { name: 'Nuovo lavoro' }).first().click(); await p.waitForTimeout(500);
   const ripreso = await p.inputValue('#f-nome').catch(() => '');
-  nota(`dopo indietro, riaprendo "Nuovo lavoro" il nome scritto ${ripreso === 'Bianchi' ? 'c\'è ancora' : 'NON c\'è più (si riscrive)'}`);
+  ok(ripreso === 'Bianchi', `dopo indietro, riaprendo "Nuovo lavoro" ritrovi quello che avevi scritto (${ripreso || 'vuoto'})`);
   p.ripreso = ripreso;
   await p.click('#f-chiudi').catch(() => p.keyboard.press('Escape')); await p.waitForTimeout(400);
   // Lavoro aperto → indietro
@@ -111,7 +111,13 @@ if (!NUOVA) {
   await q.click('#ai-nuovo'); await q.waitForTimeout(400);
   await q.getByRole('button', { name: 'Nuovo lavoro' }).first().click(); await q.waitForTimeout(500);
   const bozza = await q.inputValue('#f-nome').catch(() => '');
-  nota(`lavoro scritto a metà e app chiusa: riaprendo, il nome ${bozza === 'Verdi' ? 'c\'è ancora' : 'NON c\'è più (si riscrive)'}`);
+  ok(bozza === 'Verdi', `lavoro scritto a metà e app chiusa: riaprendo ritrovi il nome (${bozza || 'vuoto'})`);
+  await q.click('#f-bozza-svuota'); await q.waitForTimeout(300);
+  ok(await q.inputValue('#f-nome') === '', 'Svuota: il foglio torna vuoto');
+  await q.fill('#f-nome', 'Gialli'); await q.click('#f-salva'); await q.waitForTimeout(800);
+  await q.click('#ai-nuovo'); await q.waitForTimeout(400);
+  await q.getByRole('button', { name: 'Nuovo lavoro' }).first().click(); await q.waitForTimeout(500);
+  ok(await q.inputValue('#f-nome') === '', 'dopo Salva il foglio nuovo parte vuoto');
   ok(q.errori.length === 0, `nessun errore ${q.errori.length ? '— ' + q.errori[0] : ''}`);
   await c2.close();
 } else {

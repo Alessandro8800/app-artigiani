@@ -47,10 +47,36 @@ function apriFoglio(giorno, perCliente) {
     if (!quandoFisso) quando = giorniMigliori()[0] || quando;
     dateScelte = []; allineaDate();
   }
+  $('f-bozza').hidden = true;
+  if (!perCliente) riprendiBozza();
   aggiornaCliente(); disegnaQuando();
   mostraFoglio();
   // (12/12) niente tastiera da sola: si apre quando tocchi la casella (prima copriva mezzo foglio appena aperto)
 }
+
+// ======== BOZZA DEL NUOVO LAVORO (12/12, scelta del titolare) ========
+// Quello che scrivi in "Nuovo lavoro" resta da parte finché non premi Salva: se il foglio si chiude
+// (indietro, ✕, Android che chiude l'app) lo ritrovi riaprendolo. "Svuota" lo butta. Dura un giorno.
+const BOZZA_CAMPI = ['f-nome', 'f-cosa', 'f-prezzo', 'f-dove', 'f-tel', 'f-note'];
+const bozzaVuota = b => !b || (!b['f-nome'] && !b['f-cosa'] && !b['f-prezzo'] && !b['f-note'] && (!b['f-tel']) && (!b['f-dove'] || b['f-dove'] === 'Via '));
+function tieniBozza() {
+  if (modoFoglio !== 'nuovo' || $('foglio').hidden) return;
+  const b = { t: Date.now(), cliente: clienteScelto ? clienteScelto.nome : '' };
+  BOZZA_CAMPI.forEach(id => { b[id] = $(id).value; });
+  try { if (bozzaVuota(b) && !b.cliente) localStorage.removeItem('bozza-lavoro'); else localStorage.setItem('bozza-lavoro', JSON.stringify(b)); } catch (e) {}
+}
+function buttaBozza() { try { localStorage.removeItem('bozza-lavoro'); } catch (e) {} }
+function riprendiBozza() {
+  let b = null; try { b = JSON.parse(localStorage.getItem('bozza-lavoro') || 'null'); } catch (e) {}
+  if (!b || Date.now() - b.t > 24 * 3600000 || (bozzaVuota(b) && !b.cliente)) { buttaBozza(); return; }
+  BOZZA_CAMPI.forEach(id => { if (typeof b[id] === 'string') $(id).value = b[id]; });
+  if (b.cliente && clientiConosciuti().some(c => c.nome === b.cliente)) clienteScelto = datiCliente(b.cliente);
+  disegnaPrezzoDrum(); disegnaComuni();
+  $('f-bozza').hidden = false;
+}
+$('foglio').addEventListener('input', tieniBozza);
+$('foglio').addEventListener('change', tieniBozza);
+$('f-bozza-svuota').onclick = () => { buttaBozza(); apriFoglio(quandoFisso ? quando : null); };
 
 function apriModifica(nome) {
   preparaFoglio('modifica');
