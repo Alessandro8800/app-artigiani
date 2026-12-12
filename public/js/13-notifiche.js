@@ -206,7 +206,7 @@ const ICONA_NOTIFICA = './pwa-192x192.png';
 async function mostraNotifica(n) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return false;
   const dati = { momento: n.momento, giorno: n.giorno, id: n.id ?? null, conferme: !!n.conferme, azioni: Object.fromEntries((n.azioni || []).map(a => [a.azione, a.url || ''])) };
-  const opzioni = { body: n.corpo, icon: ICONA_NOTIFICA, badge: ICONA_NOTIFICA, tag: n.chiave || n.momento, data: dati, silent: !!n.silenzio,
+  const opzioni = { body: n.corpo, icon: ICONA_NOTIFICA, badge: './badge-96x96.png', tag: n.chiave || n.momento, data: dati, silent: !!n.silenzio,
     actions: (n.azioni || []).slice(0, 2).map(a => ({ action: a.azione, title: a.titolo })) };
   try {
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();

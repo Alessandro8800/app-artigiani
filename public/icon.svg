@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#1f6f43"/>
-  <path d="M256 96c-70 60-118 120-118 186 0 62 50 112 118 112s118-50 118-112c0-66-48-126-118-186z" fill="#ffffff"/>
-  <path d="M256 170v290" stroke="#1f6f43" stroke-width="22" stroke-linecap="round"/>
-  <path d="M256 290l-56-50M256 340l60-54" stroke="#1f6f43" stroke-width="18" stroke-linecap="round"/>
+  <!-- Logo E2 (scelto il 12/12, prove/logo.html): la voce che si distende in una riga e finisce col punto -->
+  <rect width="512" height="512" fill="#ff7e3d"/>
+  <path d="M106 256C118 150 148 150 160 256S202 362 214 256S242 190 254 256S276 290 286 256L350 256" fill="none" stroke="#1b120e" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="396" cy="256" r="24" fill="#1b120e"/>
 </svg>

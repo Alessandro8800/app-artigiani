@@ -29,7 +29,7 @@ export default defineConfig({
       // (10/12) anche /scarica/, la pagina per installare l'app
       // (10/12) anche i caratteri (.woff2), così l'app ha le sue scritte anche senza internet
       workbox: { globPatterns: ['**/*.{js,css,html,woff2}'], navigateFallbackDenylist: [/\/prove\//, /\/prima-versione\//, /\/scarica\//, /\.json$/], importScripts: ['sw-notifiche.js'] },
-      includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg', 'badge-96x96.png'],
       manifest: {
         name: 'Lavori e Pagamenti',
         short_name: 'Lavori',

@@ -226,6 +226,7 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   Prima di spendere: consulente marchi.
   **Deciso 12/12:** il nome tenuto è **Annotalo** (slogan "Annotalo, ed è fatto."), ma **non si procede**: niente rinomina, niente domini.
   **Logo:** proposte in `prove/logo.html` (A quaderno, B fumetto, C "A" con spunta, D matita, E voce→riga→punto, più E1/E2/E3 più moderne).
+  **Icona dell'app (12/12): logo E2** (la riga morbida col punto) in `public/icon.svg`; i PNG, favicon e badge delle notifiche si rifanno dall'SVG.
   Al titolare piacciono **C** (più sensata con Annotalo) ed **E** (resta valida anche se il nome cambia). Le tiene tutte da parte:
   non scegliere né applicare nulla finché non le richiede; allora rimostrargli la pagina. Idea per decidere: chiedere a fratello e 2-3
   artigiani "cosa fa questa app?" e il giorno dopo "ti ricordi l'icona?".
