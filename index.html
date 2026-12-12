@@ -19,6 +19,10 @@
 <link rel="stylesheet" href="./css/stili.css">
 </head>
 <body>
+<!-- (12/12, scelta A in prove/apertura.html) All'apertura il logo si scrive da solo, poi si apre l'app (circa 1 s).
+     Solo quando l'app parte da chiusa (è nella pagina, non si ripete tornando nell'app). Non blocca i tocchi. -->
+<div id="apertura" aria-hidden="true"><div class="ap-icona"><svg viewBox="0 0 512 512"><path class="ap-riga" pathLength="100" d="M106 256C118 150 148 150 160 256S202 362 214 256S242 190 254 256S276 290 286 256L350 256" fill="none" stroke="#1b120e" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle class="ap-punto" cx="396" cy="256" r="24" fill="#1b120e"/></svg></div></div>
+<script>setTimeout(() => document.getElementById('apertura')?.remove(), 1500);</script>
 <div class="app">
   <section id="vista-calendario">
     <div id="avvisi-home" class="gutter"></div>

@@ -3053,3 +3053,15 @@ label.chip { position: relative; }
 .passi-lista li { counter-increment: passo; display: flex; gap: 12px; align-items: flex-start; font-size: var(--t-m); line-height: 1.45; }
 .passi-lista li::before { content: counter(passo); flex: none; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--foglia) 18%, var(--carta)); color: var(--foglia); font-weight: 800; display: grid; place-items: center; }
 .passi-box button { align-self: stretch; min-height: 52px; font-size: var(--t-m); }
+
+/* (12/12) Apertura: il logo E2 che si scrive (scelta A in prove/apertura.html). Sfondo uguale alla schermata di Android. */
+#apertura { position: fixed; inset: 0; z-index: 9999; background: #0b0b0b; display: grid; place-items: center; pointer-events: none;
+  animation: ap-via .3s 1s ease-in forwards; }
+#apertura .ap-icona { width: 132px; height: 132px; border-radius: 50%; background: #ff7e3d; overflow: hidden; }
+#apertura svg { width: 100%; height: 100%; display: block; }
+#apertura .ap-riga { stroke-dasharray: 100; stroke-dashoffset: 100; animation: ap-scrivi .55s .1s cubic-bezier(.6,0,.3,1) forwards; }
+#apertura .ap-punto { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: ap-punto .25s .6s cubic-bezier(.3,1.6,.5,1) forwards; }
+@keyframes ap-scrivi { to { stroke-dashoffset: 0; } }
+@keyframes ap-punto { to { transform: scale(1); } }
+@keyframes ap-via { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { #apertura { display: none; } }
