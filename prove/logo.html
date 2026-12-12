@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logo di Annotalo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root {
+  --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #f08a7e; --verde: #4ade80;
+  --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--sfondo); color: var(--testo); font-family: var(--font-testo); font-size: 16px; line-height: 1.4; }
+.pagina { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter-spacing: -.01em; }
+.intro { color: var(--testo-2); margin: 0 0 8px; font-size: 15px; } .intro b { color: var(--testo); }
+.opzione { background: var(--carta-2); border: 1px solid var(--linea); border-radius: 20px; padding: 14px; margin-top: 20px; }
+.op-testa { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lettera { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 99px; display: grid; place-items: center; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; }
+.lettera.ora { background: var(--carta); color: var(--testo-2); border: 1px solid var(--linea); font-size: 12px; }
+.op-nome { font-weight: 800; font-size: 17px; flex: 1; }
+.op-idea { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; } .op-idea b { color: var(--testo); }
+.caso { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); margin: 14px 2px 6px; }
+.pro-contro { font-size: 13.5px; color: var(--testo-2); margin: 12px 2px 0; padding-left: 18px; } .pro-contro li { margin: 4px 0; }
+.pro-contro .si::marker { content: "+  "; color: var(--verde); font-weight: 800; } .pro-contro .no::marker { content: "−  "; color: var(--rosso); font-weight: 800; }
+@media (max-width: 480px) { .opzione { margin-left: -16px; margin-right: -16px; border-radius: 0; border-left: 0; border-right: 0; } }
+
+/* grande + marchio con la scritta */
+.vetrina { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; }
+.vetrina svg { width: 96px; height: 96px; border-radius: 24px; flex: none; }
+.marchio b { display: block; font-family: var(--font-titoli); font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.marchio span { display: block; color: var(--testo-2); font-size: 14px; margin-top: 6px; }
+
+/* schermata del telefono con le altre app */
+.home { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; padding: 18px 12px 14px; border-radius: 16px;
+  background: radial-gradient(120% 90% at 20% 0%, #2c3a4a, #12161c 70%); }
+.app { text-align: center; font-size: 11px; color: #e8e8e8; }
+.app svg, .app .finta { width: 54px; height: 54px; border-radius: 50%; display: block; margin: 0 auto 5px; }
+.finta { background: #3a3f46; } .finta.v { background: #2f6b4a; } .finta.b { background: #2f5594; } .finta.r { background: #8a3a3a; }
+.home.quadre .app svg, .home.quadre .finta { border-radius: 14px; }
+
+/* piccolissimo, come nelle notifiche */
+.notifica { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #202326; border-radius: 14px; font-size: 13px; }
+.notifica svg { width: 22px; height: 22px; border-radius: 6px; flex: none; }
+.notifica b { color: var(--testo); } .notifica span { color: var(--testo-2); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <h1>Logo di Annotalo</h1>
+  <p class="intro">Cinque idee <b>diverse per forma</b>, tutte con i colori dell'app (arancione e scuro). Per ognuna: <b>grande col nome</b>, <b>tra le altre app</b> del telefono e <b>piccolissimo</b> come nelle notifiche. Il nome nell'app non è ancora cambiato: è solo per scegliere.</p>
+
+  <section class="opzione" data-logo="ora">
+    <div class="op-testa"><span class="lettera ora">ORA</span><span class="op-nome">La foglia di oggi</span></div>
+    <p class="op-idea">L'icona di adesso: foglia bianca su verde. Era della prima versione, è <b>solo da giardiniere</b> e non ha i colori nuovi.</p>
+  </section>
+
+  <section class="opzione" data-logo="A">
+    <div class="op-testa"><span class="lettera">A</span><span class="op-nome">Quaderno con la spunta</span></div>
+    <p class="op-idea">Il quaderno dei lavori, con il <b>segno di "fatto"</b>. Dice: lo scrivi e non ci pensi più.</p>
+    <ul class="pro-contro"><li class="si">Si capisce al volo, anche da chi non è pratico.</li><li class="si">Lega col segno "fatto" che c'è già nell'app.</li><li class="no">Di quaderni con la spunta ce ne sono tanti (app delle cose da fare).</li></ul>
+  </section>
+
+  <section class="opzione" data-logo="B">
+    <div class="op-testa"><span class="lettera">B</span><span class="op-nome">Fumetto che diventa scritta</span></div>
+    <p class="op-idea">Un fumetto, come quando si parla, ma <b>dentro ci sono righe scritte</b>. Dice: parli e lui scrive.</p>
+    <ul class="pro-contro"><li class="si">Racconta la cosa più nuova dell'app: il tasto Parla.</li><li class="no">Somiglia alle app dei messaggi (WhatsApp, SMS).</li></ul>
+  </section>
+
+  <section class="opzione" data-logo="C">
+    <div class="op-testa"><span class="lettera">C</span><span class="op-nome">La "A" con la spunta</span></div>
+    <p class="op-idea">L'iniziale del nome: la <b>A</b>, con la riga di mezzo fatta a <b>spunta</b>. Un marchio, come quelli delle ditte.</p>
+    <ul class="pro-contro"><li class="si">Il più "da marchio": unico e facile da registrare.</li><li class="si">Si riconosce anche piccolissimo.</li><li class="no">Da solo non dice cosa fa l'app.</li></ul>
+  </section>
+
+  <section class="opzione" data-logo="D">
+    <div class="op-testa"><span class="lettera">D</span><span class="op-nome">Matita da muratore</span></div>
+    <p class="op-idea">La <b>matita piatta da cantiere</b> che traccia una riga. È l'attrezzo con cui l'artigiano segna le cose.</p>
+    <ul class="pro-contro"><li class="si">Parla agli artigiani di tutti i mestieri.</li><li class="no">Piccolissima si legge meno bene (è una forma lunga e storta).</li></ul>
+  </section>
+
+  <section class="opzione" data-logo="E">
+    <div class="op-testa"><span class="lettera">E</span><span class="op-nome">Voce che diventa riga</span></div>
+    <p class="op-idea">Le <b>onde della voce</b> che a destra diventano una <b>riga dritta</b> con un punto. Come una frase detta e poi messa in ordine.</p>
+    <ul class="pro-contro"><li class="si">Moderno, pulito, diverso da tutti.</li><li class="no">Va spiegato una volta: a prima vista sembra un'app per la musica.</li></ul>
+  </section>
+</div>
+
+<!-- I disegni: un solo posto, ripetuti nelle tre misure -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="logo-ora" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="#1f6f43"/>
+      <path d="M256 96c-70 60-118 120-118 186 0 62 50 112 118 112s118-50 118-112c0-66-48-126-118-186z" fill="#fff"/>
+      <path d="M256 170v290" stroke="#1f6f43" stroke-width="22" stroke-linecap="round"/>
+      <path d="M256 290l-56-50M256 340l60-54" stroke="#1f6f43" stroke-width="18" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="logo-A" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="hsl(20 100% 62%)"/>
+      <g fill="none" stroke="hsl(20 30% 8%)" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="150" y="112" width="220" height="288" rx="28" stroke-width="28"/>
+        <path d="M128 172h44M128 236h44M128 300h44M128 364h44" stroke-width="22"/>
+        <path d="M206 262l40 40 76-88" stroke-width="36"/>
+      </g>
+    </symbol>
+
+    <symbol id="logo-B" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="hsl(20 100% 62%)"/>
+      <path d="M150 124h212a40 40 0 0 1 40 40v140a40 40 0 0 1-40 40H226l-70 56v-56h-6a40 40 0 0 1-40-40V164a40 40 0 0 1 40-40z" fill="hsl(20 30% 8%)"/>
+      <path d="M168 192h176M168 244h176M168 296h96" stroke="hsl(20 100% 62%)" stroke-width="26" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="logo-C" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="hsl(20 100% 62%)"/>
+      <path d="M140 400L240 128l100 272" fill="none" stroke="hsl(20 30% 8%)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M176 300l52 48 178-200" fill="none" stroke="hsl(20 100% 62%)" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M176 300l52 48 178-200" fill="none" stroke="hsl(20 30% 8%)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="logo-D" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="hsl(20 100% 62%)"/>
+      <g transform="translate(-26 -40)">
+      <path d="M112 386c40-26 80 18 120-2c24-12 44-10 66-6" fill="none" stroke="hsl(20 30% 8%)" stroke-width="22" stroke-linecap="round"/>
+      <g transform="translate(306 376) rotate(-50)">
+        <rect x="70" y="-34" width="150" height="68" rx="10" fill="hsl(20 30% 8%)"/>
+        <path d="M70 -34L8 0l62 34z" fill="none" stroke="hsl(20 30% 8%)" stroke-width="16" stroke-linejoin="round"/>
+        <path d="M0 0l26-14v28z" fill="hsl(20 30% 8%)"/>
+        <path d="M110 -16v32" stroke="hsl(20 100% 62%)" stroke-width="12" stroke-linecap="round"/>
+      </g>
+      </g>
+    </symbol>
+
+    <symbol id="logo-E" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="hsl(20 100% 62%)"/>
+      <g stroke="hsl(20 30% 8%)" stroke-linecap="round" stroke-width="34" fill="none">
+        <path d="M124 226v60M176 166v180M228 206v100"/>
+        <path d="M280 256h80"/>
+      </g>
+      <circle cx="404" cy="256" r="22" fill="hsl(20 30% 8%)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+// Per ogni proposta: grande col nome, tra le altre app (rotonde e quadrate), piccolissima in una notifica.
+const nomi = { ora: 'Lavori e Pagamenti', A: 'Annotalo', B: 'Annotalo', C: 'Annotalo', D: 'Annotalo', E: 'Annotalo' };
+const disegno = id => `<svg viewBox="0 0 512 512" aria-hidden="true"><use href="#logo-${id}"/></svg>`;
+document.querySelectorAll('[data-logo]').forEach(sez => {
+  const id = sez.dataset.logo, nome = nomi[id];
+  const home = classe => `<div class="home ${classe}">
+      <div class="app"><div class="finta v"></div>Telefono</div>
+      <div class="app"><div class="finta"></div>Fotocamera</div>
+      <div class="app"><div class="finta b"></div>Meteo</div>
+      <div class="app">${disegno(id)}${nome.length > 11 ? 'Lavori e P…' : nome}</div>
+    </div>`;
+  const pezzi = `
+    <div class="caso">Grande, col nome</div>
+    <div class="vetrina">${disegno(id)}<div class="marchio"><b>${nome}</b><span>${id === 'ora' ? 'il nome di oggi' : 'Annotalo, ed è fatto.'}</span></div></div>
+    <div class="caso">Tra le altre app (telefono con icone rotonde e con icone quadrate)</div>
+    ${home('')}<div style="height:8px"></div>${home('quadre')}
+    <div class="caso">Piccolissimo, nelle notifiche</div>
+    <div class="notifica">${disegno(id)}<div><b>Domani: siepe da Rossi</b><br><span>ore 8:00 · 80 €</span></div></div>`;
+  sez.querySelector('.op-idea').insertAdjacentHTML('afterend', pezzi);
+});
+</script>
+</body>
+</html>
