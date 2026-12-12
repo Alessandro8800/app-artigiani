@@ -141,6 +141,18 @@ function htmlSpese(p) {
 }
 
 // ---- La pagina ----
+// (12/12, scelta del titolare) Il report avanzato si apre dopo 10 lavori fatti con il prezzo: con meno
+// i confronti ("il lavoro che rende di più all'ora") sono un caso, non un dato. Prima: un riquadro sfocato
+// con quanto manca, che non si tocca. A 10 diventa il tasto normale, senza avvisi.
+const REPORT_DOPO = 10;
+function lavoriPerReport() { return lavori.filter(l => l.fatto && !l.iniziale && !l.memo && l.prezzo != null).length; }
+function htmlTastoReport() {
+  const n = lavoriPerReport();
+  if (n >= REPORT_DOPO) return '<button type="button" class="kc-report" id="kc-report">Report avanzato ›</button>';
+  const manca = REPORT_DOPO - n;
+  return `<div class="kc-report-chiuso" role="note"><div class="kc-rc-sotto" aria-hidden="true"><i style="width:70%"></i><i style="width:90%"></i><i style="width:55%"></i><i style="width:80%"></i></div>
+    <div class="kc-rc-sopra"><b>Report avanzato</b><small>Si apre dopo ${REPORT_DOPO} lavori fatti</small><small>${manca === 1 ? 'Ne manca 1' : 'Ne mancano ' + manca}</small></div></div>`;
+}
 function disegnaConti() {
   quotaCache = null;   // ricalcolo la media dei costi ogni volta che apro la pagina
   segmenti($('k-tipo'), { mese: 'Mese', anno: 'Anno' }, kTipo, t => { kTipo = t; kSpost = 0; kBarra = null; disegnaConti(); });
@@ -169,11 +181,11 @@ function disegnaConti() {
     ${htmlFatti(k)}
     ${htmlGrafico(p)}
     ${htmlSpese(p)}
-    <button type="button" class="kc-report" id="kc-report">Report avanzato ›</button>`;
+    ${htmlTastoReport()}`;
 
   $('kc-incassare').onclick = () => document.querySelector('.barra button[data-vista="clienti"]')?.click();
   $('kc-spese-vai').onclick = () => $('k-spese')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('kc-report').onclick = () => apriReport();
+  if ($('kc-report')) $('kc-report').onclick = () => apriReport();
   if ($('kc-fisco')) $('kc-fisco').onclick = () => apriFisco();
   $('k-corpo').querySelectorAll('.kc-colonna[data-sp]').forEach(b => {
     b.onclick = () => { kTipo = 'mese'; kSpost = +b.dataset.sp; disegnaConti(); };

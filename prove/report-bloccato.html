@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report avanzato: quando si apre</title>
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --linea: #2a2a2a; --testo: #f5f5f5; --testo-2: #a8a8a8; --acc: #f26a1b; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #e9e9e9; color: #111; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 19px; margin: 34px 0 4px; } p { margin: 4px 0 12px; line-height: 1.45; max-width: 760px; }
+  .fila { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .tel { width: 300px; background: var(--sfondo); color: var(--testo); border-radius: 26px; padding: 16px 14px 18px; box-shadow: 0 6px 24px #0003; font-size: 15px; }
+  .tel h3 { margin: 0 0 10px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); }
+  .finto { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; height: 58px; margin-bottom: 10px; display: flex; align-items: center; padding: 0 14px; color: var(--testo-2); font-size: 14px; }
+  /* il tasto di oggi */
+  .rep { width: 100%; min-height: 52px; border-radius: 14px; border: 1.5px solid var(--linea); background: var(--carta); color: var(--acc); font: inherit; font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center; }
+  /* A: bloccato con barretta */
+  .rep-a { flex-direction: column; gap: 7px; padding: 12px 14px; color: var(--testo-2); align-items: stretch; text-align: left; }
+  .rep-a .riga { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .rep-a b { color: var(--testo); font-size: 16px; } .rep-a small { font-size: 13px; font-weight: 700; }
+  .barra { height: 6px; border-radius: 3px; background: var(--linea); overflow: hidden; } .barra i { display: block; height: 100%; background: var(--acc); border-radius: 3px; }
+  /* B: anteprima sfocata */
+  .rep-b { position: relative; border: 1.5px solid var(--linea); border-radius: 14px; background: var(--carta); overflow: hidden; }
+  .rep-b .sotto { padding: 12px 14px; filter: blur(4px); opacity: .55; }
+  .rep-b .sotto div { height: 12px; background: #3a3a3a; border-radius: 6px; margin: 8px 0; }
+  .rep-b .sopra { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 10px; gap: 4px; }
+  .rep-b .sopra b { font-size: 16px; } .rep-b .sopra small { color: var(--testo-2); font-size: 13px; font-weight: 700; }
+  /* C: riga piccola */
+  .rep-c { text-align: center; color: var(--testo-2); font-size: 14px; padding: 12px 0 2px; }
+  .rep-c b { color: var(--testo); }
+  .avviso { margin-top: 14px; background: #262626; border-radius: 12px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; gap: 10px; }
+  .avviso span { color: var(--acc); font-weight: 800; }
+  .stato { font-size: 12px; color: var(--testo-2); text-align: center; margin: 8px 0 0; }
+  .scelta { font-weight: 800; }
+  .nota { background: #fff; border-radius: 12px; padding: 12px 14px; max-width: 760px; }
+</style></head><body>
+<h1>Report avanzato: si apre dopo 10 lavori</h1>
+<p>Con pochi lavori il report dà numeri che ingannano (per esempio "il lavoro migliore rende 40 €/ora" calcolato su 2 lavori).
+Allora finché i lavori fatti sono meno di <b>10</b>, il report resta chiuso. Tre modi di farlo vedere, in fondo alla pagina Conti.
+Sotto ogni modo c'è com'è <b>prima</b> (4 lavori su 10) e <b>quando si apre</b>.</p>
+
+<h2>Com'è oggi</h2>
+<div class="fila">
+  <div class="tel"><h3>Oggi · Conti, in fondo</h3>
+    <div class="finto">… grafico dei mesi …</div><div class="finto">… spese …</div>
+    <button class="rep">Report avanzato ›</button>
+    <p class="stato">Si apre sempre, anche con 1 lavoro (mezzo vuoto)</p></div>
+</div>
+
+<h2 class="scelta">A — Il tasto c'è, ma "in attesa" con la barretta</h2>
+<p>Il tasto resta dove è, grigio, con quanto manca e una barretta che si riempie. Toccandolo non si apre: vibra e la barretta lampeggia.
+Arrivati a 10 torna arancione e compare una volta "Il report avanzato è pronto".</p>
+<div class="fila">
+  <div class="tel"><h3>Prima · 4 lavori su 10</h3>
+    <div class="finto">… grafico dei mesi …</div><div class="finto">… spese …</div>
+    <div class="rep rep-a"><div class="riga"><b>Report avanzato</b><small>ne mancano 6</small></div><div class="barra"><i style="width:40%"></i></div><small>Si apre dopo 10 lavori fatti</small></div>
+  </div>
+  <div class="tel"><h3>Quando si apre · 10 lavori</h3>
+    <div class="finto">… grafico dei mesi …</div><div class="finto">… spese …</div>
+    <button class="rep">Report avanzato ›</button>
+    <div class="avviso">Il report avanzato è pronto <span>Apri</span></div>
+  </div>
+</div>
+
+<h2 class="scelta">B — Un'anteprima sfocata</h2>
+<p>Al posto del tasto, un riquadro con il report "sfocato" sotto: si capisce che c'è qualcosa, ma non si leggono numeri.
+Sopra c'è scritto quanto manca. Più curioso, occupa un po' più di posto.</p>
+<div class="fila">
+  <div class="tel"><h3>Prima · 4 lavori su 10</h3>
+    <div class="finto">… grafico dei mesi …</div><div class="finto">… spese …</div>
+    <div class="rep-b"><div class="sotto"><div style="width:70%"></div><div style="width:90%"></div><div style="width:55%"></div><div style="width:80%"></div></div>
+      <div class="sopra"><b>Report avanzato</b><small>Si apre dopo 10 lavori fatti · ne mancano 6</small></div></div>
+  </div>
+  <div class="tel"><h3>Quando si apre · 10 lavori</h3>
+    <div class="finto">… grafico dei mesi …</div><div class="finto">… spese …</div>
+    <button class="rep">Report avanzato ›</button>
+    <div class="avviso">Il report avanzato è pronto <span>Apri</span></div>
+  </div>
+</div>
+
+<h2 class="scelta">C — Solo una riga piccola</h2>
+<p>Niente tasto finché è chiuso: una riga piccola in fondo. Il più discreto, ma si nota poco.</p>
+<div class="fila">
+  <div class="tel"><h3>Prima · 4 lavori su 10</h3>
+    <div class="finto">… grafico dei mesi …</div><div class="finto">… spese …</div>
+    <div class="rep-c"><b>Report avanzato</b>: si apre tra 6 lavori fatti</div>
+  </div>
+  <div class="tel"><h3>Quando si apre · 10 lavori</h3>
+    <div class="finto">… grafico dei mesi …</div><div class="finto">… spese …</div>
+    <button class="rep">Report avanzato ›</button>
+    <div class="avviso">Il report avanzato è pronto <span>Apri</span></div>
+  </div>
+</div>
+
+<h2>Il mio consiglio</h2>
+<p class="nota"><b>A</b>: il tasto resta dove l'occhio lo cerca, e la barretta spinge a segnare bene i lavori ("ne mancano 6").
+Conta solo i lavori <b>fatti e con il prezzo</b>. La parte "quanto rendi all'ora" ha bisogno anche delle ore: finché mancano,
+dentro il report resta la scritta che c'è già oggi ("servono almeno 2 lavori dello stesso tipo"). Chi ha già 10 lavori (tuo fratello) non vede cambiare niente.</p>
+</body></html>

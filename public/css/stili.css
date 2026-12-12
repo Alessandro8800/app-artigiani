@@ -3004,3 +3004,11 @@ label.chip { position: relative; }
 .f-bozza { margin: 0 0 10px; font-size: var(--t-s); color: var(--testo-2, inherit); opacity: .9; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .f-bozza .kc-link { position: relative; }
 .f-bozza .kc-link::after { content: ''; position: absolute; inset: -12px -8px; }
+
+/* (12/12) Report avanzato ancora chiuso (meno di 10 lavori fatti): riquadro sfocato con quanto manca */
+.kc-report-chiuso { position: relative; margin-top: 12px; border: 1.5px solid var(--linea); border-radius: 14px; background: var(--carta); overflow: hidden; min-height: 96px; }
+.kc-rc-sotto { padding: 14px 16px; filter: blur(4px); opacity: .5; }
+.kc-rc-sotto i { display: block; height: 12px; margin: 8px 0; border-radius: 6px; background: var(--testo-2); opacity: .5; }
+.kc-rc-sopra { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 2px; padding: 8px 12px; }
+.kc-rc-sopra b { font-size: var(--t-m); color: var(--testo); }
+.kc-rc-sopra small { font-size: var(--t-s); font-weight: 700; color: var(--testo-2); }
