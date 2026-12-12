@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon-180x180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Lavori e Pagamenti</title>
+<meta name="description" content="L’agenda dei lavori e dei pagamenti per chi lavora da solo: clienti, chi deve pagare, preventivi, conti e tasse. Parli e lo segna.">
 <script>
   // Si può installare come app sul telefono (solo sul sito pubblicato, non in prova sul computer)
   if ('serviceWorker' in navigator && !/^(localhost|127.0.0.1)$/.test(location.hostname)) navigator.serviceWorker.register('./sw.js').catch(() => {});   // (7/12) se non riesce, l'app va lo stesso: niente avviso di errore
@@ -38,8 +39,8 @@
         <div class="cal-testa">
           <button class="freccia" id="mese-prima" aria-label="Mese prima"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <span class="q-titoli">
-            <button class="q-tasto" id="c-mese" aria-label="Scegli il mese"></button>
-            <button class="q-tasto" id="c-anno" aria-label="Scegli l'anno"></button>
+            <button class="q-tasto" id="c-mese" title="Scegli il mese"></button>
+            <button class="q-tasto" id="c-anno" title="Scegli l’anno"></button>
           </span>
           <button class="freccia" id="mese-dopo" aria-label="Mese dopo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
@@ -69,7 +70,7 @@
           <svg class="av-va" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
         <div class="ai-ic-row tre-tasti">
-          <button class="ai-ic-row-btn" id="ai-tutto" onclick="apriInbox('tutto')" aria-label="Da confermare">
+          <button class="ai-ic-row-btn" id="ai-tutto" onclick="apriInbox('tutto')" aria-label="Conferme">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17H2a3 3 0 004-3V9a8 8 0 1116 0v5a3 3 0 004 3"/><path d="M9 17v1a3 3 0 006 0v-1"/></svg>
             <span class="ic-nome">Conferme</span><span class="ai-badge" id="ai-b-tutto" hidden>0</span>
           </button>
