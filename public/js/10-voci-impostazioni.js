@@ -267,7 +267,7 @@ const GRUPPI_IMP = [
             ${inter('i-meteo-vento', meteoVento, 'Avvisa anche col vento forte', 'Oltre 30 km/h nelle ore di lavoro')}`);
       $('i-meteo-acceso').onclick = () => { meteoAcceso = !meteoAcceso; if (!meteoAcceso) meteoStrisciaAperta = false; tutto(); disegnaImpostazioni(); if (meteoAcceso) caricaMeteo(true); };
       if (!meteoAcceso) return;
-      if (!zonaScelta) return GRUPPI_IMP.flatMap(g => g[1]).find(v => v.id === 'zona').corpo($('i-meteo-zona'));
+      if (!zonaScelta) { GRUPPI_IMP.flatMap(g => g[1]).find(v => v.id === 'zona').corpo($('i-meteo-zona')); $('i-meteo-zona').querySelector('p.imp-testo')?.remove(); return; }   // (12/12) senza la spiegazione doppia
       $('i-meteo-gelo').onclick = () => { meteoGelo = !meteoGelo; tutto(); disegnaImpostazioni(); };
       $('i-meteo-vento').onclick = () => { meteoVento = !meteoVento; tutto(); disegnaImpostazioni(); };
     } },

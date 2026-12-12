@@ -2973,3 +2973,15 @@ label.chip { position: relative; }
 
 .notifica-testa small a { color: inherit; text-decoration: underline; }
 #agenda .pan-titolo > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ===== (12/12) Giro dei telefoni: telefoni stretti (320) e testo grande ===== */
+/* Conferme · Note · Nuovo: i tre tasti si stringono invece di uscire dallo schermo; sotto i 360 px senza disegnino */
+.ai-barra .ai-ic-row-btn { min-width: 0; white-space: nowrap; }
+@media (max-width: 359px) { .ai-barra .ai-ic-row-btn > svg { display: none; } }
+/* Barra in basso: le scritte (Calendario, Preventivi) non escono dai bordi */
+.barra button { min-width: 0; }
+@media (max-width: 359px) { .barra { padding-left: 4px !important; padding-right: 4px !important; } .barra button, .barra button[data-vista] { font-size: calc(var(--t-xs) * .9); letter-spacing: -.01em; } }
+/* "Imposta prezzi" nei preventivi: va a capo invece di uscire */
+@media (max-width: 359px) { .prev-prezzi--invito { white-space: normal; height: auto; min-height: 44px; line-height: 1.15; text-align: left; } }
+/* "Elimina lavoro · tieni premuto": va a capo invece di tagliarsi */
+#l-elimina-btn { flex-wrap: wrap; justify-content: center; white-space: normal; height: auto; padding-top: 8px; padding-bottom: 8px; }

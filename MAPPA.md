@@ -68,6 +68,10 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
   `voci-registrate.json` sono le frasi dette e le risposte dell'assistente registrate.
 - `prove/` — pagine con le proposte grafiche scelte col titolare (`*.html`) e strumenti per le prove nel browser
   (`aiuti.js`, `copione.js`). `prove/prima-pagina.html` serve anche a un vecchio link: non toglierla.
+  `prove/giro/giro.mjs` (12/12) — **giro automatico dei telefoni** (Playwright): con `npm run dev` acceso, `node prove/giro/giro.mjs`
+  (`--veloce` = un telefono solo, ~10 min; completo = 4 telefoni × scuro/chiaro/testo grande, ~75 min). Usa 127.0.0.5 e dati finti;
+  scrive in `prove/giro/risultati/` (non salvato in git) l'elenco `problemi.json` e le foto dei problemi. Molti "tasto coperto" dentro
+  sezioni chiuse (<details>) sono falsi allarmi.
 - `server/` — (10/12) il **piccolo server dell'assistente** (Cloudflare Worker + D1): `src/index.js` (codici, tetti, conteggi), `schema.sql`, `pubblico/index.html` (la paginetta del titolare con le statistiche), `test/`. Ha il suo `package.json` (wrangler).
 - `scarica/index.html` — (10/12) la pagina per **installare l'app** (proposta C di `prove/pagina-installa.html`): capisce il telefono
   (Android con Chrome: tasto Installa; altro browser Android: "Apri con Chrome"; iPhone: i tre tocchi; computer: QR `public/qr-scarica.svg`).

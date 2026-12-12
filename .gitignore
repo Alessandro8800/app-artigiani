@@ -3,3 +3,5 @@ dist/
 dev-dist/
 *.log
 .env
+prove/giro/risultati/
+prove/giro/ultimo-giro.txt
