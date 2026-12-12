@@ -54,6 +54,8 @@ async function dbCarica() {
       if (s.avvisiNascosti && typeof s.avvisiNascosti === 'object') Object.assign(AVVISI_NASCOSTI, s.avvisiNascosti);
       if (TEMPLATE_CAL[s.vistaCalendario] && s.vistaCalendario !== 'anno') templateCalendario = s.vistaCalendario;
       if (typeof s.meteoAcceso === 'boolean') meteoAcceso = s.meteoAcceso;
+      if (typeof s.meteoGelo === 'boolean') meteoGelo = s.meteoGelo;
+      if (typeof s.meteoVento === 'boolean') meteoVento = s.meteoVento;
       if (s.notifiche) { if (typeof caricaNotifiche === 'function') caricaNotifiche(s.notifiche); else window._notificheSalvate = s.notifiche; }
     }
     if (!r[0]) return; // prima volta: array già vuoti, niente da caricare
@@ -145,7 +147,7 @@ function dbSalvaImpostazioni() {
     { chiave: 'datiAttivita',      valore: JSON.stringify(datiAttivita) },
     { chiave: 'sollecito',         valore: JSON.stringify({ firma, messaggi, messaggioAttivoIdx }) },
     // (4/12) anche tipi di cliente, tipi di spesa, lavori più comuni, giorni di lavoro, ritardi e colori: prima si perdevano a ogni apertura
-    { chiave: 'impostazioniLavoro', valore: JSON.stringify({ DURATE, durataSolita, oreGiornata, COSTI_RAPIDI, costoOrario, TIPI, TIPI_SPESA, LAVORI_COMUNI, giorniLavoro, soglie, coloriMiei, notifiche: NOTIFICHE, ultimaCopia, guida: GUIDA, avvisiNascosti: AVVISI_NASCOSTI, vistaCalendario: templateCalendario === 'anno' ? 'mensile' : templateCalendario, meteoAcceso }) },
+    { chiave: 'impostazioniLavoro', valore: JSON.stringify({ DURATE, durataSolita, oreGiornata, COSTI_RAPIDI, costoOrario, TIPI, TIPI_SPESA, LAVORI_COMUNI, giorniLavoro, soglie, coloriMiei, notifiche: NOTIFICHE, ultimaCopia, guida: GUIDA, avvisiNascosti: AVVISI_NASCOSTI, vistaCalendario: templateCalendario === 'anno' ? 'mensile' : templateCalendario, meteoAcceso, meteoGelo, meteoVento }) },
   ]);
 }
 

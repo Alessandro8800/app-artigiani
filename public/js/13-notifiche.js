@@ -8,10 +8,10 @@
 
 const MOMENTI_NOTIFICHE = {
   mattina: { nome: 'La tua giornata', sotto: 'La mattina, prima di partire', icona: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-    dentro: { lavori: 'Lavori di oggi', promemoria: 'Promemoria', pioggia: 'Pioggia', costi: 'Costi fissi in scadenza' },
+    dentro: { lavori: 'Lavori di oggi', promemoria: 'Promemoria', pioggia: 'Meteo', costi: 'Costi fissi in scadenza' },
     oreVeloci: ['06:00', '06:30', '07:00', '07:30', '08:00'] },
   sera: { nome: 'Chiudi la giornata', sotto: 'La sera, se resta qualcosa', icona: '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',
-    dentro: { nonfatti: 'Lavori non segnati', conferme: 'Da confermare', tempo: 'Tempo acceso', domani: 'Domani', pioggiaDomani: 'Pioggia domani' },
+    dentro: { nonfatti: 'Lavori non segnati', conferme: 'Da confermare', tempo: 'Tempo acceso', domani: 'Domani', pioggiaDomani: 'Meteo di domani' },
     oreVeloci: ['18:00', '18:30', '19:00', '19:30', '20:00'] },
   mese: { nome: 'Report del mese', sotto: 'Il 1° del mese, sul mese finito', icona: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     dentro: { guadagno: 'Guadagno', confronto: 'Confronto col mese prima', debiti: 'Chi ti deve', preventivi: 'Preventivi senza risposta', copia: 'Copia dei dati' },
@@ -51,10 +51,11 @@ const lavoriNotifica = g => lavori.filter(l => l.data === g && !l.memo).sort((a,
 const promemoriaNotifica = g => lavori.filter(l => l.data === g && l.memo && !l.fatto);
 const elenco = nomi => nomi.length <= 1 ? (nomi[0] || '') : nomi.slice(0, -1).join(', ') + ' e ' + nomi[nomi.length - 1];
 const pluraleLavori = n => n === 1 ? '1 lavoro' : `${n} lavori`;
+// (12/12) Col meteo nuovo: dice l'ora ("Pioggia dalle 13 alle 18 (6 mm)"); gelo e vento solo se accesi
 function testoPioggiaNotifica(g) {
-  const liv = livelloPioggia(g); if (!liv) return '';
-  const mm = String(Math.round(meteo[g] * 10) / 10).replace('.', ',');
-  return liv === 2 ? `Pioggia prevista (${mm} mm)` : `Possibile pioggia (${mm} mm)`;
+  const t = tempoDelGiorno(g); if (!t || !t.brutto) return '';
+  if (t.tipo === 'pioggia' || t.tipo === 'neve') return t.lungo.replace(/ · ([\d,]+) mm$/, ' ($1 mm)');
+  return t.lungo.split(' · ')[0];
 }
 const totaleConferme = () => Object.values(INBOX_ESEMPI).reduce((t, c) => t + (c.voci ? c.voci.length : 0), 0);
 // Giorni in cui arriva un momento: quelli scelti, altrimenti i tuoi giorni di lavoro

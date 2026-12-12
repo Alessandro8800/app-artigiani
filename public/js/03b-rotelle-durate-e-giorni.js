@@ -360,7 +360,7 @@ function disegnaQuando() {
   const giorni = (migliori.includes(quando) ? migliori.slice(0, 3) : [quando, ...migliori.slice(0, 2)]).sort();
   const m = mappaGiorni();
   $('f-quando').innerHTML = calBtn() + giorni.map(s => `<button type="button" class="q-giorno${s === quando ? ' attivo' : ''}" data-s="${s}" aria-pressed="${s === quando}">
-      <span><strong>${breveGiorno(s)}${livelloPioggia(s) ? GOCCIA : ''}</strong><small>${pienezza(s, m)}${testoPioggia(s) ? ' · ' + testoPioggia(s).toLowerCase() : ''}</small></span></button>`).join('');
+      <span><strong>${breveGiorno(s)}</strong><small>${pienezza(s, m)}${testoPioggia(s) ? ' · ' + testoPioggia(s).toLowerCase() : ''}</small></span></button>`).join('');
   $('f-quando').querySelector('#q-cal').onclick = () => apriCalFoglio();
   $('f-quando').querySelectorAll('.q-giorno').forEach(b => { b.onclick = () => { quando = b.dataset.s; quandoFisso = true; disegnaQuando(); }; });
   if (modoFoglio === 'nuovo') disegnaRipeti();

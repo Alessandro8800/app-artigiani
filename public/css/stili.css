@@ -53,14 +53,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .g.passato { color: var(--testo-2); }
 .g.oggi { box-shadow: inset 0 0 0 2px var(--foglia); color: var(--foglia); }
 .g.scelto { background: none; color: var(--testo); box-shadow: inset 0 0 0 1px var(--foglia); }
-/* Pioggia prevista: casella azzurra (chiaro = possibile, forte = pioggia) + goccia, così non conta solo il colore */
+/* Meteo (12/12): azzurro per pioggia, gelo e vento nella riga del tempo */
 :root { --pioggia-1: #dcecfb; --pioggia-2: #a9cff3; --goccia: #1c5cab; }
 :root[data-theme="dark"] { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --foglia: #6fbf86; --foglia-chiara: #1f3326; --sul-foglia: #0f1a12; --ambra: #ffc53d; --ambra-chiara: #3a3115; --rosso: #f08a7e; --rosso-chiaro: #3d1f1c; --verde: #4ade80; --pioggia-1: #17304a; --pioggia-2: #1f4f80; --goccia: #86b6ef; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pioggia-1: #17304a; --pioggia-2: #1f4f80; --goccia: #86b6ef; } }
-.g.pioggia { background: var(--pioggia-1); }
-.g.pioggia-forte { background: var(--pioggia-2); }
-.g .goccia { color: var(--goccia); margin-left: 2px; vertical-align: 1px; }
-.q-giorno .goccia { color: var(--goccia); margin-left: 4px; }
 .pallini { display: flex; gap: 4px; height: 6px; }
 .pallini i { width: 6px; height: 6px; border-radius: 50%; }
 .pallini i.memo { background: #3b82f6; }
@@ -529,7 +525,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 /* Titolo del giorno, Riprogramma e conteggio sulla stessa riga */
 .conteggio { color: var(--testo-2); font-weight: 700; font-size: var(--t-s); }
 .riprogramma { border: 0; border-radius: 99px; background: var(--foglia-chiara); color: var(--foglia); font-family: var(--font-testo); font-size: var(--t-s); font-weight: 800; padding: 4px 12px; }
-.riprogramma.pioggia { background: var(--pioggia-2); color: var(--goccia); }
 .riprogramma.attivo { background: var(--foglia); color: var(--sul-foglia); }
 /* Azioni nella card lavoro (Fatto · Sposta · Annulla · Maps) */
 .card-azioni { display: flex; gap: 8px; padding-top: 8px; justify-content: flex-end; align-items: center; }
@@ -1966,10 +1961,6 @@ button:not(:disabled):active, a.ca-maps:active { transform: scale(.96); }
 /* Giorni in cui non lavori (Profilo › Giorni in cui lavoro): numero grigio. I passati più chiari. */
 .griglia .g.riposo .num { color: var(--testo-2); }
 .griglia .g.passato .num { color: color-mix(in srgb, var(--testo) 40%, transparent); }
-/* Pioggia: una goccia nell'angolo, non più la casella tutta azzurra (copriva i lavori) */
-.griglia .g.pioggia, .griglia .g.pioggia-forte, #vista-calendario .griglia .g.pioggia, #vista-calendario .griglia .g.pioggia-forte { background: none; }
-.griglia .g > .goccia { position: absolute; top: 5px; right: 6px; width: 8px; height: 10px; margin: 0; color: #6fb3f2; }
-.griglia .g.pioggia-forte > .goccia { width: 10px; height: 12px; top: 4px; right: 5px; color: #4a9ff0; }
 /* Al massimo 3 pallini in fila, poi "+". Promemoria = cerchietto giallo vuoto. Pagamento in ritardo = rosso. */
 .griglia .g .pallini { flex-wrap: nowrap; width: auto; gap: 4px; align-items: center; bottom: 7px; }
 .griglia .g .pallini i { width: 5px; height: 5px; }
@@ -2958,3 +2949,28 @@ label.chip { position: relative; }
 .nt-pausa-scelte .secondario { display: flex; flex-direction: column; align-items: flex-start; height: auto; min-height: 56px; padding: 8px 14px; }
 .nt-pausa-scelte small { color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
 #nt-fino { width: 100%; min-height: 48px; font: inherit; padding: 0 12px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta); color: var(--testo); color-scheme: dark; }
+
+/* ======== METEO (12/12, prove/meteo.html "La tua scelta") ========
+   Il tempo sta nel titolo del giorno sotto il calendario, a destra; toccandolo si apre la striscia di 6 giorni. */
+#agenda .pan-titolo { justify-content: flex-start; }
+#agenda .pan-titolo > small { margin-left: auto; }
+#agenda .pan-titolo > span + .meteo-bt { margin-left: auto; }
+.meteo-bt { position: relative; display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 0; border: 0; background: none;
+  color: var(--testo-2); font: 700 var(--t-s) var(--font-testo); letter-spacing: 0; text-transform: none; white-space: nowrap; cursor: pointer; }
+.meteo-bt::before { content: ""; position: absolute; inset: -12px -8px; }   /* area da toccare più grande della scritta (44 px) */
+.meteo-bt.brutto { color: var(--goccia); }
+.meteo-bt .ic-meteo { width: 16px; height: 16px; }
+.meteo-fr { width: 14px; height: 14px; transition: transform .2s; }
+.meteo-bt[aria-expanded="true"] .meteo-fr { transform: rotate(180deg); }
+.meteo-striscia { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; padding: 10px 12px 0; }
+.meteo-g { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 76px; padding: 7px 0; border: 1px solid var(--linea); border-radius: 12px;
+  background: var(--sfondo); color: var(--testo); font: 700 12px var(--font-testo); cursor: pointer; }
+.meteo-g b { font-size: 12px; }
+.meteo-g .ic-meteo { width: 22px; height: 22px; color: var(--testo-2); }
+.meteo-g span { font-size: 11.5px; }
+.meteo-g.brutto .ic-meteo, .meteo-g.brutto span { color: var(--goccia); }
+.meteo-g.qui { border-color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+.meteo-nota { padding: 6px 14px 0; font-size: 12.5px; color: var(--testo-2); }
+
+.notifica-testa small a { color: inherit; text-decoration: underline; }
+#agenda .pan-titolo > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

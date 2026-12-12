@@ -254,16 +254,22 @@ const GRUPPI_IMP = [
       }
       render();
     } },
-    { id: 'meteo', nome: 'Meteo nel calendario', valore: () => meteoAcceso ? `Acceso · ${zonaMeteo.nome} · ${meteoStato === 'ok' ? 'previsioni per 9 giorni' : meteoStato}` : 'Spento', corpo: el => {
-      el.innerHTML = `<div class="notifica-testa"><span><strong>Mostra la pioggia nel calendario</strong><small>Caselle azzurre, gocce e millimetri</small></span>
-          <button type="button" class="interruttore${meteoAcceso ? ' acceso' : ''}" id="i-meteo-acceso" role="switch" aria-checked="${meteoAcceso}" aria-label="Meteo nel calendario"><i></i></button></div>
-        ${meteoAcceso ? '' : '<!--'}<p class="imp-testo">I giorni con pioggia prevista diventano azzurri nel calendario: azzurro chiaro = possibile (da ${String(PIOGGIA_POSSIBILE).replace('.', ',')} mm), azzurro forte = pioggia (da ${PIOGGIA_SICURA} mm), nelle ore di lavoro 7-19.</p>
-        <p class="imp-testo">Previsioni per <b>${sicuro(zonaMeteo.nome)}</b>. La città si cambia in Profilo › La tua zona.</p>
-        <button type="button" class="secondario" id="i-aggiorna-meteo">Aggiorna le previsioni</button>
-        <p class="imp-testo">Previsioni di <b>MET Norway</b> (istituto meteorologico norvegese), gratuite, licenza CC BY 4.0.</p>${meteoAcceso ? '' : '-->'}`;
-      $('i-meteo-acceso').onclick = () => { meteoAcceso = !meteoAcceso; tutto(); disegnaImpostazioni(); if (meteoAcceso && meteoStato !== 'ok') caricaMeteo(); };
+    // (12/12) Meteo rifatto: spento di base, solo con la zona del Profilo, gelo e vento a scelta. Il credito a MET Norway sta qui
+    { id: 'meteo', nome: 'Meteo', valore: () => !meteoAcceso ? 'Spento' : !zonaScelta ? 'Acceso · manca la tua zona' : `Acceso · ${zonaMeteo.nome}${meteoStato === 'non disponibile' ? ' · non risponde' : ''}`, corpo: el => {
+      const inter = (id, acceso, titolo, sotto) => `<div class="notifica-testa"><span><strong>${titolo}</strong><small>${sotto}</small></span>
+          <button type="button" class="interruttore${acceso ? ' acceso' : ''}" id="${id}" role="switch" aria-checked="${acceso}" aria-label="${titolo}"><i></i></button></div>`;
+      el.innerHTML = inter('i-meteo-acceso', meteoAcceso, 'Mostra il tempo', 'Previsioni di MET Norway (istituto meteorologico norvegese) · <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>')
+        + (!meteoAcceso ? '' : !zonaScelta
+          ? `<p class="imp-testo">Per il meteo serve <b>la tua zona</b>: scrivi il paese dove lavori di solito.</p><div id="i-meteo-zona"></div>`
+          : `<p class="imp-testo">Meteo di <b>${sicuro(zonaMeteo.nome)}</b> (si cambia in Profilo › La tua zona). Lo vedi nel titolo del giorno, sotto il calendario: toccalo per i prossimi 5 giorni.</p>
+            ${meteoStato === 'non disponibile' ? '<p class="imp-testo">Adesso il servizio non risponde: riprovo tra qualche minuto.</p>' : ''}
+            ${inter('i-meteo-gelo', meteoGelo, 'Avvisa anche col gelo', 'Mattina sotto zero')}
+            ${inter('i-meteo-vento', meteoVento, 'Avvisa anche col vento forte', 'Oltre 30 km/h nelle ore di lavoro')}`);
+      $('i-meteo-acceso').onclick = () => { meteoAcceso = !meteoAcceso; if (!meteoAcceso) meteoStrisciaAperta = false; tutto(); disegnaImpostazioni(); if (meteoAcceso) caricaMeteo(true); };
       if (!meteoAcceso) return;
-      $('i-aggiorna-meteo').onclick = caricaMeteo;
+      if (!zonaScelta) return GRUPPI_IMP.flatMap(g => g[1]).find(v => v.id === 'zona').corpo($('i-meteo-zona'));
+      $('i-meteo-gelo').onclick = () => { meteoGelo = !meteoGelo; tutto(); disegnaImpostazioni(); };
+      $('i-meteo-vento').onclick = () => { meteoVento = !meteoVento; tutto(); disegnaImpostazioni(); };
     } },
   ]],
   ['Il lavoro', [

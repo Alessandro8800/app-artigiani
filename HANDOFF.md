@@ -181,6 +181,13 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   **Da provare sul telefono vero** (dopo la pubblicazione): il tasto Installa (sul computer di prova non installa), "Apri con Chrome" da Samsung
   Internet, il QR. Il QR punta sempre a quell'indirizzo: se un giorno si cambia indirizzo va rifatto (`npx qrcode`, file `public/qr-scarica.svg`).
 
+- (Fatto 12/12, non pubblicato) **Meteo rifatto** (scelta del titolare in `prove/meteo.html`, "La tua scelta"): spento di base; usa **solo la zona
+  del Profilo** (prima, senza zona, usava Monza in silenzio; ora accendendolo la chiede); **nessun segno nel calendario**; il tempo sta
+  nel titolo del giorno sotto il calendario (grigio "0°–9°", azzurro "Pioggia 13–18"; se nel titolo c'è anche "2 lavori · 140 €" resta solo
+  il simbolo); toccandolo si apre la **striscia di oggi + 5 giorni** (oltre non si mostra), tocchi un giorno e ci va. Pioggia = almeno 1 mm
+  nelle ore 7-19, con l'orario. Gelo (mattina ≤ 0°) e vento forte (≥ 9 m/s) a scelta, spenti. Previsioni richieste al massimo 1 volta
+  l'ora, nascoste se vecchie di 12 ore. Credito MET Norway solo in Impostazioni › Meteo (scelta del titolare). Test: `tests/meteo.test.js`.
+
 - (Scelto 10/12) **Nome dell'app: "Dettalo"** (slogan "Dettalo, ed è fatto."). Resoconto in `reports/Nome per app artigiani.md`
   (scartati: Devo e Dimmi marchi UE di software; Detto, Segnato, Quaderno, Bottega già usati; Sbrigo "duro"). L'assistente resta senza
   nome (tasto "Parla": un nome di persona si confonde coi clienti). Controllo veloce 10/12: dettalo.it e dettalo.app senza DNS, nessuna app

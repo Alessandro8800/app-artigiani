@@ -262,11 +262,10 @@ function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
     const riposo = !giorniLavoro[(new Date(a, m, n).getDay() + 6) % 7];   // giorno in cui non lavori (di solito la domenica): numero grigio
     b.className = 'g' + (s < tra(0) ? ' passato' : '') + (s === tra(0) ? ' oggi' : '') + (riposo ? ' riposo' : '') + ((Array.isArray(scelto) ? scelto.includes(s) : s === scelto) ? ' scelto' : '');
     const delGiorno = ((mappa[s] || { lavori: [] }).lavori).map(v => v.l);
-    const pioggia = livelloPioggia(s);
-    if (pioggia) b.classList.add(pioggia === 2 ? 'pioggia-forte' : 'pioggia');
-    b.setAttribute('aria-label', `${n}, ${delGiorno.length === 1 ? "1 lavoro" : delGiorno.length + " lavori"}${pioggia ? ', ' + testoPioggia(s) : ''}`);
+    // (12/12) niente segni del meteo nel calendario: il tempo sta nel titolo del giorno, sotto
+    b.setAttribute('aria-label', `${n}, ${delGiorno.length === 1 ? "1 lavoro" : delGiorno.length + " lavori"}`);
     const punti = puntiGiorno(delGiorno, (rossi[s] || []).length);
-    b.innerHTML = `<span><b class="num">${n}</b></span>${pioggia ? GOCCIA : ''}<span class="pallini">${punti}</span>`;   // la goccia va nell'angolo
+    b.innerHTML = `<span><b class="num">${n}</b></span><span class="pallini">${punti}</span>`;
     if (soloFuturi && s < tra(0)) b.disabled = true;
     b.onclick = () => alTocco(s);
     g.appendChild(b);
@@ -366,8 +365,7 @@ function riempiRotella(g) {
     btn.className = 'rot-g' + (s === tra(0) ? ' oggi' : '') + (s === scelto ? ' scelto' : '');
     btn.dataset.s = s;
     btn.style.width = GW + 'px';
-    const pioggia = livelloPioggia(s);
-    btn.innerHTML = `<span class="rot-gg">${gg}</span><span class="rot-num">${n}${pioggia ? GOCCIA : ''}</span><span class="rot-pallini">${puntiGiorno(lavs.map(v => v.l), (rossi[s] || []).length)}</span>`;
+    btn.innerHTML = `<span class="rot-gg">${gg}</span><span class="rot-num">${n}</span><span class="rot-pallini">${puntiGiorno(lavs.map(v => v.l), (rossi[s] || []).length)}</span>`;
     btn.onclick = () => { scelto = btn.dataset.s; _rotScrolla(scelto, true); _rotAggiorna(); };
     strip.appendChild(btn);
     if (k === giorniAnno.length - 1) { // padding finale
@@ -557,12 +555,15 @@ function disegnaAgenda() {
   const promem = ((mappa[s] || { lavori: [] }).lavori).filter(v => v.l.memo && !v.l.fatto).map(v => v.l);
   const conta = [att.length ? (att.length === 1 ? '1 lavoro' : att.length + ' lavori') : '', promem.length ? (promem.length === 1 ? '1 promemoria' : promem.length + ' promemoria') : ''].filter(Boolean).join(' · ');
   document.getElementById('agenda').innerHTML = `<article class="pan-card">
-      <div class="pan-titolo"><span>${sicuro(nomeGiorno(s))}</span>${conta ? `<small>${conta}${att.some(v => v.l.prezzo) ? ' · ' + euro(att.reduce((s2, v) => s2 + (v.l.prezzo || 0), 0)) : ''}</small>` : ''}</div>
+      <div class="pan-titolo"><span>${sicuro(nomeGiorno(s))}</span>${conta ? `<small>${conta}${att.some(v => v.l.prezzo) ? ' · ' + euro(att.reduce((s2, v) => s2 + (v.l.prezzo || 0), 0)) : ''}</small>` : ''}${bottoneMeteo(s, !!conta)}</div>
+      ${strisciaMeteo(s)}
       ${avvisiHtml}
       ${promem.length ? `<div class="lista-memo">${promem.map(cartaMemo).join('')}</div>` : ''}
       ${att.length ? `<div class="lista">${att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : (avvisiG.length || promem.length ? '' : vuotoGiorno(s))}
     </article>`;
   collegaCarteMemo(document.getElementById('agenda'));
+  collegaMeteo(document.getElementById('agenda'), g => { agendaGiornoScelto = g; disegnaAgenda(); });
+  if (meteoAcceso) caricaMeteo();   // se le previsioni hanno più di un'ora le richiede (altrimenti non fa niente)
   document.querySelectorAll('[data-av]').forEach(b => { b.onclick = () => avvisiG[+b.dataset.av].fai(); });
   document.querySelectorAll('.lavoro .spunta').forEach(b => { b.onclick = () => segnaFatto(b.closest('.lavoro')); });
   document.querySelectorAll('.lavoro .testo').forEach(b => { b.onclick = () => apriLavoro(+b.closest('.lavoro').dataset.id); });

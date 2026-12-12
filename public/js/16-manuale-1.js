@@ -157,10 +157,12 @@ capitolo({ id: 'calendario', n: 4, gruppo: 'Tutti i giorni', t: 'Il calendario',
     c: mP('I giorni in cui non lavori hanno il numero grigio nel calendario. Servono a tre cose:') + mElenco('quando l\'app sceglie da sola un giorno per un lavoro, salta i giorni di riposo;', 'i lavori che si ripetono, se cadono di domenica, passano al lunedì;', 'le notifiche della mattina e della sera non arrivano nei giorni di riposo (se non hai scelto diversamente).')
       + mH('Come si cambiano') + mPassi('Apri il ' + mT('Profilo') + ' (l’omino in alto) → <b>Giorni in cui lavoro</b>.', 'Tocca i giorni per accenderli o spegnerli.'),
     vedi: ['not-ore'] },
-  { id: 'cal-pioggia', t: 'La pioggia nel calendario', parole: 'meteo pioggia', breve: ['Di base è spento.', 'Acceso, colora d\'azzurro i giorni con pioggia nelle ore di lavoro.', 'Usa le previsioni dei prossimi 9 giorni della tua zona.'],
-    c: mH('Come si accende') + mPassi('Imposta prima il tuo paese: Profilo → <b>La tua zona</b>.', 'Poi Impostazioni → <b>Meteo nel calendario</b> → accendi.')
-      + mTab(['Vedi', 'Vuol dire'], ['azzurro chiaro', 'possibile pioggia (da 0,5 mm)'], ['azzurro forte', 'pioggia (da 4 mm)'], ['goccia e millimetri', 'quanta pioggia, nelle ore 7-19'])
-      + mInfo('Le previsioni sono di MET Norway (istituto meteorologico norvegese), gratuite. Servono internet e la zona impostata.') + mP('Piove? Sposta i lavori a voce: ' + mL('lav-sposta', 'Spostare un lavoro') + '.'),
+  { id: 'cal-pioggia', t: 'Il meteo', parole: 'meteo pioggia tempo gelo vento previsioni', breve: ['Di base è spento.', 'Acceso, il tempo è nel titolo del giorno, sotto il calendario.', 'Toccalo per oggi e i 5 giorni dopo, nella tua zona.'],
+    c: mH('Come si accende') + mPassi('Impostazioni → <b>Meteo</b> → accendi <b>Mostra il tempo</b>.', 'Se non hai ancora scelto il tuo paese, te lo chiede lì.')
+      + mTab(['Vedi', 'Vuol dire'], ['grigio, es. "0°–9°"', 'niente pioggia: temperatura minima e massima'], ['azzurro, es. "13–18"', 'pioggia vera dalle 13 alle 18, nelle ore di lavoro (7-19)'], ['freccina', 'tocca: si apre la striscia di oggi e dei 5 giorni dopo; tocca un giorno per andarci'])
+      + mP('Nel calendario non ci sono segni. Oltre i 5 giorni il tempo non si mostra: le previsioni sarebbero poco sicure.')
+      + mP('A scelta, in Impostazioni → Meteo: <b>gelo</b> (mattina sotto zero) e <b>vento forte</b>.')
+      + mInfo('Le previsioni sono di MET Norway (istituto meteorologico norvegese), gratuite. Servono internet e la tua zona.') + mP('Piove? Sposta i lavori a voce: ' + mL('lav-sposta', 'Spostare un lavoro') + '.'),
     vedi: ['lav-sposta', 'imp-tutte'] },
 ] });
 
