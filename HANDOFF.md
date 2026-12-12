@@ -191,6 +191,10 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   in Europa, lanciato il 7/10/2026, sito **dettalo.com**); (2) RaDi (rapportini vocali per cantieri, concorrente italiano) usa
   "dettalo" come parola comune; (3) simile a DENTALO (Italia, domanda giugno 2026, classi 9, 35, 42). dettalo.it/.app/.eu senza DNS.
   Da rifare la scelta del nome. Il server si chiama dettalo-assistente: è interno, non si vede, può restare.
+  **Nomi puliti (controllo 12/12: siti .it/.app, marchi WIPO uguali e simili in classi 9/42, ricerca app):** Annotalo (consigliato,
+  .it .app .com liberi), Segnaconti, Mastrello, Mestierino (tutti con .it .app .com liberi), Parlalo (.com preso; tante app "Parlo" per le lingue).
+  Scartati: Lavorino (esiste Lavorincloud, app italiana per squadre di lavoro), Giornatina (esiste l'app Giornaliera), Segnalino (marchio IT).
+  Prima di spendere: consulente marchi.
 
 - (Fatto 10/12) **Niente barre di scorrimento né scorrimento di lato**: in fondo a `stili.css` le barre sono nascoste ovunque e le zone
   che scorrono in su e giù hanno `overflow-x: hidden`. "Nuova spesa" scorreva di lato (la fascia Annulla/Salva era 16px più larga del
