@@ -74,7 +74,7 @@ function htmlTasse(p) {
   const giorni = prossima ? Math.round((daIso(prossima.data) - OGGI) / 86400000) : 0;
   const tetto = anno === y ? avvisoTetto(s.inc) : '';
   return `<div class="kc-tasse kc-tasse-anno">
-    <button type="button" class="kc-tasse-su" id="kc-tasse"><span class="kc-tasse-ic">${IC_TASSE}</span><span class="kc-tasse-tx"><small class="kc-tasse-tit">Tasse e INPS del ${anno}</small><b>circa ${euro(s.tot)}</b><small>su ${euro(Math.round(s.inc))} incassati ${anno === y ? "quest'anno" : 'nel ' + anno}</small></span><span class="kc-vai">›</span></button>
+    <button type="button" class="kc-tasse-su" id="kc-tasse"><span class="kc-tasse-ic">${IC_TASSE}</span><span class="kc-tasse-tx"><small class="kc-tasse-tit">Tasse e INPS del ${anno}</small><b>circa ${euro(s.tot)}</b>${s.tasse != null ? `<small class="kc-tasse-due">tasse ${euro(s.tasse)} · INPS ${euro(s.inps)}</small>` : ''}<small>su ${euro(Math.round(s.inc))} incassati ${anno === y ? "quest'anno" : 'nel ' + anno}</small></span><span class="kc-vai">›</span></button>
     ${prossima ? `<button type="button" class="kc-tasse-prossima" id="kc-tasse-prossima"><span>Prossima: <b>${fmtGiornoLungo.format(daIso(prossima.data))}</b>${giorni <= 14 ? ` <em>${giorni === 0 ? 'oggi' : giorni === 1 ? 'domani' : 'tra ' + giorni + ' giorni'}</em>` : ''}</span><b>${prossima.importo ? 'INPS ' + euro(Math.round(prossima.importo)) : sicuro(prossima.cosa)}</b></button>` : ''}
     ${tetto ? `<p class="kc-tasse-tetto">${tetto}</p>` : ''}
     ${!fiscoImpostato() ? '<button type="button" class="kc-link kc-tasse-link" id="kc-fisco">Rendi la stima precisa ›</button>' : ''}
@@ -345,10 +345,21 @@ function rpCento() {
   const s = tasseAnno(OGGI.getFullYear());
   if (!(s.inc > 0) || s.perc == null) return '';
   const t = Math.min(100, Math.max(0, s.perc)), tuoi = 100 - t;
+  const due = s.percTasse != null;   // forfettario: tasse e INPS separati (sono due cose diverse: Stato e pensione)
+  const pezzo = (cl, w, testo) => w > 0 ? `<div class="${cl}" style="width:${w}%">${testo}</div>` : '';
+  const barra = due
+    ? pezzo('rp-cento-tuoi', tuoi, `${tuoi} € tuoi`) + pezzo('rp-cento-tasse', s.percTasse, `${s.percTasse} €`) + pezzo('rp-cento-inps', s.percInps, `${s.percInps} €`)
+    : pezzo('rp-cento-tuoi', tuoi, `${tuoi} € tuoi`) + pezzo('rp-cento-tasse', t, `${t} €`);
+  const legenda = due
+    ? '<span><i style="background:var(--verde)"></i>restano a te</span><span><i style="background:var(--foglia)"></i>tasse (allo Stato)</span><span><i style="background:var(--ambra)"></i>INPS (la tua pensione)</span>'
+    : '<span><i style="background:var(--verde)"></i>restano a te</span><span><i style="background:var(--foglia)"></i>tasse e INPS</span>';
+  const frase = due
+    ? `Quest'anno, di ogni 100 € che ti pagano, circa <b>${s.percTasse} €</b> sono tasse e <b>${s.percInps} €</b> sono INPS.${s.percInps > s.percTasse ? ' L’INPS pesa di più perché c’è una quota fissa, che si paga anche se incassi poco.' : ''}`
+    : `Quest'anno, di ogni 100 € che ti pagano, circa <b>${t} €</b> non sono tuoi: sono tasse e INPS.`;
   return `<section class="rp-sez">${rpTesta('tasse', 'giallo', 'Di ogni 100 € che incassi')}
-    <div class="rp-cento" role="img" aria-label="${tuoi} euro tuoi, ${t} euro di tasse e INPS"><div class="rp-cento-tuoi" style="width:${tuoi}%">${tuoi} € tuoi</div><div class="rp-cento-tasse" style="width:${t}%">${t} €</div></div>
-    <div class="rp-legenda"><span><i style="background:var(--verde)"></i>restano a te</span><span><i style="background:var(--foglia)"></i>tasse e INPS</span></div>
-    <p class="rp-verdetto">Quest'anno, di ogni 100 € che ti pagano, circa <b>${t} €</b> non sono tuoi: sono tasse e INPS.</p>
+    <div class="rp-cento" role="img" aria-label="${due ? `${tuoi} euro tuoi, ${s.percTasse} di tasse, ${s.percInps} di INPS` : `${tuoi} euro tuoi, ${t} di tasse e INPS`}">${barra}</div>
+    <div class="rp-legenda">${legenda}</div>
+    <p class="rp-verdetto">${frase}</p>
     ${rpConsiglio(`Quando ti pagano, metti subito da parte <b>${t} € ogni 100 €</b>: così alle scadenze i soldi ci sono.`)}
   </section>`;
 }

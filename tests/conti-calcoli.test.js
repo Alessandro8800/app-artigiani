@@ -14,41 +14,8 @@ const mesiFa = (n, g = 10) => `iso(new Date(OGGI.getFullYear(), OGGI.getMonth() 
 const paga = (importo, data) => run(`pagamenti.push({ nome: 'Rossi', importo: ${importo}, data: ${data} })`);
 const lavoro = (o) => run(`lavori.push({ id: lavori.length + 1, fatto: true, durata: 2, nome: 'Rossi', cosa: 'Taglio', ...${JSON.stringify(o)} }); quotaCache = null;`);
 const fisco = f => run(`datiAttivita.fisco = ${JSON.stringify(f)}`);
-const stima = () => run('stimaTasse(MS.da, MS.a)');
 
 describe('Tasse e INPS', () => {
-  it('senza risposte: il 25% dei soldi arrivati', () => {
-    paga(1000, giorno(10));
-    expect(stima()).toMatchObject({ tot: 250, base: 1000, perc: 25 });
-    expect(run('fiscoImpostato()')).toBe(false);
-  });
-  it('"Non lo so": sempre il 25%, anche se prima avevi scelto un\'altra percentuale', () => {
-    paga(1000, giorno(10)); fisco({ regime: 'nonso', perc: 40 });
-    expect(stima().tot).toBe(250);
-  });
-  it('ordinario: la percentuale scelta', () => {
-    paga(1000, giorno(10)); fisco({ regime: 'ordinario', perc: 30 });
-    expect(stima().tot).toBe(300);
-  });
-  it('forfettario nuovo: 5% sul 67% degli incassi (la quota fissa INPS a rate non si conta qui)', () => {
-    paga(1000, giorno(10)); fisco({ regime: 'forfettario', nuovo: true, coeff: 67 });
-    expect(stima().tot).toBe(34);   // 1000 × 0,67 × 0,05 = 33,5
-  });
-  it('forfettario 15% con la quota fissa da mettere da parte: si aggiunge un dodicesimo al mese', () => {
-    paga(1000, giorno(10)); fisco({ regime: 'forfettario', nuovo: false, coeff: 67, inps: { modo: 'accantona', fisso: 4521.36 } });
-    expect(stima().tot).toBe(477);  // 100,5 di tasse + 376,78 di INPS fisso
-  });
-  it('sopra il reddito minimo INPS si aggiunge il 24%, e con lo sconto il 35% in meno', () => {
-    // se il mese scorso è gennaio, "prima nell'anno" non c'è: il test usa un pagamento grosso nello stesso mese
-    paga(30000, giorno(2)); paga(1000, giorno(10));
-    fisco({ regime: 'forfettario', nuovo: false, coeff: 67 });
-    const s = stima();
-    const variabile = Math.round((31000 * 0.67 - 18808) * 0.24);
-    expect(s.tot).toBe(Math.round(31000 * 0.67 * 0.15 + (31000 * 0.67 - 18808) * 0.24));
-    expect(s.pezzi.find(p => p[0].startsWith('INPS sopra'))[1]).toBe(variabile);
-    fisco({ regime: 'forfettario', nuovo: false, coeff: 67, inps: { riduzione: true } });
-    expect(stima().pezzi.find(p => p[0].startsWith('INPS sopra'))[1]).toBe(Math.round((31000 * 0.67 - 18808) * 0.24 * 0.65));
-  });
   it('chi aveva la vecchia percentuale viene portato alle domande nuove', () => {
     run('tasse = 15');
     expect(run('fiscoAttivo()')).toMatchObject({ regime: 'forfettario', nuovo: false });
@@ -136,18 +103,28 @@ describe('Preventivi: Accettato / Rifiutato', () => {
 
 describe('Tasse e INPS sull\'anno, scadenze, tetto (12/12)', () => {
   const anno = () => run('OGGI.getFullYear()');
-  it('forfettario 15%: tasse sul 67% + quota fissa per i mesi passati', () => {
+  it('forfettario 15%: i contributi INPS si tolgono prima di calcolare le tasse', () => {
     run(`pagamenti.push({ nome: 'Rossi', importo: 24300, data: OGGI.getFullYear() + '-01-15' })`);
     fisco({ regime: 'forfettario', nuovo: false, coeff: 67, inps: { fisso: 4800 } });
     const s = run(`tasseAnno(OGGI.getFullYear())`), mesi = run('OGGI.getMonth() + 1');
-    expect(s.inc).toBe(24300);
-    expect(s.tot).toBe(Math.round(24300 * 0.67 * 0.15) + Math.round(4800 * mesi / 12));
-    expect(s.perc).toBe(Math.round(s.tot / 24300 * 100));
+    const fisso = Math.round(4800 * mesi / 12), tasse = Math.round((24300 * 0.67 - fisso) * 0.15);
+    expect(s).toMatchObject({ inc: 24300, inps: fisso, tasse, tot: tasse + fisso });
+    expect(s.percTasse + s.percInps).toBe(s.perc);
+  });
+  it('sopra il minimo INPS: 24% in più, 25% oltre 56.224 €, e lo sconto del 35%', () => {
+    run(`pagamenti.push({ nome: 'Rossi', importo: 100000, data: (OGGI.getFullYear() - 1) + '-05-10' })`);
+    fisco({ regime: 'forfettario', nuovo: false, coeff: 67, inps: { fisso: 4521.36 } });
+    const red = 67000, varia = Math.round(((56224 - 18808) * 24 + (red - 56224) * 25) / 100);
+    const s = run(`tasseAnno(OGGI.getFullYear() - 1)`);
+    expect(s.inps).toBe(4521 + varia);
+    expect(s.tasse).toBe(Math.round((red - 4521 - varia) * 0.15));
+    fisco({ regime: 'forfettario', nuovo: false, coeff: 67, inps: { fisso: 4521.36, riduzione: true } });
+    expect(run(`tasseAnno(OGGI.getFullYear() - 1)`).inps).toBe(4521 + Math.round(((56224 - 18808) * 24 + (red - 56224) * 25) / 100 * 0.65));
   });
   it('anno passato: la quota fissa intera; ordinario: la percentuale scelta', () => {
     run(`pagamenti.push({ nome: 'Rossi', importo: 10000, data: (OGGI.getFullYear() - 1) + '-05-10' })`);
     fisco({ regime: 'forfettario', nuovo: true, coeff: 67, inps: { fisso: 4800 } });
-    expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBe(Math.round(10000 * 0.67 * 0.05) + 4800);
+    expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBe(Math.round((10000 * 0.67 - 4800) * 0.05) + 4800);
     fisco({ regime: 'ordinario', perc: 30 });
     expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBe(3000);
   });

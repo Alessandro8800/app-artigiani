@@ -3044,3 +3044,5 @@ label.chip { position: relative; }
 .rp-cento > div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
 .rp-cento-tuoi { background: color-mix(in srgb, var(--verde) 22%, var(--carta)); color: var(--verde); }
 .rp-cento-tasse { background: color-mix(in srgb, var(--foglia) 22%, var(--carta)); color: var(--foglia); min-width: 46px; }
+.rp-cento-inps { background: color-mix(in srgb, var(--ambra) 26%, var(--carta)); color: var(--ambra); min-width: 46px; }
+.kc-tasse-tx small.kc-tasse-due { color: var(--testo); font-weight: 700; }

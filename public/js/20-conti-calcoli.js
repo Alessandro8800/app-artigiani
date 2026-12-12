@@ -5,11 +5,12 @@
 // 4. I numeri del report avanzato: su cosa puntare, dove vanno i soldi, da tenere d'occhio.
 
 // ---------- 1. Tasse e INPS ----------
-// Valori INPS artigiani e commercianti (aggiornati a fine 2026, da controllare ogni anno):
-// fino al reddito minimo si paga la quota fissa; sopra, una percentuale. Nel forfettario si può avere lo sconto del 35%.
+// Valori INPS 2026 (circolare INPS n. 14 del 9/2/2026, DA AGGIORNARE OGNI ANNO a febbraio):
+// fino al reddito minimo si paga la quota fissa; sopra, il 24% (24,48 i commercianti), e oltre 56.224 € un punto in più.
+// Nel forfettario si può avere lo sconto del 35%.
 const INPS_REGOLE = {
-  artigiani:     { nome: 'Artigiani',     fisso: 4521.36, minimo: 18808, sopra: 24 },
-  commercianti:  { nome: 'Commercianti',  fisso: 4611.20, minimo: 18808, sopra: 24.48 },
+  artigiani:     { nome: 'Artigiani',     fisso: 4521.36, minimo: 18808, sopra: 24,    fascia: 56224, sopraFascia: 25 },
+  commercianti:  { nome: 'Commercianti',  fisso: 4611.64, minimo: 18808, sopra: 24.48, fascia: 56224, sopraFascia: 25.48 },
 };
 const RATE_INPS = ['05-16', '08-20', '11-16', '02-16'];   // le 4 rate della quota fissa
 const FISCO_BASE = { regime: '', nuovo: false, coeff: 67, perc: 25, inps: { gestione: 'artigiani', riduzione: false, fisso: 4521.36, modo: 'rate' } };
@@ -29,29 +30,6 @@ const fiscoImpostato = () => !!(datiAttivita.fisco && datiAttivita.fisco.regime)
 const incassatoTra = (da, a) => arrotonda(pagamenti.filter(p => p.data >= da && p.data <= a).reduce((t, p) => t + (+p.importo || 0), 0));
 const giornoPrima = g => { const d = daIso(g); d.setDate(d.getDate() - 1); return iso(d); };
 
-// Quanto mettere da parte per i soldi arrivati tra da e a. Restituisce il totale e i pezzi (per la "i").
-// Nel forfettario: imposta sul 67% (coefficiente) degli incassi + la parte di INPS sopra il reddito minimo.
-// La quota fissa INPS, se è nei costi fissi a rate, è già una spesa: qui non si conta (niente doppioni).
-// Si arrotonda per eccesso (i contributi pagati non vengono tolti dalla base): meglio avanzare che mancare.
-function stimaTasse(da, a) {
-  const F = fiscoAttivo(), inc = incassatoTra(da, a);
-  if (F.regime !== 'forfettario') {
-    const perc = F.regime === 'ordinario' ? F.perc : 25;
-    return { tot: Math.round(inc * perc / 100), base: inc, perc, pezzi: [[`${perc}% dei soldi arrivati`, Math.round(inc * perc / 100)]] };
-  }
-  const c = F.coeff / 100, R = INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani, rid = F.inps.riduzione ? 0.65 : 1;
-  const imposta = inc * c * (F.nuovo ? 0.05 : 0.15);
-  const inizioAnno = da.slice(0, 4) + '-01-01';
-  const prima = da > inizioAnno ? incassatoTra(inizioAnno, giornoPrima(da)) : 0;
-  const sopra = x => Math.max(0, x * c - R.minimo);
-  const variabile = (sopra(prima + inc) - sopra(prima)) * R.sopra / 100 * rid;
-  const mesi = Math.max(1, Math.round((daIso(a) - daIso(da)) / (30.44 * 86400000)));
-  const fisso = F.inps.modo === 'accantona' ? F.inps.fisso * Math.min(12, mesi) / 12 : 0;
-  const pezzi = [[`Tasse (${F.nuovo ? 5 : 15}% sul ${F.coeff}% degli incassi)`, Math.round(imposta)]];
-  if (variabile > 0) pezzi.push(['INPS sopra il reddito minimo', Math.round(variabile)]);
-  if (fisso > 0) pezzi.push(['INPS fisso (la parte del periodo)', Math.round(fisso)]);
-  return { tot: Math.round(imposta + variabile + fisso), base: inc, pezzi };
-}
 
 // ---------- 1b. Sull'anno, le scadenze, il tetto (12/12, rifatto: scelta del titolare "A + B") ----------
 // Le tasse non si pagano a mesi ma in poche date: la pagina Conti mostra il totale dell'anno (per i soldi
@@ -65,14 +43,21 @@ function tasseAnno(anno) {
     const perc = F.regime === 'ordinario' ? F.perc : 25, tot = Math.round(inc * perc / 100);
     return { tot, inc, perc, regime: F.regime, pezzi: [[`Tasse e INPS (il ${perc}% di quello che incassi)`, tot]] };
   }
+  // (12/12, controllato sulle regole) Nel forfettario:
+  //  1. reddito = incassato × coefficiente (67% per i giardinieri);
+  //  2. INPS = quota fissa + il 24% del reddito sopra il minimo (25% oltre 56.224 €), meno 35% con lo sconto;
+  //  3. tasse = 5% o 15% del reddito MENO i contributi INPS (si tolgono: prima l'app non lo faceva e le tasse venivano più alte).
   const c = F.coeff / 100, R = INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani, rid = F.inps.riduzione ? 0.65 : 1;
-  const imposta = Math.round(inc * c * (F.nuovo ? 0.05 : 0.15));
-  const variabile = Math.round(Math.max(0, inc * c - R.minimo) * R.sopra / 100 * rid);
+  const reddito = inc * c;
+  const variabile = Math.round((Math.max(0, Math.min(reddito, R.fascia) - R.minimo) * R.sopra + Math.max(0, reddito - R.fascia) * R.sopraFascia) / 100 * rid);
   const fisso = Math.round(F.inps.fisso * mesi / 12);
-  const pezzi = [[`Tasse (il ${F.nuovo ? 5 : 15}% su una parte di quello che incassi)`, imposta], [mesi === 12 ? 'INPS fisso' : `INPS fisso (${mesi} mesi su 12)`, fisso]];
+  const inps = fisso + variabile;
+  const imposta = Math.round(Math.max(0, reddito - inps) * (F.nuovo ? 0.05 : 0.15));
+  const pezzi = [[`Tasse (${F.nuovo ? 5 : 15}%)`, imposta], [mesi === 12 ? 'INPS fisso' : `INPS fisso (${mesi} mesi su 12)`, fisso]];
   if (variabile > 0) pezzi.push(['INPS in più (guadagni sopra il minimo)', variabile]);
-  const tot = imposta + fisso + variabile;
-  return { tot, inc, perc: inc > 0 ? Math.round(tot / inc * 100) : null, regime: 'forfettario', pezzi };
+  const tot = imposta + inps;
+  const pc = v => inc > 0 ? Math.round(v / inc * 100) : null;
+  return { tot, inc, tasse: imposta, inps, perc: pc(tot), percTasse: pc(imposta), percInps: pc(tot) - pc(imposta), regime: 'forfettario', pezzi };
 }
 // Le date dei pagamenti (uguali ogni anno). Sabato o domenica: si paga il lunedì dopo.
 function giornoUtile(g) { const d = daIso(g); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return iso(d); }
