@@ -96,7 +96,7 @@ capitolo({ id: 'problemi', n: 18, gruppo: 'Aiuto', t: 'Problemi comuni', sotto: 
     c: mP(mT('Vai') + ' apre Google Maps con l\'indirizzo del lavoro. Se la via non ha il paese, l\'app aggiunge il paese dove lavori (Profilo → La tua zona). Se il paese non è impostato o il cliente è in un altro paese, Maps può sbagliare.')
       + mPassi('Apri il lavoro → matita.', 'Scrivi l\'indirizzo completo: "Via Roma 12, Conegliano".'), vedi: ['lav-carta', 'imp-lavoro'] },
   { id: 'pb-fatto', t: 'Ho segnato fatto per sbaglio', breve: ['Subito: tocca Annulla in basso.', 'Dopo: apri il lavoro e tocca il tasto dello stato.', 'Torna "da fare".'],
-    c: mPassi('Se c\'è ancora il messaggio in basso, tocca ' + mT('Annulla') + '.', 'Altrimenti apri il lavoro toccando la sua carta.', 'Tocca il tasto dello stato (Fatto): compare "Rimesso da fare".') + mInfo('Finché un lavoro è "da fare", il cliente non te lo deve.'),
+    c: mPassi('Se c\'è ancora il messaggio in basso, tocca ' + mT('Annulla') + '.', 'Altrimenti apri il lavoro toccando la sua carta.', 'Tocca il tasto dello stato (Fatto): torna "da fare".') + mInfo('Finché un lavoro è "da fare", il cliente non te lo deve.'),
     vedi: ['lav-carta'] },
   { id: 'pb-pdf', t: 'Il PDF non si scarica', breve: ['Serve internet.', 'Guarda nella cartella Download.', 'Riprova, o manda il riepilogo su WhatsApp.'],
     c: mElenco('Per creare il PDF serve internet (l\'app scarica lo strumento che lo crea).', 'Il file arriva nei <b>Download</b> del telefono: aprili dall\'app File o dalle notifiche.', 'Se non arriva, chiudi e riapri il preventivo e tocca di nuovo Scarica PDF.', 'Nel frattempo puoi mandare il riepilogo con il tasto WhatsApp, o stampare con l\'icona della stampante.'),

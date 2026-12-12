@@ -4,12 +4,12 @@ Leggi questo file prima di toccare il codice. Le regole di lavoro sono in `CLAUD
 Come funzionano i pezzi nel dettaglio (calendario, cronometro, condomini, preventivi, simulazioni) e la storia delle scelte
 grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/VOCABOLARIO.md`.
 
-## Dove siamo (7/12/2026, sera)
+## Dove siamo (12/12/2026, sera)
 
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `4a94710` (10/12: Per iniziare in due passi, "Apri con Chrome", pagina scarica/; prima, 9/12 sera: messaggi della rubrica, doppioni riuniti (spesa e nota), Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono, domande dei prezzi, cosa fa alzare il prezzo, costi del lavoro, "A che ora inizi").
+Versione pubblicata: `5f319a1` (12/12 sera: meteo rifatto, controllo totale e correzioni, meno avvisi). Prima: `4a94710` (10/12: Per iniziare in due passi, "Apri con Chrome", pagina scarica/; prima, 9/12 sera: messaggi della rubrica, doppioni riuniti (spesa e nota), Guida nuova, `cambia_cliente`, tempi, Fatto animato, barra del microfono, domande dei prezzi, cosa fa alzare il prezzo, costi del lavoro, "A che ora inizi").
 (controlla con `git log origin/main..HEAD`).
 
 Il piano di consegna del 7/12, tutto fatto:
@@ -181,12 +181,17 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   **Da provare sul telefono vero** (dopo la pubblicazione): il tasto Installa (sul computer di prova non installa), "Apri con Chrome" da Samsung
   Internet, il QR. Il QR punta sempre a quell'indirizzo: se un giorno si cambia indirizzo va rifatto (`npx qrcode`, file `public/qr-scarica.svg`).
 
-- (Fatto 12/12, non pubblicato) **Controllo totale dell'app**: giro automatico dei telefoni (`npm run giro`, 4 misure × chiaro/scuro/testo grande),
+- (Fatto e pubblicato 12/12) **Controllo totale dell'app**: giro automatico dei telefoni (`npm run giro`, 4 misure × chiaro/scuro/testo grande),
   controllo di leggibilità (`node prove/giro/giro.mjs --leggibilita`), prove fisse dei percorsi (`npm run percorsi`, 8 passi, prima di ogni push).
   Sistemati: spesa che non si salvava sul telefono, tastiera che si apriva da sola, Conferme che restava aperta dopo un nuovo lavoro,
   modifica cliente senza "si ripete" che si inceppava, telefono stretto/testo grande, colori poco leggibili (axe da 166 a 9 avvisi).
-  Restano, da decidere: nomi lunghi coi puntini, lettere minuscole nei grafici dei Conti, tasti piccoli (~40).
-- (Fatto 12/12, non pubblicato) **Meteo rifatto** (scelta del titolare in `prove/meteo.html`, "La tua scelta"): spento di base; usa **solo la zona
+  Poi: tasti piccoli con zona da toccare invisibile più grande (::after), A-Z della Rubrica e Mese/Anno più grandi, mesi del grafico
+  a 13 px. Nomi lunghi: restano coi puntini (scelta del titolare). Colonne dei mesi nel grafico annuale: strette, non si può altro.
+  **Regola degli avvisi in basso (scelta del titolare)**: niente avviso per le cose fatte col dito che si vedono già (tempo avviato,
+  spesa/preventivo salvati, pagato…). Restano: con Annulla, dalla voce (Parla), errori, e dove è finita una cosa che non si vede.
+  Dopo un nuovo lavoro si torna sempre al calendario, mai a Conferme.
+  **Prima di ogni push**: `npm test`, `npm run build`, `npm run percorsi` (con `npm run dev` acceso).
+- (Fatto e pubblicato 12/12) **Meteo rifatto** (scelta del titolare in `prove/meteo.html`, "La tua scelta"): spento di base; usa **solo la zona
   del Profilo** (prima, senza zona, usava Monza in silenzio; ora accendendolo la chiede); **nessun segno nel calendario**; il tempo sta
   nel titolo del giorno sotto il calendario (grigio "0°–9°", azzurro "Pioggia 13–18"; "1 lavoro · 140 €" tolto dal titolo,
   scelta del titolare); toccandolo si apre la **striscia di oggi + 5 giorni** (oltre non si mostra), tocchi un giorno e ci va. Pioggia = almeno 1 mm

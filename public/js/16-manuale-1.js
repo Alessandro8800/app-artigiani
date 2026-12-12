@@ -133,6 +133,7 @@ capitolo({ id: 'conferme', n: 3, gruppo: 'Tutti i giorni', t: 'Conferme', sotto:
     vedi: ['pag-piu', 'pag-rifiutate'] },
   { id: 'conf-annulla', t: 'Annullare dopo aver confermato', breve: ['Per qualche secondo in basso compare <b>Annulla</b>.', 'Passato quel momento, correggi direttamente la cosa.', 'Niente si perde senza che tu lo veda.'],
     c: mP('Dopo ogni conferma importante compare un messaggio in basso con ' + mT('Annulla') + '. Toccalo e tutto torna com\'era.')
+      + mInfo('Le cose che fai <b>col dito</b> e che vedi già (avviare il tempo, salvare una spesa o un preventivo) non hanno il messaggio: sarebbe solo rumore. Il messaggio compare quando c\'è da annullare, quando parli a ' + mT('Parla') + ' o se manca qualcosa.')
       + mH('Se Annulla è sparito') + mTab(['Cosa hai confermato', 'Dove correggerlo'], ['Un lavoro', 'tocca il lavoro nel calendario → Modifica, o eliminalo tenendo premuto'], ['Un pagamento', 'scheda del cliente → Pagamenti → tocca il pagamento'], ['Una spesa', 'pagina Conti → la spesa'], ['Un promemoria', 'tocca la sua carta nel calendario']),
     vedi: ['pag-correggi', 'lav-elimina'] },
 ] });
