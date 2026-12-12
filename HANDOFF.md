@@ -191,6 +191,11 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   spesa/preventivo salvati, pagato…). Restano: con Annulla, dalla voce (Parla), errori, e dove è finita una cosa che non si vede.
   Dopo un nuovo lavoro si torna sempre al calendario, mai a Conferme.
   **Prima di ogni push**: `npm test`, `npm run build`, `npm run percorsi` (con `npm run dev` acceso).
+  (Fatto 12/12 notte, non pubblicato) **Collaudo esterno**: `npm run dati` (un anno di dati, date difficili, copia e ripristino),
+  `npm run gatto` (tocchi a caso, ~2800 azioni senza errori), `npm run telefono` (indietro, app chiusa a metà; con `--nuova`/`--vecchia`
+  anche aggiornamento dal 7/12 e senza internet): tutto passa. Parla senza internet dice "Niente internet". **Bozza del nuovo lavoro**:
+  quello che scrivi resta da parte (localStorage `bozza-lavoro`, un giorno) finché non premi Salva; riga "Ripreso… · Svuota".
+  Restano: 50 frasi vere all'assistente (costa, da decidere), prova con il fratello che usa l'app senza aiuto.
 - (Fatto e pubblicato 12/12) **Meteo rifatto** (scelta del titolare in `prove/meteo.html`, "La tua scelta"): spento di base; usa **solo la zona
   del Profilo** (prima, senza zona, usava Monza in silenzio; ora accendendolo la chiede); **nessun segno nel calendario**; il tempo sta
   nel titolo del giorno sotto il calendario (grigio "0°–9°", azzurro "Pioggia 13–18"; "1 lavoro · 140 €" tolto dal titolo,
