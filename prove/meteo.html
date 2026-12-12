@@ -75,9 +75,10 @@ h2 { font-family: var(--font-titoli); font-size: 21px; margin: 30px 0 8px; }
 
 /* La scelta: riga del tempo + striscia */
 .scelta { border-color: var(--arancio); }
-.mt { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 0 8px; background: none; border: 0; color: var(--testo-2); font: 600 14px var(--font-testo); text-align: left; cursor: pointer; }
-.mt svg.ic { width: 18px; height: 18px; flex: none; }
-.mt .fr { margin-left: auto; width: 16px; height: 16px; transition: transform .2s; }
+.testa-g { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; } .testa-g .tit { margin: 0; flex: 1; }
+.mt { display: flex; align-items: center; gap: 6px; width: auto; padding: 4px 0; background: none; border: 0; color: var(--testo-2); font: 600 13.5px var(--font-testo); text-align: left; cursor: pointer; white-space: nowrap; }
+.mt svg.ic { width: 17px; height: 17px; flex: none; }
+.mt .fr { width: 15px; height: 15px; transition: transform .2s; }
 .mt[aria-expanded="true"] .fr { transform: rotate(180deg); }
 .mt.brutto { color: var(--azzurro); font-weight: 700; }
 .mt-zona { font-size: 12px; color: var(--testo-2); margin: 2px 0 8px; }
@@ -99,7 +100,7 @@ h2 { font-family: var(--font-titoli); font-size: 21px; margin: 30px 0 8px; }
 
   <section class="opzione scelta" id="S">
     <div class="op-testa"><span class="lettera">✓</span><span class="op-nome">La tua scelta: riga + striscia</span></div>
-    <p class="op-idea">Calendario <b>senza segni</b>. Nel giorno, sopra i lavori, <b>una riga sempre presente</b>: grigia se fa bello, azzurra se piove (con l'orario). <b>Tocchi la riga</b> e si apre la striscia di oggi e dei 5 giorni dopo; <b>tocchi un giorno della striscia</b> e il calendario va lì. Oltre i 5 giorni la riga non c'è.</p>
+    <p class="op-idea">Calendario <b>senza segni</b>. Nel giorno, <b>sulla stessa riga del titolo</b> (a destra di "Oggi"), <b>il tempo sempre presente</b>: grigia se fa bello, azzurra se piove (con l'orario). <b>Tocchi la riga</b> e si apre la striscia di oggi e dei 5 giorni dopo; <b>tocchi un giorno della striscia</b> e il calendario va lì. Oltre i 5 giorni la riga non c'è.</p>
     <p class="op-idea"><b>Provala:</b> tocca i giorni del calendario e la riga del tempo.</p>
     <div class="tel" id="prova"></div>
   </section>
@@ -217,7 +218,7 @@ const TEMPO = {
   14: { ic: 'sole', breve: 'Sereno', min: -1, max: 7 },
   15: { ic: 'sole', breve: 'Poco nuvoloso', min: 2, max: 9 },
   16: { ic: 'nuvola', breve: 'Nuvoloso', min: 1, max: 7 },
-  17: { ic: 'pioggia', breve: 'Pioggia dalle 13 alle 18 · 6 mm', corto: '13-18', min: 5, max: 7, brutto: true },
+  17: { ic: 'pioggia', breve: 'Pioggia 13–18 · 6 mm', corto: '13-18', min: 5, max: 7, brutto: true },
 };
 const LAVORI = {
   14: [['8:00', 'Rossi', 'Siepe']], 15: [['9:00', 'Neri', 'Taglio prato']],
@@ -233,16 +234,16 @@ function disegnaProva() {
   let cal = calendario({ sel: pSel === 12 ? null : pSel });
   const t = TEMPO[pSel], dow = new Date(2026, 11, pSel).getDay();
   const nome = pSel === 12 ? 'Oggi' : NOMI_G[dow] + ' ' + pSel;
-  let riga = '';
+  let riga = '', bottone = '';
   if (t) {
-    riga = `<button class="mt${t.brutto ? ' brutto' : ''}" id="mt" aria-expanded="${pAperta}">${IC[t.ic].replace('<svg', '<svg class="ic"')}<span>${t.breve}${t.brutto ? '' : ' · ' + gradi(t.min) + '–' + gradi(t.max)}</span>${FRECCIA}</button>`;
-    if (pAperta) riga += '<div class="striscia2">' + Object.keys(TEMPO).map(Number).map(g => {
+    bottone = `<button class="mt${t.brutto ? ' brutto' : ''}" id="mt" aria-expanded="${pAperta}">${IC[t.ic].replace('<svg', '<svg class="ic"')}<span>${t.breve}${t.brutto ? '' : ' · ' + gradi(t.min) + '–' + gradi(t.max)}</span>${FRECCIA}</button>`;
+    if (pAperta) riga = '<div class="striscia2">' + Object.keys(TEMPO).map(Number).map(g => {
       const x = TEMPO[g], d = new Date(2026, 11, g).getDay();
       return `<button data-g="${g}" class="${x.brutto ? 'brutto ' : ''}${g === pSel ? 'qui' : ''}"><b>${g === 12 ? 'Oggi' : CORTI[d]}</b>${IC[x.ic]}<span class="t">${x.corto || gradi(x.max)}</span></button>`;
     }).join('') + '</div><div class="mt-zona">Meteo di Conegliano · tocca un giorno per andarci</div>';
   }
   const lav = (LAVORI[pSel] || []).map(([o, c, w]) => `<div class="riga"><span class="ora">${o}</span><span class="chi">${c}<small>${w}</small></span></div>`).join('') || '<div class="vuoto">Giornata libera</div>';
-  el.innerHTML = cal + `<div class="carta"><div class="tit">${nome}</div>${riga}${lav}</div>`;
+  el.innerHTML = cal + `<div class="carta"><div class="testa-g"><div class="tit">${nome}</div>${bottone}</div>${riga}${lav}</div>`;
   el.querySelectorAll('.g').forEach(g => { const n = +g.querySelector('b').textContent; if (n >= 12) { g.classList.add('cliccabile'); g.onclick = () => { pSel = n; disegnaProva(); }; } });
   const mt = el.querySelector('#mt'); if (mt) mt.onclick = () => { pAperta = !pAperta; disegnaProva(); };
   el.querySelectorAll('.striscia2 button').forEach(b => b.onclick = () => { pSel = +b.dataset.g; disegnaProva(); });
