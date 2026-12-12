@@ -192,10 +192,10 @@ function agganciaSpese() {
   if ($('k-nuova-spesa')) $('k-nuova-spesa').onclick = () => apriSpesa(null);
   if ($('k-nuova-ricorrente')) $('k-nuova-ricorrente').onclick = () => {
     _formRicorrente = { nome: '', importo: '', frequenza: 'annuale', prossima: tra(30), categoria: 'Altro' };
-    disegnaConti(); setTimeout(() => $('krf-nome')?.focus(), 50);
+    disegnaConti();   // (12/12) senza tastiera da sola
   };
   corpo.querySelectorAll('.kc-sp-riga[data-rid]').forEach(b => {
-    b.onclick = () => { const r = speseRicorrenti.find(x => x.id === b.dataset.rid); if (r) { _formRicorrente = { ...r }; disegnaConti(); setTimeout(() => $('krf-nome')?.focus(), 50); } };
+    b.onclick = () => { const r = speseRicorrenti.find(x => x.id === b.dataset.rid); if (r) { _formRicorrente = { ...r }; disegnaConti(); } };
   });
   if (!_formRicorrente) return;
   // Il modulo del costo fisso

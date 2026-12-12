@@ -45,7 +45,7 @@ function apriNuovaNota(giorno) {
   $('nn-pop').querySelector('.inbox-cerca-risultati').hidden = true;
   disegnaNuovaNota();
   $('nn-pop').hidden = false;
-  setTimeout(() => $('nn-testo').focus(), 100);   // si scrive subito
+  // (12/12) niente tastiera da sola: si apre quando tocchi la casella
 }
 function chiudiNuovaNota() { $('nn-pop').hidden = true; }
 // Lista clienti della nota: i 3 più probabili (lavoro in arrivo, poi visti da poco), "Mostra tutti" per gli altri.
@@ -217,7 +217,7 @@ function apriNuovoPagamento() {
   $('np-pop').hidden = false;
   rotellaPagamento().disegna();
   aggiornaNuovoPagamento();
-  setTimeout(() => { $('np-cliente').focus(); cercaClienteNota($('np-cliente')); }, 100);
+  setTimeout(() => cercaClienteNota($('np-cliente')), 100);   // (12/12) senza tastiera da sola
 }
 function chiudiNuovoPagamento() { $('np-pop').hidden = true; }
 function aggiornaNuovoPagamento() {

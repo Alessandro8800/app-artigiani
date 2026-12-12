@@ -49,14 +49,14 @@ function apriFoglio(giorno, perCliente) {
   }
   aggiornaCliente(); disegnaQuando();
   mostraFoglio();
-  if (!perCliente) setTimeout(() => $('f-nome').focus(), 50);
+  // (12/12) niente tastiera da sola: si apre quando tocchi la casella (prima copriva mezzo foglio appena aperto)
 }
 
 function apriModifica(nome) {
   preparaFoglio('modifica');
   nomeInModifica = nome;
   const c = datiCliente(nome);
-  tipo = c.tipo; colore = c.colore; ripeti = c.ripeti; ripetiFino = prendiExtra(nome).ripetiFino || ''; semestrale = pagaASemestri(nome);
+  tipo = c.tipo; colore = c.colore || ''; ripeti = c.ripeti || 'no';   // (12/12) clienti senza "si ripete" (es. dalla rubrica): prima il foglio si inceppava ripetiFino = prendiExtra(nome).ripetiFino || ''; semestrale = pagaASemestri(nome);
   mesiSemestrale = semestrale ? ((c.mesiSemestrale && c.mesiSemestrale.length) ? c.mesiSemestrale : [6, 12]) : [];
   semCfgAperto = false; disegnaSemestrale();
   $('f-nome').value = c.nome; $('f-dove').value = c.dove; $('f-note').value = c.note;

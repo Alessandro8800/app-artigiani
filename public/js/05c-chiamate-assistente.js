@@ -53,7 +53,6 @@ function apriChiaveAI(sorgente, motivo) {
   $('chiave-errore').hidden = true;
   $('chiave-input').value = '';
   $('chiave-pop').hidden = false;
-  setTimeout(() => $('chiave-input').focus(), 50);
 }
 function chiudiChiaveAI() { $('chiave-pop').hidden = true; _chiaveSorgente = null; }
 $('chiave-chiudi').onclick = chiudiChiaveAI;
