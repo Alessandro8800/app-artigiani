@@ -9,7 +9,7 @@ grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `d7d4807` (12/12 notte). Dentro, dopo `5f319a1` (meteo rifatto, controllo totale):
+Versione pubblicata: `144e632` (12/12 notte). Dentro, dopo `5f319a1` (meteo rifatto, controllo totale):
 - **Collaudo esterno**: `npm run dati` (un anno di dati, date difficili, copia/ripristino), `npm run gatto` (tocchi a caso),
   `npm run telefono` (indietro, app chiusa a metà, aggiornamento dalla versione del 7/12, senza internet). Tutto passa.
 - Meno avvisi dopo i tocchi (regola: solo voce, Annulla, errori, cose che non si vedono); bozza del nuovo lavoro (24 ore).
@@ -18,13 +18,21 @@ Versione pubblicata: `d7d4807` (12/12 notte). Dentro, dopo `5f319a1` (meteo rifa
   (IVA, IRPEF, addizionali, INPS), "non lo so" = la più alta; barra "Di ogni 100 €" nel report.
 - **Copia dei dati su WhatsApp guidata** (`prove/copia.html`, scelta A): promemoria in cima a Oggi, passi prima del menu di Android,
   "Hai già usato l'app?" su telefono nuovo. **Icona: logo E2.**
+- **Apertura animata** (`prove/apertura.html`, scelta A): il logo si scrive da solo (~1 s, `#apertura` in index.html, solo a freddo,
+  non blocca i tocchi, niente con "riduci animazioni"). Da vedere sul telefono vero se combacia col logo fermo di Android.
+  Più avanti, col nome deciso: la C (il nome che si scrive).
+- **GitHub controlla prima di pubblicare**: `.github/workflows/pubblica.yml` fa test + prove dei percorsi (45 s); se non passano non pubblica
+  e lascia la foto dell'errore (artifact "percorsi-errore"). Primo giro riuscito il 12/12.
+- **Lighthouse** sull'indirizzo vero: velocità 82 (solo prima apertura, poi tutto dalla cache), accessibilità 100, buone pratiche 100, SEO 90.
+  Velocità più alta = unire i 50 script in uno (rischio, non serve ora).
 
 **Prossimi passi (decisi col titolare il 12/12: ora si ferma lo sviluppo e si guarda l'uso vero):**
 1. Prima del **19/12** dare al fratello il **codice** dell'assistente (la sua chiave vecchia scade).
+   Con il telefono collegato al computer: `chrome://inspect` per capire perché la rubrica non passa i contatti.
 2. Col fratello: Profilo → Tasse e contributi (3 domande); provare una volta Copia → WhatsApp → Condividi → l'app ("Annulla" alla domanda).
 3. Controllare che l'icona sulla Home diventi la E2 (Chrome ci mette fino a 2-3 giorni; se no reinstallarla, i dati restano).
 4. Una settimana d'uso; poi: cosa non usa, cosa lo fa arrabbiare, cosa scrive ancora su carta. Si riparte da lì.
-Più avanti, prima di darla ad altri: far controllare a un commercialista 3 esempi di tasse; prova con una persona nuova (5 compiti);
+Più avanti, prima di darla ad altri: UptimeRobot (gratis, account del titolare) sul server dell'assistente; far controllare a un commercialista 3 esempi di tasse; prova con una persona nuova (5 compiti);
 app sul Play Store con PWABuilder (gratis; account Google ~25 $ una volta; chiave di firma da non perdere); limite di spesa dell'assistente per 20 persone; copia automatica online (scelta B di `prove/copia.html`, cambia la regola "dati solo sul telefono").
 
 Il piano di consegna del 7/12, tutto fatto:
