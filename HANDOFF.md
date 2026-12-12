@@ -195,6 +195,11 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
   .it .app .com liberi), Segnaconti, Mastrello, Mestierino (tutti con .it .app .com liberi), Parlalo (.com preso; tante app "Parlo" per le lingue).
   Scartati: Lavorino (esiste Lavorincloud, app italiana per squadre di lavoro), Giornatina (esiste l'app Giornaliera), Segnalino (marchio IT).
   Prima di spendere: consulente marchi.
+  **Deciso 12/12:** il nome tenuto è **Annotalo** (slogan "Annotalo, ed è fatto."), ma **non si procede**: niente rinomina, niente domini.
+  **Logo:** proposte in `prove/logo.html` (A quaderno, B fumetto, C "A" con spunta, D matita, E voce→riga→punto, più E1/E2/E3 più moderne).
+  Al titolare piacciono **C** (più sensata con Annotalo) ed **E** (resta valida anche se il nome cambia). Le tiene tutte da parte:
+  non scegliere né applicare nulla finché non le richiede; allora rimostrargli la pagina. Idea per decidere: chiedere a fratello e 2-3
+  artigiani "cosa fa questa app?" e il giorno dopo "ti ricordi l'icona?".
 
 - (Fatto 10/12) **Niente barre di scorrimento né scorrimento di lato**: in fondo a `stili.css` le barre sono nascoste ovunque e le zone
   che scorrono in su e giù hanno `overflow-x: hidden`. "Nuova spesa" scorreva di lato (la fascia Annulla/Salva era 16px più larga del
