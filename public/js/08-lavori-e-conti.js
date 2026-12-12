@@ -394,14 +394,14 @@ function disegnaSpesa() {
   if ($('sp-annulla')) $('sp-annulla').onclick = () => { $('spesa-pop').hidden = true; };
   if ($('sp-togli')) $('sp-togli').onclick = () => {
     const i = spese.indexOf(spesaAperta), tolta = spesaRimuovi(spesaAperta);
-    $('spesa-pop').hidden = true; disegnaConti();
-    avvisa(`Tolta: ${tolta.tipo}`, { etichetta: 'Annulla', fai: () => { spesaReinserisci(tolta, i); disegnaConti(); } });
+    $('spesa-pop').hidden = true; dbSalva(); disegnaConti();   // (12/12) prima non si salvava sul telefono
+    avvisa(`Tolta: ${tolta.tipo}`, { etichetta: 'Annulla', fai: () => { spesaReinserisci(tolta, i); dbSalva(); disegnaConti(); } });
   };
   if ($('sp-salva')) $('sp-salva').onclick = () => {
     leggi();
     if (!b.importo) { $('sp-errore').textContent = 'Scrivi quanto hai speso'; $('sp-errore').hidden = false; return; }
     if (spesaAperta) spesaAggiorna(spesaAperta, b); else spesaAggiungi({ ...b, id: Math.max(0, ...spese.map(x => x.id)) + 1 });
-    $('spesa-pop').hidden = true; disegnaConti(); avvisa('Spesa salvata');
+    $('spesa-pop').hidden = true; dbSalva(); disegnaConti(); avvisa('Spesa salvata');   // (12/12) prima restava solo in memoria: chiudendo l'app si perdeva
   };
 }
 $('spesa-pop').addEventListener('click', e => { if (e.target === $('spesa-pop')) $('spesa-pop').hidden = true; });

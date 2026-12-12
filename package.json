@@ -7,7 +7,9 @@
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
-    "test": "vitest run"
+    "test": "vitest run",
+    "percorsi": "node prove/giro/percorsi.mjs",
+    "giro": "node prove/giro/giro.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",

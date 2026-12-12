@@ -1,0 +1,125 @@
+// Prove fisse dei percorsi principali (12/12): un telefono finto tocca i tasti VERI dell'app, come farebbe una persona,
+// e alla fine controlla che i dati e i conti tornino. Da far girare prima di ogni pubblicazione:
+//     npm run dev   (acceso)   e poi   node prove/giro/percorsi.mjs
+// Indirizzo di prova 127.0.0.5 (MAI localhost: lì ci sono i dati veri). Ogni giro parte da un telefono vuoto.
+// Se un passo non va, si ferma, salva la foto in prove/giro/percorsi-errore.png e dice quale passo.
+import { chromium } from 'playwright';
+import path from 'node:path';
+
+const BASE = process.env.GIRO_URL || 'http://127.0.0.5:5173/';
+const FOTO = path.resolve('prove/giro/percorsi-errore.png');
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'it-IT', timezoneId: 'Europe/Rome' });
+await ctx.route('**/*', r => { const u = new URL(r.request().url()); return (u.host === new URL(BASE).host || /fonts\.(googleapis|gstatic)\.com/.test(u.host)) ? r.continue() : r.abort(); });
+const p = await ctx.newPage();
+const errori = [];
+p.on('pageerror', e => errori.push(e.message));
+p.on('dialog', d => d.accept().catch(() => {}));
+
+let passati = 0;
+const t0 = Date.now();
+async function passo(nome, fai) {
+  try { await fai(); passati++; console.log(`  ✓ ${nome}`); }
+  catch (e) {
+    await p.screenshot({ path: FOTO }).catch(() => {});
+    const tasti = await p.evaluate(() => [...document.querySelectorAll('button, [role=button], input, textarea')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && !/^\d+$/.test(b.innerText.trim()); })
+      .map(b => (b.id ? '#' + b.id + ' ' : '') + (b.innerText || b.getAttribute('aria-label') || b.placeholder || '').trim().replace(/\s+/g, ' ').slice(0, 40)).filter(Boolean).slice(0, 40)).catch(() => []);
+    console.log(`  ✗ ${nome}\n    ${e.message.split('\n')[0]} (ultimo tasto cercato: ${ultimo})\n    tasti sullo schermo: ${tasti.join(' | ')}\n    foto: ${FOTO}`);
+    if (errori.length) console.log('    errori nel programma:', errori);
+    await browser.close(); process.exit(1);
+  }
+}
+const controlla = (cond, msg) => { if (!cond) throw new Error(msg); };
+const dati = fn => p.evaluate(fn);
+let ultimo = '';
+const tocca = async (loc) => { ultimo = String(loc); await loc.scrollIntoViewIfNeeded({ timeout: 3000 }); await loc.click({ timeout: 3000 }); await p.waitForTimeout(350); };
+const tasto = (nome) => p.getByRole('button', { name: nome }).filter({ visible: true }).first();
+async function apri() {
+  await p.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await p.waitForFunction(() => typeof tutto === 'function' && typeof ARCHIVIO === 'object' && ARCHIVIO.pronto(), null, { timeout: 15000 });
+  await p.waitForTimeout(600);
+  // la guida della prima volta: la si salta come farebbe lui
+  const guidaVista = await p.evaluate(() => GUIDA.vista);
+  if (!guidaVista) { const salta = p.getByRole('button', { name: 'Salta' }).filter({ visible: true }).first(); await salta.waitFor({ timeout: 6000 }); await tocca(salta); await p.waitForTimeout(400); }
+  // il riquadro "Inizia da qui": lo si chiude con la X
+  const x = p.locator('#b-inizio-x:visible'); if (await x.count()) await tocca(x);
+  await p.evaluate(() => { const a = document.getElementById('avviso'); if (a) a.hidden = true; });
+}
+
+console.log('Prove fisse dei percorsi principali');
+await apri();
+
+const CLIENTE = 'Prova Rossi';
+await passo('Nuovo lavoro: cliente, cosa, prezzo 80 €, salva', async () => {
+  await tocca(p.locator('#ai-nuovo'));
+  await tocca(tasto(/Nuovo lavoro/));
+  await p.locator('#f-nome').fill(CLIENTE);
+  await p.locator('#f-cosa').fill('Taglio prato');
+  const prezzo = p.locator('#foglio input[placeholder="Senza prezzo"]').first();   // la casella del prezzo
+  await tocca(prezzo); await prezzo.fill('80'); await prezzo.press('Tab');
+  await tocca(p.locator('#f-salva'));
+  await p.waitForTimeout(500);
+  const l = await dati(() => lavori.filter(x => x.nome === 'Prova Rossi'));
+  controlla(l.length === 1, `lavori di ${CLIENTE}: ${l.length} (ne aspettavo 1)`);
+  controlla(l[0].prezzo === 80, `prezzo ${l[0].prezzo} (aspettavo 80)`);
+  controlla(l[0].data === await dati(() => tra(0)), `giorno ${l[0].data} (aspettavo oggi)`);
+  controlla(await p.locator('#agenda').getByText(CLIENTE).count(), 'il lavoro non si vede sotto il calendario');
+});
+
+await passo('Segna fatto: il lavoro diventa da incassare (80 €)', async () => {
+  await tocca(p.locator('#agenda').getByRole('button', { name: /fatto/i }).first());
+  await p.waitForTimeout(600);
+  const r = await dati(() => ({ fatto: lavori.find(x => x.nome === 'Prova Rossi')?.fatto, dovuto: conto('Prova Rossi').dovuto }));
+  controlla(r.fatto === true, 'il lavoro non risulta fatto');
+  controlla(r.dovuto === 80, `da incassare ${r.dovuto} € (aspettavo 80)`);
+});
+
+await passo('Pagamento: Rossi paga 50 €, ne restano 30', async () => {
+  await tocca(p.locator('#ai-nuovo'));
+  await tocca(tasto(/^Pagamento/));
+  await tocca(p.locator('button', { hasText: 'deve 80' }).filter({ hasText: CLIENTE }).first());   // sceglie Rossi dalla lista di chi deve soldi
+  const casella = p.locator('#np-salva').locator('xpath=..').locator('input[inputmode="decimal"]').first();
+  if (await casella.count()) await casella.fill('50'); else await p.locator('input[placeholder="Es. 80"]:visible').first().fill('50');
+  await tocca(p.locator('#np-salva'));
+  await p.waitForTimeout(500);
+  const r = await dati(() => ({ pag: pagamenti.filter(x => x.nome === 'Prova Rossi').map(x => x.importo), dovuto: conto('Prova Rossi').dovuto }));
+  controlla(r.pag.length === 1 && r.pag[0] === 50, `pagamenti di Rossi: ${JSON.stringify(r.pag)} (aspettavo [50])`);
+  controlla(r.dovuto === 30, `da incassare ${r.dovuto} € (aspettavo 30)`);
+});
+
+await passo('Spesa dell\'attività: carburante 45,50 €', async () => {
+  await tocca(p.locator('#ai-nuovo'));
+  await tocca(tasto(/Spesa dell/));
+  await p.locator('#spesa-pop input[inputmode="decimal"], #spesa-pop input[type="number"]').filter({ visible: true }).first().fill('45,50');
+  await tocca(p.locator('#spesa-pop').getByRole('button', { name: 'Salva' }));
+  await p.waitForTimeout(400);
+  const s = await dati(() => spese.map(x => x.importo));
+  controlla(s.length === 1 && s[0] === 45.5, `spese: ${JSON.stringify(s)} (aspettavo [45.5])`);
+});
+
+await passo('Chiudo e riapro l\'app: i dati sono ancora lì', async () => {
+  await p.waitForTimeout(800);   // il salvataggio sul telefono
+  await apri();
+  const r = await dati(() => ({ lavori: lavori.filter(x => x.nome === 'Prova Rossi').length, pag: pagamenti.length, spese: spese.length, dovuto: conto('Prova Rossi').dovuto }));
+  controlla(r.lavori === 1 && r.pag === 1 && r.spese === 1, `dopo la riapertura: ${JSON.stringify(r)}`);
+  controlla(r.dovuto === 30, `da incassare dopo la riapertura: ${r.dovuto} (aspettavo 30)`);
+});
+
+await passo('Conti: si apre e mostra le spese', async () => {
+  await tocca(tasto('Conti'));
+  controlla(await p.locator('#vista-conti').isVisible(), 'la pagina Conti non si apre');
+  controlla(await p.locator('#vista-conti').getByText(/45,50/).count(), 'nei Conti non vedo la spesa di 45,50 €');
+});
+
+await passo('Clienti: Rossi c\'è e deve 30 €', async () => {
+  await tocca(tasto('Clienti'));
+  const riga = p.locator('#vista-clienti').getByText(CLIENTE).first();
+  controlla(await riga.count(), 'Rossi non è tra i clienti');
+  await tocca(riga);
+  controlla(await p.getByText(/30\s?€/).filter({ visible: true }).count(), 'nella scheda di Rossi non vedo i 30 € da incassare');
+});
+
+controlla(true);
+if (errori.length) { console.log('  ✗ errori nel programma durante il giro:', errori); await browser.close(); process.exit(1); }
+console.log(`Tutto a posto: ${passati} passi in ${Math.round((Date.now() - t0) / 1000)} s`);
+await browser.close();

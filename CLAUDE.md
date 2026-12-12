@@ -16,6 +16,7 @@ Prima di cambiare un bottone, un'icona o un colore leggi `design/VOCABOLARIO.md`
 4. **Dati solo sul telefono** (IndexedDB tramite Dexie, solo da `public/js/dati/00-archivio.js`). Nessun server per ora.
 5. **Tutto modificabile nel tempo**: cliente, descrizione, prezzo, data, pagamenti.
 6. **Salvare con git** solo con `npm test` e `npm run build` che passano.
+   Prima di `git push`: anche `npm run percorsi` (prove fisse dei percorsi principali, serve `npm run dev` acceso).
    **Mai `git push`** se il titolare non lo chiede (e non proporlo a fine lavoro): il push pubblica sul telefono di chi la usa.
 7. **Prove solo sugli indirizzi 127.0.0.x**, mai su `localhost` (è la scheda del titolare, con i suoi dati).
 8. **La chiave Anthropic non va mai nel codice.** Chiavi e limiti di spesa li gestisce il titolare.
