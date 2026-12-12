@@ -608,7 +608,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .prev-info-box { background: var(--carta); border-radius: 22px 22px 0 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom,0px)); max-width: 480px; width: 100%; display: flex; flex-direction: column; gap: 12px; animation: sali .2s ease-out; }
 .prev-info-box h4 { margin: 0; font-family: var(--font-titoli); font-size: var(--t-l); }
 .prev-info-box p { margin: 0; font-size: var(--t-m); line-height: 1.55; color: var(--testo-2); }
-.prev-info-box button { align-self: flex-end; padding: 8px 20px; border-radius: 10px; border: 0; background: var(--foglia); color: #fff; font-weight: 800; cursor: pointer; }
+.prev-info-box button { align-self: flex-end; padding: 8px 20px; border-radius: 10px; border: 0; background: var(--foglia); color: var(--sul-foglia); font-weight: 800; cursor: pointer; }
 .prev-torna { background: none; border: 0; color: var(--testo-2); font-size: var(--t-m); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; }
 .prev-ant-voci { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
 .prev-voce { display: flex; flex-direction: column; gap: 4px; background: var(--carta); border: 1px solid var(--linea); padding: 8px 12px; }
@@ -947,7 +947,7 @@ button.s-riga:first-child { border-top: 0; }
 .msg-card-label { font-size: var(--t-m); font-weight: 800; }
 .msg-reset { background: none; border: none; font-size: var(--t-l); color: var(--testo-2); padding: 0 2px; cursor: pointer; line-height: 1; }
 .msg-salva { width: 100%; padding: 8px; border-radius: 10px; border: 1.5px solid var(--linea); background: none; font-size: var(--t-m); font-weight: 700; color: var(--testo-2); cursor: pointer; }
-.msg-salva.attivo { background: var(--foglia); border-color: var(--foglia); color: #fff; }
+.msg-salva.attivo { background: var(--foglia); border-color: var(--foglia); color: var(--sul-foglia); }
 /* Autocomplete indirizzo */
 #campo-dove { position: relative; }
 .dove-suggerimenti { position: absolute; left: 0; right: 0; top: 100%; background: var(--carta); border-radius: 12px; border: 1.5px solid var(--foglia); overflow: hidden; z-index: 200; margin-top: 4px; box-shadow: 0 4px 20px rgba(0,0,0,.18); }

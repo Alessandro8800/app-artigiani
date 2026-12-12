@@ -390,7 +390,7 @@ const GRUPPI_IMP = [
                 <span class="msg-card-label">${sicuro(m.nome)}</span>
                 <button type="button" class="msg-reset" data-i="${i}" title="Ripristina testo originale" aria-label="Ripristina testo originale">${iconaLinea('ripeti')}</button>
               </div>
-              <textarea class="imp-input i-msg-testo" data-i="${i}" rows="4">${sicuro(m.testo)}</textarea>
+              <textarea class="imp-input i-msg-testo" data-i="${i}" rows="4" aria-label="Testo del messaggio: ${sicuro(m.nome)}">${sicuro(m.testo)}</textarea>
               <button type="button" class="msg-salva${i === messaggioAttivoIdx ? ' attivo' : ''}" data-i="${i}">${i === messaggioAttivoIdx ? '✓ Attivo' : 'Salva e usa'}</button>
             </div>`).join('')}
         </div>`;
@@ -517,7 +517,7 @@ const GRUPPI_IMP = [
     { id: 'vibrazione', nome: 'Vibrazione', valore: () => vibrazioneAttiva ? 'Attiva' : 'Disattivata', corpo: el => {
       el.innerHTML = `<p class="imp-testo">Il telefono vibra quando segni un lavoro fatto o un pagamento, quando elimini qualcosa e quando l'assistente ha capito quello che hai detto. Su iPhone la vibrazione non c'è.</p>
         <div class="notifica"><div class="notifica-testa"><span><strong>Vibrazione</strong></span>
-          <button type="button" class="interruttore${vibrazioneAttiva ? ' acceso' : ''}" id="vib-toggle" role="switch" aria-checked="${vibrazioneAttiva}"><i></i></button></div></div>`;
+          <button type="button" class="interruttore${vibrazioneAttiva ? ' acceso' : ''}" id="vib-toggle" role="switch" aria-label="Vibrazione" aria-checked="${vibrazioneAttiva}"><i></i></button></div></div>`;
       el.querySelector('#vib-toggle').onclick = () => { vibrazioneAttiva = !vibrazioneAttiva; ricordaAspetto(); if (vibrazioneAttiva) vibra(); disegnaImpostazioni(); };
     } },
     // (4/12) Rifatta da zero: quattro momenti (13-notifiche.js)

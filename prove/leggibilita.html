@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leggibilità: prima e dopo</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #e9e9e9; color: #111; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 28px 0 6px; } p { margin: 4px 0 12px; line-height: 1.4; }
+  .fila { display: flex; gap: 12px; flex-wrap: wrap; }
+  .box { flex: 1 1 220px; border-radius: 14px; padding: 14px; }
+  .box h3 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }
+  .chiaro { background: #fff; color: #111; } .scuro { background: #0b0b0b; color: #f5f5f5; }
+  .bt { display: block; width: 100%; height: 52px; border: 0; border-radius: 10px; color: #fff; font-size: 17px; font-weight: 800; margin-bottom: 10px; }
+  .link { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .riquadro { background: #f0e5e0; border-radius: 10px; padding: 8px 10px; font-weight: 700; margin-bottom: 8px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 19px; font-weight: 700; background: #151515; border-radius: 12px; padding: 10px 6px; }
+  .num { font-size: 12px; opacity: .6; margin-top: 8px; }
+</style></head><body>
+<h1>Leggibilità: prima e dopo</h1>
+<p>Il controllo ha trovato solo 2 cose da decidere. Tutto il resto era già a posto, oppure l'ho già sistemato io.</p>
+
+<h2>1. L'arancio nel tema chiaro</h2>
+<p>Nel tema chiaro, l'arancio su bianco è <b>appena sotto</b> la soglia di leggibilità (4,4 invece di 4,5). Si vede soprattutto col sole.
+Basta scurirlo pochissimo. Lo scuro non cambia.</p>
+<div class="fila">
+  <div class="box chiaro"><h3>Prima (oggi)</h3>
+    <button class="bt" style="background:#d64700">Salva</button>
+    <div class="link" style="color:#d64700">Scheda cliente ›</div>
+    <div class="riquadro" style="color:#d64700">0:12:45 · in corso</div>
+    <div class="num">4,41 su bianco · 3,57 nel riquadro</div></div>
+  <div class="box chiaro"><h3>Dopo — un po' più scuro</h3>
+    <button class="bt" style="background:#c74200">Salva</button>
+    <div class="link" style="color:#c74200">Scheda cliente ›</div>
+    <div class="riquadro" style="color:#c74200">0:12:45 · in corso</div>
+    <div class="num">4,99 su bianco · 4,04 nel riquadro</div></div>
+</div>
+
+<h2>2. I giorni già passati nel calendario (tema scuro e chiaro)</h2>
+<p>I giorni passati sono grigi <b>apposta</b>, per far risaltare quelli che vengono. Il controllo dice che sono un po' troppo spenti.
+Si possono lasciare così, o schiarire un poco.</p>
+<div class="fila">
+  <div class="box scuro"><h3>Prima (oggi)</h3>
+    <div class="cal"><span style="color:#6f6f6f">7</span><span style="color:#6f6f6f">8</span><span style="color:#6f6f6f">9</span><span style="color:#6f6f6f">10</span><span style="color:#6f6f6f">11</span><span style="background:#ff7e3d;color:#1a0d06;border-radius:99px">12</span><span>13</span></div>
+    <div class="num">3,6 (troppo spento per il controllo)</div></div>
+  <div class="box scuro"><h3>Dopo — un poco più chiari</h3>
+    <div class="cal"><span style="color:#8c8c8c">7</span><span style="color:#8c8c8c">8</span><span style="color:#8c8c8c">9</span><span style="color:#8c8c8c">10</span><span style="color:#8c8c8c">11</span><span style="background:#ff7e3d;color:#1a0d06;border-radius:99px">12</span><span>13</span></div>
+    <div class="num">5,4 (leggibile, ma si distinguono ancora dai giorni che vengono)</div></div>
+</div>
+</body></html>

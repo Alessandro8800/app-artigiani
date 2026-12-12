@@ -10,8 +10,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const BASE = process.env.GIRO_URL || 'http://127.0.0.5:5173/';
-const CARTELLA = path.resolve('prove/giro/risultati');
-const VELOCE = process.argv.includes('--veloce');
+const CARTELLA = path.resolve(process.argv.includes('--leggibilita') ? 'prove/giro/risultati-leggibilita' : 'prove/giro/risultati');
+const LEGGIBILITA = process.argv.includes('--leggibilita');   // (12/12) controllo leggibilità con axe: un telefono, chiaro e scuro, senza i menu
+const VELOCE = process.argv.includes('--veloce') || LEGGIBILITA;
+const AXE = LEGGIBILITA ? fs.readFileSync(path.resolve('node_modules/axe-core/axe.min.js'), 'utf8') : '';
+// Le regole di axe che contano per noi, dette in italiano
+const REGOLE_AXE = {
+  'color-contrast': 'scritta poco leggibile (poco contrasto con lo sfondo)',
+  'button-name': 'tasto senza nome (chi usa la lettura vocale non sa cosa fa)',
+  'link-name': 'collegamento senza nome',
+  'label': 'casella senza etichetta',
+  'select-name': 'scelta senza etichetta',
+  'image-alt': 'immagine senza descrizione',
+  'aria-allowed-attr': 'attributo sbagliato per la lettura vocale',
+  'aria-required-children': 'elenco o menu fatto male per la lettura vocale',
+  'nested-interactive': 'tasto dentro un altro tasto',
+  'target-size': 'tasto troppo piccolo o troppo vicino a un altro',
+  'duplicate-id-aria': 'due elementi con lo stesso nome interno',
+};
 
 // Telefoni: piccolo Android, medio, Samsung/Pixel, grande, e uno molto stretto
 const TELEFONI = VELOCE ? [{ nome: 'medio 393', w: 393, h: 852 }] : [
@@ -20,7 +36,7 @@ const TELEFONI = VELOCE ? [{ nome: 'medio 393', w: 393, h: 852 }] : [
   { nome: 'medio 393', w: 393, h: 852 },
   { nome: 'grande 412', w: 412, h: 915 },
 ];
-const ASPETTI = VELOCE ? [{ tema: 'dark', testo: 'normale' }] : [
+const ASPETTI = LEGGIBILITA ? [{ tema: 'dark', testo: 'normale' }, { tema: 'light', testo: 'normale' }] : VELOCE ? [{ tema: 'dark', testo: 'normale' }] : [
   { tema: 'dark', testo: 'normale' }, { tema: 'light', testo: 'normale' }, { tema: 'dark', testo: 'grande' },
 ];
 // Tasti che non si toccano: escono dall'app o cancellano tutto
@@ -172,11 +188,19 @@ async function giroDi(tel, aspetto) {
   const chi = `${tel.nome} · ${aspetto.tema === 'dark' ? 'scuro' : 'chiaro'}${aspetto.testo === 'grande' ? ' · testo grande' : ''}`;
   let foto = 0;
   const controlla = async (dove) => {
-    const pr = await p.evaluate(CONTROLLI, /in fondo/.test(dove)).catch(e => [{ tipo: 'errore del controllo', cosa: e.message }]);
+    const pr = LEGGIBILITA ? [] : await p.evaluate(CONTROLLI, /in fondo/.test(dove)).catch(e => [{ tipo: 'errore del controllo', cosa: e.message }]);
+    if (LEGGIBILITA) {
+      const ris = await p.evaluate(async (codice) => {
+        if (!window.axe) (0, eval)(codice);
+        const r = await axe.run(document, { resultTypes: ['violations'], runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag22aa'] } });
+        return r.violations.map(v => ({ id: v.id, nodi: v.nodes.slice(0, 15).map(n => ({ dove: n.target.join(' '), html: n.html.slice(0, 90), dati: n.any[0]?.data ? { fg: n.any[0].data.fgColor, bg: n.any[0].data.bgColor, rapporto: n.any[0].data.contrastRatio, serve: n.any[0].data.expectedContrastRatio } : null })) }));
+      }, AXE).catch(e => [{ id: 'errore', nodi: [{ dove: e.message.slice(0, 120), html: '' }] }]);
+      for (const v of ris) for (const n of v.nodi) pr.push({ tipo: 'leggibilità: ' + (REGOLE_AXE[v.id] || v.id), cosa: n.dove + '  ' + n.html, quanto: n.dati ? `${n.dati.rapporto} (serve ${n.dati.serve}) ${n.dati.fg} su ${n.dati.bg}` : undefined });
+    }
     for (const e of errori.splice(0)) pr.push({ tipo: 'errore nel programma', cosa: e.slice(0, 160) });
     const gravi = pr.filter(x => !['tasto piccolo', 'scritta coi puntini'].includes(x.tipo));
     let img = null;
-    if (gravi.length) { img = `${String(++foto).padStart(3, '0')}-${chi.replace(/[^a-z0-9]+/gi, '-')}.png`; await p.screenshot({ path: path.join(CARTELLA, img) }).catch(() => {}); }
+    if (gravi.length && !LEGGIBILITA) { img = `${String(++foto).padStart(3, '0')}-${chi.replace(/[^a-z0-9]+/gi, '-')}.png`; await p.screenshot({ path: path.join(CARTELLA, img) }).catch(() => {}); }
     for (const x of pr) tuttiProblemi.push({ ...x, dove, telefono: chi, foto: img });
   };
   for (const posto of POSTI) {
@@ -202,7 +226,7 @@ async function giroDi(tel, aspetto) {
           await controlla(`${posto} › ${t.testo || t.sel}`);
           const prima = new Set(giro1.map(x => x.testo));
           const nuovi = (await tastiVisibili(p)).filter(x => !prima.has(x.testo) && x.testo);
-          if (nuovi.length && nuovi.length <= 8) for (const t2 of nuovi) {
+          if (!LEGGIBILITA && nuovi.length && nuovi.length <= 8) for (const t2 of nuovi) {
             try {
               await prepara(p, aspetto, dati);
               if (posto !== 'calendario') await apriPosto(p, posto);

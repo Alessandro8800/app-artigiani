@@ -97,7 +97,7 @@ addEventListener('scroll', () => _guidaRidisegna && _guidaRidisegna(), { passive
 const FRECCIA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 // Le lineette contano tutta la guida: 4 passi di visita + 4 fogli di "Raccontami di te". Fatte arancio, da fare grigie.
 const PASSI_TOTALI = 8;
-const lineette = (fatti, cls) => `<span class="${cls}" aria-label="Passo ${fatti} di ${PASSI_TOTALI}">${Array.from({ length: PASSI_TOTALI }, (_, i) => `<i class="${i < fatti ? 'si' : ''}"></i>`).join('')}</span><span class="gf-conta">${fatti}/${PASSI_TOTALI}</span>`;
+const lineette = (fatti, cls) => `<span class="${cls}" role="img" aria-label="Passo ${fatti} di ${PASSI_TOTALI}">${Array.from({ length: PASSI_TOTALI }, (_, i) => `<i class="${i < fatti ? 'si' : ''}"></i>`).join('')}</span><span class="gf-conta">${fatti}/${PASSI_TOTALI}</span>`;
 const fumetto = ({ passo, titolo, testo, avanti = 'Avanti', salta = true, altri = '', indietro = false }) => `
   ${passo || salta ? `<div class="gf-testa">${passo ? lineette(passo, 'gf-barra') : '<span></span>'}${salta ? '<button type="button" class="gf-x" data-g="salta">Salta</button>' : ''}</div>` : ''}
   ${titolo ? `<h4>${titolo}</h4>` : ''}<div class="gf-testo">${testo}</div>
