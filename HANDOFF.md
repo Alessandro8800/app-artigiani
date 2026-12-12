@@ -183,8 +183,8 @@ risposte **scritte**, non parlate. Dati che mancano: se manca chi o cosa → chi
 
 - (Fatto 12/12, non pubblicato) **Meteo rifatto** (scelta del titolare in `prove/meteo.html`, "La tua scelta"): spento di base; usa **solo la zona
   del Profilo** (prima, senza zona, usava Monza in silenzio; ora accendendolo la chiede); **nessun segno nel calendario**; il tempo sta
-  nel titolo del giorno sotto il calendario (grigio "0°–9°", azzurro "Pioggia 13–18"; se nel titolo c'è anche "2 lavori · 140 €" resta solo
-  il simbolo); toccandolo si apre la **striscia di oggi + 5 giorni** (oltre non si mostra), tocchi un giorno e ci va. Pioggia = almeno 1 mm
+  nel titolo del giorno sotto il calendario (grigio "0°–9°", azzurro "Pioggia 13–18"; "1 lavoro · 140 €" tolto dal titolo,
+  scelta del titolare); toccandolo si apre la **striscia di oggi + 5 giorni** (oltre non si mostra), tocchi un giorno e ci va. Pioggia = almeno 1 mm
   nelle ore 7-19, con l'orario. Gelo (mattina ≤ 0°) e vento forte (≥ 9 m/s) a scelta, spenti. Previsioni richieste al massimo 1 volta
   l'ora, nascoste se vecchie di 12 ore. Credito MET Norway solo in Impostazioni › Meteo (scelta del titolare). Test: `tests/meteo.test.js`.
 
