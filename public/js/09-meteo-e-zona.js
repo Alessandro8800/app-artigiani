@@ -16,7 +16,7 @@ function impostaZona(z) {
   zonaConferma = { ...zonaMeteo, quando: Date.now() };
   _doveCache.clear();               // i suggerimenti delle vie ora cercano nella nuova zona
   dbSalva(); caricaMeteo();
-  avvisa(`La tua zona: ${z.nome}`);
+  /* (12/12) la zona si vede già nella casella */
 }
 // Cerca un paese/città in Italia (OpenStreetMap, gratis, senza chiave)
 async function cercaZona(testo) {

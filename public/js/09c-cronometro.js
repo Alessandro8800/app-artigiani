@@ -115,16 +115,17 @@ function avviaCronometro(nome, cosa, silenzioso, scelto) {
   cronometro = { lavoroId: l.id, nome: l.nome, cosa: l.cosa || '', inizio: Date.now(), pause: [], ultimoAccesso: Date.now() };
   dbSalva(); tutto();
   const t = `Iniziato: ${l.nome}${r.nota ? ' · ' + r.nota : ''}`;
-  if (!silenzioso) avvisa(t);
+  if (!silenzioso && !_cronoDaTocco) avvisa(t);
   return t;
 }
+let _cronoDaTocco = false;
 function pausaCronometro(silenzioso) {
   if (!cronometro) { if (!silenzioso) avvisa('Nessun lavoro in corso'); return 'Nessun lavoro in corso'; }
   if (inPausa(cronometro)) { if (!silenzioso) avvisa('Sei già in pausa'); return 'Già in pausa'; }
   cronometro.pause.push({ da: Date.now(), a: null });
   dbSalva(); disegnaAvvisiHome(); disegnaAgenda();
   const t = `In pausa: ${cronometro.nome}`;
-  if (!silenzioso) avvisa(t);
+  if (!silenzioso && !_cronoDaTocco) avvisa(t);
   return t;
 }
 function riprendiCronometro(silenzioso) {
@@ -133,7 +134,7 @@ function riprendiCronometro(silenzioso) {
   cronometro.pause[cronometro.pause.length - 1].a = Date.now();
   dbSalva(); disegnaAvvisiHome(); disegnaAgenda();
   const t = `Ripreso: ${cronometro.nome}`;
-  if (!silenzioso) avvisa(t);
+  if (!silenzioso && !_cronoDaTocco) avvisa(t);
   return t;
 }
 // modo 'fine' = ho finito (ore + Fatto); 'stacco' = fine per oggi (solo ore, il lavoro resta da fare)
@@ -289,9 +290,8 @@ document.addEventListener('click', e => {
   const l = lavoroDaId(b.closest('.lavoro')?.dataset.id); if (!l) return;
   const c = cronometroDi(l);
   vibra();
-  if (!c) avviaCronometro(l.nome, l.cosa, false, l);
-  else if (inPausa(c)) riprendiCronometro();
-  else pausaCronometro();
+  _cronoDaTocco = true;   // (12/12, scelta del titolare) toccato il tasto: niente avviso "Iniziato", si vede già
+  try { if (!c) avviaCronometro(l.nome, l.cosa, false, l); else if (inPausa(c)) riprendiCronometro(); else pausaCronometro(); } finally { _cronoDaTocco = false; }
 }, true);   // prima degli altri gesti della carta
 
 // Il tempo nella barretta si aggiorna da solo; "ultimo accesso" va avanti mentre usi l'app

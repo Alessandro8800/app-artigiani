@@ -111,7 +111,10 @@ const CONTROLLI = (inFondo) => {
       if (sa === sb) problemi.push({ tipo: 'tasto coperto', cosa: nome(el), da: nome(sopra) });
       else if (inFondo && sa === document.body && sb.closest && sb.closest('nav')) problemi.push({ tipo: 'tasto sotto la barra (in fondo)', cosa: nome(el), da: nome(sopra) });
     }
-    const piccolo = (r.width < 32 || r.height < 32) && !['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName);
+    // (12/12) conta anche la zona invisibile da toccare (::after/::before allargati attorno al tasto)
+    let zw = r.width, zh = r.height;
+    for (const ps of ['::after', '::before']) { const q = getComputedStyle(el, ps); if (q.content && q.content !== 'none' && q.position === 'absolute') { zw = Math.max(zw, r.width - (parseFloat(q.left) || 0) - (parseFloat(q.right) || 0)); zh = Math.max(zh, r.height - (parseFloat(q.top) || 0) - (parseFloat(q.bottom) || 0)); } }
+    const piccolo = (zw < 32 || zh < 32) && !['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName);
     if (piccolo) problemi.push({ tipo: 'tasto piccolo', cosa: nome(el), quanto: `${Math.round(r.width)}×${Math.round(r.height)}` });
   }
   // 5. riquadri che si accavallano (fratelli, entrambi visibili e "pieni")

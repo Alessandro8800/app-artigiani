@@ -604,7 +604,7 @@ function salvaPrevForm() {
   dbSalva();
   chiudiPrevForm();
   disegnaPreventivi();
-  avvisa(cambiati ? 'Prezzi aggiornati' : 'Prezzi salvati');
+  /* (12/12) niente avviso dopo Salva */
 }
 
 // Un lavoro mai visto entra nel listino (quando correggi una stima nel preventivo).
@@ -621,7 +621,7 @@ function prevAggiungiAlListino(descrizione, importo) {
   d.lavori[id] = { nome: v.nome, unita: v.unita, q: 1, prezzo: v.prezzo, tuo: true, toccato: true };
   if (!d.scelti.includes(id)) d.scelti.push(id);
   prevDati = d; dbSalva();
-  avvisa('Aggiunto ai tuoi prezzi');
+  /* (12/12) niente avviso dopo Sì */
 }
 
 // (9/12) Le cifre che ha cambiato nei preventivi salvati (proposta dell'assistente → la sua), le più recenti prima.

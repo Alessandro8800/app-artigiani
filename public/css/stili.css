@@ -2819,7 +2819,7 @@ body.rp-aperto { overflow: hidden; }
 .rp-anno div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; justify-content: flex-end; }
 .rp-anno i { width: 100%; border-radius: 4px 4px 1px 1px; background: color-mix(in srgb, var(--testo) 28%, transparent); min-height: 3px; }
 .rp-anno .vuoto i { background: var(--rosso-chiaro); border: 1px dashed var(--rosso); }
-.rp-anno span { font-size: 10px; color: var(--testo-2); font-weight: 700; }
+.rp-anno span { font-size: var(--t-s); color: var(--testo-2); font-weight: 700; }
 
 /* Profilo › Tasse e contributi */
 .kf-domanda { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; font-weight: 800; font-size: var(--t-m); }
@@ -2989,3 +2989,13 @@ label.chip { position: relative; }
 #l-elimina-btn { flex-wrap: wrap; justify-content: center; white-space: normal; height: auto; padding-top: 8px; padding-bottom: 8px; }
 /* (12/12) scritta piccola dentro un tasto scelto (arancio pieno): tutta bianca, se no non si legge */
 .attivo > small { opacity: 1 !important; color: inherit !important; }
+
+/* ===== (12/12) Tasti piccoli: zona da toccare più grande (invisibile), il disegno resta uguale ===== */
+.tipo-col-dot, .nr-nota-tick, .av-az, .prev-info-btn, .imp-voce button.aggiungi, .msg-reset, .kc-link, .gf-x, .notifica-testa small a { position: relative; }
+.tipo-col-dot::after, .nr-nota-tick::after, .prev-info-btn::after, .msg-reset::after, .gf-x::after { content: ''; position: absolute; inset: -9px; }
+.av-az::after { content: ''; position: absolute; inset: -6px -8px; }   /* le azioni sono una sopra l'altra: zona più bassa */
+.imp-voce button.aggiungi::after, .kc-link::after, .notifica-testa small a::after { content: ''; position: absolute; inset: -12px -6px; }
+/* Lettere A-Z della Rubrica: più larghe e un po' più alte (scorrono se non ci stanno) */
+.rubrica-alfa button { width: 40px; height: 32px; }
+/* Mese / Anno nei Conti: più alti */
+#k-tipo button { min-height: 40px; }

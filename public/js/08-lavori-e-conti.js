@@ -236,7 +236,7 @@ function disegnaLavoro() {
   $('l-corpo').querySelectorAll('.l-sposta [data-a]').forEach(b => { b.onclick = () => { spostaLavoro(l, b.dataset.a); disegnaLavoro(); }; });
   $('l-ora').querySelectorAll('button').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { ora: '' }); disegnaLavoro(); }; });
   $('l-ora-precisa').onchange = e => { lavoroAggiorna(l, { ora: e.target.value }); disegnaLavoro(); };
-  $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); avvisa(l.fatto ? 'Segnato come fatto' : 'Rimesso da fare'); };
+  $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); }; // (12/12) niente avviso: il tasto cambia già
   $('l-corpo').querySelectorAll('#l-tipo .chip').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { tipo: b.dataset.t }); disegnaLavoro(); }; });
   if ($('l-note')) $('l-note').onchange = e => { lavoroAggiorna(l, { note: e.target.value.trim() }); };
 }
@@ -401,7 +401,7 @@ function disegnaSpesa() {
     leggi();
     if (!b.importo) { $('sp-errore').textContent = 'Scrivi quanto hai speso'; $('sp-errore').hidden = false; return; }
     if (spesaAperta) spesaAggiorna(spesaAperta, b); else spesaAggiungi({ ...b, id: Math.max(0, ...spese.map(x => x.id)) + 1 });
-    $('spesa-pop').hidden = true; dbSalva(); disegnaConti(); avvisa('Spesa salvata');   // (12/12) prima restava solo in memoria: chiudendo l'app si perdeva
+    $('spesa-pop').hidden = true; dbSalva(); disegnaConti();   // (12/12) prima restava solo in memoria: chiudendo l'app si perdeva
   };
 }
 $('spesa-pop').addEventListener('click', e => { if (e.target === $('spesa-pop')) $('spesa-pop').hidden = true; });

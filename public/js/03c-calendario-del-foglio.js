@@ -170,7 +170,7 @@ function salva() {
     tutto();
     const nuovaCarta = document.querySelector(`#agenda .lavoro[data-id="${nuovo.id}"]`);   // il lavoro appena salvato si illumina
     if (nuovaCarta) nuovaCarta.classList.add('appena-salvato');
-    avvisa(`Salvato: ${nome}, ${nomeGiorno(quando).toLowerCase()}${ripetuti ? ` (+${ripetuti} ripetuti)` : ''}`);
+    if (ripetuti) avvisa(`Salvato: ${nome}, ${nomeGiorno(quando).toLowerCase()}${ripetuti ? ` (+${ripetuti} ripetuti)` : ''}`);
     if (!$('scheda').hidden) disegnaScheda();
   }, 350);
 }

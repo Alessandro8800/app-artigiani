@@ -204,7 +204,6 @@ function salvaPrevBozza(stato = 'bozza', mostraAvviso = true) {
   _prevUltimoSalvato = p.id;
   const imp = daImparare && prevVoceDaImparare(daImparare.descrizione, daImparare.importo);
   if (daImparare) avvisa(`Salvato. Metto "${imp.nome}" a ${euro(imp.prezzo)}${imp.unita === 'ora' ? " all'ora" : ''} tra i tuoi prezzi?`, { etichetta: 'Sì', fai: () => prevAggiungiAlListino(daImparare.descrizione, daImparare.importo) });
-  else if (mostraAvviso) avvisa('Preventivo salvato');
 }
 
 function scartaPrev() {

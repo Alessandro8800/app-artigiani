@@ -49,7 +49,6 @@ function calcolaAvvisi() {
           spesaAggiungi({ id: String(Date.now()), tipo: r.categoria || 'Altro', importo: r.importo, data: tra(0), modo: 'una', note: r.nome });
           avanzaRicorrente(r.id);
           chiudiAvvisi();
-          avvisa(`${r.nome}: segnata come pagata`);
         }},
         { etichetta: 'Sposta', fai: () => { chiudiAvvisi(); apriRiprogrammaRicorrente(r.id); } }
       ]

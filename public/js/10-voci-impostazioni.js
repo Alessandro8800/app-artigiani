@@ -493,7 +493,7 @@ const GRUPPI_IMP = [
         const gm = $('dur-gm');
         if (gm) gm.onchange = () => {
           const v = Math.round(parseFloat(String(gm.value).replace(',', '.')));
-          if (v >= 1 && v <= 31) { datiAttivita.giorniMese = v; dbSalva(); avvisa(`Un mese conta ${v} giorni di lavoro`); }
+          if (v >= 1 && v <= 31) { datiAttivita.giorniMese = v; dbSalva(); }
           else avvisa('Scrivi un numero di giorni da 1 a 31');
           disegnaImpostazioni();
         };

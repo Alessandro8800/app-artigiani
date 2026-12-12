@@ -232,7 +232,7 @@ function salvaNuovoPagamento() {
   if (!(importo > 0)) return err('Scrivi quanto ti ha dato');
   registraPagamento(nome, importo);
   chiudiNuovoPagamento(); tutto();
-  avvisa(`${nome}: ${euro(importo)} pagati`);
+  /* (12/12) niente avviso: fatto col dito, si vede già */
 }
 
 // Costo di un lavoro (9/12): prima si sceglie il lavoro, poi si aprono i suoi Costi (quelli della scheda del lavoro)
