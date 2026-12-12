@@ -25,7 +25,7 @@ Versione pubblicata: `d7d4807` (12/12 notte). Dentro, dopo `5f319a1` (meteo rifa
 3. Controllare che l'icona sulla Home diventi la E2 (Chrome ci mette fino a 2-3 giorni; se no reinstallarla, i dati restano).
 4. Una settimana d'uso; poi: cosa non usa, cosa lo fa arrabbiare, cosa scrive ancora su carta. Si riparte da lì.
 Più avanti, prima di darla ad altri: far controllare a un commercialista 3 esempi di tasse; prova con una persona nuova (5 compiti);
-limite di spesa dell'assistente per 20 persone; copia automatica online (scelta B di `prove/copia.html`, cambia la regola "dati solo sul telefono").
+app sul Play Store con PWABuilder (gratis; account Google ~25 $ una volta; chiave di firma da non perdere); limite di spesa dell'assistente per 20 persone; copia automatica online (scelta B di `prove/copia.html`, cambia la regola "dati solo sul telefono").
 
 Il piano di consegna del 7/12, tutto fatto:
 1. **App pulita**: niente striscia di prova né barra rossa; "Aggiorna app" in Impostazioni › Versione dell'app.
