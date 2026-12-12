@@ -2953,7 +2953,6 @@ label.chip { position: relative; }
 /* ======== METEO (12/12, prove/meteo.html "La tua scelta") ========
    Il tempo sta nel titolo del giorno sotto il calendario, a destra; toccandolo si apre la striscia di 6 giorni. */
 #agenda .pan-titolo { justify-content: flex-start; }
-#agenda .pan-titolo > small { margin-left: auto; }
 #agenda .pan-titolo > span + .meteo-bt { margin-left: auto; }
 .meteo-bt { position: relative; display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 0; border: 0; background: none;
   color: var(--testo-2); font: 700 var(--t-s) var(--font-testo); letter-spacing: 0; text-transform: none; white-space: nowrap; cursor: pointer; }

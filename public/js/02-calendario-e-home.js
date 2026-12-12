@@ -553,9 +553,9 @@ function disegnaAgenda() {
   const avvisiHtml = avvisiG.map((a, i) => `<button type="button" class="av-voce alto" data-av="${i}"><i class="av-pallino"></i><span><strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small></span><em>${a.azione}${iconaLinea('avanti')}</em></button>`).join('');
   // (4/12) I promemoria del giorno (non fatti) prima dei lavori, come carte-nota: prima qui non comparivano mai
   const promem = ((mappa[s] || { lavori: [] }).lavori).filter(v => v.l.memo && !v.l.fatto).map(v => v.l);
-  const conta = [att.length ? (att.length === 1 ? '1 lavoro' : att.length + ' lavori') : '', promem.length ? (promem.length === 1 ? '1 promemoria' : promem.length + ' promemoria') : ''].filter(Boolean).join(' · ');
+  // (12/12) Tolti "1 lavoro · 140 €" dal titolo (scelta del titolare: poco utili e facevano confusione col meteo)
   document.getElementById('agenda').innerHTML = `<article class="pan-card">
-      <div class="pan-titolo"><span>${sicuro(nomeGiorno(s))}</span>${conta ? `<small>${conta}${att.some(v => v.l.prezzo) ? ' · ' + euro(att.reduce((s2, v) => s2 + (v.l.prezzo || 0), 0)) : ''}</small>` : ''}${bottoneMeteo(s, !!conta)}</div>
+      <div class="pan-titolo"><span>${sicuro(nomeGiorno(s))}</span>${bottoneMeteo(s)}</div>
       ${strisciaMeteo(s)}
       ${avvisiHtml}
       ${promem.length ? `<div class="lista-memo">${promem.map(cartaMemo).join('')}</div>` : ''}

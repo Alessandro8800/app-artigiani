@@ -190,12 +190,11 @@ const ICONE_METEO = {
 const iconaMeteo = tipo => `<svg class="ic-meteo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE_METEO[tipo] || ICONE_METEO.sole}</svg>`;
 
 // La riga del tempo nel titolo del giorno (sotto il calendario): tocchi e si apre la striscia.
-// stretto = nel titolo c'è anche "2 lavori · 140 €": allora solo il simbolo (azzurro se brutto), se no "Pioggia 13–18".
-// La scritta intera si legge sempre aprendo la striscia (sotto). Da stretto niente freccina: il titolo non deve andare a capo.
-function bottoneMeteo(s, stretto = false) {
+// Scritta: "Pioggia 13–18", "Gelo −2°", "Vento forte" o "0°–9°". La frase intera si legge aprendo la striscia (sotto).
+function bottoneMeteo(s) {
   const t = tempoDelGiorno(s); if (!t) return '';
-  const scritta = !stretto && (t.tipo === 'pioggia' || t.tipo === 'neve') ? `${t.tipo === 'neve' ? 'Neve' : 'Pioggia'} ${t.corto}` : !stretto && t.tipo === 'gelo' ? `Gelo ${t.corto}` : !stretto && t.tipo === 'vento' ? 'Vento forte' : t.corto;
-  return `<button type="button" class="meteo-bt${t.brutto ? ' brutto' : ''}" id="meteo-bt" aria-expanded="${meteoStrisciaAperta}" aria-label="${sicuro(t.lungo)}. Tocca per i prossimi giorni">${iconaMeteo(t.tipo)}${stretto ? '' : `<span>${sicuro(scritta)}</span>`}${stretto ? '' : '<svg class="meteo-fr" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button>`;
+  const scritta = t.tipo === 'pioggia' || t.tipo === 'neve' ? `${t.tipo === 'neve' ? 'Neve' : 'Pioggia'} ${t.corto}` : t.tipo === 'gelo' ? `Gelo ${t.corto}` : t.tipo === 'vento' ? 'Vento forte' : t.corto;
+  return `<button type="button" class="meteo-bt${t.brutto ? ' brutto' : ''}" id="meteo-bt" aria-expanded="${meteoStrisciaAperta}" aria-label="${sicuro(t.lungo)}. Tocca per i prossimi giorni">${iconaMeteo(t.tipo)}<span>${sicuro(scritta)}</span><svg class="meteo-fr" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 }
 const CORTI_GIORNO = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
 function strisciaMeteo(scelto) {
