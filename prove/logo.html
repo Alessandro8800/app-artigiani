@@ -90,6 +90,28 @@ h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter
     <p class="op-idea">Le <b>onde della voce</b> che a destra diventano una <b>riga dritta</b> con un punto. Come una frase detta e poi messa in ordine.</p>
     <ul class="pro-contro"><li class="si">Moderno, pulito, diverso da tutti.</li><li class="no">Va spiegato una volta: a prima vista sembra un'app per la musica.</li></ul>
   </section>
+
+  <h1 style="margin-top:36px">La E, più moderna</h1>
+  <p class="intro">Stessa idea: <b>barre</b> = la voce, <b>riga</b> = l'app che mette in ordine, <b>punto</b> = la cosa annotata. Cambia il disegno.</p>
+
+  <section class="opzione" data-logo="E1">
+    <div class="op-testa"><span class="lettera">E1</span><span class="op-nome">La voce che si calma</span></div>
+    <p class="op-idea">Le barre <b>si abbassano una dopo l'altra</b> fino a diventare la riga. Si vede il passaggio dalla voce allo scritto.</p>
+    <ul class="pro-contro"><li class="si">Racconta la storia da sinistra a destra, senza spiegazioni.</li><li class="no">Più pezzi: piccolissima è un po' più fitta.</li></ul>
+  </section>
+
+  <section class="opzione" data-logo="E2">
+    <div class="op-testa"><span class="lettera">E2</span><span class="op-nome">Una riga sola</span></div>
+    <p class="op-idea">Un <b>unico tratto</b>: parte come onda della voce, si distende in riga dritta e finisce col punto. Come una firma.</p>
+    <ul class="pro-contro"><li class="si">La più moderna e pulita: un gesto solo.</li><li class="si">Si legge bene anche piccolissima.</li><li class="no">L'onda sembra meno "voce" delle barre.</li></ul>
+  </section>
+
+  <section class="opzione" data-logo="E3">
+    <div class="op-testa"><span class="lettera">E3</span><span class="op-nome">Barre piene</span></div>
+    <p class="op-idea">Barre <b>larghe e piene</b> che scendono di altezza; l'ultima <b>si sdraia</b> e diventa la riga. Punto più grande.</p>
+    <ul class="pro-contro"><li class="si">Forte e solida, si vede da lontano.</li><li class="no">Più pesante, meno leggera della E di prima.</li></ul>
+  </section>
+
 </div>
 
 <!-- I disegni: un solo posto, ripetuti nelle tre misure -->
@@ -145,6 +167,33 @@ h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter
       </g>
       <circle cx="404" cy="256" r="22" fill="hsl(20 30% 8%)"/>
     </symbol>
+
+    <symbol id="logo-E1" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="hsl(20 100% 62%)"/>
+      <g stroke="hsl(20 30% 8%)" stroke-linecap="round" stroke-width="30" fill="none">
+        <path d="M118 196v120M162 146v220M206 186v140M250 226v60"/>
+        <path d="M294 256h58"/>
+      </g>
+      <circle cx="394" cy="256" r="22" fill="hsl(20 30% 8%)"/>
+    </symbol>
+
+    <symbol id="logo-E2" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="hsl(20 100% 62%)"/>
+      <path d="M106 256C118 150 148 150 160 256S202 362 214 256S242 190 254 256S276 290 286 256L350 256" fill="none" stroke="hsl(20 30% 8%)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="396" cy="256" r="24" fill="hsl(20 30% 8%)"/>
+    </symbol>
+
+    <symbol id="logo-E3" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="hsl(20 100% 62%)"/>
+      <g fill="hsl(20 30% 8%)">
+        <rect x="100" y="146" width="40" height="220" rx="20"/>
+        <rect x="158" y="186" width="40" height="140" rx="20"/>
+        <rect x="216" y="218" width="40" height="76" rx="20"/>
+        <rect x="274" y="236" width="90" height="40" rx="20"/>
+        <circle cx="406" cy="256" r="28"/>
+      </g>
+    </symbol>
+
   </defs>
 </svg>
 
@@ -153,7 +202,7 @@ h1 { font-family: var(--font-titoli); font-size: 28px; margin: 4px 0 8px; letter
 const nomi = { ora: 'Lavori e Pagamenti', A: 'Annotalo', B: 'Annotalo', C: 'Annotalo', D: 'Annotalo', E: 'Annotalo' };
 const disegno = id => `<svg viewBox="0 0 512 512" aria-hidden="true"><use href="#logo-${id}"/></svg>`;
 document.querySelectorAll('[data-logo]').forEach(sez => {
-  const id = sez.dataset.logo, nome = nomi[id];
+  const id = sez.dataset.logo, nome = nomi[id] || 'Annotalo';
   const home = classe => `<div class="home ${classe}">
       <div class="app"><div class="finta v"></div>Telefono</div>
       <div class="app"><div class="finta"></div>Fotocamera</div>
