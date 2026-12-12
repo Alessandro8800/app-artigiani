@@ -152,9 +152,12 @@ function creaRotella(el, { dopo } = {}) {
     if (r.modo === 'tastiera') setTimeout(() => { scrivi.focus(); scrivi.select(); }, 60); // chi torna alla casella vuole scrivere
   };
   scrivi.oninput = () => {
-    const t = scrivi.value.trim().replace(',', '.');
-    const v = t === '' ? null : Number(t);
-    if (v == null || (v >= 0 && !Number.isNaN(v))) metti(v == null ? null : Math.round(v * 100) / 100, false);
+    // (12/12) si legge come nel resto dell'app (1.200 = milleduecento). Prima "1.200" non era una cifra e il lavoro
+    // si salvava senza prezzo, zitto. Una cifra che non va resta scritta com'è: chi salva la trova e lo dice.
+    const v = leggiPrezzo(scrivi.value);
+    if (v == null) metti(null, false);
+    else if (!Number.isNaN(v)) metti(Math.round(v * 100) / 100, false);
+    else metti(scrivi.value.trim(), false);
     sugg.querySelectorAll('.chip').forEach(b => b.classList.toggle('attivo', Number(b.dataset.v) === v));
   };
   scrivi.onchange = () => campo.dispatchEvent(new Event('change', { bubbles: true }));

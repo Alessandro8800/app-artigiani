@@ -229,7 +229,8 @@ function tastiSollecito(c, k) {
 function registraPagamento(nome, importo, lavoro = null, nota = '') {
   // (4/12) Cifre senza senso (negative, zero, lettere, oltre un milione) non entrano mai nei conti
   importo = Math.round(Number(importo) * 100) / 100;
-  if (!(importo > 0) || importo > 1e6) return () => {};
+  // (12/12) oltre un milione solo se è proprio quello che deve (debiti vecchi già grandi): prima scartava in silenzio e l'avviso diceva "pagato"
+  if (!(importo > 0) || (importo > 1e6 && importo > conto(nome).dovuto + 0.005)) return () => {};
   // (4/12) Senza lavoro indicato: se la cifra è esattamente il prezzo di un lavoro fatto e non pagato, è per quel lavoro
   // (il più recente). "Rossi mi ha dato 60 €" paga il taglio erba da 60, non un pezzo del debito vecchio:
   // così il sollecito dopo non dice più "150 € per 2 lavori".

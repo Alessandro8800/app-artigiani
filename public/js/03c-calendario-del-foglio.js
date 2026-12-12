@@ -125,7 +125,14 @@ function leggiPrezzo(t) {
   // Senza virgola, 1.200 o 12.345 (punto e tre cifre) sono migliaia, non decimali
   else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
   if (t === '') return null;
-  return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return NaN;
+  return Number(t) > CIFRA_MAX ? NaN : Number(t);   // (12/12) oltre un milione: cifra sbagliata (prima il prezzo entrava, il pagamento no)
+}
+const CIFRA_MAX = 1e6;
+// Il messaggio giusto per un prezzo che non va: troppo grande, o scritto male
+function erroreCifra(t) {
+  const n = Number(String(t || '').replace(/[€\s.]/g, '').replace(',', '.'));
+  return n > CIFRA_MAX ? 'Cifra troppo grande: al massimo 1.000.000 €' : 'Scrivi il prezzo così: 80 oppure 80,50';
 }
 
 function salva() {
@@ -134,7 +141,7 @@ function salva() {
   const nome = clienteScelto ? clienteScelto.nome : $('f-nome').value.trim();
   const prezzo = leggiPrezzo($('f-prezzo').value);
   const n = quantiGiorni(), mancano = n > 1 ? n - dateScelte.length : 0;
-  const errore = !nome ? 'Scrivi il nome del cliente' : Number.isNaN(prezzo) ? 'Scrivi il prezzo così: 80 oppure 80,50'
+  const errore = !nome ? 'Scrivi il nome del cliente' : Number.isNaN(prezzo) ? erroreCifra($('f-prezzo').value)
     : mancano > 0 ? `Scegli ancora ${mancano === 1 ? '1 giorno' : mancano + ' giorni'} nel "Quando"`
     : chiedeFinoA(ripeti) && !ripetiFino ? 'Scegli fino a quando si ripete' : '';
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;

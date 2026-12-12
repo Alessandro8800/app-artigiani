@@ -220,7 +220,7 @@ function disegnaLavoro() {
   $('l-cosa').onchange = e => { lavoroAggiorna(l, { cosa: e.target.value.trim() }); disegnaLavoro(); };
   $('l-prezzo').onchange = e => {
     const p = leggiPrezzo(e.target.value);
-    if (Number.isNaN(p)) { avvisa('Scrivi il prezzo così: 80 oppure 80,50'); return disegnaLavoro(); }
+    if (Number.isNaN(p)) { avvisa(erroreCifra(e.target.value)); return disegnaLavoro(); }
     lavoroAggiorna(l, { prezzo: p }); disegnaLavoro();
     // Lavoro che si ripete: propongo di cambiare il prezzo anche nei prossimi (es. il prezzo fisso che cambia una volta l'anno)
     const dopo = lavori.filter(x => x !== l && x.nome === l.nome && x.cosa === l.cosa && !x.fatto && x.data > l.data && (x.ripetuto || l.ripetuto));

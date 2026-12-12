@@ -292,8 +292,8 @@ function validaOperazione(op, testo) {
     nome: pulisci(op.nome),
     lavoro: pulisci(op.lavoro),
     data: pulisci(op.data),
-    importo: Number.isFinite(imp) && imp > 0 ? imp : null,
-    importoStrano: Number.isFinite(imp) && imp <= 0,   // (4/12) "meno 20", "0 euro": una cifra detta ma che non va
+    importo: Number.isFinite(imp) && imp > 0 && imp <= 1e6 ? imp : null,
+    importoStrano: Number.isFinite(imp) && (imp <= 0 || imp > 1e6),   // (12/12) anche oltre un milione   // (4/12) "meno 20", "0 euro": una cifra detta ma che non va
     testo: pulisci(op.testo),
   };
   if (tipo === 'cliente') {

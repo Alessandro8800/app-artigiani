@@ -243,6 +243,17 @@ describe('prova sul telefono (4/12)', () => {
     expect(run(`pagamenti.length`)).toBe(0);
     expect(run(`conto('Strano Prova').dovuto`)).toBe(300);
   });
+  it('(12/12) un debito già enorme si paga davvero (prima diceva "pagato" e restava)', () => {
+    run(`lavori.splice(0, Infinity, { id: 993, nome: 'Grande Prova', data: tra(-1), fatto: true, prezzo: 1e9 }); pagamenti.splice(0, Infinity)`);
+    run(`registraPagamento('Grande Prova', conto('Grande Prova').dovuto)`);
+    expect(run(`conto('Grande Prova').dovuto`)).toBe(0);
+  });
+  it('(12/12) il prezzo scritto: migliaia col punto sì, oltre un milione no', () => {
+    expect(run(`leggiPrezzo('1.200')`)).toBe(1200);
+    expect(run(`leggiPrezzo('1.000.000')`)).toBe(1000000);
+    expect(run(`Number.isNaN(leggiPrezzo('1.000.000.000'))`)).toBe(true);
+    expect(run(`erroreCifra('2000000')`)).toMatch(/troppo grande/);
+  });
 });
 
 describe('promemoria (4/12)', () => {
