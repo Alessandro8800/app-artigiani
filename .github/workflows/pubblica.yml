@@ -1,5 +1,6 @@
 # Ogni volta che si manda una nuova versione su GitHub (ramo main):
-# controlla i test, costruisce l'app e la pubblica su GitHub Pages.
+# controlla i test, prova i percorsi principali con un telefono finto, costruisce l'app e la pubblica su GitHub Pages.
+# Se una prova non passa, NON si pubblica: sul telefono resta la versione di prima.
 name: Pubblica l'app
 
 on:
@@ -19,6 +20,7 @@ concurrency:
 jobs:
   costruisci:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,6 +29,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # (12/12) Le prove fisse dei percorsi (prove/giro/percorsi.mjs): prima le faceva solo chi pubblicava, a mano
+      - name: Prove dei percorsi (telefono finto)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run dev > dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.5:5173/ > /dev/null && break; sleep 1; done
+          npm run percorsi
+      - name: Foto della prova che non è passata
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: percorsi-errore
+          path: |
+            prove/giro/percorsi-errore.png
+            dev.log
+          if-no-files-found: ignore
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
