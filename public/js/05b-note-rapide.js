@@ -63,21 +63,70 @@ function chiudiNoteRapide() {
   aggiornaBadgeNote();
 }
 
+// (13/12) Il promemoria nel calendario nato con la nota ("ricordami venerdì…"): segue la nota (fatta / eliminata)
+const memoDellaNota = n => n && n.memoId != null ? lavori.find(l => l.id === n.memoId && l.memo) || null : null;
 function toggleNota(id) {
   const idx = noteRapide.findIndex(x => x.id === id);
   if (idx === -1) return;
-  const copia = { ...noteRapide[idx] };
+  const copia = { ...noteRapide[idx] }, memo = memoDellaNota(copia), memoFatto = memo?.fatto;
   noteRapide.splice(idx, 1);
-  disegnaNoteRapide(); aggiornaBadgeNote();
-  avvisa(copia.fatta ? 'Nota riattivata' : 'Nota fatta', { etichetta: 'Annulla', fai: () => { noteRapide.splice(idx, 0, copia); disegnaNoteRapide(); aggiornaBadgeNote(); } });
+  if (memo) { lavoroSegnaFatto(memo, true); tutto(); }
+  disegnaNoteRapide(); aggiornaBadgeNote(); dbSalva();
+  avvisa(copia.fatta ? 'Nota riattivata' : 'Nota fatta', { etichetta: 'Annulla', fai: () => { noteRapide.splice(idx, 0, copia); if (memo) { lavoroSegnaFatto(memo, memoFatto); tutto(); } disegnaNoteRapide(); aggiornaBadgeNote(); dbSalva(); } });
 }
 function eliminaNota(id) {
   const idx = noteRapide.findIndex(x => x.id === id);
   if (idx === -1) return;
-  const copia = { ...noteRapide[idx] };
+  const copia = { ...noteRapide[idx] }, memo = memoDellaNota(copia);
   noteRapide.splice(idx, 1);
-  disegnaNoteRapide(); aggiornaBadgeNote();
-  avvisa('Nota eliminata', { etichetta: 'Annulla', fai: () => { noteRapide.splice(idx, 0, copia); disegnaNoteRapide(); aggiornaBadgeNote(); } });
+  if (memo) { lavoroRimuovi(memo); tutto(); }
+  disegnaNoteRapide(); aggiornaBadgeNote(); dbSalva();
+  avvisa('Nota eliminata', { etichetta: 'Annulla', fai: () => { noteRapide.splice(idx, 0, copia); if (memo) { lavoroAggiungi(memo); tutto(); } disegnaNoteRapide(); aggiornaBadgeNote(); dbSalva(); } });
+}
+
+// (13/12, scelta del titolare) "Ricordami …" detto o scritto a Parla va SEMPRE nelle Note, subito e senza assistente,
+// anche se nomina clienti o lavori. Se dice anche un giorno, in più c'è il promemoria in calendario quel giorno
+// (con l'ora, se detta: così arriva la notifica). Restituisce true se la frase era sua.
+// (\b non va bene con le lettere accentate: "venerdì" finisce con ì, per questo i confini sono scritti a mano)
+const RE_RICORDAMI = /(^|[^a-zà-ù])ricorda(mi|rmi)(?![a-zà-ù])/i;
+function fraseRicordami(testo) {
+  const frase = String(testo || '').trim();
+  if (!RE_RICORDAMI.test(frase)) return false;
+  const { data, ora } = parsaDataOra(frase);
+  const giorno = data && data >= tra(0) ? data : (!data && ora ? tra(0) : null);   // solo l'ora ("alle 18"): oggi
+  // Il testo della nota: senza "ricordami", senza il giorno e l'ora (vanno scritti in fondo, con la data vera)
+  const MESI = 'gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre';
+  const P = '(?![a-zà-ù])';   // fine parola
+  let cosa = ' ' + frase + ' ';
+  [
+    `(?:puoi\\s+|devi\\s+)?ricorda(?:mi|rmi)${P}`,
+    `(?:il\\s+|per\\s+il\\s+)?(?:\\d{1,2}|primo)\\s*°?\\s+(?:di\\s+)?(?:${MESI})${P}`,
+    `(?:oggi|domani|dopodomani|stasera|stamattina)${P}`,
+    `(?:(?:questo|questa|il|la|per|prossimo|prossima)\\s+)?(?:luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)(?:\\s+(?:prossimo|prossima|mattina|pomeriggio|sera))?${P}`,
+    `(?:tra|fra)\\s+\\S+\\s+(?:giorn[oi]|settiman[ae])${P}`,
+    `(?:la\\s+)?(?:prossima settimana|settimana prossima)${P}`,
+    `(?:verso\\s+|per\\s+)?(?:le\\s+|alle?\\s+)\\d{1,2}(?:[:.]\\d{2})?${P}`,
+  ].forEach(re => { cosa = cosa.replace(new RegExp(`(^|[^a-zà-ù])${re}`, 'ig'), '$1 '); });
+  cosa = cosa.replace(/\s+/g, ' ').trim()
+    .replace(/^(?:[,.:;]\s*)*(?:(?:di|che|de|a|per|e)\s+)+/i, '').replace(/[\s,.;:]+$/, '').trim();
+  if (!cosa) cosa = frase;
+  cosa = maiuscola(cosa);
+  const quando = giorno ? fmtSettBreve.format(daIso(giorno)) + (ora ? ' alle ' + ora.replace(/^0/, '') : '') : '';
+  const nota = { id: ++_nrId, titolo: generaTitoloAuto(cosa), testo: quando ? `${cosa} (${quando})` : cosa, fatta: false, data: giorno };
+  let memo = null;
+  if (giorno) {
+    memo = { id: nuovoIdLavoro(), nome: cosa.length > 40 ? cosa.slice(0, 38).trim() + '…' : cosa, data: giorno, fatto: false, prezzo: null, dove: '', tipo: TIPI[0], durata: 0.5, cosa, memo: true, ...(ora ? { ora } : {}) };
+    lavoroAggiungi(memo); nota.memoId = memo.id;
+  }
+  noteRapide.unshift(nota);
+  dbSalva(); aggiornaBadgeNote(); if (memo) tutto();
+  if (!$('note-rapide').hidden) disegnaNoteRapide();
+  avvisa(`Nelle Note: ${cosa}${quando ? ' · promemoria ' + quando : ''}`, { etichetta: 'Annulla', fai: () => {
+    const i = noteRapide.indexOf(nota); if (i >= 0) noteRapide.splice(i, 1);
+    if (memo) lavoroRimuovi(memo);
+    dbSalva(); aggiornaBadgeNote(); tutto(); if (!$('note-rapide').hidden) disegnaNoteRapide();
+  } });
+  return true;
 }
 // Badge iniziale al caricamento
 document.addEventListener('DOMContentLoaded', aggiornaBadgeNote);

@@ -932,6 +932,7 @@ function avviaMicrofono(sorgente, opz = null) {
     if (opz && opz.alFinale) { setTimeout(chiudiMicBox, 450); opz.alFinale(finale); return; }
     // Chiude subito dopo un breve istante — l'AI lavora in background (sotto Parla compare la sagoma)
     setTimeout(chiudiMicBox, 450);
+    if (fraseRicordami(finale)) return;   // (13/12) "ricordami…" va sempre nelle Note
     if (assistenteNuovoAcceso()) { frasePerAssistenteNuovo(finale); return; }   // (7/12) prova dell'assistente con gli attrezzi (23)
     categorizzaVoceAI(finale).then(ris => {
       aggiungiVoceInbox(finale, ris);
@@ -999,6 +1000,7 @@ function inviaTestoAI() {
   cambiaModoAI('home', false);
   vibra();
   // AI in background, niente riquadro
+  if (fraseRicordami(testo)) return;   // (13/12) "ricordami…" va sempre nelle Note
   if (assistenteNuovoAcceso()) { frasePerAssistenteNuovo(testo); return; }   // (7/12) prova dell'assistente con gli attrezzi (23)
   categorizzaVoceAI(testo).then(ris => aggiungiVoceInbox(testo, ris)).catch(() => aggiungiVoceInbox(testo, { operations: [{ tipo: 'nota', testo }], _fallback: true }));
 }

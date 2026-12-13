@@ -314,3 +314,25 @@ describe('tanti clienti dalla rubrica', () => {
     for (const detto of ['Derry Conegliano', 'Derry', 'derry a Conegliano']) expect(run(`trovaCliente(${JSON.stringify(detto)})?.nome`)).toBe('Derry (Conegliano)');
   });
 });
+
+// (13/12) "Ricordami…" va sempre nelle Note, senza assistente; con un giorno anche il promemoria in calendario
+describe('ricordami', () => {
+  beforeEach(() => run(`noteRapide.length = 0`));
+  it('senza giorno: solo la nota', () => {
+    expect(run(`fraseRicordami('ricordami di comprare il filo')`)).toBe(true);
+    expect(run('noteRapide[0].testo')).toBe('Comprare il filo');
+    expect(run('lavori.filter(l => l.memo).length')).toBe(0);
+  });
+  it('con giorno e ora: nota e promemoria, anche se nomina un cliente; fatta la nota, fatto il promemoria', () => {
+    run(`fraseRicordami('domani alle 9 ricordami di chiamare Rossi Mario')`);
+    const m = run(`lavori.find(l => l.memo)`);
+    expect(m.data).toBe(run('tra(1)')); expect(m.ora).toBe('09:00'); expect(m.nome).toBe('Chiamare Rossi Mario');
+    expect(run('noteRapide[0].memoId')).toBe(m.id);
+    run(`toggleNota(noteRapide[0].id)`);
+    expect(run(`lavori.find(l => l.memo).fatto`)).toBe(true);
+  });
+  it('le altre frasi non le prende', () => {
+    expect(run(`fraseRicordami('ricordati del lavoro di Rossi')`)).toBe(false);
+    expect(run(`fraseRicordami('domani da Rossi siepe 80 euro')`)).toBe(false);
+  });
+});
