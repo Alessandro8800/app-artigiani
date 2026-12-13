@@ -3091,3 +3091,8 @@ label.chip { position: relative; }
 .c-filtro-menu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--raggio); background: none; color: var(--testo); font-size: var(--t-m); font-weight: 600; text-align: left; }
 .c-filtro-menu button.si { color: var(--foglia); font-weight: 800; }
 .c-filtro-menu .ic-linea { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* (13/12) Nota rapida che si cambia con un tocco */
+.nr-nota-corpo { cursor: pointer; }
+.nr-modifica { width: 100%; min-height: 48px; resize: none; font: inherit; font-size: var(--t-m); line-height: 1.4; color: var(--testo); background: var(--carta); border: 1.5px solid var(--foglia); border-radius: 10px; padding: 8px 10px; }
+.nr-fatto { margin-top: 6px; min-height: 40px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--foglia); color: var(--sul-foglia); font: inherit; font-weight: 800; cursor: pointer; }
