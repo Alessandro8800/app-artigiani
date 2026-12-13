@@ -67,7 +67,7 @@ await passo('Nuovo lavoro: cliente, cosa, prezzo 80 €, salva', async () => {
   const l = await dati(() => lavori.filter(x => x.nome === 'Prova Rossi'));
   controlla(l.length === 1, `lavori di ${CLIENTE}: ${l.length} (ne aspettavo 1)`);
   controlla(l[0].prezzo === 80, `prezzo ${l[0].prezzo} (aspettavo 80)`);
-  controlla(l[0].data === await dati(() => tra(0)), `giorno ${l[0].data} (aspettavo oggi)`);
+  controlla(l[0].data === await dati(() => giorniMigliori()[0]), `giorno ${l[0].data} (aspettavo il primo giorno disponibile)`);
   controlla(await p.locator('#agenda').getByText(CLIENTE).count(), 'il lavoro non si vede sotto il calendario');
 });
 
