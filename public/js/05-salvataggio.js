@@ -180,7 +180,7 @@ function aggiornaBadgeNote() {
 // "Comprare il filo del decespugliatore" → "Comprare filo decespugliatore"
 // "Rossi vuole il preventivo per la siepe" → "Preventivo Rossi Mario · siepe"
 const AZIONI_NOTA = [
-  [/(^|[^a-zà-ù])(chiama|telefon)/i, 'Chiamare'], [/(^|[^a-zà-ù])(compr|acquist|prender[ei] )/i, 'Comprare'],
+  [/(^|[^a-zà-ù])(chiama|telefon)/i, 'Chiamare'], [/(^|[^a-zà-ù])(compr|acquist)/i, 'Comprare'],
   [/(^|[^a-zà-ù])(pagar|pagament|saldar|bonific)/i, 'Pagare'], [/(^|[^a-zà-ù])(incassar|riscuoter|farsi pagare)/i, 'Incassare'],
   [/(^|[^a-zà-ù])(ordin)/i, 'Ordinare'], [/(^|[^a-zà-ù])(ritir)/i, 'Ritirare'], [/(^|[^a-zà-ù])(portar|consegn)/i, 'Portare'],
   [/(^|[^a-zà-ù])(passar|andar)/i, 'Passare'], [/(^|[^a-zà-ù])(sopralluog)/i, 'Sopralluogo'],
@@ -188,7 +188,7 @@ const AZIONI_NOTA = [
   [/(^|[^a-zà-ù])(mandar|inviar|spedir)/i, 'Mandare'], [/(^|[^a-zà-ù])(scriver|messaggi|whatsapp)/i, 'Scrivere'], [/(^|[^a-zà-ù])(prenot)/i, 'Prenotare'],
   [/(^|[^a-zà-ù])(fattur)/i, 'Fattura'], [/(^|[^a-zà-ù])(preventiv)/i, 'Preventivo'], [/(^|[^a-zà-ù])(appuntament)/i, 'Appuntamento'],
 ];
-const STOP_TITOLO = new Set(['devo','devi','deve','ho','hai','ha','che','il','la','lo','le','gli','i','e','o','a','al','alla','ai','di','da','dal','dalla','in','con','su','per','tra','fra','non','si','ci','mi','ti','un','una','uno','dei','delle','degli','del','della','dello','nel','nella','vuole','vogliono','ricordami','ricordarmi','ricorda','poi','anche','perche','perché','quando','sono','essere','fare','fatto','questo','questa','quello','quella','ancora','qualche','molto','tutto','tutti','sempre','oggi','domani','dopodomani','col','coi','hanno','apre','vedere','sapere','dire','detto','chiesto','chiede','dice','bisogna','serve','servono']);
+const STOP_TITOLO = new Set(['devo','devi','deve','ho','hai','ha','che','il','la','lo','le','gli','i','e','o','a','al','alla','ai','di','da','dal','dalla','in','con','su','per','tra','fra','non','si','ci','mi','ti','un','una','uno','dei','delle','degli','del','della','dello','nel','nella','vuole','vogliono','ricordami','ricordarmi','ricorda','poi','anche','perche','perché','quando','sono','essere','fare','fatto','questo','questa','quello','quella','ancora','qualche','molto','tutto','tutti','sempre','oggi','domani','dopodomani','col','coi','hanno','apre','vedere','sapere','dire','detto','chiesto','chiede','dice','bisogna','serve','servono','via','piazza','prendere','dare','mettere','andare','vedere']);
 // Il cliente nominato nel testo: il nome tra [ ] messo dall'app, oppure un cliente con tutte le parole del nome nel testo
 // (o, se è l'unico, con il cognome / una parola lunga del nome)
 function clienteNelTesto(testo) {
@@ -201,22 +201,47 @@ function clienteNelTesto(testo) {
   const parziali = tutti.filter(c => paroleTutte(c.nome).some(x => x.length >= 4 && parole.has(x)));
   return parziali.length === 1 ? parziali[0].nome : '';
 }
+// (13/12, seconda versione) Il titolo dice SEMPRE cosa fare e con chi / che cosa (il soggetto):
+// "chiamare marisa" → "Chiamare Marisa"; "fare il preventivo a rossi" → "Preventivo Rossi";
+// "comprare il filo del decespugliatore" → "Comprare filo · decespugliatore". Il cliente conosciuto ha il nome intero.
+const AZIONI_PERSONA = new Set(['Chiamare', 'Passare', 'Scrivere', 'Mandare', 'Incassare', 'Preventivo', 'Fattura', 'Appuntamento', 'Sopralluogo']);
+const AZIONI_NOME = new Set(['Preventivo', 'Fattura', 'Appuntamento', 'Sopralluogo']);   // nomi, non verbi: il soggetto viene dopo "a / per / da"
+const PREP_SOGGETTO = new Set(['a', 'al', 'alla', 'allo', 'ai', 'agli', 'alle', 'per', 'da', 'dal', 'dalla', 'dallo', 'dai', 'di', 'del', 'della', 'dello', 'dei', 'con', 'col']);
+const ARTICOLI = new Set(['il', 'lo', 'la', 'i', 'gli', 'le', 'un', 'uno', 'una', 'l', 'sig', 'signor', 'signora', 'signori', 'dott']);
+const maiuscole = s => s.replace(/(^|\s)([a-zà-ù])/g, (m, a, b) => a + b.toUpperCase());
 function generaTitoloAuto(testo) {
   if (!testo) return '';
   const t = String(testo).replace(/^\[[^\]]+\]\s*/, '');
   const cliente = clienteNelTesto(testo);
-  const azioni = AZIONI_NOTA.filter(([re]) => re.test(t)).map(([, a]) => a);
+  // le azioni nell'ordine in cui compaiono nella frase: conta la prima detta
+  const azioni = AZIONI_NOTA.map(([re, a]) => [t.search(re), a]).filter(([i]) => i >= 0).sort((x, y) => x[0] - y[0]).map(([, a]) => a);
   const azione = azioni[0] || '';
-  // Di che si tratta: le parole che restano, tolti cliente, verbo e parole vuote (al massimo 2)
-  const nomeCli = new Set(cliente ? paroleTutte(cliente) : []);
-  const resto = paroleTutte(t).filter(p => p.length > 2 && !STOP_TITOLO.has(p) && !nomeCli.has(p) && !/^\d+$/.test(p)
-    && !AZIONI_NOTA.some(([re]) => re.test(p)));
-  const tema = [...(azioni[1] ? [azioni[1].toLowerCase()] : []), ...resto].filter((p, i, a) => a.indexOf(p) === i).slice(0, 2).join(' ');
+  const parole = normalizza(t).replace(/[^a-zà-ù0-9\s']/g, ' ').replace(/'/g, ' ').split(/\s+/).filter(Boolean);
+  const vuota = p => STOP_TITOLO.has(p) || ARTICOLI.has(p) || PREP_SOGGETTO.has(p) || p.length < 2;
+  const eAzione = p => AZIONI_NOTA.some(([re]) => re.test(' ' + p));
+  // dove sta l'azione nella frase
+  const iAz = azione ? parole.findIndex(p => AZIONI_NOTA.find(([, a]) => a === azione)[0].test(' ' + p)) : -1;
+  // Il soggetto: il cliente conosciuto; se no le parole subito dopo l'azione (per i nomi come "preventivo", dopo a/per/da);
+  // se dopo non c'è niente, la prima parola che conta prima dell'azione ("rossi vuole il preventivo")
+  let soggetto = cliente, sogg = [];
+  if (!soggetto) {
+    const prendiDa = i => { const r = []; for (; i < parole.length && r.length < 2; i++) { const p = parole[i]; if (ARTICOLI.has(p)) { if (r.length) break; continue; } if (vuota(p) || eAzione(p) || /^\d+$/.test(p)) { if (r.length) break; if (PREP_SOGGETTO.has(p) || STOP_TITOLO.has(p)) continue; break; } r.push(p); } return r; };
+    if (iAz >= 0) {
+      if (AZIONI_NOME.has(azione)) { const j = parole.findIndex((p, k) => k > iAz && PREP_SOGGETTO.has(p)); if (j > 0) sogg = prendiDa(j + 1); }
+      else sogg = prendiDa(iAz + 1);
+      if (!sogg.length) sogg = prendiDa(0).filter(p => !eAzione(p)).slice(0, 1);
+    } else sogg = prendiDa(0);
+    soggetto = sogg.join(' ');
+    if (soggetto && (AZIONI_PERSONA.has(azione) || !azione)) soggetto = maiuscole(soggetto);
+  }
+  // Di che si tratta: la seconda azione e le parole che restano (al massimo 2 in tutto)
+  const giaUsate = new Set([...paroleTutte(cliente || ''), ...sogg]);
+  const resto = parole.filter(p => !vuota(p) && !giaUsate.has(p) && !eAzione(p) && !/^\d+$/.test(p) && p.length > 2);
+  const tema = [...(azioni[1] ? [azioni[1].toLowerCase()] : []), ...resto].filter((p, i, a) => a.indexOf(p) === i).slice(0, azione && soggetto ? 1 : 2).join(' ');
   let titolo;
-  if (azione && cliente) titolo = `${azione} ${cliente}${tema ? ' · ' + tema : ''}`;
-  else if (cliente) titolo = `${cliente}${tema ? ' · ' + tema : ''}`;
+  if (azione && soggetto) titolo = `${azione} ${soggetto}${tema ? ' · ' + tema : ''}`;
   else if (azione) titolo = `${azione}${tema ? ' ' + tema : ''}`;
-  else titolo = resto.slice(0, 3).join(' ') || t.split(/\s+/).slice(0, 3).join(' ');
+  else titolo = `${soggetto}${tema ? ' · ' + tema : ''}` || t.split(/\s+/).slice(0, 3).join(' ');
   titolo = titolo.length > 48 ? titolo.slice(0, 46).trim() + '…' : titolo;
   return titolo.charAt(0).toUpperCase() + titolo.slice(1);
 }

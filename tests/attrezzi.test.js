@@ -381,3 +381,13 @@ describe('giorno con il numero', () => {
     expect(run(`daIso(parsaDataOra('lunedì alle 9').data).getDay()`)).toBe(1);
   });
 });
+
+// (13/12) Titoli delle note: cosa fare + con chi / che cosa
+describe('titoli delle note', () => {
+  it('azione e soggetto', () => {
+    run(`extra['Luciano Marin'] = { registrato: true }`);
+    const casi = { 'chiamare marisa': 'Chiamare Marisa', 'fare il preventivo a bianchi': 'Preventivo Bianchi', 'Chiamare luciano marin per il preventivo': 'Chiamare Luciano Marin · preventivo',
+      'Comprare il filo del decespugliatore': 'Comprare filo · decespugliatore', 'Passare da Giorgio a prendere le chiavi': 'Passare Giorgio · chiavi', 'Bianchi vuole il preventivo': 'Preventivo Bianchi' };
+    for (const [t, atteso] of Object.entries(casi)) expect(run(`generaTitoloAuto(${JSON.stringify(t)})`)).toBe(atteso);
+  });
+});
