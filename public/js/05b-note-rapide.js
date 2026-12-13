@@ -18,7 +18,9 @@ function disegnaNoteRapide() {
     $('nr-lista').innerHTML = '<div class="vuoto">Nessuna nota. Scrivi qui le cose da ricordare: materiale da comprare, telefonate da fare.</div>';
     return;
   }
-  $('nr-lista').innerHTML = noteRapide.map(htmlNota).join('');
+  const viste = noteRapide.filter(notaVisibile);
+  if (!viste.length) { $('nr-lista').innerHTML = '<div class="vuoto">Nessuna nota. Scrivi qui le cose da ricordare: materiale da comprare, telefonate da fare.</div>'; return; }
+  $('nr-lista').innerHTML = viste.map(htmlNota).join('');
 }
 
 // (13/12) Tocchi la nota e la cambi lì: titolo e testo diventano caselle. Si salva SOLO con la ✓ (scelta del titolare):
@@ -63,16 +65,24 @@ function chiudiNoteRapide() {
   aggiornaBadgeNote();
 }
 
-// (13/12) Il promemoria nel calendario nato con la nota ("ricordami venerdì…"): segue la nota (fatta / eliminata)
+// (13/12) Nota e promemoria nati insieme ("ricordami venerdì…") sono una cosa sola: decide il promemoria.
+// Spunti la nota → il promemoria è fatto; segni fatto il promemoria nel calendario → la nota sparisce dalle Note;
+// lo rimetti da fare (o Annulla) → la nota torna. Elimini l'uno → se ne va anche l'altra.
 const memoDellaNota = n => n && n.memoId != null ? lavori.find(l => l.id === n.memoId && l.memo) || null : null;
+function notaVisibile(n) { if (n.memoId == null) return true; const m = memoDellaNota(n); return !!m && !m.fatto; }
 function toggleNota(id) {
   const idx = noteRapide.findIndex(x => x.id === id);
   if (idx === -1) return;
-  const copia = { ...noteRapide[idx] }, memo = memoDellaNota(copia), memoFatto = memo?.fatto;
+  const memo = memoDellaNota(noteRapide[idx]);
+  if (memo) {   // la nota resta, nascosta finché il promemoria è fatto
+    lavoroSegnaFatto(memo, true); tutto(); disegnaNoteRapide();
+    avvisa('Nota fatta, anche il promemoria', { etichetta: 'Annulla', fai: () => { lavoroSegnaFatto(memo, false); tutto(); disegnaNoteRapide(); } });
+    return;
+  }
+  const copia = { ...noteRapide[idx] };
   noteRapide.splice(idx, 1);
-  if (memo) { lavoroSegnaFatto(memo, true); tutto(); }
   disegnaNoteRapide(); aggiornaBadgeNote(); dbSalva();
-  avvisa(copia.fatta ? 'Nota riattivata' : 'Nota fatta', { etichetta: 'Annulla', fai: () => { noteRapide.splice(idx, 0, copia); if (memo) { lavoroSegnaFatto(memo, memoFatto); tutto(); } disegnaNoteRapide(); aggiornaBadgeNote(); dbSalva(); } });
+  avvisa(copia.fatta ? 'Nota riattivata' : 'Nota fatta', { etichetta: 'Annulla', fai: () => { noteRapide.splice(idx, 0, copia); disegnaNoteRapide(); aggiornaBadgeNote(); dbSalva(); } });
 }
 function eliminaNota(id) {
   const idx = noteRapide.findIndex(x => x.id === id);

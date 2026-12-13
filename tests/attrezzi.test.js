@@ -336,3 +336,21 @@ describe('ricordami', () => {
     expect(run(`fraseRicordami('domani da Rossi siepe 80 euro')`)).toBe(false);
   });
 });
+
+// (13/12) Nota e promemoria di "ricordami" si seguono dalle due parti
+describe('ricordami: nota e promemoria insieme', () => {
+  beforeEach(() => run(`noteRapide.length = 0; fraseRicordami('domani ricordami di chiamare Verdi'); var _m = lavori.find(l => l.memo), _n = noteRapide[0];`));
+  const visibili = () => run('noteRapide.filter(notaVisibile).length');
+  it('promemoria fatto dal calendario → la nota sparisce; di nuovo da fare → torna', () => {
+    expect(visibili()).toBe(1);
+    run('lavoroAggiorna(_m, { fatto: true })'); expect(visibili()).toBe(0);
+    run('lavoroAggiorna(_m, { fatto: false })'); expect(visibili()).toBe(1);
+  });
+  it('spunto la nota → promemoria fatto; Annulla → tutti e due di nuovo da fare', () => {
+    run('toggleNota(_n.id)'); expect(run('_m.fatto')).toBe(true); expect(visibili()).toBe(0);
+    run('lavoroSegnaFatto(_m, false)'); expect(visibili()).toBe(1);
+  });
+  it('promemoria eliminato → la nota sparisce', () => {
+    run('lavoroRimuovi(_m)'); expect(visibili()).toBe(0);
+  });
+});

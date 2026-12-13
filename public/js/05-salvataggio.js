@@ -64,6 +64,8 @@ async function dbCarica() {
     if (r[2]) { Object.keys(extra).forEach(k => delete extra[k]); Object.assign(extra, JSON.parse(r[2].valore)); }
     if (r[3]) noteRapide.splice(0, Infinity, ...JSON.parse(r[3].valore));
     if (r[4]) _nrId = r[4].valore;
+    // (13/12) una nota col suo promemoria ("ricordami venerdì…") se ne va quando il promemoria è stato eliminato
+    noteRapide.splice(0, Infinity, ...noteRapide.filter(n => n.memoId == null || lavori.some(l => l.id === n.memoId && l.memo)));
     // (9/12) Le vecchie "note da sistemare" (r[10], lette sopra) non si vedevano più da nessuna parte: passano nelle Note
     for (const n of daSistemare.splice(0)) noteRapide.push({ id: ++_nrId, titolo: generaTitoloAuto(n.testo), testo: n.testo, fatta: false });
     if (r[5] && r[5].valore != null) prevDati = r[5].valore;
@@ -162,7 +164,7 @@ function dbSalva() {
 }
 
 function aggiornaBadgeNote() {
-  const n = noteRapide.filter(x => !x.fatta).length;
+  const n = noteRapide.filter(x => !x.fatta && notaVisibile(x)).length;
   const b = $('nr-badge');
   if (b) { b.textContent = n; b.hidden = n === 0; }
   $('nr-btn')?.classList.toggle('ci-sono', n > 0);

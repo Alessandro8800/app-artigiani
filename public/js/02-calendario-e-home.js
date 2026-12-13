@@ -802,7 +802,7 @@ function normalizzaPromemoria() {
     if (l.memo === true && (l.prezzo > 0 || (extra[l.nome] && (extra[l.nome].tel || extra[l.nome].registrato || lavori.some(x => x !== l && x.nome === l.nome && !x.memo))))) delete l.memo;
   }
 }
-function tutto() { normalizzaPromemoria(); if (typeof disegnaAvvisiHome === 'function') disegnaAvvisiHome(); disegnaTestata(); disegnaCalendario(); disegnaAgenda(); if (typeof disegnaClienti === 'function') disegnaClienti(); dbSalva(); }
+function tutto() { normalizzaPromemoria(); if (typeof disegnaAvvisiHome === 'function') disegnaAvvisiHome(); disegnaTestata(); disegnaCalendario(); disegnaAgenda(); if (typeof disegnaClienti === 'function') disegnaClienti(); if (typeof aggiornaBadgeNote === 'function') aggiornaBadgeNote(); if (!$('note-rapide')?.hidden && typeof disegnaNoteRapide === 'function') disegnaNoteRapide(); dbSalva(); }
 
 // (9/12) Regole dei tempi (design/VOCABOLARIO.md, "Attese e tempi"): il messaggio resta il tempo per leggerlo.
 // Con un tasto (Annulla): da 5 a 10 secondi secondo la lunghezza; senza tasti: da 2,5 a 6 secondi.
