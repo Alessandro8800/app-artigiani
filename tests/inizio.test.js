@@ -30,3 +30,16 @@ describe('Per iniziare', () => {
     expect(r).toEqual([1, [['Luca Bianchi', 250, true, true]]]);
   });
 });
+
+describe('Contatti da file .vcf', () => {
+  const leggi = t => run(`JSON.stringify(leggiContatti(${JSON.stringify(t)}))`);
+  it('file Samsung: accenti in quoted-printable (anche su due righe) e numero di cellulare', () => {
+    const t = 'BEGIN:VCARD\r\nVERSION:2.1\r\nN;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:;Nicol=C3=\r\n=B2;;;\r\nFN;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:Nicol=C3=\r\n=B2\r\nTEL;HOME:0438 1111\r\nTEL;CELL:+39 333 1234567\r\nEND:VCARD\r\n';
+    expect(JSON.parse(leggi(t))).toEqual([{ nome: 'Nicolò', tel: '+39 333 1234567' }]);
+  });
+  it('più contatti, senza FN o senza numero; una copia dei dati non è scambiata per contatti', () => {
+    const t = 'BEGIN:VCARD\nVERSION:3.0\nN:Rossi;Mario;;;\nitem1.TEL:333 2\nEND:VCARD\nBEGIN:VCARD\nORG:Verde srl;\nEND:VCARD\n';
+    expect(JSON.parse(leggi(t))).toEqual([{ nome: 'Mario Rossi', tel: '333 2' }, { nome: 'Verde srl', tel: '' }]);
+    expect(run(`eContatti('{"lavori":[]}')`)).toBe(false);
+  });
+});

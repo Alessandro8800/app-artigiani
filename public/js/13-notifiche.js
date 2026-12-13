@@ -500,7 +500,9 @@ async function leggiCopiaCondivisa() {
     if (!r) return avvisa('La copia non è arrivata: riprova con Condividi, o da Impostazioni › Copia dei dati');
     const file = new File([await r.blob()], decodeURIComponent(r.headers.get('X-Nome') || 'copia.txt'));
     await c.delete('./copia-condivisa');
-    await ripristinaDaFile(file);
+    const testo = await file.text();
+    if (eContatti(testo)) importaContatti(testo);   // (13/12) Contatti → Condividi → l'app
+    else await ripristinaDaFile(file);
   } catch (e) {
     registraErrore({ messaggio: `Copia condivisa: ${e && e.message || e}`, dove: 'ripristino' });
     avvisa('La copia non si è aperta: riprova da Impostazioni › Copia dei dati');

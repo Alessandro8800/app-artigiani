@@ -16,6 +16,8 @@ await ctx.addInitScript(() => { try { localStorage.setItem('assistente-codice', 
 const VOCI_FINTE = { voci: [{ descrizione: 'Potatura siepe di lauro, 20 metri', importo: 240 }, { descrizione: 'Smaltimento del verde', importo: 60 }], note: '' };
 await ctx.route('http://assistente.finto/**', r => r.fulfill({ status: 200, contentType: 'application/json',
   body: JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(VOCI_FINTE) }], stop_reason: 'end_turn', usage: { input_tokens: 0, output_tokens: 0 } }) }));
+// (13/12) Giorno fisso (un lunedì): di domenica il nuovo lavoro va al giorno dopo e la prova si fermava
+await ctx.clock.install({ time: new Date('2026-12-14T09:00:00+01:00') });
 const p = await ctx.newPage();
 const errori = [];
 p.on('pageerror', e => errori.push(e.message));

@@ -72,6 +72,12 @@ Il piano di consegna del 7/12, tutto fatto:
   In Per iniziare: spiegazione + "Apri con Chrome" (e "salva prima una copia" se ci sono dati). Link `linkChrome()` = `intent://…;package=com.android.chrome`:
   **da provare sul Samsung vero**. Più avanti, per tutti: l'app sul Play Store (gira sempre con Chrome).
   Rubrica del fratello con Chrome: vede la rubrica ma i contatti non arrivano; causa ancora da capire (serve il messaggio che vede).
+- (13/12) Sul Samsung del fratello compare "Nessun contatto preso" (causa probabile, non confermata: Chrome annulla la scelta).
+  Aggiunti: Contatti → Condividi → l'app (.vcf) e "Importa da file contatti" (09b). **Da provare sul Samsung vero.**
+  Se la rubrica torna vuota, nel registro (Segnala un problema) c'è "Rubrica vuota dopo N s (Chrome/xxx · modello · app/scheda)":
+  0-1 s = Chrome chiude la finestra da solo; più secondi = sceglie ma non passa niente. Samsung Internet: niente rubrica, si propone Chrome.
+  (La prima versione da telefono, c50fef5, è stata sostituita da questa: un solo tasto "Importa da file contatti".)
+- (13/12) Le prove dei percorsi fallivano di domenica: ora girano con un giorno fisso (lunedì).
 - (Fatto 10/12) **Ripristino diretto da WhatsApp**: nel manifest `share_target` (vite.config.ts): con l'app **installata**, Condividi sulla copia
   (.txt/.json) → l'app. Il service worker (`public/sw-notifiche.js`) mette il file nella cache "condivisi" e apre `?ripristina=1`;
   `leggiCopiaCondivisa` (`13`) chiama `ripristinaDaFile` (`10`, la stessa domanda di "Ripristina da una copia"). Con `?ripristina` la guida

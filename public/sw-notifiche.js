@@ -52,10 +52,14 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     try {
       const dati = await event.request.formData();
-      const file = dati.get('copia');
-      if (file && typeof file !== 'string') {
+      // (13/12) Anche i contatti (.vcf): se il telefono ne manda uno per contatto, si mettono in fila
+      const files = dati.getAll('copia').filter(f => typeof f !== 'string');
+      const file = files[0];
+      if (file) {
+        const tuttiContatti = files.every(f => /\.vcf$/i.test(f.name) || /vcard/i.test(f.type));
+        const corpo = files.length > 1 && tuttiContatti ? new Blob(files.flatMap(f => [f, '\n'])) : file;
         const c = await caches.open('condivisi');
-        await c.put('./copia-condivisa', new Response(file, { headers: { 'X-Nome': encodeURIComponent(file.name || 'copia.txt') } }));
+        await c.put('./copia-condivisa', new Response(corpo, { headers: { 'X-Nome': encodeURIComponent(file.name || 'copia.txt') } }));
       }
     } catch (e) { /* l'app dirà che la copia non è arrivata */ }
     return Response.redirect(new URL('./?ripristina=1', self.registration.scope).href, 303);

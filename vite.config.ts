@@ -41,7 +41,7 @@ export default defineConfig({
         // (10/12) L'app tra le scelte di "Condividi" per la copia dei dati (WhatsApp, Gmail, File): vedi sw-notifiche.js
         share_target: {
           action: './condividi', method: 'POST', enctype: 'multipart/form-data',
-          params: { files: [{ name: 'copia', accept: ['text/plain', 'application/json', 'application/octet-stream', '.txt', '.json'] }] },
+          params: { files: [{ name: 'copia', accept: ['text/plain', 'application/json', 'application/octet-stream', 'text/vcard', 'text/x-vcard', '.txt', '.json', '.vcf'] }] },
         },
         orientation: 'portrait',
         background_color: '#0b0b0b',
