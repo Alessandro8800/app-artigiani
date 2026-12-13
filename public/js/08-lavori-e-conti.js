@@ -40,6 +40,9 @@ const virgola = n => n == null ? '' : String(n).replace('.', ',');
 const numero = (chiave, valore, unita) => `<div class="contatore-mini"><button type="button" data-n="${chiave}" data-d="-1" aria-label="Meno">−</button><button type="button" class="num" data-n="${chiave}" aria-label="Scrivi il valore">${virgola(valore)} ${unita}</button><button type="button" data-n="${chiave}" data-d="1" aria-label="Più">+</button></div>`;
 
 let _annullaTimer = null;
+// (13/12) La scritta dell'ora di fine nella scheda del lavoro; si aggiorna quando cambi la durata
+const htmlFine = l => { const f = oraFineLavoro(l); return f ? 'Alle ' + f.replace(/^0(?=\d:)/, '') : 'Oltre mezzanotte'; };
+function aggiornaFine(l) { const c = $('l-fine-chip'), i = $('l-fine'); if (!c || !i) return; c.firstChild.textContent = htmlFine(l); i.value = oraFineLavoro(l) || ''; }
 function disegnaLavoro() {
   clearTimeout(_annullaTimer);
   const l = lavoroAperto, c = datiCliente(l.nome);
@@ -133,6 +136,7 @@ function disegnaLavoro() {
         <div class="campo"><span>A che ora inizi</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}</div></div>
         ${l.fatto ? `<div class="campo"><span>Ore fatte <small class="ore-previste">previste ${nomeDurata(l.durata || 2)}</small></span>${htmlOreFatte(l)}</div>` : ''}
         <div class="campo"><span>Durata prevista</span>${htmlDurataPicker('l-durata', l.durata || 2)}</div>
+        ${oraVera(l.ora) ? `<div class="campo"><span>A che ora finisci <small class="ore-previste">si calcola dalla durata</small></span><div class="chips piccoli"><label class="chip attivo" id="l-fine-chip">${htmlFine(l)}<input type="time" id="l-fine" value="${oraFineLavoro(l) || ''}" aria-label="Ora di fine"></label></div></div>` : ''}
         <button type="button" class="secondario" id="l-stato">${l.fatto ? 'Rimetti da fare' : 'Segna come fatto'}</button>
       </div>
     </details>
@@ -227,7 +231,14 @@ function disegnaLavoro() {
     if (dopo.length) avvisa(`Prezzo cambiato. Anche nei prossimi ${dopo.length}?`, null, { etichetta: 'Sì, tutti', fai: () => { dopo.forEach(x => lavoroAggiorna(x, { prezzo: p })); tutto(); avvisa(`Prezzo cambiato in ${nLavori(dopo.length + 1)}`); } });
   };
   $('l-data').onchange = e => { if (!e.target.value) return; const d = Math.round((daIso(e.target.value) - daIso(l.data)) / 86400000); lavoroAggiorna(l, { data: e.target.value }); if (l.date) lavoroAggiorna(l, { date: l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); }) }); disegnaLavoro(); };
-  montaDurataPicker('l-durata', (oreVal) => { lavoroAggiorna(l, { durata: oreVal }); lavoroTogliCampo(l, 'date'); dbSalva(); });
+  montaDurataPicker('l-durata', (oreVal) => { lavoroAggiorna(l, { durata: oreVal }); lavoroTogliCampo(l, 'date'); dbSalva(); aggiornaFine(l); });
+  // (13/12) L'ora di fine: cambiarla cambia la durata (fine − inizio)
+  if ($('l-fine')) $('l-fine').onchange = e => {
+    const fine = oraVera(e.target.value); if (!fine) return;
+    const ore = (minutiOra(fine) - minutiOra(l.ora)) / 60;
+    if (!(ore > 0)) { avvisa('La fine deve venire dopo l’inizio'); aggiornaFine(l); return; }
+    lavoroAggiorna(l, { durata: Math.round(ore * 4) / 4 }); lavoroTogliCampo(l, 'date'); dbSalva(); disegnaLavoro();
+  };
   if ($('l-orevere-input')) {
     $('l-orevere-input').onchange = e => { const v = parseFloat(e.target.value); if (v > 0) { lavoroAggiorna(l, { oreVere: v }); disegnaLavoro(); } else if (!e.target.value.trim()) { lavoroAggiorna(l, { oreVere: null }); disegnaLavoro(); } };
     document.querySelectorAll('#l-orevere-suggeriti .chip').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { oreVere: +b.dataset.v }); disegnaLavoro(); }; });

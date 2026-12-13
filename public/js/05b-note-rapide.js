@@ -68,8 +68,7 @@ function chiudiNoteRapide() {
 // (13/12) Nota e promemoria nati insieme ("ricordami venerdì…") sono una cosa sola: decide il promemoria.
 // Spunti la nota → il promemoria è fatto; segni fatto il promemoria nel calendario → la nota sparisce dalle Note;
 // lo rimetti da fare (o Annulla) → la nota torna. Elimini l'uno → se ne va anche l'altra.
-const memoDellaNota = n => n && n.memoId != null ? lavori.find(l => l.id === n.memoId && l.memo) || null : null;
-function notaVisibile(n) { if (n.memoId == null) return true; const m = memoDellaNota(n); return !!m && !m.fatto; }
+// (memoDellaNota e notaVisibile stanno in 05-salvataggio.js, accanto al numerino delle Note che le usa)
 function toggleNota(id) {
   const idx = noteRapide.findIndex(x => x.id === id);
   if (idx === -1) return;

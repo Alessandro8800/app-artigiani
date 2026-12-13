@@ -163,6 +163,10 @@ function dbSalva() {
   dbSalvaImpostazioni();
 }
 
+// (13/12) Nota nata con un promemoria ("ricordami venerdì…"): si vede finché il promemoria non è fatto o eliminato.
+// Stanno qui e non in 05b: il numerino si conta anche prima che 05b sia caricato (errore sul telefono del 13/12).
+function memoDellaNota(n) { return n && n.memoId != null ? lavori.find(l => l.id === n.memoId && l.memo) || null : null; }
+function notaVisibile(n) { if (n.memoId == null) return true; const m = memoDellaNota(n); return !!m && !m.fatto; }
 function aggiornaBadgeNote() {
   const n = noteRapide.filter(x => !x.fatta && notaVisibile(x)).length;
   const b = $('nr-badge');

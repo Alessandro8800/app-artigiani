@@ -686,11 +686,16 @@ function _gpVistaMain() {
   } else {
     // (4/12) prima i promemoria come carte-nota (quelli fatti in grigio), poi i lavori
     const promem = entrie.filter(e => e.l.memo).sort((a, b) => a.l.fatto - b.l.fatto);
+    // (13/12) a sinistra della riga colorata l'ora di inizio (in alto) e di fine (in basso), se il lavoro ha un'ora
+    const conOre = entrie.some(e => !e.l.memo && oraVera(e.l.ora));
+    const hm = o => o.replace(/^0(?=\d:)/, '');
     html = promem.map(e => cartaMemo(e.l).replace('class="memo-carta"', `class="memo-carta${e.l.fatto ? ' fatto' : ''}"`)).join('')
-      + entrie.filter(e => !e.l.memo).map(({l, parte, di}) => {
+      + entrie.filter(e => !e.l.memo).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora)).map(({l, parte, di}) => {
       const c = prendiExtra(l.nome).colore;
       const fatto = l.fatto;
-      return `<article class="gp-card${fatto ? ' gp-fatto' : ''}${c ? ' colorato' : ''}"${c ? ` style="--c:${c}"` : ''} data-id="${l.id}">
+      const inizio = oraVera(l.ora), fine = di > 1 ? '' : oraFineLavoro(l);
+      return `<article class="gp-card${fatto ? ' gp-fatto' : ''}${c ? ' colorato' : ''}${conOre ? ' con-ore' : ''}"${c ? ` style="--c:${c}"` : ''} data-id="${l.id}">
+        ${conOre ? `<span class="gp-ore" aria-label="${inizio ? 'dalle ' + inizio + (fine ? ' alle ' + fine : '') : 'senza ora'}"><b>${inizio ? hm(inizio) : ''}</b><small>${fine ? hm(fine) : ''}</small></span>` : ''}
         <button class="gp-card-btn">
           <span class="gp-nome">${sicuro(l.nome)}${l.memo ? ' <span class="etichetta">Promemoria</span>' : ''}${di > 1 ? ` <span class="etichetta piu-giorni">giorno ${parte} di ${di}</span>` : ''}</span>
           <span class="gp-cosa">${l.cosa ? sicuro(l.cosa) : ''}${l.prezzo ? ' · ' + euro(l.prezzo) : ''}</span>

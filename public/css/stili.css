@@ -3102,3 +3102,10 @@ label.chip { position: relative; }
 .nr-fatto { display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--raggio); background: var(--foglia); color: var(--sul-foglia); cursor: pointer; }
 .nr-modifica-titolo { width: 100%; min-height: 40px; margin-bottom: 6px; font: inherit; font-size: var(--t-s); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--nota); background: var(--carta); border: 1.5px solid var(--linea); border-radius: 10px; padding: 6px 10px; }
 .nr-modifica-titolo:focus { border-color: var(--foglia); outline: none; }
+
+/* (13/12) Giorno: orari di inizio e fine a sinistra della riga colorata */
+.gp-card.con-ore { border-left: 0 !important; padding-left: 0; align-items: stretch; gap: 10px; }
+.gp-card.con-ore .gp-card-btn { border-left: 3px solid var(--c, var(--linea)); padding-left: 10px; }
+.gp-ore { flex: 0 0 46px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding: 2px 0; font-variant-numeric: tabular-nums; }
+.gp-ore b { font-size: var(--t-m); font-weight: 800; color: var(--testo); }
+.gp-ore small { font-size: var(--t-s); font-weight: 700; color: var(--testo-2); }

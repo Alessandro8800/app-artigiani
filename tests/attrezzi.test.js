@@ -354,3 +354,14 @@ describe('ricordami: nota e promemoria insieme', () => {
     run('lavoroRimuovi(_m)'); expect(visibili()).toBe(0);
   });
 });
+
+// (13/12) "Rossi dalle 13 alle 17": inizio e fine → ora e durata
+describe('dalle … alle …', () => {
+  it('cambia_lavoro con ora e ora_fine: ora 13:00, durata 4, fine 17:00', async () => {
+    const { esito } = await giro('Rossi dalle 13 alle 17', [passo(usa('a', 'cambia_lavoro', { id_lavoro: '1', ora: '13:00', ora_fine: '17:00' })), fine('')]);
+    expect(run('lavoroDaId(1).ora')).toBe('13:00');
+    expect(run('lavoroDaId(1).durata')).toBe(4);
+    expect(run('oraFineLavoro(lavoroDaId(1))')).toBe('17:00');
+    expect(esito.fatti[0]).toContain('dalle 13:00 alle 17:00');
+  });
+});

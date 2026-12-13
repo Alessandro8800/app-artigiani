@@ -292,14 +292,24 @@ const ATTREZZI = [
       giro.annulla.push(() => lavoroSegnaFatto(l, prima));
       return { ok: true };
     } },
-  { nome: 'cambia_lavoro', descrizione: 'Cambia prezzo, durata, ora o cosa c\'è da fare di un lavoro. Metti solo i campi detti.',
+  { nome: 'cambia_lavoro', descrizione: 'Cambia prezzo, durata, ora di inizio o di fine ("dalle 13 alle 17") o cosa c\'è da fare di un lavoro. Metti solo i campi detti.',
     campi: { id_lavoro: { type: 'string' }, prezzo: { type: 'number', description: 'euro' }, durata_ore: { type: 'number' },
-      ora: { type: 'string', description: '"HH:MM", oppure "" per togliere l\'ora' }, cosa: { type: 'string' } }, obbligatori: ['id_lavoro'],
+      ora: { type: 'string', description: 'ora di inizio "HH:MM", oppure "" per togliere l\'ora' },
+      ora_fine: { type: 'string', description: 'ora di fine "HH:MM" ("dalle 13 alle 17" → ora "13:00", ora_fine "17:00"): la durata la calcola l\'app' }, cosa: { type: 'string' } }, obbligatori: ['id_lavoro'],
     fai: (inp, giro) => {
       const l = lavoroDaIdAI(inp.id_lavoro), campi = {}, detto = [];
       if (inp.prezzo != null && inp.prezzo >= 0) { campi.prezzo = arrotonda(inp.prezzo); detto.push(euro(campi.prezzo)); }
       if (inp.durata_ore > 0) { campi.durata = Math.round(inp.durata_ore * 2) / 2; detto.push(nomeDurata(campi.durata)); }
       if (inp.ora != null) { const o = inp.ora === '' ? '' : oraLavoro(inp.ora); if (inp.ora === '' || o) { campi.ora = o; detto.push(o ? 'alle ' + o.replace(/^0/, '') : 'senza ora'); } }
+      // (13/12) "dalle 13 alle 17": la fine diventa durata (fine − inizio)
+      if (inp.ora_fine) {
+        const f = oraLavoro(inp.ora_fine), ini = campi.ora ?? l.ora, ore = f && oraVera(ini) ? (minutiOra(f) - minutiOra(ini)) / 60 : 0;
+        if (ore > 0) {
+          campi.durata = Math.round(ore * 4) / 4;
+          const t = `dalle ${ini.replace(/^0/, '')} alle ${f.replace(/^0/, '')}`, i = detto.findIndex(x => x.startsWith('alle ') || x === nomeDurata(campi.durata));
+          if (i >= 0) detto[i] = t; else detto.push(t);
+        }
+      }
       if (inp.cosa) { campi.cosa = maiuscola(inp.cosa.trim()); detto.push(campi.cosa); }
       if (!detto.length) return { errore: 'niente da cambiare' };
       const prima = Object.fromEntries(Object.keys(campi).map(k => [k, l[k]]));
@@ -458,6 +468,12 @@ function riprendiFrasiInSospeso() {
 
 // Dalla voce o dalla casella "Scrivi": fa il giro e mostra cosa è successo.
 // Il microfono si chiude subito ("Fatto, ci penso io"): tutto questo avviene in sottofondo, si può già fare altro.
+// (13/12) Dopo una frase si ridisegnano anche il giorno aperto e la scheda del lavoro aperta:
+// prima la modifica era giusta ma non si vedeva finché non li richiudevi
+function ridisegnaApertiDopoVoce() {
+  if (!$('giorno-panel')?.hidden && $('gp-azioni')?.querySelector('.gp-ripr') && typeof _gpVistaMain === 'function') _gpVistaMain();
+  if (!$('lavoro')?.hidden && typeof disegnaLavoro === 'function' && lavori.includes(lavoroAperto)) disegnaLavoro();
+}
 async function frasePerAssistenteNuovo(testo) {
   if (fraseVuota(testo)) { avvisa('Non ho segnato niente'); return; }
   segnaFraseInCorso(testo, true);
@@ -465,11 +481,11 @@ async function frasePerAssistenteNuovo(testo) {
   try { g = await assistenteConAttrezzi(testo); }
   catch (e) { segnaFraseInCorso(testo, false); aggiungiVoceInbox(testo, { operations: [{ tipo: 'nota', testo }], _fallback: true, _motivo: motivoErroreAI(e) }); return; }
   segnaFraseInCorso(testo, false);
-  if (g.fatti.length) tutto();
+  if (g.fatti.length) { tutto(); ridisegnaApertiDopoVoce(); }
   if (g.comePrima.length) aggiungiVoceInbox(testo, { operations: g.comePrima });   // il suo avviso ("1 voce da confermare")
   if (g.inConferma.length) contaAssistente({ conferme: g.inConferma.length });   // (10/12) per la paginetta del titolare (solo il numero)
   if (g.fatti.length) {
-    const annullaTutto = () => { [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } }); tutto(); contaAssistente({ annullate: 1 }); };
+    const annullaTutto = () => { [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } }); tutto(); ridisegnaApertiDopoVoce(); contaAssistente({ annullate: 1 }); };
     const conferma = g.inConferma.length ? ` · da confermare: ${g.inConferma.join(', ')}` : '';
     avvisa(g.fatti.join(' · ') + conferma, { etichetta: 'Annulla', fai: annullaTutto });
   } else if (g.inConferma.length) {
