@@ -111,7 +111,7 @@ function fraseRicordami(testo) {
     `(?:puoi\\s+|devi\\s+)?ricorda(?:mi|rmi)${P}`,
     `(?:il\\s+|per\\s+il\\s+)?(?:\\d{1,2}|primo)\\s*°?\\s+(?:di\\s+)?(?:${MESI})${P}`,
     `(?:oggi|domani|dopodomani|stasera|stamattina)${P}`,
-    `(?:(?:questo|questa|il|la|per|prossimo|prossima)\\s+)?(?:luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)(?:\\s+(?:prossimo|prossima|mattina|pomeriggio|sera))?${P}`,
+    `(?:(?:questo|questa|il|la|per|prossimo|prossima)\\s+)?(?:luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)(?:\\s+(?:il\\s+)?\\d{1,2}(?![:.\\d]))?(?:\\s+(?:prossimo|prossima|mattina|pomeriggio|sera))?${P}`,
     `(?:tra|fra)\\s+\\S+\\s+(?:giorn[oi]|settiman[ae])${P}`,
     `(?:la\\s+)?(?:prossima settimana|settimana prossima)${P}`,
     `(?:verso\\s+|per\\s+)?(?:le\\s+|alle?\\s+)\\d{1,2}(?:[:.]\\d{2})?${P}`,

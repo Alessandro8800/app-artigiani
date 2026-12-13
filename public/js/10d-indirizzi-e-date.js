@@ -110,9 +110,12 @@ function _doveAvviaAutocomplete() {
 }
 
 // Converte data/ora in linguaggio naturale italiano in {data: 'AAAA-MM-GG', ora: 'HH:MM'}
+// "lunedì 21", "giovedì il 3" (ma non "lunedì 9:30", che è un'ora)
+const RE_GIORNO_NUMERO = /(?:domenica|lunedì|martedì|mercoledì|giovedì|venerdì|sabato)\s+(?:il\s+)?(\d{1,2})(?!\s*[:.]\d)(?!\d)/;
 function parsaDataOra(testo) {
   if (!testo) return { data: null, ora: null };
-  const basso = testo.toLowerCase();
+  // (13/12) "lunedi" scritto senza accento vale come "lunedì"
+  const basso = testo.toLowerCase().replace(/(^|[^a-zà-ù])(lune|marte|mercole|giove|vener)di(?![a-zà-ù])/g, '$1$2dì');
   const adesso = new Date();
   let data = null, ora = null, passata = null;
   const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
@@ -181,6 +184,10 @@ function parsaDataOra(testo) {
     const d = new Date(adesso); d.setDate(d.getDate() + 2); data = iso(d);
   } else if (basso.includes('domani')) {
     const d = new Date(adesso); d.setDate(d.getDate() + 1); data = iso(d);
+  } else if (RE_GIORNO_NUMERO.test(basso)) {
+    // (13/12) "lunedì 21": vale il numero (il prossimo 21), non il primo lunedì. Prima "ricordami lunedì 21" finiva lunedì 14.
+    const n = +basso.match(RE_GIORNO_NUMERO)[1];
+    for (let k = 0; k <= 62 && n >= 1 && n <= 31; k++) { const d = new Date(oggiMezzanotte); d.setDate(d.getDate() + k); if (d.getDate() === n) { data = iso(d); break; } }
   } else {
     for (let i = 0; i < GIORNI.length; i++) {
       if (basso.includes(GIORNI[i])) {

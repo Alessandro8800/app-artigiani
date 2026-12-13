@@ -365,3 +365,19 @@ describe('dalle … alle …', () => {
     expect(esito.fatti[0]).toContain('dalle 13:00 alle 17:00');
   });
 });
+
+// (13/12) "ricordami lunedi 21 di chiamare Luciano Marin": il 21, non il primo lunedì (era finito lunedì 14)
+describe('giorno con il numero', () => {
+  beforeEach(() => run(`noteRapide.length = 0`));
+  it('"lunedì 21" (anche senza accento) vale il prossimo 21', () => {
+    const atteso = run(`(() => { for (let k = 0; k < 62; k++) { const d = daIso(tra(k)); if (d.getDate() === 21) return tra(k); } })()`);
+    expect(run(`parsaDataOra('lunedi 21').data`)).toBe(atteso);
+    expect(run(`parsaDataOra('martedì 21 alle 8').data`)).toBe(atteso);
+    run(`fraseRicordami('ricordami lunedi 21 di chiamare luciano marin per il preventivo')`);
+    expect(run(`lavori.find(l => l.memo).data`)).toBe(atteso);
+    expect(run('noteRapide[0].testo')).toMatch(/^Chiamare luciano marin per il preventivo \(/);
+  });
+  it('"lunedì alle 9" resta il prossimo lunedì', () => {
+    expect(run(`daIso(parsaDataOra('lunedì alle 9').data).getDay()`)).toBe(1);
+  });
+});
