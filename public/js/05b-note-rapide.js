@@ -4,12 +4,7 @@
 // (13/12) X e ✓ disegnate, un po' più grandi del vecchio "×"
 const ICONA_NR_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const ICONA_NR_V = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-function disegnaNoteRapide() {
-  if (!noteRapide.length) {
-    $('nr-lista').innerHTML = '<div class="vuoto">Nessuna nota. Scrivi qui le cose da ricordare: materiale da comprare, telefonate da fare.</div>';
-    return;
-  }
-  $('nr-lista').innerHTML = noteRapide.map(n =>
+const htmlNota = n =>
     `<div class="nr-nota${n.fatta ? ' fatta' : ''}" id="nr-${n.id}">
       <button class="nr-nota-tick" onclick="toggleNota(${n.id})" aria-label="${n.fatta ? 'Riattiva' : 'Segna fatta'}">${n.fatta ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}</button>
       <div class="nr-nota-corpo" role="button" tabindex="0" onclick="modificaNota(${n.id})" aria-label="Cambia la nota">
@@ -17,15 +12,23 @@ function disegnaNoteRapide() {
         <div class="nr-nota-testo">${sicuro(n.testo)}</div>
       </div>
       <div class="nr-lato"><button class="nr-nota-del" onclick="eliminaNota(${n.id})" aria-label="Elimina nota">${ICONA_NR_X}</button></div>
-    </div>`
-  ).join('');
+    </div>`;
+function disegnaNoteRapide() {
+  if (!noteRapide.length) {
+    $('nr-lista').innerHTML = '<div class="vuoto">Nessuna nota. Scrivi qui le cose da ricordare: materiale da comprare, telefonate da fare.</div>';
+    return;
+  }
+  $('nr-lista').innerHTML = noteRapide.map(htmlNota).join('');
 }
 
-// (13/12) Tocchi la nota e la cambi lì: titolo e testo diventano caselle, si salva con la ✓ o toccando fuori dalla nota.
+// (13/12) Tocchi la nota e la cambi lì: titolo e testo diventano caselle. Si salva SOLO con la ✓ (scelta del titolare):
+// se esci senza toccarla, la nota resta com'era. Al salvataggio si ridisegna solo quella nota, non tutta la lista.
 // Se il titolo non lo tocchi ed era quello fatto in automatico, si rifà dal testo nuovo.
 function modificaNota(id) {
   const n = noteRapide.find(x => x.id === id), nota = $(`nr-${id}`), corpo = nota?.querySelector('.nr-nota-corpo');
   if (!n || !corpo || corpo.querySelector('textarea')) return;
+  // un'altra nota era aperta: torna com'era (non salvata)
+  document.querySelectorAll('#nr-lista .nr-nota').forEach(el => { if (el !== nota && el.querySelector('.nr-modifica')) rimettiNota(el); });
   corpo.onclick = null;
   corpo.innerHTML = `<input class="nr-modifica-titolo" value="${sicuro(n.titolo || '')}" placeholder="Titolo" aria-label="Titolo della nota" enterkeyhint="next">
     <textarea class="nr-modifica" rows="2" aria-label="Testo della nota">${sicuro(n.testo)}</textarea>`;
@@ -34,19 +37,19 @@ function modificaNota(id) {
   const tit = corpo.querySelector('input'), t = corpo.querySelector('textarea');
   t.style.height = t.scrollHeight + 'px'; t.focus(); t.setSelectionRange(t.value.length, t.value.length);
   tit.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); t.focus(); } });
-  let salvata = false;
-  const salva = () => {
-    if (salvata) return; salvata = true;
+  nota.querySelector('.nr-fatto').addEventListener('click', () => {
     const nuovo = t.value.trim() || n.testo, titNuovo = tit.value.trim();
     const titoloToccato = titNuovo !== (n.titolo || '');
     const titolo = titoloToccato ? titNuovo : (!n.titolo || n.titolo === generaTitoloAuto(n.testo)) ? generaTitoloAuto(nuovo) : n.titolo;
     if (nuovo !== n.testo || titolo !== n.titolo) { n.testo = nuovo; n.titolo = titolo; dbSalva(); }
-    disegnaNoteRapide();
-  };
-  // si salva quando il dito lascia la nota (non passando dal titolo al testo)
-  nota.addEventListener('focusout', () => setTimeout(() => { if (!nota.contains(document.activeElement)) salva(); }, 0));
-  nota.querySelector('.nr-nota-del')?.addEventListener('pointerdown', e => e.preventDefault());   // la X mentre la cambi: la elimina (senza salvare prima)
-  nota.querySelector('.nr-fatto').addEventListener('pointerdown', e => { e.preventDefault(); salva(); });
+    rimettiNota(nota);
+  });
+}
+
+// Rimette una nota come testo (dopo la ✓, o lasciata senza salvare), senza toccare le altre
+function rimettiNota(el) {
+  const n = noteRapide.find(x => `nr-${x.id}` === el.id);
+  if (n) el.outerHTML = htmlNota(n); else disegnaNoteRapide();
 }
 
 function apriNoteRapide() {
