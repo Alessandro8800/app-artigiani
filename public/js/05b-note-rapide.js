@@ -18,27 +18,29 @@ function disegnaNoteRapide() {
   ).join('');
 }
 
-// (13/12) Tocchi la nota e la cambi lì: il testo diventa una casella, si salva con Fatto o toccando fuori.
-// Il titolo, se era quello fatto in automatico dal testo, si rifà dal testo nuovo.
+// (13/12) Tocchi la nota e la cambi lì: titolo e testo diventano caselle, si salva con Fatto o toccando fuori dalla nota.
+// Se il titolo non lo tocchi ed era quello fatto in automatico, si rifà dal testo nuovo.
 function modificaNota(id) {
-  const n = noteRapide.find(x => x.id === id), corpo = document.querySelector(`#nr-${id} .nr-nota-corpo`);
+  const n = noteRapide.find(x => x.id === id), nota = $(`nr-${id}`), corpo = nota?.querySelector('.nr-nota-corpo');
   if (!n || !corpo || corpo.querySelector('textarea')) return;
   corpo.onclick = null;
-  corpo.innerHTML = `<textarea class="nr-modifica" rows="2" aria-label="Testo della nota">${sicuro(n.testo)}</textarea>
+  corpo.innerHTML = `<input class="nr-modifica-titolo" value="${sicuro(n.titolo || '')}" placeholder="Titolo" aria-label="Titolo della nota" enterkeyhint="next">
+    <textarea class="nr-modifica" rows="2" aria-label="Testo della nota">${sicuro(n.testo)}</textarea>
     <button type="button" class="nr-fatto">Fatto</button>`;
-  const t = corpo.querySelector('textarea');
+  const tit = corpo.querySelector('input'), t = corpo.querySelector('textarea');
   t.style.height = t.scrollHeight + 'px'; t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+  tit.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); t.focus(); } });
   let salvata = false;
   const salva = () => {
     if (salvata) return; salvata = true;
-    const nuovo = t.value.trim();
-    if (nuovo && nuovo !== n.testo) {
-      if (!n.titolo || n.titolo === generaTitoloAuto(n.testo)) n.titolo = generaTitoloAuto(nuovo);
-      n.testo = nuovo; dbSalva();
-    }
+    const nuovo = t.value.trim() || n.testo, titNuovo = tit.value.trim();
+    const titoloToccato = titNuovo !== (n.titolo || '');
+    const titolo = titoloToccato ? titNuovo : (!n.titolo || n.titolo === generaTitoloAuto(n.testo)) ? generaTitoloAuto(nuovo) : n.titolo;
+    if (nuovo !== n.testo || titolo !== n.titolo) { n.testo = nuovo; n.titolo = titolo; dbSalva(); }
     disegnaNoteRapide();
   };
-  t.addEventListener('blur', salva);
+  // si salva quando il dito lascia la nota (non passando dal titolo al testo)
+  nota.addEventListener('focusout', () => setTimeout(() => { if (!nota.contains(document.activeElement)) salva(); }, 0));
   corpo.querySelector('.nr-fatto').addEventListener('pointerdown', e => { e.preventDefault(); salva(); });
 }
 
