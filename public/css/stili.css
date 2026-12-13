@@ -3071,3 +3071,4 @@ label.chip { position: relative; }
 @keyframes ap-punto { to { transform: scale(1); } }
 @keyframes ap-via { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { #apertura { display: none; } }
+.passi-nota { margin: 0; font-size: var(--t-s); line-height: 1.45; color: var(--testo-2); }

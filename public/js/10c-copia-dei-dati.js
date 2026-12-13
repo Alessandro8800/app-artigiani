@@ -49,12 +49,13 @@ async function esportaCopia() {
 
 // (12/12, scelta A in prove/copia.html) Copia su WhatsApp guidata passo per passo.
 // Una finestra con i passi numerati: restituisce 'si', 'altro' o null (Annulla / tocco fuori)
-function mostraPassi({ titolo, testo = '', passi, si, altro = '', no = 'Annulla' }) {
+function mostraPassi({ titolo, testo = '', passi, nota = '', si, altro = '', no = 'Annulla' }) {
   return new Promise(risolvi => {
     const pop = document.createElement('div');
     pop.className = 'prev-info-pop';
     pop.innerHTML = `<div class="prev-info-box passi-box"><h4>${sicuro(titolo)}</h4>${testo ? `<p>${sicuro(testo)}</p>` : ''}
       <ol class="passi-lista">${passi.map(p => `<li><span>${p}</span></li>`).join('')}</ol>
+      ${nota ? `<p class="passi-nota">${nota}</p>` : ''}
       <button type="button" class="salva" data-r="si">${sicuro(si)}</button>${altro ? `<button type="button" class="secondario" data-r="altro">${sicuro(altro)}</button>` : ''}<button type="button" class="secondario" data-r="no">${sicuro(no)}</button></div>`;
     const chiudi = r => { pop.remove(); risolvi(r === 'no' ? null : r); };
     pop.onclick = e => { const b = e.target.closest('[data-r]'); if (b) chiudi(b.dataset.r); else if (e.target === pop) chiudi(null); };
@@ -74,7 +75,9 @@ async function mandaCopia() {
 // Rimettere i dati: la strada facile parte da WhatsApp (Condividi → l'app); cercare il file nel telefono è la seconda
 async function rimettiCopia() {
   const r = await mostraPassi({ titolo: 'Rimettere i tuoi dati', testo: 'Dalla copia che hai mandato su WhatsApp:',
-    passi: ['Apri <b>WhatsApp</b> e la chat dove c’è la copia', 'Tieni premuto il file <b>copia-lavori</b>, poi tocca <b>Condividi</b> (la freccia o i tre puntini)', 'Scegli <b>questa app</b>: fa tutto lei'],
+    passi: ['Apri <b>WhatsApp</b> e la chat dove c’è la copia', 'Tieni premuto il file <b>copia-lavori</b>, poi tocca <b>Condividi</b> (la freccia o i tre puntini)', 'Scegli <b>Lavori</b> (questa app): fa tutto lei'],
+    // (13/12) Il titolare non trovava mai la copia tra Drive e le cartelle: il file di WhatsApp sta in una cartella nascosta
+    nota: 'Con <b>Cerca il file nel telefono</b>: nella finestra tocca la <b>lente</b> in alto e scrivi <b>copia-lavori</b>. Se ce ne sono più di una, prendi la più recente.',
     si: 'Apri WhatsApp', altro: 'Cerca il file nel telefono' });
   if (r === 'si') location.href = 'intent://#Intent;package=com.whatsapp;end';
   else if (r === 'altro') $('i-ripristina').click();
