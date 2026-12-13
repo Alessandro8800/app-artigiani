@@ -1,6 +1,9 @@
 // 05b-note-rapide.js — Le note rapide.
 
 // ======== NOTE RAPIDE ========
+// (13/12) X e ✓ disegnate, un po' più grandi del vecchio "×"
+const ICONA_NR_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const ICONA_NR_V = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 function disegnaNoteRapide() {
   if (!noteRapide.length) {
     $('nr-lista').innerHTML = '<div class="vuoto">Nessuna nota. Scrivi qui le cose da ricordare: materiale da comprare, telefonate da fare.</div>';
@@ -13,20 +16,21 @@ function disegnaNoteRapide() {
         ${n.titolo ? `<div class="nr-nota-titolo">${sicuro(n.titolo)}</div>` : ''}
         <div class="nr-nota-testo">${sicuro(n.testo)}</div>
       </div>
-      <button class="nr-nota-del" onclick="eliminaNota(${n.id})" aria-label="Elimina nota">×</button>
+      <div class="nr-lato"><button class="nr-nota-del" onclick="eliminaNota(${n.id})" aria-label="Elimina nota">${ICONA_NR_X}</button></div>
     </div>`
   ).join('');
 }
 
-// (13/12) Tocchi la nota e la cambi lì: titolo e testo diventano caselle, si salva con Fatto o toccando fuori dalla nota.
+// (13/12) Tocchi la nota e la cambi lì: titolo e testo diventano caselle, si salva con la ✓ o toccando fuori dalla nota.
 // Se il titolo non lo tocchi ed era quello fatto in automatico, si rifà dal testo nuovo.
 function modificaNota(id) {
   const n = noteRapide.find(x => x.id === id), nota = $(`nr-${id}`), corpo = nota?.querySelector('.nr-nota-corpo');
   if (!n || !corpo || corpo.querySelector('textarea')) return;
   corpo.onclick = null;
   corpo.innerHTML = `<input class="nr-modifica-titolo" value="${sicuro(n.titolo || '')}" placeholder="Titolo" aria-label="Titolo della nota" enterkeyhint="next">
-    <textarea class="nr-modifica" rows="2" aria-label="Testo della nota">${sicuro(n.testo)}</textarea>
-    <button type="button" class="nr-fatto">Fatto</button>`;
+    <textarea class="nr-modifica" rows="2" aria-label="Testo della nota">${sicuro(n.testo)}</textarea>`;
+  // la ✓ per salvare va sotto la X, a destra
+  nota.querySelector('.nr-lato')?.insertAdjacentHTML('beforeend', `<button type="button" class="nr-fatto" aria-label="Fatto, salva la nota">${ICONA_NR_V}</button>`);
   const tit = corpo.querySelector('input'), t = corpo.querySelector('textarea');
   t.style.height = t.scrollHeight + 'px'; t.focus(); t.setSelectionRange(t.value.length, t.value.length);
   tit.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); t.focus(); } });
@@ -41,7 +45,8 @@ function modificaNota(id) {
   };
   // si salva quando il dito lascia la nota (non passando dal titolo al testo)
   nota.addEventListener('focusout', () => setTimeout(() => { if (!nota.contains(document.activeElement)) salva(); }, 0));
-  corpo.querySelector('.nr-fatto').addEventListener('pointerdown', e => { e.preventDefault(); salva(); });
+  nota.querySelector('.nr-nota-del')?.addEventListener('pointerdown', e => e.preventDefault());   // la X mentre la cambi: la elimina (senza salvare prima)
+  nota.querySelector('.nr-fatto').addEventListener('pointerdown', e => { e.preventDefault(); salva(); });
 }
 
 function apriNoteRapide() {
