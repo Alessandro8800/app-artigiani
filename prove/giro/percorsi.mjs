@@ -147,6 +147,24 @@ await passo('Preventivo: lo scrivo a parole, l’assistente (finto) prepara le v
   controlla(pr[0].cliente === CLIENTE, `cliente del preventivo: "${pr[0].cliente}" (aspettavo ${CLIENTE})`);
 });
 
+// (13/12) Modifica cliente: un indirizzo nuovo deve restare anche per chi non ha ancora lavori (preso dalla rubrica).
+// Prima l'app diceva "Salvato" ma l'indirizzo andava solo sui lavori, e chi non ne aveva lo perdeva.
+await passo('Modifica cliente: l\'indirizzo nuovo resta dopo aver chiuso e riaperto (anche senza lavori)', async () => {
+  if (await p.locator('#s-chiudi').isVisible()) await tocca(p.locator('#s-chiudi'));
+  await dati(() => { const e = prendiExtra('Verdi Dalla Rubrica'); e.registrato = true; e.tel = '333 7654321'; dbSalva(); });
+  await tocca(tasto('Clienti'));
+  await tocca(p.locator('#vista-clienti').getByText('Verdi Dalla Rubrica').first());
+  await tocca(p.locator('#s-modifica'));
+  await p.locator('#f-dove').fill('Via Garibaldi 7, Conegliano');
+  await p.locator('#f-dove').press('Tab');   // si passa al campo dopo, come col dito
+  await tocca(p.locator('#foglio .chiudi').first());
+  await p.waitForTimeout(800);
+  await apri();
+  const r = await dati(() => ({ dove: datiCliente('Verdi Dalla Rubrica').dove, tel: datiCliente('Verdi Dalla Rubrica').tel }));
+  controlla(r.dove === 'Via Garibaldi 7, Conegliano', `indirizzo dopo la riapertura: "${r.dove}"`);
+  controlla(r.tel === '333 7654321', `il telefono è cambiato: "${r.tel}"`);
+});
+
 // (13/12) Nomi lunghissimi (la rubrica vera del fratello: 789 contatti): niente deve uscire dallo schermo.
 // Due casi: un pezzo che sporge oltre il bordo, o una finestra che scorre di lato senza volerlo (le X sparite).
 // Le strisce che scorrono di lato apposta (giorni, rotelle) hanno scroll-snap e si saltano.
