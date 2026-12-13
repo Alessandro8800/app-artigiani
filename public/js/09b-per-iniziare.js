@@ -93,6 +93,14 @@ function leggiContatti(testo) {
   }
   return contatti;
 }
+// (13/12) Un contatto condiviso come testo ("Mario Rossi" e sotto il numero): lo si trasforma in un piccolo .vcf
+function contattoDaTesto(testo) {
+  const righe = testo.split(/\r?\n/).map(r => r.replace(/^[^:]{1,15}:\s*/, '').trim()).filter(Boolean);
+  const eNumero = r => /^\+?[\d\s()./-]{6,}$/.test(r) && (r.match(/\d/g) || []).length >= 6;
+  const nome = righe.find(r => !eNumero(r) && !/@|https?:/i.test(r)) || '';
+  const tel = righe.find(eNumero) || '';
+  return nome ? `BEGIN:VCARD\nFN:${nome}\n${tel ? `TEL:${tel}\n` : ''}END:VCARD\n` : '';
+}
 // Mette i contatti del file tra i clienti e mostra il passo 1, dove si tolgono quelli che non sono clienti
 function importaContatti(testo) {
   const contatti = leggiContatti(testo);
@@ -161,12 +169,21 @@ function collegaPasso1(rubrica) {
   if (rubrica) $('in-rubrica').onclick = async () => {
     try {
       const inizio = Date.now();
-      const scelti = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+      // (13/12) Sospetto: sui telefoni più nuovi Chrome apre l'app Contatti del telefono; la pagina finisce "dietro"
+      // e Chrome annulla la scelta da solo (lista vuota). Qui si guarda se la pagina è finita dietro, per esserne sicuri.
+      let finitaDietro = false;
+      const guarda = () => { if (document.visibilityState === 'hidden') finitaDietro = true; };
+      document.addEventListener('visibilitychange', guarda);
+      let scelti;
+      try { scelti = await navigator.contacts.select(['name', 'tel'], { multiple: true }); }
+      finally { document.removeEventListener('visibilitychange', guarda); }
       // (9/12) Il fratello non vedeva arrivare niente e nessuno gli diceva perché: ora l'app dice sempre cosa è successo.
-      // (13/12) Sul suo Samsung succede anche scegliendo i nomi: si scrive nel registro (browser, secondi) e si indica l'altra strada
+      // (13/12) Sul suo Samsung succede anche scegliendo i nomi: si scrive nel registro (browser, secondi, pagina dietro) e si indica l'altra strada
       if (!scelti || !scelti.length) {
-        registraErrore({ messaggio: `Rubrica vuota dopo ${Math.round((Date.now() - inizio) / 1000)} s (${qualeBrowser()})`, dove: 'rubrica' });
-        return avvisa('Non è arrivato nessun contatto. Usa "Importa da file contatti", qui sotto');
+        registraErrore({ messaggio: `Rubrica vuota dopo ${Math.round((Date.now() - inizio) / 1000)} s, ${finitaDietro ? 'pagina finita dietro' : 'pagina sempre davanti'} (${qualeBrowser()})`, dove: 'rubrica' });
+        return avvisa(finitaDietro
+          ? 'Il telefono non passa i contatti all\'app. Apri Contatti, scegli i clienti, tocca Condividi e poi Lavori'
+          : 'Non è arrivato nessun contatto. Usa "Importa da file contatti", qui sotto');
       }
       let presi = 0, senzaNome = 0;
       scelti.forEach(c => {

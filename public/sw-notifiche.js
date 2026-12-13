@@ -60,6 +60,13 @@ self.addEventListener('fetch', event => {
         const corpo = files.length > 1 && tuttiContatti ? new Blob(files.flatMap(f => [f, '\n'])) : file;
         const c = await caches.open('condivisi');
         await c.put('./copia-condivisa', new Response(corpo, { headers: { 'X-Nome': encodeURIComponent(file.name || 'copia.txt') } }));
+      } else {
+        // (13/12) Contatto condiviso come testo (nome e numero scritti), senza file
+        const testo = [dati.get('title'), dati.get('text')].filter(t => typeof t === 'string' && t.trim()).join('\n');
+        if (testo) {
+          const c = await caches.open('condivisi');
+          await c.put('./copia-condivisa', new Response(testo, { headers: { 'X-Nome': 'testo-condiviso.txt' } }));
+        }
       }
     } catch (e) { /* l'app dirà che la copia non è arrivata */ }
     return Response.redirect(new URL('./?ripristina=1', self.registration.scope).href, 303);

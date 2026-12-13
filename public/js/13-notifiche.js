@@ -502,6 +502,7 @@ async function leggiCopiaCondivisa() {
     await c.delete('./copia-condivisa');
     const testo = await file.text();
     if (eContatti(testo)) importaContatti(testo);   // (13/12) Contatti → Condividi → l'app
+    else if (file.name === 'testo-condiviso.txt') importaContatti(contattoDaTesto(testo));   // contatto condiviso come testo
     else await ripristinaDaFile(file);
   } catch (e) {
     registraErrore({ messaggio: `Copia condivisa: ${e && e.message || e}`, dove: 'ripristino' });

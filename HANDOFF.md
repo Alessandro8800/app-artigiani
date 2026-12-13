@@ -75,7 +75,9 @@ Il piano di consegna del 7/12, tutto fatto:
 - (13/12) Sul Samsung del fratello compare "Nessun contatto preso" (causa probabile, non confermata: Chrome annulla la scelta).
   Aggiunti: Contatti → Condividi → l'app (.vcf) e "Importa da file contatti" (09b). **Da provare sul Samsung vero.**
   Se la rubrica torna vuota, nel registro (Segnala un problema) c'è "Rubrica vuota dopo N s (Chrome/xxx · modello · app/scheda)":
-  0-1 s = Chrome chiude la finestra da solo; più secondi = sceglie ma non passa niente. Samsung Internet: niente rubrica, si propone Chrome.
+  0-1 s = Chrome chiude la finestra da solo; più secondi = sceglie ma non passa niente. "pagina finita dietro" = conferma del
+  sospetto (non verificato, letto in un progetto su GitHub): sugli Android più nuovi Chrome apre l'app Contatti del telefono,
+  la pagina va dietro e Chrome annulla la scelta da solo; non si aggira dalla pagina → si usa Condividi (file .vcf o testo). Samsung Internet: niente rubrica, si propone Chrome.
   (La prima versione da telefono, c50fef5, è stata sostituita da questa: un solo tasto "Importa da file contatti".)
 - (13/12) Le prove dei percorsi fallivano di domenica: ora girano con un giorno fisso (lunedì).
 - (Fatto 10/12) **Ripristino diretto da WhatsApp**: nel manifest `share_target` (vite.config.ts): con l'app **installata**, Condividi sulla copia

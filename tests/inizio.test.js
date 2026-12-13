@@ -43,3 +43,12 @@ describe('Contatti da file .vcf', () => {
     expect(run(`eContatti('{"lavori":[]}')`)).toBe(false);
   });
 });
+
+describe('Contatto condiviso come testo', () => {
+  const da = t => JSON.parse(run(`JSON.stringify(leggiContatti(contattoDaTesto(${JSON.stringify(t)})))`));
+  it('nome e numero su due righe, anche con "Nome:" e "Cellulare:" davanti', () => {
+    expect(da('Mario Rossi\n+39 333 123 4567')).toEqual([{ nome: 'Mario Rossi', tel: '+39 333 123 4567' }]);
+    expect(da('Nome: Nicolò Bianchi\nCellulare: 333-1234567\nmario@esempio.it')).toEqual([{ nome: 'Nicolò Bianchi', tel: '333-1234567' }]);
+  });
+  it('senza nome non prende niente', () => { expect(da('333 1234567')).toEqual([]); });
+});
