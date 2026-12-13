@@ -120,21 +120,12 @@ function mostraDomandaPrev(dom) {
 
 function avviaMicPrevBar() {
   const btn = $('prev-bar-mic'); if (!btn) return;
+  if (_micRiconosc) { avviaMicrofono('prev'); return; }   // mentre ascolta, toccare di nuovo Parla = ho finito
   if (prevServeProfilo(() => avviaMicPrevBar())) return;
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) { avvisa('Qui il microfono non funziona: scrivi invece di parlare.'); return; }
-  if (btn.classList.contains('ascolta')) return;
-  btn.classList.add('ascolta'); btn.innerHTML = SVG_MIC + ' In ascolto…'; $('ai-mic')?.classList.add('ascolta');
-  const sr = new SpeechRecognition();
-  sr.lang = 'it-IT'; sr.interimResults = false; sr.continuous = false;
-  sr.onresult = e => {
-    const testo = e.results[0]?.[0]?.transcript || '';
-    btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC + ' Parla'; $('ai-mic')?.classList.remove('ascolta');
-    const txt = $('prev-bar-txt');
-    if (txt && testo) { txt.value = testo; cambiaModoAI('prev', true); }   // il testo detto compare nella casella, con la freccia per generare
-  };
-  sr.onerror = sr.onend = () => { $('ai-mic')?.classList.remove('ascolta'); if (btn.classList.contains('ascolta')) { btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC + ' Parla'; } };
-  sr.start();
+  if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { avvisa('Qui il microfono non funziona: scrivi invece di parlare.'); return; }
+  // (13/12, scelta A) Lo stesso riquadro "Ti ascolto" del Calendario; la frase finisce nella casella, con la freccia per generare
+  avviaMicrofono('prev', { bottone: 'prev-bar-mic', tornaCome: SVG_MIC + ' Parla', esempio: 'Di\' il lavoro da preventivare. Per esempio: «Preventivo per Rossi, potatura della siepe, 20 metri»',
+    alFinale: testo => { const txt = $('prev-bar-txt'); if (txt) { txt.value = testo; cambiaModoAI('prev', true); } } });
 }
 
 function disegnaPrevVoci() {
@@ -342,19 +333,19 @@ function cercaClientePrev(input) {
   lista.hidden = false;
 }
 
-async function avviaMicPrev() {
+// (13/12, scelta A di prove/ascolto-preventivi.html) Si ascolta nel riquadro "Ti ascolto" del Calendario, con le
+// parole che compaiono mentre si parla. Prima cambiava solo il colore del tasto e non si capiva se ascoltava.
+function avviaMicPrev() {
   const btn = $('prev-mic-btn'); if (!btn) return;
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) { avvisa('Qui il microfono non funziona: scrivi invece di parlare.'); return; }
+  if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { avvisa('Qui il microfono non funziona: scrivi invece di parlare.'); return; }
   if (!assistenteAttivo()) { apriChiaveAI('prev'); return; }
-  if (btn.classList.contains('ascolta')) return;
-  btn.classList.add('ascolta');
-  btn.innerHTML = '<span class="mic-box-elabora"><span></span><span></span><span></span></span>';
-  const sr = new SpeechRecognition();
-  sr.lang = 'it-IT'; sr.interimResults = false; sr.continuous = false; sr.maxAlternatives = 1;
-  sr.onresult = async (e) => {
-    const testo = e.results[0]?.[0]?.transcript || '';
-    if (!testo) { btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC; return; }
+  if (btn.classList.contains('elabora')) return;
+  avviaMicrofono('prev-voci', { bottone: 'prev-mic-btn', tornaCome: SVG_MIC, esempio: 'Di\' cosa cambiare. Per esempio: «togli lo smaltimento» o «la potatura 300 euro»', alFinale: testo => cambiaVociAVoce(btn, testo) });
+}
+// Dopo l'ascolto l'assistente cambia le voci: intanto sul tasto i tre puntini (sto pensando)
+async function cambiaVociAVoce(btn, testo) {
+  btn.classList.add('elabora'); btn.innerHTML = '<span class="mic-box-elabora"><span></span><span></span><span></span></span>';
+  {
     try {
       const vociJson = JSON.stringify(_prevBozzaVoci.map(v => ({ descrizione: v.descrizione, importo: v.importo })));
       const raw = await chiamaClaude({ max_tokens: 600, attesa: 20000,
@@ -366,11 +357,8 @@ async function avviaMicPrev() {
         const prima = _prevBozzaVoci, stessa = prima.length === ris.voci.length;
         _prevBozzaVoci = ris.voci.map((v, i) => { const x = prima.find(p => p.descrizione === v.descrizione) || (stessa ? prima[i] : null); return x && x.proposto != null ? { ...v, proposto: x.proposto } : v; }); disegnaPrevVoci(); aggiornaTotalePrev(); avvisa('Voci aggiornate'); }
     } catch (err) { avvisa(err && err.stato ? `Non è andato a buon fine: ${motivoErroreAI(err)}` : 'Non è andato a buon fine. Riprova tra poco.'); }
-    btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC;
-  };
-  sr.onerror = () => { btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC; };
-  sr.onend = () => { if (btn.classList.contains('ascolta')) { btn.classList.remove('ascolta'); btn.innerHTML = SVG_MIC; } };
-  sr.start();
+    btn.classList.remove('elabora'); btn.innerHTML = SVG_MIC;
+  }
 }
 
 function disegnaPreventivi() {

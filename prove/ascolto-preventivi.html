@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preventivi: far capire che l'app sta ascoltando</title>
+<style>
+  :root { --ar: #ff7e3d; --ar-scuro: #c94a12; --sfondo: #0b0b0b; --carta: #171717; --linea: #2a2a2a; --testo: #f5f5f5; --testo-2: #a8a8a8; --rosso: #ff5a4f; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #e9e9e9; color: #111; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 19px; margin: 0 0 4px; } p { margin: 4px 0 12px; line-height: 1.45; max-width: 820px; }
+  .fila { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; margin-top: 18px; }
+  .prop { width: 300px; } .prop p { font-size: 14px; }
+  .tel { width: 300px; height: 580px; background: var(--sfondo); border-radius: 30px; box-shadow: 0 6px 24px #0003; position: relative; overflow: hidden; color: var(--testo); padding: 20px 14px; }
+  .tit { font-weight: 800; font-size: 22px; margin-bottom: 12px; }
+  .riga { height: 48px; background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; margin-bottom: 8px; }
+  .barra-prev { position: absolute; left: 12px; right: 12px; bottom: 78px; display: flex; gap: 8px; align-items: flex-end; }
+  .casella { flex: 1; min-height: 52px; background: var(--carta); border: 1.5px solid var(--linea); border-radius: 14px; padding: 14px 12px; font-size: 15px; color: var(--testo-2); transition: border-color .2s, box-shadow .2s; }
+  .tasto { width: 52px; height: 52px; border-radius: 14px; background: var(--carta); border: 1.5px solid var(--linea); display: grid; place-items: center; color: var(--testo); flex: none; }
+  .tasto svg, .grande svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .barra { position: absolute; left: 0; right: 0; bottom: 0; height: 66px; background: #121212; border-top: 1px solid var(--linea); display: flex; justify-content: center; align-items: center; }
+  .barra .parla { width: 58px; height: 58px; border-radius: 50%; background: var(--ar); display: grid; place-items: center; color: #1b120e; margin-top: -26px; box-shadow: 0 0 0 4px var(--sfondo); }
+  .parola-nuova { color: var(--testo); }
+  .grigio { color: var(--testo-2); font-style: italic; }
+  button.rivedi { margin-top: 10px; width: 300px; min-height: 46px; border-radius: 12px; border: 0; background: #111; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .nota { background: #fff; border-radius: 12px; padding: 12px 16px; max-width: 980px; margin-top: 26px; }
+
+  /* A: lo stesso riquadro del Calendario */
+  .A .riquadro { position: absolute; left: 10px; right: 10px; bottom: 78px; background: var(--carta); border: 1px solid var(--linea); border-radius: 22px; padding: 16px; transform: translateY(130%); transition: transform .35s cubic-bezier(.22,1,.36,1); }
+  .A.on .riquadro { transform: none; }
+  .A .stato { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; margin-bottom: 10px; }
+  .pallino { width: 12px; height: 12px; border-radius: 50%; background: var(--rosso); animation: batte 1s ease-in-out infinite; }
+  .A .testo { min-height: 64px; font-size: 17px; line-height: 1.4; }
+  .A .traccia { height: 5px; border-radius: 3px; background: #2a2a2a; margin-top: 12px; overflow: hidden; } .A .traccia i { display: block; height: 100%; width: 0; background: var(--ar); }
+  .A .sotto { color: var(--testo-2); font-size: 12.5px; margin-top: 6px; }
+  .A.on .barra .parla { animation: alone 1.2s ease-out infinite; }
+
+  /* B: la casella stessa ascolta */
+  .B.on .casella { border-color: var(--ar); box-shadow: 0 0 0 4px #ff7e3d33; color: var(--testo); }
+  .B .colonna { position: absolute; left: 12px; right: 12px; bottom: 78px; display: flex; flex-direction: column; gap: 8px; }
+  .B .colonna .barra-prev { position: static; }
+  .B .sopra { padding: 0 4px; display: flex; align-items: center; gap: 8px; font-weight: 800; opacity: 0; transition: opacity .2s; }
+  .B.on .sopra { opacity: 1; }
+  .B .onde { display: flex; gap: 3px; align-items: center; height: 22px; margin-left: auto; }
+  .B .onde i { width: 4px; height: 6px; border-radius: 2px; background: var(--ar); }
+  .B.on .onde i { animation: onda .8s ease-in-out infinite; } .B .onde i:nth-child(2){animation-delay:.1s} .B .onde i:nth-child(3){animation-delay:.25s} .B .onde i:nth-child(4){animation-delay:.05s} .B .onde i:nth-child(5){animation-delay:.3s}
+  .B.on .tasto.mic { background: var(--rosso); border-color: var(--rosso); color: #fff; }
+
+  /* C: grande al centro, con gli anelli che seguono la voce */
+  .C .velo { position: absolute; inset: 0; background: #000c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .C.on .velo { opacity: 1; }
+  .C .grande { width: 110px; height: 110px; border-radius: 50%; background: var(--ar); color: #1b120e; display: grid; place-items: center; position: relative; }
+  .C .grande svg { width: 44px; height: 44px; }
+  .C .anello { position: absolute; inset: -10px; border-radius: 50%; border: 3px solid var(--ar); opacity: .5; transform: scale(var(--v, 1)); transition: transform .12s; }
+  .C .anello.due { inset: -26px; opacity: .25; transform: scale(calc(1 + (var(--v, 1) - 1) * 1.6)); }
+  .C .scritta { font-weight: 800; font-size: 19px; }
+  .C .testo { font-size: 18px; line-height: 1.4; text-align: center; min-height: 76px; }
+  .C .fatto { min-height: 50px; padding: 0 28px; border-radius: 14px; background: #fff; color: #111; font-weight: 800; display: grid; place-items: center; }
+
+  @keyframes batte { 50% { transform: scale(.6); opacity: .5; } }
+  @keyframes onda { 50% { height: 22px; } }
+  @keyframes alone { from { box-shadow: 0 0 0 4px var(--sfondo), 0 0 0 4px #ff7e3d88; } to { box-shadow: 0 0 0 4px var(--sfondo), 0 0 0 22px #ff7e3d00; } }
+</style></head><body>
+<h1>Preventivi: far capire che l'app ti sta ascoltando</h1>
+<p><b>Oggi</b> nei Preventivi, quando tocchi Parla, cambia solo il colore del tasto. Le parole compaiono solo alla fine, quindi mentre parli non sai se ti sta sentendo. (Nel Calendario invece c'è il riquadro "Ti ascolto" con le parole che compaiono mentre parli.)</p>
+<p><b>Uguale in tutte e tre</b>: le parole compaiono <b>mentre le dici</b> (è il segno più sicuro che ascolta), un piccolo colpo di vibrazione quando inizia ad ascoltare e uno quando ha finito. Cambia solo <b>dove</b> e <b>quanto grande</b>. Tocca un telefono per rivedere.</p>
+
+<div class="fila">
+  <div class="prop">
+    <h2>A · Come nel Calendario</h2>
+    <p>Sale lo stesso riquadro "Ti ascolto" che conosci già, con il pallino rosso che batte, le parole e la barra che si riempie quando smetti di parlare. Poi la frase va nel preventivo.</p>
+    <div class="tel A" data-p="A">
+      <div class="tit">Nuovo preventivo</div><div class="riga"></div><div class="riga"></div>
+      <div class="riquadro"><div class="stato"><span class="pallino"></span><span class="st">Ti ascolto</span></div><div class="testo"></div><div class="traccia"><i></i></div><div class="sotto">Quando hai finito, continuo da solo</div></div>
+      <div class="barra"><div class="parla"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></div></div>
+    </div>
+    <button class="rivedi" data-r="A">Rivedi A</button>
+  </div>
+
+  <div class="prop">
+    <h2>B · Nella casella</h2>
+    <p>Niente riquadro nuovo: la casella del preventivo si accende di arancione, sopra c'è "Ti ascolto" con le onde che si muovono, e le parole si scrivono dentro la casella mentre parli.</p>
+    <div class="tel B" data-p="B">
+      <div class="tit">Nuovo preventivo</div><div class="riga"></div><div class="riga"></div>
+      <div class="colonna"><div class="sopra"><span class="pallino"></span><span class="st">Ti ascolto</span><span class="onde"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="barra-prev"><div class="casella">Scrivi o parla…</div><div class="tasto mic"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></div></div></div>
+      <div class="barra"><div class="parla"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></div></div>
+    </div>
+    <button class="rivedi" data-r="B">Rivedi B</button>
+  </div>
+
+  <div class="prop">
+    <h2>C · Grande, al centro</h2>
+    <p>Lo schermo si scurisce e al centro c'è un grande microfono con gli anelli che <b>si allargano con la tua voce</b>: più parli forte, più si muovono. Sotto le parole e il tasto "Ho finito".</p>
+    <div class="tel C" data-p="C">
+      <div class="tit">Nuovo preventivo</div><div class="riga"></div><div class="riga"></div><div class="riga"></div>
+      <div class="velo"><div class="grande"><span class="anello"></span><span class="anello due"></span><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></div>
+        <div class="scritta">Ti ascolto</div><div class="testo"></div><div class="fatto">Ho finito</div></div>
+      <div class="barra"><div class="parla"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></div></div>
+    </div>
+    <button class="rivedi" data-r="C">Rivedi C</button>
+  </div>
+</div>
+
+<div class="nota">
+  <b>Il mio consiglio: A.</b> È lo stesso riquadro del Calendario: tuo fratello lo conosce già, e in tutta l'app "Parla" si comporterebbe in un modo solo. B è più leggera ma su un telefono piccolo la casella è bassa e le parole lunghe si vedono poco. C è la più chiara di tutte, ma copre il preventivo mentre parli.<br>
+  Scegli A, B o C (o un misto, per esempio "A con gli anelli di C").
+</div>
+
+<script>
+const FRASE = 'Preventivo per Rossi: potatura della siepe di lauro, venti metri, e smaltimento del verde'.split(' ');
+const timers = {};
+function giro(p) {
+  const el = document.querySelector(`.tel[data-p="${p}"]`);
+  (timers[p] || []).forEach(clearTimeout); timers[p] = [];
+  const t = (ms, f) => timers[p].push(setTimeout(f, ms));
+  const testo = el.querySelector('.testo') || el.querySelector('.casella');
+  el.classList.remove('on'); testo.innerHTML = p === 'B' ? 'Scrivi o parla…' : '';
+  const st = el.querySelector('.st'); if (st) st.textContent = 'Ti ascolto';
+  const tr = el.querySelector('.traccia i'); if (tr) { tr.style.transition = 'none'; tr.style.width = '0'; }
+  t(500, () => { el.classList.add('on'); testo.innerHTML = p === 'B' ? '' : '<span class="grigio">Parla pure…</span>'; });
+  FRASE.forEach((w, i) => t(1300 + i * 330, () => {
+    testo.innerHTML = '<span class="parola-nuova">' + FRASE.slice(0, i + 1).join(' ') + '</span>';
+    if (p === 'C') el.style.setProperty('--v', (1 + Math.random() * .35).toFixed(2));
+  }));
+  const fine = 1300 + FRASE.length * 330;
+  t(fine, () => { if (p === 'C') el.style.setProperty('--v', 1); if (tr) { tr.style.transition = 'width 1.2s linear'; tr.style.width = '100%'; } });
+  t(fine + 1300, () => { if (st) st.textContent = p === 'B' ? 'Fatto' : 'Preparo il preventivo…'; });
+  t(fine + 2600, () => { el.classList.remove('on'); if (p === 'B') testo.textContent = FRASE.join(' '); });
+  t(fine + 6000, () => giro(p));
+}
+['A', 'B', 'C'].forEach(giro);
+document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => giro(b.dataset.r));
+document.querySelectorAll('.tel').forEach(el => el.onclick = () => giro(el.dataset.p));
+</script>
+</body></html>
