@@ -2304,7 +2304,9 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 #prev-bar-txt, #ai-testo-input { overflow-y: hidden; }   /* cresce da sola: niente frecce di scorrimento per mezzo pixel */
 .q-controlla { color: var(--rosso); font-weight: 700 !important; }
 /* (04/12) Per iniziare: chi è stato preso dalla rubrica, con la X per togliere parenti e amici */
-.in-presi { margin-top: 12px; display: grid; gap: 8px; }
+/* (13/12) minmax(0, 1fr): un nome lungo (nel file contatti del Samsung) allargava tutta la lista e le X uscivano dallo schermo */
+.in-presi { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.in-preso small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .in-presi .imp-testo { margin: 0 0 4px; }
 .in-preso { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 4px 4px 16px; border-radius: var(--r-box); background: var(--carta); border: 1px solid var(--linea); }
 .in-preso > span { flex: 1; min-width: 0; }
