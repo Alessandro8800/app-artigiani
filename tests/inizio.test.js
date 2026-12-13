@@ -52,3 +52,11 @@ describe('Contatto condiviso come testo', () => {
   });
   it('senza nome non prende niente', () => { expect(da('333 1234567')).toEqual([]); });
 });
+
+describe('Ora scritta a mano (sotto le rotelle)', () => {
+  it('capisce 6:47, 6.47, 647, 18 e rifiuta le ore impossibili', () => {
+    const o = t => run(`oraScritta(${JSON.stringify(t)})`);
+    expect([o('6:47'), o('6.47'), o('6 47'), o('647'), o('0647'), o('18'), o('18:5')]).toEqual(['06:47', '06:47', '06:47', '06:47', '06:47', '18:00', '18:05']);
+    expect([o('25:00'), o('7:60'), o('ciao'), o('')]).toEqual([null, null, null, null]);
+  });
+});

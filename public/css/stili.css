@@ -3072,3 +3072,11 @@ label.chip { position: relative; }
 @keyframes ap-via { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { #apertura { display: none; } }
 .passi-nota { margin: 0; font-size: var(--t-s); line-height: 1.45; color: var(--testo-2); }
+/* (13/12) Ora scritta a mano sotto le rotelle (le rotelle vanno a 5 minuti) */
+.ora-scrivi { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.ora-scrivi span { color: var(--testo-2); font-weight: 600; font-size: var(--t-s); }
+.ora-scrivi input { width: 120px; min-height: 48px; padding: 8px 12px; border-radius: var(--raggio); border: 1.5px solid var(--linea); background: var(--sfondo); color: var(--testo); font-size: var(--t-l); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+/* (13/12) Una riga delle Impostazioni già aperta, ridisegnata dopo un tocco: niente animazione (sembrava che l'app si ricaricasse) */
+.imp-corpo.gia-aperta { animation: none; }
+/* L'ora della notifica si tocca per sceglierla o scriverla */
+.nt-ore-grandi .nt-ora { width: auto; height: auto; min-width: 130px; padding: 4px 12px; border: 0; border-radius: var(--raggio); background: none; font-family: var(--font-titoli); font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--testo); text-decoration: underline dotted 2px; text-underline-offset: 8px; }
