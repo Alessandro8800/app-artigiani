@@ -3106,6 +3106,9 @@ label.chip { position: relative; }
 /* (13/12) Giorno: orari di inizio e fine a sinistra della riga colorata */
 .gp-card.con-ore { border-left: 0 !important; padding-left: 0; align-items: stretch; gap: 10px; }
 .gp-card.con-ore .gp-card-btn { border-left: 3px solid var(--c, var(--linea)); padding-left: 10px; }
-.gp-ore { flex: 0 0 46px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding: 2px 0; font-variant-numeric: tabular-nums; }
-.gp-ore b { font-size: var(--t-m); font-weight: 800; color: var(--testo); }
+.gp-ore { flex: 0 0 auto; width: 3.1em; font-size: var(--t-m); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding: 2px 0; font-variant-numeric: tabular-nums; }
+.gp-ore b { font-size: 1em; font-weight: 800; color: var(--testo); }
 .gp-ore small { font-size: var(--t-s); font-weight: 700; color: var(--testo-2); }
+/* (13/12) inizio e fine uno di fianco all'altro; "Nessuna ora" in fondo (se non ci sta va sotto) */
+#l-ora .chip[data-o] { order: 3; }
+#l-ora .chip { white-space: nowrap; }

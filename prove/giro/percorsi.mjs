@@ -206,6 +206,13 @@ await passo('Nomi lunghissimi: in nessuna schermata qualcosa esce dallo schermo'
   await tocca(p.locator('#f-salva')); await p.waitForTimeout(500);
   await p.evaluate(() => { const a = document.getElementById('avviso'); if (a) a.hidden = true; });
   await fuoriSchermo('Calendario');
+  // (13/12) il giorno aperto, con gli orari di inizio e fine a sinistra (e i nomi lunghi), anche col testo grande
+  await p.evaluate(() => { const l = lavori.find(x => x.nome.startsWith('Condominio')) || lavori[0]; l.ora = '13:00'; l.durata = 4; document.documentElement.style.fontSize = '130%'; apriGiornoPanel(l.data); });
+  await p.waitForTimeout(400);
+  await fuoriSchermo('Giorno con orari (testo grande)');
+  const allineate = await p.evaluate(() => { const o = document.querySelector('.gp-ore'); if (!o) return 'mancano gli orari'; const r = o.getBoundingClientRect(); return getComputedStyle(o).flexDirection === 'column' && r.height > r.width * 0.5 ? '' : 'orari non uno sopra l\'altro'; });
+  if (allineate) throw new Error('Giorno: ' + allineate);
+  await p.evaluate(() => { document.documentElement.style.fontSize = ''; chiudiGiornoPanel(); });
   await tocca(tasto('Clienti')); await fuoriSchermo('Clienti');
   await tocca(p.locator('#vista-clienti').getByText(NOME_LUNGO).first()); await fuoriSchermo('Scheda del cliente');
   await tocca(p.locator('#s-chiudi'));

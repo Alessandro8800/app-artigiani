@@ -227,7 +227,7 @@ const ATTREZZI = [
           giro.fatti.push(`Nota nella scheda di ${cli.nome}`);
         }
       } else {
-        const n = { id: ++_nrId, titolo: o.nome ? `${o.nome}: ${generaTitoloAuto(o.testo)}` : generaTitoloAuto(o.testo), testo: o.nome ? `[${o.nome}] ${o.testo}` : o.testo, fatta: false, data: null };
+        const n = { id: ++_nrId, titolo: generaTitoloAuto(o.nome ? `[${o.nome}] ${o.testo}` : o.testo), testo: o.nome ? `[${o.nome}] ${o.testo}` : o.testo, fatta: false, data: null };
         noteRapide.unshift(n);
         aggiornaBadgeNote();
         giro.fatti.push(`Nota: ${n.titolo}`);

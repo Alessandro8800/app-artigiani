@@ -593,7 +593,7 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
       }
       const nomeVero = o.nome ? (trovaCliente(o.nome)?.nome || o.nome) : null;
       const tNota = nomeVero ? `[${nomeVero}] ${o.testo}` : o.testo;
-      const titolo = nomeVero ? `${nomeVero}: ${generaTitoloAuto(o.testo)}` : generaTitoloAuto(o.testo);
+      const titolo = generaTitoloAuto(tNota);   // (13/12) il titolo legge anche il cliente tra [ ]
       noteRapide.unshift({ id: ++_nrId, titolo, testo: tNota, fatta: false, data: null });
       note++;
       continue;

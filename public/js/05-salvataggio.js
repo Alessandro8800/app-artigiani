@@ -175,20 +175,50 @@ function aggiornaBadgeNote() {
   dbSalva();
 }
 
+// (13/12) Il titolo di una nota letto dal contesto, non più dalla prima parola: cosa fare + cliente (se c'è) + di che si tratta.
+// "Chiamare Luciano Marin per il preventivo" → "Chiamare Luciano Marin · preventivo"
+// "Comprare il filo del decespugliatore" → "Comprare filo decespugliatore"
+// "Rossi vuole il preventivo per la siepe" → "Preventivo Rossi Mario · siepe"
+const AZIONI_NOTA = [
+  [/(^|[^a-zà-ù])(chiama|telefon)/i, 'Chiamare'], [/(^|[^a-zà-ù])(compr|acquist|prender[ei] )/i, 'Comprare'],
+  [/(^|[^a-zà-ù])(pagar|pagament|saldar|bonific)/i, 'Pagare'], [/(^|[^a-zà-ù])(incassar|riscuoter|farsi pagare)/i, 'Incassare'],
+  [/(^|[^a-zà-ù])(ordin)/i, 'Ordinare'], [/(^|[^a-zà-ù])(ritir)/i, 'Ritirare'], [/(^|[^a-zà-ù])(portar|consegn)/i, 'Portare'],
+  [/(^|[^a-zà-ù])(passar|andar)/i, 'Passare'], [/(^|[^a-zà-ù])(sopralluog)/i, 'Sopralluogo'],
+  [/(^|[^a-zà-ù])(controll|verific)/i, 'Controllare'], [/(^|[^a-zà-ù])(ripar|sistem|aggiust)/i, 'Sistemare'],
+  [/(^|[^a-zà-ù])(mandar|inviar|spedir)/i, 'Mandare'], [/(^|[^a-zà-ù])(scriver|messaggi|whatsapp)/i, 'Scrivere'], [/(^|[^a-zà-ù])(prenot)/i, 'Prenotare'],
+  [/(^|[^a-zà-ù])(fattur)/i, 'Fattura'], [/(^|[^a-zà-ù])(preventiv)/i, 'Preventivo'], [/(^|[^a-zà-ù])(appuntament)/i, 'Appuntamento'],
+];
+const STOP_TITOLO = new Set(['devo','devi','deve','ho','hai','ha','che','il','la','lo','le','gli','i','e','o','a','al','alla','ai','di','da','dal','dalla','in','con','su','per','tra','fra','non','si','ci','mi','ti','un','una','uno','dei','delle','degli','del','della','dello','nel','nella','vuole','vogliono','ricordami','ricordarmi','ricorda','poi','anche','perche','perché','quando','sono','essere','fare','fatto','questo','questa','quello','quella','ancora','qualche','molto','tutto','tutti','sempre','oggi','domani','dopodomani','col','coi','hanno','apre','vedere','sapere','dire','detto','chiesto','chiede','dice','bisogna','serve','servono']);
+// Il cliente nominato nel testo: il nome tra [ ] messo dall'app, oppure un cliente con tutte le parole del nome nel testo
+// (o, se è l'unico, con il cognome / una parola lunga del nome)
+function clienteNelTesto(testo) {
+  const m = String(testo).match(/^\[([^\]]+)\]/); if (m) return m[1];
+  if (typeof clientiConosciuti !== 'function') return '';
+  const parole = new Set(paroleTutte(testo));
+  const tutti = clientiConosciuti();
+  const pieni = tutti.filter(c => { const p = paroleTutte(c.nome).filter(x => x.length >= 3); return p.length && p.every(x => parole.has(x)); });
+  if (pieni.length) return pieni.sort((a, b) => b.nome.length - a.nome.length)[0].nome;
+  const parziali = tutti.filter(c => paroleTutte(c.nome).some(x => x.length >= 4 && parole.has(x)));
+  return parziali.length === 1 ? parziali[0].nome : '';
+}
 function generaTitoloAuto(testo) {
   if (!testo) return '';
-  const mappe = [
-    [/(acquist|compr)/i,'Acquisto'],[/(preventiv)/i,'Preventivo'],[/(chiama|telefonar)/i,'Chiamata'],
-    [/(verific|control)/i,'Verifica'],[/(ripar|sistem)/i,'Riparazione'],[/(pagamento|pagar)/i,'Pagamento'],
-    [/(appuntament)/i,'Appuntamento'],[/(ordine|ordin)/i,'Ordine'],[/(sopralluog)/i,'Sopralluogo'],
-    [/(incontro|riunion)/i,'Incontro'],[/(consegn)/i,'Consegna'],[/(scont|offert)/i,'Offerta'],
-    [/(ricordami|ricorda)/i,'Promemoria'],[/(prenota)/i,'Prenotazione']
-  ];
-  for (const [re,t] of mappe) if (re.test(testo)) return t;
-  const stop = new Set(['devo','devi','ho','hai','che','il','la','lo','le','gli','i','e','o','a','di','da','in','con','su','per','tra','fra','non','si','ci','un','una','uno','dei','delle','degli','del','della','dello']);
-  const parole = testo.toLowerCase().split(/\s+/).filter(p => p.length > 2 && !stop.has(p));
-  if (parole.length) return parole[0].charAt(0).toUpperCase() + parole[0].slice(1);
-  return testo.split(/\s+/).slice(0,2).join(' ');
+  const t = String(testo).replace(/^\[[^\]]+\]\s*/, '');
+  const cliente = clienteNelTesto(testo);
+  const azioni = AZIONI_NOTA.filter(([re]) => re.test(t)).map(([, a]) => a);
+  const azione = azioni[0] || '';
+  // Di che si tratta: le parole che restano, tolti cliente, verbo e parole vuote (al massimo 2)
+  const nomeCli = new Set(cliente ? paroleTutte(cliente) : []);
+  const resto = paroleTutte(t).filter(p => p.length > 2 && !STOP_TITOLO.has(p) && !nomeCli.has(p) && !/^\d+$/.test(p)
+    && !AZIONI_NOTA.some(([re]) => re.test(p)));
+  const tema = [...(azioni[1] ? [azioni[1].toLowerCase()] : []), ...resto].filter((p, i, a) => a.indexOf(p) === i).slice(0, 2).join(' ');
+  let titolo;
+  if (azione && cliente) titolo = `${azione} ${cliente}${tema ? ' · ' + tema : ''}`;
+  else if (cliente) titolo = `${cliente}${tema ? ' · ' + tema : ''}`;
+  else if (azione) titolo = `${azione}${tema ? ' ' + tema : ''}`;
+  else titolo = resto.slice(0, 3).join(' ') || t.split(/\s+/).slice(0, 3).join(' ');
+  titolo = titolo.length > 48 ? titolo.slice(0, 46).trim() + '…' : titolo;
+  return titolo.charAt(0).toUpperCase() + titolo.slice(1);
 }
 
 // ======== "Salvato": le modifiche si salvano da sole ========

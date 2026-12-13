@@ -41,7 +41,7 @@ const numero = (chiave, valore, unita) => `<div class="contatore-mini"><button t
 
 let _annullaTimer = null;
 // (13/12) La scritta dell'ora di fine nella scheda del lavoro; si aggiorna quando cambi la durata
-const htmlFine = l => { const f = oraFineLavoro(l); return f ? 'Alle ' + f.replace(/^0(?=\d:)/, '') : 'Oltre mezzanotte'; };
+const htmlFine = l => { const f = oraFineLavoro(l); return f ? 'Fine ' + f.replace(/^0(?=\d:)/, '') : 'Oltre mezzanotte'; };
 function aggiornaFine(l) { const c = $('l-fine-chip'), i = $('l-fine'); if (!c || !i) return; c.firstChild.textContent = htmlFine(l); i.value = oraFineLavoro(l) || ''; }
 function disegnaLavoro() {
   clearTimeout(_annullaTimer);
@@ -133,10 +133,9 @@ function disegnaLavoro() {
         <div class="campo">${htmlRotella({ idValore: 'l-prezzo', etichetta: 'Prezzo', valore: l.prezzo, senza: true, grande: true, sugg: 'lavoro-aperto' })}</div>
         <label class="campo"><span>Giorno</span><input id="l-data" type="date" value="${l.data}"></label>
         ${!l.fatto ? `<div class="sposta l-sposta"><small>Sposta a</small><button type="button" class="chip" data-a="${tra(0)}">Oggi</button><button type="button" class="chip" data-a="${tra(1)}">Domani</button><button type="button" class="chip" data-a="${prossimoLavorativo(l.data)}">Giorno di lavoro dopo</button></div>` : ''}
-        <div class="campo"><span>A che ora inizi</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}</div></div>
+        <div class="campo"><span>${oraVera(l.ora) ? 'A che ora inizi e finisci' : 'A che ora inizi'}</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}${oraVera(l.ora) ? `<label class="chip attivo l-fine-chip" id="l-fine-chip">${htmlFine(l)}<input type="time" id="l-fine" value="${oraFineLavoro(l) || ''}" aria-label="Ora di fine"></label>` : ''}</div></div>
         ${l.fatto ? `<div class="campo"><span>Ore fatte <small class="ore-previste">previste ${nomeDurata(l.durata || 2)}</small></span>${htmlOreFatte(l)}</div>` : ''}
         <div class="campo"><span>Durata prevista</span>${htmlDurataPicker('l-durata', l.durata || 2)}</div>
-        ${oraVera(l.ora) ? `<div class="campo"><span>A che ora finisci <small class="ore-previste">si calcola dalla durata</small></span><div class="chips piccoli"><label class="chip attivo" id="l-fine-chip">${htmlFine(l)}<input type="time" id="l-fine" value="${oraFineLavoro(l) || ''}" aria-label="Ora di fine"></label></div></div>` : ''}
         <button type="button" class="secondario" id="l-stato">${l.fatto ? 'Rimetti da fare' : 'Segna come fatto'}</button>
       </div>
     </details>

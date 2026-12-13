@@ -12,7 +12,15 @@
 <meta name="description" content="L’agenda dei lavori e dei pagamenti per chi lavora da solo: clienti, chi deve pagare, preventivi, conti e tasse. Parli e lo segna.">
 <script>
   // Si può installare come app sul telefono (solo sul sito pubblicato, non in prova sul computer)
-  if ('serviceWorker' in navigator && !/^(localhost|127.0.0.1)$/.test(location.hostname)) navigator.serviceWorker.register('./sw.js').catch(() => {});   // (7/12) se non riesce, l'app va lo stesso: niente avviso di errore
+  if ('serviceWorker' in navigator && !/^(localhost|127.0.0.1)$/.test(location.hostname)) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});   // (7/12) se non riesce, l'app va lo stesso: niente avviso di errore
+    // (13/12) Arriva una versione nuova mentre l'app è aperta: si riapre subito, una volta sola. Prima restava a metà
+    // (codice nuovo con gli stili vecchi, o un file nuovo con uno vecchio): orari tutti su una riga, errore "notaVisibile".
+    // Alla prima installazione (nessuna versione prima) non si riapre. I dati sono sul telefono e restano.
+    const c0 = navigator.serviceWorker.controller;
+    let riaperta = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!c0 || riaperta) return; riaperta = true; location.reload(); });
+  }
 </script>
 <!-- (10/12) caratteri dentro l'app (prima da Google Fonts) -->
 <link rel="stylesheet" href="./fonts/caratteri.css">
