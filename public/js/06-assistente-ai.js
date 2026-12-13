@@ -385,8 +385,7 @@ function trovaCliente(nome) {
   const k = nomeChiave(nome);
   const uguali = k ? tutti.filter(c => nomeChiave(c.nome) === k) : [];
   if (uguali.length === 1) return uguali[0];
-  const parole = paroleNome(nome);
-  const simili = parole.length ? tutti.filter(c => { const cn = paroleNome(c.nome); return parole.every(p => cn.includes(p)); }) : [];
+  const simili = clientiConParole(nome, tutti);
   return simili.length === 1 ? simili[0] : null;
 }
 function dovutoDi(nome) { try { return conto(nome).dovuto || 0; } catch (e) { return 0; } }

@@ -43,8 +43,7 @@ function clientiSimili(nome) {
   const tutti = clientiConosciuti();
   const esatto = tutti.filter(c => normalizza(c.nome) === n);
   if (esatto.length) return esatto;
-  const parole = paroleNome(nome);
-  return parole.length ? tutti.filter(c => { const cn = paroleNome(c.nome); return parole.every(p => cn.includes(p)); }) : [];
+  return clientiConParole(nome, tutti);
 }
 // Come l'AI vede un lavoro: corto, con l'id da usare negli altri attrezzi
 const lavoroPerAI = l => ({ id: l.id, cliente: l.nome, giorno: l.data, ora: oraVera(l.ora) || null, cosa: l.cosa || '', prezzo: l.prezzo ?? null,
@@ -368,8 +367,13 @@ const ATTREZZI_API = ATTREZZI.map(a => ({ name: a.nome, description: a.descrizio
   input_schema: { type: 'object', properties: a.campi, required: a.obbligatori || [] } }));
 
 // Quello che l'app sa già, scritto corto: clienti, lavori vicini con il loro id, chi deve soldi
-function contestoPerAI() {
-  const tutti = clientiConosciuti().slice(0, 300);
+// (13/12) Con tanti clienti (789 dalla rubrica) la lista si ferma a 300: chi è nominato nella frase va sempre in cima,
+// altrimenti l'assistente non lo vedeva (successo con "Derry Conegliano", oltre i primi 300)
+function contestoPerAI(frase = '') {
+  const detti = new Set(paroleTutte(frase).filter(p => p.length >= 3));
+  const conosciuti = clientiConosciuti();
+  const nominati = detti.size ? conosciuti.filter(c => paroleTutte(c.nome).some(p => p.length >= 3 && detti.has(p))) : [];
+  const tutti = [...nominati.slice(0, 40), ...conosciuti.filter(c => !nominati.includes(c))].slice(0, 300);
   const clienti = tutti.map(c => c.nome + (c.tipo && normalizza(c.tipo) !== 'privato' ? ` (${c.tipo})` : '')).join('; ');
   const [da, a] = GIORNI_CONTESTO.map(tra);
   const vicini = lavori.filter(l => l.data >= da && l.data <= a).sort((x, y) => (x.data + (oraVera(x.ora) || '')).localeCompare(y.data + (oraVera(y.ora) || ''))).slice(0, 120)
@@ -383,7 +387,7 @@ LAVORI dal ${da} al ${a}:
 ${vicini.join('\n') || 'nessuno'}`;
 }
 
-function istruzioniAttrezzi() {
+function istruzioniAttrezzi(frase = '') {
   const chi = datiAttivita.descrizione ? `un artigiano italiano (${datiAttivita.descrizione})` : 'un artigiano italiano';
   return `Sei l'assistente dell'app di ${chi}. Lui ti parla mentre lavora: frasi corte, a volte dettate male.
 Fai quello che chiede usando gli attrezzi: le cose le fai SUBITO (lui ha il tasto Annulla). Regole:
@@ -398,7 +402,7 @@ Fai quello che chiede usando gli attrezzi: le cose le fai SUBITO (lui ha il tast
 - Non scrivere ragionamenti né spiegazioni: chiama subito gli attrezzi. Quando fai qualcosa non scrivere niente: l'avviso lo fa l'app. Scrivi solo per rispondere a una domanda: UNA frase corta in italiano, con le cifre in euro, niente elenchi né formattazione.
 Oggi è ${giornoBreve(tra(0))} (${tra(0)}).
 
-${contestoPerAI()}`;
+${contestoPerAI(frase)}`;
 }
 
 // Il giro completo per una frase: chiede, esegue gli attrezzi, richiede, finché l'AI ha finito (al massimo GIRI_MASSIMI volte).
@@ -406,7 +410,7 @@ ${contestoPerAI()}`;
 async function assistenteConAttrezzi(testo) {
   const giro = { frase: testo, fatti: [], annulla: [], fatte: [], comePrima: [], inConferma: [] };
   const messages = [{ role: 'user', content: testo }];
-  const system = istruzioniAttrezzi();   // una volta sola: uguale in tutti i giri
+  const system = istruzioniAttrezzi(testo);   // una volta sola: uguale in tutti i giri
   let risposta = '', errori = 0;
   sagomaAI(1);
   try {

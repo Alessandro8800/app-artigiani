@@ -300,3 +300,17 @@ describe('(9/12) indirizzo e telefono del cliente detti a voce', () => {
     expect(run('istruzioniAttrezzi()')).toMatch(/cambia_cliente, non una nota/);
   });
 });
+
+// (13/12) Con 789 contatti presi dalla rubrica "Derry Conegliano" era oltre i primi 300 della lista e l'assistente non lo vedeva
+describe('tanti clienti dalla rubrica', () => {
+  beforeEach(() => run(`for (let i = 0; i < 789; i++) extra['Contatto ' + i] = { registrato: true }; extra['Comune di Conegliano'] = { registrato: true };`));
+  it('chi è nominato nella frase arriva sempre all\'assistente, anche oltre i 300', () => {
+    run(`extra['Derry Conegliano'] = { registrato: true }`);
+    expect(run(`contestoPerAI('domani da Derry Conegliano taglio erba')`)).toContain('Derry Conegliano');
+    expect(run(`istruzioniAttrezzi('domani da Derry')`)).toContain('Derry Conegliano');
+  });
+  it('trova il cliente anche con "a" in mezzo o il paese tra parentesi', () => {
+    run(`extra['Derry (Conegliano)'] = { registrato: true }`);
+    for (const detto of ['Derry Conegliano', 'Derry', 'derry a Conegliano']) expect(run(`trovaCliente(${JSON.stringify(detto)})?.nome`)).toBe('Derry (Conegliano)');
+  });
+});
