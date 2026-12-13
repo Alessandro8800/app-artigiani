@@ -71,7 +71,9 @@ $('foglio').addEventListener('click', e => { if (e.target === $('foglio')) chiud
 
 // ---- Sezione Clienti ----
 // Un cliente "deve" i lavori fatti e non pagati. Il ritardo si conta dal lavoro non pagato più vecchio.
-let cFiltro = 'ritardo-desc';
+// (13/12) Rimesso l'ordine di chi ti deve (era stato tolto il 2/12 nel ritocco della pagina): si ricorda la scelta
+const ORDINI_CLIENTI = { 'ritardo-desc': 'Più tempo', 'ritardo-asc': 'Meno tempo', 'importo-desc': 'Più soldi', 'importo-asc': 'Meno soldi' };
+let cFiltro = (() => { try { const v = localStorage.getItem('clienti-ordine'); return ORDINI_CLIENTI[v] ? v : 'ritardo-desc'; } catch (e) { return 'ritardo-desc'; } })();
 // ======== ELENCO CLIENTI ========
 function disegnaClienti() {
   const t = normalizza($('c-cerca').value);
@@ -127,10 +129,11 @@ function disegnaClienti() {
 
   const sollecitare = d.filter(c => c.rit.classe), inRegola = d.filter(c => !c.rit.classe);
   $('c-elenco').innerHTML =
-    (sollecitare.length ? `<div class="c-titolo"><h2>Da sollecitare</h2></div>
-      ${perTipo(sollecitare, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
+    (d.length > 1 ? `<div class="c-ordina"><span>Ordina chi ti deve</span><div class="segmenti" id="c-ordina" role="radiogroup" aria-label="Ordina chi ti deve"></div></div>` : '')
+    + (sollecitare.length ? `<div class="c-titolo"><h2>Da sollecitare</h2></div>
+      <div class="lista">${sollecitare.map(rigaDeve).join('')}</div>` : '')   // (13/12) un elenco solo, nell'ordine scelto (non diviso per tipo)
     + (inRegola.length ? `<div class="c-titolo"><h2>In regola</h2><span>${inRegola.length}</span></div>
-      ${perTipo(inRegola, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
+      <div class="lista">${inRegola.map(rigaDeve).join('')}</div>` : '')
     + (pagati.length ? `<div class="c-titolo"><h2>Tutto pagato</h2><span>${pagati.length}</span></div>
       ${perTipo(pagati, rigaSaldato, x => `<div class="in-regola">${x}</div>`)}` : '')
     + (altri.length ? `<div class="c-titolo"><h2>Altri clienti</h2><span>${altri.length}</span></div>
@@ -139,6 +142,10 @@ function disegnaClienti() {
         ? `Nessun cliente trovato con «${sicuro($('c-cerca').value)}»`
         : 'Ancora nessun cliente. Aggiungilo con "Nuovo", a voce o dalla rubrica.'}</div>` : '');
 
+  if ($('c-ordina')) segmenti($('c-ordina'), ORDINI_CLIENTI, cFiltro, k => {
+    cFiltro = k; try { localStorage.setItem('clienti-ordine', k); } catch (e) {}
+    vibra(); disegnaClienti();
+  });
   $('c-elenco').querySelectorAll('.apri').forEach(b => {
     b.onclick = () => apriScheda(b.dataset.nome);
   });

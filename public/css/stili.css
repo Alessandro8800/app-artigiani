@@ -3080,3 +3080,7 @@ label.chip { position: relative; }
 .imp-corpo.gia-aperta { animation: none; }
 /* L'ora della notifica si tocca per sceglierla o scriverla */
 .nt-ore-grandi .nt-ora { width: auto; height: auto; min-width: 130px; padding: 4px 12px; border: 0; border-radius: var(--raggio); background: none; font-family: var(--font-titoli); font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--testo); text-decoration: underline dotted 2px; text-underline-offset: 8px; }
+/* (13/12) Ordina chi ti deve: più/meno tempo, più/meno soldi */
+.c-ordina { display: grid; gap: 6px; margin: 14px 0 2px; }
+.c-ordina > span { color: var(--testo-2); font-weight: 700; font-size: var(--t-s); }
+.c-ordina .segmenti button { font-size: var(--t-s); padding-inline: 4px; }
