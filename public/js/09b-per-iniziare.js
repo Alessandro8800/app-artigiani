@@ -5,6 +5,41 @@
 // chi ha pagamenti da incassare e da quanto. Il nome non si riscrive: niente clienti doppi ("Mario" e "Mario Rossi").
 // Senza questo il primo giorno l'app è vuota: oggi gli devono già circa 8.000 €.
 const DA_QUANDO = { poco: ['Da poco', 15], mesi: ['1–3 mesi', 60], tanto: ['Più di 3 mesi', 120] };
+
+// Legge un file VCF (rubrica esportata) e restituisce [{nome, tel}]
+function _decodificaQp(campo, val) {
+  if (!/ENCODING=QUOTED-PRINTABLE/i.test(campo)) return val;
+  const bytes = [];
+  for (let i = 0; i < val.length; i++) {
+    if (val[i] === '=' && i + 2 < val.length) { bytes.push(parseInt(val.slice(i + 1, i + 3), 16)); i += 2; }
+    else bytes.push(val.charCodeAt(i));
+  }
+  try { return new TextDecoder('utf-8').decode(new Uint8Array(bytes)); } catch { return val; }
+}
+function parsaVcf(testo) {
+  const righe = testo.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
+  const contatti = [];
+  let c = null;
+  for (const riga of righe) {
+    if (/^BEGIN:VCARD$/i.test(riga.trim())) { c = { fn: '', n: '', tel: '' }; continue; }
+    if (/^END:VCARD$/i.test(riga.trim())) {
+      const nome = (c?.fn || c?.n || '').trim();
+      if (nome) contatti.push({ nome, tel: c.tel });
+      c = null; continue;
+    }
+    if (!c) continue;
+    const col = riga.indexOf(':'); if (col < 0) continue;
+    const campo = riga.slice(0, col), val = riga.slice(col + 1).trim();
+    const cu = campo.toUpperCase();
+    if (!c.fn && (cu === 'FN' || cu.startsWith('FN;'))) c.fn = _decodificaQp(campo, val);
+    else if (!c.n && (cu === 'N' || cu.startsWith('N;'))) {
+      const p = _decodificaQp(campo, val).split(';');
+      c.n = [p[1], p[0]].filter(Boolean).join(' ').trim();
+    }
+    else if (!c.tel && cu.startsWith('TEL')) c.tel = val;
+  }
+  return contatti;
+}
 let _inPasso = 1;
 let presiRubrica = [];   // chi è stato preso (rubrica o scritto) in questo foglio: si vede e si può togliere
 let daIncassare = {};    // nome → { importo, da } per chi ha l'interruttore acceso
@@ -166,6 +201,29 @@ function collegaPasso1(rubrica) {
     catch (err) { registraErrore({ messaggio: `File contatti: ${err && err.message || err}`, dove: 'rubrica' }); avvisa('Il file non si è aperto: riprova'); }
   };
   $('in-nuovo').onkeydown = e => { if (e.key === 'Enter') aggiungi(); };
+  $('in-importa').onclick = () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.vcf,text/vcard'; inp.multiple = true;
+    inp.onchange = async () => {
+      let presi = 0, senzaNome = 0;
+      for (const file of inp.files) {
+        try {
+          const testo = await file.text();
+          for (const c of parsaVcf(testo)) {
+            if (!c.nome) { senzaNome++; continue; }
+            presi++; prendiClienteInizio(c.nome, c.tel);
+          }
+        } catch (e) {
+          registraErrore({ messaggio: `Importa VCF: ${e?.name} ${e?.message}`, dove: 'importa-vcf' });
+        }
+      }
+      dbSalva(); disegnaInizio();
+      if (presi) avvisa(`${presi === 1 ? 'Preso 1 cliente' : `Presi ${presi} clienti`}${senzaNome ? ` (${senzaNome} senza nome saltati)` : ''}`);
+      else if (senzaNome) avvisa('I contatti nel file non hanno un nome: aggiungilo e riprova');
+      else avvisa('Nessun contatto trovato nel file');
+    };
+    inp.click();
+  };
   if (rubrica) $('in-rubrica').onclick = async () => {
     try {
       const inizio = Date.now();

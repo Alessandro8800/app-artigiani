@@ -36,7 +36,7 @@ async function _photonVie(q, signal) {
     // Solo strade vere (niente fermate dell'autobus, che OpenStreetMap mette tra le "highway")
     const STRADE = ['residential', 'primary', 'secondary', 'tertiary', 'unclassified', 'living_street', 'pedestrian', 'service', 'track', 'trunk', 'road', 'primary_link', 'secondary_link', 'tertiary_link'];
     if (p.osm_key === 'highway' && !STRADE.includes(p.osm_value)) continue;
-    const via = p.osm_key === 'highway' ? p.name : p.street;    // una strada, oppure un indirizzo con la sua via
+    const via = p.osm_key === 'highway' ? p.name : (p.street || p.name || '');    // una strada, oppure un indirizzo con la sua via (piazze: osm_key='place', niente p.street)
     const paese = p.city || p.town || p.village || p.district || p.county || '';
     if (!via) continue;
     const numero = civico || p.housenumber || '';   // il numero scritto vale sempre di più
