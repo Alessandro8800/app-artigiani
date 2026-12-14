@@ -49,12 +49,13 @@ async function esportaCopia() {
 
 // (12/12, scelta A in prove/copia.html) Copia su WhatsApp guidata passo per passo.
 // Una finestra con i passi numerati: restituisce 'si', 'altro' o null (Annulla / tocco fuori)
-function mostraPassi({ titolo, testo = '', passi, si, altro = '', no = 'Annulla' }) {
+function mostraPassi({ titolo, testo = '', passi, nota = '', si, altro = '', no = 'Annulla' }) {
   return new Promise(risolvi => {
     const pop = document.createElement('div');
     pop.className = 'prev-info-pop';
     pop.innerHTML = `<div class="prev-info-box passi-box"><h4>${sicuro(titolo)}</h4>${testo ? `<p>${sicuro(testo)}</p>` : ''}
       <ol class="passi-lista">${passi.map(p => `<li><span>${p}</span></li>`).join('')}</ol>
+      ${nota ? `<p class="passi-nota">${nota}</p>` : ''}
       <button type="button" class="salva" data-r="si">${sicuro(si)}</button>${altro ? `<button type="button" class="secondario" data-r="altro">${sicuro(altro)}</button>` : ''}<button type="button" class="secondario" data-r="no">${sicuro(no)}</button></div>`;
     const chiudi = r => { pop.remove(); risolvi(r === 'no' ? null : r); };
     pop.onclick = e => { const b = e.target.closest('[data-r]'); if (b) chiudi(b.dataset.r); else if (e.target === pop) chiudi(null); };
@@ -74,7 +75,9 @@ async function mandaCopia() {
 // Rimettere i dati: la strada facile parte da WhatsApp (Condividi → l'app); cercare il file nel telefono è la seconda
 async function rimettiCopia() {
   const r = await mostraPassi({ titolo: 'Rimettere i tuoi dati', testo: 'Dalla copia che hai mandato su WhatsApp:',
-    passi: ['Apri <b>WhatsApp</b> e la chat dove c’è la copia', 'Tieni premuto il file <b>copia-lavori</b>, poi tocca <b>Condividi</b> (la freccia o i tre puntini)', 'Scegli <b>questa app</b>: fa tutto lei'],
+    passi: ['Apri <b>WhatsApp</b> e la chat dove c’è la copia', 'Tieni premuto il file <b>copia-lavori</b>, poi tocca <b>Condividi</b> (la freccia o i tre puntini)', 'Scegli <b>Lavori</b> (questa app): fa tutto lei'],
+    // (13/12) Il titolare non trovava mai la copia tra Drive e le cartelle: il file di WhatsApp sta in una cartella nascosta
+    nota: 'Con <b>Cerca il file nel telefono</b>: nella finestra tocca la <b>lente</b> in alto e scrivi <b>copia-lavori</b>. Se ce ne sono più di una, prendi la più recente.',
     si: 'Apri WhatsApp', altro: 'Cerca il file nel telefono' });
   if (r === 'si') location.href = 'intent://#Intent;package=com.whatsapp;end';
   else if (r === 'altro') $('i-ripristina').click();
@@ -109,6 +112,15 @@ function chiediSceltaTra({ titolo, testo, scelte, no = 'Annulla' }) {
 // Prende il posto dell'orologio del telefono/computer, che era una lista brutta e diversa su ogni telefono.
 // Restituisce "HH:MM" o null (Annulla / tocco fuori).
 const ORA_RIGA = 52;   // altezza di una riga delle rotelle (uguale al CSS)
+// "6:47", "6.47", "6 47", "647", "0647", "18" → "HH:MM" (null se non è un'ora vera)
+function oraScritta(t) {
+  const s = String(t || '').trim().replace(/[.,\s]/g, ':');
+  let m = s.match(/^(\d{1,2}):(\d{1,2})$/) || s.match(/^(\d{1,2})(\d{2})$/) || s.match(/^(\d{1,2})()$/);
+  if (!m) return null;
+  const h = +m[1], mi = m[2] === '' ? 0 : +m[2];
+  if (h > 23 || mi > 59) return null;
+  return `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
+}
 function chiediOra(valore, { titolo = 'A che ora?' } = {}) {
   return new Promise(risolvi => {
     const [h0, m0] = /^\d{2}:\d{2}$/.test(valore || '') ? valore.split(':').map(Number) : [8, 0];
@@ -118,13 +130,17 @@ function chiediOra(valore, { titolo = 'A che ora?' } = {}) {
     pop.className = 'prev-info-pop';
     pop.innerHTML = `<div class="prev-info-box ora-box"><h4>${sicuro(titolo)}</h4>
       <div class="ora-ruote"><div class="ora-fascia"></div>${colonna(ore, 'ruota-ore')}<b class="ora-due-punti">:</b>${colonna(minuti, 'ruota-minuti')}</div>
+      <label class="ora-scrivi"><span>Oppure scrivila</span><input inputmode="numeric" placeholder="es. 6:47" maxlength="5" aria-label="Scrivi l'ora" value="${m0 % 5 ? `${h0}:${String(m0).padStart(2, '0')}` : ''}"></label>
       <button type="button" class="salva" data-esito="si">Va bene</button><button type="button" class="secondario" data-esito="no">Annulla</button></div>`;
     document.body.appendChild(pop);
+    // (13/12) Le rotelle vanno a 5 minuti: un'ora precisa (6:47) si scrive. Se poi si girano le rotelle, vale la rotella.
+    const scritta = pop.querySelector('.ora-scrivi input');
+    let rotelleGirate = false; setTimeout(() => { rotelleGirate = true; }, 400);
     const [rO, rM] = pop.querySelectorAll('.ora-ruota');
     const indice = r => Math.max(0, Math.min(r.querySelectorAll('.ora-ruota-voce').length - 1, Math.round(r.scrollTop / ORA_RIGA)));
     const evidenzia = r => { const i = indice(r); r.querySelectorAll('.ora-ruota-voce').forEach((v, j) => v.classList.toggle('scelta', j === i)); };
     [rO, rM].forEach(r => {
-      r.addEventListener('scroll', () => evidenzia(r), { passive: true });
+      r.addEventListener('scroll', () => { evidenzia(r); if (rotelleGirate && document.activeElement !== scritta) scritta.value = ''; }, { passive: true });
       r.onclick = e => { const v = e.target.closest('.ora-ruota-voce'); if (v) r.scrollTo({ top: +v.dataset.i * ORA_RIGA, behavior: 'smooth' }); };
     });
     rO.scrollTop = h0 * ORA_RIGA;
@@ -133,6 +149,11 @@ function chiediOra(valore, { titolo = 'A che ora?' } = {}) {
     const chiudi = v => { pop.remove(); risolvi(v); };
     pop.onclick = e => {
       const b = e.target.closest('[data-esito]');
+      if (b && b.dataset.esito === 'si' && scritta.value.trim()) {
+        const o = oraScritta(scritta.value);
+        if (!o) { avvisa('Scrivi l\'ora così: 6:47'); scritta.focus(); return; }
+        return chiudi(o);
+      }
       if (b) chiudi(b.dataset.esito === 'si' ? `${String(ore[indice(rO)]).padStart(2, '0')}:${String(minuti[indice(rM)]).padStart(2, '0')}` : null);
       else if (e.target === pop) chiudi(null);
     };

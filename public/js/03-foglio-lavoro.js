@@ -82,7 +82,9 @@ function apriModifica(nome) {
   preparaFoglio('modifica');
   nomeInModifica = nome;
   const c = datiCliente(nome);
-  tipo = c.tipo; colore = c.colore || ''; ripeti = c.ripeti || 'no';   // (12/12) clienti senza "si ripete" (es. dalla rubrica): prima il foglio si inceppava ripetiFino = prendiExtra(nome).ripetiFino || ''; semestrale = pagaASemestri(nome);
+  tipo = c.tipo; colore = c.colore || ''; ripeti = c.ripeti || 'no';   // (12/12) clienti senza "si ripete" (es. dalla rubrica): prima il foglio si inceppava
+  // (13/12) Queste due erano finite per sbaglio dentro il commento qui sopra: restavano quelle del cliente aperto prima
+  ripetiFino = prendiExtra(nome).ripetiFino || ''; semestrale = pagaASemestri(nome);
   mesiSemestrale = semestrale ? ((c.mesiSemestrale && c.mesiSemestrale.length) ? c.mesiSemestrale : [6, 12]) : [];
   semCfgAperto = false; disegnaSemestrale();
   $('f-nome').value = c.nome; $('f-dove').value = c.dove; $('f-note').value = c.note;
@@ -315,6 +317,9 @@ const htmlOraScelte = (o, idInput) => { const p = oraVera(o); return `<button ty
 let ora = '', semestrale = false, mesiSemestrale = [], semCfgAperto = false, prezzoFine = false, prezzoFineCentro = null;
 const nomeOra = o => oraVera(o);
 const minutiOra = o => !oraVera(o) ? 9999 : (+o.slice(0, 2)) * 60 + (+o.slice(3, 5));
+// (13/12) L'ora di fine: inizio + durata ("13:00" + 4 h → "17:00"). Vuota se manca l'ora o la durata.
+const oraPiuOre = (o, ore) => { if (!oraVera(o) || !(ore > 0)) return ''; const m = minutiOra(o) + Math.round(ore * 60); if (m >= 24 * 60) return ''; /* oltre mezzanotte (più giorni): niente */ return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const oraFineLavoro = l => oraPiuOre(l.ora, l.durata);
 function disegnaOra() {
   const el = $('f-ora');
   if (!el) return;

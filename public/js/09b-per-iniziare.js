@@ -59,7 +59,15 @@ function prendiClienteInizio(nomeR, tel) {
 }
 // La rubrica si apre solo con Chrome su Android. Su Android senza rubrica (Samsung Internet & co.) si propone Chrome:
 // il link "intent" apre la stessa pagina direttamente in Chrome. I dati però restano nel browser dove sono stati messi.
-const rubricaPresente = () => 'contacts' in navigator && 'select' in navigator.contacts;
+// (13/12) Samsung Internet ha la rubrica "finta" (si apre ma non passa niente): lì si propone Chrome
+const rubricaPresente = () => 'contacts' in navigator && 'select' in navigator.contacts && !/SamsungBrowser/i.test(navigator.userAgent);
+// Che browser e che telefono è, per capire i problemi della rubrica da "Segnala un problema" (niente dati personali)
+function qualeBrowser() {
+  const ua = navigator.userAgent, browser = (ua.match(/(SamsungBrowser|Chrome)\/(\d+)/) || [])[0] || 'altro';
+  const modello = ((ua.match(/;\s*([^;)]+)\s+Build\//) || [])[1] || '').trim();
+  const app = typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches;
+  return `${browser}${modello ? ' · ' + modello : ''} · ${app ? 'app' : 'scheda'}`;
+}
 const serveChrome = () => !SUL_COMPUTER && /Android/i.test(navigator.userAgent) && !rubricaPresente();
 const linkChrome = () => `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
 // Senza rubrica: sul computer è la prova; su Android è il browser: si passa a Chrome
@@ -70,6 +78,73 @@ function senzaRubricaHtml() {
   return `<div class="in-chrome"><p class="imp-testo"><b>Con questo browser la rubrica non si apre.</b> Con Chrome sì.
     ${ciSonoDati ? 'I dati non passano da soli: prima salva una copia (Impostazioni › Copia dei dati), poi in Chrome tocca Ripristina.' : ''}</p>
     <a class="secondario" href="${linkChrome()}">Apri con Chrome</a></div>`;
+}
+// ---- Contatti da un file .vcf (13/12): la strada che non usa la finestra della rubrica ----
+// Sul Samsung del fratello la finestra si apriva ma non tornava nessun contatto. Qui i contatti arrivano da
+// Contatti → Condividi → l'app (13-notifiche.js), oppure dal tasto "Importa da file".
+const eContatti = testo => /^﻿?\s*BEGIN:VCARD/i.test(testo);
+// Samsung scrive le lettere accentate in "quoted-printable" (=C3=A8): si rimettono a posto
+function _daQP(v) {
+  const byte = [];
+  for (let i = 0; i < v.length; i++) {
+    const esa = v.slice(i + 1, i + 3);
+    if (v[i] === '=' && /^[0-9A-F]{2}$/i.test(esa)) { byte.push(parseInt(esa, 16)); i += 2; }
+    else byte.push(...new TextEncoder().encode(v[i]));
+  }
+  return new TextDecoder().decode(new Uint8Array(byte));
+}
+function leggiContatti(testo) {
+  const righe = [];
+  let continua = false;   // quoted-printable: la riga finisce con "=" e va avanti sotto
+  for (const r of testo.replace(/^﻿/, '').split(/\r\n|\r|\n/)) {
+    if (continua) righe[righe.length - 1] = righe[righe.length - 1].slice(0, -1) + r;
+    else if (/^[ \t]/.test(r) && righe.length) righe[righe.length - 1] += r.slice(1);
+    else righe.push(r);
+    const ultima = righe[righe.length - 1];
+    continua = /ENCODING=QUOTED-PRINTABLE/i.test(ultima.split(':')[0]) && ultima.endsWith('=');
+  }
+  const contatti = [];
+  let c = null;
+  for (const riga of righe) {
+    if (/^BEGIN:VCARD/i.test(riga)) { c = { numeri: [] }; continue; }
+    if (!c) continue;
+    if (/^END:VCARD/i.test(riga)) {
+      const nome = (c.fn || c.n || c.org || '').replace(/\s+/g, ' ').trim();
+      const tel = c.numeri.find(x => x.cellulare) || c.numeri[0];
+      contatti.push({ nome, tel: tel ? tel.numero : '' });
+      c = null; continue;
+    }
+    const due = riga.indexOf(':'); if (due < 0) continue;
+    const testa = riga.slice(0, due), campo = testa.split(';')[0].replace(/^[^.]*\./, '').toUpperCase();
+    if (!['FN', 'N', 'ORG', 'TEL'].includes(campo)) continue;
+    let v = riga.slice(due + 1);
+    if (/ENCODING=QUOTED-PRINTABLE/i.test(testa)) v = _daQP(v);
+    const pulisci = s => s.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
+    const parti = v.split(/(?<!\\);/).map(pulisci);
+    if (campo === 'TEL') { const numero = pulisci(v).replace(/^tel:/i, ''); if (numero) c.numeri.push({ numero, cellulare: /CELL|MOBILE/i.test(testa) }); }
+    else if (campo === 'N') c.n = [parti[1], parti[2], parti[0]].filter(Boolean).join(' ');   // nel file: cognome;nome
+    else if (campo === 'ORG') c.org = parti.filter(Boolean).join(' ');
+    else c.fn = pulisci(v);
+  }
+  return contatti;
+}
+// (13/12) Un contatto condiviso come testo ("Mario Rossi" e sotto il numero): lo si trasforma in un piccolo .vcf
+function contattoDaTesto(testo) {
+  const righe = testo.split(/\r?\n/).map(r => r.replace(/^[^:]{1,15}:\s*/, '').trim()).filter(Boolean);
+  const eNumero = r => /^\+?[\d\s()./-]{6,}$/.test(r) && (r.match(/\d/g) || []).length >= 6;
+  const nome = righe.find(r => !eNumero(r) && !/@|https?:/i.test(r)) || '';
+  const tel = righe.find(eNumero) || '';
+  return nome ? `BEGIN:VCARD\nFN:${nome}\n${tel ? `TEL:${tel}\n` : ''}END:VCARD\n` : '';
+}
+// Mette i contatti del file tra i clienti e mostra il passo 1, dove si tolgono quelli che non sono clienti
+function importaContatti(testo) {
+  const contatti = leggiContatti(testo);
+  if ($('inizio').hidden) apriInizio(); else _inPasso = 1;
+  let presi = 0, senzaNome = 0;
+  contatti.forEach(c => { if (!c.nome) { senzaNome++; return; } presi++; prendiClienteInizio(c.nome, c.tel); });
+  dbSalva(); disegnaInizio();
+  avvisa(presi ? `${presi === 1 ? 'Preso 1 cliente' : `Presi ${presi} clienti`}${senzaNome ? ` (${senzaNome} senza nome saltati)` : ''}`
+    : 'In questo file non ci sono contatti con un nome');
 }
 function disegnaInizio() {
   const rubrica = rubricaPresente();
@@ -82,8 +157,9 @@ function disegnaInizio() {
     $('in-corpo').innerHTML = `
       <div class="in-passo"><p class="imp-testo">Prendili dalla rubrica del telefono: nome e numero si scrivono da soli. L'indirizzo lo aggiungi quando serve.</p></div>
       ${rubrica ? '<button type="button" class="secondario" id="in-rubrica">Prendi dalla rubrica</button>' : senzaRubricaHtml()}
-      <button type="button" class="secondario" id="in-importa">Importa da file</button>
-      ${!SUL_COMPUTER ? '<small class="nota-campo">In Contatti: ⋮ → Gestisci → Esporta</small>' : ''}
+      ${SUL_COMPUTER || /Android/i.test(navigator.userAgent) ? `<p class="imp-testo"><small>La rubrica non passa i contatti? Apri <b>Contatti</b>, scegli i clienti, tocca <b>Condividi</b> e poi <b>Lavori</b>.</small></p>` : ''}
+      <button type="button" class="secondario" id="in-file">Importa da file contatti</button>
+      <input type="file" id="in-vcf" accept=".vcf,text/vcard,text/x-vcard" hidden>
       <div class="in-scrivi"><input id="in-nuovo" placeholder="O scrivi un nome" autocapitalize="words" enterkeyhint="done" aria-label="Nome di un cliente"><button type="button" class="secondario" id="in-aggiungi">Aggiungi</button></div>
       ${presiRubrica.length ? `<div class="in-presi"><p class="imp-testo"><b>${presiRubrica.length === 1 ? 'Preso 1 cliente' : `Presi ${presiRubrica.length} clienti`}.</b> Togli chi non è un cliente (parenti, amici…).</p>
         ${presiRubrica.map((n, i) => `<div class="in-preso"><span><b>${sicuro(n)}</b><small>${sicuro(datiCliente(n).tipo)}${extra[n]?.tel ? ' · ' + sicuro(extra[n].tel) : ''}</small></span><button type="button" class="togli" data-togli="${i}" aria-label="Togli ${sicuro(n)}">✕</button></div>`).join('')}</div>` : ''}`;
@@ -118,6 +194,12 @@ function collegaPasso1(rubrica) {
     prendiClienteInizio(maiuscoleParole(t)); dbSalva(); disegnaInizio();
   };
   $('in-aggiungi').onclick = aggiungi;
+  $('in-file').onclick = () => $('in-vcf').click();
+  $('in-vcf').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try { importaContatti(await file.text()); }
+    catch (err) { registraErrore({ messaggio: `File contatti: ${err && err.message || err}`, dove: 'rubrica' }); avvisa('Il file non si è aperto: riprova'); }
+  };
   $('in-nuovo').onkeydown = e => { if (e.key === 'Enter') aggiungi(); };
   $('in-importa').onclick = () => {
     const inp = document.createElement('input');
@@ -144,9 +226,23 @@ function collegaPasso1(rubrica) {
   };
   if (rubrica) $('in-rubrica').onclick = async () => {
     try {
-      const scelti = await navigator.contacts.select(['name', 'tel'], { multiple: true });
-      // (9/12) Il fratello non vedeva arrivare niente e nessuno gli diceva perché: ora l'app dice sempre cosa è successo
-      if (!scelti || !scelti.length) return avvisa('Nessun contatto preso. Nella rubrica tocca i nomi, poi il tasto in alto per confermare');
+      const inizio = Date.now();
+      // (13/12) Sospetto: sui telefoni più nuovi Chrome apre l'app Contatti del telefono; la pagina finisce "dietro"
+      // e Chrome annulla la scelta da solo (lista vuota). Qui si guarda se la pagina è finita dietro, per esserne sicuri.
+      let finitaDietro = false;
+      const guarda = () => { if (document.visibilityState === 'hidden') finitaDietro = true; };
+      document.addEventListener('visibilitychange', guarda);
+      let scelti;
+      try { scelti = await navigator.contacts.select(['name', 'tel'], { multiple: true }); }
+      finally { document.removeEventListener('visibilitychange', guarda); }
+      // (9/12) Il fratello non vedeva arrivare niente e nessuno gli diceva perché: ora l'app dice sempre cosa è successo.
+      // (13/12) Sul suo Samsung succede anche scegliendo i nomi: si scrive nel registro (browser, secondi, pagina dietro) e si indica l'altra strada
+      if (!scelti || !scelti.length) {
+        registraErrore({ messaggio: `Rubrica vuota dopo ${Math.round((Date.now() - inizio) / 1000)} s, ${finitaDietro ? 'pagina finita dietro' : 'pagina sempre davanti'} (${qualeBrowser()})`, dove: 'rubrica' });
+        return avvisa(finitaDietro
+          ? 'Il telefono non passa i contatti all\'app. Apri Contatti, scegli i clienti, tocca Condividi e poi Lavori'
+          : 'Non è arrivato nessun contatto. Usa "Importa da file contatti", qui sotto');
+      }
       let presi = 0, senzaNome = 0;
       scelti.forEach(c => {
         const nomeR = String(c.name && c.name[0] || '').trim(); if (!nomeR) { senzaNome++; return; }

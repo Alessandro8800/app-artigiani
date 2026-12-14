@@ -16,6 +16,8 @@ await ctx.addInitScript(() => { try { localStorage.setItem('assistente-codice', 
 const VOCI_FINTE = { voci: [{ descrizione: 'Potatura siepe di lauro, 20 metri', importo: 240 }, { descrizione: 'Smaltimento del verde', importo: 60 }], note: '' };
 await ctx.route('http://assistente.finto/**', r => r.fulfill({ status: 200, contentType: 'application/json',
   body: JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(VOCI_FINTE) }], stop_reason: 'end_turn', usage: { input_tokens: 0, output_tokens: 0 } }) }));
+// (13/12) Giorno fisso (un lunedì): di domenica il nuovo lavoro va al giorno dopo e la prova si fermava
+await ctx.clock.install({ time: new Date('2026-12-14T09:00:00+01:00') });
 const p = await ctx.newPage();
 const errori = [];
 p.on('pageerror', e => errori.push(e.message));
@@ -143,6 +145,92 @@ await passo('Preventivo: lo scrivo a parole, l’assistente (finto) prepara le v
   controlla(pr.length === 1, `preventivi: ${pr.length} (ne aspettavo 1)`);
   controlla(pr[0].totale === 300 && pr[0].voci === 2, `preventivo: ${JSON.stringify(pr[0])} (aspettavo 2 voci, 300 €)`);
   controlla(pr[0].cliente === CLIENTE, `cliente del preventivo: "${pr[0].cliente}" (aspettavo ${CLIENTE})`);
+});
+
+// (13/12) Modifica cliente: un indirizzo nuovo deve restare anche per chi non ha ancora lavori (preso dalla rubrica).
+// Prima l'app diceva "Salvato" ma l'indirizzo andava solo sui lavori, e chi non ne aveva lo perdeva.
+await passo('Modifica cliente: l\'indirizzo nuovo resta dopo aver chiuso e riaperto (anche senza lavori)', async () => {
+  if (await p.locator('#s-chiudi').isVisible()) await tocca(p.locator('#s-chiudi'));
+  await dati(() => { const e = prendiExtra('Verdi Dalla Rubrica'); e.registrato = true; e.tel = '333 7654321'; dbSalva(); });
+  await tocca(tasto('Clienti'));
+  await tocca(p.locator('#vista-clienti').getByText('Verdi Dalla Rubrica').first());
+  await tocca(p.locator('#s-modifica'));
+  await p.locator('#f-dove').fill('Via Garibaldi 7, Conegliano');
+  await p.locator('#f-dove').press('Tab');   // si passa al campo dopo, come col dito
+  await tocca(p.locator('#foglio .chiudi').first());
+  await p.waitForTimeout(800);
+  await apri();
+  const r = await dati(() => ({ dove: datiCliente('Verdi Dalla Rubrica').dove, tel: datiCliente('Verdi Dalla Rubrica').tel }));
+  controlla(r.dove === 'Via Garibaldi 7, Conegliano', `indirizzo dopo la riapertura: "${r.dove}"`);
+  controlla(r.tel === '333 7654321', `il telefono è cambiato: "${r.tel}"`);
+});
+
+// (13/12) Nomi lunghissimi (la rubrica vera del fratello: 789 contatti): niente deve uscire dallo schermo.
+// Due casi: un pezzo che sporge oltre il bordo, o una finestra che scorre di lato senza volerlo (le X sparite).
+// Le strisce che scorrono di lato apposta (giorni, rotelle) hanno scroll-snap e si saltano.
+const NOME_LUNGO = 'Maurizio Palestra Serravalle Giardini e Manutenzioni del Verde Pubblico e Privato SRL';
+const PAROLA_LUNGA = 'Condominio ViaDellaRepubblicaItalianaNumeroCentoventitreScalaB';
+async function fuoriSchermo(dove) {
+  const fuori = await dati(() => {
+    const W = innerWidth, nome = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).join('.') : '');
+    const visto = e => { for (let x = e; x && x !== document.body; x = x.parentElement) { const s = getComputedStyle(x); if (s.display === 'none' || s.visibility === 'hidden' || x.hidden) return false; } return true; };
+    const out = [];
+    for (const e of document.querySelectorAll('body *')) {
+      const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.left >= W || r.right <= 0) continue;   // vuoto o tutto fuori apposta (cassetti chiusi)
+      if (!visto(e)) continue;
+      const s = getComputedStyle(e);
+      // un contenitore più stretto di quello che ha dentro: scorre di lato o taglia (le X del 13/12 erano tagliate così).
+      // Si salta: il testo che finisce con "…" (voluto) e le strisce che scorrono apposta (scroll-snap)
+      const dentroLargo = e.scrollWidth > e.clientWidth + 16 && e.children.length > 0;   // pochi pixel (ombre, bordi dei tasti) non contano
+      if (s.overflowX !== 'visible' && s.textOverflow !== 'ellipsis' && !/x|both/.test(s.scrollSnapType) && dentroLargo) out.push(`${nome(e)} taglia o scorre di lato (${e.scrollWidth} su ${e.clientWidth})`);
+      else if (r.right > W + 1 || r.left < -1) {
+        let tagliato = false;   // dentro un contenitore che lo taglia: lo segnala già il contenitore
+        for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) if (getComputedStyle(x).overflowX !== 'visible') { tagliato = true; break; }
+        if (!tagliato) out.push(`${nome(e)} esce dallo schermo (${Math.round(r.left)}–${Math.round(r.right)} su ${W})`);
+      }
+    }
+    return out.slice(0, 5);
+  });
+  controlla(!fuori.length, `${dove}: ${fuori.join('; ')}`);
+}
+await passo('Nomi lunghissimi: in nessuna schermata qualcosa esce dallo schermo', async () => {
+  if (await p.locator('#s-chiudi').isVisible()) await tocca(p.locator('#s-chiudi'));
+  await tocca(tasto('Calendario'));
+  await tocca(p.locator('#ai-nuovo'));
+  await tocca(tasto(/Nuovo lavoro/));
+  await p.locator('#f-nome').fill(NOME_LUNGO);
+  await p.locator('#f-cosa').fill('Potatura straordinaria di tutte le siepi di lauro e fotinia lungo il perimetro del condominio');
+  const prezzo = p.locator('#foglio input[placeholder="Senza prezzo"]').first();
+  await tocca(prezzo); await prezzo.fill('1250'); await prezzo.press('Tab');
+  await fuoriSchermo('Nuovo lavoro');
+  await tocca(p.locator('#f-salva')); await p.waitForTimeout(500);
+  await p.evaluate(() => { const a = document.getElementById('avviso'); if (a) a.hidden = true; });
+  await fuoriSchermo('Calendario');
+  // (13/12) il giorno aperto, con gli orari di inizio e fine a sinistra (e i nomi lunghi), anche col testo grande
+  await p.evaluate(() => { const l = lavori.find(x => x.nome.startsWith('Condominio')) || lavori[0]; l.ora = '13:00'; l.durata = 4; document.documentElement.style.fontSize = '130%'; apriGiornoPanel(l.data); });
+  await p.waitForTimeout(400);
+  await fuoriSchermo('Giorno con orari (testo grande)');
+  const allineate = await p.evaluate(() => { const o = document.querySelector('.gp-ore'); if (!o) return 'mancano gli orari'; const r = o.getBoundingClientRect(); return getComputedStyle(o).flexDirection === 'column' && r.height > r.width * 0.5 ? '' : 'orari non uno sopra l\'altro'; });
+  if (allineate) throw new Error('Giorno: ' + allineate);
+  await p.evaluate(() => { document.documentElement.style.fontSize = ''; chiudiGiornoPanel(); });
+  await tocca(tasto('Clienti')); await fuoriSchermo('Clienti');
+  await tocca(p.locator('#vista-clienti').getByText(NOME_LUNGO).first()); await fuoriSchermo('Scheda del cliente');
+  await tocca(p.locator('#s-chiudi'));
+  await tocca(tasto('Conti')); await fuoriSchermo('Conti');
+  // Per iniziare con un file contatti come quello del Samsung
+  const vcf = [NOME_LUNGO, PAROLA_LUNGA, 'Mario Rossi'].map((n, i) => `BEGIN:VCARD\r\nVERSION:2.1\r\nFN:${n}\r\nTEL;CELL:+3933312345${i}\r\nEND:VCARD\r\n`).join('');
+  await dati(() => apriInizio());
+  await p.setInputFiles('#in-vcf', { name: 'Contatti.vcf', mimeType: 'text/x-vcard', buffer: Buffer.from(vcf) });
+  await p.waitForTimeout(500);
+  controlla(await p.locator('.in-preso').count() >= 3, 'Per iniziare: i contatti del file non sono entrati');
+  await fuoriSchermo('Per iniziare, I tuoi clienti');
+  await tocca(p.locator('#in-salva'));
+  for (const n of [NOME_LUNGO, PAROLA_LUNGA]) await tocca(p.locator('.in-incasso').filter({ hasText: n.slice(0, 20) }).locator('.interruttore'));
+  await fuoriSchermo('Per iniziare, Da incassare');
+  await dati(() => chiudiInizio());
+  await tocca(tasto('Preventivi'));
+  const salta = p.getByRole('button', { name: 'Salta per ora' }); if (await salta.isVisible()) await tocca(salta);
+  await fuoriSchermo('Preventivi');
 });
 
 if (errori.length) { console.log('  ✗ errori nel programma durante il giro:', errori); await browser.close(); process.exit(1); }

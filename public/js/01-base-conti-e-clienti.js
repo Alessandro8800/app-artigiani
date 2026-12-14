@@ -187,6 +187,17 @@ function numeroWhatsApp(tel) {
 const TITOLI_NOME = new Set(['sig', 'sigra', 'sigr', 'signor', 'signora', 'signore', 'sigg', 'dott', 'dottssa', 'dr', 'dssa', 'ing', 'arch', 'geom', 'avv', 'prof', 'il', 'la', 'lo', 'i', 'le', 'dal', 'dalla', 'da', 'di', 'del', 'della']);
 const paroleNome = s => normalizza(String(s || '').replace(/\([^)]*\)/g, ' ')).replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(p => p && !TITOLI_NOME.has(p));
 const nomeChiave = s => paroleNome(s).sort().join(' ');
+// (13/12) Le parole di un nome contando anche quelle tra parentesi ("Derry (Conegliano)"), e le parole dette
+// che non sono il nome ("Derry a Conegliano"): servono a trovare il cliente quando le parole esatte non bastano
+const paroleTutte = s => normalizza(String(s || '')).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(p => p && !TITOLI_NOME.has(p));
+const PAROLE_DI_PASSAGGIO = new Set(['a', 'al', 'alla', 'ai', 'in', 'e', 'per', 'su', 'sul', 'sulla', 'con']);
+// Clienti che hanno tutte le parole dette (prima senza parentesi, poi con): usata da trovaCliente e cerca_cliente
+function clientiConParole(nome, tutti) {
+  const parole = paroleTutte(nome).filter(p => !PAROLE_DI_PASSAGGIO.has(p));
+  if (!parole.length) return [];
+  const prima = tutti.filter(c => { const cn = paroleNome(c.nome); return parole.every(p => cn.includes(p)); });
+  return prima.length ? prima : tutti.filter(c => { const cn = paroleTutte(c.nome); return parole.every(p => cn.includes(p)); });
+}
 const sicuro = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function nomeGiorno(s) {

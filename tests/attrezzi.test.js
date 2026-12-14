@@ -300,3 +300,94 @@ describe('(9/12) indirizzo e telefono del cliente detti a voce', () => {
     expect(run('istruzioniAttrezzi()')).toMatch(/cambia_cliente, non una nota/);
   });
 });
+
+// (13/12) Con 789 contatti presi dalla rubrica "Derry Conegliano" era oltre i primi 300 della lista e l'assistente non lo vedeva
+describe('tanti clienti dalla rubrica', () => {
+  beforeEach(() => run(`for (let i = 0; i < 789; i++) extra['Contatto ' + i] = { registrato: true }; extra['Comune di Conegliano'] = { registrato: true };`));
+  it('chi è nominato nella frase arriva sempre all\'assistente, anche oltre i 300', () => {
+    run(`extra['Derry Conegliano'] = { registrato: true }`);
+    expect(run(`contestoPerAI('domani da Derry Conegliano taglio erba')`)).toContain('Derry Conegliano');
+    expect(run(`istruzioniAttrezzi('domani da Derry')`)).toContain('Derry Conegliano');
+  });
+  it('trova il cliente anche con "a" in mezzo o il paese tra parentesi', () => {
+    run(`extra['Derry (Conegliano)'] = { registrato: true }`);
+    for (const detto of ['Derry Conegliano', 'Derry', 'derry a Conegliano']) expect(run(`trovaCliente(${JSON.stringify(detto)})?.nome`)).toBe('Derry (Conegliano)');
+  });
+});
+
+// (13/12) "Ricordami…" va sempre nelle Note, senza assistente; con un giorno anche il promemoria in calendario
+describe('ricordami', () => {
+  beforeEach(() => run(`noteRapide.length = 0`));
+  it('senza giorno: solo la nota', () => {
+    expect(run(`fraseRicordami('ricordami di comprare il filo')`)).toBe(true);
+    expect(run('noteRapide[0].testo')).toBe('Comprare il filo');
+    expect(run('lavori.filter(l => l.memo).length')).toBe(0);
+  });
+  it('con giorno e ora: nota e promemoria, anche se nomina un cliente; fatta la nota, fatto il promemoria', () => {
+    run(`fraseRicordami('domani alle 9 ricordami di chiamare Rossi Mario')`);
+    const m = run(`lavori.find(l => l.memo)`);
+    expect(m.data).toBe(run('tra(1)')); expect(m.ora).toBe('09:00'); expect(m.nome).toBe('Chiamare Rossi Mario');
+    expect(run('noteRapide[0].memoId')).toBe(m.id);
+    run(`toggleNota(noteRapide[0].id)`);
+    expect(run(`lavori.find(l => l.memo).fatto`)).toBe(true);
+  });
+  it('le altre frasi non le prende', () => {
+    expect(run(`fraseRicordami('ricordati del lavoro di Rossi')`)).toBe(false);
+    expect(run(`fraseRicordami('domani da Rossi siepe 80 euro')`)).toBe(false);
+  });
+});
+
+// (13/12) Nota e promemoria di "ricordami" si seguono dalle due parti
+describe('ricordami: nota e promemoria insieme', () => {
+  beforeEach(() => run(`noteRapide.length = 0; fraseRicordami('domani ricordami di chiamare Verdi'); var _m = lavori.find(l => l.memo), _n = noteRapide[0];`));
+  const visibili = () => run('noteRapide.filter(notaVisibile).length');
+  it('promemoria fatto dal calendario → la nota sparisce; di nuovo da fare → torna', () => {
+    expect(visibili()).toBe(1);
+    run('lavoroAggiorna(_m, { fatto: true })'); expect(visibili()).toBe(0);
+    run('lavoroAggiorna(_m, { fatto: false })'); expect(visibili()).toBe(1);
+  });
+  it('spunto la nota → promemoria fatto; Annulla → tutti e due di nuovo da fare', () => {
+    run('toggleNota(_n.id)'); expect(run('_m.fatto')).toBe(true); expect(visibili()).toBe(0);
+    run('lavoroSegnaFatto(_m, false)'); expect(visibili()).toBe(1);
+  });
+  it('promemoria eliminato → la nota sparisce', () => {
+    run('lavoroRimuovi(_m)'); expect(visibili()).toBe(0);
+  });
+});
+
+// (13/12) "Rossi dalle 13 alle 17": inizio e fine → ora e durata
+describe('dalle … alle …', () => {
+  it('cambia_lavoro con ora e ora_fine: ora 13:00, durata 4, fine 17:00', async () => {
+    const { esito } = await giro('Rossi dalle 13 alle 17', [passo(usa('a', 'cambia_lavoro', { id_lavoro: '1', ora: '13:00', ora_fine: '17:00' })), fine('')]);
+    expect(run('lavoroDaId(1).ora')).toBe('13:00');
+    expect(run('lavoroDaId(1).durata')).toBe(4);
+    expect(run('oraFineLavoro(lavoroDaId(1))')).toBe('17:00');
+    expect(esito.fatti[0]).toContain('dalle 13:00 alle 17:00');
+  });
+});
+
+// (13/12) "ricordami lunedi 21 di chiamare Luciano Marin": il 21, non il primo lunedì (era finito lunedì 14)
+describe('giorno con il numero', () => {
+  beforeEach(() => run(`noteRapide.length = 0`));
+  it('"lunedì 21" (anche senza accento) vale il prossimo 21', () => {
+    const atteso = run(`(() => { for (let k = 0; k < 62; k++) { const d = daIso(tra(k)); if (d.getDate() === 21) return tra(k); } })()`);
+    expect(run(`parsaDataOra('lunedi 21').data`)).toBe(atteso);
+    expect(run(`parsaDataOra('martedì 21 alle 8').data`)).toBe(atteso);
+    run(`fraseRicordami('ricordami lunedi 21 di chiamare luciano marin per il preventivo')`);
+    expect(run(`lavori.find(l => l.memo).data`)).toBe(atteso);
+    expect(run('noteRapide[0].testo')).toMatch(/^Chiamare luciano marin per il preventivo \(/);
+  });
+  it('"lunedì alle 9" resta il prossimo lunedì', () => {
+    expect(run(`daIso(parsaDataOra('lunedì alle 9').data).getDay()`)).toBe(1);
+  });
+});
+
+// (13/12) Titoli delle note: cosa fare + con chi / che cosa
+describe('titoli delle note', () => {
+  it('azione e soggetto', () => {
+    run(`extra['Luciano Marin'] = { registrato: true }`);
+    const casi = { 'chiamare marisa': 'Chiamare Marisa', 'fare il preventivo a bianchi': 'Preventivo Bianchi', 'Chiamare luciano marin per il preventivo': 'Chiamare Luciano Marin · preventivo',
+      'Comprare il filo del decespugliatore': 'Comprare filo · decespugliatore', 'Passare da Giorgio a prendere le chiavi': 'Passare Giorgio · chiavi', 'Bianchi vuole il preventivo': 'Preventivo Bianchi' };
+    for (const [t, atteso] of Object.entries(casi)) expect(run(`generaTitoloAuto(${JSON.stringify(t)})`)).toBe(atteso);
+  });
+});

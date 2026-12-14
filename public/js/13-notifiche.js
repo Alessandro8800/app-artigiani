@@ -429,22 +429,28 @@ function apriTappaNotifica(t) {
   const cambia = f => { f(); vibra(); salvaNotifiche(); disegna(); };
   const disegna = () => {
     const x = tappaNotifica(t), acc = tappaAccesa(t), giorni = (N.giorni || giorniLavoro);
-    el.innerHTML = `<div class="foglio nt-foglio" role="dialog" aria-modal="true" aria-labelledby="nt-tit" data-autosalva>
-      <header class="f-testa gutter"><h2 id="nt-tit">${x.nome}</h2><button class="chiudi" id="nt-chiudi" aria-label="Chiudi">${X_FOGLIO}</button></header>
-      <div class="f-corpo gutter">
+    // (13/12) Il foglio si costruisce una volta sola: dopo un tocco cambia solo il contenuto (prima ripartiva l'animazione
+    // d'apertura a ogni tocco, sembrava che l'app si ricaricasse, e si tornava in cima)
+    const corpo = `
         <div class="nt-riga-acc"><span><b>${acc ? 'Accesa' : 'Spenta'}</b><small>${M.sotto && t !== 'promemoria' && t !== 'tempo' ? M.sotto : x.sotto.split(' · ')[0]}</small></span>
           <button type="button" class="interruttore${acc ? ' acceso' : ''}" id="nt-acc" role="switch" aria-checked="${acc}" aria-label="${x.nome}"><i></i></button></div>
         ${acc && N.ora && t !== 'tempo' && t !== 'promemoria' ? `<div class="nt-giorni-tit">A che ora</div>
-          <div class="nt-ore-grandi"><button type="button" data-min="-15" aria-label="Un quarto d'ora prima">−</button><b>${oraBella(N.ora)}</b><button type="button" data-min="15" aria-label="Un quarto d'ora dopo">+</button></div>
+          <div class="nt-ore-grandi"><button type="button" data-min="-15" aria-label="Un quarto d'ora prima">−</button><button type="button" class="nt-ora" id="nt-ora" aria-label="Scegli o scrivi l'ora: ${oraBella(N.ora)}">${oraBella(N.ora)}</button><button type="button" data-min="15" aria-label="Un quarto d'ora dopo">+</button></div>
+          <p class="nt-vuoto">Tocca l'ora per sceglierla o scriverla al minuto.</p>
           <div class="nt-ore-veloci">${M.oreVeloci.map(o => `<button type="button" class="${o === N.ora ? 'si' : ''}" data-o="${o}">${oraBella(o)}</button>`).join('')}</div>` : ''}
         ${acc && t === 'parti' ? `<div class="nt-giorni-tit">Quanto prima del lavoro</div>
           <div class="nt-ore-veloci">${MINUTI_PARTI.map(m => `<button type="button" class="${m === N.minuti ? 'si' : ''}" data-minuti="${m}">${m === 60 ? '1 ora' : m + ' min'}</button>`).join('')}</div>` : ''}
         ${acc && (t === 'mattina' || t === 'sera') ? `<div class="nt-giorni-tit">In questi giorni</div><div class="nt-giorni">${nomiGiorniBrevi.map((g, i) => `<button type="button" class="${giorni[i] ? 'si' : ''}" data-g="${i}" aria-pressed="${!!giorni[i]}">${g}</button>`).join('')}</div>` : ''}
         ${acc && Object.keys(M.dentro).length && t !== 'promemoria' && t !== 'tempo' ? `<div class="nt-giorni-tit">Cosa ti dico</div><div class="nt-dentro">${Object.entries(M.dentro).map(([d, n]) => `<button type="button" class="${N.dentro[d] ? 'si' : ''}" data-d="${d}" aria-pressed="${N.dentro[d]}">${n}</button>`).join('')}</div>` : ''}
         ${acc ? `<div class="nt-giorni-tit">Come arriva</div><div class="segmenti" id="nt-suona"></div>
-          ${t === 'promemoria' || t === 'tempo' ? '<p class="nt-vuoto">Vale per i promemoria e per il tempo dimenticato acceso.</p>' : ''}` : ''}
-      </div></div>`;
+          ${t === 'promemoria' || t === 'tempo' ? '<p class="nt-vuoto">Vale per i promemoria e per il tempo dimenticato acceso.</p>' : ''}` : ''}`;
+    const gia = el.querySelector(`.nt-foglio[data-tappa="${t}"]`);
+    if (gia && !el.hidden) { const c = gia.querySelector('.f-corpo'), su = c.scrollTop; c.innerHTML = corpo; c.scrollTop = su; }
+    else el.innerHTML = `<div class="foglio nt-foglio" role="dialog" aria-modal="true" aria-labelledby="nt-tit" data-autosalva data-tappa="${t}">
+      <header class="f-testa gutter"><h2 id="nt-tit">${x.nome}</h2><button class="chiudi" id="nt-chiudi" aria-label="Chiudi">${X_FOGLIO}</button></header>
+      <div class="f-corpo gutter">${corpo}</div></div>`;
     el.querySelector('#nt-chiudi').onclick = () => { el.hidden = true; };
+    if ($('nt-ora')) $('nt-ora').onclick = () => chiediOra(N.ora, { titolo: `${x.nome}: a che ora?` }).then(v => { if (v && v !== N.ora) cambia(() => { N.ora = v; }); });
     el.querySelector('#nt-acc').onclick = () => cambia(() => {
       if (k === 'momento') { N.dentro[t] = !acc; if (N.dentro[t]) N.attiva = true; } else N.attiva = !acc;
     });
@@ -500,7 +506,10 @@ async function leggiCopiaCondivisa() {
     if (!r) return avvisa('La copia non è arrivata: riprova con Condividi, o da Impostazioni › Copia dei dati');
     const file = new File([await r.blob()], decodeURIComponent(r.headers.get('X-Nome') || 'copia.txt'));
     await c.delete('./copia-condivisa');
-    await ripristinaDaFile(file);
+    const testo = await file.text();
+    if (eContatti(testo)) importaContatti(testo);   // (13/12) Contatti → Condividi → l'app
+    else if (file.name === 'testo-condiviso.txt') importaContatti(contattoDaTesto(testo));   // contatto condiviso come testo
+    else await ripristinaDaFile(file);
   } catch (e) {
     registraErrore({ messaggio: `Copia condivisa: ${e && e.message || e}`, dove: 'ripristino' });
     avvisa('La copia non si è aperta: riprova da Impostazioni › Copia dei dati');

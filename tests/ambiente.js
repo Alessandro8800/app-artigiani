@@ -41,6 +41,7 @@ export const run = (expr) => vm.runInContext(expr, ctx);
 export function avviaAmbiente() {
   ctx = {
     console: { log() {}, warn() {}, error() {}, info() {} },
+    TextEncoder, TextDecoder,
     document: documentoFinto,
     navigator: { userAgent: 'test' },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },

@@ -9,7 +9,7 @@ grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
 sue impressioni (cosa usa, cosa lo blocca, cosa scrive ancora su carta) e le sue segnalazioni da "Segnala un problema".
 
-Versione pubblicata: `d7d4807` (12/12 notte). Dentro, dopo `5f319a1` (meteo rifatto, controllo totale):
+Versione pubblicata: `144e632` (12/12 notte). Dentro, dopo `5f319a1` (meteo rifatto, controllo totale):
 - **Collaudo esterno**: `npm run dati` (un anno di dati, date difficili, copia/ripristino), `npm run gatto` (tocchi a caso),
   `npm run telefono` (indietro, app chiusa a metà, aggiornamento dalla versione del 7/12, senza internet). Tutto passa.
 - Meno avvisi dopo i tocchi (regola: solo voce, Annulla, errori, cose che non si vedono); bozza del nuovo lavoro (24 ore).
@@ -18,13 +18,21 @@ Versione pubblicata: `d7d4807` (12/12 notte). Dentro, dopo `5f319a1` (meteo rifa
   (IVA, IRPEF, addizionali, INPS), "non lo so" = la più alta; barra "Di ogni 100 €" nel report.
 - **Copia dei dati su WhatsApp guidata** (`prove/copia.html`, scelta A): promemoria in cima a Oggi, passi prima del menu di Android,
   "Hai già usato l'app?" su telefono nuovo. **Icona: logo E2.**
+- **Apertura animata** (`prove/apertura.html`, scelta A): il logo si scrive da solo (~1 s, `#apertura` in index.html, solo a freddo,
+  non blocca i tocchi, niente con "riduci animazioni"). Da vedere sul telefono vero se combacia col logo fermo di Android.
+  Più avanti, col nome deciso: la C (il nome che si scrive).
+- **GitHub controlla prima di pubblicare**: `.github/workflows/pubblica.yml` fa test + prove dei percorsi (45 s); se non passano non pubblica
+  e lascia la foto dell'errore (artifact "percorsi-errore"). Primo giro riuscito il 12/12.
+- **Lighthouse** sull'indirizzo vero: velocità 82 (solo prima apertura, poi tutto dalla cache), accessibilità 100, buone pratiche 100, SEO 90.
+  Velocità più alta = unire i 50 script in uno (rischio, non serve ora).
 
 **Prossimi passi (decisi col titolare il 12/12: ora si ferma lo sviluppo e si guarda l'uso vero):**
 1. Prima del **19/12** dare al fratello il **codice** dell'assistente (la sua chiave vecchia scade).
+   Con il telefono collegato al computer: `chrome://inspect` per capire perché la rubrica non passa i contatti.
 2. Col fratello: Profilo → Tasse e contributi (3 domande); provare una volta Copia → WhatsApp → Condividi → l'app ("Annulla" alla domanda).
 3. Controllare che l'icona sulla Home diventi la E2 (Chrome ci mette fino a 2-3 giorni; se no reinstallarla, i dati restano).
 4. Una settimana d'uso; poi: cosa non usa, cosa lo fa arrabbiare, cosa scrive ancora su carta. Si riparte da lì.
-Più avanti, prima di darla ad altri: far controllare a un commercialista 3 esempi di tasse; prova con una persona nuova (5 compiti);
+Più avanti, prima di darla ad altri: UptimeRobot (gratis, account del titolare) sul server dell'assistente; far controllare a un commercialista 3 esempi di tasse; prova con una persona nuova (5 compiti);
 app sul Play Store con PWABuilder (gratis; account Google ~25 $ una volta; chiave di firma da non perdere); limite di spesa dell'assistente per 20 persone; copia automatica online (scelta B di `prove/copia.html`, cambia la regola "dati solo sul telefono").
 
 Il piano di consegna del 7/12, tutto fatto:
@@ -64,6 +72,14 @@ Il piano di consegna del 7/12, tutto fatto:
   In Per iniziare: spiegazione + "Apri con Chrome" (e "salva prima una copia" se ci sono dati). Link `linkChrome()` = `intent://…;package=com.android.chrome`:
   **da provare sul Samsung vero**. Più avanti, per tutti: l'app sul Play Store (gira sempre con Chrome).
   Rubrica del fratello con Chrome: vede la rubrica ma i contatti non arrivano; causa ancora da capire (serve il messaggio che vede).
+- (13/12) Sul Samsung del fratello compare "Nessun contatto preso" (causa probabile, non confermata: Chrome annulla la scelta).
+  Aggiunti: Contatti → Condividi → l'app (.vcf) e "Importa da file contatti" (09b). **Da provare sul Samsung vero.**
+  Se la rubrica torna vuota, nel registro (Segnala un problema) c'è "Rubrica vuota dopo N s (Chrome/xxx · modello · app/scheda)":
+  0-1 s = Chrome chiude la finestra da solo; più secondi = sceglie ma non passa niente. "pagina finita dietro" = conferma del
+  sospetto (non verificato, letto in un progetto su GitHub): sugli Android più nuovi Chrome apre l'app Contatti del telefono,
+  la pagina va dietro e Chrome annulla la scelta da solo; non si aggira dalla pagina → si usa Condividi (file .vcf o testo). Samsung Internet: niente rubrica, si propone Chrome.
+  (La prima versione da telefono, c50fef5, è stata sostituita da questa: un solo tasto "Importa da file contatti".)
+- (13/12) Le prove dei percorsi fallivano di domenica: ora girano con un giorno fisso (lunedì).
 - (Fatto 10/12) **Ripristino diretto da WhatsApp**: nel manifest `share_target` (vite.config.ts): con l'app **installata**, Condividi sulla copia
   (.txt/.json) → l'app. Il service worker (`public/sw-notifiche.js`) mette il file nella cache "condivisi" e apre `?ripristina=1`;
   `leggiCopiaCondivisa` (`13`) chiama `ripristinaDaFile` (`10`, la stessa domanda di "Ripristina da una copia"). Con `?ripristina` la guida
@@ -288,6 +304,9 @@ Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. 
   (né `soglie`, `NOTIFICHE` o altre `const` definite dopo): blocca tutta l'app. Usa `document.getElementById`.
 - **Anti-flash:** non chiamare `disegnaCorrente()` da `oninput`, `onchange` o `onclick`. Aggiorna solo il DOM necessario.
 - **CSS:** le regole più in basso in `stili.css` vincono. Se una modifica non si vede, cerca un'altra regola dello stesso elemento.
+- **Nomi lunghi (13/12):** una lista in `display: grid` senza `grid-template-columns: minmax(0, 1fr)` si allarga quanto il nome più lungo
+  e le X escono dallo schermo (successo con la rubrica vera del fratello). Le prove dei percorsi (ultimo passo, `fuoriSchermo`) lo controllano
+  in Nuovo lavoro, Calendario, Clienti, scheda, Conti, Per iniziare (tutti e due i passi) e Preventivi: una schermata nuova va aggiunta lì.
 - **Giorni della settimana:** `NOMI_GIORNI` parte da lunedì: indice `(dt.getDay() + 6) % 7`, non `getDay()`.
 - **Modifiche con node/sed:** gli apostrofi dentro stringhe JS tra apici singoli si rompono (usare ’ o l'Edit), e le
   barre `\` delle espressioni regolari si perdono. Dopo, `node --check public/js/<file>.js`.

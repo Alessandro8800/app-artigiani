@@ -90,17 +90,50 @@ document.addEventListener('touchend', () => {
 })();
 
 // 4. Tenere premuto un lavoro (mezzo secondo): menu rapido con Fatto, Sposta, Chiama, Mappa
+// (13/12) Scorrere di lato i lavori sotto il calendario = giorno dopo / prima. Prima la pagina si ridisegnava di colpo
+// e saltava ("sfarfalla"): ora la carta segue il dito, esce di lato, entra quella del giorno nuovo, e l'altezza resta ferma.
+// Se il dito va più in su/giù che di lato, è uno scorrimento normale della pagina e non succede niente.
 (() => {
-  let sx = null, sy = null;
   const agenda = $('agenda');
-  agenda.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-  agenda.addEventListener('touchend', e => {
-    if (sx === null) return;
-    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    sx = null;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    spostaAgendaGiorno(dx < 0 ? 1 : -1);
-  });
+  let g = null;
+  const carta = () => agenda.querySelector('.pan-card');
+  agenda.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || e.target.closest('input, textarea, select')) { g = null; return; }
+    g = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, lato: null };
+  }, { passive: true });
+  agenda.addEventListener('touchmove', e => {
+    if (!g) return;
+    const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y;
+    if (g.lato === null && Math.hypot(dx, dy) > 12) g.lato = Math.abs(dx) > Math.abs(dy) * 1.5;   // si decide una volta sola
+    if (g.lato === false) { g = null; return; }
+    if (!g.lato) return;
+    if (e.cancelable) e.preventDefault();   // la pagina non scorre né rimbalza mentre sposto la carta
+    g.dx = dx;
+    const c = carta(); if (c) { c.style.transition = 'none'; c.style.transform = `translateX(${dx * 0.6}px)`; c.style.opacity = String(1 - Math.min(0.4, Math.abs(dx) / 600)); }
+  }, { passive: false });
+  const fine = () => {
+    if (!g) return;
+    const { dx, lato } = g; g = null;
+    const c = carta(); if (!c || !lato) return;
+    if (Math.abs(dx) < 60) {   // poco: torna al suo posto
+      c.style.transition = 'transform .2s ease, opacity .2s ease'; c.style.transform = ''; c.style.opacity = '';
+      return;
+    }
+    const verso = dx < 0 ? 1 : -1;
+    c.style.transition = 'transform .14s ease-in, opacity .14s ease-in';
+    c.style.transform = `translateX(${-verso * 40}%)`; c.style.opacity = '0';
+    setTimeout(() => {
+      agenda.style.minHeight = agenda.offsetHeight + 'px';   // l'altezza non salta mentre cambia il contenuto
+      spostaAgendaGiorno(verso);
+      const n = carta();
+      if (n) { n.style.transition = 'none'; n.style.transform = `translateX(${verso * 30}%)`; n.style.opacity = '0';
+        void n.offsetWidth;
+        n.style.transition = 'transform .22s cubic-bezier(.22, 1, .36, 1), opacity .18s ease'; n.style.transform = ''; n.style.opacity = ''; }
+      setTimeout(() => { agenda.style.minHeight = ''; }, 260);
+    }, 140);
+  };
+  agenda.addEventListener('touchend', fine);
+  agenda.addEventListener('touchcancel', () => { g = null; const c = carta(); if (c) { c.style.transform = ''; c.style.opacity = ''; } });
 })();
 (() => {
   const agenda = $('agenda');

@@ -11,8 +11,21 @@ function disegnaCorrente() {
 }
 
 let rigaApertaProfilo = null;
+// (13/12) Dopo un tocco Profilo e Impostazioni si ridisegnano: la riga che era già aperta non rifà l'animazione
+// d'apertura (sembrava che l'app si ricaricasse a ogni tasto) e la casella in cui si stava scrivendo resta pronta
+function ridisegnaTenendo(radici, fai) {
+  radici = radici.filter(Boolean);
+  const aperte = radici.flatMap(r => [...r.querySelectorAll('.imp-corpo[id]')].map(c => c.id));
+  const a = document.activeElement;
+  const fuoco = a && a.id && radici.some(r => r.contains(a)) ? { id: a.id, da: a.selectionStart, a: a.selectionEnd } : null;
+  fai();
+  aperte.forEach(id => document.getElementById(id)?.classList.add('gia-aperta'));
+  const n = fuoco && document.getElementById(fuoco.id);
+  if (n && n !== document.activeElement) { n.focus({ preventScroll: true }); try { if (fuoco.da != null) n.setSelectionRange(fuoco.da, fuoco.a); } catch (e) {} }
+}
 // ======== PROFILO ========
-function disegnaProfilo() {
+function disegnaProfilo() { ridisegnaTenendo([$('profilo-elenco'), $('profilo-gruppi')], _disegnaProfilo); }
+function _disegnaProfilo() {
   const conDone = VOCI_PROFILO.filter(v => v.done).length;
   const completati = VOCI_PROFILO.filter(v => v.done && v.done()).length;
   const progEl = $('profilo-progresso');
@@ -104,6 +117,9 @@ function disegnaImpostazioni() {
   dbSalva();   // ogni modifica alle Impostazioni passa di qui: salvo subito sul telefono
   // Molte voci, dopo una modifica, ridisegnano "le impostazioni": se sono aperte nel Profilo, ridisegno quello
   if ($('vista-profilo') && !$('vista-profilo').hidden) return disegnaProfilo();
+  ridisegnaTenendo([$('i-elenco')], _disegnaImpostazioni);
+}
+function _disegnaImpostazioni() {
   const solaApp = GRUPPI_IMP.filter(([t]) => !GRUPPI_NEL_PROFILO.includes(t));
   $('i-elenco').innerHTML = htmlGruppiImp(solaApp, rigaAperta, 'ic-');
   $('i-elenco').querySelectorAll('.imp-testa').forEach(b => { b.onclick = () => { rigaAperta = rigaAperta === b.dataset.id ? null : b.dataset.id; disegnaImpostazioni(); if (rigaAperta) setTimeout(() => { const c = document.getElementById('ic-' + rigaAperta); if (c) c.closest('.imp-r')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); }; });

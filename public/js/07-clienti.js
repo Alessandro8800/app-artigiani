@@ -71,7 +71,31 @@ $('foglio').addEventListener('click', e => { if (e.target === $('foglio')) chiud
 
 // ---- Sezione Clienti ----
 // Un cliente "deve" i lavori fatti e non pagati. Il ritardo si conta dal lavoro non pagato più vecchio.
-let cFiltro = 'ritardo-desc';
+// (13/12) Rimesso l'ordine di chi ti deve (era stato tolto il 2/12 nel ritocco della pagina): si ricorda la scelta
+// (13/12, scelta del titolare) Si sceglie dall'icona dei filtri a destra di "Da sollecitare", come nelle altre app
+const ORDINI_CLIENTI = { 'ritardo-desc': 'In ritardo da più tempo', 'ritardo-asc': 'In ritardo da meno tempo', 'importo-desc': 'Devono più soldi', 'importo-asc': 'Devono meno soldi' };
+const ICONA_FILTRI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+function apriMenuOrdine(btn) {
+  chiudiMenuOrdine();
+  const r = btn.getBoundingClientRect(), m = document.createElement('div');
+  m.className = 'c-filtro-menu'; m.id = 'c-filtro-menu'; m.setAttribute('role', 'menu');
+  m.style.top = Math.round(r.bottom + 6) + 'px'; m.style.right = Math.round(innerWidth - r.right) + 'px';
+  m.innerHTML = '<b>Ordina chi ti deve</b>' + Object.entries(ORDINI_CLIENTI).map(([k, n]) =>
+    `<button type="button" role="menuitemradio" aria-checked="${k === cFiltro}" data-k="${k}"${k === cFiltro ? ' class="si"' : ''}><span>${n}</span>${k === cFiltro ? iconaLinea('ok') : ''}</button>`).join('');
+  m.onclick = e => {
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    cFiltro = b.dataset.k; try { localStorage.setItem('clienti-ordine', cFiltro); } catch (err) {}
+    vibra(); chiudiMenuOrdine(); disegnaClienti();
+  };
+  document.body.appendChild(m); btn.setAttribute('aria-expanded', 'true');
+  setTimeout(() => { document.addEventListener('pointerdown', _fuoriMenuOrdine, true); addEventListener('scroll', chiudiMenuOrdine, { capture: true, once: true }); }, 0);
+}
+function _fuoriMenuOrdine(e) { if (!e.target.closest('#c-filtro-menu, #c-filtro')) chiudiMenuOrdine(); }
+function chiudiMenuOrdine() {
+  $('c-filtro-menu')?.remove(); $('c-filtro')?.setAttribute('aria-expanded', 'false');
+  document.removeEventListener('pointerdown', _fuoriMenuOrdine, true);
+}
+let cFiltro = (() => { try { const v = localStorage.getItem('clienti-ordine'); return ORDINI_CLIENTI[v] ? v : 'ritardo-desc'; } catch (e) { return 'ritardo-desc'; } })();
 // ======== ELENCO CLIENTI ========
 function disegnaClienti() {
   const t = normalizza($('c-cerca').value);
@@ -126,11 +150,13 @@ function disegnaClienti() {
   const pagati = r.filter(c => c.ultimo), altri = r.filter(c => !c.ultimo);
 
   const sollecitare = d.filter(c => c.rit.classe), inRegola = d.filter(c => !c.rit.classe);
+  // L'icona dei filtri sta sul primo titolo di chi ti deve; colorata se l'ordine non è quello di partenza
+  const tastoFiltri = d.length > 1 ? `<button type="button" class="c-filtro${cFiltro !== 'ritardo-desc' ? ' attivo' : ''}" id="c-filtro" aria-haspopup="menu" aria-expanded="false" aria-label="Ordina chi ti deve. Adesso: ${ORDINI_CLIENTI[cFiltro]}">${ICONA_FILTRI}</button>` : '';
   $('c-elenco').innerHTML =
-    (sollecitare.length ? `<div class="c-titolo"><h2>Da sollecitare</h2></div>
-      ${perTipo(sollecitare, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
-    + (inRegola.length ? `<div class="c-titolo"><h2>In regola</h2><span>${inRegola.length}</span></div>
-      ${perTipo(inRegola, rigaDeve, x => `<div class="lista">${x}</div>`)}` : '')
+    (sollecitare.length ? `<div class="c-titolo"><h2>Da sollecitare</h2>${tastoFiltri}</div>
+      <div class="lista">${sollecitare.map(rigaDeve).join('')}</div>` : '')   // (13/12) un elenco solo, nell'ordine scelto (non diviso per tipo)
+    + (inRegola.length ? `<div class="c-titolo"><h2>In regola</h2><span class="c-titolo-destra">${inRegola.length}${sollecitare.length ? '' : tastoFiltri}</span></div>
+      <div class="lista">${inRegola.map(rigaDeve).join('')}</div>` : '')
     + (pagati.length ? `<div class="c-titolo"><h2>Tutto pagato</h2><span>${pagati.length}</span></div>
       ${perTipo(pagati, rigaSaldato, x => `<div class="in-regola">${x}</div>`)}` : '')
     + (altri.length ? `<div class="c-titolo"><h2>Altri clienti</h2><span>${altri.length}</span></div>
@@ -139,6 +165,8 @@ function disegnaClienti() {
         ? `Nessun cliente trovato con «${sicuro($('c-cerca').value)}»`
         : 'Ancora nessun cliente. Aggiungilo con "Nuovo", a voce o dalla rubrica.'}</div>` : '');
 
+  chiudiMenuOrdine();
+  if ($('c-filtro')) $('c-filtro').onclick = e => { e.stopPropagation(); $('c-filtro-menu') ? chiudiMenuOrdine() : apriMenuOrdine(e.currentTarget); };
   $('c-elenco').querySelectorAll('.apri').forEach(b => {
     b.onclick = () => apriScheda(b.dataset.nome);
   });

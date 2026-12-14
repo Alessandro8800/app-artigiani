@@ -215,7 +215,9 @@ function salvaModifica(chiudi = true) {
     if (cronometro && cronometro.nome === vecchio) cronometro.nome = nuovo;
   }
   delete extra[vecchio];
-  extra[nuovo] = { ...e, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore, ripeti, ripetiFino: chiedeFinoA(ripeti) ? ripetiFino : '', semestrale, mesiSemestrale, impegnativo: $('f-impegnativo')?.getAttribute?.('aria-checked') === 'true' };
+  // (13/12) Indirizzo e tipo anche nel cliente, non solo nei suoi lavori: chi non ha ancora lavori (es. preso dalla
+  // rubrica) perdeva l'indirizzo appena uscito, anche se l'app diceva "Salvato"
+  extra[nuovo] = { ...e, dove: $('f-dove').value.trim(), tipo, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore, ripeti, ripetiFino: chiedeFinoA(ripeti) ? ripetiFino : '', semestrale, mesiSemestrale, impegnativo: $('f-impegnativo')?.getAttribute?.('aria-checked') === 'true' };
   let ripetuti = 0;
   // (7/12) si rifà la serie quando cambia la ripetizione o il "fino a"; se manca ancora il "fino a", si aspetta che lo scelga
   if ((ripeti !== ripetiPrima || (chiedeFinoA(ripeti) ? ripetiFino : '') !== finoPrima) && !(chiedeFinoA(ripeti) && !ripetiFino)) {

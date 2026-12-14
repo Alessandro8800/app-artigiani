@@ -385,8 +385,7 @@ function trovaCliente(nome) {
   const k = nomeChiave(nome);
   const uguali = k ? tutti.filter(c => nomeChiave(c.nome) === k) : [];
   if (uguali.length === 1) return uguali[0];
-  const parole = paroleNome(nome);
-  const simili = parole.length ? tutti.filter(c => { const cn = paroleNome(c.nome); return parole.every(p => cn.includes(p)); }) : [];
+  const simili = clientiConParole(nome, tutti);
   return simili.length === 1 ? simili[0] : null;
 }
 function dovutoDi(nome) { try { return conto(nome).dovuto || 0; } catch (e) { return 0; } }
@@ -594,7 +593,7 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
       }
       const nomeVero = o.nome ? (trovaCliente(o.nome)?.nome || o.nome) : null;
       const tNota = nomeVero ? `[${nomeVero}] ${o.testo}` : o.testo;
-      const titolo = nomeVero ? `${nomeVero}: ${generaTitoloAuto(o.testo)}` : generaTitoloAuto(o.testo);
+      const titolo = generaTitoloAuto(tNota);   // (13/12) il titolo legge anche il cliente tra [ ]
       noteRapide.unshift({ id: ++_nrId, titolo, testo: tNota, fatta: false, data: null });
       note++;
       continue;
@@ -753,6 +752,7 @@ function aggiungiVoceInbox(testo, risultato) {
 let _micRiconosc = null;
 let _micFinaleTrovato = false;
 let _micFerma = null;   // ferma l'ascolto e salva subito (toccando di nuovo Parla)
+let _micOpz = null;     // (13/12) ascolto per un'altra parte dell'app (Preventivi): il suo tasto e cosa fare con la frase
 
 function chiudiMicBox() {
   const box = $('mic-box');
@@ -762,7 +762,12 @@ function chiudiMicBox() {
   box.hidden = true;
   const sil = $('mic-box-silenzio'); if (sil) sil.classList.remove('attivo');
   document.body.classList.remove('bloccato');
-  if (_micSorgente === 'clienti') {
+  if (_micOpz) {
+    const b = _micOpz.bottone && $(_micOpz.bottone);
+    if (b) { b.classList.remove('ascolta'); if (_micOpz.tornaCome != null) b.innerHTML = _micOpz.tornaCome; }
+    $('ai-mic')?.classList.remove('ascolta');
+    _micOpz = null;
+  } else if (_micSorgente === 'clienti') {
     const cb = $('c-btn-mic');
     if (cb) cb.classList.remove('ascolta');
   } else {
@@ -779,9 +784,11 @@ function chiudiMicBox() {
 const _MIC_BOTTONI = { globale: 'ai-mic', clienti: 'c-btn-mic' };
 const SVG_MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>`;
 
-function avviaMicrofono(sorgente) {
+// (13/12) opz (per i Preventivi, scelta A di prove/ascolto-preventivi.html): lo stesso riquadro "Ti ascolto",
+//   ma la frase va a opz.alFinale invece che all'assistente. { bottone, tornaCome, esempio, alFinale }
+function avviaMicrofono(sorgente, opz = null) {
   if (_micRiconosc) { if (_micFerma) _micFerma(); return; }   // mentre ascolta, toccare Parla = ho finito, salva
-  const btn = $(_MIC_BOTTONI[sorgente]);
+  const btn = $(opz ? opz.bottone : _MIC_BOTTONI[sorgente]);
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
     // Nessun supporto vocale: simulazione come prima (solo bottone globale)
@@ -801,7 +808,7 @@ function avviaMicrofono(sorgente) {
   }
 
   // 0. Senza chiave: prima il popup della chiave, poi il microfono parte da solo
-  if (!assistenteAttivo()) { apriChiaveAI(sorgente); return; }
+  if (!opz && !assistenteAttivo()) { apriChiaveAI(sorgente); return; }   // i Preventivi controllano da soli
 
   // 1. Resetta lo stato e apre il riquadro
   const catWrap = $('mic-box-cat-wrap');
@@ -809,7 +816,7 @@ function avviaMicrofono(sorgente) {
   // Dentro una categoria si mostra quella; in "tutte" niente (decide l'AI)
   const catIniziale = sorgente === 'inbox' ? (_inboxCatCorrente && _inboxCatCorrente !== 'tutto' ? _inboxCatCorrente : null)
                     : sorgente === 'clienti' ? 'cliente' : null;
-  $('mic-box-testo').innerHTML = '<em>Di\' cosa c\'è da fare. Per esempio: «Domani da Rossi, taglio erba, 80 euro»</em>';
+  $('mic-box-testo').innerHTML = `<em>${opz && opz.esempio ? sicuro(opz.esempio) : 'Di\' cosa c\'è da fare. Per esempio: «Domani da Rossi, taglio erba, 80 euro»'}</em>`;
   $('mic-box-stato').textContent = 'Ti ascolto';
   if (catIniziale) {
     const info = CAT_INFO[catIniziale] || CAT_INFO.nota;
@@ -823,8 +830,10 @@ function avviaMicrofono(sorgente) {
   document.body.classList.add('bloccato');
   if (btn) btn.classList.add('ascolta');
   if (sorgente === 'globale') btn.innerHTML = SVG_MIC + ' In ascolto…';
+  if (opz) $('ai-mic')?.classList.add('ascolta');
   _micFinaleTrovato = false;
-  _micSorgente = sorgente;
+  _micSorgente = sorgente; _micOpz = opz;
+  vibra();   // (13/12) un colpo quando comincia ad ascoltare
 
   // 2. Riconoscimento vocale (uguale per tutti)
   const sr = new SpeechRecognition();
@@ -920,8 +929,10 @@ function avviaMicrofono(sorgente) {
     $('mic-box-stato').textContent = 'Fatto, ci penso io';
     $('mic-box-testo').textContent = finale;
     vibra();
+    if (opz && opz.alFinale) { setTimeout(chiudiMicBox, 450); opz.alFinale(finale); return; }
     // Chiude subito dopo un breve istante — l'AI lavora in background (sotto Parla compare la sagoma)
     setTimeout(chiudiMicBox, 450);
+    if (fraseRicordami(finale)) return;   // (13/12) "ricordami…" va sempre nelle Note
     if (assistenteNuovoAcceso()) { frasePerAssistenteNuovo(finale); return; }   // (7/12) prova dell'assistente con gli attrezzi (23)
     categorizzaVoceAI(finale).then(ris => {
       aggiungiVoceInbox(finale, ris);
@@ -989,6 +1000,7 @@ function inviaTestoAI() {
   cambiaModoAI('home', false);
   vibra();
   // AI in background, niente riquadro
+  if (fraseRicordami(testo)) return;   // (13/12) "ricordami…" va sempre nelle Note
   if (assistenteNuovoAcceso()) { frasePerAssistenteNuovo(testo); return; }   // (7/12) prova dell'assistente con gli attrezzi (23)
   categorizzaVoceAI(testo).then(ris => aggiungiVoceInbox(testo, ris)).catch(() => aggiungiVoceInbox(testo, { operations: [{ tipo: 'nota', testo }], _fallback: true }));
 }

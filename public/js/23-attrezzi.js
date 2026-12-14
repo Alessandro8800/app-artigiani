@@ -43,8 +43,7 @@ function clientiSimili(nome) {
   const tutti = clientiConosciuti();
   const esatto = tutti.filter(c => normalizza(c.nome) === n);
   if (esatto.length) return esatto;
-  const parole = paroleNome(nome);
-  return parole.length ? tutti.filter(c => { const cn = paroleNome(c.nome); return parole.every(p => cn.includes(p)); }) : [];
+  return clientiConParole(nome, tutti);
 }
 // Come l'AI vede un lavoro: corto, con l'id da usare negli altri attrezzi
 const lavoroPerAI = l => ({ id: l.id, cliente: l.nome, giorno: l.data, ora: oraVera(l.ora) || null, cosa: l.cosa || '', prezzo: l.prezzo ?? null,
@@ -228,7 +227,7 @@ const ATTREZZI = [
           giro.fatti.push(`Nota nella scheda di ${cli.nome}`);
         }
       } else {
-        const n = { id: ++_nrId, titolo: o.nome ? `${o.nome}: ${generaTitoloAuto(o.testo)}` : generaTitoloAuto(o.testo), testo: o.nome ? `[${o.nome}] ${o.testo}` : o.testo, fatta: false, data: null };
+        const n = { id: ++_nrId, titolo: generaTitoloAuto(o.nome ? `[${o.nome}] ${o.testo}` : o.testo), testo: o.nome ? `[${o.nome}] ${o.testo}` : o.testo, fatta: false, data: null };
         noteRapide.unshift(n);
         aggiornaBadgeNote();
         giro.fatti.push(`Nota: ${n.titolo}`);
@@ -293,14 +292,24 @@ const ATTREZZI = [
       giro.annulla.push(() => lavoroSegnaFatto(l, prima));
       return { ok: true };
     } },
-  { nome: 'cambia_lavoro', descrizione: 'Cambia prezzo, durata, ora o cosa c\'è da fare di un lavoro. Metti solo i campi detti.',
+  { nome: 'cambia_lavoro', descrizione: 'Cambia prezzo, durata, ora di inizio o di fine ("dalle 13 alle 17") o cosa c\'è da fare di un lavoro. Metti solo i campi detti.',
     campi: { id_lavoro: { type: 'string' }, prezzo: { type: 'number', description: 'euro' }, durata_ore: { type: 'number' },
-      ora: { type: 'string', description: '"HH:MM", oppure "" per togliere l\'ora' }, cosa: { type: 'string' } }, obbligatori: ['id_lavoro'],
+      ora: { type: 'string', description: 'ora di inizio "HH:MM", oppure "" per togliere l\'ora' },
+      ora_fine: { type: 'string', description: 'ora di fine "HH:MM" ("dalle 13 alle 17" → ora "13:00", ora_fine "17:00"): la durata la calcola l\'app' }, cosa: { type: 'string' } }, obbligatori: ['id_lavoro'],
     fai: (inp, giro) => {
       const l = lavoroDaIdAI(inp.id_lavoro), campi = {}, detto = [];
       if (inp.prezzo != null && inp.prezzo >= 0) { campi.prezzo = arrotonda(inp.prezzo); detto.push(euro(campi.prezzo)); }
       if (inp.durata_ore > 0) { campi.durata = Math.round(inp.durata_ore * 2) / 2; detto.push(nomeDurata(campi.durata)); }
       if (inp.ora != null) { const o = inp.ora === '' ? '' : oraLavoro(inp.ora); if (inp.ora === '' || o) { campi.ora = o; detto.push(o ? 'alle ' + o.replace(/^0/, '') : 'senza ora'); } }
+      // (13/12) "dalle 13 alle 17": la fine diventa durata (fine − inizio)
+      if (inp.ora_fine) {
+        const f = oraLavoro(inp.ora_fine), ini = campi.ora ?? l.ora, ore = f && oraVera(ini) ? (minutiOra(f) - minutiOra(ini)) / 60 : 0;
+        if (ore > 0) {
+          campi.durata = Math.round(ore * 4) / 4;
+          const t = `dalle ${ini.replace(/^0/, '')} alle ${f.replace(/^0/, '')}`, i = detto.findIndex(x => x.startsWith('alle ') || x === nomeDurata(campi.durata));
+          if (i >= 0) detto[i] = t; else detto.push(t);
+        }
+      }
       if (inp.cosa) { campi.cosa = maiuscola(inp.cosa.trim()); detto.push(campi.cosa); }
       if (!detto.length) return { errore: 'niente da cambiare' };
       const prima = Object.fromEntries(Object.keys(campi).map(k => [k, l[k]]));
@@ -368,8 +377,13 @@ const ATTREZZI_API = ATTREZZI.map(a => ({ name: a.nome, description: a.descrizio
   input_schema: { type: 'object', properties: a.campi, required: a.obbligatori || [] } }));
 
 // Quello che l'app sa già, scritto corto: clienti, lavori vicini con il loro id, chi deve soldi
-function contestoPerAI() {
-  const tutti = clientiConosciuti().slice(0, 300);
+// (13/12) Con tanti clienti (789 dalla rubrica) la lista si ferma a 300: chi è nominato nella frase va sempre in cima,
+// altrimenti l'assistente non lo vedeva (successo con "Derry Conegliano", oltre i primi 300)
+function contestoPerAI(frase = '') {
+  const detti = new Set(paroleTutte(frase).filter(p => p.length >= 3));
+  const conosciuti = clientiConosciuti();
+  const nominati = detti.size ? conosciuti.filter(c => paroleTutte(c.nome).some(p => p.length >= 3 && detti.has(p))) : [];
+  const tutti = [...nominati.slice(0, 40), ...conosciuti.filter(c => !nominati.includes(c))].slice(0, 300);
   const clienti = tutti.map(c => c.nome + (c.tipo && normalizza(c.tipo) !== 'privato' ? ` (${c.tipo})` : '')).join('; ');
   const [da, a] = GIORNI_CONTESTO.map(tra);
   const vicini = lavori.filter(l => l.data >= da && l.data <= a).sort((x, y) => (x.data + (oraVera(x.ora) || '')).localeCompare(y.data + (oraVera(y.ora) || ''))).slice(0, 120)
@@ -383,7 +397,7 @@ LAVORI dal ${da} al ${a}:
 ${vicini.join('\n') || 'nessuno'}`;
 }
 
-function istruzioniAttrezzi() {
+function istruzioniAttrezzi(frase = '') {
   const chi = datiAttivita.descrizione ? `un artigiano italiano (${datiAttivita.descrizione})` : 'un artigiano italiano';
   return `Sei l'assistente dell'app di ${chi}. Lui ti parla mentre lavora: frasi corte, a volte dettate male.
 Fai quello che chiede usando gli attrezzi: le cose le fai SUBITO (lui ha il tasto Annulla). Regole:
@@ -398,7 +412,7 @@ Fai quello che chiede usando gli attrezzi: le cose le fai SUBITO (lui ha il tast
 - Non scrivere ragionamenti né spiegazioni: chiama subito gli attrezzi. Quando fai qualcosa non scrivere niente: l'avviso lo fa l'app. Scrivi solo per rispondere a una domanda: UNA frase corta in italiano, con le cifre in euro, niente elenchi né formattazione.
 Oggi è ${giornoBreve(tra(0))} (${tra(0)}).
 
-${contestoPerAI()}`;
+${contestoPerAI(frase)}`;
 }
 
 // Il giro completo per una frase: chiede, esegue gli attrezzi, richiede, finché l'AI ha finito (al massimo GIRI_MASSIMI volte).
@@ -406,7 +420,7 @@ ${contestoPerAI()}`;
 async function assistenteConAttrezzi(testo) {
   const giro = { frase: testo, fatti: [], annulla: [], fatte: [], comePrima: [], inConferma: [] };
   const messages = [{ role: 'user', content: testo }];
-  const system = istruzioniAttrezzi();   // una volta sola: uguale in tutti i giri
+  const system = istruzioniAttrezzi(testo);   // una volta sola: uguale in tutti i giri
   let risposta = '', errori = 0;
   sagomaAI(1);
   try {
@@ -454,6 +468,12 @@ function riprendiFrasiInSospeso() {
 
 // Dalla voce o dalla casella "Scrivi": fa il giro e mostra cosa è successo.
 // Il microfono si chiude subito ("Fatto, ci penso io"): tutto questo avviene in sottofondo, si può già fare altro.
+// (13/12) Dopo una frase si ridisegnano anche il giorno aperto e la scheda del lavoro aperta:
+// prima la modifica era giusta ma non si vedeva finché non li richiudevi
+function ridisegnaApertiDopoVoce() {
+  if (!$('giorno-panel')?.hidden && $('gp-azioni')?.querySelector('.gp-ripr') && typeof _gpVistaMain === 'function') _gpVistaMain();
+  if (!$('lavoro')?.hidden && typeof disegnaLavoro === 'function' && lavori.includes(lavoroAperto)) disegnaLavoro();
+}
 async function frasePerAssistenteNuovo(testo) {
   if (fraseVuota(testo)) { avvisa('Non ho segnato niente'); return; }
   segnaFraseInCorso(testo, true);
@@ -461,11 +481,11 @@ async function frasePerAssistenteNuovo(testo) {
   try { g = await assistenteConAttrezzi(testo); }
   catch (e) { segnaFraseInCorso(testo, false); aggiungiVoceInbox(testo, { operations: [{ tipo: 'nota', testo }], _fallback: true, _motivo: motivoErroreAI(e) }); return; }
   segnaFraseInCorso(testo, false);
-  if (g.fatti.length) tutto();
+  if (g.fatti.length) { tutto(); ridisegnaApertiDopoVoce(); }
   if (g.comePrima.length) aggiungiVoceInbox(testo, { operations: g.comePrima });   // il suo avviso ("1 voce da confermare")
   if (g.inConferma.length) contaAssistente({ conferme: g.inConferma.length });   // (10/12) per la paginetta del titolare (solo il numero)
   if (g.fatti.length) {
-    const annullaTutto = () => { [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } }); tutto(); contaAssistente({ annullate: 1 }); };
+    const annullaTutto = () => { [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } }); tutto(); ridisegnaApertiDopoVoce(); contaAssistente({ annullate: 1 }); };
     const conferma = g.inConferma.length ? ` · da confermare: ${g.inConferma.join(', ')}` : '';
     avvisa(g.fatti.join(' · ') + conferma, { etichetta: 'Annulla', fai: annullaTutto });
   } else if (g.inConferma.length) {

@@ -2304,7 +2304,9 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 #prev-bar-txt, #ai-testo-input { overflow-y: hidden; }   /* cresce da sola: niente frecce di scorrimento per mezzo pixel */
 .q-controlla { color: var(--rosso); font-weight: 700 !important; }
 /* (04/12) Per iniziare: chi è stato preso dalla rubrica, con la X per togliere parenti e amici */
-.in-presi { margin-top: 12px; display: grid; gap: 8px; }
+/* (13/12) minmax(0, 1fr): un nome lungo (nel file contatti del Samsung) allargava tutta la lista e le X uscivano dallo schermo */
+.in-presi { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.in-preso small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .in-presi .imp-testo { margin: 0 0 4px; }
 .in-preso { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 4px 4px 16px; border-radius: var(--r-box); background: var(--carta); border: 1px solid var(--linea); }
 .in-preso > span { flex: 1; min-width: 0; }
@@ -2317,12 +2319,16 @@ input[type=date]::-webkit-calendar-picker-indicator { display: none; }
 .in-scrivi input { min-width: 0; min-height: 48px; padding: 8px 12px; border-radius: var(--raggio); border: 0; background: var(--carta); color: var(--testo); font-size: var(--t-m); }
 .in-chrome { display: grid; gap: 8px; }
 .in-chrome .secondario { display: flex; align-items: center; justify-content: center; text-decoration: none; }
-.in-incassi { display: grid; gap: 8px; margin-top: 8px; }
+/* (13/12) stessa cosa della lista del passo 1: un nome lungo allargava tutto */
+.in-incassi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+.in-incasso { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.in-incasso-testa b { flex: 1; }
+.in-incasso-testa .interruttore { flex: none; }
 .in-incasso { display: grid; gap: 8px; padding: 8px 8px 8px 16px; border-radius: var(--r-box); background: var(--carta); border: 1px solid transparent; }
 .in-incasso.aperto { border-color: var(--foglia); padding-bottom: 12px; padding-right: 12px; }
 .in-incasso-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
 .in-incasso-testa b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-m); }
-.in-incasso .in-riga { grid-template-columns: 1fr 120px; align-items: center; }
+.in-incasso .in-riga { grid-template-columns: minmax(0, 1fr) 120px; align-items: center; }
 .in-quanto { color: var(--testo-2); font-weight: 700; font-size: var(--t-s); }
 .in-incasso .segmenti button { font-size: var(--t-s); }
 .inbox-card.exit-ok, .inbox-card.exit-no { pointer-events: none; }   /* (04/12) mentre sparisce non si tocca più */
@@ -3065,3 +3071,47 @@ label.chip { position: relative; }
 @keyframes ap-punto { to { transform: scale(1); } }
 @keyframes ap-via { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { #apertura { display: none; } }
+.passi-nota { margin: 0; font-size: var(--t-s); line-height: 1.45; color: var(--testo-2); }
+/* (13/12) Ora scritta a mano sotto le rotelle (le rotelle vanno a 5 minuti) */
+.ora-scrivi { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.ora-scrivi span { color: var(--testo-2); font-weight: 600; font-size: var(--t-s); }
+.ora-scrivi input { width: 120px; min-height: 48px; padding: 8px 12px; border-radius: var(--raggio); border: 1.5px solid var(--linea); background: var(--sfondo); color: var(--testo); font-size: var(--t-l); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+/* (13/12) Una riga delle Impostazioni già aperta, ridisegnata dopo un tocco: niente animazione (sembrava che l'app si ricaricasse) */
+.imp-corpo.gia-aperta { animation: none; }
+/* L'ora della notifica si tocca per sceglierla o scriverla */
+.nt-ore-grandi .nt-ora { width: auto; height: auto; min-width: 130px; padding: 4px 12px; border: 0; border-radius: var(--raggio); background: none; font-family: var(--font-titoli); font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--testo); text-decoration: underline dotted 2px; text-underline-offset: 8px; }
+/* (13/12) Ordina chi ti deve: l'icona dei filtri a destra del titolo, poi un piccolo menu sotto l'icona */
+.c-titolo { align-items: center; }
+.c-titolo-destra { display: flex; align-items: center; gap: 10px; }
+/* (13/12) solo l'icona, piccola e dello stesso colore del titolo; il pallino arancio dice che l'ordine è cambiato */
+.c-filtro { position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; background: none; color: var(--testo); padding: 0; margin-right: -8px; }
+.c-filtro svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.c-filtro.attivo::after { content: ''; position: absolute; top: 9px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--foglia); }
+.c-filtro-menu { position: fixed; z-index: 70; min-width: 250px; max-width: calc(100vw - 32px); display: grid; padding: 6px; border-radius: var(--r-box); background: var(--carta); border: 1px solid var(--linea); box-shadow: 0 12px 32px rgba(0, 0, 0, .28); animation: apri-pop .14s ease-out; transform-origin: top right; }
+.c-filtro-menu > b { padding: 8px 12px 6px; color: var(--testo-2); font-size: var(--t-s); font-weight: 700; }
+.c-filtro-menu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--raggio); background: none; color: var(--testo); font-size: var(--t-m); font-weight: 600; text-align: left; }
+.c-filtro-menu button.si { color: var(--foglia); font-weight: 800; }
+.c-filtro-menu .ic-linea { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* (13/12) Nota rapida che si cambia con un tocco */
+.nr-nota-corpo { cursor: pointer; }
+.nr-modifica { width: 100%; min-height: 48px; resize: none; font: inherit; font-size: var(--t-m); line-height: 1.4; color: var(--testo); background: var(--carta); border: 1.5px solid var(--foglia); border-radius: 10px; padding: 8px 10px; }
+.nr-lato { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.nr-lato .nr-nota-del, .nr-lato .nr-fatto { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
+.nr-lato svg { width: 26px; height: 26px; }
+.nr-fatto { display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--raggio); background: var(--foglia); color: var(--sul-foglia); cursor: pointer; }
+.nr-modifica-titolo { width: 100%; min-height: 40px; margin-bottom: 6px; font: inherit; font-size: var(--t-s); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--nota); background: var(--carta); border: 1.5px solid var(--linea); border-radius: 10px; padding: 6px 10px; }
+.nr-modifica-titolo:focus { border-color: var(--foglia); outline: none; }
+
+/* (13/12) Giorno: orari di inizio e fine a sinistra della riga colorata */
+.gp-card.con-ore { border-left: 0 !important; padding-left: 0; align-items: stretch; gap: 10px; }
+.gp-card.con-ore .gp-card-btn { border-left: 3px solid var(--c, var(--linea)); padding-left: 10px; }
+.gp-ore { flex: 0 0 auto; width: 3.1em; font-size: var(--t-m); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding: 2px 0; font-variant-numeric: tabular-nums; }
+.gp-ore b { font-size: 1em; font-weight: 800; color: var(--testo); }
+.gp-ore small { font-size: var(--t-s); font-weight: 700; color: var(--testo-2); }
+/* (13/12) inizio e fine uno di fianco all'altro; "Nessuna ora" in fondo (se non ci sta va sotto) */
+#l-ora .chip[data-o] { order: 3; }
+#l-ora .chip { white-space: nowrap; }
+
+/* (13/12) i lavori sotto il calendario: il dito di lato sposta il giorno, la pagina non rimbalza di lato */
+#agenda { touch-action: pan-y; overflow-x: clip; }
