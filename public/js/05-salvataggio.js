@@ -41,6 +41,7 @@ async function dbCarica() {
       if (typeof s.oreGiornata === 'number') oreGiornata = s.oreGiornata;
       if (Array.isArray(s.COSTI_RAPIDI)) { const nomi = s.COSTI_RAPIDI.filter(t => typeof t === 'string' && t.trim() && isNaN(+t)); if (nomi.length) COSTI_RAPIDI.splice(0, Infinity, ...nomi); }   // (9/12) importi vecchi (50, 100…) non sono nomi di costi: restano quelli di base
       if (typeof s.costoOrario === 'number') costoOrario = s.costoOrario;
+      if (Array.isArray(s.DIPENDENTI)) DIPENDENTI.splice(0, Infinity, ...s.DIPENDENTI.filter(d => d && d.nome));
       if (Array.isArray(s.TIPI) && s.TIPI.length) TIPI.splice(0, Infinity, ...s.TIPI);
       if (Array.isArray(s.TIPI_SPESA) && s.TIPI_SPESA.length) TIPI_SPESA.splice(0, Infinity, ...s.TIPI_SPESA);
       if (Array.isArray(s.LAVORI_COMUNI)) LAVORI_COMUNI.splice(0, Infinity, ...s.LAVORI_COMUNI);
@@ -149,7 +150,7 @@ function dbSalvaImpostazioni() {
     { chiave: 'datiAttivita',      valore: JSON.stringify(datiAttivita) },
     { chiave: 'sollecito',         valore: JSON.stringify({ firma, messaggi, messaggioAttivoIdx }) },
     // (4/12) anche tipi di cliente, tipi di spesa, lavori più comuni, giorni di lavoro, ritardi e colori: prima si perdevano a ogni apertura
-    { chiave: 'impostazioniLavoro', valore: JSON.stringify({ DURATE, durataSolita, oreGiornata, COSTI_RAPIDI, costoOrario, TIPI, TIPI_SPESA, LAVORI_COMUNI, giorniLavoro, soglie, coloriMiei, notifiche: NOTIFICHE, ultimaCopia, guida: GUIDA, avvisiNascosti: AVVISI_NASCOSTI, vistaCalendario: templateCalendario === 'anno' ? 'mensile' : templateCalendario, meteoAcceso, meteoGelo, meteoVento }) },
+    { chiave: 'impostazioniLavoro', valore: JSON.stringify({ DURATE, durataSolita, oreGiornata, COSTI_RAPIDI, costoOrario, DIPENDENTI, TIPI, TIPI_SPESA, LAVORI_COMUNI, giorniLavoro, soglie, coloriMiei, notifiche: NOTIFICHE, ultimaCopia, guida: GUIDA, avvisiNascosti: AVVISI_NASCOSTI, vistaCalendario: templateCalendario === 'anno' ? 'mensile' : templateCalendario, meteoAcceso, meteoGelo, meteoVento }) },
   ]);
 }
 
