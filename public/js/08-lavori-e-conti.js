@@ -97,7 +97,7 @@ function disegnaLavoro() {
   // Personale: una riga per persona (se aiuta solo metà del lavoro, metti le sue ore); altro costo: nome e cifra
   const riga = (v, i) => v.tipo === 'Personale'
     ? `<div class="costo-voce"><div class="costo-testa"><span class="etichetta">Personale${quantiPers > 1 ? ' ' + (++nPers) : ''}</span><b>${euro(importoVoce(v))}</b>${togli(i)}</div>
-        <div class="personale"><label class="pers-campo"><span>ore</span><input type="number" data-i="${i}" data-k="ore" inputmode="decimal" min="0" step="0.5" value="${virgola(v.ore)}"></label><label class="pers-campo"><span>€ all'ora</span><input type="number" data-i="${i}" data-k="tariffa" inputmode="decimal" min="0" step="1" value="${virgola(v.tariffa)}"></label></div></div>`
+        <div class="personale"><label class="pers-campo"><span>ore</span><input type="text" data-i="${i}" data-k="ore" inputmode="decimal" autocomplete="off" placeholder="0" value="${virgola(v.ore)}"></label><label class="pers-campo"><span>€ all'ora</span><input type="text" data-i="${i}" data-k="tariffa" inputmode="decimal" autocomplete="off" placeholder="0" value="${virgola(v.tariffa)}"></label></div></div>`
     : `<div class="costo-voce riga-unica">${v.libero ? `<input class="costo-nome" data-nome="${i}" value="${sicuro(v.tipo)}" placeholder="Es. benzina" autocapitalize="sentences" aria-label="Cos'è questo costo">` : `<span class="etichetta">${sicuro(v.tipo)}</span>`}<span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo || 'costo')}"></span>${togli(i)}</div>`;
   const nomiCosti = costiNomi();
   const principali = nomiCosti.filter(n => costiPrincipali().includes(n)).slice(0, 3);
@@ -207,7 +207,14 @@ function disegnaLavoro() {
     };
   });
   // Importi delle voci (non il personale, che ha ore e costo all'ora)
-  $('l-corpo').querySelectorAll('.costo-voce .con-euro input[data-i]').forEach(inp => { inp.onchange = () => { voci[+inp.dataset.i].importo = leggiImporto(inp.value); dbSalva(); disegnaLavoro(); }; });
+  // (15/12) Dopo una cifra non si ridisegna subito tutta la scheda: si aspetta che il dito esca dalle caselle dei costi.
+  // Prima, passando da "ore" a "€ all'ora", la scheda si rifaceva e la casella toccata spariva (sembrava un refresh).
+  const ridisegnaFuoriDaiCosti = () => setTimeout(() => {
+    const a = document.activeElement;
+    if (a && a.closest && a.closest('#l-corpo .costo-voce')) { a.addEventListener('blur', ridisegnaFuoriDaiCosti, { once: true }); return; }
+    if (!$('lavoro').hidden) disegnaLavoro();
+  }, 0);
+  $('l-corpo').querySelectorAll('.costo-voce .con-euro input[data-i]').forEach(inp => { inp.onchange = () => { voci[+inp.dataset.i].importo = leggiImporto(inp.value); dbSalva(); ridisegnaFuoriDaiCosti(); }; });
   // Nome di un costo "Altro": si salva senza ridisegnare (così non si perde il punto in cui scrivi)
   $('l-corpo').querySelectorAll('.costo-nome').forEach(inp => { inp.onchange = () => { voci[+inp.dataset.nome].tipo = maiuscola(inp.value.trim()); dbSalva(); }; });
   $('l-corpo').querySelectorAll('.costo-voce .togli').forEach(b => {
@@ -215,7 +222,16 @@ function disegnaLavoro() {
   });
   // Personale: casella diretta per ore e costo all'ora
   $('l-corpo').querySelectorAll('.personale input').forEach(inp => {
-    inp.onchange = () => { const v = leggiImporto(inp.value); if (v != null) voci[+inp.dataset.i][inp.dataset.k] = v; dbSalva(); disegnaLavoro(); };
+    // (15/12) "3,5" e "3.5" valgono uguale; la cifra resta nella casella e il totale della persona si aggiorna subito
+    const aggiorna = salva => {
+      const v = leggiImporto(inp.value), voce = voci[+inp.dataset.i];
+      if (v == null && inp.value.trim()) return;   // scritta a metà ("3,"): aspetto
+      voce[inp.dataset.k] = v == null ? 0 : v;
+      const b = inp.closest('.costo-voce').querySelector('.costo-testa b'); if (b) b.textContent = euro(importoVoce(voce));
+      if (salva) { dbSalva(); ridisegnaFuoriDaiCosti(); }
+    };
+    inp.oninput = () => aggiorna(false);
+    inp.onchange = () => aggiorna(true);
     inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
   });
   // Dati del lavoro: si salvano appena cambiano
