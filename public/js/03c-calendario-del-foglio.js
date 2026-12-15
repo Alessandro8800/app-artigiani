@@ -138,6 +138,7 @@ function erroreCifra(t) {
 function salva() {
   if (salvando) return;                      // niente doppioni con tocchi ripetuti
   if (modoFoglio === 'modifica') return salvaModifica(true);
+  if (modoFoglio === 'cliente') return salvaNuovoCliente();
   const nome = clienteScelto ? clienteScelto.nome : $('f-nome').value.trim();
   const prezzo = leggiPrezzo($('f-prezzo').value);
   const n = quantiGiorni(), mancano = n > 1 ? n - dateScelte.length : 0;

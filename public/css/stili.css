@@ -3157,3 +3157,5 @@ label.chip { position: relative; }
 /* (15/12) Ore e minuti in due caselle ("6 ore" "50 min"), mai 6,83: Personale ha ore · min · € all'ora */
 .personale { grid-template-columns: 1fr 1fr 1.3fr; }
 .durata-picker .ore-min { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* (15/12) Nuovo cliente (icona in Clienti): niente lavoro, durata, ripetizioni; tipo, colore e note in vista, senza "Altre opzioni" */
+#foglio.solo-cliente .solo-lavoro, #foglio.solo-cliente #campo-semestrale, #foglio.solo-cliente #f-avanzate > summary { display: none !important; }

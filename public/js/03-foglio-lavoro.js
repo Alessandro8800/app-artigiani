@@ -3,7 +3,10 @@
 // ======== FOGLIO NUOVO LAVORO / MODIFICA ========
 function preparaFoglio(modo) {
   modoFoglio = modo; salvando = false; clienteScelto = null;
-  $('f-titolo').textContent = modo === 'nuovo' ? 'Nuovo lavoro' : 'Modifica cliente';
+  $('f-titolo').textContent = modo === 'nuovo' ? 'Nuovo lavoro' : modo === 'cliente' ? 'Nuovo cliente' : 'Modifica cliente';
+  // (15/12) Nuovo cliente e Modifica cliente uguali: nome, indirizzo, telefono, tipo, colore, note (+ "Nei preventivi" in modifica).
+  // Niente durata, ora, "si ripete" né "paga ogni": sono del lavoro, non del cliente
+  $('foglio').classList.toggle('solo-cliente', modo === 'cliente' || modo === 'modifica');
   $('f-lavoro').hidden = modo !== 'nuovo';
   $('f-micro').hidden = modo !== 'nuovo';
   $('f-errore').hidden = true;
@@ -78,6 +81,34 @@ $('foglio').addEventListener('input', tieniBozza);
 $('foglio').addEventListener('change', tieniBozza);
 $('f-bozza-svuota').onclick = () => { buttaBozza(); apriFoglio(quandoFisso ? quando : null); };
 
+// (15/12) Nuovo cliente (icona in alto in Clienti, solo lì): un cliente senza lavori, come quelli presi dalla rubrica
+function apriNuovoCliente() {
+  preparaFoglio('cliente');
+  tipo = TIPI[0]; colore = ''; ripeti = 'no'; ripetiFino = ''; semestrale = false; mesiSemestrale = [];
+  for (const id of ['f-nome', 'f-dove', 'f-tel', 'f-note']) $(id).value = '';
+  $('f-dove').value = 'Via ';
+  $('f-tel-wrap').querySelectorAll('.tel-riga:not(:first-of-type)').forEach(r => r.remove());
+  aggiornaPlusTel();
+  $('f-avanzate').open = true;
+  $('f-avanzate').querySelectorAll('.avanzate-sotto:not(.solo-lavoro)').forEach(d => { d.open = true; });   // tipo, colore e note già aperti
+  disegnaTipo(); disegnaColori();
+  aggiornaCliente();
+  mostraFoglio();
+}
+function salvaNuovoCliente() {
+  const nome = maiuscola($('f-nome').value.trim().replace(/\s+/g, ' '));
+  const doppio = nome && clientiConosciuti().some(x => normalizza(x.nome) === normalizza(nome));
+  const errore = !nome ? 'Scrivi il nome del cliente' : doppio ? 'Hai già un cliente con questo nome' : '';
+  $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
+  if (errore) return;
+  salvando = true;
+  const dove = $('f-dove').value.trim();
+  Object.assign(prendiExtra(nome), { registrato: true, dove: dove === 'Via' ? '' : dove, tipo, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore });
+  dbSalva();
+  chiudiFoglio(); tutto();
+  apriScheda(nome);   // si vede subito la sua scheda: da lì "Nuovo lavoro" se serve
+}
+
 function apriModifica(nome) {
   preparaFoglio('modifica');
   nomeInModifica = nome;
@@ -96,6 +127,7 @@ function apriModifica(nome) {
   telsM.slice(1).forEach(t => { const inp = aggiungiTelInput(); if (inp) inp.value = t; });
   aggiornaPlusTel();
   $('f-avanzate').open = true;
+  $('f-avanzate').querySelectorAll('.avanzate-sotto:not(.solo-lavoro)').forEach(d => { d.open = true; });   // (15/12) come in Nuovo cliente: tutto in vista
   disegnaTipo(); disegnaColori(); disegnaRipeti();
   aggiornaCliente();
   mostraFoglio();
@@ -118,6 +150,8 @@ function chiudiFoglio() {
     $('f-micro').onclick = ascolta;
     modoFoglio = 'nuovo';
   }
+  if (modoFoglio === 'cliente') modoFoglio = 'nuovo';
+  $('foglio').classList.remove('solo-cliente');
   $('foglio').hidden = true;
   if ($('scheda').hidden) document.body.classList.remove('bloccato');
   if (_ritornaInboxKey) { const k = _ritornaInboxKey; _ritornaInboxKey = null; apriInbox(k); }
@@ -291,7 +325,7 @@ function aggiornaCliente() {
   // Telefoni e colore sono del cliente: se è già tuo, si cambiano da "Modifica cliente"
   for (const id of ['f-tel', 'f-colore', 'f-note']) $(id).closest('.campo').hidden = !!clienteScelto;
   $('campo-semestrale').hidden = !!clienteScelto || tipo !== 'Condominio';
-  if (modoFoglio === 'modifica') { $('f-trovati').hidden = true; return; }
+  if (modoFoglio === 'modifica' || modoFoglio === 'cliente') { $('f-trovati').hidden = true; return; }
   if (clienteScelto) {
     $('f-scelto').innerHTML = `<span><strong>${sicuro(clienteScelto.nome)}</strong><small>${sicuro(clienteScelto.dove || '')} · cliente già tuo</small></span><button id="f-cambia">Cambia</button>`;
     $('f-cambia').onclick = () => { clienteScelto = null; aggiornaCliente(); $('f-nome').focus(); };
