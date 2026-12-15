@@ -218,7 +218,9 @@ function salvaModifica(chiudi = true) {
   delete extra[vecchio];
   // (13/12) Indirizzo e tipo anche nel cliente, non solo nei suoi lavori: chi non ha ancora lavori (es. preso dalla
   // rubrica) perdeva l'indirizzo appena uscito, anche se l'app diceva "Salvato"
-  extra[nuovo] = { ...e, dove: $('f-dove').value.trim(), tipo, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore, ripeti, ripetiFino: chiedeFinoA(ripeti) ? ripetiFino : '', semestrale, mesiSemestrale, impegnativo: $('f-impegnativo')?.getAttribute?.('aria-checked') === 'true' };
+  extra[nuovo] = { ...e, dove: $('f-dove').value.trim(), tipo, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore, ripeti, ripetiFino: chiedeFinoA(ripeti) ? ripetiFino : '', impegnativo: $('f-impegnativo')?.getAttribute?.('aria-checked') === 'true' };
+  // (15/12) "Paga ogni" non è più nel foglio: un condominio tiene i mesi che aveva; chi non è condominio non paga a semestri
+  if (tipo !== 'Condominio') { delete extra[nuovo].semestrale; delete extra[nuovo].mesiSemestrale; }
   let ripetuti = 0;
   // (7/12) si rifà la serie quando cambia la ripetizione o il "fino a"; se manca ancora il "fino a", si aspetta che lo scelga
   if ((ripeti !== ripetiPrima || (chiedeFinoA(ripeti) ? ripetiFino : '') !== finoPrima) && !(chiedeFinoA(ripeti) && !ripetiFino)) {

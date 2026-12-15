@@ -4,6 +4,35 @@ Leggi questo file prima di toccare il codice. Le regole di lavoro sono in `CLAUD
 Come funzionano i pezzi nel dettaglio (calendario, cronometro, condomini, preventivi, simulazioni) e la storia delle scelte
 grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/VOCABOLARIO.md`.
 
+## Ultime modifiche (15/12/2026, pubblicate il 15/12)
+
+Fatte col titolare guardando l'app, una alla volta (15 salvataggi, da `417f273` a quello di questa nota):
+- **Indirizzi** (`10d`): con il paese scritto ("…, Vittorio Veneto") si cerca prima il paese, poi la via intorno, e restano solo
+  le vie di quel paese; piazze ammesse; se la mappa non conosce la via: "Non è sulla mappa: va bene come l'hai scritto".
+  Gli indirizzi già usati (`indirizziUsati`) vengono proposti per primi, segnati "già usato".
+- **Scheda del lavoro** (`08`): tendine separate **Prezzo** e **Orario** (ora di inizio/fine, durata). Tolte la tendina
+  "Tipo lavoro" e la casella **Giorno** con "Sposta a Oggi/Domani/…": il giorno si cambia col tasto **Sposta** in alto (calendario).
+- **Scheda del cliente** (`07`): nei Pagamenti si vede solo l'ultimo (`elencoEspandibile`, `visibili: 1`), gli altri con "Mostra altri".
+- **Chi ti aiuta (Personale nei Costi)**: ogni riga Personale ha il **nome** (`chi`), con ▾ per scegliere tra i salvati
+  (`DIPENDENTI` in `06`, salvati in `05` e nella copia `10c`). "+ Personale" mette subito l'ultima persona usata che non c'è già
+  nel lavoro; l'elenco ha in cima l'ultima usata, non mostra chi è già nel lavoro, in fondo "+ Nuova persona". Chi ha nome e costo
+  all'ora si ricorda da solo. Profilo › Costi rapidi › **Chi ti aiuta**: nomi, €/h, ✕ con Annulla, "+ Personale".
+  `costoOrario` è fisso a **30 €** (non più impostabile: tolto "Personale: costo all'ora").
+- **Cronometro e ore** (`09c`): le ore si leggono **sempre in ore e minuti** (`fmtDurata`: "6 h 50 min", mai 6,83) e si scrivono
+  in due caselle **ore / min** (`oreMin`) in "Ore fatte" e nel Personale. Quando fermi il cronometro le ore si **arrotondano al più
+  vicino** (`arrotondaOre`, minimo un passo), come scelto in Profilo › Personalizza › **Cronometro** (`arrotondaCrono`: 1, 5, 15,
+  30, 60 minuti; **di base 15**). Le ore dette a voce non si arrotondano.
+- **Nuovo cliente** (`03`, `apriNuovoCliente` / `salvaNuovoCliente`): l'omino col + in alto in Clienti, solo lì. Nome, indirizzo,
+  telefono, tipo, colore, note; il cliente va in `extra` con `registrato: true` (come quelli della rubrica); dopo Salva si apre la sua scheda.
+  **Modifica cliente è uguale** (classe `solo-cliente` sul `#foglio`) più "Nei preventivi". Dal foglio del cliente tolti per sempre
+  Durata e ora, Si ripete e **Paga ogni** (restano in Nuovo lavoro, classe `solo-lavoro`). In Modifica, se il tipo non è Condominio
+  si tolgono `semestrale`/`mesiSemestrale`; un condominio tiene i suoi mesi (di base giugno e dicembre, `pagaASemestri`).
+  **Da decidere col titolare**: i mesi di un condominio già esistente ora non si cambiano più a mano.
+- Guida dentro l'app aggiornata (`16`, `17`, `18`): Modificare/Spostare un lavoro, Ore e minuti + Arrotondare, Aggiungere un cliente
+  a mano (`cli-nuovo`), Condomini, Il lavoratore a ore, Costi rapidi, Profilo › Cronometro.
+
+Trappole viste il 15/12: i file JS ora sono **LF** (non CRLF); con `node -e`/heredoc i `\` spariscono (`\D` → `D`): usare Edit e `node --check`.
+
 ## Dove siamo (12/12/2026, notte)
 
 **L'app è stata consegnata al fratello del titolare (giardiniere) il 7/12/2026.** È l'unico utente. Ora si raccolgono le
