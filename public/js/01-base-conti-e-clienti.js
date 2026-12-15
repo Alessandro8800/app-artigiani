@@ -15,7 +15,7 @@ const ELENCO_VISIBILI = 3;
 const _elenchiAperti = new Set();
 // piede: un tasto da mettere sotto le righe e sopra "Mostra altri" (es. "+ Aggiungi una spesa", 6/12)
 function elencoEspandibile(chiave, righe, { visibili = ELENCO_VISIBILI, chip = false, piede = '' } = {}) {
-  if (righe.length <= visibili + 1) return righe.join('') + piede;
+  if (righe.length <= visibili + (visibili > 1 ? 1 : 0)) return righe.join('') + piede;   // (15/12) con 1 visibile, anche 2 righe si chiudono
   const aperto = _elenchiAperti.has(chiave), altri = righe.length - visibili;
   const testo = aperto ? (chip ? 'Meno' : 'Mostra meno') : (chip ? `+${altri}` : `Mostra altri ${altri}`);
   return righe.slice(0, visibili).join('')
