@@ -212,7 +212,6 @@ function disegnaLavoro() {
       const ultima = [...$('l-corpo').querySelectorAll('.costo-voce')].pop();
       const casella = ultima && (b.dataset.libero ? ultima.querySelector('.costo-nome') : t === 'Personale' ? ultima.querySelector('.pers-nome') : ultima.querySelector('.con-euro input'));
       if (casella) { casella.focus(); casella.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-      if (t === 'Personale' && DIPENDENTI.length && ultima) { ultima.querySelector('.pers-lista').hidden = false; ultima.querySelector('.pers-scegli').setAttribute('aria-expanded', 'true'); }
     };
   });
   // Importi delle voci (non il personale, che ha ore e costo all'ora)

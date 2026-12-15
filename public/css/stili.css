@@ -3148,3 +3148,5 @@ label.chip { position: relative; }
 .dip-tar span { color: var(--testo-2); font-weight: 700; font-size: var(--t-s); }
 .dip-nome { background: var(--carta); border: 1px solid var(--linea); border-radius: 10px; color: var(--testo); padding: 12px; font-size: var(--t-m); font-weight: 600; }
 .dip-riga .togli { flex: 0 0 auto; }
+/* (15/12) elenco di chi ti aiuta: al massimo 4 righe alla volta, le altre scorrendo */
+.pers-lista { max-height: 228px; overflow-y: auto; overscroll-behavior: contain; }
