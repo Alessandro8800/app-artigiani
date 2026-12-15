@@ -391,3 +391,13 @@ describe('titoli delle note', () => {
     for (const [t, atteso] of Object.entries(casi)) expect(run(`generaTitoloAuto(${JSON.stringify(t)})`)).toBe(atteso);
   });
 });
+
+// (15/12) Indirizzi già usati: vengono proposti anche se la mappa non li conosce
+describe('indirizzi già usati', () => {
+  it('si trovano con l\'inizio delle parole, senza doppioni', () => {
+    run(`extra['Alberto Cairoli Prova'] = { registrato: true, dove: 'Piazza Fratelli Cairoli, Vittorio Veneto' }; lavori.push({ id: 7001, nome: 'X', data: tra(0), dove: 'piazza fratelli cairoli, vittorio veneto' })`);
+    expect(run(`indirizziUsati('Piazza Frat')`)).toEqual(['Piazza Fratelli Cairoli, Vittorio Veneto']);
+    expect(run(`indirizziUsati('cairoli vitt')`)).toHaveLength(1);
+    expect(run(`indirizziUsati('Via Roma')`)).toEqual([]);
+  });
+});

@@ -3118,3 +3118,4 @@ label.chip { position: relative; }
 
 /* (15/12) indirizzo che la mappa non conosce */
 .dove-nota { padding: 14px 16px; color: var(--testo-2); font-size: var(--t-s); }
+.dove-suggerimento.tuo small { display: block; margin-top: 2px; font-size: var(--t-xs, 13px); font-weight: 600; color: var(--testo-2); }

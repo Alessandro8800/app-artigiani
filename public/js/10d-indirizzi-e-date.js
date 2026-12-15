@@ -107,43 +107,63 @@ function _doveFormatta(r) {
   return r.display_name.split(',').slice(0, 2).join(',').trim();
 }
 
+// (15/12) Gli indirizzi che hai già usato (clienti e lavori) vengono per primi: anche quelli che la mappa non conosce
+// ("Piazza Fratelli Cairoli, Vittorio Veneto"). Ogni parola scritta deve essere l'inizio di una parola dell'indirizzo.
+function indirizziUsati(q) {
+  const parole = normalizza(q).split(/[\s,]+/).filter(Boolean);
+  if (!parole.length) return [];
+  const visti = new Map();
+  const tutti = [...Object.values(extra).map(e => e && e.dove), ...lavori.map(l => l.dove)];
+  for (const d of tutti) {
+    const t = String(d || '').trim();
+    if (t.length < 5 || /^via$/i.test(t)) continue;
+    const n = normalizza(t);
+    if (n === normalizza(q)) continue;   // è già quello scritto
+    const sue = n.split(/[\s,]+/);
+    if (!visti.has(n) && parole.every(p => sue.some(s => s.startsWith(p)))) visti.set(n, t);   // vale come è scritto nel cliente
+  }
+  return [...visti.values()].slice(0, 3);
+}
+
 function _doveAvviaAutocomplete() {
   const input = $('f-dove');
   const wrap = $('campo-dove');
   const nascondi = () => wrap.querySelector('.dove-suggerimenti')?.remove();
+  // La lista sotto la casella: prima i tuoi indirizzi (segnati "già usato"), poi quelli della mappa, poi l'eventuale nota
+  const mostra = (tuoi, mappa, nota) => {
+    nascondi();
+    if (!tuoi.length && !mappa.length && !nota) return;
+    const sg = document.createElement('div');
+    sg.className = 'dove-suggerimenti';
+    const giaTuoi = new Set(tuoi.map(normalizza));
+    [...tuoi.map(t => [t, true]), ...mappa.filter(t => !giaTuoi.has(normalizza(t))).map(t => [t, false])].slice(0, 6).forEach(([t, tuo]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dove-suggerimento' + (tuo ? ' tuo' : '');
+      btn.innerHTML = sicuro(t) + (tuo ? '<small>già usato</small>' : '');   // già pronto, con il paese: così anche Maps la trova giusta
+      btn.onmousedown = e => e.preventDefault();
+      btn.onclick = () => { input.value = t; nascondi(); };
+      sg.appendChild(btn);
+    });
+    if (nota && !tuoi.length) sg.insertAdjacentHTML('beforeend', '<div class="dove-nota">Non è sulla mappa: va bene come l’hai scritto</div>');
+    wrap.appendChild(sg);
+  };
 
   input.addEventListener('input', () => {
     clearTimeout(_doveTimer);
-    nascondi();
     const q = input.value.trim();
-    if (q.length < 3) return;
+    if (q.length < 3) { nascondi(); return; }
+    const tuoi = indirizziUsati(q);
+    mostra(tuoi, [], false);   // i tuoi si vedono subito, senza aspettare internet
     _doveTimer = setTimeout(async () => {
       try {
         const ris = await _nomCerca(q);
-        nascondi();
-        // (15/12) Se hai scritto il paese ("…, Vittorio Veneto") restano solo le vie di quel paese. Se la mappa
-        // non ce l'ha (succede: OpenStreetMap non conosce tutte le piazze) lo dice, e l'indirizzo resta come l'hai scritto.
-        // Prima uscivano vie con lo stesso nome a Asti o Gaggiano, e sembrava che l'indirizzo non andasse bene.
-        const paese = paeseScritto(q);
-        // (il filtro sul paese sta in _photonVie e _nomCerca)
-        if (!ris.length && !paese) return;
-        const sg = document.createElement('div');
-        sg.className = 'dove-suggerimenti';
-        if (!ris.length) {
-          sg.innerHTML = '<div class="dove-nota">Non è sulla mappa: va bene come l’hai scritto</div>';
-          wrap.appendChild(sg); return;
-        }
-        ris.forEach(r => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'dove-suggerimento';
-          btn.textContent = r; // già pronto, con il paese: così anche Maps la trova giusta
-          btn.onmousedown = e => e.preventDefault();
-          btn.onclick = () => { input.value = btn.textContent; nascondi(); };
-          sg.appendChild(btn);
-        });
-        wrap.appendChild(sg);
-      } catch { /* abort o rete assente */ }
+        // (15/12) Se hai scritto il paese ("…, Vittorio Veneto") restano solo le vie di quel paese (il filtro sta in
+        // _photonVie e _nomCerca). Se la mappa non ce l'ha (OpenStreetMap non conosce tutte le piazze) lo dice,
+        // e l'indirizzo resta come l'hai scritto. Prima uscivano vie con lo stesso nome a Asti o Gaggiano.
+        if (input.value.trim() !== q) return;   // nel frattempo hai scritto altro
+        mostra(tuoi, ris, !ris.length && !!paeseScritto(q));
+      } catch { /* abort o rete assente: restano i tuoi */ }
     }, 300);
   });
 
