@@ -353,7 +353,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .sollecito a, .s-sollecito a { text-decoration: none; }
 .s-sollecito { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 8px; font-size: var(--t-m); font-weight: 700; color: var(--testo-2); }
 .s-sollecito span { flex: 1 1 100%; }
-.l-sposta { padding: 0; margin-top: -4px; }
 .imp-input { width: 100%; padding: 8px 12px; border-radius: 11px; border: 1.5px solid var(--linea); background: var(--sfondo); font-size: var(--t-l); font-weight: 600; resize: none; }
 .contatore span small { font-weight: 600; color: var(--testo-2); }
 
