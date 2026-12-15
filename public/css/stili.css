@@ -3153,3 +3153,5 @@ label.chip { position: relative; }
 #i-dip .dip-nome { -webkit-appearance: none; appearance: none; background: var(--carta); border: 1px solid var(--linea); border-radius: 10px; color: var(--testo); padding: 0 12px; font-size: var(--t-m); font-weight: 600; box-shadow: none; }
 #i-dip .dip-nome:focus { outline: none; border-color: var(--foglia); }
 #i-dip .pers-aggiungi { margin-top: 4px; }
+.pers-nuova { display: block; width: 100%; padding: 12px; border: none; border-top: 1px solid var(--linea); background: none; color: var(--foglia); font-size: var(--t-m); font-weight: 800; text-align: left; }
+.pers-lista > .pers-nuova:first-child { border-top: none; }
