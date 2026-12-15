@@ -97,7 +97,7 @@ function disegnaLavoro() {
   // Personale: una riga per persona (se aiuta solo metà del lavoro, metti le sue ore); altro costo: nome e cifra
   // (15/12) Personale: il nome di chi ti aiuta (si scrive, o si sceglie con ▾ tra quelli già salvati, che portano il loro costo all'ora)
   const FRECCIA_GIU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  const giaNelLavoro = (d, i) => voci.some((v, j) => j !== i && v.tipo === 'Personale' && normalizza(v.chi || '') === normalizza(d.nome));   // chi c'è già in questo lavoro non si ripropone
+  const giaNelLavoro = (d, i) => !d.nome || voci.some((v, j) => j !== i && v.tipo === 'Personale' && normalizza(v.chi || '') === normalizza(d.nome));   // chi c'è già in questo lavoro non si ripropone
   const listaDip = i => DIPENDENTI.some(d => !giaNelLavoro(d, i))
     ? DIPENDENTI.map((d, k) => giaNelLavoro(d, i) ? '' : `<button type="button" class="pers-dip" data-i="${i}" data-d="${k}"><span>${sicuro(d.nome)}</span><small>${virgola(d.tariffa)} € all'ora</small></button>`).join('')
     : '<small class="nota-campo">Scrivi il nome e il suo costo all’ora: la prossima volta lo trovi qui.</small>';
@@ -243,7 +243,7 @@ function disegnaLavoro() {
     inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
   });
   // (15/12) Chi ti aiuta: nome scritto o scelto con ▾; chi ha nome e costo all'ora si ricorda da solo per la prossima volta
-  const trovaDip = nome => DIPENDENTI.find(d => normalizza(d.nome) === normalizza(nome || ''));
+  const trovaDip = nome => !nome ? undefined : DIPENDENTI.find(d => normalizza(d.nome) === normalizza(nome || ''));
   const ricordaDip = voce => {
     if (!voce.chi || !(voce.tariffa > 0)) return;
     const d = trovaDip(voce.chi);

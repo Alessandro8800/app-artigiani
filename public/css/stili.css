@@ -3150,3 +3150,6 @@ label.chip { position: relative; }
 .dip-riga .togli { flex: 0 0 auto; }
 /* (15/12) elenco di chi ti aiuta: al massimo 4 righe alla volta, le altre scorrendo */
 .pers-lista { max-height: 228px; overflow-y: auto; overscroll-behavior: contain; }
+#i-dip .dip-nome { -webkit-appearance: none; appearance: none; background: var(--carta); border: 1px solid var(--linea); border-radius: 10px; color: var(--testo); padding: 0 12px; font-size: var(--t-m); font-weight: 600; box-shadow: none; }
+#i-dip .dip-nome:focus { outline: none; border-color: var(--foglia); }
+#i-dip .pers-aggiungi { margin-top: 4px; }
