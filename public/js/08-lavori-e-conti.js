@@ -128,9 +128,16 @@ function disegnaLavoro() {
     </details>
 
     <details class="l-tendina" id="l-tendina-prezzo">
-      <summary>Prezzo e orario</summary>
+      <summary>Prezzo</summary>
       <div class="tendina-corpo">
         <div class="campo">${htmlRotella({ idValore: 'l-prezzo', etichetta: 'Prezzo', valore: l.prezzo, senza: true, grande: true, sugg: 'lavoro-aperto' })}</div>
+      </div>
+    </details>
+
+    <!-- (15/12) Prezzo e orario separati: ognuno nella sua tendina (scelta del titolare) -->
+    <details class="l-tendina" id="l-tendina-orario">
+      <summary>Giorno e orario</summary>
+      <div class="tendina-corpo">
         <label class="campo"><span>Giorno</span><input id="l-data" type="date" value="${l.data}"></label>
         ${!l.fatto ? `<div class="sposta l-sposta"><small>Sposta a</small><button type="button" class="chip" data-a="${tra(0)}">Oggi</button><button type="button" class="chip" data-a="${tra(1)}">Domani</button><button type="button" class="chip" data-a="${prossimoLavorativo(l.data)}">Giorno di lavoro dopo</button></div>` : ''}
         <div class="campo"><span>${oraVera(l.ora) ? 'A che ora inizi e finisci' : 'A che ora inizi'}</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}${oraVera(l.ora) ? `<label class="chip attivo l-fine-chip" id="l-fine-chip">${htmlFine(l)}<input type="time" id="l-fine" value="${oraFineLavoro(l) || ''}" aria-label="Ora di fine"></label>` : ''}</div></div>
