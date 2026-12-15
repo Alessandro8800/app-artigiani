@@ -532,6 +532,14 @@ const GRUPPI_IMP = [
       const aggiungi = $('i-durata-piu');
       if (aggiungi) aggiungi.onclick = () => { durataInModifica = { i: 'nuova', unita: 'ore', n: '', g: 0 }; disegnaImpostazioni(); };
     } },
+    // (15/12) Come il cronometro arrotonda le ore quando lo fermi
+    { id: 'cronometro', nome: 'Cronometro', valore: () => (ARROTONDA_OPZ.find(o => o[0] === arrotondaCrono) || ARROTONDA_OPZ[0])[1], corpo: el => {
+      const es = arrotondaOre(6 + 52 / 60);
+      el.innerHTML = `<p class="imp-testo">Quando fermi il cronometro, le ore si arrotondano. Per esempio 6 h 52 min diventano <b>${fmtDurata(es)}</b>.</p>
+        <div class="chips">${ARROTONDA_OPZ.map(([n, t]) => `<button type="button" class="chip${n === arrotondaCrono ? ' attivo' : ''}" data-arr="${n}" aria-pressed="${n === arrotondaCrono}">${t}</button>`).join('')}</div>
+        <p class="imp-testo">Vale per le prossime volte. Le ore già segnate restano come sono: si cambiano nel lavoro.</p>`;
+      el.querySelectorAll('[data-arr]').forEach(b => { b.onclick = () => { arrotondaCrono = +b.dataset.arr; dbSalva(); disegnaImpostazioni(); }; });
+    } },
     // (24/11) "Tasse" spostata dentro "Il nome della tua attività", sotto l'IVA
   ]],
   ['Notifiche', [

@@ -15,7 +15,7 @@ function copiaDaFare() {
 async function datiDellaCopia() {
   let archivio = [];
   try { archivio = await ARCHIVIO.leggiTutto(); } catch (e) {}
-  return { versione: 2, salvato: new Date().toISOString(), lavori, pagamenti, extra, spese, impostazioni: { TIPI, TIPI_SPESA, SPESE_STELLE, COSTI_RAPIDI, costoOrario, DIPENDENTI, LAVORI_COMUNI, LAVORI_STELLE, giorniLavoro, soglie, durataSolita, coloriMiei, DURATE, oreGiornata }, archivio };
+  return { versione: 2, salvato: new Date().toISOString(), lavori, pagamenti, extra, spese, impostazioni: { TIPI, TIPI_SPESA, SPESE_STELLE, COSTI_RAPIDI, costoOrario, arrotondaCrono, DIPENDENTI, LAVORI_COMUNI, LAVORI_STELLE, giorniLavoro, soglie, durataSolita, coloriMiei, DURATE, oreGiornata }, archivio };
 }
 // (7/12) Sul telefono la copia si manda subito dove vuoi (WhatsApp a te stesso, Drive, email) con il menu
 // "Condividi". Il file è un .txt perché Android non lascia condividere i .json; dentro è lo stesso.
@@ -207,6 +207,7 @@ async function ripristinaDaFile(f) {
       if (im.DURATE) DURATE.splice(0, DURATE.length, ...im.DURATE);
       if (im.oreGiornata) oreGiornata = im.oreGiornata;
       if (typeof im.durataSolita === 'number') durataSolita = im.durataSolita;
+      if ([1, 5, 15, 30, 60].includes(im.arrotondaCrono)) arrotondaCrono = im.arrotondaCrono;
       if (im.coloriMiei) coloriMiei.splice(0, coloriMiei.length, ...im.coloriMiei);
     }
     aggiornaTipoAzienda(); dbSalva();   // una copia vecchia può avere ancora il tipo "Fabbrica"
@@ -238,6 +239,7 @@ async function caricaDatiDemo() {
       if (im.DURATE) DURATE.splice(0, DURATE.length, ...im.DURATE);
       if (im.oreGiornata) oreGiornata = im.oreGiornata;
       if (typeof im.durataSolita === 'number') durataSolita = im.durataSolita;
+      if ([1, 5, 15, 30, 60].includes(im.arrotondaCrono)) arrotondaCrono = im.arrotondaCrono;
       if (im.coloriMiei) coloriMiei.splice(0, coloriMiei.length, ...im.coloriMiei);
     }
     aggiornaTipoAzienda(); dbSalva();   // una copia vecchia può avere ancora il tipo "Fabbrica"

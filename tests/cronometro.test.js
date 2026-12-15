@@ -54,12 +54,26 @@ describe('giornate di lavoro', () => {
     expect(lavoro().data).toBe('2026-01-05');
   });
 
-  it('le ore si tengono al minuto, senza quarti d\'ora', () => {
+  it('con "Al minuto" le ore si tengono al minuto', () => {
     imposta([lav({})]);
+    run(`arrotondaCrono = 1`);
     acceso(1, 67 / 60);   // 1 h 7 min
     run(`fermaCronometro('salva', Date.now(), true)`);
     expect(Math.round(lavoro().cronoOre * 60)).toBe(67);
     expect(run(`fmtDurata(lavori[0].cronoOre)`)).toBe('1 h 7 min');
+    run(`arrotondaCrono = 15`);
+  });
+
+  it('di base arrotonda al quarto d\'ora più vicino (minimo un quarto d\'ora)', () => {
+    expect(run(`arrotondaCrono`)).toBe(15);
+    expect(run(`fmtDurata(arrotondaOre(6 + 52 / 60))`)).toBe('6 h 45 min');
+    expect(run(`fmtDurata(arrotondaOre(6 + 53 / 60))`)).toBe('7 h');
+    expect(run(`fmtDurata(arrotondaOre(3 / 60))`)).toBe('15 min');
+    run(`arrotondaCrono = 60`);
+    expect(run(`fmtDurata(arrotondaOre(6 + 29 / 60))`)).toBe('6 h');
+    expect(run(`fmtDurata(arrotondaOre(20 / 60))`)).toBe('1 h');
+    run(`arrotondaCrono = 15`);
+    expect(run(`oreMin(6 + 50 / 60)`)).toEqual([6, 50]);
   });
 
   it('un lavoro di un altro giorno, mai iniziato, viene portato a oggi', () => {

@@ -12,10 +12,12 @@ function eliminaLavoroConAnnulla(l) {
 // (7/12) Ore fatte: come la Durata (casella + numeri rapidi su una riga), senza il tasto "ore": il titolo dice già ore. Vuota = come previsto (si vede in grigio).
 function htmlOreFatte(l) {
   const v = l.oreVere != null ? l.oreVere : null;
+  // (15/12) Ore e minuti in due caselle (6 ore 50 min), non 6,83
+  const [h, m] = v != null ? oreMin(v) : ['', ''], [ph, pm] = oreMin(l.durata || 2);
   return `<div class="durata-picker">
-    <div class="durata-riga-top"><input type="number" id="l-orevere-input" inputmode="decimal" min="0.25" step="0.25" placeholder="${virgola(l.durata || 2)}" value="${v != null ? v : ''}"></div>
+    <div class="ore-min"><label class="pers-campo"><input type="text" id="l-orevere-h" inputmode="numeric" autocomplete="off" placeholder="${ph}" value="${h}" aria-label="Ore"><span>ore</span></label><label class="pers-campo"><input type="text" id="l-orevere-m" inputmode="numeric" autocomplete="off" placeholder="${pm}" value="${v != null ? m : ''}" aria-label="Minuti"><span>min</span></label></div>
     <div class="durata-suggeriti" id="l-orevere-suggeriti">${DURATA_OPZ_SUGGERITI.map(n => `<button type="button" class="chip${v === n ? ' attivo' : ''}" data-v="${n}">${n}</button>`).join('')}</div>
-  </div>${l.cronoOre ? `<div class="chips piccoli" style="margin-top:8px"><button type="button" class="chip" id="l-orevere-crono">Dal cronometro: ${virgola(l.cronoOre)} ore</button></div>` : ''}`;
+  </div>${l.cronoOre && l.cronoOre !== v ? `<div class="chips piccoli" style="margin-top:8px"><button type="button" class="chip" id="l-orevere-crono">Dal cronometro: ${fmtDurata(l.cronoOre)}</button></div>` : ''}`;
 }
 function apriLavoro(id, vai) {
   lavoroAperto = lavoroDaId(id);
@@ -67,7 +69,7 @@ function disegnaLavoro() {
         <div class="l-soldi-riga"><span>Costi</span><b>${costi != null ? '− ' + euro(costi) : 'non segnati'}</b></div>
         <div class="l-soldi-riga utile-riga"><span>Guadagno</span><strong class="${utile != null && utile < 0 ? 'perdita' : 'utile'}">${utile != null ? euro(utile) : '—'}</strong></div>
       </div>
-      ${vociR.length ? `<div class="l-report-voci">${vociR.map(v => v.tipo === 'Personale' ? `<div class="l-report-voce"><span>${sicuro(v.chi || 'Personale')}</span><b>${euro(importoVoce(v))}</b><small>${virgola(v.ore)} h × ${virgola(v.tariffa)} €/h</small></div>` : `<div class="l-report-voce"><span>${sicuro(v.tipo || 'Altro')}</span><b>${v.importo != null ? euro(v.importo) : '—'}</b></div>`).join('')}</div>` : ''}
+      ${vociR.length ? `<div class="l-report-voci">${vociR.map(v => v.tipo === 'Personale' ? `<div class="l-report-voce"><span>${sicuro(v.chi || 'Personale')}</span><b>${euro(importoVoce(v))}</b><small>${fmtDurata(v.ore || 0)} × ${virgola(v.tariffa)} €/h</small></div>` : `<div class="l-report-voce"><span>${sicuro(v.tipo || 'Altro')}</span><b>${v.importo != null ? euro(v.importo) : '—'}</b></div>`).join('')}</div>` : ''}
       <div class="l-report-info">
         <div class="l-report-riga"><span>Data</span><b>${dataBreve(l.data)}</b></div>
         <div class="l-report-riga"><span>Pagamento</span><b>${pgInfo}</b></div>
@@ -105,7 +107,7 @@ function disegnaLavoro() {
   const riga = (v, i) => v.tipo === 'Personale'
     ? `<div class="costo-voce pers-voce"><div class="costo-testa"><span class="pers-chi"><input class="pers-nome" data-i="${i}" value="${sicuro(v.chi || '')}" placeholder="Personale${quantiPers > 1 ? ' ' + (++nPers) : ''}" autocapitalize="words" autocomplete="off" aria-label="Chi ti ha aiutato"><button type="button" class="pers-scegli" data-i="${i}" aria-label="Scegli tra chi ti aiuta di solito" aria-expanded="false">${FRECCIA_GIU}</button></span><b>${euro(importoVoce(v))}</b>${togli(i)}</div>
         <div class="pers-lista" hidden>${listaDip(i)}</div>
-        <div class="personale"><label class="pers-campo"><span>ore</span><input type="text" data-i="${i}" data-k="ore" inputmode="decimal" autocomplete="off" placeholder="0" value="${virgola(v.ore)}"></label><label class="pers-campo"><span>€ all'ora</span><input type="text" data-i="${i}" data-k="tariffa" inputmode="decimal" autocomplete="off" placeholder="0" value="${virgola(v.tariffa)}"></label></div></div>`
+        <div class="personale"><label class="pers-campo"><input type="text" data-i="${i}" data-k="h" inputmode="numeric" autocomplete="off" placeholder="0" value="${oreMin(v.ore)[0]}" aria-label="Ore"><span>ore</span></label><label class="pers-campo"><input type="text" data-i="${i}" data-k="m" inputmode="numeric" autocomplete="off" placeholder="0" value="${oreMin(v.ore)[1]}" aria-label="Minuti"><span>min</span></label><label class="pers-campo"><span>€ all'ora</span><input type="text" data-i="${i}" data-k="tariffa" inputmode="decimal" autocomplete="off" placeholder="0" value="${virgola(v.tariffa)}"></label></div></div>`
     : `<div class="costo-voce riga-unica">${v.libero ? `<input class="costo-nome" data-nome="${i}" value="${sicuro(v.tipo)}" placeholder="Es. benzina" autocapitalize="sentences" aria-label="Cos'è questo costo">` : `<span class="etichetta">${sicuro(v.tipo)}</span>`}<span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo || 'costo')}"></span>${togli(i)}</div>`;
   const nomiCosti = costiNomi();
   const principali = nomiCosti.filter(n => costiPrincipali().includes(n)).slice(0, 3);
@@ -236,9 +238,15 @@ function disegnaLavoro() {
   $('l-corpo').querySelectorAll('.personale input').forEach(inp => {
     // (15/12) "3,5" e "3.5" valgono uguale; la cifra resta nella casella e il totale della persona si aggiorna subito
     const aggiorna = salva => {
-      const v = leggiImporto(inp.value), voce = voci[+inp.dataset.i];
-      if (v == null && inp.value.trim()) return;   // scritta a metà ("3,"): aspetto
-      voce[inp.dataset.k] = v == null ? 0 : v;
+      const voce = voci[+inp.dataset.i], k = inp.dataset.k;
+      if (k === 'h' || k === 'm') {   // (15/12) ore e minuti in due caselle
+        const box = inp.closest('.personale'), n = x => +((box.querySelector(`[data-k="${x}"]`).value || '').replace(/\D/g, '')) || 0;
+        voce.ore = alMinuto(n('h') + n('m') / 60);
+      } else {
+        const v = leggiImporto(inp.value);
+        if (v == null && inp.value.trim()) return;   // scritta a metà ("3,"): aspetto
+        voce[k] = v == null ? 0 : v;
+      }
       const b = inp.closest('.costo-voce').querySelector('.costo-testa b'); if (b) b.textContent = euro(importoVoce(voce));
       if (salva) { if (inp.dataset.k === 'tariffa') ricordaDip(voce); dbSalva(); ridisegnaFuoriDaiCosti(); }
     };
@@ -304,8 +312,22 @@ function disegnaLavoro() {
     if (!(ore > 0)) { avvisa('La fine deve venire dopo l’inizio'); aggiornaFine(l); return; }
     lavoroAggiorna(l, { durata: Math.round(ore * 4) / 4 }); lavoroTogliCampo(l, 'date'); dbSalva(); disegnaLavoro();
   };
-  if ($('l-orevere-input')) {
-    $('l-orevere-input').onchange = e => { const v = parseFloat(e.target.value); if (v > 0) { lavoroAggiorna(l, { oreVere: v }); disegnaLavoro(); } else if (!e.target.value.trim()) { lavoroAggiorna(l, { oreVere: null }); disegnaLavoro(); } };
+  if ($('l-orevere-h')) {
+    // (15/12) Ore e minuti: si salva a ogni cambio; si ridisegna solo quando esci da tutte e due le caselle
+    const ridisegnaFuori = () => setTimeout(() => {
+      const a = document.activeElement;
+      if (a && a.closest && a.closest('.ore-min')) { a.addEventListener('blur', ridisegnaFuori, { once: true }); return; }
+      if (!$('lavoro').hidden) disegnaLavoro();
+    }, 0);
+    const cifre = id => { const t = ($(id).value || '').replace(/\D/g, ''); return t ? +t : null; };
+    ['l-orevere-h', 'l-orevere-m'].forEach(id => {
+      $(id).onchange = () => {
+        const h = cifre('l-orevere-h'), m = cifre('l-orevere-m');
+        const ore = h == null && m == null ? null : alMinuto((h || 0) + (m || 0) / 60);
+        lavoroAggiorna(l, { oreVere: ore > 0 ? ore : null }); dbSalva(); ridisegnaFuori();
+      };
+      $(id).onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+    });
     document.querySelectorAll('#l-orevere-suggeriti .chip').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { oreVere: +b.dataset.v }); disegnaLavoro(); }; });
     if ($('l-orevere-crono')) $('l-orevere-crono').onclick = () => { lavoroAggiorna(l, { oreVere: l.cronoOre }); disegnaLavoro(); };
   }

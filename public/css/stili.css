@@ -3155,3 +3155,6 @@ label.chip { position: relative; }
 #i-dip .pers-aggiungi { margin-top: 4px; }
 .pers-nuova { display: block; width: 100%; padding: 12px; border: none; border-top: 1px solid var(--linea); background: none; color: var(--foglia); font-size: var(--t-m); font-weight: 800; text-align: left; }
 .pers-lista > .pers-nuova:first-child { border-top: none; }
+/* (15/12) Ore e minuti in due caselle ("6 ore" "50 min"), mai 6,83: Personale ha ore · min · € all'ora */
+.personale { grid-template-columns: 1fr 1fr 1.3fr; }
+.durata-picker .ore-min { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

@@ -1011,6 +1011,8 @@ $('mic-box-chiudi').onclick = chiudiMicBox;
 const COSTI_RAPIDI = ['Terra', 'Piante', 'Concime', 'Attrezzature', 'Noleggio', 'Carburante', 'Smaltimento'];
 // (15/12) Costo all'ora di base di chi ti aiuta: 30 €, fisso. Non si imposta più a parte: ognuno ha il suo in "Chi ti aiuta"
 let costoOrario = 30;
+// (15/12) Il cronometro arrotonda le ore: 1, 5, 15, 30 o 60 minuti (Impostazioni › Cronometro)
+let arrotondaCrono = 15;
 // (15/12) Chi ti dà una mano: [{ nome, tariffa }]. Si riempie da solo quando nei costi scrivi un nome con il suo costo all'ora.
 const DIPENDENTI = [];
 

@@ -20,6 +20,14 @@ function aggiungiGiornata(l, data, ore) {
   lavoroAggiorna(l, { sessioni: g.sort((a, b) => a.data.localeCompare(b.data)) });
 }
 const alMinuto = ore => Math.round(ore * 60) / 60;   // le ore si tengono al minuto (i secondi non servono)
+// (15/12) Quando fermi il cronometro le ore si arrotondano come scelto in Impostazioni (al più vicino, minimo un passo)
+const ARROTONDA_OPZ = [[1, 'Al minuto'], [5, 'A 5 minuti'], [15, 'Al quarto d\'ora'], [30, 'Alla mezz\'ora'], [60, 'All\'ora']];
+function arrotondaOre(ore) {
+  const p = (arrotondaCrono || 1) / 60;
+  return alMinuto(Math.max(p, Math.round(alMinuto(ore) / p) * p));
+}
+// (15/12) Ore e minuti separati (6,83 ore → [6, 50]): le ore si scrivono e si leggono così, mai coi decimali
+const oreMin = ore => { const m = Math.round((ore || 0) * 60); return [Math.floor(m / 60), m % 60]; };
 // "Stacco per oggi": se il lavoro non ha già un altro giorno in calendario dopo questo, continua il prossimo
 // giorno di lavoro. È lo stesso lavoro (stesso prezzo, niente doppioni): le ore fatte restano nelle giornate.
 // Restituisce il giorno in cui continua, o '' se non serve spostarlo.
@@ -141,7 +149,7 @@ function riprendiCronometro(silenzioso) {
 function fermaCronometro(modo, fino = Date.now(), silenzioso, ridisegna = true) {
   if (!cronometro) { if (!silenzioso) avvisa('Nessun lavoro in corso'); return 'Nessun lavoro in corso'; }
   const copia = JSON.parse(JSON.stringify(cronometro));
-  const ore = Math.max(1 / 60, alMinuto(oreCronometro(cronometro, fino)));   // al minuto (minimo 1 minuto)
+  const ore = arrotondaOre(oreCronometro(cronometro, fino));   // arrotondate come scelto (minimo un passo)
   const l = lavoroDelCronometro();
   cronometro = null;
   if (!l) { dbSalva(); tutto(); if (!silenzioso) avvisa('Il lavoro non c\'è più: cronometro fermato'); return 'Cronometro fermato'; }
