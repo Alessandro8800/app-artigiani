@@ -425,14 +425,14 @@ const GRUPPI_IMP = [
       });
       el.insertAdjacentHTML('beforeend', '<p class="imp-testo">★ = compare subito nel form (max 3). Gli altri si vedono con ···.</p>');
     } },
-    { id: 'costirapidi', nome: 'Costi rapidi', valore: () => `Personale ${costoOrario} €/ora${DIPENDENTI.length ? ' · ' + DIPENDENTI.map(d => d.nome).join(', ') : ''}, ${costiNomi().join(', ')}`, corpo: el => {
-      el.innerHTML = contatore('orario', 'Personale: costo all\'ora', `${costoOrario} €`) + '<div id="i-dip"></div><div id="i-rapidi"></div>';
-      el.querySelectorAll('[data-k=orario]').forEach(b => { b.onclick = () => { const v = costoOrario + +b.dataset.d; if (v < 1 || v > 200) return; costoOrario = v; disegnaImpostazioni(); }; });
+    { id: 'costirapidi', nome: 'Costi rapidi', valore: () => { const n = DIPENDENTI.filter(d => d.nome).map(d => d.nome); return (n.length ? n.join(', ') + ' · ' : '') + costiNomi().join(', '); }, corpo: el => {
+      // (15/12) Tolto "Personale: costo all'ora": ogni persona ha il suo costo in "Chi ti aiuta" (di base 30 €)
+      el.innerHTML = '<div id="i-dip"></div><div id="i-rapidi"></div>';
       // (15/12) Chi ti aiuta: nome e costo all'ora. Si riempie da solo dai costi dei lavori; qui si cambia o si toglie
       const dipVeri = DIPENDENTI.some(d => d.nome || d.nuovo);
       $('i-dip').innerHTML = '<h4 class="imp-sotto">Chi ti aiuta</h4>' + (dipVeri
         ? DIPENDENTI.map((d, k) => `<div class="dip-riga"><input class="dip-nome" data-d="${k}" value="${sicuro(d.nome)}" placeholder="Nome" autocapitalize="words" autocomplete="off" aria-label="Nome"><label class="dip-tar"><input data-d="${k}" inputmode="decimal" value="${String(d.tariffa).replace('.', ',')}" aria-label="Costo all'ora di ${sicuro(d.nome)}"><span>€/h</span></label><button type="button" class="togli" data-d="${k}" aria-label="Togli ${sicuro(d.nome)}">✕</button></div>`).join('')
-        : '<p class="imp-testo">Nessuno per ora. Aggiungilo qui sotto, oppure scrivi il nome nei costi di un lavoro: compare qui con il suo costo all’ora.</p>')
+        : '')   // nessuno ancora: c'è solo "+ Personale"
         + '<button type="button" class="pers-aggiungi" id="dip-aggiungi">+ Personale</button>';
       // (15/12) "+ Personale" anche qui: una riga nuova col costo all'ora di base, il cursore va sul nome
       $('dip-aggiungi').onclick = () => {

@@ -198,7 +198,6 @@ async function ripristinaDaFile(f) {
       if (im.TIPI_SPESA) TIPI_SPESA.splice(0, TIPI_SPESA.length, ...im.TIPI_SPESA);
       if (Array.isArray(d.spese)) speseSostituisci(d.spese);
       if (im.COSTI_RAPIDI) COSTI_RAPIDI.splice(0, COSTI_RAPIDI.length, ...im.COSTI_RAPIDI);
-      if (im.costoOrario) costoOrario = im.costoOrario;
       if (Array.isArray(im.DIPENDENTI)) DIPENDENTI.splice(0, Infinity, ...im.DIPENDENTI);
       if (im.LAVORI_COMUNI) LAVORI_COMUNI.splice(0, LAVORI_COMUNI.length, ...im.LAVORI_COMUNI);
       if (im.LAVORI_STELLE) LAVORI_STELLE.splice(0, LAVORI_STELLE.length, ...im.LAVORI_STELLE);
@@ -230,7 +229,6 @@ async function caricaDatiDemo() {
       if (im.TIPI_SPESA) TIPI_SPESA.splice(0, TIPI_SPESA.length, ...im.TIPI_SPESA);
       if (Array.isArray(d.spese)) speseSostituisci(d.spese);
       if (im.COSTI_RAPIDI) COSTI_RAPIDI.splice(0, COSTI_RAPIDI.length, ...im.COSTI_RAPIDI);
-      if (im.costoOrario) costoOrario = im.costoOrario;
       if (Array.isArray(im.DIPENDENTI)) DIPENDENTI.splice(0, Infinity, ...im.DIPENDENTI);
       if (im.LAVORI_COMUNI) LAVORI_COMUNI.splice(0, LAVORI_COMUNI.length, ...im.LAVORI_COMUNI);
       if (im.LAVORI_STELLE) LAVORI_STELLE.splice(0, LAVORI_STELLE.length, ...im.LAVORI_STELLE);

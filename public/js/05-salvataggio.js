@@ -40,7 +40,6 @@ async function dbCarica() {
       if (typeof s.durataSolita === 'number') durataSolita = s.durataSolita;
       if (typeof s.oreGiornata === 'number') oreGiornata = s.oreGiornata;
       if (Array.isArray(s.COSTI_RAPIDI)) { const nomi = s.COSTI_RAPIDI.filter(t => typeof t === 'string' && t.trim() && isNaN(+t)); if (nomi.length) COSTI_RAPIDI.splice(0, Infinity, ...nomi); }   // (9/12) importi vecchi (50, 100…) non sono nomi di costi: restano quelli di base
-      if (typeof s.costoOrario === 'number') costoOrario = s.costoOrario;
       if (Array.isArray(s.DIPENDENTI)) DIPENDENTI.splice(0, Infinity, ...s.DIPENDENTI.filter(d => d && d.nome));
       if (Array.isArray(s.TIPI) && s.TIPI.length) TIPI.splice(0, Infinity, ...s.TIPI);
       if (Array.isArray(s.TIPI_SPESA) && s.TIPI_SPESA.length) TIPI_SPESA.splice(0, Infinity, ...s.TIPI_SPESA);

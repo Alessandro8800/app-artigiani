@@ -1009,7 +1009,8 @@ $('mic-box-chiudi').onclick = chiudiMicBox;
 // Costi rapidi: con un tocco si aggiunge la voce e si scrive l'importo. Si cambiano dalle Impostazioni.
 // "Personale" è sempre il primo ed è speciale: ore × costo all'ora.
 const COSTI_RAPIDI = ['Terra', 'Piante', 'Concime', 'Attrezzature', 'Noleggio', 'Carburante', 'Smaltimento'];
-let costoOrario = 15;   // costo all'ora del personale, già proposto
+// (15/12) Costo all'ora di base di chi ti aiuta: 30 €, fisso. Non si imposta più a parte: ognuno ha il suo in "Chi ti aiuta"
+let costoOrario = 30;
 // (15/12) Chi ti dà una mano: [{ nome, tariffa }]. Si riempie da solo quando nei costi scrivi un nome con il suo costo all'ora.
 const DIPENDENTI = [];
 
