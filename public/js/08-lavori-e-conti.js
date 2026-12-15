@@ -147,15 +147,7 @@ function disegnaLavoro() {
       </div>
     </details>
 
-    <details class="l-tendina">
-      <summary>Tipo lavoro</summary>
-      <div class="tendina-corpo">
-        <div class="chips piccoli" id="l-tipo">
-          ${TIPI.map(t => `<button type="button" class="chip${(l.tipo || TIPI[0]) === t ? ' attivo' : ''}" data-t="${sicuro(t)}">${sicuro(t)}</button>`).join('')}
-        </div>
-      </div>
-    </details>
-
+    <!-- (15/12) Tolta la tendina "Tipo lavoro": era il tipo del cliente copiato nel lavoro; si sceglie solo nella scheda del cliente -->
     <details class="l-tendina" id="l-costi">
       <summary>Costi${costi ? `<small class="l-sum-dett">${euro(costi)}</small>` : ''}</summary>
       <div class="tendina-corpo">
@@ -254,7 +246,6 @@ function disegnaLavoro() {
   $('l-ora').querySelectorAll('button').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { ora: '' }); disegnaLavoro(); }; });
   $('l-ora-precisa').onchange = e => { lavoroAggiorna(l, { ora: e.target.value }); disegnaLavoro(); };
   $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); }; // (12/12) niente avviso: il tasto cambia già
-  $('l-corpo').querySelectorAll('#l-tipo .chip').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { tipo: b.dataset.t }); disegnaLavoro(); }; });
   if ($('l-note')) $('l-note').onchange = e => { lavoroAggiorna(l, { note: e.target.value.trim() }); };
 }
 $('l-chiudi').onclick = chiudiLavoro;

@@ -497,7 +497,7 @@ function cartaLavoro(l, parte = 1, di = 1) {
     : `<button type="button" class="ca-maps spento" aria-disabled="true" aria-label="Manca l'indirizzo: aggiungilo" onclick="event.stopPropagation();apriLavoro('${sicuro(String(l.id))}');avvisa('Manca l\\'indirizzo: scrivilo qui')">${VAI}Vai</button>`;
   return `<article class="lavoro${c ? ' colorato' : ''}${l.memo ? ' memo' : ''}" data-id="${l.id}"${c ? ` style="--c:${c}"` : ''}>
     <button class="testo" aria-label="Apri il lavoro di ${sicuro(l.nome)}">
-      <span class="nome-riga"><span class="nome">${sicuro(l.nome)}${l.memo ? '<span class="etichetta">Promemoria</span>' : l.tipo && l.tipo !== TIPI[0] ? `<span class="etichetta">${l.tipo}</span>` : ''}${giorni}</span>${l.prezzo ? `<span class="prezzo">${euro(l.prezzo)}</span>` : ''}</span>
+      <span class="nome-riga"><span class="nome">${sicuro(l.nome)}${l.memo ? '<span class="etichetta">Promemoria</span>' : tipoCarta(l) ? `<span class="etichetta">${sicuro(tipoCarta(l))}</span>` : ''}${giorni}</span>${l.prezzo ? `<span class="prezzo">${euro(l.prezzo)}</span>` : ''}</span>
       <span class="cosa">${oraVera(l.ora) ? `${OROLOGIO}<span>${nomeOra(l.ora)} · ${sicuro(l.cosa || 'Lavoro')}</span>` : sicuro(l.cosa || 'Lavoro')}</span>
       ${l.dove ? `<span class="dove">${PIN}<span>${sicuro(l.dove)}</span></span>` : ''}
       ${l.note && !l.memo ? `<span class="nota-lav">${iconaLinea('nota')}<span>${sicuro(l.note.split('\n').pop())}</span></span>` : ''}
@@ -541,6 +541,8 @@ function scartaLavoro(id) {
 
 // Calendario: in cima un giorno alla volta (di partenza il prossimo con lavori); si scorre a destra e sinistra
 let agendaGiornoScelto = null, agendaGiornoVisto = null;
+// (15/12) L'etichetta sulla carta (Condominio, Azienda…) è il tipo del CLIENTE: cambiato nella scheda, cambia anche qui
+function tipoCarta(l) { const t = (datiCliente(l.nome) || {}).tipo || l.tipo; return t && t !== TIPI[0] ? t : ''; }
 function disegnaAgenda() {
   const mappa = mappaGiorni();
   const oggi = tra(0);
