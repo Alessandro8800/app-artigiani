@@ -3115,3 +3115,6 @@ label.chip { position: relative; }
 
 /* (13/12) i lavori sotto il calendario: il dito di lato sposta il giorno, la pagina non rimbalza di lato */
 #agenda { touch-action: pan-y; overflow-x: clip; }
+
+/* (15/12) indirizzo che la mappa non conosce */
+.dove-nota { padding: 14px 16px; color: var(--testo-2); font-size: var(--t-s); }

@@ -19,14 +19,34 @@ async function _nomFetch(q, bounded, signal) {
 // Numero civico in fondo: "via Roma 12", "12/a", "12 bis", "12a"
 const RE_CIVICO = /^(.*\D)[\s,]+(\d{1,4}\s*(?:[\/\-]?\s*[a-z]{1,3}|bis|ter)?)\s*$/i;
 
+// (15/12) Dove sta un paese (per cercare le vie intorno a lui): {lat, lon} o null
+const _paesiCoord = new Map();
+async function _photonPaese(paese, signal) {
+  if (_paesiCoord.has(paese)) return _paesiCoord.get(paese);
+  const r = await fetchConTempo(`https://photon.komoot.io/api/?q=${encodeURIComponent(paese)}&limit=5&osm_tag=place&bbox=6.6,35.4,18.6,47.1`, { signal });
+  if (!r.ok) return null;
+  const f = (await r.json()).features.find(f => ['city', 'town', 'village', 'hamlet', 'suburb'].includes(f.properties.osm_value) && f.properties.countrycode === 'IT');
+  const c = f ? { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] } : null;
+  _paesiCoord.set(paese, c);
+  return c;
+}
 async function _photonVie(q, signal) {
-  const { lat, lon } = zonaMeteo;
+  let { lat, lon } = zonaMeteo;
+  // (15/12) "Via Roma 5, Conegliano": Photon con via e paese insieme si confonde (dava "Via Conegliano, Roma").
+  // Cerco prima il paese, poi la via intorno al paese.
+  const paese = paeseScritto(q), paeseVoluto = paese;
+  let strada = q, scala = 0.5;
+  if (paese) {
+    strada = q.slice(0, q.lastIndexOf(',')).trim();
+    const c = await _photonPaese(paese, signal);
+    if (c) { lat = c.lat; lon = c.lon; scala = 0.1; }
+  }
   // Con il civico: cerco la VIA vicina senza numero, poi rimetto il numero scritto.
   // (Molti civici non sono sulle mappe: cercandoli si perderebbe il numero o uscirebbero paesi lontani.)
-  const mc = q.match(RE_CIVICO);
+  const mc = strada.match(RE_CIVICO);
   const civico = mc ? mc[2].replace(/\s+/g, '') : '';
-  const cerca = mc ? mc[1].trim() : q;
-  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(cerca)}&limit=10&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&location_bias_scale=0.5&bbox=6.6,35.4,18.6,47.1`;
+  const cerca = mc ? mc[1].trim() : strada;
+  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(cerca)}&limit=${paese ? 15 : 10}&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&location_bias_scale=${scala}&bbox=6.6,35.4,18.6,47.1`;
   const r = await fetchConTempo(url, { signal });   // (9/12) se Photon non risponde, si passa a Nominatim
   if (!r.ok) throw new Error(r.status);
   const testi = [];
@@ -36,9 +56,12 @@ async function _photonVie(q, signal) {
     // Solo strade vere (niente fermate dell'autobus, che OpenStreetMap mette tra le "highway")
     const STRADE = ['residential', 'primary', 'secondary', 'tertiary', 'unclassified', 'living_street', 'pedestrian', 'service', 'track', 'trunk', 'road', 'primary_link', 'secondary_link', 'tertiary_link'];
     if (p.osm_key === 'highway' && !STRADE.includes(p.osm_value)) continue;
-    const via = p.osm_key === 'highway' ? p.name : (p.street || p.name || '');    // una strada, oppure un indirizzo con la sua via (piazze: osm_key='place', niente p.street)
+    // una strada, una piazza (14/12: OpenStreetMap le mette come "place", senza via), oppure un indirizzo con la sua via
+    const via = p.osm_key === 'highway' || (p.osm_key === 'place' && p.osm_value === 'square') ? p.name : p.street;
     const paese = p.city || p.town || p.village || p.district || p.county || '';
     if (!via) continue;
+    // (15/12) paese scritto: solo le vie di quel paese (anche se è la frazione: Ceneda, Serravalle…)
+    if (paeseVoluto && ![p.city, p.town, p.village, p.district, p.locality].some(x => x && normalizza(x).includes(paeseVoluto))) continue;
     const numero = civico || p.housenumber || '';   // il numero scritto vale sempre di più
     const t = [via + (numero ? ' ' + numero : ''), paese].filter(Boolean).join(', ');
     if (!testi.includes(t)) testi.push(t);
@@ -58,11 +81,21 @@ async function _nomCerca(q) {
   if (!ris.length) {
     let nom = await _nomFetch(q, 1, signal);
     if (!nom.length) nom = await _nomFetch(q, 0, signal);
+    const paese = paeseScritto(q);   // (15/12) paese scritto: anche qui solo quel paese
+    if (paese) nom = nom.filter(r => { const a = r.address || {}; return [a.city, a.town, a.village, a.municipality, a.suburb, a.hamlet, a.quarter].some(x => x && normalizza(x).includes(paese)); });
     ris = [...new Set(nom.map(_doveFormatta))];
   }
   if (_doveCache.size > 60) _doveCache.delete(_doveCache.keys().next().value);
   _doveCache.set(key, ris);
   return ris;
+}
+
+// Il paese scritto dopo l'ultima virgola ("Piazza Cairoli, Vittorio Veneto" → "vittorio veneto"); '' se non c'è
+function paeseScritto(q) {
+  const i = q.lastIndexOf(',');
+  if (i < 0) return '';
+  const p = normalizza(q.slice(i + 1)).replace(/\d+/g, '').trim();
+  return p.length >= 3 ? p : '';
 }
 
 function _doveFormatta(r) {
@@ -88,9 +121,18 @@ function _doveAvviaAutocomplete() {
       try {
         const ris = await _nomCerca(q);
         nascondi();
-        if (!ris.length) return;
+        // (15/12) Se hai scritto il paese ("…, Vittorio Veneto") restano solo le vie di quel paese. Se la mappa
+        // non ce l'ha (succede: OpenStreetMap non conosce tutte le piazze) lo dice, e l'indirizzo resta come l'hai scritto.
+        // Prima uscivano vie con lo stesso nome a Asti o Gaggiano, e sembrava che l'indirizzo non andasse bene.
+        const paese = paeseScritto(q);
+        // (il filtro sul paese sta in _photonVie e _nomCerca)
+        if (!ris.length && !paese) return;
         const sg = document.createElement('div');
         sg.className = 'dove-suggerimenti';
+        if (!ris.length) {
+          sg.innerHTML = '<div class="dove-nota">Non è sulla mappa: va bene come l’hai scritto</div>';
+          wrap.appendChild(sg); return;
+        }
         ris.forEach(r => {
           const btn = document.createElement('button');
           btn.type = 'button';
