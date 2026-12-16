@@ -48,7 +48,8 @@ function htmlConChi(l) {
   if (!lavoriConAltri() || oreDelLavoro(l) == null) return '';
   const chi = conChiDi(l), c = n => chi.some(x => normalizza(x) === normalizza(n));
   const coll = personaleDi(l), dipScelti = dip.filter(d => c(d.nome));
-  if (!dip.length && !coll.length) return '';
+  // (16/12, scelta del titolare) chi ha solo collaboratori non vede mai Con chi?: è solo per chi ha dipendenti
+  if (!dip.length) return '';
   const o = oreDelLavoro(l), ol = orePersone(l);
   return `<div class="campo" id="l-conchi"><span>Con chi?</span>
     ${dip.length ? `<div class="chips piccoli"><button type="button" class="chip${dipScelti.length ? '' : ' attivo'}" data-conchi="" aria-pressed="${!dipScelti.length}">${coll.length ? 'Nessun dipendente' : 'Solo io'}</button>${dip.map(d =>

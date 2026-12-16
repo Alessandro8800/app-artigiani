@@ -474,9 +474,9 @@ describe('con chi solo dipendenti', () => {
     expect(h.includes('data-conchi="Luca"')).toBe(false);
     expect(h.includes('+ Nuovo')).toBe(false);
   });
-  it('senza dipendenti e senza collaboratori nei costi: niente Con chi?', () => {
+  it('senza dipendenti niente Con chi?, anche con un collaboratore nei costi', () => {
     run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Luca', tipo: 'ore', tariffa: 30 }); conAltri = true;`);
-    imposta([lav({ ora: '08:00', fine: '14:00' })]);
+    imposta([lav({ ora: '08:00', fine: '14:00', costi: { generale: null, voci: [{ tipo: 'Personale', chi: 'Luca', ore: 3, tariffa: 30 }] } })]);
     expect(run(`htmlConChi(lavori[0])`)).toBe('');
   });
   it('6 ore tue e 3 del collaboratore (in Costi) = 9 ore di lavoro', () => {
@@ -513,8 +513,8 @@ describe('costi nel nuovo lavoro', () => {
 // (16/12) Collaboratore senza ore nei costi: conta 0, non le tue
 describe('collaboratore senza ore', () => {
   it('non raddoppia le ore di lavoro', () => {
-    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Luca', tipo: 'ore', tariffa: 30 }); conAltri = true;`);
-    imposta([lav({ ora: '08:00', fine: '09:00', costi: { generale: null, voci: [{ tipo: 'Personale', chi: 'Luca', ore: null, tariffa: 30 }] } })]);
+    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Luca', tipo: 'ore', tariffa: 30 }, { nome: 'Marco', tipo: 'dip', stipendio: 1500 }); conAltri = true;`);
+    imposta([lav({ ora: '08:00', fine: '09:00', conChi: [], costi: { generale: null, voci: [{ tipo: 'Personale', chi: 'Luca', ore: null, tariffa: 30 }] } })]);
     expect(run(`orePersone(lavori[0])`)).toBe(1);
     expect(run(`htmlConChi(lavori[0]).includes('ore da mettere')`)).toBe(true);
     run(`conAltri = null; DIPENDENTI.length = 0;`);
