@@ -53,6 +53,8 @@ function disegnaLavoro() {
   const l = lavoroAperto, c = datiCliente(l.nome);
   if (!l.costi) lavoroAggiorna(l, { costi: { generale: null, voci: [] } });
   const costi = costiDi(l), utile = utileDi(l);
+  // (16/12, scelta del titolare) Aperto dalla scheda di questo cliente: niente "Scheda cliente" (la freccia indietro porta già lì)
+  const daScheda = !$('scheda').hidden && schedaNome === l.nome;
   $('l-titolo').textContent = l.cosa || 'Lavoro';
   if (lavoroModo === 'report') {
     const k = conto(l.nome);
@@ -66,7 +68,7 @@ function disegnaLavoro() {
       : 'da incassare';
     const vociR = l.costi?.voci || [];
     $('l-corpo').innerHTML = `
-      <button type="button" class="l-cliente" id="l-cliente">${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span><em>Scheda cliente${iconaLinea('avanti')}</em></button>
+      <button type="button" class="l-cliente${daScheda ? ' fermo' : ''}" id="l-cliente"${daScheda ? ' tabindex="-1"' : ''}>${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span>${daScheda ? '' : `<em>Scheda cliente${iconaLinea('avanti')}</em>`}</button>
       <div class="riepilogo l-soldi">
         <div class="l-soldi-riga"><span>Prezzo</span><b>${l.prezzo != null ? euro(l.prezzo) : '—'}</b></div>
         <div class="l-soldi-riga"><span>Costi</span><b>${costi != null ? '− ' + euro(costi) : 'non segnati'}</b></div>
@@ -122,7 +124,7 @@ function disegnaLavoro() {
   const tendineAperte = [...$('l-corpo').querySelectorAll('details[open] > summary')].map(titoloTendina);
   const scorrevole = $('l-corpo').closest('.f-corpo') || $('l-corpo'), scrollPrima = scorrevole.scrollTop;
   $('l-corpo').innerHTML = `
-    <button type="button" class="l-cliente" id="l-cliente">${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span><em>Scheda cliente${iconaLinea('avanti')}</em></button>
+    <button type="button" class="l-cliente${daScheda ? ' fermo' : ''}" id="l-cliente"${daScheda ? ' tabindex="-1"' : ''}>${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span>${daScheda ? '' : `<em>Scheda cliente${iconaLinea('avanti')}</em>`}</button>
 
     ${l.fatto ? '' : `<div class="l-azioni-top">
       <button type="button" class="l-btn-ripr" id="l-btn-ripr">${iconaLinea('calendario')}Sposta</button>

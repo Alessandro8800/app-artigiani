@@ -3173,3 +3173,4 @@ label.chip { position: relative; }
 .l-report-riga .pg-da-incassare { color: var(--rosso); }   /* (16/12) da incassare rosso, pagato verde */
 .l-report-riga .pg-pagato { color: var(--verde); }
 .l-report-riga .l-metti-ore { min-height: 36px; padding: 6px 12px; }
+.l-cliente.fermo { pointer-events: none; }   /* (16/12) aperto dalla scheda del cliente: è solo il nome */
