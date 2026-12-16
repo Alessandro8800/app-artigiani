@@ -454,10 +454,35 @@ describe('stipendio del dipendente', () => {
 // (16/12) "Con chi?" compare solo quando le ore del lavoro ci sono
 describe('con chi solo con le ore', () => {
   it('senza ore non c\'è, con inizio e fine sì', () => {
-    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Luca', tipo: 'ore', tariffa: 30 }); conAltri = true;`);
+    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Marco', tipo: 'dip', stipendio: 1500 }); conAltri = true;`);
     imposta([lav({ ora: '' }), lav({ id: 2, ora: '08:00', fine: '12:00' })]);
     expect(run(`htmlConChi(lavori[0])`)).toBe('');
     expect(run(`htmlConChi(lavori[1]).includes('Con chi?')`)).toBe(true);
+    run(`conAltri = null; DIPENDENTI.length = 0;`);
+  });
+});
+
+// (16/12, scelta del titolare) In Con chi? solo i dipendenti; i collaboratori si mettono in Costi e le loro ore contano
+describe('con chi solo dipendenti', () => {
+  const prepara = () => run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Marco', tipo: 'dip', stipendio: 1500 }, { nome: 'Luca', tipo: 'ore', tariffa: 30 }); conAltri = true; oreContanoTutti = true;`);
+  it('ci sono i dipendenti, non i collaboratori, e niente "+ Nuovo"', () => {
+    prepara();
+    imposta([lav({ ora: '08:00', fine: '14:00' })]);
+    const h = run(`htmlConChi(lavori[0])`);
+    expect(h.includes('data-conchi="Marco"')).toBe(true);
+    expect(h.includes('data-conchi="Luca"')).toBe(false);
+    expect(h.includes('+ Nuovo')).toBe(false);
+  });
+  it('senza dipendenti e senza collaboratori nei costi: niente Con chi?', () => {
+    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Luca', tipo: 'ore', tariffa: 30 }); conAltri = true;`);
+    imposta([lav({ ora: '08:00', fine: '14:00' })]);
+    expect(run(`htmlConChi(lavori[0])`)).toBe('');
+  });
+  it('6 ore tue e 3 del collaboratore (in Costi) = 9 ore di lavoro', () => {
+    prepara();
+    imposta([lav({ ora: '08:00', fine: '14:00', costi: { generale: null, voci: [{ tipo: 'Personale', chi: 'Luca', ore: 3, tariffa: 30 }] } })]);
+    expect(run(`orePersone(lavori[0])`)).toBe(9);
+    expect(run(`htmlConChi(lavori[0]).includes('Dai Costi: Luca')`)).toBe(true);
     run(`conAltri = null; DIPENDENTI.length = 0;`);
   });
 });

@@ -39,51 +39,35 @@ function chiudiLavoro() {
   tutto();
 }
 // (16/12, scelta del titolare) "Con chi?" nella tendina Orario: solo se lavori con altre persone e ne hai almeno una
+// (16/12, scelta del titolare) Qui solo i DIPENDENTI (si mettono una volta in Profilo: niente "+ Nuovo").
+// I collaboratori si mettono in Costi, con le loro ore: qui si vedono solo nel conto delle ore di lavoro.
 function htmlConChi(l) {
-  const persone = DIPENDENTI.filter(d => d.nome);
+  const dip = DIPENDENTI.filter(d => d.nome && eDipendente(d));
   // (16/12, scelta del titolare) solo quando le ore del lavoro ci sono (inizio e fine, cronometro o ore scritte): senza, il conto delle ore non ha senso
   if (!lavoriConAltri() || oreDelLavoro(l) == null) return '';
   const chi = conChiDi(l), c = n => chi.some(x => normalizza(x) === normalizza(n));
+  const coll = personaleDi(l), dipScelti = dip.filter(d => c(d.nome));
+  if (!dip.length && !coll.length) return '';
   const tutti = contaTuttiDi(l), o = oreDelLavoro(l), ol = orePersone(l);
   return `<div class="campo" id="l-conchi"><span>Con chi?</span>
-    <div class="chips piccoli"><button type="button" class="chip${chi.length ? '' : ' attivo'}" data-conchi="" aria-pressed="${!chi.length}">Solo io</button>${persone.map(d =>
-      `<button type="button" class="chip${c(d.nome) ? ' attivo' : ''}" data-conchi="${sicuro(d.nome)}" aria-pressed="${c(d.nome)}">${sicuro(d.nome)}</button>`).join('')}<button type="button" class="chip" id="l-conchi-nuovo">+ Nuovo</button></div>
-    <div class="conchi-nuovo" id="l-conchi-form" hidden><input id="l-conchi-nome" placeholder="Nome" autocapitalize="words" autocomplete="off" aria-label="Nome del collaboratore"><label class="dip-tar"><input id="l-conchi-tar" inputmode="decimal" value="${virgola(costoOrario)}" aria-label="Costo all'ora"><span>€/h</span></label><button type="button" class="chip attivo" id="l-conchi-ok">Aggiungi</button></div>
-    <small class="nota-campo">Un collaboratore diventa un costo del lavoro: le sue ore si cambiano in Costi. Un dipendente si aggiunge in Profilo.</small>
+    ${dip.length ? `<div class="chips piccoli"><button type="button" class="chip${dipScelti.length ? '' : ' attivo'}" data-conchi="" aria-pressed="${!dipScelti.length}">${coll.length ? 'Nessun dipendente' : 'Solo io'}</button>${dip.map(d =>
+      `<button type="button" class="chip${c(d.nome) ? ' attivo' : ''}" data-conchi="${sicuro(d.nome)}" aria-pressed="${c(d.nome)}">${sicuro(d.nome)}</button>`).join('')}</div>` : ''}
+    ${coll.length ? `<small class="nota-campo">Dai Costi: ${coll.map(v => `${sicuro(v.chi)} ${fmtDurata(v.ore || 0)}`).join(', ')}</small>` : ''}
     ${chi.length ? `<div class="chips piccoli"><button type="button" class="chip${tutti ? ' attivo' : ''}" data-tutti="1" aria-pressed="${tutti}">Le ore contano per tutti</button><button type="button" class="chip${tutti ? '' : ' attivo'}" data-tutti="0" aria-pressed="${!tutti}">Solo le mie</button></div>
     <div class="ore-due"><div><small>Ore di orologio</small><b>${o != null ? fmtDurata(o) : '—'}</b></div><div><small>Ore di lavoro</small><b class="${ol != null && ol !== o ? 'su' : ''}">${ol != null ? fmtDurata(ol) : '—'}</b>${ol != null && ol !== o ? `<small>${chi.length + 1} persone</small>` : ''}</div></div>` : ''}
   </div>`;
 }
 function collegaConChi(l) {
   const box = $('l-conchi'); if (!box) return;
-  const voci = () => { if (!l.costi) lavoroAggiorna(l, { costi: { generale: null, voci: [] } }); return l.costi.voci; };
-  const togliVoce = n => { const vv = voci(), i = vv.findIndex(v => v.tipo === 'Personale' && normalizza(v.chi || '') === normalizza(n)); if (i >= 0) vv.splice(i, 1); };
+  // l.conChi tiene solo i dipendenti scelti; i collaboratori stanno nei Costi
+  const dipDi = () => conChiDi(l).filter(n => eDipendente(DIPENDENTI.find(d => normalizza(d.nome) === normalizza(n))));
   box.querySelectorAll('[data-conchi]').forEach(b => { b.onclick = () => {
-    const n = b.dataset.conchi, ora = conChiDi(l);
-    if (!n) { ora.forEach(togliVoce); lavoroAggiorna(l, { conChi: [] }); }
-    else if (ora.some(x => normalizza(x) === normalizza(n))) { togliVoce(n); lavoroAggiorna(l, { conChi: ora.filter(x => normalizza(x) !== normalizza(n)) }); }
-    else {
-      const d = DIPENDENTI.find(x => x.nome === n);
-      // chi lavora a ore diventa anche un costo di questo lavoro (ore × il suo costo all'ora), come "+ Personale"
-      if (d && !eDipendente(d)) voci().push({ tipo: 'Personale', chi: d.nome, ore: oreDelLavoro(l) != null ? oreDelLavoro(l) : Math.min(l.durata || 2, oreGiornata), tariffa: d.tariffa || costoOrario });
-      lavoroAggiorna(l, { conChi: [...ora, n] });
-    }
+    const n = b.dataset.conchi, ora = dipDi();
+    if (!n) lavoroAggiorna(l, { conChi: [] });
+    else if (ora.some(x => normalizza(x) === normalizza(n))) lavoroAggiorna(l, { conChi: ora.filter(x => normalizza(x) !== normalizza(n)) });
+    else lavoroAggiorna(l, { conChi: [...ora, n] });
     dbSalva(); disegnaLavoro();
   }; });
-  // "+ Nuovo": un collaboratore nuovo (nome e costo all'ora), subito scelto per questo lavoro
-  $('l-conchi-nuovo').onclick = () => { $('l-conchi-form').hidden = false; $('l-conchi-nome').focus(); };
-  $('l-conchi-ok').onclick = () => {
-    const n = maiuscola($('l-conchi-nome').value.trim().replace(/ +/g, ' ')), t = leggiImporto($('l-conchi-tar').value);
-    if (!n) return $('l-conchi-nome').focus();
-    let d = DIPENDENTI.find(x => normalizza(x.nome) === normalizza(n));
-    if (!d) { d = { nome: n, tipo: 'ore', tariffa: t > 0 ? t : costoOrario }; DIPENDENTI.unshift(d); }
-    if (!conChiDi(l).some(x => normalizza(x) === normalizza(d.nome))) {
-      if (!eDipendente(d)) voci().push({ tipo: 'Personale', chi: d.nome, ore: oreDelLavoro(l), tariffa: d.tariffa || costoOrario });
-      lavoroAggiorna(l, { conChi: [...conChiDi(l), d.nome] });
-    }
-    dbSalva(); disegnaLavoro();
-  };
-  $('l-conchi-nome').onkeydown = e => { if (e.key === 'Enter') $('l-conchi-ok').click(); };
   box.querySelectorAll('[data-tutti]').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { oreTutti: b.dataset.tutti === '1' }); dbSalva(); disegnaLavoro(); }; });
 }
 const leggiImporto = v => { const n = leggiPrezzo(String(v || '')); return n == null || Number.isNaN(n) ? null : n; };
@@ -163,7 +147,7 @@ function disegnaLavoro() {
     `<button type="button" class="pers-dip" data-i="${i}" data-d="${k}"><span>${sicuro(d.nome)}</span><small>${virgola(d.tariffa)} € all'ora</small></button>`
     ).join('') + `<button type="button" class="pers-nuova" data-i="${i}">+ Nuova persona</button>`;
   const riga = (v, i) => v.tipo === 'Personale'
-    ? `<div class="costo-voce pers-voce"><div class="costo-testa">${v.chi ? `<span class="pers-chi pers-fisso"><strong>${sicuro(v.chi)}</strong><small>Collaboratore · si sceglie in Orario › Con chi?</small></span>` : `<span class="pers-chi"><input class="pers-nome" data-i="${i}" value="${sicuro(v.chi || '')}" placeholder="Collaboratore${quantiPers > 1 ? ' ' + (++nPers) : ''}" autocapitalize="words" autocomplete="off" aria-label="Chi ti ha aiutato"><button type="button" class="pers-scegli" data-i="${i}" aria-label="Scegli tra chi ti aiuta di solito" aria-expanded="false">${FRECCIA_GIU}</button></span>`}<b>${euro(importoVoce(v))}</b>${togli(i)}</div>
+    ? `<div class="costo-voce pers-voce"><div class="costo-testa"><span class="pers-chi"><input class="pers-nome" data-i="${i}" value="${sicuro(v.chi || '')}" placeholder="Collaboratore${quantiPers > 1 ? ' ' + (++nPers) : ''}" autocapitalize="words" autocomplete="off" aria-label="Chi ti ha aiutato"><button type="button" class="pers-scegli" data-i="${i}" aria-label="Scegli tra chi ti aiuta di solito" aria-expanded="false">${FRECCIA_GIU}</button></span><b>${euro(importoVoce(v))}</b>${togli(i)}</div>
         <div class="pers-lista" hidden>${listaDip(i)}</div>
         <div class="personale"><label class="pers-campo"><input type="text" data-i="${i}" data-k="h" inputmode="numeric" autocomplete="off" placeholder="0" value="${oreMin(v.ore)[0]}" aria-label="Ore"><span>ore</span></label><label class="pers-campo"><input type="text" data-i="${i}" data-k="m" inputmode="numeric" autocomplete="off" placeholder="0" value="${oreMin(v.ore)[1]}" aria-label="Minuti"><span>min</span></label><label class="pers-campo"><span>€ all'ora</span><input type="text" data-i="${i}" data-k="tariffa" inputmode="decimal" autocomplete="off" placeholder="0" value="${virgola(v.tariffa)}"></label></div></div>`
     : `<div class="costo-voce riga-unica">${v.libero ? `<input class="costo-nome" data-nome="${i}" value="${sicuro(v.tipo)}" placeholder="Es. benzina" autocapitalize="sentences" aria-label="Cos'è questo costo">` : `<span class="etichetta">${sicuro(v.tipo)}</span>`}<span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo || 'costo')}"></span>${togli(i)}</div>`;
@@ -213,8 +197,10 @@ function disegnaLavoro() {
       <summary>Costi${costi ? `<small class="l-sum-dett">${euro(costi)}</small>` : ''}</summary>
       <div class="tendina-corpo">
         ${voci.length ? `<div class="costi-voci">${elencoEspandibile('lavoro-costi:' + l.id, voci.map(riga))}</div>` : '<small class="nota-campo">Quanto ti è costato questo lavoro: tocca cosa aggiungere.</small>'}
+        <!-- (16/12, scelta del titolare) I collaboratori si mettono qui, con le loro ore (anche 3 su 6). I dipendenti no: sono pagati a mese e si scelgono in Orario › Con chi? -->
+        ${quantiPers && lavoriConAltri() ? '<button type="button" class="rapido pers-aggiungi" data-t="Personale">+ Collaboratore</button>' : ''}
         <div class="chips piccoli" id="l-rapidi">
-          <!-- (16/12, scelta del titolare) niente "+ Personale": collaboratori e dipendenti si scelgono in Orario › Con chi? -->
+          ${quantiPers || !lavoriConAltri() ? '' : '<button type="button" class="chip rapido" data-t="Personale">+ Collaboratore</button>'}
           ${principali.map(t => `<button type="button" class="chip rapido" data-t="${sicuro(t)}">+ ${sicuro(t)}</button>`).join('')}
           <button type="button" class="chip rapido" data-t="" data-libero="1">+ Altro</button>
         </div>
@@ -344,6 +330,8 @@ function disegnaLavoro() {
       const voce = voci[+inp.dataset.i], nome = maiuscola(inp.value.trim().replace(/\s+/g, ' '));
       voce.chi = nome; inp.value = nome;
       const d = trovaDip(nome), box = inp.closest('.costo-voce');
+      // (16/12) un dipendente non è un costo del lavoro: si sceglie in Orario › Con chi?
+      if (eDipendente(d)) { voce.chi = ''; inp.value = ''; dbSalva(); avvisa(`${d.nome} è un dipendente: sceglilo in Orario › Con chi?`); return; }
       if (d) { usaDip(d); voce.chi = d.nome; inp.value = d.nome; voce.tariffa = d.tariffa; const t = box.querySelector('[data-k="tariffa"]'); if (t) t.value = virgola(d.tariffa); box.querySelector('.costo-testa b').textContent = euro(importoVoce(voce)); }
       else ricordaDip(voce);
       box.querySelector('.pers-lista').hidden = true;

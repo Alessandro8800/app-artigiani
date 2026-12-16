@@ -3186,12 +3186,6 @@ label.chip { position: relative; }
 .ore-due > div { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; }
 .ore-due b { font-size: var(--t-xl); }
 .ore-due b.su { color: var(--foglia); }
-/* (16/12) Costi: il collaboratore scelto in "Con chi?" ha il nome fisso; "+ Nuovo" in Con chi? */
-.pers-fisso { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0; flex: 1; }
-.pers-fisso strong { font-size: var(--t-m); }
-.pers-fisso small { color: var(--testo-2); font-size: var(--t-xs, 12px); }
-.conchi-nuovo { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
-.conchi-nuovo > input { flex: 1 1 auto; min-width: 0; }
 #l-conchi .nota-campo { display: block; margin-top: 8px; }
 /* (16/12) Chi lavora con te: persona chiusa in una riga, aperta con la freccina per chiudere */
 .pers-riassunto { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; margin-bottom: 10px; border: 1px solid var(--linea); border-radius: 14px; background: transparent; color: inherit; text-align: left; font: inherit; }

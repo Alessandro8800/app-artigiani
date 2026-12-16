@@ -379,7 +379,7 @@ function conChiDi(l) {
     const prima = lavori.filter(x => x !== l && Array.isArray(x.conChi) && x.data <= l.data).sort((a, b) => b.data.localeCompare(a.data))[0];
     base = prima ? prima.conChi : [];
   }
-  // dalla lista restano i dipendenti; chi lavora a ore c'è finché c'è il suo costo nel lavoro
+  // dalla lista restano i dipendenti (scelti in Orario › Con chi?); i collaboratori ci sono finché c'è il loro costo nel lavoro (messi in Costi)
   const tutti = base.filter(n => eDipendente(DIPENDENTI.find(d => normalizza(d.nome) === normalizza(n))));
   for (const v of personaleDi(l)) if (!tutti.some(n => normalizza(n) === normalizza(v.chi))) tutti.push(v.chi);
   return tutti;
