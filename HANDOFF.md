@@ -4,7 +4,46 @@ Leggi questo file prima di toccare il codice. Le regole di lavoro sono in `CLAUD
 Come funzionano i pezzi nel dettaglio (calendario, cronometro, condomini, preventivi, simulazioni) e la storia delle scelte
 grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/VOCABOLARIO.md`.
 
-## Paginetta nuova e misure per migliorare (16/12/2026, NON pubblicate)
+## Ultime modifiche (16/12/2026, NON pubblicate: 25 salvataggi dopo `9173938`, da `bc4347f` a `191f746`)
+
+Fatte col titolare guardando l'app. Proposte scelte in `prove/persone.html` e `prove/solleciti.html`.
+
+**Lavoro e Nuovo lavoro** (`03`, `03c`, `08`)
+- Niente più "Durata": un lavoro ha solo **inizio e fine** (Profilo › "Durate dei lavori" tolta, resta "Giornata di lavoro").
+- Nuovo lavoro: Orario sotto Data, con il tasto **Più giorni** (si toccano il primo e l'ultimo giorno, come nei calendari dei viaggi).
+  "Tipo cliente" c'è solo per un cliente nuovo.
+- Scheda del lavoro: tendine in ordine Orario, Prezzo, Costi, Cosa c'è da fare, Note. "Segna come fatto" tolto dall'Orario;
+  "Rimetti da fare" sta nel resoconto del lavoro fatto e nel menu "tieni premuto".
+
+**Persone** (`06`, `08`, `03`, `21`, Profilo › **Chi lavora con te**). Regole decise, da non cambiare:
+- **Dipendenti** (a mese): si scelgono solo in Orario › **Con chi?**, che compare solo se nel Profilo c'è almeno un dipendente
+  e solo quando ci sono le ore. Lo stipendio va da solo tra i costi fissi (avviso "Paga Marco" con Pagato).
+- **Collaboratori** (a ore): solo in **Costi** con "+ Collaboratore" e la freccina ▾, sempre, anche con "Lavori da solo".
+  Uno nuovo scritto nel lavoro va nel Profilo e l'interruttore passa a Sì. Le sue ore possono essere diverse dalle tue;
+  se sono vuote contano 0 (`orePersone`), e nel Nuovo lavoro si riempiono appena metti l'orario.
+- Il **Nuovo lavoro** ha Con chi? e Costi sotto l'orario (`disegnaCostiFoglio`, `costiDelFoglioIn` salvano col lavoro).
+- **Conti, "ogni ora"**: guadagno diviso **le tue ore** (collaboratori e stipendi sono già tolti come costi). Il conto con le ore di tutti
+  sta dentro la "i" del riquadro (`tastoInfo` in `21`, funziona in tutta l'app: un solo ascoltatore dei clic per `.kc-info`).
+- **Costi fissi**: l'avviso arriva 3 giorni prima se mensile, 7 se ogni 3 mesi, 15 se annuale (`giorniAvvisoFisso` in `02`).
+
+**Chi deve pagare: i solleciti** (`07`, `02`, `10`, `05`, `14`; prove in `tests/solleciti.test.js`)
+- Una sola voce in Profilo, **"Chi deve pagare"** (id `solleciti`), al posto di "Ritardo nei pagamenti" e "Messaggi per chi deve pagare".
+  Una scaletta, ogni passo con i suoi giorni e il suo testo intero (la casella si allunga quanto il testo):
+  **1° messaggio** dopo `soglie.arancio` (7), **2° messaggio** dopo `soglie.secondo` (14, nuova), **Telefona** dopo `soglie.rosso` (21),
+  **Ultimo avviso** 5 giorni **di lavoro** (`giorniLavoro`) dopo il tocco su Chiama, se non ha ancora pagato (`GIORNI_DOPO_CHIAMATA`).
+  L'occhio accanto al titolo mostra il messaggio come fumetto di WhatsApp con un esempio (`anteprimaMessaggio`).
+- Testi **col Lei**, scritti dopo una ricerca su modelli italiani: saluto, chi sei, il lavoro con la data, la cifra, la richiesta, saluti.
+  Parti scritte dall'app: `{nome}` `{lavoro}` ("il lavoro di taglio siepe del 6 dicembre", due date, o "i 4 lavori dal… al…")
+  `{importo}` `{scadenza}` (tra 7 giorni) `{inviato}` (giorno del 1°) `{firma}` (se vuota, il nome dell'attività).
+- Il tasto sulla scheda e negli avvisi fa **il passo giusto** (`passoSollecito`): il 2° solo se il 1° è partito; dopo Chiama si aspetta.
+  Toccando un tasto l'app ricorda cosa è partito e quando, in `extra[nome].sollecito = { primo, secondo, chiama, ultimo }`
+  (un solo ascoltatore dei clic su `a[data-sol-quale]`). Contano solo le date dal debito di adesso: quando paga tutto si riparte.
+- L'app **non sa se il cliente ha risposto** al telefono (una web app non legge le chiamate): sa solo che hai toccato Chiama.
+- Vecchi dati: `caricaMessaggi` dà i testi nuovi a chi aveva quelli di base vecchi ("Leggero", "Urgente"); un testo cambiato a mano resta.
+  `messaggioAttivoIdx` non esiste più.
+- Foto di come lo vede l'utente: `prove/foto-solleciti/` (non salvate con git).
+
+## Paginetta nuova e misure per migliorare (16/12/2026; l'app è su GitHub fino a `9173938`, il server va ancora pubblicato)
 
 Scelta del titolare in `prove/dashboard-miglioramenti.html` (proposta 2). Ricavi rimandata a dopo i test; frasi tenute 60 giorni; conteggi per tutti.
 - **Paginetta** (`server/pubblico/index.html`): tre schede in basso, **Persone** (Da fare, stati Invitato / Usa l'app / Fermo / Spento / Di nessuno,
@@ -356,6 +395,8 @@ Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. 
 - **Giorni della settimana:** `NOMI_GIORNI` parte da lunedì: indice `(dt.getDay() + 6) % 7`, non `getDay()`.
 - **Modifiche con node/sed:** gli apostrofi dentro stringhe JS tra apici singoli si rompono (usare ’ o l'Edit), e le
   barre `\` delle espressioni regolari si perdono. Dopo, `node --check public/js/<file>.js`.
+- **Le date nelle frasi (16/12):** "il 16 dic" ma "l’8 dic" e "l’11 dic": usare `ilGiorno` in `07`.
+- **Testi visti dal titolare:** sempre in italiano, anche le frasi brevi mentre si lavora e i riepiloghi finali.
 
 ## Dati salvati
 
