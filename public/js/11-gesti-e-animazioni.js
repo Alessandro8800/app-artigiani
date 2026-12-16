@@ -10,7 +10,8 @@ const SEL_SOPRA = '.foglio-sfondo:not([hidden]), .q-pop:not([hidden]), #mic-box:
 const sopraAperti = () => [...document.querySelectorAll(SEL_SOPRA)];
 function livelliAperti() {
   const altraVista = ['clienti', 'conti', 'preventivi', 'impostazioni', 'profilo'].some(v => { const el = document.getElementById('vista-' + v); return el && !el.hidden; });
-  return sopraAperti().length + (altraVista ? 1 : 0);
+  const paginaProfilo = !$('vista-profilo')?.hidden && !$('profilo-pagina')?.hidden;   // (16/12) una voce del Profilo aperta come pagina
+  return sopraAperti().length + (altraVista ? 1 : 0) + (paginaProfilo ? 1 : 0);
 }
 function chiudiSopra(el) {
   const b = el.querySelector('.chiudi, [id$="-chiudi"], [aria-label^="Chiudi"], [aria-label^="Torna"]');
@@ -41,7 +42,9 @@ window.addEventListener('popstate', () => {
   if (cima && cima.id === 'manuale' && typeof manualeTornaIndietro === 'function' && manualeTornaIndietro()) {
     history.pushState({ app: passiStoria + 1 }, ''); passiStoria++; return;
   }
-  if (cima) chiudiSopra(cima); else tornaAlCalendario();
+  if (cima) chiudiSopra(cima);
+  else if (!$('vista-profilo').hidden && !$('profilo-pagina').hidden) chiudiPaginaProfilo();   // dalla pagina di una voce torna all'elenco del Profilo
+  else tornaAlCalendario();
 });
 
 // 2. Trascinare giù un foglio (dalla maniglia o dal titolo) per chiuderlo

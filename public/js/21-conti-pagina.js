@@ -533,6 +533,5 @@ VOCI_PROFILO.splice(1, 0, VOCE_FISCO);
 // Dalla pagina Conti: apre il Profilo sulla voce "Tasse e contributi"
 function apriFisco() {
   apriProfilo();
-  rigaApertaProfilo = 'fisco'; disegnaProfilo();
-  setTimeout(() => $('prc-fisco')?.closest('.imp-r')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
+  apriPaginaProfilo('fisco');   // (16/12) ogni voce del Profilo è una pagina sua
 }

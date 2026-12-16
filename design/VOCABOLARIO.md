@@ -149,7 +149,7 @@ Se una regola qui sotto contraddice una regola più vecchia, vale questa. Si app
 11. **Far vedere com'è davvero**: i messaggi già riempiti come arrivano su WhatsApp (nome e cifra d'esempio), mai parole tra {graffe} davanti all'utente.
 
 Stato:
-- [ ] Profilo
+- [~] Profilo: elenco a righe fatto (16/12); restano le pagine delle voci, prima "Chi deve pagare"
 - [ ] Impostazioni
 - [ ] Prima pagina
 - [ ] Guida (con il passo 4/8)

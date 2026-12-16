@@ -80,8 +80,6 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
     const era = ck.classList.contains('fatto');
     if (valido && !era) { ck.classList.remove('fatto'); void ck.offsetWidth; ck.classList.add('fatto'); }
     else if (!valido && era) ck.classList.remove('fatto');
-    const p = $('profilo-progresso');
-    if (p) p.textContent = `${VOCI_PROFILO.filter(v => v.done?.()).length} di ${VOCI_PROFILO.filter(v => v.done).length} completati`;
   };
   $('i-att-nome').oninput      = e => { datiAttivita.nome      = e.target.value.trim(); _spunta(e.target, !!datiAttivita.nome); };
   $('i-att-piva').oninput      = e => { datiAttivita.piva      = e.target.value.trim(); _spunta(e.target, _valida.piva(datiAttivita.piva)); };

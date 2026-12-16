@@ -24,33 +24,71 @@ function ridisegnaTenendo(radici, fai) {
   if (n && n !== document.activeElement) { n.focus({ preventScroll: true }); try { if (fuoco.da != null) n.setSelectionRange(fuoco.da, fuoco.a); } catch (e) {} }
 }
 // ======== PROFILO ========
-function disegnaProfilo() { ridisegnaTenendo([$('profilo-elenco'), $('profilo-gruppi')], _disegnaProfilo); }
+// (16/12, scelta del titolare da prove/profilo-prima-dopo) A righe: in cima la carta della tua attività, poi due gruppi
+// di righe "nome · valore ›". Toccando una riga si apre la sua pagina (rigaApertaProfilo = la voce aperta),
+// con "‹ Profilo" per tornare. Dentro la pagina c'è lo stesso contenuto di prima (r.corpo).
+// In arancione solo il valore di quello che manca davvero (voci con done() falso).
+const GRUPPI_PROFILO = [
+  ['Il lavoro', ['giorni', 'solleciti', 'fisco', 'zona']],
+  ['Altro', ['persone', 'tipi', 'comuni', 'costirapidi', 'tipispesa', 'giornata', 'cronometro']],
+];
+const TITOLI_PAGINA_PROFILO = { 'dati-attivita': 'La tua attività' };
+const FRECCIA_RIGA = '<svg class="pr-frecc" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function vociDelProfilo() {
+  return [...VOCI_PROFILO, ...GRUPPI_IMP.filter(([t]) => GRUPPI_NEL_PROFILO.includes(t)).flatMap(g => g[1])]
+    .filter((v, i, tutte) => v && tutte.findIndex(x => x && x.id === v.id) === i);
+}
+function inizialiAttivita(nome) {
+  return (nome || '').split(/\s+/).filter(p => /[a-zà-ü0-9]/i.test(p)).slice(0, 2).map(p => p[0].toUpperCase()).join('');
+}
+let _scrollListaProfilo = 0;
+function apriPaginaProfilo(id) {
+  _scrollListaProfilo = window.scrollY;
+  rigaApertaProfilo = id; disegnaProfilo(); window.scrollTo(0, 0);
+}
+function chiudiPaginaProfilo() {
+  rigaApertaProfilo = null; disegnaProfilo(); window.scrollTo(0, _scrollListaProfilo);
+}
+function disegnaProfilo() { ridisegnaTenendo([$('profilo-lista'), $('profilo-pagina')], _disegnaProfilo); }
 function _disegnaProfilo() {
-  const conDone = VOCI_PROFILO.filter(v => v.done).length;
-  const completati = VOCI_PROFILO.filter(v => v.done && v.done()).length;
-  const progEl = $('profilo-progresso');
-  if (progEl) progEl.innerHTML = `${completati} di ${conDone} completati`;
-  const freccina = '<svg class="freccina" width="20" height="20" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  $('profilo-elenco').innerHTML = VOCI_PROFILO.map(r => `
-    <div class="imp-r${r.id === rigaApertaProfilo ? ' aperta' : ''}">
-      <button type="button" class="imp-testa" data-id="${r.id}" aria-expanded="${r.id === rigaApertaProfilo}">
-        <span><strong>${r.nome}</strong><small>${sicuro(r.valore())}</small></span>${freccina}
+  const tutte = vociDelProfilo();
+  const r = tutte.find(x => x.id === rigaApertaProfilo);
+  $('profilo-lista').hidden = !!r;
+  $('profilo-pagina').hidden = !r;
+  if (r) {
+    $('profilo-pagina').innerHTML = `
+      <button type="button" class="imp-torna-btn" id="pr-torna" aria-label="Torna al Profilo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Profilo
       </button>
-      ${r.id === rigaApertaProfilo ? `<div class="imp-corpo" id="prc-${r.id}"></div>` : ''}
+      <header class="testata"><h1>${TITOLI_PAGINA_PROFILO[r.id] || r.nome}</h1></header>
+      <div class="imp-r aperta pr-pagina"><div class="imp-corpo" id="prc-${r.id}"></div></div>`;
+    $('pr-torna').onclick = chiudiPaginaProfilo;
+    r.corpo($('prc-' + r.id));
+    return;
+  }
+  $('profilo-pagina').innerHTML = '';
+  // La carta della tua attività
+  const n = datiAttivita.nome, iniz = inizialiAttivita(n);
+  const sotto = [datiAttivita.telefono, datiAttivita.indirizzo].filter(Boolean).join(' · ');
+  $('profilo-elenco').innerHTML = `
+    <button type="button" class="pr-attivita" data-id="dati-attivita">
+      <span class="pr-iniziali" aria-hidden="true">${iniz ? sicuro(iniz) : '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'}</span>
+      <span class="pr-att"><b>${n ? sicuro(n) : 'La tua attività'}</b><span class="${n ? '' : 'manca'}">${n ? (sicuro(sotto) || 'Telefono, indirizzo, P.IVA') : 'Da compilare'}</span></span>
+      ${FRECCIA_RIGA}
+    </button>`;
+  // I gruppi di righe (una voce non messa in nessun gruppo finisce in "Altro", per non perderla)
+  const messe = new Set(['dati-attivita', ...GRUPPI_PROFILO.flatMap(g => g[1])]);
+  const avanzate = tutte.filter(v => !messe.has(v.id)).map(v => v.id);
+  const gruppi = GRUPPI_PROFILO.map(([t, ids], i) => [t, [...ids, ...(i === GRUPPI_PROFILO.length - 1 ? avanzate : [])]
+    .map(id => tutte.find(v => v.id === id)).filter(Boolean)]);
+  $('profilo-gruppi').innerHTML = gruppi.filter(g => g[1].length).map(([titolo, righe]) => `
+    <div class="pr-gruppo">
+      <h2>${titolo}</h2>
+      ${righe.map(v => { const manca = v.done && !v.done(); return `
+      <button type="button" class="pr-riga" data-id="${v.id}"><span class="pr-nome">${v.nome}</span><span class="pr-valore${manca ? ' manca' : ''}">${sicuro(v.valore())}</span>${FRECCIA_RIGA}</button>`; }).join('')}
     </div>`).join('');
-  $('profilo-elenco').querySelectorAll('.imp-testa').forEach(b => {
-    b.onclick = () => { rigaApertaProfilo = rigaApertaProfilo === b.dataset.id ? null : b.dataset.id; disegnaProfilo(); if (rigaApertaProfilo) setTimeout(() => { const c = document.getElementById('prc-' + rigaApertaProfilo); if (c) c.closest('.imp-r')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); };
-  });
-  // Sotto: "Il lavoro" e "Personalizza" (senza ripetere le voci già in "Per l'assistente")
-  const giaSopra = VOCI_PROFILO.map(v => v.id);
-  const gruppi = GRUPPI_IMP.filter(([t]) => GRUPPI_NEL_PROFILO.includes(t))
-    .map(([t, righe]) => [t, righe.filter(r => !giaSopra.includes(r.id))]);
-  $('profilo-gruppi').innerHTML = htmlGruppiImp(gruppi, rigaApertaProfilo, 'prc-');
-  $('profilo-gruppi').querySelectorAll('.imp-testa').forEach(b => {
-    b.onclick = () => { rigaApertaProfilo = rigaApertaProfilo === b.dataset.id ? null : b.dataset.id; disegnaProfilo(); if (rigaApertaProfilo) setTimeout(() => { const c = document.getElementById('prc-' + rigaApertaProfilo); if (c) c.closest('.imp-r')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); };
-  });
-  const r = [...VOCI_PROFILO, ...gruppi.flatMap(g => g[1])].find(x => x.id === rigaApertaProfilo);
-  if (r) r.corpo($('prc-' + r.id));
+  $('vista-profilo').querySelectorAll('#profilo-lista [data-id]').forEach(b => { b.onclick = () => apriPaginaProfilo(b.dataset.id); });
 }
 
 function _nascondiTutti() {

@@ -3218,3 +3218,30 @@ label.chip { position: relative; }
 /* (16/12) Con "Rimetti da fare": Modifica e Rimetti da fare affiancati, Elimina sotto su tutta la riga */
 .l-azioni-report { flex-wrap: wrap; }
 .l-azioni-report #l-dafare-btn ~ #l-elimina-btn { flex-basis: 100%; }
+
+/* ===== PROFILO A RIGHE (16/12, scelta del titolare da prove/profilo-prima-dopo; regola 24 di design/VOCABOLARIO.md) =====
+   Niente scatole intorno ai gruppi: righe separate da una linea sottile, valore in grigio a destra, freccia ›.
+   Un solo riquadro: la carta della tua attività. Grassetto solo per il nome della ditta. */
+#vista-profilo { --testo-3: color-mix(in srgb, var(--testo-2) 70%, var(--sfondo)); }
+.pr-attivita { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 16px; margin-top: 4px;
+  background: var(--carta); border: 0; border-radius: var(--r-box); color: var(--testo); }
+.pr-iniziali { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--foglia) 22%, var(--carta)); color: var(--foglia); font-family: var(--font-titoli); font-weight: 700; font-size: var(--t-l); }
+.pr-att { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pr-att b { font-size: var(--t-l); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-att span { font-size: var(--t-m); font-weight: 400; color: var(--testo-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-att span.manca { color: var(--foglia); }
+.pr-gruppo { margin-top: 32px; }
+.pr-gruppo h2 { margin: 0 0 2px; font-family: var(--font-testo); font-size: var(--t-s); font-weight: 600; letter-spacing: .02em; color: var(--testo-3); }
+.pr-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; text-align: left;
+  background: none; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; color: var(--testo); }
+.pr-gruppo .pr-riga:last-child { border-bottom: 0; }
+.pr-nome { flex: none; max-width: 58%; font-size: var(--t-l); font-weight: 500; }
+.pr-valore { flex: 1; min-width: 0; text-align: right; font-size: var(--t-m); font-weight: 400; color: var(--testo-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-valore.manca { color: var(--foglia); }
+.pr-frecc { flex: none; color: var(--testo-3); }
+.pr-riga:active, .pr-attivita:active { opacity: .6; }
+/* La pagina di una voce: lo stesso contenuto di prima, senza il fondo colorato della riga aperta */
+.imp-r.aperta.pr-pagina { background: none; border: 0; margin-top: 8px; }
+.pr-pagina > .imp-corpo { padding: 0 0 24px; animation: none; }
