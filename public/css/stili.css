@@ -3170,3 +3170,6 @@ label.chip { position: relative; }
 #q-griglia .g.r-mezzo { background: var(--foglia-chiara); color: var(--testo); box-shadow: none; border-radius: 0 !important; }
 #q-griglia .g.r-inizio .num, #q-griglia .g.r-fine .num { color: #fff; }
 .q-quattro > .q-intervalli { grid-column: 1 / -1; }   /* (16/12) da–a su tutta la riga */
+.l-report-riga .pg-da-incassare { color: var(--rosso); }   /* (16/12) da incassare rosso, pagato verde */
+.l-report-riga .pg-pagato { color: var(--verde); }
+.l-report-riga .l-metti-ore { min-height: 36px; padding: 6px 12px; }

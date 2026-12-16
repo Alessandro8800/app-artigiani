@@ -75,9 +75,9 @@ function disegnaLavoro() {
       ${vociR.length ? `<div class="l-report-voci">${vociR.map(v => v.tipo === 'Personale' ? `<div class="l-report-voce"><span>${sicuro(v.chi || 'Personale')}</span><b>${euro(importoVoce(v))}</b><small>${fmtDurata(v.ore || 0)} × ${virgola(v.tariffa)} €/h</small></div>` : `<div class="l-report-voce"><span>${sicuro(v.tipo || 'Altro')}</span><b>${v.importo != null ? euro(v.importo) : '—'}</b></div>`).join('')}</div>` : ''}
       <div class="l-report-info">
         <div class="l-report-riga"><span>Data</span><b>${dataBreve(l.data)}</b></div>
-        <div class="l-report-riga"><span>Pagamento</span><b>${pgInfo}</b></div>
-        ${l.durata ? `<div class="l-report-riga"><span>Durata</span><b>${nomeDurata(l.durata)}</b></div>` : ''}
-        ${l.oreVere != null ? `<div class="l-report-riga"><span>Tempo di lavoro</span><b>${fmtDurata(l.oreVere)}</b></div>` : ''}
+        <div class="l-report-riga"><span>Pagamento</span><b class="${s ? 'pg-pagato' : 'pg-da-incassare'}">${pgInfo}</b></div>
+        <!-- (16/12, scelta del titolare) Niente "Durata" (era solo una previsione): il tempo di lavoro c'è, o si mette col + -->
+        <div class="l-report-riga"><span>Tempo di lavoro</span>${oreDelLavoro(l) != null ? `<b>${fmtDurata(oreDelLavoro(l))}</b>` : '<button type="button" class="chip l-metti-ore" id="l-metti-ore">+ Metti le ore</button>'}</div>
         ${(l.sessioni || []).length > 1 ? elencoEspandibile('lavoro-giornate:' + l.id, l.sessioni.map(g => `<div class="l-report-riga l-giornata"><span>${sicuro(nomeGiorno(g.data))}</span><b>${fmtDurata(g.ore)}</b></div>`)) : ''}
         ${l.note ? `<div class="l-report-riga"><span>Note</span><b>${sicuro(l.note)}</b></div>` : ''}
       </div>
@@ -87,6 +87,7 @@ function disegnaLavoro() {
       </div>`;
     $('l-cliente').onclick = () => { const nome = l.nome; $('lavoro').hidden = true; lavoroModo = 'modifica'; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
     $('l-modifica-btn').onclick = () => { lavoroModo = 'modifica'; disegnaLavoro(); };
+    if ($('l-metti-ore')) $('l-metti-ore').onclick = () => apriLavoro(l.id, 'ore');
     tieniPremutoPer($('l-elimina-btn'), () => eliminaLavoroConAnnulla(l));
     return;
   }
@@ -123,9 +124,9 @@ function disegnaLavoro() {
   $('l-corpo').innerHTML = `
     <button type="button" class="l-cliente" id="l-cliente">${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span><em>Scheda cliente${iconaLinea('avanti')}</em></button>
 
-    <div class="l-azioni-top">
+    ${l.fatto ? '' : `<div class="l-azioni-top">
       <button type="button" class="l-btn-ripr" id="l-btn-ripr">${iconaLinea('calendario')}Sposta</button>
-    </div>
+    </div>`}<!-- (16/12, scelta del titolare) un lavoro fatto non si sposta più -->
 
     <div class="riepilogo l-soldi">
       <div class="l-soldi-riga"><span>Prezzo</span><b>${l.prezzo != null ? euro(l.prezzo) : '—'}</b></div>
@@ -196,7 +197,7 @@ function disegnaLavoro() {
   scorrevole.scrollTop = scrollPrima;
 
   $('l-cliente').onclick =() => { const nome = l.nome; $('lavoro').hidden = true; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
-  $('l-btn-ripr').onclick = () => { const id = l.id; chiudiLavoro(); apriCalSposta(id); };
+  if ($('l-btn-ripr')) $('l-btn-ripr').onclick = () => { const id = l.id; chiudiLavoro(); apriCalSposta(id); };
   // (4/12) Come "Elimina cliente": si tiene premuto (un tocco dice "Tieni premuto per eliminare"), poi "Annulla" per 5 secondi
   tieniPremutoPer($('l-btn-annulla'), () => eliminaLavoroConAnnulla(l));
   $('l-annulla-no').onclick = () => {
