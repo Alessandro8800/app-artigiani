@@ -273,11 +273,11 @@ function fraseLavori(lista) {
 function sollecitiMandati(nome, k) {
   const e = extra[nome], s = e && e.sollecito; if (!s) return {};
   const primo = (k.daPagare || []).map(l => l.data).filter(Boolean).sort()[0] || '';
-  const r = {}; for (const q of ['primo', 'secondo', 'ultimo']) if (s[q] && s[q] >= primo) r[q] = s[q];
+  const r = {}; for (const q of ['primo', 'secondo', 'chiama', 'ultimo']) if (s[q] && s[q] >= primo) r[q] = s[q];
   return r;
 }
 function segnaSollecito(nome, quale) {
-  if (!nome || !['primo', 'secondo', 'ultimo'].includes(quale)) return;
+  if (!nome || !['primo', 'secondo', 'chiama', 'ultimo'].includes(quale)) return;
   const e = prendiExtra(nome); e.sollecito = { ...(e.sollecito || {}), [quale]: tra(0) };
   dbSalva();
   if (typeof tutto === 'function') setTimeout(() => { tutto(); if (!$('scheda').hidden && schedaNome === nome) disegnaScheda(); }, 400);
@@ -286,45 +286,72 @@ function testoSollecito(c, k, quale = 'primo') {
   const fatti = sollecitiMandati(c.nome, k), scad = new Date(OGGI); scad.setDate(scad.getDate() + GIORNI_PER_PAGARE);
   const valori = { nome: c.nome, importo: euro(k.dovuto), lavoro: fraseLavori(k.daPagare || []), firma: firma || datiAttivita.nome || '',
     scadenza: _fmtScadenza.format(scad), inviato: giornoMese(fatti.primo || fatti.secondo || tra(0)), data: (k.daPagare || []).length ? giornoMese([...k.daPagare].map(l => l.data).sort()[0]) : '' };
-  let tpl = messaggioDi(quale);
+  return riempiMessaggio(messaggioDi(quale), valori);
+}
+function riempiMessaggio(tpl, valori) {
   if (!valori.firma) tpl = tpl.replace(/,\s*sono \{firma\}\./, '.').replace(/,?\s*\{firma\}/g, '');   // senza firma né nome dell'attività
   return tpl.replace(/\{(\w+)\}/g, (t, n) => n in valori ? valori[n] : t).replace(/\s+/g, ' ').trim();
 }
-// Il passo di adesso: 'primo', 'secondo', 'chiama', o null (messaggio già mandato: si aspetta il passo dopo)
+// L'esempio dell'occhio in Profilo: il messaggio come arriva a un cliente finto (Rossi, 120 €)
+function anteprimaMessaggio(tpl) {
+  const g = n => { const d = new Date(OGGI); d.setDate(d.getDate() + n); return d; };
+  return riempiMessaggio(tpl, { nome: 'Rossi', importo: euro(120), lavoro: `il lavoro di taglio siepe del ${_fmtGiornoMese.format(g(-soglie.arancio - 3))}`,
+    firma: firma || datiAttivita.nome || '', scadenza: _fmtScadenza.format(g(GIORNI_PER_PAGARE)), inviato: _fmtGiornoMese.format(g(-3)), data: '' });
+}
+// (16/12) L'ultimo avviso arriva 5 giorni di lavoro dopo la telefonata (l'app non può sapere se il cliente ha risposto:
+// sa solo che hai toccato Chiama; se dopo 5 giorni di lavoro non ha ancora pagato, è ora dell'ultimo avviso)
+const GIORNI_DOPO_CHIAMATA = 5;
+function giorniDiLavoroDa(s) {
+  const d = daIso(s), oggi = daIso(tra(0)); let n = 0;
+  for (d.setDate(d.getDate() + 1); d <= oggi; d.setDate(d.getDate() + 1)) if (giorniLavoro[(d.getDay() + 6) % 7]) n++;
+  return n;
+}
+// Il passo di adesso: 'primo', 'secondo', 'chiama', 'ultimo', o null (già fatto: si aspetta il passo dopo)
 function passoSollecito(c, k) {
   if (!(k.dovuto > 0) || !(k.giorni > soglie.arancio)) return null;
   const fatti = sollecitiMandati(c.nome, k);
-  if (k.giorni > soglie.rosso) return cifreTel(c.tel) ? 'chiama' : (fatti.secondo ? null : fatti.primo ? 'secondo' : 'primo');
+  if (k.giorni > soglie.rosso) {
+    if (fatti.ultimo) return null;
+    if (fatti.chiama) return giorniDiLavoroDa(fatti.chiama) >= GIORNI_DOPO_CHIAMATA ? 'ultimo' : null;
+    if (cifreTel(c.tel)) return 'chiama';
+    return !fatti.primo ? 'primo' : !fatti.secondo ? 'secondo' : 'ultimo';   // senza numero non si può chiamare: restano i messaggi
+  }
   if (!fatti.primo) return 'primo';
   if (k.giorni > sogliaSecondo() && !fatti.secondo) return 'secondo';
   return null;
 }
+// L'occhio di Profilo › Chi deve pagare: aperto = guarda come arriva, sbarrato = torna al testo
+const _anteprimaSoll = new Set();
+const OCCHIO_APERTO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const OCCHIO_CHIUSO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 005.4-1.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
 const linkWhatsApp = (c, testo) => `https://wa.me/${numeroWhatsApp(primoTel(c.tel))}?text=${encodeURIComponent(testo)}`;
 const ETICHETTE_SOLLECITO = { primo: 'Manda il 1° messaggio', secondo: 'Manda il 2° messaggio', ultimo: 'Manda l’ultimo avviso' };
 // (6/12) Un solo tasto per sollecitare: quello che l'app consiglia. sol = il messaggio che parte (per ricordarlo)
 function azioneSollecito(c, k, quale = passoSollecito(c, k)) {
   if (!quale) return null;
-  if (quale === 'chiama') return { etichetta: 'Chiama', link: 'tel:' + cifreTel(c.tel), tipo: 'tel' };
+  if (quale === 'chiama') return { etichetta: 'Chiama', link: 'tel:' + cifreTel(c.tel), tipo: 'tel', sol: { nome: c.nome, quale } };
   return { etichetta: ETICHETTE_SOLLECITO[quale], link: linkWhatsApp(c, testoSollecito(c, k, quale)), tipo: 'wa', sol: { nome: c.nome, quale } };
 }
 const attributiSollecito = a => a && a.sol ? ` data-sol-nome="${sicuro(a.sol.nome)}" data-sol-quale="${a.sol.quale}"` : '';
 const htmlTastoSollecito = a => `<a class="sol-unico ${a.tipo}" href="${a.link}"${a.tipo === 'wa' ? ' target="_blank" rel="noopener"' : ''}${attributiSollecito(a)}>${a.tipo === 'tel' ? IC_CHIAMA : IC_WHATSAPP}${a.etichetta}</a>`;
-// Nella scheda del cliente: il passo di adesso; dopo la telefonata anche l'ultimo avviso; se si aspetta, cosa è già partito
+// Nella scheda del cliente: il tasto del passo di adesso (se si aspetta, nessun tasto: la riga dice cosa è già partito)
 function tastiSollecito(c, k) {
-  const q = passoSollecito(c, k), fatti = sollecitiMandati(c.nome, k);
-  let h = q ? htmlTastoSollecito(azioneSollecito(c, k, q)) : '';
-  if (k.giorni > soglie.rosso && !fatti.ultimo) h += htmlTastoSollecito(azioneSollecito(c, k, 'ultimo'));
-  return h;
+  const q = passoSollecito(c, k);
+  return q ? htmlTastoSollecito(azioneSollecito(c, k, q)) : '';
 }
+// "il 16 dic", ma "l’8 dic" e "l’11 dic"
+const ilGiorno = d => { const t = dataBreve(d); return (/^(8|11) /.test(t) ? 'l’' : 'il ') + t; };
 // Cosa dice la riga sopra i tasti, nella scheda del cliente
 function testoPassoSollecito(c, k) {
   const q = passoSollecito(c, k), fatti = sollecitiMandati(c.nome, k);
-  const mandato = fatti.ultimo ? `Ultimo avviso mandato il ${dataBreve(fatti.ultimo)}` : fatti.secondo ? `2° messaggio mandato il ${dataBreve(fatti.secondo)}` : fatti.primo ? `1° messaggio mandato il ${dataBreve(fatti.primo)}` : '';
+  const mandato = fatti.ultimo ? `Ultimo avviso mandato ${ilGiorno(fatti.ultimo)}` : fatti.chiama ? `Chiamato ${ilGiorno(fatti.chiama)}` : fatti.secondo ? `2° messaggio mandato ${ilGiorno(fatti.secondo)}` : fatti.primo ? `1° messaggio mandato ${ilGiorno(fatti.primo)}` : '';
   if (q === 'chiama') return mandato ? `${mandato} · è ora di telefonare` : 'È ora di telefonare';
+  if (q === 'ultimo') return mandato ? `${mandato} · non ha ancora pagato: è ora dell’ultimo avviso` : 'È ora dell’ultimo avviso';
   if (q) return mandato ? `${mandato} · è ora del 2°` : 'È ora di mandare un messaggio';
+  if (fatti.chiama && !fatti.ultimo) return `${mandato} · se non paga, l’ultimo avviso tra ${GIORNI_DOPO_CHIAMATA - giorniDiLavoroDa(fatti.chiama)} giorni di lavoro`;
   return mandato;
 }
-// Toccando un tasto WhatsApp del sollecito (scheda, avvisi), l'app si ricorda che quel messaggio è partito
+// Toccando un tasto del sollecito (scheda, avvisi), l'app si ricorda che quel messaggio è partito, o che hai chiamato
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a[data-sol-quale]');
   if (a) segnaSollecito(a.dataset.solNome, a.dataset.solQuale);

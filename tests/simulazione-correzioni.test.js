@@ -105,7 +105,7 @@ describe('sollecito nella scheda cliente (4/12)', () => {
   it('il tasto del sollecito si disegna con il numero giusto', () => {
     const rosso = run(`tastiSollecito({ nome: 'Mario Rossi', tel: '+39 333 1234567' }, { giorni: 70, dovuto: 150, daPagare: [{ cosa: 'Taglio erba' }] })`);
     expect(rosso).toContain('href="tel:+393331234567"');
-    expect(rosso).toContain('Manda l’ultimo avviso');   // (16/12) dopo la telefonata, l'ultimo avviso su WhatsApp
+    expect(rosso).not.toContain('wa.me');   // (16/12) l'ultimo avviso arriva solo 5 giorni di lavoro dopo la chiamata
     const arancio = run(`tastiSollecito({ nome: 'Mario Rossi', tel: '+39 333 1234567' }, { giorni: 10, dovuto: 150, daPagare: [{ cosa: 'Taglio erba' }] })`);
     expect(arancio).toContain('https://wa.me/393331234567?');
     expect(arancio).toContain('Manda il 1° messaggio');

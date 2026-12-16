@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proposta · Chi deve pagare (giorni e messaggi insieme)</title>
+<!-- (16/12/2026) Proposta da guardare insieme, prima del codice: un'unica impostazione in Profilo con i giorni
+     e i messaggi dei solleciti insieme. Tre modi di disegnarla. Dati finti. -->
+<style>
+:root { --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --arancio-chiaro: #3a2418; --rosso: #f08a7e; --rosso-chiaro: #3d1f1c;
+  --wa: #005c4b; --wa-sfondo: #0b141a; --font: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sfondo); color: var(--testo); font: 16px/1.45 var(--font); }
+.spiega { max-width: 1100px; margin: 0 auto; padding: 18px 16px 0; }
+.spiega h1 { font-size: 22px; margin: 0 0 4px; }
+.spiega p { color: var(--testo-2); margin: 0 0 6px; font-size: 15px; }
+.affianco { max-width: 1100px; margin: 0 auto; padding: 12px 16px 60px; display: grid; grid-template-columns: 400px 1fr; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .affianco { grid-template-columns: 1fr; } }
+.tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; overflow: hidden; position: sticky; top: 12px; height: min(820px, calc(100vh - 24px)); display: flex; flex-direction: column; }
+.tel-corpo { flex: 1; overflow-y: auto; padding: 16px 14px 24px; }
+.schede { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--linea); background: var(--carta); }
+.schede button { all: unset; cursor: pointer; text-align: center; padding: 12px 2px; font-size: 15px; font-weight: 800; color: var(--testo-2); }
+.schede button.scelta { color: var(--arancio); box-shadow: inset 0 -3px 0 var(--arancio); }
+small, .piccolo { color: var(--testo-2); font-size: 13px; }
+/* La voce del Profilo, aperta */
+.gruppo-tit { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--testo-2); margin: 4px 4px 8px; }
+.voce { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; }
+.voce-testa { padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--linea); }
+.voce-testa b { display: block; font-size: 17px; }
+.voce-testa span { color: var(--arancio); font-size: 14px; font-weight: 600; }
+.voce-corpo { padding: 14px 12px 16px; }
+.campo span { display: block; font-size: 14px; font-weight: 700; color: var(--testo-2); margin-bottom: 4px; }
+.campo input { width: 100%; background: var(--carta-2); border: 1px solid var(--linea); border-radius: 12px; color: var(--testo); font: inherit; padding: 11px 12px; }
+.passi { display: flex; align-items: center; gap: 2px; background: var(--carta-2); border: 1px solid var(--linea); border-radius: 12px; }
+.passi button { all: unset; cursor: pointer; width: 40px; height: 40px; display: grid; place-items: center; font-size: 22px; font-weight: 700; color: var(--testo); }
+.passi b { min-width: 34px; text-align: center; font-size: 18px; }
+textarea { width: 100%; background: var(--carta-2); border: 1px solid var(--linea); border-radius: 12px; color: var(--testo); font: 16px/1.45 var(--font); padding: 11px 12px; resize: none; overflow: hidden; field-sizing: content; min-height: 60px; }
+.reset { all: unset; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--testo-2); }
+.info { all: unset; cursor: pointer; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--testo-2); color: var(--testo-2); display: inline-grid; place-items: center; font-size: 13px; font-weight: 800; font-style: italic; vertical-align: middle; }
+.legenda { background: var(--carta-2); border-radius: 12px; padding: 10px 12px; font-size: 14px; color: var(--testo-2); margin-top: 8px; }
+.legenda b { color: var(--testo); }
+
+/* A · Scaletta: una linea che scende, ogni passo un pallino */
+.scala { position: relative; margin-top: 16px; }
+.scala .passo { position: relative; padding-left: 30px; padding-bottom: 18px; }
+.scala .passo::before { content: ''; position: absolute; left: 8px; top: 22px; bottom: -4px; width: 2px; background: var(--linea); }
+.scala .passo:last-child::before { display: none; }
+.scala .pall { position: absolute; left: 0; top: 6px; width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--arancio); background: var(--sfondo); }
+.scala .pall.rosso { border-color: var(--rosso); }
+.scala .pall.grigio { border-color: var(--testo-2); }
+.scala .p-testa { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.scala .p-testa b { font-size: 17px; display: block; }
+.scala .p-testa small { display: block; }
+
+.occhio { all: unset; cursor: pointer; width: 34px; height: 34px; border-radius: 10px; display: inline-grid; place-items: center; vertical-align: middle; margin-left: 4px; color: var(--testo-2); }
+.occhio svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.occhio.on { background: var(--arancio-chiaro); color: var(--arancio); }
+.scala .p-testa b { display: inline; }
+/* B · Anteprima WhatsApp: il messaggio si vede come arriverà */
+.b-passo { border: 1px solid var(--linea); border-radius: 14px; padding: 12px; margin-top: 12px; background: var(--carta); }
+.b-quando { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.b-quando .etich { font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--arancio); }
+.b-quando .etich.rosso { color: var(--rosso); }
+.b-quando b { display: block; font-size: 17px; }
+.chat { background: var(--wa-sfondo); border-radius: 12px; padding: 10px; margin-top: 10px; }
+.fumetto { background: var(--wa); color: #e9edef; border-radius: 10px 10px 2px 10px; padding: 8px 10px 6px; margin-left: 18px; font-size: 15px; line-height: 1.42; white-space: pre-wrap; }
+.fumetto .ora { display: block; text-align: right; font-size: 11px; color: #9fc5bb; margin-top: 2px; }
+.b-tasti { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.b-tasti button { all: unset; cursor: pointer; font-weight: 800; font-size: 15px; color: var(--arancio); padding: 6px 2px; }
+.telefono { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--rosso-chiaro); color: var(--rosso); font-weight: 700; font-size: 15px; }
+
+/* C · Riquadri col numero grande: i giorni comandano, il testo con le parti colorate */
+.c-passo { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; margin-top: 12px; overflow: hidden; }
+.c-testa { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; padding: 12px; background: var(--arancio-chiaro); }
+.c-testa.rosso { background: var(--rosso-chiaro); }
+.c-testa.grigio { background: var(--carta-2); }
+.c-num { display: flex; flex-direction: column; align-items: center; min-width: 72px; }
+.c-num .n { font-size: 34px; font-weight: 800; line-height: 1; color: var(--arancio); }
+.c-testa.rosso .c-num .n { color: var(--rosso); }
+.c-num .g { font-size: 12px; font-weight: 700; color: var(--testo-2); }
+.c-num .pm { display: flex; gap: 6px; margin-top: 6px; }
+.c-num .pm button { all: unset; cursor: pointer; width: 30px; height: 30px; border-radius: 9px; background: var(--sfondo); display: grid; place-items: center; font-size: 18px; font-weight: 700; }
+.c-cosa b { font-size: 17px; display: block; }
+.c-corpo { padding: 12px; }
+.c-testo { font-size: 16px; line-height: 1.55; background: var(--carta-2); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; outline: none; }
+.c-testo:focus { border-color: var(--arancio); }
+.pezzo { background: var(--arancio-chiaro); color: var(--arancio); border-radius: 6px; padding: 1px 6px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+
+/* A destra: cosa cambia */
+.note { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 16px 18px; }
+.note h2 { font-size: 19px; margin: 0 0 8px; }
+.note h3 { font-size: 15px; margin: 16px 0 4px; color: var(--arancio); }
+.note p, .note li { color: var(--testo-2); font-size: 15px; margin: 0 0 6px; }
+.note ul { padding-left: 18px; margin: 0; }
+.note b { color: var(--testo); }
+</style>
+</head>
+<body>
+<div class="spiega">
+  <h1>Chi deve pagare: giorni e messaggi in un posto solo</h1>
+  <p>Oggi sono due voci separate in Profilo ("Ritardo nei pagamenti" e "Messaggi per chi deve pagare"). Qui diventano una sola: ogni passo ha insieme <b>quando</b> e <b>cosa</b>.</p>
+  <p>Scelta: la <b>Scaletta (A)</b>, con l’occhio accanto a ogni messaggio per vederlo come arriva su WhatsApp. I − e + funzionano, i testi si possono cambiare.</p>
+</div>
+<div class="affianco">
+  <div class="tel">
+    
+    <div class="tel-corpo">
+      <div class="gruppo-tit">Il lavoro</div>
+      <div class="voce">
+        <div class="voce-testa"><div><b>Chi deve pagare</b><span id="riassunto"></span></div><span style="color:var(--testo-2)">⌃</span></div>
+        <div class="voce-corpo">
+          <label class="campo"><span>Il tuo nome (firma)</span><input id="firma" value="Marco Bianchi"></label>
+          <div id="vista"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" id="note"></div>
+</div>
+
+<script>
+const BASE = {
+  primo: 'Buongiorno {nome}, sono {firma}. La contatto per {lavoro}: le ricordo che il saldo di {importo} risulta ancora da pagare. Se ha già provveduto, non tenga conto di questo messaggio. Resto a disposizione per qualsiasi chiarimento. Cordiali saluti.',
+  secondo: 'Buongiorno {nome}, faccio seguito al mio messaggio del {inviato} per {lavoro}. Il saldo di {importo} non risulta ancora pagato: le chiedo cortesemente di provvedere entro {scadenza}. Se ci fosse qualche difficoltà mi contatti pure, troveremo una soluzione. Cordiali saluti, {firma}',
+  ultimo: 'Gentile {nome}, nonostante i precedenti solleciti, il pagamento di {importo} per {lavoro} risulta ancora in sospeso. La invito a saldarlo entro e non oltre {scadenza}. In mancanza, dovrò procedere con una richiesta formale di pagamento. Distinti saluti, {firma}',
+};
+const testi = { ...BASE };
+const giorni = { primo: 7, secondo: 14, rosso: 21 };
+let vista = 'a', infoAperta = false;
+const anteprima = new Set();   // i messaggi che si stanno guardando "come arrivano"
+const OCCHIO = '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const OCCHIO_CHIUSO = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 005.4-1.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+const ESEMPIO = { nome: 'Rossi', lavoro: 'il lavoro di taglio siepe del 6 dicembre', importo: '120 €', scadenza: 'mercoledì 23 dicembre', inviato: '13 dicembre' };
+const NOMI_PEZZI = { nome: 'nome cliente', lavoro: 'lavoro e data', importo: 'quanto deve', scadenza: 'tra 7 giorni', inviato: 'giorno del 1°', firma: 'il tuo nome' };
+const firma = () => document.getElementById('firma').value.trim();
+const riempi = t => t.replace(/\{(\w+)\}/g, (x, n) => n === 'firma' ? firma() : (ESEMPIO[n] ?? x));
+const sicuro = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+function cambia(k, d) {
+  const g = { ...giorni, [k]: giorni[k] + d };
+  if (g[k] < 1 || g[k] > 180 || !(g.primo < g.secondo && g.secondo < g.rosso)) return;
+  Object.assign(giorni, g); disegna();
+}
+const passi = k => `<span class="passi"><button data-k="${k}" data-d="-1" aria-label="Meno">−</button><b>${giorni[k]}</b><button data-k="${k}" data-d="1" aria-label="Più">+</button></span>`;
+const legenda = () => `<div style="margin-top:12px"><span class="piccolo">Le parole tra graffe le scrive l'app</span> <button class="info" id="info" aria-label="Spiegazione">i</button></div>
+  ${infoAperta ? `<div class="legenda"><b>{nome}</b> il cliente · <b>{lavoro}</b> il lavoro con la data · <b>{importo}</b> quanto deve · <b>{scadenza}</b> tra una settimana · <b>{inviato}</b> il giorno del 1° messaggio · <b>{firma}</b> il tuo nome</div>` : ''}`;
+
+// ---- A · Scaletta
+function vistaA() {
+  const passo = (k, colore, tit, sotto, corpo, conGiorni = true) => `<div class="passo"><span class="pall ${colore}"></span>
+    <div class="p-testa"><div><b>${tit}</b>${BASE[k] ? `<button class="occhio${anteprima.has(k) ? ' on' : ''}" data-occhio="${k}" aria-label="${anteprima.has(k) ? 'Torna al testo' : 'Guarda come arriva'}" title="${anteprima.has(k) ? 'Torna al testo' : 'Guarda come arriva'}">${anteprima.has(k) ? OCCHIO_CHIUSO : OCCHIO}</button>` : ''}<small>${sotto}</small></div>${conGiorni ? passi(conGiorni) : ''}</div>${corpo}</div>`;
+  const testo = q => anteprima.has(q)
+    ? `<div class="chat"><div class="fumetto">${sicuro(riempi(testi[q]))}<span class="ora">09:30</span></div></div><small style="display:block;margin-top:4px">Esempio: Rossi, 120 €. Tocca l’occhio per tornare al testo.</small>`
+    : `<textarea data-q="${q}" aria-label="Testo">${sicuro(testi[q])}</textarea><div style="text-align:right;margin-top:4px"><button class="reset" data-r="${q}">↺ Testo di base</button></div>`;
+  return legenda() + `<div class="scala">
+    ${passo('primo', '', '1° messaggio', `dopo ${giorni.primo} giorni`, testo('primo'), 'primo')}
+    ${passo('secondo', '', '2° messaggio', `dopo ${giorni.secondo} giorni, se il 1° è partito`, testo('secondo'), 'secondo')}
+    ${passo('rosso', 'rosso', 'Telefona', `dopo ${giorni.rosso} giorni`, '<small>Sulla carta del cliente compare il tasto Chiama.</small>', 'rosso')}
+    ${passo('ultimo', 'grigio', 'Ultimo avviso', 'dopo la telefonata, se non risponde', testo('ultimo'), false)}
+  </div>`;
+}
+
+// ---- B · Come arriva: il fumetto di WhatsApp già riempito; "Modifica" apre il testo
+const inModifica = new Set();
+function vistaB() {
+  const blocco = (q, etich, tit, colore, k) => `<div class="b-passo">
+    <div class="b-quando"><div><span class="etich ${colore}">${etich}</span><b>${tit}</b></div>${k ? passi(k) : ''}</div>
+    ${inModifica.has(q)
+      ? `<div style="margin-top:10px"><textarea data-q="${q}" aria-label="Testo">${sicuro(testi[q])}</textarea></div>
+         <div class="b-tasti"><button class="reset" data-r="${q}">↺ Testo di base</button><button data-fine="${q}">Fatto</button></div>`
+      : `<div class="chat"><div class="fumetto">${sicuro(riempi(testi[q]))}<span class="ora">09:30</span></div></div>
+         <div class="b-tasti"><small>Esempio: Rossi, 120 €</small><button data-mod="${q}">✎ Modifica</button></div>`}
+  </div>`;
+  return `${blocco('primo', `Dopo ${giorni.primo} giorni`, '1° messaggio', '', 'primo')}
+    ${blocco('secondo', `Dopo ${giorni.secondo} giorni`, '2° messaggio', '', 'secondo')}
+    <div class="b-passo"><div class="b-quando"><div><span class="etich rosso">Dopo ${giorni.rosso} giorni</span><b>Telefona</b></div>${passi('rosso')}</div>
+      <div class="telefono">📞 Sulla carta del cliente compare Chiama</div></div>
+    ${blocco('ultimo', 'Dopo la telefonata', 'Ultimo avviso', 'rosso', null)}
+    ${inModifica.size ? legenda() : ''}`;
+}
+
+// ---- C · Numeri grandi: il riquadro si apre con i giorni; nel testo le parti dell'app sono etichette colorate
+function vistaC() {
+  const colorato = t => sicuro(t).replace(/\{(\w+)\}/g, (x, n) => `<span class="pezzo" contenteditable="false" data-p="${n}">${NOMI_PEZZI[n] || n}</span>`);
+  const blocco = (q, k, colore, cosa, sotto) => `<div class="c-passo">
+    <div class="c-testa ${colore}">
+      <div class="c-num">${k ? `<span class="n">${giorni[k]}</span><span class="g">giorni</span><span class="pm"><button data-k="${k}" data-d="-1">−</button><button data-k="${k}" data-d="1">+</button></span>` : '<span class="n" style="color:var(--testo-2)">☎</span><span class="g">dopo</span>'}</div>
+      <div class="c-cosa"><b>${cosa}</b><small>${sotto}</small></div>
+    </div>
+    ${q ? `<div class="c-corpo"><div class="c-testo" contenteditable="true" data-qc="${q}">${colorato(testi[q])}</div>
+      <div style="text-align:right;margin-top:4px"><button class="reset" data-r="${q}">↺ Testo di base</button></div></div>` : ''}
+  </div>`;
+  return `<p class="piccolo" style="margin:12px 2px 0">Le etichette arancioni le riempie l'app.</p>
+    ${blocco('primo', 'primo', '', '1° messaggio', 'cortese, su WhatsApp')}
+    ${blocco('secondo', 'secondo', '', '2° messaggio', 'con una data per pagare, se il 1° è partito')}
+    ${blocco(null, 'rosso', 'rosso', 'Telefona', 'compare il tasto Chiama')}
+    ${blocco('ultimo', null, 'grigio', 'Ultimo avviso', 'dopo la telefonata, se non risponde')}`;
+}
+
+const NOTE = {
+  a: `<h2>Scaletta, con l’occhio</h2>
+    <p>Accanto a “1° messaggio”, “2° messaggio” e “Ultimo avviso” c’è un <b>occhio</b>: toccandolo, il testo diventa il fumetto verde di WhatsApp, già riempito con un esempio (Rossi, 120 €), come un messaggio già mandato. L’occhio diventa sbarrato: toccandolo di nuovo torni al testo da cambiare.</p>
+    <p>Una linea che scende con 4 pallini: ogni passo ha il titolo, i giorni con − e + a destra, e sotto il testo intero, che si scrive lì.</p>
+    <h3>Pro</h3><ul><li>Si capisce subito l'ordine: prima, poi, poi.</li><li>Il testo è già pronto da cambiare, senza tocchi in più.</li></ul>
+    <h3>Contro</h3><ul><li>Il testo mostra le graffe ({nome}, {importo}): si legge meno bene.</li><li>È lunga da scorrere.</li></ul>`,
+  b: `<h2>B · Come arriva</h2>
+    <p>Ogni passo mostra il messaggio <b>come lo vedrà il cliente</b>, nel fumetto verde di WhatsApp, già riempito con un esempio (Rossi, 120 €). Per cambiarlo si tocca "Modifica".</p>
+    <h3>Pro</h3><ul><li>Si legge come un messaggio vero: niente graffe.</li><li>Ti accorgi subito se una frase suona male.</li></ul>
+    <h3>Contro</h3><ul><li>Per cambiare il testo serve un tocco in più.</li><li>Quando lo modifichi, le graffe tornano.</li></ul>`,
+  c: `<h2>C · Numeri grandi</h2>
+    <p>Ogni riquadro comincia con <b>il numero dei giorni, grande</b>, colorato come sulla carta del cliente (arancione i messaggi, rosso la telefonata). Nel testo, le parti che scrive l'app sono <b>etichette arancioni</b> ("nome cliente", "quanto deve") al posto delle graffe.</p>
+    <h3>Pro</h3><ul><li>I giorni sono la prima cosa che vedi.</li><li>Il testo si legge bene e si cambia direttamente, senza rompere le etichette.</li></ul>
+    <h3>Contro</h3><ul><li>Le etichette sono una cosa nuova da imparare.</li><li>È la più difficile da costruire.</li></ul>`,
+};
+
+function disegna() {
+  document.getElementById('riassunto').textContent = ` ${giorni.primo} · ${giorni.secondo} · ${giorni.rosso} giorni${firma() ? ' · firmato ' + firma() : ''}`;
+  const el = document.getElementById('vista');
+  el.innerHTML = vista === 'a' ? vistaA() : vista === 'b' ? vistaB() : vistaC();
+  document.getElementById('note').innerHTML = NOTE[vista] + `<h3>Uguale in tutte e tre</h3><ul>
+    <li>Una sola voce in Profilo, <b>"Chi deve pagare"</b>, al posto delle due di oggi.</li>
+    <li>Da chiusa dice tutto in una riga: "7 · 14 · 21 giorni · firmato Marco".</li>
+    <li>I messaggi uno sotto l'altro, larghi come lo schermo, <b>interi</b>: niente carosello, niente testo tagliato.</li>
+    <li>Ogni giorno viene dopo quello prima (il − e il + non lo lasciano superare).</li></ul>`;
+  el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => cambia(b.dataset.k, +b.dataset.d));
+  el.querySelectorAll('textarea').forEach(t => t.oninput = () => { testi[t.dataset.q] = t.value; });
+  el.querySelectorAll('[data-qc]').forEach(d => d.oninput = () => {
+    const c = d.cloneNode(true); c.querySelectorAll('.pezzo').forEach(p => p.replaceWith('{' + p.dataset.p + '}'));
+    testi[d.dataset.qc] = c.textContent;
+  });
+  el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { testi[b.dataset.r] = BASE[b.dataset.r]; disegna(); });
+  el.querySelectorAll('[data-occhio]').forEach(b => b.onclick = () => { const k = b.dataset.occhio; anteprima.has(k) ? anteprima.delete(k) : anteprima.add(k); disegna(); });
+  el.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => { inModifica.add(b.dataset.mod); disegna(); });
+  el.querySelectorAll('[data-fine]').forEach(b => b.onclick = () => { inModifica.delete(b.dataset.fine); disegna(); });
+  const i = document.getElementById('info'); if (i) i.onclick = () => { infoAperta = !infoAperta; disegna(); };
+}
+document.getElementById('firma').oninput = () => document.getElementById('riassunto').textContent = ` ${giorni.primo} · ${giorni.secondo} · ${giorni.rosso} giorni${firma() ? ' · firmato ' + firma() : ''}`;
+document.getElementById('firma').onchange = disegna;
+document.querySelectorAll('#schede button').forEach(b => b.onclick = () => {
+  vista = b.dataset.v; document.querySelectorAll('#schede button').forEach(x => x.classList.toggle('scelta', x === b)); disegna();
+});
+disegna();
+</script>
+</body>
+</html>

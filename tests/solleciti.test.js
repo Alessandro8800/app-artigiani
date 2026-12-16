@@ -78,12 +78,30 @@ describe('il passo giusto', () => {
     run(`lavori.push({ id: 9, nome: 'Rossi', data: tra(1), fatto: true, prezzo: 50 })`);   // un lavoro nuovo, di dopo
     expect(run(`sollecitiMandati('Rossi', conto('Rossi'))`)).toEqual({});
   });
-  it('nella scheda, dopo la telefonata, c\'è anche l\'ultimo avviso', () => {
+  it('Chiama si ricorda; l’ultimo avviso arriva 5 giorni di lavoro dopo la chiamata, se non ha pagato', () => {
+    run(`giorniLavoro.fill(true)`);
     cliente(25);
     const h = run(`tastiSollecito({ nome: 'Rossi', tel: extra.Rossi.tel }, conto('Rossi'))`);
     expect(h).toContain('Chiama');
-    expect(h).toContain('Manda l’ultimo avviso');
-    expect(h).toContain('data-sol-quale="ultimo"');
+    expect(h).toContain('data-sol-quale="chiama"');
+    expect(h).not.toContain('ultimo avviso');
+    run(`extra.Rossi.sollecito = { chiama: tra(-4) }`);
+    expect(passo()).toBe(null);                       // ha chiamato da 4 giorni: si aspetta
+    run(`extra.Rossi.sollecito = { chiama: tra(-5) }`);
+    expect(passo()).toBe('ultimo');
+    expect(run(`tastiSollecito({ nome: 'Rossi', tel: extra.Rossi.tel }, conto('Rossi'))`)).toContain('Manda l’ultimo avviso');
+    run(`extra.Rossi.sollecito = { chiama: tra(-5), ultimo: tra(0) }`);
+    expect(passo()).toBe(null);                       // ultimo avviso mandato: la scaletta è finita
+  });
+  it('contano solo i giorni in cui lavori', () => {
+    run(`giorniLavoro.fill(false); giorniLavoro[(OGGI.getDay() + 6) % 7] = true`);   // un solo giorno a settimana, quello di oggi
+    expect(run(`giorniDiLavoroDa(tra(-14))`)).toBe(2);
+    run(`giorniLavoro.fill(true); giorniLavoro[6] = false`);
+  });
+  it('senza numero: dopo i due messaggi, l’ultimo avviso', () => {
+    cliente(25, '');
+    run(`extra.Rossi.sollecito = { primo: tra(-10), secondo: tra(-3) }`);
+    expect(passo()).toBe('ultimo');
   });
 });
 
