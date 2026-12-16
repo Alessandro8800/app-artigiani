@@ -1,5 +1,13 @@
 // 10-voci-impostazioni.js — Elenchi modificabili e tutte le voci delle Impostazioni (GRUPPI_IMP).
 
+// (16/12) Chi lavora con te: una persona alla volta aperta, le altre chiuse in una riga (nome + tipo e cifra)
+let persAperta = null;
+const FRECCIA_PERS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function riassuntoPersona(d) {
+  if (eDipendente(d)) return 'Dipendente' + (d.stipendio ? ` · ${euro(d.stipendio)}/mese` : '');
+  return 'Collaboratore' + (d.tariffa ? ` · ${euro(d.tariffa)}/h` : '');
+}
+
 // ======== ELENCO MODIFICABILE (personalizza) ========
 function listaModificabile(el, elenco, { rinomina, puoiTogliere, segnaposto, extraBtn, maxVoci, onAggiungi }) {
   const pieno = maxVoci && elenco.length >= maxVoci;
@@ -340,7 +348,11 @@ const GRUPPI_IMP = [
       el.innerHTML = `<div class="notifica-testa"><span><strong>Lavori con altre persone?</strong><small>Collaboratori o dipendenti</small></span>
           <button type="button" class="interruttore${si ? ' acceso' : ''}" id="i-con-altri" role="switch" aria-checked="${si}" aria-label="Lavori con altre persone?"><i></i></button></div>`
         + (!si ? '<p class="imp-testo">Lavori da solo: nell\'app non compare niente di persone. Puoi cambiarlo quando vuoi.</p>'
-        : DIPENDENTI.map((d, k) => `<div class="pers-card">
+        : DIPENDENTI.map((d, k) => k !== persAperta
+          // (16/12, scelta del titolare) chiusa: solo nome e tipo con la cifra; si tocca per aprirla
+          ? `<button type="button" class="pers-riassunto" data-apri="${k}"><span><strong>${sicuro(d.nome || 'Senza nome')}</strong><small>${riassuntoPersona(d)}</small></span>${FRECCIA_PERS}</button>`
+          : `<div class="pers-card">
+            <button type="button" class="pers-chiudi" aria-label="Chiudi">${FRECCIA_PERS}</button>
             <div class="dip-riga"><input class="dip-nome" data-d="${k}" value="${sicuro(d.nome)}" placeholder="Nome" autocapitalize="words" autocomplete="off" aria-label="Nome"><button type="button" class="togli" data-d="${k}" aria-label="Togli ${sicuro(d.nome)}">✕</button></div>
             <div class="chips piccoli"><button type="button" class="chip${eDipendente(d) ? '' : ' attivo'}" data-tipo="ore" data-d="${k}" aria-pressed="${!eDipendente(d)}">Collaboratore</button><button type="button" class="chip${eDipendente(d) ? ' attivo' : ''}" data-tipo="dip" data-d="${k}" aria-pressed="${eDipendente(d)}">Dipendente</button></div>
             ${eDipendente(d)
@@ -349,14 +361,14 @@ const GRUPPI_IMP = [
                 + '<small class="nota-campo">Il costo vero (con tasse e contributi) te lo dice il commercialista.</small>'
               : campoEuro(k, 'tariffa', d.tariffa, 'Costo all\'ora', '€/h')}
           </div>`).join('') + '<button type="button" class="pers-aggiungi" id="dip-aggiungi">+ Aggiungi una persona</button>'
-          // (16/12) Il modo di base per le ore quando lavorate insieme: su ogni lavoro si può cambiare
-          + `<h4 class="imp-sotto">Quando lavorate insieme</h4><p class="imp-testo">Le ore contano per tutti? (4 ore in due = 8 ore di lavoro). Su ogni lavoro si può cambiare.</p>
-          <div class="chips piccoli"><button type="button" class="chip${oreContanoTutti ? ' attivo' : ''}" data-basetutti="1" aria-pressed="${oreContanoTutti}">Sì, per tutti</button><button type="button" class="chip${oreContanoTutti ? '' : ' attivo'}" data-basetutti="0" aria-pressed="${!oreContanoTutti}">No, solo le mie</button></div>`);
+          // (16/12) tolto "Quando lavorate insieme": chi ha lavorato e come contano le ore si sceglie sul lavoro
+          );
       $('i-con-altri').onclick = () => { conAltri = !si; dbSalva(); disegnaImpostazioni(); };
       if (!si) return;
-      el.querySelectorAll('[data-basetutti]').forEach(b => { b.onclick = () => { oreContanoTutti = b.dataset.basetutti === '1'; dbSalva(); disegnaImpostazioni(); }; });
+      el.querySelectorAll('[data-apri]').forEach(b => { b.onclick = () => { persAperta = +b.dataset.apri; disegnaImpostazioni(); }; });
+      el.querySelectorAll('.pers-chiudi').forEach(b => { b.onclick = () => { persAperta = null; disegnaImpostazioni(); }; });
       $('dip-aggiungi').onclick = () => {
-        DIPENDENTI.push({ nome: '', tipo: 'ore', tariffa: costoOrario, nuovo: true }); disegnaImpostazioni();
+        DIPENDENTI.push({ nome: '', tipo: 'ore', tariffa: costoOrario, nuovo: true }); persAperta = DIPENDENTI.length - 1; disegnaImpostazioni();
         const n = [...document.querySelectorAll('.dip-nome')].pop(); if (n) { n.focus(); n.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       };
       // riga nuova lasciata senza nome: sparisce
@@ -365,15 +377,15 @@ const GRUPPI_IMP = [
         if (!d || !d.nuovo || d.nome || i.value.trim() || (a && a.dataset && a.dataset.d === i.dataset.d)) return;
         DIPENDENTI.splice(+i.dataset.d, 1); dbSalva(); disegnaImpostazioni();
       }, 150)); });
-      el.querySelectorAll('.dip-nome').forEach(i => { i.onchange = () => { const d = DIPENDENTI[+i.dataset.d], n = maiuscola(i.value.trim().replace(/ +/g, ' ')); if (n) { d.nome = n; delete d.nuovo; } else if (d.nuovo) DIPENDENTI.splice(+i.dataset.d, 1); dbSalva(); disegnaImpostazioni(); }; });
+      el.querySelectorAll('.dip-nome').forEach(i => { i.onchange = () => { const d = DIPENDENTI[+i.dataset.d], n = maiuscola(i.value.trim().replace(/ +/g, ' ')); if (n) { d.nome = n; i.value = n; delete d.nuovo; dbSalva(); return; } if (d.nuovo) DIPENDENTI.splice(+i.dataset.d, 1); dbSalva(); disegnaImpostazioni(); }; });
       el.querySelectorAll('[data-tipo]').forEach(b => { b.onclick = () => { const d = DIPENDENTI[+b.dataset.d]; d.tipo = b.dataset.tipo; dbSalva(); disegnaImpostazioni(); }; });
       el.querySelectorAll('.pers-campo input').forEach(i => { i.onchange = () => {
         const d = DIPENDENTI[+i.dataset.d], c = i.dataset.c;
         if (c === 'giornoPaga') { const g = Math.round(+String(i.value).replace(',', '.')); if (g >= 1 && g <= 31) d.giornoPaga = g; else avvisa('Scrivi un giorno da 1 a 31'); }
         else { const v = leggiImporto(i.value); if (v > 0) d[c] = v; else if (!String(i.value).trim()) delete d[c]; }
-        dbSalva(); disegnaImpostazioni();
+        dbSalva();
       }; });
-      el.querySelectorAll('.pers-card .togli').forEach(b => { b.onclick = () => { const k = +b.dataset.d, via = DIPENDENTI.splice(k, 1)[0]; dbSalva(); disegnaImpostazioni(); avvisa(`Tolto: ${via.nome || 'persona'}`, { etichetta: 'Annulla', fai: () => { DIPENDENTI.splice(k, 0, via); dbSalva(); disegnaImpostazioni(); } }); }; });
+      el.querySelectorAll('.pers-card .togli').forEach(b => { b.onclick = () => { const k = +b.dataset.d, via = DIPENDENTI.splice(k, 1)[0]; persAperta = null; dbSalva(); disegnaImpostazioni(); avvisa(`Tolto: ${via.nome || 'persona'}`, { etichetta: 'Annulla', fai: () => { DIPENDENTI.splice(k, 0, via); dbSalva(); disegnaImpostazioni(); } }); }; });
     } },
     { id: 'tipi', nome: 'Tipi di cliente', valore: () => TIPI.join(', '), done: () => TIPI.length > 0, corpo: el => {
       // Migrazione v2: resetta i colori default se l'utente non li ha ancora personalizzati

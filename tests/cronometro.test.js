@@ -461,3 +461,11 @@ describe('con chi solo con le ore', () => {
     run(`conAltri = null; DIPENDENTI.length = 0;`);
   });
 });
+
+// (16/12) Profilo › Chi lavora con te: la persona chiusa in una riga
+describe('riassunto della persona', () => {
+  it('nome, tipo e cifra', () => {
+    expect(run(`riassuntoPersona({ nome: 'Marco', tipo: 'dip', stipendio: 1500 })`)).toBe('Dipendente · 1.500 €/mese');
+    expect(run(`riassuntoPersona({ nome: 'Luca', tipo: 'ore', tariffa: 30 })`)).toBe('Collaboratore · 30 €/h');
+  });
+});
