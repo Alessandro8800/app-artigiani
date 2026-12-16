@@ -164,6 +164,14 @@ describe('tasto ▶ sulla carta', () => {
     expect(l.fatto).toBe(true);
     expect(l.sessioni[0].ore).toBe(2);
   });
+  it('Fatto sulla carta si salva subito (16/12: chiudendo l’app tornava "da fare")', () => {
+    imposta([lav({ prezzo: 50 })]);
+    const salvati = run(`(() => { const vero = dbSalva; let n = 0; dbSalva = () => { n++; };
+      try { segnaFatto({ dataset: { id: '1' }, classList: { add() {} }, closest: () => null }); } finally { dbSalva = vero; }
+      return n; })()`);
+    expect(lavoro().fatto).toBe(true);
+    expect(salvati).toBeGreaterThan(0);
+  });
 });
 
 describe('Conti: ore dei cantieri lunghi mese per mese', () => {

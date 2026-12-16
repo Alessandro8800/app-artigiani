@@ -79,6 +79,11 @@ await passo('Segna fatto: il lavoro diventa da incassare (80 €)', async () => 
   const r = await dati(() => ({ fatto: lavori.find(x => x.nome === 'Prova Rossi')?.fatto, dovuto: conto('Prova Rossi').dovuto }));
   controlla(r.fatto === true, 'il lavoro non risulta fatto');
   controlla(r.dovuto === 80, `da incassare ${r.dovuto} € (aspettavo 80)`);
+  // (16/12) subito dopo Fatto, senza fare altro, chiudo e riapro: prima tornava "da fare"
+  await p.waitForTimeout(1500);
+  await apri();
+  const dopo = await dati(() => lavori.find(x => x.nome === 'Prova Rossi')?.fatto);
+  controlla(dopo === true, 'chiudendo e riaprendo l\'app il lavoro è tornato da fare');
 });
 
 await passo('Pagamento: Rossi paga 50 €, ne restano 30', async () => {

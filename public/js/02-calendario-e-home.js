@@ -672,6 +672,7 @@ function segnaFatto(carta, prezzoChiesto) {
   if (l.prezzo == null && !prezzoChiesto) return chiediPrezzo(carta);   // senza prezzo non risulterebbe mai da pagare
   if (cronometroDi(l)) fermaCronometro('salva', Date.now(), true, false);   // Fatto ferma anche il tempo
   lavoroSegnaFatto(l, true);
+  dbSalva();                           // (16/12) prima non salvava: chiudendo l'app il lavoro tornava "da fare"
   carta.classList.add('fatto');        // 1. bordo verde + spunta
   vibraConferma();
   disegnaTestata(); disegnaCalendario();
