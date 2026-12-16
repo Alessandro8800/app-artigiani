@@ -53,7 +53,7 @@ function htmlConChi(l) {
   return `<div class="campo" id="l-conchi"><span>Con chi?</span>
     ${dip.length ? `<div class="chips piccoli"><button type="button" class="chip${dipScelti.length ? '' : ' attivo'}" data-conchi="" aria-pressed="${!dipScelti.length}">${coll.length ? 'Nessun dipendente' : 'Solo io'}</button>${dip.map(d =>
       `<button type="button" class="chip${c(d.nome) ? ' attivo' : ''}" data-conchi="${sicuro(d.nome)}" aria-pressed="${c(d.nome)}">${sicuro(d.nome)}</button>`).join('')}</div>` : ''}
-    ${coll.length ? `<small class="nota-campo">Dai Costi: ${coll.map(v => `${sicuro(v.chi)} ${fmtDurata(v.ore || 0)}`).join(', ')}</small>` : ''}
+    ${coll.length ? `<small class="nota-campo">Dai Costi: ${coll.map(v => `${sicuro(v.chi)} ${v.ore ? fmtDurata(v.ore) : '(ore da mettere)'}`).join(', ')}</small>` : ''}
     ${chi.length ? `
     <div class="ore-due"><div><small>Ore di orologio</small><b>${o != null ? fmtDurata(o) : '—'}</b></div><div><small>Ore di lavoro</small><b class="${ol != null && ol !== o ? 'su' : ''}">${ol != null ? fmtDurata(ol) : '—'}</b>${ol != null && ol !== o ? `<small>${chi.length + 1} persone</small>` : ''}</div></div>` : ''}
   </div>`;

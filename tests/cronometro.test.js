@@ -509,3 +509,14 @@ describe('costi nel nuovo lavoro', () => {
     run(`conAltri = null; DIPENDENTI.length = 0; costiFoglio = []; conChiFoglio = null;`);
   });
 });
+
+// (16/12) Collaboratore senza ore nei costi: conta 0, non le tue
+describe('collaboratore senza ore', () => {
+  it('non raddoppia le ore di lavoro', () => {
+    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Luca', tipo: 'ore', tariffa: 30 }); conAltri = true;`);
+    imposta([lav({ ora: '08:00', fine: '09:00', costi: { generale: null, voci: [{ tipo: 'Personale', chi: 'Luca', ore: null, tariffa: 30 }] } })]);
+    expect(run(`orePersone(lavori[0])`)).toBe(1);
+    expect(run(`htmlConChi(lavori[0]).includes('ore da mettere')`)).toBe(true);
+    run(`conAltri = null; DIPENDENTI.length = 0;`);
+  });
+});

@@ -390,7 +390,7 @@ function orePersone(l) {
   const o = oreDelLavoro(l);
   if (o == null) return o;
   const voci = personaleDi(l);
-  const altre = conChiDi(l).reduce((t, n) => { const v = voci.find(x => normalizza(x.chi) === normalizza(n)); return t + (v && v.ore != null ? +v.ore : o); }, 0);
+  const altre = conChiDi(l).reduce((t, n) => { const v = voci.find(x => normalizza(x.chi) === normalizza(n)); return t + (v ? (+v.ore || 0) : o); }, 0);   // (16/12) collaboratore senza ore: 0 (prima contava come le tue)
   return Math.round((o + altre) * 100) / 100;
 }
 // (16/12, scelta del titolare) Nel Nuovo lavoro: inizio e fine (niente durata). La fine si salva in l.fine.
@@ -419,6 +419,8 @@ const lavoroDelFoglio = () => ({ id: -1, data: quando, ora, fine: oraVera(ora) ?
 function disegnaCostiFoglio() {
   const box = $('f-costi'); if (!box) return;
   const l = lavoroDelFoglio(), voci = costiFoglio;
+  // (16/12) collaboratore aggiunto prima dell'orario: appena le ore ci sono, prende quelle del lavoro (si cambiano dopo)
+  const oreL = oreDelLavoro(l); if (oreL != null) voci.forEach(v => { if (v.tipo === 'Personale' && v.ore == null) v.ore = oreL; });
   const conChi = typeof htmlConChi === 'function' ? htmlConChi(l).replace('id="l-conchi"', 'id="f-conchi"') : '';
   const collab = DIPENDENTI.filter(d => d.nome && !eDipendente(d));
   // (16/12) La lista ▾ come nella scheda del lavoro: i collaboratori (non quelli già nelle altre righe) e "+ Nuova persona"
