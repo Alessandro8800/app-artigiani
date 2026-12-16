@@ -450,3 +450,14 @@ describe('stipendio del dipendente', () => {
     run(`conAltri = null; DIPENDENTI.length = 0;`);
   });
 });
+
+// (16/12) "Con chi?" compare solo quando le ore del lavoro ci sono
+describe('con chi solo con le ore', () => {
+  it('senza ore non c\'è, con inizio e fine sì', () => {
+    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Luca', tipo: 'ore', tariffa: 30 }); conAltri = true;`);
+    imposta([lav({ ora: '' }), lav({ id: 2, ora: '08:00', fine: '12:00' })]);
+    expect(run(`htmlConChi(lavori[0])`)).toBe('');
+    expect(run(`htmlConChi(lavori[1]).includes('Con chi?')`)).toBe(true);
+    run(`conAltri = null; DIPENDENTI.length = 0;`);
+  });
+});

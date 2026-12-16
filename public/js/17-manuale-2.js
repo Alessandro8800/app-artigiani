@@ -142,11 +142,10 @@ capitolo({ id: 'spese', n: 12, gruppo: 'I soldi', t: 'Spese e costi', sotto: 'At
       + mP('Va subito sui costi del lavoro di quel cliente più vicino a oggi (o di quello che hai detto); il messaggio in basso dice quale, con ' + mT('Annulla') + '.')
       + mH('A mano') + mPassi(mT('Nuovo') + ' → <b>Spesa</b> → <b>Di un cliente</b>.', 'Scegli il cliente e la cifra (o uno dei costi rapidi: Terra, Piante, Concime…).', 'Salva: va sul suo lavoro più vicino a oggi.') + mP('Dal lavoro aperto c\'è anche ' + mT('Nuova spesa') + '.')
       + mInfo('Un costo per un cliente che non ha lavori va tra le spese generali.'), vedi: ['spe-lavoratore', 'spe-rapidi'] },
-  { id: 'spe-lavoratore', t: 'Il lavoratore a ore', breve: ['Per chi ti aiuta su un lavoro.', 'Ore × euro all\'ora.', 'Va nei costi di quel lavoro.'],
-    c: mPassi(mT('Nuovo') + ' → <b>Spesa</b> → <b>Di un cliente</b> → scegli <b>Lavoratore</b>.', 'Al posto della rotella scrivi le <b>ore</b> e il <b>costo all\'ora</b>.', 'Salva: il totale va nei costi del lavoro.')
-      + mH('Dal lavoro') + mPassi('Apri il lavoro → <b>Costi</b> → ' + mT('+ Personale') + ': c\'è già la persona usata per ultima, col suo costo all\'ora e le ore del lavoro.', 'Per un\'altra persona tocca la freccina ▾ accanto al nome: in cima c\'è chi hai usato per ultimo; in fondo <b>+ Nuova persona</b>.', 'Le ore si scrivono in due caselle, <b>ore</b> e <b>min</b>.')
-      + mInfo('Chi ti aiuta e il suo costo all\'ora si ricordano da soli. Li trovi e li cambi in Profilo → <b>Chi lavora con te</b>. Una persona nuova parte da 30 € all\'ora.')
-      + mInfo('Il tasto <b>+ Personale</b> c\'è solo se in Profilo → Chi lavora con te hai detto che lavori con altre persone. I <b>dipendenti</b> non sono un costo del lavoro: li paghi a mese.'),
+  { id: 'spe-lavoratore', t: 'Il collaboratore', breve: ['Per chi ti aiuta su un lavoro e lo paghi tu.', 'Si sceglie in Orario → Con chi?', 'Ore × euro all’ora: va nei costi di quel lavoro.'],
+    c: mPassi('Nel lavoro apri <b>Orario</b> e metti inizio e fine (o usa il cronometro): compare <b>Con chi?</b>.', 'Tocca il nome del collaboratore, oppure ' + mT('+ Nuovo') + ' e scrivi nome e costo all’ora.', 'In <b>Costi</b> compare la sua riga: ore × costo all’ora. Se ha lavorato meno di te, cambia lì le sue ore (per esempio 3 invece di 6).')
+      + mInfo('Collaboratori e dipendenti si trovano e si cambiano in Profilo → <b>Chi lavora con te</b>. Un collaboratore nuovo parte da 30 € all’ora.')
+      + mInfo('<b>Con chi?</b> c’è solo se in Profilo hai detto che lavori con altre persone. I <b>dipendenti</b> non sono un costo del lavoro: li paghi a mese.'),
     vedi: ['spe-rapidi'] },
   { id: 'spe-rapidi', t: 'Costi rapidi', breve: ['I materiali che compri più spesso, pronti da toccare.', 'Terra, Piante, Concime, Attrezzature, Noleggio, Carburante, Smaltimento.', 'Si cambiano in Profilo → Costi rapidi.'],
     c: mP('Quando segni un costo per un lavoro, invece di scrivere tocchi una delle voci pronte. Puoi aggiungerne e toglierne in Profilo → <b>Costi rapidi</b>. Le persone che lavorano con te sono in Profilo → <b>Chi lavora con te</b>.'), vedi: ['spe-lavoro'] },

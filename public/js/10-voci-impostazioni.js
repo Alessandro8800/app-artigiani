@@ -337,12 +337,12 @@ const GRUPPI_IMP = [
     { id: 'persone', nome: 'Chi lavora con te', valore: () => !lavoriConAltri() ? 'Lavori da solo' : (DIPENDENTI.filter(d => d.nome).map(d => d.nome).join(', ') || 'Nessuno ancora'), corpo: el => {
       const si = lavoriConAltri();
       const campoEuro = (k, campo, val, etich, unita) => `<label class="pers-campo"><span>${etich}</span><span class="dip-tar"><input data-d="${k}" data-c="${campo}" inputmode="decimal" value="${val != null ? String(val).replace('.', ',') : ''}" placeholder="0" aria-label="${etich}"><span>${unita}</span></span></label>`;
-      el.innerHTML = `<div class="notifica-testa"><span><strong>Lavori con altre persone?</strong><small>Collaboratori a ore o dipendenti</small></span>
+      el.innerHTML = `<div class="notifica-testa"><span><strong>Lavori con altre persone?</strong><small>Collaboratori o dipendenti</small></span>
           <button type="button" class="interruttore${si ? ' acceso' : ''}" id="i-con-altri" role="switch" aria-checked="${si}" aria-label="Lavori con altre persone?"><i></i></button></div>`
         + (!si ? '<p class="imp-testo">Lavori da solo: nell\'app non compare niente di persone. Puoi cambiarlo quando vuoi.</p>'
         : DIPENDENTI.map((d, k) => `<div class="pers-card">
             <div class="dip-riga"><input class="dip-nome" data-d="${k}" value="${sicuro(d.nome)}" placeholder="Nome" autocapitalize="words" autocomplete="off" aria-label="Nome"><button type="button" class="togli" data-d="${k}" aria-label="Togli ${sicuro(d.nome)}">✕</button></div>
-            <div class="chips piccoli"><button type="button" class="chip${eDipendente(d) ? '' : ' attivo'}" data-tipo="ore" data-d="${k}" aria-pressed="${!eDipendente(d)}">A ore</button><button type="button" class="chip${eDipendente(d) ? ' attivo' : ''}" data-tipo="dip" data-d="${k}" aria-pressed="${eDipendente(d)}">Dipendente</button></div>
+            <div class="chips piccoli"><button type="button" class="chip${eDipendente(d) ? '' : ' attivo'}" data-tipo="ore" data-d="${k}" aria-pressed="${!eDipendente(d)}">Collaboratore</button><button type="button" class="chip${eDipendente(d) ? ' attivo' : ''}" data-tipo="dip" data-d="${k}" aria-pressed="${eDipendente(d)}">Dipendente</button></div>
             ${eDipendente(d)
               ? campoEuro(k, 'stipendio', d.stipendio, 'Stipendio al mese', '€') + campoEuro(k, 'costoMese', d.costoMese, 'Quanto ti costa al mese', '€')
                 + `<label class="pers-campo"><span>Giorno di paga</span><span class="dip-tar"><input data-d="${k}" data-c="giornoPaga" inputmode="numeric" value="${d.giornoPaga || ''}" placeholder="10" aria-label="Giorno di paga"><span>del mese</span></span></label>`
