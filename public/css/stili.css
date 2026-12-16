@@ -3203,3 +3203,6 @@ label.chip { position: relative; }
 .pers-chiudi { display: flex; margin: 0 0 0 auto; padding: 4px 8px; background: none; border: 0; color: var(--testo-2); }
 .pers-chiudi svg { transform: rotate(180deg); }
 .pers-riassunto svg, .pers-chiudi svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* (16/12) Con "Rimetti da fare": Modifica e Rimetti da fare affiancati, Elimina sotto su tutta la riga */
+.l-azioni-report { flex-wrap: wrap; }
+.l-azioni-report #l-dafare-btn ~ #l-elimina-btn { flex-basis: 100%; }

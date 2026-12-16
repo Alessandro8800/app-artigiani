@@ -133,10 +133,13 @@ function disegnaLavoro() {
       </div>
       <div class="l-azioni-report">
         <button type="button" class="secondario" id="l-modifica-btn">Modifica</button>
+        <!-- (16/12) tolto dall'Orario: un lavoro segnato fatto per sbaglio si rimette da fare da qui -->
+        ${l.fatto ? '<button type="button" class="secondario" id="l-dafare-btn">Rimetti da fare</button>' : ''}
         <button type="button" class="secondario" id="l-elimina-btn" style="color:var(--testo-2)">Elimina lavoro <small>· tieni premuto</small></button>
       </div>`;
     $('l-cliente').onclick = () => { const nome = l.nome; $('lavoro').hidden = true; lavoroModo = 'modifica'; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
     $('l-modifica-btn').onclick = () => { lavoroModo = 'modifica'; disegnaLavoro(); };
+    if ($('l-dafare-btn')) $('l-dafare-btn').onclick = () => { lavoroSegnaFatto(l, false); lavoroModo = 'modifica'; tutto(); disegnaLavoro(); };
     if ($('l-metti-ore')) $('l-metti-ore').onclick = () => apriLavoro(l.id, 'ore');
     tieniPremutoPer($('l-elimina-btn'), () => eliminaLavoroConAnnulla(l));
     return;
@@ -194,7 +197,7 @@ function disegnaLavoro() {
         <!-- (16/12) Tolta "Durata prevista" (scelta del titolare): bastano inizio e fine; le ore vere le dà il cronometro o "Ore fatte" -->
         ${l.fatto ? `<div class="campo" id="l-ore-fatte"><span>${oreDelLavoro(l) == null ? '<b class="ore-mancano">Quanto ci hai messo?</b>' : 'Ore fatte'}${l.oreVere == null && oreDaOrari(l) != null ? ` <small class="ore-previste">dagli orari ${fmtDurata(oreDaOrari(l))}</small>` : ''}</span>${htmlOreFatte(l)}</div>` : ''}
         ${htmlConChi(l)}
-        <button type="button" class="secondario" id="l-stato">${l.fatto ? 'Rimetti da fare' : 'Segna come fatto'}</button>
+        <!-- (16/12, scelta del titolare) tolto "Segna come fatto" dall'Orario: lì non ha senso. Fatto: la spunta sulla carta o il menu (tieni premuto), che ha anche "Rimetti da fare" -->
       </div>
     </details>
 
@@ -394,7 +397,7 @@ function disegnaLavoro() {
     dbSalva(); disegnaLavoro();
   };
   collegaConChi(l);
-  $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); }; // (12/12) niente avviso: il tasto cambia già
+  if ($('l-stato')) $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); }; // (12/12) niente avviso: il tasto cambia già
   if ($('l-note')) $('l-note').onchange = e => { lavoroAggiorna(l, { note: e.target.value.trim() }); };
 }
 $('l-chiudi').onclick = chiudiLavoro;

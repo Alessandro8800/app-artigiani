@@ -193,7 +193,7 @@ function apriMenuLavoro(carta) {
   }
   m.innerHTML = `<div class="q-pop-box ml-box" role="dialog" aria-label="Azioni per ${sicuro(l.nome)}">
     <div class="ml-testa"><strong>${sicuro(l.nome)}</strong><small>${sicuro(l.cosa || 'Lavoro')}${l.prezzo ? ' · ' + euro(l.prezzo) : ''}</small></div>
-    ${l.fatto ? '' : '<button type="button" class="ml-fatto" data-a="fatto">' + iconaLinea('ok') + 'Segna come fatto</button>'}
+    ${l.fatto ? '<button type="button" data-a="dafare">Rimetti da fare</button>' : '<button type="button" class="ml-fatto" data-a="fatto">' + iconaLinea('ok') + 'Segna come fatto</button>'}
     <button type="button" data-a="sposta">${iconaLinea('calendario')}Sposta a un altro giorno</button>
     ${cifre ? `<a href="tel:${cifre}">Chiama ${sicuro(l.nome)}</a>` : ''}
     ${l.dove ? `<a href="https://maps.google.com/?q=${encodeURIComponent(indirizzoCompleto(l.dove))}" target="_blank" rel="noopener">Apri la mappa</a>` : ''}
@@ -203,6 +203,7 @@ function apriMenuLavoro(carta) {
   m.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => {
     const a = b.dataset.a; m.hidden = true;
     if (a === 'fatto') segnaFatto(carta);
+    else if (a === 'dafare') { lavoroSegnaFatto(l, false); tutto(); }   // (16/12) prima stava solo nella scheda del lavoro
     else if (a === 'sposta') apriCalSposta(l.id);
     else if (a === 'apri') apriLavoro(l.id);
   }; });

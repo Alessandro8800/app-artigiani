@@ -28,7 +28,7 @@ capitolo({ id: 'inizio', n: 1, gruppo: 'Per cominciare', t: 'Per cominciare', so
       + mH('Dove tenere premuto') + mTab(['Dove', 'Un tocco', 'Tenendo premuto'],
         [mT('Parla'), 'ascolta quello che dici', 'apre la casella per <b>scrivere</b>'],
         ['un cliente, nella pagina Clienti', 'apre la sua scheda', '<b>menu rapido</b>: Chiama, WhatsApp, Portami lì, Apri la scheda, Nuovo lavoro'],
-        ['la carta di un lavoro, nel calendario', 'apre il lavoro', '<b>menu rapido</b>: come sopra, più Apri il lavoro'],
+        ['la carta di un lavoro, nel calendario', 'apre il lavoro', '<b>menu rapido</b>: come sopra, più Apri il lavoro; Segna come fatto, o <b>Rimetti da fare</b> se è già fatto'],
         ['il tasto del tempo (▶ ⏸) sulla carta', 'parte, pausa, riprende', '<b>stacco</b>: finisci per oggi, il lavoro continua il giorno dopo'],
         ['Elimina (lavoro, cliente, pagamento, promemoria)', 'ti dice "Tieni premuto per eliminare"', 'il tasto si riempie: quando è pieno, <b>elimina</b> (con Annulla)'],
         ['la rotella del prezzo', 'scorre di cifre intere', 'passi più fini (5 €, 1 €, 0,10 €)'],
