@@ -367,6 +367,14 @@ const oraFineLavoro = l => fineScelta(l) || oraPiuOre(l.ora, l.durata);
 // Lavoro di più giorni: lo stesso orario vale per ogni giorno (8–12 per 3 giorni = 12 ore)
 const giorniDelLavoro = l => { try { return Math.max(1, giorniDel(l).length); } catch (e) { return 1; } };
 const oreDaOrari = l => { const f = fineScelta(l); return f ? Math.round((minutiOra(f) - minutiOra(l.ora)) * giorniDelLavoro(l)) / 60 : null; };
+// (16/12) Lavori salvati prima (ora + durata, senza fine): la Fine si riempie con inizio + durata, così si vede nell’Orario.
+// Non per i lavori fatti senza ore vere: lì la durata era solo pensata e non deve diventare ore di lavoro nei Conti.
+function fineDaDurata(l) {
+  if (!l || oraVera(l.fine) || !oraVera(l.ora) || !(l.durata > 0) || l.memo || giorniDelLavoro(l) > 1) return false;   // più giorni: la durata era il totale
+  if (l.fatto && l.oreVere == null && !(l.sessioni && l.sessioni.length)) return false;
+  const f = oraPiuOre(l.ora, l.durata); if (!f) return false;
+  l.fine = f; return true;
+}
 const oreDelLavoro = l => l.oreVere != null ? l.oreVere : (l.sessioni && l.sessioni.length ? l.sessioni.reduce((t, g) => t + (+g.ore || 0), 0) : oreDaOrari(l));
 // (16/12, scelta del titolare) "Con chi?": chi ha lavorato con te in quel lavoro (nomi). Se non l'hai mai toccato,
 // parte dai dipendenti del lavoro precedente; ci sono sempre anche le persone dei costi di personale (a ore).

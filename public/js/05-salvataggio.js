@@ -61,6 +61,7 @@ async function dbCarica() {
     }
     if (!r[0]) return; // prima volta: array già vuoti, niente da caricare
     if (r[0]) lavori.splice(0, Infinity, ...JSON.parse(r[0].valore));
+    lavori.forEach(fineDaDurata);   // (16/12) la Fine dei lavori salvati con la durata
     if (r[1]) pagamenti.splice(0, Infinity, ...JSON.parse(r[1].valore));
     if (r[2]) { Object.keys(extra).forEach(k => delete extra[k]); Object.assign(extra, JSON.parse(r[2].valore)); }
     if (r[3]) noteRapide.splice(0, Infinity, ...JSON.parse(r[3].valore));
