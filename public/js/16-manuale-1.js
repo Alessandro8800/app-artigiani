@@ -205,7 +205,7 @@ capitolo({ id: 'lavori', n: 5, gruppo: 'Tutti i giorni', t: 'I lavori', sotto: '
       + mH('Orario') + mTab(['Scegli', 'Sulla carta'], ['Alle… (un\'ora precisa)', 'l\'orologio con l\'ora, e i lavori in ordine di ora'], ['Fine… (quando finisci)', 'le ore del lavoro: fine meno inizio'], ['Nessuna ora', 'nessun orologio'])
       + mInfo('Se non metti inizio e fine e usi il cronometro, li mette lui.')
       + mH('Con chi?') + mP('Se in Profilo → <b>Chi lavora con te</b> hai detto che lavori con altre persone, nell\'Orario c\'è <b>Con chi?</b>: tocca i dipendenti che erano con te. Parte già con chi c\'era l\'ultima volta. I dipendenti si aggiungono in Profilo.')
-      + mInfo('Ore di orologio e ore di lavoro: 4 ore in due fanno 8 ore di lavoro (se le ore contano per tutti; su ogni lavoro puoi scegliere "Solo le mie"). I collaboratori si mettono in <b>Costi</b>, con le loro ore: contano anche loro nelle ore di lavoro. Con chi? compare quando le ore del lavoro ci sono.'),
+      + mInfo('Ore di orologio e ore di lavoro: 4 ore in due fanno 8 ore di lavoro. È solo un’informazione: nei Conti, «ogni ora» conta solo le tue ore. I collaboratori si mettono in <b>Costi</b>, con le loro ore: contano anche loro nelle ore di lavoro. Con chi? compare quando le ore del lavoro ci sono.'),
     vedi: ['imp-lavoro'] },
   { id: 'lav-indietro', t: 'Lavori rimasti indietro', parole: 'sospeso non fatto passato', breve: ['Sono lavori di giorni passati non segnati Fatto.', 'Compaiono negli avvisi: "da segnare".', 'Li segni fatti o li sposti a oggi, domani o un altro giorno.'],
     c: mP('Se un lavoro di un giorno passato non è segnato fatto, l\'app non sa se l\'hai fatto o no. Lo mette nella riga degli avvisi, nel gruppo <b>Lavori in sospeso</b>.')

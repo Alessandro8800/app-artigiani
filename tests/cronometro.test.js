@@ -409,10 +409,11 @@ describe('con chi e ore di lavoro', () => {
     expect(run(`JSON.stringify(conChiDi(lavori[0]))`)).toBe('["Marco","Luca"]');
     expect(run(`orePersone(lavori[0])`)).toBe(10);
   });
-  it('"Solo le mie" su quel lavoro', () => {
+  it('la vecchia scelta "Solo le mie" non conta più: le ore di lavoro sono di tutti', () => {
     prepara();
     imposta([lav({ ora: '08:00', fine: '12:00', conChi: ['Marco'], oreTutti: false })]);
-    expect(run(`orePersone(lavori[0])`)).toBe(4);
+    expect(run(`orePersone(lavori[0])`)).toBe(8);
+    expect(run(`htmlConChi(lavori[0]).includes('Solo le mie')`)).toBe(false);
   });
   it('un lavoro nuovo parte da chi c\'era l\'ultima volta', () => {
     prepara();
@@ -500,7 +501,7 @@ describe('costi nel nuovo lavoro', () => {
   it('le righe scritte vanno nel lavoro, quelle vuote no; il collaboratore nuovo si ricorda', () => {
     run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Marco', tipo: 'dip', stipendio: 1500 }); conAltri = true;`);
     imposta([lav({ id: 7, ora: '08:00', fine: '14:00' })]);
-    run(`costiFoglio = [{ tipo: 'Personale', chi: 'Luca', ore: 3, tariffa: 25 }, { tipo: 'Benzina', importo: 12 }, { tipo: '', importo: null, libero: true }]; conChiFoglio = ['Marco']; oreTuttiFoglio = null; costiDelFoglioIn(lavori[0]);`);
+    run(`costiFoglio = [{ tipo: 'Personale', chi: 'Luca', ore: 3, tariffa: 25 }, { tipo: 'Benzina', importo: 12 }, { tipo: '', importo: null, libero: true }]; conChiFoglio = ['Marco']; costiDelFoglioIn(lavori[0]);`);
     expect(run(`lavori[0].costi.voci.length`)).toBe(2);
     expect(run(`JSON.stringify(lavori[0].conChi)`)).toBe('["Marco"]');
     expect(run(`orePersone(lavori[0])`)).toBe(15);

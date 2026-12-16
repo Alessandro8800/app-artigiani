@@ -41,6 +41,7 @@ function chiudiLavoro() {
 // (16/12, scelta del titolare) "Con chi?" nella tendina Orario: solo se lavori con altre persone e ne hai almeno una
 // (16/12, scelta del titolare) Qui solo i DIPENDENTI (si mettono una volta in Profilo: niente "+ Nuovo").
 // I collaboratori si mettono in Costi, con le loro ore: qui si vedono solo nel conto delle ore di lavoro.
+// (16/12, scelta del titolare) tolta la scelta "contano per tutti / le mie": i Conti usano già solo le tue ore
 function htmlConChi(l) {
   const dip = DIPENDENTI.filter(d => d.nome && eDipendente(d));
   // (16/12, scelta del titolare) solo quando le ore del lavoro ci sono (inizio e fine, cronometro o ore scritte): senza, il conto delle ore non ha senso
@@ -48,12 +49,12 @@ function htmlConChi(l) {
   const chi = conChiDi(l), c = n => chi.some(x => normalizza(x) === normalizza(n));
   const coll = personaleDi(l), dipScelti = dip.filter(d => c(d.nome));
   if (!dip.length && !coll.length) return '';
-  const tutti = contaTuttiDi(l), o = oreDelLavoro(l), ol = orePersone(l);
+  const o = oreDelLavoro(l), ol = orePersone(l);
   return `<div class="campo" id="l-conchi"><span>Con chi?</span>
     ${dip.length ? `<div class="chips piccoli"><button type="button" class="chip${dipScelti.length ? '' : ' attivo'}" data-conchi="" aria-pressed="${!dipScelti.length}">${coll.length ? 'Nessun dipendente' : 'Solo io'}</button>${dip.map(d =>
       `<button type="button" class="chip${c(d.nome) ? ' attivo' : ''}" data-conchi="${sicuro(d.nome)}" aria-pressed="${c(d.nome)}">${sicuro(d.nome)}</button>`).join('')}</div>` : ''}
     ${coll.length ? `<small class="nota-campo">Dai Costi: ${coll.map(v => `${sicuro(v.chi)} ${fmtDurata(v.ore || 0)}`).join(', ')}</small>` : ''}
-    ${chi.length ? `<div class="chips piccoli"><button type="button" class="chip${tutti ? ' attivo' : ''}" data-tutti="1" aria-pressed="${tutti}">Le ore contano per tutti</button><button type="button" class="chip${tutti ? '' : ' attivo'}" data-tutti="0" aria-pressed="${!tutti}">Solo le mie</button></div>
+    ${chi.length ? `
     <div class="ore-due"><div><small>Ore di orologio</small><b>${o != null ? fmtDurata(o) : '—'}</b></div><div><small>Ore di lavoro</small><b class="${ol != null && ol !== o ? 'su' : ''}">${ol != null ? fmtDurata(ol) : '—'}</b>${ol != null && ol !== o ? `<small>${chi.length + 1} persone</small>` : ''}</div></div>` : ''}
   </div>`;
 }
@@ -68,7 +69,6 @@ function collegaConChi(l) {
     else lavoroAggiorna(l, { conChi: [...ora, n] });
     dbSalva(); disegnaLavoro();
   }; });
-  box.querySelectorAll('[data-tutti]').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { oreTutti: b.dataset.tutti === '1' }); dbSalva(); disegnaLavoro(); }; });
 }
 const leggiImporto = v => { const n = leggiPrezzo(String(v || '')); return n == null || Number.isNaN(n) ? null : n; };
 const virgola = n => n == null ? '' : String(n).replace('.', ',');

@@ -31,7 +31,7 @@ function apriFoglio(giorno, perCliente) {
   preparaFoglio('nuovo');
   // Giorno già scelto: quello toccato sul calendario; altrimenti il primo dei giorni migliori
   const g = giorno || (scelto > tra(0) ? scelto : null);
-  tipo = TIPI[0]; durata = Math.min(durataSolita, oreGiornata); colore = ''; ripeti = 'no'; ripetiFino = ''; ora = ''; oraFineFoglio = ''; costiFoglio = []; conChiFoglio = null; oreTuttiFoglio = null; piuGiorniFoglio = false; semestrale = false; mesiSemestrale = []; semCfgAperto = false; rotellaLavoro.reset();
+  tipo = TIPI[0]; durata = Math.min(durataSolita, oreGiornata); colore = ''; ripeti = 'no'; ripetiFino = ''; ora = ''; oraFineFoglio = ''; costiFoglio = []; conChiFoglio = null; piuGiorniFoglio = false; semestrale = false; mesiSemestrale = []; semCfgAperto = false; rotellaLavoro.reset();
   quandoFisso = !!g;
   quando = g || giorniMigliori()[0];
   dateScelte = []; allineaDate();
@@ -370,7 +370,7 @@ const oreDaOrari = l => { const f = fineScelta(l); return f ? Math.round((minuti
 const oreDelLavoro = l => l.oreVere != null ? l.oreVere : (l.sessioni && l.sessioni.length ? l.sessioni.reduce((t, g) => t + (+g.ore || 0), 0) : oreDaOrari(l));
 // (16/12, scelta del titolare) "Con chi?": chi ha lavorato con te in quel lavoro (nomi). Se non l'hai mai toccato,
 // parte dai dipendenti del lavoro precedente; ci sono sempre anche le persone dei costi di personale (a ore).
-let oreContanoTutti = true;   // modo di base (Profilo › Chi lavora con te): 4 h in due = 8 h di lavoro
+let oreContanoTutti = true;   // (16/12) non più usato: resta solo perché è nei dati salvati
 const personaleDi = l => ((l.costi && l.costi.voci) || []).filter(v => v.tipo === 'Personale' && v.chi);
 function conChiDi(l) {
   if (typeof lavoriConAltri !== 'function' || !lavoriConAltri()) return [];
@@ -384,17 +384,17 @@ function conChiDi(l) {
   for (const v of personaleDi(l)) if (!tutti.some(n => normalizza(n) === normalizza(v.chi))) tutti.push(v.chi);
   return tutti;
 }
-const contaTuttiDi = l => l.oreTutti != null ? l.oreTutti : oreContanoTutti;
-// Ore di lavoro = le tue + quelle di chi era con te (chi è a ore: le sue ore nei costi; il dipendente: le stesse tue)
+// Ore di lavoro = le tue + quelle di chi era con te (chi è a ore: le sue ore nei costi; il dipendente: le stesse tue).
+// (16/12, scelta del titolare) Contano sempre tutti: è solo un'informazione (scheda e "i" dei Conti); "ogni ora" nei Conti usa le tue ore
 function orePersone(l) {
   const o = oreDelLavoro(l);
-  if (o == null || !contaTuttiDi(l)) return o;
+  if (o == null) return o;
   const voci = personaleDi(l);
   const altre = conChiDi(l).reduce((t, n) => { const v = voci.find(x => normalizza(x.chi) === normalizza(n)); return t + (v && v.ore != null ? +v.ore : o); }, 0);
   return Math.round((o + altre) * 100) / 100;
 }
 // (16/12, scelta del titolare) Nel Nuovo lavoro: inizio e fine (niente durata). La fine si salva in l.fine.
-let oraFineFoglio = '', costiFoglio = [], conChiFoglio = null, oreTuttiFoglio = null;   // (16/12) anche Costi e Con chi? del Nuovo lavoro
+let oraFineFoglio = '', costiFoglio = [], conChiFoglio = null;   // (16/12) anche Costi e Con chi? del Nuovo lavoro
 function disegnaOra() {
   const el = $('f-ora');
   if (!el) return;
@@ -415,7 +415,7 @@ function disegnaOra() {
 // e i Costi (+ Collaboratore, i costi rapidi, + Altro), come nella scheda del lavoro. Si salvano con il lavoro.
 // Il lavoro come sarebbe salvato adesso: serve per riusare Con chi? e il conto delle ore della scheda
 const lavoroDelFoglio = () => ({ id: -1, data: quando, ora, fine: oraVera(ora) ? oraFineFoglio : '', date: quantiGiorni() > 1 ? dateOrdinate() : undefined,
-  conChi: conChiFoglio, oreTutti: oreTuttiFoglio, costi: { generale: null, voci: costiFoglio } });
+  conChi: conChiFoglio, costi: { generale: null, voci: costiFoglio } });
 function disegnaCostiFoglio() {
   const box = $('f-costi'); if (!box) return;
   const l = lavoroDelFoglio(), voci = costiFoglio;
@@ -438,7 +438,6 @@ function disegnaCostiFoglio() {
     conChiFoglio = !n ? [] : ora_.some(x => normalizza(x) === normalizza(n)) ? ora_.filter(x => normalizza(x) !== normalizza(n)) : [...ora_, n];
     disegnaCostiFoglio();
   }; });
-  box.querySelectorAll('[data-tutti]').forEach(b => { b.onclick = () => { oreTuttiFoglio = b.dataset.tutti === '1'; disegnaCostiFoglio(); }; });
   // + Collaboratore / + costo rapido / + Altro
   box.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => {
     const t = b.dataset.t;
@@ -480,7 +479,6 @@ function costiDelFoglioIn(nuovo) {
   const campi = {};
   if (voci.length) campi.costi = { generale: null, voci };
   if (Array.isArray(conChiFoglio)) campi.conChi = conChiFoglio;
-  if (oreTuttiFoglio != null) campi.oreTutti = oreTuttiFoglio;
   if (Object.keys(campi).length) lavoroAggiorna(nuovo, campi);
 }
 const MESI_BREVI = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
