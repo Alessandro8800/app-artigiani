@@ -421,15 +421,18 @@ function disegnaCostiFoglio() {
   const l = lavoroDelFoglio(), voci = costiFoglio;
   const conChi = typeof htmlConChi === 'function' ? htmlConChi(l).replace('id="l-conchi"', 'id="f-conchi"') : '';
   const collab = DIPENDENTI.filter(d => d.nome && !eDipendente(d));
+  // (16/12) La lista ▾ come nella scheda del lavoro: i collaboratori (non quelli già nelle altre righe) e "+ Nuova persona"
+  const listaCollab = (v, i) => collab.map(d => normalizza(d.nome) === normalizza(v.chi || '') || voci.some(x => x !== v && x.tipo === 'Personale' && normalizza(x.chi || '') === normalizza(d.nome)) ? '' :
+    `<button type="button" class="pers-dip" data-i="${i}" data-nome="${sicuro(d.nome)}"><span>${sicuro(d.nome)}</span><small>${virgola(d.tariffa)} € all'ora</small></button>`).join('') + `<button type="button" class="pers-nuova" data-i="${i}">+ Nuova persona</button>`;
   const togli = i => `<button type="button" class="togli" data-i="${i}" aria-label="Togli">✕</button>`;
   const riga = (v, i) => v.tipo === 'Personale'
-    ? `<div class="costo-voce pers-voce"><div class="costo-testa"><span class="pers-chi"><input class="pers-nome" data-i="${i}" list="f-collab" value="${sicuro(v.chi || '')}" placeholder="Collaboratore" autocapitalize="words" autocomplete="off" aria-label="Nome del collaboratore"></span><b>${euro(importoVoce(v))}</b>${togli(i)}</div>
+    ? `<div class="costo-voce pers-voce"><div class="costo-testa"><span class="pers-chi"><input class="pers-nome" data-i="${i}" value="${sicuro(v.chi || '')}" placeholder="Collaboratore" autocapitalize="words" autocomplete="off" aria-label="Nome del collaboratore"><button type="button" class="pers-scegli" data-i="${i}" aria-label="Scegli tra i tuoi collaboratori" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span><b>${euro(importoVoce(v))}</b>${togli(i)}</div>
+        <div class="pers-lista" hidden>${listaCollab(v, i)}</div>
         <div class="personale"><label class="pers-campo"><input type="text" data-i="${i}" data-k="h" inputmode="numeric" autocomplete="off" placeholder="0" value="${v.ore != null ? oreMin(v.ore)[0] : ''}" aria-label="Ore"><span>ore</span></label><label class="pers-campo"><input type="text" data-i="${i}" data-k="m" inputmode="numeric" autocomplete="off" placeholder="0" value="${v.ore != null ? oreMin(v.ore)[1] : ''}" aria-label="Minuti"><span>min</span></label><label class="pers-campo"><span>€ all'ora</span><input type="text" data-i="${i}" data-k="tariffa" inputmode="decimal" autocomplete="off" placeholder="0" value="${virgola(v.tariffa)}"></label></div></div>`
     : `<div class="costo-voce riga-unica">${v.libero ? `<input class="costo-nome" data-nome="${i}" value="${sicuro(v.tipo)}" placeholder="Es. benzina" autocapitalize="sentences" aria-label="Cos'è questo costo">` : `<span class="etichetta">${sicuro(v.tipo)}</span>`}<span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo || 'costo')}"></span>${togli(i)}</div>`;
   box.innerHTML = conChi + `<div class="campo"><span>Costi</span>
     ${voci.length ? `<div class="costi-voci">${voci.map(riga).join('')}</div>` : ''}
     <div class="chips piccoli">${lavoriConAltri() ? '<button type="button" class="chip" data-t="Personale">+ Collaboratore</button>' : ''}${costiPrincipali().map(t => `<button type="button" class="chip" data-t="${sicuro(t)}">+ ${sicuro(t)}</button>`).join('')}<button type="button" class="chip" data-t="" data-libero="1">+ Altro</button></div>
-    <datalist id="f-collab">${collab.map(d => `<option value="${sicuro(d.nome)}">`).join('')}</datalist>
   </div>`;
   // Con chi?: solo i dipendenti
   const dipDi = () => conChiDi(l).filter(n => eDipendente(DIPENDENTI.find(d => normalizza(d.nome) === normalizza(n))));
@@ -454,6 +457,18 @@ function disegnaCostiFoglio() {
   box.querySelectorAll('.togli').forEach(b => { b.onclick = () => { voci.splice(+b.dataset.i, 1); disegnaCostiFoglio(); }; });
   box.querySelectorAll('.con-euro input[data-i]').forEach(inp => { inp.onchange = () => { voci[+inp.dataset.i].importo = leggiImporto(inp.value); }; });
   box.querySelectorAll('.costo-nome').forEach(inp => { inp.onchange = () => { voci[+inp.dataset.nome].tipo = maiuscola(inp.value.trim()); }; });
+  box.querySelectorAll('.pers-scegli').forEach(b => {
+    b.onmousedown = e => e.preventDefault();
+    b.onclick = () => { const lista = b.closest('.costo-voce').querySelector('.pers-lista'); lista.hidden = !lista.hidden; b.setAttribute('aria-expanded', String(!lista.hidden)); };
+  });
+  box.querySelectorAll('.pers-dip').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => {
+    const voce = voci[+b.dataset.i], d = collab.find(x => x.nome === b.dataset.nome); if (!d) return;
+    voce.chi = d.nome; voce.tariffa = d.tariffa; disegnaCostiFoglio();
+  }; });
+  box.querySelectorAll('.pers-nuova').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => {
+    const voce = voci[+b.dataset.i]; voce.chi = ''; voce.tariffa = costoOrario; disegnaCostiFoglio();
+    const inp = box.querySelector(`.pers-nome[data-i="${b.dataset.i}"]`); if (inp) inp.focus();
+  }; });
   box.querySelectorAll('.pers-nome').forEach(inp => { inp.onchange = () => {
     const voce = voci[+inp.dataset.i], nome = maiuscola(inp.value.trim().replace(/\s+/g, ' '));
     const d = DIPENDENTI.find(x => normalizza(x.nome) === normalizza(nome));
