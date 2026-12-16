@@ -332,6 +332,45 @@ const GRUPPI_IMP = [
         };
       });
     } },
+    // (16/12, scelta del titolare) Chi lavora con te: interruttore principale + persone a ore (collaboratori) o dipendenti.
+    // Con "No" nell'app non compare niente di persone (niente "+ Personale" nei costi)
+    { id: 'persone', nome: 'Chi lavora con te', valore: () => !lavoriConAltri() ? 'Lavori da solo' : (DIPENDENTI.filter(d => d.nome).map(d => d.nome).join(', ') || 'Nessuno ancora'), corpo: el => {
+      const si = lavoriConAltri();
+      const campoEuro = (k, campo, val, etich, unita) => `<label class="pers-campo"><span>${etich}</span><span class="dip-tar"><input data-d="${k}" data-c="${campo}" inputmode="decimal" value="${val != null ? String(val).replace('.', ',') : ''}" placeholder="0" aria-label="${etich}"><span>${unita}</span></span></label>`;
+      el.innerHTML = `<div class="notifica-testa"><span><strong>Lavori con altre persone?</strong><small>Collaboratori a ore o dipendenti</small></span>
+          <button type="button" class="interruttore${si ? ' acceso' : ''}" id="i-con-altri" role="switch" aria-checked="${si}" aria-label="Lavori con altre persone?"><i></i></button></div>`
+        + (!si ? '<p class="imp-testo">Lavori da solo: nell\'app non compare niente di persone. Puoi cambiarlo quando vuoi.</p>'
+        : DIPENDENTI.map((d, k) => `<div class="pers-card">
+            <div class="dip-riga"><input class="dip-nome" data-d="${k}" value="${sicuro(d.nome)}" placeholder="Nome" autocapitalize="words" autocomplete="off" aria-label="Nome"><button type="button" class="togli" data-d="${k}" aria-label="Togli ${sicuro(d.nome)}">✕</button></div>
+            <div class="chips piccoli"><button type="button" class="chip${eDipendente(d) ? '' : ' attivo'}" data-tipo="ore" data-d="${k}" aria-pressed="${!eDipendente(d)}">A ore</button><button type="button" class="chip${eDipendente(d) ? ' attivo' : ''}" data-tipo="dip" data-d="${k}" aria-pressed="${eDipendente(d)}">Dipendente</button></div>
+            ${eDipendente(d)
+              ? campoEuro(k, 'stipendio', d.stipendio, 'Stipendio al mese', '€') + campoEuro(k, 'costoMese', d.costoMese, 'Quanto ti costa al mese', '€')
+                + `<label class="pers-campo"><span>Giorno di paga</span><span class="dip-tar"><input data-d="${k}" data-c="giornoPaga" inputmode="numeric" value="${d.giornoPaga || ''}" placeholder="10" aria-label="Giorno di paga"><span>del mese</span></span></label>`
+                + '<small class="nota-campo">Il costo vero (con tasse e contributi) te lo dice il commercialista.</small>'
+              : campoEuro(k, 'tariffa', d.tariffa, 'Costo all\'ora', '€/h')}
+          </div>`).join('') + '<button type="button" class="pers-aggiungi" id="dip-aggiungi">+ Aggiungi una persona</button>');
+      $('i-con-altri').onclick = () => { conAltri = !si; dbSalva(); disegnaImpostazioni(); };
+      if (!si) return;
+      $('dip-aggiungi').onclick = () => {
+        DIPENDENTI.push({ nome: '', tipo: 'ore', tariffa: costoOrario, nuovo: true }); disegnaImpostazioni();
+        const n = [...document.querySelectorAll('.dip-nome')].pop(); if (n) { n.focus(); n.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      };
+      // riga nuova lasciata senza nome: sparisce
+      el.querySelectorAll('.dip-nome').forEach(i => { i.addEventListener('blur', () => setTimeout(() => {
+        const d = DIPENDENTI[+i.dataset.d], a = document.activeElement;
+        if (!d || !d.nuovo || d.nome || i.value.trim() || (a && a.dataset && a.dataset.d === i.dataset.d)) return;
+        DIPENDENTI.splice(+i.dataset.d, 1); dbSalva(); disegnaImpostazioni();
+      }, 150)); });
+      el.querySelectorAll('.dip-nome').forEach(i => { i.onchange = () => { const d = DIPENDENTI[+i.dataset.d], n = maiuscola(i.value.trim().replace(/ +/g, ' ')); if (n) { d.nome = n; delete d.nuovo; } else if (d.nuovo) DIPENDENTI.splice(+i.dataset.d, 1); dbSalva(); disegnaImpostazioni(); }; });
+      el.querySelectorAll('[data-tipo]').forEach(b => { b.onclick = () => { const d = DIPENDENTI[+b.dataset.d]; d.tipo = b.dataset.tipo; dbSalva(); disegnaImpostazioni(); }; });
+      el.querySelectorAll('.pers-campo input').forEach(i => { i.onchange = () => {
+        const d = DIPENDENTI[+i.dataset.d], c = i.dataset.c;
+        if (c === 'giornoPaga') { const g = Math.round(+String(i.value).replace(',', '.')); if (g >= 1 && g <= 31) d.giornoPaga = g; else avvisa('Scrivi un giorno da 1 a 31'); }
+        else { const v = leggiImporto(i.value); if (v > 0) d[c] = v; else if (!String(i.value).trim()) delete d[c]; }
+        dbSalva(); disegnaImpostazioni();
+      }; });
+      el.querySelectorAll('.pers-card .togli').forEach(b => { b.onclick = () => { const k = +b.dataset.d, via = DIPENDENTI.splice(k, 1)[0]; dbSalva(); disegnaImpostazioni(); avvisa(`Tolto: ${via.nome || 'persona'}`, { etichetta: 'Annulla', fai: () => { DIPENDENTI.splice(k, 0, via); dbSalva(); disegnaImpostazioni(); } }); }; });
+    } },
     { id: 'tipi', nome: 'Tipi di cliente', valore: () => TIPI.join(', '), done: () => TIPI.length > 0, corpo: el => {
       // Migrazione v2: resetta i colori default se l'utente non li ha ancora personalizzati
       if (!datiAttivita.TIPI_COLORI || (datiAttivita.TIPI_COLORI_V || 0) < 2) {
@@ -425,30 +464,9 @@ const GRUPPI_IMP = [
       });
       el.insertAdjacentHTML('beforeend', '<p class="imp-testo">★ = compare subito nel form (max 3). Gli altri si vedono con ···.</p>');
     } },
-    { id: 'costirapidi', nome: 'Costi rapidi', valore: () => { const n = DIPENDENTI.filter(d => d.nome).map(d => d.nome); return (n.length ? n.join(', ') + ' · ' : '') + costiNomi().join(', '); }, corpo: el => {
+    { id: 'costirapidi', nome: 'Costi rapidi', valore: () => costiNomi().join(', '), corpo: el => {
       // (15/12) Tolto "Personale: costo all'ora": ogni persona ha il suo costo in "Chi ti aiuta" (di base 30 €)
-      el.innerHTML = '<div id="i-dip"></div><div id="i-rapidi"></div>';
-      // (15/12) Chi ti aiuta: nome e costo all'ora. Si riempie da solo dai costi dei lavori; qui si cambia o si toglie
-      const dipVeri = DIPENDENTI.some(d => d.nome || d.nuovo);
-      $('i-dip').innerHTML = '<h4 class="imp-sotto">Chi ti aiuta</h4>' + (dipVeri
-        ? DIPENDENTI.map((d, k) => `<div class="dip-riga"><input class="dip-nome" data-d="${k}" value="${sicuro(d.nome)}" placeholder="Nome" autocapitalize="words" autocomplete="off" aria-label="Nome"><label class="dip-tar"><input data-d="${k}" inputmode="decimal" value="${String(d.tariffa).replace('.', ',')}" aria-label="Costo all'ora di ${sicuro(d.nome)}"><span>€/h</span></label><button type="button" class="togli" data-d="${k}" aria-label="Togli ${sicuro(d.nome)}">✕</button></div>`).join('')
-        : '')   // nessuno ancora: c'è solo "+ Personale"
-        + '<button type="button" class="pers-aggiungi" id="dip-aggiungi">+ Personale</button>';
-      // (15/12) "+ Personale" anche qui: una riga nuova col costo all'ora di base, il cursore va sul nome
-      $('dip-aggiungi').onclick = () => {
-        DIPENDENTI.push({ nome: '', tariffa: costoOrario, nuovo: true }); disegnaImpostazioni();
-        const n = [...document.querySelectorAll('.dip-nome')].pop(); if (n) { n.focus(); n.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-      };
-      // nome vuoto su una riga appena aggiunta: la riga si toglie (nessuno senza nome nell'elenco)
-      // riga nuova lasciata senza nome (e senza passare al suo costo all'ora): sparisce
-      el.querySelectorAll('.dip-nome').forEach(i => { i.addEventListener('blur', () => setTimeout(() => {
-        const d = DIPENDENTI[+i.dataset.d], a = document.activeElement;
-        if (!d || !d.nuovo || d.nome || i.value.trim() || (a && a.dataset && a.dataset.d === i.dataset.d)) return;
-        DIPENDENTI.splice(+i.dataset.d, 1); dbSalva(); disegnaImpostazioni();
-      }, 150)); });
-      el.querySelectorAll('.dip-nome').forEach(i => { i.onchange = () => { const d = DIPENDENTI[+i.dataset.d], n = maiuscola(i.value.trim().replace(/ +/g, ' ')); if (n) { d.nome = n; delete d.nuovo; } else if (d.nuovo) DIPENDENTI.splice(+i.dataset.d, 1); dbSalva(); disegnaImpostazioni(); }; });
-      el.querySelectorAll('.dip-tar input').forEach(i => { i.onchange = () => { const v = leggiImporto(i.value); if (v > 0) DIPENDENTI[+i.dataset.d].tariffa = v; dbSalva(); disegnaImpostazioni(); }; });
-      el.querySelectorAll('.dip-riga .togli').forEach(b => { b.onclick = () => { const k = +b.dataset.d, via = DIPENDENTI.splice(k, 1)[0]; dbSalva(); disegnaImpostazioni(); avvisa(`Tolto: ${via.nome}`, { etichetta: 'Annulla', fai: () => { DIPENDENTI.splice(k, 0, via); dbSalva(); disegnaImpostazioni(); } }); }; });
+      el.innerHTML = '<div id="i-rapidi"></div>';   // (16/12) Chi ti aiuta è andato in "Chi lavora con te"
       listaModificabile($('i-rapidi'), COSTI_RAPIDI, { segnaposto: 'Nuovo costo, es. Sale', rinomina: (v, n) => { lavori.forEach(l => ((l.costi && l.costi.voci) || []).forEach(x => { if (x.tipo === v) x.tipo = n; })); const s = costiStelle(), i = s.indexOf(v); if (i >= 0) s[i] = n; }, puoiTogliere: () => true,
         extraBtn: v => `<button type="button" class="stella${costiStelle().includes(v) ? ' on' : ''}" data-stellacosto="${sicuro(v)}" aria-label="Imposta principale">★</button>` });
       el.querySelectorAll('.stella[data-stellacosto]').forEach(b => {
@@ -460,7 +478,7 @@ const GRUPPI_IMP = [
           dbSalva(); disegnaImpostazioni();
         };
       });
-      el.insertAdjacentHTML('beforeend', '<p class="imp-testo">I tasti "+" nella parte Costi di un lavoro. Il personale c\'è sempre: ore × costo all\'ora.</p>');
+      el.insertAdjacentHTML('beforeend', '<p class="imp-testo">I tasti "+" nella parte Costi di un lavoro. Le persone e il loro costo sono in <b>Chi lavora con te</b>.</p>');
     } },
     { id: 'tipispesa', nome: 'Tipi di spesa dell\'attività', valore: () => TIPI_SPESA.join(', '), corpo: el => {
       listaModificabile(el, TIPI_SPESA, {

@@ -372,3 +372,24 @@ describe('ore dagli orari', () => {
     expect(run(`oreDelLavoro(lavori[0])`)).toBe(null);
   });
 });
+
+// (16/12) "Lavori con altre persone?": l'interruttore principale
+describe('chi lavora con te', () => {
+  it('senza persone e senza personale: lavori da solo', () => {
+    run(`DIPENDENTI.length = 0; conAltri = null;`);
+    imposta([lav({})]);
+    expect(run(`lavoriConAltri()`)).toBe(false);
+  });
+  it('con un costo di personale: sì da solo, finché non lo cambi', () => {
+    run(`DIPENDENTI.length = 0; conAltri = null;`);
+    imposta([lav({ costi: { voci: [{ tipo: 'Personale', chi: 'Luca', ore: 2, tariffa: 30 }] } })]);
+    expect(run(`lavoriConAltri()`)).toBe(true);
+    run(`conAltri = false;`);
+    expect(run(`lavoriConAltri()`)).toBe(false);
+    run(`conAltri = null;`);
+  });
+  it('il dipendente si riconosce', () => {
+    expect(run(`eDipendente({ nome: 'Marco', tipo: 'dip' })`)).toBe(true);
+    expect(run(`eDipendente({ nome: 'Luca', tariffa: 30 })`)).toBe(false);
+  });
+});

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proposta · Lavorare con altre persone</title>
+<!-- (16/12/2026) Proposta da guardare insieme, prima del codice: interruttore "Lavori con altre persone?",
+     elenco "Chi lavora con te" (a ore / dipendente), "Con chi?" sul lavoro, stipendio nei Conti. Dati finti. -->
+<style>
+:root { --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --arancio-chiaro: #3a2418; --rosso: #f08a7e; --verde: #4ade80;
+  --font: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sfondo); color: var(--testo); font: 16px/1.45 var(--font); }
+.spiega { max-width: 1100px; margin: 0 auto; padding: 18px 16px 0; }
+.spiega h1 { font-size: 22px; margin: 0 0 4px; }
+.spiega p { color: var(--testo-2); margin: 0 0 6px; font-size: 15px; }
+.affianco { max-width: 1100px; margin: 0 auto; padding: 12px 16px 60px; display: grid; grid-template-columns: 400px 1fr; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .affianco { grid-template-columns: 1fr; } }
+.tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; overflow: hidden; position: sticky; top: 12px; height: min(820px, calc(100vh - 24px)); display: flex; flex-direction: column; }
+.tel-corpo { flex: 1; overflow-y: auto; padding: 16px 14px 20px; }
+.schede { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--linea); background: var(--carta); }
+.schede button { all: unset; cursor: pointer; text-align: center; padding: 12px 2px 14px; font-size: 14px; font-weight: 800; color: var(--testo-2); }
+.schede button.scelta { color: var(--arancio); }
+h2 { font-size: 22px; margin: 0 0 12px; }
+h3 { font-size: 15px; margin: 18px 0 8px; color: var(--testo-2); }
+.carta { background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 12px 13px; margin-bottom: 8px; }
+.riga { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.riga + .riga { margin-top: 8px; }
+small, .piccolo { color: var(--testo-2); font-size: 13px; }
+b.grande { font-size: 22px; }
+.su { color: var(--arancio); } .verde { color: var(--verde); } .rosso { color: var(--rosso); }
+.chip { background: var(--carta-2); color: var(--testo); border: 1px solid var(--linea); border-radius: 12px; padding: 9px 13px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.chip.on { background: var(--arancio); color: var(--sul-arancio); border-color: var(--arancio); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn { background: var(--carta-2); color: var(--testo); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 14px; font: inherit; font-weight: 800; cursor: pointer; width: 100%; }
+.btn.pieno { background: var(--arancio); color: var(--sul-arancio); border-color: var(--arancio); }
+.inter { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.inter .sino { display: flex; border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; }
+.inter .sino button { all: unset; cursor: pointer; padding: 8px 16px; font-weight: 800; color: var(--testo-2); }
+.inter .sino button.on { background: var(--arancio); color: var(--sul-arancio); }
+.persona { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; }
+.ini { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--linea); display: grid; place-items: center; font-weight: 800; }
+.tipo { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 20px; background: #262626; color: #ccc; white-space: nowrap; }
+.tipo.dip { background: var(--arancio-chiaro); color: var(--arancio); }
+.tendina { background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 13px; margin-bottom: 8px; }
+.tendina > .tit { font-weight: 800; display: flex; justify-content: space-between; }
+.ore-box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.ore-box div { background: var(--carta-2); border-radius: 12px; padding: 10px; }
+.ore-box b { display: block; font-size: 22px; }
+.nota-dx h3 { color: var(--testo); font-size: 17px; margin: 22px 0 6px; }
+.nota-dx p, .nota-dx li { color: var(--testo-2); font-size: 15px; }
+.nota-dx .q { border-left: 3px solid var(--arancio); padding: 8px 12px; background: var(--carta); border-radius: 0 10px 10px 0; color: var(--testo); }
+.avviso { background: var(--arancio-chiaro); border: 1px solid var(--arancio); border-radius: 14px; padding: 12px 13px; margin-bottom: 10px; }
+.vuoto { color: var(--testo-2); font-size: 14px; text-align: center; padding: 18px 8px; border: 1px dashed var(--linea); border-radius: 14px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="spiega">
+  <h1>Lavorare con altre persone</h1>
+  <p>Proposta da guardare insieme, prima del codice. È tutto finto: tocca pure i tasti. Le tre schede in basso sono tre schermate diverse.</p>
+  <p>Prova a mettere l'interruttore su <b>No</b>: l'app torna come oggi, senza niente di nuovo.</p>
+</div>
+
+<div class="affianco">
+  <div class="tel">
+    <div class="tel-corpo" id="corpo"></div>
+    <nav class="schede">
+      <button data-s="profilo" class="scelta">Profilo</button>
+      <button data-s="lavoro">Un lavoro</button>
+      <button data-s="conti">Conti</button>
+    </nav>
+  </div>
+
+  <div class="nota-dx" id="nota"></div>
+</div>
+
+<script>
+// Dati finti
+const S = {
+  scheda: 'profilo',
+  conAltri: true,
+  oreTutti: true,          // modo di base: le ore contano per tutti
+  persone: [
+    { id: 'marco', nome: 'Marco', tipo: 'dip', stipendio: 1500, costo: 2050, paga: 10 },
+    { id: 'luca', nome: 'Luca', tipo: 'ore', tariffa: 30 },
+  ],
+  conChi: ['marco'],       // sul lavoro: parte da chi c'era l'ultima volta
+  oreOrologio: 4,
+  contaPerTutti: null,     // null = come il modo di base
+  pagato: false,
+};
+const euro = n => n.toLocaleString('it-IT', { maximumFractionDigits: 2 }) + ' €';
+const ore = n => (Number.isInteger(n) ? n : n.toFixed(1).replace('.', ',')) + ' h';
+const $ = id => document.getElementById(id);
+
+const NOTE = {
+  profilo: `<h3>1. Profilo: l'interruttore</h3>
+    <p class="q">"Lavori con altre persone?" — se è <b>No</b>, in tutta l'app non compare niente di persone, dipendenti o ore in due. Si cambia quando vuoi (per esempio il giorno che assumi qualcuno).</p>
+    <h3>Chi lavora con te</h3>
+    <ul><li><b>A ore</b> (collaboratore, partita IVA): nome e costo all'ora. È quello che oggi si chiama "Chi ti aiuta".</li>
+    <li><b>Dipendente</b>: nome, stipendio, <b>quanto ti costa davvero</b> al mese (lo scrivi tu, come te lo dice il commercialista) e il giorno di paga.</li></ul>
+    <h3>Ore per fare il prezzo</h3>
+    <p>Il <b>modo di base</b>: se lavorate in due, le ore contano per tutti (4 h in due = 8 h di lavoro). Su ogni lavoro si può cambiare.</p>`,
+  lavoro: `<h3>2. Sul lavoro: "Con chi?"</h3>
+    <p class="q">Nella tendina <b>Orario</b>, sotto inizio e fine. Parte già con chi c'era l'ultima volta: di solito basta non toccare niente.</p>
+    <ul><li>Tocca i nomi per cambiare chi c'era. "Solo io" toglie tutti.</li>
+    <li>Il cronometro vale per tutti: 4 ore di orologio.</li>
+    <li><b>Ore di lavoro</b>: 4 h × le persone (se le ore contano per tutti). Questo è il numero per fare il prezzo.</li>
+    <li>Il <b>collaboratore</b> diventa un costo di questo lavoro (ore × costo all'ora), come oggi.</li>
+    <li>Il <b>dipendente</b> non aggiunge costi qui: è già pagato a mese, sta nei Conti.</li></ul>
+    <p>Prova a togliere Marco, ad aggiungere Luca, o a cambiare "Le ore contano per tutti".</p>`,
+  conti: `<h3>3. Conti: lo stipendio</h3>
+    <p class="q">Lo stipendio del dipendente entra <b>una volta al mese</b> tra le spese, con il costo vero (non solo il netto).</p>
+    <ul><li>Il giorno di paga compare l'avviso "Paga Marco" con il tasto <b>Pagato</b> (come i costi fissi di oggi).</li>
+    <li>Il guadagno del mese tiene conto dello stipendio; il guadagno dei singoli lavori no.</li>
+    <li>Euro all'ora: si vedono sia per ora di orologio sia per ora di lavoro.</li></ul>`,
+};
+
+function chi(id) { return S.persone.find(p => p.id === id); }
+function contaTutti() { return S.contaPerTutti == null ? S.oreTutti : S.contaPerTutti; }
+
+function disegnaProfilo() {
+  return `<h2>Profilo</h2>
+  <div class="carta inter"><div><b>Lavori con altre persone?</b><br><small>Collaboratori o dipendenti</small></div>
+    <div class="sino"><button data-x="altri-si" class="${S.conAltri ? 'on' : ''}">Sì</button><button data-x="altri-no" class="${S.conAltri ? '' : 'on'}">No</button></div></div>
+  ${S.conAltri ? `
+  <h3>Chi lavora con te</h3>
+  ${S.persone.map(p => `<div class="carta persona"><span class="ini">${p.nome[0]}</span>
+     <div><b>${p.nome}</b><br><small>${p.tipo === 'dip' ? `stipendio ${euro(p.stipendio)} · ti costa ${euro(p.costo)} al mese · paga il ${p.paga}` : `${euro(p.tariffa)} all'ora`}</small></div>
+     <span class="tipo ${p.tipo === 'dip' ? 'dip' : ''}">${p.tipo === 'dip' ? 'Dipendente' : 'A ore'}</span></div>`).join('')}
+  <button class="btn">+ Aggiungi una persona</button>
+  <h3>Quando lavorate insieme</h3>
+  <div class="carta"><b>Le ore contano per tutti?</b><br><small>4 ore in due = 8 ore di lavoro. Su ogni lavoro si può cambiare.</small>
+    <div class="chips" style="margin-top:10px"><button class="chip ${S.oreTutti ? 'on' : ''}" data-x="tutti-si">Sì, per tutti</button><button class="chip ${S.oreTutti ? '' : 'on'}" data-x="tutti-no">No, solo le mie</button></div></div>`
+  : `<div class="vuoto">Nessuna persona: l'app resta come oggi, per chi lavora da solo.</div>`}
+  <h3>Il lavoro</h3>
+  <div class="carta riga"><span>Giornata di lavoro</span><b>8 ore</b></div>
+  <div class="carta riga"><span>Cronometro</span><b>al quarto d'ora</b></div>`;
+}
+
+function disegnaLavoro() {
+  const insieme = S.conAltri ? S.conChi.map(chi) : [];
+  const n = 1 + insieme.length, tutti = contaTutti();
+  const oreLav = tutti ? S.oreOrologio * n : S.oreOrologio;
+  const costoCollab = insieme.filter(p => p.tipo === 'ore').reduce((t, p) => t + p.tariffa * S.oreOrologio, 0);
+  return `<h2>Potatura · Rossi</h2>
+  <div class="carta"><div class="riga"><span>Prezzo</span><b>300 €</b></div><div class="riga"><span>Costi</span><b>${costoCollab ? '− ' + euro(costoCollab) : 'non segnati'}</b></div>
+    <div class="riga" style="border-top:1px solid var(--linea);padding-top:8px"><span>Guadagno</span><b class="grande su">${euro(300 - costoCollab)}</b></div></div>
+  <div class="tendina"><div class="tit">Orario <span>▾</span></div>
+    <div class="chips" style="margin-top:10px"><button class="chip on">Alle 8:00</button><button class="chip on">Fine 12:00</button></div>
+    ${S.conAltri ? `
+    <h3 style="margin-top:14px">Con chi?</h3>
+    <div class="chips"><button class="chip ${insieme.length ? '' : 'on'}" data-x="solo">Solo io</button>
+      ${S.persone.map(p => `<button class="chip ${S.conChi.includes(p.id) ? 'on' : ''}" data-p="${p.id}">${p.nome}</button>`).join('')}</div>
+    ${insieme.length ? `<div class="chips" style="margin-top:8px"><button class="chip ${tutti ? 'on' : ''}" data-x="lav-tutti">Le ore contano per tutti</button><button class="chip ${tutti ? '' : 'on'}" data-x="lav-mie">Solo le mie</button></div>` : ''}` : ''}
+    <div class="ore-box"><div><small>Ore di orologio</small><b>${ore(S.oreOrologio)}</b></div>
+      <div><small>Ore di lavoro</small><b class="${oreLav !== S.oreOrologio ? 'su' : ''}">${ore(oreLav)}</b>${oreLav !== S.oreOrologio ? `<small>${n} persone × ${ore(S.oreOrologio)}</small>` : ''}</div></div>
+    ${insieme.some(p => p.tipo === 'ore') ? `<p class="piccolo" style="margin:8px 0 0">Luca: ${ore(S.oreOrologio)} × 30 € = ${euro(costoCollab)} nei costi di questo lavoro.</p>` : ''}
+    ${insieme.some(p => p.tipo === 'dip') ? `<p class="piccolo" style="margin:6px 0 0">Marco è dipendente: niente costi qui, è già nello stipendio del mese.</p>` : ''}
+  </div>
+  <div class="tendina"><div class="tit">Prezzo <span>›</span></div></div>
+  <div class="tendina"><div class="tit">Costi <span>›</span></div></div>
+  <div class="tendina"><div class="tit">Cosa c'è da fare <span>›</span></div></div>
+  <div class="tendina"><div class="tit">Note <span>›</span></div></div>`;
+}
+
+function disegnaConti() {
+  const m = S.persone.find(p => p.tipo === 'dip');
+  const incassi = 4200, spese = 650 + (S.conAltri && m ? m.costo : 0);
+  return `<h2>Conti · Dicembre</h2>
+  ${S.conAltri && m && !S.pagato ? `<div class="avviso"><div class="riga"><div><b>Paga ${m.nome}</b><br><small>il ${m.paga} dicembre · stipendio ${euro(m.stipendio)}</small></div><button class="chip on" data-x="pagato">Pagato</button></div></div>` : ''}
+  <div class="carta"><div class="riga"><span>Incassato</span><b>${euro(incassi)}</b></div>
+    <div class="riga"><span>Spese</span><b>− ${euro(spese)}</b></div>
+    <div class="riga" style="border-top:1px solid var(--linea);padding-top:8px"><span>Guadagno del mese</span><b class="grande su">${euro(incassi - spese)}</b></div></div>
+  <h3>Spese del mese</h3>
+  <div class="carta riga"><span>Gasolio e attrezzi</span><b>450 €</b></div>
+  <div class="carta riga"><span>Assicurazione</span><b>200 €</b></div>
+  ${S.conAltri && m ? `<div class="carta riga"><span>Stipendio ${m.nome}<br><small>${euro(m.stipendio)} netti · ti costa ${euro(m.costo)}</small></span><b class="${S.pagato ? 'verde' : 'rosso'}">${euro(m.costo)}<br><small>${S.pagato ? 'pagato' : 'da pagare'}</small></b></div>` : ''}
+  <h3>Euro all'ora</h3>
+  <div class="carta riga"><span>Per ora di orologio</span><b>38 €</b></div>
+  ${S.conAltri ? `<div class="carta riga"><span>Per ora di lavoro<br><small>contando anche le ore di chi era con te</small></span><b>24 €</b></div>` : ''}`;
+}
+
+function disegna() {
+  $('corpo').innerHTML = S.scheda === 'profilo' ? disegnaProfilo() : S.scheda === 'lavoro' ? disegnaLavoro() : disegnaConti();
+  $('nota').innerHTML = NOTE[S.scheda];
+  document.querySelectorAll('.schede button').forEach(b => b.classList.toggle('scelta', b.dataset.s === S.scheda));
+  $('corpo').querySelectorAll('[data-x]').forEach(b => b.onclick = () => {
+    const x = b.dataset.x;
+    if (x === 'altri-si') S.conAltri = true;
+    if (x === 'altri-no') S.conAltri = false;
+    if (x === 'tutti-si') S.oreTutti = true;
+    if (x === 'tutti-no') S.oreTutti = false;
+    if (x === 'solo') S.conChi = [];
+    if (x === 'lav-tutti') S.contaPerTutti = true;
+    if (x === 'lav-mie') S.contaPerTutti = false;
+    if (x === 'pagato') S.pagato = true;
+    disegna();
+  });
+  $('corpo').querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
+    const id = b.dataset.p;
+    S.conChi = S.conChi.includes(id) ? S.conChi.filter(x => x !== id) : [...S.conChi, id];
+    disegna();
+  });
+}
+document.querySelectorAll('.schede button').forEach(b => b.onclick = () => { S.scheda = b.dataset.s; $('corpo').scrollTop = 0; disegna(); });
+disegna();
+</script>
+</body>
+</html>

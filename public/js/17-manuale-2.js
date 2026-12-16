@@ -145,10 +145,11 @@ capitolo({ id: 'spese', n: 12, gruppo: 'I soldi', t: 'Spese e costi', sotto: 'At
   { id: 'spe-lavoratore', t: 'Il lavoratore a ore', breve: ['Per chi ti aiuta su un lavoro.', 'Ore × euro all\'ora.', 'Va nei costi di quel lavoro.'],
     c: mPassi(mT('Nuovo') + ' → <b>Spesa</b> → <b>Di un cliente</b> → scegli <b>Lavoratore</b>.', 'Al posto della rotella scrivi le <b>ore</b> e il <b>costo all\'ora</b>.', 'Salva: il totale va nei costi del lavoro.')
       + mH('Dal lavoro') + mPassi('Apri il lavoro → <b>Costi</b> → ' + mT('+ Personale') + ': c\'è già la persona usata per ultima, col suo costo all\'ora e le ore del lavoro.', 'Per un\'altra persona tocca la freccina ▾ accanto al nome: in cima c\'è chi hai usato per ultimo; in fondo <b>+ Nuova persona</b>.', 'Le ore si scrivono in due caselle, <b>ore</b> e <b>min</b>.')
-      + mInfo('Chi ti aiuta e il suo costo all\'ora si ricordano da soli. Li trovi e li cambi in Profilo → Costi rapidi → <b>Chi ti aiuta</b>. Una persona nuova parte da 30 € all\'ora.'),
+      + mInfo('Chi ti aiuta e il suo costo all\'ora si ricordano da soli. Li trovi e li cambi in Profilo → <b>Chi lavora con te</b>. Una persona nuova parte da 30 € all\'ora.')
+      + mInfo('Il tasto <b>+ Personale</b> c\'è solo se in Profilo → Chi lavora con te hai detto che lavori con altre persone. I <b>dipendenti</b> non sono un costo del lavoro: li paghi a mese.'),
     vedi: ['spe-rapidi'] },
   { id: 'spe-rapidi', t: 'Costi rapidi', breve: ['I materiali che compri più spesso, pronti da toccare.', 'Terra, Piante, Concime, Attrezzature, Noleggio, Carburante, Smaltimento.', 'Si cambiano in Profilo → Costi rapidi.'],
-    c: mP('Quando segni un costo per un lavoro, invece di scrivere tocchi una delle voci pronte. Puoi aggiungerne e toglierne in Profilo → <b>Costi rapidi</b>. Lì c\'è anche <b>Chi ti aiuta</b>: i nomi e il costo all\'ora di ognuno.'), vedi: ['spe-lavoro'] },
+    c: mP('Quando segni un costo per un lavoro, invece di scrivere tocchi una delle voci pronte. Puoi aggiungerne e toglierne in Profilo → <b>Costi rapidi</b>. Le persone che lavorano con te sono in Profilo → <b>Chi lavora con te</b>.'), vedi: ['spe-lavoro'] },
   { id: 'spe-fissi', t: 'Costi fissi', parole: 'assicurazione commercialista ricorrente scadenza', breve: ['Le spese che tornano: assicurazione, commercialista…', 'Ogni mese, ogni 3 mesi o ogni anno.', 'Prima della scadenza compare un avviso.'],
     c: mVoce('ogni mese pago 45 euro di assicurazione del furgone') + mVoce('ogni anno pago 300 euro di commercialista')
       + mH('A mano') + mPassi('In ' + mT('Conti') + ' → <b>Costi fissi</b> → aggiungi.', 'Scrivi il nome, l\'importo, la frequenza (Mensile, Trimestrale, Annuale), la prossima scadenza e la categoria.', 'Salva.')

@@ -107,7 +107,8 @@ function disegnaLavoro() {
   const FRECCIA_GIU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const giaNelLavoro = d => !d.nome || voci.some(v => v.tipo === 'Personale' && normalizza(v.chi || '') === normalizza(d.nome));   // (15/12) chi è già nel lavoro, anche in questa riga, non si ripropone
   const usaDip = d => { const k = DIPENDENTI.indexOf(d); if (k > 0) { DIPENDENTI.splice(k, 1); DIPENDENTI.unshift(d); } };   // chi usi va in cima
-  const listaDip = i => DIPENDENTI.map((d, k) => giaNelLavoro(d) ? '' :
+  // (16/12) I dipendenti non sono un costo del lavoro (sono pagati a mese): qui solo chi lavora a ore
+  const listaDip = i => DIPENDENTI.map((d, k) => giaNelLavoro(d) || eDipendente(d) ? '' :
     `<button type="button" class="pers-dip" data-i="${i}" data-d="${k}"><span>${sicuro(d.nome)}</span><small>${virgola(d.tariffa)} € all'ora</small></button>`
     ).join('') + `<button type="button" class="pers-nuova" data-i="${i}">+ Nuova persona</button>`;
   const riga = (v, i) => v.tipo === 'Personale'
@@ -160,9 +161,9 @@ function disegnaLavoro() {
       <summary>Costi${costi ? `<small class="l-sum-dett">${euro(costi)}</small>` : ''}</summary>
       <div class="tendina-corpo">
         ${voci.length ? `<div class="costi-voci">${elencoEspandibile('lavoro-costi:' + l.id, voci.map(riga))}</div>` : '<small class="nota-campo">Quanto ti è costato questo lavoro: tocca cosa aggiungere.</small>'}
-        ${quantiPers ? '<button type="button" class="rapido pers-aggiungi" data-t="Personale">+ Personale</button>' : ''}
+        ${quantiPers && lavoriConAltri() ? '<button type="button" class="rapido pers-aggiungi" data-t="Personale">+ Personale</button>' : ''}
         <div class="chips piccoli" id="l-rapidi">
-          ${quantiPers ? '' : '<button type="button" class="chip rapido" data-t="Personale">+ Personale</button>'}
+          ${quantiPers || !lavoriConAltri() ? '' : '<button type="button" class="chip rapido" data-t="Personale">+ Personale</button>'}<!-- (16/12) "Lavori da solo": niente personale -->
           ${principali.map(t => `<button type="button" class="chip rapido" data-t="${sicuro(t)}">+ ${sicuro(t)}</button>`).join('')}
           <button type="button" class="chip rapido" data-t="" data-libero="1">+ Altro</button>
         </div>
@@ -215,7 +216,7 @@ function disegnaLavoro() {
     b.onclick = () => {
       const t = b.dataset.t;
       // (15/12) Personale: mette subito la persona usata per ultima (che non c'è già nel lavoro), col suo costo all'ora
-      const prima = t === 'Personale' ? DIPENDENTI.find(d => !giaNelLavoro(d)) : null;
+      const prima = t === 'Personale' ? DIPENDENTI.find(d => !giaNelLavoro(d) && !eDipendente(d)) : null;
       if (prima) usaDip(prima);
       voci.push(t === 'Personale' ? { tipo: t, ore: oreDelLavoro(l) != null ? oreDelLavoro(l) : Math.min(l.durata || 2, oreGiornata * 10), tariffa: prima ? prima.tariffa : costoOrario, ...(prima ? { chi: prima.nome } : {}) }
         : b.dataset.libero ? { tipo: '', importo: null, libero: true } : { tipo: t, importo: null });
@@ -276,7 +277,7 @@ function disegnaLavoro() {
   const ricordaDip = voce => {   // (15/12) chi usi va in cima all'elenco
     if (!voce.chi || !(voce.tariffa > 0)) return;
     const d = trovaDip(voce.chi);
-    if (d) { d.tariffa = voce.tariffa; usaDip(d); } else DIPENDENTI.unshift({ nome: voce.chi, tariffa: voce.tariffa });
+    if (d) { if (!eDipendente(d)) d.tariffa = voce.tariffa; usaDip(d); } else { DIPENDENTI.unshift({ nome: voce.chi, tipo: 'ore', tariffa: voce.tariffa }); if (conAltri == null) conAltri = true; }
   };
   $('l-corpo').querySelectorAll('.pers-scegli').forEach(b => {
     b.onmousedown = e => e.preventDefault();   // il nome scritto non perde il cursore

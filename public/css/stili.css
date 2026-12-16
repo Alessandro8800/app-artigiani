@@ -3174,3 +3174,9 @@ label.chip { position: relative; }
 .l-report-riga .pg-pagato { color: var(--verde); }
 .l-report-riga .l-metti-ore { min-height: 36px; padding: 6px 12px; }
 .l-cliente.fermo { pointer-events: none; }   /* (16/12) aperto dalla scheda del cliente: è solo il nome */
+/* (16/12) Profilo › Chi lavora con te: una scheda per persona (a ore o dipendente) */
+.pers-card { border: 1px solid var(--linea); border-radius: 14px; padding: 10px; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+.pers-card .dip-riga { margin-bottom: 0; }
+.pers-campo { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--t-s); }
+.pers-campo > span:first-child { flex: 1 1 auto; min-width: 0; }
+.pers-campo .dip-tar { flex: 0 0 128px; }
