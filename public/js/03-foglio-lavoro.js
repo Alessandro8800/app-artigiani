@@ -357,7 +357,14 @@ const nomeOra = o => oraVera(o);
 const minutiOra = o => !oraVera(o) ? 9999 : (+o.slice(0, 2)) * 60 + (+o.slice(3, 5));
 // (13/12) L'ora di fine: inizio + durata ("13:00" + 4 h → "17:00"). Vuota se manca l'ora o la durata.
 const oraPiuOre = (o, ore) => { if (!oraVera(o) || !(ore > 0)) return ''; const m = minutiOra(o) + Math.round(ore * 60); if (m >= 24 * 60) return ''; /* oltre mezzanotte (più giorni): niente */ return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-const oraFineLavoro = l => oraPiuOre(l.ora, l.durata);
+// (16/12) La fine scelta da lui (scheda del lavoro, "dalle 13 alle 17" a voce, o messa dal cronometro) sta in l.fine.
+// Senza fine scelta, il calendario usa ancora la durata pensata (per quanto è piena la giornata), ma non la mostra come "Fine".
+const fineScelta = l => oraVera(l.ora) && oraVera(l.fine) && minutiOra(l.fine) > minutiOra(l.ora) ? l.fine : '';
+const oraFineLavoro = l => fineScelta(l) || oraPiuOre(l.ora, l.durata);
+// (16/12, scelta del titolare) Le ore di un lavoro: 1) cronometro o "Ore fatte" scritte a mano (l.oreVere); 2) Fine − Inizio
+// se li ha messi lui; 3) niente: null (nei Conti quel lavoro non conta per gli euro all'ora; prima si fingevano 2 ore)
+const oreDaOrari = l => { const f = fineScelta(l); return f ? Math.round((minutiOra(f) - minutiOra(l.ora)) / 60 * 60) / 60 : null; };
+const oreDelLavoro = l => l.oreVere != null ? l.oreVere : (l.sessioni && l.sessioni.length ? l.sessioni.reduce((t, g) => t + (+g.ore || 0), 0) : oreDaOrari(l));
 function disegnaOra() {
   const el = $('f-ora');
   if (!el) return;

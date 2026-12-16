@@ -108,13 +108,14 @@ function chiudiTasse() { const pop = $('tasse-pop'); if (pop) pop.hidden = true;
 
 // ---- Lavori, ore, euro all'ora ----
 function htmlFatti(k) {
-  const circa = k.fatti.length && quotaOreVere(k.fatti) < 0.5, c = circa ? '<small class="kc-circa">circa</small>' : '';
-  const allOra = k.oreFatti ? Math.round(k.utile / k.oreFatti) : null;
+  // (16/12) Niente più ore finte: i lavori senza ore non contano nell'euro all'ora, e si dice quanti sono
+  const c = '', senza = k.senzaOre || 0;
+  const allOra = k.oreFatti ? Math.round(k.utileConOre / k.oreFatti) : null;
   return `<div class="kc-fatti">
     <span><b>${k.fatti.length}</b>${k.fatti.length === 1 ? 'lavoro fatto' : 'lavori fatti'}</span>
     <span>${c}<b>${k.ore ? fmtDurata(k.ore) : '—'}</b>di lavoro</span>
     <span>${c}<b>${allOra != null && k.fatti.length ? euro(allOra) : '—'}</b>ogni ora</span>
-  </div>${circa ? '<p class="kc-nota-ore">Le ore sono stimate: per averle vere, sul lavoro tocca <b>▶ Inizia</b> quando cominci.</p>' : ''}`;
+  </div>${senza ? `<p class="kc-nota-ore">${senza === 1 ? '1 lavoro fatto non ha le ore' : senza + ' lavori fatti non hanno le ore'}: non contano nell'euro all'ora. Aprili e metti quanto ci hai messo, o tocca <b>▶ Inizia</b> quando cominci.</p>` : ''}`;
 }
 
 // ---- Il grafico mese per mese ----
@@ -313,7 +314,7 @@ function rpPuntare(R, quando) {
   } else {
     h += `<p class="rp-piano">Per confrontare i lavori servono almeno 2 lavori dello stesso tipo ${quando}.</p>`;
   }
-  if (R.circa && R.fatti.length) h += '<p class="rp-piano">Le ore sono stimate, quindi gli euro all\'ora sono <b>circa</b>. Sul lavoro tocca <b>▶ Inizia</b> per avere le ore vere.</p>';
+  if (R.circa && R.fatti.length) h += '<p class="rp-piano">Molti lavori non hanno le ore, quindi gli euro all\'ora valgono solo per quelli che le hanno. Sul lavoro tocca <b>▶ Inizia</b>, o metti quanto ci hai messo.</p>';
 
   // I clienti migliori: guadagno per ogni ora
   const C = R.clientiOra;

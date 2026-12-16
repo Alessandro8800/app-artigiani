@@ -154,8 +154,9 @@ const nomeMeseBreve = p => p.inizio.toLocaleDateString('it-IT', { month: 'long' 
 
 // ---------- 3. Le ore vere ----------
 // Quanti lavori fatti hanno le ore vere (cronometro o dette a voce): sotto la metà, i numeri all'ora sono "circa"
-const quotaOreVere = fatti => fatti.length ? fatti.filter(l => l.oreVere != null || (l.sessioni && l.sessioni.length)).length / fatti.length : 0;
-const oreDiLavoro = l => l.oreVere != null ? l.oreVere : (l.durata || 2);
+// (16/12) Ore vere = cronometro, "Ore fatte" o Fine − Inizio scelti da lui (oreDelLavoro); i lavori senza ore non contano per gli euro all'ora
+const quotaOreVere = fatti => fatti.length ? fatti.filter(l => oreDelLavoro(l) != null).length / fatti.length : 0;
+const oreDiLavoro = l => oreDelLavoro(l);
 
 // ---------- 4. Il report avanzato ----------
 const tariffaOraria = () => { try { const d = prevDatiV2(prevDati); return d && +d.ora > 0 ? +d.ora : null; } catch (e) { return null; } };
@@ -163,7 +164,7 @@ const fattiTra = (da, a) => lavori.filter(l => l.fatto && !l.memo && !l.iniziale
 // Euro all'ora per gruppo (tipo di lavoro o cliente): quanto resta (prezzo − costi) diviso le ore
 function euroOraPer(fatti, chiave, minimo) {
   const g = {};
-  for (const l of fatti) { const k = chiave(l); if (!k) continue; const x = g[k] || (g[k] = { nome: k, euro: 0, ore: 0, n: 0 }); x.euro += l.prezzo - (costiDi(l) || 0); x.ore += oreDiLavoro(l); x.n++; }
+  for (const l of fatti) { const k = chiave(l); if (!k || oreDiLavoro(l) == null) continue; const x = g[k] || (g[k] = { nome: k, euro: 0, ore: 0, n: 0 }); x.euro += l.prezzo - (costiDi(l) || 0); x.ore += oreDiLavoro(l); x.n++; }
   return Object.values(g).filter(x => minimo(x) && x.ore > 0).map(x => ({ ...x, euro: Math.round(x.euro), ora: Math.round(x.euro / x.ore) })).sort((a, b) => b.ora - a.ora);
 }
 const nomeLavoro = l => { const c = String(l.cosa || '').trim(); return c ? maiuscola(c.toLowerCase()) : ''; };

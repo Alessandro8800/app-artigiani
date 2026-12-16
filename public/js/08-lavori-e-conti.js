@@ -13,7 +13,7 @@ function eliminaLavoroConAnnulla(l) {
 function htmlOreFatte(l) {
   const v = l.oreVere != null ? l.oreVere : null;
   // (15/12) Ore e minuti in due caselle (6 ore 50 min), non 6,83
-  const [h, m] = v != null ? oreMin(v) : ['', ''], [ph, pm] = oreMin(l.durata || 2);
+  const daOrari = oreDaOrari(l), [h, m] = v != null ? oreMin(v) : ['', ''], [ph, pm] = daOrari != null ? oreMin(daOrari) : ['', ''];   // (16/12) in grigio le ore dagli orari, se ci sono
   return `<div class="durata-picker">
     <div class="ore-min"><label class="pers-campo"><input type="text" id="l-orevere-h" inputmode="numeric" autocomplete="off" placeholder="${ph}" value="${h}" aria-label="Ore"><span>ore</span></label><label class="pers-campo"><input type="text" id="l-orevere-m" inputmode="numeric" autocomplete="off" placeholder="${pm}" value="${v != null ? m : ''}" aria-label="Minuti"><span>min</span></label></div>
     <div class="durata-suggeriti" id="l-orevere-suggeriti">${DURATA_OPZ_SUGGERITI.map(n => `<button type="button" class="chip${v === n ? ' attivo' : ''}" data-v="${n}">${n}</button>`).join('')}</div>
@@ -29,6 +29,8 @@ function apriLavoro(id, vai) {
   if (vai === 'costi') { const d = $('l-costi'); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 80); } }
   // (7/12) "Metti prezzo" dagli avvisi: la tendina del prezzo è già aperta (prima servivano altri 2 tocchi)
   if (vai === 'prezzo') { const d = $('l-tendina-prezzo'); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 80); } }
+  // (16/12) "Metti le ore" dopo Fatto: Orario aperto, cursore sulle ore
+  if (vai === 'ore') { const d = $('l-tendina-orario'); if (d) { d.open = true; setTimeout(() => { $('l-ore-fatte')?.scrollIntoView({ block: 'center' }); $('l-orevere-h')?.focus(); }, 80); } }
 }
 function chiudiLavoro() {
   lavoroModo = 'modifica';
@@ -43,8 +45,9 @@ const numero = (chiave, valore, unita) => `<div class="contatore-mini"><button t
 
 let _annullaTimer = null;
 // (13/12) La scritta dell'ora di fine nella scheda del lavoro; si aggiorna quando cambi la durata
-const htmlFine = l => { const f = oraFineLavoro(l); return f ? 'Fine ' + f.replace(/^0(?=\d:)/, '') : 'Oltre mezzanotte'; };
-function aggiornaFine(l) { const c = $('l-fine-chip'), i = $('l-fine'); if (!c || !i) return; c.firstChild.textContent = htmlFine(l); i.value = oraFineLavoro(l) || ''; }
+// (16/12) Solo la fine scelta da lui; se non c'è: "Fine…" da toccare
+const htmlFine = l => { const f = fineScelta(l); return f ? 'Fine ' + f.replace(/^0(?=\d:)/, '') : 'Fine…'; };
+function aggiornaFine(l) { const c = $('l-fine-chip'), i = $('l-fine'); if (!c || !i) return; c.firstChild.textContent = htmlFine(l); i.value = fineScelta(l) || ''; }
 function disegnaLavoro() {
   clearTimeout(_annullaTimer);
   const l = lavoroAperto, c = datiCliente(l.nome);
@@ -148,9 +151,9 @@ function disegnaLavoro() {
     <details class="l-tendina" id="l-tendina-orario">
       <summary>Orario</summary>
       <div class="tendina-corpo">
-        <div class="campo"><span>${oraVera(l.ora) ? 'A che ora inizi e finisci' : 'A che ora inizi'}</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}${oraVera(l.ora) ? `<label class="chip attivo l-fine-chip" id="l-fine-chip">${htmlFine(l)}<input type="time" id="l-fine" value="${oraFineLavoro(l) || ''}" aria-label="Ora di fine"></label>` : ''}</div></div>
-        ${l.fatto ? `<div class="campo"><span>Ore fatte <small class="ore-previste">previste ${nomeDurata(l.durata || 2)}</small></span>${htmlOreFatte(l)}</div>` : ''}
-        <div class="campo"><span>Durata prevista</span>${htmlDurataPicker('l-durata', l.durata || 2)}</div>
+        <div class="campo"><span>${oraVera(l.ora) ? 'A che ora inizi e finisci' : 'A che ora inizi'}</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}${oraVera(l.ora) ? `<label class="chip${fineScelta(l) ? ' attivo' : ''} l-fine-chip" id="l-fine-chip">${htmlFine(l)}<input type="time" id="l-fine" value="${fineScelta(l) || oraPiuOre(l.ora, 1) || ''}" aria-label="Ora di fine"></label>` : ''}</div></div>
+        <!-- (16/12) Tolta "Durata prevista" (scelta del titolare): bastano inizio e fine; le ore vere le dà il cronometro o "Ore fatte" -->
+        ${l.fatto ? `<div class="campo" id="l-ore-fatte"><span>${oreDelLavoro(l) == null ? '<b class="ore-mancano">Quanto ci hai messo?</b>' : 'Ore fatte'}${l.oreVere == null && oreDaOrari(l) != null ? ` <small class="ore-previste">dagli orari ${fmtDurata(oreDaOrari(l))}</small>` : ''}</span>${htmlOreFatte(l)}</div>` : ''}
         <button type="button" class="secondario" id="l-stato">${l.fatto ? 'Rimetti da fare' : 'Segna come fatto'}</button>
       </div>
     </details>
@@ -210,7 +213,7 @@ function disegnaLavoro() {
       // (15/12) Personale: mette subito la persona usata per ultima (che non c'è già nel lavoro), col suo costo all'ora
       const prima = t === 'Personale' ? DIPENDENTI.find(d => !giaNelLavoro(d)) : null;
       if (prima) usaDip(prima);
-      voci.push(t === 'Personale' ? { tipo: t, ore: l.oreVere != null ? l.oreVere : Math.min(l.durata || 2, oreGiornata * 10), tariffa: prima ? prima.tariffa : costoOrario, ...(prima ? { chi: prima.nome } : {}) }
+      voci.push(t === 'Personale' ? { tipo: t, ore: oreDelLavoro(l) != null ? oreDelLavoro(l) : Math.min(l.durata || 2, oreGiornata * 10), tariffa: prima ? prima.tariffa : costoOrario, ...(prima ? { chi: prima.nome } : {}) }
         : b.dataset.libero ? { tipo: '', importo: null, libero: true } : { tipo: t, importo: null });
       dbSalva(); disegnaLavoro();
       const ultima = [...$('l-corpo').querySelectorAll('.costo-voce')].pop();
@@ -301,13 +304,12 @@ function disegnaLavoro() {
     const dopo = lavori.filter(x => x !== l && x.nome === l.nome && x.cosa === l.cosa && !x.fatto && x.data > l.data && (x.ripetuto || l.ripetuto));
     if (dopo.length) avvisa(`Prezzo cambiato. Anche nei prossimi ${dopo.length}?`, null, { etichetta: 'Sì, tutti', fai: () => { dopo.forEach(x => lavoroAggiorna(x, { prezzo: p })); tutto(); avvisa(`Prezzo cambiato in ${nLavori(dopo.length + 1)}`); } });
   };
-  montaDurataPicker('l-durata', (oreVal) => { lavoroAggiorna(l, { durata: oreVal }); lavoroTogliCampo(l, 'date'); dbSalva(); aggiornaFine(l); });
-  // (13/12) L'ora di fine: cambiarla cambia la durata (fine − inizio)
+  // (13/12) L'ora di fine: si tiene (l.fine) e cambia anche la durata usata dal calendario (fine − inizio)
   if ($('l-fine')) $('l-fine').onchange = e => {
     const fine = oraVera(e.target.value); if (!fine) return;
     const ore = (minutiOra(fine) - minutiOra(l.ora)) / 60;
     if (!(ore > 0)) { avvisa('La fine deve venire dopo l’inizio'); aggiornaFine(l); return; }
-    lavoroAggiorna(l, { durata: Math.round(ore * 4) / 4 }); lavoroTogliCampo(l, 'date'); dbSalva(); disegnaLavoro();
+    lavoroAggiorna(l, { fine, durata: Math.round(ore * 4) / 4 }); lavoroTogliCampo(l, 'date'); dbSalva(); disegnaLavoro();
   };
   if ($('l-orevere-h')) {
     // (15/12) Ore e minuti: si salva a ogni cambio; si ridisegna solo quando esci da tutte e due le caselle
@@ -328,8 +330,13 @@ function disegnaLavoro() {
     document.querySelectorAll('#l-orevere-suggeriti .chip').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { oreVere: +b.dataset.v }); disegnaLavoro(); }; });
     if ($('l-orevere-crono')) $('l-orevere-crono').onclick = () => { lavoroAggiorna(l, { oreVere: l.cronoOre }); disegnaLavoro(); };
   }
-  $('l-ora').querySelectorAll('button').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { ora: '' }); disegnaLavoro(); }; });
-  $('l-ora-precisa').onchange = e => { lavoroAggiorna(l, { ora: e.target.value }); disegnaLavoro(); };
+  $('l-ora').querySelectorAll('button').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { ora: '' }); lavoroTogliCampo(l, 'fine'); dbSalva(); disegnaLavoro(); }; });
+  $('l-ora-precisa').onchange = e => {
+    lavoroAggiorna(l, { ora: e.target.value });
+    // (16/12) La fine scelta resta se viene ancora dopo l'inizio (e la durata del calendario si aggiorna); sennò si toglie
+    if (oraVera(l.fine)) { if (fineScelta(l)) lavoroAggiorna(l, { durata: Math.round((minutiOra(l.fine) - minutiOra(l.ora)) / 15) / 4 }); else lavoroTogliCampo(l, 'fine'); }
+    dbSalva(); disegnaLavoro();
+  };
   $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); }; // (12/12) niente avviso: il tasto cambia già
   if ($('l-note')) $('l-note').onchange = e => { lavoroAggiorna(l, { note: e.target.value.trim() }); };
 }

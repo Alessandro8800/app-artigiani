@@ -153,7 +153,16 @@ function fermaCronometro(modo, fino = Date.now(), silenzioso, ridisegna = true) 
   const l = lavoroDelCronometro();
   cronometro = null;
   if (!l) { dbSalva(); tutto(); if (!silenzioso) avvisa('Il lavoro non c\'è più: cronometro fermato'); return 'Cronometro fermato'; }
+  const prOra = { ora: l.ora, fine: l.fine };
   const { prima, dopo } = registraOre(l, iso(new Date(copia.inizio)), ore, modo);
+  Object.assign(prima, prOra);
+  // (16/12, scelta del titolare) Inizio e fine presi dal cronometro, se lui non li aveva messi (lavoro di un giorno solo)
+  const giorno = iso(new Date(copia.inizio));
+  if (iso(new Date(fino)) === giorno && (l.data === giorno || !l.data)) {
+    if (!oraVera(l.ora)) lavoroAggiorna(l, { ora: oraDi(copia.inizio) });
+    const f = oraDi(fino);
+    if (!fineScelta(l) && minutiOra(f) > minutiOra(l.ora)) lavoroAggiorna(l, { fine: f });
+  }
   dbSalva(); if (ridisegna) tutto();
   const t = `${l.nome}: ${modo === 'fine' ? 'fatto' : 'stacco per oggi'} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}${dopo ? ` · continua ${nomeGiorno(dopo).toLowerCase()}` : ''}`;
   if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => { Object.assign(l, prima); cronometro = copia; dbSalva(); tutto(); } });

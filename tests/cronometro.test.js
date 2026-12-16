@@ -64,6 +64,25 @@ describe('giornate di lavoro', () => {
     run(`arrotondaCrono = 15`);
   });
 
+  // (16/12, scelta del titolare) Inizio e fine non messi: li dà il cronometro; messi da lui: restano
+  it('il cronometro mette inizio e fine se mancano (e Annulla li toglie), senza toccare quelli scelti', () => {
+    const alle = (h, m) => `new Date(new Date().setHours(${h}, ${m}, 0, 0)).getTime()`;
+    imposta([lav({})]);
+    run(`avviaCronometro(null, null, true, lavori[0]); cronometro.inizio = ${alle(8, 30)};`);
+    run(`var _avvisaVero = avvisa, _annulla = null; avvisa = (t, a) => { _annulla = a; }`);
+    run(`fermaCronometro('fine', ${alle(11, 30)})`);
+    run(`avvisa = _avvisaVero`);
+    expect(lavoro()).toMatchObject({ ora: '08:30', fine: '11:30', oreVere: 3, fatto: true });
+    run(`_annulla.fai()`);   // Annulla
+    expect(lavoro().ora).toBe('');
+    expect(lavoro().fine).toBeUndefined();
+    imposta([lav({ ora: '07:00', fine: '12:00' })]);
+    run(`avviaCronometro(null, null, true, lavori[0]); cronometro.inizio = ${alle(8, 30)};`);
+    run(`fermaCronometro('fine', ${alle(11, 30)}, true)`);
+    expect(lavoro()).toMatchObject({ ora: '07:00', fine: '12:00', oreVere: 3 });
+    expect(run(`oreDelLavoro(lavori[0])`)).toBe(3);   // le ore vere vincono sugli orari
+  });
+
   it('di base arrotonda al quarto d\'ora più vicino (minimo un quarto d\'ora)', () => {
     expect(run(`arrotondaCrono`)).toBe(15);
     expect(run(`fmtDurata(arrotondaOre(6 + 52 / 60))`)).toBe('6 h 45 min');
@@ -159,11 +178,13 @@ describe('Conti: ore dei cantieri lunghi mese per mese', () => {
     expect(feb.oreFatti).toBe(0);
   });
 
-  it('i lavori senza giornate contano come prima (ore vere o previste)', () => {
-    imposta([lav({ data: '2026-01-10', fatto: true, durata: 3 })]);
+  // (16/12) Senza cronometro le ore vengono da Fine − Inizio; la sola durata pensata non conta più
+  it('i lavori senza giornate contano con le ore vere o con Fine − Inizio, non con la durata pensata', () => {
+    imposta([lav({ data: '2026-01-10', fatto: true, ora: '08:00', fine: '11:00', durata: 2 }), lav({ data: '2026-01-11', fatto: true, durata: 3 })]);
     const gen = JSON.parse(run(`JSON.stringify(contiDi('2026-01-01', '2026-01-31'))`));
     expect(gen.ore).toBe(3);
     expect(gen.oreFatti).toBe(3);
+    expect(gen.senzaOre).toBe(1);
   });
 });
 

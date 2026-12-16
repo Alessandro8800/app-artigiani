@@ -521,7 +521,7 @@ function tastoCrono(l) {
 }
 function rigaCrono(l) {
   const c = cronometroDi(l), gg = (l.sessioni || []).length;
-  const prev = l.durata ? ` di ${fmtDurata(l.durata)} previste` : '';
+  const prev = oreDaOrari(l) ? ` di ${fmtDurata(oreDaOrari(l))} previste` : '';   // (16/12) dagli orari scelti, non dalla durata pensata
   if (c) {
     const pausa = inPausa(c);
     return `<span class="crono-riga${pausa ? ' in-pausa' : ' acceso'}"><b data-crono>${fmtCrono(oreCronometro(c))}</b>${pausa ? ' · in pausa' : ''}${gg ? ` · giorno ${gg + 1} · finora ${fmtDurata(l.cronoOre || 0)}${prev}` : ''}</span>`;
@@ -651,7 +651,10 @@ function segnaFatto(carta, prezzoChiesto) {
   setTimeout(() => voce.classList.add('via'), 800);   // 2. la carta si chiude
   setTimeout(() => {                                    // 3. sparisce dalla lista
     disegnaAgenda();
-    avvisa(`${l.nome}: fatto`, { etichetta: 'Annulla', fai: () => { lavoroSegnaFatto(l, false); tutto(); } });
+    const annulla = { etichetta: 'Annulla', fai: () => { lavoroSegnaFatto(l, false); tutto(); } };
+    // (16/12, scelta del titolare) Se non si sa quanto ci ha messo (niente cronometro, ore o fine), glielo ricorda
+    if (oreDelLavoro(l) == null) avvisa(`${l.nome}: fatto. Quanto ci hai messo?`, annulla, { etichetta: 'Metti le ore', fai: () => apriLavoro(l.id, 'ore') });
+    else avvisa(`${l.nome}: fatto`, annulla);
   }, 1250);
 }
 
@@ -834,6 +837,8 @@ function avvisa(testo, azione, azione2) {
   clearTimeout(timer); _avvisoResta = durata; _avvisoDal = Date.now();
   timer = setTimeout(() => (a.hidden = true), durata);
 }
+// (16/12) Toccando "Nuovo" si passa a un'altra cosa: il messaggio di prima sparisce (sennò copre il Salva del foglio che si apre)
+(() => { const n = document.getElementById('ai-nuovo'), a = document.getElementById('avviso'); if (n && n.addEventListener && a) n.addEventListener('click', () => { a.hidden = true; }, true); })();
 // Col dito sopra il messaggio il tempo si ferma (per leggerlo con calma); lasciandolo riparte da dove era
 (() => {
   const a = document.getElementById('avviso'), t = document.getElementById('avviso-tempo');

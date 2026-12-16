@@ -56,16 +56,18 @@ describe('Il traguardo del mese', () => {
 });
 
 describe('Il report avanzato', () => {
-  it('lavori e clienti in euro all\'ora; senza ore vere i numeri sono "circa"', () => {
-    lavoro({ data: run(giorno(3)), prezzo: 200, cosa: 'Potatura', nome: 'Bianchi' });
-    lavoro({ data: run(giorno(5)), prezzo: 200, cosa: 'potatura', nome: 'Bianchi' });
+  // (16/12) Le ore vengono da cronometro, "Ore fatte" o Fine − Inizio; i lavori senza ore non contano (prima valevano 2 ore finte)
+  it('lavori e clienti in euro all\'ora: le ore dagli orari contano, i lavori senza ore no; se sono tanti, "circa"', () => {
+    lavoro({ data: run(giorno(3)), prezzo: 200, cosa: 'Potatura', nome: 'Bianchi', ora: '08:00', fine: '10:00' });
+    lavoro({ data: run(giorno(5)), prezzo: 200, cosa: 'potatura', nome: 'Bianchi', ora: '14:00', fine: '16:00' });
     lavoro({ data: run(giorno(6)), prezzo: 100, cosa: 'Taglio prato', nome: 'Verdi', durata: 1 });
+    lavoro({ data: run(giorno(7)), prezzo: 100, cosa: 'Taglio prato', nome: 'Verdi', durata: 1 });
     lavoro({ data: run(giorno(8)), prezzo: 100, cosa: 'Taglio prato', nome: 'Verdi', durata: 1 });
     const R = run('numeriReport(MS.da, MS.a)');
-    expect(R.circa).toBe(true);
-    expect(R.lavoriOra.map(x => x.nome).sort()).toEqual(['Potatura', 'Taglio prato']);   // "potatura" e "Potatura" sono lo stesso lavoro
-    expect(R.lavoriOra.find(x => x.nome === 'Potatura')).toMatchObject({ ora: 100, n: 2 });   // 400 € in 4 ore
-    expect(R.clientiOra.map(x => x.nome)).toEqual(expect.arrayContaining(['Bianchi', 'Verdi']));
+    expect(R.circa).toBe(true);   // 2 lavori su 5 con le ore
+    expect(R.lavoriOra.map(x => x.nome)).toEqual(['Potatura']);   // "potatura" e "Potatura" sono lo stesso lavoro; il prato non ha ore
+    expect(R.lavoriOra[0]).toMatchObject({ ora: 100, n: 2 });   // 400 € in 4 ore
+    expect(R.clientiOra.map(x => x.nome)).toEqual(['Bianchi']);
   });
   it('con le ore vere non è più "circa", e chi rende poco viene fuori', () => {
     lavoro({ data: run(giorno(3)), prezzo: 300, nome: 'Bianchi', oreVere: 3 });
