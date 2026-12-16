@@ -4,7 +4,7 @@ Leggi questo file prima di toccare il codice. Le regole di lavoro sono in `CLAUD
 Come funzionano i pezzi nel dettaglio (calendario, cronometro, condomini, preventivi, simulazioni) e la storia delle scelte
 grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/VOCABOLARIO.md`.
 
-## Ultime modifiche (16/12/2026, NON pubblicate: 25 salvataggi dopo `9173938`, da `bc4347f` a `191f746`)
+## Ultime modifiche (16/12/2026, pubblicate la sera del 16/12 con `f7608ac`)
 
 Fatte col titolare guardando l'app. Proposte scelte in `prove/persone.html` e `prove/solleciti.html`.
 
