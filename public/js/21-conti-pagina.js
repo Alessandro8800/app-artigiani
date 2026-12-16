@@ -107,6 +107,14 @@ function apriTasse(anno = OGGI.getFullYear()) {
 function chiudiTasse() { const pop = $('tasse-pop'); if (pop) pop.hidden = true; if (!$('report-pop') || $('report-pop').hidden) document.body.classList.remove('rp-aperto'); }
 
 // ---- Lavori, ore, euro all'ora ----
+// (16/12, scelta del titolare) "Ogni ora" è sempre il guadagno diviso le TUE ore (collaboratori e stipendi sono già tolti
+// come costi). Il conto con le ore di chi era con te non sta più fisso sotto: è dentro la "i".
+function infoOgniOra(k) {
+  let t = 'Il guadagno diviso le tue ore: quanto ti rende ogni ora che lavori tu.\n\nSono già tolti i costi dei lavori (anche i collaboratori) e le spese dell’attività (anche gli stipendi). I lavori senza ore non contano.';
+  if (k.orePersoneFatti > k.oreFatti && typeof lavoriConAltri === 'function' && lavoriConAltri())
+    t += `\n\nContando anche le ore di chi era con te (${fmtDurata(k.orePersoneFatti)} in tutto), ogni ora di lavoro rende ${euro(Math.round(k.utileConOre / k.orePersoneFatti))}.`;
+  return t;
+}
 function htmlFatti(k) {
   // (16/12) Niente più ore finte: i lavori senza ore non contano nell'euro all'ora, e si dice quanti sono
   const c = '', senza = k.senzaOre || 0;
@@ -114,8 +122,8 @@ function htmlFatti(k) {
   return `<div class="kc-fatti">
     <span><b>${k.fatti.length}</b>${k.fatti.length === 1 ? 'lavoro fatto' : 'lavori fatti'}</span>
     <span>${c}<b>${k.ore ? fmtDurata(k.ore) : '—'}</b>di lavoro</span>
-    <span>${c}<b>${allOra != null && k.fatti.length ? euro(allOra) : '—'}</b>ogni ora</span>
-  </div>${k.orePersoneFatti > k.oreFatti && typeof lavoriConAltri === 'function' && lavoriConAltri() ? `<p class="kc-nota-ore">Per ora di lavoro, contando anche chi era con te (${fmtDurata(k.orePersoneFatti)}): <b>${euro(Math.round(k.utileConOre / k.orePersoneFatti))}</b></p>` : ''}${senza ? `<p class="kc-nota-ore">${senza === 1 ? '1 lavoro fatto non ha le ore' : senza + ' lavori fatti non hanno le ore'}: non contano nell'euro all'ora. Aprili e metti quanto ci hai messo, o tocca <b>▶ Inizia</b> quando cominci.</p>` : ''}`;
+    <span>${c}<b>${allOra != null && k.fatti.length ? euro(allOra) : '—'}</b>ogni ora${allOra != null && k.fatti.length ? ' ' + tastoInfo('Ogni ora', infoOgniOra(k)) : ''}</span>
+  </div>${senza ? `<p class="kc-nota-ore">${senza === 1 ? '1 lavoro fatto non ha le ore' : senza + ' lavori fatti non hanno le ore'}: non contano nell'euro all'ora. Aprili e metti quanto ci hai messo, o tocca <b>▶ Inizia</b> quando cominci.</p>` : ''}`;
 }
 
 // ---- Il grafico mese per mese ----

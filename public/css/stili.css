@@ -2732,6 +2732,9 @@ a.av-az { display: inline-flex; align-items: center; gap: 2px; text-decoration: 
 .kc-fatti span { flex: 1; text-align: center; background: var(--carta); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 4px; font-size: var(--t-s); color: var(--testo-2); font-weight: 700; }
 .kc-fatti b { display: block; font-size: 1.125rem; color: var(--testo); font-family: var(--font-titoli); font-variant-numeric: tabular-nums; }
 .kc-circa { display: block; font-size: var(--t-xs); font-weight: 800; color: var(--testo-2); text-transform: uppercase; letter-spacing: .04em; line-height: 1; }
+/* (16/12) La "i" di "ogni ora" nell'angolo in alto a destra del riquadro */
+.kc-fatti span { position: relative; }
+.kc-fatti .kc-info { position: absolute; top: 6px; right: 6px; }
 .kc-nota-ore { margin: 6px 4px 0; font-size: var(--t-s); color: var(--testo-2); }
 .kc-nota-ore b { color: var(--testo); }
 .kc-grafico { margin-top: 8px; background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px; }
