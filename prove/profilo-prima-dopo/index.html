@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profilo: com'è oggi e come sarebbe</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root {
+    --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #6f6f6f;
+    --linea: #262626; --accento: hsl(20 100% 62%); --sul-accento: hsl(20 30% 8%);
+    --titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --font: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #050505; color: var(--testo); font-family: var(--font); }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+  /* ---------- la pagina di prova ---------- */
+  .prova { max-width: 900px; margin: 0 auto; padding: 20px 16px 40px; }
+  .prova h1 { font-family: var(--titoli); font-size: 24px; margin: 0 0 6px; }
+  .prova > p { margin: 0 0 16px; color: var(--testo-2); font-size: 15px; line-height: 1.45; }
+  .scelta { display: flex; gap: 4px; background: #161616; padding: 4px; border-radius: 12px; margin-bottom: 18px; }
+  .scelta button { flex: 1; padding: 11px 8px; border-radius: 9px; font-weight: 600; font-size: 15px; color: var(--testo-2); }
+  .scelta button.si { background: #2a2a2a; color: var(--testo); }
+  .colonne { display: grid; grid-template-columns: 1fr; gap: 28px; justify-items: center; }
+  .colonna { width: 100%; display: flex; flex-direction: column; align-items: center; }
+  .colonna[hidden] { display: none; }
+  .colonna h2 { display: none;  font-size: 14px; font-weight: 600; color: var(--testo-2); text-align: center; margin: 0 0 10px; }
+  @media (min-width: 820px) { .colonna h2 { display: block; } .scelta { display: none; } .colonne { grid-template-columns: 1fr 1fr; } .colonna[hidden] { display: block !important; } }
+
+  .telefono { width: 100%; max-width: 375px; height: 760px; border-radius: 36px; border: 1px solid #2a2a2a; background: var(--sfondo); overflow: hidden; position: relative; }
+  .scorre { position: absolute; inset: 0 0 68px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .scorre::-webkit-scrollbar { display: none; }
+  .foto img { width: 100%; display: block; }
+
+  /* ---------- il Profilo nuovo ---------- */
+  .pag { padding: 18px 20px 40px; }
+  .pag[hidden] { display: none; }
+  .torna { display: inline-flex; align-items: center; gap: 2px; height: 44px; margin-left: -6px; color: var(--accento); font-weight: 600; font-size: 16px; }
+  .torna svg { width: 22px; height: 22px; }
+  .titolo { font-family: var(--titoli); font-size: 30px; font-weight: 700; letter-spacing: -.01em; margin: 6px 0 24px; }
+
+  .attivita { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 16px; background: var(--carta); border-radius: 16px; }
+  .iniziali { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: hsl(20 60% 18%); color: var(--accento); font-family: var(--titoli); font-weight: 700; font-size: 19px; }
+  .attivita .att b { display: block; font-size: 18px; font-weight: 700; }
+  .attivita .att span { display: block; font-size: 14px; color: var(--testo-2); margin-top: 3px; }
+  .attivita .frecc { margin-left: auto; }
+
+  .gruppo { margin-top: 34px; }
+  .gruppo h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--testo-3); letter-spacing: .02em; }
+  .riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; text-align: left; border-bottom: 1px solid var(--linea); padding: 6px 0; }
+  .gruppo .riga:last-child { border-bottom: 0; }
+  .riga .nome { font-size: 17px; font-weight: 500; }
+  .riga .valore { margin-left: auto; font-size: 15px; color: var(--testo-2); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 48%; }
+  .riga .valore.manca { color: var(--accento); }
+  .frecc { width: 18px; height: 18px; flex: none; color: var(--testo-3); }
+  .riga:active, .attivita:active { opacity: .6; }
+  .fondo { margin-top: 40px; text-align: center; color: var(--testo-3); font-size: 13px; }
+
+  /* Chi deve pagare */
+  .scala { list-style: none; margin: 0; padding: 0; }
+  .passo { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; text-align: left; border-bottom: 1px solid var(--linea); }
+  .scala li:last-child .passo { border-bottom: 0; }
+  .quando { width: 58px; flex: none; }
+  .quando b { display: block; font-family: var(--titoli); font-size: 22px; font-weight: 700; line-height: 1; }
+  .quando span { font-size: 12px; color: var(--testo-3); }
+  .passo .cosa { font-size: 17px; font-weight: 500; }
+  .passo .cosa small { display: block; font-size: 13px; color: var(--testo-2); font-weight: 400; margin-top: 2px; }
+  .passo.si .quando b, .passo.si .cosa { color: var(--accento); }
+
+  .dettaglio { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--linea); }
+  .dettaglio h4 { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--testo-3); }
+  .chat { background: #0b141a; border-radius: 14px; padding: 16px 12px 12px; }
+  .fumetto { margin-left: auto; max-width: 88%; background: #005c4b; color: #e9edef; padding: 8px 10px 6px; border-radius: 10px 2px 10px 10px; font-size: 15px; line-height: 1.4; }
+  .fumetto small { display: block; text-align: right; font-size: 11px; color: #9fd3c7; margin-top: 3px; }
+  .chiamata { display: flex; align-items: center; gap: 12px; background: var(--carta); border-radius: 14px; padding: 16px; color: var(--testo-2); font-size: 15px; line-height: 1.4; }
+  .chiamata svg { width: 28px; height: 28px; flex: none; color: var(--accento); }
+  .regola { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; min-height: 52px; }
+  .regola span { font-size: 16px; }
+  .giorni { display: flex; align-items: center; gap: 4px; }
+  .giorni button { width: 44px; height: 44px; border-radius: 50%; background: var(--carta); font-size: 22px; line-height: 1; }
+  .giorni output { width: 40px; text-align: center; font-family: var(--titoli); font-weight: 700; font-size: 20px; }
+  .link { display: inline-block; margin-top: 8px; padding: 10px 0; color: var(--accento); font-weight: 600; font-size: 15px; }
+
+  /* barra in basso, come nell'app */
+  .barra { position: absolute; left: 0; right: 0; bottom: 0; height: 68px; background: var(--sfondo); border-top: 1px solid var(--linea); display: flex; align-items: center; justify-content: space-around; font-size: 11px; color: var(--testo-2); }
+  .barra div { display: grid; justify-items: center; gap: 3px; width: 64px; }
+  .barra svg { width: 22px; height: 22px; }
+  .barra .mic { width: 56px; height: 56px; border-radius: 50%; background: var(--accento); color: var(--sul-accento); display: grid; place-items: center; margin-top: -26px; box-shadow: 0 0 0 5px var(--sfondo); }
+  .toast { position: absolute; left: 16px; right: 16px; bottom: 84px; background: #2a2a2a; color: var(--testo); padding: 12px 14px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.su { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="prova">
+  <h1>Profilo: com'è oggi e come sarebbe</h1>
+  <p>A destra puoi toccare tutto. Prova "Chi deve pagare".</p>
+
+  <div class="scelta" role="tablist">
+    <button type="button" data-vedi="prima">Com'è oggi</button>
+    <button type="button" data-vedi="dopo" class="si">Come sarebbe</button>
+  </div>
+
+  <div class="colonne">
+    <section class="colonna" id="col-prima" hidden>
+      <h2>Com'è oggi</h2>
+      <div class="telefono"><div class="scorre foto" style="bottom:0">
+        <img src="prima-1.jpg" alt="Profilo di oggi, in alto">
+        <img src="prima-2.jpg" alt="Profilo di oggi, sotto">
+        <img src="prima-3.jpg" alt="Chi deve pagare aperto">
+        <img src="prima-4.jpg" alt="Chi deve pagare, sotto">
+      </div></div>
+    </section>
+
+    <section class="colonna" id="col-dopo">
+      <h2>Come sarebbe</h2>
+      <div class="telefono">
+        <div class="scorre" id="scorre">
+
+          <!-- PROFILO -->
+          <div class="pag" id="p-profilo">
+            <button type="button" class="torna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Indietro</button>
+            <div class="titolo">Profilo</div>
+
+            <button type="button" class="attivita" data-toast>
+              <span class="iniziali">VB</span>
+              <span class="att"><b>Verde Bassi Giardini</b><span>Telefono, indirizzo, P.IVA</span></span>
+              <svg class="frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+
+            <div class="gruppo">
+              <h3>Il lavoro</h3>
+              <button type="button" class="riga" data-toast><span class="nome">Giorni di lavoro</span><span class="valore">Lun – Sab</span><svg class="frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button type="button" class="riga" data-apri="pagare"><span class="nome">Chi deve pagare</span><span class="valore">7 · 14 · 21 giorni</span><svg class="frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button type="button" class="riga" data-toast><span class="nome">Tasse</span><span class="valore manca">Da fare</span><svg class="frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button type="button" class="riga" data-toast><span class="nome">Zona</span><span class="valore manca">Da scegliere</span><svg class="frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+
+            <div class="gruppo">
+              <h3>Altro</h3>
+              <button type="button" class="riga" data-toast><span class="nome">Chi lavora con te</span><span class="valore">Da solo</span><svg class="frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button type="button" class="riga" data-toast><span class="nome">Tipi di cliente</span><span class="valore">3</span><svg class="frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button type="button" class="riga" data-toast><span class="nome">Parole veloci</span><span class="valore">Lavori, costi, spese</span><svg class="frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+              <button type="button" class="riga" data-toast><span class="nome">Ore e cronometro</span><span class="valore">8 ore</span><svg class="frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+
+          <!-- CHI DEVE PAGARE -->
+          <div class="pag" id="p-pagare" hidden>
+            <button type="button" class="torna" data-apri="profilo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Profilo</button>
+            <div class="titolo">Chi deve pagare</div>
+
+            <ol class="scala" id="scala"></ol>
+
+            <div class="dettaglio" id="dettaglio"></div>
+
+            <div class="gruppo">
+              <h3>Firma dei messaggi</h3>
+              <button type="button" class="riga" data-toast><span class="nome">Verde Bassi Giardini</span><svg class="frecc" style="margin-left:auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="barra" aria-hidden="true">
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 010 8M22 21c0-3-1.5-5-4-5.6"/></svg>Clienti</div>
+          <div><span class="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16M7 16V9M12 16V5M17 16v-4"/></svg>Conti</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>Preventivi</div>
+        </div>
+        <div class="toast" id="toast">In questa prova si apre solo "Chi deve pagare"</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const FIRMA = 'Verde Bassi Giardini';
+  const passi = [
+    { id: 'primo', giorni: 7, cosa: '1° messaggio', nota: 'gentile, un promemoria',
+      testo: `Buongiorno Anna Ferri, sono ${FIRMA}. La contatto per il lavoro di taglio siepe del 2 dicembre: le ricordo che il saldo di 60 € risulta ancora da pagare. Se ha già provveduto, non tenga conto di questo messaggio. Resto a disposizione per qualsiasi chiarimento. Cordiali saluti.` },
+    { id: 'secondo', giorni: 14, cosa: '2° messaggio', nota: 'con una data per pagare',
+      testo: `Buongiorno Anna Ferri, faccio seguito al mio messaggio del 9 dicembre per il lavoro di taglio siepe del 2 dicembre. Il saldo di 60 € non risulta ancora pagato: le chiedo cortesemente di provvedere entro martedì 23 dicembre. Se ci fosse qualche difficoltà mi contatti pure, troveremo una soluzione. Cordiali saluti, ${FIRMA}` },
+    { id: 'chiama', giorni: 21, cosa: 'Telefona', nota: 'l’app ti propone di chiamare' },
+    { id: 'ultimo', giorni: '+5', cosa: 'Ultimo avviso', nota: '5 giorni di lavoro dopo la telefonata',
+      testo: `Gentile Anna Ferri, nonostante i precedenti solleciti, il pagamento di 60 € per il lavoro di taglio siepe del 2 dicembre risulta ancora in sospeso. La invito a saldarlo entro e non oltre martedì 23 dicembre. In mancanza, dovrò procedere con una richiesta formale di pagamento. Distinti saluti, ${FIRMA}` },
+  ];
+  let scelto = 'primo';
+  const $ = id => document.getElementById(id);
+  const FRECC = '<svg class="frecc" style="margin-left:auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
+
+  function disegnaScala() {
+    $('scala').innerHTML = passi.map(p => `<li><button type="button" class="passo${p.id === scelto ? ' si' : ''}" data-passo="${p.id}">
+      <span class="quando"><b>${p.giorni}</b><span>giorni</span></span>
+      <span class="cosa">${p.cosa}<small>${p.nota}</small></span></button></li>`).join('');
+    const p = passi.find(x => x.id === scelto);
+    const giorniRiga = typeof p.giorni === 'number'
+      ? `<div class="regola"><span>Dopo quanti giorni</span><span class="giorni"><button type="button" data-piu="-1" aria-label="Meno">−</button><output>${p.giorni}</output><button type="button" data-piu="1" aria-label="Più">+</button></span></div>` : '';
+    $('dettaglio').innerHTML = p.testo
+      ? `<h4>Così arriva su WhatsApp</h4><div class="chat"><div class="fumetto">${p.testo}<small>09:41</small></div></div>${giorniRiga}<button type="button" class="link" data-toast>Cambia il testo</button>`
+      : `<h4>Cosa succede</h4><div class="chiamata"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg>Sulla carta del cliente compare "Chiama". Se non risponde o non paga, dopo 5 giorni di lavoro arriva l'ultimo avviso.</div>${giorniRiga}`;
+  }
+  function limiti(p, v) {
+    const i = passi.indexOf(p), prima = i > 0 ? passi[i - 1].giorni : 0, dopo = passi[i + 1] && typeof passi[i + 1].giorni === 'number' ? passi[i + 1].giorni : 181;
+    return Math.min(dopo - 1, Math.max(prima + 1, v));
+  }
+  function apri(quale) {
+    $('p-profilo').hidden = quale !== 'profilo'; $('p-pagare').hidden = quale !== 'pagare';
+    $('scorre').scrollTop = 0;
+    if (quale === 'pagare') disegnaScala();
+  }
+  let _t;
+  function toast() { const t = $('toast'); t.classList.add('su'); clearTimeout(_t); _t = setTimeout(() => t.classList.remove('su'), 1800); }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.vedi) {
+      document.querySelectorAll('.scelta button').forEach(x => x.classList.toggle('si', x === b));
+      $('col-prima').hidden = b.dataset.vedi !== 'prima'; $('col-dopo').hidden = b.dataset.vedi !== 'dopo';
+    } else if (b.dataset.apri) apri(b.dataset.apri);
+    else if (b.dataset.passo) { scelto = b.dataset.passo; disegnaScala(); $('dettaglio').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    else if (b.dataset.piu) {
+      const p = passi.find(x => x.id === scelto); p.giorni = limiti(p, p.giorni + +b.dataset.piu);
+      const riga = passi.find(x => x.id === 'primo').giorni + ' · ' + passi.find(x => x.id === 'secondo').giorni + ' · ' + passi.find(x => x.id === 'chiama').giorni + ' giorni';
+      document.querySelector('[data-apri="pagare"] .valore').textContent = riga;
+      disegnaScala();
+    } else if ('toast' in b.dataset) toast();
+  });
+</script>
+</body>
+</html>

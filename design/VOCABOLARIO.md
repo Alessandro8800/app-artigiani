@@ -127,6 +127,34 @@ Da dove vengono i numeri: Nielsen (0,1 s sembra immediato, 1 s non interrompe il
 Material Design e Apple (indicatori di attesa mostrati solo dopo un attimo e tenuti abbastanza da non lampeggiare; transizioni 150–300 ms);
 assistenti vocali (fine frase dopo 0,5–1 s di silenzio); WCAG 2.2.1 (un messaggio a tempo si deve poter fermare: per questo il dito lo ferma).
 
+## 24. Meno roba, più calma (scelta il 16/12)
+
+Il titolare la vuole come strada per tutta l'app. Il modello è la pagina `prove/profilo-prima-dopo/` ("la grafica è bellissima, questo volevo").
+È nata dalla revisione a occhi nuovi in `prove/revisione-occhi-nuovi/`, con le foto di tutte le schermate e i consigli.
+Il tema principale è lo **scuro**: le prove si fanno lì.
+Se una regola qui sotto contraddice una regola più vecchia, vale questa. Si applica **una schermata alla volta**, senza fretta.
+
+1. **Si toglie, non si aggiunge.** Prima di mettere una cosa nuova si chiede: "posso toglierne una?".
+2. **Righe, non scatole.** Un elenco è fatto di righe separate da una **linea sottile** (`--linea`), senza bordo intorno e senza ombra.
+   Al massimo **2 riquadri** per schermata, mai uno dentro l'altro. Il riquadro si tiene per la cosa più importante (es. "La tua attività", "Ti deve 60 €").
+3. **Mostra il valore, non il cassetto.** Ogni riga ha il nome a sinistra, il **valore in grigio a destra** e la freccia ›.
+   Toccandola si apre **una pagina sua**, con "‹ Indietro" e il titolo, come le Impostazioni del telefono. Niente righe che si aprono in giù.
+4. **Il grassetto è raro.** I nomi delle righe sono a peso normale (500). Il grassetto (700) si usa solo per i titoli delle pagine, le cifre importanti e i nomi che contano (il cliente, la ditta).
+5. **Titoli di gruppo piccoli e grigi**: 13, peso 600, `--testo-3`, niente MAIUSCOLO. Tra un gruppo e l'altro 32 di spazio; dentro un gruppo le righe sono attaccate (alte almeno 56).
+6. **L'arancione nel testo** si usa solo per due cose: quello che **manca davvero** ("Da fare", "Da scegliere") e le scritte che si toccano ("Cambia il testo", "Indietro").
+7. **Niente frasi che spiegano lo schermo**, niente contatori del tipo "0 di 3 completati". Se una cosa ha bisogno di spiegazione si cambia la cosa. Al massimo una riga grigia corta.
+8. **Il vuoto non si mostra.** Caselle con "—", grafici con un solo mese, tasti spenti, liste vuote: si nascondono finché non c'è qualcosa.
+9. **Le cose rare dietro "Altro"**, in fondo. Quello che si usa ogni giorno sta in alto.
+10. **Un solo tasto pieno per schermata** (regola 1). Una scelta già fatta non sembra un tasto pieno: ha il bordo o la spunta.
+11. **Far vedere com'è davvero**: i messaggi già riempiti come arrivano su WhatsApp (nome e cifra d'esempio), mai parole tra {graffe} davanti all'utente.
+
+Stato:
+- [ ] Profilo
+- [ ] Impostazioni
+- [ ] Prima pagina
+- [ ] Guida (con il passo 4/8)
+- [ ] Le altre schermate, nell'ordine della revisione
+
 ## Famiglie di bottoni (scelte il 2/12 dalla pagina `prove/bottoni.html`: 3B 4C 6A 7A)
 
 Ogni bottone dell'app appartiene a **una sola** di queste famiglie. Niente bottoni "a parte".
