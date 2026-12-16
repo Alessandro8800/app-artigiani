@@ -133,20 +133,7 @@ function disegnaLavoro() {
       <div class="l-soldi-riga utile-riga"><span>Guadagno</span><strong class="${utile != null && utile < 0 ? 'perdita' : 'utile'}">${utile != null ? euro(utile) : '—'}</strong></div>
     </div>
 
-    <details class="l-tendina">
-      <summary>Cosa c'è da fare</summary>
-      <div class="tendina-corpo">
-        <label class="campo"><input id="l-cosa" value="${sicuro(l.cosa || '')}" autocapitalize="sentences"></label>
-      </div>
-    </details>
-
-    <details class="l-tendina" id="l-tendina-prezzo">
-      <summary>Prezzo</summary>
-      <div class="tendina-corpo">
-        <div class="campo">${htmlRotella({ idValore: 'l-prezzo', etichetta: 'Prezzo', valore: l.prezzo, senza: true, grande: true, sugg: 'lavoro-aperto' })}</div>
-      </div>
-    </details>
-
+    <!-- (16/12, scelta del titolare) Ordine come il lavoro: Orario, Prezzo, Costi, Cosa c'è da fare, Note -->
     <!-- (15/12) Prezzo e orario separati: ognuno nella sua tendina (scelta del titolare) -->
     <details class="l-tendina" id="l-tendina-orario">
       <summary>Orario</summary>
@@ -155,6 +142,13 @@ function disegnaLavoro() {
         <!-- (16/12) Tolta "Durata prevista" (scelta del titolare): bastano inizio e fine; le ore vere le dà il cronometro o "Ore fatte" -->
         ${l.fatto ? `<div class="campo" id="l-ore-fatte"><span>${oreDelLavoro(l) == null ? '<b class="ore-mancano">Quanto ci hai messo?</b>' : 'Ore fatte'}${l.oreVere == null && oreDaOrari(l) != null ? ` <small class="ore-previste">dagli orari ${fmtDurata(oreDaOrari(l))}</small>` : ''}</span>${htmlOreFatte(l)}</div>` : ''}
         <button type="button" class="secondario" id="l-stato">${l.fatto ? 'Rimetti da fare' : 'Segna come fatto'}</button>
+      </div>
+    </details>
+
+    <details class="l-tendina" id="l-tendina-prezzo">
+      <summary>Prezzo</summary>
+      <div class="tendina-corpo">
+        <div class="campo">${htmlRotella({ idValore: 'l-prezzo', etichetta: 'Prezzo', valore: l.prezzo, senza: true, grande: true, sugg: 'lavoro-aperto' })}</div>
       </div>
     </details>
 
@@ -170,6 +164,13 @@ function disegnaLavoro() {
           <button type="button" class="chip rapido" data-t="" data-libero="1">+ Altro</button>
         </div>
         ${costi != null && voci.length > 1 ? `<div class="l-totale-voci"><span>Totale costi</span><b>${euro(costi)}</b></div>` : ''}
+      </div>
+    </details>
+
+    <details class="l-tendina">
+      <summary>Cosa c'è da fare</summary>
+      <div class="tendina-corpo">
+        <label class="campo"><input id="l-cosa" value="${sicuro(l.cosa || '')}" autocapitalize="sentences"></label>
       </div>
     </details>
 
