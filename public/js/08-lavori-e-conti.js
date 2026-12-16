@@ -38,6 +38,37 @@ function chiudiLavoro() {
   if ($('scheda').hidden) document.body.classList.remove('bloccato'); else disegnaScheda();
   tutto();
 }
+// (16/12, scelta del titolare) "Con chi?" nella tendina Orario: solo se lavori con altre persone e ne hai almeno una
+function htmlConChi(l) {
+  const persone = DIPENDENTI.filter(d => d.nome);
+  if (!lavoriConAltri() || !persone.length) return '';
+  const chi = conChiDi(l), c = n => chi.some(x => normalizza(x) === normalizza(n));
+  const tutti = contaTuttiDi(l), o = oreDelLavoro(l), ol = orePersone(l);
+  return `<div class="campo" id="l-conchi"><span>Con chi?</span>
+    <div class="chips piccoli"><button type="button" class="chip${chi.length ? '' : ' attivo'}" data-conchi="" aria-pressed="${!chi.length}">Solo io</button>${persone.map(d =>
+      `<button type="button" class="chip${c(d.nome) ? ' attivo' : ''}" data-conchi="${sicuro(d.nome)}" aria-pressed="${c(d.nome)}">${sicuro(d.nome)}</button>`).join('')}</div>
+    ${chi.length ? `<div class="chips piccoli"><button type="button" class="chip${tutti ? ' attivo' : ''}" data-tutti="1" aria-pressed="${tutti}">Le ore contano per tutti</button><button type="button" class="chip${tutti ? '' : ' attivo'}" data-tutti="0" aria-pressed="${!tutti}">Solo le mie</button></div>
+    <div class="ore-due"><div><small>Ore di orologio</small><b>${o != null ? fmtDurata(o) : '—'}</b></div><div><small>Ore di lavoro</small><b class="${ol != null && ol !== o ? 'su' : ''}">${ol != null ? fmtDurata(ol) : '—'}</b>${ol != null && ol !== o ? `<small>${chi.length + 1} persone</small>` : ''}</div></div>` : ''}
+  </div>`;
+}
+function collegaConChi(l) {
+  const box = $('l-conchi'); if (!box) return;
+  const voci = () => { if (!l.costi) lavoroAggiorna(l, { costi: { generale: null, voci: [] } }); return l.costi.voci; };
+  const togliVoce = n => { const vv = voci(), i = vv.findIndex(v => v.tipo === 'Personale' && normalizza(v.chi || '') === normalizza(n)); if (i >= 0) vv.splice(i, 1); };
+  box.querySelectorAll('[data-conchi]').forEach(b => { b.onclick = () => {
+    const n = b.dataset.conchi, ora = conChiDi(l);
+    if (!n) { ora.forEach(togliVoce); lavoroAggiorna(l, { conChi: [] }); }
+    else if (ora.some(x => normalizza(x) === normalizza(n))) { togliVoce(n); lavoroAggiorna(l, { conChi: ora.filter(x => normalizza(x) !== normalizza(n)) }); }
+    else {
+      const d = DIPENDENTI.find(x => x.nome === n);
+      // chi lavora a ore diventa anche un costo di questo lavoro (ore × il suo costo all'ora), come "+ Personale"
+      if (d && !eDipendente(d)) voci().push({ tipo: 'Personale', chi: d.nome, ore: oreDelLavoro(l) != null ? oreDelLavoro(l) : Math.min(l.durata || 2, oreGiornata), tariffa: d.tariffa || costoOrario });
+      lavoroAggiorna(l, { conChi: [...ora, n] });
+    }
+    dbSalva(); disegnaLavoro();
+  }; });
+  box.querySelectorAll('[data-tutti]').forEach(b => { b.onclick = () => { lavoroAggiorna(l, { oreTutti: b.dataset.tutti === '1' }); dbSalva(); disegnaLavoro(); }; });
+}
 const leggiImporto = v => { const n = leggiPrezzo(String(v || '')); return n == null || Number.isNaN(n) ? null : n; };
 const virgola = n => n == null ? '' : String(n).replace('.', ',');
 // Numero con − e +; toccando il numero si scrive a mano
@@ -79,7 +110,7 @@ function disegnaLavoro() {
         <div class="l-report-riga"><span>Data</span><b>${dataBreve(l.data)}</b></div>
         <div class="l-report-riga"><span>Pagamento</span><b class="${s ? 'pg-pagato' : 'pg-da-incassare'}">${pgInfo}</b></div>
         <!-- (16/12, scelta del titolare) Niente "Durata" (era solo una previsione): il tempo di lavoro c'è, o si mette col + -->
-        <div class="l-report-riga"><span>Tempo di lavoro</span>${oreDelLavoro(l) != null ? `<b>${fmtDurata(oreDelLavoro(l))}</b>` : '<button type="button" class="chip l-metti-ore" id="l-metti-ore">+ Metti le ore</button>'}</div>
+        <div class="l-report-riga"><span>Tempo di lavoro</span>${oreDelLavoro(l) != null ? `<b>${fmtDurata(oreDelLavoro(l))}${orePersone(l) !== oreDelLavoro(l) ? ` <small class="ore-previste">· ${fmtDurata(orePersone(l))} di lavoro, con ${sicuro(conChiDi(l).join(', '))}</small>` : ''}</b>` : '<button type="button" class="chip l-metti-ore" id="l-metti-ore">+ Metti le ore</button>'}</div>
         ${(l.sessioni || []).length > 1 ? elencoEspandibile('lavoro-giornate:' + l.id, l.sessioni.map(g => `<div class="l-report-riga l-giornata"><span>${sicuro(nomeGiorno(g.data))}</span><b>${fmtDurata(g.ore)}</b></div>`)) : ''}
         ${l.note ? `<div class="l-report-riga"><span>Note</span><b>${sicuro(l.note)}</b></div>` : ''}
       </div>
@@ -145,6 +176,7 @@ function disegnaLavoro() {
         <div class="campo"><span>${oraVera(l.ora) ? 'A che ora inizi e finisci' : 'A che ora inizi'}</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}${oraVera(l.ora) ? `<label class="chip${fineScelta(l) ? ' attivo' : ''} l-fine-chip" id="l-fine-chip">${htmlFine(l)}<input type="time" id="l-fine" value="${fineScelta(l) || oraPiuOre(l.ora, 1) || ''}" aria-label="Ora di fine"></label>` : ''}</div></div>
         <!-- (16/12) Tolta "Durata prevista" (scelta del titolare): bastano inizio e fine; le ore vere le dà il cronometro o "Ore fatte" -->
         ${l.fatto ? `<div class="campo" id="l-ore-fatte"><span>${oreDelLavoro(l) == null ? '<b class="ore-mancano">Quanto ci hai messo?</b>' : 'Ore fatte'}${l.oreVere == null && oreDaOrari(l) != null ? ` <small class="ore-previste">dagli orari ${fmtDurata(oreDaOrari(l))}</small>` : ''}</span>${htmlOreFatte(l)}</div>` : ''}
+        ${htmlConChi(l)}
         <button type="button" class="secondario" id="l-stato">${l.fatto ? 'Rimetti da fare' : 'Segna come fatto'}</button>
       </div>
     </details>
@@ -345,6 +377,7 @@ function disegnaLavoro() {
     if (oraVera(l.fine)) { if (fineScelta(l)) { if (giorniDelLavoro(l) <= 1) lavoroAggiorna(l, { durata: Math.round((minutiOra(l.fine) - minutiOra(l.ora)) / 15) / 4 }); } else lavoroTogliCampo(l, 'fine'); }
     dbSalva(); disegnaLavoro();
   };
+  collegaConChi(l);
   $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); }; // (12/12) niente avviso: il tasto cambia già
   if ($('l-note')) $('l-note').onchange = e => { lavoroAggiorna(l, { note: e.target.value.trim() }); };
 }

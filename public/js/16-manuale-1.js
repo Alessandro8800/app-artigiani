@@ -203,7 +203,9 @@ capitolo({ id: 'lavori', n: 5, gruppo: 'Tutti i giorni', t: 'I lavori', sotto: '
   { id: 'lav-prezzo', t: 'Prezzo e orario', breve: ['Il prezzo si gira sulla rotella o si scrive.', 'Nell\'Orario metti, se vuoi, a che ora inizi e finisci.', 'Inizio e fine danno anche le ore del lavoro.'],
     c: mH('Prezzo') + mP('La rotella del prezzo si fa scorrere col dito; tenendo premuta una cifra, i passi diventano più fini. Toccandola puoi scrivere la cifra con la tastiera (anche con i centesimi: 80,50).')
       + mH('Orario') + mTab(['Scegli', 'Sulla carta'], ['Alle… (un\'ora precisa)', 'l\'orologio con l\'ora, e i lavori in ordine di ora'], ['Fine… (quando finisci)', 'le ore del lavoro: fine meno inizio'], ['Nessuna ora', 'nessun orologio'])
-      + mInfo('Se non metti inizio e fine e usi il cronometro, li mette lui.'),
+      + mInfo('Se non metti inizio e fine e usi il cronometro, li mette lui.')
+      + mH('Con chi?') + mP('Se in Profilo → <b>Chi lavora con te</b> hai detto che lavori con altre persone, nell\'Orario c\'è <b>Con chi?</b>: tocca chi era con te. Parte già con chi c\'era l\'ultima volta.')
+      + mInfo('Ore di orologio e ore di lavoro: 4 ore in due fanno 8 ore di lavoro (se le ore contano per tutti; su ogni lavoro puoi scegliere "Solo le mie"). Chi lavora a ore diventa anche un costo del lavoro; il dipendente no.'),
     vedi: ['imp-lavoro'] },
   { id: 'lav-indietro', t: 'Lavori rimasti indietro', parole: 'sospeso non fatto passato', breve: ['Sono lavori di giorni passati non segnati Fatto.', 'Compaiono negli avvisi: "da segnare".', 'Li segni fatti o li sposti a oggi, domani o un altro giorno.'],
     c: mP('Se un lavoro di un giorno passato non è segnato fatto, l\'app non sa se l\'hai fatto o no. Lo mette nella riga degli avvisi, nel gruppo <b>Lavori in sospeso</b>.')

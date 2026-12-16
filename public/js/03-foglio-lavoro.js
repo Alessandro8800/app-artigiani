@@ -368,6 +368,31 @@ const oraFineLavoro = l => fineScelta(l) || oraPiuOre(l.ora, l.durata);
 const giorniDelLavoro = l => { try { return Math.max(1, giorniDel(l).length); } catch (e) { return 1; } };
 const oreDaOrari = l => { const f = fineScelta(l); return f ? Math.round((minutiOra(f) - minutiOra(l.ora)) * giorniDelLavoro(l)) / 60 : null; };
 const oreDelLavoro = l => l.oreVere != null ? l.oreVere : (l.sessioni && l.sessioni.length ? l.sessioni.reduce((t, g) => t + (+g.ore || 0), 0) : oreDaOrari(l));
+// (16/12, scelta del titolare) "Con chi?": chi ha lavorato con te in quel lavoro (nomi). Se non l'hai mai toccato,
+// parte dai dipendenti del lavoro precedente; ci sono sempre anche le persone dei costi di personale (a ore).
+let oreContanoTutti = true;   // modo di base (Profilo › Chi lavora con te): 4 h in due = 8 h di lavoro
+const personaleDi = l => ((l.costi && l.costi.voci) || []).filter(v => v.tipo === 'Personale' && v.chi);
+function conChiDi(l) {
+  if (typeof lavoriConAltri !== 'function' || !lavoriConAltri()) return [];
+  let base = l.conChi;
+  if (!Array.isArray(base)) {
+    const prima = lavori.filter(x => x !== l && Array.isArray(x.conChi) && x.data <= l.data).sort((a, b) => b.data.localeCompare(a.data))[0];
+    base = prima ? prima.conChi : [];
+  }
+  // dalla lista restano i dipendenti; chi lavora a ore c'è finché c'è il suo costo nel lavoro
+  const tutti = base.filter(n => eDipendente(DIPENDENTI.find(d => normalizza(d.nome) === normalizza(n))));
+  for (const v of personaleDi(l)) if (!tutti.some(n => normalizza(n) === normalizza(v.chi))) tutti.push(v.chi);
+  return tutti;
+}
+const contaTuttiDi = l => l.oreTutti != null ? l.oreTutti : oreContanoTutti;
+// Ore di lavoro = le tue + quelle di chi era con te (chi è a ore: le sue ore nei costi; il dipendente: le stesse tue)
+function orePersone(l) {
+  const o = oreDelLavoro(l);
+  if (o == null || !contaTuttiDi(l)) return o;
+  const voci = personaleDi(l);
+  const altre = conChiDi(l).reduce((t, n) => { const v = voci.find(x => normalizza(x.chi) === normalizza(n)); return t + (v && v.ore != null ? +v.ore : o); }, 0);
+  return Math.round((o + altre) * 100) / 100;
+}
 // (16/12, scelta del titolare) Nel Nuovo lavoro: inizio e fine (niente durata). La fine si salva in l.fine.
 let oraFineFoglio = '';
 function disegnaOra() {

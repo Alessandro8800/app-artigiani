@@ -15,7 +15,7 @@ function copiaDaFare() {
 async function datiDellaCopia() {
   let archivio = [];
   try { archivio = await ARCHIVIO.leggiTutto(); } catch (e) {}
-  return { versione: 2, salvato: new Date().toISOString(), lavori, pagamenti, extra, spese, impostazioni: { TIPI, TIPI_SPESA, SPESE_STELLE, COSTI_RAPIDI, costoOrario, arrotondaCrono, DIPENDENTI, conAltri, LAVORI_COMUNI, LAVORI_STELLE, giorniLavoro, soglie, durataSolita, coloriMiei, DURATE, oreGiornata }, archivio };
+  return { versione: 2, salvato: new Date().toISOString(), lavori, pagamenti, extra, spese, impostazioni: { TIPI, TIPI_SPESA, SPESE_STELLE, COSTI_RAPIDI, costoOrario, arrotondaCrono, DIPENDENTI, conAltri, oreContanoTutti, LAVORI_COMUNI, LAVORI_STELLE, giorniLavoro, soglie, durataSolita, coloriMiei, DURATE, oreGiornata }, archivio };
 }
 // (7/12) Sul telefono la copia si manda subito dove vuoi (WhatsApp a te stesso, Drive, email) con il menu
 // "Condividi". Il file è un .txt perché Android non lascia condividere i .json; dentro è lo stesso.
@@ -200,6 +200,7 @@ async function ripristinaDaFile(f) {
       if (im.COSTI_RAPIDI) COSTI_RAPIDI.splice(0, COSTI_RAPIDI.length, ...im.COSTI_RAPIDI);
       if (Array.isArray(im.DIPENDENTI)) DIPENDENTI.splice(0, Infinity, ...im.DIPENDENTI);
       if (typeof im.conAltri === 'boolean') conAltri = im.conAltri;
+      if (typeof im.oreContanoTutti === 'boolean') oreContanoTutti = im.oreContanoTutti;
       if (im.LAVORI_COMUNI) LAVORI_COMUNI.splice(0, LAVORI_COMUNI.length, ...im.LAVORI_COMUNI);
       if (im.LAVORI_STELLE) LAVORI_STELLE.splice(0, LAVORI_STELLE.length, ...im.LAVORI_STELLE);
       if (im.SPESE_STELLE) SPESE_STELLE.splice(0, SPESE_STELLE.length, ...im.SPESE_STELLE);
@@ -233,6 +234,7 @@ async function caricaDatiDemo() {
       if (im.COSTI_RAPIDI) COSTI_RAPIDI.splice(0, COSTI_RAPIDI.length, ...im.COSTI_RAPIDI);
       if (Array.isArray(im.DIPENDENTI)) DIPENDENTI.splice(0, Infinity, ...im.DIPENDENTI);
       if (typeof im.conAltri === 'boolean') conAltri = im.conAltri;
+      if (typeof im.oreContanoTutti === 'boolean') oreContanoTutti = im.oreContanoTutti;
       if (im.LAVORI_COMUNI) LAVORI_COMUNI.splice(0, LAVORI_COMUNI.length, ...im.LAVORI_COMUNI);
       if (im.LAVORI_STELLE) LAVORI_STELLE.splice(0, LAVORI_STELLE.length, ...im.LAVORI_STELLE);
       if (im.SPESE_STELLE) SPESE_STELLE.splice(0, SPESE_STELLE.length, ...im.SPESE_STELLE);

@@ -3180,3 +3180,9 @@ label.chip { position: relative; }
 .pers-campo { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--t-s); }
 .pers-campo > span:first-child { flex: 1 1 auto; min-width: 0; }
 .pers-campo .dip-tar { flex: 0 0 128px; }
+/* (16/12) Con chi? · ore di orologio e ore di lavoro */
+#l-conchi .chips + .chips { margin-top: 8px; }
+.ore-due { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.ore-due > div { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; }
+.ore-due b { font-size: var(--t-xl); }
+.ore-due b.su { color: var(--foglia); }

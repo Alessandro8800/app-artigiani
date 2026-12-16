@@ -348,9 +348,13 @@ const GRUPPI_IMP = [
                 + `<label class="pers-campo"><span>Giorno di paga</span><span class="dip-tar"><input data-d="${k}" data-c="giornoPaga" inputmode="numeric" value="${d.giornoPaga || ''}" placeholder="10" aria-label="Giorno di paga"><span>del mese</span></span></label>`
                 + '<small class="nota-campo">Il costo vero (con tasse e contributi) te lo dice il commercialista.</small>'
               : campoEuro(k, 'tariffa', d.tariffa, 'Costo all\'ora', '€/h')}
-          </div>`).join('') + '<button type="button" class="pers-aggiungi" id="dip-aggiungi">+ Aggiungi una persona</button>');
+          </div>`).join('') + '<button type="button" class="pers-aggiungi" id="dip-aggiungi">+ Aggiungi una persona</button>'
+          // (16/12) Il modo di base per le ore quando lavorate insieme: su ogni lavoro si può cambiare
+          + `<h4 class="imp-sotto">Quando lavorate insieme</h4><p class="imp-testo">Le ore contano per tutti? (4 ore in due = 8 ore di lavoro). Su ogni lavoro si può cambiare.</p>
+          <div class="chips piccoli"><button type="button" class="chip${oreContanoTutti ? ' attivo' : ''}" data-basetutti="1" aria-pressed="${oreContanoTutti}">Sì, per tutti</button><button type="button" class="chip${oreContanoTutti ? '' : ' attivo'}" data-basetutti="0" aria-pressed="${!oreContanoTutti}">No, solo le mie</button></div>`);
       $('i-con-altri').onclick = () => { conAltri = !si; dbSalva(); disegnaImpostazioni(); };
       if (!si) return;
+      el.querySelectorAll('[data-basetutti]').forEach(b => { b.onclick = () => { oreContanoTutti = b.dataset.basetutti === '1'; dbSalva(); disegnaImpostazioni(); }; });
       $('dip-aggiungi').onclick = () => {
         DIPENDENTI.push({ nome: '', tipo: 'ore', tariffa: costoOrario, nuovo: true }); disegnaImpostazioni();
         const n = [...document.querySelectorAll('.dip-nome')].pop(); if (n) { n.focus(); n.scrollIntoView({ block: 'center', behavior: 'smooth' }); }

@@ -393,3 +393,36 @@ describe('chi lavora con te', () => {
     expect(run(`eDipendente({ nome: 'Luca', tariffa: 30 })`)).toBe(false);
   });
 });
+
+// (16/12) "Con chi?": ore di orologio e ore di lavoro
+describe('con chi e ore di lavoro', () => {
+  const prepara = () => run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Marco', tipo: 'dip', stipendio: 1500, costoMese: 2050, giornoPaga: 10 }, { nome: 'Luca', tipo: 'ore', tariffa: 30 }); conAltri = true; oreContanoTutti = true;`);
+  it('con il dipendente: 4 h in due = 8 h di lavoro', () => {
+    prepara();
+    imposta([lav({ ora: '08:00', fine: '12:00', conChi: ['Marco'] })]);
+    expect(run(`oreDelLavoro(lavori[0])`)).toBe(4);
+    expect(run(`orePersone(lavori[0])`)).toBe(8);
+  });
+  it('chi è a ore conta le ore scritte nei suoi costi', () => {
+    prepara();
+    imposta([lav({ ora: '08:00', fine: '12:00', conChi: ['Marco'], costi: { generale: null, voci: [{ tipo: 'Personale', chi: 'Luca', ore: 2, tariffa: 30 }] } })]);
+    expect(run(`JSON.stringify(conChiDi(lavori[0]))`)).toBe('["Marco","Luca"]');
+    expect(run(`orePersone(lavori[0])`)).toBe(10);
+  });
+  it('"Solo le mie" su quel lavoro', () => {
+    prepara();
+    imposta([lav({ ora: '08:00', fine: '12:00', conChi: ['Marco'], oreTutti: false })]);
+    expect(run(`orePersone(lavori[0])`)).toBe(4);
+  });
+  it('un lavoro nuovo parte da chi c\'era l\'ultima volta', () => {
+    prepara();
+    imposta([lav({ id: 1, data: run(`tra(-2)`), conChi: ['Marco'] }), lav({ id: 2, data: oggi() })]);
+    expect(run(`JSON.stringify(conChiDi(lavori[1]))`)).toBe('["Marco"]');
+  });
+  it('lavori da solo: nessuno', () => {
+    prepara(); run(`conAltri = false;`);
+    imposta([lav({ ora: '08:00', fine: '12:00', conChi: ['Marco'] })]);
+    expect(run(`orePersone(lavori[0])`)).toBe(4);
+    run(`conAltri = null; DIPENDENTI.length = 0;`);
+  });
+});
