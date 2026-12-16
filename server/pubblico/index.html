@@ -170,10 +170,15 @@ const perWhatsApp = t => { let n = soloCifre(t).replace(/^\+/, ''); if (n.starts
 
 function cosaDaFare() {
   const out = [];
+  // (16/12) I codici di nessuno (fatti a gruppi di 10 dal vecchio tasto "Crea 10 codici") stanno in una riga sola
+  const liberi = DATI.codici.filter(c => statoDi(c).id === 'nessuno');
+  if (liberi.length === 1) out.push({ c: liberi[0], testo: `Il codice <span class="codice">${esc(liberi[0].codice)}</span> (creato il ${dataBreve(giornoDi(liberi[0].creato))}) non è di nessuno.`,
+    tasti: `<button class="secondario piccolo" data-fai="modifica" data-c="${esc(liberi[0].codice)}">Dallo a qualcuno</button><button class="secondario piccolo" data-fai="cancella" data-c="${esc(liberi[0].codice)}">Cancellalo</button>` });
+  else if (liberi.length > 1) out.push({ testo: `<b>${liberi.length} codici</b> non sono di nessuno e non sono mai stati usati: li aveva creati il vecchio tasto "Crea 10 codici". Non servono più: ogni persona nuova ha il suo.`,
+    tasti: `<button class="secondario piccolo" data-fai="cancella-liberi">Cancellali tutti</button>` });
   for (const c of DATI.codici) {
     const s = statoDi(c);
-    if (s.id === 'nessuno') out.push({ c, testo: `Il codice <span class="codice">${esc(c.codice)}</span> (creato il ${dataBreve(giornoDi(c.creato))}) non è di nessuno.`,
-      tasti: `<button class="secondario piccolo" data-fai="modifica" data-c="${esc(c.codice)}">Dallo a qualcuno</button><button class="secondario piccolo" data-fai="cancella" data-c="${esc(c.codice)}">Cancellalo</button>` });
+    if (s.id === 'nessuno') continue;
     else if (s.id === 'invitato' && s.giorni >= 3) out.push({ c, testo: `<b>${esc(nomeDi(c))}</b> ha il codice da ${s.giorni} giorni ma non l'ha ancora messo.`, tasti: tastiContatto(c) });
     else if (s.id === 'fermo') out.push({ c, testo: `<b>${esc(nomeDi(c))}</b> non usa l'assistente da ${s.giorni} giorni.`, tasti: tastiContatto(c) });
     else if (s.id === 'usa' && c.versione && /^\d{4}-/.test(c.versione) && c.versione.slice(0, 10) < ultimaVersione().slice(0, 10) && traGiorni(c.versione.slice(0, 10), ultimaVersione().slice(0, 10)) >= 3)
@@ -242,7 +247,7 @@ function schedaPersona(c) {
 
 function disegnaPersone() {
   const ordine = { usa: 0, fermo: 1, invitato: 2, spento: 3, nessuno: 4 };
-  const persone = DATI.codici.slice().sort((a, b) => (ordine[statoDi(a).id] - ordine[statoDi(b).id]) || nomeDi(a).localeCompare(nomeDi(b)));
+  const persone = DATI.codici.filter(c => statoDi(c).id !== 'nessuno' || APERTA === c.codice).sort((a, b) => (ordine[statoDi(a).id] - ordine[statoDi(b).id]) || nomeDi(a).localeCompare(nomeDi(b)));
   const dafare = cosaDaFare();
   return `<h1>Persone</h1><p class="sotto">Chi ha l'app e cosa devi fare tu.</p>
     ${dafare.length ? `<h2>Da fare</h2>${dafare.map(d => `<div class="dafare"><p>${d.testo}</p><div class="tasti">${d.tasti}</div></div>`).join('')}` : ''}
@@ -457,6 +462,11 @@ async function fai(cosa, codice) {
     await api('cambia', { codice, stato: 'spento' });
   } else if (cosa === 'acceso') {
     await api('cambia', { codice, stato: 'acceso' });
+  } else if (cosa === 'cancella-liberi') {
+    const liberi = DATI.codici.filter(x => statoDi(x).id === 'nessuno');
+    if (!confirm(`Cancellare ${liberi.length} codici mai usati e non dati a nessuno? Chi usa l'app non perde niente.`)) return;
+    let n = 0; for (const x of liberi) { try { await api('cancella', { codice: x.codice }); n++; } catch (e) { /* usato nel frattempo: resta */ } }
+    avvisa(`${n} codici cancellati`);
   } else if (cosa === 'cancella') {
     if (!confirm(`Cancellare il codice ${codice}${c.nome ? ' di ' + c.nome : ''}? Non è mai stato usato.`)) return;
     await api('cancella', { codice });
