@@ -190,8 +190,8 @@ capitolo({ id: 'lavori', n: 5, gruppo: 'Tutti i giorni', t: 'I lavori', sotto: '
       + mH('A mano') + mPassi('Tocca ' + mT('Nuovo') + ' → <b>Sposta</b>.', 'Scegli il lavoro da spostare.', 'Scegli il nuovo giorno.')
       + mP('Oppure apri il lavoro e tocca <b>Sposta</b> in alto: si apre il calendario, tocca il giorno nuovo.') + mInfo('Dopo lo spostamento compare "spostato a …" con il nuovo giorno.'),
     vedi: ['lav-indietro', 'cal-pioggia'] },
-  { id: 'lav-giorni', t: 'Lavori di più giorni', breve: ['Per i cantieri che durano più giorni.', 'Scegli una durata lunga e poi i giorni nel "Quando".', 'A voce: "ci vogliono tre giorni".'],
-    c: mPassi('Nel foglio del lavoro, in <b>Durata e ora</b>, scegli una durata più lunga di una giornata (per esempio 2 giorni).', 'Nel <b>Quando</b> scegli tutti i giorni: l\'app ti dice quanti ne mancano ("Scegli ancora 1 giorno").', 'Salva: la carta compare in ognuno dei giorni, con scritto "giorno 1 di 2".')
+  { id: 'lav-giorni', t: 'Lavori di più giorni', breve: ['Per i cantieri che durano più giorni.', 'Si fa a voce: "ci vogliono tre giorni".', 'Poi nel "Quando" scegli i giorni.'],
+    c: mPassi('Tocca <b>Parla</b> e di\' quanti giorni ci vogliono (per esempio "ci vogliono tre giorni").', 'Nel <b>Quando</b> scegli tutti i giorni: l\'app ti dice quanti ne mancano ("Scegli ancora 1 giorno").', 'Salva: la carta compare in ognuno dei giorni, con scritto "giorno 1 di 2".')
       + mVoce('il 20 all\'agriturismo Le Querce impianto irrigazione, ci vogliono tre giorni, 1500 euro') + mInfo('Il prezzo è per tutto il lavoro, non per ogni giorno. Le ore di ogni giornata contano nel giorno in cui le hai fatte.'),
     vedi: ['tempo-stacco', 'lav-prezzo'] },
   { id: 'lav-ripeti', t: 'Lavori che si ripetono', parole: 'ogni settimana ogni due settimane fisso ricorrente', breve: ['Per i clienti fissi: ogni settimana, ogni 2 settimane, ogni mese.', 'Scegli fino a quando: 1 mese, 3 mesi, fine ottobre, un anno o un giorno tuo.', 'Le domeniche passano al lunedì.'],
@@ -199,10 +199,10 @@ capitolo({ id: 'lavori', n: 5, gruppo: 'Tutti i giorni', t: 'I lavori', sotto: '
       + mH('A voce') + mVoce('da martedì taglio prato dalla Bianchi ogni due settimane, 80 euro', 'in Conferme scegli fino a quando, poi Conferma')
       + mInfo('Ogni volta è un lavoro a sé: puoi spostarne una, segnarla fatta o toglierla senza toccare le altre.') + mInfo('Se ridici "ogni 2 settimane" per lo stesso cliente, le volte nuove prendono il posto di quelle vecchie ancora da fare.') + mAtt('Se una volta cade di domenica, viene spostata al lunedì.'),
     vedi: ['cli-condomini'] },
-  { id: 'lav-prezzo', t: 'Prezzo, durata e ora', breve: ['Il prezzo si gira sulla rotella o si scrive.', 'La durata serve a capire quanto è pieno il giorno.', 'L\'ora, se serve, è un\'ora precisa.'],
+  { id: 'lav-prezzo', t: 'Prezzo e orario', breve: ['Il prezzo si gira sulla rotella o si scrive.', 'Nell\'Orario metti, se vuoi, a che ora inizi e finisci.', 'Inizio e fine danno anche le ore del lavoro.'],
     c: mH('Prezzo') + mP('La rotella del prezzo si fa scorrere col dito; tenendo premuta una cifra, i passi diventano più fini. Toccandola puoi scrivere la cifra con la tastiera (anche con i centesimi: 80,50).')
-      + mH('Durata') + mP('Le durate pronte sono 1 ora, 2 ore, 4 ore, 1 giornata e 2 giorni. Una giornata vale 8 ore. Si cambiano in Profilo → <b>Durate dei lavori</b>.')
-      + mH('Ora') + mTab(['Scegli', 'Sulla carta'], ['Alle… (un\'ora precisa)', 'l\'orologio con l\'ora, e i lavori in ordine di ora'], ['Nessuna ora', 'nessun orologio']),
+      + mH('Orario') + mTab(['Scegli', 'Sulla carta'], ['Alle… (un\'ora precisa)', 'l\'orologio con l\'ora, e i lavori in ordine di ora'], ['Fine… (quando finisci)', 'le ore del lavoro: fine meno inizio'], ['Nessuna ora', 'nessun orologio'])
+      + mInfo('Se non metti inizio e fine e usi il cronometro, li mette lui.'),
     vedi: ['imp-lavoro'] },
   { id: 'lav-indietro', t: 'Lavori rimasti indietro', parole: 'sospeso non fatto passato', breve: ['Sono lavori di giorni passati non segnati Fatto.', 'Compaiono negli avvisi: "da segnare".', 'Li segni fatti o li sposti a oggi, domani o un altro giorno.'],
     c: mP('Se un lavoro di un giorno passato non è segnato fatto, l\'app non sa se l\'hai fatto o no. Lo mette nella riga degli avvisi, nel gruppo <b>Lavori in sospeso</b>.')

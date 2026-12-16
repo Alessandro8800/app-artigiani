@@ -439,7 +439,7 @@ function apriModificaInboxCliente(card, item) {
   _inboxItem = item;
   _inboxCat = 'cliente';
   // Init completo come apriFoglio (senza mostraFoglio) per disegnare tutti i drum
-  tipo = TIPI[0]; durata = durataSolita; colore = ''; ripeti = 'no'; ripetiFino = ''; ora = '';
+  tipo = TIPI[0]; durata = durataSolita; colore = ''; ripeti = 'no'; ripetiFino = ''; ora = ''; oraFineFoglio = '';
   semestrale = false; mesiSemestrale = []; semCfgAperto = false;
   rotellaLavoro.reset();
   quandoFisso = false; quando = giorniMigliori()[0]; dateScelte = []; allineaDate();

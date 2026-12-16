@@ -159,6 +159,8 @@ function salva() {
     ora,
     cosa: $('f-cosa').value.trim(),
   };
+  // (16/12) Fine scelta: si tiene, e per un lavoro di un giorno dà anche la durata del calendario
+  if (oraVera(ora) && oraFineFoglio && minutiOra(oraFineFoglio) > minutiOra(ora)) { nuovo.fine = oraFineFoglio; if (!(n > 1)) nuovo.durata = Math.round((minutiOra(oraFineFoglio) - minutiOra(ora)) / 15) / 4; }
   if (n > 1) nuovo.date = dateOrdinate();
   lavoroAggiungi(nuovo);
   if (typeof contaTocco === 'function') contaTocco('lavoro_nuovo');   // (16/12) a mano (a voce lo conta l'assistente)

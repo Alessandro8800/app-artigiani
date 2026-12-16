@@ -263,6 +263,7 @@ function montaDurataPicker(prefix, onChange) {
 }
 function disegnaDurata() {
   const picker = $('f-durata-picker');
+  if (!picker) return;   // (16/12) la scelta della durata non c'è più nel Nuovo lavoro: la durata resta solo per il calendario
   if (!picker?.dataset.init) {
     if (picker) picker.dataset.init = '1';
     montaDurataPicker('f-durata', (oreVal) => {

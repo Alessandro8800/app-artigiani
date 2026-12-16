@@ -31,7 +31,7 @@ function apriFoglio(giorno, perCliente) {
   preparaFoglio('nuovo');
   // Giorno già scelto: quello toccato sul calendario; altrimenti il primo dei giorni migliori
   const g = giorno || (scelto > tra(0) ? scelto : null);
-  tipo = TIPI[0]; durata = durataSolita; colore = ''; ripeti = 'no'; ripetiFino = ''; ora = ''; semestrale = false; mesiSemestrale = []; semCfgAperto = false; rotellaLavoro.reset();
+  tipo = TIPI[0]; durata = durataSolita; colore = ''; ripeti = 'no'; ripetiFino = ''; ora = ''; oraFineFoglio = ''; semestrale = false; mesiSemestrale = []; semCfgAperto = false; rotellaLavoro.reset();
   quandoFisso = !!g;
   quando = g || giorniMigliori()[0];
   dateScelte = []; allineaDate();
@@ -45,7 +45,7 @@ function apriFoglio(giorno, perCliente) {
   if (perCliente) {
     clienteScelto = datiCliente(perCliente);
     const ultimo = lavori.filter(l => l.nome === perCliente && !l.iniziale).sort((a, b) => b.data.localeCompare(a.data))[0];
-    if (ultimo) { $('f-cosa').value = ultimo.cosa || ''; $('f-prezzo').value = ultimo.prezzo != null ? String(ultimo.prezzo).replace('.', ',') : ''; durata = ultimo.durata || durataSolita; }
+    if (ultimo) { $('f-cosa').value = ultimo.cosa || ''; $('f-prezzo').value = ultimo.prezzo != null ? String(ultimo.prezzo).replace('.', ',') : ''; durata = ultimo.durata && ultimo.durata <= oreGiornata ? ultimo.durata : Math.min(durataSolita, oreGiornata); }   // (16/12) niente scelta della durata: mai più giorni ereditati
     disegnaDurata(); disegnaPrezzoDrum(); disegnaComuni();
     if (!quandoFisso) quando = giorniMigliori()[0] || quando;
     dateScelte = []; allineaDate();
@@ -324,6 +324,7 @@ function aggiornaCliente() {
   const t = normalizza($('f-nome').value);
   $('campo-nome').hidden = !!clienteScelto;
   $('campo-tipo').hidden = !!clienteScelto;   // il tipo di un cliente già esistente è già noto
+  $('campo-tipo').closest('details').hidden = !!clienteScelto;   // (16/12) e sparisce anche la tendina "Tipo cliente"
   $('f-scelto').hidden = !clienteScelto;
   $('campo-dove').hidden = !!clienteScelto && !!clienteScelto.dove; // cliente della rubrica senza via: la via si può ancora scrivere
   // Telefoni e colore sono del cliente: se è già tuo, si cambiano da "Modifica cliente"
@@ -365,12 +366,22 @@ const oraFineLavoro = l => fineScelta(l) || oraPiuOre(l.ora, l.durata);
 // se li ha messi lui; 3) niente: null (nei Conti quel lavoro non conta per gli euro all'ora; prima si fingevano 2 ore)
 const oreDaOrari = l => { const f = fineScelta(l); return f ? Math.round((minutiOra(f) - minutiOra(l.ora)) / 60 * 60) / 60 : null; };
 const oreDelLavoro = l => l.oreVere != null ? l.oreVere : (l.sessioni && l.sessioni.length ? l.sessioni.reduce((t, g) => t + (+g.ore || 0), 0) : oreDaOrari(l));
+// (16/12, scelta del titolare) Nel Nuovo lavoro: inizio e fine (niente durata). La fine si salva in l.fine.
+let oraFineFoglio = '';
 function disegnaOra() {
   const el = $('f-ora');
   if (!el) return;
-  el.innerHTML = htmlOraScelte(ora, 'f-ora-precisa');
+  if (!oraVera(ora) || (oraFineFoglio && minutiOra(oraFineFoglio) <= minutiOra(ora))) oraFineFoglio = '';
+  const p = oraVera(ora), f = oraFineFoglio;
+  el.innerHTML = htmlOraScelte(ora, 'f-ora-precisa') + (p ? `<label class="chip${f ? ' attivo' : ''} l-fine-chip">${f ? 'Fine ' + f.replace(/^0(?=\d:)/, '') : 'Fine…'}<input type="time" id="f-fine" value="${f || oraPiuOre(ora, 1) || ''}" aria-label="Ora di fine"></label>` : '');
+  if ($('f-ora-titolo')) $('f-ora-titolo').textContent = p ? 'A che ora inizi e finisci' : 'A che ora inizi';
   el.querySelector('[data-o]').onclick = () => { ora = ''; disegnaOra(); };
   $('f-ora-precisa').onchange = e => { ora = e.target.value || ''; disegnaOra(); };
+  if ($('f-fine')) $('f-fine').onchange = e => {
+    const v = oraVera(e.target.value); if (!v) return;
+    if (minutiOra(v) <= minutiOra(ora)) { avvisa('La fine deve venire dopo l’inizio'); disegnaOra(); return; }
+    oraFineFoglio = v; disegnaOra();
+  };
 }
 const MESI_BREVI = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
 const MESI_ESTESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
