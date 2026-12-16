@@ -15,7 +15,7 @@ capitolo({ id: 'clienti', n: 8, gruppo: 'Tutti i giorni', t: 'Clienti', sotto: '
     vedi: ['pag-prima', 'cli-tipi'] },
   { id: 'cli-nuovo', t: 'Aggiungere un cliente a mano', parole: 'nuovo cliente aggiungere creare', breve: ['In Clienti tocca l\'omino col + in alto a destra.', 'Nome, indirizzo, telefono, tipo, colore, note.', 'Salva: si apre la sua scheda.'],
     c: mPassi('Vai in <b>Clienti</b> e tocca l\'omino col <b>+</b> in alto a destra: si apre <b>Nuovo cliente</b>.', 'Scrivi il <b>nome</b>; se vuoi anche indirizzo e telefono (col + ne aggiungi un altro).', 'Scegli il <b>tipo</b> (Privato, Condominio, Azienda), il <b>colore</b> e scrivi le <b>note</b>.', 'Tocca ' + mT('Salva') + ': si apre la scheda del cliente. Da lì, col +, gli segni il primo lavoro.')
-      + mInfo('Modifica cliente (la matita nella sua scheda) ha le stesse caselle, più <b>Nei preventivi</b>. Durata, ora e "si ripete" sono del lavoro: si scelgono in Nuovo lavoro.')
+      + mInfo('Modifica cliente (la matita nella sua scheda) ha le stesse caselle, più <b>Nei preventivi</b>. Orario e "si ripete" sono del lavoro: si scelgono in Nuovo lavoro.')
       + mAtt('Se esiste già un cliente con quel nome, l\'app lo dice e non lo crea due volte.'),
     vedi: ['cli-scheda', 'cli-rubrica'] },
   { id: 'cli-scheda', t: 'La scheda del cliente', breve: ['Tocca un cliente per aprire la sua scheda.', 'Quanto ti deve, i lavori, i pagamenti, le note.', 'Da qui: pagato, sollecito, nuovo lavoro, modifica.'],

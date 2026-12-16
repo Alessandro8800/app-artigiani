@@ -483,54 +483,13 @@ const GRUPPI_IMP = [
       });
       el.insertAdjacentHTML('beforeend', '<p class="imp-testo">★ = compare subito nella finestra spese (max 3). Gli altri si vedono con ···.</p>');
     } },
-    { id: 'durata', nome: 'Durate dei lavori', valore: () => `${DURATE.map(nomeDurata).join(', ')} · di solito ${nomeDurata(durataSolita)}`, corpo: el => {
-      const pieno = DURATE.length >= MAX_DURATE;
-      el.innerHTML = `${contatore('giornata', 'Ore in una giornata di lavoro', `${oreGiornata} ore`)}
-        <p class="imp-testo">Serve a capire quanto è pieno un giorno. Un lavoro più lungo di una giornata continua nei giorni di lavoro dopo.</p>
-        <div class="imp-lista">${DURATE.map((o, i) => `<div class="durata-voce">
-          <button type="button" class="stella${o === durataSolita ? ' attivo' : ''}" data-s="${i}" aria-label="Già scelta: ${nomeDurata(o)}" aria-pressed="${o === durataSolita}">★</button>
-          <button type="button" class="durata-nome" data-m="${i}">${nomeDurata(o)}</button>
-          <button type="button" class="togli" data-t="${i}" aria-label="Togli ${nomeDurata(o)}"${DURATE.length <= 1 || o === durataSolita ? ' disabled' : ''}>✕</button></div>`).join('')}
-        </div>
-        ${durataInModifica ? htmlEditorDurata(durataInModifica) : `<button type="button" class="secondario" id="i-durata-piu"${pieno ? ' disabled' : ''}>${pieno ? `Massimo ${MAX_DURATE} durate` : '+ Aggiungi una durata'}</button>`}
-        <p class="imp-testo">★ = quella già scelta quando segni un nuovo lavoro.</p>`;
-      const ordina = () => { const v = [...new Set(DURATE)].sort((a, b) => a - b); DURATE.splice(0, DURATE.length, ...v); };
+    // (16/12, scelta del titolare) Tolta "Durate dei lavori": la scelta della durata non c'è più. Resta solo quante ore fa una giornata
+    { id: 'giornata', nome: 'Giornata di lavoro', valore: () => oreGiornata + ' ore', corpo: el => {
+      el.innerHTML = contatore('giornata', 'Ore in una giornata di lavoro', oreGiornata + ' ore')
+        + '<p class="imp-testo">Serve a capire quanto è pieno un giorno nel calendario.</p>';
       el.querySelectorAll('[data-k=giornata]').forEach(b => {
         b.onclick = () => { const v = oreGiornata + +b.dataset.d; if (v < 4 || v > 12) return; oreGiornata = v; disegnaImpostazioni(); };
       });
-      el.querySelectorAll('.stella').forEach(b => { b.onclick = () => { durataSolita = DURATE[+b.dataset.s]; disegnaImpostazioni(); }; });
-      el.querySelectorAll('.durata-nome').forEach(b => {
-        b.onclick = () => { const i = +b.dataset.m; durataInModifica = { i, ...durataComeCampi(DURATE[i]) }; disegnaImpostazioni(); };
-      });
-      el.querySelectorAll('.togli').forEach(b => {
-        b.onclick = () => { const i = +b.dataset.t, tolta = DURATE.splice(i, 1)[0]; durataInModifica = null; disegnaImpostazioni(); avvisa(`Tolta: ${nomeDurata(tolta)}`, { etichetta: 'Annulla', fai: () => { DURATE.push(tolta); ordina(); disegnaImpostazioni(); } }); };
-      });
-      const m = durataInModifica;
-      if (m) {
-        const leggi = () => { const n = $('dur-n'), g = $('dur-g'); if (n) m.n = n.value; if (g) m.g = g.value; };
-        el.querySelectorAll('[data-u]').forEach(b => { b.onclick = () => { leggi(); m.unita = b.dataset.u; disegnaImpostazioni(); }; });
-        $('dur-annulla').onclick = () => { durataInModifica = null; disegnaImpostazioni(); };
-        $('dur-gm-btn').onclick = () => { leggi(); m.gmAperto = !m.gmAperto; disegnaImpostazioni(); };
-        const gm = $('dur-gm');
-        if (gm) gm.onchange = () => {
-          const v = Math.round(parseFloat(String(gm.value).replace(',', '.')));
-          if (v >= 1 && v <= 31) { datiAttivita.giorniMese = v; dbSalva(); }
-          else avvisa('Scrivi un numero di giorni da 1 a 31');
-          disegnaImpostazioni();
-        };
-        $('dur-ok').onclick = () => {
-          leggi();
-          const n = parseFloat(String(m.n).replace(',', '.')), g = Math.min(giorniMese() - 1, Math.max(0, Math.floor(parseFloat(m.g) || 0)));
-          const ore = oreDaCampi(m.unita, n, g);
-          if (!(ore > 0)) return avvisa('Scrivi una durata più grande di zero');
-          if (DURATE.some((x, j) => x === ore && j !== m.i)) return avvisa('Questa durata c\'è già');
-          if (m.i === 'nuova') DURATE.push(ore);
-          else { if (DURATE[m.i] === durataSolita) durataSolita = ore; DURATE[m.i] = ore; }
-          ordina(); durataInModifica = null; disegnaImpostazioni();
-        };
-      }
-      const aggiungi = $('i-durata-piu');
-      if (aggiungi) aggiungi.onclick = () => { durataInModifica = { i: 'nuova', unita: 'ore', n: '', g: 0 }; disegnaImpostazioni(); };
     } },
     // (15/12) Come il cronometro arrotonda le ore quando lo fermi
     { id: 'cronometro', nome: 'Cronometro', valore: () => (ARROTONDA_OPZ.find(o => o[0] === arrotondaCrono) || ARROTONDA_OPZ[0])[1], corpo: el => {
