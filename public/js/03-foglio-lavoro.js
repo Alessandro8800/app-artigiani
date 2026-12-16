@@ -434,7 +434,7 @@ function disegnaCostiFoglio() {
     : `<div class="costo-voce riga-unica">${v.libero ? `<input class="costo-nome" data-nome="${i}" value="${sicuro(v.tipo)}" placeholder="Es. benzina" autocapitalize="sentences" aria-label="Cos'è questo costo">` : `<span class="etichetta">${sicuro(v.tipo)}</span>`}<span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo || 'costo')}"></span>${togli(i)}</div>`;
   box.innerHTML = conChi + `<div class="campo"><span>Costi</span>
     ${voci.length ? `<div class="costi-voci">${voci.map(riga).join('')}</div>` : ''}
-    <div class="chips piccoli">${lavoriConAltri() ? '<button type="button" class="chip" data-t="Personale">+ Collaboratore</button>' : ''}${costiPrincipali().map(t => `<button type="button" class="chip" data-t="${sicuro(t)}">+ ${sicuro(t)}</button>`).join('')}<button type="button" class="chip" data-t="" data-libero="1">+ Altro</button></div>
+    <div class="chips piccoli"><button type="button" class="chip" data-t="Personale">+ Collaboratore</button>${costiPrincipali().map(t => `<button type="button" class="chip" data-t="${sicuro(t)}">+ ${sicuro(t)}</button>`).join('')}<button type="button" class="chip" data-t="" data-libero="1">+ Altro</button></div>
   </div>`;
   // Con chi?: solo i dipendenti
   const dipDi = () => conChiDi(l).filter(n => eDipendente(DIPENDENTI.find(d => normalizza(d.nome) === normalizza(n))));
@@ -490,7 +490,7 @@ function costiDelFoglioIn(nuovo) {
   const voci = costiFoglio.filter(v => v.tipo === 'Personale' ? v.chi || v.ore : (v.tipo || v.importo != null));
   voci.forEach(v => { if (v.tipo) delete v.libero; if (v.tipo === 'Personale' && v.chi && v.tariffa > 0) {
     const d = DIPENDENTI.find(x => normalizza(x.nome) === normalizza(v.chi));
-    if (!d) DIPENDENTI.unshift({ nome: v.chi, tipo: 'ore', tariffa: v.tariffa }); else if (!eDipendente(d)) d.tariffa = v.tariffa;
+    if (!d) { DIPENDENTI.unshift({ nome: v.chi, tipo: 'ore', tariffa: v.tariffa }); conAltri = true; } else if (!eDipendente(d)) d.tariffa = v.tariffa;
   } });
   // solo nel lavoro salvato, non nelle sue ripetizioni (ognuna ha i suoi costi)
   const campi = {};

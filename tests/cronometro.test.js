@@ -520,3 +520,15 @@ describe('collaboratore senza ore', () => {
     run(`conAltri = null; DIPENDENTI.length = 0;`);
   });
 });
+
+// (16/12, scelta del titolare) "+ Collaboratore" c'è sempre; un collaboratore nuovo va nel Profilo
+describe('collaboratore anche lavorando da solo', () => {
+  it('dal Nuovo lavoro: nuovo collaboratore salvato e interruttore su Sì', () => {
+    run(`DIPENDENTI.length = 0; conAltri = false;`);
+    imposta([lav({ id: 9, ora: '08:00', fine: '12:00' })]);
+    run(`costiFoglio = [{ tipo: 'Personale', chi: 'Gino', ore: 2, tariffa: 20 }]; conChiFoglio = null; costiDelFoglioIn(lavori[0]);`);
+    expect(run(`DIPENDENTI.some(d => d.nome === 'Gino' && d.tipo === 'ore')`)).toBe(true);
+    expect(run(`conAltri`)).toBe(true);
+    run(`conAltri = null; DIPENDENTI.length = 0; costiFoglio = [];`);
+  });
+});

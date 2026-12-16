@@ -198,10 +198,10 @@ function disegnaLavoro() {
       <summary>Costi${costi ? `<small class="l-sum-dett">${euro(costi)}</small>` : ''}</summary>
       <div class="tendina-corpo">
         ${voci.length ? `<div class="costi-voci">${elencoEspandibile('lavoro-costi:' + l.id, voci.map(riga))}</div>` : '<small class="nota-campo">Quanto ti è costato questo lavoro: tocca cosa aggiungere.</small>'}
-        <!-- (16/12, scelta del titolare) I collaboratori si mettono qui, con le loro ore (anche 3 su 6). I dipendenti no: sono pagati a mese e si scelgono in Orario › Con chi? -->
-        ${quantiPers && lavoriConAltri() ? '<button type="button" class="rapido pers-aggiungi" data-t="Personale">+ Collaboratore</button>' : ''}
+        <!-- (16/12, scelta del titolare) "+ Collaboratore" c'è sempre, anche con "Lavori da solo": chi crei qui va nel Profilo. I collaboratori si mettono qui, con le loro ore (anche 3 su 6). I dipendenti no: sono pagati a mese e si scelgono in Orario › Con chi? -->
+        ${quantiPers ? '<button type="button" class="rapido pers-aggiungi" data-t="Personale">+ Collaboratore</button>' : ''}
         <div class="chips piccoli" id="l-rapidi">
-          ${quantiPers || !lavoriConAltri() ? '' : '<button type="button" class="chip rapido" data-t="Personale">+ Collaboratore</button>'}
+          ${quantiPers ? '' : '<button type="button" class="chip rapido" data-t="Personale">+ Collaboratore</button>'}
           ${principali.map(t => `<button type="button" class="chip rapido" data-t="${sicuro(t)}">+ ${sicuro(t)}</button>`).join('')}
           <button type="button" class="chip rapido" data-t="" data-libero="1">+ Altro</button>
         </div>
@@ -315,7 +315,8 @@ function disegnaLavoro() {
   const ricordaDip = voce => {   // (15/12) chi usi va in cima all'elenco
     if (!voce.chi || !(voce.tariffa > 0)) return;
     const d = trovaDip(voce.chi);
-    if (d) { if (!eDipendente(d)) d.tariffa = voce.tariffa; usaDip(d); } else { DIPENDENTI.unshift({ nome: voce.chi, tipo: 'ore', tariffa: voce.tariffa }); if (conAltri == null) conAltri = true; }
+    // (16/12) un collaboratore nuovo va nel Profilo, che passa a "Lavori con altre persone: Sì"
+    if (d) { if (!eDipendente(d)) d.tariffa = voce.tariffa; usaDip(d); } else { DIPENDENTI.unshift({ nome: voce.chi, tipo: 'ore', tariffa: voce.tariffa }); conAltri = true; }
   };
   $('l-corpo').querySelectorAll('.pers-scegli').forEach(b => {
     b.onmousedown = e => e.preventDefault();   // il nome scritto non perde il cursore
