@@ -148,4 +148,25 @@ describe('avvisi: spese ricorrenti', () => {
     ricorrente(fra(45));
     expect(gruppo('Costi fissi')).toEqual([]);
   });
+
+  // (16/12, scelta del titolare) l'anticipo dipende da ogni quanto si paga
+  const conFrequenza = (prossima, frequenza) => run(`speseRicorrenti.push({ id: 'r2', nome: 'Rata', importo: 400, frequenza: ${JSON.stringify(frequenza)}, prossima: ${JSON.stringify(prossima)}, categoria: 'Altro' })`);
+  it('mensile: avvisa da 3 giorni prima, non da 10', () => {
+    imposta(); conFrequenza(fra(10), 'mensile');
+    expect(gruppo('Costi fissi')).toEqual([]);
+    imposta(); conFrequenza(fra(3), 'mensile');
+    expect(gruppo('Costi fissi').length).toBe(1);
+  });
+  it('ogni 3 mesi: da 7 giorni prima', () => {
+    imposta(); conFrequenza(fra(8), 'trimestrale');
+    expect(gruppo('Costi fissi')).toEqual([]);
+    imposta(); conFrequenza(fra(7), 'trimestrale');
+    expect(gruppo('Costi fissi').length).toBe(1);
+  });
+  it('annuale: da 15 giorni prima', () => {
+    imposta(); conFrequenza(fra(16), 'annuale');
+    expect(gruppo('Costi fissi')).toEqual([]);
+    imposta(); conFrequenza(fra(15), 'annuale');
+    expect(gruppo('Costi fissi').length).toBe(1);
+  });
 });

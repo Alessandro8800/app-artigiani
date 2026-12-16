@@ -4,6 +4,8 @@
 // ======== AVVISI: cose che l'app nota da sola ========
 // Diverso dalla campanella (cose dette a voce da confermare). Ogni avviso si sistema toccandolo
 // e sparisce da solo quando il problema è risolto.
+// (16/12, scelta del titolare) Quanti giorni prima avvisa un costo fisso: ogni mese 3, ogni 3 mesi 7, ogni anno (o non detto) 15
+const giorniAvvisoFisso = r => r.frequenza === 'mensile' ? 3 : r.frequenza === 'trimestrale' ? 7 : 15;
 function calcolaAvvisi() {
   const avvisi = [];
   // 1. Cronometro dimenticato acceso (resta anche la card in alto: è urgente)
@@ -32,12 +34,13 @@ function calcolaAvvisi() {
       avvisi.push({ gruppo: 'Non ti hanno pagato', chiave: `pag:${c.nome}:${rosso ? 'rosso' : 'arancio'}`, alto: rosso, giorno: rosso ? giornoRossoDi(c.nome) : null, titolo: `${c.nome} · ${euro(k.dovuto)}`, sotto: `da ${k.giorni} giorni · ${rosso ? 'è ora di telefonare' : 'è ora di mandare un messaggio'}${cifre ? '' : ' · manca il numero'}`, giorni: k.giorni, apri: () => { chiudiAvvisi(); apriScheda(c.nome); }, azioni });
     }
   }
-  // 5. Spese ricorrenti in scadenza (entro 30 giorni o già scadute)
+  // 5. Costi fissi in scadenza (o già scaduti). (16/12, scelta del titolare) L'avviso arriva prima o dopo secondo ogni quanto
+  // si paga: ogni mese 3 giorni prima, ogni 3 mesi 7, ogni anno 15 (prima 30 per tutti: una rata mensile era sempre negli avvisi)
   if (typeof allineaStipendi === 'function') allineaStipendi();
   for (const r of speseRicorrenti) {
-    // (16/12) Stipendio del dipendente: "Paga Marco" solo dai 3 giorni prima (ogni mese, non 30 giorni di avviso)
+    // (16/12) Stipendio del dipendente: "Paga Marco", mensile come gli altri (3 giorni prima)
     if (eStipendio(r)) {
-      if (!r.prossima || r.prossima > tra(3)) continue;
+      if (!r.prossima || r.prossima > tra(giorniAvvisoFisso(r))) continue;
       const passata = r.prossima < tra(0), d = DIPENDENTI.find(x => x.nome === r.chi);
       avvisi.push({
         gruppo: 'Costi fissi',
@@ -53,7 +56,7 @@ function calcolaAvvisi() {
       });
       continue;
     }
-    if (!r.prossima || r.prossima > tra(30)) continue;
+    if (!r.prossima || r.prossima > tra(giorniAvvisoFisso(r))) continue;
     const passata = r.prossima < tra(0);
     const diff = Math.round((daIso(r.prossima) - OGGI) / 86400000);
     const sottoData = passata ? `Scaduta il ${dataBreve(r.prossima)}` : diff === 0 ? 'Scade oggi' : `Tra ${diff} giorno${diff === 1 ? '' : 'i'}`;
