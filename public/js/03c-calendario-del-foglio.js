@@ -32,6 +32,8 @@ function chiudiCalFoglio() {
   calScegli = null;
   $('q-pop').hidden = true;
   rangeStart = null;
+  // (16/12) "Più giorni" chiuso senza scegliere: si torna a un giorno solo
+  if (modoFoglio === 'nuovo' && piuGiorniFoglio && !dateScelte.length) { piuGiorniFoglio = false; durata = Math.min(durataSolita, oreGiornata); disegnaQuando(); }
   if (calDa === 'indietro') { calDa = null; apriIndietro(); }
   calSposta = null; calRipeti = false;
 }
@@ -70,16 +72,30 @@ function disegnaCalFoglio() {
     const n = quantiGiorni();
     if (n > 1) {
       $('q-titolo').textContent = rangeStart
-        ? `Fino a… (da ${breveGiorno(rangeStart)})`
-        : 'Da quando?';
-      const evidenziati = rangeStart ? [...dateScelte, rangeStart] : dateScelte;
+        ? `Fino a che giorno? (da ${breveGiorno(rangeStart)})`
+        : 'Da che giorno?';
+      // (16/12) Con "Più giorni" il nuovo da–a prende il posto del vecchio, come nei calendari dei viaggi
+      const evidenziati = rangeStart ? (piuGiorniFoglio ? [rangeStart] : [...dateScelte, rangeStart]) : dateScelte;
       riempiGriglia(g, meseFoglio, evidenziati, s => {
         const eraRange = rangeStart !== null;
         tocca(s);
-        if (eraRange) { durata = dateScelte.length * oreGiornata; disegnaDurata(); }
+        if (eraRange) {
+          // un giorno solo (stesso giorno due volte): non è più di un giorno
+          if (piuGiorniFoglio && dateScelte.length < 2) { quando = dateScelte[0] || s; dateScelte = []; piuGiorniFoglio = false; durata = Math.min(durataSolita, oreGiornata); }
+          else durata = dateScelte.length * oreGiornata;
+          disegnaDurata();
+        }
         disegnaCalFoglio(); disegnaQuando();
         if (eraRange) setTimeout(chiudiCalFoglio, 300);  // range completato: chiudi
       }, true);
+      // (16/12, come Booking) primo e ultimo giorno pieni, quelli in mezzo con una fascia chiara
+      if (piuGiorniFoglio && !rangeStart && dateScelte.length > 1) {
+        const ds = dateOrdinate(), da = ds[0], a = ds[ds.length - 1];
+        g.querySelectorAll('.g[data-s]').forEach(b => {
+          const s = b.dataset.s;
+          if (s === da) b.classList.add('r-inizio'); else if (s === a) b.classList.add('r-fine'); else if (s > da && s < a) b.classList.add('r-mezzo');
+        });
+      } else if (piuGiorniFoglio && rangeStart) g.querySelector(`.g[data-s="${rangeStart}"]`)?.classList.add('r-inizio', 'r-solo');
       const btnDes = $('q-deseleziona');
       if (btnDes) {
         btnDes.hidden = dateScelte.length === 0;

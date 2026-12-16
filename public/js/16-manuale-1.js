@@ -190,8 +190,8 @@ capitolo({ id: 'lavori', n: 5, gruppo: 'Tutti i giorni', t: 'I lavori', sotto: '
       + mH('A mano') + mPassi('Tocca ' + mT('Nuovo') + ' → <b>Sposta</b>.', 'Scegli il lavoro da spostare.', 'Scegli il nuovo giorno.')
       + mP('Oppure apri il lavoro e tocca <b>Sposta</b> in alto: si apre il calendario, tocca il giorno nuovo.') + mInfo('Dopo lo spostamento compare "spostato a …" con il nuovo giorno.'),
     vedi: ['lav-indietro', 'cal-pioggia'] },
-  { id: 'lav-giorni', t: 'Lavori di più giorni', breve: ['Per i cantieri che durano più giorni.', 'Accanto a "Data" tocca "Più giorni".', 'Poi scegli da che giorno a che giorno.'],
-    c: mPassi('Nel Nuovo lavoro, accanto a <b>Data</b>, tocca <b>Più giorni</b>.', 'Tocca <b>Aggiungi data</b>: tocca il primo giorno e poi l\'ultimo.', 'Se metti l\'orario (dalle… alle…), vale per ogni giorno: le ore si sommano.', 'Salva: la carta compare in ognuno dei giorni, con scritto "giorno 1 di 2".')
+  { id: 'lav-giorni', t: 'Lavori di più giorni', breve: ['Per i cantieri che durano più giorni.', 'Accanto a "Data" tocca "Più giorni".', 'Sul calendario tocca il primo e l\'ultimo giorno.'],
+    c: mPassi('Nel Nuovo lavoro, accanto a <b>Data</b>, tocca <b>Più giorni</b>: si apre il calendario.', 'Tocca il primo giorno e poi l\'ultimo: quelli in mezzo si colorano da soli. Per cambiarli tocca <b>Cambia i giorni</b>; con la ✕ torni a un giorno solo.', 'Se metti l\'orario (dalle… alle…), vale per ogni giorno: le ore si sommano.', 'Salva: la carta compare in ognuno dei giorni, con scritto "giorno 1 di 2".')
       + mVoce('il 20 all\'agriturismo Le Querce impianto irrigazione, ci vogliono tre giorni, 1500 euro') + mInfo('Il prezzo è per tutto il lavoro, non per ogni giorno. Le ore di ogni giornata contano nel giorno in cui le hai fatte.'),
     vedi: ['tempo-stacco', 'lav-prezzo'] },
   { id: 'lav-ripeti', t: 'Lavori che si ripetono', parole: 'ogni settimana ogni due settimane fisso ricorrente', breve: ['Per i clienti fissi: ogni settimana, ogni 2 settimane, ogni mese.', 'Scegli fino a quando: 1 mese, 3 mesi, fine ottobre, un anno o un giorno tuo.', 'Le domeniche passano al lunedì.'],

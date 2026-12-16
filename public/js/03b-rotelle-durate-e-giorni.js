@@ -335,7 +335,11 @@ function disegnaPiuGiorni() {
   b.classList.toggle('attivo', si); b.setAttribute('aria-pressed', si);
   b.onclick = () => {
     if (quantiGiorni() > 1) { piuGiorniFoglio = false; durata = Math.min(durataSolita, oreGiornata); dateScelte = []; rangeStart = null; }
-    else { piuGiorniFoglio = true; durata = 2 * oreGiornata; allineaDate(); }
+    else {
+      // (16/12, scelta del titolare) niente giorni proposti: si apre subito il calendario e lui tocca da–a
+      piuGiorniFoglio = true; durata = 2 * oreGiornata; dateScelte = []; rangeStart = null; quandoFisso = false;
+      disegnaQuando(); apriCalFoglio(); return;
+    }
     disegnaQuando();
   };
 }
@@ -415,7 +419,7 @@ function disegnaQuandoPiuGiorni() {
       <button type="button" class="q-rimuovi" data-gi="${gi}" aria-label="Rimuovi">✕</button>
     </div>`
   ).join('');
-  $('f-quando').innerHTML = `<div class="q-intervalli">${righe}<button type="button" class="q-aggiungi-data" id="q-aggiungi">${SVG_CAL} Aggiungi data</button></div>`;
+  $('f-quando').innerHTML = `<div class="q-intervalli">${righe}<button type="button" class="q-aggiungi-data" id="q-aggiungi">${SVG_CAL} ${piuGiorniFoglio ? (scelte.length ? "Cambia i giorni" : "Scegli i giorni") : "Aggiungi data"}</button></div>`;
   $('f-quando').querySelectorAll('.q-rimuovi').forEach(b => {
     b.onclick = () => {
       const grp = intervalli[+b.dataset.gi];
@@ -423,7 +427,7 @@ function disegnaQuandoPiuGiorni() {
       if (!dateScelte.length) { quandoFisso = false; }
       else { quandoFisso = true; quando = dateOrdinate()[0]; }
       // (16/12) Con "Più giorni" restano i giorni scelti (prima si riempivano di nuovo di seguito); se non ne resta nessuno, se ne propongono 2
-      if (piuGiorniFoglio) { if (!dateScelte.length) { durata = 2 * oreGiornata; allineaDate(); } else durata = Math.max(2, dateScelte.length) * oreGiornata; }
+      if (piuGiorniFoglio) { if (!dateScelte.length) { piuGiorniFoglio = false; durata = Math.min(durataSolita, oreGiornata); } else durata = Math.max(2, dateScelte.length) * oreGiornata; }
       else allineaDate();
       disegnaQuando();
     };

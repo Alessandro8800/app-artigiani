@@ -267,6 +267,7 @@ function riempiGriglia(g, meseVisto, scelto, alTocco, soloFuturi) {
     const punti = puntiGiorno(delGiorno, (rossi[s] || []).length);
     b.innerHTML = `<span><b class="num">${n}</b></span><span class="pallini">${punti}</span>`;
     if (soloFuturi && s < tra(0)) b.disabled = true;
+    b.dataset.s = s;   // (16/12) serve a colorare i giorni da–a
     b.onclick = () => alTocco(s);
     g.appendChild(b);
   }

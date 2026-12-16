@@ -3163,3 +3163,10 @@ label.chip { position: relative; }
 .durata-picker .ore-min { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 /* (15/12) Nuovo cliente (icona in Clienti): niente lavoro, durata, ripetizioni; tipo, colore e note in vista, senza "Altre opzioni" */
 #foglio.solo-cliente .solo-lavoro, #foglio.solo-cliente #campo-semestrale, #foglio.solo-cliente #f-avanzate > summary { display: none !important; }
+/* (16/12, come Booking) Più giorni: primo e ultimo pieni, in mezzo una fascia chiara continua */
+#q-griglia .g.r-inizio, #q-griglia .g.r-fine { background: var(--foglia); color: #fff; box-shadow: none; }
+#q-griglia .g.r-inizio:not(.r-solo) { border-radius: 12px 0 0 12px !important; }
+#q-griglia .g.r-fine { border-radius: 0 12px 12px 0 !important; }
+#q-griglia .g.r-mezzo { background: var(--foglia-chiara); color: var(--testo); box-shadow: none; border-radius: 0 !important; }
+#q-griglia .g.r-inizio .num, #q-griglia .g.r-fine .num { color: #fff; }
+.q-quattro > .q-intervalli { grid-column: 1 / -1; }   /* (16/12) da–a su tutta la riga */
