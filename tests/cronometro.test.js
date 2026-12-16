@@ -494,3 +494,17 @@ describe('riassunto della persona', () => {
     expect(run(`riassuntoPersona({ nome: 'Luca', tipo: 'ore', tariffa: 30 })`)).toBe('Collaboratore · 30 €/h');
   });
 });
+
+// (16/12, scelta del titolare) Nuovo lavoro: Costi e Con chi? sotto l'orario, salvati nel lavoro (non nelle ripetizioni)
+describe('costi nel nuovo lavoro', () => {
+  it('le righe scritte vanno nel lavoro, quelle vuote no; il collaboratore nuovo si ricorda', () => {
+    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Marco', tipo: 'dip', stipendio: 1500 }); conAltri = true;`);
+    imposta([lav({ id: 7, ora: '08:00', fine: '14:00' })]);
+    run(`costiFoglio = [{ tipo: 'Personale', chi: 'Luca', ore: 3, tariffa: 25 }, { tipo: 'Benzina', importo: 12 }, { tipo: '', importo: null, libero: true }]; conChiFoglio = ['Marco']; oreTuttiFoglio = null; costiDelFoglioIn(lavori[0]);`);
+    expect(run(`lavori[0].costi.voci.length`)).toBe(2);
+    expect(run(`JSON.stringify(lavori[0].conChi)`)).toBe('["Marco"]');
+    expect(run(`orePersone(lavori[0])`)).toBe(15);
+    expect(run(`DIPENDENTI.some(d => d.nome === 'Luca' && d.tipo === 'ore' && d.tariffa === 25)`)).toBe(true);
+    run(`conAltri = null; DIPENDENTI.length = 0; costiFoglio = []; conChiFoglio = null;`);
+  });
+});

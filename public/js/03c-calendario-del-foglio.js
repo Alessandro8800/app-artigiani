@@ -192,6 +192,7 @@ function salva() {
   }
   let ripetuti = 0;
   if (ripeti !== 'no') { e.ripeti = ripeti; e.ripetiFino = chiedeFinoA(ripeti) ? ripetiFino : ''; togliRipetuti(nome); ripetuti = generaSerie(nuovo, ripeti, e.ripetiFino); }
+  costiDelFoglioIn(nuovo);   // (16/12) Costi e Con chi? del Nuovo lavoro
   setTimeout(() => {
     // Dopo il salvataggio non si apre il giorno: si torna a dove eri (home, o le notifiche se venivi da lì)
     chiudiFoglio();
