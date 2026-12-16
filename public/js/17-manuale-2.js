@@ -154,7 +154,9 @@ capitolo({ id: 'spese', n: 12, gruppo: 'I soldi', t: 'Spese e costi', sotto: 'At
     c: mVoce('ogni mese pago 45 euro di assicurazione del furgone') + mVoce('ogni anno pago 300 euro di commercialista')
       + mH('A mano') + mPassi('In ' + mT('Conti') + ' → <b>Costi fissi</b> → aggiungi.', 'Scrivi il nome, l\'importo, la frequenza (Mensile, Trimestrale, Annuale), la prossima scadenza e la categoria.', 'Salva.')
       + mH('Alla scadenza') + mP('Da 30 giorni prima, nella riga degli avvisi compare <b>Costi fissi</b>: "Tra N giorni · 45 €". Tocca ' + mT('Pagata') + ': diventa una spesa e la scadenza passa alla volta dopo. Oppure ' + mT('Sposta') + ' per cambiare la data.')
-      + mInfo('Con le notifiche accese, la mattina della scadenza te lo ricorda anche "La tua giornata".'), vedi: ['avv-cosa'] },
+      + mInfo('Con le notifiche accese, la mattina della scadenza te lo ricorda anche "La tua giornata".')
+      + mH('Lo stipendio dei dipendenti') + mP('Se in Profilo → <b>Chi lavora con te</b> hai un dipendente con stipendio, costo vero e giorno di paga, il suo stipendio compare da solo tra i costi fissi. Dai 3 giorni prima compare l\'avviso <b>Paga Marco</b>: tocca ' + mT('Pagato') + ' e il costo vero va tra le spese del mese.')
+      + mInfo('Lo stipendio si cambia in Profilo → Chi lavora con te, non nei costi fissi. Nei Conti, sotto l\'euro all\'ora, c\'è anche l\'euro <b>per ora di lavoro</b>, contando chi era con te.'), vedi: ['avv-cosa'] },
   { id: 'spe-divisa', t: 'Spese divise su più mesi', breve: ['Per gli acquisti grossi: un tagliaerba, un furgone.', 'Scegli "Divisa in mesi" e quanti mesi.', 'Così un mese non sembra in perdita.'],
     c: mPassi('Segna la spesa (Nuovo → Spesa → Dell\'attività).', 'Aprila da Conti e scegli <b>Divisa in mesi</b>.', 'Con − e + scegli su quanti mesi dividerla (da 2 a 120).') + mP('Ogni mese porta la sua parte: i Conti di ogni mese restano realistici.'), vedi: ['spe-attivita'] },
 ] });

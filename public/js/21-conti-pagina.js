@@ -115,7 +115,7 @@ function htmlFatti(k) {
     <span><b>${k.fatti.length}</b>${k.fatti.length === 1 ? 'lavoro fatto' : 'lavori fatti'}</span>
     <span>${c}<b>${k.ore ? fmtDurata(k.ore) : '—'}</b>di lavoro</span>
     <span>${c}<b>${allOra != null && k.fatti.length ? euro(allOra) : '—'}</b>ogni ora</span>
-  </div>${senza ? `<p class="kc-nota-ore">${senza === 1 ? '1 lavoro fatto non ha le ore' : senza + ' lavori fatti non hanno le ore'}: non contano nell'euro all'ora. Aprili e metti quanto ci hai messo, o tocca <b>▶ Inizia</b> quando cominci.</p>` : ''}`;
+  </div>${k.orePersoneFatti > k.oreFatti && typeof lavoriConAltri === 'function' && lavoriConAltri() ? `<p class="kc-nota-ore">Per ora di lavoro, contando anche chi era con te (${fmtDurata(k.orePersoneFatti)}): <b>${euro(Math.round(k.utileConOre / k.orePersoneFatti))}</b></p>` : ''}${senza ? `<p class="kc-nota-ore">${senza === 1 ? '1 lavoro fatto non ha le ore' : senza + ' lavori fatti non hanno le ore'}: non contano nell'euro all'ora. Aprili e metti quanto ci hai messo, o tocca <b>▶ Inizia</b> quando cominci.</p>` : ''}`;
 }
 
 // ---- Il grafico mese per mese ----
@@ -182,6 +182,7 @@ function htmlTastoReport() {
     <div class="kc-rc-sopra"><b>Report avanzato</b><small>Si apre dopo ${REPORT_DOPO} lavori fatti</small><small>${manca === 1 ? 'Ne manca 1' : 'Ne mancano ' + manca}</small></div></div>`;
 }
 function disegnaConti() {
+  allineaStipendi();   // (16/12) lo stipendio dei dipendenti tra i costi fissi
   quotaCache = null;   // ricalcolo la media dei costi ogni volta che apro la pagina
   segmenti($('k-tipo'), { mese: 'Mese', anno: 'Anno' }, kTipo, t => { kTipo = t; kSpost = 0; kBarra = null; disegnaConti(); });
   const p = periodo(kTipo, kSpost), k = contiDi(p.da, p.a < tra(0) ? p.a : tra(0));   // "Al 7 dicembre": solo fino a oggi
@@ -237,7 +238,7 @@ function agganciaSpese() {
     disegnaConti();   // (12/12) senza tastiera da sola
   };
   corpo.querySelectorAll('.kc-sp-riga[data-rid]').forEach(b => {
-    b.onclick = () => { const r = speseRicorrenti.find(x => x.id === b.dataset.rid); if (r) { _formRicorrente = { ...r }; disegnaConti(); } };
+    b.onclick = () => { const r = speseRicorrenti.find(x => x.id === b.dataset.rid); if (eStipendio(r)) return avvisa('Lo stipendio si cambia in Profilo › Chi lavora con te'); if (r) { _formRicorrente = { ...r }; disegnaConti(); } };   // (16/12)
   });
   if (!_formRicorrente) return;
   // Il modulo del costo fisso

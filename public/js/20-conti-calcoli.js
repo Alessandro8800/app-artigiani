@@ -138,6 +138,31 @@ function allineaInpsCostoFisso() {
   speseRicorrenti.push({ id: ID_INPS, nome: 'INPS contributi fissi', importo: rata, frequenza: 'trimestrale', prossima: prossimaRataInps(), categoria: 'Personale' });
 }
 
+// (16/12, scelta del titolare) Lo stipendio di ogni dipendente è un costo fisso del mese (id "stipendio:Nome"):
+// il giorno di paga compare l'avviso "Paga Marco" e "Pagato" lo mette tra le spese (con il costo vero, non solo il netto).
+// Si tiene allineato da solo a Profilo › Chi lavora con te: lì si cambia, non nei costi fissi.
+const ID_STIPENDIO = 'stipendio:';
+const eStipendio = r => String(r && r.id).startsWith(ID_STIPENDIO);
+const giornoDelMese = (y, m, g) => iso(new Date(y, m, Math.min(g, new Date(y, m + 1, 0).getDate())));
+function prossimaPaga(g, oggi = tra(0)) {
+  const d = daIso(oggi), q = giornoDelMese(d.getFullYear(), d.getMonth(), g);
+  return q >= oggi ? q : giornoDelMese(d.getFullYear(), d.getMonth() + 1, g);
+}
+function pagaDelMeseDopo(r, g) { const d = daIso(r.prossima); return giornoDelMese(d.getFullYear(), d.getMonth() + 1, g); }
+function allineaStipendi() {
+  if (typeof DIPENDENTI === 'undefined') return;
+  const dip = lavoriConAltri() ? DIPENDENTI.filter(d => eDipendente(d) && d.nome && (d.costoMese > 0 || d.stipendio > 0) && d.giornoPaga) : [];
+  for (let i = speseRicorrenti.length - 1; i >= 0; i--) if (eStipendio(speseRicorrenti[i]) && !dip.some(d => ID_STIPENDIO + d.nome === speseRicorrenti[i].id)) speseRicorrenti.splice(i, 1);
+  for (const d of dip) {
+    const id = ID_STIPENDIO + d.nome, importo = d.costoMese > 0 ? d.costoMese : d.stipendio;
+    const r = speseRicorrenti.find(x => x.id === id);
+    if (!r) { speseRicorrenti.push({ id, nome: 'Stipendio ' + d.nome, chi: d.nome, importo, netto: d.stipendio || null, frequenza: 'mensile', prossima: prossimaPaga(d.giornoPaga), categoria: 'Stipendi' }); continue; }
+    Object.assign(r, { importo, netto: d.stipendio || null });
+    const p = daIso(r.prossima), giusto = giornoDelMese(p.getFullYear(), p.getMonth(), d.giornoPaga);
+    if (r.prossima !== giusto) r.prossima = giusto;   // cambiato il giorno di paga
+  }
+}
+
 // ---------- 2. Il traguardo ----------
 // Il mese da battere: lo stesso mese dell'anno scorso, se avevi lavorato; se no il mese prima.
 // Il record: il mese migliore degli ultimi 12 (escluso quello che guardi).

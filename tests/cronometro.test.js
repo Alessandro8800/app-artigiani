@@ -426,3 +426,27 @@ describe('con chi e ore di lavoro', () => {
     run(`conAltri = null; DIPENDENTI.length = 0;`);
   });
 });
+
+// (16/12) Lo stipendio del dipendente tra i costi fissi
+describe('stipendio del dipendente', () => {
+  const prepara = () => run(`speseRicorrenti.length = 0; DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Marco', tipo: 'dip', stipendio: 1500, costoMese: 2050, giornoPaga: 10 }); conAltri = true;`);
+  it('diventa un costo fisso mensile con il costo vero', () => {
+    prepara(); run(`allineaStipendi()`);
+    const r = JSON.parse(run(`JSON.stringify(speseRicorrenti[0])`));
+    expect(r.nome).toBe('Stipendio Marco');
+    expect(r.importo).toBe(2050);
+    expect(r.frequenza).toBe('mensile');
+    expect(r.prossima.slice(8)).toBe('10');
+  });
+  it('il giorno di paga corto nei mesi corti', () => {
+    expect(run(`prossimaPaga(31, '2027-02-10')`)).toBe('2027-02-28');
+    expect(run(`prossimaPaga(10, '2027-02-11')`)).toBe('2027-03-10');
+  });
+  it('se lavori da solo, o non è più dipendente, sparisce', () => {
+    prepara(); run(`allineaStipendi(); conAltri = false; allineaStipendi();`);
+    expect(run(`speseRicorrenti.length`)).toBe(0);
+    prepara(); run(`allineaStipendi(); DIPENDENTI[0].tipo = 'ore'; allineaStipendi();`);
+    expect(run(`speseRicorrenti.length`)).toBe(0);
+    run(`conAltri = null; DIPENDENTI.length = 0;`);
+  });
+});

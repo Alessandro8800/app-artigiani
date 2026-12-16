@@ -33,7 +33,26 @@ function calcolaAvvisi() {
     }
   }
   // 5. Spese ricorrenti in scadenza (entro 30 giorni o già scadute)
+  if (typeof allineaStipendi === 'function') allineaStipendi();
   for (const r of speseRicorrenti) {
+    // (16/12) Stipendio del dipendente: "Paga Marco" solo dai 3 giorni prima (ogni mese, non 30 giorni di avviso)
+    if (eStipendio(r)) {
+      if (!r.prossima || r.prossima > tra(3)) continue;
+      const passata = r.prossima < tra(0), d = DIPENDENTI.find(x => x.nome === r.chi);
+      avvisi.push({
+        gruppo: 'Costi fissi',
+        chiave: `fisso:${r.id}:${r.prossima}:${passata ? 'scaduto' : 'in-arrivo'}`,
+        alto: passata,
+        titolo: `Paga ${r.chi}`,
+        sotto: `${passata ? 'Era il ' : r.prossima === tra(0) ? 'Oggi, ' : 'Il '}${dataBreve(r.prossima)} · ${r.netto ? 'stipendio ' + euro(r.netto) : euro(r.importo)}`,
+        azioni: [{ etichetta: 'Pagato', fai: () => {
+          spesaAggiungi({ id: String(Date.now()), tipo: 'Stipendi', importo: r.importo, data: tra(0), modo: 'una', note: r.nome });
+          r.prossima = pagaDelMeseDopo(r, (d && d.giornoPaga) || +r.prossima.slice(8)); dbSalva();
+          chiudiAvvisi();
+        } }],
+      });
+      continue;
+    }
     if (!r.prossima || r.prossima > tra(30)) continue;
     const passata = r.prossima < tra(0);
     const diff = Math.round((daIso(r.prossima) - OGGI) / 86400000);

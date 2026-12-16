@@ -107,7 +107,9 @@ function contiDi(da, a, pagatiIl = giorniDiPagamento()) {
   // (16/12) Le ore solo se si sanno (cronometro, "Ore fatte", Fine − Inizio): prima i lavori senza ore valevano 2 ore finte
   const oreDi = l => oreDelLavoro(l) || 0;
   const conOre = fatti.filter(l => oreDelLavoro(l) != null);
-  const oreFatti = arrotonda(conOre.reduce((t, l) => t + oreDi(l), 0));   // ore dei lavori finiti nel periodo (per il guadagno all'ora)
+  const oreFatti = arrotonda(conOre.reduce((t, l) => t + oreDi(l), 0));
+  // (16/12) Ore di lavoro: contando anche chi era con te (4 h in due = 8 h), per l'euro all'ora "per ora di lavoro"
+  const orePersoneFatti = arrotonda(conOre.reduce((t, l) => t + (typeof orePersone === 'function' ? orePersone(l) || 0 : oreDi(l)), 0));   // ore dei lavori finiti nel periodo (per il guadagno all'ora)
   // Il guadagno all'ora si calcola sui soli lavori con le ore (con la loro parte di spese dell'attività)
   const ricaviConOre = conOre.reduce((t, l) => t + (l.prezzo || 0), 0);
   const utileConOre = conOre.reduce((t, l) => t + (l.prezzo || 0) - (costiDi(l) || 0), 0) - (ricavi ? speseAtt * ricaviConOre / ricavi : 0);
@@ -127,6 +129,6 @@ function contiDi(da, a, pagatiIl = giorniDiPagamento()) {
   const stima = Math.round(senza.reduce((t, l) => t + l.prezzo * quotaCosti(), 0));   // stima: in euro interi
   const costiTot = arrotonda(costi + stima);
   const utileLavori = arrotonda(ricavi - costiTot);
-  return { stima, quota: quotaCosti(), fatti, ricavi, costi: costiTot, costiSegnati: costi, utileLavori, speseAtt, utile: arrotonda(utileLavori - speseAtt), conCosti: conCosti.length, ore, oreFatti, utileConOre: arrotonda(utileConOre), senzaOre: fatti.length - conOre.length, incassato, perGruppo, mediaPagamento, pagatiQuanti: attese.length };
+  return { stima, quota: quotaCosti(), fatti, ricavi, costi: costiTot, costiSegnati: costi, utileLavori, speseAtt, utile: arrotonda(utileLavori - speseAtt), conCosti: conCosti.length, orePersoneFatti, ore, oreFatti, utileConOre: arrotonda(utileConOre), senzaOre: fatti.length - conOre.length, incassato, perGruppo, mediaPagamento, pagatiQuanti: attese.length };
 }
 
