@@ -201,7 +201,7 @@ const campoTe = (id, etichetta, valore, extra = '') => `<label class="campo"><sp
 // Esempio concreto per le soglie: un lavoro finito il 1° del mese
 function esempioSoglie() {
   const d = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1), piu = n => { const x = new Date(d); x.setDate(x.getDate() + n); return fmtData.format(x); };
-  return `Lavoro finito il ${fmtData.format(d)}: messaggio il <b>${piu(soglie.arancio)}</b>, telefonata il <b>${piu(soglie.rosso)}</b>.`;
+  return `Lavoro finito il ${fmtData.format(d)}: 1° messaggio il <b>${piu(soglie.arancio)}</b>, 2° il <b>${piu(sogliaSecondo())}</b>, telefonata il <b>${piu(soglie.rosso)}</b>.`;
 }
 function disegnaRaccontami() {
   const el = $('guida-te'), finale = _teFoglio >= FOGLI_TE;
@@ -230,10 +230,11 @@ function disegnaRaccontami() {
   } else if (_teFoglio === 2) {
     const riga = (k, colore, testo, sotto) => `<div class="gt-soglia">
         <span class="gt-pallino ${colore}"></span><span class="gt-soglia-testo"><b>${testo}</b><small>${sotto}</small></span>
-        <span class="gt-passi"><button type="button" data-k="${k}" data-d="-1" aria-label="Meno">−</button><b>${soglie[k]}<small>giorni</small></b><button type="button" data-k="${k}" data-d="1" aria-label="Più">+</button></span></div>`;
+        <span class="gt-passi"><button type="button" data-k="${k}" data-d="-1" aria-label="Meno">−</button><b>${k === 'secondo' ? sogliaSecondo() : soglie[k]}<small>giorni</small></b><button type="button" data-k="${k}" data-d="1" aria-label="Più">+</button></span></div>`;
     corpo = `<h2 class="gt-tit">Chi ti deve soldi</h2>
       <p class="gt-spiega">Quando un cliente non paga, ti dico io quando sollecitarlo.</p>
-      ${riga('arancio', 'arancio', 'Un messaggio', 'su WhatsApp')}
+      ${riga('arancio', 'arancio', 'Un messaggio', 'su WhatsApp, cortese')}
+      ${riga('secondo', 'arancio', 'Un 2° messaggio', 'con una data per pagare')}
       ${riga('rosso', 'rosso', 'Una telefonata', 'per insistere')}
       <p class="gt-esempio">${esempioSoglie()}</p>`;
   } else if (_teFoglio === 3) {
@@ -272,9 +273,10 @@ function collegaRaccontami() {
   el.querySelectorAll('[data-gi]').forEach(b => { b.onclick = () => { const i = +b.dataset.gi; giorniLavoro[i] = !giorniLavoro[i]; if (!giorniLavoro.some(Boolean)) giorniLavoro[i] = true; vibra(); b.classList.toggle('si', giorniLavoro[i]); b.setAttribute('aria-pressed', giorniLavoro[i]); }; });
   el.querySelectorAll('.gt-passi button').forEach(b => {
     b.onclick = () => {
-      const k = b.dataset.k, v = soglie[k] + +b.dataset.d;
-      if (v < 1 || v > 180 || (k === 'arancio' && v >= soglie.rosso) || (k === 'rosso' && v <= soglie.arancio)) return;
-      soglie[k] = v; vibra(); disegnaRaccontami();
+      // (16/12) anche il 2° messaggio: ogni passo dopo quello prima
+      const k = b.dataset.k, v = (k === 'secondo' ? sogliaSecondo() : soglie[k]) + +b.dataset.d, s = { ...soglie, secondo: sogliaSecondo(), [k]: v };
+      if (v < 1 || v > 180 || !(s.arancio < s.secondo && s.secondo < s.rosso)) return;
+      Object.assign(soglie, s); vibra(); disegnaRaccontami();
     };
   });
   el.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => { templateCalendario = b.dataset.v; tornaAnno = false; vibra(); disegnaRaccontami(); }; });

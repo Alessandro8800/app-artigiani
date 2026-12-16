@@ -6,7 +6,7 @@
 
 // Giorni in cui lavora (lunedì → domenica): quelli spenti non vengono proposti nel "Quando"
 const giorniLavoro = [true, true, true, true, true, true, false];
-const soglie = { arancio: 7, rosso: 21 };   // giorni di ritardo prima dell'etichetta arancione / rossa
+const soglie = { arancio: 7, secondo: 14, rosso: 21 };   // giorni di ritardo: 1° messaggio (arancione), 2° messaggio (16/12), telefonata (rosso)
 let tema = 'auto', testo = 'normale', accento = 'arancio', ultimaCopia = '';
 let templateCalendario = 'mensile';
 let tornaAnno = false;   // true quando il mese è stato aperto dal calendario Anno

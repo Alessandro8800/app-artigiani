@@ -13,10 +13,10 @@ beforeEach(() => {
 const pagamento = () => run(`calcolaAvvisi().find(a => a.gruppo === 'Non ti hanno pagato')`);
 
 describe('chi non paga: tasti diretti', () => {
-  it('arancione con numero: un solo tasto, Manda il sollecito (WhatsApp col testo)', () => {
+  it('arancione con numero: un solo tasto, Manda il 1° messaggio (WhatsApp col testo)', () => {
     run(`lavori.push({ id: 1, nome: 'Rossi', data: tra(-10), fatto: true, prezzo: 100 }); prendiExtra('Rossi').tel = '333 1234567'; prendiExtra('Rossi').registrato = true`);
     const a = pagamento();
-    expect(a.azioni.map(x => x.etichetta)).toEqual(['Manda il sollecito']);
+    expect(a.azioni.map(x => x.etichetta)).toEqual(['Manda il 1° messaggio']);
     expect(a.azioni[0].link).toMatch(/^https:\/\/wa\.me\/393331234567\?text=/);
     expect(decodeURIComponent(a.azioni[0].link.split('text=')[1])).toContain('100 €');
   });
@@ -25,10 +25,10 @@ describe('chi non paga: tasti diretti', () => {
     expect(pagamento().azioni.map(x => x.etichetta)).toEqual(['Chiama']);
     expect(pagamento().azioni[0].link).toBe('tel:3331234567');
   });
-  it('senza numero: Manda il sollecito, e lo dice', () => {
+  it('senza numero: Manda il 1° messaggio, e lo dice', () => {
     run(`lavori.push({ id: 1, nome: 'Bianchi', data: tra(-10), fatto: true, prezzo: 80 }); prendiExtra('Bianchi').registrato = true`);
     const a = pagamento();
-    expect(a.azioni.map(x => x.etichetta)).toEqual(['Manda il sollecito']);
+    expect(a.azioni.map(x => x.etichetta)).toEqual(['Manda il 1° messaggio']);
     expect(a.sotto).toContain('manca il numero');
   });
 });

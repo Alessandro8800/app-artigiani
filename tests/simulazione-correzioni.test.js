@@ -105,10 +105,10 @@ describe('sollecito nella scheda cliente (4/12)', () => {
   it('il tasto del sollecito si disegna con il numero giusto', () => {
     const rosso = run(`tastiSollecito({ nome: 'Mario Rossi', tel: '+39 333 1234567' }, { giorni: 70, dovuto: 150, daPagare: [{ cosa: 'Taglio erba' }] })`);
     expect(rosso).toContain('href="tel:+393331234567"');
-    expect(rosso).not.toContain('wa.me');
+    expect(rosso).toContain('Manda l’ultimo avviso');   // (16/12) dopo la telefonata, l'ultimo avviso su WhatsApp
     const arancio = run(`tastiSollecito({ nome: 'Mario Rossi', tel: '+39 333 1234567' }, { giorni: 10, dovuto: 150, daPagare: [{ cosa: 'Taglio erba' }] })`);
     expect(arancio).toContain('https://wa.me/393331234567?');
-    expect(arancio).toContain('Manda il sollecito');
+    expect(arancio).toContain('Manda il 1° messaggio');
   });
 });
 
@@ -138,9 +138,9 @@ describe('giro 4 della simulazione (4/12)', () => {
 });
 
 describe('testo del sollecito (4/12)', () => {
-  it('il debito di prima dell\'app si chiama "i lavori già fatti"', () => {
+  it('il debito di prima dell\'app si chiama "i lavori già svolti"', () => {
     const t = run(`testoSollecito({ nome: 'Rossi Prova' }, { dovuto: 150, daPagare: [{ cosa: "Da prima dell'app", iniziale: true }] })`);
-    expect(t).toContain('i lavori già fatti');
+    expect(t).toContain('i lavori già svolti');
     expect(t).not.toContain("prima dell'app");
   });
 });

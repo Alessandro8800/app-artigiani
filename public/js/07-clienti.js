@@ -225,33 +225,110 @@ document.addEventListener('DOMContentLoaded', () => {
   if (cb) cb.onclick = () => avviaMicrofono('clienti');
 });
 
-// Sollecito: arancione = ora del messaggio (WhatsApp con il testo già scritto), rosso = ora di telefonare
+// ======== SOLLECITI (16/12, scelta del titolare) ========
+// Una scaletta sola, in Profilo › Ritardo nei pagamenti: 1° messaggio (arancione), 2° messaggio, telefonata (rosso).
+// Testi col "Lei", come un professionista (ricerca su modelli italiani: saluto, chi sei, il lavoro con la data, la cifra,
+// la richiesta, "resto a disposizione", saluti). Dopo la telefonata, nella scheda c'è anche l'ultimo avviso.
 let firma = '';
 const MESSAGGI_DEFAULT = [
-  { nome: 'Leggero', testo: 'Ciao {nome}, ti ricordo il pagamento di {importo} per {lavoro}. Grazie! {firma}' },
-  { nome: 'Urgente', testo: 'Gentile {nome}, il pagamento di {importo} per {lavoro} è ancora in sospeso. Ti chiedo di provvedere. {firma}' },
+  { id: 'primo', nome: '1° messaggio', testo: 'Buongiorno {nome}, sono {firma}. La contatto per {lavoro}: le ricordo che il saldo di {importo} risulta ancora da pagare. Se ha già provveduto, non tenga conto di questo messaggio. Resto a disposizione per qualsiasi chiarimento. Cordiali saluti.' },
+  { id: 'secondo', nome: '2° messaggio', testo: 'Buongiorno {nome}, faccio seguito al mio messaggio del {inviato} per {lavoro}. Il saldo di {importo} non risulta ancora pagato: le chiedo cortesemente di provvedere entro {scadenza}. Se ci fosse qualche difficoltà mi contatti pure, troveremo una soluzione. Cordiali saluti, {firma}' },
+  { id: 'ultimo', nome: 'Ultimo avviso', testo: 'Gentile {nome}, nonostante i precedenti solleciti, il pagamento di {importo} per {lavoro} risulta ancora in sospeso. La invito a saldarlo entro e non oltre {scadenza}. In mancanza, dovrò procedere con una richiesta formale di pagamento. Distinti saluti, {firma}' },
 ];
+// I testi di base di prima (fino al 16/12): chi non li aveva cambiati prende quelli nuovi
+const MESSAGGI_VECCHI = ['Ciao {nome}, ti ricordo il pagamento di {importo} per {lavoro}. Grazie! {firma}', 'Gentile {nome}, il pagamento di {importo} per {lavoro} è ancora in sospeso. Ti chiedo di provvedere. {firma}'];
 let messaggi = MESSAGGI_DEFAULT.map(m => ({ ...m }));
-let messaggioAttivoIdx = 0;
-// ======== SOLLECITI E PAGAMENTI ========
-function testoSollecito(c, k) {
+const messaggioDi = id => (messaggi.find(m => m.id === id) || MESSAGGI_DEFAULT.find(m => m.id === id)).testo;
+// Dai dati salvati. Prima del 16/12 erano 2 senza id (Leggero, Urgente): un testo di base vecchio prende quello nuovo,
+// uno cambiato a mano resta (Leggero → 1° messaggio, Urgente → 2° messaggio)
+function caricaMessaggi(s) {
+  messaggi = MESSAGGI_DEFAULT.map(m => ({ ...m }));
+  if (!s) return;
+  if (Array.isArray(s.messaggi) && s.messaggi.some(m => m && m.id)) {
+    for (const m of s.messaggi) { const x = m && messaggi.find(d => d.id === m.id); if (x && m.testo) x.testo = m.testo; }
+  } else if (Array.isArray(s.messaggi)) {
+    s.messaggi.slice(0, 2).forEach((m, i) => { const t = m && (m.testo || '').trim(); if (t && t !== MESSAGGI_VECCHI[i]) messaggi[i].testo = t; });
+  } else if (s.modelloSollecito && s.modelloSollecito !== MESSAGGI_VECCHI[0]) messaggi[0].testo = s.modelloSollecito;   // dati ancora più vecchi
+}
+// Il 2° messaggio sta tra il 1° e la telefonata (anche se le altre due soglie sono state cambiate)
+const sogliaSecondo = () => soglie.secondo > soglie.arancio && soglie.secondo < soglie.rosso ? soglie.secondo : Math.round((soglie.arancio + soglie.rosso) / 2);
+const _fmtGiornoMese = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long' });
+const _fmtScadenza = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+const giornoMese = s => s ? _fmtGiornoMese.format(daIso(s)) : '';
+const GIORNI_PER_PAGARE = 7;   // "entro venerdì 23 dicembre": una settimana da oggi
+// Il lavoro, con l'articolo e la data: va bene dopo "per" in tutti i testi
+// ("per il lavoro di taglio siepe del 12 novembre", "per i lavori del 3 e del 10 dicembre", "per i 4 lavori dal… al…")
+function fraseLavori(lista) {
+  const veri = lista.filter(l => !l.iniziale).sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+  const del = l => l.data ? ` del ${giornoMese(l.data)}` : '';
   // (4/12) il debito segnato all'inizio non si chiama "da prima dell'app" nel messaggio al cliente
-  const lav = k.daPagare.length === 1 ? (k.daPagare[0].iniziale ? 'i lavori già fatti' : (k.daPagare[0].cosa || 'il lavoro').toLowerCase()) : `${k.daPagare.length} lavori`;
-  const tpl = messaggi[messaggioAttivoIdx].testo;
-  return tpl.replace('{nome}', c.nome).replace('{importo}', euro(k.dovuto)).replace('{lavoro}', lav).replace('{firma}', firma).trim();
+  if (!veri.length) return 'i lavori già svolti';
+  if (veri.length === 1 && lista.length === 1) { const l = veri[0], cosa = (l.cosa || '').trim().toLowerCase(); return `il lavoro${cosa ? ' di ' + cosa : ''}${del(l)}`; }
+  if (veri.length && !veri.every(l => l.data)) return `${lista.length} lavori`;
+  if (veri.length === 2 && lista.length === 2) return `i lavori del ${giornoMese(veri[0].data)} e del ${giornoMese(veri[1].data)}`;
+  return `i ${lista.length} lavori dal ${giornoMese(veri[0].data)} al ${giornoMese(veri[veri.length - 1].data)}`;
 }
-// (6/12) Un solo tasto per sollecitare: quello che l'app consiglia (idea del titolare: due erano inutili).
-// Rosso con il numero → Chiama; altrimenti → "Manda il sollecito" (WhatsApp col messaggio già scritto).
-// Per fare l'altra cosa ci sono la cornetta e WhatsApp accanto al numero, nella scheda.
-function azioneSollecito(c, k) {
-  const cifre = cifreTel(c.tel);
-  if (k.giorni > soglie.rosso && cifre) return { etichetta: 'Chiama', link: 'tel:' + cifre, tipo: 'tel' };
-  return { etichetta: 'Manda il sollecito', link: `https://wa.me/${numeroWhatsApp(primoTel(c.tel))}?text=${encodeURIComponent(testoSollecito(c, k))}`, tipo: 'wa' };
+// Quali messaggi hai già mandato a questo cliente (data per tipo). Valgono solo per il debito di adesso:
+// se tutto era stato pagato e il nuovo debito è di dopo, si riparte dal 1°.
+function sollecitiMandati(nome, k) {
+  const e = extra[nome], s = e && e.sollecito; if (!s) return {};
+  const primo = (k.daPagare || []).map(l => l.data).filter(Boolean).sort()[0] || '';
+  const r = {}; for (const q of ['primo', 'secondo', 'ultimo']) if (s[q] && s[q] >= primo) r[q] = s[q];
+  return r;
 }
+function segnaSollecito(nome, quale) {
+  if (!nome || !['primo', 'secondo', 'ultimo'].includes(quale)) return;
+  const e = prendiExtra(nome); e.sollecito = { ...(e.sollecito || {}), [quale]: tra(0) };
+  dbSalva();
+  if (typeof tutto === 'function') setTimeout(() => { tutto(); if (!$('scheda').hidden && schedaNome === nome) disegnaScheda(); }, 400);
+}
+function testoSollecito(c, k, quale = 'primo') {
+  const fatti = sollecitiMandati(c.nome, k), scad = new Date(OGGI); scad.setDate(scad.getDate() + GIORNI_PER_PAGARE);
+  const valori = { nome: c.nome, importo: euro(k.dovuto), lavoro: fraseLavori(k.daPagare || []), firma: firma || datiAttivita.nome || '',
+    scadenza: _fmtScadenza.format(scad), inviato: giornoMese(fatti.primo || fatti.secondo || tra(0)), data: (k.daPagare || []).length ? giornoMese([...k.daPagare].map(l => l.data).sort()[0]) : '' };
+  let tpl = messaggioDi(quale);
+  if (!valori.firma) tpl = tpl.replace(/,\s*sono \{firma\}\./, '.').replace(/,?\s*\{firma\}/g, '');   // senza firma né nome dell'attività
+  return tpl.replace(/\{(\w+)\}/g, (t, n) => n in valori ? valori[n] : t).replace(/\s+/g, ' ').trim();
+}
+// Il passo di adesso: 'primo', 'secondo', 'chiama', o null (messaggio già mandato: si aspetta il passo dopo)
+function passoSollecito(c, k) {
+  if (!(k.dovuto > 0) || !(k.giorni > soglie.arancio)) return null;
+  const fatti = sollecitiMandati(c.nome, k);
+  if (k.giorni > soglie.rosso) return cifreTel(c.tel) ? 'chiama' : (fatti.secondo ? null : fatti.primo ? 'secondo' : 'primo');
+  if (!fatti.primo) return 'primo';
+  if (k.giorni > sogliaSecondo() && !fatti.secondo) return 'secondo';
+  return null;
+}
+const linkWhatsApp = (c, testo) => `https://wa.me/${numeroWhatsApp(primoTel(c.tel))}?text=${encodeURIComponent(testo)}`;
+const ETICHETTE_SOLLECITO = { primo: 'Manda il 1° messaggio', secondo: 'Manda il 2° messaggio', ultimo: 'Manda l’ultimo avviso' };
+// (6/12) Un solo tasto per sollecitare: quello che l'app consiglia. sol = il messaggio che parte (per ricordarlo)
+function azioneSollecito(c, k, quale = passoSollecito(c, k)) {
+  if (!quale) return null;
+  if (quale === 'chiama') return { etichetta: 'Chiama', link: 'tel:' + cifreTel(c.tel), tipo: 'tel' };
+  return { etichetta: ETICHETTE_SOLLECITO[quale], link: linkWhatsApp(c, testoSollecito(c, k, quale)), tipo: 'wa', sol: { nome: c.nome, quale } };
+}
+const attributiSollecito = a => a && a.sol ? ` data-sol-nome="${sicuro(a.sol.nome)}" data-sol-quale="${a.sol.quale}"` : '';
+const htmlTastoSollecito = a => `<a class="sol-unico ${a.tipo}" href="${a.link}"${a.tipo === 'wa' ? ' target="_blank" rel="noopener"' : ''}${attributiSollecito(a)}>${a.tipo === 'tel' ? IC_CHIAMA : IC_WHATSAPP}${a.etichetta}</a>`;
+// Nella scheda del cliente: il passo di adesso; dopo la telefonata anche l'ultimo avviso; se si aspetta, cosa è già partito
 function tastiSollecito(c, k) {
-  const a = azioneSollecito(c, k);
-  return `<a class="sol-unico ${a.tipo}" href="${a.link}"${a.tipo === 'wa' ? ' target="_blank" rel="noopener"' : ''}>${a.tipo === 'tel' ? IC_CHIAMA : IC_WHATSAPP}${a.etichetta}</a>`;
+  const q = passoSollecito(c, k), fatti = sollecitiMandati(c.nome, k);
+  let h = q ? htmlTastoSollecito(azioneSollecito(c, k, q)) : '';
+  if (k.giorni > soglie.rosso && !fatti.ultimo) h += htmlTastoSollecito(azioneSollecito(c, k, 'ultimo'));
+  return h;
 }
+// Cosa dice la riga sopra i tasti, nella scheda del cliente
+function testoPassoSollecito(c, k) {
+  const q = passoSollecito(c, k), fatti = sollecitiMandati(c.nome, k);
+  const mandato = fatti.ultimo ? `Ultimo avviso mandato il ${dataBreve(fatti.ultimo)}` : fatti.secondo ? `2° messaggio mandato il ${dataBreve(fatti.secondo)}` : fatti.primo ? `1° messaggio mandato il ${dataBreve(fatti.primo)}` : '';
+  if (q === 'chiama') return mandato ? `${mandato} · è ora di telefonare` : 'È ora di telefonare';
+  if (q) return mandato ? `${mandato} · è ora del 2°` : 'È ora di mandare un messaggio';
+  return mandato;
+}
+// Toccando un tasto WhatsApp del sollecito (scheda, avvisi), l'app si ricorda che quel messaggio è partito
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[data-sol-quale]');
+  if (a) segnaSollecito(a.dataset.solNome, a.dataset.solQuale);
+});
 
 // Registra un pagamento e restituisce la funzione per annullarlo. lavoro = id del lavoro pagato (facoltativo)
 function registraPagamento(nome, importo, lavoro = null, nota = '') {
@@ -384,7 +461,7 @@ function disegnaScheda() {
           <button class="secondario" id="s-apri-parte">Pagato in parte</button>
         </div>
         <div class="s-acconto">${k.daPagare.length === 1 ? '1 lavoro da pagare' : `${k.daPagare.length} lavori da pagare`}${acconto ? ` · su questi ha già dato <b>${euro(acconto)}</b>` : ''}</div>
-        ${classe ? `<div class="s-sollecito"><span>${k.giorni > soglie.rosso ? 'È ora di telefonare' : 'È ora di mandare un messaggio'}</span>${tastiSollecito(c, k)}</div>` : ''}
+        ${classe && (testoPassoSollecito(c, k) || tastiSollecito(c, k)) ? `<div class="s-sollecito"><span>${testoPassoSollecito(c, k)}</span>${tastiSollecito(c, k)}</div>` : ''}
         <div class="s-parte" id="s-parte" hidden>
           ${k.daPagare.length > 1 ? `<span>Per quale lavoro?</span><div class="chips piccoli" id="s-per"><button type="button" class="chip attivo" data-l="">Dal più vecchio</button>${elencoEspandibile('scheda-per:' + schedaNome, k.daPagare.map(l => `<button type="button" class="chip" data-l="${l.id}">${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</button>`), { chip: true })}</div>` : ''}
           ${htmlRotella({ idValore: 's-importo', etichetta: 'Quanto ti ha dato?', riempi: true, grande: true, sugg: 'scheda' })}

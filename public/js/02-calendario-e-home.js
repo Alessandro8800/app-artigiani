@@ -26,12 +26,17 @@ function calcolaAvvisi() {
     for (const c of clientiConosciuti()) {
       const k = conto(c.nome);
       if (!(k.dovuto > 0) || k.giorni <= soglie.arancio) continue;
+      // (16/12, scelta del titolare) Il passo della scaletta: 1° messaggio, 2° messaggio, telefonata.
+      // Messaggio già mandato e passo dopo non ancora arrivato: niente avviso (non c'è niente da fare).
+      const passo = passoSollecito(c, k);
+      if (!passo) continue;
       const rosso = k.giorni > soglie.rosso;
-      // (6/12) Un solo tasto, che va dritto: rosso col numero → Chiama; se no → "Manda il sollecito" su WhatsApp.
+      // (6/12) Un solo tasto, che va dritto: Chiama, o il messaggio giusto su WhatsApp.
       // Il nome apre la scheda (lì ci sono anche la cornetta e WhatsApp accanto al numero)
       const cifre = cifreTel(c.tel);
-      const azioni = [azioneSollecito(c, k)];
-      avvisi.push({ gruppo: 'Non ti hanno pagato', chiave: `pag:${c.nome}:${rosso ? 'rosso' : 'arancio'}`, alto: rosso, giorno: rosso ? giornoRossoDi(c.nome) : null, titolo: `${c.nome} · ${euro(k.dovuto)}`, sotto: `da ${k.giorni} giorni · ${rosso ? 'è ora di telefonare' : 'è ora di mandare un messaggio'}${cifre ? '' : ' · manca il numero'}`, giorni: k.giorni, apri: () => { chiudiAvvisi(); apriScheda(c.nome); }, azioni });
+      const azioni = [azioneSollecito(c, k, passo)];
+      const cosa = passo === 'chiama' ? 'è ora di telefonare' : passo === 'secondo' ? 'è ora del 2° messaggio' : 'è ora del 1° messaggio';
+      avvisi.push({ gruppo: 'Non ti hanno pagato', chiave: `pag:${c.nome}:${rosso ? 'rosso' : passo === 'secondo' ? 'secondo' : 'arancio'}`, alto: rosso, giorno: rosso ? giornoRossoDi(c.nome) : null, titolo: `${c.nome} · ${euro(k.dovuto)}`, sotto: `da ${k.giorni} giorni · ${cosa}${cifre ? '' : ' · manca il numero'}`, giorni: k.giorni, apri: () => { chiudiAvvisi(); apriScheda(c.nome); }, azioni });
     }
   }
   // 5. Costi fissi in scadenza (o già scaduti). (16/12, scelta del titolare) L'avviso arriva prima o dopo secondo ogni quanto
@@ -157,7 +162,7 @@ function disegnaAvvisi() {
     if (!perGruppo.has(a.gruppo)) perGruppo.set(a.gruppo, []);
     const azioni = a.azioni || [{ etichetta: a.azione, fai: a.fai }];
     const azHtml = azioni.map((az, j) => az.link
-      ? `<a class="av-az" href="${sicuro(az.link)}"${az.link.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${sicuro(az.etichetta)}${iconaLinea('avanti')}</a>`
+      ? `<a class="av-az" href="${sicuro(az.link)}"${az.link.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}${typeof attributiSollecito === 'function' ? attributiSollecito(az) : ''}>${sicuro(az.etichetta)}${iconaLinea('avanti')}</a>`
       : `<button type="button" class="av-az" data-i="${i}" data-j="${j}">${sicuro(az.etichetta)}${iconaLinea('avanti')}</button>`).join('');
     const apre = a.apri || a.fai;
     perGruppo.get(a.gruppo).push(`<div class="av-voce${a.alto ? ' alto' : ''}"><i class="av-pallino"></i>

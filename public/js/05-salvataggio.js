@@ -21,9 +21,7 @@ async function dbCarica() {
     if (r[19] && r[19].valore) {
       const s = JSON.parse(r[19].valore);
       if (s.firma !== undefined) firma = s.firma;
-      if (Array.isArray(s.messaggi)) messaggi.splice(0, 2, ...s.messaggi.slice(0, 2).map((m, i) => ({ nome: MESSAGGI_DEFAULT[i].nome, testo: m.testo || MESSAGGI_DEFAULT[i].testo })));
-      else if (s.modelloSollecito) messaggi[0].testo = s.modelloSollecito;  // migrazione dai vecchi dati
-      if (typeof s.messaggioAttivoIdx === 'number') messaggioAttivoIdx = s.messaggioAttivoIdx === 1 ? 1 : 0;
+      caricaMessaggi(s);
     }
     if (!firma && datiAttivita.nome) firma = datiAttivita.nome;   // pre-compila firma dal nome se non è mai stata impostata
     if (r[17] && r[17].valore) preventivi.splice(0, Infinity, ...JSON.parse(r[17].valore));
@@ -150,7 +148,7 @@ function dbSalvaImpostazioni() {
     { chiave: 'inizioChiuso',      valore: inizioChiuso },
     { chiave: 'zona',              valore: zonaScelta ? JSON.stringify(zonaMeteo) : '' },
     { chiave: 'datiAttivita',      valore: JSON.stringify(datiAttivita) },
-    { chiave: 'sollecito',         valore: JSON.stringify({ firma, messaggi, messaggioAttivoIdx }) },
+    { chiave: 'sollecito',         valore: JSON.stringify({ firma, messaggi: messaggi.map(({ id, testo }) => ({ id, testo })) }) },
     // (4/12) anche tipi di cliente, tipi di spesa, lavori più comuni, giorni di lavoro, ritardi e colori: prima si perdevano a ogni apertura
     { chiave: 'impostazioniLavoro', valore: JSON.stringify({ DURATE, durataSolita, oreGiornata, COSTI_RAPIDI, costoOrario, arrotondaCrono, DIPENDENTI, conAltri, oreContanoTutti, TIPI, TIPI_SPESA, LAVORI_COMUNI, giorniLavoro, soglie, coloriMiei, notifiche: NOTIFICHE, ultimaCopia, guida: GUIDA, avvisiNascosti: AVVISI_NASCOSTI, vistaCalendario: templateCalendario === 'anno' ? 'mensile' : templateCalendario, meteoAcceso, meteoGelo, meteoVento }) },
   ]);

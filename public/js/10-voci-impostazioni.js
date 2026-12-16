@@ -425,34 +425,37 @@ const GRUPPI_IMP = [
       });
       el.insertAdjacentHTML('beforeend', '<p class="imp-testo">Il primo è quello già scelto. Un tipo usato da qualche cliente non si può togliere.</p>');
     } },
-    { id: 'ritardi', nome: 'Ritardo nei pagamenti', valore: () => `Arancione dopo ${soglie.arancio} giorni · rosso dopo ${soglie.rosso}`, corpo: el => {
-      el.innerHTML = contatore('arancio', 'Arancione dopo', `${soglie.arancio} giorni`) + contatore('rosso', 'Rosso dopo', `${soglie.rosso} giorni`) + '<p class="imp-testo">Arancione: è ora di mandare un messaggio leggero. Rosso: è ora di usare il messaggio urgente o di telefonare.</p>';
+    // (16/12, scelta del titolare) La scaletta dei solleciti in un posto solo: 1° messaggio, 2° messaggio, telefonata
+    { id: 'ritardi', nome: 'Ritardo nei pagamenti', valore: () => `1° messaggio dopo ${soglie.arancio} giorni · 2° dopo ${sogliaSecondo()} · telefona dopo ${soglie.rosso}`, corpo: el => {
+      el.innerHTML = contatore('arancio', '1° messaggio dopo', `${soglie.arancio} giorni`) + contatore('secondo', '2° messaggio dopo', `${sogliaSecondo()} giorni`) + contatore('rosso', 'Telefona dopo', `${soglie.rosso} giorni`)
+        + '<p class="imp-testo">Giorni da quando il lavoro è fatto e non pagato. Sulla carta del cliente il tasto fa il passo giusto: il 1° messaggio (arancione), il 2° solo se il 1° è già partito, poi Chiama (rosso). I testi sono in «Messaggi per chi deve pagare».</p>';
       el.querySelectorAll('.contatore button').forEach(b => {
         b.onclick = () => {
-          const k = b.dataset.k, v = soglie[k] + +b.dataset.d;
-          if (v < 1 || (k === 'arancio' && v >= soglie.rosso) || (k === 'rosso' && v <= soglie.arancio) || v > 180) return;
-          soglie[k] = v; disegnaImpostazioni();
+          const k = b.dataset.k, v = (k === 'secondo' ? sogliaSecondo() : soglie[k]) + +b.dataset.d;
+          const s = { ...soglie, secondo: sogliaSecondo(), [k]: v };
+          if (v < 1 || v > 180 || !(s.arancio < s.secondo && s.secondo < s.rosso)) return;   // ogni passo dopo quello prima
+          Object.assign(soglie, s); disegnaImpostazioni();
         };
       });
     } },
-    { id: 'messaggi', nome: 'Messaggi per chi deve pagare', valore: () => firma ? `Firmato: ${firma} · ${messaggi.length} modelli` : `${messaggi.length} modelli pronti`, corpo: el => {
-      el.innerHTML = `<label class="campo"><span>La tua firma</span><input id="i-firma" class="imp-input" value="${sicuro(firma)}" placeholder="Es. Marco, giardiniere"></label>
-        <p class="imp-testo" style="margin-bottom:4px">{nome}, {importo}, {lavoro} e {firma} si scrivono da soli.</p>
+    { id: 'messaggi', nome: 'Messaggi per chi deve pagare', valore: () => firma ? `Firmato: ${firma} · 1°, 2° e ultimo avviso` : '1°, 2° e ultimo avviso', corpo: el => {
+      el.innerHTML = `<label class="campo"><span>Il tuo nome (firma)</span><input id="i-firma" class="imp-input" value="${sicuro(firma)}" placeholder="Es. Marco Bianchi"></label>
+        <p class="imp-testo" style="margin-bottom:4px">Le parole tra graffe le scrive l'app: {nome} il cliente, {lavoro} il lavoro con la data, {importo} quanto deve, {scadenza} tra una settimana, {inviato} il giorno del 1° messaggio, {firma} il tuo nome.</p>
         <div class="msg-carosello">
           ${messaggi.map((m, i) => `
-            <div class="msg-card${i === messaggioAttivoIdx ? ' msg-card-attiva' : ''}">
+            <div class="msg-card">
               <div class="msg-card-top">
                 <span class="msg-card-label">${sicuro(m.nome)}</span>
-                <button type="button" class="msg-reset" data-i="${i}" title="Ripristina testo originale" aria-label="Ripristina testo originale">${iconaLinea('ripeti')}</button>
+                <button type="button" class="msg-reset" data-i="${i}" title="Rimetti il testo di base" aria-label="Rimetti il testo di base">${iconaLinea('ripeti')}</button>
               </div>
-              <textarea class="imp-input i-msg-testo" data-i="${i}" rows="4" aria-label="Testo del messaggio: ${sicuro(m.nome)}">${sicuro(m.testo)}</textarea>
-              <button type="button" class="msg-salva${i === messaggioAttivoIdx ? ' attivo' : ''}" data-i="${i}">${i === messaggioAttivoIdx ? '✓ Attivo' : 'Salva e usa'}</button>
+              <textarea class="imp-input i-msg-testo" data-i="${i}" rows="6" aria-label="Testo del messaggio: ${sicuro(m.nome)}">${sicuro(m.testo)}</textarea>
+              <small class="nota-campo">${m.id === 'primo' ? `Dopo ${soglie.arancio} giorni` : m.id === 'secondo' ? `Dopo ${sogliaSecondo()} giorni, se il 1° è già partito` : 'Dopo la telefonata, dalla scheda del cliente'}</small>
             </div>`).join('')}
         </div>`;
       $('i-firma').onchange = e => { firma = e.target.value.trim(); dbSalva(); disegnaImpostazioni(); };
-      el.querySelectorAll('.i-msg-testo').forEach(ta => { ta.oninput = e => { const btn = el.querySelector(`.msg-reset[data-i="${ta.dataset.i}"]`); if (btn) btn.style.opacity = e.target.value ? '1' : '0.4'; }; });
+      // (16/12) Il testo si salva appena esci dalla casella (non c'è più "Salva e usa": i messaggi si usano tutti, ognuno al suo momento)
+      el.querySelectorAll('.i-msg-testo').forEach(ta => { ta.onchange = () => { const i = +ta.dataset.i; messaggi[i].testo = ta.value.trim() || MESSAGGI_DEFAULT[i].testo; ta.value = messaggi[i].testo; dbSalva(); }; });
       el.querySelectorAll('.msg-reset').forEach(btn => { btn.onclick = () => { const i = +btn.dataset.i; const ta = el.querySelector(`.i-msg-testo[data-i="${i}"]`); if (ta) { ta.value = MESSAGGI_DEFAULT[i].testo; messaggi[i].testo = MESSAGGI_DEFAULT[i].testo; dbSalva(); } }; });
-      el.querySelectorAll('.msg-salva').forEach(btn => { btn.onclick = () => { const i = +btn.dataset.i; const ta = el.querySelector(`.i-msg-testo[data-i="${i}"]`); messaggi[i].testo = (ta?.value || '').trim() || MESSAGGI_DEFAULT[i].testo; messaggioAttivoIdx = i; dbSalva(); disegnaImpostazioni(); }; });
     } },
   ]],
   ['Personalizza', [

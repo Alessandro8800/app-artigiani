@@ -56,7 +56,7 @@ const DISEGNI_MANUALE = {
   domanda: '<div class="mn-dis"><div class="mn-d-dom">Per quale cliente?<div><span>Rossi</span><span>Bianchi</span></div></div><small>se non è sicuro, chiede con dei tasti</small></div>',
   conferme: '<div class="mn-dis"><div class="mn-d-avviso"><span>Da confermare: manca il giorno</span></div><div class="mn-d-tasto">✓ Conferme <i>1</i></div><small>quello che non è sicuro aspetta qui</small></div>',
   carta: '<div class="mn-dis"><div class="mn-d-carta"><b>Rossi Mario</b><span>9:00 · Taglio prato · 100 €</span><div><i>Vai</i><i>▶ Inizia</i><i>✓ Fatto</i></div></div><small>la carta di un lavoro, sotto il calendario</small></div>',
-  sollecito: '<div class="mn-dis"><div class="mn-d-carta"><b>Bruni Paolo <em>da 25 giorni</em></b><span>ti deve 240 €</span><div><i class="pieno">Manda il sollecito</i></div></div><small>arancione o rosso: è ora di chiedere</small></div>',
+  sollecito: '<div class="mn-dis"><div class="mn-d-carta"><b>Bruni Paolo <em>da 25 giorni</em></b><span>ti deve 240 €</span><div><i class="pieno">Manda il 1° messaggio</i></div></div><small>arancione o rosso: è ora di chiedere</small></div>',
 };
 const DISEGNO_ART = { 'parla-come': 'avviso', 'parla-male': 'avviso', 'parla-frasi': 'domanda', 'conf-perche': 'conferme', 'lav-carta': 'carta', 'sol-whatsapp': 'sollecito' };
 
