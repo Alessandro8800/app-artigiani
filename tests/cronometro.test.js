@@ -351,3 +351,24 @@ describe('ore dette a voce (cronometro dimenticato)', () => {
     expect(lavoro().cronoOre).toBeUndefined();
   });
 });
+
+// (16/12, scelta del titolare) Ore: cronometro prima, poi inizio–fine (ogni giorno, se il lavoro dura più giorni)
+describe('ore dagli orari', () => {
+  it('un giorno: fine meno inizio', () => {
+    imposta([lav({ ora: '08:30', fine: '11:30' })]);
+    expect(run(`oreDelLavoro(lavori[0])`)).toBe(3);
+  });
+  it('più giorni: lo stesso orario per ogni giorno', () => {
+    const d1 = oggi(), d2 = run(`tra(1)`), d3 = run(`tra(2)`);
+    imposta([lav({ ora: '08:00', fine: '12:00', durata: 24, date: [d1, d2, d3] })]);
+    expect(run(`oreDelLavoro(lavori[0])`)).toBe(12);
+  });
+  it('il cronometro vince sugli orari', () => {
+    imposta([lav({ ora: '08:00', fine: '12:00', oreVere: 2.5 })]);
+    expect(run(`oreDelLavoro(lavori[0])`)).toBe(2.5);
+  });
+  it('senza niente: vuoto', () => {
+    imposta([lav({ ora: '' })]);
+    expect(run(`oreDelLavoro(lavori[0])`)).toBe(null);
+  });
+});

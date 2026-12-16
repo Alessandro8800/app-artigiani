@@ -325,7 +325,20 @@ function pienezza(s, m = mappaGiorni()) {
 let meseFoglio = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1);
 
 // ---- Lavoro di più giorni: si scelgono le date, anche non di seguito ----
-const quantiGiorni = () => Math.ceil(durata / oreGiornata);
+// (16/12, scelta del titolare) Niente più scelta della durata: i giorni li decide il tasto "Più giorni" (almeno 2, poi quanti ne sceglie);
+// a voce ("ci vogliono tre giorni") la durata detta vale ancora
+let piuGiorniFoglio = false;
+const quantiGiorni = () => Math.max(Math.ceil(durata / oreGiornata), piuGiorniFoglio ? Math.max(2, dateScelte.length) : 1);
+function disegnaPiuGiorni() {
+  const b = $('f-piu-giorni'); if (!b) return;
+  const si = quantiGiorni() > 1;
+  b.classList.toggle('attivo', si); b.setAttribute('aria-pressed', si);
+  b.onclick = () => {
+    if (quantiGiorni() > 1) { piuGiorniFoglio = false; durata = Math.min(durataSolita, oreGiornata); dateScelte = []; rangeStart = null; }
+    else { piuGiorniFoglio = true; durata = 2 * oreGiornata; allineaDate(); }
+    disegnaQuando();
+  };
+}
 const dateOrdinate = () => [...dateScelte].sort();
 // Propone i giorni di lavoro di seguito dal giorno scelto (o dal migliore), se non ne ha già scelti
 function allineaDate() {
@@ -343,6 +356,7 @@ function tocca(s) {
     const da = rangeStart <= s ? rangeStart : s;
     const a  = rangeStart <= s ? s : rangeStart;
     rangeStart = null;
+    if (piuGiorniFoglio) dateScelte = [];   // (16/12) "Più giorni": da che giorno a che giorno, al posto dei giorni proposti
     const d = daIso(da), fine = daIso(a);
     while (d <= fine) {
       if (lavorativo(d)) { const s2 = iso(d); if (!dateScelte.includes(s2)) dateScelte.push(s2); }
@@ -357,6 +371,8 @@ const breveGiorno = s => s === tra(0) ? 'Oggi' : s === tra(1) ? 'Domani' : maius
 const SVG_CAL = `<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function calBtn() { return `<button type="button" class="q-cal-btn" id="q-cal">${SVG_CAL}<span>Altro giorno</span></button>`; }
 function disegnaQuando() {
+  disegnaPiuGiorni();
+  if (typeof disegnaOra === 'function') disegnaOra();   // il titolo dell'orario dice "ogni giorno" se sono più giorni
   if (quantiGiorni() > 1) return disegnaQuandoPiuGiorni();
   $('q-info').hidden = true;
   const migliori = giorniMigliori();
@@ -406,7 +422,10 @@ function disegnaQuandoPiuGiorni() {
       grp.forEach(s => { const i = dateScelte.indexOf(s); if (i >= 0) dateScelte.splice(i, 1); });
       if (!dateScelte.length) { quandoFisso = false; }
       else { quandoFisso = true; quando = dateOrdinate()[0]; }
-      allineaDate(); disegnaQuando();
+      // (16/12) Con "Più giorni" restano i giorni scelti (prima si riempivano di nuovo di seguito); se non ne resta nessuno, se ne propongono 2
+      if (piuGiorniFoglio) { if (!dateScelte.length) { durata = 2 * oreGiornata; allineaDate(); } else durata = Math.max(2, dateScelte.length) * oreGiornata; }
+      else allineaDate();
+      disegnaQuando();
     };
   });
   $('q-aggiungi').onclick = () => apriCalFoglio();

@@ -350,9 +350,16 @@
 
         <!-- 5. Quando -->
         <div class="campo">
-          <span class="campo-etichetta">Data</span>
+          <!-- (16/12, scelta del titolare) "Più giorni" sulla riga di Data: poi si sceglie da che giorno a che giorno -->
+          <div class="q-testa"><span class="campo-etichetta">Data</span><button type="button" class="chip" id="f-piu-giorni" aria-pressed="false">Più giorni</button></div>
           <div class="q-quattro" id="f-quando"></div>
           <p class="q-info" id="q-info" hidden></p>
+        </div>
+
+        <!-- 6. Orario (16/12): sotto Data, solo inizio e fine -->
+        <div class="campo">
+          <span id="f-ora-titolo">A che ora inizi</span>
+          <div class="chips piccoli" id="f-ora"></div>
         </div>
       </div>
 
@@ -365,15 +372,6 @@
             <summary>Tipo cliente</summary>
             <div class="campo" id="campo-tipo">
               <div class="chips" id="f-tipo" role="radiogroup" aria-label="Tipo di cliente"></div>
-            </div>
-          </details>
-
-          <!-- (16/12, scelta del titolare) Niente più durata: solo inizio e fine, come nella scheda del lavoro -->
-          <details class="avanzate-sotto solo-lavoro">
-            <summary>Orario</summary>
-            <div class="campo">
-              <span id="f-ora-titolo">A che ora inizi</span>
-              <div class="chips piccoli" id="f-ora"></div>
             </div>
           </details>
 

@@ -309,7 +309,10 @@ function disegnaLavoro() {
     const fine = oraVera(e.target.value); if (!fine) return;
     const ore = (minutiOra(fine) - minutiOra(l.ora)) / 60;
     if (!(ore > 0)) { avvisa('La fine deve venire dopo l’inizio'); aggiornaFine(l); return; }
-    lavoroAggiorna(l, { fine, durata: Math.round(ore * 4) / 4 }); lavoroTogliCampo(l, 'date'); dbSalva(); disegnaLavoro();
+    // (16/12) Lavoro di più giorni: la fine vale per ogni giorno, i giorni restano
+    if (giorniDelLavoro(l) > 1) lavoroAggiorna(l, { fine });
+    else { lavoroAggiorna(l, { fine, durata: Math.round(ore * 4) / 4 }); lavoroTogliCampo(l, 'date'); }
+    dbSalva(); disegnaLavoro();
   };
   if ($('l-orevere-h')) {
     // (15/12) Ore e minuti: si salva a ogni cambio; si ridisegna solo quando esci da tutte e due le caselle
@@ -334,7 +337,7 @@ function disegnaLavoro() {
   $('l-ora-precisa').onchange = e => {
     lavoroAggiorna(l, { ora: e.target.value });
     // (16/12) La fine scelta resta se viene ancora dopo l'inizio (e la durata del calendario si aggiorna); sennò si toglie
-    if (oraVera(l.fine)) { if (fineScelta(l)) lavoroAggiorna(l, { durata: Math.round((minutiOra(l.fine) - minutiOra(l.ora)) / 15) / 4 }); else lavoroTogliCampo(l, 'fine'); }
+    if (oraVera(l.fine)) { if (fineScelta(l)) { if (giorniDelLavoro(l) <= 1) lavoroAggiorna(l, { durata: Math.round((minutiOra(l.fine) - minutiOra(l.ora)) / 15) / 4 }); } else lavoroTogliCampo(l, 'fine'); }
     dbSalva(); disegnaLavoro();
   };
   $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); }; // (12/12) niente avviso: il tasto cambia già

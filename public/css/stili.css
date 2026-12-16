@@ -1078,6 +1078,9 @@ button.s-riga:first-child { border-top: 0; }
 .q-giorno { min-height: 54px; padding: 8px 12px; border-radius: 12px; }
 .q-cal-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 54px; border: 1.5px solid var(--linea); border-radius: 12px; background: var(--carta); color: var(--foglia); font-size: var(--t-s); font-weight: 800; padding: 8px 12px; }
 /* Intervalli per lavori multi-giorno */
+.q-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }   /* (16/12) Data + "Più giorni" sulla stessa riga */
+.q-testa .campo-etichetta { margin: 0; }
+.q-testa .chip { min-height: 36px; padding: 6px 12px; }
 .q-intervalli { display: flex; flex-direction: column; gap: 8px; }
 .q-intervallo { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 12px; border-radius: 14px; background: var(--foglia-chiara); border: 1.5px solid var(--foglia); }
 .q-intervallo span { font-size: var(--t-m); font-weight: 700; color: var(--foglia); }

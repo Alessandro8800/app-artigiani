@@ -31,7 +31,7 @@ function apriFoglio(giorno, perCliente) {
   preparaFoglio('nuovo');
   // Giorno già scelto: quello toccato sul calendario; altrimenti il primo dei giorni migliori
   const g = giorno || (scelto > tra(0) ? scelto : null);
-  tipo = TIPI[0]; durata = durataSolita; colore = ''; ripeti = 'no'; ripetiFino = ''; ora = ''; oraFineFoglio = ''; semestrale = false; mesiSemestrale = []; semCfgAperto = false; rotellaLavoro.reset();
+  tipo = TIPI[0]; durata = Math.min(durataSolita, oreGiornata); colore = ''; ripeti = 'no'; ripetiFino = ''; ora = ''; oraFineFoglio = ''; piuGiorniFoglio = false; semestrale = false; mesiSemestrale = []; semCfgAperto = false; rotellaLavoro.reset();
   quandoFisso = !!g;
   quando = g || giorniMigliori()[0];
   dateScelte = []; allineaDate();
@@ -364,7 +364,9 @@ const fineScelta = l => oraVera(l.ora) && oraVera(l.fine) && minutiOra(l.fine) >
 const oraFineLavoro = l => fineScelta(l) || oraPiuOre(l.ora, l.durata);
 // (16/12, scelta del titolare) Le ore di un lavoro: 1) cronometro o "Ore fatte" scritte a mano (l.oreVere); 2) Fine − Inizio
 // se li ha messi lui; 3) niente: null (nei Conti quel lavoro non conta per gli euro all'ora; prima si fingevano 2 ore)
-const oreDaOrari = l => { const f = fineScelta(l); return f ? Math.round((minutiOra(f) - minutiOra(l.ora)) / 60 * 60) / 60 : null; };
+// Lavoro di più giorni: lo stesso orario vale per ogni giorno (8–12 per 3 giorni = 12 ore)
+const giorniDelLavoro = l => { try { return Math.max(1, giorniDel(l).length); } catch (e) { return 1; } };
+const oreDaOrari = l => { const f = fineScelta(l); return f ? Math.round((minutiOra(f) - minutiOra(l.ora)) * giorniDelLavoro(l)) / 60 : null; };
 const oreDelLavoro = l => l.oreVere != null ? l.oreVere : (l.sessioni && l.sessioni.length ? l.sessioni.reduce((t, g) => t + (+g.ore || 0), 0) : oreDaOrari(l));
 // (16/12, scelta del titolare) Nel Nuovo lavoro: inizio e fine (niente durata). La fine si salva in l.fine.
 let oraFineFoglio = '';
@@ -374,7 +376,7 @@ function disegnaOra() {
   if (!oraVera(ora) || (oraFineFoglio && minutiOra(oraFineFoglio) <= minutiOra(ora))) oraFineFoglio = '';
   const p = oraVera(ora), f = oraFineFoglio;
   el.innerHTML = htmlOraScelte(ora, 'f-ora-precisa') + (p ? `<label class="chip${f ? ' attivo' : ''} l-fine-chip">${f ? 'Fine ' + f.replace(/^0(?=\d:)/, '') : 'Fine…'}<input type="time" id="f-fine" value="${f || oraPiuOre(ora, 1) || ''}" aria-label="Ora di fine"></label>` : '');
-  if ($('f-ora-titolo')) $('f-ora-titolo').textContent = p ? 'A che ora inizi e finisci' : 'A che ora inizi';
+  if ($('f-ora-titolo')) $('f-ora-titolo').textContent = (p ? 'A che ora inizi e finisci' : 'A che ora inizi') + (typeof quantiGiorni === 'function' && quantiGiorni() > 1 ? ' (ogni giorno)' : '');
   el.querySelector('[data-o]').onclick = () => { ora = ''; disegnaOra(); };
   $('f-ora-precisa').onchange = e => { ora = e.target.value || ''; disegnaOra(); };
   if ($('f-fine')) $('f-fine').onchange = e => {

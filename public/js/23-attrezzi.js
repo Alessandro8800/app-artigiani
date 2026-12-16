@@ -305,7 +305,7 @@ const ATTREZZI = [
       if (inp.ora_fine) {
         const f = oraLavoro(inp.ora_fine), ini = campi.ora ?? l.ora, ore = f && oraVera(ini) ? (minutiOra(f) - minutiOra(ini)) / 60 : 0;
         if (ore > 0) {
-          campi.durata = Math.round(ore * 4) / 4; campi.fine = f;   // (16/12) la fine detta resta: dà anche le ore del lavoro
+          campi.fine = f; if (giorniDelLavoro(l) <= 1 && !(campi.durata > oreGiornata)) campi.durata = Math.round(ore * 4) / 4;   // più giorni: l'orario vale per ogni giorno;   // (16/12) la fine detta resta: dà anche le ore del lavoro
           const t = `dalle ${ini.replace(/^0/, '')} alle ${f.replace(/^0/, '')}`, i = detto.findIndex(x => x.startsWith('alle ') || x === nomeDurata(campi.durata));
           if (i >= 0) detto[i] = t; else detto.push(t);
         }
