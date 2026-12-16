@@ -161,6 +161,7 @@ function salva() {
   };
   if (n > 1) nuovo.date = dateOrdinate();
   lavoroAggiungi(nuovo);
+  if (typeof contaTocco === 'function') contaTocco('lavoro_nuovo');   // (16/12) a mano (a voce lo conta l'assistente)
   forseChiediNotifiche(nuovo);   // (5/12) primo lavoro per domani: "Te lo ricordo domattina?"
   const e = prendiExtra(nome);
   if (!clienteScelto) {

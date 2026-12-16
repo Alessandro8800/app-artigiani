@@ -11,11 +11,18 @@
 //   POST /v1/messages     corpo come quello di Anthropic       → controlla, passa all'assistente, conta
 //        intestazioni: X-Codice, X-Dispositivo, X-Tipo (frase | giro | preventivo | altro)
 //   POST /conta           { codice, dispositivo, annullate, conferme }   → i tocchi su Annulla e le cose in "Da confermare"
+//   POST /misure          { codice, dispositivo, versione, passi, tocchi, errori, frasi }   → (16/12) per migliorare l'app
+//   POST /segnala         { codice, dispositivo, testo, versione }   → (16/12) "Segnala un problema"
 //   POST /sveglie         { endpoint, dispositivo, quando: [ms] }   → le ore in cui svegliare il telefono (notifiche)
 //   (ogni minuto, cron)   suonaSveglie: manda la sveglia vuota a chi deve suonare
 //   GET  /pannello/api/dati?da=AAAA-MM-GG                 → tutto per la paginetta (password)
-//   POST /pannello/api/crea   { quanti }                   → codici nuovi
+//   POST /pannello/api/crea   { quanti }                   → codici nuovi (vecchio: ora si parte dalla persona)
 //   POST /pannello/api/cambia { codice, nome?, stato? }    → cambia nome, spegni, riaccendi
+//   POST /pannello/api/persona { codice?, nome, mestiere, telefono, note, frasiGiorno, preventiviMese, frasiOk }
+//                                                          → (16/12) nuova persona (con il suo codice) o cambia i suoi dati
+//   POST /pannello/api/cancella { codice }                 → (16/12) toglie un codice mai usato
+//   POST /pannello/api/frase { codice, id, sistemata }     → (16/12) frase sbagliata segnata "sistemata"
+//   POST /pannello/api/segnalazione { id, stato }          → (16/12) segnalazione risolta (o di nuovo aperta)
 
 // Prezzi in dollari per milione di token (entrata, uscita): gli stessi di PREZZI_AI nell'app
 export const PREZZI = { 'claude-haiku-5-5': [0.10, 0.50], 'claude-sonnet-5-5': [2, 10] };
@@ -110,7 +117,31 @@ async function attiva(request, env) {
 }
 
 // ---------- Conteggi ----------
-const CAMPI_USO = ['frasi', 'chiamate', 'preventivi', 'annullate', 'conferme', 'errori', 'ms', 'token_in', 'token_out', 'costo_usd'];
+const CAMPI_USO = ['frasi', 'chiamate', 'preventivi', 'annullate', 'conferme', 'errori', 'ms', 'token_in', 'token_out', 'costo_usd', 'costo_prev_usd'];
+
+// (16/12) Il database già pubblicato non ha le colonne e le tabelle nuove: le aggiunge il server da solo, una volta.
+// "ALTER TABLE ADD COLUMN" su una colonna che c'è già dà errore: va bene, vuol dire che è già a posto.
+const COLONNE_NUOVE = [
+  ['codici', "mestiere TEXT NOT NULL DEFAULT ''"], ['codici', "telefono TEXT NOT NULL DEFAULT ''"], ['codici', "note TEXT NOT NULL DEFAULT ''"],
+  ['codici', 'frasi_giorno INTEGER'], ['codici', 'preventivi_mese INTEGER'], ['codici', 'frasi_ok INTEGER NOT NULL DEFAULT 0'],
+  ['codici', 'versione TEXT'], ['codici', 'passi TEXT'], ['codici', 'misure_il TEXT'],
+  ['uso', 'costo_prev_usd REAL NOT NULL DEFAULT 0'],
+];
+const TABELLE_NUOVE = [
+  `CREATE TABLE IF NOT EXISTS frasi (codice TEXT NOT NULL, id TEXT NOT NULL, giorno TEXT NOT NULL, quando TEXT, testo TEXT NOT NULL DEFAULT '', capito TEXT NOT NULL DEFAULT '', esito TEXT NOT NULL DEFAULT '', sistemata INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (codice, id))`,
+  `CREATE TABLE IF NOT EXISTS tocchi (codice TEXT NOT NULL, giorno TEXT NOT NULL, evento TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (codice, giorno, evento))`,
+  `CREATE TABLE IF NOT EXISTS errori_app (codice TEXT NOT NULL, giorno TEXT NOT NULL, messaggio TEXT NOT NULL, versione TEXT, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (codice, giorno, messaggio))`,
+  `CREATE TABLE IF NOT EXISTS segnalazioni (id INTEGER PRIMARY KEY AUTOINCREMENT, codice TEXT NOT NULL, quando TEXT NOT NULL, testo TEXT NOT NULL, versione TEXT, stato TEXT NOT NULL DEFAULT 'nuova')`,
+];
+let _tabellePronte = null;
+export function preparaTabelle(db) {
+  if (!_tabellePronte) _tabellePronte = (async () => {
+    for (const sql of TABELLE_NUOVE) await db.prepare(sql).run();
+    for (const [t, col] of COLONNE_NUOVE) { try { await db.prepare(`ALTER TABLE ${t} ADD COLUMN ${col}`).run(); } catch (e) { /* c'è già */ } }
+  })().catch(e => { _tabellePronte = null; throw e; });
+  return _tabellePronte;
+}
+export const _rifaiTabelle = () => { _tabellePronte = null; };   // per le prove (un database nuovo ogni volta)
 async function aggiungiUso(db, codice, giorno, piu) {
   const campi = CAMPI_USO.filter(c => piu[c]);
   if (!campi.length) return;
@@ -146,12 +177,16 @@ async function messaggi(request, env) {
 
   // I tetti: oggi, questo mese per lui, questo mese per tutti
   const giorno = oggi(), mese = giorno.slice(0, 7) + '-01';
+  // (16/12) Ognuno può avere i suoi limiti (scritti dal titolare); se non li ha, valgono quelli di tutti
+  const frasiGiorno = c.riga.frasi_giorno != null ? c.riga.frasi_giorno : L.frasiGiorno;
+  const preventiviMese = c.riga.preventivi_mese != null ? c.riga.preventivi_mese : L.preventiviMese;
+  const chiamateGiorno = Math.max(L.chiamateGiorno, frasiGiorno * 4);
   const usoOggi = await db.prepare('SELECT frasi, chiamate FROM uso WHERE codice = ? AND giorno = ?').bind(codice, giorno).first() || { frasi: 0, chiamate: 0 };
-  if (frase && usoOggi.frasi >= L.frasiGiorno) return no(429, 'limite_giorno', 'Frasi di oggi finite');
-  if (usoOggi.chiamate >= L.chiamateGiorno) return no(429, 'limite_giorno', 'Frasi di oggi finite');
+  if (frase && usoOggi.frasi >= frasiGiorno) return no(429, 'limite_giorno', 'Frasi di oggi finite');
+  if (usoOggi.chiamate >= chiamateGiorno) return no(429, 'limite_giorno', 'Frasi di oggi finite');
   if (preventivo) {
     const p = await db.prepare('SELECT COALESCE(SUM(preventivi), 0) AS n FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
-    if (p.n >= L.preventiviMese) return no(429, 'limite_preventivi', 'Preventivi del mese finiti');
+    if (p.n >= preventiviMese) return no(429, 'limite_preventivi', 'Preventivi del mese finiti');
   }
   const tutti = await db.prepare('SELECT COALESCE(SUM(costo_usd), 0) AS usd FROM uso WHERE giorno >= ?').bind(mese).first();
   if (tutti.usd * L.euroPerDollaro >= L.tettoMeseEuro) return no(429, 'tetto', 'Assistente del mese finito per tutti');
@@ -175,10 +210,11 @@ async function messaggi(request, env) {
   let dati = {};
   try { dati = JSON.parse(risposta); } catch (e) { /* niente */ }
   const u = dati.usage || {};
+  const costo = costoDollari(u, modello);
   await aggiungiUso(db, codice, giorno, {
     chiamate: 1, frasi: frase ? 1 : 0, preventivi: preventivo ? 1 : 0, ms,
     token_in: (+u.input_tokens || 0) + (+u.cache_creation_input_tokens || 0) + (+u.cache_read_input_tokens || 0),
-    token_out: +u.output_tokens || 0, costo_usd: costoDollari(u, modello),
+    token_out: +u.output_tokens || 0, costo_usd: costo, costo_prev_usd: preventivo ? costo : 0,
   });
   // Cosa chiede: i nomi degli attrezzi usati (nuovo_lavoro, pagamento...), mai il contenuto
   const usati = (Array.isArray(dati.content) ? dati.content : []).filter(b => b && b.type === 'tool_use').map(b => b.name);
@@ -212,6 +248,77 @@ async function conta(request, env) {
   return json({ ok: true });
 }
 
+// ---------- (16/12) POST /misure: per migliorare l'app ----------
+// L'app manda (al massimo qualche volta al giorno): versione, primi passi, tocchi per giorno, errori, e — solo se
+// l'interruttore "Aiutami a migliorare l'assistente" è acceso — le frasi con com'è andata.
+// Tocchi ed errori sono il TOTALE del giorno: rimandarli non conta doppio. Le frasi si aggiornano per id.
+const GIORNI_FRASI = 60;
+const ESITI = ['fatta', 'annullata', 'da_confermare', 'confermata', 'scartata', 'risposta', 'non_capita', 'errore'];
+const testoCorto = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+const giornoValido = g => /^\d{4}-\d{2}-\d{2}$/.test(g || '');
+async function misure(request, env) {
+  const db = env.DB;
+  const corpo = await request.json().catch(() => ({}));
+  const codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
+  const c = await controllaCodice(request, env, codice, dispositivo);
+  if (c.errore) return c.errore;
+  const g = oggi(), daQui = piuGiorni(g, -30), lista = [];
+  // Versione e primi passi
+  const passi = corpo.passi && typeof corpo.passi === 'object' ? Object.fromEntries(Object.entries(corpo.passi).slice(0, 20).map(([k, v]) => [testoCorto(k, 30), !!v])) : null;
+  lista.push(db.prepare('UPDATE codici SET versione = ?, passi = COALESCE(?, passi), misure_il = ? WHERE codice = ?')
+    .bind(testoCorto(corpo.versione, 30) || null, passi ? JSON.stringify(passi) : null, ora(), codice));
+  // Tocchi: { giorno: { evento: n } }, solo gli ultimi 30 giorni
+  let quanti = 0;
+  for (const [giorno, eventi] of Object.entries(corpo.tocchi && typeof corpo.tocchi === 'object' ? corpo.tocchi : {})) {
+    if (!giornoValido(giorno) || giorno < daQui || giorno > g || !eventi || typeof eventi !== 'object') continue;
+    for (const [evento, n] of Object.entries(eventi)) {
+      const e = String(evento).toLowerCase().replace(/[^a-z0-9_:-]/g, '').slice(0, 50);
+      if (!e || ++quanti > 400) continue;
+      lista.push(db.prepare('INSERT INTO tocchi (codice, giorno, evento, n) VALUES (?, ?, ?, ?) ON CONFLICT (codice, giorno, evento) DO UPDATE SET n = excluded.n')
+        .bind(codice, giorno, e, Math.max(0, Math.min(100000, Math.round(numero(n, 0))))));
+    }
+  }
+  // Errori dell'app: [{ giorno, messaggio, n }]
+  for (const er of (Array.isArray(corpo.errori) ? corpo.errori : []).slice(0, 30)) {
+    if (!er || !giornoValido(er.giorno) || er.giorno < daQui) continue;
+    const m = testoCorto(er.messaggio, 160); if (!m) continue;
+    lista.push(db.prepare('INSERT INTO errori_app (codice, giorno, messaggio, versione, n) VALUES (?, ?, ?, ?, ?) ON CONFLICT (codice, giorno, messaggio) DO UPDATE SET n = excluded.n, versione = excluded.versione')
+      .bind(codice, er.giorno, m, testoCorto(corpo.versione, 30) || null, Math.max(1, Math.min(10000, Math.round(numero(er.n, 1))))));
+  }
+  // Frasi: [{ id, quando, testo, capito, esito }] — il "sistemata" del titolare non si tocca
+  for (const f of (Array.isArray(corpo.frasi) ? corpo.frasi : []).slice(0, 60)) {
+    const id = testoCorto(f && f.id, 40), testo = testoCorto(f && f.testo, 500);
+    if (!id || !testo) continue;
+    const quando = new Date(numero(f.quando, Date.now()));
+    const giorno = oggi(isNaN(quando) ? new Date() : quando);
+    if (giorno < piuGiorni(g, -GIORNI_FRASI)) continue;
+    const esito = ESITI.includes(f.esito) ? f.esito : '';
+    lista.push(db.prepare(`INSERT INTO frasi (codice, id, giorno, quando, testo, capito, esito) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (codice, id) DO UPDATE SET capito = excluded.capito, esito = excluded.esito`)
+      .bind(codice, id, giorno, isNaN(quando) ? ora() : quando.toISOString(), testo, testoCorto(f.capito, 500), esito));
+  }
+  // Le frasi più vecchie di 60 giorni si cancellano da sole
+  lista.push(db.prepare('DELETE FROM frasi WHERE giorno < ?').bind(piuGiorni(g, -GIORNI_FRASI)));
+  await db.batch(lista);
+  return json({ ok: true, frasiOk: !!c.riga.frasi_ok });
+}
+export function piuGiorni(g, n) { const d = new Date(g + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+
+// ---------- (16/12) POST /segnala: "Segnala un problema" arriva nella paginetta (al massimo 20 al giorno) ----------
+async function segnala(request, env) {
+  const db = env.DB;
+  const corpo = await request.json().catch(() => ({}));
+  const codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
+  const c = await controllaCodice(request, env, codice, dispositivo);
+  if (c.errore) return c.errore;
+  const testo = String(corpo.testo || '').trim().slice(0, 4000);
+  if (!testo) return no(400, 'vuota', 'Scrivi cosa non va');
+  const n = await db.prepare('SELECT COUNT(*) AS n FROM segnalazioni WHERE codice = ? AND quando >= ?').bind(codice, oggi() + 'T00:00:00').first();
+  if (n && n.n >= 20) return no(429, 'troppe', 'Troppe segnalazioni oggi');
+  await db.prepare('INSERT INTO segnalazioni (codice, quando, testo, versione) VALUES (?, ?, ?, ?)').bind(codice, ora(), testo, testoCorto(corpo.versione, 30) || null).run();
+  return json({ ok: true });
+}
+
 // ---------- La paginetta del titolare ----------
 function passwordGiusta(request, env) {
   const vera = String(env.PASSWORD_PANNELLO || '');
@@ -237,12 +344,61 @@ async function pannello(request, env, url) {
   const strada = url.pathname.replace('/pannello/api/', '');
   if (request.method === 'GET' && strada === 'dati') {
     const da = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('da') || '') ? url.searchParams.get('da') : oggi().slice(0, 7) + '-01';
-    const [codici, uso, azioni] = await Promise.all([
-      db.prepare('SELECT codice, nome, stato, creato, attivato, ultimo_uso, cambi_telefono FROM codici ORDER BY creato, codice').all(),
+    const [codici, uso, azioni, frasi, tocchi, errori, segnalazioni] = await Promise.all([
+      db.prepare(`SELECT codice, nome, stato, creato, attivato, ultimo_uso, cambi_telefono, mestiere, telefono, note, frasi_giorno, preventivi_mese,
+        frasi_ok, versione, passi, misure_il FROM codici ORDER BY creato, codice`).all(),
       db.prepare('SELECT * FROM uso WHERE giorno >= ? ORDER BY giorno').bind(da).all(),
       db.prepare('SELECT * FROM azioni WHERE giorno >= ?').bind(da).all(),
+      db.prepare('SELECT * FROM frasi WHERE giorno >= ? ORDER BY quando DESC LIMIT 2000').bind(piuGiorni(oggi(), -GIORNI_FRASI)).all(),
+      db.prepare('SELECT * FROM tocchi WHERE giorno >= ?').bind(da).all(),
+      db.prepare('SELECT * FROM errori_app WHERE giorno >= ? ORDER BY giorno DESC').bind(da).all(),
+      db.prepare(`SELECT * FROM segnalazioni WHERE stato = 'nuova' OR quando >= ? ORDER BY quando DESC LIMIT 200`).bind(piuGiorni(oggi(), -60)).all(),
     ]);
-    return json({ oggi: oggi(), da, limiti: L, codici: codici.results, uso: uso.results, azioni: azioni.results });
+    return json({ oggi: oggi(), da, limiti: L, codici: codici.results, uso: uso.results, azioni: azioni.results,
+      frasi: frasi.results, tocchi: tocchi.results, errori: errori.results, segnalazioni: segnalazioni.results });
+  }
+  // (16/12) Si parte dalla persona: "+ Aggiungi una persona" crea il suo codice; poi si cambiano i suoi dati
+  if (request.method === 'POST' && strada === 'persona') {
+    const corpo = await request.json().catch(() => ({}));
+    const limite = v => v === '' || v == null ? null : Math.max(0, Math.min(10000, Math.round(numero(v, 0))));
+    let codice = pulisciCodice(corpo.codice);
+    if (!codice) {
+      const nome = testoCorto(corpo.nome, 60);
+      if (!nome) return no(400, 'senza_nome', 'Scrivi il nome');
+      const esistenti = new Set((await db.prepare('SELECT codice FROM codici').all()).results.map(r => r.codice));
+      codice = codiceNuovo(esistenti);
+      await db.prepare('INSERT INTO codici (codice, nome, creato) VALUES (?, ?, ?)').bind(codice, nome, ora()).run();
+    } else if (!(await db.prepare('SELECT codice FROM codici WHERE codice = ?').bind(codice).first())) return no(404, 'codice_sbagliato', 'Codice non trovato');
+    const campi = [];
+    if (typeof corpo.nome === 'string') campi.push(['nome', testoCorto(corpo.nome, 60)]);
+    if (typeof corpo.mestiere === 'string') campi.push(['mestiere', testoCorto(corpo.mestiere, 60)]);
+    if (typeof corpo.telefono === 'string') campi.push(['telefono', testoCorto(corpo.telefono, 30)]);
+    if (typeof corpo.note === 'string') campi.push(['note', String(corpo.note).trim().slice(0, 1000)]);
+    if ('frasiGiorno' in corpo) campi.push(['frasi_giorno', limite(corpo.frasiGiorno)]);
+    if ('preventiviMese' in corpo) campi.push(['preventivi_mese', limite(corpo.preventiviMese)]);
+    if ('frasiOk' in corpo) campi.push(['frasi_ok', corpo.frasiOk ? 1 : 0]);
+    if (campi.length) await db.prepare(`UPDATE codici SET ${campi.map(([k]) => k + ' = ?').join(', ')} WHERE codice = ?`).bind(...campi.map(x => x[1]), codice).run();
+    return json({ ok: true, codice });
+  }
+  // Un codice mai usato (nessun telefono) si può togliere
+  if (request.method === 'POST' && strada === 'cancella') {
+    const corpo = await request.json().catch(() => ({}));
+    const codice = pulisciCodice(corpo.codice);
+    const riga = await db.prepare('SELECT * FROM codici WHERE codice = ?').bind(codice).first();
+    if (!riga) return no(404, 'codice_sbagliato', 'Codice non trovato');
+    if (riga.dispositivo || riga.attivato) return no(409, 'usato', 'Questo codice è già stato usato: si può solo spegnere');
+    await db.prepare('DELETE FROM codici WHERE codice = ?').bind(codice).run();
+    return json({ ok: true });
+  }
+  if (request.method === 'POST' && strada === 'frase') {
+    const corpo = await request.json().catch(() => ({}));
+    await db.prepare('UPDATE frasi SET sistemata = ? WHERE codice = ? AND id = ?').bind(corpo.sistemata ? 1 : 0, pulisciCodice(corpo.codice), testoCorto(corpo.id, 40)).run();
+    return json({ ok: true });
+  }
+  if (request.method === 'POST' && strada === 'segnalazione') {
+    const corpo = await request.json().catch(() => ({}));
+    await db.prepare('UPDATE segnalazioni SET stato = ? WHERE id = ?').bind(corpo.stato === 'risolta' ? 'risolta' : 'nuova', Math.round(numero(corpo.id, 0))).run();
+    return json({ ok: true });
   }
   if (request.method === 'POST' && strada === 'crea') {
     const corpo = await request.json().catch(() => ({}));
@@ -336,7 +492,10 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
+      if (env.DB && (request.method === 'POST' || url.pathname.startsWith('/pannello/api/'))) await preparaTabelle(env.DB);
       if (request.method === 'POST' && url.pathname === '/attiva') return await attiva(request, env);
+      if (request.method === 'POST' && url.pathname === '/misure') return await misure(request, env);
+      if (request.method === 'POST' && url.pathname === '/segnala') return await segnala(request, env);
       if (request.method === 'POST' && url.pathname === '/v1/messages') return await messaggi(request, env);
       if (request.method === 'POST' && url.pathname === '/conta') return await conta(request, env);
       if (request.method === 'POST' && url.pathname === '/sveglie') return await sveglie(request, env);
@@ -344,7 +503,7 @@ export default {
       if (env.ASSETS) return env.ASSETS.fetch(request);   // la paginetta (pubblico/index.html)
       return no(404, 'strada', 'Strada sconosciuta');
     } catch (e) {
-      return no(500, 'server', 'Errore del server');
+      console.error('errore', request.method, url.pathname, e && e.stack || e); return no(500, 'server', 'Errore del server');
     }
   },
 };

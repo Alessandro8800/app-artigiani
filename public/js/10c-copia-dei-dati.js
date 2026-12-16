@@ -41,7 +41,7 @@ async function esportaCopia() {
     a.click(); URL.revokeObjectURL(a.href);
     come = 'scaricata';
   }
-  ultimaCopia = tra(0); dbSalva();   // (7/12) prima la data non veniva salvata
+  ultimaCopia = tra(0); dbSalva(); if (typeof contaTocco === 'function') contaTocco('copia_dati');   // (7/12) prima la data non veniva salvata
   if (!$('vista-impostazioni').hidden) disegnaImpostazioni();
   aggiornaAvvisi();
   avvisa(come === 'condivisa' ? 'Copia salvata' : 'Copia salvata nei Download: mandala a te stesso');

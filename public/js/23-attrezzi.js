@@ -477,15 +477,22 @@ function ridisegnaApertiDopoVoce() {
 async function frasePerAssistenteNuovo(testo) {
   if (fraseVuota(testo)) { avvisa('Non ho segnato niente'); return; }
   segnaFraseInCorso(testo, true);
+  // (16/12) Ogni frase ha un id: si segue com'è andata (24-misure.js; il testo parte solo con "Aiutami a migliorare" acceso)
+  const fraseId = typeof nuovaFrase === 'function' ? nuovaFrase(testo) : null;
+  const esito = (e, capito) => { if (fraseId && typeof esitoFrase === 'function') esitoFrase(fraseId, e, capito); };
   let g;
+  if (typeof _daVoce === 'number') _daVoce++;
   try { g = await assistenteConAttrezzi(testo); }
-  catch (e) { segnaFraseInCorso(testo, false); aggiungiVoceInbox(testo, { operations: [{ tipo: 'nota', testo }], _fallback: true, _motivo: motivoErroreAI(e) }); return; }
+  catch (e) { segnaFraseInCorso(testo, false); esito('errore', motivoErroreAI(e)); aggiungiVoceInbox(testo, { operations: [{ tipo: 'nota', testo }], _fallback: true, _motivo: motivoErroreAI(e) }); return; }
+  finally { if (typeof _daVoce === 'number') _daVoce = Math.max(0, _daVoce - 1); }
   segnaFraseInCorso(testo, false);
+  const capito = typeof capitoDiGiro === 'function' ? capitoDiGiro(g) : '';
+  esito(g.comePrima.length ? 'da_confermare' : g.fatti.length ? 'fatta' : g.risposta ? 'risposta' : 'non_capita', capito);
   if (g.fatti.length) { tutto(); ridisegnaApertiDopoVoce(); }
-  if (g.comePrima.length) aggiungiVoceInbox(testo, { operations: g.comePrima });   // il suo avviso ("1 voce da confermare")
+  if (g.comePrima.length) aggiungiVoceInbox(testo, { operations: g.comePrima, _fraseId: fraseId });   // il suo avviso ("1 voce da confermare")
   if (g.inConferma.length) contaAssistente({ conferme: g.inConferma.length });   // (10/12) per la paginetta del titolare (solo il numero)
   if (g.fatti.length) {
-    const annullaTutto = () => { [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } }); tutto(); ridisegnaApertiDopoVoce(); contaAssistente({ annullate: 1 }); };
+    const annullaTutto = () => { [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } }); tutto(); ridisegnaApertiDopoVoce(); contaAssistente({ annullate: 1 }); esito('annullata', capito); };
     const conferma = g.inConferma.length ? ` · da confermare: ${g.inConferma.join(', ')}` : '';
     avvisa(g.fatti.join(' · ') + conferma, { etichetta: 'Annulla', fai: annullaTutto });
   } else if (g.inConferma.length) {

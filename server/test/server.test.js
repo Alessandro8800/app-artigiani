@@ -181,3 +181,82 @@ describe('sveglie', () => {
     expect(riga(`SELECT COUNT(*) n FROM iscritti`).n).toBe(0);
   });
 });
+
+// (16/12) Persone, costi divisi, misure per migliorare l'app, segnalazioni
+import { preparaTabelle, _rifaiTabelle, piuGiorni } from '../src/index.js';
+import { DatabaseSync } from 'node:sqlite';
+describe('per migliorare l\'app', () => {
+  beforeEach(async () => { _rifaiTabelle(); await chiedi('/attiva', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1' } }); });
+  const manda = corpo => chiedi('/misure', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1', ...corpo } });
+
+  it('un database vecchio riceve da solo le colonne e le tabelle nuove', async () => {
+    const vecchio = new DatabaseSync(':memory:');
+    vecchio.exec(`CREATE TABLE codici (codice TEXT PRIMARY KEY, nome TEXT NOT NULL DEFAULT '', stato TEXT NOT NULL DEFAULT 'libero', dispositivo TEXT, creato TEXT, attivato TEXT, ultimo_uso TEXT, cambi_telefono INTEGER NOT NULL DEFAULT 0);
+      CREATE TABLE uso (codice TEXT NOT NULL, giorno TEXT NOT NULL, frasi INTEGER NOT NULL DEFAULT 0, costo_usd REAL NOT NULL DEFAULT 0, PRIMARY KEY (codice, giorno));`);
+    const prep = (sql, v = []) => ({ bind: (...x) => prep(sql, x), run: async () => vecchio.prepare(sql).run(...v) });
+    _rifaiTabelle();
+    await preparaTabelle({ prepare: sql => prep(sql) });
+    const colonne = vecchio.prepare(`PRAGMA table_info(codici)`).all().map(c => c.name);
+    expect(colonne).toEqual(expect.arrayContaining(['mestiere', 'telefono', 'note', 'frasi_giorno', 'frasi_ok', 'versione', 'passi']));
+    expect(vecchio.prepare(`PRAGMA table_info(uso)`).all().map(c => c.name)).toContain('costo_prev_usd');
+    expect(vecchio.prepare(`SELECT name FROM sqlite_master WHERE type='table' ORDER BY name`).all().map(t => t.name)).toEqual(expect.arrayContaining(['frasi', 'tocchi', 'errori_app', 'segnalazioni']));
+  });
+  it('tocchi ed errori: il totale del giorno, rimandarlo non conta doppio', async () => {
+    const g = oggi();
+    await manda({ versione: '16/12', passi: { codice: true, rubrica: true, copia: false }, tocchi: { [g]: { fatto: 3, 'guida:lav-ripeti': 1 } }, errori: [{ giorno: g, messaggio: 'x is undefined', n: 2 }] });
+    await manda({ versione: '16/12', tocchi: { [g]: { fatto: 5 } }, errori: [{ giorno: g, messaggio: 'x is undefined', n: 3 }] });
+    expect(riga(`SELECT n FROM tocchi WHERE evento='fatto'`).n).toBe(5);
+    expect(riga(`SELECT n FROM tocchi WHERE evento='guida:lav-ripeti'`).n).toBe(1);
+    expect(riga(`SELECT n FROM errori_app`).n).toBe(3);
+    expect(riga(`SELECT versione, passi FROM codici WHERE codice='PANDA42'`)).toMatchObject({ versione: '16/12', passi: JSON.stringify({ codice: true, rubrica: true, copia: false }) });
+  });
+  it('frasi: si aggiornano per id, il "sistemata" resta, quelle vecchie spariscono', async () => {
+    await manda({ frasi: [{ id: 'f1', quando: Date.now(), testo: 'fatto il verde dai Bortolin', capito: 'Nuovo lavoro: Bortolin', esito: 'fatta' }] });
+    await pannello('frase', { codice: 'PANDA42', id: 'f1', sistemata: true });
+    await manda({ frasi: [{ id: 'f1', quando: Date.now(), testo: 'fatto il verde dai Bortolin', capito: 'Nuovo lavoro: Bortolin', esito: 'annullata' }] });
+    expect(riga(`SELECT esito, sistemata FROM frasi WHERE id='f1'`)).toMatchObject({ esito: 'annullata', sistemata: 1 });
+    env.DB._db.exec(`INSERT INTO frasi (codice, id, giorno, testo) VALUES ('PANDA42', 'vecchia', '${piuGiorni(oggi(), -61)}', 'x')`);
+    await manda({});
+    expect(riga(`SELECT COUNT(*) n FROM frasi`).n).toBe(1);
+  });
+  it('il telefono sa se il titolare ha il sì per le frasi', async () => {
+    expect((await (await manda({})).json()).frasiOk).toBe(false);
+    await pannello('persona', { codice: 'PANDA42', frasiOk: true });
+    expect((await (await manda({})).json()).frasiOk).toBe(true);
+  });
+  it('senza codice giusto non entra niente', async () => {
+    expect((await chiedi('/misure', { corpo: { codice: 'PANDA42', dispositivo: 'altro', tocchi: {} } })).status).toBe(401);
+  });
+  it('segnalazioni: arrivano, si chiudono', async () => {
+    await chiedi('/segnala', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1', testo: 'Le ore di Martino non le trovo', versione: '16/12' } });
+    let d = await (await pannello('dati')).json();
+    expect(d.segnalazioni[0]).toMatchObject({ testo: 'Le ore di Martino non le trovo', stato: 'nuova', versione: '16/12' });
+    await pannello('segnalazione', { id: d.segnalazioni[0].id, stato: 'risolta' });
+    d = await (await pannello('dati')).json();
+    expect(d.segnalazioni[0].stato).toBe('risolta');
+  });
+  it('persone: nuova con il suo codice, dati e limiti suoi; un codice mai usato si cancella', async () => {
+    const r = await (await pannello('persona', { nome: 'Mario', mestiere: 'Idraulico', telefono: '333 1', frasiGiorno: 1 })).json();
+    expect(r.codice).toMatch(/^[A-Z]+\d{2}$/);
+    expect(riga(`SELECT nome, mestiere, telefono, frasi_giorno, stato FROM codici WHERE codice='${r.codice}'`)).toMatchObject({ nome: 'Mario', mestiere: 'Idraulico', telefono: '333 1', frasi_giorno: 1, stato: 'libero' });
+    // limiti suoi: una frase al giorno
+    await chiedi('/attiva', { corpo: { codice: r.codice, dispositivo: 'tel-m' } });
+    expect((await parla('frase', {}, r.codice, 'tel-m')).status).toBe(200);
+    expect((await parla('frase', {}, r.codice, 'tel-m')).status).toBe(429);
+    expect((await pannello('cancella', { codice: r.codice })).status).toBe(409);   // usato: solo spegnere
+    expect((await pannello('cancella', { codice: 'GUFO17' })).status).toBe(200);
+    expect(riga(`SELECT COUNT(*) n FROM codici WHERE codice='GUFO17'`).n).toBe(0);
+  });
+  it('il costo dei preventivi si tiene a parte', async () => {
+    await parla('frase'); await parla('altro', { model: 'claude-sonnet-5-5' });
+    const u = riga(`SELECT costo_usd, costo_prev_usd FROM uso`);
+    expect(u.costo_prev_usd).toBeCloseTo(costoDollari({ input_tokens: 1000, output_tokens: 100 }, 'claude-sonnet-5-5'));
+    expect(u.costo_usd).toBeGreaterThan(u.costo_prev_usd);
+  });
+});
+
+// (16/12) Cloudflare accetta dal file del server solo funzioni e oggetti: un numero "esportato" lo fa partire male
+import * as tutto from '../src/index.js';
+it('il server esporta solo funzioni e oggetti (sennò Cloudflare non parte)', () => {
+  for (const [k, v] of Object.entries(tutto)) expect([k, typeof v === 'function' || (typeof v === 'object' && v !== null)]).toEqual([k, true]);
+});

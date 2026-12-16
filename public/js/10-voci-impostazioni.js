@@ -564,8 +564,12 @@ const GRUPPI_IMP = [
           ${conCodice() ? `<div class="imp-riga"><span>Questo mese l’assistente ha lavorato</span><span>${u.richieste === 1 ? '1 volta' : u.richieste + ' volte'}</span></div>` : ''}
           <button type="button" class="salva" id="i-chiave">${conCodice() ? 'Cambia codice' : 'Metti il codice'}</button>
           ${conCodice() ? '<button type="button" class="secondario" id="i-chiave-togli">Togli il codice</button>' : ''}
-          ${ANTHROPIC_KEY ? `<p class="imp-testo">${conCodice() ? 'Sul telefono c’è ancora la chiave vecchia: con il codice non serve più.' : 'Per ora l’assistente usa la chiave vecchia (…' + sicuro(ANTHROPIC_KEY.slice(-4)) + '). Quando metti il codice, usa quello.'}</p><button type="button" class="secondario" id="i-chiave-vecchia">Togli la chiave vecchia</button>` : ''}`;
+          ${ANTHROPIC_KEY ? `<p class="imp-testo">${conCodice() ? 'Sul telefono c’è ancora la chiave vecchia: con il codice non serve più.' : 'Per ora l’assistente usa la chiave vecchia (…' + sicuro(ANTHROPIC_KEY.slice(-4)) + '). Quando metti il codice, usa quello.'}</p><button type="button" class="secondario" id="i-chiave-vecchia">Togli la chiave vecchia</button>` : ''}
+          ${conCodice() && typeof aiutaFrasi === 'function' ? `<div class="notifica" style="margin-top:12px"><div class="notifica-testa"><span><strong>Aiutami a migliorare l'assistente</strong><small>Le frasi che dici a Parla, con quello che ha capito, arrivano a chi ti ha dato l'app per 60 giorni. Servono a correggere dove sbaglia.</small></span>
+            <button type="button" class="interruttore${aiutaFrasi() ? ' acceso' : ''}" id="i-aiuta" role="switch" aria-label="Aiutami a migliorare l'assistente" aria-checked="${aiutaFrasi()}"><i></i></button></div></div>` : ''}`;
         $('i-chiave').onclick = () => apriChiaveAI('impostazioni');
+        // (16/12) Le frasi per migliorare l'assistente: si spegne e si accende qui (24-misure.js)
+        if ($('i-aiuta')) $('i-aiuta').onclick = () => { scegliAiutaFrasi(!aiutaFrasi()); disegnaImpostazioni(); };
         if ($('i-chiave-togli')) $('i-chiave-togli').onclick = () => { togliCodice(); avvisa('Codice tolto'); disegnaImpostazioni(); };
         if ($('i-chiave-vecchia')) $('i-chiave-vecchia').onclick = () => { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch (e) {} avvisa('Chiave vecchia tolta'); disegnaImpostazioni(); };
         return;
@@ -621,8 +625,8 @@ const GRUPPI_IMP = [
     { id: 'privacy', nome: 'Privacy', valore: () => 'I lavori restano su questo telefono', corpo: el => {
       // (11/12) Detto com'è davvero, col piccolo server: frasi non salvate, solo conteggi e orari delle notifiche
       el.innerHTML = `<p class="imp-testo">Clienti, lavori e soldi restano <b>solo su questo telefono</b>: niente account, niente pubblicità.</p>
-        <p class="imp-testo">Le frasi che dici a Parla e le richieste di preventivo passano da un piccolo server e arrivano all'assistente (Claude), solo per essere capite. <b>Non vengono salvate.</b></p>
-        <p class="imp-testo">Il server tiene solo dei <b>conteggi</b>: quante frasi e quanti preventivi al giorno, e quanto costano. Servono per i limiti e per far funzionare bene l'assistente.</p>
+        <p class="imp-testo">Le frasi che dici a Parla e le richieste di preventivo passano da un piccolo server e arrivano all'assistente (Claude), per essere capite. <b>Non vengono salvate</b>, a meno che tu non accenda <b>Aiutami a migliorare l'assistente</b> (Impostazioni › Assistente vocale): allora le frasi, con quello che ha capito, restano sul server per 60 giorni e le legge solo chi ti ha dato l'app, per correggere dove sbaglia.</p>
+        <p class="imp-testo">Il server tiene dei <b>conteggi</b>: quante frasi e quanti preventivi al giorno e quanto costano, quante volte usi i tasti principali (per esempio Fatto, Pagamento, Cronometro), i primi passi fatti, la versione dell'app e gli errori dell'app. <b>Mai nomi dei clienti, cifre o testi.</b> Servono a capire cosa migliorare. Se usi "Segnala un problema", quello che scrivi arriva anche lì.</p>
         <p class="imp-testo">Per le notifiche ad app chiusa il server sa solo <b>a che ora</b> svegliare il telefono, non cosa c'è scritto.</p>
         <button type="button" class="secondario" id="i-privacy-guida">Cosa esce dal telefono, nel dettaglio</button>
         <span class="imp-in-arrivo">Informativa completa e termini: presto disponibili</span>`;

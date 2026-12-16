@@ -4,6 +4,23 @@ Leggi questo file prima di toccare il codice. Le regole di lavoro sono in `CLAUD
 Come funzionano i pezzi nel dettaglio (calendario, cronometro, condomini, preventivi, simulazioni) e la storia delle scelte
 grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/VOCABOLARIO.md`.
 
+## Paginetta nuova e misure per migliorare (16/12/2026, NON pubblicate)
+
+Scelta del titolare in `prove/dashboard-miglioramenti.html` (proposta 2). Ricavi rimandata a dopo i test; frasi tenute 60 giorni; conteggi per tutti.
+- **Paginetta** (`server/pubblico/index.html`): tre schede in basso, **Persone** (Da fare, stati Invitato / Usa l'app / Fermo / Spento / Di nessuno,
+  "+ Aggiungi una persona" crea il codice con la persona, scheda con telefono, primi passi, limiti suoi, versione, note), **Costi** (mese, stima,
+  tetto, Anthropic / Cloudflare / GitHub, frasi vs preventivi, per persona, mese per mese), **Migliorare** (segnalazioni, frasi sbagliate con
+  "Sistemata", dove si bloccano, primi passi, cosa usano).
+- **Server**: `/misure` e `/segnala`; pannello `persona`, `cancella`, `frase`, `segnalazione`; limiti per persona; costo dei preventivi a parte.
+  Tabelle e colonne nuove le aggiunge il server da solo (`preparaTabelle`): niente comandi a mano sul database.
+  Trappola: dal file del server si esportano solo funzioni e oggetti (un numero esportato fa fallire Cloudflare; c'è un test).
+- **App** (`public/js/24-misure.js`, caricato per ultimo): tocchi per giorno (alcune funzioni "avvolte", ":voce" quando agisce l'assistente),
+  primi passi, versione (AAAA-MM-GG HH:MM), errori dal registro; frasi con esito solo con **Aiutami a migliorare l'assistente**
+  (Impostazioni › Assistente vocale; se lui non ha mai scelto vale il sì del titolare nella paginetta). Segnala manda anche al server.
+  Privacy e Guida ("Dove stanno i tuoi dati") aggiornate.
+- **Da fare per pubblicare**: `git push` (app) **e** `cd server; npx wrangler deploy` (server + paginetta), tutti e due con l'ok del titolare.
+  Poi nella paginetta: aprire Fratello › Cambia, mettere mestiere, telefono e il sì alle frasi.
+
 ## Ultime modifiche (15/12/2026, pubblicate il 15/12)
 
 Fatte col titolare guardando l'app, una alla volta (15 salvataggi, da `417f273` a quello di questa nota):

@@ -102,6 +102,7 @@ function salvaNuovoCliente() {
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
   if (errore) return;
   salvando = true;
+  if (typeof contaTocco === 'function') contaTocco('cliente_nuovo');
   const dove = $('f-dove').value.trim();
   Object.assign(prendiExtra(nome), { registrato: true, dove: dove === 'Via' ? '' : dove, tipo, tel: leggiTelefoni(), note: $('f-note').value.trim(), colore });
   dbSalva();
@@ -150,6 +151,9 @@ function chiudiFoglio() {
     $('f-micro').onclick = ascolta;
     modoFoglio = 'nuovo';
   }
+  // (16/12) Nuovo lavoro chiuso con qualcosa scritto e senza salvare: forse il foglio è troppo lungo
+  if (modoFoglio === 'nuovo' && !salvando && !$('foglio').hidden && typeof contaTocco === 'function'
+    && !bozzaVuota(Object.fromEntries(BOZZA_CAMPI.map(id => [id, $(id).value])))) contaTocco('lavoro_lasciato');
   if (modoFoglio === 'cliente') modoFoglio = 'nuovo';
   $('foglio').classList.remove('solo-cliente');
   $('foglio').hidden = true;

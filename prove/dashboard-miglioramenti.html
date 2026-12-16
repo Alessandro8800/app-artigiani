@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proposta 2 · La paginetta del titolare</title>
+<!-- (16/12/2026) Proposta 2, rifatta dopo "mettiti nei miei panni": 4 domande del titolare (persone, costi, ricavi, migliorare).
+     Stessi colori e stesso stile della paginetta vera (server/pubblico/index.html). Dati finti. -->
+<style>
+:root { --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #e5484d; --verde: #3d9a5b; --giallo: #d9a730;
+  --font: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sfondo); color: var(--testo); font: 16px/1.45 var(--font); }
+.spiega { max-width: 1100px; margin: 0 auto; padding: 18px 16px 0; }
+.spiega h1 { font-size: 22px; margin: 0 0 4px; }
+.spiega p { color: var(--testo-2); margin: 0 0 6px; font-size: 15px; }
+.affianco { max-width: 1100px; margin: 0 auto; padding: 12px 16px 60px; display: grid; grid-template-columns: 400px 1fr; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .affianco { grid-template-columns: 1fr; } }
+/* Il telefono */
+.tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; overflow: hidden; position: sticky; top: 12px; height: min(820px, calc(100vh - 24px)); display: flex; flex-direction: column; }
+.tel-corpo { flex: 1; overflow-y: auto; padding: 16px 14px 20px; }
+.schede { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--linea); background: var(--carta); }
+.schede button { all: unset; cursor: pointer; text-align: center; padding: 9px 2px 11px; font-size: 12px; font-weight: 700; color: var(--testo-2); position: relative; }
+.schede button b { display: block; font-size: 19px; line-height: 1.1; }
+.schede button.scelta { color: var(--arancio); }
+.schede .pallino { position: absolute; top: 6px; right: calc(50% - 20px); background: var(--rosso); color: #fff; font-size: 11px; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; padding: 0 4px; }
+h2 { font-size: 21px; margin: 0 0 2px; }
+h3 { font-size: 15px; margin: 18px 0 8px; color: var(--testo-2); font-weight: 700; text-transform: none; }
+.sotto { color: var(--testo-2); font-size: 14px; margin: 0 0 12px; }
+.carta { background: var(--carta); border-radius: 14px; padding: 12px 13px; margin-bottom: 8px; }
+.carta.tocca { cursor: pointer; }
+.riga { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.riga + .riga { margin-top: 6px; }
+.grande { font-size: 30px; font-weight: 800; line-height: 1.1; }
+.medio { font-size: 20px; font-weight: 800; }
+small, .piccolo { color: var(--testo-2); font-size: 13px; }
+.su { color: var(--arancio); } .verde { color: var(--verde); } .rosso { color: var(--rosso); } .giallo { color: var(--giallo); }
+.btn { background: var(--carta-2); color: var(--testo); border: 1px solid var(--linea); border-radius: 12px; padding: 8px 12px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.btn.pieno { background: var(--arancio); color: var(--sul-arancio); border-color: var(--arancio); }
+.tasti { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.stato { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+.s-attivo { background: #1d3325; color: #8fdcaa; } .s-fermo { background: #3a1f1f; color: #ffb0ac; } .s-invitato { background: #3a3120; color: #f0cf7a; } .s-libero { background: #262626; color: #bbb; }
+.barra { height: 8px; background: var(--carta-2); border-radius: 99px; overflow: hidden; margin: 6px 0 2px; }
+.barra i { display: block; height: 100%; background: var(--arancio); }
+.voce { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--linea); }
+.voce:first-child { border-top: 0; padding-top: 0; }
+.voce .dx { text-align: right; font-weight: 800; }
+.da-guardare { border-left: 3px solid var(--arancio); }
+.etich { font-size: 11px; font-weight: 800; letter-spacing: .03em; color: var(--testo-2); text-transform: uppercase; }
+.frase { font-weight: 700; }
+.esito { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 20px; }
+.e-corr { background: #3a3120; color: #f0cf7a; } .e-scart { background: #3a1f1f; color: #ffb0ac; } .e-nonc { background: #262626; color: #ccc; }
+.filtri { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 10px; }
+.filtri span { border: 1px solid var(--linea); border-radius: 20px; padding: 5px 11px; font-size: 13px; white-space: nowrap; color: var(--testo-2); }
+.filtri span.on { background: var(--arancio); border-color: var(--arancio); color: var(--sul-arancio); font-weight: 800; }
+.passi div { display: grid; grid-template-columns: 1fr 34px; gap: 8px; align-items: center; margin: 5px 0; font-size: 14px; }
+.passi span { display: block; padding: 5px 8px; border-radius: 8px; background: var(--arancio); color: var(--sul-arancio); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.passi span.poco { background: #3a1f1f; color: #ffb0ac; }
+.passi b { text-align: right; }
+/* La colonna di destra: perché */
+.perche { background: #141414; border: 1px solid var(--linea); border-radius: 16px; padding: 16px 18px; }
+.perche h2 { font-size: 19px; margin-bottom: 8px; }
+.perche h4 { margin: 16px 0 4px; font-size: 15px; color: var(--arancio); }
+.perche p, .perche li { color: #d4d4d4; font-size: 15px; }
+.perche ul { margin: 4px 0; padding-left: 18px; }
+.perche .nuovo { background: #1d2a33; color: #a7d2f0; border-radius: 10px; padding: 9px 11px; font-size: 14px; margin-top: 12px; }
+.perche .decidi { background: #241a12; border: 1px solid #5a3a1f; border-radius: 10px; padding: 9px 11px; font-size: 14px; margin-top: 12px; color: #f3d3bd; }
+</style>
+</head>
+<body>
+<div class="spiega">
+  <h1>La paginetta del titolare · proposta 2</h1>
+  <p>Rifatta partendo dalle tue domande, non dai numeri che abbiamo. <b>Quattro schede, una per domanda:</b> chi la usa, quanto mi costa, quanto mi rende, cosa devo migliorare. A sinistra come si vedrebbe sul telefono (tocca le schede in basso), a destra il perché. I dati sono finti.</p>
+</div>
+
+<div class="affianco">
+  <div class="tel"><div class="tel-corpo" id="corpo"></div>
+    <nav class="schede" id="schede"></nav></div>
+  <div class="perche" id="perche"></div>
+</div>
+
+<script>
+const SCHEDE = [
+  ['persone', '👥', 'Persone', 1],
+  ['costi', '€', 'Costi', 0],
+  ['ricavi', '↗', 'Ricavi', 0],
+  ['migliorare', '🔧', 'Migliorare', 7],
+];
+let scelta = 'persone';
+
+const CORPO = {
+// ============================================================ PERSONE
+persone: `
+  <h2>Persone</h2>
+  <p class="sotto">Chi ha l'app, a che punto è, cosa devi fare tu.</p>
+
+  <div class="carta da-guardare">
+    <div class="etich">Da fare</div>
+    <div class="riga" style="margin-top:4px"><span><b>Codice QUERCIA17</b><br><small>creato il 10/12, mai dato a nessuno</small></span></div>
+    <div class="tasti"><button class="btn pieno">Dallo a qualcuno</button><button class="btn">Cancellalo</button></div>
+  </div>
+
+  <h3>Chi ce l'ha</h3>
+  <div class="carta tocca">
+    <div class="riga"><b>Fratello</b><span class="stato s-attivo">Usa l'app</span></div>
+    <small>Giardiniere · dal 7/12 · usata 8 giorni su 9 · oggi</small>
+  </div>
+  <div class="carta tocca" style="opacity:.55">
+    <div class="riga"><b>Mario</b> <span class="stato s-invitato">Invitato</span></div>
+    <small>Idraulico · codice dato il 20/12, non l'ha ancora messo · <i>esempio</i></small>
+  </div>
+  <div class="carta tocca" style="opacity:.55">
+    <div class="riga"><b>Luca</b> <span class="stato s-fermo">Fermo da 9 giorni</span></div>
+    <small>Elettricista · l'ha usata 3 giorni e poi basta · <i>esempio</i></small>
+  </div>
+  <button class="btn pieno" style="width:100%;margin-top:6px">+ Aggiungi una persona</button>
+
+  <h3>Aperta: Fratello</h3>
+  <div class="carta">
+    <div class="riga"><span class="medio">Fratello</span><span class="stato s-attivo">Usa l'app</span></div>
+    <small>Giardiniere · 333 ··· ··· · codice <b>PANDA42</b></small>
+    <div class="tasti"><button class="btn">Chiama</button><button class="btn">WhatsApp</button></div>
+    <div class="voce" style="margin-top:10px"><span>Primi passi</span><span class="dx verde">6 su 7</span><small style="grid-column:1/-1">Manca: salvare una copia dei dati</small></div>
+    <div class="voce"><span>Questo mese</span><span class="dx">1,90 € <small>di costo</small></span><small style="grid-column:1/-1">Paga: gratis (famiglia)</small></div>
+    <div class="voce"><span>Limiti suoi</span><span class="dx">150 frasi/giorno · 10 preventivi/mese</span></div>
+    <div class="voce"><span>Versione dell'app</span><span class="dx verde">15/12 (l'ultima)</span></div>
+    <div class="voce"><span>Note tue</span><span class="dx" style="font-weight:400">"Samsung: rubrica solo con Chrome"</span></div>
+    <div class="tasti"><button class="btn">Cambia</button><button class="btn">Nuovo telefono</button><button class="btn">Spegni l'assistente</button></div>
+  </div>`,
+
+// ============================================================ COSTI
+costi: `
+  <h2>Costi</h2>
+  <p class="sotto">Quanto spendi e per cosa. Dicembre.</p>
+
+  <div class="carta">
+    <div class="riga"><span class="etich">Speso questo mese</span><span class="etich">a fine mese</span></div>
+    <div class="riga"><span class="grande">3,10 €</span><span class="medio">~ 6 €</span></div>
+    <div class="barra"><i style="width:10%"></i></div>
+    <small>Tetto di sicurezza: 30 € al mese per tutti. Oltre, l'assistente si ferma.</small>
+  </div>
+
+  <h3>Cosa costa (dicembre)</h3>
+  <div class="carta">
+    <div class="voce"><span>Assistente (Anthropic)</span><span class="dx">3,10 €</span><small>frasi e preventivi</small></div>
+    <div class="voce"><span>Server e notifiche (Cloudflare)</span><span class="dx verde">0 €</span><small>gratis fino a 100.000 richieste al giorno</small></div>
+    <div class="voce"><span>Indirizzo del sito (GitHub)</span><span class="dx verde">0 €</span><small>gratis</small></div>
+    <div class="voce"><span><b>Totale</b></span><span class="dx">3,10 €</span></div>
+  </div>
+
+  <h3>Per cosa spende l'assistente</h3>
+  <div class="carta">
+    <div class="voce"><span>Frasi a Parla</span><span class="dx">2,20 €</span><small>261 frasi · <b>0,8 cent</b> l'una</small></div>
+    <div class="voce"><span>Preventivi</span><span class="dx">0,90 €</span><small>3 preventivi · <b>30 cent</b> l'uno</small></div>
+  </div>
+
+  <h3>Per persona</h3>
+  <div class="carta">
+    <div class="voce"><span>Fratello</span><span class="dx">3,10 €</span><small>261 frasi, 3 preventivi</small></div>
+    <small>Con 20 persone come lui: circa <b>120 € al mese</b>.</small>
+  </div>
+
+  <h3>Mese per mese</h3>
+  <div class="carta">
+    <div class="voce"><span>Dicembre <small>(fino a oggi)</small></span><span class="dx">3,10 €</span></div>
+    <div class="voce"><span>Novembre</span><span class="dx">0,40 €</span><small>solo prove</small></div>
+  </div>`,
+
+// ============================================================ RICAVI
+ricavi: `
+  <h2>Ricavi</h2>
+  <p class="sotto">Chi paga, quanto, e se ci stai dentro.</p>
+
+  <div class="carta">
+    <div class="riga"><span class="etich">Questo mese</span></div>
+    <div class="voce"><span>Incassato</span><span class="dx">0 €</span></div>
+    <div class="voce"><span>Costi</span><span class="dx">3,10 €</span></div>
+    <div class="voce"><span><b>Ti resta</b></span><span class="dx rosso">− 3,10 €</span></div>
+    <small>Normale per ora: c'è solo tuo fratello, gratis.</small>
+  </div>
+
+  <h3>Chi paga</h3>
+  <div class="carta">
+    <div class="voce"><span>Fratello</span><span class="dx">gratis</span><small>famiglia</small></div>
+    <div class="voce" style="opacity:.55"><span>Mario <i>(esempio)</i></span><span class="dx">prova gratis</span><small>fino al 20/1, poi 9 € al mese</small></div>
+    <div class="voce" style="opacity:.55"><span>Paolo <i>(esempio)</i></span><span class="dx">9 € / mese</span><small class="rosso">pagato fino al 30/11: è indietro</small></div>
+  </div>
+  <small>I pagamenti li segni tu: "ha pagato 9 €, fino al 31/1". Non passano dall'app.</small>
+
+  <h3>Quanto far pagare</h3>
+  <div class="carta">
+    <div class="voce"><span>Costo per persona attiva</span><span class="dx">~ 6 € / mese</span><small>con l'uso di tuo fratello, che parla molto</small></div>
+    <div class="voce"><span>A 9 € al mese ti restano</span><span class="dx verde">~ 3 € a persona</span></div>
+    <div class="voce"><span>A 20 persone</span><span class="dx verde">~ 60 € al mese</span></div>
+    <small>Si aggiorna da solo coi costi veri: quando arrivano gli altri artigiani sai subito se il prezzo regge.</small>
+  </div>`,
+
+// ============================================================ MIGLIORARE
+migliorare: `
+  <h2>Migliorare</h2>
+  <p class="sotto">Cosa dicono, dove sbaglia l'assistente, dove si bloccano.</p>
+
+  <div class="filtri"><span class="on">Segnalazioni 1</span><span>Frasi sbagliate 5</span><span>Dove si bloccano</span><span>Primi passi</span><span>Cosa usano</span></div>
+
+  <h3>Segnalazioni</h3>
+  <div class="carta da-guardare">
+    <div class="riga"><b>Fratello</b><small>ieri · app 15/12</small></div>
+    <p style="margin:6px 0">"Quando metto le ore di Martino non le trovo poi nei conti"</p>
+    <div class="tasti"><button class="btn">Rispondi su WhatsApp</button><button class="btn">Risolta</button></div>
+  </div>
+  <small>Oggi "Segnala un problema" apre WhatsApp e si perde tra i messaggi. Così arriva qui, con la versione dell'app, e la segni risolta.</small>
+
+  <h3>Frasi sbagliate</h3>
+  <div class="carta">
+    <div class="frase">"fatto il verde dai Bortolin"</div>
+    <small>Ha capito: lavoro nuovo per Bortolin</small>
+    <div class="riga" style="margin-top:4px"><span class="esito e-corr">lui ha corretto</span><button class="btn">Sistemata</button></div>
+  </div>
+  <div class="carta">
+    <div class="frase">"la pinza mi ha dato 50"</div>
+    <small>Ha capito: pagamento di un cliente nuovo "Pinza"</small>
+    <div class="riga" style="margin-top:4px"><span class="esito e-scart">lui ha scartato</span><button class="btn">Sistemata</button></div>
+  </div>
+  <div class="carta">
+    <div class="frase">"domani niente, piove"</div>
+    <small>Non ha capito</small>
+    <div class="riga" style="margin-top:4px"><span class="esito e-nonc">non ha fatto niente</span><button class="btn">Sistemata</button></div>
+  </div>
+  <small>Su 261 frasi: <b>243 giuste</b> (93%), 11 corrette, 4 scartate, 3 non capite.</small>
+
+  <h3>Dove si bloccano</h3>
+  <div class="carta">
+    <div class="voce"><span>Annulla subito dopo "Fatto"</span><span class="dx giallo">7 volte</span><small>tocca Fatto per sbaglio? Il tasto è vicino a Vai</small></div>
+    <div class="voce"><span>Nuovo lavoro chiuso senza salvare</span><span class="dx giallo">5 volte</span><small>lo apre e poi rinuncia: troppo lungo?</small></div>
+    <div class="voce"><span>Guida: "Lavori che si ripetono"</span><span class="dx">3 volte</span><small>la rilegge: non è chiaro</small></div>
+    <div class="voce"><span>Errori dell'app</span><span class="dx rosso">2</span><small>Conti, versione 15/12 · il messaggio tecnico è per me</small></div>
+  </div>
+
+  <h3>Primi passi (chi inizia)</h3>
+  <div class="carta passi">
+    <div><span style="width:100%">Mette il codice</span><b>1</b></div>
+    <div><span style="width:100%">Clienti dalla rubrica</span><b>1</b></div>
+    <div><span style="width:100%">Primo lavoro</span><b>1</b></div>
+    <div><span style="width:100%">Prima frase a Parla</span><b>1</b></div>
+    <div><span style="width:100%">Primo lavoro fatto</span><b>1</b></div>
+    <div><span style="width:100%">Primo pagamento</span><b>1</b></div>
+    <div><span class="poco" style="width:100%">Copia dei dati</span><b>0</b></div>
+    <small>Con una persona dice poco. Con 20 vedi subito a quale passo si fermano i nuovi.</small>
+  </div>
+
+  <h3>Cosa usano (14 giorni)</h3>
+  <div class="carta">
+    <div class="voce"><span>Segna fatto</span><span class="dx">48</span></div>
+    <div class="voce"><span>Nuovo lavoro</span><span class="dx">31</span><small>22 a voce, 9 a mano</small></div>
+    <div class="voce"><span>Pagamento</span><span class="dx">22</span><small>20 a voce</small></div>
+    <div class="voce"><span>Cronometro</span><span class="dx">14</span></div>
+    <div class="voce"><span>Preventivo</span><span class="dx">3</span></div>
+    <div class="voce"><span>Conti</span><span class="dx">2</span><small>aperti 2 volte in 14 giorni</small></div>
+    <div class="voce"><span class="rosso">Spesa dell'attività · Note</span><span class="dx rosso">0</span><small>mai usate: servono? si trovano?</small></div>
+  </div>`,
+};
+
+const PERCHE = {
+persone: `<h2>Persone: chi ha l'app e cosa devo fare io</h2>
+  <p>Oggi la paginetta parla di "codici". Ma tu pensi a <b>persone</b>: Mario l'idraulico, tuo fratello. Il codice è solo un dettaglio della persona.</p>
+  <h4>Cosa cambia</h4>
+  <ul>
+    <li><b>Si parte dalla persona</b>: "+ Aggiungi una persona" (nome, mestiere, telefono) e il codice si crea in quel momento, solo per lei. Basta "Crea 10 codici" tutti uguali: per questo ora hai un codice in giro che non è di nessuno.</li>
+    <li><b>Quattro stati chiari</b>: invitato (ha il codice ma non l'ha messo), usa l'app, fermo (da più di 7 giorni), spento.</li>
+    <li><b>In cima "Da fare"</b>: un codice mai dato, uno invitato da 5 giorni che non parte, uno che si è fermato. Sono le persone da chiamare.</li>
+    <li><b>Ognuno il suo</b>: limiti suoi (chi fa tanti preventivi ne ha di più), quanto paga, le tue note ("Samsung: rubrica solo con Chrome"), Chiama e WhatsApp a portata.</li>
+    <li><b>Primi passi</b> e <b>versione dell'app</b> di ognuno: sai se si è bloccato all'inizio o se non ha aggiornato.</li>
+  </ul>
+  <div class="nuovo"><b>Cosa serve di nuovo:</b> mestiere, telefono, note, limiti e pagamento per persona (sul server, li scrivi solo tu). Primi passi e versione: li manda l'app insieme ai conteggi.</div>`,
+costi: `<h2>Costi: quanto spendo e per cosa</h2>
+  <p>Oggi il costo c'è, ma sparso: un numero in mezzo agli altri. Le domande vere sono: <b>quanto ho speso, quanto spenderò, per cosa, e per chi</b>.</p>
+  <h4>Cosa cambia</h4>
+  <ul>
+    <li><b>In alto un numero solo</b>: speso questo mese e quanto sarà a fine mese, con il tetto di sicurezza.</li>
+    <li><b>Tutte le spese</b>, non solo l'assistente: anche Cloudflare e GitHub (oggi gratis, ma se un giorno costano lo vedi qui).</li>
+    <li><b>Il costo di una cosa</b>: quanto costa una frase, quanto un preventivo. È il numero che ti serve per decidere i limiti e il prezzo.</li>
+    <li><b>Per persona</b> e <b>"con 20 persone come lui"</b>: sai già oggi quanto costerà domani.</li>
+    <li><b>Mese per mese</b>, per vedere se sale.</li>
+  </ul>
+  <div class="nuovo"><b>Cosa serve di nuovo:</b> quasi niente: il server conta già il costo di ogni chiamata. Va solo diviso tra frasi e preventivi e messo in ordine.</div>`,
+ricavi: `<h2>Ricavi: se un giorno la fai pagare, ci stai dentro?</h2>
+  <p>Oggi non c'è niente sui soldi che entrano. Ma la domanda arriverà presto: <b>quanto la faccio pagare, e chi mi deve ancora pagare?</b></p>
+  <h4>Cosa cambia</h4>
+  <ul>
+    <li><b>Per ogni persona</b>: gratis, in prova fino al…, o a pagamento (quanto e fino a quando ha pagato). Lo segni tu, come un quaderno: i soldi non passano dall'app.</li>
+    <li><b>Il mese</b>: incassato − costi = ti resta.</li>
+    <li><b>Quanto far pagare</b>: il costo vero per persona e quanto ti resta a ogni prezzo. Si aggiorna da solo coi costi veri.</li>
+    <li><b>Chi è indietro</b> con i pagamenti finisce in "Da fare" nella scheda Persone.</li>
+  </ul>
+  <div class="nuovo"><b>Cosa serve di nuovo:</b> per ogni persona: tipo (gratis / prova / paga), prezzo, "pagato fino a". Niente carte, niente banche: solo quello che scrivi tu.</div>
+  <div class="decidi">Per ora basta poco: con solo tuo fratello questa scheda è quasi vuota. Si può anche fare dopo, quando arrivano i primi che pagano.</div>`,
+migliorare: `<h2>Migliorare: cosa mi dicono e dove si bloccano</h2>
+  <p>Qui ci sono le tre fonti per capire cosa sistemare, <b>dalla più chiara alla più nascosta</b>:</p>
+  <h4>1. Quello che ti dicono (segnalazioni)</h4>
+  <p>"Segnala un problema" oggi apre WhatsApp: il messaggio si perde. Con questa proposta arriva qui, con la versione dell'app, e lo segni risolto. È il feedback più prezioso: te lo scrivono loro.</p>
+  <h4>2. Dove sbaglia l'assistente (frasi)</h4>
+  <p>Solo le frasi corrette, scartate o non capite: sono gli errori veri. "Sistemata" = corretta e messa nelle prove fisse. Si vedono solo per chi ha acceso l'interruttore (tuo fratello sì).</p>
+  <h4>3. Dove si bloccano (tocchi)</h4>
+  <p>Quello che non ti dicono ma fanno: Annulla subito dopo un tocco, un foglio aperto e chiuso senza salvare, una pagina della Guida riletta, un errore dell'app. Più <b>Primi passi</b> (dove si fermano i nuovi) e <b>Cosa usano</b> (cosa non usa nessuno: forse non serve, forse non si trova).</p>
+  <p>Si contano solo i tocchi: <b>mai nomi di clienti, cifre o testi</b>.</p>
+  <div class="nuovo"><b>Cosa serve di nuovo:</b> l'app manda una volta al giorno i conteggi dei tocchi (insieme alle chiamate che fa già) e, con l'interruttore acceso, le frasi con com'è andata. Le segnalazioni vanno al server invece che (solo) su WhatsApp.</div>
+  <div class="decidi"><b>Da decidere:</b> le frasi si tengono 60 giorni? I conteggi dei tocchi per tutti (sono anonimi) o solo con l'interruttore?</div>`,
+};
+
+function disegna() {
+  document.getElementById('corpo').innerHTML = CORPO[scelta];
+  document.getElementById('corpo').scrollTop = 0;
+  document.getElementById('perche').innerHTML = PERCHE[scelta];
+  document.getElementById('schede').innerHTML = SCHEDE.map(([id, ic, nome, n]) =>
+    `<button data-s="${id}" class="${id === scelta ? 'scelta' : ''}"><b>${ic}</b>${nome}${n ? `<span class="pallino">${n}</span>` : ''}</button>`).join('');
+  document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { scelta = b.dataset.s; disegna(); });
+}
+disegna();
+</script>
+</body>
+</html>

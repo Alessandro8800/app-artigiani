@@ -822,7 +822,7 @@ function avvisa(testo, azione, azione2) {
   const b = document.getElementById('avviso-azione'), b2 = document.getElementById('avviso-azione2');
   document.getElementById('avviso-testo').textContent = testo;
   b.hidden = !azione;
-  if (azione) { b.textContent = azione.etichetta; b.onclick = () => { azione.fai(); a.hidden = true; }; }
+  if (azione) { b.textContent = azione.etichetta; b.onclick = () => { if (azione.etichetta === 'Annulla' && typeof contaTocco === 'function') contaTocco('annulla'); azione.fai(); a.hidden = true; }; }
   b2.hidden = !azione2;   // secondo tasto, es. "Costi" dopo "Fatto"
   if (azione2) { b2.textContent = azione2.etichetta; b2.onclick = () => { a.hidden = true; azione2.fai(); }; }
   // Con un tasto, la linea in basso si riempie nel tempo che resta (piena = il messaggio sparisce)

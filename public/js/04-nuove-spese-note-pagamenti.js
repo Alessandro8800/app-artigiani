@@ -155,6 +155,7 @@ function salvaNuovaNota() {
   if (_nn.modo === 'nota') {
     if (!testo) return err('Scrivi la nota');
     noteRapide.unshift({ id: ++_nrId, titolo: generaTitoloAuto(testo), testo, fatta: false });
+    if (typeof contaTocco === 'function') contaTocco('nota');
     chiudiNuovaNota();
     if (!$('note-rapide').hidden) disegnaNoteRapide();
     aggiornaBadgeNote();

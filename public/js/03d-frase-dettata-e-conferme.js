@@ -720,6 +720,9 @@ function rimuoviVoceInbox(cat, item, esito) {
   const idx = cfg.voci.findIndex(v => v.testa === item.testa && v.dati === item.dati);
   if (idx < 0) return;
   const v = cfg.voci.splice(idx, 1)[0];
+  // (16/12) Per migliorare l'assistente: la frase da cui veniva è stata confermata o scartata
+  if (v && v.fraseId && typeof esitoFrase === 'function') esitoFrase(v.fraseId, esito === 'ok' ? 'confermata' : 'scartata');
+  if (typeof contaTocco === 'function') contaTocco(esito === 'ok' ? 'conferma:ok' : 'conferma:scartata');
   if (v && STORICO_ESEMPI[cat]) {
     STORICO_ESEMPI[cat].unshift({ testa: v.testa, dati: v.dati || '', campi: v.campi || [], extra: esito === 'ok' ? 'confermato' : 'annullato', stato: esito === 'ok' ? 'ok' : 'no' });
   }

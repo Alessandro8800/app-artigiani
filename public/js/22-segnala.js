@@ -75,7 +75,8 @@ function disegnaSegnala(el) {
   };
   $('sg-testo').oninput = e => { _segnalaBozza = e.target.value; aggiorna(); };
   $('sg-vedi').onclick = () => { const p = $('sg-anteprima'); p.hidden = !p.hidden; $('sg-vedi').textContent = p.hidden ? 'Vedi cosa parte' : 'Nascondi'; aggiorna(); };
-  $('sg-manda').onclick = () => { aggiorna(); setTimeout(() => { _segnalaBozza = ''; }, 500); };   // il link si apre da solo
+  // (16/12) Con il codice dell'assistente arriva anche nella paginetta di chi ti ha dato l'app (non si perde tra i messaggi)
+  $('sg-manda').onclick = () => { const t = aggiorna(); if (typeof segnalaAlServer === 'function') segnalaAlServer(t); setTimeout(() => { _segnalaBozza = ''; }, 500); };   // il link si apre da solo
   $('sg-copia').onclick = async () => {
     const t = aggiorna();
     try { await navigator.clipboard.writeText(t); avvisa('Testo copiato: incollalo dove vuoi'); }

@@ -5,117 +5,132 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Assistente · la tua paginetta</title>
-<!-- (10/12/2026) La paginetta del titolare: risposte in italiano + cruscotto in euro veri + persone + codici.
-     Scelta in prove/statistiche-assistente.html ("A ma con i soldi veri come C, uniscili").
+<!-- (16/12/2026) La paginetta del titolare, rifatta dal suo punto di vista: tre schede in basso.
+     Persone (chi ha l'app e cosa devo fare io) · Costi (quanto spendo e per cosa) · Migliorare (segnalazioni, frasi sbagliate,
+     dove si bloccano, primi passi, cosa usano). Scelta in prove/dashboard-miglioramenti.html (proposta 2); Ricavi dopo i test.
      Legge /pannello/api/dati con la password (che il titolare mette come segreto PASSWORD_PANNELLO). -->
 <style>
 :root { --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
-  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #e5484d; --verde: #3d9a5b;
+  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #e5484d; --verde: #46a96a; --giallo: #e0b341;
   --font: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--sfondo); color: var(--testo); font: 16px/1.45 var(--font); }
-.pagina { max-width: 720px; margin: 0 auto; padding: 18px 16px 60px; }
+.pagina { max-width: 720px; margin: 0 auto; padding: 18px 16px 110px; }
 h1 { font-size: 26px; margin: 4px 0 2px; letter-spacing: -.01em; }
-h2 { font-size: 19px; margin: 28px 0 10px; }
+h2 { font-size: 19px; margin: 26px 0 10px; }
 .sotto { color: var(--testo-2); font-size: 14px; margin: 0 0 14px; }
 button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; }
+a { color: inherit; }
 .salva { background: var(--arancio); color: var(--sul-arancio); font-weight: 800; padding: 12px 16px; width: 100%; font-size: 16px; }
-.secondario { background: var(--carta-2); color: var(--testo); border: 1px solid var(--linea); padding: 9px 12px; font-weight: 700; font-size: 14px; }
-.periodi { display: flex; gap: 6px; margin: 10px 0 4px; }
-.periodi button { background: var(--carta-2); color: var(--testo-2); border: 1px solid var(--linea); padding: 7px 12px; font-weight: 700; font-size: 14px; }
-.periodi button.scelto { background: var(--arancio); color: var(--sul-arancio); border-color: var(--arancio); }
-/* Risposte */
-.domanda { font-weight: 800; font-size: 15px; margin: 14px 0 5px; }
-.risposta { background: var(--carta); border-radius: 14px; padding: 11px 13px; color: var(--testo-2); font-size: 15px; }
-.risposta b { color: var(--testo); } .risposta .su { color: var(--arancio); }
-/* Numeri */
-.numeri { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.numeri div { background: var(--carta); border-radius: 14px; padding: 10px 11px; font-size: 12px; color: var(--testo-2); }
-.numeri b { display: block; font-size: 22px; color: var(--testo); line-height: 1.2; margin-top: 2px; }
-.numeri b.su { color: var(--arancio); }
-@media (max-width: 520px) { .numeri { grid-template-columns: 1fr 1fr; } }
+.secondario { background: var(--carta-2); color: var(--testo); border: 1px solid var(--linea); padding: 8px 12px; font-weight: 700; font-size: 14px; text-decoration: none; display: inline-block; }
+.piccolo { padding: 6px 10px; font-size: 13px; }
+.nota { color: var(--testo-2); font-size: 13px; margin: 8px 0 0; }
 .scatola { background: var(--carta); border-radius: 14px; padding: 12px 13px; margin-top: 8px; }
 .scatola h3 { margin: 0 0 8px; font-size: 14px; color: var(--testo-2); font-weight: 700; }
-.colonne { display: flex; align-items: flex-end; gap: 3px; height: 90px; }
-.colonne div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; }
-.colonne i { display: block; background: var(--arancio); border-radius: 3px 3px 0 0; min-height: 2px; opacity: .9; }
-.colonne div.vuoto i { background: var(--linea); }
-.giorni { display: flex; justify-content: space-between; font-size: 11px; color: var(--testo-2); margin-top: 4px; }
-.barre div { display: grid; grid-template-columns: 130px 1fr 44px; gap: 8px; align-items: center; font-size: 13px; color: var(--testo-2); margin: 5px 0; }
-.barre i { display: block; height: 9px; border-radius: 99px; background: var(--arancio); min-width: 3px; }
-.barre em { font-style: normal; text-align: right; color: var(--testo); font-weight: 700; }
-.tetto { height: 10px; background: var(--carta-2); border-radius: 99px; overflow: hidden; margin: 6px 0 4px; }
+.riga { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--linea); align-items: baseline; }
+.riga:first-of-type { border-top: 0; padding-top: 2px; }
+.riga small { grid-column: 1 / -1; color: var(--testo-2); font-size: 13px; margin-top: -2px; }
+.riga b { text-align: right; }
+.riga.tot { font-weight: 800; }
+.su { color: var(--arancio); } .male { color: var(--rosso); } .bene { color: var(--verde); } .grigio { color: var(--testo-2); }
+.codice { font-family: ui-monospace, Consolas, monospace; font-weight: 800; letter-spacing: .04em; }
+.tasti { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+/* Il numero grande in cima */
+.grande { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grande div { background: var(--carta); border-radius: 14px; padding: 12px 13px; color: var(--testo-2); font-size: 13px; }
+.grande b { display: block; font-size: 30px; color: var(--testo); line-height: 1.15; margin-top: 2px; }
+.tetto { height: 10px; background: var(--carta-2); border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
 .tetto i { display: block; height: 100%; background: var(--arancio); }
 /* Persone */
+.dafare { background: var(--carta); border: 1px solid hsl(20 100% 62% / .45); border-radius: 14px; padding: 11px 13px; margin-bottom: 8px; }
+.dafare p { margin: 0; } .dafare .tasti { margin-top: 8px; }
 .persona { background: var(--carta); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
 .persona > button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; padding: 11px 13px; }
 .persona small { display: block; color: var(--testo-2); font-size: 13px; }
-.persona .stato { font-weight: 800; font-size: 13px; align-self: center; }
-.on { color: var(--arancio); } .off { color: var(--testo-2); } .fermo { color: var(--rosso); }
-.dettaglio { padding: 0 13px 13px; border-top: 1px solid var(--linea); }
-.dettaglio .numeri { margin-top: 10px; } .dettaglio .numeri div { background: var(--carta-2); }
-.tasti { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-.codice { font-family: ui-monospace, Consolas, monospace; font-weight: 800; letter-spacing: .04em; }
-/* Codici liberi */
-.libero { display: flex; justify-content: space-between; align-items: center; background: var(--carta); border-radius: 12px; padding: 8px 8px 8px 13px; margin-bottom: 6px; }
-.nota { color: var(--testo-2); font-size: 13px; margin-top: 8px; }
+.stato { font-weight: 800; font-size: 13px; align-self: center; white-space: nowrap; }
+.dettaglio { padding: 4px 13px 13px; border-top: 1px solid var(--linea); }
+.modulo label { display: block; margin-top: 10px; font-size: 13px; color: var(--testo-2); font-weight: 700; }
+.modulo input, .modulo textarea, select { width: 100%; font: inherit; font-size: 16px; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--linea); background: var(--carta-2); color: var(--testo); margin-top: 4px; }
+.modulo .due { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.spunta { display: flex !important; gap: 10px; align-items: center; color: var(--testo) !important; font-weight: 600 !important; }
+.spunta input { width: 22px; height: 22px; margin: 0; }
+/* Migliorare */
+.salti { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 4px 0 2px; }
+.salti button { white-space: nowrap; background: var(--carta-2); color: var(--testo); border: 1px solid var(--linea); padding: 7px 11px; font-weight: 700; font-size: 13px; }
+.salti em { font-style: normal; background: var(--arancio); color: var(--sul-arancio); border-radius: 99px; padding: 0 7px; margin-left: 4px; }
+.frase { background: var(--carta); border-radius: 14px; padding: 11px 13px; margin-top: 8px; }
+.frase q { display: block; font-weight: 700; font-size: 16px; }
+.frase .capito { color: var(--testo-2); font-size: 14px; margin-top: 3px; }
+.frase .tasti { margin-top: 6px; align-items: center; justify-content: space-between; }
+.etichetta { font-size: 12px; font-weight: 800; border-radius: 99px; padding: 2px 8px; background: var(--carta-2); }
+.segnalazione pre { white-space: pre-wrap; font: 13px/1.4 ui-monospace, Consolas, monospace; color: var(--testo-2); background: var(--carta-2); padding: 8px; border-radius: 10px; margin: 8px 0 0; }
+.barre div { display: grid; grid-template-columns: 140px 1fr 40px; gap: 8px; align-items: center; font-size: 13px; color: var(--testo-2); margin: 5px 0; }
+.barre i { display: block; height: 9px; border-radius: 99px; background: var(--arancio); min-width: 3px; }
+.barre em { font-style: normal; text-align: right; color: var(--testo); font-weight: 700; }
+/* Schede in basso */
+.schede { position: fixed; left: 0; right: 0; bottom: 0; background: #111; border-top: 1px solid var(--linea); display: flex; justify-content: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
+.schede > div { display: flex; max-width: 720px; width: 100%; }
+.schede button { flex: 1; background: none; color: var(--testo-2); font-weight: 800; font-size: 14px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
+.schede button svg { width: 24px; height: 24px; }
+.schede button.scelta { color: var(--arancio); }
+.schede em { position: absolute; top: 2px; left: calc(50% + 8px); font-style: normal; background: var(--arancio); color: var(--sul-arancio); font-size: 11px; border-radius: 99px; padding: 0 6px; }
 .entra { max-width: 380px; margin: 18vh auto 0; }
 .entra input { width: 100%; font: inherit; font-size: 18px; padding: 12px; border-radius: 12px; border: 1px solid var(--linea); background: var(--carta); color: var(--testo); margin: 10px 0; }
 .errore { color: var(--rosso); font-weight: 700; }
-.avviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--carta-2); border: 1px solid var(--linea); padding: 10px 16px; border-radius: 12px; font-weight: 700; }
+.avviso { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--carta-2); border: 1px solid var(--linea); padding: 10px 16px; border-radius: 12px; font-weight: 700; z-index: 9; }
 </style>
 </head>
 <body>
 <div class="pagina" id="pagina"></div>
+<nav class="schede" id="schede" hidden></nav>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let PASSWORD = localStorage.getItem('pannello-password') || '';
-let DATI = null, PERIODO = localStorage.getItem('pannello-periodo') || '7', APERTA = null;
-
-// Cosa chiede, detto in italiano (i nomi degli attrezzi dell'assistente, public/js/23-attrezzi.js)
-const AZIONI = { nuovo_lavoro: 'Lavoro nuovo', pagamento: 'Pagamento', costo: 'Spesa', nota: 'Nota o promemoria', sposta_lavoro: 'Sposta un lavoro',
-  segna_fatto: 'Segna fatto', cambia_lavoro: 'Cambia un lavoro', cancella_lavoro: 'Cancella', colore_cliente: 'Colore cliente',
-  cambia_cliente: 'Indirizzo o telefono', tempo: 'Cronometro', preventivo: 'Preventivo', soldi_cliente: 'Chi mi deve soldi',
-  conti_periodo: 'Domande sui conti', chiedi_quale: 'Ha chiesto "quale?"', cerca_cliente: 'Cerca un cliente',
-  lavori_del_giorno: 'Guarda il calendario', lavori_del_cliente: 'Guarda i lavori di un cliente' };
-const GUARDA = new Set(['cerca_cliente', 'lavori_del_giorno', 'lavori_del_cliente']);   // solo guardare: non contano come "richieste"
+let DATI = null, SCHEDA = localStorage.getItem('pannello-scheda') || 'persone', APERTA = null, MODULO = null, CHI = '', TUTTE_FRASI = false;
 
 // ---------- Date ----------
 const aGiorno = d => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
 const piuGiorni = (g, n) => { const d = new Date(g + 'T12:00:00'); d.setDate(d.getDate() + n); return aGiorno(d); };
 const traGiorni = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+const giornoDi = iso => iso ? aGiorno(new Date(iso)) : '';
 const quandoFa = iso => {
   if (!iso) return 'mai';
-  const n = traGiorni(aGiorno(new Date(iso)), DATI.oggi);
+  const n = traGiorni(giornoDi(iso), DATI.oggi);
   return n <= 0 ? 'oggi' : n === 1 ? 'ieri' : `${n} giorni fa`;
 };
-const NOMI_G = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
+const dataBreve = g => g ? `${+g.slice(8, 10)}/${+g.slice(5, 7)}` : '';
+const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+// La versione dell'app arriva come "AAAA-MM-GG HH:MM" (vecchie: "del 15 dic, 18:30")
+const versioneBreve = v => /^\d{4}-\d{2}-\d{2}/.test(v || '') ? `${dataBreve(v.slice(0, 10))}${v.length > 11 ? ' ' + v.slice(11, 16) : ''}` : (v || '?');
 
 // ---------- Soldi ----------
 const euro = usd => usd * (DATI.limiti.euroPerDollaro || 0.86);
-const soldi = e => e < 0.995 && e > 0 ? `${Math.round(e * 100)} cent` : e.toLocaleString('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: e < 10 ? 2 : 0, maximumFractionDigits: e < 10 ? 2 : 0 });
+const soldi = e => e < 0.995 && e > 0 ? `${(e * 100).toFixed(e < 0.1 ? 1 : 0).replace('.', ',')} cent` : e.toLocaleString('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: e < 10 ? 2 : 0, maximumFractionDigits: e < 10 ? 2 : 0 });
 const perc = (a, b) => b ? Math.round(a / b * 100) : 0;
 
 // ---------- Chiedere al server ----------
 async function api(strada, corpo) {
   const r = await fetch('/pannello/api/' + strada, { method: corpo ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + PASSWORD, 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined });
   if (r.status === 401) { PASSWORD = ''; localStorage.removeItem('pannello-password'); disegnaEntra('Password sbagliata'); throw new Error('password'); }
-  if (!r.ok) throw new Error('errore ' + r.status);
-  return r.json();
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { avvisa(d.messaggio || 'Qualcosa non è andato'); throw new Error('errore ' + r.status); }
+  return d;
 }
 async function carica() {
-  const da = piuGiorni(aGiorno(new Date()), -62);
-  DATI = await api('dati?da=' + da);
+  const o = aGiorno(new Date());
+  const d = new Date(+o.slice(0, 4), +o.slice(5, 7) - 6, 1);   // 6 mesi, per "Mese per mese"
+  DATI = await api('dati?da=' + aGiorno(d));
   disegna();
 }
 function avvisa(t) {
   const a = document.createElement('div'); a.className = 'avviso'; a.textContent = t; document.body.appendChild(a);
-  setTimeout(() => a.remove(), 2200);
+  setTimeout(() => a.remove(), 2400);
 }
 
 // ---------- Entrare ----------
 function disegnaEntra(errore) {
+  $('schede').hidden = true;
   $('pagina').innerHTML = `<div class="entra"><h1>La tua paginetta</h1>
     <p class="sotto">Scrivi la password che hai messo nel server (si ricorda su questo dispositivo).</p>
     <input type="password" id="pw" autocomplete="current-password" placeholder="Password">
@@ -127,169 +142,328 @@ function disegnaEntra(errore) {
   $('pw').focus();
 }
 
-// ---------- I conti ----------
-// Somma le righe di uso (di un periodo e, se serve, di un codice)
-const CAMPI = ['frasi', 'chiamate', 'preventivi', 'annullate', 'conferme', 'errori', 'ms', 'costo_usd'];
-function somma(righe) {
-  const t = Object.fromEntries(CAMPI.map(c => [c, 0]));
-  righe.forEach(r => CAMPI.forEach(c => { t[c] += +r[c] || 0; }));
-  return t;
+// ---------- Le persone ----------
+const nomeDi = c => c.nome || 'Codice ' + c.codice;
+const PASSI = [['codice', 'Mette il codice'], ['clienti', 'Clienti in rubrica'], ['lavoro', 'Primo lavoro'], ['frase', 'Prima frase a Parla'],
+  ['fatto', 'Primo lavoro fatto'], ['pagamento', 'Primo pagamento'], ['copia', 'Copia dei dati']];
+const passiDi = c => { try { return JSON.parse(c.passi || 'null'); } catch (e) { return null; } };
+// Lo stato, come lo pensa il titolare
+function statoDi(c) {
+  if (c.stato === 'spento') return { id: 'spento', testo: 'Spento', classe: 'grigio' };
+  if (c.stato === 'libero') return c.nome ? { id: 'invitato', testo: 'Invitato', classe: 'su', giorni: traGiorni(giornoDi(c.creato), DATI.oggi) }
+    : { id: 'nessuno', testo: 'Di nessuno', classe: 'grigio' };
+  const g = traGiorni(giornoDi(c.ultimo_uso || c.attivato), DATI.oggi);
+  return g >= 7 ? { id: 'fermo', testo: `Fermo da ${g} giorni`, classe: 'male', giorni: g } : { id: 'usa', testo: "Usa l'app", classe: 'bene' };
 }
-function periodo() {
-  const oggi = DATI.oggi;
-  if (PERIODO === 'mese') return { da: oggi.slice(0, 8) + '01', nome: 'questo mese', breve: 'Questo mese' };
-  const n = +PERIODO;
-  return { da: piuGiorni(oggi, -(n - 1)), nome: n === 7 ? 'negli ultimi 7 giorni' : `negli ultimi ${n} giorni`, breve: `${n} giorni` };
+const usoDi = (codice, da) => DATI.uso.filter(r => r.codice === codice && (!da || r.giorno >= da));
+const somma = (righe, campo) => righe.reduce((s, r) => s + (+r[campo] || 0), 0);
+// Quanti giorni l'ha usata (da quando ce l'ha): dai tocchi "apertura", se mancano dalle frasi
+function giorniUsata(c) {
+  const da = giornoDi(c.attivato); if (!da) return null;
+  const giorni = new Set([...DATI.tocchi.filter(t => t.codice === c.codice && t.evento === 'apertura' && t.giorno >= da).map(t => t.giorno),
+    ...usoDi(c.codice, da).map(r => r.giorno)]);
+  return { usata: giorni.size, su: traGiorni(da, DATI.oggi) + 1 };
 }
-const nomeDi = c => c.nome || c.codice;
+const ultimaVersione = () => DATI.codici.map(c => c.versione || '').filter(v => /^\d{4}-/.test(v)).sort().pop() || '';
+const soloCifre = t => String(t || '').replace(/[^\d+]/g, '');
+const perWhatsApp = t => { let n = soloCifre(t).replace(/^\+/, ''); if (n.startsWith('00')) n = n.slice(2); else if (/^3\d{8,9}$/.test(n)) n = '39' + n; return n; };
 
-function calcola() {
-  const p = periodo();
-  const uso = DATI.uso.filter(r => r.giorno >= p.da);
-  const azioni = DATI.azioni.filter(r => r.giorno >= p.da);
-  const tot = somma(uso);
-  const codici = DATI.codici;
-  const attivati = codici.filter(c => c.stato !== 'libero');
-  const perCodice = {};
-  attivati.forEach(c => { perCodice[c.codice] = { ...somma(uso.filter(r => r.codice === c.codice)), c }; });
-  const attive = attivati.filter(c => perCodice[c.codice].frasi + perCodice[c.codice].preventivi > 0);
-  // Cosa chiedono (senza i "guardare")
-  const cosa = {};
-  azioni.filter(a => !GUARDA.has(a.azione)).forEach(a => { cosa[a.azione] = (cosa[a.azione] || 0) + a.n; });
-  const cosaLista = Object.entries(cosa).sort((a, b) => b[1] - a[1]);
-  const cosaTot = cosaLista.reduce((s, x) => s + x[1], 0);
-  // Il mese per il tetto e la stima
-  const meseDa = DATI.oggi.slice(0, 8) + '01';
-  const meseUsd = somma(DATI.uso.filter(r => r.giorno >= meseDa)).costo_usd;
-  const giorniPassati = +DATI.oggi.slice(8, 10);
-  const giorniMese = new Date(+DATI.oggi.slice(0, 4), +DATI.oggi.slice(5, 7), 0).getDate();
-  return { p, uso, azioni, tot, attivati, attive, perCodice, cosaLista, cosaTot, meseEuro: euro(meseUsd), stimaMese: euro(meseUsd) / giorniPassati * giorniMese };
+function cosaDaFare() {
+  const out = [];
+  for (const c of DATI.codici) {
+    const s = statoDi(c);
+    if (s.id === 'nessuno') out.push({ c, testo: `Il codice <span class="codice">${esc(c.codice)}</span> (creato il ${dataBreve(giornoDi(c.creato))}) non è di nessuno.`,
+      tasti: `<button class="secondario piccolo" data-fai="modifica" data-c="${esc(c.codice)}">Dallo a qualcuno</button><button class="secondario piccolo" data-fai="cancella" data-c="${esc(c.codice)}">Cancellalo</button>` });
+    else if (s.id === 'invitato' && s.giorni >= 3) out.push({ c, testo: `<b>${esc(nomeDi(c))}</b> ha il codice da ${s.giorni} giorni ma non l'ha ancora messo.`, tasti: tastiContatto(c) });
+    else if (s.id === 'fermo') out.push({ c, testo: `<b>${esc(nomeDi(c))}</b> non usa l'assistente da ${s.giorni} giorni.`, tasti: tastiContatto(c) });
+    else if (s.id === 'usa' && c.versione && /^\d{4}-/.test(c.versione) && c.versione.slice(0, 10) < ultimaVersione().slice(0, 10) && traGiorni(c.versione.slice(0, 10), ultimaVersione().slice(0, 10)) >= 3)
+      out.push({ c, testo: `<b>${esc(nomeDi(c))}</b> ha l'app vecchia (${esc(versioneBreve(c.versione))}): digli di aggiornarla.`, tasti: tastiContatto(c) });
+  }
+  return out;
+}
+function tastiContatto(c) {
+  if (!c.telefono) return `<button class="secondario piccolo" data-fai="modifica" data-c="${esc(c.codice)}">Metti il telefono</button>`;
+  return `<a class="secondario piccolo" href="tel:${esc(soloCifre(c.telefono))}">Chiama</a><a class="secondario piccolo" href="https://wa.me/${esc(perWhatsApp(c.telefono))}" target="_blank" rel="noopener">WhatsApp</a>`;
+}
+
+function modulo(c) {
+  const L = DATI.limiti, nuovo = !c;
+  c = c || { nome: '', mestiere: '', telefono: '', note: '', frasi_giorno: null, preventivi_mese: null, frasi_ok: 0 };
+  return `<div class="modulo" id="modulo">
+    <label>Nome<input id="m-nome" value="${esc(c.nome)}" placeholder="Es. Mario" autocomplete="off"></label>
+    <div class="due"><label>Mestiere<input id="m-mestiere" value="${esc(c.mestiere)}" placeholder="Es. Idraulico"></label>
+      <label>Telefono<input id="m-telefono" type="tel" value="${esc(c.telefono)}" placeholder="333 …"></label></div>
+    <label>Note tue<textarea id="m-note" rows="2" placeholder="Es. Samsung: rubrica solo con Chrome">${esc(c.note)}</textarea></label>
+    <div class="due"><label>Frasi al giorno<input id="m-frasi" type="number" min="0" inputmode="numeric" value="${c.frasi_giorno ?? ''}" placeholder="${L.frasiGiorno} (di tutti)"></label>
+      <label>Preventivi al mese<input id="m-prev" type="number" min="0" inputmode="numeric" value="${c.preventivi_mese ?? ''}" placeholder="${L.preventiviMese} (di tutti)"></label></div>
+    <label class="spunta"><input type="checkbox" id="m-frasiok" ${c.frasi_ok ? 'checked' : ''}> Ha detto sì alle frasi per migliorare l'assistente</label>
+    <p class="nota">Con il sì, sul suo telefono l'interruttore "Aiutami a migliorare l'assistente" si accende da solo (lo può spegnere quando vuole).</p>
+    <div class="tasti"><button class="salva" id="m-salva" style="flex:1">${nuovo ? 'Crea la persona e il suo codice' : 'Salva'}</button>
+      <button class="secondario" id="m-annulla">Annulla</button></div></div>`;
+}
+async function salvaModulo(codice) {
+  const v = id => $(id).value;
+  const corpo = { nome: v('m-nome'), mestiere: v('m-mestiere'), telefono: v('m-telefono'), note: v('m-note'), frasiGiorno: v('m-frasi'), preventiviMese: v('m-prev'), frasiOk: $('m-frasiok').checked };
+  if (!corpo.nome.trim()) { avvisa('Scrivi il nome'); $('m-nome').focus(); return; }
+  if (codice) corpo.codice = codice;
+  const r = await api('persona', corpo);
+  MODULO = null; APERTA = r.codice;
+  if (!codice) avvisa(`Codice per ${corpo.nome.trim()}: ${r.codice}`);
+  await carica();
+}
+
+function schedaPersona(c) {
+  const s = statoDi(c), L = DATI.limiti, meseDa = DATI.oggi.slice(0, 8) + '01';
+  const uso = usoDi(c.codice, meseDa), passi = passiDi(c);
+  const fatti = passi ? PASSI.filter(([k]) => passi[k]) : [], mancano = passi ? PASSI.filter(([k]) => !passi[k]) : [];
+  const ult = ultimaVersione();
+  if (MODULO === c.codice) return `<div class="dettaglio">${modulo(c)}</div>`;
+  return `<div class="dettaglio">
+    ${c.mestiere || c.telefono ? `<p class="nota">${[esc(c.mestiere), esc(c.telefono)].filter(Boolean).join(' · ')}</p>` : ''}
+    ${c.telefono ? `<div class="tasti">${tastiContatto(c)}</div>` : ''}
+    <div class="riga"><span>Codice</span><b><span class="codice">${esc(c.codice)}</span> <button class="secondario piccolo" data-copia="${esc(c.codice)}">Copia</button></b></div>
+    ${s.id === 'invitato' || s.id === 'nessuno' ? `<small class="nota">Lo scrive nell'app in Impostazioni › Assistente vocale. Funziona su un telefono alla volta.</small>` : ''}
+    ${c.attivato ? `<div class="riga"><span>Primi passi</span><b>${passi ? `${fatti.length} su ${PASSI.length}` : '–'}</b>
+      ${mancano.length ? `<small>Manca: ${mancano.map(([, t]) => t.toLowerCase()).join(', ')}</small>` : ''}</div>` : ''}
+    <div class="riga"><span>Questo mese</span><b>${soldi(euro(somma(uso, 'costo_usd')))}</b><small>${somma(uso, 'frasi')} frasi, ${somma(uso, 'preventivi')} preventivi</small></div>
+    <div class="riga"><span>Limiti suoi</span><b>${c.frasi_giorno ?? L.frasiGiorno} frasi/giorno · ${c.preventivi_mese ?? L.preventiviMese} prev./mese</b>
+      ${c.frasi_giorno == null && c.preventivi_mese == null ? '<small>Quelli di tutti</small>' : ''}</div>
+    ${c.attivato ? `<div class="riga"><span>Versione dell'app</span><b>${c.versione ? esc(versioneBreve(c.versione)) + (c.versione === ult ? ' <span class="bene">(l\'ultima)</span>' : '') : '–'}</b>
+      <small>Attivato ${esc(quandoFa(c.attivato))} · ultimo uso ${esc(quandoFa(c.ultimo_uso))}${c.cambi_telefono ? ` · telefono cambiato ${c.cambi_telefono} ${c.cambi_telefono === 1 ? 'volta' : 'volte'}` : ''}</small></div>` : ''}
+    <div class="riga"><span>Frasi per migliorare</span><b>${c.frasi_ok ? '<span class="bene">Sì</span>' : '<span class="grigio">No</span>'}</b></div>
+    ${c.note ? `<div class="riga"><span>Note tue</span><b></b><small style="white-space:pre-wrap">${esc(c.note)}</small></div>` : ''}
+    <div class="tasti">
+      <button class="secondario" data-fai="modifica" data-c="${esc(c.codice)}">Cambia</button>
+      ${c.stato === 'spento' ? `<button class="secondario" data-fai="acceso" data-c="${esc(c.codice)}">Riaccendi l'assistente</button>`
+        : c.attivato ? `<button class="secondario" data-fai="spento" data-c="${esc(c.codice)}">Spegni l'assistente</button>` : ''}
+      ${!c.attivato ? `<button class="secondario" data-fai="cancella" data-c="${esc(c.codice)}">Cancella</button>` : ''}
+    </div></div>`;
+}
+
+function disegnaPersone() {
+  const ordine = { usa: 0, fermo: 1, invitato: 2, spento: 3, nessuno: 4 };
+  const persone = DATI.codici.slice().sort((a, b) => (ordine[statoDi(a).id] - ordine[statoDi(b).id]) || nomeDi(a).localeCompare(nomeDi(b)));
+  const dafare = cosaDaFare();
+  return `<h1>Persone</h1><p class="sotto">Chi ha l'app e cosa devi fare tu.</p>
+    ${dafare.length ? `<h2>Da fare</h2>${dafare.map(d => `<div class="dafare"><p>${d.testo}</p><div class="tasti">${d.tasti}</div></div>`).join('')}` : ''}
+    <h2>Chi ce l'ha</h2>
+    ${persone.map(c => {
+      const s = statoDi(c), gu = s.id === 'usa' || s.id === 'fermo' ? giorniUsata(c) : null;
+      const sotto = [c.mestiere, s.id === 'invitato' ? `codice dato il ${dataBreve(giornoDi(c.creato))}, non l'ha ancora messo` : '',
+        c.attivato ? `dal ${dataBreve(giornoDi(c.attivato))}` : '', gu ? `usata ${gu.usata} ${gu.usata === 1 ? "giorno" : "giorni"} su ${gu.su}` : '', c.ultimo_uso ? 'ultimo uso ' + quandoFa(c.ultimo_uso) : ''].filter(Boolean).join(' · ');
+      return `<div class="persona"><button data-apri="${esc(c.codice)}"><span><b>${esc(nomeDi(c))}</b><small>${esc(sotto) || '&nbsp;'}</small></span><span class="stato ${s.classe}">${s.testo}</span></button>
+        ${APERTA === c.codice ? schedaPersona(c) : ''}</div>`;
+    }).join('') || '<p class="nota">Nessuno ancora.</p>'}
+    ${MODULO === 'nuovo' ? `<div class="scatola"><h3>Persona nuova</h3>${modulo(null)}</div>` : '<button class="salva" data-fai="nuovo" style="margin-top:8px">+ Aggiungi una persona</button>'}
+    <p class="nota">Il codice si crea con la persona. Dallo a lei: lo scrive nell'app in Impostazioni › Assistente vocale.</p>`;
+}
+
+// ---------- Costi ----------
+function disegnaCosti() {
+  const L = DATI.limiti, o = DATI.oggi, meseDa = o.slice(0, 8) + '01';
+  const uso = DATI.uso.filter(r => r.giorno >= meseDa);
+  const tot = euro(somma(uso, 'costo_usd')), prev = euro(somma(uso, 'costo_prev_usd'));
+  const nFrasi = somma(uso, 'frasi'), nPrev = somma(uso, 'preventivi'), frasiEuro = tot - prev;
+  const giorniPassati = +o.slice(8, 10), giorniMese = new Date(+o.slice(0, 4), +o.slice(5, 7), 0).getDate();
+  const stima = tot / giorniPassati * giorniMese;
+  const persone = DATI.codici.filter(c => usoDi(c.codice, meseDa).length).map(c => {
+    const u = usoDi(c.codice, meseDa); return { c, e: euro(somma(u, 'costo_usd')), frasi: somma(u, 'frasi'), prev: somma(u, 'preventivi') };
+  }).sort((a, b) => b.e - a.e);
+  const perPersona = persone.length ? stima / persone.length : 0;
+  // Mese per mese
+  const mesi = {}; DATI.uso.forEach(r => { const m = r.giorno.slice(0, 7); mesi[m] = (mesi[m] || 0) + (+r.costo_usd || 0); });
+  const mesiLista = Object.keys(mesi).sort().reverse();
+  const prevDal = DATI.uso.some(r => +r.costo_prev_usd > 0) ? '' : nPrev ? '<small>Il costo dei preventivi si tiene a parte dal 16/12: prima era dentro le frasi.</small>' : '';
+  return `<h1>Costi</h1><p class="sotto">Quanto spendi e per cosa. ${MESI[+o.slice(5, 7) - 1]}.</p>
+    <div class="grande"><div>Speso questo mese<b>${soldi(tot)}</b></div><div>A fine mese<b>~ ${soldi(stima)}</b></div></div>
+    <div class="scatola"><div class="tetto"><i style="width:${Math.min(100, tot / L.tettoMeseEuro * 100)}%"></i></div>
+      <p class="nota" style="margin:0">Tetto di sicurezza: <b>${soldi(L.tettoMeseEuro)} al mese</b> per tutti. Oltre, l'assistente si ferma.</p></div>
+
+    <h2>Cosa costa</h2>
+    <div class="scatola">
+      <div class="riga"><span>Assistente (Anthropic)</span><b>${soldi(tot)}</b><small>frasi e preventivi</small></div>
+      <div class="riga"><span>Server e notifiche (Cloudflare)</span><b>0 €</b><small>gratis fino a 100.000 richieste al giorno</small></div>
+      <div class="riga"><span>Indirizzo del sito (GitHub)</span><b>0 €</b><small>gratis</small></div>
+      <div class="riga tot"><span>Totale</span><b>${soldi(tot)}</b></div>
+    </div>
+
+    <h2>Per cosa spende l'assistente</h2>
+    <div class="scatola">
+      <div class="riga"><span>Frasi a Parla</span><b>${soldi(frasiEuro)}</b><small>${nFrasi} frasi${nFrasi ? ' · ' + soldi(frasiEuro / nFrasi) + " l'una" : ''}</small></div>
+      <div class="riga"><span>Preventivi</span><b>${soldi(prev)}</b><small>${nPrev} preventivi${nPrev && prev ? ' · ' + soldi(prev / nPrev) + " l'uno" : ''}</small>${prevDal}</div>
+    </div>
+
+    <h2>Per persona</h2>
+    <div class="scatola">
+      ${persone.map(p => `<div class="riga"><span>${esc(nomeDi(p.c))}</span><b>${soldi(p.e)}</b><small>${p.frasi} frasi, ${p.prev} preventivi</small></div>`).join('') || '<p class="nota" style="margin:0">Nessuno questo mese.</p>'}
+      ${persone.length ? `<p class="nota">Con 20 persone così: circa <b>${soldi(perPersona * 20)} al mese</b> (${soldi(perPersona)} a persona).</p>` : ''}
+    </div>
+
+    <h2>Mese per mese</h2>
+    <div class="scatola">${mesiLista.map(m => `<div class="riga"><span>${MESI[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}${m === o.slice(0, 7) ? ' (fino a oggi)' : ''}</span><b>${soldi(euro(mesi[m]))}</b></div>`).join('') || '<p class="nota" style="margin:0">Ancora niente.</p>'}</div>`;
+}
+
+// ---------- Migliorare ----------
+const ESITO = { fatta: ['ha fatto', 'bene'], confermata: ['confermata', 'bene'], risposta: ['ha risposto', 'bene'], da_confermare: ['da confermare', 'su'],
+  annullata: ['lui ha annullato', 'male'], scartata: ['lui ha scartato', 'male'], non_capita: ['non ha capito', 'male'], errore: ['errore', 'male'] };
+const SBAGLIATE = new Set(['annullata', 'scartata', 'non_capita', 'errore']);
+const EVENTI = [
+  ['fatto', 'Segna fatto'], ['lavoro_nuovo', 'Nuovo lavoro', 'nuovo_lavoro'], ['pagamento', 'Pagamento', 'pagamento'], ['spesa', 'Spesa', 'costo'],
+  ['cronometro', 'Cronometro', 'tempo'], ['preventivo', 'Preventivo'], ['nota', 'Nota', 'nota'], ['cliente_nuovo', 'Nuovo cliente'],
+  ['vista:conti', 'Conti'], ['vista:clienti', 'Clienti'], ['vista:preventivi', 'Preventivi (schermata)'], ['apre:conferme', 'Da confermare'],
+  ['guida', 'Guida'], ['copia_dati', 'Copia dei dati'],
+];
+const AZIONI = { nuovo_lavoro: 'Lavoro nuovo', pagamento: 'Pagamento', costo: 'Spesa', nota: 'Nota o promemoria', sposta_lavoro: 'Sposta un lavoro',
+  segna_fatto: 'Segna fatto', cambia_lavoro: 'Cambia un lavoro', cancella_lavoro: 'Cancella', colore_cliente: 'Colore cliente',
+  cambia_cliente: 'Indirizzo o telefono', tempo: 'Cronometro', preventivo: 'Preventivo', soldi_cliente: 'Chi mi deve soldi',
+  conti_periodo: 'Domande sui conti', chiedi_quale: 'Ha chiesto "quale?"' };
+const GUARDA = new Set(['cerca_cliente', 'lavori_del_giorno', 'lavori_del_cliente']);
+
+const diChi = r => !CHI || r.codice === CHI;
+const daContare = () => DATI.frasi.filter(f => diChi(f) && SBAGLIATE.has(f.esito) && !f.sistemata).length + DATI.segnalazioni.filter(s => diChi(s) && s.stato === 'nuova').length;
+function disegnaMigliorare() {
+  const o = DATI.oggi, da14 = piuGiorni(o, -13), byCod = Object.fromEntries(DATI.codici.map(c => [c.codice, c]));
+  const segn = DATI.segnalazioni.filter(diChi), nuove = segn.filter(s => s.stato === 'nuova');
+  const frasi = DATI.frasi.filter(diChi), sbagliate = frasi.filter(f => SBAGLIATE.has(f.esito) && !f.sistemata);
+  const tocchi = DATI.tocchi.filter(t => diChi(t) && t.giorno >= da14), azioni = DATI.azioni.filter(a => diChi(a) && a.giorno >= da14);
+  const conta = ev => tocchi.filter(t => t.evento === ev).reduce((s, t) => s + t.n, 0);
+  const contaInizio = pre => tocchi.filter(t => t.evento.startsWith(pre)).reduce((s, t) => s + t.n, 0);
+  const errori = DATI.errori.filter(e => diChi(e) && e.giorno >= da14);
+  const conCodice = DATI.codici.filter(c => c.attivato && diChi(c));
+  const nomeCod = c => byCod[c] ? nomeDi(byCod[c]) : c;
+  const scelte = DATI.codici.filter(c => c.attivato);
+
+  // Riassunto delle frasi
+  const n = k => frasi.filter(f => f.esito === k).length;
+  const giuste = n('fatta') + n('confermata') + n('risposta');
+  const riassunto = frasi.length ? `Su ${frasi.length} frasi: <b class="bene">${giuste} giuste</b> (${perc(giuste, frasi.length)}%), ${n('annullata')} annullate, ${n('scartata')} scartate, ${n('non_capita')} non capite${n('errore') ? `, ${n('errore')} errori` : ''}${n('da_confermare') ? `, ${n('da_confermare')} ancora da confermare` : ''}.` : '';
+  const listaFrasi = (TUTTE_FRASI ? frasi.slice(0, 100) : sbagliate);
+  const frase = f => { const [t, cl] = ESITO[f.esito] || [f.esito || '–', 'grigio'];
+    return `<div class="frase"><q>${esc(f.testo)}</q><div class="capito">${f.capito ? 'Ha capito: ' + esc(f.capito) : f.esito === 'non_capita' ? 'Non ha capito' : ''}</div>
+      <div class="tasti"><span class="nota" style="margin:0">${!CHI ? esc(nomeCod(f.codice)) + ' · ' : ''}${esc(quandoFa(f.quando))} · <span class="${cl}">${t}</span></span>
+      ${SBAGLIATE.has(f.esito) ? `<button class="secondario piccolo" data-frase="${esc(f.id)}" data-c="${esc(f.codice)}" data-s="${f.sistemata ? 0 : 1}">${f.sistemata ? '✓ Sistemata' : 'Sistemata'}</button>` : ''}</div></div>`; };
+
+  // Dove si bloccano
+  const guide = {}; tocchi.filter(t => t.evento.startsWith('guida:')).forEach(t => { guide[t.evento.slice(6)] = (guide[t.evento.slice(6)] || 0) + t.n; });
+  const guideRilette = Object.entries(guide).filter(([, v]) => v >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const erroriPer = {}; errori.forEach(e => { const k = e.messaggio; erroriPer[k] = erroriPer[k] || { n: 0, versione: e.versione, codici: new Set() }; erroriPer[k].n += e.n; erroriPer[k].codici.add(e.codice); });
+  const erroriLista = Object.entries(erroriPer).sort((a, b) => b[1].n - a[1].n);
+  const blocchi = [
+    [conta('annulla'), 'Annulla dopo un tocco', 'tocca qualcosa e torna indietro: tasto vicino a un altro? non era quello che voleva?'],
+    [conta('lavoro_lasciato'), 'Nuovo lavoro chiuso senza salvare', 'lo apre e poi rinuncia: troppo lungo?'],
+    [conta('conferma:scartata'), 'Da confermare: scartate', "l'assistente aveva capito male"],
+    ...guideRilette.map(([id, v]) => [v, `Guida: "${id}"`, 'la rilegge: forse non è chiara']),
+  ];
+  // Cosa usano
+  // "X" = a mano, "X:voce" = fatto dall'assistente; dove l'app non lo conta a voce (lavoro nuovo, nota) valgono le azioni dell'assistente
+  const usano = EVENTI.map(([ev, nome, azione]) => {
+    const mano = ev === 'guida' ? contaInizio('guida:') : conta(ev);
+    const v = conta(ev + ':voce') || (azione ? azioni.filter(a => a.azione === azione).reduce((s, a) => s + a.n, 0) : 0);
+    return { nome, tot: mano + v, v };
+  }).sort((a, b) => b.tot - a.tot);
+  const mai = usano.filter(u => !u.tot);
+  const aperture = conta('apertura');
+  const cosa = {}; azioni.filter(a => !GUARDA.has(a.azione)).forEach(a => { cosa[a.azione] = (cosa[a.azione] || 0) + a.n; });
+  const cosaLista = Object.entries(cosa).sort((a, b) => b[1] - a[1]), cosaTot = cosaLista.reduce((s, x) => s + x[1], 0);
+  const uso14 = DATI.uso.filter(r => diChi(r) && r.giorno >= da14);
+  const ms = somma(uso14, 'ms'), chiamate = somma(uso14, 'chiamate'), errServer = somma(uso14, 'errori');
+
+  return `<h1>Migliorare</h1><p class="sotto">Cosa dicono, dove sbaglia l'assistente, dove si bloccano.</p>
+    ${scelte.length > 1 ? `<select id="chi"><option value="">Tutti</option>${scelte.map(c => `<option value="${esc(c.codice)}" ${CHI === c.codice ? 'selected' : ''}>${esc(nomeDi(c))}</option>`).join('')}</select>` : ''}
+    <div class="salti">
+      <button data-salta="m-segn">Segnalazioni${nuove.length ? `<em>${nuove.length}</em>` : ''}</button>
+      <button data-salta="m-frasi">Frasi sbagliate${sbagliate.length ? `<em>${sbagliate.length}</em>` : ''}</button>
+      <button data-salta="m-blocchi">Dove si bloccano</button><button data-salta="m-passi">Primi passi</button><button data-salta="m-usano">Cosa usano</button>
+    </div>
+
+    <h2 id="m-segn">Segnalazioni</h2>
+    ${segn.map(s => { const c = byCod[s.codice] || {}, [testo, tecnico] = String(s.testo).split('— Riassunto per chi sistema l\'app —');
+      return `<div class="frase segnalazione"><div class="nota" style="margin:0">${esc(nomeCod(s.codice))} · ${esc(quandoFa(s.quando))} · app ${esc(versioneBreve(s.versione))}${s.stato === 'risolta' ? ' · <span class="bene">risolta</span>' : ''}</div>
+        <q>${esc(testo.trim() || '(senza testo: solo il riassunto)')}</q>
+        ${tecnico ? `<details><summary class="nota">Riassunto tecnico</summary><pre>${esc(tecnico.trim())}</pre></details>` : ''}
+        <div class="tasti">${c.telefono ? `<a class="secondario piccolo" href="https://wa.me/${esc(perWhatsApp(c.telefono))}" target="_blank" rel="noopener">Rispondi su WhatsApp</a>` : ''}
+        <button class="secondario piccolo" data-segn="${s.id}" data-s="${s.stato === 'nuova' ? 'risolta' : 'nuova'}">${s.stato === 'nuova' ? 'Risolta' : 'Riapri'}</button></div></div>`; }).join('')
+      || '<p class="nota">Nessuna segnalazione. Arrivano qui quando qualcuno usa "Segnala un problema" (Impostazioni › Assistenza).</p>'}
+
+    <h2 id="m-frasi">Frasi sbagliate</h2>
+    ${listaFrasi.map(frase).join('') || `<p class="nota">${frasi.length ? 'Nessuna frase sbagliata da guardare.' : 'Ancora nessuna frase. Arrivano solo da chi ha acceso "Aiutami a migliorare l\'assistente" (Impostazioni › Assistente vocale), e restano 60 giorni.'}</p>`}
+    ${riassunto ? `<p class="nota">${riassunto}</p>` : ''}
+    ${frasi.length ? `<div class="tasti"><button class="secondario piccolo" id="tutte">${TUTTE_FRASI ? 'Solo quelle sbagliate' : 'Vedi tutte le frasi'}</button></div>` : ''}
+    <p class="nota">"Sistemata" = l'hai corretta e messa nelle prove fisse: non la vedi più qui.</p>
+
+    <h2 id="m-blocchi">Dove si bloccano <small class="grigio" style="font-size:13px">· 14 giorni</small></h2>
+    <div class="scatola">
+      ${blocchi.map(([v, t, s]) => `<div class="riga"><span>${esc(t)}</span><b class="${v >= 5 ? 'su' : ''}">${v} ${v === 1 ? 'volta' : 'volte'}</b><small>${esc(s)}</small></div>`).join('')}
+      <div class="riga"><span>Errori dell'app</span><b class="${erroriLista.length ? 'male' : 'bene'}">${erroriLista.reduce((s, [, e]) => s + e.n, 0)}</b>
+        <small>${erroriLista.length ? 'il messaggio tecnico è per chi sistema l\'app' : 'nessuno'}</small></div>
+      ${erroriLista.slice(0, 8).map(([m, e]) => `<small class="nota" style="display:block;font-family:ui-monospace,Consolas,monospace">×${e.n} · ${esc(m)} · app ${esc(versioneBreve(e.versione))}${!CHI ? ' · ' + [...e.codici].map(c => esc(nomeCod(c))).join(', ') : ''}</small>`).join('')}
+      <div class="riga"><span>L'assistente risponde in</span><b>${chiamate ? (ms / chiamate / 1000).toFixed(1).replace('.', ',') + ' s' : '–'}</b><small>in media${errServer ? ` · ${errServer} errori del server` : ''}</small></div>
+    </div>
+
+    <h2 id="m-passi">Primi passi <small class="grigio" style="font-size:13px">· chi inizia</small></h2>
+    <div class="scatola">
+      ${PASSI.map(([k, t]) => { const si = conCodice.filter(c => (passiDi(c) || {})[k]).length;
+        return `<div class="riga"><span>${t}</span><b class="${si < conCodice.length ? 'su' : ''}">${si} su ${conCodice.length}</b></div>`; }).join('')}
+      <p class="nota">${conCodice.length <= 2 ? 'Con poche persone dice poco. Con 20 vedi subito a quale passo si fermano i nuovi.' : 'Dove il numero scende, lì si fermano i nuovi.'}</p>
+    </div>
+
+    <h2 id="m-usano">Cosa usano <small class="grigio" style="font-size:13px">· 14 giorni${aperture ? ` · app aperta ${aperture} volte` : ''}</small></h2>
+    <div class="scatola">
+      ${usano.filter(u => u.tot).map(u => `<div class="riga"><span>${esc(u.nome)}</span><b>${u.tot}</b>${u.v ? `<small>${u.v === u.tot ? 'tutti a voce' : u.v + ' a voce'}</small>` : ''}</div>`).join('') || '<p class="nota" style="margin:0">Ancora niente: i conteggi arrivano dalla prossima versione dell\'app.</p>'}
+      ${mai.length && usano.some(u => u.tot) ? `<div class="riga"><span>${mai.map(u => esc(u.nome)).join(' · ')}</span><b class="su">0</b><small>mai usati: servono? si trovano?</small></div>` : ''}
+    </div>
+    <div class="scatola"><h3>Cosa chiedono all'assistente</h3>
+      ${cosaLista.length ? `<div class="barre">${cosaLista.slice(0, 8).map(([a, v]) => `<div><span>${esc(AZIONI[a] || a)}</span><i style="width:${v / cosaLista[0][1] * 100}%"></i><em>${perc(v, cosaTot)}%</em></div>`).join('')}</div>` : '<p class="nota" style="margin:0">Ancora niente.</p>'}
+    </div>
+    <p class="nota">Si contano solo i tocchi: mai nomi di clienti, cifre o testi. Le frasi solo con l'interruttore acceso.</p>`;
 }
 
 // ---------- Disegno ----------
-function grafico(uso, da, a) {
-  const giorni = []; for (let g = da; g <= a; g = piuGiorni(g, 1)) giorni.push(g);
-  const per = {}; uso.forEach(r => { per[r.giorno] = (per[r.giorno] || 0) + (+r.frasi || 0) + (+r.preventivi || 0); });
-  const max = Math.max(1, ...giorni.map(g => per[g] || 0));
-  const etich = giorni.length <= 7 ? giorni.map(g => `<span>${NOMI_G[new Date(g + 'T12:00:00').getDay()]}</span>`).join('')
-    : `<span>${+da.slice(8)}/${+da.slice(5, 7)}</span><span>oggi</span>`;
-  return `<div class="colonne">${giorni.map(g => `<div class="${per[g] ? '' : 'vuoto'}" title="${g}: ${per[g] || 0} frasi"><i style="height:${Math.max(2, (per[g] || 0) / max * 100)}%"></i></div>`).join('')}</div>
-    <div class="giorni">${etich}</div>`;
-}
-function barre(lista, tot, quante = 8) {
-  if (!lista.length) return '<p class="nota">Ancora niente.</p>';
-  const max = lista[0][1];
-  return `<div class="barre">${lista.slice(0, quante).map(([a, n]) => `<div><span>${esc(AZIONI[a] || a)}</span><i style="width:${n / max * 100}%"></i><em>${perc(n, tot)}%</em></div>`).join('')}</div>`;
-}
-function risposte(k) {
-  const { p, tot, attivati, attive, perCodice, cosaLista, cosaTot } = k;
-  const out = [];
-  // Chi la usa davvero?
-  const ferme = attivati.filter(c => c.stato === 'attivo' && traGiorni(aGiorno(new Date(c.ultimo_uso || c.attivato || DATI.oggi)), DATI.oggi) >= 7);
-  let chi = attivati.length ? `<b>${attive.length} ${attive.length === 1 ? 'persona' : 'persone'} su ${attivati.length}</b> ${p.nome}.` : 'Nessun codice attivato ancora.';
-  if (ferme.length) chi += ` ${ferme.slice(0, 3).map(c => `<b>${esc(nomeDi(c))}</b>`).join(', ')} non ${ferme.length === 1 ? 'la usa' : 'la usano'} da più di una settimana.`;
-  const top = attive.map(c => perCodice[c.codice]).sort((a, b) => b.frasi - a.frasi)[0];
-  if (top && attive.length > 1) chi += ` Chi la usa di più: <b>${esc(nomeDi(top.c))}</b>.`;
-  out.push(['Chi la usa davvero?', chi]);
-  // Cosa chiedono?
-  if (cosaTot) {
-    const [a1, n1] = cosaLista[0], s = cosaLista[1];
-    out.push(['Cosa chiedono?', `Soprattutto <b>${esc((AZIONI[a1] || a1).toLowerCase())}</b> (${perc(n1, cosaTot)}%)${s ? `, poi <b>${esc((AZIONI[s[0]] || s[0]).toLowerCase())}</b> (${perc(s[1], cosaTot)}%)` : ''}.`]);
-  }
-  // Dove sbaglia l'assistente?
-  if (tot.frasi) {
-    const pa = perc(tot.annullate, tot.frasi), pc = perc(tot.conferme, tot.frasi);
-    out.push(['Capisce bene?', `Annullate <b class="${pa >= 10 ? 'su' : ''}">${tot.annullate} su ${tot.frasi}</b> (${pa}%), in "Da confermare" <b>${tot.conferme}</b> (${pc}%).`
-      + (pa >= 10 ? ' Troppe: vale la pena guardare.' : pa > 0 ? ' Va bene.' : ' Ottimo.')
-      + (tot.errori ? ` Errori: <b>${tot.errori}</b>.` : '')]);
-    out.push(['È veloce?', `Risponde in <b>${(tot.ms / Math.max(1, tot.chiamate) / 1000).toFixed(1).replace('.', ',')} secondi</b> in media.`]);
-  }
-  // Quanto costa?
-  out.push(['Quanto costa?', `<b>${soldi(euro(tot.costo_usd))}</b> ${p.nome}. Questo mese <b>${soldi(k.meseEuro)}</b>, a fine mese circa <b>${soldi(k.stimaMese)}</b>`
-    + (attive.length ? ` (circa ${soldi(k.stimaMese / attive.length)} a persona).` : '.')]);
-  return out.map(([d, r]) => `<div class="domanda">${d}</div><div class="risposta">${r}</div>`).join('');
-}
-function riquadroPersona(c, k) {
-  const t = k.perCodice[c.codice];
-  const usoSuo = k.uso.filter(r => r.codice === c.codice);
-  const cosa = {}; k.azioni.filter(a => a.codice === c.codice && !GUARDA.has(a.azione)).forEach(a => { cosa[a.azione] = (cosa[a.azione] || 0) + a.n; });
-  const lista = Object.entries(cosa).sort((a, b) => b[1] - a[1]), totCosa = lista.reduce((s, x) => s + x[1], 0);
-  return `<div class="dettaglio">
-    <div class="numeri">
-      <div>Frasi<b>${t.frasi}</b></div><div>Preventivi<b>${t.preventivi}</b></div>
-      <div>Annullate<b class="${perc(t.annullate, t.frasi) >= 10 ? 'su' : ''}">${perc(t.annullate, t.frasi)}%</b></div><div>Costo<b>${soldi(euro(t.costo_usd))}</b></div>
-      <div>Da confermare<b>${t.conferme}</b></div><div>Risposta<b>${t.chiamate ? (t.ms / t.chiamate / 1000).toFixed(1).replace('.', ',') + ' s' : '–'}</b></div>
-      <div>Errori<b>${t.errori}</b></div><div>Cambi telefono<b class="${c.cambi_telefono ? 'su' : ''}">${c.cambi_telefono}</b></div>
-    </div>
-    <div class="scatola" style="background:var(--carta-2)"><h3>Frasi al giorno · ${esc(k.p.breve)}</h3>${grafico(usoSuo, k.p.da, DATI.oggi)}</div>
-    <div class="scatola" style="background:var(--carta-2)"><h3>Cosa chiede</h3>${barre(lista, totCosa, 5)}</div>
-    <p class="nota">Codice <span class="codice">${esc(c.codice)}</span> · attivato ${esc(quandoFa(c.attivato))} · ultimo uso ${esc(quandoFa(c.ultimo_uso))}</p>
-    <div class="tasti">
-      <button class="secondario" data-fai="nome" data-c="${esc(c.codice)}">Cambia nome</button>
-      ${c.stato === 'spento' ? `<button class="secondario" data-fai="acceso" data-c="${esc(c.codice)}">Riaccendi</button>` : `<button class="secondario" data-fai="spento" data-c="${esc(c.codice)}">Spegni</button>`}
-    </div></div>`;
-}
+const ICONE = {
+  persone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14.5a6.5 6.5 0 013.5 5.5"/></svg>',
+  costi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 6.5A7 7 0 1017 17.5M4 10h9M4 14h9"/></svg>',
+  migliorare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l6-6 4 4 6-8M15 8h5v5"/></svg>',
+};
 function disegna() {
-  const k = calcola(), L = DATI.limiti;
-  const persone = k.attivati.slice().sort((a, b) => (k.perCodice[b.codice].frasi - k.perCodice[a.codice].frasi) || nomeDi(a).localeCompare(nomeDi(b)));
-  const liberi = DATI.codici.filter(c => c.stato === 'libero');
-  $('pagina').innerHTML = `
-    <h1>Assistente</h1>
-    <p class="sotto">Solo numeri: mai frasi, nomi dei clienti o cifre.</p>
-    <div class="periodi">${[['7', '7 giorni'], ['mese', 'Questo mese'], ['30', '30 giorni']].map(([v, t]) => `<button data-periodo="${v}" class="${PERIODO === v ? 'scelto' : ''}">${t}</button>`).join('')}</div>
-
-    ${risposte(k)}
-
-    <h2>I numeri</h2>
-    <div class="numeri">
-      <div>Persone attive<b>${k.attive.length} di ${k.attivati.length}</b></div>
-      <div>Frasi<b>${k.tot.frasi}</b></div>
-      <div>Annullate<b class="${perc(k.tot.annullate, k.tot.frasi) >= 10 ? 'su' : ''}">${perc(k.tot.annullate, k.tot.frasi)}%</b></div>
-      <div>Costo<b>${soldi(euro(k.tot.costo_usd))}</b></div>
-      <div>Preventivi<b>${k.tot.preventivi}</b></div>
-      <div>Da confermare<b>${k.tot.conferme}</b></div>
-      <div>Risposta media<b>${k.tot.chiamate ? (k.tot.ms / k.tot.chiamate / 1000).toFixed(1).replace('.', ',') + ' s' : '–'}</b></div>
-      <div>Errori<b>${k.tot.errori}</b></div>
-    </div>
-    <div class="scatola"><h3>Frasi al giorno · ${esc(k.p.breve)}</h3>${grafico(k.uso, k.p.da, DATI.oggi)}</div>
-    <div class="scatola"><h3>Cosa chiedono</h3>${barre(k.cosaLista, k.cosaTot)}</div>
-    <div class="scatola"><h3>Tetto del mese per tutti</h3>
-      <div class="tetto"><i style="width:${Math.min(100, k.meseEuro / L.tettoMeseEuro * 100)}%"></i></div>
-      <div class="nota" style="margin:0">${soldi(k.meseEuro)} su ${soldi(L.tettoMeseEuro)}. Ognuno: ${L.frasiGiorno} frasi al giorno, ${L.preventiviMese} preventivi al mese.</div></div>
-
-    <h2>Le persone</h2>
-    ${persone.length ? persone.map(c => {
-      const t = k.perCodice[c.codice];
-      const fermo = c.stato === 'attivo' && traGiorni(aGiorno(new Date(c.ultimo_uso || c.attivato)), DATI.oggi) >= 7;
-      const stato = c.stato === 'spento' ? '<span class="stato off">Spento</span>' : fermo ? '<span class="stato fermo">Fermo</span>' : '<span class="stato on">Attivo</span>';
-      return `<div class="persona"><button data-apri="${esc(c.codice)}"><span><b>${esc(nomeDi(c))}</b><small>${t.frasi} frasi · ${soldi(euro(t.costo_usd))} · ultimo uso ${esc(quandoFa(c.ultimo_uso))}</small></span>${stato}</button>
-        ${APERTA === c.codice ? riquadroPersona(c, k) : ''}</div>`;
-    }).join('') : '<p class="nota">Nessuno ha ancora attivato un codice.</p>'}
-
-    <h2>Codici da dare</h2>
-    ${liberi.map(c => `<div class="libero"><span><span class="codice">${esc(c.codice)}</span>${c.nome ? ` <small class="off">· per ${esc(c.nome)}</small>` : ''}</span>
-      <span class="tasti" style="margin:0"><button class="secondario" data-fai="nome" data-c="${esc(c.codice)}">Per chi?</button><button class="secondario" data-copia="${esc(c.codice)}">Copia</button></span></div>`).join('') || '<p class="nota">Nessun codice libero.</p>'}
-    <button class="salva" id="crea" style="margin-top:8px">+ Crea 10 codici</button>
-    <p class="nota">Dai un codice a una persona: lo scrive nell'app in Impostazioni › Assistente. Un codice funziona su un telefono alla volta.</p>`;
-  document.querySelectorAll('[data-periodo]').forEach(b => b.onclick = () => { PERIODO = b.dataset.periodo; localStorage.setItem('pannello-periodo', PERIODO); disegna(); });
-  document.querySelectorAll('[data-apri]').forEach(b => b.onclick = () => { APERTA = APERTA === b.dataset.apri ? null : b.dataset.apri; disegna(); });
+  if (!['persone', 'costi', 'migliorare'].includes(SCHEDA)) SCHEDA = 'persone';
+  $('pagina').innerHTML = SCHEDA === 'costi' ? disegnaCosti() : SCHEDA === 'migliorare' ? disegnaMigliorare() : disegnaPersone();
+  const prima = CHI; CHI = ''; const nMig = daContare(); CHI = prima;
+  const nPer = cosaDaFare().length;
+  $('schede').hidden = false;
+  $('schede').innerHTML = `<div>${[['persone', 'Persone', nPer], ['costi', 'Costi', 0], ['migliorare', 'Migliorare', nMig]].map(([id, t, n]) =>
+    `<button data-scheda="${id}" class="${SCHEDA === id ? 'scelta' : ''}">${ICONE[id]}${t}${n ? `<em>${n}</em>` : ''}</button>`).join('')}</div>`;
+  document.querySelectorAll('[data-scheda]').forEach(b => b.onclick = () => { SCHEDA = b.dataset.scheda; MODULO = null; localStorage.setItem('pannello-scheda', SCHEDA); disegna(); scrollTo(0, 0); });
+  document.querySelectorAll('[data-apri]').forEach(b => b.onclick = () => { APERTA = APERTA === b.dataset.apri ? null : b.dataset.apri; MODULO = null; disegna(); });
   document.querySelectorAll('[data-copia]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copia); avvisa('Copiato: ' + b.dataset.copia); } catch (e) { avvisa(b.dataset.copia); } });
-  document.querySelectorAll('[data-fai]').forEach(b => b.onclick = () => fai(b.dataset.fai, b.dataset.c));
-  $('crea').onclick = async () => { const r = await api('crea', { quanti: 10 }); avvisa(`${r.nuovi.length} codici nuovi`); carica(); };
+  document.querySelectorAll('[data-fai]').forEach(b => b.onclick = () => fai(b.dataset.fai, b.dataset.c).catch(() => {}));
+  document.querySelectorAll('[data-salta]').forEach(b => b.onclick = () => $(b.dataset.salta).scrollIntoView({ behavior: 'smooth' }));
+  document.querySelectorAll('[data-frase]').forEach(b => b.onclick = async () => { await api('frase', { codice: b.dataset.c, id: b.dataset.frase, sistemata: b.dataset.s === '1' }); await carica(); });
+  document.querySelectorAll('[data-segn]').forEach(b => b.onclick = async () => { await api('segnalazione', { id: +b.dataset.segn, stato: b.dataset.s }); await carica(); });
+  if ($('chi')) $('chi').onchange = e => { CHI = e.target.value; disegna(); };
+  if ($('tutte')) $('tutte').onclick = () => { TUTTE_FRASI = !TUTTE_FRASI; disegna(); };
+  if ($('modulo')) {
+    const codice = MODULO === 'nuovo' ? null : MODULO;
+    $('m-salva').onclick = () => salvaModulo(codice).catch(() => {});
+    $('m-annulla').onclick = () => { MODULO = null; disegna(); };
+    if (!codice) $('m-nome').focus();
+  }
 }
 async function fai(cosa, codice) {
   const c = DATI.codici.find(x => x.codice === codice);
-  if (cosa === 'nome') {
-    const nome = prompt('Chi usa questo codice? (es. Mario idraulico)', c.nome || '');
-    if (nome === null) return;
-    await api('cambia', { codice, nome });
-  } else if (cosa === 'spento') {
+  if (cosa === 'nuovo') { MODULO = 'nuovo'; APERTA = null; SCHEDA = 'persone'; disegna(); return; }
+  if (cosa === 'modifica') { MODULO = codice; APERTA = codice; SCHEDA = 'persone'; disegna(); $('modulo')?.scrollIntoView({ block: 'center' }); return; }
+  if (cosa === 'spento') {
     if (!confirm(`Spegnere l'assistente per ${nomeDi(c)}? L'app gli funziona lo stesso, senza assistente.`)) return;
     await api('cambia', { codice, stato: 'spento' });
   } else if (cosa === 'acceso') {
     await api('cambia', { codice, stato: 'acceso' });
+  } else if (cosa === 'cancella') {
+    if (!confirm(`Cancellare il codice ${codice}${c.nome ? ' di ' + c.nome : ''}? Non è mai stato usato.`)) return;
+    await api('cancella', { codice });
+    if (APERTA === codice) APERTA = null;
+    avvisa('Codice cancellato');
   }
-  carica();
+  await carica();
 }
 
 if (PASSWORD) carica().catch(e => { if (e.message !== 'password') $('pagina').innerHTML = '<p class="errore">Il server non risponde. Riprova tra poco.</p>'; });
