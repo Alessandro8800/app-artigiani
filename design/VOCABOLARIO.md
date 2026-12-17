@@ -147,6 +147,7 @@ Se una regola qui sotto contraddice una regola più vecchia, vale questa. Si app
 9. **Le cose rare dietro "Altro"**, in fondo. Quello che si usa ogni giorno sta in alto.
 10. **Un solo tasto pieno per schermata** (regola 1). Una scelta già fatta non sembra un tasto pieno: ha il bordo o la spunta.
 11. **Far vedere com'è davvero**: i messaggi già riempiti come arrivano su WhatsApp (nome e cifra d'esempio), mai parole tra {graffe} davanti all'utente.
+12. **Un tipo di risposta per ogni cosa (17/12).** Per rispondere a una domanda si scelgono **sempre righe con la spunta**, corte o lunghe. La **barra divisa in parti** serve solo a **cambiare vista** (Mese/Anno, le schede), mai a rispondere. Un **numero piccolo** (giorni, percentuali) si cambia con **− e +**; una **cifra grande** (euro all’anno) si **scrive** nel campo. Vetrina: `prove/pezzi/`.
 
 Stato:
 - [~] Profilo: elenco a righe fatto (16/12); restano le pagine delle voci, prima "Chi deve pagare"

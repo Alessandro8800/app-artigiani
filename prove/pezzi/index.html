@@ -138,9 +138,11 @@
   .p-msg > .testa { flex-wrap: wrap; row-gap: 0; padding-bottom: 4px; }
   .p-msg .apri { flex-basis: 100%; display: flex; justify-content: center; height: 28px; color: var(--testo-2); }
   .p-msg .apri svg { width: 22px; height: 22px; transition: transform .2s; }
-  .p-msg.aperto .apri svg { transform: rotate(180deg); }
+  .p-msg.aperto > .testa .apri { display: none; }
+  .p-msg .chiudi { display: flex; justify-content: center; align-items: center; width: calc(100% + 24px); margin: 8px 0 0 -24px; height: 44px; color: var(--testo-2); }
+  .p-msg .chiudi svg { width: 22px; height: 22px; transform: rotate(180deg); }
   .p-msg.aperto .anteprima { display: none; }
-  .p-msg > .dentro { padding: 0 0 18px 24px; }
+  .p-msg > .dentro { padding: 0 0 4px 24px; }
   .p-msg:not(.aperto) > .dentro { display: none; }
   .p-msg .strumenti { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
   .p-msg .strumenti button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; margin-left: -10px; color: var(--accento); font-size: var(--t-m); font-weight: 600; }
@@ -212,7 +214,7 @@
       </section>
 
       <section class="vetrina"><div class="etichetta"><b>5 · Scelta</b><span>2 o 3 risposte</span></div>
-        <p class="quando">Risposte corte: una barra sola divisa in parti. Risposte con una spiegazione: righe con la spunta. L'app sceglie da sola quale usare.</p>
+        <p class="quando">Per rispondere a una domanda: sempre righe con la spunta, corte o lunghe. La barra divisa in parti (come le schede qui in alto) serve solo a cambiare vista, mai a rispondere.</p>
         <div id="scelte-esempio"></div>
       </section>
 
@@ -275,9 +277,8 @@ const pezzo = {
   testa: (torna, titolo) => `<button type="button" class="p-torna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>${torna}</button><div class="p-titolo">${titolo}</div>`,
   domanda: (testo, spiega) => { const id = 'sp' + (++_n); return `<div class="p-domanda"><span class="testo">${testo}${spiega ? `<button type="button" class="p-i${aperteI.has(testo) ? ' on' : ''}" data-i="${id}" data-chiave="${testo.replace(/"/g, '&quot;')}" aria-label="Spiegazione">i</button>` : ''}</span>${spiega ? `<p class="p-spiega" id="${id}"${aperteI.has(testo) ? '' : ' hidden'}>${spiega}</p>` : ''}</div>`; },
   // risposte corte → barra divisa in parti; con spiegazione o lunghe → righe con la spunta
-  scelte: (chiave, voci, attiva) => (voci.length <= 3 && voci.every(v => !v[2] && v[1].length <= 14))
-    ? `<div class="p-segm">${voci.map(([v, t]) => `<button type="button" class="${String(v) === String(attiva) ? 'si' : ''}" data-scegli="${chiave}" data-v="${v}">${t}</button>`).join('')}</div>`
-    : `<div class="p-opzioni">${voci.map(([v, t, s]) => `<button type="button" class="p-opz${String(v) === String(attiva) ? ' si' : ''}" data-scegli="${chiave}" data-v="${v}"><span class="t"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${SPUNTA}</button>`).join('')}</div>`,
+  // (17/12) Rispondere a una domanda = SEMPRE righe con la spunta. La barra divisa in parti serve solo a cambiare vista (Mese/Anno, le schede)
+  scelte: (chiave, voci, attiva) => `<div class="p-opzioni">${voci.map(([v, t, s]) => `<button type="button" class="p-opz${String(v) === String(attiva) ? ' si' : ''}" data-scegli="${chiave}" data-v="${v}"><span class="t"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${SPUNTA}</button>`).join('')}</div>`,
   numero: (chiave, nome, valore) => `<div class="p-numero"><span class="nome">${nome}</span><span class="comandi"><button type="button" data-piu="${chiave}" data-d="-1" aria-label="Meno">−</button><output>${valore}</output><button type="button" data-piu="${chiave}" data-d="1" aria-label="Più">+</button></span></div>`,
   campo: (nome, html) => `<label class="p-campo"><span>${nome}</span>${html}</label>`,
   altro: (chiave, titolo, dentro) => `<div class="p-altro${aperti.has(chiave) ? ' aperto' : ''}" data-altro="${chiave}"><button type="button">${titolo}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dentro">${dentro}</div></div>`,
@@ -356,7 +357,7 @@ function htmlMessaggio(p, dentroEsempio) {
   if (p.nota) dentro += pezzo.nota(p.nota).replace('class="p-nota"', 'class="p-nota" style="margin-top:12px"');
   return `<div class="p-msg${aperto ? ' aperto' : ''}"><button type="button" class="testa" data-apri-msg="${p.id}">
       <span class="pallino ${p.colore}"></span><span class="corpo"><span class="riga1"><b>${p.tit}</b><span>${p.quando()}</span></span><span class="anteprima">${anteprima}</span></span><span class="apri" aria-label="${aperto ? 'Chiudi' : 'Apri'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
-    <div class="dentro">${dentro}</div></div>`;
+    <div class="dentro">${dentro}<button type="button" class="chiudi" data-apri-msg="${p.id}" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div></div>`;
 }
 function disegnaPagare() {
   let h = pezzo.testa('Profilo', 'Chi deve pagare');
