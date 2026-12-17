@@ -639,6 +639,10 @@
   .h-pers-campi label { display: flex; align-items: center; gap: 6px; font-size: var(--t-s); color: var(--testo-2); white-space: nowrap; }
   .h-pers-campi input { width: 100%; min-width: 0; }
   .h-costo input.nome-libero { flex: 1; width: auto; min-width: 0; text-align: left; font-weight: 500; }
+  /* Il promemoria si spunta con la stessa spunta di Fatto (niente cerchio vuoto) */
+  .h-memo .cf-segno { width: 26px; height: 26px; flex: none; overflow: visible; border-radius: 50%; margin-right: 10px; }
+  .h-memo.fatto .cf-anello { fill: var(--accento); }
+  .h-memo.fatto .cf-spunta { stroke: var(--sul-accento); opacity: 1; }
   .p-segm button { display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .p-segm button small { display: block; }
 </style>
@@ -840,7 +844,7 @@ function giorno() {
   let h = `<div class="h-giorno"><h3><b>${nomeGiorno(d)}</b>${d !== OGGI && d !== piuGiorni(OGGI, 1) ? '' : ' · ' + dataLunga(d)}</h3>${m ? `<button type="button" class="h-meteo" data-meteo>${m[0]}${m[1]}</button>` : ''}</div>`;
   if (S.meteo) h += `<div class="h-meteo-giorni">${METEO.map(([ic, g], k) => { const t = piuGiorni(OGGI, k); return `<button type="button" class="${t === d ? 'si' : ''}" data-mostra="${t}">${k ? maiusc(GIORNI[daIso(t).getDay()].slice(0, 3)) : 'Oggi'}${ic}${g}</button>`; }).join('')}</div><p class="p-nota" style="margin:0 0 8px">Meteo di Torino. Tocca un giorno per vederlo.</p>`;
   h += paga.map(p => `<div class="h-avv-giorno"><i></i>${s(p.t)}</div>`).join('');
-  h += memo.map(x => `<button type="button" class="h-memo${x.fatto ? ' fatto' : ''}" data-memo="${x.id}"><span class="t"><b>${s(x.t)}</b><small>Promemoria</small></span><span class="cerchio"></span></button>`).join('');
+  h += memo.map(x => `<button type="button" class="h-memo${x.fatto ? ' fatto' : ''}${S.memoOra === x.id ? ' fatto-ora' : ''}" data-memo="${x.id}"><span class="t"><b>${s(x.t)}</b><small>Promemoria</small></span>${CF}</button>`).join('');
   h += lista.map(carta).join('');
   if (!lista.length && !memo.length) h += d < OGGI ? `<div class="h-libero"><span>Nessun lavoro in questo giorno.</span></div>`
     : `<div class="h-libero"><b>Giornata libera</b><span>Per aggiungere un lavoro tocca il microfono e prova a dire:</span><button type="button" class="p-link" data-finto="Nell’app si accende il microfono">«Domani taglio prato da Rossi alle 9»</button></div>`;
@@ -1082,7 +1086,7 @@ document.addEventListener('click', e => {
   if (d.giorno) { if (pag !== 'home') return; S.fogli.home = { tipo: 'giorno', d: d.giorno }; return tutto(); }
   if ('meteo' in d) { S.meteo = !S.meteo; return tutto(); }
   if (d.mostra) { S.scelto = d.mostra; return tutto(); }
-  if (d.memo) { const x = S.memo.find(m => m.id === d.memo); x.fatto = !x.fatto; tutto(); return x.fatto && avvisa(pag, 'Promemoria fatto', () => { x.fatto = false; }); }
+  if (d.memo) { const x = S.memo.find(m => m.id === d.memo); x.fatto = !x.fatto; S.memoOra = x.fatto ? x.id : null; tutto(); setTimeout(() => { S.memoOra = null; }, 900); return x.fatto && avvisa(pag, 'Promemoria fatto', () => { x.fatto = false; }); }
   if ('nuovo' in d) { S.fogli[pag] = { tipo: 'nuovo' }; return tutto(); }
   if (d.nuovoIl) { S.nuovo = Object.assign(nuovoVuoto(), { giorno: d.nuovoIl }); S.fogli = {}; tutto(); return vai('nuovo'); }
   if (d.lav) return apriLavoro(d.lav);
