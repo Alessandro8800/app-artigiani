@@ -253,6 +253,8 @@ $('pal-pop').addEventListener('click', e => { if (e.target === $('pal-pop')) $('
 const fmtCorta = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: '2-digit' });
 const ripetiBase = () => ripeti.startsWith('custom:') ? 'custom' : ripeti;
 const ripetiDataCustom = () => ripeti.startsWith('custom:') ? ripeti.slice(7) : '';
+// (17/12 sera, scelta del titolare) Si ripete: al posto del pallino pieno la spunta di Fatto, piccola; si disegna solo sulla scelta appena toccata
+let _ripetiAppena = '';
 function disegnaRipeti() {
   const elenco = $('f-ripeti');
   const m = modoFoglio === 'modifica' ? modelloRipetizione(nomeInModifica) : null;
@@ -267,13 +269,14 @@ function disegnaRipeti() {
   ];
   const base = ripetiBase(), dataC = ripetiDataCustom();
   elenco.innerHTML = opzioni.map(([k, n, hint]) => `
-    <label class="ripeti-opz${base === k ? ' attivo' : ''}">
-      <input type="radio" name="f-ripeti-r" value="${k}"${base === k ? ' checked' : ''}>
+    <label class="ripeti-opz${base === k ? ' attivo' : ''}${k === _ripetiAppena ? ' appena' : ''}">
+      <input type="radio" name="f-ripeti-r" value="${k}"${base === k ? ' checked' : ''}><svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg>
       <span>${n}${hint ? ` <small style="font-weight:600;color:var(--testo-2)">${hint}</small>` : ''}</span>
     </label>
     ${k === 'custom' && base === 'custom' && dataC ? `<button type="button" class="ripeti-data-btn">${iconaLinea('calendario')}${nomeGiorno(dataC)}</button>` : ''}
     ${k === base && chiedeFinoA(k) && partenza ? htmlFinoA(partenza, ripetiFino) : ''}`).join('');
-  elenco.querySelectorAll('input[type=radio]').forEach(r => { r.onchange = () => { ripeti = r.value; disegnaRipeti(); if (r.value === 'custom') apriCalRipeti(); }; });
+  _ripetiAppena = '';
+  elenco.querySelectorAll('input[type=radio]').forEach(r => { r.onchange = () => { ripeti = r.value; _ripetiAppena = r.value; vibra(); disegnaRipeti(); if (r.value === 'custom') apriCalRipeti(); }; });
   const dataBt = elenco.querySelector('.ripeti-data-btn');
   if (dataBt) dataBt.onclick = () => apriCalRipeti();
   // (7/12) Fino a quando: tocco su una scelta, o "Altro giorno…" col calendario dell'app

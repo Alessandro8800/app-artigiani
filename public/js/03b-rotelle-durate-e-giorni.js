@@ -333,6 +333,7 @@ function disegnaPiuGiorni() {
   const b = $('f-piu-giorni'); if (!b) return;
   const si = quantiGiorni() > 1;
   b.classList.toggle('attivo', si); b.setAttribute('aria-pressed', si);
+  b.textContent = si ? 'Un giorno solo' : 'Più giorni';   // (17/12 sera) con più giorni scelti, il tasto in alto riporta a un giorno solo
   b.onclick = () => {
     if (quantiGiorni() > 1) { piuGiorniFoglio = false; durata = Math.min(durataSolita, oreGiornata); dateScelte = []; rangeStart = null; }
     else {

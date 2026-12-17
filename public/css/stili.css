@@ -3806,3 +3806,35 @@ a.p-tasto { text-decoration: none; }
 #lavoro .l-azioni-report { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #lavoro .l-azioni-report #l-elimina-btn { grid-column: 1 / -1; background: none !important; border: 0 !important; }
 #lavoro .foglio:has(details.l-tendina[open]) #l-chiudi { display: inline-flex; flex-direction: row; align-items: center; white-space: nowrap; }
+/* Si ripete (17/12 sera): righe a linea, senza riquadro che salta; al posto del pallino la spunta di Fatto, piccola.
+   Quella appena toccata si riempie e la spunta si disegna (come Fatto sulla carta); le altre sono solo un cerchio sottile */
+#foglio .ripeti-opzioni { gap: 0; }
+#foglio .ripeti-opz { position: relative; gap: 12px; min-height: 52px; padding: 6px 0; border-radius: 0; background: none !important; border-bottom: 1px solid var(--linea); color: var(--testo); font-weight: 500; transition: none; animation: none; }
+#foglio .ripeti-opz:active { transform: none; }
+#foglio .ripeti-opz.attivo { color: var(--foglia); }
+#foglio .ripeti-opz input[type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+#foglio .ripeti-opz .cf-segno { width: 20px; height: 20px; flex: none; overflow: visible; border-radius: 50%; }
+#foglio .ripeti-opz .cf-anello { fill: transparent; stroke: var(--testo-2); stroke-width: 1.6; }
+#foglio .ripeti-opz .cf-spunta { fill: none; stroke: var(--sul-foglia); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; opacity: 0; }
+#foglio .ripeti-opz.attivo .cf-anello { fill: var(--foglia); stroke: var(--foglia); }
+#foglio .ripeti-opz.attivo .cf-spunta { opacity: 1; }
+#foglio .ripeti-opz.appena .cf-segno { animation: cf-salta .45s cubic-bezier(.3, 1.6, .5, 1), cf-onda .6s .15s ease-out; }
+#foglio .ripeti-opz.appena .cf-spunta { animation: cf-disegna .3s .2s ease-out both; }
+#foglio .ripeti-opz input:focus-visible + .cf-segno { outline: 2px solid var(--foglia); outline-offset: 2px; }
+/* Più giorni (17/12 sera): niente scatole arancioni. I giorni scelti sono righe a linea col calendario a sinistra e la ✕ grigia;
+   "Cambia i giorni" come Altro giorno; in alto "Un giorno solo" è una scritta arancione */
+#foglio .q-testa #f-piu-giorni.attivo { min-height: 40px; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--foglia) !important; font-weight: 600; }
+#foglio .q-intervalli { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--linea); }
+#foglio .q-intervallo { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 0 0 2px; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: var(--testo) !important; font-weight: 500; font-size: var(--t-m); }
+#foglio .q-intervallo::before { content: ''; flex: none; width: 3px; align-self: stretch; margin: 12px 0; border-radius: 2px; background: var(--foglia); }
+#foglio .q-intervallo > span { flex: 1; }
+#foglio .q-rimuovi { width: 44px; height: 44px; border: 0 !important; background: none !important; color: var(--testo-2) !important; border-radius: 50% !important; }
+#foglio .q-aggiungi-data { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 8px; border: 1px solid var(--linea) !important; border-radius: var(--raggio) !important; background: var(--carta) !important; color: var(--testo) !important; font-weight: 600; font-size: var(--t-m); }
+#foglio .q-aggiungi-data svg { width: 20px; height: 20px; color: var(--foglia); }
+/* Il calendario per scegliere i giorni (Altro giorno, Più giorni, Sposta): come quello della home, senza scatole */
+#q-pop .calendario { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+#q-pop .cal-testa { background: none !important; border: 0 !important; box-shadow: none !important; }
+#q-pop .cal-testa .freccia, #q-pop .q-pop-testa .chiudi { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--testo-2) !important; border-radius: 50% !important; }
+#q-pop #q-mese, #q-pop #q-anno { background: none !important; border: 0 !important; box-shadow: none !important; font-family: var(--font-titoli); font-size: 20px; font-weight: 700; color: var(--testo); padding-inline: 4px; }
+#q-pop #q-anno { font-weight: 600; color: var(--testo-2); }
+#foglio .q-intervallo > span { color: var(--testo) !important; font-weight: 500 !important; }
