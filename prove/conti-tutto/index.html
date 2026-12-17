@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I Conti, coi pezzi</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  /* ================= I COLORI E LE MISURE (gli stessi dell'app, tema scuro) ================= */
+  :root {
+    --sfondo: #0b0b0b; --carta: #171717; --carta-2: #202020; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #707070;
+    --linea: #262626; --accento: hsl(20 100% 62%); --accento-fondo: hsl(20 45% 13%); --sul-accento: hsl(20 30% 8%);
+    --titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --font: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+    /* testi: 13 piccolo · 15 normale · 17 righe e campi · 24 titolo · 30 cifre */
+    --t-s: 13px; --t-m: 15px; --t-l: 17px; --t-2xl: 26px;
+    /* spazi: 4 · 8 · 16 · 24 · 32 */
+    --raggio: 10px; --r-box: 16px; --tocco: 48px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #050505; color: var(--testo); font-family: var(--font); font-size: var(--t-l); line-height: 1.35; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+
+  /* ================= LA PAGINA DI PROVA (non fa parte dei pezzi) ================= */
+  .prova { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .prova > h1 { font-family: var(--titoli); font-size: 24px; margin: 0 0 6px; }
+  .prova > p { margin: 0 0 16px; color: var(--testo-2); font-size: var(--t-m); line-height: 1.45; max-width: 640px; }
+  .schede { display: flex; gap: 4px; background: #161616; padding: 4px; border-radius: 12px; margin-bottom: 24px; max-width: 520px; }
+  .schede button { flex: 1; padding: 11px 6px; border-radius: 9px; font-weight: 600; font-size: var(--t-m); color: var(--testo-2); text-align: center; }
+  .schede button.si { background: #2a2a2a; color: var(--testo); }
+  .vista[hidden] { display: none; }
+  .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+  .vetrina { background: var(--sfondo); border: 1px solid #222; border-radius: 20px; padding: 18px 20px 22px; }
+  .vetrina > .etichetta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .vetrina > .etichetta b { font-size: var(--t-m); color: var(--accento); font-weight: 700; }
+  .vetrina > .etichetta span { font-size: var(--t-s); color: var(--testo-3); }
+  .vetrina > .quando { font-size: var(--t-s); color: var(--testo-2); margin: 0 0 16px; line-height: 1.45; }
+  .telefono { width: 100%; max-width: 390px; margin: 0 auto; height: 780px; border-radius: 36px; border: 1px solid #2a2a2a; background: var(--sfondo); overflow: hidden; position: relative; }
+  .telefono .scorre { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 18px 20px 60px; }
+  .telefono .scorre::-webkit-scrollbar { display: none; }
+
+  /* ================= I PEZZI ================= */
+
+  /* 1. Testa della pagina: "‹ Indietro" e il titolo */
+  .p-torna { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tocco); margin-left: -6px; color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+  .p-torna svg { width: 22px; height: 22px; }
+  .p-titolo { font-family: var(--titoli); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.01em; margin: 2px 0 20px; }
+
+  /* 2. Gruppo e riga */
+  .p-gruppo { margin-top: 32px; }
+  .p-gruppo:first-child { margin-top: 0; }
+  .p-gruppo > h3 { margin: 0 0 2px; font-size: var(--t-s); font-weight: 600; color: var(--testo-3); letter-spacing: .02em; }
+  .p-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
+  .p-gruppo > .p-riga:last-child, .p-gruppo > :last-child .p-riga { border-bottom: 0; }
+  .p-riga .nome { font-size: var(--t-l); font-weight: 500; }
+  .p-riga .valore { margin-left: auto; font-size: var(--t-m); color: var(--testo-2); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .p-riga .valore.manca { color: var(--accento); }
+  .p-frecc { width: 18px; height: 18px; flex: none; color: var(--testo-3); }
+  button.p-riga:active { opacity: .6; }
+
+  /* 3. Riquadro: uno, al massimo due per pagina */
+  .p-riquadro { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; background: var(--carta); border-radius: var(--r-box); }
+  .p-iniziali { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: hsl(20 50% 16%); color: var(--accento); font-family: var(--titoli); font-weight: 700; font-size: var(--t-l); }
+  .p-riquadro .testi b { display: block; font-size: var(--t-l); font-weight: 700; }
+  .p-riquadro .testi span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 3px; }
+  .p-riquadro .p-frecc { margin-left: auto; }
+
+  /* 4. Domanda, con la "i" SEMPRE subito dopo il testo. La "i" apre una spiegazione grigia sotto. */
+  .p-domanda { margin: 28px 0 12px; }
+  .p-domanda:first-child { margin-top: 0; }
+  .p-domanda .testo { font-size: var(--t-l); font-weight: 600; line-height: 1.4; }
+  .p-i { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 6px; vertical-align: -3px; border-radius: 50%; border: 1.5px solid var(--testo-3); color: var(--testo-2); font-size: 13px; font-weight: 700; font-style: normal; position: relative; }
+  .p-i::after { content: ''; position: absolute; inset: -13px; }   /* l'area che si tocca è 48 */
+  .p-i.on { border-color: var(--accento); color: var(--accento); }
+  .p-spiega { margin: 8px 0 0; padding: 10px 12px; border-left: 2px solid var(--accento); background: var(--carta); border-radius: 0 var(--raggio) var(--raggio) 0; font-size: var(--t-m); color: var(--testo-2); line-height: 1.45; }
+  .p-spiega[hidden] { display: none; }
+
+  /* 5. Scelta (17/12: niente più scatole grandi e vuote). Due forme, l'app sceglie da sola:
+     5a. risposte corte (Sì / No / Non lo so): una barra sola divisa in parti;
+     5b. risposte con una spiegazione o lunghe: righe con la spunta a destra. */
+  .p-segm { display: flex; padding: 3px; gap: 3px; background: var(--carta); border-radius: var(--raggio); }
+  .p-segm button { flex: 1; min-width: 0; min-height: 44px; padding: 6px 4px; border-radius: 8px; text-align: center; font-size: var(--t-m); font-weight: 600; color: var(--testo-2); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .p-segm button small { font-size: var(--t-s); font-weight: 400; color: var(--testo-3); margin-top: 1px; }
+  .p-segm button.si small { color: hsl(20 60% 70%); }
+  .p-segm button.si { background: var(--accento-fondo); color: var(--accento); box-shadow: inset 0 0 0 1px hsl(20 60% 30%); }
+  .p-opz { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+  .p-opz:last-child { border-bottom: 0; }
+  .p-opz .t { flex: 1; min-width: 0; }
+  .p-opz .t b { display: block; font-size: var(--t-l); font-weight: 500; }
+  .p-opz .t small { display: block; font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-opz .spunta { width: 22px; height: 22px; flex: none; color: var(--accento); visibility: hidden; }
+  .p-opz.si .t b { color: var(--accento); }
+  .p-opz.si .spunta { visibility: visible; }
+
+  /* 6. Numero con − e +: sempre su una riga sua, nome a sinistra */
+  .p-numero { display: flex; align-items: center; gap: 12px; min-height: 56px; margin-top: 8px; }
+  .p-numero .nome { font-size: var(--t-m); color: var(--testo-2); }
+  .p-numero .comandi { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .p-numero button { width: 44px; height: 44px; border-radius: 50%; background: var(--carta); display: grid; place-items: center; font-size: 22px; line-height: 1; text-align: center; }
+  .p-numero button:active { background: var(--carta-2); }
+  .p-numero output { min-width: 56px; text-align: center; font-family: var(--titoli); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+
+  /* 7. Campo da scrivere (17/12: niente scatola). Il nome piccolo sopra, poi il testo su una linea sottile,
+        come le righe; scrivendo la linea diventa arancione. Il testo lungo (i messaggi) ha un fondo leggero, senza bordo. */
+  .p-campo { display: block; margin-top: 20px; }
+  .p-campo:first-child { margin-top: 0; }
+  .p-campo > span { display: block; font-size: var(--t-s); color: var(--testo-2); }
+  .p-campo input { width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid #3a3a3a; border-radius: 0; background: none; font-size: var(--t-l); outline: none; }
+  .p-campo input::placeholder { color: var(--testo-3); }
+  .p-campo input:focus { border-bottom: 2px solid var(--accento); padding-bottom: 7px; }
+  .p-campo textarea { display: block; width: 100%; margin-top: 8px; padding: 12px 14px; border: 0; border-radius: var(--raggio); background: var(--carta); font-size: var(--t-m); outline: none; }
+  .p-campo textarea:focus { box-shadow: inset 0 0 0 1.5px var(--accento); }
+  .p-campo .euro { display: flex; align-items: center; gap: 10px; }
+  .p-campo .euro input { width: 120px; }
+  .p-campo .euro em { font-style: normal; color: var(--testo-2); font-size: var(--t-m); }
+
+  /* 8. "Mostra di più": una riga sola, uguale ovunque */
+  .p-altro { margin-top: 32px; border-top: 1px solid var(--linea); }
+  .p-altro > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; }
+  .p-altro > button svg { width: 18px; height: 18px; margin-left: auto; transition: transform .2s; }
+  .p-altro.aperto > button svg { transform: rotate(180deg); }
+  .p-altro > .dentro { padding-bottom: 8px; }
+  .p-altro:not(.aperto) > .dentro { display: none; }
+
+  /* 9. Messaggio compresso: titolo, quando, prime due righe; si apre toccandolo (uno solo aperto) */
+  .p-msg { border-bottom: 1px solid var(--linea); }
+  .p-msg:last-child { border-bottom: 0; }
+  .p-msg > .testa { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 0; }
+  .p-msg .pallino { width: 12px; height: 12px; flex: none; margin-top: 6px; border-radius: 50%; border: 2.5px solid var(--accento); }
+  .p-msg .pallino.rosso { border-color: #f08a7e; }
+  .p-msg .pallino.grigio { border-color: var(--testo-3); }
+  .p-msg .corpo { flex: 1; min-width: 0; }
+  .p-msg .riga1 { display: flex; align-items: baseline; gap: 8px; }
+  .p-msg .riga1 b { font-size: var(--t-l); font-weight: 600; }
+  .p-msg .riga1 span { margin-left: auto; font-size: var(--t-s); color: var(--testo-2); white-space: nowrap; }
+  .p-msg .anteprima { margin-top: 4px; font-size: var(--t-m); color: var(--testo-3); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* (17/12, scelta del titolare) Solo la freccina, senza scritta, al centro sotto l'anteprima */
+  .p-msg > .testa { flex-wrap: wrap; row-gap: 0; padding-bottom: 4px; }
+  .p-msg .apri { flex-basis: 100%; display: flex; justify-content: center; height: 28px; color: var(--testo-2); }
+  .p-msg .apri svg { width: 22px; height: 22px; transition: transform .2s; }
+  .p-msg.aperto > .testa .apri { display: none; }
+  .p-msg .chiudi { display: flex; justify-content: center; align-items: center; width: calc(100% + 24px); margin: 8px 0 0 -24px; height: 44px; color: var(--testo-2); }
+  .p-msg .chiudi svg { width: 22px; height: 22px; transform: rotate(180deg); }
+  .p-msg.aperto .anteprima { display: none; }
+  .p-msg > .dentro { padding: 0 0 4px 24px; }
+  .p-msg:not(.aperto) > .dentro { display: none; }
+  .p-msg .testo-testa { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: var(--t-s); color: var(--testo-2); }
+  .p-msg .testo-testa .occhio { width: 44px; height: 40px; margin-right: -10px; display: flex; align-items: center; justify-content: center; color: var(--accento); }
+  .p-msg .testo-testa .occhio svg { width: 22px; height: 22px; }
+  .p-msg .p-chat { margin-top: 0; }
+  .p-msg .strumenti { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+  .p-msg .strumenti button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; margin-left: -10px; color: var(--accento); font-size: var(--t-m); font-weight: 600; }
+  .p-msg .strumenti button + button { margin-left: auto; color: var(--testo-2); font-weight: 500; }
+  .p-msg .strumenti svg { width: 20px; height: 20px; }
+  .p-msg textarea { min-height: 150px; resize: none; line-height: 1.45; font-size: var(--t-m); }
+  .p-msg .descrive { font-size: var(--t-m); color: var(--testo-2); line-height: 1.45; margin: 0; }
+  /* la chat come su WhatsApp */
+  .p-chat { background: #0b141a; border-radius: 12px; padding: 14px 10px 10px; }
+  .p-fumetto { margin-left: auto; max-width: 90%; background: #005c4b; color: #e9edef; padding: 8px 10px 6px; border-radius: 10px 2px 10px 10px; font-size: var(--t-m); line-height: 1.4; }
+  .p-fumetto small { display: block; text-align: right; font-size: 11px; color: #9fd3c7; margin-top: 3px; }
+
+  /* 10. Nota: una riga grigia corta, al massimo una per pagina, in fondo */
+  .p-nota { margin: 24px 0 0; font-size: var(--t-s); color: var(--testo-3); line-height: 1.45; }
+
+  /* 11. Tasti: principale (pieno, uno per schermata), secondario (bordo), scritta che si tocca */
+  .p-tasto { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border-radius: var(--raggio); font-size: var(--t-l); font-weight: 700; text-align: center; }
+  .p-tasto.pieno { background: var(--accento); color: var(--sul-accento); }
+  .p-tasto.bordo { min-height: 48px; border: 1px solid var(--linea); background: var(--carta); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.bordo svg { width: 20px; height: 20px; color: var(--accento); }
+  .p-link { display: inline-flex; align-items: center; min-height: var(--tocco); color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+
+  /* 12. Interruttore acceso/spento, sulla riga */
+  .p-interr { margin-left: auto; width: 50px; height: 30px; flex: none; border-radius: 15px; background: #333; position: relative; transition: background .15s; }
+  .p-interr::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #ddd; transition: transform .15s; }
+  .p-interr.on { background: var(--accento); }
+  .p-interr.on::after { transform: translateX(20px); background: #fff; }
+
+  /* ================= PEZZI NUOVI di questa prova ================= */
+  :root { --rosso: #f08a7e; }
+  /* 12. Elenco di parole: ogni riga si scrive direttamente, a destra le azioni piccole (stella, colore, togli) */
+  .p-parola { display: flex; align-items: center; gap: 4px; min-height: 56px; border-bottom: 1px solid var(--linea); }
+  .p-gruppo > .p-parola:last-child { border-bottom: 0; }
+  .p-parola input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font-size: var(--t-l); font-weight: 500; outline: none; }
+  .p-parola input:focus { border-bottom-color: var(--accento); }
+  .p-parola .usato { font-size: var(--t-s); color: var(--testo-3); white-space: nowrap; padding: 0 4px; }
+  .p-mini { width: 44px; height: 48px; flex: none; display: grid; place-items: center; color: var(--testo-3); }
+  .p-mini svg { width: 20px; height: 20px; }
+  .p-mini.stella.on { color: var(--accento); }
+  .p-mini.stella.on svg { fill: currentColor; }
+  .p-mini.togli:active { color: var(--rosso); }
+  .p-pallino { width: 20px; height: 20px; border-radius: 50%; }
+  .p-tavolozza { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 14px 44px; border-bottom: 1px solid var(--linea); }
+  .p-tavolozza button { width: 40px; height: 40px; display: grid; place-items: center; }
+  .p-tavolozza button i { width: 26px; height: 26px; border-radius: 50%; }
+  .p-tavolozza button.si i { box-shadow: 0 0 0 2px var(--sfondo), 0 0 0 4px var(--testo); }
+  .p-nuova { display: flex; align-items: center; gap: 8px; min-height: 56px; margin-top: 4px; color: var(--accento); }
+  .p-nuova svg { width: 22px; height: 22px; flex: none; margin: 0 11px; }
+  .p-nuova input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; background: none; font-size: var(--t-l); outline: none; color: var(--testo); }
+  .p-nuova input::placeholder { color: var(--accento); font-weight: 600; opacity: 1; }
+  .p-nuova input:focus::placeholder { color: var(--testo-3); font-weight: 400; }
+  /* righe con un sotto-testo e un interruttore */
+  .p-riga .due { display: flex; flex-direction: column; min-width: 0; }
+  .p-riga .due small { font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  /* aiuto grigio sotto un campo, quando c'è qualcosa da sistemare */
+  .p-campo .aiuto { display: block; margin-top: 6px; font-size: var(--t-s); color: var(--testo-2); }
+  .p-campo .aiuto b { color: var(--accento); font-weight: 600; }
+  .p-campo .ora { display: block; margin-top: 8px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-campo .ora b { color: var(--testo); font-weight: 600; }
+  /* tasto Elimina: come quello col bordo, ma rosso; sempre in fondo */
+  .p-tasto.elimina { min-height: 48px; margin-top: 40px; border: 1px solid var(--linea); background: none; color: var(--rosso); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.bordo { margin-top: 20px; }
+  /* avviso in basso con Annulla (regola 11) */
+  .avviso { position: absolute; left: 12px; right: 12px; bottom: 16px; display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; min-height: 52px; background: #2a2a2a; border-radius: 12px; font-size: var(--t-m); transform: translateY(140%); transition: transform .2s; z-index: 2; }
+  .avviso.su { transform: none; }
+  .avviso button { margin-left: auto; min-height: 44px; padding: 0 12px; color: var(--accento); font-weight: 700; }
+
+  /* (17/12 sera) I nomi delle righe non vanno mai a capo: se manca spazio si accorcia il valore grigio */
+  .p-riga .nome { flex: none; white-space: nowrap; }
+  .p-riga .valore { flex: 1; }
+  /* Tastini con più risposte (i giorni): la barra divisa, ma se ne accendono quanti vuoi */
+  .p-segm.tanti { gap: 2px; padding: 2px; }
+  .p-segm.tanti button { min-height: 48px; padding: 0; font-size: var(--t-s); }
+  /* Persona: nome sopra, cosa fa sotto in grigio (come la rubrica del telefono) */
+  .p-riga .due .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-riga .due { flex: 1; }
+  /* Sottotitolo della domanda: una riga grigia che cambia con la risposta */
+  .p-domanda .sotto { display: block; margin-top: 4px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-domanda .sotto b { color: var(--testo); font-weight: 600; }
+  .p-tasto.elimina { margin-top: 32px; }
+  button.p-nuova { width: 100%; text-align: left; }
+  button.p-nuova svg { margin: 0 2px 0 0; }
+
+  /* ================= LA PAGINA DI PROVA ================= */
+  .capito { max-width: 760px; background: var(--sfondo); border: 1px solid #222; border-radius: 20px; padding: 18px 20px 8px; margin-bottom: 28px; }
+  .capito h2 { margin: 0 0 6px; font-size: var(--t-l); }
+  .capito ol { margin: 0; padding-left: 20px; color: var(--testo-2); font-size: var(--t-m); line-height: 1.5; }
+  .capito li { margin-bottom: 8px; }
+  .capito li b { color: var(--testo); font-weight: 600; }
+  .vetrina > .cambia { font-size: var(--t-s); color: var(--testo-2); margin: 0 0 14px; line-height: 1.5; }
+  .vetrina > .cambia b { color: var(--testo); font-weight: 600; }
+  .telefono { height: 720px; }
+  /* ================= COSE NUOVE di questa prova (17/12 sera) ================= */
+  .p-riga .nome { flex: none; white-space: nowrap; }
+  .p-riga .valore { flex: 1; }
+  .p-segm.tanti { gap: 2px; padding: 2px; }
+  .p-segm.tanti button { min-height: 48px; padding: 0; font-size: var(--t-s); }
+  .p-riga .due { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .p-riga .due .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-riga .due small { font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-riga .due small.spento { color: var(--testo-3); }
+  .p-riga .nome.rosso { color: var(--rosso); }
+  .p-domanda .sotto { display: block; margin-top: 4px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-tasto.elimina { min-height: 48px; margin-top: 32px; border: 1px solid var(--linea); color: var(--rosso); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.elimina.pronto { background: var(--rosso); color: #1a0806; border-color: var(--rosso); }
+  .p-tasto + .p-tasto, .p-tasto + .p-link { margin-top: 8px; }
+  .avviso { position: absolute; left: 12px; right: 12px; bottom: 16px; display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; min-height: 52px; background: #2a2a2a; border-radius: 12px; font-size: var(--t-m); transform: translateY(140%); transition: transform .2s; z-index: 2; }
+  .avviso.su { transform: none; }
+  .avviso button { margin-left: auto; min-height: 44px; padding: 0 12px; color: var(--accento); font-weight: 700; }
+  /* Colore dell'app: i cerchi */
+  .p-colori { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 4px; }
+  .p-colori button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 84px; padding-top: 6px; font-size: var(--t-s); color: var(--testo-2); text-align: center; }
+  .p-colori i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; }
+  .p-colori i svg { width: 22px; height: 22px; }
+  .p-colori button.si { color: var(--testo); font-weight: 600; }
+  .p-colori button.si i { box-shadow: 0 0 0 3px var(--sfondo), 0 0 0 5px var(--c); }
+  .p-colori .altro i { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+  /* Come si vede davvero: un pezzetto di app dentro la pagina */
+  .p-vedi { margin-top: 24px; padding: 14px 16px; border-radius: var(--r-box); background: var(--carta); }
+  .p-vedi > small { display: block; font-size: var(--t-s); color: var(--testo-3); margin-bottom: 10px; }
+  .p-vedi .carta { display: flex; align-items: center; gap: 12px; }
+  .p-vedi .carta .t { flex: 1; min-width: 0; }
+  .p-vedi .carta b { display: block; font-size: var(--t-l); }
+  .p-vedi .carta span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 2px; }
+  .p-vedi .carta em { font-style: normal; font-family: var(--titoli); font-weight: 700; font-size: var(--t-l); }
+  .p-vedi .fatto { margin-top: 12px; min-height: 44px; border-radius: var(--raggio); background: var(--accento); color: var(--sul-accento); font-weight: 700; display: grid; place-items: center; font-size: var(--t-m); }
+  /* Vista del calendario: l'anteprima di quella scelta */
+  .p-cal { height: 196px; padding: 12px; border-radius: var(--r-box); background: var(--carta); overflow: hidden; margin-bottom: 12px; }
+  .cm-testa { font-family: var(--titoli); font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+  .cm-griglia { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 11px; }
+  .cm-griglia .n { color: var(--testo-3); font-size: 10px; }
+  .cm-griglia .g { height: 22px; display: flex; flex-direction: column; align-items: center; }
+  .cm-griglia .g.oggi span { background: var(--accento); color: var(--sul-accento); border-radius: 50%; width: 16px; height: 16px; line-height: 16px; }
+  .cm-griglia .g i { width: 4px; height: 4px; border-radius: 50%; background: var(--accento); margin-top: 1px; }
+  .cs-riga { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 3px; }
+  .cs-g { height: 32px; border-radius: 4px; background: var(--carta-2); font-size: 9px; padding: 2px; color: var(--testo-2); }
+  .cs-g b { display: block; margin-top: 2px; height: 9px; border-radius: 2px; background: hsl(20 45% 25%); }
+  .cr { display: flex; justify-content: center; align-items: center; gap: 6px; height: 100%; }
+  .cr div { width: 40px; padding: 8px 0; border-radius: 10px; background: var(--carta-2); text-align: center; font-size: 10px; color: var(--testo-2); }
+  .cr div b { display: block; font-size: 16px; color: var(--testo); }
+  .cr div.si { background: var(--accento); color: var(--sul-accento); }
+  .cr div.si b { color: var(--sul-accento); }
+  .ca { display: flex; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--linea); font-size: 12px; }
+  .ca span { width: 34px; color: var(--testo-3); font-size: 10px; text-align: center; }
+  .ca span b { display: block; font-size: 15px; color: var(--testo); }
+  .ca em { font-style: normal; border-left: 3px solid var(--accento); padding-left: 6px; }
+  .cy { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cy div { font-size: 9px; color: var(--testo-3); }
+  .cy div span { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; margin-top: 2px; }
+  .cy div span i { height: 4px; border-radius: 1px; background: var(--accento); }
+  /* Notifiche: com'è sul telefono */
+  .p-notif { padding: 12px 14px; border-radius: 18px; background: var(--carta); margin-top: 8px; }
+  .p-notif small { display: block; font-size: 12px; color: var(--testo-3); }
+  .p-notif b { display: block; font-size: var(--t-m); margin-top: 4px; }
+  .p-notif span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 2px; }
+  .p-stato { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+  .p-stato i { width: 8px; height: 8px; border-radius: 50%; background: var(--accento); flex: none; margin-top: 7px; }
+  /* Segnala: un riassunto in una riga */
+  .p-controllo { margin-top: 16px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-controllo.male { color: var(--accento); }
+  .p-anteprima { margin: 8px 0 0; padding: 12px 14px; border-radius: var(--raggio); background: var(--carta); font: 12px/1.5 ui-monospace, monospace; color: var(--testo-2); white-space: pre-wrap; }
+  .p-testolungo { margin: 0; font-size: var(--t-m); color: var(--testo-2); line-height: 1.5; }
+  .p-testolungo + .p-testolungo { margin-top: 12px; }
+  .p-testolungo b { color: var(--testo); font-weight: 600; }
+  .p-segm button.si { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accento) 45%, transparent); }
+  .p-segm button.si small { color: color-mix(in srgb, var(--accento) 70%, var(--testo)); }
+  .telefono { height: 720px; }
+  /* (17/12 sera, 2ª prova) */
+  :root { --verde: #6fcf8f; }
+  .p-tasto svg { width: 22px; height: 22px; flex: none; }   /* l'icona di WhatsApp era gigante */
+  .p-mini:disabled { opacity: .25; }
+  .p-mini.gira svg { transform: rotate(180deg); }
+  /* Colore dell'app: 6 cose dell'app che cambiano colore */
+  .p-mostra { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px; padding: 16px 4px 4px; }
+  .p-mostra > div { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .p-mostra > div > span { height: 48px; display: flex; align-items: center; justify-content: center; }
+  .p-mostra small { font-size: var(--t-s); color: var(--testo-2); line-height: 1.25; }
+  .p-mostra .parla { width: 48px; border-radius: 50%; background: var(--accento); color: var(--sul-accento); }
+  .p-mostra .parla svg { width: 24px; height: 24px; }
+  .p-mostra .p-interr { margin: 0; }
+  .p-mostra .giorni { gap: 2px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-mostra .giorni i { font-style: normal; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; }
+  .p-mostra .giorni i.si { background: var(--accento); color: var(--sul-accento); font-weight: 700; }
+  .p-mostra .fatto { padding: 0 18px; height: 40px; border-radius: var(--raggio); background: var(--accento); color: var(--sul-accento); font-weight: 700; font-size: var(--t-m); }
+  .p-mostra .barra { padding: 2px; gap: 2px; border-radius: 8px; background: var(--carta); font-size: var(--t-s); font-weight: 600; color: var(--testo-2); }
+  .p-mostra .barra i { font-style: normal; padding: 8px 10px; border-radius: 6px; }
+  .p-mostra .barra i.si { background: var(--accento-fondo); color: var(--accento); }
+  .p-mostra .link { color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+  .p-vedi .fatto { margin-top: 12px; min-height: 44px; border-radius: var(--raggio); background: var(--accento); color: var(--sul-accento); font-weight: 700; display: grid; place-items: center; font-size: var(--t-m); }
+  /* Vista del calendario: il carosello si scorre col dito */
+  .p-car { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--r-box); }
+  .p-car::-webkit-scrollbar { display: none; }
+  .p-car .p-cal { flex: 0 0 100%; scroll-snap-align: center; height: 236px; margin: 0; border-radius: 0; }
+  .p-car-frecce { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .p-car-punti { display: flex; gap: 5px; }
+  .p-car-punti i { width: 7px; height: 7px; border-radius: 4px; background: var(--linea); transition: width .2s; }
+  .p-car-punti i.si { width: 20px; background: var(--accento); }
+  .p-car-nome { text-align: center; margin: 4px 0 16px; }
+  .p-car-nome b { display: block; font-size: var(--t-l); font-weight: 600; }
+  .p-car-nome small { display: block; font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-car-inuso { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; margin: 0; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; }
+  .p-car-inuso svg { width: 18px; height: 18px; color: var(--accento); }
+  /* le anteprime finte */
+  .cm-testa { font-family: var(--titoli); font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  .cm-griglia { gap: 3px 2px; }
+  .cm-griglia .g { height: 28px; }
+  .cm-griglia .g span { width: 18px; height: 18px; line-height: 18px; }
+  .cm-griglia .g.riposo span { color: var(--testo-3); }
+  .cm-griglia .g em { display: flex; gap: 2px; height: 5px; margin-top: 1px; }
+  .cm-griglia .g em i { width: 4px; height: 4px; border-radius: 50%; margin: 0; }
+  .cs-riga { margin-bottom: 4px; }
+  .cs-g { height: 64px; overflow: hidden; }
+  .cs-g span { display: block; font-size: 10px; }
+  .cs-g.oggi span { color: var(--accento); font-weight: 700; }
+  .cs-g b { display: block; height: auto; margin-top: 3px; padding: 1px 2px; border-radius: 3px; font-size: 8px; font-weight: 700; overflow: hidden; white-space: nowrap; }
+  .cr { height: 92px; }
+  .cr-lavori { display: grid; gap: 6px; margin-top: 10px; }
+  .cr-lavori div { border-left: 3px solid; padding: 4px 10px; background: var(--carta-2); border-radius: 0 8px 8px 0; font-size: 12px; }
+  .cr-lavori small { color: var(--testo-3); margin-right: 6px; }
+  .cr-lavori span { color: var(--testo-2); margin-left: 6px; }
+  .ca { align-items: flex-start; padding: 5px 0; }
+  .ca > div { flex: 1; min-width: 0; display: grid; gap: 3px; }
+  .ca em { border-left: 3px solid; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ca em small { color: var(--testo-3); }
+  .cy { gap: 10px 8px; }
+  /* Notifiche come prima, nello stile nuovo */
+  .p-stato-ok { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 20px; }
+  .p-stato-ok svg { width: 20px; height: 20px; flex: none; color: var(--verde); margin-top: 1px; }
+  .p-stato-ok b { display: block; font-size: var(--t-m); font-weight: 600; }
+  .p-stato-ok small { display: block; font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-linea { margin: 0 0 12px 6px; padding-left: 20px; border-left: 2px solid var(--linea); }
+  .p-tappa { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 48px; padding: 8px 0; }
+  .p-tappa::before { content: ''; position: absolute; left: -27px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--accento); box-shadow: 0 0 0 3px var(--sfondo); }
+  .p-tappa em { font-style: normal; font-size: var(--t-s); font-weight: 600; color: var(--accento); }
+  .p-tappa b { font-size: var(--t-l); font-weight: 500; margin-top: 1px; }
+  .p-tappa small { font-size: var(--t-s); color: var(--testo-2); margin-top: 1px; }
+  .p-tappa.spenta::before { background: var(--linea); }
+  .p-tappa.spenta em, .p-tappa.spenta b { color: var(--testo-3); }
+  .p-pausa { border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+  .p-pausa .p-link { flex: none; margin-left: auto; }
+  .p-notif { border-radius: 14px; padding: 10px 14px; margin-top: 6px; }
+  .p-notif small { font-weight: 600; }
+  /* il foglio che sale dal basso */
+  .p-foglio-sfondo { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); z-index: 3; }
+  .p-foglio { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%; overflow-y: auto; scrollbar-width: none; background: var(--carta); border-radius: 22px 22px 0 0; padding: 6px 20px 24px; z-index: 4; animation: sale .2s ease-out; }
+  .p-foglio::-webkit-scrollbar { display: none; }
+  @keyframes sale { from { transform: translateY(40%); opacity: .4; } }
+  .p-foglio-testa { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -6px; background: var(--carta); padding-top: 6px; z-index: 1; }
+  .p-foglio-testa b { font-family: var(--titoli); font-size: 20px; font-weight: 700; }
+  .p-foglio-testa .p-mini { margin-right: -12px; color: var(--testo-2); }
+  .p-foglio .p-riga { border-bottom: 0; }
+  .p-foglio h4 { margin: 22px 0 8px; font-size: var(--t-s); font-weight: 600; color: var(--testo-3); }
+  .p-foglio .p-segm { background: var(--sfondo); }
+  .p-ora-grande { display: flex; align-items: center; justify-content: center; gap: 20px; }
+  .p-ora-grande b { font-family: var(--titoli); font-size: 44px; font-weight: 700; min-width: 120px; text-align: center; font-variant-numeric: tabular-nums; }
+  .p-ora-grande button { width: 48px; height: 48px; border-radius: 50%; background: var(--sfondo); font-size: 24px; display: grid; place-items: center; }
+  .p-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .p-chips button { min-height: 40px; padding: 0 14px; border-radius: 99px; background: var(--sfondo); color: var(--testo-2); font-size: var(--t-m); font-weight: 500; }
+  .p-chips button.si { background: var(--accento-fondo); color: var(--accento); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accento) 45%, transparent); }
+  /* ===== Conti coi pezzi (prova 17/12 sera) ===== */
+  .p-tasto.tieni { position: relative; overflow: hidden; color: var(--rosso); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.tieni::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--rosso) 25%, transparent); transform: scaleX(0); transform-origin: left; }
+  .p-tasto.tieni.carica::before { transform: scaleX(1); transition: transform .6s linear; }
+  .p-tasto.tieni small { font-weight: 400; color: var(--testo-3); margin-left: 4px; }
+  .p-tasto.tieni span { position: relative; }
+  .h-errore { display: block; margin-top: 6px; font-size: var(--t-s); color: var(--rosso); }
+  .p-campo.sbagliato input { border-bottom-color: var(--rosso); }
+  .prova-tasti { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .prova-tasti button { padding: 6px 10px; border-radius: 99px; border: 1px solid #333; font-size: 13px; color: var(--testo-2); }
+  .prova-tasti button.si { border-color: var(--accento); color: var(--accento); }
+
+  .k-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .k-testa .p-titolo { margin: 0; }
+  .k-testa .p-segm { width: 150px; }
+  .k-testa .p-segm button { min-height: 36px; padding: 2px; }
+  .k-periodo { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px 8px; }
+  .k-periodo b { font-family: var(--titoli); font-size: 20px; font-weight: 700; }
+  .k-periodo b span { font-weight: 600; color: var(--testo-2); }
+  .k-freccia { width: 44px; height: 44px; display: grid; place-items: center; color: var(--testo-2); border-radius: 50%; }
+  .k-freccia svg { width: 22px; height: 22px; }
+  .k-freccia:disabled { opacity: .25; }
+
+  /* il guadagno: niente riquadro, la cifra grande */
+  .k-eroe { padding: 8px 0 20px; border-bottom: 1px solid var(--linea); }
+  .k-eroe > small { display: block; font-size: var(--t-s); color: var(--testo-2); }
+  .k-cifra { display: block; margin: 4px 0 2px; font-family: var(--titoli); font-size: 46px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .k-cifra.perdita { color: var(--rosso); }
+  .k-traguardo { height: 4px; margin: 16px 0 8px; border-radius: 2px; background: var(--linea); overflow: hidden; }
+  .k-traguardo i { display: block; height: 100%; border-radius: 2px; background: var(--accento); transition: width .5s ease-out; }
+  .k-eroe .k-sotto { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: var(--t-s); color: var(--testo-2); }
+  .k-eroe .k-sotto b { color: var(--testo); font-weight: 600; }
+  .k-eroe.oro .k-traguardo i { background: #e3b341; }
+  .k-medaglia { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: #e3b341; font-weight: 600; font-size: var(--t-m); }
+  .k-medaglia svg { width: 22px; height: 22px; flex: none; }
+  .k-medaglia.salta svg { animation: k-salta .6s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes k-salta { 0% { transform: scale(.4) rotate(-20deg); } 60% { transform: scale(1.25); } 100% { transform: none; } }
+  .k-nota-eroe { margin-top: 10px; font-size: var(--t-s); color: var(--verde); }
+
+  /* due o tre numeri affiancati, separati da una lineetta */
+  .k-colonne { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-bottom: 1px solid var(--linea); }
+  .k-colonne > * { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 76px; padding: 12px 0 12px 16px; text-align: left; }
+  .k-colonne > :first-child { padding-left: 0; }
+  .k-colonne > * + *::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: var(--linea); }
+  .k-colonne small { font-size: var(--t-s); color: var(--testo-2); }
+  .k-colonne b { font-family: var(--titoli); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .k-colonne em { font-style: normal; font-size: var(--t-s); color: var(--accento); font-weight: 600; }
+  .k-colonne.tre > * { align-items: center; text-align: center; padding-left: 0; }
+  .k-colonne.tre b { font-size: 20px; }
+  .k-colonne .k-i { display: inline-flex; align-items: center; gap: 4px; }
+  button.k-col:active { opacity: .6; }
+  .k-i svg, .k-info svg { width: 16px; height: 16px; color: var(--testo-3); }
+  .k-info { display: inline-grid; place-items: center; width: 32px; height: 32px; margin: -8px 0; vertical-align: middle; }
+  .k-mancano { margin-top: 8px; font-size: var(--t-s); color: var(--testo-3); }
+
+  /* il grafico: colonne sottili sullo sfondo */
+  .k-grafico { display: flex; align-items: flex-end; gap: 6px; height: 120px; margin-top: 12px; }
+  .k-grafico button { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+  .k-grafico i { display: block; width: 100%; max-width: 28px; min-height: 3px; border-radius: 4px 4px 1px 1px; background: var(--carta-2); }
+  .k-grafico i.meno { background: color-mix(in srgb, var(--rosso) 45%, transparent); }
+  .k-grafico span { font-size: 11px; color: var(--testo-3); }
+  .k-grafico button.si i { background: var(--accento); }
+  .k-grafico button.si span { color: var(--accento); font-weight: 700; }
+  .k-grafico button:disabled i { background: none; border: 1px dashed var(--linea); min-height: 12px; }
+  .k-grafico.dodici { gap: 3px; }
+
+  .k-aggiungi { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+  .k-aggiungi svg { width: 20px; height: 20px; }
+  .k-altri { width: 100%; min-height: 44px; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; text-align: left; border-bottom: 1px solid var(--linea); }
+  .p-riga .due b { font-size: var(--t-l); font-weight: 500; }
+  .p-riga .valore.forte { color: var(--testo); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .p-riga.chiusa { opacity: .55; }
+  .p-riga.chiusa svg.lucc { width: 20px; height: 20px; color: var(--testo-3); flex: none; }
+  .p-riga.prima { position: relative; }
+  .p-riga.prima::before { content: ''; position: absolute; left: -12px; top: 14px; bottom: 14px; width: 3px; border-radius: 2px; background: var(--accento); }
+
+  .k-vuoto { padding: 24px 0; border-bottom: 1px solid var(--linea); }
+  .k-vuoto b { display: block; font-family: var(--titoli); font-size: var(--t-2xl); font-weight: 700; }
+  .k-vuoto p { margin: 8px 0 16px; color: var(--testo-2); font-size: var(--t-m); line-height: 1.45; }
+
+  /* testi piccoli e consigli: una linea a sinistra, niente riquadro */
+  .k-nota { margin: 12px 0 0; font-size: var(--t-s); color: var(--testo-2); line-height: 1.5; }
+  .k-consiglio { margin: 14px 0 0; padding: 2px 0 2px 12px; border-left: 2px solid var(--accento); font-size: var(--t-m); line-height: 1.45; }
+  .k-grande { padding: 4px 0 16px; }
+  .k-grande small { display: block; font-size: var(--t-s); color: var(--testo-2); }
+
+  /* barre sottili del report */
+  .k-barra-riga { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+  .k-barra-riga .n { font-size: var(--t-m); font-weight: 500; }
+  .k-barra-riga .v { font-size: var(--t-m); color: var(--testo-2); font-variant-numeric: tabular-nums; }
+  .k-barra-riga .k-traguardo { grid-column: 1 / -1; margin: 0; position: relative; overflow: visible; }
+  .k-barra-riga .k-traguardo i.poco { background: var(--testo-3); }
+  .k-barra-riga .tar { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--testo); border-radius: 1px; }
+  .k-cento { display: flex; height: 10px; margin: 12px 0 10px; border-radius: 5px; overflow: hidden; gap: 2px; }
+  .k-cento i { display: block; }
+  .k-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--t-s); color: var(--testo-2); }
+  .k-leg span::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--c); }
+  .k-tasti-riga { display: flex; gap: 4px; margin-left: auto; }
+  .k-tasti-riga button { min-height: 40px; padding: 0 10px; color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+
+  /* data e campi del foglio */
+  .p-riga input[type=date] { position: absolute; inset: 0; opacity: 0; width: 100%; }
+  label.p-riga { position: relative; cursor: pointer; }
+  .k-salvato { font-size: var(--t-s); color: var(--testo-3); }
+  .k-salvato.ora { color: var(--verde); }
+  .k-foglio-testa { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .k-foglio-testa .p-titolo { margin: 0; }
+  .k-spazio { height: 24px; }
+  .k-sotto-segm { margin-top: 8px; }
+  .p-chips button { background: var(--carta); }
+  .p-chips button.si { background: var(--accento-fondo); }
+  .k-foglio-testa .p-titolo { margin: 2px 0 12px; }
+</style>
+</head>
+<body>
+<div class="prova">
+  <h1>I Conti, coi pezzi</h1>
+  <p>Ogni telefono è una pagina rifatta con gli stessi pezzi del Profilo, dei Clienti e della home. Si può toccare tutto (niente si salva davvero). Sotto ogni titolo c'è cosa cambia rispetto all'app di oggi, e qualche tasto per vedere i casi diversi.</p>
+
+  <div class="capito">
+    <h2>Cosa cambia nei Conti</h2>
+    <ol>
+      <li><b>Niente scatole.</b> Oggi i Conti sono sette riquadri uno sotto l'altro. Qui il guadagno è una cifra grande sullo sfondo, e sotto le cose stanno su righe e colonne separate da linee sottili, come nella home.</li>
+      <li><b>L'ordine resta quello di oggi</b>: quanto hai guadagnato (con il traguardo del mese), da incassare e spese, lavori · ore · euro ogni ora, il grafico, le tasse, le spese, i costi fissi, il report.</li>
+      <li><b>Tasse e INPS, il Report e la Spesa</b> sono pagine con le righe come le Impostazioni, al posto delle finestre di oggi. La Spesa e il Costo fisso hanno i campi a linea come Nuovo lavoro.</li>
+      <li><b>Niente funzioni tolte.</b> Mese/Anno, frecce, traguardo e medaglia, record, confronto con l'anno prima, la "i", i lavori senza ore, la prossima scadenza, il tetto, "Rendi la stima precisa", spese che si ripetono o divise in mesi, costi fissi, elimina tenendo premuto, il report chiuso fino a 10 lavori.</li>
+    </ol>
+  </div>
+
+  <div class="griglia" id="griglia"></div>
+</div>
+
+<script>
+const s = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const euro = (n, dec) => { const neg = n < 0; n = Math.abs(n); const [i, d] = (Math.round(n * 100) / 100).toFixed(dec || n % 1 ? 2 : 0).split('.'); return (neg ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + d : '') + ' €'; };
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const maiusc = t => t[0].toUpperCase() + t.slice(1);
+const OGGI = { anno: 2026, mese: 11, giorno: 17 };
+const dataBreve = t => { const [y, m, d] = t.split('-').map(Number); return `${d} ${MESI[m - 1].slice(0, 3)}${y !== OGGI.anno ? ' ' + y : ''}`; };
+
+/* ---------- le icone ---------- */
+const sv = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${extra}>${d}</svg>`;
+const I = {
+  frecc: '<svg class="p-frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  indietro: sv('<path d="M15 5l-7 7 7 7"/>', ' stroke-width="2.2"'),
+  avanti: sv('<path d="M9 5l7 7-7 7"/>', ' stroke-width="2.2"'),
+  x: sv('<path d="M6 6l12 12M18 6L6 18"/>'),
+  piu: sv('<path d="M12 5v14M5 12h14"/>', ' stroke-width="2.2"'),
+  info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+  lucc: sv('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', ' class="lucc"'),
+  medaglia: sv('<circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5M15.5 11L18 3h-4l-2 5"/>'),
+  cal: sv('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'),
+};
+
+/* ---------- i pezzi (come nelle altre prove) ---------- */
+const P = {
+  testa: (torna, titolo, attr = 'data-vai="conti"') => `<button type="button" class="p-torna" ${attr}>${I.indietro}${torna}</button><div class="p-titolo">${titolo}</div>`,
+  gruppo: (titolo, dentro) => `<div class="p-gruppo">${titolo ? `<h3>${titolo}</h3>` : ''}${dentro}</div>`,
+  riga: (nome, valore, attr = '', cls = '') => `<button type="button" class="p-riga" ${attr}><span class="nome">${nome}</span><span class="valore ${cls}">${valore}</span>${I.frecc}</button>`,
+  riga2: (nome, sotto, valore, attr = '', cls = '') => `<button type="button" class="p-riga" ${attr}><span class="due"><b>${nome}</b><small>${sotto}</small></span><span class="valore ${cls}">${valore}</span>${I.frecc}</button>`,
+  segm: (k, voci, attiva) => `<div class="p-segm">${voci.map(([v, t, sm]) => `<button type="button" class="${String(v) === String(attiva) ? 'si' : ''}" data-scegli="${k}" data-v="${v}">${t}${sm ? `<small>${sm}</small>` : ''}</button>`).join('')}</div>`,
+  campo: (nome, dentro, err) => `<label class="p-campo${err ? ' sbagliato' : ''}"><span>${nome}</span>${dentro}${err ? `<span class="h-errore">${err}</span>` : ''}</label>`,
+  chips: (k, voci, si = () => false) => `<div class="p-chips">${voci.map(([v, t]) => `<button type="button" class="${si(v) ? 'si' : ''}" data-chip="${k}" data-v="${s(v)}">${t}</button>`).join('')}</div>`,
+  foglio: (titolo, dentro) => `<div class="p-foglio-sfondo" data-chiudi></div><div class="p-foglio"><div class="p-foglio-testa"><b>${titolo}</b><button type="button" class="p-mini" data-chiudi aria-label="Chiudi">${I.x}</button></div>${dentro}</div>`,
+  tieni: (testo, k) => `<button type="button" class="p-tasto tieni" data-tieni="${k}"><span>${testo}<small>· tieni premuto</small></span></button>`,
+  prova: (k, voci, attiva) => `<div class="prova-tasti">${voci.map(([v, t]) => `<button type="button" class="${v === attiva ? 'si' : ''}" data-caso="${k}" data-v="${v}">${t}</button>`).join('')}</div>`,
+};
+
+/* ---------- i dati finti ---------- */
+// guadagno di ogni mese (dicembre: fino a oggi)
+const G = { 2025: [900, 1300, 1800, 2500, 2900, 3300, 3500, 3200, 2800, 2300, 2900, 1700], 2026: [1200, 1500, 2100, 2800, 3300, 3600, 3900, 3500, 3100, 2700, 3612, 2400] };
+const ENTRATE = { 2026: [1500, 1800, 2500, 3300, 3900, 4200, 4600, 4100, 3700, 3200, 4200, 2980] };
+const LAVORI = { 2026: [6, 7, 9, 12, 14, 15, 16, 14, 13, 11, 14, 9] }, ORE = { 2026: [30, 36, 48, 66, 80, 86, 92, 80, 74, 62, 80, 52] };
+const S = {
+  caso: 'normale', periodo: 'mese', anno: 2026, mese: 11, fogli: {}, altriSpese: false,
+  spese: [
+    { id: 1, tipo: 'Carburante', euro: 85, giorno: '2026-12-15', come: 'una', nota: '' },
+    { id: 2, tipo: 'Attrezzatura', euro: 350, giorno: '2026-12-10', come: 'anno', nota: 'Decespugliatore nuovo' },
+    { id: 3, tipo: 'Telefono', euro: 15, giorno: '2026-12-05', come: 'mese', nota: '' },
+    { id: 4, tipo: 'Manutenzione', euro: 70, giorno: '2026-12-03', come: 'una', nota: 'Tagliando furgone' },
+    { id: 5, tipo: 'Assicurazione', euro: 360, giorno: '2026-12-01', come: 'mesi', mesi: 12, nota: '' },
+  ],
+  fissi: [
+    { id: 1, nome: 'INPS contributi fissi', euro: 1130.34, ogni: 'tri', prossima: '2027-02-16', cat: 'Altro', inps: true },
+    { id: 2, nome: 'Rata furgone', euro: 290, ogni: 'mese', prossima: '2027-01-05', cat: 'Mezzi' },
+    { id: 3, nome: 'Commercialista', euro: 600, ogni: 'anno', prossima: '2027-03-31', cat: 'Ufficio' },
+    { id: 4, nome: 'Stipendio di Marco', euro: 1400, ogni: 'mese', prossima: '2027-01-10', cat: 'Personale', stipendio: true },
+  ],
+  spesa: null, fisso: null, report: { periodo: 'mese' }, salvatoOra: false,
+};
+const COME = { una: 'una volta', mese: 'ogni mese', anno: 'ogni anno', mesi: 'divisa in mesi' };
+const OGNI = { mese: 'al mese', tri: 'ogni 3 mesi', anno: "all'anno" };
+const TIPI_SPESA = ['Carburante', 'Attrezzatura', 'Manutenzione', 'Telefono', 'Assicurazione', 'Ufficio', 'Altro'];
+const nuovaSpesa = () => ({ id: null, tipo: '', euro: '', giorno: '2026-12-17', come: 'una', mesi: 12, nota: '', err: {}, altri: false });
+const nuovoFisso = () => ({ id: null, nome: '', euro: '', ogni: 'mese', prossima: '', cat: 'Altro', err: {} });
+S.spesa = nuovaSpesa(); S.fisso = nuovoFisso();
+
+/* ---------- 1. Conti ---------- */
+function guadagno() {
+  if (S.caso === 'perdita') return -580;
+  if (S.caso === 'record') return 3940;
+  return S.periodo === 'mese' ? G[S.anno][S.mese] : G[S.anno].reduce((a, b) => a + b, 0);
+}
+function eroe() {
+  const g = guadagno(), mese = S.periodo === 'mese', inCorso = S.anno === OGGI.anno && (!mese || S.mese === OGGI.mese);
+  const titolo = mese ? (inCorso ? `Al ${OGGI.giorno} ${MESI[S.mese]} hai guadagnato` : `A ${MESI[S.mese]} hai guadagnato`) : `Nel ${S.anno} hai guadagnato`;
+  const entr = mese ? ENTRATE[2026][S.mese] : ENTRATE[2026].reduce((a, b) => a + b, 0);
+  let sotto = '';
+  if (mese && inCorso) {
+    const prima = G[2026][S.mese - 1];
+    if (g >= prima) {
+      const top = Math.max(...G[2026].slice(0, S.mese));
+      sotto = `<div class="k-traguardo"><i style="width:100%"></i></div>
+        <div class="k-medaglia${S.medagliaOra ? ' salta' : ''}">${I.medaglia}Hai superato ${MESI[S.mese - 1]} di ${euro(g - prima)}</div>
+        <div class="k-sotto" style="margin-top:6px"><span>${g >= top ? '<b>Nuovo record!</b> Il tuo mese migliore di sempre' : `Prossimo traguardo: ${MESI[G[2026].indexOf(top)]}`}</span>${g >= top ? '' : `<b>${euro(top)}</b>`}</div>`;
+    } else sotto = `<div class="k-traguardo"><i style="width:${Math.max(2, Math.round(Math.max(0, g) / prima * 100))}%"></i></div>
+        <div class="k-sotto"><span>Ti mancano <b>${euro(prima - g)}</b> per fare come ${MESI[S.mese - 1]}</span><b>${euro(prima)}</b></div>`;
+  } else if (mese) {
+    const anno = G[S.anno], miglior = Math.max(...anno.slice(0, S.anno === OGGI.anno ? OGGI.mese : 12)), media = anno.reduce((a, b) => a + b, 0) / 12;
+    sotto = g === miglior ? '<div class="k-nota-eroe">Il tuo mese migliore dell’anno</div>' : g > media ? '<div class="k-nota-eroe">Sopra la tua media</div>' : '';
+  } else if (S.anno === OGGI.anno) {
+    const prima = G[2025].slice(0, 11).reduce((a, b) => a + b, 0) + Math.round(G[2025][11] * OGGI.giorno / 31);
+    sotto = g > prima ? `<div class="k-nota-eroe">Più del ${S.anno - 1} allo stesso giorno: +${euro(g - prima).replace(' €', '')} €</div>` : '';
+  }
+  return `<div class="k-eroe${S.caso === 'record' ? ' oro' : ''}"><small>${titolo}</small><b class="k-cifra${g < 0 ? ' perdita' : ''}">${euro(g)}</b>
+    <small>Lavori ${euro(S.caso === 'perdita' ? 0 : S.caso === 'record' ? 4520 : entr)} · costi e spese già tolti</small>${sotto}</div>`;
+}
+function grafico() {
+  const anno = S.periodo === 'anno', mesi = anno ? [...Array(12).keys()] : [...Array(6).keys()].map(i => S.mese - 5 + i).filter(m => m >= 0);
+  const vals = G[S.anno], max = Math.max(...vals.map(Math.abs));
+  return `<div class="k-grafico${anno ? ' dodici' : ''}">${mesi.map(m => {
+    const futuro = S.anno === OGGI.anno && m > OGGI.mese, v = vals[m];
+    return `<button type="button" class="${!anno && m === S.mese ? 'si' : ''}" data-mese="${m}"${futuro ? ' disabled' : ''} aria-label="${maiusc(MESI[m])}">${futuro ? '<i></i>' : `<i class="${v < 0 ? 'meno' : ''}" style="height:${Math.round(Math.abs(v) / max * 92)}px"></i>`}<span>${maiusc(MESI[m].slice(0, anno ? 1 : 3))}</span></button>`;
+  }).join('')}</div>`;
+}
+function speseDelPeriodo() { return S.spese; }
+function rigaSpesa(x) {
+  return P.riga2(s(x.tipo), `${COME[x.come]}${x.come === 'mesi' ? ` (${x.mesi})` : ''} · ${dataBreve(x.giorno)}${x.nota ? ' · ' + s(x.nota) : ''}`, euro(x.come === 'mesi' ? x.euro / x.mesi : x.euro), `data-spesa="${x.id}"`, 'forte');
+}
+function disegnaConti() {
+  const vuoto = S.caso === 'vuoto', mese = S.periodo === 'mese', nome = mese ? `${maiusc(MESI[S.mese])} <span>${S.anno}</span>` : `${S.anno}`;
+  const ultimo = mese ? (S.anno === OGGI.anno && S.mese === OGGI.mese) : S.anno === OGGI.anno;
+  const lav = mese ? LAVORI[2026][S.mese] : LAVORI[2026].reduce((a, b) => a + b, 0), h = mese ? ORE[2026][S.mese] : ORE[2026].reduce((a, b) => a + b, 0);
+  const entr = mese ? ENTRATE[2026][S.mese] : ENTRATE[2026].reduce((a, b) => a + b, 0);
+  const spese = speseDelPeriodo(), mostra = S.altriSpese ? spese : spese.slice(0, 3);
+  const sp = spese.reduce((a, x) => a + (x.come === 'mesi' ? x.euro / x.mesi : x.euro), 0);
+  return `<div class="k-testa"><div class="p-titolo">Conti</div>${P.segm('periodo', [['mese', 'Mese'], ['anno', 'Anno']], S.periodo)}</div>
+    <div class="k-periodo"><button type="button" class="k-freccia" data-passo="-1" aria-label="Prima">${I.indietro}</button><b>${nome}</b><button type="button" class="k-freccia" data-passo="1" aria-label="Dopo"${ultimo ? ' disabled' : ''}>${I.avanti}</button></div>
+    ${vuoto ? `<div class="k-vuoto"><b>Qui vedrai quanto guadagni</b><p>Quando segni <b>Fatto</b> un lavoro, qui compare quanto hai guadagnato, tolte spese e costi.</p><button type="button" class="p-tasto bordo" data-finto="Nell’app torna al calendario">${I.cal}Vai al calendario</button></div>` : `
+    ${eroe()}
+    <div class="k-colonne">
+      <button type="button" class="k-col" data-finto="Nell’app si apre Clienti, con chi ti deve in cima"><small>Da incassare</small><b>${euro(9638)}</b><em>12 clienti ›</em></button>
+      <button type="button" class="k-col" data-scorri="spese"><small>Spese</small><b>${euro(sp)}</b><em>Vedi ›</em></button>
+    </div>
+    <div class="k-colonne tre">
+      <div><b>${lav}</b><small>lavori fatti</small></div>
+      <div><b>${h} h</b><small>di lavoro</small></div>
+      <button type="button" class="k-col" data-spiega="ora"><b>${euro(Math.round(Math.max(0, guadagno()) / h))}</b><small class="k-i">ogni ora ${I.info}</small></button>
+    </div>
+    ${mese && S.mese === OGGI.mese ? '<p class="k-mancano">2 lavori fatti non hanno le ore: non contano nell’euro ogni ora.</p>' : ''}
+    <div class="p-gruppo"><h3>Guadagno, mese per mese</h3>${grafico()}</div>
+    ${P.gruppo(`Tasse e INPS del ${S.anno}`,
+      P.riga2('Circa 4.999 €', 'tasse 478 € · INPS 4.521 € · su 21.026 € incassati', '', 'data-vai="tasse"') +
+      P.riga('Prossima', '16 feb · INPS 1.130 €', 'data-vai="tasse"', 'forte') +
+      P.riga('Rendi la stima precisa', '3 domande', 'data-finto="Nell’app si apre Profilo › Tasse e contributi"', 'manca'))}`}
+    <div class="p-gruppo" id="k-spese"><h3>Spese di ${mese ? MESI[S.mese] : S.anno}<button type="button" class="k-info" data-spiega="spese" aria-label="Cosa sono">${I.info}</button></h3>
+      ${mostra.map(rigaSpesa).join('')}
+      ${spese.length > 3 ? `<button type="button" class="k-altri" data-altri>${S.altriSpese ? 'Mostra meno' : `Mostra altre ${spese.length - 3}`}</button>` : ''}
+      <button type="button" class="k-aggiungi" data-nuova-spesa>${I.piu}Aggiungi una spesa</button></div>
+    ${P.gruppo('Costi fissi', S.fissi.map(f => P.riga2(s(f.nome), `prossima: ${dataBreve(f.prossima)}`, `${euro(f.euro, true).replace(',00', '')} ${OGNI[f.ogni]}`, `data-fisso="${f.id}"`, 'forte')).join('') +
+      `<button type="button" class="k-aggiungi" data-nuovo-fisso>${I.piu}Aggiungi un costo fisso</button>`)}
+    ${P.gruppo('', S.caso === 'vuoto' ? `<div class="p-riga chiusa">${I.lucc}<span class="due"><b>Report avanzato</b><small>Si apre dopo 10 lavori fatti · ne mancano 10</small></span></div>` : P.riga('Report avanzato', 'su cosa puntare', 'data-vai="report"'))}`;
+}
+function foglioConti() {
+  const f = S.fogli.conti; if (!f) return '';
+  if (f.tipo === 'ora') return P.foglio('Euro ogni ora', `<p class="k-nota" style="font-size:var(--t-m)">Quanto ti resta per ogni ora di lavoro: <b>quello che hai incassato, tolti costi e spese, diviso le ore</b>. Contano solo i lavori con le ore (cronometro, inizio e fine, o ore scritte).</p><p class="k-nota" style="font-size:var(--t-m)">Se lavori con altri, contano anche le ore di chi era con te.</p><div class="k-spazio"></div>`);
+  if (f.tipo === 'spese') return P.foglio('Spese e costi fissi', `<p class="k-nota" style="font-size:var(--t-m)"><b>Spese</b>: quello che compri per lavorare (gasolio, attrezzi, riparazioni). Le segni quando capitano.</p><p class="k-nota" style="font-size:var(--t-m)"><b>Costi fissi</b>: quello che paghi sempre, anche se non lavori (rata del furgone, commercialista, INPS). Li scrivi una volta e l’app li conta da sola.</p><div class="k-spazio"></div>`);
+  return '';
+}
+
+/* ---------- 2. Tasse e INPS ---------- */
+function disegnaTasse() {
+  const sc = [['16 feb', 'INPS', 1130.34], ['16 mag', 'INPS', 1130.34], ['30 giu', 'Tasse (saldo e 1° acconto)', 478], ['20 ago', 'INPS', 1130.34], ['16 nov', 'INPS', 1130.34], ['30 nov', 'Tasse (2° acconto)', 287]];
+  return `${P.testa('Conti', 'Tasse e INPS')}
+    <div class="k-grande"><small>Del 2026, per ${euro(21026)} incassati</small><b class="k-cifra">circa ${euro(4999)}</b></div>
+    ${P.gruppo('', `<div class="p-riga"><span class="nome">Tasse</span><span class="valore forte">${euro(478)}</span></div><div class="p-riga"><span class="nome">INPS</span><span class="valore forte">${euro(4521)}</span></div><div class="p-riga"><span class="nome">IVA</span><span class="valore">non la paghi (forfettario)</span></div>`)}
+    ${S.caso === 'tetto' ? '<p class="k-consiglio">Sei a <b>78.400 €</b> su 85.000 €: oltre il tetto esci dal forfettario. Parlane col commercialista.</p>' : ''}
+    ${P.gruppo('Le prossime scadenze', sc.map(([d, c, e], i) => `<div class="p-riga${i === 0 ? ' prima' : ''}"><span class="due"><b>${d}</b><small>${c}</small></span><span class="valore forte">${euro(e, true)}</span></div>`).join(''))}
+    <p class="k-nota">Si paga con l’F24. Se la data cade di sabato o domenica, si va al lunedì. Le rate INPS le trovi anche nei costi fissi.</p>
+    <p class="k-nota">Non sai se sei nel forfettario? Chiedilo al commercialista: cambia molto.</p>
+    <p class="k-nota">È una stima: la cifra giusta te la dà il commercialista.</p>
+    ${P.gruppo('', P.riga('Cambia le risposte', '', 'data-finto="Nell’app si apre Profilo › Tasse e contributi"'))}`;
+}
+
+/* ---------- 3. La spesa ---------- */
+function disegnaSpesa() {
+  const x = S.spesa, nuova = !x.id, tre = TIPI_SPESA.slice(0, 3), altri = x.altri || (x.tipo && !tre.includes(x.tipo));
+  const quota = x.come === 'mesi' && parseFloat(String(x.euro).replace(',', '.')) > 0 ? euro(parseFloat(String(x.euro).replace(',', '.')) / x.mesi, true) : '';
+  return `${!nuova ? `<button type="button" class="p-torna" data-vai="conti">${I.indietro}Conti</button>` : ''}<div class="k-foglio-testa"><div class="p-titolo">${nuova ? 'Nuova spesa' : 'Spesa'}</div>${nuova ? `<button type="button" class="p-mini" data-vai="conti" aria-label="Chiudi">${I.x}</button>` : `<span class="k-salvato${S.salvatoOra ? ' ora' : ''}">${S.salvatoOra ? 'Salvato' : 'Si salva da sola'}</span>`}</div>
+    <div class="p-campo${x.err.tipo ? ' sbagliato' : ''}"><span>Cos’è</span>${P.chips('stipo', [...(altri ? TIPI_SPESA : tre).map(t => [t, t]), ...(altri ? [] : [['···', '···']])], v => v === x.tipo)}${x.err.tipo ? `<span class="h-errore">${x.err.tipo}</span>` : ''}</div>
+    ${P.campo('Quanto', `<span class="euro"><input data-s="euro" inputmode="decimal" placeholder="0" value="${s(x.euro)}"><em>€</em></span>`, x.err.euro)}
+    ${P.chips('seuro', [['20', '20 €'], ['50', '50 €'], ['100', '100 €']])}
+    ${P.campo('Nota', `<input data-s="nota" placeholder="Es. tagliando del furgone" value="${s(x.nota)}">`)}
+    <div class="p-gruppo" style="margin-top:20px"><label class="p-riga"><span class="nome">Giorno</span><span class="valore">${x.giorno === '2026-12-17' ? 'Oggi' : dataBreve(x.giorno)}</span>${I.frecc}<input type="date" data-s="giorno" value="${x.giorno}"></label></div>
+    <div class="p-campo"><span>Come la conto</span>${P.segm('scome', [['una', 'Una volta'], ['mese', 'Al mese'], ['anno', 'All’anno'], ['mesi', 'In mesi']], x.come)}
+      ${x.come === 'mesi' ? `<div class="p-numero"><span class="nome">Divisa in</span><span class="comandi"><button type="button" data-smesi="-1">−</button><output>${x.mesi} mesi</output><button type="button" data-smesi="1">+</button></span></div><p class="k-nota">${quota ? `Conta <b>${quota} al mese</b> per ${x.mesi} mesi` : 'Scrivi quanto, e la divido nei mesi'}</p>`
+        : x.come !== 'una' ? `<p class="k-nota">La segno da sola ${COME[x.come]}, dal giorno scelto.</p>` : ''}</div>
+    <div class="k-spazio"></div>
+    ${nuova ? '<button type="button" class="p-tasto pieno" data-salva-spesa>Salva</button>' : P.tieni('Elimina spesa', 'spesa')}`;
+}
+
+/* ---------- 4. Il costo fisso ---------- */
+function disegnaFisso() {
+  const x = S.fisso, nuovo = !x.id;
+  return `${!nuovo ? `<button type="button" class="p-torna" data-vai="conti">${I.indietro}Conti</button>` : ''}<div class="k-foglio-testa"><div class="p-titolo">${nuovo ? 'Nuovo costo fisso' : 'Costo fisso'}</div>${nuovo ? `<button type="button" class="p-mini" data-vai="conti" aria-label="Chiudi">${I.x}</button>` : `<span class="k-salvato${S.salvatoOra ? ' ora' : ''}">${S.salvatoOra ? 'Salvato' : 'Si salva da solo'}</span>`}</div>
+    ${x.inps ? '<p class="k-consiglio">Questo lo tiene in ordine l’app: cambia da solo quando cambi le risposte in Profilo › Tasse e contributi.</p>' : ''}
+    ${P.campo('Nome', `<input data-f="nome" placeholder="Es. rata del furgone" value="${s(x.nome)}">`, x.err.nome)}
+    ${P.campo('Quanto', `<span class="euro"><input data-f="euro" inputmode="decimal" placeholder="0" value="${s(x.euro)}"><em>€</em></span>`, x.err.euro)}
+    <div class="p-campo"><span>Ogni quanto</span>${P.segm('fogni', [['mese', 'Al mese'], ['tri', 'Ogni 3 mesi'], ['anno', 'All’anno']], x.ogni)}</div>
+    <div class="p-gruppo" style="margin-top:20px"><label class="p-riga"><span class="nome">Prossima scadenza</span><span class="valore${x.prossima ? '' : ' manca'}">${x.prossima ? dataBreve(x.prossima) : 'Scegli'}</span>${I.frecc}<input type="date" data-f="prossima" value="${x.prossima}"></label>${x.err.prossima ? `<span class="h-errore">${x.err.prossima}</span>` : ''}</div>
+    <div class="p-campo"><span>Che tipo</span>${P.segm('fcat', [['Mezzi', 'Mezzi'], ['Ufficio', 'Ufficio'], ['Personale', 'Personale'], ['Altro', 'Altro']], x.cat)}</div>
+    <div class="k-spazio"></div>
+    ${nuovo ? '<button type="button" class="p-tasto pieno" data-salva-fisso>Salva</button>' : P.tieni('Elimina costo fisso', 'fisso')}`;
+}
+
+/* ---------- 5. Il report ---------- */
+function disegnaReport() {
+  const R = S.report, barra = (n, v, pct, tar, cls = '') => `<div class="k-barra-riga"><span class="n">${n}</span><span class="v">${v}</span><div class="k-traguardo"><i class="${cls}" style="width:${pct}%"></i>${tar != null ? `<span class="tar" style="left:${tar}%"></span>` : ''}</div></div>`;
+  return `${P.testa('Conti', 'Report')}
+    ${P.segm('rperiodo', [['mese', 'Mese'], ['anno', '12 mesi']], R.periodo)}
+    <div class="k-periodo" style="margin-top:8px"><button type="button" class="k-freccia" data-finto="Il periodo prima" aria-label="Prima">${I.indietro}</button><b>${R.periodo === 'mese' ? 'Dicembre <span>2026</span>' : 'Gen–Dic <span>2026</span>'}</b><button type="button" class="k-freccia" disabled aria-label="Dopo">${I.avanti}</button></div>
+    <div class="p-gruppo"><h3>Su cosa puntare · euro ogni ora</h3>
+      ${barra('Potatura', '38 €', 95, 75)}${barra('Taglio prato', '31 €', 78, 75)}${barra('Pulizia giardino', '22 €', 55, 75, 'poco')}
+      <p class="k-nota">La lineetta bianca è la tua tariffa: 30 € all’ora (dal listino). Contano solo i lavori con le ore, almeno 2 dello stesso tipo.</p>
+      <p class="k-consiglio">La potatura ti rende quasi il doppio della pulizia: se puoi, proponila di più.</p></div>
+    <div class="p-gruppo"><h3>Clienti che rendono di più</h3>
+      ${P.riga('Condominio Belvedere', '41 € all’ora', 'data-finto="Nell’app si apre la scheda del cliente"', 'forte')}${P.riga('Erba & Verde srl', '35 € all’ora', 'data-finto="Nell’app si apre la scheda del cliente"', 'forte')}${P.riga('Rossi Mario', '33 € all’ora', 'data-finto="Nell’app si apre la scheda del cliente"', 'forte')}
+      <button type="button" class="k-altri" data-finto="Nell’app compaiono gli altri">Mostra altri 6</button></div>
+    <div class="p-gruppo"><h3>Rendono poco</h3>${P.riga('Bianchi Luca', '14 € all’ora', 'data-finto="Nell’app si apre la scheda del cliente"', 'manca')}
+      <p class="k-consiglio">Da Bianchi prendi meno della metà della tua tariffa: la prossima volta alza il prezzo.</p></div>
+    <div class="p-gruppo"><h3>Preventivi</h3>
+      <div class="k-colonne tre"><div><b>5</b><small>diventati lavori</small></div><div><b>2</b><small>rifiutati</small></div><div><b>3</b><small>in attesa</small></div></div>
+      <div class="p-riga"><span class="due"><b>Richiama Verdi</b><small>aspetta da 12 giorni · 450 €</small></span><span class="k-tasti-riga"><button type="button" data-finto="Nell’app chiama Verdi">Chiama</button></span></div></div>
+    <div class="p-gruppo"><h3>Di ogni 100 € che incassi</h3>
+      <div class="k-cento"><i style="width:76%;background:var(--accento)"></i><i style="width:2%;background:#8a8a8a"></i><i style="width:22%;background:#5a5a5a"></i></div>
+      <div class="k-leg"><span style="--c:var(--accento)">tuoi 76 €</span><span style="--c:#8a8a8a">tasse 2 €</span><span style="--c:#5a5a5a">INPS 22 €</span></div>
+      <p class="k-consiglio">Metti da parte 24 € ogni 100 che incassi, così a febbraio sei tranquillo.</p></div>
+    <div class="p-gruppo"><h3>Dove vanno i soldi</h3>
+      ${barra('Carburante', '11% delle entrate', 55)}${barra('Attrezzatura', '7%', 35)}${barra('Manutenzione', '3%', 15)}
+      <p class="k-consiglio">Il gasolio è salito: prima era il 8% delle entrate. Prova a mettere vicini i lavori della stessa zona.</p></div>
+    <div class="p-gruppo"><h3>Da tenere d’occhio</h3>
+      <div class="p-riga"><span class="nome">Fermi fino a 1 mese</span><span class="valore forte">${euro(5400)}</span></div>
+      <div class="p-riga"><span class="nome">Da 1 a 2 mesi</span><span class="valore forte">${euro(2900)}</span></div>
+      <div class="p-riga"><span class="nome">Più di 2 mesi</span><span class="valore manca">${euro(1338)}</span></div>
+      <div class="p-riga"><span class="due"><b>Gialli Anna</b><small>ti deve 820 € da 3 mesi</small></span><span class="k-tasti-riga"><button type="button" data-finto="Nell’app chiama Gialli Anna">Chiama</button><button type="button" data-finto="Nell’app si apre la scheda">Apri</button></span></div>
+      <p class="k-consiglio">A gennaio e febbraio lavori poco: metti da parte circa 1.500 € adesso.</p></div>
+    <div class="k-spazio"></div>`;
+}
+
+/* ---------- le pagine ---------- */
+const PAGINE = [
+  { id: 'conti', titolo: 'Conti', disegna: disegnaConti, foglio: foglioConti,
+    prova: () => P.prova('caso', [['normale', 'Mese in corso'], ['record', 'Traguardo superato'], ['perdita', 'In perdita'], ['vuoto', 'Nessun lavoro fatto']], S.caso),
+    cambia: 'In alto Mese/Anno come barra divisa e il periodo con le frecce, come il mese della home (la freccia avanti si ferma a oggi). Il guadagno è una <b>cifra grande senza riquadro</b>, col traguardo del mese come una linea sottile; superato, la linea diventa d’oro e compare la medaglia. Da incassare e Spese sono due colonne, lavori · ore · euro ogni ora tre colonne, separate da lineette. Il grafico senza scatola (tocca una colonna). Tasse, spese e costi fissi sono righe che aprono una pagina; "Aggiungi" è una scritta arancione col +.' },
+  { id: 'tasse', titolo: 'Tasse e INPS', disegna: disegnaTasse,
+    prova: () => P.prova('caso', [['normale', 'Normale'], ['tetto', 'Vicino al tetto']], S.caso === 'tetto' ? 'tetto' : 'normale'),
+    cambia: 'Oggi è una finestra. Qui è una pagina con "‹ Conti": la cifra grande, tasse · INPS · IVA a righe, le prossime scadenze a righe con la prima segnata dalla lineetta arancione. Le note sono testo piccolo, l’avviso del tetto ha solo la linea arancione a sinistra.' },
+  { id: 'spesa', titolo: 'Spesa (nuova o da cambiare)', disegna: disegnaSpesa,
+    prova: () => P.prova('spesa', [['nuova', 'Nuova'], ['salvata', 'Già salvata']], S.spesa.id ? 'salvata' : 'nuova'),
+    cambia: 'Campi a linea come Nuovo lavoro: cos’è (3 più ···), quanto con le cifre pronte, nota, giorno (col calendario del telefono). "Come la conto" è una barra divisa: Una volta, Ogni mese, Ogni anno, In mesi (con − + e quanto al mese). Nuova: Salva, con le scritte rosse se manca qualcosa. Già salvata: si salva da sola, Elimina tenendo premuto.' },
+  { id: 'fisso', titolo: 'Costo fisso', disegna: disegnaFisso,
+    prova: () => P.prova('fisso', [['nuovo', 'Nuovo'], ['salvato', 'Già salvato'], ['inps', 'Rata INPS']], S.fisso.inps ? 'inps' : S.fisso.id ? 'salvato' : 'nuovo'),
+    cambia: 'Oggi si apre dentro i Conti, a riquadro. Qui è una pagina come la Spesa: nome e quanto a linea, Ogni quanto e Che tipo a barra divisa, la prossima scadenza come riga. Nuovo: Salva, con gli errori in rosso. Già salvato: si salva da solo. La rata INPS ha la nota che la tiene l’app; lo stipendio, toccato nei Conti, dice di cambiarlo in Profilo.' },
+  { id: 'report', titolo: 'Report avanzato', disegna: disegnaReport,
+    cambia: 'Oggi è una finestra con tanti riquadri. Qui è una pagina a gruppi: su cosa puntare (barre sottili con la tua tariffa), i clienti migliori e quelli che rendono poco (righe che aprono la scheda), i preventivi in tre colonne, di ogni 100 € una barra sola, dove vanno i soldi, da tenere d’occhio con Chiama e Apri. I consigli hanno la linea arancione a sinistra.' },
+];
+
+/* ---------- disegno ---------- */
+function telefoni() {
+  document.getElementById('griglia').innerHTML = PAGINE.map(p => `<section class="vetrina" id="v-${p.id}"><div class="etichetta"><b>${p.titolo}</b></div><p class="cambia">${p.cambia}</p><div data-prova="${p.id}"></div>
+    <div class="telefono"><div class="scorre" data-pagina="${p.id}"></div><div data-foglio="${p.id}"></div><div class="avviso" data-avviso="${p.id}"><span></span><button type="button" data-annulla>Annulla</button></div></div></section>`).join('');
+  tutto();
+}
+function tutto() {
+  const f = document.activeElement, chi = f && f.matches && f.matches('input') ? [...f.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${a.value}"]`).join('') : '';
+  const pos = chi && f.selectionStart, pagina = f && f.closest && f.closest('[data-pagina]');
+  const scorri = {}; document.querySelectorAll('[data-pagina]').forEach(e => { scorri[e.dataset.pagina] = e.scrollTop; });
+  PAGINE.forEach(p => {
+    document.querySelector(`[data-pagina="${p.id}"]`).innerHTML = p.disegna();
+    document.querySelector(`[data-foglio="${p.id}"]`).innerHTML = p.foglio ? p.foglio() : '';
+    document.querySelector(`[data-prova="${p.id}"]`).innerHTML = p.prova ? p.prova() : '';
+  });
+  document.querySelectorAll('[data-pagina]').forEach(e => { e.scrollTop = scorri[e.dataset.pagina] || 0; });
+  if (chi && pagina) { const x = document.querySelector(`[data-pagina="${pagina.dataset.pagina}"] ${chi}`); if (x) { x.focus(); try { x.setSelectionRange(pos, pos); } catch (e) {} } }
+}
+let annulla = null, tAvviso;
+function avvisa(pagina, testo, fai) {
+  document.querySelectorAll('.avviso').forEach(a => a.classList.remove('su'));
+  const a = document.querySelector(`[data-avviso="${pagina}"]`); a.querySelector('span').textContent = testo; a.querySelector('button').hidden = !fai;
+  a.classList.add('su'); annulla = fai; clearTimeout(tAvviso); tAvviso = setTimeout(() => a.classList.remove('su'), 5000);
+}
+const vai = id => document.getElementById('v-' + id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+let tSalvato;
+function salvato() { S.salvatoOra = true; clearTimeout(tSalvato); tSalvato = setTimeout(() => { S.salvatoOra = false; tutto(); }, 1500); }
+const numero = v => { const n = parseFloat(String(v).replace(',', '.')); return n > 0 ? n : null; };
+
+/* ---------- i tocchi ---------- */
+let premutoOra = false;
+document.addEventListener('click', e => {
+  if (premutoOra) { premutoOra = false; e.preventDefault(); return; }
+  const b = e.target.closest('button, [data-chiudi]'); if (!b) return;
+  const d = b.dataset, pag = b.closest('[data-pagina]')?.dataset.pagina || b.closest('[data-foglio]')?.dataset.foglio || b.closest('[data-prova]')?.dataset.prova;
+  const X = S.spesa, F = S.fisso;
+  if ('annulla' in d) { if (annulla) annulla(); annulla = null; b.closest('.avviso').classList.remove('su'); return tutto(); }
+  if ('chiudi' in d) { delete S.fogli[pag]; return tutto(); }
+  if (d.finto) return avvisa(pag, d.finto);
+  if (d.vai) { if (pag === 'spesa' && d.vai === 'conti') S.spesa = nuovaSpesa(); if (pag === 'fisso' && d.vai === 'conti') S.fisso = nuovoFisso(); tutto(); return vai(d.vai); }
+  // tasti di prova
+  if (d.caso === 'spesa') { S.spesa = d.v === 'nuova' ? nuovaSpesa() : { ...S.spese[1], err: {} }; return tutto(); }
+  if (d.caso === 'fisso') { S.fisso = d.v === 'nuovo' ? nuovoFisso() : { ...S.fissi[d.v === 'inps' ? 0 : 1], err: {} }; return tutto(); }
+  if (d.caso) { S.caso = d.v; if (d.v === 'record') { S.periodo = 'mese'; S.mese = 11; S.medagliaOra = true; setTimeout(() => { S.medagliaOra = false; }, 700); } tutto(); return vai(pag); }
+  // conti
+  if (d.passo) {
+    if (S.periodo === 'anno') S.anno = Math.min(OGGI.anno, Math.max(2025, S.anno + +d.passo));
+    else { S.mese += +d.passo; if (S.mese < 0) { S.mese = 11; S.anno--; } if (S.mese > 11) { S.mese = 0; S.anno++; } if (S.anno < 2025) { S.anno = 2025; S.mese = 0; } }
+    return tutto();
+  }
+  if (d.mese) { S.periodo = 'mese'; S.mese = +d.mese; return tutto(); }
+  if (d.spiega) { S.fogli.conti = { tipo: d.spiega }; return tutto(); }
+  if ('scorri' in d) return document.getElementById('k-spese').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if ('altri' in d) { S.altriSpese = !S.altriSpese; return tutto(); }
+  if ('nuovaSpesa' in d) { S.spesa = nuovaSpesa(); tutto(); return vai('spesa'); }
+  if (d.spesa) { S.spesa = { ...S.spese.find(x => x.id === +d.spesa), err: {} }; tutto(); return vai('spesa'); }
+  if ('nuovoFisso' in d) { S.fisso = nuovoFisso(); tutto(); return vai('fisso'); }
+  if (d.fisso) { const f = S.fissi.find(x => x.id === +d.fisso); if (f.stipendio) return avvisa(pag, 'Lo stipendio si cambia in Profilo › Chi lavora con te'); S.fisso = { ...f, err: {} }; tutto(); return vai('fisso'); }
+  // spesa
+  if (d.chip === 'stipo') { if (d.v === '···') { X.altri = true; return tutto(); } X.tipo = d.v; X.err.tipo = ''; if (X.id) salvato(); return tutto(); }
+  if (d.chip === 'seuro') { X.euro = d.v; X.err.euro = ''; if (X.id) salvato(); return tutto(); }
+  if (d.smesi) { X.mesi = Math.min(36, Math.max(2, X.mesi + +d.smesi)); if (X.id) salvato(); return tutto(); }
+  if ('salvaSpesa' in d) {
+    X.err = {}; if (!X.tipo) X.err.tipo = 'Scegli cos’è'; if (!numero(X.euro)) X.err.euro = 'Scrivi quanto, es. 45';
+    if (Object.keys(X.err).length) { tutto(); return avvisa(pag, 'Manca qualcosa: guarda le scritte rosse'); }
+    S.spese.unshift({ id: Date.now(), tipo: X.tipo, euro: numero(X.euro), giorno: X.giorno, come: X.come, mesi: X.mesi, nota: X.nota }); S.spesa = nuovaSpesa(); tutto();
+    avvisa('spesa', 'Spesa salvata'); return setTimeout(() => vai('conti'), 800);
+  }
+  // costo fisso
+  if ('salvaFisso' in d) {
+    F.err = {}; if (!F.nome.trim()) F.err.nome = 'Scrivi il nome del costo'; if (!numero(F.euro)) F.err.euro = 'Scrivi l’importo'; if (!F.prossima) F.err.prossima = 'Scegli la data di scadenza';
+    if (Object.keys(F.err).length) { tutto(); return avvisa(pag, 'Manca qualcosa: guarda le scritte rosse'); }
+    S.fissi.push({ id: Date.now(), nome: F.nome, euro: numero(F.euro), ogni: F.ogni, prossima: F.prossima, cat: F.cat }); S.fisso = nuovoFisso(); tutto();
+    avvisa('fisso', 'Costo fisso salvato'); return setTimeout(() => vai('conti'), 800);
+  }
+  if (d.scegli) {
+    const v = d.v;
+    if (d.scegli === 'periodo') S.periodo = v;
+    if (d.scegli === 'scome') { X.come = v; if (X.id) salvato(); }
+    if (d.scegli === 'fogni') { F.ogni = v; if (F.id) salvato(); }
+    if (d.scegli === 'fcat') { F.cat = v; if (F.id) salvato(); }
+    if (d.scegli === 'rperiodo') S.report.periodo = v;
+    return tutto();
+  }
+});
+document.addEventListener('input', e => {
+  const x = e.target, d = x.dataset;
+  if (d.s) { S.spesa[d.s] = x.value; if (S.spesa.err[d.s]) S.spesa.err[d.s] = ''; if (S.spesa.id) salvato(); return tutto(); }
+  if (d.f) { S.fisso[d.f] = x.value; if (S.fisso.err[d.f]) S.fisso.err[d.f] = ''; if (S.fisso.id) salvato(); return tutto(); }
+});
+document.addEventListener('click', e => { if (e.target.matches && e.target.matches('input[type=date]')) { try { e.target.showPicker(); } catch (x) {} } }, true);
+
+/* tenere premuto: Elimina si carica */
+let tPrem = null, premuto = null;
+document.addEventListener('pointerdown', e => {
+  premutoOra = false;
+  const t = e.target.closest('[data-tieni]'), pag = e.target.closest('[data-pagina]')?.dataset.pagina; if (!t) return;
+  premuto = t; t.classList.add('carica');
+  tPrem = setTimeout(() => { premutoOra = true; t.classList.remove('carica'); avvisa(pag, t.dataset.tieni === 'spesa' ? 'Spesa eliminata' : 'Costo fisso eliminato', () => {}); }, 650);
+});
+const lascia = () => { clearTimeout(tPrem); if (premuto) premuto.classList.remove('carica'); premuto = null; };
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, lascia));
+
+telefoni();
+</script>
+</body>
+</html>
