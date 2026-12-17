@@ -3838,3 +3838,22 @@ a.p-tasto { text-decoration: none; }
 #q-pop #q-mese, #q-pop #q-anno { background: none !important; border: 0 !important; box-shadow: none !important; font-family: var(--font-titoli); font-size: 20px; font-weight: 700; color: var(--testo); padding-inline: 4px; }
 #q-pop #q-anno { font-weight: 600; color: var(--testo-2); }
 #foglio .q-intervallo > span { color: var(--testo) !important; font-weight: 500 !important; }
+#q-pop { -webkit-backdrop-filter: blur(9.6px); backdrop-filter: blur(9.6px); }   /* (17/12 sera) +20%: il calendario è senza scatola, i numeri dietro non devono confondere */
+/* (17/12 sera) Barre divise (giorni, ora, tipo cliente): testi centrati uno sotto l'altro e una lineetta sottile tra le parti
+   (sparisce accanto alla parte scelta, che ha già il suo bordo) */
+#foglio .q-tre-giorni .q-giorno { display: flex !important; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+#foglio .q-tre-giorni .q-giorno > span { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; text-align: center; }
+#foglio .q-tre-giorni .q-giorno strong, #foglio .q-tre-giorni .q-giorno small { margin: 0; padding: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#foglio .q-tre-giorni .q-giorno + .q-giorno::before, #foglio #f-ora .chip + .chip::before, #lavoro #l-ora .chip + .chip::before, #foglio #f-tipo .chip + .chip::before {
+  content: ''; position: absolute; left: -1px; top: 25%; bottom: 25%; width: 1px; background: var(--linea); }
+#foglio #f-tipo .chip { position: relative; }
+#foglio .q-tre-giorni .q-giorno.attivo::before, #foglio .q-tre-giorni .q-giorno.attivo + .q-giorno::before,
+#foglio #f-ora .chip.attivo::before, #foglio #f-ora .chip.attivo + .chip::before,
+#lavoro #l-ora .chip.attivo::before, #lavoro #l-ora .chip.attivo + .chip::before,
+#foglio #f-tipo .chip.attivo::before, #foglio #f-tipo .chip.attivo + .chip::before { display: none; }
+/* Prezzo come gli altri campi: a linea, senza riquadro; "Prezzo" scritto piccolo e grigio come "Cosa c'è da fare" */
+#foglio .rot-testa > span, #lavoro .rot-testa > span { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#foglio .prezzo-edit-panel, #lavoro .prezzo-edit-panel { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; min-height: 48px; }
+#foglio .prezzo-edit-panel:focus-within, #lavoro .prezzo-edit-panel:focus-within { border-bottom-color: var(--foglia) !important; }
+#foglio .prezzo-edit-panel .rot-scrivi, #lavoro .prezzo-edit-panel .rot-scrivi { border: 0 !important; border-radius: 0 !important; background: none !important; padding: 8px 0 !important; font-weight: 400; }
+#foglio .prezzo-edit-panel > span, #lavoro .prezzo-edit-panel > span { color: var(--testo-2); font-weight: 500; }
