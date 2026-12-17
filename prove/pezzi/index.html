@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I pezzi dell'app</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  /* ================= I COLORI E LE MISURE (gli stessi dell'app, tema scuro) ================= */
+  :root {
+    --sfondo: #0b0b0b; --carta: #171717; --carta-2: #202020; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #707070;
+    --linea: #262626; --accento: hsl(20 100% 62%); --accento-fondo: hsl(20 45% 13%); --sul-accento: hsl(20 30% 8%);
+    --titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --font: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+    /* testi: 13 piccolo · 15 normale · 17 righe e campi · 24 titolo · 30 cifre */
+    --t-s: 13px; --t-m: 15px; --t-l: 17px; --t-2xl: 26px;
+    /* spazi: 4 · 8 · 16 · 24 · 32 */
+    --raggio: 10px; --r-box: 16px; --tocco: 48px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #050505; color: var(--testo); font-family: var(--font); font-size: var(--t-l); line-height: 1.35; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+
+  /* ================= LA PAGINA DI PROVA (non fa parte dei pezzi) ================= */
+  .prova { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .prova > h1 { font-family: var(--titoli); font-size: 24px; margin: 0 0 6px; }
+  .prova > p { margin: 0 0 16px; color: var(--testo-2); font-size: var(--t-m); line-height: 1.45; max-width: 640px; }
+  .schede { display: flex; gap: 4px; background: #161616; padding: 4px; border-radius: 12px; margin-bottom: 24px; max-width: 520px; }
+  .schede button { flex: 1; padding: 11px 6px; border-radius: 9px; font-weight: 600; font-size: var(--t-m); color: var(--testo-2); text-align: center; }
+  .schede button.si { background: #2a2a2a; color: var(--testo); }
+  .vista[hidden] { display: none; }
+  .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+  .vetrina { background: var(--sfondo); border: 1px solid #222; border-radius: 20px; padding: 18px 20px 22px; }
+  .vetrina > .etichetta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .vetrina > .etichetta b { font-size: var(--t-m); color: var(--accento); font-weight: 700; }
+  .vetrina > .etichetta span { font-size: var(--t-s); color: var(--testo-3); }
+  .vetrina > .quando { font-size: var(--t-s); color: var(--testo-2); margin: 0 0 16px; line-height: 1.45; }
+  .telefono { width: 100%; max-width: 390px; margin: 0 auto; height: 780px; border-radius: 36px; border: 1px solid #2a2a2a; background: var(--sfondo); overflow: hidden; position: relative; }
+  .telefono .scorre { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 18px 20px 60px; }
+  .telefono .scorre::-webkit-scrollbar { display: none; }
+
+  /* ================= I PEZZI ================= */
+
+  /* 1. Testa della pagina: "‹ Indietro" e il titolo */
+  .p-torna { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tocco); margin-left: -6px; color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+  .p-torna svg { width: 22px; height: 22px; }
+  .p-titolo { font-family: var(--titoli); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.01em; margin: 2px 0 20px; }
+
+  /* 2. Gruppo e riga */
+  .p-gruppo { margin-top: 32px; }
+  .p-gruppo:first-child { margin-top: 0; }
+  .p-gruppo > h3 { margin: 0 0 2px; font-size: var(--t-s); font-weight: 600; color: var(--testo-3); letter-spacing: .02em; }
+  .p-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
+  .p-gruppo > .p-riga:last-child, .p-gruppo > :last-child .p-riga { border-bottom: 0; }
+  .p-riga .nome { font-size: var(--t-l); font-weight: 500; }
+  .p-riga .valore { margin-left: auto; font-size: var(--t-m); color: var(--testo-2); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .p-riga .valore.manca { color: var(--accento); }
+  .p-frecc { width: 18px; height: 18px; flex: none; color: var(--testo-3); }
+  button.p-riga:active { opacity: .6; }
+
+  /* 3. Riquadro: uno, al massimo due per pagina */
+  .p-riquadro { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; background: var(--carta); border-radius: var(--r-box); }
+  .p-iniziali { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: hsl(20 50% 16%); color: var(--accento); font-family: var(--titoli); font-weight: 700; font-size: var(--t-l); }
+  .p-riquadro .testi b { display: block; font-size: var(--t-l); font-weight: 700; }
+  .p-riquadro .testi span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 3px; }
+  .p-riquadro .p-frecc { margin-left: auto; }
+
+  /* 4. Domanda, con la "i" SEMPRE subito dopo il testo. La "i" apre una spiegazione grigia sotto. */
+  .p-domanda { margin: 28px 0 12px; }
+  .p-domanda:first-child { margin-top: 0; }
+  .p-domanda .testo { font-size: var(--t-l); font-weight: 600; line-height: 1.4; }
+  .p-i { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 6px; vertical-align: -3px; border-radius: 50%; border: 1.5px solid var(--testo-3); color: var(--testo-2); font-size: 13px; font-weight: 700; font-style: normal; position: relative; }
+  .p-i::after { content: ''; position: absolute; inset: -13px; }   /* l'area che si tocca è 48 */
+  .p-i.on { border-color: var(--accento); color: var(--accento); }
+  .p-spiega { margin: 8px 0 0; padding: 10px 12px; border-left: 2px solid var(--accento); background: var(--carta); border-radius: 0 var(--raggio) var(--raggio) 0; font-size: var(--t-m); color: var(--testo-2); line-height: 1.45; }
+  .p-spiega[hidden] { display: none; }
+
+  /* 5. Scelta (17/12: niente più scatole grandi e vuote). Due forme, l'app sceglie da sola:
+     5a. risposte corte (Sì / No / Non lo so): una barra sola divisa in parti;
+     5b. risposte con una spiegazione o lunghe: righe con la spunta a destra. */
+  .p-segm { display: flex; padding: 3px; gap: 3px; background: var(--carta); border-radius: var(--raggio); }
+  .p-segm button { flex: 1; min-height: 44px; border-radius: 8px; text-align: center; font-size: var(--t-m); font-weight: 600; color: var(--testo-2); }
+  .p-segm button.si { background: var(--accento-fondo); color: var(--accento); box-shadow: inset 0 0 0 1px hsl(20 60% 30%); }
+  .p-opz { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+  .p-opz:last-child { border-bottom: 0; }
+  .p-opz .t { flex: 1; min-width: 0; }
+  .p-opz .t b { display: block; font-size: var(--t-l); font-weight: 500; }
+  .p-opz .t small { display: block; font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-opz .spunta { width: 22px; height: 22px; flex: none; color: var(--accento); visibility: hidden; }
+  .p-opz.si .t b { color: var(--accento); }
+  .p-opz.si .spunta { visibility: visible; }
+
+  /* 6. Numero con − e +: sempre su una riga sua, nome a sinistra */
+  .p-numero { display: flex; align-items: center; gap: 12px; min-height: 56px; margin-top: 8px; }
+  .p-numero .nome { font-size: var(--t-m); color: var(--testo-2); }
+  .p-numero .comandi { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .p-numero button { width: 44px; height: 44px; border-radius: 50%; background: var(--carta); display: grid; place-items: center; font-size: 22px; line-height: 1; text-align: center; }
+  .p-numero button:active { background: var(--carta-2); }
+  .p-numero output { min-width: 56px; text-align: center; font-family: var(--titoli); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+
+  /* 7. Campo da scrivere: il nome piccolo sopra */
+  .p-campo { display: block; margin-top: 16px; }
+  .p-campo:first-child { margin-top: 0; }
+  .p-campo > span { display: block; font-size: var(--t-s); color: var(--testo-2); margin-bottom: 6px; }
+  .p-campo input, .p-campo textarea { width: 100%; min-height: 52px; padding: 12px 14px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta); font-size: var(--t-l); outline: none; }
+  .p-campo input:focus, .p-campo textarea:focus { border-color: var(--accento); }
+  .p-campo .euro { display: flex; align-items: center; gap: 10px; }
+  .p-campo .euro input { width: 140px; }
+  .p-campo .euro em { font-style: normal; color: var(--testo-2); font-size: var(--t-m); }
+
+  /* 8. "Mostra di più": una riga sola, uguale ovunque */
+  .p-altro { margin-top: 32px; border-top: 1px solid var(--linea); }
+  .p-altro > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; }
+  .p-altro > button svg { width: 18px; height: 18px; margin-left: auto; transition: transform .2s; }
+  .p-altro.aperto > button svg { transform: rotate(180deg); }
+  .p-altro > .dentro { padding-bottom: 8px; }
+  .p-altro:not(.aperto) > .dentro { display: none; }
+
+  /* 9. Messaggio compresso: titolo, quando, prime due righe; si apre toccandolo (uno solo aperto) */
+  .p-msg { border-bottom: 1px solid var(--linea); }
+  .p-msg:last-child { border-bottom: 0; }
+  .p-msg > .testa { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 0; }
+  .p-msg .pallino { width: 12px; height: 12px; flex: none; margin-top: 6px; border-radius: 50%; border: 2.5px solid var(--accento); }
+  .p-msg .pallino.rosso { border-color: #f08a7e; }
+  .p-msg .pallino.grigio { border-color: var(--testo-3); }
+  .p-msg .corpo { flex: 1; min-width: 0; }
+  .p-msg .riga1 { display: flex; align-items: baseline; gap: 8px; }
+  .p-msg .riga1 b { font-size: var(--t-l); font-weight: 600; }
+  .p-msg .riga1 span { margin-left: auto; font-size: var(--t-s); color: var(--testo-2); white-space: nowrap; }
+  .p-msg .anteprima { margin-top: 4px; font-size: var(--t-m); color: var(--testo-3); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* "Apri ⌄" in basso a destra, sotto l'anteprima: si capisce che si apre (scelta del titolare il 17/12) */
+  .p-msg .apri { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 6px; color: var(--accento); font-size: var(--t-m); font-weight: 600; }
+  .p-msg .apri svg { width: 18px; height: 18px; transition: transform .2s; }
+  .p-msg.aperto .apri svg { transform: rotate(180deg); }
+  .p-msg.aperto .anteprima { display: none; }
+  .p-msg > .dentro { padding: 0 0 18px 24px; }
+  .p-msg:not(.aperto) > .dentro { display: none; }
+  .p-msg .strumenti { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+  .p-msg .strumenti button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; margin-left: -10px; color: var(--accento); font-size: var(--t-m); font-weight: 600; }
+  .p-msg .strumenti button + button { margin-left: auto; color: var(--testo-2); font-weight: 500; }
+  .p-msg .strumenti svg { width: 20px; height: 20px; }
+  .p-msg textarea { min-height: 150px; resize: none; line-height: 1.45; font-size: var(--t-m); }
+  .p-msg .descrive { font-size: var(--t-m); color: var(--testo-2); line-height: 1.45; margin: 0; }
+  /* la chat come su WhatsApp */
+  .p-chat { background: #0b141a; border-radius: 12px; padding: 14px 10px 10px; }
+  .p-fumetto { margin-left: auto; max-width: 90%; background: #005c4b; color: #e9edef; padding: 8px 10px 6px; border-radius: 10px 2px 10px 10px; font-size: var(--t-m); line-height: 1.4; }
+  .p-fumetto small { display: block; text-align: right; font-size: 11px; color: #9fd3c7; margin-top: 3px; }
+
+  /* 10. Nota: una riga grigia corta, al massimo una per pagina, in fondo */
+  .p-nota { margin: 24px 0 0; font-size: var(--t-s); color: var(--testo-3); line-height: 1.45; }
+
+  /* 11. Tasti: principale (pieno, uno per schermata), secondario (bordo), scritta che si tocca */
+  .p-tasto { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border-radius: var(--raggio); font-size: var(--t-l); font-weight: 700; text-align: center; }
+  .p-tasto.pieno { background: var(--accento); color: var(--sul-accento); }
+  .p-tasto.bordo { min-height: 48px; border: 1px solid var(--linea); background: var(--carta); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.bordo svg { width: 20px; height: 20px; color: var(--accento); }
+  .p-link { display: inline-flex; align-items: center; min-height: var(--tocco); color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+
+  /* 12. Interruttore acceso/spento, sulla riga */
+  .p-interr { margin-left: auto; width: 50px; height: 30px; flex: none; border-radius: 15px; background: #333; position: relative; transition: background .15s; }
+  .p-interr::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #ddd; transition: transform .15s; }
+  .p-interr.on { background: var(--accento); }
+  .p-interr.on::after { transform: translateX(20px); background: #fff; }
+</style>
+</head>
+<body>
+<div class="prova">
+  <h1>I pezzi dell'app</h1>
+  <p>Ogni pagina dell'app si costruirà solo con questi pezzi, sempre uguali. In "Tasse" e "Chi deve pagare" li vedi al lavoro: si può toccare tutto.</p>
+
+  <div class="schede">
+    <button type="button" data-vedi="pezzi" class="si">I pezzi</button>
+    <button type="button" data-vedi="tasse">Tasse</button>
+    <button type="button" data-vedi="pagare">Chi deve pagare</button>
+  </div>
+
+  <!-- ===================== I PEZZI ===================== -->
+  <div class="vista" id="v-pezzi">
+    <div class="griglia">
+
+      <section class="vetrina"><div class="etichetta"><b>1 · Testa della pagina</b></div>
+        <p class="quando">In cima a ogni pagina: "‹ Indietro" (dice dove torni) e il titolo.</p>
+        <button type="button" class="p-torna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Profilo</button>
+        <div class="p-titolo" style="margin-bottom:0">Tasse e contributi</div>
+      </section>
+
+      <section class="vetrina"><div class="etichetta"><b>2 · Gruppo e righe</b></div>
+        <p class="quando">Ogni elenco. Nome a sinistra, valore grigio a destra, freccia se apre una pagina. In arancione solo quello che manca.</p>
+        <div class="p-gruppo"><h3>Il lavoro</h3>
+          <button type="button" class="p-riga"><span class="nome">Giorni in cui lavoro</span><span class="valore">Lun – Sab</span><svg class="p-frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="p-riga"><span class="nome">Tasse e contributi</span><span class="valore manca">Da compilare</span><svg class="p-frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <div class="p-riga"><span class="nome">Vibrazione</span><button type="button" class="p-interr on" data-interr aria-label="Vibrazione"></button></div>
+        </div>
+      </section>
+
+      <section class="vetrina"><div class="etichetta"><b>3 · Riquadro</b><span>al massimo 2 per pagina</span></div>
+        <p class="quando">Solo per la cosa più importante della pagina. Mai uno dentro l'altro.</p>
+        <button type="button" class="p-riquadro"><span class="p-iniziali">VB</span><span class="testi"><b>Verde Bassi Giardini</b><span>333 1234567</span></span><svg class="p-frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </section>
+
+      <section class="vetrina"><div class="etichetta"><b>4 · Domanda con la "i"</b></div>
+        <p class="quando">La "i" sta sempre subito dopo il testo. Toccandola, la spiegazione compare sotto (e si richiude).</p>
+        <div class="p-domanda"><span class="testo">Sulle tue fatture c'è scritto "regime forfettario"?<button type="button" class="p-i" data-i="d1" aria-label="Spiegazione">i</button></span>
+          <p class="p-spiega" id="d1" hidden>Il forfettario è quello di quasi tutte le partite IVA piccole (fino a 85.000 € l'anno): niente IVA in fattura e tasse più basse.</p></div>
+      </section>
+
+      <section class="vetrina"><div class="etichetta"><b>5 · Scelta</b><span>2 o 3 risposte</span></div>
+        <p class="quando">Risposte corte: una barra sola divisa in parti. Risposte con una spiegazione: righe con la spunta. L'app sceglie da sola quale usare.</p>
+        <div id="scelte-esempio"></div>
+      </section>
+
+      <section class="vetrina"><div class="etichetta"><b>6 · Numero con − e +</b></div>
+        <p class="quando">Sempre su una riga sua, con il nome a sinistra. Mai attaccato ad altre cose.</p>
+        <div class="p-numero" data-num data-min="5" data-max="60" data-suff="%"><span class="nome">Dei soldi che arrivano</span><span class="comandi"><button type="button" data-d="-1" aria-label="Meno">−</button><output>25%</output><button type="button" data-d="1" aria-label="Più">+</button></span></div>
+      </section>
+
+      <section class="vetrina"><div class="etichetta"><b>7 · Campo da scrivere</b></div>
+        <p class="quando">Il nome piccolo sopra, l'esempio dentro in grigio. Si salva da solo.</p>
+        <label class="p-campo"><span>Il tuo nome (firma)</span><input placeholder="Es. Marco Bianchi"></label>
+        <label class="p-campo"><span>INPS fisso all'anno</span><span class="euro"><input inputmode="decimal" value="4521"><em>€ all'anno</em></span></label>
+      </section>
+
+      <section class="vetrina"><div class="etichetta"><b>8 · Mostra di più</b></div>
+        <p class="quando">Le cose che servono di rado. Una riga sola, sempre in fondo, uguale in tutta l'app.</p>
+        <div class="p-altro" data-altro><button type="button">Altre domande<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div class="dentro"><p class="p-nota" style="margin-top:0">Qui dentro ci sono le domande rare, fatte con gli stessi pezzi.</p></div></div>
+      </section>
+
+      <section class="vetrina"><div class="etichetta"><b>9 · Messaggio compresso</b></div>
+        <p class="quando">Il titolo, quando parte, le prime due righe. Toccandolo si apre: testo da scrivere, occhio per vederlo come su WhatsApp, testo di base.</p>
+        <div data-msgs id="msg-esempio"></div>
+      </section>
+
+      <section class="vetrina"><div class="etichetta"><b>10 · Nota</b><span>al massimo una, in fondo</span></div>
+        <p class="quando">Una riga grigia corta, solo se serve davvero.</p>
+        <p class="p-nota" style="margin:0">È una stima, non sostituisce il commercialista.</p>
+      </section>
+
+      <section class="vetrina"><div class="etichetta"><b>11 · Tasti</b></div>
+        <p class="quando">Pieno: l'azione finale, uno solo per schermata. Con bordo: le altre azioni. Scritta arancione: piccole azioni.</p>
+        <button type="button" class="p-tasto pieno">Salva</button>
+        <button type="button" class="p-tasto bordo" style="margin-top:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8 9.8a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg>Chiama</button>
+        <button type="button" class="p-link" style="margin-top:4px">Usa 4.521 € (il valore 2026)</button>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ===================== TASSE, rifatta coi pezzi ===================== -->
+  <div class="vista" id="v-tasse" hidden>
+    <div class="telefono"><div class="scorre" id="tasse"></div></div>
+  </div>
+
+  <!-- ===================== CHI DEVE PAGARE, rifatta coi pezzi ===================== -->
+  <div class="vista" id="v-pagare" hidden>
+    <div class="telefono"><div class="scorre" id="pagare"></div></div>
+  </div>
+</div>
+
+<script>
+/* ---------- i pezzi come funzioni: le pagine si costruiscono SOLO con queste ---------- */
+const FRECC = '<svg class="p-frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
+const OCCHIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const MATITA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
+const SPUNTA = '<svg class="spunta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+let _n = 0;
+const pezzo = {
+  testa: (torna, titolo) => `<button type="button" class="p-torna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>${torna}</button><div class="p-titolo">${titolo}</div>`,
+  domanda: (testo, spiega) => { const id = 'sp' + (++_n); return `<div class="p-domanda"><span class="testo">${testo}${spiega ? `<button type="button" class="p-i${aperteI.has(testo) ? ' on' : ''}" data-i="${id}" data-chiave="${testo.replace(/"/g, '&quot;')}" aria-label="Spiegazione">i</button>` : ''}</span>${spiega ? `<p class="p-spiega" id="${id}"${aperteI.has(testo) ? '' : ' hidden'}>${spiega}</p>` : ''}</div>`; },
+  // risposte corte → barra divisa in parti; con spiegazione o lunghe → righe con la spunta
+  scelte: (chiave, voci, attiva) => (voci.length <= 3 && voci.every(v => !v[2] && v[1].length <= 14))
+    ? `<div class="p-segm">${voci.map(([v, t]) => `<button type="button" class="${String(v) === String(attiva) ? 'si' : ''}" data-scegli="${chiave}" data-v="${v}">${t}</button>`).join('')}</div>`
+    : `<div class="p-opzioni">${voci.map(([v, t, s]) => `<button type="button" class="p-opz${String(v) === String(attiva) ? ' si' : ''}" data-scegli="${chiave}" data-v="${v}"><span class="t"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${SPUNTA}</button>`).join('')}</div>`,
+  numero: (chiave, nome, valore) => `<div class="p-numero"><span class="nome">${nome}</span><span class="comandi"><button type="button" data-piu="${chiave}" data-d="-1" aria-label="Meno">−</button><output>${valore}</output><button type="button" data-piu="${chiave}" data-d="1" aria-label="Più">+</button></span></div>`,
+  campo: (nome, html) => `<label class="p-campo"><span>${nome}</span>${html}</label>`,
+  altro: (chiave, titolo, dentro) => `<div class="p-altro${aperti.has(chiave) ? ' aperto' : ''}" data-altro="${chiave}"><button type="button">${titolo}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dentro">${dentro}</div></div>`,
+  nota: t => `<p class="p-nota">${t}</p>`,
+  link: (t, attr = '') => `<button type="button" class="p-link" ${attr}>${t}</button>`,
+};
+const aperti = new Set(), aperteI = new Set();
+
+/* ---------- TASSE E CONTRIBUTI: tutte le domande di oggi, coi pezzi ---------- */
+const F = { regime: 'ordinario', nuovo: true, coeff: 67, gestione: 'artigiani', rid: false, fisso: 4521, modo: 'rate', conIva: true, usaPerc: false, perc: 25 };
+function disegnaTasse() {
+  let h = pezzo.testa('Profilo', 'Tasse e contributi');
+  h += pezzo.domanda('Sulle tue fatture c’è scritto "regime forfettario"?', 'Il forfettario è quello di quasi tutte le partite IVA piccole (fino a 85.000 € l’anno): niente IVA in fattura e tasse più basse.')
+    + pezzo.scelte('regime', [['forfettario', 'Sì'], ['ordinario', 'No'], ['nonso', 'Non lo so']], F.regime);
+  if (F.regime === 'forfettario') {
+    h += pezzo.domanda('Hai aperto la partita IVA da meno di 5 anni?', 'Nei primi 5 anni le tasse sono al 5% (se è la tua prima attività). Dopo, al 15%.')
+      + pezzo.scelte('nuovo', [['si', 'Sì', 'tasse al 5%'], ['no', 'No', 'tasse al 15%']], F.nuovo ? 'si' : 'no');
+    h += pezzo.domanda('Che lavoro fai?', 'Le tasse si pagano su una parte di quello che incassi, e la parte dipende dal mestiere. Per altri mestieri chiedi al commercialista e cambialo in "Altre domande".')
+      + pezzo.scelte('coeff', [[67, 'Giardiniere, pulizie, altri artigiani', 'conta il 67%'], [86, 'Edilizia: muratore, idraulico, elettricista, imbianchino', 'conta l’86%']], F.coeff);
+    h += pezzo.altro('avanzate', 'Altre domande',
+      pezzo.domanda('Coefficiente di redditività', 'La parte di quello che incassi su cui si pagano tasse e INPS. 67% giardinieri e altri artigiani, 86% edilizia, 78% professionisti, 62% agenti di commercio, 54% ambulanti, 40% negozi, bar e ristoranti.')
+      + pezzo.numero('coeff', 'Su quanto paghi', F.coeff + '%')
+      + pezzo.domanda('Come sei iscritto all’INPS?', 'I giardinieri di solito sono nella gestione Artigiani. Chi vende soprattutto merce, nei Commercianti.')
+      + pezzo.scelte('gestione', [['artigiani', 'Artigiano'], ['commercianti', 'Commerciante']], F.gestione)
+      + pezzo.domanda('Hai chiesto lo sconto del 35% sui contributi?', 'Chi è nel forfettario può chiedere all’INPS di pagare il 35% in meno di contributi. Si paga meno, ma la pensione sarà più bassa.')
+      + pezzo.scelte('rid', [['si', 'Sì', 'paghi il 35% in meno'], ['no', 'No']], F.rid ? 'si' : 'no')
+      + pezzo.domanda('INPS fisso all’anno', 'È la quota che paghi anche se guadagni poco, in 4 rate. Nel 2026 per gli artigiani è circa 4.521 €.')
+      + pezzo.campo('Quanto paghi', `<span class="euro"><input inputmode="decimal" value="${F.fisso}" data-fisso><em>€ all’anno</em></span>`)
+      + (F.fisso !== 4521 ? pezzo.link('Usa 4.521 € (il valore 2026)', 'data-std') : '')
+      + pezzo.domanda('Le rate INPS anche nei costi fissi?')
+      + pezzo.scelte('modo', [['rate', 'Sì', 'ti ricordo le scadenze'], ['accantona', 'No']], F.modo));
+  } else if (F.regime === 'ordinario') {
+    h += pezzo.domanda('I prezzi che segni nell’app hanno dentro l’IVA?', 'Se fai fattura con l’IVA, su 122 € che ti pagano 22 € sono IVA: non sono tuoi, vanno versati. L’app li mette da parte.')
+      + pezzo.scelte('iva', [['si', 'Sì', 'IVA 22% dentro'], ['no', 'No', 'senza IVA']], F.conIva ? 'si' : 'no');
+    h += pezzo.altro('avanzate', 'Altre domande',
+      pezzo.domanda('Il commercialista ti ha dato una percentuale da mettere da parte?', 'Se sì, l’app usa quella invece del suo calcolo.')
+      + pezzo.scelte('usaPerc', [['no', 'No', 'calcola l’app'], ['si', 'Sì', 'uso la sua']], F.usaPerc ? 'si' : 'no')
+      + (F.usaPerc ? pezzo.numero('perc', 'Dei soldi che arrivano', F.perc + '%') : '')
+      + pezzo.domanda('Come sei iscritto all’INPS?', 'I giardinieri di solito sono nella gestione Artigiani. Chi vende soprattutto merce, nei Commercianti.')
+      + pezzo.scelte('gestione', [['artigiani', 'Artigiano'], ['commercianti', 'Commerciante']], F.gestione));
+    h += pezzo.nota('L’app calcola IRPEF, addizionali, INPS e IVA da quello che incassi meno le spese che segni. È una stima, non sostituisce il commercialista.');
+  } else {
+    h += pezzo.nota('Finché non lo sai, l’app calcola in tutti e due i modi e tiene la cifra più alta, per non restare senza soldi. Guarda una tua fattura o chiedi al commercialista.');
+  }
+  if (F.regime === 'forfettario') h += pezzo.nota('È una stima, non sostituisce il commercialista. I valori INPS sono quelli del 2026.');
+  document.getElementById('tasse').innerHTML = h;
+}
+
+/* ---------- CHI DEVE PAGARE: la scaletta coi messaggi compressi ---------- */
+const S = { firma: '', primo: 7, secondo: 14, rosso: 21, aperto: null, vedi: new Set() };
+const BASE = {
+  primo: 'Buongiorno {nome}, sono {firma}. La contatto per {lavoro}: le ricordo che il saldo di {importo} risulta ancora da pagare. Se ha già provveduto, non tenga conto di questo messaggio. Resto a disposizione per qualsiasi chiarimento. Cordiali saluti.',
+  secondo: 'Buongiorno {nome}, faccio seguito al mio messaggio del {inviato} per {lavoro}. Il saldo di {importo} non risulta ancora pagato: le chiedo cortesemente di provvedere entro {scadenza}. Se ci fosse qualche difficoltà mi contatti pure, troveremo una soluzione. Cordiali saluti, {firma}',
+  ultimo: 'Gentile {nome}, nonostante i precedenti solleciti, il pagamento di {importo} per {lavoro} risulta ancora in sospeso. La invito a saldarlo entro e non oltre {scadenza}. In mancanza, dovrò procedere con una richiesta formale di pagamento. Distinti saluti, {firma}',
+};
+const TESTI = { ...BASE };
+const riempi = t => t.replace(/\{nome\}/g, 'Rossi').replace(/\{firma\}/g, S.firma || 'Verde Bassi Giardini').replace(/\{lavoro\}/g, 'il lavoro di taglio siepe del 2 dicembre')
+  .replace(/\{importo\}/g, '120 €').replace(/\{scadenza\}/g, 'martedì 23 dicembre').replace(/\{inviato\}/g, '9 dicembre');
+const PASSI = [
+  { id: 'primo', tit: '1° messaggio', quando: () => `dopo ${S.primo} giorni`, k: 'primo', colore: '' },
+  { id: 'secondo', tit: '2° messaggio', quando: () => `dopo ${S.secondo} giorni`, k: 'secondo', colore: '', nota: 'Parte solo se il 1° è partito.' },
+  { id: 'chiama', tit: 'Telefona', quando: () => `dopo ${S.rosso} giorni`, k: 'rosso', colore: 'rosso', descr: 'Sulla carta del cliente compare "Chiama". Se dopo la telefonata non paga, arriva l’ultimo avviso.' },
+  { id: 'ultimo', tit: 'Ultimo avviso', quando: () => 'dopo Chiama', colore: 'grigio', nota: 'Parte 5 giorni di lavoro dopo la telefonata, se non ha ancora pagato.' },
+];
+function htmlMessaggio(p, dentroEsempio) {
+  const aperto = S.aperto === p.id, haTesto = !!TESTI[p.id], vedi = S.vedi.has(p.id);
+  const anteprima = haTesto ? riempi(TESTI[p.id]) : p.descr;
+  let dentro = '';
+  if (p.k) dentro += pezzo.numero(p.k, 'Dopo quanti giorni', S[p.k]);
+  if (haTesto) {
+    dentro += vedi
+      ? `<div class="p-chat" style="margin-top:8px"><div class="p-fumetto">${riempi(TESTI[p.id])}<small>09:41</small></div></div>`
+      : `<label class="p-campo" style="margin-top:8px"><span>Il testo</span><textarea data-testo="${p.id}">${TESTI[p.id]}</textarea></label>`;
+    dentro += `<div class="strumenti"><button type="button" data-vedi-msg="${p.id}">${vedi ? MATITA + 'Scrivi il testo' : OCCHIO + 'Come arriva'}</button>${TESTI[p.id] !== BASE[p.id] && !vedi ? `<button type="button" data-base="${p.id}">Testo di base</button>` : ''}</div>`;
+  } else if (p.descr) dentro += `<p class="descrive">${p.descr}</p>`;
+  if (p.nota) dentro += pezzo.nota(p.nota).replace('class="p-nota"', 'class="p-nota" style="margin-top:12px"');
+  return `<div class="p-msg${aperto ? ' aperto' : ''}"><button type="button" class="testa" data-apri-msg="${p.id}">
+      <span class="pallino ${p.colore}"></span><span class="corpo"><span class="riga1"><b>${p.tit}</b><span>${p.quando()}</span></span><span class="anteprima">${anteprima}</span><span class="apri">${aperto ? 'Chiudi' : 'Apri'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></span></button>
+    <div class="dentro">${dentro}</div></div>`;
+}
+function disegnaPagare() {
+  let h = pezzo.testa('Profilo', 'Chi deve pagare');
+  h += pezzo.campo('Il tuo nome (firma)', `<input data-firma value="${S.firma}" placeholder="Es. Marco Bianchi">`);
+  h += `<div class="p-gruppo" style="margin-top:28px">` + pezzo.domanda('Quando e cosa mandare', 'Nei messaggi, le parole tra graffe le scrive l’app: {nome} il cliente · {lavoro} il lavoro con la data · {importo} quanto deve · {scadenza} tra una settimana · {inviato} il giorno del 1° messaggio · {firma} il tuo nome.')
+    + PASSI.map(p => htmlMessaggio(p)).join('') + `</div>`;
+  document.getElementById('pagare').innerHTML = h;
+  document.querySelectorAll('[data-testo]').forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; });
+}
+function disegnaEsempioMsg() {
+  const salva = S.aperto; document.getElementById('msg-esempio').innerHTML = htmlMessaggio(PASSI[0]); S.aperto = salva;
+}
+
+/* ---------- i tocchi ---------- */
+const ES = { es1: 'no', es2: 'si' };
+function disegnaEsempioScelte() { document.getElementById('scelte-esempio').innerHTML = pezzo.scelte('es1', [['si', 'Sì'], ['no', 'No'], ['nonso', 'Non lo so']], ES.es1) + '<div style="height:20px"></div>' + pezzo.scelte('es2', [['si', 'Sì', 'tasse al 5%'], ['no', 'No', 'tasse al 15%']], ES.es2); }
+function tutto() { disegnaTasse(); disegnaPagare(); disegnaEsempioMsg(); disegnaEsempioScelte(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.vedi) { document.querySelectorAll('.schede button').forEach(x => x.classList.toggle('si', x === b)); document.querySelectorAll('.vista').forEach(v => v.hidden = v.id !== 'v-' + d.vedi); return; }
+  if (d.i) { const p = document.getElementById(d.i); p.hidden = !p.hidden; b.classList.toggle('on', !p.hidden); if (d.chiave) { p.hidden ? aperteI.delete(d.chiave) : aperteI.add(d.chiave); } return; }
+  if ('interr' in d) { b.classList.toggle('on'); return; }
+  if (b.parentElement.matches('[data-altro]')) { const box = b.parentElement, k = box.dataset.altro; box.classList.toggle('aperto'); box.classList.contains('aperto') ? aperti.add(k) : aperti.delete(k); return; }
+  if (d.scegli) { const v = d.v, k = d.scegli;
+    if (k === 'regime') F.regime = v; else if (k === 'nuovo') F.nuovo = v === 'si'; else if (k === 'coeff') F.coeff = +v; else if (k === 'gestione') F.gestione = v;
+    else if (k === 'rid') F.rid = v === 'si'; else if (k === 'modo') F.modo = v; else if (k === 'iva') F.conIva = v === 'si'; else if (k === 'usaPerc') F.usaPerc = v === 'si'; else if (k in ES) ES[k] = v;
+    return tutto(); }
+  if (d.piu) { const k = d.piu, dd = +d.d;
+    if (k === 'coeff') F.coeff = Math.min(86, Math.max(40, F.coeff + dd));
+    else if (k === 'perc') F.perc = Math.min(60, Math.max(5, F.perc + dd));
+    else { const s = { primo: S.primo, secondo: S.secondo, rosso: S.rosso }; s[k] += dd; if (s[k] >= 1 && s[k] <= 180 && s.primo < s.secondo && s.secondo < s.rosso) Object.assign(S, s); }
+    return tutto(); }
+  if ('std' in d) { F.fisso = 4521; return tutto(); }
+  if (d.apriMsg) { S.aperto = S.aperto === d.apriMsg ? null : d.apriMsg; tutto();
+    const el = document.querySelector(`#pagare [data-apri-msg="${d.apriMsg}"]`); if (S.aperto && el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+  if (d.vediMsg) { S.vedi.has(d.vediMsg) ? S.vedi.delete(d.vediMsg) : S.vedi.add(d.vediMsg); return tutto(); }
+  if (d.base) { TESTI[d.base] = BASE[d.base]; return tutto(); }
+  // il pezzo 6 da solo, nella vetrina
+  const num = b.closest('[data-num]'); if (num) { const o = num.querySelector('output'); const v = Math.min(+num.dataset.max, Math.max(+num.dataset.min, parseInt(o.textContent) + +d.d)); o.textContent = v + num.dataset.suff; }
+});
+document.addEventListener('input', e => {
+  if (e.target.matches('[data-testo]')) { TESTI[e.target.dataset.testo] = e.target.value; e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 2 + 'px'; }
+});
+document.addEventListener('change', e => {
+  if (e.target.matches('[data-firma]')) { S.firma = e.target.value.trim(); tutto(); }
+  if (e.target.matches('[data-fisso]')) { const v = parseFloat(e.target.value); if (v >= 0 && v <= 50000) F.fisso = Math.round(v); tutto(); }
+  if (e.target.matches('[data-testo]')) tutto();
+});
+tutto();
+</script>
+</body>
+</html>
