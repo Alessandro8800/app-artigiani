@@ -423,39 +423,44 @@ const GRUPPI_IMP = [
       });
       el.insertAdjacentHTML('beforeend', '<p class="imp-testo">Il primo è quello già scelto. Un tipo usato da qualche cliente non si può togliere.</p>');
     } },
-    // (16/12, scelta del titolare) "Chi deve pagare": i giorni e i messaggi dei solleciti in una voce sola, come una scaletta
-    // (prima erano due voci, "Ritardo nei pagamenti" e "Messaggi per chi deve pagare"). L'occhio mostra il messaggio come arriva.
+    // (17/12) Rifatta coi soli pezzi della vetrina (prove/pezzi, 01b-pezzi.js): firma, poi la scaletta di messaggi compressi.
+    // Ogni messaggio si apre toccandolo (uno per volta): giorni con − e +, "Il testo" con l'occhio (come arriva su WhatsApp)
+    // e "Testo di base" solo se il testo è cambiato. La "i" spiega le parole tra graffe.
     { id: 'solleciti', nome: 'Chi deve pagare', valore: () => `${soglie.arancio} · ${sogliaSecondo()} · ${soglie.rosso} giorni${firma ? ' · firmato ' + firma : ''}`, corpo: el => {
-      const passi = k => `<span class="sol-passi"><button type="button" data-k="${k}" data-d="-1" aria-label="Meno">−</button><b>${k === 'secondo' ? sogliaSecondo() : soglie[k]}</b><button type="button" data-k="${k}" data-d="1" aria-label="Più">+</button></span>`;
-      const occhio = id => `<button type="button" class="sol-occhio${_anteprimaSoll.has(id) ? ' on' : ''}" data-occhio="${id}" aria-label="${_anteprimaSoll.has(id) ? 'Torna al testo' : 'Guarda come arriva'}">${_anteprimaSoll.has(id) ? OCCHIO_CHIUSO : OCCHIO_APERTO}</button>`;
-      const testo = (m, i) => _anteprimaSoll.has(m.id)
-        ? `<div class="sol-chat"><div class="sol-fumetto">${sicuro(anteprimaMessaggio(m.testo))}</div></div><small class="nota-campo">Esempio: Rossi, ${euro(120)}. Tocca l’occhio per tornare al testo.</small>`
-        : `<textarea class="imp-input i-msg-testo" data-i="${i}" aria-label="Testo: ${sicuro(m.nome)}">${sicuro(m.testo)}</textarea><div class="sol-sotto"><button type="button" class="msg-reset" data-i="${i}">↺ Testo di base</button></div>`;
-      const passo = (colore, tit, sotto, k, m, i) => `<div class="sol-passo"><span class="sol-pall ${colore}"></span>
-        <div class="sol-testa"><div><b>${tit}</b>${m ? occhio(m.id) : ''}<small>${sotto}</small></div>${k ? passi(k) : ''}</div>${m ? testo(m, i) : ''}</div>`;
-      const M = id => messaggi.find(m => m.id === id), I = id => messaggi.findIndex(m => m.id === id);
-      el.innerHTML = `<label class="campo"><span>Il tuo nome (firma)</span><input id="i-firma" class="imp-input" value="${sicuro(firma)}" placeholder="Es. Marco Bianchi"></label>
-        <p class="imp-testo">Le parole tra graffe le scrive l'app ${tastoInfo('Le parole tra graffe', '{nome} il cliente · {lavoro} il lavoro con la data · {importo} quanto deve · {scadenza} tra una settimana · {inviato} il giorno del 1° messaggio · {firma} il tuo nome')}</p>
-        <div class="sol-scala">
-          ${passo('', '1° messaggio', `dopo ${soglie.arancio} giorni`, 'arancio', M('primo'), I('primo'))}
-          ${passo('', '2° messaggio', `dopo ${sogliaSecondo()} giorni, se il 1° è partito`, 'secondo', M('secondo'), I('secondo'))}
-          ${passo('rosso', 'Telefona', `dopo ${soglie.rosso} giorni: sulla carta del cliente compare Chiama`, 'rosso')}
-          ${passo('grigio', 'Ultimo avviso', `se dopo la telefonata non paga, ${GIORNI_DOPO_CHIAMATA} giorni di lavoro dopo`, null, M('ultimo'), I('ultimo'))}
-        </div>`;
-      el.querySelectorAll('.sol-passi button').forEach(b => {
-        b.onclick = () => {
-          const k = b.dataset.k, v = (k === 'secondo' ? sogliaSecondo() : soglie[k]) + +b.dataset.d;
-          const s = { ...soglie, secondo: sogliaSecondo(), [k]: v };
-          if (v < 1 || v > 180 || !(s.arancio < s.secondo && s.secondo < s.rosso)) return;   // ogni passo dopo quello prima
-          Object.assign(soglie, s); disegnaImpostazioni();
-        };
-      });
-      el.querySelectorAll('[data-occhio]').forEach(b => { b.onclick = () => { const id = b.dataset.occhio; _anteprimaSoll.has(id) ? _anteprimaSoll.delete(id) : _anteprimaSoll.add(id); disegnaImpostazioni(); }; });
+      const I = id => messaggi.findIndex(m => m.id === id);
+      const passi = [
+        { id: 'primo', tit: '1° messaggio', quando: `dopo ${soglie.arancio} giorni`, k: 'arancio', giorni: soglie.arancio },
+        { id: 'secondo', tit: '2° messaggio', quando: `dopo ${sogliaSecondo()} giorni`, k: 'secondo', giorni: sogliaSecondo(), nota: 'Parte solo se il 1° è partito.' },
+        { id: 'chiama', tit: 'Telefona', quando: `dopo ${soglie.rosso} giorni`, k: 'rosso', giorni: soglie.rosso, colore: 'rosso',
+          descr: 'Sulla carta del cliente compare "Chiama". Se dopo la telefonata non paga, arriva l’ultimo avviso.' },
+        { id: 'ultimo', tit: 'Ultimo avviso', quando: 'dopo Chiama', colore: 'grigio', nota: `Parte ${GIORNI_DOPO_CHIAMATA} giorni di lavoro dopo la telefonata, se non ha ancora pagato.` },
+      ];
+      const messaggio = p => {
+        const i = I(p.id), m = messaggi[i];
+        let dentro = p.k ? pNumero(p.k, 'Dopo quanti giorni', p.giorni) : '';
+        if (m) dentro += pTestoMessaggio({ chiave: p.id, testo: sicuro(m.testo), fumetto: sicuro(anteprimaMessaggio(m.testo)), cambiato: m.testo !== MESSAGGI_DEFAULT[i].testo });
+        else if (p.descr) dentro += `<p class="descrive">${p.descr}</p>`;
+        if (p.nota) dentro += pNota(p.nota);
+        return pMessaggio({ chiave: p.id, titolo: p.tit, quando: p.quando, colore: p.colore || '', anteprima: m ? sicuro(anteprimaMessaggio(m.testo)) : p.descr, dentro });
+      };
+      el.innerHTML = `<div class="p-pagina">`
+        + pCampo('Il tuo nome (firma)', `<input id="i-firma" value="${sicuro(firma)}" placeholder="Es. Marco Bianchi" autocomplete="name">`)
+        + pGruppo('', pDomanda('sol-graffe', 'Quando e cosa mandare', 'Nei messaggi, le parole tra graffe le scrive l’app: {nome} il cliente · {lavoro} il lavoro con la data · {importo} quanto deve · {scadenza} tra una settimana · {inviato} il giorno del 1° messaggio · {firma} il tuo nome.')
+          + `<div class="p-messaggi">${passi.map(messaggio).join('')}</div>`, 'style="margin-top:28px"')
+        + `</div>`;
       $('i-firma').onchange = e => { firma = e.target.value.trim(); dbSalva(); disegnaImpostazioni(); };
-      // Il testo si salva appena esci dalla casella; la casella si allunga quanto il testo (il messaggio si legge intero)
-      const allunga = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
-      el.querySelectorAll('.i-msg-testo').forEach(ta => { allunga(ta); ta.oninput = () => allunga(ta); ta.onchange = () => { const i = +ta.dataset.i; messaggi[i].testo = ta.value.trim() || MESSAGGI_DEFAULT[i].testo; ta.value = messaggi[i].testo; allunga(ta); dbSalva(); }; });
-      el.querySelectorAll('.msg-reset').forEach(btn => { btn.onclick = () => { const i = +btn.dataset.i; messaggi[i].testo = MESSAGGI_DEFAULT[i].testo; dbSalva(); disegnaImpostazioni(); }; });
+      pAttiva(el, {
+        ridisegna: disegnaImpostazioni,
+        piu: (k, d) => {   // ogni passo dopo quello prima, da 1 a 180 giorni
+          const v = (k === 'secondo' ? sogliaSecondo() : soglie[k]) + d;
+          const s = { ...soglie, secondo: sogliaSecondo(), [k]: v };
+          if (v < 1 || v > 180 || !(s.arancio < s.secondo && s.secondo < s.rosso)) return;
+          Object.assign(soglie, s); disegnaImpostazioni();
+        },
+        // Il testo si salva appena esci dalla casella; vuoto = torna quello di base
+        testo: (id, v) => { const i = I(id); if (i < 0) return; messaggi[i].testo = v.trim() || MESSAGGI_DEFAULT[i].testo; dbSalva(); disegnaImpostazioni(); },
+        base: id => { const i = I(id); if (i < 0) return; messaggi[i].testo = MESSAGGI_DEFAULT[i].testo; dbSalva(); disegnaImpostazioni(); },
+      });
     } },
   ]],
   ['Personalizza', [

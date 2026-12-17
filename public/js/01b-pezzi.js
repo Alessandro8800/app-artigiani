@@ -1,0 +1,164 @@
+// 01b-pezzi.js — I PEZZI FISSI dell'app (17/12, scelti dal titolare nella vetrina prove/pezzi/).
+// Regola 24 di design/VOCABOLARIO.md: ogni pagina rifatta si costruisce SOLO con questi pezzi, sempre uguali.
+// Ogni pezzo è una funzione che restituisce l'HTML; gli stili sono nel blocco "PEZZI (17/12)" in fondo a stili.css.
+// I testi che arrivano dall'utente vanno passati già puliti con sicuro().
+// I tocchi si collegano con pAttiva(radice, azioni): la "i", "Altre domande", i messaggi che si aprono e l'occhio
+// funzionano da soli; scelte, − e +, interruttori e testi chiamano le azioni della pagina.
+
+const P_ICONA = {
+  indietro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  freccia: '<svg class="p-frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  giu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  spunta: '<svg class="p-spunta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  occhio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  occhioNo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>',
+};
+
+// Cosa è aperto (una "i", un "Altre domande", un messaggio, un occhio): resta così anche quando la pagina si ridisegna
+const P_APERTI = new Set();
+const pAperto = k => P_APERTI.has(k);
+const _pAttr = s => String(s).replace(/"/g, '&quot;');
+
+// 1. Testa della pagina: "‹ Indietro" (dice dove torni) e il titolo
+function pTesta(torna, titolo, idTasto = '') {
+  return `<button type="button" class="p-torna"${idTasto ? ` id="${idTasto}"` : ''} aria-label="Torna a ${_pAttr(torna)}">${P_ICONA.indietro}${torna}</button>`
+    + `<h1 class="p-titolo">${titolo}</h1>`;
+}
+
+// 2. Gruppo e righe. Riga: nome a sinistra, valore grigio a destra (arancione solo se manca), freccia se apre una pagina
+function pGruppo(titolo, dentro, attr = '') {
+  return `<div class="p-gruppo"${attr ? ' ' + attr : ''}>${titolo ? `<h3>${titolo}</h3>` : ''}${dentro}</div>`;
+}
+function pRiga({ nome, valore = '', manca = false, attr = '', apre = true, destra = '' }) {
+  const val = valore !== '' ? `<span class="valore${manca ? ' manca' : ''}">${valore}</span>` : '';
+  return apre
+    ? `<button type="button" class="p-riga" ${attr}><span class="nome">${nome}</span>${val}${P_ICONA.freccia}</button>`
+    : `<div class="p-riga" ${attr}><span class="nome">${nome}</span>${val}${destra}</div>`;
+}
+// Interruttore acceso/spento, sulla riga (pRiga con apre: false e destra: pInterr(...))
+function pInterr(chiave, acceso, nome) {
+  return `<button type="button" class="p-interr${acceso ? ' on' : ''}" data-p-interr="${chiave}" role="switch" aria-checked="${!!acceso}" aria-label="${_pAttr(nome)}"></button>`;
+}
+
+// 3. Riquadro: solo per la cosa più importante (al massimo 2 per pagina, mai uno dentro l'altro)
+function pRiquadro({ iniziali = '', titolo, sotto = '', attr = '' }) {
+  return `<button type="button" class="p-riquadro" ${attr}>${iniziali ? `<span class="p-iniziali" aria-hidden="true">${iniziali}</span>` : ''}`
+    + `<span class="testi"><b>${titolo}</b>${sotto ? `<span>${sotto}</span>` : ''}</span>${P_ICONA.freccia}</button>`;
+}
+
+// 4. Domanda, con la "i" SEMPRE subito dopo il testo: toccandola la spiegazione compare sotto (e si richiude)
+function pDomanda(chiave, testo, spiega = '') {
+  const on = pAperto('i:' + chiave);
+  const i = spiega ? `<button type="button" class="p-i${on ? ' on' : ''}" data-p-i="${chiave}" aria-label="Spiegazione" aria-expanded="${on}">i</button>` : '';
+  return `<div class="p-domanda"><span class="testo">${testo}${i}</span>`
+    + (spiega ? `<p class="p-spiega" data-p-spiega="${chiave}"${on ? '' : ' hidden'}>${spiega}</p>` : '') + '</div>';
+}
+
+// 5. Scelta tra 2-3 risposte. voci = [[valore, testo, rigaPiccola?], ...]. L'app sceglie da sola la forma (regola 24.12):
+//    risposte che stanno affiancate → barra divisa in parti; troppo lunghe → righe con la spunta
+function pScelte(chiave, voci, attiva) {
+  const corta = voci.length <= 3 && voci.every(v => String(v[1]).length <= 12 && String(v[2] || '').length <= 22);
+  const si = v => String(v) === String(attiva);
+  if (corta) return `<div class="p-segm" role="group">${voci.map(([v, t, s]) =>
+    `<button type="button" class="${si(v) ? 'si' : ''}" data-p-scegli="${chiave}" data-v="${_pAttr(v)}" aria-pressed="${si(v)}">${t}${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div>`;
+  return `<div class="p-opzioni" role="group">${voci.map(([v, t, s]) =>
+    `<button type="button" class="p-opz${si(v) ? ' si' : ''}" data-p-scegli="${chiave}" data-v="${_pAttr(v)}" aria-pressed="${si(v)}"><span class="t"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${P_ICONA.spunta}</button>`).join('')}</div>`;
+}
+
+// 6. Numero piccolo con − e +: sempre su una riga sua, con il nome a sinistra
+function pNumero(chiave, nome, valore) {
+  return `<div class="p-numero"><span class="nome">${nome}</span><span class="comandi">`
+    + `<button type="button" data-p-piu="${chiave}" data-d="-1" aria-label="Meno">−</button><output>${valore}</output>`
+    + `<button type="button" data-p-piu="${chiave}" data-d="1" aria-label="Più">+</button></span></div>`;
+}
+
+// 7. Campo da scrivere senza scatola: nome piccolo sopra, linea sotto. Il testo lungo (textarea) ha un fondo leggero
+function pCampo(nome, html) {
+  return `<label class="p-campo"><span>${nome}</span>${html}</label>`;
+}
+
+// 8. "Altre domande": le cose rare, una riga sola in fondo
+function pAltro(chiave, titolo, dentro) {
+  const on = pAperto('altro:' + chiave);
+  return `<div class="p-altro${on ? ' aperto' : ''}" data-p-altro="${chiave}"><button type="button" aria-expanded="${on}">${titolo}${P_ICONA.giu}</button><div class="dentro">${dentro}</div></div>`;
+}
+
+// 9. Messaggio compresso: titolo, quando, prime due righe e la sola freccina al centro. Da aperto la freccina va in fondo.
+//    Uno solo aperto per volta (nello stesso elenco).
+function pMessaggio({ chiave, titolo, quando = '', colore = '', anteprima = '', dentro = '' }) {
+  const on = pAperto('msg:' + chiave);
+  return `<div class="p-msg${on ? ' aperto' : ''}" data-p-msg="${chiave}">`
+    + `<button type="button" class="testa" data-p-apri="${chiave}" aria-expanded="${on}"><span class="pallino ${colore}"></span>`
+    + `<span class="corpo"><span class="riga1"><b>${titolo}</b><span>${quando}</span></span><span class="anteprima">${anteprima}</span></span>`
+    + `<span class="apri" aria-hidden="true">${P_ICONA.giu}</span></button>`
+    + `<div class="dentro">${dentro}<button type="button" class="p-richiudi" data-p-apri="${chiave}" aria-label="Chiudi">${P_ICONA.giu}</button></div></div>`;
+}
+// Il testo di un messaggio: "Il testo" sempre, accanto solo l'occhio (aperto = scrivi; barrato = lo vedi come arriva su
+// WhatsApp, già riempito). "Testo di base" solo se il testo è cambiato. testo e fumetto vanno passati già puliti.
+function pTestoMessaggio({ chiave, testo, fumetto, cambiato }) {
+  const vedi = pAperto('vedi:' + chiave);
+  return `<div class="p-testo-testa"><span>Il testo</span><button type="button" class="occhio" data-p-occhio="${chiave}" aria-label="${vedi ? 'Torna a scrivere' : 'Come arriva su WhatsApp'}">${vedi ? P_ICONA.occhioNo : P_ICONA.occhio}</button></div>`
+    + (vedi
+      ? `<div class="p-chat"><div class="p-fumetto">${fumetto}<small>09:41</small></div></div>`
+      : `<div class="p-campo p-campo-lungo"><textarea id="p-testo-${chiave}" data-p-testo="${chiave}" aria-label="Il testo">${testo}</textarea></div>`)
+    + (cambiato && !vedi ? `<div class="p-strumenti"><button type="button" data-p-base="${chiave}">Testo di base</button></div>` : '');
+}
+
+// 10. Nota: una riga grigia corta, al massimo una per pagina
+const pNota = t => `<p class="p-nota">${t}</p>`;
+
+// 11. Tasti: pieno (l'azione finale, uno per schermata), con bordo (le altre), scritta arancione (piccole azioni)
+function pTasto(testo, { tipo = 'pieno', icona = '', attr = '' } = {}) {
+  return `<button type="button" class="p-tasto ${tipo}" ${attr}>${icona}${testo}</button>`;
+}
+const pLink = (testo, attr = '') => `<button type="button" class="p-link" ${attr}>${testo}</button>`;
+
+// La casella del testo lungo si allunga quanto il testo (il messaggio si legge intero)
+function pAllunga(ta) { if (!ta || !ta.offsetParent) return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; }
+
+// Collega i tocchi dei pezzi dentro radice. azioni (tutte facoltative):
+//   scegli(chiave, valore) · piu(chiave, +1/−1) · interr(chiave) · testo(chiave, valore) · base(chiave) · ridisegna()
+function pAttiva(radice, azioni = {}) {
+  if (!radice) return;
+  radice.querySelectorAll('[data-p-testo]').forEach(pAllunga);
+  radice.onclick = e => {
+    const b = e.target.closest('button'); if (!b || !radice.contains(b)) return;
+    const d = b.dataset;
+    if (d.pI) {
+      const k = 'i:' + d.pI, p = radice.querySelector(`[data-p-spiega="${d.pI}"]`);
+      if (!p) return;
+      p.hidden = !p.hidden; b.classList.toggle('on', !p.hidden); b.setAttribute('aria-expanded', !p.hidden);
+      p.hidden ? P_APERTI.delete(k) : P_APERTI.add(k);
+      return;
+    }
+    if (b.parentElement && b.parentElement.dataset.pAltro) {
+      const box = b.parentElement, k = 'altro:' + box.dataset.pAltro, on = box.classList.toggle('aperto');
+      b.setAttribute('aria-expanded', on); on ? P_APERTI.add(k) : P_APERTI.delete(k);
+      return;
+    }
+    if (d.pApri) {
+      const box = b.closest('[data-p-msg]'), on = !box.classList.contains('aperto');
+      // uno solo aperto: chiudo gli altri dello stesso elenco
+      box.parentElement.querySelectorAll(':scope > [data-p-msg].aperto').forEach(m => {
+        m.classList.remove('aperto'); m.querySelector('.testa').setAttribute('aria-expanded', 'false'); P_APERTI.delete('msg:' + m.dataset.pMsg);
+      });
+      if (on) {
+        box.classList.add('aperto'); box.querySelector('.testa').setAttribute('aria-expanded', 'true'); P_APERTI.add('msg:' + d.pApri);
+        box.querySelectorAll('[data-p-testo]').forEach(pAllunga);
+        box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      } else if (b.classList.contains('p-richiudi')) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return;
+    }
+    if (d.pOcchio) {
+      const k = 'vedi:' + d.pOcchio; pAperto(k) ? P_APERTI.delete(k) : P_APERTI.add(k);
+      if (azioni.ridisegna) azioni.ridisegna();
+      return;
+    }
+    if (d.pScegli && azioni.scegli) return azioni.scegli(d.pScegli, d.v);
+    if (d.pPiu && azioni.piu) return azioni.piu(d.pPiu, +d.d);
+    if (d.pInterr && azioni.interr) return azioni.interr(d.pInterr);
+    if (d.pBase && azioni.base) return azioni.base(d.pBase);
+  };
+  radice.oninput = e => { if (e.target.matches('[data-p-testo]')) pAllunga(e.target); };
+  radice.onchange = e => { if (e.target.matches('[data-p-testo]') && azioni.testo) azioni.testo(e.target.dataset.pTesto, e.target.value); };
+}

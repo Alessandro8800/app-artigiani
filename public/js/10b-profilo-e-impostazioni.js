@@ -56,13 +56,9 @@ function _disegnaProfilo() {
   $('profilo-lista').hidden = !!r;
   $('profilo-pagina').hidden = !r;
   if (r) {
-    $('profilo-pagina').innerHTML = `
-      <button type="button" class="imp-torna-btn" id="pr-torna" aria-label="Torna al Profilo">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-        Profilo
-      </button>
-      <header class="testata"><h1>${TITOLI_PAGINA_PROFILO[r.id] || r.nome}</h1></header>
-      <div class="imp-r aperta pr-pagina"><div class="imp-corpo" id="prc-${r.id}"></div></div>`;
+    // (17/12) La testa è il pezzo fisso "‹ Profilo" + titolo (01b-pezzi.js)
+    $('profilo-pagina').innerHTML = pTesta('Profilo', TITOLI_PAGINA_PROFILO[r.id] || r.nome, 'pr-torna')
+      + `<div class="imp-r aperta pr-pagina"><div class="imp-corpo" id="prc-${r.id}"></div></div>`;
     $('pr-torna').onclick = chiudiPaginaProfilo;
     r.corpo($('prc-' + r.id));
     return;

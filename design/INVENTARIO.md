@@ -569,16 +569,17 @@ id `giorni`.
 - [ ] Valore: "Lun–Sab", "Tutti i giorni" o l'elenco
 
 ### 3.3 Chi deve pagare
-id `solleciti` *(prova: solleciti.test)*.
-- [ ] Il tuo nome (firma)
-- [ ] "i" con le parole tra graffe ({nome}, {lavoro}, {importo}, {scadenza}, {inviato}, {firma})
-- [ ] 1° messaggio: dopo N giorni (− +), testo modificabile, occhio = come arriva, "↺ Testo di base"
-- [ ] 2° messaggio: dopo N giorni, se il 1° è partito (− +), testo, occhio, ↺
-- [ ] Telefona: dopo N giorni (− +), "sulla carta del cliente compare Chiama"
-- [ ] Ultimo avviso: 5 giorni di lavoro dopo la telefonata, testo, occhio, ↺
-- [ ] Ogni passo dopo quello prima (1-180 giorni)
-- [ ] Testo vuoto: torna quello di base; la casella si allunga quanto il testo
-- [ ] Valore: "7 · 14 · 21 giorni · firmato …"
+id `solleciti` *(prova: solleciti.test)*. Rifatta coi pezzi il 17/12 (ramo `meno-roba`), controllata riga per riga su 127.0.0.9.
+- [x] Il tuo nome (firma)
+- [x] "i" con le parole tra graffe ({nome}, {lavoro}, {importo}, {scadenza}, {inviato}, {firma}): ora la spiegazione compare sotto "Quando e cosa mandare"
+- [x] 1° messaggio: dopo N giorni (− +), testo modificabile, occhio = come arriva su WhatsApp, "Testo di base" (ora compare solo se il testo è cambiato)
+- [x] 2° messaggio: dopo N giorni (− +), "Parte solo se il 1° è partito", testo, occhio, Testo di base
+- [x] Telefona: dopo N giorni (− +), "sulla carta del cliente compare Chiama"
+- [x] Ultimo avviso: 5 giorni di lavoro dopo la telefonata, testo, occhio, Testo di base
+- [x] Ogni passo dopo quello prima (1-180 giorni)
+- [x] Testo vuoto: torna quello di base; la casella si allunga quanto il testo
+- [x] Valore: "7 · 14 · 21 giorni · firmato …"
+- [x] Nuovo: ogni messaggio è compresso (titolo, quando, due righe); si apre toccandolo, uno per volta, e si richiude con la freccina in fondo
 
 ### 3.4 Tasse e contributi
 VOCE_FISCO in `21-conti-pagina.js` *(prova: conti-calcoli.test)*.
