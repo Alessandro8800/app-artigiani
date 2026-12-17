@@ -611,6 +611,34 @@
   .p-tasto.tieni span { position: relative; }
   .telefono .p-foglio { background: var(--carta); }
   .sfuma { opacity: .35; pointer-events: none; }
+  /* (2ª versione) Pannello del giorno alto come prima, tasti in fondo: Nuovo lavoro e Nuova nota affiancati, Sposta largo sotto */
+  .p-foglio.alto { top: 40px; max-height: none; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 16px; }
+  .p-foglio.alto .h-pann-corpo { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  .h-pann-tasti { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 12px; }
+  .h-pann-tasti .p-tasto.bordo { margin: 0; min-height: 48px; font-size: var(--t-m); }
+  .h-pann-tasti .largo { grid-column: 1 / -1; }
+  /* Altro giorno e Più giorni come tasti */
+  .h-due-tasti { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .h-due-tasti .p-tasto.bordo { margin: 0; }
+  .h-due-tasti .largo { grid-column: 1 / -1; }
+  /* L'ora come prima: Nessuna ora / Alle… / Fine…, si sceglie con l'orologio del telefono */
+  .p-segm label { flex: 1; min-width: 0; min-height: 44px; position: relative; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: var(--t-m); font-weight: 600; color: var(--testo-2); cursor: pointer; white-space: nowrap; }
+  .p-segm label.si { background: var(--accento-fondo); color: var(--accento); box-shadow: inset 0 0 0 1px hsl(20 60% 30%); }
+  .p-segm label input[type=time] { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; color-scheme: dark; }
+  /* Costi modificabili in tutto */
+  .h-pers { flex-wrap: wrap; padding: 8px 0 12px; }
+  .h-pers .nome-in { flex: 1; min-width: 0; display: flex; align-items: center; }
+  .h-pers .nome-in input { flex: 1; width: auto; min-width: 0; text-align: left; font-weight: 500; }
+  .h-pers .nome-in button { width: 40px; height: 40px; flex: none; display: grid; place-items: center; color: var(--accento); }
+  .h-pers .nome-in button svg { width: 20px; height: 20px; }
+  .h-pers-lista { width: 100%; padding: 4px 0 4px 8px; border-left: 2px solid var(--linea); }
+  .h-pers-lista button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; font-size: var(--t-m); }
+  .h-pers-lista button small { color: var(--testo-2); }
+  .h-pers-lista button.nuova { color: var(--accento); font-weight: 600; }
+  .h-pers-campi { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 14px; }
+  .h-pers-campi label { display: flex; align-items: center; gap: 6px; font-size: var(--t-s); color: var(--testo-2); white-space: nowrap; }
+  .h-pers-campi input { width: 100%; min-width: 0; }
+  .h-costo input.nome-libero { flex: 1; width: auto; min-width: 0; text-align: left; font-weight: 500; }
   .p-segm button { display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .p-segm button small { display: block; }
 </style>
@@ -654,7 +682,7 @@ const dataLunga = t => { const d = daIso(t); return `${GIORNI[d.getDay()]} ${d.g
 const dataBreve = t => { const d = daIso(t); return `${maiusc(GIORNI[d.getDay()].slice(0, 3))} ${d.getDate()} ${MESI[d.getMonth()].slice(0, 3)}`; };
 const nomeGiorno = t => t === OGGI ? 'Oggi' : t === piuGiorni(OGGI, 1) ? 'Domani' : maiusc(dataLunga(t));
 const tempo = sec => `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-const ore = h => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return `${hh} h${mm ? ' ' + String(mm).padStart(2, '0') : ''}`; };
+const ore = h => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return `${hh} ${hh === 1 ? 'ora' : 'ore'}${mm ? ' e ' + mm + ' min' : ''}`; };
 
 /* ---------- le icone ---------- */
 const sv = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${extra}>${d}</svg>`;
@@ -700,7 +728,7 @@ const P = {
   spunte: (k, voci, attiva) => `<div class="p-opzioni">${voci.map(([v, t, sm]) => `<button type="button" class="p-opz${String(v) === String(attiva) ? ' si' : ''}" data-scegli="${k}" data-v="${v}"><span class="t"><b>${t}</b>${sm ? `<small>${sm}</small>` : ''}</span>${I.spunta}</button>`).join('')}</div>`,
   campo: (nome, dentro, err) => `<label class="p-campo${err ? ' sbagliato' : ''}"><span>${nome}</span>${dentro}${err ? `<span class="h-errore">${err}</span>` : ''}</label>`,
   chips: (k, voci, si = () => false) => `<div class="p-chips">${voci.map(([v, t]) => `<button type="button" class="${si(v) ? 'si' : ''}" data-chip="${k}" data-v="${s(v)}">${t}</button>`).join('')}</div>`,
-  foglio: (titolo, dentro) => `<div class="p-foglio-sfondo" data-chiudi></div><div class="p-foglio"><div class="p-foglio-testa"><b>${titolo}</b><button type="button" class="p-mini" data-chiudi aria-label="Chiudi">${I.x}</button></div>${dentro}</div>`,
+  foglio: (titolo, dentro, cls = '') => `<div class="p-foglio-sfondo" data-chiudi></div><div class="p-foglio ${cls}"><div class="p-foglio-testa"><b>${titolo}</b><button type="button" class="p-mini" data-chiudi aria-label="Chiudi">${I.x}</button></div>${dentro}</div>`,
   tieni: (testo, k) => `<button type="button" class="p-tasto elimina tieni" data-tieni="${k}"><span>${testo}<small>· tieni premuto</small></span></button>`,
 };
 
@@ -717,7 +745,7 @@ const COLORI = ['#e0a83a', '#4fbf7a', '#3fa7d6', '#8b6cf0', '#e06c9f', '#d9634a'
 const COSE = ['Taglio prato', 'Potatura siepe', 'Pulizia foglie'], ALTRE_COSE = ['Concimazione', 'Sistemazione aiuole', 'Sfalcio aree comuni', 'Potatura rose'];
 const RIPETE = [['no', 'Non si ripete'], ['sett', 'Ogni settimana'], ['2sett', 'Ogni 2 settimane'], ['mese', 'Ogni mese'], ['anno', 'Ogni anno'], ['pers', 'Personalizzato', 'scegli i giorni sul calendario']];
 const PASSO_RIP = { sett: 7, '2sett': 14, mese: 30, anno: 365 }, QUANTI_RIP = { sett: 12, '2sett': 6, mese: 3, anno: 1, pers: 2 };
-const nuovoVuoto = () => ({ nome: '', cliente: null, dove: '', tel: [''], cosa: '', piuCose: false, prezzo: '', giorno: '2026-12-18', da: null, a: null, ora: 'no', inizio: '', fine: '', costi: [], tipo: 'Privato', pagaMesi: 6, ripete: 'no', col: '#e0a83a', note: '', err: {}, bozza: false });
+const nuovoVuoto = () => ({ nome: '', cliente: null, dove: '', tel: [''], cosa: '', piuCose: false, prezzo: '', giorno: '2026-12-18', da: null, a: null, inizio: '', fine: '', costi: [], tipo: 'Privato', pagaMesi: 6, ripete: 'no', col: '#e0a83a', note: '', err: {}, bozza: false });
 const S = {
   anno: 2026, mese: 11, vistaMese: 'giorni', meteo: false, copia: true, vuoto: false,
   lavori: [
@@ -730,7 +758,8 @@ const S = {
     { id: 11, nome: 'Villa Verdi', data: '2026-12-24', ora: '15:00', cosa: 'Pulizia foglie autunnali', prezzo: 60, costi: [] },
     { id: 12, nome: 'Fabbri Lucia', data: '2026-12-29', ora: '10:00', cosa: 'Taglio prato', prezzo: 80, costi: [] },
     { id: 13, nome: 'Condominio Belvedere', data: '2026-12-30', ora: '08:30', cosa: 'Sfalcio aree comuni', prezzo: 300, costi: [] },
-    { id: 7, nome: 'Rossi Marco', data: '2026-12-14', ora: '09:00', fine: '12:30', cosa: 'Taglio prato', prezzo: 80, fatto: true, pagato: 2, costi: [{ n: 'Benzina', e: 8 }], ore: 3.5, nota: 'Erba alta sul retro, la prossima volta portare il tosaerba grande' },
+    { id: 7, nome: 'Rossi Marco', data: '2026-12-14', ora: '09:00', fine: '12:30', cosa: 'Taglio prato', prezzo: 80, fatto: true, pagato: 2, costi: [{ tipo: 'fisso', n: 'Benzina', e: 8 }], ore: 3.5, nota: 'Erba alta sul retro, la prossima volta portare il tosaerba grande' },
+    { id: 18, nome: 'Erba & Verde srl', data: '2026-11-23', giorni: 3, ora: '08:00', cosa: 'Sistemazione giardino aziendale', prezzo: 1200, fatto: true, costi: [{ tipo: 'fisso', n: 'Piante', e: 240 }, { tipo: 'pers', chi: 'Luca', h: 24, min: 0, tar: 12 }], nota: 'Tre giorni pieni, con Luca' },
     { id: 8, nome: 'Villa Verdi', data: '2026-12-10', ora: '15:00', cosa: 'Potatura rose', prezzo: 60, fatto: true, costi: [] },
     { id: 9, nome: 'Erba & Verde srl', data: '2026-12-03', ora: '08:00', cosa: 'Taglio prato', prezzo: 150, fatto: true, costi: [], ore: 4 },
     { id: 10, nome: 'Condominio Belvedere', data: '2026-12-02', ora: '08:30', cosa: 'Sfalcio aree comuni', prezzo: 300, fatto: true, costi: [] },
@@ -750,7 +779,26 @@ const S = {
 const FISSI = { giorno: { tipo: 'giorno', d: '2026-12-22' }, menu: { tipo: 'menu', id: 2 } };
 const lav = id => S.lavori.find(l => l.id === +id);
 const cli = n => CLIENTI[n] || { c: '#777', tipo: 'Privato', dove: '', tel: '' };
-const costiTot = l => (l.costi || []).reduce((t, c) => t + (+c.e || 0), 0);
+const COLLAB = [{ nome: 'Luca', tar: 12 }, { nome: 'Marco', tar: 14 }];
+const num = v => +String(v ?? '').replace(',', '.') || 0;
+const importo = x => x.tipo === 'pers' ? Math.round((num(x.h) + num(x.min) / 60) * num(x.tar) * 100) / 100 : num(x.e);
+const costiTot = l => (l.costi || []).reduce((t, c) => t + importo(c), 0);
+const nomeCosto = x => x.tipo === 'pers' ? (x.chi || 'Collaboratore') : (x.n || 'Altro costo');
+// I costi come prima: il collaboratore col nome (o dalla lista ▾, con "+ Nuova persona"), ore, minuti, € all'ora; "+ Altro" col nome da scrivere
+function costiHtml(lista, k) {
+  const togli = i => `<button type="button" class="p-mini" data-costo-via="${k}:${i}" aria-label="Togli">${I.x}</button>`;
+  const inp = (i, campo, v, extra = '') => `<input data-costo="${k}:${i}:${campo}" value="${s(v ?? '')}" autocomplete="off" ${extra}>`;
+  return lista.map((x, i) => x.tipo === 'pers'
+    ? `<div class="h-costo h-pers"><span class="nome-in">${inp(i, 'chi', x.chi, 'placeholder="Collaboratore"')}<button type="button" data-costo-lista="${k}:${i}" aria-label="Scegli tra i tuoi collaboratori">${sv('<path d="M6 9l6 6 6-6"/>')}</button></span><em>${euro(importo(x))}</em>${togli(i)}
+      ${x.aperta ? `<div class="h-pers-lista">${COLLAB.filter(c => c.nome !== x.chi).map(c => `<button type="button" data-costo-chi="${k}:${i}:${c.nome}"><span>${c.nome}</span><small>${c.tar} € all’ora</small></button>`).join('')}<button type="button" class="nuova" data-costo-chi="${k}:${i}:">+ Nuova persona</button></div>` : ''}
+      <div class="h-pers-campi"><label>${inp(i, 'h', x.h, 'inputmode="numeric" placeholder="0"')}ore</label><label>${inp(i, 'min', x.min, 'inputmode="numeric" placeholder="0"')}min</label><label>${inp(i, 'tar', x.tar, 'inputmode="decimal" placeholder="0"')}€ all’ora</label></div></div>`
+    : `<div class="h-costo">${x.tipo === 'libero' ? inp(i, 'n', x.n, 'class="nome-libero" placeholder="Es. benzina"') : `<span class="t"><b>${s(x.n)}</b></span>`}${inp(i, 'e', x.e, 'inputmode="decimal" placeholder="0"')}<span>€</span>${togli(i)}</div>`).join('')
+    + (lista.length ? `<div class="h-totale"><span>Totale costi</span><b>${euro(lista.reduce((t, x) => t + importo(x), 0))}</b></div>` : '')
+    + `<div class="h-sotto-campo h-chips-ok" style="margin-top:12px">${P.chips('costo-' + k, [['pers', '+ Collaboratore'], ['Terra', '+ Terra'], ['Piante', '+ Piante'], ['Concime', '+ Concime'], ['libero', '+ Altro']])}</div>`;
+}
+const listaCosti = k => k === 'n' ? S.nuovo.costi : lav(S.mod.id).costi;
+// L'ora come prima: Nessuna ora / Alle… / Fine…, con l'orologio del telefono
+const oraHtml = (k, ini, fine) => `<div class="p-segm"><button type="button" class="${ini ? '' : 'si'}" data-ora-no="${k}">Nessuna ora</button><label class="${ini ? 'si' : ''}">${ini ? 'Alle ' + ini.replace(/^0/, '') : 'Alle…'}<input type="time" data-ora="${k}:ini" value="${ini || '08:00'}" aria-label="Ora di inizio"></label>${ini ? `<label class="${fine ? 'si' : ''}">${fine ? 'Fine ' + fine.replace(/^0/, '') : 'Fine…'}<input type="time" data-ora="${k}:fine" value="${fine || ''}" aria-label="Ora di fine"></label>` : ''}</div>`;
 const delGiorno = d => S.lavori.filter(l => l.data === d).sort((a, b) => (a.ora || '99').localeCompare(b.ora || '99'));
 
 /* ---------- il calendario (lo stesso per la home e per "scegli il giorno") ---------- */
@@ -818,8 +866,8 @@ function pannello(d) {
   let h = paga.map(p => `<div class="h-avv-giorno"><i></i>${s(p.t)}</div>`).join('') + memo.map(x => `<div class="h-pr"><span class="ora">nota</span><span class="t"><b>${s(x.t)}</b></span></div>`).join('');
   h += lista.map(l => `<button type="button" class="h-pr${l.fatto ? ' fatta' : ''}" style="--c:${cli(l.nome).c}" data-lav="${l.id}"><span class="ora">${l.ora || '—'}${l.fine ? `<small>${l.fine}</small>` : ''}</span><span class="lin"></span><span class="t"><b>${s(l.nome)}</b><small>${s(l.cosa)}${l.prezzo != null ? ' · ' + euro(l.prezzo) : ''}</small></span>${l.fatto ? I.ok : I.frecc}</button>`).join('');
   if (!lista.length && !memo.length && !paga.length) h += '<p class="p-nota" style="margin-top:12px">Niente in questo giorno.</p>';
-  h += `<div class="h-tre-tasti"><button type="button" class="p-tasto bordo" data-nuovo-il="${d}">${I.lavoro}Nuovo lavoro</button><button type="button" class="p-tasto bordo" data-finto="Nell’app si apre Nuova nota con questo giorno">${I.note}Nuova nota</button><button type="button" class="p-tasto bordo" data-finto="Nell’app scegli quale lavoro spostare qui">${I.sposta}Sposta qui</button></div>`;
-  return P.foglio(maiusc(dataLunga(d)), h);
+  return `<div class="p-foglio-sfondo" data-chiudi></div><div class="p-foglio alto"><div class="p-foglio-testa"><b>${maiusc(dataLunga(d))}</b><button type="button" class="p-mini" data-chiudi aria-label="Chiudi">${I.x}</button></div><div class="h-pann-corpo">${h}</div>
+    <div class="h-pann-tasti"><button type="button" class="p-tasto bordo" data-nuovo-il="${d}">${I.piu}Nuovo lavoro</button><button type="button" class="p-tasto bordo" data-finto="Nell’app si apre Nuova nota con questo giorno">${I.piu}Nuova nota</button><button type="button" class="p-tasto bordo largo" data-finto="Nell’app si vedono i lavori con Sposta (in un giorno vuoto: Metti qui)">${I.cal}Sposta</button></div></div>`;
 }
 function menu(id) {
   const l = lav(id), c = cli(l.nome);
@@ -887,12 +935,10 @@ function nuovo() {
     h += P.segm('ngiorno', giorni, N.giorno);
     if (!giorni.some(g => g[0] === N.giorno)) h += `<div class="h-chi"><span class="t"><b>${maiusc(dataLunga(N.giorno))}</b><small>il giorno che hai scelto</small></span></div>`;
   }
-  h += `<div class="h-link-riga"><button type="button" class="p-link" data-scegli-giorno>${N.da ? '' : 'Altro giorno'}</button><button type="button" class="p-link" data-piu-giorni>${N.da ? 'Cambia i giorni' : 'Più giorni'}</button></div>`;
-  h += `<p class="h-dom" style="margin-top:20px">A che ora inizi${N.da ? ' (ogni giorno)' : ''}</p>${P.segm('nora', [['no', 'Nessuna ora'], ['si', 'Alle…']], N.ora)}`;
-  if (N.ora === 'si') h += `<div class="h-ore">${P.campo('Inizio', `<input type="time" data-n="inizio" value="${N.inizio}">`)}${P.campo('Fine (se la sai)', `<input type="time" data-n="fine" value="${N.fine}">`, e.fine)}</div>`;
+  h += `<div class="h-due-tasti">${N.da ? '' : `<button type="button" class="p-tasto bordo" data-scegli-giorno>${I.cal}Altro giorno</button>`}<button type="button" class="p-tasto bordo${N.da ? ' largo' : ''}" data-piu-giorni>${I.sposta}${N.da ? 'Cambia i giorni' : 'Più giorni'}</button></div>`;
+  h += `<p class="h-dom" style="margin-top:24px">${N.inizio ? 'A che ora inizi e finisci' : 'A che ora inizi'}${N.da ? ' (ogni giorno)' : ''}</p>${oraHtml('n', N.inizio, N.fine)}`;
   // Costi
-  h += `<p class="h-dom" style="margin-top:28px">Costi</p>${N.costi.map((x, i) => `<div class="h-costo"><span class="t"><b>${s(x.n)}</b>${x.sm ? `<small>${x.sm}</small>` : ''}</span>${x.fisso ? `<em>${euro(x.e)}</em>` : `<input inputmode="decimal" data-ncosto="${i}" value="${s(x.e)}" placeholder="0"><span>€</span>`}<button type="button" class="p-mini" data-ncosto-via="${i}" aria-label="Togli">${I.x}</button></div>`).join('')}
-    <div class="h-sotto-campo h-chips-ok">${P.chips('ncosto', [['Collaboratore', '+ Collaboratore'], ['Terra', '+ Terra'], ['Piante', '+ Piante'], ['Concime', '+ Concime'], ['Altro', '+ Altro']])}</div>`;
+  h += `<p class="h-dom" style="margin-top:28px">Costi</p>${costiHtml(N.costi, 'n')}`;
   // Altre opzioni
   const ap = aperti.has('nAltre');
   h += `<div class="p-altro${ap ? ' aperto' : ''}"><button type="button" data-apri="nAltre">Altre opzioni <small style="color:var(--testo-3);font-weight:400">· ${c ? 'si ripete, note' : 'tipo, si ripete, colore, note'}</small>${sv('<path d="M6 9l6 6 6-6"/>')}</button><div class="dentro">`;
@@ -915,7 +961,7 @@ function modifica() {
   if (M.sotto) {
     const testa = t => P.testa('Lavoro', t, 'data-msotto=""') + `<div class="h-salvato${M.salvatoOra ? ' ora' : ''}">${M.salvatoOra ? 'Salvato' : 'Si salva da solo'}</div>`;
     if (M.sotto === 'giorno') { M.cal = M.cal || meseDi(l.data); return testa('Giorno') + calendario({ anno: M.cal.anno, mese: M.cal.mese, scelto: l.data, attr: 'data-mgiorno', frecce: 'data-mmese', mini: true }) + `<p class="p-nota">Tocca il giorno nuovo: il lavoro si sposta lì. Ora è ${dataLunga(l.data)}.</p>`; }
-    if (M.sotto === 'orario') return testa('Orario') + `<div class="h-ore">${P.campo('Inizio', `<input type="time" data-m="ora" value="${l.ora || ''}">`)}${P.campo('Fine', `<input type="time" data-m="fine" value="${l.fine || ''}">`, l.ora && l.fine && l.fine <= l.ora ? 'La fine deve venire dopo l’inizio' : '')}</div>`
+    if (M.sotto === 'orario') return testa('Orario') + `<p class="h-dom" style="margin-top:0">${l.ora ? 'A che ora inizi e finisci' : 'A che ora inizi'}</p>${oraHtml('m', l.ora, l.fine)}`
       + `<p class="h-dom" style="margin-top:28px">Quanto ci hai messo?</p><div class="p-numero" style="margin-top:0"><span class="nome">Ore di lavoro</span><div class="comandi"><button type="button" data-more="-0.5">−</button><output>${l.ore ? ore(l.ore) : '—'}</output><button type="button" data-more="0.5">+</button></div></div>`
       + P.chips('more', [['1', '1 h'], ['2', '2 h'], ['3', '3 h'], ['4', '4 h']], v => +v === l.ore)
       + (S.crono[l.id] ? `<button type="button" class="p-link" data-mcrono>Dal cronometro: ${ore(Math.round(S.crono[l.id].sec / 1800) / 2)}</button>` : '')
@@ -923,8 +969,7 @@ function modifica() {
     if (M.sotto === 'prezzo') return testa('Prezzo') + P.campo('Prezzo del lavoro', `<div class="euro"><input data-m="prezzo" inputmode="decimal" value="${l.prezzo ?? ''}" placeholder="0"><em>€</em></div>`)
       + (M.prezzoCambiato && l.ripete ? `<div class="h-spiega">Anche nei prossimi ${l.ripete} lavori di ${s(l.nome)}?<br><button type="button" class="p-link" data-mtutti>Sì, tutti</button></div>` : '')
       + `<p class="p-nota">Il guadagno si aggiorna da solo: prezzo meno i costi.</p>`;
-    if (M.sotto === 'costi') return testa('Costi') + (l.costi.length ? l.costi.map((x, i) => `<div class="h-costo"><span class="t"><b>${s(x.n)}</b>${x.sm ? `<small>${x.sm}</small>` : ''}</span><input inputmode="decimal" data-mcosto="${i}" value="${s(x.e)}" placeholder="0"><span>€</span><button type="button" class="p-mini" data-mcosto-via="${i}" aria-label="Togli">${I.x}</button></div>`).join('') + `<div class="h-totale"><span>Totale costi</span><b>${euro(ct)}</b></div>` : '<p class="p-nota" style="margin-top:0">Nessun costo segnato. Aggiungi quello che hai speso per questo lavoro.</p>')
-      + `<div class="h-sotto-campo h-chips-ok" style="margin-top:16px">${P.chips('mcosto', [['Collaboratore', '+ Collaboratore'], ['Terra', '+ Terra'], ['Piante', '+ Piante'], ['Concime', '+ Concime'], ['Altro', '+ Altro']])}</div>`;
+    if (M.sotto === 'costi') return testa('Costi') + (l.costi.length ? '' : '<p class="p-nota" style="margin-top:0">Nessun costo segnato. Aggiungi quello che hai speso per questo lavoro.</p>') + costiHtml(l.costi, 'm');
     if (M.sotto === 'cosa') return testa('Cosa c’è da fare') + P.campo('Il lavoro', `<input data-m="cosa" value="${s(l.cosa)}">`) + `<div class="h-sotto-campo h-chips-ok">${P.chips('mcosa', [...COSE, ...ALTRE_COSE].map(x => [x, x]), v => normalizza(l.cosa).includes(normalizza(v)))}</div>`;
     if (M.sotto === 'note') return testa('Note') + P.campo('', `<textarea rows="5" data-m="nota" placeholder="Es. cancello sul retro">${s(l.nota || '')}</textarea>`);
   }
@@ -948,9 +993,9 @@ function fatto() {
     <button type="button" class="h-chi" data-finto="Nell’app torni alla scheda di ${s(l.nome)}"><span class="h-tondo" style="--c:${c.c}">${iniziali(l.nome)}</span><span class="t"><b>${s(l.nome)}</b><small>${s(c.dove)}</small></span>${I.frecc}</button>
     <div class="h-resa"><div><small>Prezzo</small><b>${euro(l.prezzo)}</b></div><div><small>Costi</small><b class="${ct ? '' : 'no'}">${ct ? euro(ct) : 'nessuno'}</b></div><div><small>Guadagno</small><b class="utile">${euro(l.prezzo - ct)}</b></div></div>
     ${P.gruppo('', P.riga('Pagamento', l.pagato ? `pagato dopo ${l.pagato} giorni` : 'da incassare', 'data-finto="Nell’app si apre il pagamento"', l.pagato ? 'verde' : 'ambra')
-      + P.riga('Tempo di lavoro', l.ore ? `${ore(l.ore)} · ${euro((l.prezzo - ct) / l.ore)} all’ora` : '+ Metti le ore', `data-fore="${l.id}"`, l.ore ? '' : 'manca')
-      + P.riga('Costi', l.costi.length ? l.costi.map(x => `${s(x.n)} ${euro(x.e)}`).join(', ') : 'nessuno', 'data-finto="Nell’app si apre la pagina Costi del lavoro"')
-      + P.riga('Giornate', '1', 'data-finto="Lavoro di un giorno solo"')
+      + (l.giorni > 1 ? P.riga('Durata', `${l.giorni} giorni · ${euro((l.prezzo - ct) / l.giorni)} al giorno`, 'data-finto="Nell’app si cambiano i giorni del lavoro"')
+        : P.riga('Durata', l.ore ? `${ore(l.ore)} · ${euro((l.prezzo - ct) / l.ore)} all’ora` : '+ Metti le ore', `data-fore="${l.id}"`, l.ore ? '' : 'manca'))
+      + P.riga('Costi', l.costi.length ? l.costi.map(x => `${s(nomeCosto(x))} ${euro(importo(x))}`).join(', ') : 'nessuno', 'data-finto="Nell’app si apre la pagina Costi del lavoro"')
       + P.riga('Note', l.nota ? s(l.nota) : 'nessuna', 'data-finto="Nell’app si aprono le note"'))}
     <button type="button" class="p-tasto bordo" data-fmodifica="${l.id}" style="margin-top:28px">Modifica</button>
     <button type="button" class="p-tasto bordo" data-rimetti="${l.id}">${I.indietroGiro}Rimetti da fare</button>
@@ -960,11 +1005,11 @@ function fatto() {
 /* ---------- le pagine ---------- */
 const PAGINE = [
   { id: 'home', titolo: 'Home (il Calendario)', cambia: 'Il titolo con la data e due icone senza quadrato. La striscia della copia ha la linea arancione a sinistra invece del riquadro pieno. Il calendario sta sullo sfondo, senza scatola (tocca il <b>mese</b> o l’<b>anno</b>). Avvisi in una riga, Conferme · Note · Nuovo senza scatole. Sotto, il giorno con le carte senza riquadro: tocca <b>Inizia</b>, <b>Fatto</b> (su Sig. Moretti ti chiede il prezzo), <b>tieni premuta</b> una carta, tocca il <b>meteo</b>. <button type="button" class="p-link" data-hvuoto>Vedi un giorno libero</button>', disegna: () => home('home'), foglio: () => foglio('home') },
-  { id: 'giorno', titolo: 'Pannello del giorno (tocco su un giorno)', cambia: 'Un foglio dal basso col giorno: i lavori a righe con l’ora a sinistra e la lineetta del colore, ✓ se fatti. In fondo tre tasti col bordo: Nuovo lavoro, Nuova nota, Sposta qui. Nella home tocca un altro giorno per aprirlo.', disegna: () => home('giorno'), foglio: () => foglio('giorno') },
+  { id: 'giorno', titolo: 'Pannello del giorno (tocco su un giorno)', cambia: 'Un foglio dal basso col giorno: i lavori a righe con l’ora a sinistra e la lineetta del colore, ✓ se fatti. Come prima arriva <b>quasi in cima</b>, e in fondo ci sono + Nuovo lavoro e + Nuova nota affiancati, Sposta largo sotto. Nella home tocca un altro giorno per aprirlo.', disegna: () => home('giorno'), foglio: () => foglio('giorno') },
   { id: 'menu', titolo: 'Menu tenendo premuta la carta', cambia: 'Oggi ci sono due menu (quello del lavoro e quello rapido). Qui è <b>uno solo</b>, a righe con l’icona a sinistra come nei Clienti: Segna come fatto, Sposta, Chiama, WhatsApp, Portami lì, Apri il lavoro. Senza numero c’è "Aggiungi il numero".', disegna: () => home('menu'), foglio: () => foglio('menu') },
-  { id: 'nuovo', titolo: 'Nuovo lavoro', cambia: 'Campi a linea come Nuovo cliente. Scrivi "ro" nel cliente: compare <b>Ce l’hai già?</b> con "Usa questo" (poi indirizzo e telefono spariscono). Il + per un altro numero in fondo al telefono. Il giorno è una <b>barra divisa</b> con quanto è pieno, poi "Altro giorno" e "Più giorni". L’ora: Nessuna ora / Alle…. Tipo, Si ripete, Colore e Note in "Altre opzioni". Prova <b>Salva</b> vuoto per vedere gli errori. <button type="button" class="p-link" data-bozza>Vedi con la bozza ripresa</button>', disegna: nuovo, foglio: () => foglio('nuovo') },
+  { id: 'nuovo', titolo: 'Nuovo lavoro', cambia: 'Campi a linea come Nuovo cliente. Scrivi "ro" nel cliente: compare <b>Ce l’hai già?</b> con "Usa questo" (poi indirizzo e telefono spariscono). Il + per un altro numero in fondo al telefono. Il giorno è una <b>barra divisa</b> con quanto è pieno, poi i tasti <b>Altro giorno</b> e <b>Più giorni</b>. L’ora <b>come prima</b>: Nessuna ora / Alle… / Fine…, con l’orologio del telefono. I <b>costi</b> come prima: collaboratore col nome o dalla lista ▾ (con + Nuova persona), ore, minuti, € all’ora; + Altro col nome. Tipo, Si ripete, Colore e Note in "Altre opzioni". Prova <b>Salva</b> vuoto per vedere gli errori. <button type="button" class="p-link" data-bozza>Vedi con la bozza ripresa</button>', disegna: nuovo, foglio: () => foglio('nuovo') },
   { id: 'modifica', titolo: 'Il lavoro da fare (Modifica)', cambia: 'Si apre toccando una carta. In cima il cliente (porta alla sua scheda), poi Prezzo · Costi · Guadagno. Le tendine di oggi diventano <b>righe che aprono una pagina sua</b> (Giorno = sposta, Orario e ore fatte, Prezzo con "Anche nei prossimi?", Costi, Cosa, Note), come le Impostazioni. <b>Si salva da solo.</b> In fondo Elimina tenendo premuto.', disegna: modifica, foglio: () => foglio('modifica') },
-  { id: 'fatto', titolo: 'Il lavoro fatto (resoconto)', cambia: 'Si apre dalla scheda del cliente o toccando una carta fatta. In verde "Fatto" col giorno, il cliente, Prezzo · Costi · Guadagno, poi righe: Pagamento (verde se pagato, arancione se da incassare), Tempo di lavoro col guadagno all’ora (o "+ Metti le ore"), Costi, Giornate, Note. Sotto Modifica, Rimetti da fare, Elimina.', disegna: fatto, foglio: () => foglio('fatto') },
+  { id: 'fatto', titolo: 'Il lavoro fatto (resoconto)', cambia: 'Si apre dalla scheda del cliente o toccando una carta fatta. In verde "Fatto" col giorno, il cliente, Prezzo · Costi · Guadagno, poi righe: Pagamento (verde se pagato, arancione se da incassare), Tempo di lavoro col guadagno all’ora (o "+ Metti le ore"), Costi, Giornate, Note. La <b>Durata</b> si adatta: in ore per i lavori di un giorno (con il guadagno all’ora), in giorni per quelli lunghi. Sotto Modifica, Rimetti da fare, Elimina. <button type="button" class="p-link" data-fpiu>Vedi un lavoro di più giorni</button>', disegna: fatto, foglio: () => foglio('fatto') },
 ];
 
 /* ---------- disegno ---------- */
@@ -1009,15 +1054,12 @@ function apriLavoro(id) {
   if (l.fatto) { S.fattoId = l.id; tutto(); return vai('fatto'); }
   S.mod = { id: l.id, sotto: null, prezzoCambiato: false, salvatoOra: false }; tutto(); vai('modifica');
 }
-function aggiungiCosto(lista, k) {
-  if (k === 'Collaboratore') lista.push({ n: 'Luca (collaboratore)', sm: '3 ore × 12 € all’ora', e: 36, fisso: true });
-  else lista.push({ n: k === 'Altro' ? 'Altro costo' : k, e: '' });
-}
 
 /* ---------- i tocchi ---------- */
 let premutoOra = false;
 document.addEventListener('click', e => {
   if (premutoOra) { premutoOra = false; e.preventDefault(); return; }
+  if (e.target.matches && e.target.matches('input[type=time]')) { try { e.target.showPicker(); } catch (x) {} return; }
   const b = e.target.closest('button, [data-chiudi]'); if (!b) return;
   const d = b.dataset, pag = b.closest('[data-pagina]')?.dataset.pagina || b.closest('[data-foglio]')?.dataset.foglio;
   const N = S.nuovo, M = S.mod, ml = lav(M.id);
@@ -1064,8 +1106,16 @@ document.addEventListener('click', e => {
     if (d.chip === 'fo') { S.fogli[pag].h = +v; return tutto(); }
     if (d.chip === 'cosa') { if (v === '···') { N.piuCose = true; return tutto(); } const parti = N.cosa.split(',').map(x => x.trim()).filter(Boolean); const i = parti.findIndex(x => normalizza(x) === normalizza(v)); i >= 0 ? parti.splice(i, 1) : parti.push(v); N.cosa = parti.join(', '); return tutto(); }
     if (d.chip === 'prezzo') { N.prezzo = v; N.err.prezzo = ''; return tutto(); }
-    if (d.chip === 'ncosto') { aggiungiCosto(N.costi, v); return tutto(); }
-    if (d.chip === 'mcosto') { aggiungiCosto(ml.costi, v); salvato(); return tutto(); }
+    if (d.chip.startsWith('costo-')) {
+      const k = d.chip.slice(6), lista = listaCosti(k), lv = k === 'm' ? ml : null;
+      const mn = t => { const [h, m] = (t || '').split(':').map(Number); return h * 60 + m; }, durO = (i, f) => i && f ? (mn(f) - mn(i)) / 60 : 0;
+      const h0 = lv ? (lv.ore || durO(lv.ora, lv.fine)) : durO(S.nuovo.inizio, S.nuovo.fine);
+      if (v === 'pers') { const c = COLLAB.find(c => !lista.some(x => x.tipo === 'pers' && x.chi === c.nome)); lista.push({ tipo: 'pers', chi: c ? c.nome : '', h: h0 ? Math.floor(h0) : '', min: h0 ? Math.round((h0 % 1) * 60) : '', tar: c ? c.tar : 12 }); }
+      else lista.push(v === 'libero' ? { tipo: 'libero', n: '', e: '' } : { tipo: 'fisso', n: v, e: '' });
+      if (k === 'm') salvato(); tutto();
+      const ins = document.querySelectorAll(`[data-costo^="${k}:${lista.length - 1}:"]`); const x = [...ins].find(i => !i.value); if (x) x.focus();
+      return;
+    }
     if (d.chip === 'mcosa') { ml.cosa = v; salvato(); return tutto(); }
     if (d.chip === 'more') { ml.ore = +v; salvato(); return tutto(); }
   }
@@ -1077,21 +1127,24 @@ document.addEventListener('click', e => {
   if ('scegliGiorno' in d) { if (N.da) return; S.fogli[pag] = { tipo: 'scegli', ...meseDi(N.giorno) }; return tutto(); }
   if ('piuGiorni' in d) { N.a = null; N.da = null; S.fogli[pag] = { tipo: 'scegli', piu: true, ...meseDi(N.giorno) }; return tutto(); }
   if ('npiuVia' in d) { N.da = N.a = null; return tutto(); }
-  if (d.ncostoVia) { const x = N.costi.splice(+d.ncostoVia, 1)[0]; tutto(); return avvisa(pag, `Tolto: ${x.n}`, () => N.costi.splice(+d.ncostoVia, 0, x)); }
+  if (d.costoVia) { const [k, i] = d.costoVia.split(':'), lista = listaCosti(k), x = lista.splice(+i, 1)[0]; if (k === 'm') salvato(); tutto(); return avvisa(pag, `Tolto: ${nomeCosto(x)}`, () => lista.splice(+i, 0, x)); }
+  if (d.costoLista) { const [k, i] = d.costoLista.split(':'), x = listaCosti(k)[+i]; x.aperta = !x.aperta; return tutto(); }
+  if (d.costoChi !== undefined) { const [k, i, nome] = d.costoChi.split(':'), x = listaCosti(k)[+i], c = COLLAB.find(c => c.nome === nome); x.chi = nome; if (c) x.tar = c.tar; x.aperta = false; if (k === 'm') salvato(); tutto(); if (!nome) document.querySelector(`[data-costo="${k}:${i}:chi"]`)?.focus(); return; }
+  if (d.oraNo) { if (d.oraNo === 'n') { N.inizio = N.fine = ''; } else { ml.ora = ml.fine = ''; salvato(); } return tutto(); }
+  if ('fpiu' in d) { S.fattoId = S.fattoId === 18 ? 7 : 18; b.textContent = S.fattoId === 18 ? 'Vedi un lavoro di un giorno' : 'Vedi un lavoro di più giorni'; tutto(); return vai('fatto'); }
   if (d.npaga) { N.pagaMesi = Math.min(12, Math.max(1, N.pagaMesi + +d.npaga)); return tutto(); }
   if (d.ncol) { N.col = d.ncol; return tutto(); }
   if ('nsalva' in d) {
     const err = {}, p = N.prezzo === '' ? null : parseFloat(String(N.prezzo).replace(',', '.'));
     if (!N.nome.trim()) err.nome = 'Scrivi il nome del cliente';
     if (N.prezzo !== '' && !(p >= 0)) err.prezzo = 'Scrivi solo la cifra, es. 80';
-    if (N.ora === 'si' && N.inizio && N.fine && N.fine <= N.inizio) err.fine = 'La fine deve venire dopo l’inizio';
     if (N.da && !N.a) err.giorni = 'Scegli anche l’ultimo giorno';
     N.err = err;
     if (Object.keys(err).length) { tutto(); return avvisa(pag, 'Manca qualcosa: guarda le scritte rosse'); }
     const nome = N.cliente || N.nome.trim();
     if (!CLIENTI[nome]) CLIENTI[nome] = { c: N.col, tipo: N.tipo, dove: N.dove, tel: N.tel[0] };
     const id = Math.max(...S.lavori.map(l => l.id)) + 1, data = N.da || N.giorno;
-    S.lavori.push({ id, nome, data, ora: N.ora === 'si' ? N.inizio : '', fine: N.ora === 'si' ? N.fine : '', cosa: N.cosa || 'Lavoro', prezzo: p, nota: N.note, costi: N.costi.map(x => ({ ...x, e: +String(x.e).replace(',', '.') || 0 })), ripete: QUANTI_RIP[N.ripete] });
+    S.lavori.push({ id, nome, data, ora: N.inizio, fine: N.inizio ? N.fine : '', cosa: N.cosa || 'Lavoro', prezzo: p, nota: N.note, costi: N.costi.map(x => ({ ...x, aperta: false })), ripete: QUANTI_RIP[N.ripete] });
     S.scelto = data; Object.assign(S, meseDi(data)); S.vistaMese = 'giorni'; S.nuovaId = id; S.vuoto = false;
     const rip = QUANTI_RIP[N.ripete];
     S.nuovo = nuovoVuoto(); tutto();
@@ -1106,7 +1159,6 @@ document.addEventListener('click', e => {
   if (d.more) { ml.ore = Math.max(0, (ml.ore || 0) + +d.more) || null; salvato(); return tutto(); }
   if ('mcrono' in d) { ml.ore = Math.round(S.crono[ml.id].sec / 1800) / 2; salvato(); return tutto(); }
   if ('mtutti' in d) { M.prezzoCambiato = false; salvato(); tutto(); return avvisa(pag, `Cambiato anche nei prossimi ${ml.ripete} lavori`); }
-  if (d.mcostoVia) { const x = ml.costi.splice(+d.mcostoVia, 1)[0]; salvato(); tutto(); return avvisa(pag, `Tolto: ${x.n}`, () => ml.costi.splice(+d.mcostoVia, 0, x)); }
   // il lavoro fatto
   if (d.fore) { S.fogli[pag] = { tipo: 'ore', id: +d.fore, h: 2 }; return tutto(); }
   if (d.fmodifica) { S.mod = { id: +d.fmodifica, sotto: null, prezzoCambiato: false, salvatoOra: false }; tutto(); return vai('modifica'); }
@@ -1114,7 +1166,6 @@ document.addEventListener('click', e => {
   if (d.scegli) {
     const v = d.v;
     if (d.scegli === 'ngiorno') N.giorno = v;
-    if (d.scegli === 'nora') N.ora = v;
     if (d.scegli === 'ntipo') N.tipo = v;
     if (d.scegli === 'nrip') { N.ripete = v; if (v === 'pers') avvisa(pag, 'Nell’app si apre il calendario per scegliere i giorni'); }
     return tutto();
@@ -1123,12 +1174,19 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const x = e.target, d = x.dataset, N = S.nuovo, ml = lav(S.mod.id), pag = x.closest('[data-pagina], [data-foglio]');
   if (d.n) { if (d.n === 'tel') N.tel[+d.i] = x.value; else N[d.n] = x.value; if (N.err[d.n]) N.err[d.n] = ''; if (d.n === 'nome' || d.n === 'cosa') tutto(); return; }
-  if (d.ncosto) { N.costi[+d.ncosto].e = x.value; return; }
+  if (d.costo) { const [k, i, campo] = d.costo.split(':'); listaCosti(k)[+i][campo] = x.value; if (k === 'm') salvato(); return tutto(); }
   if ('fp' in d) { const f = S.fogli[pag.dataset.foglio]; f.v = x.value; f.err = ''; return; }
   if (d.m) { const v = x.value; if (d.m === 'prezzo') { ml.prezzo = v === '' ? null : parseFloat(v.replace(',', '.')) || 0; if (ml.ripete) S.mod.prezzoCambiato = true; } else ml[d.m] = v; salvato(); return tutto(); }
-  if (d.mcosto) { ml.costi[+d.mcosto].e = +x.value.replace(',', '.') || 0; salvato(); return; }
 });
-document.addEventListener('change', e => { if (e.target.dataset.mcosto) tutto(); });
+document.addEventListener('change', e => {
+  const x = e.target, d = x.dataset; if (!d.ora) return;
+  const [k, quale] = d.ora.split(':'), N = S.nuovo, ml = lav(S.mod.id), pag = x.closest('[data-pagina]')?.dataset.pagina;
+  const ini = k === 'n' ? N.inizio : ml.ora, v = x.value;
+  if (quale === 'fine' && v && ini && v <= ini) { avvisa(pag, 'La fine deve venire dopo l’inizio'); return tutto(); }
+  if (k === 'n') { if (quale === 'ini') { N.inizio = v; if (N.fine && N.fine <= v) N.fine = ''; } else N.fine = v; }
+  else { if (quale === 'ini') { ml.ora = v; if (ml.fine && ml.fine <= v) ml.fine = ''; } else ml.fine = v; salvato(); }
+  tutto();
+});
 
 /* tenere premuto: la carta apre il menu, Elimina si carica */
 let tPrem = null, premuto = null;
