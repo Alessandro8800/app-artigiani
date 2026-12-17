@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Impostazioni, tutte coi pezzi</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  /* ================= I COLORI E LE MISURE (gli stessi dell'app, tema scuro) ================= */
+  :root {
+    --sfondo: #0b0b0b; --carta: #171717; --carta-2: #202020; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #707070;
+    --linea: #262626; --accento: hsl(20 100% 62%); --accento-fondo: hsl(20 45% 13%); --sul-accento: hsl(20 30% 8%);
+    --titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --font: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+    /* testi: 13 piccolo · 15 normale · 17 righe e campi · 24 titolo · 30 cifre */
+    --t-s: 13px; --t-m: 15px; --t-l: 17px; --t-2xl: 26px;
+    /* spazi: 4 · 8 · 16 · 24 · 32 */
+    --raggio: 10px; --r-box: 16px; --tocco: 48px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #050505; color: var(--testo); font-family: var(--font); font-size: var(--t-l); line-height: 1.35; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+
+  /* ================= LA PAGINA DI PROVA (non fa parte dei pezzi) ================= */
+  .prova { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .prova > h1 { font-family: var(--titoli); font-size: 24px; margin: 0 0 6px; }
+  .prova > p { margin: 0 0 16px; color: var(--testo-2); font-size: var(--t-m); line-height: 1.45; max-width: 640px; }
+  .schede { display: flex; gap: 4px; background: #161616; padding: 4px; border-radius: 12px; margin-bottom: 24px; max-width: 520px; }
+  .schede button { flex: 1; padding: 11px 6px; border-radius: 9px; font-weight: 600; font-size: var(--t-m); color: var(--testo-2); text-align: center; }
+  .schede button.si { background: #2a2a2a; color: var(--testo); }
+  .vista[hidden] { display: none; }
+  .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+  .vetrina { background: var(--sfondo); border: 1px solid #222; border-radius: 20px; padding: 18px 20px 22px; }
+  .vetrina > .etichetta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .vetrina > .etichetta b { font-size: var(--t-m); color: var(--accento); font-weight: 700; }
+  .vetrina > .etichetta span { font-size: var(--t-s); color: var(--testo-3); }
+  .vetrina > .quando { font-size: var(--t-s); color: var(--testo-2); margin: 0 0 16px; line-height: 1.45; }
+  .telefono { width: 100%; max-width: 390px; margin: 0 auto; height: 780px; border-radius: 36px; border: 1px solid #2a2a2a; background: var(--sfondo); overflow: hidden; position: relative; }
+  .telefono .scorre { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 18px 20px 60px; }
+  .telefono .scorre::-webkit-scrollbar { display: none; }
+
+  /* ================= I PEZZI ================= */
+
+  /* 1. Testa della pagina: "‹ Indietro" e il titolo */
+  .p-torna { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tocco); margin-left: -6px; color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+  .p-torna svg { width: 22px; height: 22px; }
+  .p-titolo { font-family: var(--titoli); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.01em; margin: 2px 0 20px; }
+
+  /* 2. Gruppo e riga */
+  .p-gruppo { margin-top: 32px; }
+  .p-gruppo:first-child { margin-top: 0; }
+  .p-gruppo > h3 { margin: 0 0 2px; font-size: var(--t-s); font-weight: 600; color: var(--testo-3); letter-spacing: .02em; }
+  .p-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
+  .p-gruppo > .p-riga:last-child, .p-gruppo > :last-child .p-riga { border-bottom: 0; }
+  .p-riga .nome { font-size: var(--t-l); font-weight: 500; }
+  .p-riga .valore { margin-left: auto; font-size: var(--t-m); color: var(--testo-2); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .p-riga .valore.manca { color: var(--accento); }
+  .p-frecc { width: 18px; height: 18px; flex: none; color: var(--testo-3); }
+  button.p-riga:active { opacity: .6; }
+
+  /* 3. Riquadro: uno, al massimo due per pagina */
+  .p-riquadro { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; background: var(--carta); border-radius: var(--r-box); }
+  .p-iniziali { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: hsl(20 50% 16%); color: var(--accento); font-family: var(--titoli); font-weight: 700; font-size: var(--t-l); }
+  .p-riquadro .testi b { display: block; font-size: var(--t-l); font-weight: 700; }
+  .p-riquadro .testi span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 3px; }
+  .p-riquadro .p-frecc { margin-left: auto; }
+
+  /* 4. Domanda, con la "i" SEMPRE subito dopo il testo. La "i" apre una spiegazione grigia sotto. */
+  .p-domanda { margin: 28px 0 12px; }
+  .p-domanda:first-child { margin-top: 0; }
+  .p-domanda .testo { font-size: var(--t-l); font-weight: 600; line-height: 1.4; }
+  .p-i { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 6px; vertical-align: -3px; border-radius: 50%; border: 1.5px solid var(--testo-3); color: var(--testo-2); font-size: 13px; font-weight: 700; font-style: normal; position: relative; }
+  .p-i::after { content: ''; position: absolute; inset: -13px; }   /* l'area che si tocca è 48 */
+  .p-i.on { border-color: var(--accento); color: var(--accento); }
+  .p-spiega { margin: 8px 0 0; padding: 10px 12px; border-left: 2px solid var(--accento); background: var(--carta); border-radius: 0 var(--raggio) var(--raggio) 0; font-size: var(--t-m); color: var(--testo-2); line-height: 1.45; }
+  .p-spiega[hidden] { display: none; }
+
+  /* 5. Scelta (17/12: niente più scatole grandi e vuote). Due forme, l'app sceglie da sola:
+     5a. risposte corte (Sì / No / Non lo so): una barra sola divisa in parti;
+     5b. risposte con una spiegazione o lunghe: righe con la spunta a destra. */
+  .p-segm { display: flex; padding: 3px; gap: 3px; background: var(--carta); border-radius: var(--raggio); }
+  .p-segm button { flex: 1; min-width: 0; min-height: 44px; padding: 6px 4px; border-radius: 8px; text-align: center; font-size: var(--t-m); font-weight: 600; color: var(--testo-2); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .p-segm button small { font-size: var(--t-s); font-weight: 400; color: var(--testo-3); margin-top: 1px; }
+  .p-segm button.si small { color: hsl(20 60% 70%); }
+  .p-segm button.si { background: var(--accento-fondo); color: var(--accento); box-shadow: inset 0 0 0 1px hsl(20 60% 30%); }
+  .p-opz { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+  .p-opz:last-child { border-bottom: 0; }
+  .p-opz .t { flex: 1; min-width: 0; }
+  .p-opz .t b { display: block; font-size: var(--t-l); font-weight: 500; }
+  .p-opz .t small { display: block; font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-opz .spunta { width: 22px; height: 22px; flex: none; color: var(--accento); visibility: hidden; }
+  .p-opz.si .t b { color: var(--accento); }
+  .p-opz.si .spunta { visibility: visible; }
+
+  /* 6. Numero con − e +: sempre su una riga sua, nome a sinistra */
+  .p-numero { display: flex; align-items: center; gap: 12px; min-height: 56px; margin-top: 8px; }
+  .p-numero .nome { font-size: var(--t-m); color: var(--testo-2); }
+  .p-numero .comandi { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .p-numero button { width: 44px; height: 44px; border-radius: 50%; background: var(--carta); display: grid; place-items: center; font-size: 22px; line-height: 1; text-align: center; }
+  .p-numero button:active { background: var(--carta-2); }
+  .p-numero output { min-width: 56px; text-align: center; font-family: var(--titoli); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+
+  /* 7. Campo da scrivere (17/12: niente scatola). Il nome piccolo sopra, poi il testo su una linea sottile,
+        come le righe; scrivendo la linea diventa arancione. Il testo lungo (i messaggi) ha un fondo leggero, senza bordo. */
+  .p-campo { display: block; margin-top: 20px; }
+  .p-campo:first-child { margin-top: 0; }
+  .p-campo > span { display: block; font-size: var(--t-s); color: var(--testo-2); }
+  .p-campo input { width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid #3a3a3a; border-radius: 0; background: none; font-size: var(--t-l); outline: none; }
+  .p-campo input::placeholder { color: var(--testo-3); }
+  .p-campo input:focus { border-bottom: 2px solid var(--accento); padding-bottom: 7px; }
+  .p-campo textarea { display: block; width: 100%; margin-top: 8px; padding: 12px 14px; border: 0; border-radius: var(--raggio); background: var(--carta); font-size: var(--t-m); outline: none; }
+  .p-campo textarea:focus { box-shadow: inset 0 0 0 1.5px var(--accento); }
+  .p-campo .euro { display: flex; align-items: center; gap: 10px; }
+  .p-campo .euro input { width: 120px; }
+  .p-campo .euro em { font-style: normal; color: var(--testo-2); font-size: var(--t-m); }
+
+  /* 8. "Mostra di più": una riga sola, uguale ovunque */
+  .p-altro { margin-top: 32px; border-top: 1px solid var(--linea); }
+  .p-altro > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; }
+  .p-altro > button svg { width: 18px; height: 18px; margin-left: auto; transition: transform .2s; }
+  .p-altro.aperto > button svg { transform: rotate(180deg); }
+  .p-altro > .dentro { padding-bottom: 8px; }
+  .p-altro:not(.aperto) > .dentro { display: none; }
+
+  /* 9. Messaggio compresso: titolo, quando, prime due righe; si apre toccandolo (uno solo aperto) */
+  .p-msg { border-bottom: 1px solid var(--linea); }
+  .p-msg:last-child { border-bottom: 0; }
+  .p-msg > .testa { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 0; }
+  .p-msg .pallino { width: 12px; height: 12px; flex: none; margin-top: 6px; border-radius: 50%; border: 2.5px solid var(--accento); }
+  .p-msg .pallino.rosso { border-color: #f08a7e; }
+  .p-msg .pallino.grigio { border-color: var(--testo-3); }
+  .p-msg .corpo { flex: 1; min-width: 0; }
+  .p-msg .riga1 { display: flex; align-items: baseline; gap: 8px; }
+  .p-msg .riga1 b { font-size: var(--t-l); font-weight: 600; }
+  .p-msg .riga1 span { margin-left: auto; font-size: var(--t-s); color: var(--testo-2); white-space: nowrap; }
+  .p-msg .anteprima { margin-top: 4px; font-size: var(--t-m); color: var(--testo-3); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* (17/12, scelta del titolare) Solo la freccina, senza scritta, al centro sotto l'anteprima */
+  .p-msg > .testa { flex-wrap: wrap; row-gap: 0; padding-bottom: 4px; }
+  .p-msg .apri { flex-basis: 100%; display: flex; justify-content: center; height: 28px; color: var(--testo-2); }
+  .p-msg .apri svg { width: 22px; height: 22px; transition: transform .2s; }
+  .p-msg.aperto > .testa .apri { display: none; }
+  .p-msg .chiudi { display: flex; justify-content: center; align-items: center; width: calc(100% + 24px); margin: 8px 0 0 -24px; height: 44px; color: var(--testo-2); }
+  .p-msg .chiudi svg { width: 22px; height: 22px; transform: rotate(180deg); }
+  .p-msg.aperto .anteprima { display: none; }
+  .p-msg > .dentro { padding: 0 0 4px 24px; }
+  .p-msg:not(.aperto) > .dentro { display: none; }
+  .p-msg .testo-testa { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: var(--t-s); color: var(--testo-2); }
+  .p-msg .testo-testa .occhio { width: 44px; height: 40px; margin-right: -10px; display: flex; align-items: center; justify-content: center; color: var(--accento); }
+  .p-msg .testo-testa .occhio svg { width: 22px; height: 22px; }
+  .p-msg .p-chat { margin-top: 0; }
+  .p-msg .strumenti { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+  .p-msg .strumenti button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; margin-left: -10px; color: var(--accento); font-size: var(--t-m); font-weight: 600; }
+  .p-msg .strumenti button + button { margin-left: auto; color: var(--testo-2); font-weight: 500; }
+  .p-msg .strumenti svg { width: 20px; height: 20px; }
+  .p-msg textarea { min-height: 150px; resize: none; line-height: 1.45; font-size: var(--t-m); }
+  .p-msg .descrive { font-size: var(--t-m); color: var(--testo-2); line-height: 1.45; margin: 0; }
+  /* la chat come su WhatsApp */
+  .p-chat { background: #0b141a; border-radius: 12px; padding: 14px 10px 10px; }
+  .p-fumetto { margin-left: auto; max-width: 90%; background: #005c4b; color: #e9edef; padding: 8px 10px 6px; border-radius: 10px 2px 10px 10px; font-size: var(--t-m); line-height: 1.4; }
+  .p-fumetto small { display: block; text-align: right; font-size: 11px; color: #9fd3c7; margin-top: 3px; }
+
+  /* 10. Nota: una riga grigia corta, al massimo una per pagina, in fondo */
+  .p-nota { margin: 24px 0 0; font-size: var(--t-s); color: var(--testo-3); line-height: 1.45; }
+
+  /* 11. Tasti: principale (pieno, uno per schermata), secondario (bordo), scritta che si tocca */
+  .p-tasto { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border-radius: var(--raggio); font-size: var(--t-l); font-weight: 700; text-align: center; }
+  .p-tasto.pieno { background: var(--accento); color: var(--sul-accento); }
+  .p-tasto.bordo { min-height: 48px; border: 1px solid var(--linea); background: var(--carta); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.bordo svg { width: 20px; height: 20px; color: var(--accento); }
+  .p-link { display: inline-flex; align-items: center; min-height: var(--tocco); color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+
+  /* 12. Interruttore acceso/spento, sulla riga */
+  .p-interr { margin-left: auto; width: 50px; height: 30px; flex: none; border-radius: 15px; background: #333; position: relative; transition: background .15s; }
+  .p-interr::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #ddd; transition: transform .15s; }
+  .p-interr.on { background: var(--accento); }
+  .p-interr.on::after { transform: translateX(20px); background: #fff; }
+
+  /* ================= PEZZI NUOVI di questa prova ================= */
+  :root { --rosso: #f08a7e; }
+  /* 12. Elenco di parole: ogni riga si scrive direttamente, a destra le azioni piccole (stella, colore, togli) */
+  .p-parola { display: flex; align-items: center; gap: 4px; min-height: 56px; border-bottom: 1px solid var(--linea); }
+  .p-gruppo > .p-parola:last-child { border-bottom: 0; }
+  .p-parola input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font-size: var(--t-l); font-weight: 500; outline: none; }
+  .p-parola input:focus { border-bottom-color: var(--accento); }
+  .p-parola .usato { font-size: var(--t-s); color: var(--testo-3); white-space: nowrap; padding: 0 4px; }
+  .p-mini { width: 44px; height: 48px; flex: none; display: grid; place-items: center; color: var(--testo-3); }
+  .p-mini svg { width: 20px; height: 20px; }
+  .p-mini.stella.on { color: var(--accento); }
+  .p-mini.stella.on svg { fill: currentColor; }
+  .p-mini.togli:active { color: var(--rosso); }
+  .p-pallino { width: 20px; height: 20px; border-radius: 50%; }
+  .p-tavolozza { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 14px 44px; border-bottom: 1px solid var(--linea); }
+  .p-tavolozza button { width: 40px; height: 40px; display: grid; place-items: center; }
+  .p-tavolozza button i { width: 26px; height: 26px; border-radius: 50%; }
+  .p-tavolozza button.si i { box-shadow: 0 0 0 2px var(--sfondo), 0 0 0 4px var(--testo); }
+  .p-nuova { display: flex; align-items: center; gap: 8px; min-height: 56px; margin-top: 4px; color: var(--accento); }
+  .p-nuova svg { width: 22px; height: 22px; flex: none; margin: 0 11px; }
+  .p-nuova input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; background: none; font-size: var(--t-l); outline: none; color: var(--testo); }
+  .p-nuova input::placeholder { color: var(--accento); font-weight: 600; opacity: 1; }
+  .p-nuova input:focus::placeholder { color: var(--testo-3); font-weight: 400; }
+  /* righe con un sotto-testo e un interruttore */
+  .p-riga .due { display: flex; flex-direction: column; min-width: 0; }
+  .p-riga .due small { font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  /* aiuto grigio sotto un campo, quando c'è qualcosa da sistemare */
+  .p-campo .aiuto { display: block; margin-top: 6px; font-size: var(--t-s); color: var(--testo-2); }
+  .p-campo .aiuto b { color: var(--accento); font-weight: 600; }
+  .p-campo .ora { display: block; margin-top: 8px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-campo .ora b { color: var(--testo); font-weight: 600; }
+  /* tasto Elimina: come quello col bordo, ma rosso; sempre in fondo */
+  .p-tasto.elimina { min-height: 48px; margin-top: 40px; border: 1px solid var(--linea); background: none; color: var(--rosso); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.bordo { margin-top: 20px; }
+  /* avviso in basso con Annulla (regola 11) */
+  .avviso { position: absolute; left: 12px; right: 12px; bottom: 16px; display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; min-height: 52px; background: #2a2a2a; border-radius: 12px; font-size: var(--t-m); transform: translateY(140%); transition: transform .2s; z-index: 2; }
+  .avviso.su { transform: none; }
+  .avviso button { margin-left: auto; min-height: 44px; padding: 0 12px; color: var(--accento); font-weight: 700; }
+
+  /* (17/12 sera) I nomi delle righe non vanno mai a capo: se manca spazio si accorcia il valore grigio */
+  .p-riga .nome { flex: none; white-space: nowrap; }
+  .p-riga .valore { flex: 1; }
+  /* Tastini con più risposte (i giorni): la barra divisa, ma se ne accendono quanti vuoi */
+  .p-segm.tanti { gap: 2px; padding: 2px; }
+  .p-segm.tanti button { min-height: 48px; padding: 0; font-size: var(--t-s); }
+  /* Persona: nome sopra, cosa fa sotto in grigio (come la rubrica del telefono) */
+  .p-riga .due .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-riga .due { flex: 1; }
+  /* Sottotitolo della domanda: una riga grigia che cambia con la risposta */
+  .p-domanda .sotto { display: block; margin-top: 4px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-domanda .sotto b { color: var(--testo); font-weight: 600; }
+  .p-tasto.elimina { margin-top: 32px; }
+  button.p-nuova { width: 100%; text-align: left; }
+  button.p-nuova svg { margin: 0 2px 0 0; }
+
+  /* ================= LA PAGINA DI PROVA ================= */
+  .capito { max-width: 760px; background: var(--sfondo); border: 1px solid #222; border-radius: 20px; padding: 18px 20px 8px; margin-bottom: 28px; }
+  .capito h2 { margin: 0 0 6px; font-size: var(--t-l); }
+  .capito ol { margin: 0; padding-left: 20px; color: var(--testo-2); font-size: var(--t-m); line-height: 1.5; }
+  .capito li { margin-bottom: 8px; }
+  .capito li b { color: var(--testo); font-weight: 600; }
+  .vetrina > .cambia { font-size: var(--t-s); color: var(--testo-2); margin: 0 0 14px; line-height: 1.5; }
+  .vetrina > .cambia b { color: var(--testo); font-weight: 600; }
+  .telefono { height: 720px; }
+  /* ================= COSE NUOVE di questa prova (17/12 sera) ================= */
+  .p-riga .nome { flex: none; white-space: nowrap; }
+  .p-riga .valore { flex: 1; }
+  .p-segm.tanti { gap: 2px; padding: 2px; }
+  .p-segm.tanti button { min-height: 48px; padding: 0; font-size: var(--t-s); }
+  .p-riga .due { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .p-riga .due .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-riga .due small { font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-riga .due small.spento { color: var(--testo-3); }
+  .p-riga .nome.rosso { color: var(--rosso); }
+  .p-domanda .sotto { display: block; margin-top: 4px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-tasto.elimina { min-height: 48px; margin-top: 32px; border: 1px solid var(--linea); color: var(--rosso); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.elimina.pronto { background: var(--rosso); color: #1a0806; border-color: var(--rosso); }
+  .p-tasto + .p-tasto, .p-tasto + .p-link { margin-top: 8px; }
+  .avviso { position: absolute; left: 12px; right: 12px; bottom: 16px; display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; min-height: 52px; background: #2a2a2a; border-radius: 12px; font-size: var(--t-m); transform: translateY(140%); transition: transform .2s; z-index: 2; }
+  .avviso.su { transform: none; }
+  .avviso button { margin-left: auto; min-height: 44px; padding: 0 12px; color: var(--accento); font-weight: 700; }
+  /* Colore dell'app: i cerchi */
+  .p-colori { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 4px; }
+  .p-colori button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 84px; padding-top: 6px; font-size: var(--t-s); color: var(--testo-2); text-align: center; }
+  .p-colori i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; }
+  .p-colori i svg { width: 22px; height: 22px; }
+  .p-colori button.si { color: var(--testo); font-weight: 600; }
+  .p-colori button.si i { box-shadow: 0 0 0 3px var(--sfondo), 0 0 0 5px var(--c); }
+  .p-colori .altro i { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+  /* Come si vede davvero: un pezzetto di app dentro la pagina */
+  .p-vedi { margin-top: 24px; padding: 14px 16px; border-radius: var(--r-box); background: var(--carta); }
+  .p-vedi > small { display: block; font-size: var(--t-s); color: var(--testo-3); margin-bottom: 10px; }
+  .p-vedi .carta { display: flex; align-items: center; gap: 12px; }
+  .p-vedi .carta .t { flex: 1; min-width: 0; }
+  .p-vedi .carta b { display: block; font-size: var(--t-l); }
+  .p-vedi .carta span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 2px; }
+  .p-vedi .carta em { font-style: normal; font-family: var(--titoli); font-weight: 700; font-size: var(--t-l); }
+  .p-vedi .fatto { margin-top: 12px; min-height: 44px; border-radius: var(--raggio); background: var(--accento); color: var(--sul-accento); font-weight: 700; display: grid; place-items: center; font-size: var(--t-m); }
+  /* Vista del calendario: l'anteprima di quella scelta */
+  .p-cal { height: 196px; padding: 12px; border-radius: var(--r-box); background: var(--carta); overflow: hidden; margin-bottom: 12px; }
+  .cm-testa { font-family: var(--titoli); font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+  .cm-griglia { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 11px; }
+  .cm-griglia .n { color: var(--testo-3); font-size: 10px; }
+  .cm-griglia .g { height: 22px; display: flex; flex-direction: column; align-items: center; }
+  .cm-griglia .g.oggi span { background: var(--accento); color: var(--sul-accento); border-radius: 50%; width: 16px; height: 16px; line-height: 16px; }
+  .cm-griglia .g i { width: 4px; height: 4px; border-radius: 50%; background: var(--accento); margin-top: 1px; }
+  .cs-riga { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 3px; }
+  .cs-g { height: 32px; border-radius: 4px; background: var(--carta-2); font-size: 9px; padding: 2px; color: var(--testo-2); }
+  .cs-g b { display: block; margin-top: 2px; height: 9px; border-radius: 2px; background: hsl(20 45% 25%); }
+  .cr { display: flex; justify-content: center; align-items: center; gap: 6px; height: 100%; }
+  .cr div { width: 40px; padding: 8px 0; border-radius: 10px; background: var(--carta-2); text-align: center; font-size: 10px; color: var(--testo-2); }
+  .cr div b { display: block; font-size: 16px; color: var(--testo); }
+  .cr div.si { background: var(--accento); color: var(--sul-accento); }
+  .cr div.si b { color: var(--sul-accento); }
+  .ca { display: flex; gap: 10px; align-items: center; padding: 3px 0; border-bottom: 1px solid var(--linea); font-size: 12px; }
+  .ca span { width: 34px; color: var(--testo-3); font-size: 10px; text-align: center; }
+  .ca span b { display: block; font-size: 15px; color: var(--testo); }
+  .ca em { font-style: normal; border-left: 3px solid var(--accento); padding-left: 6px; }
+  .cy { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cy div { font-size: 9px; color: var(--testo-3); }
+  .cy div span { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; margin-top: 2px; }
+  .cy div span i { height: 4px; border-radius: 1px; background: var(--accento); }
+  /* Notifiche: com'è sul telefono */
+  .p-notif { padding: 12px 14px; border-radius: 18px; background: var(--carta); margin-top: 8px; }
+  .p-notif small { display: block; font-size: 12px; color: var(--testo-3); }
+  .p-notif b { display: block; font-size: var(--t-m); margin-top: 4px; }
+  .p-notif span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 2px; }
+  .p-stato { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+  .p-stato i { width: 8px; height: 8px; border-radius: 50%; background: var(--accento); flex: none; margin-top: 7px; }
+  /* Segnala: un riassunto in una riga */
+  .p-controllo { margin-top: 16px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-controllo.male { color: var(--accento); }
+  .p-anteprima { margin: 8px 0 0; padding: 12px 14px; border-radius: var(--raggio); background: var(--carta); font: 12px/1.5 ui-monospace, monospace; color: var(--testo-2); white-space: pre-wrap; }
+  .p-testolungo { margin: 0; font-size: var(--t-m); color: var(--testo-2); line-height: 1.5; }
+  .p-testolungo + .p-testolungo { margin-top: 12px; }
+  .p-testolungo b { color: var(--testo); font-weight: 600; }
+  .p-segm button.si { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accento) 45%, transparent); }
+  .p-segm button.si small { color: color-mix(in srgb, var(--accento) 70%, var(--testo)); }
+  .telefono { height: 720px; }
+</style>
+</head>
+<body>
+<div class="prova">
+  <h1>Le Impostazioni, tutte coi pezzi</h1>
+  <p>Ogni telefono è una pagina delle Impostazioni rifatta, con gli stessi pezzi del Profilo. Si può toccare tutto (niente si salva davvero). Sotto ogni titolo c'è cosa cambia rispetto all'app di oggi. Tocca una riga dell'elenco per andare alla sua pagina qui sotto.</p>
+
+  <div class="capito">
+    <h2>Cosa cambia in tutte le Impostazioni</h2>
+    <ol>
+      <li><b>Come il Profilo.</b> Oggi ogni voce si apre come un cassetto dentro l'elenco e l'elenco si allunga. Ora ogni riga apre una pagina sua, con "‹ Impostazioni" in alto.</li>
+      <li><b>Meno pagine inutili.</b> Se una pagina conteneva solo un tasto, ora è la riga stessa a fare la cosa. Vale per Vibrazione (l'interruttore sta sulla riga), Per iniziare, Guida completa e Rivedi il tutorial.</li>
+      <li><b>Far vedere invece di spiegare.</b> Il colore cambia tutta questa pagina mentre lo scegli. La grandezza del testo si vede su una carta vera. La vista del calendario ha la sua anteprima. Le notifiche mostrano quello che arriva domani, come sul telefono.</li>
+      <li><b>Le frasi lunghe diventano righe corte.</b> La Privacy si legge in 4 righe: cosa resta sul telefono e cosa esce. Il dettaglio resta nella guida.</li>
+      <li><b>Niente funzioni tolte.</b> Codice dell'assistente, chiave vecchia, frasi per migliorare, copia, ricomincia da zero col doppio tocco, segnala, aggiorna: c'è tutto.</li>
+    </ol>
+  </div>
+
+  <div class="griglia" id="griglia"></div>
+</div>
+
+<script>
+/* ---------- i dati finti ---------- */
+const S = {
+  tema: 'auto', accento: 'arancio', testo: 'normale', cal: 'mensile',
+  meteo: true, gelo: true, vento: false, zona: 'Conegliano',
+  vibra: true,
+  tappe: {
+    mattina: { nome: 'La tua giornata', sotto: '7:00 · Lun–Sab · lavori, promemoria, meteo', on: true },
+    parti: { nome: 'Si parte', sotto: '30 min prima di ogni lavoro con l’ora', on: true },
+    promemoria: { nome: 'Promemoria', sotto: 'All’ora del promemoria', on: true },
+    sera: { nome: 'Chiudi la giornata', sotto: '19:00 · solo se resta qualcosa', on: true },
+    mese: { nome: 'Report del mese', sotto: 'Il 1° del mese alle 8:00', on: false },
+    tempo: { nome: 'Tempo dimenticato acceso', sotto: 'Se il cronometro corre da 9 ore', on: true },
+  },
+  mattina: { ora: '07:00', giorni: [0, 1, 2, 3, 4, 5], dentro: ['lavori', 'promemoria', 'pioggia'], suona: 'suona' },
+  pausa: false,
+  codice: 'PANDA42', volte: 34, aiuta: true,
+  ultimaCopia: 'lunedì 14 dicembre',
+  cancellaPronto: false,
+  segnala: '', vediCosa: false, errori: 2,
+};
+const ACCENTI = { arancio: ['Arancio', 20, 100], verde: ['Foglia', 140, 40], blu: ['Mare', 212, 45], viola: ['Lavanda', 268, 35], grafite: ['Grafite', 150, 4], mio: ['Altro', 340, 70] };
+const TEMI = [['auto', 'Automatico', 'come il telefono'], ['light', 'Chiaro'], ['dark', 'Scuro']];
+const TESTI = { piccolo: ['Piccolo', 0.9], normale: ['Normale', 1], grande: ['Grande', 1.12] };
+const VISTE = [['mensile', 'Mensile', 'Il mese intero, coi pallini dei lavori'], ['per-settimane', 'Per settimane', 'Le settimane una sotto l’altra, coi nomi'], ['rotella', 'Rotella', 'Un giorno alla volta, giri col dito'], ['agenda', 'Agenda', 'L’elenco dei prossimi giorni'], ['anno', 'Anno · Report', 'Tutto l’anno: quanto hai lavorato']];
+const GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+const DENTRO = [['lavori', 'Lavori di oggi'], ['promemoria', 'Promemoria'], ['pioggia', 'Meteo'], ['costi', 'Costi fissi in scadenza']];
+const aperti = new Set();
+const s = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const oraBella = o => o.replace(/^0/, '');
+
+/* ---------- le icone ---------- */
+const I = {
+  frecc: '<svg class="p-frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  indietro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  spunta: '<svg class="spunta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>',
+  campana: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg>',
+};
+
+/* ---------- i pezzi (gli stessi del Profilo) ---------- */
+const P = {
+  testa: (torna, titolo, attr = 'data-torna') => `<button type="button" class="p-torna" ${attr}>${I.indietro}${torna}</button><div class="p-titolo">${titolo}</div>`,
+  gruppo: (titolo, dentro, stile = '') => `<div class="p-gruppo"${stile ? ` style="${stile}"` : ''}>${titolo ? `<h3>${titolo}</h3>` : ''}${dentro}</div>`,
+  riga: (nome, valore, attr = '', manca = false) => `<button type="button" class="p-riga" ${attr}><span class="nome">${nome}</span><span class="valore${manca ? ' manca' : ''}">${valore}</span>${I.frecc}</button>`,
+  rigaDue: (nome, sotto, attr = '', spento = false) => `<button type="button" class="p-riga" ${attr}><span class="due"><span class="nome">${nome}</span><small${spento ? ' class="spento"' : ''}>${sotto}</small></span>${I.frecc}</button>`,
+  domanda: (k, testo, spiega, sotto = '') => `<div class="p-domanda"><span class="testo">${testo}${spiega ? `<button type="button" class="p-i${aperti.has('i' + k) ? ' on' : ''}" data-i="${k}" aria-label="Spiegazione">i</button>` : ''}</span>${sotto ? `<span class="sotto">${sotto}</span>` : ''}${spiega ? `<p class="p-spiega"${aperti.has('i' + k) ? '' : ' hidden'}>${spiega}</p>` : ''}</div>`,
+  scelte: (k, voci, attiva) => (voci.length <= 3 && voci.every(v => v[1].length <= (voci.length === 2 ? 14 : 10) && (v[2] || '').length <= 22))
+    ? `<div class="p-segm">${voci.map(([v, t, sm]) => `<button type="button" class="${String(v) === String(attiva) ? 'si' : ''}" data-scegli="${k}" data-v="${v}">${t}${sm ? `<small>${sm}</small>` : ''}</button>`).join('')}</div>`
+    : P.spunte(k, voci, [attiva]),
+  spunte: (k, voci, attive) => `<div class="p-opzioni">${voci.map(([v, t, sm]) => `<button type="button" class="p-opz${attive.map(String).includes(String(v)) ? ' si' : ''}" data-scegli="${k}" data-v="${v}"><span class="t"><b>${t}</b>${sm ? `<small>${sm}</small>` : ''}</span>${I.spunta}</button>`).join('')}</div>`,
+  tasti: (k, voci, attive) => `<div class="p-segm tanti" role="group">${voci.map(([v, t, nome]) => `<button type="button" class="${attive.map(String).includes(String(v)) ? 'si' : ''}" data-scegli="${k}" data-v="${v}" aria-label="${nome || t}">${t}</button>`).join('')}</div>`,
+  numero: (k, nome, valore) => `<div class="p-numero"><span class="nome">${nome}</span><span class="comandi"><button type="button" data-piu="${k}" data-d="-1" aria-label="Meno">−</button><output>${valore}</output><button type="button" data-piu="${k}" data-d="1" aria-label="Più">+</button></span></div>`,
+  interr: (k, on, nome, sotto) => `<div class="p-riga"><span class="due"><span class="nome">${nome}</span>${sotto ? `<small>${sotto}</small>` : ''}</span><button type="button" class="p-interr${on ? ' on' : ''}" data-interr="${k}" aria-label="${nome}"></button></div>`,
+  nota: t => t ? `<p class="p-nota">${t}</p>` : '',
+  tasto: (testo, tipo, attr = '', icona = '') => `<button type="button" class="p-tasto ${tipo}" ${attr}>${icona}${testo}</button>`,
+  link: (testo, attr = '') => `<button type="button" class="p-link" ${attr}>${testo}</button>`,
+};
+
+/* ---------- le anteprime del calendario (come le miniature dell'app) ---------- */
+const LAVORI = { 3: 2, 4: 1, 7: 3, 9: 1, 10: 2, 14: 1, 15: 2, 16: 1, 17: 3, 18: 1, 21: 2, 22: 1 };
+const CAL = {
+  mensile: () => `<div class="cm-testa">Dicembre</div><div class="cm-griglia">${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(g => `<span class="n">${g}</span>`).join('')}<span></span>${Array.from({ length: 31 }, (_, i) => `<div class="g${i + 1 === 17 ? ' oggi' : ''}"><span>${i + 1}</span>${LAVORI[i + 1] ? '<i></i>' : ''}</div>`).join('')}</div>`,
+  'per-settimane': () => [[14, 15, 16, 17, 18, 19, 20], [21, 22, 23, 24, 25, 26, 27], [28, 29, 30, 31, 1, 2, 3], [4, 5, 6, 7, 8, 9, 10]].map(w => `<div class="cs-riga">${w.map(n => `<div class="cs-g">${n}${LAVORI[n] ? '<b></b>' : ''}${LAVORI[n] > 1 ? '<b></b>' : ''}</div>`).join('')}</div>`).join(''),
+  rotella: () => `<div class="cr">${[14, 15, 16, 17, 18, 19, 20].map((n, i) => `<div class="${n === 17 ? 'si' : ''}" style="transform:scale(${(1 - Math.abs(i - 3) * .1).toFixed(2)});opacity:${(1 - Math.abs(i - 3) * .18).toFixed(2)}">${['Lu', 'Ma', 'Me', 'Gi', 'Ve', 'Sa', 'Do'][i]}<b>${n}</b></div>`).join('')}</div>`,
+  agenda: () => [['Gio', 17, 'Rossi · Taglio erba'], ['Ven', 18, 'Condominio Aurora'], ['Sab', 19, ''], ['Lun', 21, 'Bianchi · Potatura']].map(([g, n, l]) => `<div class="ca"><span>${g}<b>${n}</b></span>${l ? `<em>${l}</em>` : '<small style="color:var(--testo-3)">Libero</small>'}</div>`).join(''),
+  anno: () => `<div class="cy">${['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'].map((m, k) => `<div>${m}<span>${Array.from({ length: 28 }, (_, i) => `<i style="opacity:${(((i * 7 + k * 3) % 5) / 5 * (k > 2 && k < 10 ? 1 : .5) + .08).toFixed(2)}"></i>`).join('')}</span></div>`).join('')}</div>`,
+};
+
+/* ---------- le pagine ---------- */
+const accese = () => Object.values(S.tappe).filter(t => t.on).length;
+const PAGINE = [
+  { id: 'elenco', titolo: 'Impostazioni (l’elenco)', cambia: 'Come l’elenco del Profilo: righe con il valore grigio a destra, e ogni riga apre una pagina sua. <b>Vibrazione</b> si accende e si spegne direttamente qui. <b>Per iniziare</b>, <b>Guida completa</b> e <b>Rivedi il tutorial</b> fanno subito la cosa, senza una pagina in mezzo. Se l’app non è sulla schermata Home, in Aiuto compare anche "Metti l’app nella schermata Home".', disegna: () =>
+    P.testa('Indietro', 'Impostazioni', '')
+    + P.gruppo('Come appare', P.riga('Tema', TEMI.find(t => t[0] === S.tema)[1], 'data-vai="tema"') + P.riga('Colore dell’app', ACCENTI[S.accento][0], 'data-vai="colore"') + P.riga('Grandezza del testo', TESTI[S.testo][0], 'data-vai="testo"')
+      + P.riga('Vista del calendario', VISTE.find(v => v[0] === S.cal)[1], 'data-vai="cal"') + P.riga('Meteo', S.meteo ? 'Acceso' : 'Spento', 'data-vai="meteo"'))
+    + P.gruppo('Notifiche', P.riga('Notifiche', S.pausa ? 'In pausa' : `${accese()} su 6 accese`, 'data-vai="notifiche"') + P.interr('vibra', S.vibra, 'Vibrazione', 'Quando segni Fatto, un pagamento o elimini'))
+    + P.gruppo('I tuoi dati', P.riga('Assistente vocale', S.codice ? 'Attivo' : 'Da attivare', 'data-vai="assistente"', !S.codice) + P.riga('Copia dei dati', S.ultimaCopia === 'oggi' ? 'Oggi' : 'Lunedì 14', 'data-vai="copia"')
+      + P.riga('Per iniziare', 'Rubrica e pagamenti', 'data-finto="Nell’app si apre subito Per iniziare"') + P.riga('Ricomincia da zero', '', 'data-vai="cancella"'))
+    + P.gruppo('Aiuto', P.riga('Guida completa', '', 'data-finto="Nell’app si apre subito la guida"') + P.riga('Rivedi il tutorial', '', 'data-finto="Nell’app parte subito il tutorial"')
+      + P.riga('Segnala un problema', S.errori ? `${S.errori} errori annotati` : '', 'data-vai="segnala"') + P.riga('Privacy', '', 'data-vai="privacy"') + P.riga('Versione dell’app', '17 dic', 'data-vai="versione"')) },
+
+  { id: 'tema', titolo: 'Tema', cambia: 'Era già una barra e resta così. Sotto "Automatico" una riga piccola dice cosa vuol dire.', disegna: () =>
+    P.testa('Impostazioni', 'Tema') + P.scelte('tema', TEMI, S.tema) },
+
+  { id: 'colore', titolo: 'Colore dell’app', cambia: 'I 6 cerchi restano. Tocca un colore: <b>cambia tutta questa pagina di prova</b>, come nell’app. La frase che spiegava ora è nella "i". Nell’app il sesto cerchio, "Altro", apre la tavolozza.', disegna: () =>
+    P.testa('Impostazioni', 'Colore dell’app') + P.domanda('colore', 'Di che colore vuoi i tasti?', 'È il colore dei tasti e delle cose scelte. I colori dei tipi di cliente non cambiano.')
+    + `<div class="p-colori">${Object.entries(ACCENTI).map(([k, [n, h, sat]]) => `<button type="button" class="${k === S.accento ? 'si' : ''}${k === 'mio' ? ' altro' : ''}" data-scegli="accento" data-v="${k}" style="--c:hsl(${h} ${sat}% 50%)"><i>${k === S.accento && k !== 'mio' ? I.ok : ''}</i>${n}</button>`).join('')}</div>`
+    + `<div class="p-vedi"><small>Così</small><div class="carta"><span class="t"><b>Rossi Mario</b><span>Taglio erba · 8:00</span></span><em>80 €</em></div><div class="fatto">Fatto</div></div>` },
+
+  { id: 'testo', titolo: 'Grandezza del testo', cambia: 'La barra resta. Sotto c’è una <b>carta vera</b> di un lavoro, che cambia grandezza mentre scegli. Nell’app cambia tutta l’app.', disegna: () =>
+    P.testa('Impostazioni', 'Grandezza del testo') + P.scelte('testo', Object.entries(TESTI).map(([k, [n]]) => [k, n]), S.testo)
+    + `<div class="p-vedi" style="font-size:${TESTI[S.testo][1]}em"><small style="font-size:13px">Così</small><div class="carta"><span class="t"><b style="font-size:1em">Rossi Mario</b><span style="font-size:.88em">Taglio erba · Via Roma 12</span></span><em style="font-size:1em">80 €</em></div></div>` },
+
+  { id: 'cal', titolo: 'Vista del calendario', cambia: 'Oggi è un carosello: si scorre una vista alla volta e poi si tocca "Usa questo". Ora <b>le 5 viste sono tutte in elenco</b>, ognuna con una riga che dice com’è. Sopra c’è l’anteprima di quella scelta. Basta un tocco: niente più "Usa questo".', disegna: () =>
+    P.testa('Impostazioni', 'Vista del calendario') + `<div class="p-cal">${CAL[S.cal]()}</div>` + P.spunte('cal', VISTE, [S.cal]) },
+
+  { id: 'meteo', titolo: 'Meteo', cambia: 'Tre interruttori sulle righe. Il paese è una riga che porta a Profilo › La tua zona (se manca, è arancione: "Da scegliere"). Il nome di MET Norway resta, piccolo, sotto il primo interruttore.', disegna: () =>
+    P.testa('Impostazioni', 'Meteo') + P.interr('meteo', S.meteo, 'Mostra il tempo', 'Previsioni di MET Norway · CC BY 4.0')
+    + (S.meteo ? P.riga('Il paese', s(S.zona), 'data-finto="Nell’app si apre Profilo › La tua zona"')
+      + P.gruppo('Avvisami anche', P.interr('gelo', S.gelo, 'Col gelo', 'Mattina sotto zero') + P.interr('vento', S.vento, 'Col vento forte', 'Oltre 30 km/h nelle ore di lavoro'))
+      + P.nota('Lo vedi nel titolo del giorno, sotto il calendario: toccalo per i prossimi 5 giorni.') : '') },
+
+  { id: 'notifiche', titolo: 'Notifiche', cambia: 'Oggi è una fila di 6 riquadri piccoli. Ora sono <b>6 righe</b> con il nome e, sotto, quando arriva (o "Spenta"). Ogni riga apre la sua pagina: quella della mattina è il telefono qui sotto. Poi c’è <b>quello che ti arriva domani, disegnato come sul telefono</b>, la pausa per le ferie e "Mandami una prova". Se il telefono blocca le notifiche, in cima compare una riga arancione che dice cosa fare.', disegna: () =>
+    P.testa('Impostazioni', 'Notifiche')
+    + P.gruppo('', Object.entries(S.tappe).map(([k, t]) => P.rigaDue(t.nome, t.on ? t.sotto : 'Spenta', k === 'mattina' ? 'data-vai="tappa"' : `data-finto="Nell’app si apre la pagina di ${t.nome}"`, !t.on)).join(''))
+    + P.gruppo('Domani ti arriva', S.pausa ? '<p class="p-testolungo">Niente: sei in pausa.</p>' : `<div class="p-notif"><small>Lavori e Pagamenti · 7:00</small><b>Venerdì: 2 lavori</b><span>8:00 Condominio Aurora · poi Rossi</span></div><div class="p-notif"><small>Lavori e Pagamenti · 7:30</small><b>Si parte: Condominio Aurora</b><span>Via Garibaldi 4 · Apri il navigatore</span></div>`)
+    + P.gruppo('', P.riga('Pausa per le ferie', S.pausa ? 'Fino al 4 gennaio' : 'No', 'data-pausa'))
+    + `<div style="margin-top:20px">${P.tasto('Mandami una prova', 'bordo', 'data-finto="Ecco la notifica di prova"', I.campana)}</div>`
+    + P.nota('Arrivano anche ad app chiusa. Al server va solo l’ora, non cosa c’è scritto.') },
+
+  { id: 'tappa', titolo: 'Notifiche › La tua giornata', cambia: 'Oggi è un foglio che sale dal basso. Ora è una pagina come le altre, con gli stessi pezzi: l’ora con − e + (un quarto d’ora alla volta) e le ore pronte, i giorni a tastini, cosa ti dico a spunte, come arriva.', disegna: () => {
+    const M = S.mattina, on = S.tappe.mattina.on;
+    return P.testa('Notifiche', 'La tua giornata') + P.interr('tappa', on, 'Accesa', 'La mattina, prima di partire')
+      + (on ? P.numero('ora', 'A che ora', oraBella(M.ora)) + P.tasti('oraPronta', ['06:00', '06:30', '07:00', '07:30', '08:00'].map(o => [o, oraBella(o)]), [M.ora])
+        + P.domanda('giorni', 'In questi giorni') + P.tasti('giorniNt', GIORNI.map((g, i) => [i, g.slice(0, 3), g]), M.giorni)
+        + P.domanda('dentro', 'Cosa ti dico') + P.spunte('dentro', DENTRO, M.dentro)
+        + P.domanda('suona', 'Come arriva') + P.scelte('suona', [['suona', 'Suona'], ['silenzio', 'In silenzio']], M.suona) : '');
+  } },
+
+  { id: 'assistente', titolo: 'Assistente vocale', cambia: 'Il codice e quante volte ha lavorato diventano righe. "Aiutami a migliorare" diventa una domanda Sì / No, con la spiegazione nella "i". "Togli il codice" va in fondo, con Annulla. Se sul telefono c’è ancora la chiave vecchia, compare anche una riga per toglierla.', disegna: () =>
+    P.testa('Impostazioni', 'Assistente vocale')
+    + (S.codice ? P.riga('Il codice', s(S.codice), 'data-finto="Nell’app si apre la casella per cambiare il codice"') + `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${S.volte} volte</span></div>`
+      + P.domanda('aiuta', 'Mi aiuti a migliorare l’assistente?', 'Le frasi che dici a Parla, con quello che ha capito, arrivano a chi ti ha dato l’app e restano 60 giorni. Servono a correggere dove sbaglia.')
+      + P.scelte('aiuta', [['si', 'Sì'], ['no', 'No']], S.aiuta ? 'si' : 'no')
+      + P.tasto('Togli il codice', 'elimina', 'data-togli-codice')
+      : `<div style="margin-top:8px">${P.tasto('Metti il codice', 'pieno', 'data-metti-codice')}</div>` + P.nota('Il codice te lo dà chi ti ha dato l’app.')) },
+
+  { id: 'copia', titolo: 'Copia dei dati', cambia: 'La frase lunga diventa una riga con l’ultima copia e una nota corta. Il tasto pieno è uno solo, quello che si usa davvero. "Rimetti i dati da una copia" è una scritta da toccare, sotto.', disegna: () =>
+    P.testa('Impostazioni', 'Copia dei dati') + `<div class="p-riga"><span class="nome">Ultima copia</span><span class="valore">${S.ultimaCopia}</span></div>`
+    + `<div style="margin-top:24px">${P.tasto('Manda la copia a me su WhatsApp', 'pieno', 'data-copia', I.wa)}</div>` + P.link('Rimetti i dati da una copia', 'data-finto="Nell’app si sceglie il file della copia"')
+    + P.nota('I tuoi dati sono solo su questo telefono: se lo perdi, li riprendi da una copia. Una volta a settimana te lo ricordo io.') },
+
+  { id: 'cancella', titolo: 'Ricomincia da zero', cambia: 'Il testo resta (è una cosa seria), ma più corto. Il tasto rosso vuole <b>due tocchi</b>: al primo si riempie e dice "Tocca di nuovo per cancellare tutto"; dopo 4 secondi torna com’era.', disegna: () =>
+    P.testa('Impostazioni', 'Ricomincia da zero')
+    + '<p class="p-testolungo">Toglie da questo telefono <b>tutto</b>: clienti, lavori, pagamenti, spese, note, promemoria e preventivi. L’app si riapre vuota, come la prima volta.</p><p class="p-testolungo"><b>Non si può annullare.</b> Se vuoi tenere qualcosa, prima salva una copia. Il codice dell’assistente resta.</p>'
+    + P.link('Salva prima una copia', 'data-vai="copia"')
+    + P.tasto(S.cancellaPronto ? 'Tocca di nuovo per cancellare tutto' : 'Cancella tutto', 'elimina' + (S.cancellaPronto ? ' pronto' : ''), 'data-cancella') },
+
+  { id: 'segnala', titolo: 'Segnala un problema', cambia: 'La casella resta. I due riquadri del controllo diventano <b>una riga sola</b>, arancione solo se c’è qualcosa che non va. "Vedi cosa parte" mostra il testo vero che arriva su WhatsApp. C’è un solo tasto pieno; "Copia il testo" e "Cancella gli errori annotati" diventano scritte.', disegna: () =>
+    P.testa('Impostazioni', 'Segnala un problema')
+    + `<label class="p-campo"><span>Cosa è successo? Puoi anche non scrivere niente</span><textarea rows="4" data-segnala placeholder="Es. ho toccato Fatto sul lavoro di oggi e non è successo niente">${s(S.segnala)}</textarea></label>`
+    + `<p class="p-controllo${S.errori ? ' male' : ''}">${S.errori ? `Dati a posto · ${S.errori} errori annotati` : 'Dati a posto · nessun errore'}</p>`
+    + P.nota('Insieme parte un riassunto tecnico, senza nomi, numeri di telefono o cifre.')
+    + P.link(S.vediCosa ? 'Nascondi' : 'Vedi cosa parte', 'data-vedi')
+    + (S.vediCosa ? `<pre class="p-anteprima">${s(S.segnala || '(nessun testo)')}\n\n— App del 17 dic\n— Telefono: Android 14, Chrome\n— 38 clienti, 212 lavori\n— Ultimi errori: 2</pre>` : '')
+    + `<div style="margin-top:20px">${P.tasto('Manda su WhatsApp', 'pieno', 'data-finto="Nell’app si apre WhatsApp"', I.wa)}</div>`
+    + P.link('Copia il testo', 'data-finto="Testo copiato: incollalo dove vuoi"') + (S.errori ? '<br>' + P.link('Cancella gli errori annotati', 'data-svuota') : '') },
+
+  { id: 'privacy', titolo: 'Privacy', cambia: 'Oggi sono 4 paragrafi lunghi. Ora sono <b>4 righe</b>: la cosa e, in grigio, dove va. Il dettaglio resta nella guida ("Cosa esce dal telefono").', disegna: () =>
+    P.testa('Impostazioni', 'Privacy')
+    + P.gruppo('', [['Clienti, lavori e soldi', 'Solo su questo telefono. Niente account, niente pubblicità'], ['Le frasi a Parla e i preventivi', 'Passano dal server per essere capite. Non vengono salvate'], ['I conteggi', 'Quante volte usi i tasti, gli errori. Mai nomi, cifre o testi'], ['Le notifiche', 'Il server sa solo a che ora, non cosa c’è scritto']].map(([n, t]) => `<div class="p-riga"><span class="due"><span class="nome">${n}</span><small>${t}</small></span></div>`).join(''))
+    + P.nota(S.aiuta ? 'Hai acceso "Mi aiuti a migliorare l’assistente": le tue frasi restano sul server 60 giorni.' : '') + P.link('Cosa esce dal telefono, nel dettaglio', 'data-finto="Nell’app si apre la guida"')
+    + P.nota('Informativa completa e termini: presto.') },
+
+  { id: 'versione', titolo: 'Versione dell’app', cambia: 'Righe al posto delle scritte. "Aggiorna app" resta, col bordo, perché non serve quasi mai.', disegna: () =>
+    P.testa('Impostazioni', 'Versione dell’app') + `<div class="p-riga"><span class="nome">Versione</span><span class="valore">del 17 dic, 18:40</span></div><div class="p-riga"><span class="nome">Meteo</span><span class="valore">MET Norway, CC BY 4.0</span></div>`
+    + `<div style="margin-top:24px">${P.tasto('Aggiorna app', 'bordo', 'data-finto="Scarico l’ultima versione…"')}</div>`
+    + P.nota('L’app si aggiorna da sola. Se una novità non compare, tocca qui: i tuoi dati restano.') },
+];
+
+/* ---------- disegno ---------- */
+function telefoni() {
+  document.getElementById('griglia').innerHTML = PAGINE.map(p => `<section class="vetrina" id="v-${p.id}"><div class="etichetta"><b>${p.titolo}</b></div><p class="cambia">${p.cambia}</p>
+    <div class="telefono"><div class="scorre" data-pagina="${p.id}"></div><div class="avviso" data-avviso="${p.id}"><span></span><button type="button" data-annulla>Annulla</button></div></div></section>`).join('');
+  tutto();
+}
+function colore() {
+  const [, h, sat] = ACCENTI[S.accento], r = document.documentElement.style;
+  r.setProperty('--accento', `hsl(${h} ${sat}% 62%)`); r.setProperty('--accento-fondo', `hsl(${h} ${Math.min(sat, 45)}% 13%)`); r.setProperty('--sul-accento', `hsl(${h} 30% 8%)`);
+}
+function tutto() {
+  colore();
+  const fuoco = document.activeElement, era = fuoco && fuoco.matches && fuoco.matches('[data-segnala]');
+  PAGINE.forEach(p => { document.querySelector(`[data-pagina="${p.id}"]`).innerHTML = p.disegna(); });
+  if (era) { const t = document.querySelector('[data-segnala]'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+}
+let annulla = null, tAvviso;
+function avvisa(pagina, testo, fai) {
+  document.querySelectorAll('.avviso').forEach(a => a.classList.remove('su'));
+  const a = document.querySelector(`[data-avviso="${pagina}"]`); a.querySelector('span').textContent = testo; a.querySelector('button').hidden = !fai;
+  a.classList.add('su'); annulla = fai; clearTimeout(tAvviso); tAvviso = setTimeout(() => a.classList.remove('su'), 5000);
+}
+
+/* ---------- i tocchi ---------- */
+let tCancella;
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, pag = b.closest('[data-pagina]')?.dataset.pagina;
+  if ('annulla' in d) { if (annulla) annulla(); annulla = null; b.closest('.avviso').classList.remove('su'); return tutto(); }
+  if (d.vai) { document.getElementById('v-' + d.vai).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if ('torna' in d) { document.getElementById(pag === 'tappa' ? 'v-notifiche' : 'v-elenco').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (d.finto) return avvisa(pag, d.finto);
+  if (d.i) { aperti.has('i' + d.i) ? aperti.delete('i' + d.i) : aperti.add('i' + d.i); return tutto(); }
+  if (d.scegli) {
+    const v = d.v, M = S.mattina;
+    if (d.scegli === 'tema') S.tema = v;
+    if (d.scegli === 'accento') { S.accento = v; if (v === 'mio') { tutto(); return avvisa(pag, 'Nell’app qui si apre la tavolozza'); } }
+    if (d.scegli === 'testo') S.testo = v;
+    if (d.scegli === 'cal') S.cal = v;
+    if (d.scegli === 'oraPronta') M.ora = v;
+    if (d.scegli === 'giorniNt') { const i = +v, k = M.giorni.indexOf(i); if (k >= 0) { if (M.giorni.length === 1) return avvisa(pag, 'Almeno un giorno deve restare acceso'); M.giorni.splice(k, 1); } else M.giorni.push(i); M.giorni.sort(); }
+    if (d.scegli === 'dentro') { const k = M.dentro.indexOf(v); k >= 0 ? M.dentro.splice(k, 1) : M.dentro.push(v); }
+    if (d.scegli === 'suona') M.suona = v;
+    if (d.scegli === 'aiuta') S.aiuta = v === 'si';
+    return tutto();
+  }
+  if (d.piu === 'ora') { const M = S.mattina; let x = +M.ora.slice(0, 2) * 60 + +M.ora.slice(3) + 15 * d.d; x = (x + 1440) % 1440; M.ora = `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; return tutto(); }
+  if (d.interr) { if (d.interr === 'tappa') S.tappe.mattina.on = !S.tappe.mattina.on; else S[d.interr] = !S[d.interr]; return tutto(); }
+  if ('pausa' in d) { S.pausa = !S.pausa; tutto(); return avvisa(pag, S.pausa ? 'Nell’app qui scegli fino a che giorno' : 'Notifiche ripartite'); }
+  if ('togliCodice' in d) { const c = S.codice; S.codice = ''; tutto(); return avvisa(pag, 'Codice tolto', () => { S.codice = c; }); }
+  if ('mettiCodice' in d) { S.codice = 'PANDA42'; return tutto(); }
+  if ('copia' in d) { S.ultimaCopia = 'oggi'; tutto(); return avvisa(pag, 'Nell’app si apre WhatsApp con la copia'); }
+  if ('cancella' in d) {
+    if (!S.cancellaPronto) { S.cancellaPronto = true; tutto(); clearTimeout(tCancella); tCancella = setTimeout(() => { S.cancellaPronto = false; tutto(); }, 4000); return; }
+    clearTimeout(tCancella); S.cancellaPronto = false; tutto(); return avvisa(pag, 'Nell’app qui si cancella tutto e si riapre vuota');
+  }
+  if ('vedi' in d) { S.vediCosa = !S.vediCosa; return tutto(); }
+  if ('svuota' in d) { const n = S.errori; S.errori = 0; tutto(); return avvisa(pag, 'Errori cancellati', () => { S.errori = n; }); }
+});
+document.addEventListener('input', e => { if (e.target.matches('[data-segnala]')) { S.segnala = e.target.value; if (S.vediCosa) tutto(); } });
+telefoni();
+</script>
+</body>
+</html>
