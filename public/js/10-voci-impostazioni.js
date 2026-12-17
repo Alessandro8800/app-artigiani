@@ -2,46 +2,56 @@
 
 // (16/12) Chi lavora con te: una persona alla volta aperta, le altre chiuse in una riga (nome + tipo e cifra)
 let persAperta = null;
-const FRECCIA_PERS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function riassuntoPersona(d) {
-  if (eDipendente(d)) return 'Dipendente' + (d.stipendio ? ` · ${euro(d.stipendio)}/mese` : '');
-  return 'Collaboratore' + (d.tariffa ? ` · ${euro(d.tariffa)}/h` : '');
+  if (eDipendente(d)) return 'Dipendente' + (d.stipendio ? ` · ${euro(d.stipendio)} al mese` : '');
+  return 'Collaboratore' + (d.tariffa ? ` · ${euro(d.tariffa)} all’ora` : '');
 }
 
-// ======== ELENCO MODIFICABILE (personalizza) ========
-function listaModificabile(el, elenco, { rinomina, puoiTogliere, segnaposto, extraBtn, maxVoci, onAggiungi }) {
-  const pieno = maxVoci && elenco.length >= maxVoci;
-  el.innerHTML = '<div class="imp-lista">' + elenco.map((v, i) => {
-    const motivo = puoiTogliere(v, i);
-    const extra = extraBtn ? extraBtn(v, i) : '';
-    return `<div class="imp-voce">${extra}<input value="${sicuro(v)}" data-i="${i}" aria-label="Modifica ${sicuro(v)}"><button type="button" data-i="${i}" aria-label="Togli ${sicuro(v)}"${motivo === true ? '' : ` disabled title="${sicuro(motivo)}"`}>✕</button></div>`;
-  }).join('') + (pieno ? '' : `<div class="imp-voce"><input placeholder="${segnaposto}" data-nuovo="1" aria-label="${segnaposto}"><button type="button" class="aggiungi">Aggiungi</button></div>`) + '</div>';
-  el.querySelectorAll('input[data-i]').forEach(inp => {
-    inp.onchange = () => {
-      const i = +inp.dataset.i, nuovo = inp.value.trim(), vecchio = elenco[i];
-      if (!nuovo || elenco.some((v, j) => j !== i && normalizza(v) === normalizza(nuovo))) { inp.value = vecchio; return avvisa(nuovo ? 'Questo nome c\'è già' : 'Scrivi un nome'); }
-      elenco[i] = nuovo; rinomina(vecchio, nuovo); disegnaImpostazioni();
-    };
-  });
-  el.querySelectorAll('button[data-i]').forEach(b => {
-    b.onclick = () => {
-      const i = +b.dataset.i, tolto = elenco[i];
+// ======== ELENCO DI PAROLE (17/12 sera, prova prove/profilo-tutto) ========
+// Ogni riga si scrive direttamente (si salva uscendo); a destra la × per togliere (con Annulla) o perché non si può.
+// Con stelle: l'elenco è diviso in "Subito a vista" (massimo 3, la stella) e "Gli altri, dietro ···".
+// stelle() = l'elenco dei nomi a vista (vuoto = i primi 3). sinistra(v, i) = un tasto piccolo al posto della stella.
+function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogliere, sinistra, onAggiungi, maxVoci, nota = '', azioni = {} }) {
+  const S = stelle ? stelle() : null;
+  const aVista = S ? (S.filter(v => elenco.includes(v)).slice(0, 3).length ? S.filter(v => elenco.includes(v)).slice(0, 3) : elenco.slice(0, 3)) : null;
+  const riga = v => {
+    const i = elenco.indexOf(v), m = puoiTogliere(v, i);
+    return pParola('parole', i, sicuro(v), S ? pStella('stella', i, aVista.includes(v), sicuro(v)) : (sinistra ? sinistra(v, i) : ''),
+      m === true ? pTogli('togli', i, sicuro(v)) : m ? `<span class="usato">${sicuro(m)}</span>` : '');
+  };
+  const altri = S ? elenco.filter(v => !aVista.includes(v)) : [];
+  el.innerHTML = '<div class="p-pagina">'
+    + (S ? pGruppo(`Subito a vista · ${aVista.length} di 3`, aVista.map(riga).join('')) + (altri.length ? pGruppo('Gli altri, dietro ···', altri.map(riga).join('')) : '')
+      : pGruppo('', elenco.map(riga).join('')))
+    + (maxVoci && elenco.length >= maxVoci ? '' : pNuovaParola('parole', segnaposto)) + (nota ? pNota(nota) : '') + '</div>';
+  pAttiva(el, {
+    ...azioni,
+    stella: i => {
+      const v = elenco[+i], L = S; if (v == null) return;
+      if (!L.filter(x => elenco.includes(x)).length) L.splice(0, L.length, ...aVista);   // prima volta: le 3 di adesso diventano scelte
+      const k = L.indexOf(v);
+      if (k >= 0) L.splice(k, 1);
+      else if (L.filter(x => elenco.includes(x)).length >= 3) return avvisa('A vista ne stanno 3: togline uno prima');
+      else L.push(v);
+      disegnaImpostazioni();
+    },
+    togli: i => {
+      i = +i; const tolto = elenco[i]; if (tolto == null || puoiTogliere(tolto, i) !== true) return;
       elenco.splice(i, 1); disegnaImpostazioni();
       avvisa(`Tolto: ${tolto}`, { etichetta: 'Annulla', fai: () => { elenco.splice(i, 0, tolto); disegnaImpostazioni(); } });
-    };
+    },
+    rinomina: (k, i, nuovo, inp) => {
+      const vecchio = elenco[i]; if (vecchio == null || nuovo === vecchio) return;
+      if (!nuovo || elenco.some((v, j) => j !== i && normalizza(v) === normalizza(nuovo))) { inp.value = vecchio; return avvisa(nuovo ? 'Questo nome c\'è già' : 'Scrivi un nome'); }
+      elenco[i] = nuovo; rinomina(vecchio, nuovo); disegnaImpostazioni();
+    },
+    nuova: (k, v, inp) => {
+      if (elenco.some(x => normalizza(x) === normalizza(v))) { inp.value = ''; return avvisa('C\'è già'); }
+      elenco.push(maiuscola(v)); if (onAggiungi) onAggiungi(maiuscola(v));
+      disegnaImpostazioni();
+      document.querySelector('#profilo-pagina [data-p-nuova]')?.focus();
+    },
   });
-  if (pieno) return;
-  const nuovoInp = el.querySelector('input[data-nuovo]');
-  const aggiungi = () => {
-    const v = nuovoInp.value.trim();
-    if (!v) return nuovoInp.focus();
-    if (elenco.some(x => normalizza(x) === normalizza(v))) return avvisa('C\'è già');
-    elenco.push(maiuscola(v));
-    if (onAggiungi) onAggiungi(maiuscola(v));
-    disegnaImpostazioni();
-  };
-  el.querySelector('.aggiungi').onclick = aggiungi;
-  nuovoInp.onkeydown = e => { if (e.key === 'Enter') aggiungi(); };
 }
 
 // Riassunto dei giorni di lavoro: "Lun–Sab", "Lun–Ven", oppure l'elenco
@@ -60,47 +70,32 @@ const _valida = {
   tel:   v => ((v || '').replace(/\D/g, '').length >= 10),
   email: v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v || ''),
 };
+// (17/12 sera) Coi pezzi: campi senza scatola; niente ✓ accanto ai campi: se un dato è sbagliato, sotto c'è cosa fare
 const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività', valore: () => datiAttivita.nome || 'Da compilare', done: () => !!(datiAttivita.nome && _valida.piva(datiAttivita.piva) && _valida.tel(datiAttivita.telefono) && _valida.email(datiAttivita.email) && datiAttivita.indirizzo), corpo: el => {
-  const ivaOpzioni = [{ k: 0, label: 'Nessuna (regime forfettario)' }, { k: 4, label: '4%' }, { k: 10, label: '10%' }, { k: 22, label: '22%' }];
-  const ck = v => `<span class="campo-ck${v ? ' fatto' : ''}">✓</span>`;
-  el.innerHTML = `
-    <label class="campo"><span>Nome o ragione sociale ${ck(datiAttivita.nome)}</span><input id="i-att-nome" class="imp-input" value="${sicuro(datiAttivita.nome)}" placeholder="Es. Mario Rossi Impianti"></label>
-    <label class="campo"><span>Partita IVA ${ck(_valida.piva(datiAttivita.piva))}</span><input id="i-att-piva" class="imp-input" value="${sicuro(datiAttivita.piva)}" placeholder="Es. 01234567890" inputmode="numeric"></label>
-    <label class="campo"><span>Telefono ${ck(_valida.tel(datiAttivita.telefono))}</span><input id="i-att-tel" class="imp-input" type="tel" value="${sicuro(datiAttivita.telefono)}" placeholder="Es. 333 1234567"></label>
-    <label class="campo"><span>Email ${ck(_valida.email(datiAttivita.email))}</span><input id="i-att-email" class="imp-input" type="email" value="${sicuro(datiAttivita.email)}" placeholder="Es. mario@esempio.it"></label>
-    <label class="campo"><span>Indirizzo sede ${ck(datiAttivita.indirizzo)}</span><input id="i-att-indirizzo" class="imp-input" value="${sicuro(datiAttivita.indirizzo)}" placeholder="Es. Via Roma 12, Conegliano"></label>
-    <p class="imp-testo" style="margin-top:12px">IVA sui preventivi <small>(puoi sceglierne più d'una)</small></p>
-    <div class="iva-toggle-lista" id="i-att-iva-tog">
-      ${[{k:0,label:'Nessuna'},{k:4,label:'4%'},{k:10,label:'10%'},{k:22,label:'22%'}].map(o => `<button type="button" class="iva-tog${ivaArray().includes(o.k) ? ' attivo' : ''}" data-iva="${o.k}">${o.label}</button>`).join('')}
-    </div>
-    <p class="imp-testo">Nome, P.IVA, telefono ed email appaiono nel preventivo. Per l'IVA chiedi al tuo commercialista. Tasse e INPS sono nella voce "Tasse e contributi".</p>`;
-  const _spunta = (input, valido) => {
-    const ck = input.closest('.campo')?.querySelector('.campo-ck');
-    if (!ck) return;
-    const era = ck.classList.contains('fatto');
-    if (valido && !era) { ck.classList.remove('fatto'); void ck.offsetWidth; ck.classList.add('fatto'); }
-    else if (!valido && era) ck.classList.remove('fatto');
-  };
-  $('i-att-nome').oninput      = e => { datiAttivita.nome      = e.target.value.trim(); _spunta(e.target, !!datiAttivita.nome); };
-  $('i-att-piva').oninput      = e => { datiAttivita.piva      = e.target.value.trim(); _spunta(e.target, _valida.piva(datiAttivita.piva)); };
-  $('i-att-tel').oninput       = e => { datiAttivita.telefono  = e.target.value.trim(); _spunta(e.target, _valida.tel(datiAttivita.telefono)); };
-  $('i-att-email').oninput     = e => { datiAttivita.email     = e.target.value.trim(); _spunta(e.target, _valida.email(datiAttivita.email)); };
-  $('i-att-indirizzo').oninput = e => { datiAttivita.indirizzo = e.target.value.trim(); _spunta(e.target, !!datiAttivita.indirizzo); };
-  $('i-att-nome').onchange      = e => { datiAttivita.nome      = e.target.value.trim(); dbSalva(); };
-  $('i-att-piva').onchange      = e => { datiAttivita.piva      = e.target.value.trim(); dbSalva(); };
-  $('i-att-tel').onchange       = e => { datiAttivita.telefono  = e.target.value.trim(); dbSalva(); };
-  $('i-att-email').onchange     = e => { datiAttivita.email     = e.target.value.trim(); dbSalva(); };
-  $('i-att-indirizzo').onchange = e => { datiAttivita.indirizzo = e.target.value.trim(); dbSalva(); };
-  $('i-att-iva-tog').querySelectorAll('.iva-tog').forEach(btn => {
-    btn.onclick = () => {
-      const k = +btn.dataset.iva;
-      let arr = ivaArray();
-      if (k === 0) { arr = [0]; }
+  const A = datiAttivita, cifre = String(A.piva || '').replace(/\D/g, '').length;
+  const campo = (nome, id, chiave, attr, sbagliato, aiuto) => pCampo(nome, `<input id="${id}" value="${sicuro(A[chiave])}" ${attr}>`, A[chiave] && sbagliato ? aiuto : '');
+  el.innerHTML = '<div class="p-pagina">'
+    + campo('Nome o ragione sociale', 'i-att-nome', 'nome', 'placeholder="Es. Mario Rossi Impianti"')
+    + campo('Partita IVA', 'i-att-piva', 'piva', 'placeholder="Es. 01234567890" inputmode="numeric"', !_valida.piva(A.piva), `La partita IVA ha 11 cifre: ne hai scritte ${cifre}`)
+    + campo('Telefono', 'i-att-tel', 'telefono', 'type="tel" placeholder="Es. 333 1234567"', !_valida.tel(A.telefono), 'Scrivi il numero intero, almeno 10 cifre')
+    + campo('Email', 'i-att-email', 'email', 'type="email" placeholder="Es. mario@esempio.it"', !_valida.email(A.email), 'Scrivila così: nome@esempio.it')
+    + campo('Indirizzo della sede', 'i-att-indirizzo', 'indirizzo', 'placeholder="Es. Via Roma 12, Conegliano"')
+    + pDomanda('att-iva', 'IVA sui preventivi', 'Puoi sceglierne più d’una. "Nessuna" è per il regime forfettario. Se non sai quale, chiedi al commercialista.')
+    + pSpunte('iva', [[0, 'Nessuna', 'regime forfettario'], [4, '4%'], [10, '10%'], [22, '22%']], ivaArray())
+    + pNota('Nome, partita IVA, telefono ed email compaiono nei tuoi preventivi.') + '</div>';
+  // Si scrive nei dati mentre scrivi; uscendo dalla casella si salva e compare l'aiuto se il dato è sbagliato
+  [['i-att-nome', 'nome'], ['i-att-piva', 'piva'], ['i-att-tel', 'telefono'], ['i-att-email', 'email'], ['i-att-indirizzo', 'indirizzo']].forEach(([id, k]) => {
+    $(id).oninput = e => { A[k] = e.target.value.trim(); };
+    $(id).onchange = e => { A[k] = e.target.value.trim(); disegnaImpostazioni(); };
+  });
+  pAttiva(el, {
+    scegli: (c, v) => {
+      const k = +v; let arr = ivaArray();
+      if (k === 0) arr = [0];
       else { arr = arr.filter(x => x !== 0); arr.includes(k) ? arr.splice(arr.indexOf(k), 1) : arr.push(k); if (!arr.length) arr = [0]; }
-      arr.sort((a,b) => a-b);
-      datiAttivita.iva = arr; datiAttivita.ivaScelta = true; dbSalva();   // scelta fatta (anche "Nessuna"): serve per poter fare preventivi
-      $('i-att-iva-tog').querySelectorAll('.iva-tog').forEach(b => b.classList.toggle('attivo', arr.includes(+b.dataset.iva)));
-    };
+      A.iva = arr.sort((a, b) => a - b); A.ivaScelta = true;   // scelta fatta (anche "Nessuna"): serve per poter fare preventivi
+      disegnaImpostazioni();
+    },
   });
 } };
 
@@ -279,20 +274,22 @@ const GRUPPI_IMP = [
     } },
   ]],
   ['Il lavoro', [
+    // (17/12 sera) Coi pezzi: la spiegazione nella "i", il paese scelto sotto il campo, i paesi trovati come righe
     { id: 'zona', nome: 'La tua zona', valore: () => zonaScelta ? zonaMeteo.nome : 'Non ancora scelta', done: () => !!zonaScelta, corpo: el => {
-      const dett = z => z.dettaglio ? ` (${sicuro(z.dettaglio)})` : '';
-      // Conferma ben visibile per 20 secondi dopo la scelta; poi resta la riga "Adesso: …"
+      const nelProfilo = !!el.closest('#profilo-pagina');   // nel Meteo la domanda c'è già
+      const dett = z => z.dettaglio ? ` · ${sicuro(z.dettaglio)}` : '';
+      // Conferma per 20 secondi dopo la scelta; poi resta "Adesso: …"
       const appena = zonaConferma && Date.now() - zonaConferma.quando < 20000;
-      el.innerHTML = `<p class="imp-testo">Il paese o la città dove lavori di solito. Serve per le vie (se dici "via Roma 12" senza paese, Maps la cerca qui), per i suggerimenti degli indirizzi e per il meteo.</p>
-        ${appena ? `<div class="zona-ok">✓ Zona impostata: <b>${sicuro(zonaConferma.nome)}</b>${dett(zonaConferma)}</div>`
-          : zonaScelta ? `<p class="imp-testo">Adesso: <b>${sicuro(zonaMeteo.nome)}</b>${dett(zonaMeteo)}</p>` : ''}
-        <input id="i-zona" class="imp-input" placeholder="Scrivi la città, es. Roma, Milano..." autocomplete="off" autocapitalize="words" enterkeyhint="done">
-        <div class="zona-risultati" id="i-zona-risultati" hidden></div>
-        <button type="button" class="secondario" id="i-zona-gps">Usa dove sono adesso</button>`;
+      const ora = appena ? `Fatto, ora è <b>${sicuro(zonaConferma.nome)}</b>${dett(zonaConferma)}` : zonaScelta ? `Adesso: <b>${sicuro(zonaMeteo.nome)}</b>${dett(zonaMeteo)}` : '';
+      el.innerHTML = '<div class="p-pagina">'
+        + (nelProfilo ? pDomanda('zona', 'Dove lavori di solito?', 'Il paese o la città. Serve per le vie (se dici "via Roma 12" senza paese, Maps la cerca qui), per gli indirizzi suggeriti e per il meteo.') : '')
+        + pCampo('Il paese', '<input id="i-zona" placeholder="Scrivi il paese, es. Conegliano" autocomplete="off" autocapitalize="words" enterkeyhint="done">', ora)
+        + '<div class="p-gruppo" id="i-zona-risultati" style="margin-top:8px" hidden></div>'
+        + pTasto('Usa dove sono adesso', { tipo: 'bordo', icona: P_ICONA.posizione, attr: 'id="i-zona-gps"' }) + '</div>';
       const box = $('i-zona-risultati');
       let trovati = [], timer = null, giro = 0;
       const scegli = z => { impostaZona(z); disegnaCorrente(); };
-      const mostra = (html) => { box.hidden = !html; box.innerHTML = html || ''; };
+      const mostra = html => { box.hidden = !html; box.innerHTML = html || ''; };
       // Ricerca mentre scrivi: dalla 3ª lettera, aspetta che smetti un attimo di scrivere
       $('i-zona').oninput = () => {
         clearTimeout(timer);
@@ -300,16 +297,16 @@ const GRUPPI_IMP = [
         if (t.length < 3) { trovati = []; return mostra(''); }
         timer = setTimeout(async () => {
           const mio = ++giro;
-          mostra('<p class="imp-testo">Cerco…</p>');
+          mostra(pNota('Cerco…'));
           try {
             let r = await cercaZonaRapida(t);
             if (!r.length) r = await cercaZona(t);          // riserva: l'altro servizio, con il nome intero
             if (mio !== giro) return;                       // nel frattempo hai scritto altro
             trovati = r;
-            if (!r.length) return mostra('<p class="imp-testo">Non trovo questo paese. Scrivilo per intero (es. Conegliano) e controlla come è scritto.</p>');
-            mostra(r.map((z, i) => `<button type="button" data-i="${i}"><strong>${sicuro(z.nome)}</strong><small>${sicuro(z.dettaglio)}</small></button>`).join(''));
-            box.querySelectorAll('button').forEach(b => { b.onclick = () => scegli(trovati[+b.dataset.i]); });
-          } catch (e) { if (mio === giro) mostra('<p class="imp-testo">Serve internet per cercare il paese.</p>'); }
+            if (!r.length) return mostra(pNota('Non trovo questo paese. Scrivilo per intero (es. Conegliano) e controlla come è scritto.'));
+            mostra(r.map((z, i) => pRigaDue({ nome: sicuro(z.nome), sotto: sicuro(z.dettaglio), attr: `data-i="${i}"` })).join(''));
+            box.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => scegli(trovati[+b.dataset.i]); });
+          } catch (e) { if (mio === giro) mostra(pNota('Serve internet per cercare il paese.')); }
         }, 300);
       };
       $('i-zona').onkeydown = e => { if (e.key === 'Enter' && trovati.length) scegli(trovati[0]); }; // Invio = il primo
@@ -317,7 +314,7 @@ const GRUPPI_IMP = [
         if (!navigator.geolocation) return avvisa('Questo telefono non dà la posizione');
         const b = $('i-zona-gps');
         b.disabled = true; b.innerHTML = '<span class="zona-gira"></span> Cerco dove sei…';
-        const ripristina = () => { b.disabled = false; b.textContent = 'Usa dove sono adesso'; };
+        const ripristina = () => { b.disabled = false; b.innerHTML = P_ICONA.posizione + 'Usa dove sono adesso'; };
         navigator.geolocation.getCurrentPosition(async p => {
           try { scegli(await zonaDaPosizione(p.coords.latitude.toFixed(4), p.coords.longitude.toFixed(4))); }
           catch (e) { scegli({ nome: 'La tua zona', lat: p.coords.latitude, lon: p.coords.longitude }); }
@@ -327,65 +324,73 @@ const GRUPPI_IMP = [
         }, { timeout: 15000, maximumAge: 300000 });
       };
     } },
+    // (17/12 sera, scelta del titolare) I 7 tastini Lun Mar Mer… (come la sveglia del telefono), se ne accendono quanti vuoi
     { id: 'giorni', nome: 'Giorni in cui lavoro', valore: riassuntoGiorni, done: () => true, corpo: el => {
-      el.innerHTML = `<div class="giorni-sett">${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map((g, i) => `<button type="button" class="${giorniLavoro[i] ? 'attivo' : ''}" data-i="${i}" aria-pressed="${giorniLavoro[i]}" aria-label="${NOMI_GIORNI[i]}">${g}</button>`).join('')}</div>
-        <p class="imp-testo">I giorni spenti non te li propongo quando segni un lavoro. Dal calendario puoi sceglierli lo stesso.</p>`;
-      el.querySelectorAll('.giorni-sett button').forEach(b => {
-        b.onclick = () => {
-          const i = +b.dataset.i;
-          if (giorniLavoro[i] && giorniLavoro.filter(Boolean).length === 1) return avvisa('Almeno un giorno deve restare acceso');
-          giorniLavoro[i] = !giorniLavoro[i]; disegnaImpostazioni();
-        };
-      });
+      el.innerHTML = '<div class="p-pagina">' + pTasti('giorni', NOMI_GIORNI.map((n, i) => [i, n.slice(0, 3), n]), giorniLavoro.map((v, i) => v ? i : -1).filter(i => i >= 0))
+        + pNota('I giorni spenti non te li propongo quando segni un lavoro. Dal calendario puoi sceglierli lo stesso.') + '</div>';
+      pAttiva(el, { scegli: (k, v) => {
+        const i = +v;
+        if (giorniLavoro[i] && giorniLavoro.filter(Boolean).length === 1) return avvisa('Almeno un giorno deve restare acceso');
+        giorniLavoro[i] = !giorniLavoro[i]; disegnaImpostazioni();
+      } });
     } },
     // (16/12, scelta del titolare) Chi lavora con te: interruttore principale + persone a ore (collaboratori) o dipendenti.
-    // Con "No" nell'app non compare niente di persone (niente "+ Personale" nei costi)
-    { id: 'persone', nome: 'Chi lavora con te', valore: () => !lavoriConAltri() ? 'Lavori da solo' : (DIPENDENTI.filter(d => d.nome).map(d => d.nome).join(', ') || 'Nessuno ancora'), corpo: el => {
-      const si = lavoriConAltri();
-      const campoEuro = (k, campo, val, etich, unita) => `<label class="pers-campo"><span>${etich}</span><span class="dip-tar"><input data-d="${k}" data-c="${campo}" inputmode="decimal" value="${val != null ? String(val).replace('.', ',') : ''}" placeholder="0" aria-label="${etich}"><span>${unita}</span></span></label>`;
-      el.innerHTML = `<div class="notifica-testa"><span><strong>Lavori con altre persone?</strong><small>Collaboratori o dipendenti</small></span>
-          <button type="button" class="interruttore${si ? ' acceso' : ''}" id="i-con-altri" role="switch" aria-checked="${si}" aria-label="Lavori con altre persone?"><i></i></button></div>`
-        + (!si ? '<p class="imp-testo">Lavori da solo: nell\'app non compare niente di persone. Puoi cambiarlo quando vuoi.</p>'
-        : DIPENDENTI.map((d, k) => k !== persAperta
-          // (16/12, scelta del titolare) chiusa: solo nome e tipo con la cifra; si tocca per aprirla
-          ? `<button type="button" class="pers-riassunto" data-apri="${k}"><span><strong>${sicuro(d.nome || 'Senza nome')}</strong><small>${riassuntoPersona(d)}</small></span>${FRECCIA_PERS}</button>`
-          : `<div class="pers-card">
-            <button type="button" class="pers-chiudi" aria-label="Chiudi">${FRECCIA_PERS}</button>
-            <div class="dip-riga"><input class="dip-nome" data-d="${k}" value="${sicuro(d.nome)}" placeholder="Nome" autocapitalize="words" autocomplete="off" aria-label="Nome"><button type="button" class="togli" data-d="${k}" aria-label="Togli ${sicuro(d.nome)}">✕</button></div>
-            <div class="chips piccoli"><button type="button" class="chip${eDipendente(d) ? '' : ' attivo'}" data-tipo="ore" data-d="${k}" aria-pressed="${!eDipendente(d)}">Collaboratore</button><button type="button" class="chip${eDipendente(d) ? ' attivo' : ''}" data-tipo="dip" data-d="${k}" aria-pressed="${eDipendente(d)}">Dipendente</button></div>
-            ${eDipendente(d)
-              ? campoEuro(k, 'stipendio', d.stipendio, 'Stipendio al mese', '€') + campoEuro(k, 'costoMese', d.costoMese, 'Quanto ti costa al mese', '€')
-                + `<label class="pers-campo"><span>Giorno di paga</span><span class="dip-tar"><input data-d="${k}" data-c="giornoPaga" inputmode="numeric" value="${d.giornoPaga || ''}" placeholder="10" aria-label="Giorno di paga"><span>del mese</span></span></label>`
-                + '<small class="nota-campo">Il costo vero (con tasse e contributi) te lo dice il commercialista.</small>'
-              : campoEuro(k, 'tariffa', d.tariffa, 'Costo all\'ora', '€/h')}
-          </div>`).join('') + '<button type="button" class="pers-aggiungi" id="dip-aggiungi">+ Aggiungi una persona</button>'
-          // (16/12) tolto "Quando lavorate insieme": chi ha lavorato e come contano le ore si sceglie sul lavoro
-          );
-      $('i-con-altri').onclick = () => { conAltri = !si; dbSalva(); disegnaImpostazioni(); };
-      if (!si) return;
-      el.querySelectorAll('[data-apri]').forEach(b => { b.onclick = () => { persAperta = +b.dataset.apri; disegnaImpostazioni(); }; });
-      el.querySelectorAll('.pers-chiudi').forEach(b => { b.onclick = () => { persAperta = null; disegnaImpostazioni(); }; });
-      $('dip-aggiungi').onclick = () => {
-        DIPENDENTI.push({ nome: '', tipo: 'ore', tariffa: costoOrario, nuovo: true }); persAperta = DIPENDENTI.length - 1; disegnaImpostazioni();
-        const n = [...document.querySelectorAll('.dip-nome')].pop(); if (n) { n.focus(); n.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-      };
-      // riga nuova lasciata senza nome: sparisce
-      el.querySelectorAll('.dip-nome').forEach(i => { i.addEventListener('blur', () => setTimeout(() => {
-        const d = DIPENDENTI[+i.dataset.d], a = document.activeElement;
-        if (!d || !d.nuovo || d.nome || i.value.trim() || (a && a.dataset && a.dataset.d === i.dataset.d)) return;
-        DIPENDENTI.splice(+i.dataset.d, 1); dbSalva(); disegnaImpostazioni();
-      }, 150)); });
-      el.querySelectorAll('.dip-nome').forEach(i => { i.onchange = () => { const d = DIPENDENTI[+i.dataset.d], n = maiuscola(i.value.trim().replace(/ +/g, ' ')); if (n) { d.nome = n; i.value = n; delete d.nuovo; dbSalva(); return; } if (d.nuovo) DIPENDENTI.splice(+i.dataset.d, 1); dbSalva(); disegnaImpostazioni(); }; });
-      el.querySelectorAll('[data-tipo]').forEach(b => { b.onclick = () => { const d = DIPENDENTI[+b.dataset.d]; d.tipo = b.dataset.tipo; dbSalva(); disegnaImpostazioni(); }; });
-      el.querySelectorAll('.pers-campo input').forEach(i => { i.onchange = () => {
-        const d = DIPENDENTI[+i.dataset.d], c = i.dataset.c;
-        if (c === 'giornoPaga') { const g = Math.round(+String(i.value).replace(',', '.')); if (g >= 1 && g <= 31) d.giornoPaga = g; else avvisa('Scrivi un giorno da 1 a 31'); }
-        else { const v = leggiImporto(i.value); if (v > 0) d[c] = v; else if (!String(i.value).trim()) delete d[c]; }
-        dbSalva();
-      }; });
-      el.querySelectorAll('.pers-card .togli').forEach(b => { b.onclick = () => { const k = +b.dataset.d, via = DIPENDENTI.splice(k, 1)[0]; persAperta = null; dbSalva(); disegnaImpostazioni(); avvisa(`Tolto: ${via.nome || 'persona'}`, { etichetta: 'Annulla', fai: () => { DIPENDENTI.splice(k, 0, via); dbSalva(); disegnaImpostazioni(); } }); }; });
+    // Con "No" nell'app non compare niente di persone (niente "+ Personale" nei costi).
+    // (17/12 sera) Le persone sono righe come nella rubrica (nome sopra, cosa fa sotto); ognuna apre la sua pagina (sottoPagina)
+    { id: 'persone', nome: 'Chi lavora con te', valore: () => !lavoriConAltri() ? 'Da solo' : (n => n === 1 ? '1 persona' : n ? n + ' persone' : 'Nessuno ancora')(DIPENDENTI.length),
+      sottoPagina: () => persAperta != null && DIPENDENTI[persAperta] ? { torna: 'Chi lavora con te', titolo: sicuro(DIPENDENTI[persAperta].nome) || 'Nuova persona', chiudi: () => {
+        const d = DIPENDENTI[persAperta]; if (d && d.nuovo && !d.nome) DIPENDENTI.splice(persAperta, 1);   // nuova lasciata senza nome: sparisce
+        persAperta = null; dbSalva();
+      } } : null,
+      corpo: el => {
+      const si = lavoriConAltri(), k = persAperta, d = k != null ? DIPENDENTI[k] : null;
+      if (si && d) {
+        const dip = eDipendente(d);
+        const euroCampo = (c, nome, unita) => pCampo(nome, `<span class="euro"><input data-c="${c}" inputmode="decimal" value="${d[c] != null ? String(d[c]).replace('.', ',') : ''}" placeholder="0" aria-label="${nome}"><em>${unita}</em></span>`);
+        el.innerHTML = '<div class="p-pagina">'
+          + pCampo('Nome', `<input id="pers-nome" value="${sicuro(d.nome)}" placeholder="Es. Marco" autocapitalize="words" autocomplete="off">`)
+          + pDomanda('pers-tipo', 'Come lavora con te?', 'Il collaboratore lo paghi a ore: lo aggiungi nei Costi del lavoro. Il dipendente ha lo stipendio ogni mese: va da solo tra i costi fissi.')
+          + pScelte('tipo', [['ore', 'Collaboratore', 'a ore'], ['dip', 'Dipendente', 'a mese']], dip ? 'dip' : 'ore')
+          + (dip ? euroCampo('stipendio', 'Stipendio al mese', '€') + euroCampo('costoMese', 'Quanto ti costa al mese', '€, con tasse e contributi')
+              + pNumero('paga', 'Giorno di paga', d.giornoPaga ? `${d.giornoPaga} del mese` : 'Da scegliere')
+              + pNota('Il costo vero, con tasse e contributi, te lo dice il commercialista.')
+            : euroCampo('tariffa', 'Costo all’ora', '€ all’ora'))
+          + pTasto(`Togli ${sicuro(d.nome) || 'questa persona'}`, { tipo: 'elimina', attr: 'data-p-azione="togli"' }) + '</div>';
+        $('pers-nome').onchange = e => {
+          const n = maiuscola(e.target.value.trim().replace(/ +/g, ' '));
+          if (n) { d.nome = n; delete d.nuovo; } else if (!d.nuovo) { e.target.value = d.nome; return avvisa('Scrivi un nome'); }
+          disegnaImpostazioni();
+        };
+        el.querySelectorAll('input[data-c]').forEach(i => { i.onchange = () => {
+          const v = leggiImporto(i.value); if (v > 0) d[i.dataset.c] = v; else if (!String(i.value).trim()) delete d[i.dataset.c];
+          dbSalva();
+        }; });
+        pAttiva(el, {
+          scegli: (c, v) => { d.tipo = v; disegnaImpostazioni(); },
+          piu: (c, dd) => { const g = d.giornoPaga ? d.giornoPaga + dd : 10; if (g >= 1 && g <= 31) d.giornoPaga = g; disegnaImpostazioni(); },
+          togli: () => {
+            const via = DIPENDENTI.splice(k, 1)[0]; persAperta = null; disegnaImpostazioni(); window.scrollTo(0, 0);
+            avvisa(`Tolto: ${via.nome || 'persona'}`, { etichetta: 'Annulla', fai: () => { DIPENDENTI.splice(k, 0, via); disegnaImpostazioni(); } });
+          },
+        });
+        return;
+      }
+      el.innerHTML = '<div class="p-pagina">'
+        + pRigaDue({ nome: 'Lavori con altre persone?', sotto: 'Collaboratori o dipendenti', apre: false, destra: pInterr('altri', si, 'Lavori con altre persone?') })
+        + (!si ? pNota('Lavori da solo: nell’app non compare niente di persone. Puoi cambiarlo quando vuoi.')
+          : pGruppo('Le persone', DIPENDENTI.map((p, i) => pRigaDue({ nome: sicuro(p.nome) || 'Senza nome', sotto: riassuntoPersona(p), attr: `data-p-azione="apri" data-v="${i}"` })).join('')
+            + pAggiungi('Aggiungi una persona', 'aggiungi'), 'style="margin-top:24px"'))
+        + '</div>';
+      pAttiva(el, {
+        interr: () => { conAltri = !si; disegnaImpostazioni(); },
+        apri: i => { persAperta = +i; disegnaImpostazioni(); window.scrollTo(0, 0); },
+        aggiungi: () => {
+          DIPENDENTI.push({ nome: '', tipo: 'ore', tariffa: costoOrario, nuovo: true }); persAperta = DIPENDENTI.length - 1;
+          disegnaImpostazioni(); window.scrollTo(0, 0); $('pers-nome')?.focus();
+        },
+      });
     } },
-    { id: 'tipi', nome: 'Tipi di cliente', valore: () => TIPI.join(', '), done: () => TIPI.length > 0, corpo: el => {
+    { id: 'tipi', nome: 'Tipi di cliente', valore: () => `${TIPI.length} ${TIPI.length === 1 ? 'tipo' : 'tipi'}`, done: () => TIPI.length > 0, corpo: el => {
       // Migrazione v2: resetta i colori default se l'utente non li ha ancora personalizzati
       if (!datiAttivita.TIPI_COLORI || (datiAttivita.TIPI_COLORI_V || 0) < 2) {
         datiAttivita.TIPI_COLORI = { Privato: '#aaaaaa', Condominio: '#3b82c4', Azienda: '#8a5cc7' };
@@ -394,39 +399,30 @@ const GRUPPI_IMP = [
       }
       const _palette = ['#aaaaaa', '#3b82c4', '#8a5cc7', '#3d9a5b', '#d64545', '#d4b11f', '#e05591', '#5c8a3d', '#3d7a8a', '#c47b3b'];
       TIPI.forEach(v => { if (!datiAttivita.TIPI_COLORI[v]) { const usati = Object.values(datiAttivita.TIPI_COLORI); datiAttivita.TIPI_COLORI[v] = _palette.find(c => !usati.includes(c)) || _palette[TIPI.indexOf(v) % _palette.length]; } });
-      listaModificabile(el, TIPI, {
-        segnaposto: 'Nuovo tipo, es. Ufficio',
-        maxVoci: 30,
+      // (17/12 sera) Elenco di parole: a sinistra il pallino del colore; a destra quanti clienti lo usano (allora non si toglie)
+      paroleModificabili(el, {
+        elenco: TIPI, segnaposto: 'Aggiungi un tipo', maxVoci: 30, nota: 'Il primo è quello già scelto per un cliente nuovo.',
+        sinistra: (v, i) => `<button type="button" class="p-mini" data-p-azione="colore" data-v="${i}" aria-label="Colore di ${sicuro(v)}"><i class="p-pallino" style="background:${datiAttivita.TIPI_COLORI[v] || '#888'}"></i></button>`,
         rinomina: (v, n) => {
           if (datiAttivita.TIPI_COLORI[v] !== undefined) { datiAttivita.TIPI_COLORI[n] = datiAttivita.TIPI_COLORI[v]; delete datiAttivita.TIPI_COLORI[v]; }
           lavori.forEach(l => { if (l.tipo === v) lavoroAggiorna(l, { tipo: n }); }); tutto();
         },
         puoiTogliere: v => {
-          if (TIPI.length === 1) return 'Serve almeno un tipo';
+          if (TIPI.length === 1) return '';
           const quanti = clientiConosciuti().filter(c => c.tipo === v).length;
-          return quanti ? `Lo usano ${quanti} clienti` : true;
+          return quanti ? (quanti === 1 ? '1 cliente' : `${quanti} clienti`) : true;
         },
-        extraBtn: (v) => {
-          const col = datiAttivita.TIPI_COLORI[v] || '#888';
-          return `<button type="button" class="tipo-col-dot" data-tipo="${sicuro(v)}" style="background:${col}" aria-label="Cambia colore ${sicuro(v)}"></button>`;
-        },
-        onAggiungi: (v) => {
+        onAggiungi: v => {
           const usati = Object.values(datiAttivita.TIPI_COLORI);
           datiAttivita.TIPI_COLORI[v] = _palette.find(c => !usati.includes(c)) || _palette[TIPI.length % _palette.length];
-          dbSalva();
         },
+        azioni: { colore: i => { const v = TIPI[+i]; apriTavolozza(c => { datiAttivita.TIPI_COLORI[v] = c; disegnaImpostazioni(); }); } },
       });
-      el.querySelectorAll('.tipo-col-dot').forEach(b => {
-        b.onclick = () => {
-          apriTavolozza(c => { datiAttivita.TIPI_COLORI[b.dataset.tipo] = c; dbSalva(); disegnaImpostazioni(); });
-        };
-      });
-      el.insertAdjacentHTML('beforeend', '<p class="imp-testo">Il primo è quello già scelto. Un tipo usato da qualche cliente non si può togliere.</p>');
     } },
     // (17/12) Rifatta coi soli pezzi della vetrina (prove/pezzi, 01b-pezzi.js): firma, poi la scaletta di messaggi compressi.
     // Ogni messaggio si apre toccandolo (uno per volta): giorni con − e +, "Il testo" con l'occhio (come arriva su WhatsApp)
     // e "Testo di base" solo se il testo è cambiato. La "i" spiega le parole tra graffe.
-    { id: 'solleciti', nome: 'Chi deve pagare', valore: () => `${soglie.arancio} · ${sogliaSecondo()} · ${soglie.rosso} giorni${firma ? ' · firmato ' + firma : ''}`, corpo: el => {
+    { id: 'solleciti', nome: 'Chi deve pagare', valore: () => `${soglie.arancio} · ${sogliaSecondo()} · ${soglie.rosso} giorni`, corpo: el => {
       const I = id => messaggi.findIndex(m => m.id === id);
       const passi = [
         { id: 'primo', tit: '1° messaggio', quando: `dopo ${soglie.arancio} giorni`, k: 'arancio', giorni: soglie.arancio },
@@ -464,82 +460,43 @@ const GRUPPI_IMP = [
     } },
   ]],
   ['Personalizza', [
-    { id: 'comuni', nome: 'Lavori più comuni', valore: () => LAVORI_COMUNI.join(', ') || 'Nessuno', corpo: el => {
-      listaModificabile(el, LAVORI_COMUNI, {
-        segnaposto: 'Nuovo lavoro, es. Semina prato',
-        maxVoci: 30,
+    // (17/12 sera) Gli elenchi di parole: "Subito a vista" (la stella, massimo 3) e "Gli altri, dietro ···"
+    { id: 'comuni', nome: 'Lavori più comuni', valore: () => `${LAVORI_COMUNI.length} lavori`, corpo: el => {
+      paroleModificabili(el, {
+        elenco: LAVORI_COMUNI, stelle: () => LAVORI_STELLE, segnaposto: 'Aggiungi un lavoro', maxVoci: 30,
         rinomina: (vecchio, nuovo) => { const i = LAVORI_STELLE.indexOf(vecchio); if (i >= 0) LAVORI_STELLE[i] = nuovo; },
         puoiTogliere: () => true,
-        extraBtn: v => {
-          const on = LAVORI_STELLE.includes(v);
-          return `<button type="button" class="stella${on ? ' on' : ''}" data-stella="${sicuro(v)}" aria-label="${on ? 'Togli principale' : 'Imposta principale'}">★</button>`;
-        },
       });
-      el.querySelectorAll('.stella[data-stella]').forEach(b => {
-        b.onclick = () => {
-          const v = b.dataset.stella, i = LAVORI_STELLE.indexOf(v);
-          if (i >= 0) { LAVORI_STELLE.splice(i, 1); }
-          else {
-            if (LAVORI_STELLE.length >= 3) avvisa('Al massimo 3 preferiti: togline uno prima');
-            else LAVORI_STELLE.push(v);
-          }
-          disegnaImpostazioni();
-        };
-      });
-      el.insertAdjacentHTML('beforeend', '<p class="imp-testo">★ = compare subito nel form (max 3). Gli altri si vedono con ···.</p>');
     } },
-    { id: 'costirapidi', nome: 'Costi rapidi', valore: () => costiNomi().join(', '), corpo: el => {
-      // (15/12) Tolto "Personale: costo all'ora": ogni persona ha il suo costo in "Chi ti aiuta" (di base 30 €)
-      el.innerHTML = '<div id="i-rapidi"></div>';   // (16/12) Chi ti aiuta è andato in "Chi lavora con te"
-      listaModificabile($('i-rapidi'), COSTI_RAPIDI, { segnaposto: 'Nuovo costo, es. Sale', rinomina: (v, n) => { lavori.forEach(l => ((l.costi && l.costi.voci) || []).forEach(x => { if (x.tipo === v) x.tipo = n; })); const s = costiStelle(), i = s.indexOf(v); if (i >= 0) s[i] = n; }, puoiTogliere: () => true,
-        extraBtn: v => `<button type="button" class="stella${costiStelle().includes(v) ? ' on' : ''}" data-stellacosto="${sicuro(v)}" aria-label="Imposta principale">★</button>` });
-      el.querySelectorAll('.stella[data-stellacosto]').forEach(b => {
-        b.onclick = () => {
-          const v = b.dataset.stellacosto, s = costiStelle(), i = s.indexOf(v);
-          if (i >= 0) s.splice(i, 1);
-          else if (s.length >= 3) return avvisa('Al massimo 3 preferiti: togline uno prima');
-          else s.push(v);
-          dbSalva(); disegnaImpostazioni();
-        };
+    { id: 'costirapidi', nome: 'Costi rapidi', valore: () => `${costiNomi().length} costi`, corpo: el => {
+      // (15/12) Ogni persona ha il suo costo in "Chi lavora con te"
+      paroleModificabili(el, {
+        elenco: COSTI_RAPIDI, stelle: costiStelle, segnaposto: 'Aggiungi un costo',
+        rinomina: (v, n) => { lavori.forEach(l => ((l.costi && l.costi.voci) || []).forEach(x => { if (x.tipo === v) x.tipo = n; })); const s = costiStelle(), i = s.indexOf(v); if (i >= 0) s[i] = n; },
+        puoiTogliere: () => true,
+        nota: 'Sono i tasti nei Costi di un lavoro. Le persone e il loro costo sono in Chi lavora con te.',
       });
-      el.insertAdjacentHTML('beforeend', '<p class="imp-testo">I tasti "+" nella parte Costi di un lavoro. Le persone e il loro costo sono in <b>Chi lavora con te</b>.</p>');
     } },
-    { id: 'tipispesa', nome: 'Tipi di spesa dell\'attività', valore: () => TIPI_SPESA.join(', '), corpo: el => {
-      listaModificabile(el, TIPI_SPESA, {
-        segnaposto: 'Nuovo tipo, es. Furgone',
-        maxVoci: 30,
+    { id: 'tipispesa', nome: 'Tipi di spesa dell\'attività', valore: () => `${TIPI_SPESA.length} tipi`, corpo: el => {
+      paroleModificabili(el, {
+        elenco: TIPI_SPESA, stelle: () => SPESE_STELLE, segnaposto: 'Aggiungi un tipo', maxVoci: 30,
         rinomina: (v, n) => { speseRinominaTipo(v, n); const i = SPESE_STELLE.indexOf(v); if (i >= 0) SPESE_STELLE[i] = n; },
-        puoiTogliere: () => TIPI_SPESA.length > 1 || 'Serve almeno un tipo',
-        extraBtn: v => {
-          const on = SPESE_STELLE.includes(v);
-          return `<button type="button" class="stella${on ? ' on' : ''}" data-stellaspesa="${sicuro(v)}" aria-label="${on ? 'Togli principale' : 'Imposta principale'}">★</button>`;
-        },
+        puoiTogliere: () => TIPI_SPESA.length > 1 || '',
       });
-      el.querySelectorAll('.stella[data-stellaspesa]').forEach(b => {
-        b.onclick = () => {
-          const v = b.dataset.stellaspesa, i = SPESE_STELLE.indexOf(v);
-          if (i >= 0) SPESE_STELLE.splice(i, 1);
-          else { if (SPESE_STELLE.length >= 3) avvisa('Al massimo 3 preferiti: togline uno prima'); else SPESE_STELLE.push(v); }
-          disegnaImpostazioni();
-        };
-      });
-      el.insertAdjacentHTML('beforeend', '<p class="imp-testo">★ = compare subito nella finestra spese (max 3). Gli altri si vedono con ···.</p>');
     } },
     // (16/12, scelta del titolare) Tolta "Durate dei lavori": la scelta della durata non c'è più. Resta solo quante ore fa una giornata
     { id: 'giornata', nome: 'Giornata di lavoro', valore: () => oreGiornata + ' ore', corpo: el => {
-      el.innerHTML = contatore('giornata', 'Ore in una giornata di lavoro', oreGiornata + ' ore')
-        + '<p class="imp-testo">Serve a capire quanto è pieno un giorno nel calendario.</p>';
-      el.querySelectorAll('[data-k=giornata]').forEach(b => {
-        b.onclick = () => { const v = oreGiornata + +b.dataset.d; if (v < 4 || v > 12) return; oreGiornata = v; disegnaImpostazioni(); };
-      });
+      el.innerHTML = '<div class="p-pagina">' + pNumero('giornata', 'Ore in una giornata', oreGiornata + ' ore')
+        + pNota('Serve a capire quanto è pieno un giorno nel calendario.') + '</div>';
+      pAttiva(el, { piu: (k, d) => { const v = oreGiornata + d; if (v < 4 || v > 12) return; oreGiornata = v; disegnaImpostazioni(); } });
     } },
-    // (15/12) Come il cronometro arrotonda le ore quando lo fermi
+    // (15/12) Come il cronometro arrotonda le ore quando lo fermi. (17/12 sera) L'esempio sotto la domanda cambia con la scelta
     { id: 'cronometro', nome: 'Cronometro', valore: () => (ARROTONDA_OPZ.find(o => o[0] === arrotondaCrono) || ARROTONDA_OPZ[0])[1], corpo: el => {
       const es = arrotondaOre(6 + 52 / 60);
-      el.innerHTML = `<p class="imp-testo">Quando fermi il cronometro, le ore si arrotondano. Per esempio 6 h 52 min diventano <b>${fmtDurata(es)}</b>.</p>
-        <div class="chips">${ARROTONDA_OPZ.map(([n, t]) => `<button type="button" class="chip${n === arrotondaCrono ? ' attivo' : ''}" data-arr="${n}" aria-pressed="${n === arrotondaCrono}">${t}</button>`).join('')}</div>
-        <p class="imp-testo">Vale per le prossime volte. Le ore già segnate restano come sono: si cambiano nel lavoro.</p>`;
-      el.querySelectorAll('[data-arr]').forEach(b => { b.onclick = () => { arrotondaCrono = +b.dataset.arr; dbSalva(); disegnaImpostazioni(); }; });
+      el.innerHTML = '<div class="p-pagina">'
+        + pDomanda('crono', 'Quando fermi il cronometro, come arrotondo le ore?', 'Vale per le prossime volte. Le ore già segnate restano come sono: si cambiano nel lavoro.', `Per esempio 6 h 52 min diventano <b>${fmtDurata(es)}</b>`)
+        + pScelte('arr', ARROTONDA_OPZ, arrotondaCrono) + '</div>';
+      pAttiva(el, { scegli: (k, v) => { arrotondaCrono = +v; disegnaImpostazioni(); } });
     } },
     // (24/11) "Tasse" spostata dentro "Il nome della tua attività", sotto l'IVA
   ]],

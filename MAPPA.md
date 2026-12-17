@@ -27,7 +27,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `dati/01-lavori.js`, `dati/02-pagamenti-e-spese.js` | Aggiungere, togliere e cambiare lavori, pagamenti e spese |
 | `logica/02-lavori.js` | Lavori per id, lavori rimasti indietro |
 | `01-base-conti-e-clienti.js` | Date, euro, clienti conosciuti, elenchi "3 + Mostra altri" (`elencoEspandibile`) |
-| `01b-pezzi.js` | **I pezzi fissi** delle pagine rifatte (17/12, vetrina `prove/pezzi/`): `pTesta`, `pGruppo`/`pRiga`, `pRiquadro`, `pDomanda` (con la "i"), `pScelte`, `pNumero`, `pCampo`, `pAltro`, `pMessaggio`/`pTestoMessaggio`, `pNota`, `pTasto`/`pLink`; i tocchi con `pAttiva`. Stili: blocco "PEZZI (17/12)" in fondo a `stili.css` |
+| `01b-pezzi.js` | **I pezzi fissi** delle pagine rifatte (17/12, vetrina `prove/pezzi/`; dalla sera anche `pTasti`, `pSpunte`, `pRigaDue`, `pParola`/`pNuovaParola`/`pAggiungi`, `pMini`): `pTesta`, `pGruppo`/`pRiga`, `pRiquadro`, `pDomanda` (con la "i"), `pScelte`, `pNumero`, `pCampo`, `pAltro`, `pMessaggio`/`pTestoMessaggio`, `pNota`, `pTasto`/`pLink`; i tocchi con `pAttiva`. Stili: blocco "PEZZI (17/12)" in fondo a `stili.css` |
 | `02-calendario-e-home.js` | **Avvisi** (`calcolaAvvisi`), calendario (tutte le viste), carte dei lavori e dei promemoria, `segnaFatto`, `tutto` (ridisegna), `$` |
 | `03-foglio-lavoro.js` | Foglio Nuovo/Modifica lavoro: cliente, tipo, colore, ripetizioni, ora, durata (`apriFoglio`) |
 | `03b-rotelle-durate-e-giorni.js` | Rotelle delle cifre (prezzi, importi: `creaRotella`), durate, giorni consigliati, lavori di più giorni, sposta un lavoro (`apriCalSposta`) |
@@ -45,7 +45,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `09c-cronometro.js` | **Cronometro** e ore dette a voce (`segnaOreDette`) |
 | `09d-avvisi-home.js` | Avvisi in cima alla prima pagina, "Fatto" su un lavoro senza prezzo |
 | `09e-impostazioni-di-base.js` | Le scelte salvate e i loro valori di partenza (`giorniLavoro`, `soglie`, `NOTIFICHE`, tema…) |
-| `10-voci-impostazioni.js` | Elenchi modificabili e tutte le voci delle Impostazioni (`GRUPPI_IMP`) |
+| `10-voci-impostazioni.js` | Tutte le voci del Profilo e delle Impostazioni (`GRUPPI_IMP`), rifatte coi pezzi; `paroleModificabili` = gli elenchi di parole (tipi, lavori comuni, costi, spese) con stella, rinomina, × con Annulla. La persona di "Chi lavora con te" usa `sottoPagina()` (10b la apre e l'indietro la chiude prima) |
 | `10b-profilo-e-impostazioni.js` | Pagine Profilo e Impostazioni (`disegnaImpostazioni`) |
 | `10c-copia-dei-dati.js` | **Copia dei dati e ripristino** (`esportaCopia`), domande Sì/No e "A che ora?" (`chiediConferma`, `chiediOra`) |
 | `10d-indirizzi-e-date.js` | Indirizzi suggeriti (OpenStreetMap), date dette a parole (`parsaDataOra`) |

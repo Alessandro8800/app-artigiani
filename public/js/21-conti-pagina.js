@@ -458,9 +458,10 @@ const fissoInps = F => Math.round((INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.a
 function riassuntoFisco() {
   if (!fiscoImpostato()) return 'Da compilare';
   const F = fiscoAttivo();
-  if (F.regime === 'forfettario') return `Forfettario ${F.nuovo ? '5%' : '15%'} · INPS ${(INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani).nome.toLowerCase()}`;
-  if (F.regime === 'ordinario') return F.usaPerc ? `Ordinario · il ${F.perc}% del commercialista` : 'Ordinario · IRPEF, IVA e INPS';
-  return 'Non lo so · stima prudente';
+  // (17/12 sera) Corto: nell'elenco del Profilo i nomi non vanno a capo
+  if (F.regime === 'forfettario') return `Forfettario ${F.nuovo ? '5%' : '15%'}`;
+  if (F.regime === 'ordinario') return F.usaPerc ? `Ordinario · ${F.perc}%` : 'Ordinario';
+  return 'Non lo so';
 }
 // (17/12) Rifatta coi soli pezzi della vetrina (prove/pezzi, 01b-pezzi.js): domande con la "i" subito dopo il testo,
 // risposte a barra divisa (o righe con la spunta se lunghe), le domande rare dietro "Altre domande", una nota in fondo.

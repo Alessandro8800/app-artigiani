@@ -42,11 +42,17 @@ function inizialiAttivita(nome) {
   return (nome || '').split(/\s+/).filter(p => /[a-zà-ü0-9]/i.test(p)).slice(0, 2).map(p => p[0].toUpperCase()).join('');
 }
 let _scrollListaProfilo = 0;
+// (17/12 sera) Una voce può avere una pagina dentro la sua (es. una persona in Chi lavora con te): sottoPagina() dice
+// dove torna e il titolo; l'indietro (anche quello del telefono) chiude prima quella
+const sottoPaginaDi = id => { const r = vociDelProfilo().find(x => x.id === id); return r && r.sottoPagina ? r.sottoPagina() : null; };
 function apriPaginaProfilo(id) {
   _scrollListaProfilo = window.scrollY;
+  sottoPaginaDi(id)?.chiudi();   // si riparte sempre dalla pagina della voce
   rigaApertaProfilo = id; disegnaProfilo(); window.scrollTo(0, 0);
 }
 function chiudiPaginaProfilo() {
+  const sotto = sottoPaginaDi(rigaApertaProfilo);
+  if (sotto) { sotto.chiudi(); disegnaProfilo(); window.scrollTo(0, 0); return; }
   rigaApertaProfilo = null; disegnaProfilo(); window.scrollTo(0, _scrollListaProfilo);
 }
 function disegnaProfilo() { ridisegnaTenendo([$('profilo-lista'), $('profilo-pagina')], _disegnaProfilo); }
@@ -57,7 +63,8 @@ function _disegnaProfilo() {
   $('profilo-pagina').hidden = !r;
   if (r) {
     // (17/12) La testa è il pezzo fisso "‹ Profilo" + titolo (01b-pezzi.js)
-    $('profilo-pagina').innerHTML = pTesta('Profilo', TITOLI_PAGINA_PROFILO[r.id] || r.nome, 'pr-torna')
+    const sotto = r.sottoPagina ? r.sottoPagina() : null;
+    $('profilo-pagina').innerHTML = (sotto ? pTesta(sotto.torna, sotto.titolo, 'pr-torna') : pTesta('Profilo', TITOLI_PAGINA_PROFILO[r.id] || r.nome, 'pr-torna'))
       + `<div class="imp-r aperta pr-pagina"><div class="imp-corpo" id="prc-${r.id}"></div></div>`;
     $('pr-torna').onclick = chiudiPaginaProfilo;
     r.corpo($('prc-' + r.id));

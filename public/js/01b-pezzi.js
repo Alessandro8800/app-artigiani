@@ -11,6 +11,10 @@ const P_ICONA = {
   giu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   spunta: '<svg class="p-spunta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>',
   occhio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  stella: '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  piu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  posizione: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
   occhioNo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>',
 };
 
@@ -35,6 +39,11 @@ function pRiga({ nome, valore = '', manca = false, attr = '', apre = true, destr
     ? `<button type="button" class="p-riga" ${attr}><span class="nome">${nome}</span>${val}${P_ICONA.freccia}</button>`
     : `<div class="p-riga" ${attr}><span class="nome">${nome}</span>${val}${destra}</div>`;
 }
+// (17/12 sera) Riga a due piani, come la rubrica: nome sopra, cosa è in grigio sotto. Con apre: freccia; con destra: es. pInterr
+function pRigaDue({ nome, sotto = '', attr = '', apre = true, destra = '' }) {
+  const testi = `<span class="due"><span class="nome">${nome}</span>${sotto ? `<small>${sotto}</small>` : ''}</span>`;
+  return apre ? `<button type="button" class="p-riga" ${attr}>${testi}${P_ICONA.freccia}</button>` : `<div class="p-riga" ${attr}>${testi}${destra}</div>`;
+}
 // Interruttore acceso/spento, sulla riga (pRiga con apre: false e destra: pInterr(...))
 function pInterr(chiave, acceso, nome) {
   return `<button type="button" class="p-interr${acceso ? ' on' : ''}" data-p-interr="${chiave}" role="switch" aria-checked="${!!acceso}" aria-label="${_pAttr(nome)}"></button>`;
@@ -47,22 +56,36 @@ function pRiquadro({ iniziali = '', titolo, sotto = '', attr = '' }) {
 }
 
 // 4. Domanda, con la "i" SEMPRE subito dopo il testo: toccandola la spiegazione compare sotto (e si richiude)
-function pDomanda(chiave, testo, spiega = '') {
+//    sotto = una riga grigia sotto la domanda (es. l'esempio che cambia con la risposta)
+function pDomanda(chiave, testo, spiega = '', sotto = '') {
   const on = pAperto('i:' + chiave);
   const i = spiega ? `<button type="button" class="p-i${on ? ' on' : ''}" data-p-i="${chiave}" aria-label="Spiegazione" aria-expanded="${on}">i</button>` : '';
-  return `<div class="p-domanda"><span class="testo">${testo}${i}</span>`
+  return `<div class="p-domanda"><span class="testo">${testo}${i}</span>${sotto ? `<span class="sotto">${sotto}</span>` : ''}`
     + (spiega ? `<p class="p-spiega" data-p-spiega="${chiave}"${on ? '' : ' hidden'}>${spiega}</p>` : '') + '</div>';
 }
 
 // 5. Scelta tra 2-3 risposte. voci = [[valore, testo, rigaPiccola?], ...]. L'app sceglie da sola la forma (regola 24.12):
 //    risposte che stanno affiancate → barra divisa in parti; troppo lunghe → righe con la spunta
 function pScelte(chiave, voci, attiva) {
-  const corta = voci.length <= 3 && voci.every(v => String(v[1]).length <= 12 && String(v[2] || '').length <= 22);
+  const corta = voci.length <= 3 && voci.every(v => String(v[1]).length <= (voci.length === 2 ? 14 : 10) && String(v[2] || '').length <= 22);
   const si = v => String(v) === String(attiva);
   if (corta) return `<div class="p-segm" role="group">${voci.map(([v, t, s]) =>
     `<button type="button" class="${si(v) ? 'si' : ''}" data-p-scegli="${chiave}" data-v="${_pAttr(v)}" aria-pressed="${si(v)}">${t}${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div>`;
   return `<div class="p-opzioni" role="group">${voci.map(([v, t, s]) =>
     `<button type="button" class="p-opz${si(v) ? ' si' : ''}" data-p-scegli="${chiave}" data-v="${_pAttr(v)}" aria-pressed="${si(v)}"><span class="t"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${P_ICONA.spunta}</button>`).join('')}</div>`;
+}
+
+// 5b. Più risposte insieme. attive = i valori accesi. Risposte di una parola → tastini in fila (es. Lun Mar Mer);
+//     risposte più lunghe → righe con la spunta. voci = [[valore, testo, rigaPiccola o nome intero?], ...]
+function pTasti(chiave, voci, attive) {
+  const si = v => attive.some(a => String(a) === String(v));
+  return `<div class="p-segm tanti" role="group">${voci.map(([v, t, nome]) =>
+    `<button type="button" class="${si(v) ? 'si' : ''}" data-p-scegli="${chiave}" data-v="${_pAttr(v)}" aria-pressed="${si(v)}" aria-label="${_pAttr(nome || t)}">${t}</button>`).join('')}</div>`;
+}
+function pSpunte(chiave, voci, attive) {
+  const si = v => attive.some(a => String(a) === String(v));
+  return `<div class="p-opzioni" role="group">${voci.map(([v, t, s]) =>
+    `<button type="button" class="p-opz${si(v) ? ' si' : ''}" data-p-scegli="${chiave}" data-v="${_pAttr(v)}" role="checkbox" aria-checked="${si(v)}"><span class="t"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${P_ICONA.spunta}</button>`).join('')}</div>`;
 }
 
 // 6. Numero piccolo con − e +: sempre su una riga sua, con il nome a sinistra
@@ -73,9 +96,26 @@ function pNumero(chiave, nome, valore) {
 }
 
 // 7. Campo da scrivere senza scatola: nome piccolo sopra, linea sotto. Il testo lungo (textarea) ha un fondo leggero
-function pCampo(nome, html) {
-  return `<label class="p-campo"><span>${nome}</span>${html}</label>`;
+//    sotto = una riga grigia sotto la linea (cosa fare se il dato è sbagliato, o il valore di adesso)
+function pCampo(nome, html, sotto = '') {
+  return `<label class="p-campo"><span>${nome}</span>${html}${sotto ? `<span class="aiuto">${sotto}</span>` : ''}</label>`;
 }
+
+// 7b. Elenco di parole (17/12 sera): ogni riga si scrive direttamente, a sinistra e a destra le azioni piccole.
+//     pMini = tasto piccolo (stella, colore, togli) che chiama azioni[azione](v). La riga "Aggiungi" in fondo.
+function pParola(chiave, i, valore, sinistra = '', destra = '') {
+  return `<div class="p-parola">${sinistra}<input value="${valore}" data-p-rinomina="${chiave}" data-i="${i}" aria-label="${valore}" autocomplete="off">${destra}</div>`;
+}
+function pMini(azione, v, icona, etichetta, classe = '') {
+  return `<button type="button" class="p-mini ${classe}" data-p-azione="${azione}" data-v="${_pAttr(v)}" aria-label="${_pAttr(etichetta)}">${icona}</button>`;
+}
+const pStella = (azione, v, on, nome) => pMini(azione, v, P_ICONA.stella, on ? `Togli ${nome} da quelli a vista` : `Metti ${nome} a vista`, 'p-stella' + (on ? ' on' : ''));
+const pTogli = (azione, v, nome) => pMini(azione, v, P_ICONA.x, 'Togli ' + nome, 'p-via');
+function pNuovaParola(chiave, segnaposto) {
+  return `<label class="p-nuova">${P_ICONA.piu}<input data-p-nuova="${chiave}" placeholder="${segnaposto}" enterkeyhint="done" autocomplete="off" aria-label="${segnaposto}"></label>`;
+}
+// Riga "Aggiungi …" che si tocca (con il +), al posto di un tasto grosso
+const pAggiungi = (testo, azione) => `<button type="button" class="p-nuova" data-p-azione="${azione}">${P_ICONA.piu}<span>${testo}</span></button>`;
 
 // 8. "Altre domande": le cose rare, una riga sola in fondo
 function pAltro(chiave, titolo, dentro) {
@@ -154,11 +194,22 @@ function pAttiva(radice, azioni = {}) {
       if (azioni.ridisegna) azioni.ridisegna();
       return;
     }
+    if (d.pAzione && azioni[d.pAzione]) return azioni[d.pAzione](d.v, b);
     if (d.pScegli && azioni.scegli) return azioni.scegli(d.pScegli, d.v);
     if (d.pPiu && azioni.piu) return azioni.piu(d.pPiu, +d.d);
     if (d.pInterr && azioni.interr) return azioni.interr(d.pInterr);
     if (d.pBase && azioni.base) return azioni.base(d.pBase);
   };
   radice.oninput = e => { if (e.target.matches('[data-p-testo]')) pAllunga(e.target); };
-  radice.onchange = e => { if (e.target.matches('[data-p-testo]') && azioni.testo) azioni.testo(e.target.dataset.pTesto, e.target.value); };
+  radice.onchange = e => {
+    const t = e.target, d = t.dataset;
+    if (d.pTesto && azioni.testo) azioni.testo(d.pTesto, t.value);
+    if (d.pRinomina && azioni.rinomina) azioni.rinomina(d.pRinomina, +d.i, t.value.trim(), t);
+    if (d.pNuova && azioni.nuova && t.value.trim()) azioni.nuova(d.pNuova, t.value.trim(), t);
+  };
+  // Invio nella riga "Aggiungi": aggiunge subito (e la riga resta pronta per il prossimo)
+  radice.onkeydown = e => {
+    const t = e.target; if (e.key !== 'Enter' || !t.dataset || !t.dataset.pNuova || !azioni.nuova) return;
+    e.preventDefault(); if (t.value.trim()) azioni.nuova(t.dataset.pNuova, t.value.trim(), t);
+  };
 }

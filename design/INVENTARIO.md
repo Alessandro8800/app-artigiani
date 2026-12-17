@@ -550,23 +550,25 @@ mettiInHome in `14-guida.js` (`#guida-home`).
 ## 3. Le voci del Profilo
 
 ### 3.1 La tua attività ("Il nome della tua attività")
+
+*(17/12 sera, coi pezzi: al posto della ✓ accanto ai campi, sotto il campo sbagliato c'è cosa fare: "La partita IVA ha 11 cifre: ne hai scritte N", "Scrivi il numero intero, almeno 10 cifre", "Scrivila così: nome@esempio.it")*
 VOCE_DATI_ATT in `10-voci-impostazioni.js`.
-- [ ] Nome o ragione sociale, con ✓ quando c'è
-- [ ] Partita IVA (11 cifre), con ✓
-- [ ] Telefono (almeno 10 cifre), con ✓
-- [ ] Email, con ✓
-- [ ] Indirizzo sede, con ✓
-- [ ] La ✓ si accende mentre scrivi; si salva uscendo dalla casella
-- [ ] "IVA sui preventivi": Nessuna, 4%, 10%, 22% (più d'una; "Nessuna" toglie le altre)
-- [ ] Testo: cosa va nel preventivo, chiedi al commercialista, tasse nella voce "Tasse e contributi"
-- [ ] Completa solo con tutti e 5 i campi giusti (se no il valore è arancione)
+- [x] Nome o ragione sociale, con ✓ quando c'è
+- [x] Partita IVA (11 cifre), con ✓
+- [x] Telefono (almeno 10 cifre), con ✓
+- [x] Email, con ✓
+- [x] Indirizzo sede, con ✓
+- [x] La ✓ si accende mentre scrivi; si salva uscendo dalla casella
+- [x] "IVA sui preventivi": Nessuna, 4%, 10%, 22% (più d'una; "Nessuna" toglie le altre)
+- [x] Testo: cosa va nel preventivo, chiedi al commercialista, tasse nella voce "Tasse e contributi"
+- [x] Completa solo con tutti e 5 i campi giusti (se no il valore è arancione)
 
 ### 3.2 Giorni in cui lavoro
 id `giorni`.
-- [ ] 7 tasti L M M G V S D, accesi / spenti
-- [ ] "Almeno un giorno deve restare acceso"
-- [ ] Testo: i giorni spenti non vengono proposti, dal calendario si possono scegliere lo stesso
-- [ ] Valore: "Lun–Sab", "Tutti i giorni" o l'elenco
+- [x] 7 tasti L M M G V S D, accesi / spenti
+- [x] "Almeno un giorno deve restare acceso"
+- [x] Testo: i giorni spenti non vengono proposti, dal calendario si possono scegliere lo stesso
+- [x] Valore: "Lun–Sab", "Tutti i giorni" o l'elenco
 
 ### 3.3 Chi deve pagare
 id `solleciti` *(prova: solleciti.test)*. Rifatta coi pezzi il 17/12 (ramo `meno-roba`), controllata riga per riga su 127.0.0.9.
@@ -596,57 +598,59 @@ VOCE_FISCO in `21-conti-pagina.js` *(prova: conti-calcoli.test)*. Rifatta coi pe
 
 ### 3.5 La tua zona
 id `zona` *(prova: meteo.test)*.
-- [ ] Testo: a cosa serve (vie, indirizzi, meteo)
-- [ ] "✓ Zona impostata: …" per 20 secondi, poi "Adesso: …"
-- [ ] Casella: cerca dalla 3ª lettera, "Cerco…", risultati da toccare, Invio = il primo
-- [ ] "Non trovo questo paese…", "Serve internet per cercare il paese."
-- [ ] "Usa dove sono adesso" ("Cerco dove sei…"); errori: telefono senza posizione, permesso negato, posizione non trovata
+- [x] Testo: a cosa serve (vie, indirizzi, meteo)
+- [x] "✓ Zona impostata: …" per 20 secondi, poi "Adesso: …"
+- [x] Casella: cerca dalla 3ª lettera, "Cerco…", risultati da toccare, Invio = il primo
+- [x] "Non trovo questo paese…", "Serve internet per cercare il paese."
+- [x] "Usa dove sono adesso" ("Cerco dove sei…"); errori: telefono senza posizione, permesso negato, posizione non trovata
 
 ### 3.6 Chi lavora con te
+
+*(17/12 sera: ogni persona è una riga come nella rubrica e apre la sua pagina "‹ Chi lavora con te"; "Togli …" rosso in fondo, con Annulla)*
 id `persone` *(prova: costi.test)*.
-- [ ] Interruttore "Lavori con altre persone?"; spento = "Lavori da solo: nell'app non compare niente di persone"
-- [ ] Una persona aperta alla volta; le altre chiuse in una riga (nome · Collaboratore X €/h o Dipendente X €/mese)
-- [ ] Persona aperta: nome, ✕ (con Annulla), Collaboratore / Dipendente
-- [ ] Collaboratore: Costo all'ora
-- [ ] Dipendente: Stipendio al mese, Quanto ti costa al mese, Giorno di paga (1-31, errore se no), nota del commercialista
-- [ ] "+ Aggiungi una persona"; una riga nuova lasciata senza nome sparisce
+- [x] Interruttore "Lavori con altre persone?"; spento = "Lavori da solo: nell'app non compare niente di persone"
+- [x] Una persona aperta alla volta; le altre chiuse in una riga (nome · Collaboratore X €/h o Dipendente X €/mese)
+- [x] Persona aperta: nome, ✕ (con Annulla), Collaboratore / Dipendente
+- [x] Collaboratore: Costo all'ora
+- [x] Dipendente: Stipendio al mese, Quanto ti costa al mese, Giorno di paga (1-31, errore se no), nota del commercialista
+- [x] "+ Aggiungi una persona"; una riga nuova lasciata senza nome sparisce
 
 ### 3.7 Tipi di cliente
 id `tipi`.
-- [ ] Elenco modificabile (nome si cambia scrivendo; ✕ con Annulla; "Aggiungi"; al massimo 30)
-- [ ] Pallino del colore per ogni tipo (apre la tavolozza)
-- [ ] Non si toglie se è l'ultimo o se lo usano dei clienti ("Lo usano N clienti")
-- [ ] Rinominare aggiorna i lavori
-- [ ] Errori "Questo nome c'è già", "Scrivi un nome"
+- [x] Elenco modificabile (nome si cambia scrivendo; ✕ con Annulla; "Aggiungi"; al massimo 30)
+- [x] Pallino del colore per ogni tipo (apre la tavolozza)
+- [x] Non si toglie se è l'ultimo o se lo usano dei clienti ("Lo usano N clienti")
+- [x] Rinominare aggiorna i lavori
+- [x] Errori "Questo nome c'è già", "Scrivi un nome"
 
 ### 3.8 Lavori più comuni
 id `comuni`.
-- [ ] Elenco modificabile (al massimo 30)
-- [ ] Stella ★ = principale (al massimo 3, "Al massimo 3 preferiti…")
-- [ ] Testo: ★ compare subito nel foglio, gli altri con ···
+- [x] Elenco modificabile (al massimo 30)
+- [x] Stella ★ = principale (al massimo 3, "Al massimo 3 preferiti…")
+- [x] Testo: ★ compare subito nel foglio, gli altri con ···
 
 ### 3.9 Costi rapidi
 id `costirapidi`.
-- [ ] Elenco modificabile, stella ★ (al massimo 3)
-- [ ] Rinominare aggiorna i costi dei lavori
-- [ ] Testo: i tasti "+" nei Costi di un lavoro; le persone sono in "Chi lavora con te"
+- [x] Elenco modificabile, stella ★ (al massimo 3)
+- [x] Rinominare aggiorna i costi dei lavori
+- [x] Testo: i tasti "+" nei Costi di un lavoro; le persone sono in "Chi lavora con te"
 
 ### 3.10 Tipi di spesa dell'attività
 id `tipispesa`.
-- [ ] Elenco modificabile (almeno uno, al massimo 30), stella ★ (al massimo 3)
-- [ ] Rinominare aggiorna le spese
-- [ ] Testo: ★ compare subito nella finestra spese
+- [x] Elenco modificabile (almeno uno, al massimo 30), stella ★ (al massimo 3)
+- [x] Rinominare aggiorna le spese
+- [x] Testo: ★ compare subito nella finestra spese
 
 ### 3.11 Giornata di lavoro
 id `giornata`.
-- [ ] "Ore in una giornata di lavoro" − + (da 4 a 12)
-- [ ] Testo: serve a capire quanto è pieno un giorno
+- [x] "Ore in una giornata di lavoro" − + (da 4 a 12)
+- [x] Testo: serve a capire quanto è pieno un giorno
 
 ### 3.12 Cronometro
 id `cronometro` *(prova: cronometro.test)*.
-- [ ] Esempio "6 h 52 min diventano …"
-- [ ] Scelte: Al minuto, A 5 minuti, Al quarto d'ora, Alla mezz'ora, All'ora
-- [ ] Testo: vale per le prossime volte
+- [x] Esempio "6 h 52 min diventano …"
+- [x] Scelte: Al minuto, A 5 minuti, Al quarto d'ora, Alla mezz'ora, All'ora
+- [x] Testo: vale per le prossime volte
 
 ---
 
