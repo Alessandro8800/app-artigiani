@@ -216,6 +216,22 @@
   .avviso.su { transform: none; }
   .avviso button { margin-left: auto; min-height: 44px; padding: 0 12px; color: var(--accento); font-weight: 700; }
 
+  /* (17/12 sera) I nomi delle righe non vanno mai a capo: se manca spazio si accorcia il valore grigio */
+  .p-riga .nome { flex: none; white-space: nowrap; }
+  .p-riga .valore { flex: 1; }
+  /* Tastini con più risposte (i giorni): la barra divisa, ma se ne accendono quanti vuoi */
+  .p-segm.tanti { gap: 2px; padding: 2px; }
+  .p-segm.tanti button { min-height: 48px; padding: 0; font-size: var(--t-s); }
+  /* Persona: nome sopra, cosa fa sotto in grigio (come la rubrica del telefono) */
+  .p-riga .due .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-riga .due { flex: 1; }
+  /* Sottotitolo della domanda: una riga grigia che cambia con la risposta */
+  .p-domanda .sotto { display: block; margin-top: 4px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-domanda .sotto b { color: var(--testo); font-weight: 600; }
+  .p-tasto.elimina { margin-top: 32px; }
+  button.p-nuova { width: 100%; text-align: left; }
+  button.p-nuova svg { margin: 0 2px 0 0; }
+
   /* ================= LA PAGINA DI PROVA ================= */
   .capito { max-width: 760px; background: var(--sfondo); border: 1px solid #222; border-radius: 20px; padding: 18px 20px 8px; margin-bottom: 28px; }
   .capito h2 { margin: 0 0 6px; font-size: var(--t-l); }
@@ -287,11 +303,12 @@ const P = {
   testa: (torna, titolo, attr = '') => `<button type="button" class="p-torna" ${attr}>${I.indietro}${torna}</button><div class="p-titolo">${titolo}</div>`,
   gruppo: (titolo, dentro, stile = '') => `<div class="p-gruppo"${stile ? ` style="${stile}"` : ''}>${titolo ? `<h3>${titolo}</h3>` : ''}${dentro}</div>`,
   riga: (nome, valore, attr = '', manca = false) => `<button type="button" class="p-riga" ${attr}><span class="nome">${nome}</span><span class="valore${manca ? ' manca' : ''}">${valore}</span>${I.frecc}</button>`,
-  domanda: (k, testo, spiega) => `<div class="p-domanda"><span class="testo">${testo}${spiega ? `<button type="button" class="p-i${aperti.has('i' + k) ? ' on' : ''}" data-i="${k}" aria-label="Spiegazione">i</button>` : ''}</span>${spiega ? `<p class="p-spiega"${aperti.has('i' + k) ? '' : ' hidden'}>${spiega}</p>` : ''}</div>`,
-  scelte: (k, voci, attiva) => (voci.length <= 3 && voci.every(v => v[1].length <= 12 && (v[2] || '').length <= 22))
+  domanda: (k, testo, spiega, sotto = '') => `<div class="p-domanda"><span class="testo">${testo}${spiega ? `<button type="button" class="p-i${aperti.has('i' + k) ? ' on' : ''}" data-i="${k}" aria-label="Spiegazione">i</button>` : ''}</span>${sotto ? `<span class="sotto">${sotto}</span>` : ''}${spiega ? `<p class="p-spiega"${aperti.has('i' + k) ? '' : ' hidden'}>${spiega}</p>` : ''}</div>`,
+  scelte: (k, voci, attiva) => (voci.length <= 3 && voci.every(v => v[1].length <= (voci.length === 2 ? 14 : 10) && (v[2] || '').length <= 22))
     ? `<div class="p-segm">${voci.map(([v, t, sm]) => `<button type="button" class="${String(v) === String(attiva) ? 'si' : ''}" data-scegli="${k}" data-v="${v}">${t}${sm ? `<small>${sm}</small>` : ''}</button>`).join('')}</div>`
     : P.spunte(k, voci, [attiva]),
   spunte: (k, voci, attive) => `<div class="p-opzioni">${voci.map(([v, t, sm]) => `<button type="button" class="p-opz${attive.map(String).includes(String(v)) ? ' si' : ''}" data-scegli="${k}" data-v="${v}"><span class="t"><b>${t}</b>${sm ? `<small>${sm}</small>` : ''}</span>${I.spunta}</button>`).join('')}</div>`,
+  tasti: (k, voci, attive) => `<div class="p-segm tanti" role="group">${voci.map(([v, t, nome]) => `<button type="button" class="${attive.map(String).includes(String(v)) ? 'si' : ''}" data-scegli="${k}" data-v="${v}" aria-pressed="${attive.map(String).includes(String(v))}" aria-label="${nome || t}">${t}</button>`).join('')}</div>`,
   numero: (k, nome, valore) => `<div class="p-numero"><span class="nome">${nome}</span><span class="comandi"><button type="button" data-piu="${k}" data-d="-1" aria-label="Meno">−</button><output>${valore}</output><button type="button" data-piu="${k}" data-d="1" aria-label="Più">+</button></span></div>`,
   campo: (nome, html, sotto = '') => `<label class="p-campo"><span>${nome}</span>${html}${sotto}</label>`,
   interr: (k, on, nome, sotto) => `<div class="p-riga"><span class="due"><span class="nome">${nome}</span>${sotto ? `<small>${sotto}</small>` : ''}</span><button type="button" class="p-interr${on ? ' on' : ''}" data-interr="${k}" aria-label="${nome}"></button></div>`,
@@ -318,14 +335,14 @@ const valida = { piva: v => /^\d{11}$/.test(v), tel: v => v.replace(/\D/g, '').l
 const attCompleta = () => S.att.nome && valida.piva(S.att.piva) && valida.tel(S.att.tel) && valida.email(S.att.email) && S.att.ind;
 
 const PAGINE = [
-  { id: 'profilo', titolo: 'Profilo (l’elenco)', cambia: 'Già approvato il 16/12: resta così. Tocca una riga per andare alla sua pagina qui sotto.', disegna: () => {
+  { id: 'profilo', titolo: 'Profilo (l’elenco)', cambia: 'Già approvato il 16/12. Ora i nomi <b>non vanno mai a capo</b>: a destra solo valori corti ("8 lavori" invece dell’elenco intero). Tocca una riga per andare alla sua pagina qui sotto.', disegna: () => {
     const sotto = [S.att.tel, S.att.ind].filter(Boolean).join(' · ');
     return `<div class="p-titolo">Profilo</div>
       <button type="button" class="p-riquadro" data-vai="attivita"><span class="p-iniziali">VB</span><span class="testi"><b>${s(S.att.nome) || 'La tua attività'}</b><span>${s(sotto)}</span></span>${I.frecc}</button>`
-      + P.gruppo('Il lavoro', P.riga('Giorni in cui lavoro', riassuntoGiorni(), 'data-vai="giorni"') + P.riga('Chi deve pagare', '7 · 14 · 21 giorni') + P.riga('Tasse e contributi', 'Forfettario 5% · INPS artigiani') + P.riga('La tua zona', S.zona ? s(S.zona.nome) : 'Da scegliere', 'data-vai="zona"', !S.zona), 'margin-top:32px')
-      + P.gruppo('Altro', P.riga('Chi lavora con te', S.conAltri ? s(S.pers.map(d => d.nome).join(', ')) || 'Nessuno ancora' : 'Lavori da solo', 'data-vai="persone"')
-        + P.riga('Tipi di cliente', s(S.tipi.map(t => t[0]).join(', ')), 'data-vai="tipi"') + P.riga('Lavori più comuni', s(S.comuni.voci.join(', ')), 'data-vai="comuni"')
-        + P.riga('Costi rapidi', s(S.costi.voci.join(', ')), 'data-vai="costi"') + P.riga('Tipi di spesa', s(S.spesa.voci.join(', ')), 'data-vai="spesa"')
+      + P.gruppo('Il lavoro', P.riga('Giorni in cui lavoro', riassuntoGiorni(), 'data-vai="giorni"') + P.riga('Chi deve pagare', '7 · 14 · 21 giorni') + P.riga('Tasse e contributi', 'Forfettario 5%') + P.riga('La tua zona', S.zona ? s(S.zona.nome) : 'Da scegliere', 'data-vai="zona"', !S.zona), 'margin-top:32px')
+      + P.gruppo('Altro', P.riga('Chi lavora con te', S.conAltri ? (S.pers.length === 1 ? '1 persona' : S.pers.length ? S.pers.length + ' persone' : 'Nessuno ancora') : 'Da solo', 'data-vai="persone"')
+        + P.riga('Tipi di cliente', S.tipi.length + ' tipi', 'data-vai="tipi"') + P.riga('Lavori più comuni', S.comuni.voci.length + ' lavori', 'data-vai="comuni"')
+        + P.riga('Costi rapidi', S.costi.voci.length + ' costi', 'data-vai="costi"') + P.riga('Tipi di spesa', S.spesa.voci.length + ' tipi', 'data-vai="spesa"')
         + P.riga('Giornata di lavoro', S.ore + ' ore', 'data-vai="giornata"') + P.riga('Cronometro', ARR.find(a => a[0] === S.arr)[1], 'data-vai="cronometro"'));
   } },
 
@@ -343,9 +360,9 @@ const PAGINE = [
       + P.nota('Nome, partita IVA, telefono ed email compaiono nei tuoi preventivi.');
   } },
 
-  { id: 'giorni', titolo: 'Giorni in cui lavoro', cambia: 'Al posto dei 7 quadratini L M M G V S D: <b>un giorno per riga</b>, col nome intero e la spunta. Più grande da toccare coi guanti, niente lettere doppie (M e M).', disegna: () =>
+  { id: 'giorni', titolo: 'Giorni in cui lavoro', cambia: 'I 7 tastini restano (come la sveglia del telefono), ma con <b>Lun Mar Mer…</b> invece di L M M: niente più due M uguali. Stesso aspetto della barra divisa.', disegna: () =>
     P.testa('Profilo', 'Giorni in cui lavoro')
-    + P.spunte('giorni', NOMI_GIORNI.map((n, i) => [i, n]), S.giorni.map((v, i) => v ? i : -1).filter(i => i >= 0))
+    + P.tasti('giorni', NOMI_GIORNI.map((n, i) => [i, n.slice(0, 3), n]), S.giorni.map((v, i) => v ? i : -1).filter(i => i >= 0))
     + P.nota('I giorni senza spunta non te li propongo quando segni un lavoro. Dal calendario puoi sceglierli lo stesso.') },
 
   { id: 'zona', titolo: 'La tua zona', cambia: 'La spiegazione lunga va nella "i". Il paese scelto si vede <b>sotto il campo</b> ("Adesso: Conegliano"), senza riquadro verde. I paesi trovati sono righe semplici. "Usa dove sono adesso" è un tasto col bordo e l’icona.', disegna: () => {
@@ -359,7 +376,7 @@ const PAGINE = [
       + P.tasto('Usa dove sono adesso', 'bordo', 'data-gps', I.posizione);
   } },
 
-  { id: 'persone', titolo: 'Chi lavora con te', cambia: 'Le persone sono <b>righe</b> (nome · Collaboratore · 30 € all’ora). Toccandone una si apre <b>la sua pagina</b>, non un cassetto. Il giorno di paga si cambia con − e +. "Togli" sta in fondo, rosso, con Annulla.', disegna: () => {
+  { id: 'persone', titolo: 'Chi lavora con te', cambia: 'Le persone sono <b>righe come nella rubrica</b>: il nome sopra, sotto in grigio cosa fa (Collaboratore · 30 € all’ora). "Aggiungi una persona" è una riga, non più una scatola. Collaboratore / Dipendente è la barra divisa. Toccandone una si apre <b>la sua pagina</b>, non un cassetto. Il giorno di paga si cambia con − e +. "Togli" sta in fondo, rosso, con Annulla.', disegna: () => {
     const k = S.persAperta, d = S.pers[k];
     if (d) {
       return P.testa('Chi lavora con te', s(d.nome) || 'Nuova persona', 'data-chiudi-pers')
@@ -377,8 +394,8 @@ const PAGINE = [
     return P.testa('Profilo', 'Chi lavora con te')
       + P.interr('altri', S.conAltri, 'Lavori con altre persone?', 'Collaboratori o dipendenti')
       + (!S.conAltri ? P.nota('Lavori da solo: nell’app non compare niente di persone.')
-        : (S.pers.length ? P.gruppo('Le persone', S.pers.map((p, i) => P.riga(s(p.nome) || 'Senza nome', riassPers(p), `data-apri-pers="${i}"`)).join(''), 'margin-top:28px') : '')
-          + P.tasto('Aggiungi una persona', 'bordo', 'data-nuova-pers', I.piu));
+        : P.gruppo('Le persone', S.pers.map((p, i) => `<button type="button" class="p-riga" data-apri-pers="${i}"><span class="due"><span class="nome">${s(p.nome) || 'Senza nome'}</span><small>${riassPers(p)}</small></span>${I.frecc}</button>`).join('')
+            + `<button type="button" class="p-nuova" data-nuova-pers>${I.piu}<span style="font-weight:600">Aggiungi una persona</span></button>`, 'margin-top:24px'));
   } },
 
   { id: 'tipi', titolo: 'Tipi di cliente', cambia: 'Nuovo pezzo <b>"elenco di parole"</b>: si scrive direttamente sulla riga, senza caselle. A destra quanti clienti lo usano (per questo non si può togliere). Il pallino del colore si tocca e i colori si aprono sotto.', disegna: () =>
@@ -402,10 +419,10 @@ const PAGINE = [
     P.testa('Profilo', 'Giornata di lavoro') + P.numero('ore', 'Ore in una giornata', S.ore + ' ore')
     + P.nota('Serve a capire quanto è pieno un giorno nel calendario.') },
 
-  { id: 'cronometro', titolo: 'Cronometro', cambia: 'Al posto delle 5 pillole e delle due frasi: righe con la spunta, e <b>sotto ognuna l’esempio vero</b> (6 h 52 min → 6 h 45 min). Si capisce senza leggere.', disegna: () =>
+  { id: 'cronometro', titolo: 'Cronometro', cambia: 'Al posto delle 5 pillole e delle due frasi: righe con la spunta, e <b>un esempio solo sotto la domanda</b>, che cambia appena scegli (6 h 52 min diventano 6 h 45 min).', disegna: () =>
     P.testa('Profilo', 'Cronometro')
-    + P.domanda('arr', 'Quando fermi il cronometro, come arrotondo le ore?', 'Vale per le prossime volte. Le ore già segnate restano come sono: si cambiano nel lavoro.')
-    + P.spunte('arr', ARR.map(([m, t]) => [m, t, `6 h 52 min → ${durata(arrotonda(6 + 52 / 60, m))}`]), [S.arr]) },
+    + P.domanda('arr', 'Quando fermi il cronometro, come arrotondo le ore?', 'Vale per le prossime volte. Le ore già segnate restano come sono: si cambiano nel lavoro.', `Per esempio 6 h 52 min diventano <b>${durata(arrotonda(6 + 52 / 60, S.arr))}</b>`)
+    + P.spunte('arr', ARR, [S.arr]) },
 ];
 
 /* ---------- disegno ---------- */
