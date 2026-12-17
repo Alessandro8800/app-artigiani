@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La home e il lavoro, coi pezzi</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  /* ================= I COLORI E LE MISURE (gli stessi dell'app, tema scuro) ================= */
+  :root {
+    --sfondo: #0b0b0b; --carta: #171717; --carta-2: #202020; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #707070;
+    --linea: #262626; --accento: hsl(20 100% 62%); --accento-fondo: hsl(20 45% 13%); --sul-accento: hsl(20 30% 8%);
+    --titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --font: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+    /* testi: 13 piccolo · 15 normale · 17 righe e campi · 24 titolo · 30 cifre */
+    --t-s: 13px; --t-m: 15px; --t-l: 17px; --t-2xl: 26px;
+    /* spazi: 4 · 8 · 16 · 24 · 32 */
+    --raggio: 10px; --r-box: 16px; --tocco: 48px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #050505; color: var(--testo); font-family: var(--font); font-size: var(--t-l); line-height: 1.35; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+
+  /* ================= LA PAGINA DI PROVA (non fa parte dei pezzi) ================= */
+  .prova { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .prova > h1 { font-family: var(--titoli); font-size: 24px; margin: 0 0 6px; }
+  .prova > p { margin: 0 0 16px; color: var(--testo-2); font-size: var(--t-m); line-height: 1.45; max-width: 640px; }
+  .schede { display: flex; gap: 4px; background: #161616; padding: 4px; border-radius: 12px; margin-bottom: 24px; max-width: 520px; }
+  .schede button { flex: 1; padding: 11px 6px; border-radius: 9px; font-weight: 600; font-size: var(--t-m); color: var(--testo-2); text-align: center; }
+  .schede button.si { background: #2a2a2a; color: var(--testo); }
+  .vista[hidden] { display: none; }
+  .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+  .vetrina { background: var(--sfondo); border: 1px solid #222; border-radius: 20px; padding: 18px 20px 22px; }
+  .vetrina > .etichetta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .vetrina > .etichetta b { font-size: var(--t-m); color: var(--accento); font-weight: 700; }
+  .vetrina > .etichetta span { font-size: var(--t-s); color: var(--testo-3); }
+  .vetrina > .quando { font-size: var(--t-s); color: var(--testo-2); margin: 0 0 16px; line-height: 1.45; }
+  .telefono { width: 100%; max-width: 390px; margin: 0 auto; height: 780px; border-radius: 36px; border: 1px solid #2a2a2a; background: var(--sfondo); overflow: hidden; position: relative; }
+  .telefono .scorre { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 18px 20px 60px; }
+  .telefono .scorre::-webkit-scrollbar { display: none; }
+
+  /* ================= I PEZZI ================= */
+
+  /* 1. Testa della pagina: "‹ Indietro" e il titolo */
+  .p-torna { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tocco); margin-left: -6px; color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+  .p-torna svg { width: 22px; height: 22px; }
+  .p-titolo { font-family: var(--titoli); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.01em; margin: 2px 0 20px; }
+
+  /* 2. Gruppo e riga */
+  .p-gruppo { margin-top: 32px; }
+  .p-gruppo:first-child { margin-top: 0; }
+  .p-gruppo > h3 { margin: 0 0 2px; font-size: var(--t-s); font-weight: 600; color: var(--testo-3); letter-spacing: .02em; }
+  .p-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
+  .p-gruppo > .p-riga:last-child, .p-gruppo > :last-child .p-riga { border-bottom: 0; }
+  .p-riga .nome { font-size: var(--t-l); font-weight: 500; }
+  .p-riga .valore { margin-left: auto; font-size: var(--t-m); color: var(--testo-2); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .p-riga .valore.manca { color: var(--accento); }
+  .p-frecc { width: 18px; height: 18px; flex: none; color: var(--testo-3); }
+  button.p-riga:active { opacity: .6; }
+
+  /* 3. Riquadro: uno, al massimo due per pagina */
+  .p-riquadro { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; background: var(--carta); border-radius: var(--r-box); }
+  .p-iniziali { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: hsl(20 50% 16%); color: var(--accento); font-family: var(--titoli); font-weight: 700; font-size: var(--t-l); }
+  .p-riquadro .testi b { display: block; font-size: var(--t-l); font-weight: 700; }
+  .p-riquadro .testi span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 3px; }
+  .p-riquadro .p-frecc { margin-left: auto; }
+
+  /* 4. Domanda, con la "i" SEMPRE subito dopo il testo. La "i" apre una spiegazione grigia sotto. */
+  .p-domanda { margin: 28px 0 12px; }
+  .p-domanda:first-child { margin-top: 0; }
+  .p-domanda .testo { font-size: var(--t-l); font-weight: 600; line-height: 1.4; }
+  .p-i { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 6px; vertical-align: -3px; border-radius: 50%; border: 1.5px solid var(--testo-3); color: var(--testo-2); font-size: 13px; font-weight: 700; font-style: normal; position: relative; }
+  .p-i::after { content: ''; position: absolute; inset: -13px; }   /* l'area che si tocca è 48 */
+  .p-i.on { border-color: var(--accento); color: var(--accento); }
+  .p-spiega { margin: 8px 0 0; padding: 10px 12px; border-left: 2px solid var(--accento); background: var(--carta); border-radius: 0 var(--raggio) var(--raggio) 0; font-size: var(--t-m); color: var(--testo-2); line-height: 1.45; }
+  .p-spiega[hidden] { display: none; }
+
+  /* 5. Scelta (17/12: niente più scatole grandi e vuote). Due forme, l'app sceglie da sola:
+     5a. risposte corte (Sì / No / Non lo so): una barra sola divisa in parti;
+     5b. risposte con una spiegazione o lunghe: righe con la spunta a destra. */
+  .p-segm { display: flex; padding: 3px; gap: 3px; background: var(--carta); border-radius: var(--raggio); }
+  .p-segm button { flex: 1; min-width: 0; min-height: 44px; padding: 6px 4px; border-radius: 8px; text-align: center; font-size: var(--t-m); font-weight: 600; color: var(--testo-2); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .p-segm button small { font-size: var(--t-s); font-weight: 400; color: var(--testo-3); margin-top: 1px; }
+  .p-segm button.si small { color: hsl(20 60% 70%); }
+  .p-segm button.si { background: var(--accento-fondo); color: var(--accento); box-shadow: inset 0 0 0 1px hsl(20 60% 30%); }
+  .p-opz { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+  .p-opz:last-child { border-bottom: 0; }
+  .p-opz .t { flex: 1; min-width: 0; }
+  .p-opz .t b { display: block; font-size: var(--t-l); font-weight: 500; }
+  .p-opz .t small { display: block; font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-opz .spunta { width: 22px; height: 22px; flex: none; color: var(--accento); visibility: hidden; }
+  .p-opz.si .t b { color: var(--accento); }
+  .p-opz.si .spunta { visibility: visible; }
+
+  /* 6. Numero con − e +: sempre su una riga sua, nome a sinistra */
+  .p-numero { display: flex; align-items: center; gap: 12px; min-height: 56px; margin-top: 8px; }
+  .p-numero .nome { font-size: var(--t-m); color: var(--testo-2); }
+  .p-numero .comandi { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .p-numero button { width: 44px; height: 44px; border-radius: 50%; background: var(--carta); display: grid; place-items: center; font-size: 22px; line-height: 1; text-align: center; }
+  .p-numero button:active { background: var(--carta-2); }
+  .p-numero output { min-width: 56px; text-align: center; font-family: var(--titoli); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+
+  /* 7. Campo da scrivere (17/12: niente scatola). Il nome piccolo sopra, poi il testo su una linea sottile,
+        come le righe; scrivendo la linea diventa arancione. Il testo lungo (i messaggi) ha un fondo leggero, senza bordo. */
+  .p-campo { display: block; margin-top: 20px; }
+  .p-campo:first-child { margin-top: 0; }
+  .p-campo > span { display: block; font-size: var(--t-s); color: var(--testo-2); }
+  .p-campo input { width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid #3a3a3a; border-radius: 0; background: none; font-size: var(--t-l); outline: none; }
+  .p-campo input::placeholder { color: var(--testo-3); }
+  .p-campo input:focus { border-bottom: 2px solid var(--accento); padding-bottom: 7px; }
+  .p-campo textarea { display: block; width: 100%; margin-top: 8px; padding: 12px 14px; border: 0; border-radius: var(--raggio); background: var(--carta); font-size: var(--t-m); outline: none; }
+  .p-campo textarea:focus { box-shadow: inset 0 0 0 1.5px var(--accento); }
+  .p-campo .euro { display: flex; align-items: center; gap: 10px; }
+  .p-campo .euro input { width: 120px; }
+  .p-campo .euro em { font-style: normal; color: var(--testo-2); font-size: var(--t-m); }
+
+  /* 8. "Mostra di più": una riga sola, uguale ovunque */
+  .p-altro { margin-top: 32px; border-top: 1px solid var(--linea); }
+  .p-altro > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; }
+  .p-altro > button svg { width: 18px; height: 18px; margin-left: auto; transition: transform .2s; }
+  .p-altro.aperto > button svg { transform: rotate(180deg); }
+  .p-altro > .dentro { padding-bottom: 8px; }
+  .p-altro:not(.aperto) > .dentro { display: none; }
+
+  /* 9. Messaggio compresso: titolo, quando, prime due righe; si apre toccandolo (uno solo aperto) */
+  .p-msg { border-bottom: 1px solid var(--linea); }
+  .p-msg:last-child { border-bottom: 0; }
+  .p-msg > .testa { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 0; }
+  .p-msg .pallino { width: 12px; height: 12px; flex: none; margin-top: 6px; border-radius: 50%; border: 2.5px solid var(--accento); }
+  .p-msg .pallino.rosso { border-color: #f08a7e; }
+  .p-msg .pallino.grigio { border-color: var(--testo-3); }
+  .p-msg .corpo { flex: 1; min-width: 0; }
+  .p-msg .riga1 { display: flex; align-items: baseline; gap: 8px; }
+  .p-msg .riga1 b { font-size: var(--t-l); font-weight: 600; }
+  .p-msg .riga1 span { margin-left: auto; font-size: var(--t-s); color: var(--testo-2); white-space: nowrap; }
+  .p-msg .anteprima { margin-top: 4px; font-size: var(--t-m); color: var(--testo-3); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* (17/12, scelta del titolare) Solo la freccina, senza scritta, al centro sotto l'anteprima */
+  .p-msg > .testa { flex-wrap: wrap; row-gap: 0; padding-bottom: 4px; }
+  .p-msg .apri { flex-basis: 100%; display: flex; justify-content: center; height: 28px; color: var(--testo-2); }
+  .p-msg .apri svg { width: 22px; height: 22px; transition: transform .2s; }
+  .p-msg.aperto > .testa .apri { display: none; }
+  .p-msg .chiudi { display: flex; justify-content: center; align-items: center; width: calc(100% + 24px); margin: 8px 0 0 -24px; height: 44px; color: var(--testo-2); }
+  .p-msg .chiudi svg { width: 22px; height: 22px; transform: rotate(180deg); }
+  .p-msg.aperto .anteprima { display: none; }
+  .p-msg > .dentro { padding: 0 0 4px 24px; }
+  .p-msg:not(.aperto) > .dentro { display: none; }
+  .p-msg .testo-testa { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: var(--t-s); color: var(--testo-2); }
+  .p-msg .testo-testa .occhio { width: 44px; height: 40px; margin-right: -10px; display: flex; align-items: center; justify-content: center; color: var(--accento); }
+  .p-msg .testo-testa .occhio svg { width: 22px; height: 22px; }
+  .p-msg .p-chat { margin-top: 0; }
+  .p-msg .strumenti { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+  .p-msg .strumenti button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; margin-left: -10px; color: var(--accento); font-size: var(--t-m); font-weight: 600; }
+  .p-msg .strumenti button + button { margin-left: auto; color: var(--testo-2); font-weight: 500; }
+  .p-msg .strumenti svg { width: 20px; height: 20px; }
+  .p-msg textarea { min-height: 150px; resize: none; line-height: 1.45; font-size: var(--t-m); }
+  .p-msg .descrive { font-size: var(--t-m); color: var(--testo-2); line-height: 1.45; margin: 0; }
+  /* la chat come su WhatsApp */
+  .p-chat { background: #0b141a; border-radius: 12px; padding: 14px 10px 10px; }
+  .p-fumetto { margin-left: auto; max-width: 90%; background: #005c4b; color: #e9edef; padding: 8px 10px 6px; border-radius: 10px 2px 10px 10px; font-size: var(--t-m); line-height: 1.4; }
+  .p-fumetto small { display: block; text-align: right; font-size: 11px; color: #9fd3c7; margin-top: 3px; }
+
+  /* 10. Nota: una riga grigia corta, al massimo una per pagina, in fondo */
+  .p-nota { margin: 24px 0 0; font-size: var(--t-s); color: var(--testo-3); line-height: 1.45; }
+
+  /* 11. Tasti: principale (pieno, uno per schermata), secondario (bordo), scritta che si tocca */
+  .p-tasto { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border-radius: var(--raggio); font-size: var(--t-l); font-weight: 700; text-align: center; }
+  .p-tasto.pieno { background: var(--accento); color: var(--sul-accento); }
+  .p-tasto.bordo { min-height: 48px; border: 1px solid var(--linea); background: var(--carta); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.bordo svg { width: 20px; height: 20px; color: var(--accento); }
+  .p-link { display: inline-flex; align-items: center; min-height: var(--tocco); color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+
+  /* 12. Interruttore acceso/spento, sulla riga */
+  .p-interr { margin-left: auto; width: 50px; height: 30px; flex: none; border-radius: 15px; background: #333; position: relative; transition: background .15s; }
+  .p-interr::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #ddd; transition: transform .15s; }
+  .p-interr.on { background: var(--accento); }
+  .p-interr.on::after { transform: translateX(20px); background: #fff; }
+
+  /* ================= PEZZI NUOVI di questa prova ================= */
+  :root { --rosso: #f08a7e; }
+  /* 12. Elenco di parole: ogni riga si scrive direttamente, a destra le azioni piccole (stella, colore, togli) */
+  .p-parola { display: flex; align-items: center; gap: 4px; min-height: 56px; border-bottom: 1px solid var(--linea); }
+  .p-gruppo > .p-parola:last-child { border-bottom: 0; }
+  .p-parola input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font-size: var(--t-l); font-weight: 500; outline: none; }
+  .p-parola input:focus { border-bottom-color: var(--accento); }
+  .p-parola .usato { font-size: var(--t-s); color: var(--testo-3); white-space: nowrap; padding: 0 4px; }
+  .p-mini { width: 44px; height: 48px; flex: none; display: grid; place-items: center; color: var(--testo-3); }
+  .p-mini svg { width: 20px; height: 20px; }
+  .p-mini.stella.on { color: var(--accento); }
+  .p-mini.stella.on svg { fill: currentColor; }
+  .p-mini.togli:active { color: var(--rosso); }
+  .p-pallino { width: 20px; height: 20px; border-radius: 50%; }
+  .p-tavolozza { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 14px 44px; border-bottom: 1px solid var(--linea); }
+  .p-tavolozza button { width: 40px; height: 40px; display: grid; place-items: center; }
+  .p-tavolozza button i { width: 26px; height: 26px; border-radius: 50%; }
+  .p-tavolozza button.si i { box-shadow: 0 0 0 2px var(--sfondo), 0 0 0 4px var(--testo); }
+  .p-nuova { display: flex; align-items: center; gap: 8px; min-height: 56px; margin-top: 4px; color: var(--accento); }
+  .p-nuova svg { width: 22px; height: 22px; flex: none; margin: 0 11px; }
+  .p-nuova input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; background: none; font-size: var(--t-l); outline: none; color: var(--testo); }
+  .p-nuova input::placeholder { color: var(--accento); font-weight: 600; opacity: 1; }
+  .p-nuova input:focus::placeholder { color: var(--testo-3); font-weight: 400; }
+  /* righe con un sotto-testo e un interruttore */
+  .p-riga .due { display: flex; flex-direction: column; min-width: 0; }
+  .p-riga .due small { font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  /* aiuto grigio sotto un campo, quando c'è qualcosa da sistemare */
+  .p-campo .aiuto { display: block; margin-top: 6px; font-size: var(--t-s); color: var(--testo-2); }
+  .p-campo .aiuto b { color: var(--accento); font-weight: 600; }
+  .p-campo .ora { display: block; margin-top: 8px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-campo .ora b { color: var(--testo); font-weight: 600; }
+  /* tasto Elimina: come quello col bordo, ma rosso; sempre in fondo */
+  .p-tasto.elimina { min-height: 48px; margin-top: 40px; border: 1px solid var(--linea); background: none; color: var(--rosso); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.bordo { margin-top: 20px; }
+  /* avviso in basso con Annulla (regola 11) */
+  .avviso { position: absolute; left: 12px; right: 12px; bottom: 16px; display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; min-height: 52px; background: #2a2a2a; border-radius: 12px; font-size: var(--t-m); transform: translateY(140%); transition: transform .2s; z-index: 2; }
+  .avviso.su { transform: none; }
+  .avviso button { margin-left: auto; min-height: 44px; padding: 0 12px; color: var(--accento); font-weight: 700; }
+
+  /* (17/12 sera) I nomi delle righe non vanno mai a capo: se manca spazio si accorcia il valore grigio */
+  .p-riga .nome { flex: none; white-space: nowrap; }
+  .p-riga .valore { flex: 1; }
+  /* Tastini con più risposte (i giorni): la barra divisa, ma se ne accendono quanti vuoi */
+  .p-segm.tanti { gap: 2px; padding: 2px; }
+  .p-segm.tanti button { min-height: 48px; padding: 0; font-size: var(--t-s); }
+  /* Persona: nome sopra, cosa fa sotto in grigio (come la rubrica del telefono) */
+  .p-riga .due .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-riga .due { flex: 1; }
+  /* Sottotitolo della domanda: una riga grigia che cambia con la risposta */
+  .p-domanda .sotto { display: block; margin-top: 4px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-domanda .sotto b { color: var(--testo); font-weight: 600; }
+  .p-tasto.elimina { margin-top: 32px; }
+  button.p-nuova { width: 100%; text-align: left; }
+  button.p-nuova svg { margin: 0 2px 0 0; }
+
+  /* ================= LA PAGINA DI PROVA ================= */
+  .capito { max-width: 760px; background: var(--sfondo); border: 1px solid #222; border-radius: 20px; padding: 18px 20px 8px; margin-bottom: 28px; }
+  .capito h2 { margin: 0 0 6px; font-size: var(--t-l); }
+  .capito ol { margin: 0; padding-left: 20px; color: var(--testo-2); font-size: var(--t-m); line-height: 1.5; }
+  .capito li { margin-bottom: 8px; }
+  .capito li b { color: var(--testo); font-weight: 600; }
+  .vetrina > .cambia { font-size: var(--t-s); color: var(--testo-2); margin: 0 0 14px; line-height: 1.5; }
+  .vetrina > .cambia b { color: var(--testo); font-weight: 600; }
+  .telefono { height: 720px; }
+  /* ================= COSE NUOVE di questa prova (17/12 sera) ================= */
+  .p-riga .nome { flex: none; white-space: nowrap; }
+  .p-riga .valore { flex: 1; }
+  .p-segm.tanti { gap: 2px; padding: 2px; }
+  .p-segm.tanti button { min-height: 48px; padding: 0; font-size: var(--t-s); }
+  .p-riga .due { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .p-riga .due .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-riga .due small { font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-riga .due small.spento { color: var(--testo-3); }
+  .p-riga .nome.rosso { color: var(--rosso); }
+  .p-domanda .sotto { display: block; margin-top: 4px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-tasto.elimina { min-height: 48px; margin-top: 32px; border: 1px solid var(--linea); color: var(--rosso); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.elimina.pronto { background: var(--rosso); color: #1a0806; border-color: var(--rosso); }
+  .p-tasto + .p-tasto, .p-tasto + .p-link { margin-top: 8px; }
+  .avviso { position: absolute; left: 12px; right: 12px; bottom: 16px; display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; min-height: 52px; background: #2a2a2a; border-radius: 12px; font-size: var(--t-m); transform: translateY(140%); transition: transform .2s; z-index: 2; }
+  .avviso.su { transform: none; }
+  .avviso button { margin-left: auto; min-height: 44px; padding: 0 12px; color: var(--accento); font-weight: 700; }
+  /* Colore dell'app: i cerchi */
+  .p-colori { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 4px; }
+  .p-colori button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 84px; padding-top: 6px; font-size: var(--t-s); color: var(--testo-2); text-align: center; }
+  .p-colori i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; }
+  .p-colori i svg { width: 22px; height: 22px; }
+  .p-colori button.si { color: var(--testo); font-weight: 600; }
+  .p-colori button.si i { box-shadow: 0 0 0 3px var(--sfondo), 0 0 0 5px var(--c); }
+  .p-colori .altro i { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+  /* Come si vede davvero: un pezzetto di app dentro la pagina */
+  .p-vedi { margin-top: 24px; padding: 14px 16px; border-radius: var(--r-box); background: var(--carta); }
+  .p-vedi > small { display: block; font-size: var(--t-s); color: var(--testo-3); margin-bottom: 10px; }
+  .p-vedi .carta { display: flex; align-items: center; gap: 12px; }
+  .p-vedi .carta .t { flex: 1; min-width: 0; }
+  .p-vedi .carta b { display: block; font-size: var(--t-l); }
+  .p-vedi .carta span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 2px; }
+  .p-vedi .carta em { font-style: normal; font-family: var(--titoli); font-weight: 700; font-size: var(--t-l); }
+  .p-vedi .fatto { margin-top: 12px; min-height: 44px; border-radius: var(--raggio); background: var(--accento); color: var(--sul-accento); font-weight: 700; display: grid; place-items: center; font-size: var(--t-m); }
+  /* Vista del calendario: l'anteprima di quella scelta */
+  .p-cal { height: 196px; padding: 12px; border-radius: var(--r-box); background: var(--carta); overflow: hidden; margin-bottom: 12px; }
+  .cm-testa { font-family: var(--titoli); font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+  .cm-griglia { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 11px; }
+  .cm-griglia .n { color: var(--testo-3); font-size: 10px; }
+  .cm-griglia .g { height: 22px; display: flex; flex-direction: column; align-items: center; }
+  .cm-griglia .g.oggi span { background: var(--accento); color: var(--sul-accento); border-radius: 50%; width: 16px; height: 16px; line-height: 16px; }
+  .cm-griglia .g i { width: 4px; height: 4px; border-radius: 50%; background: var(--accento); margin-top: 1px; }
+  .cs-riga { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 3px; }
+  .cs-g { height: 32px; border-radius: 4px; background: var(--carta-2); font-size: 9px; padding: 2px; color: var(--testo-2); }
+  .cs-g b { display: block; margin-top: 2px; height: 9px; border-radius: 2px; background: hsl(20 45% 25%); }
+  .cr { display: flex; justify-content: center; align-items: center; gap: 6px; height: 100%; }
+  .cr div { width: 40px; padding: 8px 0; border-radius: 10px; background: var(--carta-2); text-align: center; font-size: 10px; color: var(--testo-2); }
+  .cr div b { display: block; font-size: 16px; color: var(--testo); }
+  .cr div.si { background: var(--accento); color: var(--sul-accento); }
+  .cr div.si b { color: var(--sul-accento); }
+  .ca { display: flex; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--linea); font-size: 12px; }
+  .ca span { width: 34px; color: var(--testo-3); font-size: 10px; text-align: center; }
+  .ca span b { display: block; font-size: 15px; color: var(--testo); }
+  .ca em { font-style: normal; border-left: 3px solid var(--accento); padding-left: 6px; }
+  .cy { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cy div { font-size: 9px; color: var(--testo-3); }
+  .cy div span { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; margin-top: 2px; }
+  .cy div span i { height: 4px; border-radius: 1px; background: var(--accento); }
+  /* Notifiche: com'è sul telefono */
+  .p-notif { padding: 12px 14px; border-radius: 18px; background: var(--carta); margin-top: 8px; }
+  .p-notif small { display: block; font-size: 12px; color: var(--testo-3); }
+  .p-notif b { display: block; font-size: var(--t-m); margin-top: 4px; }
+  .p-notif span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 2px; }
+  .p-stato { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+  .p-stato i { width: 8px; height: 8px; border-radius: 50%; background: var(--accento); flex: none; margin-top: 7px; }
+  /* Segnala: un riassunto in una riga */
+  .p-controllo { margin-top: 16px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-controllo.male { color: var(--accento); }
+  .p-anteprima { margin: 8px 0 0; padding: 12px 14px; border-radius: var(--raggio); background: var(--carta); font: 12px/1.5 ui-monospace, monospace; color: var(--testo-2); white-space: pre-wrap; }
+  .p-testolungo { margin: 0; font-size: var(--t-m); color: var(--testo-2); line-height: 1.5; }
+  .p-testolungo + .p-testolungo { margin-top: 12px; }
+  .p-testolungo b { color: var(--testo); font-weight: 600; }
+  .p-segm button.si { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accento) 45%, transparent); }
+  .p-segm button.si small { color: color-mix(in srgb, var(--accento) 70%, var(--testo)); }
+  .telefono { height: 720px; }
+  /* (17/12 sera, 2ª prova) */
+  :root { --verde: #6fcf8f; }
+  .p-tasto svg { width: 22px; height: 22px; flex: none; }   /* l'icona di WhatsApp era gigante */
+  .p-mini:disabled { opacity: .25; }
+  .p-mini.gira svg { transform: rotate(180deg); }
+  /* Colore dell'app: 6 cose dell'app che cambiano colore */
+  .p-mostra { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px; padding: 16px 4px 4px; }
+  .p-mostra > div { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .p-mostra > div > span { height: 48px; display: flex; align-items: center; justify-content: center; }
+  .p-mostra small { font-size: var(--t-s); color: var(--testo-2); line-height: 1.25; }
+  .p-mostra .parla { width: 48px; border-radius: 50%; background: var(--accento); color: var(--sul-accento); }
+  .p-mostra .parla svg { width: 24px; height: 24px; }
+  .p-mostra .p-interr { margin: 0; }
+  .p-mostra .giorni { gap: 2px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-mostra .giorni i { font-style: normal; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; }
+  .p-mostra .giorni i.si { background: var(--accento); color: var(--sul-accento); font-weight: 700; }
+  .p-mostra .fatto { padding: 0 18px; height: 40px; border-radius: var(--raggio); background: var(--accento); color: var(--sul-accento); font-weight: 700; font-size: var(--t-m); }
+  .p-mostra .barra { padding: 2px; gap: 2px; border-radius: 8px; background: var(--carta); font-size: var(--t-s); font-weight: 600; color: var(--testo-2); }
+  .p-mostra .barra i { font-style: normal; padding: 8px 10px; border-radius: 6px; }
+  .p-mostra .barra i.si { background: var(--accento-fondo); color: var(--accento); }
+  .p-mostra .link { color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+  .p-vedi .fatto { margin-top: 12px; min-height: 44px; border-radius: var(--raggio); background: var(--accento); color: var(--sul-accento); font-weight: 700; display: grid; place-items: center; font-size: var(--t-m); }
+  /* Vista del calendario: il carosello si scorre col dito */
+  .p-car { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--r-box); }
+  .p-car::-webkit-scrollbar { display: none; }
+  .p-car .p-cal { flex: 0 0 100%; scroll-snap-align: center; height: 236px; margin: 0; border-radius: 0; }
+  .p-car-frecce { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .p-car-punti { display: flex; gap: 5px; }
+  .p-car-punti i { width: 7px; height: 7px; border-radius: 4px; background: var(--linea); transition: width .2s; }
+  .p-car-punti i.si { width: 20px; background: var(--accento); }
+  .p-car-nome { text-align: center; margin: 4px 0 16px; }
+  .p-car-nome b { display: block; font-size: var(--t-l); font-weight: 600; }
+  .p-car-nome small { display: block; font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-car-inuso { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; margin: 0; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; }
+  .p-car-inuso svg { width: 18px; height: 18px; color: var(--accento); }
+  /* le anteprime finte */
+  .cm-testa { font-family: var(--titoli); font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  .cm-griglia { gap: 3px 2px; }
+  .cm-griglia .g { height: 28px; }
+  .cm-griglia .g span { width: 18px; height: 18px; line-height: 18px; }
+  .cm-griglia .g.riposo span { color: var(--testo-3); }
+  .cm-griglia .g em { display: flex; gap: 2px; height: 5px; margin-top: 1px; }
+  .cm-griglia .g em i { width: 4px; height: 4px; border-radius: 50%; margin: 0; }
+  .cs-riga { margin-bottom: 4px; }
+  .cs-g { height: 64px; overflow: hidden; }
+  .cs-g span { display: block; font-size: 10px; }
+  .cs-g.oggi span { color: var(--accento); font-weight: 700; }
+  .cs-g b { display: block; height: auto; margin-top: 3px; padding: 1px 2px; border-radius: 3px; font-size: 8px; font-weight: 700; overflow: hidden; white-space: nowrap; }
+  .cr { height: 92px; }
+  .cr-lavori { display: grid; gap: 6px; margin-top: 10px; }
+  .cr-lavori div { border-left: 3px solid; padding: 4px 10px; background: var(--carta-2); border-radius: 0 8px 8px 0; font-size: 12px; }
+  .cr-lavori small { color: var(--testo-3); margin-right: 6px; }
+  .cr-lavori span { color: var(--testo-2); margin-left: 6px; }
+  .ca { align-items: flex-start; padding: 5px 0; }
+  .ca > div { flex: 1; min-width: 0; display: grid; gap: 3px; }
+  .ca em { border-left: 3px solid; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ca em small { color: var(--testo-3); }
+  .cy { gap: 10px 8px; }
+  /* Notifiche come prima, nello stile nuovo */
+  .p-stato-ok { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 20px; }
+  .p-stato-ok svg { width: 20px; height: 20px; flex: none; color: var(--verde); margin-top: 1px; }
+  .p-stato-ok b { display: block; font-size: var(--t-m); font-weight: 600; }
+  .p-stato-ok small { display: block; font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-linea { margin: 0 0 12px 6px; padding-left: 20px; border-left: 2px solid var(--linea); }
+  .p-tappa { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 48px; padding: 8px 0; }
+  .p-tappa::before { content: ''; position: absolute; left: -27px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--accento); box-shadow: 0 0 0 3px var(--sfondo); }
+  .p-tappa em { font-style: normal; font-size: var(--t-s); font-weight: 600; color: var(--accento); }
+  .p-tappa b { font-size: var(--t-l); font-weight: 500; margin-top: 1px; }
+  .p-tappa small { font-size: var(--t-s); color: var(--testo-2); margin-top: 1px; }
+  .p-tappa.spenta::before { background: var(--linea); }
+  .p-tappa.spenta em, .p-tappa.spenta b { color: var(--testo-3); }
+  .p-pausa { border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+  .p-pausa .p-link { flex: none; margin-left: auto; }
+  .p-notif { border-radius: 14px; padding: 10px 14px; margin-top: 6px; }
+  .p-notif small { font-weight: 600; }
+  /* il foglio che sale dal basso */
+  .p-foglio-sfondo { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); z-index: 3; }
+  .p-foglio { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%; overflow-y: auto; scrollbar-width: none; background: var(--carta); border-radius: 22px 22px 0 0; padding: 6px 20px 24px; z-index: 4; animation: sale .2s ease-out; }
+  .p-foglio::-webkit-scrollbar { display: none; }
+  @keyframes sale { from { transform: translateY(40%); opacity: .4; } }
+  .p-foglio-testa { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -6px; background: var(--carta); padding-top: 6px; z-index: 1; }
+  .p-foglio-testa b { font-family: var(--titoli); font-size: 20px; font-weight: 700; }
+  .p-foglio-testa .p-mini { margin-right: -12px; color: var(--testo-2); }
+  .p-foglio .p-riga { border-bottom: 0; }
+  .p-foglio h4 { margin: 22px 0 8px; font-size: var(--t-s); font-weight: 600; color: var(--testo-3); }
+  .p-foglio .p-segm { background: var(--sfondo); }
+  .p-ora-grande { display: flex; align-items: center; justify-content: center; gap: 20px; }
+  .p-ora-grande b { font-family: var(--titoli); font-size: 44px; font-weight: 700; min-width: 120px; text-align: center; font-variant-numeric: tabular-nums; }
+  .p-ora-grande button { width: 48px; height: 48px; border-radius: 50%; background: var(--sfondo); font-size: 24px; display: grid; place-items: center; }
+  .p-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .p-chips button { min-height: 40px; padding: 0 14px; border-radius: 99px; background: var(--sfondo); color: var(--testo-2); font-size: var(--t-m); font-weight: 500; }
+  .p-chips button.si { background: var(--accento-fondo); color: var(--accento); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accento) 45%, transparent); }
+  /* ================= COSE NUOVE di questa prova: la home e il lavoro (17/12 sera) ================= */
+  :root { --ambra: #f0b45a; --rosso: #f08a7e; --verde: #6fcf8e; }
+  .capito { background: var(--carta); border-radius: 16px; padding: 16px 20px; margin: 0 0 24px; max-width: 760px; }
+  .capito h2 { margin: 0 0 8px; font-size: var(--t-l); }
+  .capito ol { margin: 0; padding-left: 20px; color: var(--testo-2); font-size: var(--t-m); line-height: 1.5; }
+  .capito li + li { margin-top: 6px; }
+  .capito b { color: var(--testo); }
+  .vetrina > .cambia { font-size: var(--t-s); color: var(--testo-2); margin: 0 0 16px; line-height: 1.5; }
+  .vetrina > .cambia .p-link { min-height: 32px; font-size: var(--t-s); }
+
+  /* Testa della home: la data e due icone senza quadrato */
+  .h-testa { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 14px; }
+  .h-testa .p-titolo { margin: 0; }
+  .h-icone { display: flex; gap: 4px; margin-right: -8px; }
+  .h-ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: var(--testo-2); }
+  .h-ic svg { width: 24px; height: 24px; }
+  .h-ic.accento { color: var(--accento); }
+  .h-ic:active { background: var(--carta); }
+
+  /* Striscia in cima (es. Salva una copia): la stessa della spiegazione, con la linea arancione a sinistra */
+  .h-striscia { position: relative; padding: 12px 44px 8px 14px; border-left: 2px solid var(--accento); background: var(--carta); border-radius: 0 var(--raggio) var(--raggio) 0; margin-bottom: 16px; }
+  .h-striscia b { display: block; font-size: var(--t-m); }
+  .h-striscia span { display: block; font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; line-height: 1.4; }
+  .h-striscia .p-link { min-height: 40px; }
+  .h-striscia .x { position: absolute; top: 2px; right: 0; width: 44px; height: 44px; display: grid; place-items: center; color: var(--testo-3); }
+  .h-striscia .x svg { width: 18px; height: 18px; }
+
+  /* Il calendario senza riquadro */
+  .h-mese { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px 4px; }
+  .h-mese .nomi { display: flex; gap: 6px; font-family: var(--titoli); font-size: 20px; font-weight: 700; }
+  .h-mese .nomi button { min-height: 44px; padding: 0 4px; }
+  .h-mese .nomi button + button { color: var(--testo-2); font-weight: 600; }
+  .h-freccia { width: 44px; height: 44px; display: grid; place-items: center; color: var(--testo-2); border-radius: 50%; }
+  .h-freccia svg { width: 22px; height: 22px; }
+  .h-sett, .h-giorni { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .h-sett span { text-align: center; font-size: 11px; font-weight: 600; color: var(--testo-3); padding: 4px 0; }
+  .h-g { height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 4px; gap: 3px; font-size: var(--t-m); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .h-g .n { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; }
+  .h-g.riposo { color: var(--testo-3); }
+  .h-g.passato { color: var(--testo-2); font-weight: 500; }
+  .h-g.oggi .n { background: var(--accento); color: var(--sul-accento); font-weight: 800; }
+  .h-g.scelto:not(.oggi) .n { box-shadow: inset 0 0 0 1.5px var(--accento); color: var(--accento); }
+  .h-g .pallini { display: flex; gap: 3px; height: 5px; align-items: center; }
+  .h-g .pallini i { width: 5px; height: 5px; border-radius: 50%; background: var(--c, var(--accento)); }
+  .h-g .pallini i.fatto { background: #555; }
+  .h-g .pallini i.paga { background: var(--rosso); }
+  .h-g .pallini i.nota { background: none; box-shadow: inset 0 0 0 1.5px var(--accento); }
+  .h-g .pallini em { font-style: normal; font-size: 9px; line-height: 5px; color: var(--testo-3); }
+  .h-griglia12 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px 0; }
+  .h-griglia12 button { min-height: 52px; border-radius: var(--raggio); text-align: center; font-weight: 600; font-size: var(--t-m); color: var(--testo-2); }
+  .h-griglia12 button.si { background: var(--accento-fondo); color: var(--accento); box-shadow: inset 0 0 0 1px hsl(20 60% 30%); }
+
+  /* Sotto il calendario: avvisi in una riga e i tre tasti senza scatole */
+  .h-avvisi { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin-top: 8px; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); font-size: var(--t-m); }
+  .h-avvisi .punto { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--rosso); }
+  .h-avvisi span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .h-avvisi span b { color: var(--rosso); font-weight: 700; }
+  .h-tre { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--linea); }
+  .h-tre button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; font-size: var(--t-s); font-weight: 600; color: var(--testo-2); text-align: center; }
+  .h-tre button svg { width: 24px; height: 24px; color: var(--testo); }
+  .h-tre button.accento, .h-tre button.accento svg { color: var(--accento); }
+  .h-tre button + button::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: var(--linea); }
+  .h-tre .num { position: absolute; top: 8px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accento); color: var(--sul-accento); font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+
+  /* Il giorno sotto il calendario */
+  .h-giorno { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 4px; }
+  .h-giorno h3 { margin: 0; font-size: var(--t-s); font-weight: 600; color: var(--testo-3); letter-spacing: .02em; }
+  .h-giorno h3 b { color: var(--testo); font-weight: 700; }
+  .h-meteo { display: flex; align-items: center; gap: 6px; min-height: 40px; color: var(--testo-2); font-size: var(--t-s); font-weight: 600; }
+  .h-meteo svg { width: 20px; height: 20px; }
+  .h-meteo-giorni { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 4px 0 8px; }
+  .h-meteo-giorni button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 6px 0; border-radius: var(--raggio); font-size: var(--t-s); color: var(--testo-2); }
+  .h-meteo-giorni button svg { width: 20px; height: 20px; }
+  .h-meteo-giorni button.si { background: var(--carta); color: var(--testo); }
+
+  /* Una carta del lavoro: niente scatola, la lineetta del colore del cliente, i tre tasti sotto */
+  .h-carta { position: relative; padding: 14px 0 0 14px; border-bottom: 1px solid var(--linea); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: opacity .2s, background .6s; }
+  .h-carta::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 64px; width: 3px; border-radius: 2px; background: var(--c, var(--linea)); }
+  .h-carta.premuta { opacity: .6; }
+  .h-carta.nuova { background: color-mix(in srgb, var(--accento) 12%, transparent); }
+  .h-carta .apri { display: block; width: 100%; }
+  .h-carta .r1 { display: flex; align-items: baseline; gap: 8px; }
+  .h-carta .r1 b { flex: 1; min-width: 0; font-size: var(--t-l); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .h-carta .r1 em { font-style: normal; font-size: var(--t-l); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .h-carta .r1 em.manca { font-size: var(--t-s); font-weight: 600; color: var(--accento); }
+  .h-carta .r2, .h-carta .r3, .h-carta .r4 { display: block; margin-top: 3px; font-size: var(--t-m); color: var(--testo-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .h-carta .r2 small { color: var(--testo-3); }
+  .h-carta .r3 { color: var(--testo-3); font-size: var(--t-s); }
+  .h-carta .r4 { font-size: var(--t-s); color: var(--accento); font-weight: 600; }
+  .h-carta .r4.fermo { color: var(--testo-2); }
+  .h-tasti { display: grid; grid-template-columns: repeat(3, 1fr); margin: 10px 0 0 -14px; border-top: 1px solid var(--linea); }
+  .h-tasti button { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; font-size: var(--t-m); font-weight: 600; color: var(--testo); }
+  .h-tasti button + button::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 1px; background: var(--linea); }
+  .h-tasti button svg { width: 20px; height: 20px; color: var(--accento); }
+  .h-tasti button.spento, .h-tasti button.spento svg { color: var(--testo-3); }
+  .h-tasti button.va { color: var(--accento); font-variant-numeric: tabular-nums; }
+  .h-tasti .cf-segno { width: 26px; height: 26px; flex: none; overflow: visible; border-radius: 50%; }
+  .cf-anello { fill: transparent; stroke: var(--accento); stroke-width: 2; transition: fill .25s .1s ease-out; }
+  .cf-spunta { fill: none; stroke: var(--accento); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .45; stroke-dasharray: 100; }
+  .fatto-ora .cf-segno { animation: cf-salta .45s cubic-bezier(.3, 1.6, .5, 1), cf-onda .6s .15s ease-out; }
+  .fatto-ora .cf-anello, .h-carta.fatta .cf-anello { fill: var(--accento); }
+  .fatto-ora .cf-spunta, .h-carta.fatta .cf-spunta { stroke: var(--sul-accento); opacity: 1; }
+  .fatto-ora .cf-spunta { animation: cf-disegna .3s .2s ease-out both; }
+  @keyframes cf-salta { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  @keyframes cf-onda { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accento) 60%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
+  @keyframes cf-disegna { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  .h-carta.fatta .r1 b, .h-carta.fatta .r1 em { color: var(--testo-2); }
+  .h-carta.fatta::before { background: #444; }
+  .h-memo { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; border-bottom: 1px solid var(--linea); }
+  .h-memo .t { flex: 1; min-width: 0; }
+  .h-memo .t b { display: block; font-size: var(--t-m); font-weight: 500; }
+  .h-memo .t small { display: block; font-size: var(--t-s); color: var(--accento); }
+  .h-memo .cerchio { width: 26px; height: 26px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--accento); }
+  .h-memo.fatto .t b { text-decoration: line-through; color: var(--testo-3); }
+  .h-memo.fatto .cerchio { background: var(--accento); }
+  .h-avv-giorno { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--t-m); color: var(--rosso); border-bottom: 1px solid var(--linea); }
+  .h-avv-giorno i { width: 8px; height: 8px; border-radius: 50%; background: var(--rosso); }
+  .h-libero { padding: 20px 0 8px; }
+  .h-libero b { display: block; font-family: var(--titoli); font-size: 20px; }
+  .h-libero span { display: block; margin-top: 4px; font-size: var(--t-m); color: var(--testo-2); }
+  .h-libero .p-link { margin-top: 4px; }
+
+  /* Pannello del giorno */
+  .h-pr { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; border-bottom: 1px solid var(--linea); }
+  .h-pr .ora { width: 48px; flex: none; font-size: var(--t-s); font-weight: 700; color: var(--testo-2); font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .h-pr .ora small { display: block; font-weight: 400; color: var(--testo-3); }
+  .h-pr .lin { width: 3px; align-self: stretch; margin: 10px 0; border-radius: 2px; background: var(--c, var(--linea)); }
+  .h-pr .t { flex: 1; min-width: 0; }
+  .h-pr .t b { display: block; font-size: var(--t-l); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .h-pr .t small { display: block; font-size: var(--t-s); color: var(--testo-2); }
+  .h-pr > svg { width: 20px; height: 20px; color: var(--verde); flex: none; }
+  .h-pr.fatta .t b { color: var(--testo-2); }
+  .h-tre-tasti { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; }
+  .h-tre-tasti .p-tasto.bordo { margin: 0; flex-direction: column; gap: 4px; min-height: 64px; font-size: var(--t-s); }
+
+  /* Fogli di questa prova */
+  .p-foglio .p-opz .ic, .h-menu .ic { width: 24px; height: 24px; flex: none; color: var(--testo-2); }
+  .h-menu .ic.wa { color: #25d366; }
+  .h-menu .ic.accento { color: var(--accento); }
+  .h-menu .p-opz { border-bottom: 1px solid var(--linea); }
+  .h-menu .p-opz:last-child { border-bottom: 0; }
+  .h-menu .p-opz .t b { font-weight: 500; }
+  .h-mini-cal { margin-top: 8px; }
+  .h-mini-cal .h-g { height: 44px; }
+
+  /* Nuovo lavoro e il lavoro */
+  .h-testa-pag { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .h-testa-pag .p-titolo { margin-bottom: 4px; }
+  .h-salvato { font-size: var(--t-s); color: var(--testo-3); min-height: 20px; margin-bottom: 12px; }
+  .h-salvato.ora { color: var(--verde); }
+  .h-chi { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
+  .h-tondo { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: var(--testo-2); box-shadow: inset 0 0 0 2px var(--c, #3a3a3a); }
+  .h-chi .t { flex: 1; min-width: 0; }
+  .h-chi .t b { display: block; font-size: var(--t-l); font-weight: 500; }
+  .h-chi .t small { display: block; font-size: var(--t-s); color: var(--testo-2); }
+  .h-trovati { margin-top: 4px; }
+  .h-trovati > small { display: block; margin: 8px 0 0; font-size: var(--t-s); color: var(--testo-3); }
+  .h-trovati .h-chi .p-link { flex: none; }
+  .p-campo > .h-con-piu { display: flex; align-items: center; gap: 8px; }
+  .h-con-piu input { flex: 1; min-width: 0; }
+  .h-piu { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; color: var(--accento); }
+  .h-piu svg { width: 22px; height: 22px; }
+  .h-errore { display: block; margin-top: 6px; font-size: var(--t-s); color: var(--rosso); }
+  .p-campo.sbagliato input { border-bottom-color: var(--rosso); }
+  .h-sotto-campo { margin-top: 10px; }
+  .h-chips-ok .p-chips button { background: var(--carta); }
+  .h-chips-ok .p-chips button.si { background: var(--accento-fondo); }
+  .h-dom { margin: 28px 0 8px; font-size: var(--t-s); color: var(--testo-2); }
+  .h-link-riga { display: flex; gap: 20px; }
+  .h-ore { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+  .h-ore .p-campo { margin-top: 0; }
+  .h-ore input[type=time] { color-scheme: dark; }
+  .h-costo { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--linea); }
+  .h-costo .t { flex: 1; min-width: 0; }
+  .h-costo .t b { display: block; font-size: var(--t-l); font-weight: 500; }
+  .h-costo .t small { display: block; font-size: var(--t-s); color: var(--testo-2); }
+  .h-costo em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .h-costo input { width: 80px; min-height: 40px; border: 0; border-bottom: 1px solid #3a3a3a; background: none; text-align: right; font-size: var(--t-l); font-weight: 700; outline: none; }
+  .h-costo .p-mini { margin-right: -12px; }
+  .h-totale { display: flex; justify-content: space-between; padding: 12px 0 0; font-size: var(--t-m); color: var(--testo-2); }
+  .h-totale b { color: var(--testo); }
+  .h-colori { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px 0 4px; }
+  .h-colori button { width: 40px; height: 40px; border-radius: 50%; background: var(--c); }
+  .h-colori button.si { box-shadow: 0 0 0 3px var(--sfondo), 0 0 0 5px var(--c); }
+  .h-colori button.altro { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+  .h-resa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--linea); }
+  .h-resa small { display: block; font-size: var(--t-s); color: var(--testo-2); }
+  .h-resa b { font-size: var(--t-l); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .h-resa b.utile { color: var(--verde); }
+  .h-resa b.no { color: var(--testo-3); font-weight: 500; }
+  .h-stato { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-m); font-weight: 600; color: var(--verde); margin-bottom: 12px; }
+  .h-stato svg { width: 18px; height: 18px; }
+  .p-riga .valore.verde { color: var(--verde); }
+  .p-riga .valore.ambra { color: var(--ambra); }
+  .h-spiega { margin: 12px 0 0; padding: 12px 14px; border-left: 2px solid var(--accento); background: var(--carta); border-radius: 0 var(--raggio) var(--raggio) 0; font-size: var(--t-m); }
+  .h-spiega .p-link { min-height: 40px; }
+  .p-tasto.tieni { position: relative; overflow: hidden; }
+  .p-tasto.tieni::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--rosso) 25%, transparent); transform: scaleX(0); transform-origin: left; }
+  .p-tasto.tieni.carica::before { transform: scaleX(1); transition: transform .6s linear; }
+  .p-tasto.tieni small { font-weight: 400; color: var(--testo-3); margin-left: 4px; }
+  .p-tasto.tieni span { position: relative; }
+  .telefono .p-foglio { background: var(--carta); }
+  .sfuma { opacity: .35; pointer-events: none; }
+  .p-segm button { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .p-segm button small { display: block; }
+</style>
+</head>
+<body>
+<div class="prova">
+  <h1>La home e il lavoro, coi pezzi</h1>
+  <p>Ogni telefono è una pagina rifatta con gli stessi pezzi del Profilo, delle Impostazioni e dei Clienti. Si può toccare tutto (niente si salva davvero). Sotto ogni titolo c'è cosa cambia rispetto all'app di oggi. Prova a <b>tenere premuta</b> una carta, a toccare un giorno, <b>Fatto</b>, <b>Inizia</b> e <b>Nuovo</b>.</p>
+
+  <div class="capito">
+    <h2>Cosa cambia nella home e nel lavoro</h2>
+    <ol>
+      <li><b>Niente scatole.</b> Il calendario, i lavori del giorno, gli avvisi e i tre tasti (Conferme, Note, Nuovo) stanno sullo sfondo, separati da linee sottili. Le icone in alto sono senza quadrato, come nei Clienti.</li>
+      <li><b>La carta del lavoro resta com'è stata scelta il 3/12</b> (lineetta del colore del cliente, nome e prezzo, ora · lavoro, indirizzo, sotto Vai · Inizia · Fatto), solo senza riquadro intorno. Fatto è la stessa spunta di Pagato.</li>
+      <li><b>Il lavoro da fare</b> è un elenco di righe come le Impostazioni: Giorno, Orario, Prezzo, Costi, Cosa c'è da fare, Note. Ogni riga apre <b>una pagina sua</b>, al posto delle tendine che si aprono in giù. Si salva da solo.</li>
+      <li><b>Nuovo lavoro</b> ha i campi a linea come Nuovo cliente, il + in fondo al telefono, il giorno e l'ora a barra divisa. Tipo, Si ripete, Colore e Note restano in "Altre opzioni", perché il lavoro è già lungo.</li>
+      <li><b>Un solo menu tenendo premuta la carta</b>: Fatto, Sposta, Chiama, WhatsApp, Portami lì, Apri il lavoro (oggi sono due menu diversi).</li>
+      <li><b>Niente funzioni tolte.</b> Cronometro, prezzo chiesto se manca, "Quanto ci hai messo?", meteo, pannello del giorno, sposta, più giorni, si ripete, costi, cambio del prezzo anche nei prossimi, elimina tenendo premuto.</li>
+    </ol>
+  </div>
+
+  <div class="griglia" id="griglia"></div>
+</div>
+
+<script>
+const s = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const euro = n => { const [i, dec] = (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0).split('.'); return i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec ? ',' + dec : '') + ' €'; };
+const iniziali = n => String(n).split(/\s+/).filter(Boolean).slice(0, 2).map(p => p.replace(/[^\p{L}]/gu, '')[0] || '').join('').toUpperCase();
+const normalizza = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const aperti = new Set();
+
+/* ---------- date ---------- */
+const OGGI = '2026-12-17';
+const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+const daIso = t => { const [y, m, d] = t.split('-').map(Number); return new Date(y, m - 1, d); };
+const piuGiorni = (t, n) => { const d = daIso(t); d.setDate(d.getDate() + n); return iso(d.getFullYear(), d.getMonth(), d.getDate()); };
+const GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const maiusc = t => t[0].toUpperCase() + t.slice(1);
+const dataLunga = t => { const d = daIso(t); return `${GIORNI[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()]}`; };
+const dataBreve = t => { const d = daIso(t); return `${maiusc(GIORNI[d.getDay()].slice(0, 3))} ${d.getDate()} ${MESI[d.getMonth()].slice(0, 3)}`; };
+const nomeGiorno = t => t === OGGI ? 'Oggi' : t === piuGiorni(OGGI, 1) ? 'Domani' : maiusc(dataLunga(t));
+const tempo = sec => `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+const ore = h => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return `${hh} h${mm ? ' ' + String(mm).padStart(2, '0') : ''}`; };
+
+/* ---------- le icone ---------- */
+const sv = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${extra}>${d}</svg>`;
+const I = {
+  frecc: '<svg class="p-frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  indietro: sv('<path d="M15 5l-7 7 7 7"/>', ' stroke-width="2.2"'),
+  avanti: sv('<path d="M9 5l7 7-7 7"/>', ' stroke-width="2.2"'),
+  spunta: '<svg class="spunta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  ok: sv('<path d="M4 12.5l5 5L20 6.5"/>', ' stroke-width="2.6"'),
+  x: sv('<path d="M6 6l12 12M18 6L6 18"/>'),
+  piu: sv('<path d="M12 5v14M5 12h14"/>', ' stroke-width="2.2"'),
+  persona: sv('<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/>'),
+  ingranaggio: sv('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>'),
+  conferme: sv('<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/>'),
+  note: sv('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>'),
+  vai: sv('<path d="M3 11l18-8-8 18-2-8z"/>'),
+  play: sv('<path d="M7 4.5v15l12-7.5z"/>'),
+  pausa: sv('<path d="M8 5v14M16 5v14"/>', ' stroke-width="2.6"'),
+  mic: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'),
+  sole: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  nuvola: sv('<path d="M7 18a4 4 0 01-.5-8 6 6 0 0111.5 1.5A3.5 3.5 0 0117.5 18z"/>'),
+  pioggia: sv('<path d="M7 15a4 4 0 01-.5-8 6 6 0 0111.5 1.5A3.5 3.5 0 0117.5 15zM8 19l-1 2M12 19l-1 2M16 19l-1 2"/>'),
+  cal: sv('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  tel: sv('<path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 006.5 6.5l1.5-2 4 1.5V19a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>'),
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.2 2.2 2.2 0 00.1-1.3c0-.1-.2-.2-.5-.3z"/></svg>',
+  pin: sv('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  apri: sv('<path d="M14 3h7v7M10 14L21 3M19 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h5"/>'),
+  lavoro: sv('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/>'),
+  soldi: sv('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),
+  spesa: sv('<path d="M6 7h12l-1 13H7zM9 7a3 3 0 016 0"/>'),
+  foglio: sv('<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>'),
+  sposta: sv('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M10 15h5M13 13l2 2-2 2"/>'),
+  indietroGiro: sv('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'),
+};
+const CF = '<svg class="cf-segno" viewBox="0 0 32 32"><circle class="cf-anello" cx="16" cy="16" r="14"/><path class="cf-spunta" pathLength="100" d="M10 16.5l4 4 8-9"/></svg>';
+
+/* ---------- i pezzi (gli stessi del Profilo, delle Impostazioni e dei Clienti) ---------- */
+const P = {
+  testa: (torna, titolo, attr = 'data-torna') => `<button type="button" class="p-torna" ${attr}>${I.indietro}${torna}</button><div class="p-titolo">${titolo}</div>`,
+  gruppo: (titolo, dentro) => `<div class="p-gruppo">${titolo ? `<h3>${titolo}</h3>` : ''}${dentro}</div>`,
+  riga: (nome, valore, attr = '', cls = '') => `<button type="button" class="p-riga" ${attr}><span class="nome">${nome}</span><span class="valore ${cls}">${valore}</span>${I.frecc}</button>`,
+  segm: (k, voci, attiva) => `<div class="p-segm">${voci.map(([v, t, sm]) => `<button type="button" class="${String(v) === String(attiva) ? 'si' : ''}" data-scegli="${k}" data-v="${v}">${t}${sm ? `<small>${sm}</small>` : ''}</button>`).join('')}</div>`,
+  spunte: (k, voci, attiva) => `<div class="p-opzioni">${voci.map(([v, t, sm]) => `<button type="button" class="p-opz${String(v) === String(attiva) ? ' si' : ''}" data-scegli="${k}" data-v="${v}"><span class="t"><b>${t}</b>${sm ? `<small>${sm}</small>` : ''}</span>${I.spunta}</button>`).join('')}</div>`,
+  campo: (nome, dentro, err) => `<label class="p-campo${err ? ' sbagliato' : ''}"><span>${nome}</span>${dentro}${err ? `<span class="h-errore">${err}</span>` : ''}</label>`,
+  chips: (k, voci, si = () => false) => `<div class="p-chips">${voci.map(([v, t]) => `<button type="button" class="${si(v) ? 'si' : ''}" data-chip="${k}" data-v="${s(v)}">${t}</button>`).join('')}</div>`,
+  foglio: (titolo, dentro) => `<div class="p-foglio-sfondo" data-chiudi></div><div class="p-foglio"><div class="p-foglio-testa"><b>${titolo}</b><button type="button" class="p-mini" data-chiudi aria-label="Chiudi">${I.x}</button></div>${dentro}</div>`,
+  tieni: (testo, k) => `<button type="button" class="p-tasto elimina tieni" data-tieni="${k}"><span>${testo}<small>· tieni premuto</small></span></button>`,
+};
+
+/* ---------- i dati finti ---------- */
+const CLIENTI = {
+  'Condominio Belvedere': { c: '#8b6cf0', tipo: 'Condominio', dove: 'Viale Europa 44', tel: '011 3344556' },
+  'Villa Verdi': { c: '#4fbf7a', tipo: 'Privato', dove: 'Via Manzoni 4', tel: '347 1122334' },
+  'Rossi Marco': { c: '#e0a83a', tipo: 'Privato', dove: 'Via Roma 12', tel: '333 4455667' },
+  'Fabbri Lucia': { c: '#e06c9f', tipo: 'Privato', dove: 'Via dei Mille 8', tel: '' },
+  'Erba & Verde srl': { c: '#3fa7d6', tipo: 'Azienda', dove: 'Via dell’Industria 5', tel: '011 9988776' },
+  'Sig. Moretti': { c: '#d9634a', tipo: 'Privato', dove: '', tel: '340 1234567' },
+};
+const COLORI = ['#e0a83a', '#4fbf7a', '#3fa7d6', '#8b6cf0', '#e06c9f', '#d9634a'];
+const COSE = ['Taglio prato', 'Potatura siepe', 'Pulizia foglie'], ALTRE_COSE = ['Concimazione', 'Sistemazione aiuole', 'Sfalcio aree comuni', 'Potatura rose'];
+const RIPETE = [['no', 'Non si ripete'], ['sett', 'Ogni settimana'], ['2sett', 'Ogni 2 settimane'], ['mese', 'Ogni mese'], ['anno', 'Ogni anno'], ['pers', 'Personalizzato', 'scegli i giorni sul calendario']];
+const PASSO_RIP = { sett: 7, '2sett': 14, mese: 30, anno: 365 }, QUANTI_RIP = { sett: 12, '2sett': 6, mese: 3, anno: 1, pers: 2 };
+const nuovoVuoto = () => ({ nome: '', cliente: null, dove: '', tel: [''], cosa: '', piuCose: false, prezzo: '', giorno: '2026-12-18', da: null, a: null, ora: 'no', inizio: '', fine: '', costi: [], tipo: 'Privato', pagaMesi: 6, ripete: 'no', col: '#e0a83a', note: '', err: {}, bozza: false });
+const S = {
+  anno: 2026, mese: 11, vistaMese: 'giorni', meteo: false, copia: true, vuoto: false,
+  lavori: [
+    { id: 1, nome: 'Condominio Belvedere', data: '2026-12-17', ora: '08:30', fine: '12:00', cosa: 'Sfalcio aree comuni', prezzo: 300, costi: [] },
+    { id: 2, nome: 'Villa Verdi', data: '2026-12-17', ora: '15:00', fine: '18:00', cosa: 'Pulizia foglie autunnali', prezzo: 60, nota: 'Cancello sul retro, suonare due volte', costi: [], ripete: 3 },
+    { id: 3, nome: 'Sig. Moretti', data: '2026-12-17', ora: '', cosa: 'Concimazione', prezzo: null, costi: [] },
+    { id: 4, nome: 'Rossi Marco', data: '2026-12-18', ora: '09:00', fine: '11:00', cosa: 'Potatura siepe', prezzo: 120, costi: [] },
+    { id: 5, nome: 'Fabbri Lucia', data: '2026-12-22', ora: '10:00', cosa: 'Taglio prato', prezzo: 80, costi: [] },
+    { id: 6, nome: 'Erba & Verde srl', data: '2026-12-22', ora: '14:00', fine: '17:00', cosa: 'Sistemazione aiuole', prezzo: 120, costi: [] },
+    { id: 11, nome: 'Villa Verdi', data: '2026-12-24', ora: '15:00', cosa: 'Pulizia foglie autunnali', prezzo: 60, costi: [] },
+    { id: 12, nome: 'Fabbri Lucia', data: '2026-12-29', ora: '10:00', cosa: 'Taglio prato', prezzo: 80, costi: [] },
+    { id: 13, nome: 'Condominio Belvedere', data: '2026-12-30', ora: '08:30', cosa: 'Sfalcio aree comuni', prezzo: 300, costi: [] },
+    { id: 7, nome: 'Rossi Marco', data: '2026-12-14', ora: '09:00', fine: '12:30', cosa: 'Taglio prato', prezzo: 80, fatto: true, pagato: 2, costi: [{ n: 'Benzina', e: 8 }], ore: 3.5, nota: 'Erba alta sul retro, la prossima volta portare il tosaerba grande' },
+    { id: 8, nome: 'Villa Verdi', data: '2026-12-10', ora: '15:00', cosa: 'Potatura rose', prezzo: 60, fatto: true, costi: [] },
+    { id: 9, nome: 'Erba & Verde srl', data: '2026-12-03', ora: '08:00', cosa: 'Taglio prato', prezzo: 150, fatto: true, costi: [], ore: 4 },
+    { id: 10, nome: 'Condominio Belvedere', data: '2026-12-02', ora: '08:30', cosa: 'Sfalcio aree comuni', prezzo: 300, fatto: true, costi: [] },
+    { id: 14, nome: 'Fabbri Lucia', data: '2026-12-08', ora: '10:00', cosa: 'Taglio prato', prezzo: 80, fatto: true, costi: [] },
+    { id: 15, nome: 'Sig. Moretti', data: '2026-12-08', ora: '14:00', cosa: 'Potatura siepe', prezzo: 90, fatto: true, costi: [] },
+    { id: 16, nome: 'Rossi Marco', data: '2026-12-08', ora: '16:00', cosa: 'Taglio prato', prezzo: 80, fatto: true, costi: [] },
+    { id: 17, nome: 'Villa Verdi', data: '2026-12-08', ora: '17:30', cosa: 'Pulizia foglie', prezzo: 60, fatto: true, costi: [] },
+  ],
+  memo: [{ id: 'm1', data: '2026-12-17', t: 'Comprare filo per il decespugliatore' }, { id: 'm2', data: '2026-12-19', t: 'Chiamare il vivaio per le piante' }],
+  paga: [{ data: '2026-12-20', t: 'Condominio Belvedere paga la rata (300 €)' }],
+  crono: { 1: { stato: 'va', sec: 2 * 3600 + 14 * 60 } },
+  fogli: {}, scelto: OGGI, nuovaId: null, fattoOra: null,
+  nuovo: nuovoVuoto(),
+  mod: { id: 2, sotto: null, prezzoCambiato: false, salvatoOra: false },
+  fattoId: 7,
+};
+const FISSI = { giorno: { tipo: 'giorno', d: '2026-12-22' }, menu: { tipo: 'menu', id: 2 } };
+const lav = id => S.lavori.find(l => l.id === +id);
+const cli = n => CLIENTI[n] || { c: '#777', tipo: 'Privato', dove: '', tel: '' };
+const costiTot = l => (l.costi || []).reduce((t, c) => t + (+c.e || 0), 0);
+const delGiorno = d => S.lavori.filter(l => l.data === d).sort((a, b) => (a.ora || '99').localeCompare(b.ora || '99'));
+
+/* ---------- il calendario (lo stesso per la home e per "scegli il giorno") ---------- */
+function calendario({ anno, mese, scelto, attr, frecce, nomi = '', mini = false }) {
+  const primo = new Date(anno, mese, 1), vuoti = (primo.getDay() + 6) % 7, quanti = new Date(anno, mese + 1, 0).getDate();
+  let g = '';
+  for (let i = 0; i < vuoti; i++) g += '<span></span>';
+  for (let d = 1; d <= quanti; d++) {
+    const t = iso(anno, mese, d), dom = new Date(anno, mese, d).getDay() === 0;
+    const segni = [...S.paga.filter(p => p.data === t).map(() => '<i class="paga"></i>'),
+      ...S.memo.filter(m => m.data === t).map(() => '<i class="nota"></i>'),
+      ...delGiorno(t).map(l => l.fatto ? '<i class="fatto"></i>' : `<i style="--c:${cli(l.nome).c}"></i>`)];
+    g += `<button type="button" class="h-g${t === OGGI ? ' oggi' : ''}${t === scelto ? ' scelto' : ''}${dom ? ' riposo' : ''}${t < OGGI && !dom ? ' passato' : ''}" ${attr}="${t}"><span class="n">${d}</span><span class="pallini">${segni.slice(0, 3).join('')}${segni.length > 3 ? '<em>+</em>' : ''}</span></button>`;
+  }
+  return `<div class="${mini ? 'h-mini-cal' : ''}"><div class="h-mese"><button type="button" class="h-freccia" ${frecce}="-1" aria-label="Mese prima">${I.indietro}</button><div class="nomi">${nomi || `<span>${maiusc(MESI[mese])}</span><span style="color:var(--testo-2);font-weight:600">${anno}</span>`}</div><button type="button" class="h-freccia" ${frecce}="1" aria-label="Mese dopo">${I.avanti}</button></div>
+    <div class="h-sett">${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(x => `<span>${x}</span>`).join('')}</div><div class="h-giorni">${g}</div></div>`;
+}
+
+/* ---------- la home ---------- */
+function home(pag) {
+  const nomi = `<button type="button" data-vista-mese="mesi">${maiusc(MESI[S.mese])}</button><button type="button" data-vista-mese="anni">${S.anno}</button>`;
+  let cal;
+  if (S.vistaMese === 'mesi') cal = `<div class="h-mese"><button type="button" class="h-freccia" data-hanno="-1">${I.indietro}</button><div class="nomi"><button type="button" data-vista-mese="anni">${S.anno}</button></div><button type="button" class="h-freccia" data-hanno="1">${I.avanti}</button></div><div class="h-griglia12">${MESI.map((m, i) => `<button type="button" class="${i === S.mese ? 'si' : ''}" data-sm="${i}">${maiusc(m.slice(0, 3))}</button>`).join('')}</div>`;
+  else if (S.vistaMese === 'anni') cal = `<div class="h-mese"><span></span><div class="nomi"><span>Scegli l’anno</span></div><span></span></div><div class="h-griglia12">${[0, 1, 2, 3, 4, 5].map(i => 2024 + i).map(a => `<button type="button" class="${a === S.anno ? 'si' : ''}" data-sa="${a}">${a}</button>`).join('')}</div>`;
+  else cal = calendario({ anno: S.anno, mese: S.mese, scelto: S.scelto, attr: 'data-giorno', frecce: 'data-hmese', nomi });
+  return `<div class="${pag !== 'home' ? 'sfuma' : ''}">
+    <div class="h-testa"><div class="p-titolo">${maiusc(dataLunga(OGGI))}</div><div class="h-icone"><button type="button" class="h-ic" data-finto="Nell’app si apre il Profilo" aria-label="Profilo">${I.persona}</button><button type="button" class="h-ic" data-finto="Nell’app si aprono le Impostazioni" aria-label="Impostazioni">${I.ingranaggio}</button></div></div>
+    ${S.copia ? `<div class="h-striscia"><b>Salva una copia dei tuoi dati</b><span>Non l’hai ancora mai fatta. Se perdi il telefono, con la copia riprendi tutto.</span><button type="button" class="p-link" data-finto="Nell’app si apre WhatsApp con la copia">Manda a me su WhatsApp</button><button type="button" class="x" data-via-copia aria-label="Chiudi">${I.x}</button></div>` : ''}
+    ${cal}
+    <button type="button" class="h-avvisi" data-finto="Nell’app si apre il foglio degli avvisi (lo rifacciamo nel prossimo blocco, con Conferme e Note)"><i class="punto"></i><span><b>10 clienti in ritardo</b> · 28 da segnare</span>${I.frecc}</button>
+    <div class="h-tre"><button type="button" data-finto="Nell’app si aprono le Conferme (prossimo blocco)">${I.conferme}<span class="num">3</span>Conferme</button><button type="button" data-finto="Nell’app si aprono le Note (prossimo blocco)">${I.note}<span class="num">2</span>Note</button><button type="button" class="accento" data-nuovo>${I.piu}Nuovo</button></div>
+    ${giorno()}
+  </div>`;
+}
+const METEO = [[I.sole, '12°'], [I.nuvola, '10°'], [I.pioggia, '8°'], [I.pioggia, '7°'], [I.sole, '11°']];
+function giorno() {
+  const d = S.scelto, i = Math.round((daIso(d) - daIso(OGGI)) / 864e5), m = METEO[i];
+  const lista = S.vuoto ? [] : delGiorno(d), memo = S.vuoto ? [] : S.memo.filter(x => x.data === d), paga = S.vuoto ? [] : S.paga.filter(x => x.data === d);
+  let h = `<div class="h-giorno"><h3><b>${nomeGiorno(d)}</b>${d !== OGGI && d !== piuGiorni(OGGI, 1) ? '' : ' · ' + dataLunga(d)}</h3>${m ? `<button type="button" class="h-meteo" data-meteo>${m[0]}${m[1]}</button>` : ''}</div>`;
+  if (S.meteo) h += `<div class="h-meteo-giorni">${METEO.map(([ic, g], k) => { const t = piuGiorni(OGGI, k); return `<button type="button" class="${t === d ? 'si' : ''}" data-mostra="${t}">${k ? maiusc(GIORNI[daIso(t).getDay()].slice(0, 3)) : 'Oggi'}${ic}${g}</button>`; }).join('')}</div><p class="p-nota" style="margin:0 0 8px">Meteo di Torino. Tocca un giorno per vederlo.</p>`;
+  h += paga.map(p => `<div class="h-avv-giorno"><i></i>${s(p.t)}</div>`).join('');
+  h += memo.map(x => `<button type="button" class="h-memo${x.fatto ? ' fatto' : ''}" data-memo="${x.id}"><span class="t"><b>${s(x.t)}</b><small>Promemoria</small></span><span class="cerchio"></span></button>`).join('');
+  h += lista.map(carta).join('');
+  if (!lista.length && !memo.length) h += d < OGGI ? `<div class="h-libero"><span>Nessun lavoro in questo giorno.</span></div>`
+    : `<div class="h-libero"><b>Giornata libera</b><span>Per aggiungere un lavoro tocca il microfono e prova a dire:</span><button type="button" class="p-link" data-finto="Nell’app si accende il microfono">«Domani taglio prato da Rossi alle 9»</button></div>`;
+  return h;
+}
+function carta(l) {
+  const c = cli(l.nome), cr = S.crono[l.id];
+  const tasto2 = !cr ? `${I.play}Inizia` : cr.stato === 'va' ? `${I.pausa}Pausa` : `${I.play}Riprendi`;
+  return `<div class="h-carta${l.fatto ? ' fatta' : ''}${S.fattoOra === l.id ? ' fatto-ora' : ''}${S.nuovaId === l.id ? ' nuova' : ''}" style="--c:${c.c}" data-carta="${l.id}">
+    <button type="button" class="apri" data-lav="${l.id}">
+      <span class="r1"><b>${s(l.nome)}</b>${l.prezzo != null ? `<em>${euro(l.prezzo)}</em>` : '<em class="manca">manca il prezzo</em>'}</span>
+      <span class="r2">${l.ora ? `${l.ora}${l.fine ? '–' + l.fine : ''} · ` : ''}${s(l.cosa)}${c.tipo !== 'Privato' ? ` <small>· ${c.tipo}</small>` : ''}</span>
+      ${c.dove ? `<span class="r3">${s(c.dove)}</span>` : ''}${l.nota ? `<span class="r3">${s(l.nota)}</span>` : ''}
+      ${cr ? `<span class="r4${cr.stato === 'va' ? '' : ' fermo'}">${cr.stato === 'va' ? 'Stai lavorando' : 'In pausa'} · <span data-tempo="${l.id}">${tempo(cr.sec)}</span></span>` : ''}
+    </button>
+    <div class="h-tasti"><button type="button" class="${c.dove ? '' : 'spento'}" data-vai-a="${l.id}">${I.vai}Vai</button><button type="button" class="${cr && cr.stato === 'va' ? 'va' : ''}" data-crono="${l.id}" ${l.fatto ? 'disabled style="opacity:.35"' : ''}>${tasto2}</button><button type="button" data-fatto="${l.id}">${CF}Fatto</button></div>
+  </div>`;
+}
+
+/* ---------- i fogli della home ---------- */
+function pannello(d) {
+  const lista = delGiorno(d), memo = S.memo.filter(x => x.data === d), paga = S.paga.filter(x => x.data === d);
+  let h = paga.map(p => `<div class="h-avv-giorno"><i></i>${s(p.t)}</div>`).join('') + memo.map(x => `<div class="h-pr"><span class="ora">nota</span><span class="t"><b>${s(x.t)}</b></span></div>`).join('');
+  h += lista.map(l => `<button type="button" class="h-pr${l.fatto ? ' fatta' : ''}" style="--c:${cli(l.nome).c}" data-lav="${l.id}"><span class="ora">${l.ora || '—'}${l.fine ? `<small>${l.fine}</small>` : ''}</span><span class="lin"></span><span class="t"><b>${s(l.nome)}</b><small>${s(l.cosa)}${l.prezzo != null ? ' · ' + euro(l.prezzo) : ''}</small></span>${l.fatto ? I.ok : I.frecc}</button>`).join('');
+  if (!lista.length && !memo.length && !paga.length) h += '<p class="p-nota" style="margin-top:12px">Niente in questo giorno.</p>';
+  h += `<div class="h-tre-tasti"><button type="button" class="p-tasto bordo" data-nuovo-il="${d}">${I.lavoro}Nuovo lavoro</button><button type="button" class="p-tasto bordo" data-finto="Nell’app si apre Nuova nota con questo giorno">${I.note}Nuova nota</button><button type="button" class="p-tasto bordo" data-finto="Nell’app scegli quale lavoro spostare qui">${I.sposta}Sposta qui</button></div>`;
+  return P.foglio(maiusc(dataLunga(d)), h);
+}
+function menu(id) {
+  const l = lav(id), c = cli(l.nome);
+  const v = (ic, t, sm, attr, cls = '') => `<button type="button" class="p-opz" ${attr}>${ic.replace('<svg', `<svg class="ic ${cls}"`)}<span class="t"><b>${t}</b>${sm ? `<small>${sm}</small>` : ''}</span></button>`;
+  return P.foglio(s(l.nome), `<div class="h-menu">
+    ${v(l.fatto ? I.indietroGiro : I.ok, l.fatto ? 'Rimetti da fare' : 'Segna come fatto', l.fatto ? '' : (l.prezzo != null ? euro(l.prezzo) + ' da incassare' : 'ti chiedo il prezzo'), `data-fatto="${l.id}"`, 'accento')}
+    ${!l.fatto ? v(I.sposta, 'Sposta', 'scegli il giorno nuovo', `data-sposta="${l.id}"`) : ''}
+    ${c.tel ? v(I.tel, 'Chiama', c.tel, `data-finto="Nell’app chiama ${c.tel}"`) + v(I.wa, 'WhatsApp', 'Scrivigli un messaggio', `data-finto="Nell’app si apre WhatsApp"`, 'wa') : v(I.tel, 'Aggiungi il numero', 'per chiamare e scrivere', `data-finto="Nell’app si apre Modifica cliente sul telefono"`)}
+    ${c.dove ? v(I.pin, 'Portami lì', c.dove, `data-finto="Nell’app si apre il navigatore"`) : ''}
+    ${v(I.apri, 'Apri il lavoro', s(l.cosa), `data-lav="${l.id}"`)}
+  </div>`);
+}
+function foglio(pag) {
+  const f = S.fogli[pag] || FISSI[pag]; if (!f) return '';
+  if (f.tipo === 'giorno') return pannello(f.d);
+  if (f.tipo === 'menu') return menu(f.id);
+  if (f.tipo === 'nuovo') {
+    const v = (ic, t, sm, attr) => `<button type="button" class="p-opz" ${attr}>${ic.replace('<svg', '<svg class="ic"')}<span class="t"><b>${t}</b><small>${sm}</small></span></button>`;
+    return P.foglio('Cosa vuoi aggiungere?', `<div class="h-menu">${v(I.lavoro, 'Lavoro', 'un lavoro da un cliente', 'data-vai="nuovo"')}${v(I.note, 'Nota', 'una cosa da ricordare', 'data-finto="Nell’app si apre Nuova nota"')}${v(I.soldi, 'Pagamento', 'un cliente ti ha pagato', 'data-finto="Nell’app si apre Nuovo pagamento"')}${v(I.spesa, 'Spesa', 'carburante, attrezzi…', 'data-finto="Nell’app si apre Nuova spesa"')}${v(I.foglio, 'Preventivo', 'quanto costerà un lavoro', 'data-finto="Nell’app si apre Nuovo preventivo"')}</div>`);
+  }
+  if (f.tipo === 'prezzo') {
+    const l = lav(f.id);
+    return P.foglio(`Quanto ti deve ${s(l.nome)}?`, `${P.campo('Prezzo del lavoro', `<div class="euro"><input inputmode="decimal" data-fp placeholder="0" value="${s(f.v || '')}"><em>€</em></div>`, f.err)}
+      <div class="h-sotto-campo">${P.chips('fp', [['70', '70 €'], ['90', '90 €'], ['120', '120 €']])}</div><p class="p-nota" style="margin-top:8px">70 € è l’ultima volta, 90 € il solito per la concimazione.</p>
+      <button type="button" class="p-tasto pieno" style="margin-top:20px" data-fp-ok>Segna fatto</button>`);
+  }
+  if (f.tipo === 'ore') {
+    const l = lav(f.id);
+    return P.foglio('Quanto ci hai messo?', `<p class="p-nota" style="margin:0 0 4px">${s(l.nome)} · ${s(l.cosa)}. Serve per sapere quanto guadagni all’ora.</p>
+      <div class="p-numero"><span class="nome">Ore di lavoro</span><div class="comandi"><button type="button" data-fo="-0.5">−</button><output>${ore(f.h)}</output><button type="button" data-fo="0.5">+</button></div></div>
+      ${P.chips('fo', [['1', '1 h'], ['2', '2 h'], ['3', '3 h'], ['4', '4 h']], v => +v === f.h)}
+      <button type="button" class="p-tasto pieno" style="margin-top:20px" data-fo-ok>Salva le ore</button><button type="button" class="p-link" data-chiudi style="margin:4px auto 0;display:flex">Non lo so, dopo</button>`);
+  }
+  if (f.tipo === 'sposta' || f.tipo === 'scegli') {
+    const l = f.tipo === 'sposta' ? lav(f.id) : null, N = S.nuovo;
+    const scelto = l ? l.data : (f.piu ? N.da : N.giorno);
+    return P.foglio(l ? `Sposta: ${s(l.nome)}` : f.piu ? 'Più giorni' : 'Scegli il giorno', calendario({ anno: f.anno, mese: f.mese, scelto, attr: 'data-fgiorno', frecce: 'data-fmese', mini: true })
+      + `<p class="p-nota" style="margin-top:8px">${l ? `Oggi è il ${dataLunga(l.data)}. Tocca il giorno nuovo.` : f.piu ? (N.da && !N.a ? `Dal ${dataLunga(N.da)}: ora tocca l’ultimo giorno.` : 'Tocca il primo giorno, poi l’ultimo.') : 'I pallini sono i lavori che hai già quel giorno.'}</p>`);
+  }
+  return '';
+}
+
+/* ---------- Nuovo lavoro ---------- */
+function nuovo() {
+  const N = S.nuovo, e = N.err, c = N.cliente ? cli(N.cliente) : null;
+  const t = normalizza(N.nome), trovati = !N.cliente && t.length >= 2 ? Object.keys(CLIENTI).filter(n => normalizza(n).includes(t)).slice(0, 3) : [];
+  let h = `<div class="h-testa-pag"><div>${P.testa('Calendario', 'Nuovo lavoro')}</div><button type="button" class="h-ic accento" style="margin-top:44px;margin-right:-8px" data-finto="Nell’app si accende il microfono: dici il lavoro e i campi si riempiono" aria-label="Detta il lavoro">${I.mic}</button></div>`;
+  if (N.bozza) h += `<div class="h-spiega" style="margin:0 0 16px">Ripreso quello che avevi scritto.<br><button type="button" class="p-link" data-svuota>Svuota</button></div>`;
+  if (c) h += `<div class="h-chi"><span class="h-tondo" style="--c:${c.c}">${iniziali(N.cliente)}</span><span class="t"><b>${s(N.cliente)}</b><small>${s([c.dove, c.tel].filter(Boolean).join(' · ') || c.tipo)}</small></span><button type="button" class="p-link" data-ncambia>Cambia</button></div>`;
+  else {
+    h += P.campo('Cliente', `<input data-n="nome" value="${s(N.nome)}" placeholder="Nome e cognome, o nome del condominio" autocomplete="off">`, e.nome);
+    if (trovati.length) h += `<div class="h-trovati"><small>Ce l’hai già?</small>${trovati.map(n => `<div class="h-chi"><span class="h-tondo" style="--c:${cli(n).c}">${iniziali(n)}</span><span class="t"><b>${s(n)}</b><small>${s(cli(n).dove || cli(n).tipo)}</small></span><button type="button" class="p-link" data-nusa="${s(n)}">Usa questo</button></div>`).join('')}</div>`;
+    h += P.campo('Indirizzo', `<input data-n="dove" value="${s(N.dove)}" placeholder="Via …">`);
+    N.tel.forEach((x, i) => { h += P.campo(i ? `Altro telefono` : 'Telefono', `<div class="h-con-piu"><input data-n="tel" data-i="${i}" inputmode="tel" value="${s(x)}" placeholder="333 1234567">${i === N.tel.length - 1 && N.tel.length < 3 ? `<button type="button" class="h-piu" data-ntel aria-label="Aggiungi un altro numero">${I.piu}</button>` : ''}</div>`); });
+  }
+  h += P.campo('Cosa c’è da fare', `<input data-n="cosa" value="${s(N.cosa)}" placeholder="Scrivi o tocca qui sotto">`);
+  h += `<div class="h-sotto-campo h-chips-ok">${P.chips('cosa', [...COSE, ...(N.piuCose ? ALTRE_COSE : [])].map(x => [x, x]).concat(N.piuCose ? [] : [['···', '···']]), v => normalizza(N.cosa).includes(normalizza(v)))}</div>`;
+  h += P.campo('Prezzo', `<div class="euro"><input data-n="prezzo" inputmode="decimal" value="${s(N.prezzo)}" placeholder="0"><em>€</em></div>`, e.prezzo);
+  h += `<div class="h-sotto-campo h-chips-ok">${P.chips('prezzo', [['150', '150 €'], ['120', '120 €'], ['80', '80 €']], v => v === N.prezzo)}</div>`;
+  // Quando
+  const giorni = ['2026-12-18', '2026-12-22', '2026-12-23'].map(d => { const n = delGiorno(d).length; return [d, d === '2026-12-18' ? 'Domani' : dataBreve(d).replace(/ \S+$/, ''), (n === 0 ? 'libero' : n === 1 ? 'quasi libero' : 'pieno a metà') + (d === '2026-12-23' ? ' · pioggia' : '')]; });
+  h += `<p class="h-dom">Quando</p>`;
+  if (N.da) h += `<div class="h-chi"><span class="t"><b>Dal ${dataBreve(N.da)}${N.a ? ` al ${dataBreve(N.a)}` : ''}</b><small>${N.a ? Math.round((daIso(N.a) - daIso(N.da)) / 864e5) + 1 + ' giorni di lavoro' : 'scegli l’ultimo giorno'}</small></span><button type="button" class="p-mini" data-npiu-via aria-label="Togli">${I.x}</button></div>${e.giorni ? `<span class="h-errore">${e.giorni}</span>` : ''}`;
+  else {
+    h += P.segm('ngiorno', giorni, N.giorno);
+    if (!giorni.some(g => g[0] === N.giorno)) h += `<div class="h-chi"><span class="t"><b>${maiusc(dataLunga(N.giorno))}</b><small>il giorno che hai scelto</small></span></div>`;
+  }
+  h += `<div class="h-link-riga"><button type="button" class="p-link" data-scegli-giorno>${N.da ? '' : 'Altro giorno'}</button><button type="button" class="p-link" data-piu-giorni>${N.da ? 'Cambia i giorni' : 'Più giorni'}</button></div>`;
+  h += `<p class="h-dom" style="margin-top:20px">A che ora inizi${N.da ? ' (ogni giorno)' : ''}</p>${P.segm('nora', [['no', 'Nessuna ora'], ['si', 'Alle…']], N.ora)}`;
+  if (N.ora === 'si') h += `<div class="h-ore">${P.campo('Inizio', `<input type="time" data-n="inizio" value="${N.inizio}">`)}${P.campo('Fine (se la sai)', `<input type="time" data-n="fine" value="${N.fine}">`, e.fine)}</div>`;
+  // Costi
+  h += `<p class="h-dom" style="margin-top:28px">Costi</p>${N.costi.map((x, i) => `<div class="h-costo"><span class="t"><b>${s(x.n)}</b>${x.sm ? `<small>${x.sm}</small>` : ''}</span>${x.fisso ? `<em>${euro(x.e)}</em>` : `<input inputmode="decimal" data-ncosto="${i}" value="${s(x.e)}" placeholder="0"><span>€</span>`}<button type="button" class="p-mini" data-ncosto-via="${i}" aria-label="Togli">${I.x}</button></div>`).join('')}
+    <div class="h-sotto-campo h-chips-ok">${P.chips('ncosto', [['Collaboratore', '+ Collaboratore'], ['Terra', '+ Terra'], ['Piante', '+ Piante'], ['Concime', '+ Concime'], ['Altro', '+ Altro']])}</div>`;
+  // Altre opzioni
+  const ap = aperti.has('nAltre');
+  h += `<div class="p-altro${ap ? ' aperto' : ''}"><button type="button" data-apri="nAltre">Altre opzioni <small style="color:var(--testo-3);font-weight:400">· ${c ? 'si ripete, note' : 'tipo, si ripete, colore, note'}</small>${sv('<path d="M6 9l6 6 6-6"/>')}</button><div class="dentro">`;
+  if (!c) {
+    h += `<p class="h-dom" style="margin-top:8px">Tipo di cliente</p>${P.segm('ntipo', [['Privato', 'Privato'], ['Azienda', 'Azienda'], ['Condominio', 'Condominio']], N.tipo)}`;
+    if (N.tipo === 'Condominio') h += `<div class="p-numero"><span class="nome">Paga ogni</span><div class="comandi"><button type="button" data-npaga="-1">−</button><output>${N.pagaMesi} mesi</output><button type="button" data-npaga="1">+</button></div></div>`;
+  }
+  const passo = PASSO_RIP[N.ripete];
+  h += `<p class="h-dom">Si ripete</p>${P.spunte('nrip', RIPETE.map(([v, t, sm]) => [v, t, v === N.ripete && passo ? 'prossima il ' + dataLunga(piuGiorni(N.da || N.giorno, passo)) : sm]), N.ripete)}`;
+  if (N.ripete !== 'no') h += P.riga('Fino a quando?', 'per sempre', 'data-finto="Nell’app si apre il calendario per scegliere l’ultimo giorno"');
+  if (!c) h += `<p class="h-dom">Colore del cliente</p><div class="h-colori">${COLORI.map(x => `<button type="button" class="${x === N.col ? 'si' : ''}" style="--c:${x}" data-ncol="${x}" aria-label="Colore"></button>`).join('')}<button type="button" class="altro" data-finto="Nell’app si apre la tavolozza dei colori" aria-label="Altro colore"></button></div>`;
+  h += P.campo('Note', `<textarea rows="3" data-n="note" placeholder="Es. cancello sul retro">${s(N.note)}</textarea>`);
+  h += `</div></div><button type="button" class="p-tasto pieno" style="margin-top:28px" data-nsalva>Salva</button>`;
+  return h;
+}
+
+/* ---------- Il lavoro da fare (si cambia, si salva da solo) ---------- */
+function modifica() {
+  const M = S.mod, l = lav(M.id) || S.lavori.find(x => !x.fatto), c = cli(l.nome), ct = costiTot(l);
+  if (M.sotto) {
+    const testa = t => P.testa('Lavoro', t, 'data-msotto=""') + `<div class="h-salvato${M.salvatoOra ? ' ora' : ''}">${M.salvatoOra ? 'Salvato' : 'Si salva da solo'}</div>`;
+    if (M.sotto === 'giorno') { M.cal = M.cal || meseDi(l.data); return testa('Giorno') + calendario({ anno: M.cal.anno, mese: M.cal.mese, scelto: l.data, attr: 'data-mgiorno', frecce: 'data-mmese', mini: true }) + `<p class="p-nota">Tocca il giorno nuovo: il lavoro si sposta lì. Ora è ${dataLunga(l.data)}.</p>`; }
+    if (M.sotto === 'orario') return testa('Orario') + `<div class="h-ore">${P.campo('Inizio', `<input type="time" data-m="ora" value="${l.ora || ''}">`)}${P.campo('Fine', `<input type="time" data-m="fine" value="${l.fine || ''}">`, l.ora && l.fine && l.fine <= l.ora ? 'La fine deve venire dopo l’inizio' : '')}</div>`
+      + `<p class="h-dom" style="margin-top:28px">Quanto ci hai messo?</p><div class="p-numero" style="margin-top:0"><span class="nome">Ore di lavoro</span><div class="comandi"><button type="button" data-more="-0.5">−</button><output>${l.ore ? ore(l.ore) : '—'}</output><button type="button" data-more="0.5">+</button></div></div>`
+      + P.chips('more', [['1', '1 h'], ['2', '2 h'], ['3', '3 h'], ['4', '4 h']], v => +v === l.ore)
+      + (S.crono[l.id] ? `<button type="button" class="p-link" data-mcrono>Dal cronometro: ${ore(Math.round(S.crono[l.id].sec / 1800) / 2)}</button>` : '')
+      + `<p class="p-nota">Se lavori con qualcuno, qui compare anche "Con chi?" con le sue ore.</p>`;
+    if (M.sotto === 'prezzo') return testa('Prezzo') + P.campo('Prezzo del lavoro', `<div class="euro"><input data-m="prezzo" inputmode="decimal" value="${l.prezzo ?? ''}" placeholder="0"><em>€</em></div>`)
+      + (M.prezzoCambiato && l.ripete ? `<div class="h-spiega">Anche nei prossimi ${l.ripete} lavori di ${s(l.nome)}?<br><button type="button" class="p-link" data-mtutti>Sì, tutti</button></div>` : '')
+      + `<p class="p-nota">Il guadagno si aggiorna da solo: prezzo meno i costi.</p>`;
+    if (M.sotto === 'costi') return testa('Costi') + (l.costi.length ? l.costi.map((x, i) => `<div class="h-costo"><span class="t"><b>${s(x.n)}</b>${x.sm ? `<small>${x.sm}</small>` : ''}</span><input inputmode="decimal" data-mcosto="${i}" value="${s(x.e)}" placeholder="0"><span>€</span><button type="button" class="p-mini" data-mcosto-via="${i}" aria-label="Togli">${I.x}</button></div>`).join('') + `<div class="h-totale"><span>Totale costi</span><b>${euro(ct)}</b></div>` : '<p class="p-nota" style="margin-top:0">Nessun costo segnato. Aggiungi quello che hai speso per questo lavoro.</p>')
+      + `<div class="h-sotto-campo h-chips-ok" style="margin-top:16px">${P.chips('mcosto', [['Collaboratore', '+ Collaboratore'], ['Terra', '+ Terra'], ['Piante', '+ Piante'], ['Concime', '+ Concime'], ['Altro', '+ Altro']])}</div>`;
+    if (M.sotto === 'cosa') return testa('Cosa c’è da fare') + P.campo('Il lavoro', `<input data-m="cosa" value="${s(l.cosa)}">`) + `<div class="h-sotto-campo h-chips-ok">${P.chips('mcosa', [...COSE, ...ALTRE_COSE].map(x => [x, x]), v => normalizza(l.cosa).includes(normalizza(v)))}</div>`;
+    if (M.sotto === 'note') return testa('Note') + P.campo('', `<textarea rows="5" data-m="nota" placeholder="Es. cancello sul retro">${s(l.nota || '')}</textarea>`);
+  }
+  return P.testa('Calendario', s(l.cosa)) + `<div class="h-salvato${M.salvatoOra ? ' ora' : ''}">${M.salvatoOra ? 'Salvato' : 'Si salva da solo'}</div>
+    <button type="button" class="h-chi" data-finto="Nell’app si apre la scheda di ${s(l.nome)}"><span class="h-tondo" style="--c:${c.c}">${iniziali(l.nome)}</span><span class="t"><b>${s(l.nome)}</b><small>${s(c.dove || 'manca l’indirizzo')}</small></span>${I.frecc}</button>
+    <div class="h-resa"><div><small>Prezzo</small><b>${l.prezzo != null ? euro(l.prezzo) : '—'}</b></div><div><small>Costi</small><b class="${ct ? '' : 'no'}">${ct ? euro(ct) : 'nessuno'}</b></div><div><small>Guadagno</small><b class="${l.prezzo != null ? 'utile' : 'no'}">${l.prezzo != null ? euro(l.prezzo - ct) : '—'}</b></div></div>
+    ${P.gruppo('', P.riga('Giorno', dataBreve(l.data), 'data-msotto="giorno"')
+      + P.riga('Orario', l.ora ? `${l.ora}${l.fine ? '–' + l.fine : ''}` : 'nessuna ora', 'data-msotto="orario"', l.ora ? '' : 'manca')
+      + P.riga('Prezzo', l.prezzo != null ? euro(l.prezzo) : 'manca', 'data-msotto="prezzo"', l.prezzo != null ? '' : 'manca')
+      + P.riga('Costi', ct ? euro(ct) : 'non segnati', 'data-msotto="costi"', ct ? '' : 'manca')
+      + P.riga('Cosa c’è da fare', s(l.cosa), 'data-msotto="cosa"')
+      + P.riga('Note', l.nota ? s(l.nota) : 'aggiungi', 'data-msotto="note"', l.nota ? '' : 'manca'))}
+    ${l.ripete ? `<p class="p-nota">Si ripete ogni settimana: ne restano ${l.ripete}. Si cambia da Modifica cliente.</p>` : ''}
+    ${P.tieni('Elimina lavoro', 'mod')}`;
+}
+
+/* ---------- Il lavoro fatto (resoconto) ---------- */
+function fatto() {
+  const l = lav(S.fattoId), c = cli(l.nome), ct = costiTot(l);
+  return P.testa('Scheda cliente', s(l.cosa)) + `<div class="h-stato">${I.ok}Fatto ${dataLunga(l.data)}</div>
+    <button type="button" class="h-chi" data-finto="Nell’app torni alla scheda di ${s(l.nome)}"><span class="h-tondo" style="--c:${c.c}">${iniziali(l.nome)}</span><span class="t"><b>${s(l.nome)}</b><small>${s(c.dove)}</small></span>${I.frecc}</button>
+    <div class="h-resa"><div><small>Prezzo</small><b>${euro(l.prezzo)}</b></div><div><small>Costi</small><b class="${ct ? '' : 'no'}">${ct ? euro(ct) : 'nessuno'}</b></div><div><small>Guadagno</small><b class="utile">${euro(l.prezzo - ct)}</b></div></div>
+    ${P.gruppo('', P.riga('Pagamento', l.pagato ? `pagato dopo ${l.pagato} giorni` : 'da incassare', 'data-finto="Nell’app si apre il pagamento"', l.pagato ? 'verde' : 'ambra')
+      + P.riga('Tempo di lavoro', l.ore ? `${ore(l.ore)} · ${euro((l.prezzo - ct) / l.ore)} all’ora` : '+ Metti le ore', `data-fore="${l.id}"`, l.ore ? '' : 'manca')
+      + P.riga('Costi', l.costi.length ? l.costi.map(x => `${s(x.n)} ${euro(x.e)}`).join(', ') : 'nessuno', 'data-finto="Nell’app si apre la pagina Costi del lavoro"')
+      + P.riga('Giornate', '1', 'data-finto="Lavoro di un giorno solo"')
+      + P.riga('Note', l.nota ? s(l.nota) : 'nessuna', 'data-finto="Nell’app si aprono le note"'))}
+    <button type="button" class="p-tasto bordo" data-fmodifica="${l.id}" style="margin-top:28px">Modifica</button>
+    <button type="button" class="p-tasto bordo" data-rimetti="${l.id}">${I.indietroGiro}Rimetti da fare</button>
+    ${P.tieni('Elimina lavoro', 'fatto')}`;
+}
+
+/* ---------- le pagine ---------- */
+const PAGINE = [
+  { id: 'home', titolo: 'Home (il Calendario)', cambia: 'Il titolo con la data e due icone senza quadrato. La striscia della copia ha la linea arancione a sinistra invece del riquadro pieno. Il calendario sta sullo sfondo, senza scatola (tocca il <b>mese</b> o l’<b>anno</b>). Avvisi in una riga, Conferme · Note · Nuovo senza scatole. Sotto, il giorno con le carte senza riquadro: tocca <b>Inizia</b>, <b>Fatto</b> (su Sig. Moretti ti chiede il prezzo), <b>tieni premuta</b> una carta, tocca il <b>meteo</b>. <button type="button" class="p-link" data-hvuoto>Vedi un giorno libero</button>', disegna: () => home('home'), foglio: () => foglio('home') },
+  { id: 'giorno', titolo: 'Pannello del giorno (tocco su un giorno)', cambia: 'Un foglio dal basso col giorno: i lavori a righe con l’ora a sinistra e la lineetta del colore, ✓ se fatti. In fondo tre tasti col bordo: Nuovo lavoro, Nuova nota, Sposta qui. Nella home tocca un altro giorno per aprirlo.', disegna: () => home('giorno'), foglio: () => foglio('giorno') },
+  { id: 'menu', titolo: 'Menu tenendo premuta la carta', cambia: 'Oggi ci sono due menu (quello del lavoro e quello rapido). Qui è <b>uno solo</b>, a righe con l’icona a sinistra come nei Clienti: Segna come fatto, Sposta, Chiama, WhatsApp, Portami lì, Apri il lavoro. Senza numero c’è "Aggiungi il numero".', disegna: () => home('menu'), foglio: () => foglio('menu') },
+  { id: 'nuovo', titolo: 'Nuovo lavoro', cambia: 'Campi a linea come Nuovo cliente. Scrivi "ro" nel cliente: compare <b>Ce l’hai già?</b> con "Usa questo" (poi indirizzo e telefono spariscono). Il + per un altro numero in fondo al telefono. Il giorno è una <b>barra divisa</b> con quanto è pieno, poi "Altro giorno" e "Più giorni". L’ora: Nessuna ora / Alle…. Tipo, Si ripete, Colore e Note in "Altre opzioni". Prova <b>Salva</b> vuoto per vedere gli errori. <button type="button" class="p-link" data-bozza>Vedi con la bozza ripresa</button>', disegna: nuovo, foglio: () => foglio('nuovo') },
+  { id: 'modifica', titolo: 'Il lavoro da fare (Modifica)', cambia: 'Si apre toccando una carta. In cima il cliente (porta alla sua scheda), poi Prezzo · Costi · Guadagno. Le tendine di oggi diventano <b>righe che aprono una pagina sua</b> (Giorno = sposta, Orario e ore fatte, Prezzo con "Anche nei prossimi?", Costi, Cosa, Note), come le Impostazioni. <b>Si salva da solo.</b> In fondo Elimina tenendo premuto.', disegna: modifica, foglio: () => foglio('modifica') },
+  { id: 'fatto', titolo: 'Il lavoro fatto (resoconto)', cambia: 'Si apre dalla scheda del cliente o toccando una carta fatta. In verde "Fatto" col giorno, il cliente, Prezzo · Costi · Guadagno, poi righe: Pagamento (verde se pagato, arancione se da incassare), Tempo di lavoro col guadagno all’ora (o "+ Metti le ore"), Costi, Giornate, Note. Sotto Modifica, Rimetti da fare, Elimina.', disegna: fatto, foglio: () => foglio('fatto') },
+];
+
+/* ---------- disegno ---------- */
+function telefoni() {
+  document.getElementById('griglia').innerHTML = PAGINE.map(p => `<section class="vetrina" id="v-${p.id}"><div class="etichetta"><b>${p.titolo}</b></div><p class="cambia">${p.cambia}</p>
+    <div class="telefono"><div class="scorre" data-pagina="${p.id}"></div><div data-foglio="${p.id}"></div><div class="avviso" data-avviso="${p.id}"><span></span><button type="button" data-annulla>Annulla</button></div></div></section>`).join('');
+  tutto();
+}
+function tutto() {
+  const f = document.activeElement, chi = f && f.matches && f.matches('input, textarea') ? [...f.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${a.value}"]`).join('') : '';
+  const pos = chi && f.type !== 'time' && f.selectionStart, pagina = f && f.closest && f.closest('[data-pagina], [data-foglio]');
+  const dove = pagina ? (pagina.dataset.pagina ? `[data-pagina="${pagina.dataset.pagina}"]` : `[data-foglio="${pagina.dataset.foglio}"]`) : '';
+  const scorri = {}; document.querySelectorAll('[data-pagina]').forEach(e => { scorri[e.dataset.pagina] = e.scrollTop; });
+  PAGINE.forEach(p => {
+    document.querySelector(`[data-pagina="${p.id}"]`).innerHTML = p.disegna();
+    document.querySelector(`[data-foglio="${p.id}"]`).innerHTML = p.foglio ? p.foglio() : '';
+  });
+  document.querySelectorAll('[data-pagina]').forEach(e => { e.scrollTop = scorri[e.dataset.pagina] || 0; });
+  if (chi && dove) { const x = document.querySelector(dove + ' ' + chi); if (x) { x.focus(); try { if (pos !== false && pos != null) x.setSelectionRange(pos, pos); } catch (e) {} } }
+}
+let annulla = null, tAvviso;
+function avvisa(pagina, testo, fai) {
+  document.querySelectorAll('.avviso').forEach(a => a.classList.remove('su'));
+  const a = document.querySelector(`[data-avviso="${pagina}"]`); a.querySelector('span').textContent = testo; a.querySelector('button').hidden = !fai;
+  a.classList.add('su'); annulla = fai; clearTimeout(tAvviso); tAvviso = setTimeout(() => a.classList.remove('su'), 5000);
+}
+const vai = id => document.getElementById('v-' + id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+let tSalvato;
+function salvato() { S.mod.salvatoOra = true; clearTimeout(tSalvato); tSalvato = setTimeout(() => { S.mod.salvatoOra = false; tutto(); }, 1500); }
+const meseDi = d => ({ anno: daIso(d).getFullYear(), mese: daIso(d).getMonth() });
+
+function segnaFatto(id, pag) {
+  const l = lav(id);
+  if (l.fatto) { l.fatto = false; S.fogli = {}; tutto(); return avvisa(pag, `${l.nome}: rimesso da fare`, () => { l.fatto = true; }); }
+  if (l.prezzo == null) { S.fogli[pag] = { tipo: 'prezzo', id: l.id }; return tutto(); }
+  S.fogli = {}; delete S.crono[l.id]; l.fatto = true; S.fattoOra = l.id; tutto();
+  avvisa(pag, `Fatto: ${euro(l.prezzo)} da incassare da ${l.nome}`, () => { l.fatto = false; });
+  setTimeout(() => { S.fattoOra = null; if (!l.fatto) return tutto(); if (!l.ore && !l.fine) S.fogli[pag] = { tipo: 'ore', id: l.id, h: 2 }; tutto(); }, 1300);
+}
+function apriLavoro(id) {
+  const l = lav(id); S.fogli = {};
+  if (l.fatto) { S.fattoId = l.id; tutto(); return vai('fatto'); }
+  S.mod = { id: l.id, sotto: null, prezzoCambiato: false, salvatoOra: false }; tutto(); vai('modifica');
+}
+function aggiungiCosto(lista, k) {
+  if (k === 'Collaboratore') lista.push({ n: 'Luca (collaboratore)', sm: '3 ore × 12 € all’ora', e: 36, fisso: true });
+  else lista.push({ n: k === 'Altro' ? 'Altro costo' : k, e: '' });
+}
+
+/* ---------- i tocchi ---------- */
+let premutoOra = false;
+document.addEventListener('click', e => {
+  if (premutoOra) { premutoOra = false; e.preventDefault(); return; }
+  const b = e.target.closest('button, [data-chiudi]'); if (!b) return;
+  const d = b.dataset, pag = b.closest('[data-pagina]')?.dataset.pagina || b.closest('[data-foglio]')?.dataset.foglio;
+  const N = S.nuovo, M = S.mod, ml = lav(M.id);
+  if ('annulla' in d) { if (annulla) annulla(); annulla = null; b.closest('.avviso').classList.remove('su'); return tutto(); }
+  if ('chiudi' in d) { if (FISSI[pag] && !S.fogli[pag]) return avvisa(pag, 'In questa prova il foglio resta aperto, per vederlo'); delete S.fogli[pag]; return tutto(); }
+  if (d.finto) return avvisa(pag, d.finto);
+  if (d.vai) { S.fogli = {}; tutto(); return vai(d.vai); }
+  if ('torna' in d) return vai('home');
+  if (d.apri) { aperti.has(d.apri) ? aperti.delete(d.apri) : aperti.add(d.apri); return tutto(); }
+  // pagina di prova
+  if ('hvuoto' in d) { S.vuoto = !S.vuoto; S.scelto = OGGI; b.textContent = S.vuoto ? 'Torna coi lavori' : 'Vedi un giorno libero'; tutto(); return vai('home'); }
+  if ('bozza' in d) { S.nuovo = Object.assign(nuovoVuoto(), S.nuovo.bozza ? {} : { bozza: true, nome: 'Rossi', cosa: 'Taglio prato' }); b.textContent = S.nuovo.bozza ? 'Vedi senza bozza' : 'Vedi con la bozza ripresa'; tutto(); return vai('nuovo'); }
+  // home
+  if ('viaCopia' in d) { S.copia = false; tutto(); return avvisa(pag, 'Lo ritrovi in Impostazioni › Copia dei dati', () => { S.copia = true; }); }
+  if (d.hmese) { S.mese += +d.hmese; if (S.mese < 0) { S.mese = 11; S.anno--; } if (S.mese > 11) { S.mese = 0; S.anno++; } return tutto(); }
+  if (d.vistaMese) { S.vistaMese = S.vistaMese === d.vistaMese ? 'giorni' : d.vistaMese; return tutto(); }
+  if (d.hanno) { S.anno += +d.hanno; return tutto(); }
+  if (d.sm) { S.mese = +d.sm; S.vistaMese = 'giorni'; return tutto(); }
+  if (d.sa) { S.anno = +d.sa; S.vistaMese = 'mesi'; return tutto(); }
+  if (d.giorno) { if (pag !== 'home') return; S.fogli.home = { tipo: 'giorno', d: d.giorno }; return tutto(); }
+  if ('meteo' in d) { S.meteo = !S.meteo; return tutto(); }
+  if (d.mostra) { S.scelto = d.mostra; return tutto(); }
+  if (d.memo) { const x = S.memo.find(m => m.id === d.memo); x.fatto = !x.fatto; tutto(); return x.fatto && avvisa(pag, 'Promemoria fatto', () => { x.fatto = false; }); }
+  if ('nuovo' in d) { S.fogli[pag] = { tipo: 'nuovo' }; return tutto(); }
+  if (d.nuovoIl) { S.nuovo = Object.assign(nuovoVuoto(), { giorno: d.nuovoIl }); S.fogli = {}; tutto(); return vai('nuovo'); }
+  if (d.lav) return apriLavoro(d.lav);
+  if (d.vaiA) { const l = lav(d.vaiA), c = cli(l.nome); if (c.dove) return avvisa(pag, 'Nell’app si apre il navigatore fino a ' + c.dove); avvisa('modifica', 'Manca l’indirizzo: aggiungilo nella scheda del cliente'); return apriLavoro(l.id); }
+  if (d.crono) { const id = d.crono, cr = S.crono[id]; S.crono[id] = !cr ? { stato: 'va', sec: 0 } : { ...cr, stato: cr.stato === 'va' ? 'pausa' : 'va' }; return tutto(); }
+  if (d.fatto) return segnaFatto(d.fatto, pag);
+  if (d.sposta) { const l = lav(d.sposta); S.fogli[pag] = { tipo: 'sposta', id: l.id, ...meseDi(l.data) }; return tutto(); }
+  if (d.fmese) { const f = S.fogli[pag]; f.mese += +d.fmese; if (f.mese < 0) { f.mese = 11; f.anno--; } if (f.mese > 11) { f.mese = 0; f.anno++; } return tutto(); }
+  if (d.fgiorno) {
+    const f = S.fogli[pag];
+    if (f.tipo === 'sposta') { const l = lav(f.id), prima = l.data; l.data = d.fgiorno; delete S.fogli[pag]; tutto(); return avvisa(pag, `${l.nome}: spostato a ${dataBreve(l.data)}`, () => { l.data = prima; }); }
+    if (f.piu) { if (!N.da || N.a) { N.da = d.fgiorno; N.a = null; } else { N.a = d.fgiorno; if (N.a < N.da) [N.da, N.a] = [N.a, N.da]; delete S.fogli[pag]; N.err.giorni = ''; } return tutto(); }
+    N.giorno = d.fgiorno; delete S.fogli[pag]; return tutto();
+  }
+  if ('fpOk' in d) { const f = S.fogli[pag], v = parseFloat(String(f.v || '').replace(',', '.')); if (!(v > 0)) { f.err = 'Scrivi quanto ti deve, es. 70'; return tutto(); } lav(f.id).prezzo = v; return segnaFatto(f.id, pag); }
+  if (d.fo) { const f = S.fogli[pag]; f.h = Math.max(0.5, f.h + +d.fo); return tutto(); }
+  if ('foOk' in d) { const f = S.fogli[pag], l = lav(f.id); l.ore = f.h; delete S.fogli[pag]; tutto(); return avvisa(pag, `Segnato: ${ore(f.h)} da ${l.nome}`); }
+  if (d.chip) {
+    const v = d.v;
+    if (d.chip === 'fp') { S.fogli[pag].v = v; S.fogli[pag].err = ''; return tutto(); }
+    if (d.chip === 'fo') { S.fogli[pag].h = +v; return tutto(); }
+    if (d.chip === 'cosa') { if (v === '···') { N.piuCose = true; return tutto(); } const parti = N.cosa.split(',').map(x => x.trim()).filter(Boolean); const i = parti.findIndex(x => normalizza(x) === normalizza(v)); i >= 0 ? parti.splice(i, 1) : parti.push(v); N.cosa = parti.join(', '); return tutto(); }
+    if (d.chip === 'prezzo') { N.prezzo = v; N.err.prezzo = ''; return tutto(); }
+    if (d.chip === 'ncosto') { aggiungiCosto(N.costi, v); return tutto(); }
+    if (d.chip === 'mcosto') { aggiungiCosto(ml.costi, v); salvato(); return tutto(); }
+    if (d.chip === 'mcosa') { ml.cosa = v; salvato(); return tutto(); }
+    if (d.chip === 'more') { ml.ore = +v; salvato(); return tutto(); }
+  }
+  // nuovo lavoro
+  if (d.nusa) { const c = cli(d.nusa); Object.assign(N, { cliente: d.nusa, nome: d.nusa, tipo: c.tipo, col: c.c }); N.err.nome = ''; return tutto(); }
+  if ('ncambia' in d) { Object.assign(N, { cliente: null, nome: '' }); return tutto(); }
+  if ('ntel' in d) { N.tel.push(''); tutto(); const ins = document.querySelectorAll('[data-pagina="nuovo"] [data-n="tel"]'); ins[ins.length - 1]?.focus(); return; }
+  if ('svuota' in d) { S.nuovo = nuovoVuoto(); return tutto(); }
+  if ('scegliGiorno' in d) { if (N.da) return; S.fogli[pag] = { tipo: 'scegli', ...meseDi(N.giorno) }; return tutto(); }
+  if ('piuGiorni' in d) { N.a = null; N.da = null; S.fogli[pag] = { tipo: 'scegli', piu: true, ...meseDi(N.giorno) }; return tutto(); }
+  if ('npiuVia' in d) { N.da = N.a = null; return tutto(); }
+  if (d.ncostoVia) { const x = N.costi.splice(+d.ncostoVia, 1)[0]; tutto(); return avvisa(pag, `Tolto: ${x.n}`, () => N.costi.splice(+d.ncostoVia, 0, x)); }
+  if (d.npaga) { N.pagaMesi = Math.min(12, Math.max(1, N.pagaMesi + +d.npaga)); return tutto(); }
+  if (d.ncol) { N.col = d.ncol; return tutto(); }
+  if ('nsalva' in d) {
+    const err = {}, p = N.prezzo === '' ? null : parseFloat(String(N.prezzo).replace(',', '.'));
+    if (!N.nome.trim()) err.nome = 'Scrivi il nome del cliente';
+    if (N.prezzo !== '' && !(p >= 0)) err.prezzo = 'Scrivi solo la cifra, es. 80';
+    if (N.ora === 'si' && N.inizio && N.fine && N.fine <= N.inizio) err.fine = 'La fine deve venire dopo l’inizio';
+    if (N.da && !N.a) err.giorni = 'Scegli anche l’ultimo giorno';
+    N.err = err;
+    if (Object.keys(err).length) { tutto(); return avvisa(pag, 'Manca qualcosa: guarda le scritte rosse'); }
+    const nome = N.cliente || N.nome.trim();
+    if (!CLIENTI[nome]) CLIENTI[nome] = { c: N.col, tipo: N.tipo, dove: N.dove, tel: N.tel[0] };
+    const id = Math.max(...S.lavori.map(l => l.id)) + 1, data = N.da || N.giorno;
+    S.lavori.push({ id, nome, data, ora: N.ora === 'si' ? N.inizio : '', fine: N.ora === 'si' ? N.fine : '', cosa: N.cosa || 'Lavoro', prezzo: p, nota: N.note, costi: N.costi.map(x => ({ ...x, e: +String(x.e).replace(',', '.') || 0 })), ripete: QUANTI_RIP[N.ripete] });
+    S.scelto = data; Object.assign(S, meseDi(data)); S.vistaMese = 'giorni'; S.nuovaId = id; S.vuoto = false;
+    const rip = QUANTI_RIP[N.ripete];
+    S.nuovo = nuovoVuoto(); tutto();
+    avvisa('nuovo', `Salvato: ${nome}, ${dataBreve(data)}${rip ? ` (+${rip} ripetuti)` : ''}`);
+    setTimeout(() => vai('home'), 900); setTimeout(() => { S.nuovaId = null; tutto(); }, 3500);
+    return;
+  }
+  // il lavoro
+  if (d.msotto !== undefined) { M.sotto = d.msotto || null; M.prezzoCambiato = false; M.cal = null; tutto(); document.querySelector('[data-pagina="modifica"]').scrollTop = 0; return; }
+  if (d.mmese) { const c = M.cal; c.mese += +d.mmese; if (c.mese < 0) { c.mese = 11; c.anno--; } if (c.mese > 11) { c.mese = 0; c.anno++; } return tutto(); }
+  if (d.mgiorno) { const prima = ml.data; ml.data = d.mgiorno; M.sotto = null; salvato(); tutto(); return avvisa(pag, `Spostato a ${dataBreve(ml.data)}`, () => { ml.data = prima; }); }
+  if (d.more) { ml.ore = Math.max(0, (ml.ore || 0) + +d.more) || null; salvato(); return tutto(); }
+  if ('mcrono' in d) { ml.ore = Math.round(S.crono[ml.id].sec / 1800) / 2; salvato(); return tutto(); }
+  if ('mtutti' in d) { M.prezzoCambiato = false; salvato(); tutto(); return avvisa(pag, `Cambiato anche nei prossimi ${ml.ripete} lavori`); }
+  if (d.mcostoVia) { const x = ml.costi.splice(+d.mcostoVia, 1)[0]; salvato(); tutto(); return avvisa(pag, `Tolto: ${x.n}`, () => ml.costi.splice(+d.mcostoVia, 0, x)); }
+  // il lavoro fatto
+  if (d.fore) { S.fogli[pag] = { tipo: 'ore', id: +d.fore, h: 2 }; return tutto(); }
+  if (d.fmodifica) { S.mod = { id: +d.fmodifica, sotto: null, prezzoCambiato: false, salvatoOra: false }; tutto(); return vai('modifica'); }
+  if (d.rimetti) return avvisa(pag, `${lav(d.rimetti).nome}: rimesso da fare (nell’app torna nel calendario)`, () => {});
+  if (d.scegli) {
+    const v = d.v;
+    if (d.scegli === 'ngiorno') N.giorno = v;
+    if (d.scegli === 'nora') N.ora = v;
+    if (d.scegli === 'ntipo') N.tipo = v;
+    if (d.scegli === 'nrip') { N.ripete = v; if (v === 'pers') avvisa(pag, 'Nell’app si apre il calendario per scegliere i giorni'); }
+    return tutto();
+  }
+});
+document.addEventListener('input', e => {
+  const x = e.target, d = x.dataset, N = S.nuovo, ml = lav(S.mod.id), pag = x.closest('[data-pagina], [data-foglio]');
+  if (d.n) { if (d.n === 'tel') N.tel[+d.i] = x.value; else N[d.n] = x.value; if (N.err[d.n]) N.err[d.n] = ''; if (d.n === 'nome' || d.n === 'cosa') tutto(); return; }
+  if (d.ncosto) { N.costi[+d.ncosto].e = x.value; return; }
+  if ('fp' in d) { const f = S.fogli[pag.dataset.foglio]; f.v = x.value; f.err = ''; return; }
+  if (d.m) { const v = x.value; if (d.m === 'prezzo') { ml.prezzo = v === '' ? null : parseFloat(v.replace(',', '.')) || 0; if (ml.ripete) S.mod.prezzoCambiato = true; } else ml[d.m] = v; salvato(); return tutto(); }
+  if (d.mcosto) { ml.costi[+d.mcosto].e = +x.value.replace(',', '.') || 0; salvato(); return; }
+});
+document.addEventListener('change', e => { if (e.target.dataset.mcosto) tutto(); });
+
+/* tenere premuto: la carta apre il menu, Elimina si carica */
+let tPrem = null, premuto = null;
+document.addEventListener('pointerdown', e => {
+  premutoOra = false;
+  const t = e.target.closest('[data-tieni]'), c = e.target.closest('[data-carta]'), pag = e.target.closest('[data-pagina]')?.dataset.pagina;
+  if (t) { premuto = t; t.classList.add('carica'); tPrem = setTimeout(() => { premutoOra = true; t.classList.remove('carica'); avvisa(pag, 'Lavoro eliminato', () => {}); }, 650); return; }
+  if (c && !e.target.closest('.h-tasti') && pag === 'home') { premuto = c; c.classList.add('premuta'); tPrem = setTimeout(() => { premutoOra = true; c.classList.remove('premuta'); S.fogli.home = { tipo: 'menu', id: +c.dataset.carta }; tutto(); if (navigator.vibrate) navigator.vibrate(20); }, 500); }
+});
+const lascia = () => { clearTimeout(tPrem); if (premuto) premuto.classList.remove('carica', 'premuta'); premuto = null; };
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, lascia));
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-carta]')) e.preventDefault(); });
+
+/* il cronometro va avanti da solo */
+setInterval(() => { for (const [id, cr] of Object.entries(S.crono)) if (cr.stato === 'va') { cr.sec++; document.querySelectorAll(`[data-tempo="${id}"]`).forEach(x => { x.textContent = tempo(cr.sec); }); } }, 1000);
+
+telefoni();
+</script>
+</body>
+</html>
