@@ -74,26 +74,28 @@ $('foglio').addEventListener('click', e => { if (e.target === $('foglio')) chiud
 // (13/12) Rimesso l'ordine di chi ti deve (era stato tolto il 2/12 nel ritocco della pagina): si ricorda la scelta
 // (13/12, scelta del titolare) Si sceglie dall'icona dei filtri a destra di "Da sollecitare", come nelle altre app
 const ORDINI_CLIENTI = { 'ritardo-desc': 'In ritardo da più tempo', 'ritardo-asc': 'In ritardo da meno tempo', 'importo-desc': 'Devono più soldi', 'importo-asc': 'Devono meno soldi' };
-const ICONA_FILTRI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
-function apriMenuOrdine(btn) {
+const ICONA_FILTRI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+// (17/12 sera, prova prove/clienti-tutto) L'ordine si sceglie in un foglio dal basso, a righe con la spunta
+function apriMenuOrdine() {
   chiudiMenuOrdine();
-  const r = btn.getBoundingClientRect(), m = document.createElement('div');
-  m.className = 'c-filtro-menu'; m.id = 'c-filtro-menu'; m.setAttribute('role', 'menu');
-  m.style.top = Math.round(r.bottom + 6) + 'px'; m.style.right = Math.round(innerWidth - r.right) + 'px';
-  m.innerHTML = '<b>Ordina chi ti deve</b>' + Object.entries(ORDINI_CLIENTI).map(([k, n]) =>
-    `<button type="button" role="menuitemradio" aria-checked="${k === cFiltro}" data-k="${k}"${k === cFiltro ? ' class="si"' : ''}><span>${n}</span>${k === cFiltro ? iconaLinea('ok') : ''}</button>`).join('');
+  const m = document.createElement('div');
+  m.className = 'foglio-sfondo'; m.id = 'c-filtro-menu';
+  m.innerHTML = `<div class="foglio cl-ordine" role="dialog" aria-modal="true" aria-labelledby="c-ordine-tit">
+    <header class="f-testa gutter"><h2 id="c-ordine-tit">Ordina chi ti deve</h2><button class="chiudi" id="c-ordine-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
+    <div class="gutter cl-ordine-corpo">${pSpunte('ordine', Object.entries(ORDINI_CLIENTI), [cFiltro])}<p class="p-nota">Il telefono si ricorda la scelta.</p></div></div>`;
   m.onclick = e => {
-    const b = e.target.closest('[data-k]'); if (!b) return;
-    cFiltro = b.dataset.k; try { localStorage.setItem('clienti-ordine', cFiltro); } catch (err) {}
+    if (e.target === m || e.target.closest('#c-ordine-chiudi')) return chiudiMenuOrdine();
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    cFiltro = b.dataset.v; try { localStorage.setItem('clienti-ordine', cFiltro); } catch (err) {}
     vibra(); chiudiMenuOrdine(); disegnaClienti();
   };
-  document.body.appendChild(m); btn.setAttribute('aria-expanded', 'true');
-  setTimeout(() => { document.addEventListener('pointerdown', _fuoriMenuOrdine, true); addEventListener('scroll', chiudiMenuOrdine, { capture: true, once: true }); }, 0);
+  document.body.appendChild(m); document.body.classList.add('bloccato');
+  $('c-filtro')?.setAttribute('aria-expanded', 'true');
 }
-function _fuoriMenuOrdine(e) { if (!e.target.closest('#c-filtro-menu, #c-filtro')) chiudiMenuOrdine(); }
 function chiudiMenuOrdine() {
-  $('c-filtro-menu')?.remove(); $('c-filtro')?.setAttribute('aria-expanded', 'false');
-  document.removeEventListener('pointerdown', _fuoriMenuOrdine, true);
+  if (!$('c-filtro-menu')) return;
+  $('c-filtro-menu').remove(); $('c-filtro')?.setAttribute('aria-expanded', 'false');
+  if ([...document.querySelectorAll('.foglio-sfondo')].every(x => x.hidden)) document.body.classList.remove('bloccato');
 }
 let cFiltro = (() => { try { const v = localStorage.getItem('clienti-ordine'); return ORDINI_CLIENTI[v] ? v : 'ritardo-desc'; } catch (e) { return 'ritardo-desc'; } })();
 // ======== ELENCO CLIENTI ========
@@ -110,67 +112,55 @@ function disegnaClienti() {
   const totale = devono.reduce((s, c) => s + c.dovuto, 0);
 
   contaNumero($('c-totale'), 'clienti-totale', totale);   // dopo un "Pagato" il numero scende contando
-  // "In ritardo" = chi ha l'etichetta arancione o rossa (non tutti quelli che devono)
+  // (17/12 sera, prova prove/clienti-tutto) Sotto "Ti devono", i totali per tipo in una riga di testo
   const PLURALI_TIPO = { Privato: 'Privati', Condominio: 'Condomini', Azienda: 'Aziende' };
   const cpt = $('c-per-tipo');
-  if (cpt) cpt.innerHTML = [...TIPI, ...new Set(devono.map(c => c.tipo).filter(t => !TIPI.includes(t)))]
+  if (cpt) cpt.textContent = [...TIPI, ...new Set(devono.map(c => c.tipo).filter(t => !TIPI.includes(t)))]
     .map(tp => [tp, devono.filter(c => (c.tipo || TIPI[0]) === tp).reduce((x, c) => x + c.dovuto, 0)])
     .filter(([, v]) => v > 0)
-    .map(([tp, v]) => `<span class="chip-tipo"><b>${sicuro(PLURALI_TIPO[tp] || tp)}</b> ${euro(v)}</span>`).join('');
+    .map(([tp, v]) => `${PLURALI_TIPO[tp] || tp} ${euro(v)}`).join(' · ');
 
   const filtro = c => !t || normalizza(c.nome).includes(t) || normalizza(c.dove || '').includes(t);
   const d = devono.filter(filtro), r = saldati.filter(filtro);
-  const ultimo = s => s ? 'ultimo lavoro ' + new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' }).format(daIso(s)) : 'nessun lavoro fatto';
+  const ultimo = s => s ? 'ultimo lavoro ' + new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' }).format(daIso(s)) : '';
 
-  // Dentro ogni parte, i clienti sono divisi per tipo: prima i privati, poi condomini, poi fabbriche
-  const PLURALI = { Privato: 'Privati', Condominio: 'Condomini', Azienda: 'Aziende' };
-  const plurale = t => PLURALI[t] || t;   // tipi nuovi: si usa il nome così com'è
-  // I clienti con un tipo che non è nell'elenco (es. arrivato dalla voce) vanno in "Altri", così non spariscono
-  const perTipo = (elenco, riga, contenitore) => [...TIPI, null].map(tp => {
+  // Dentro "Tutto pagato" e "Altri clienti" i clienti sono divisi per tipo (una scritta piccola: "Privati · 4")
+  // I clienti con un tipo che non è nell'elenco (es. arrivato dalla voce) vanno in "Altri tipi", così non spariscono
+  const perTipo = (elenco, riga) => [...TIPI, null].map(tp => {
     const g = tp ? elenco.filter(c => c.tipo === tp) : elenco.filter(c => !TIPI.includes(c.tipo));
-    return g.length ? `<div class="gruppo-tipo"><span>${tp ? plurale(tp) : 'Altri tipi'}</span><span>${g.length}</span></div>${contenitore(g.map(riga).join(''))}` : '';
+    return g.length ? `<p class="cl-sotto">${tp ? sicuro(PLURALI_TIPO[tp] || tp) : 'Altri tipi'} · ${g.length}</p>${g.map(riga).join('')}` : '';
   }).join('');
   // Tondo con le iniziali del cliente (bordo del suo colore, se ne ha uno)
-  const tondo = c => { const cl = coloreCli(c); return `<span class="iniziali"${cl ? ` style="--c:${cl}"` : ''} aria-hidden="true">${sicuro(iniziali(c.nome))}</span>`; };
-  const rigaDeve = c => `<div class="cliente" data-nome="${sicuro(c.nome)}">
-      ${tondo(c)}
-      <button class="apri" data-nome="${sicuro(c.nome)}">
-        <span class="nome">${sicuro(c.nome)}</span>
-        <span class="info"><span class="rit-testo${c.rit.classe}">${c.rit.testo}</span> · ${c.lavori === 1 ? '1 lavoro' : `${c.lavori} lavori`}</span>
-        <span class="soldi"><strong>${euro(c.dovuto)}</strong></span>
+  const tondo = c => { const cl = coloreCli(c); return `<span class="cl-tondo"${cl ? ` style="--c:${cl}"` : ''} aria-hidden="true">${sicuro(iniziali(c.nome))}</span>`; };
+  // (17/12 sera, richiesta del titolare) Pagato è la stessa spunta di Fatto sul calendario
+  const rigaDeve = c => `<div class="cl-riga" data-nome="${sicuro(c.nome)}">
+      <button type="button" class="cl-apri" data-nome="${sicuro(c.nome)}">${tondo(c)}
+        <span class="cl-testi"><b>${sicuro(c.nome)}</b><small><span class="rit${c.rit.classe}">${c.rit.testo}</span> · ${c.lavori === 1 ? '1 lavoro' : `${c.lavori} lavori`}</small></span>
+        <span class="cl-soldi">${euro(c.dovuto)}</span>
       </button>
-      <button class="spunta" aria-label="Segna come pagato tutto quello che deve ${sicuro(c.nome)}">
-        <svg class="anelli" viewBox="0 0 62 62"><circle class="anello-base" cx="31" cy="31" r="28"/><circle class="anello" cx="31" cy="31" r="28" pathLength="100"/></svg>
-        <svg class="segno-svg" width="24" height="24" viewBox="0 0 24 24"><path class="segno" d="M5 12.5l4.5 4.5L19 7.5" pathLength="100"/></svg>
-        <small>Pagato</small>
-      </button>
+      <button type="button" class="cl-paga" aria-label="Segna come pagato tutto quello che deve ${sicuro(c.nome)}"><svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg>Pagato</button>
     </div>`;
-  const rigaSaldato = c => `<button class="apri" data-nome="${sicuro(c.nome)}">${tondo(c)}<span class="nome">${sicuro(c.nome)}</span>${c.ultimo ? `<small>${ultimo(c.ultimo)}</small>` : ''}</button>`;
+  const rigaSaldato = c => `<div class="cl-riga"><button type="button" class="cl-apri" data-nome="${sicuro(c.nome)}">${tondo(c)}<span class="cl-testi"><b>${sicuro(c.nome)}</b>${c.ultimo ? `<small>${ultimo(c.ultimo)}</small>` : ''}</span></button></div>`;
   // (4/12) Chi non ha ancora un lavoro fatto non è "tutto pagato": è un cliente e basta, in fondo sotto "Altri clienti"
   const pagati = r.filter(c => c.ultimo), altri = r.filter(c => !c.ultimo);
 
   const sollecitare = d.filter(c => c.rit.classe), inRegola = d.filter(c => !c.rit.classe);
   // L'icona dei filtri sta sul primo titolo di chi ti deve; colorata se l'ordine non è quello di partenza
-  const tastoFiltri = d.length > 1 ? `<button type="button" class="c-filtro${cFiltro !== 'ritardo-desc' ? ' attivo' : ''}" id="c-filtro" aria-haspopup="menu" aria-expanded="false" aria-label="Ordina chi ti deve. Adesso: ${ORDINI_CLIENTI[cFiltro]}">${ICONA_FILTRI}</button>` : '';
+  const tastoFiltri = d.length > 1 ? `<button type="button" class="cl-filtri${cFiltro !== 'ritardo-desc' ? ' attivo' : ''}" id="c-filtro" aria-haspopup="dialog" aria-label="Ordina chi ti deve. Adesso: ${ORDINI_CLIENTI[cFiltro]}">${ICONA_FILTRI}</button>` : '';
+  const gruppo = (titolo, destra, dentro) => `<div class="cl-gr"><div class="cl-gr-tit"><h2>${titolo}</h2>${destra}</div>${dentro}</div>`;
   $('c-elenco').innerHTML =
-    (sollecitare.length ? `<div class="c-titolo"><h2>Da sollecitare</h2>${tastoFiltri}</div>
-      <div class="lista">${sollecitare.map(rigaDeve).join('')}</div>` : '')   // (13/12) un elenco solo, nell'ordine scelto (non diviso per tipo)
-    + (inRegola.length ? `<div class="c-titolo"><h2>In regola</h2><span class="c-titolo-destra">${inRegola.length}${sollecitare.length ? '' : tastoFiltri}</span></div>
-      <div class="lista">${inRegola.map(rigaDeve).join('')}</div>` : '')
-    + (pagati.length ? `<div class="c-titolo"><h2>Tutto pagato</h2><span>${pagati.length}</span></div>
-      ${perTipo(pagati, rigaSaldato, x => `<div class="in-regola">${x}</div>`)}` : '')
-    + (altri.length ? `<div class="c-titolo"><h2>Altri clienti</h2><span>${altri.length}</span></div>
-      ${perTipo(altri, rigaSaldato, x => `<div class="in-regola">${x}</div>`)}` : '')
-    + (!d.length && !r.length ? `<div class="vuoto" style="margin-top:16px">${$('c-cerca').value.trim()
+    (sollecitare.length ? gruppo('Da sollecitare', tastoFiltri, sollecitare.map(rigaDeve).join('')) : '')   // (13/12) un elenco solo, nell'ordine scelto
+    + (inRegola.length ? gruppo('In regola', sollecitare.length ? `<span>${inRegola.length}</span>` : tastoFiltri, inRegola.map(rigaDeve).join('')) : '')
+    + (pagati.length ? gruppo('Tutto pagato', `<span>${pagati.length}</span>`, perTipo(pagati, rigaSaldato)) : '')
+    + (altri.length ? gruppo('Altri clienti', `<span>${altri.length}</span>`, perTipo(altri, rigaSaldato)) : '')
+    + (!d.length && !r.length ? `<p class="cl-vuoto">${$('c-cerca').value.trim()
         ? `Nessun cliente trovato con «${sicuro($('c-cerca').value)}»`
-        : 'Ancora nessun cliente. Aggiungilo con "Nuovo", a voce o dalla rubrica.'}</div>` : '');
+        : 'Ancora nessun cliente. Aggiungilo col tasto in alto, a voce o dalla rubrica.'}</p>` : '');
 
   chiudiMenuOrdine();
-  if ($('c-filtro')) $('c-filtro').onclick = e => { e.stopPropagation(); $('c-filtro-menu') ? chiudiMenuOrdine() : apriMenuOrdine(e.currentTarget); };
-  $('c-elenco').querySelectorAll('.apri').forEach(b => {
-    b.onclick = () => apriScheda(b.dataset.nome);
-  });
-  $('c-elenco').querySelectorAll('.cliente .spunta').forEach(b => { b.onclick = () => segnaPagato(b.closest('.cliente')); });
+  if ($('c-filtro')) $('c-filtro').onclick = e => { e.stopPropagation(); apriMenuOrdine(); };
+  $('c-elenco').querySelectorAll('.cl-apri').forEach(b => { b.onclick = () => apriScheda(b.dataset.nome); });
+  $('c-elenco').querySelectorAll('.cl-paga').forEach(b => { b.onclick = () => segnaPagato(b.closest('.cl-riga')); });
 }
 
 // Le iniziali di un nome: "Luca Bassi" → "LB", "Sig. Rossi" → "R", "Villa Verdi" → "VV"
@@ -212,7 +202,8 @@ function disegnaRubrica(filtroQ = '') {
     const gr = tutti.filter(c => normalizza(c.nome[0] || '').toUpperCase() === l);
     if (!gr.length) continue;
     html += `<div class="rubrica-sez" id="rs-${l}">${l}</div>`;
-    html += `<div class="in-regola">${gr.map(c => { const cl = coloreCli(c); return `<button class="apri" data-nome="${sicuro(c.nome)}"><span class="nome">${cl ? `<span class="punto" style="--c:${cl}"></span>` : ''}${sicuro(c.nome)}</span></button>`; }).join('')}</div>`;
+    // (17/12 sera, prova prove/clienti-tutto) righe col pallino del colore e, sotto, l'indirizzo
+    html += gr.map(c => { const cl = coloreCli(c); return `<button type="button" class="apri cl-riga" data-nome="${sicuro(c.nome)}"><span class="cl-pallino"${cl ? ` style="--c:${cl}"` : ''}></span><span class="cl-testi"><b>${sicuro(c.nome)}</b>${c.dove ? `<small>${sicuro(c.dove)}</small>` : ''}</span></button>`; }).join('');
   }
   if (!tutti.length) html = `<div class="vuoto" style="padding-top:24px">${q ? `Nessun cliente trovato per «${sicuro(filtroQ)}»` : 'Nessun cliente ancora.'}</div>`;
   lista.innerHTML = html;
@@ -414,26 +405,29 @@ function apriPagamento(p) {
   const suoi = lavori.filter(l => !l.memo && l.nome === p.nome).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 8);
   let lav = p.lavoro != null ? String(p.lavoro) : '';
   let data = p.data;
-  const chipLav = l => `<button type="button" class="chip${lav === String(l.id) ? ' attivo' : ''}" data-lav="${l.id}">${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}<small>${l.fatto ? 'fatto' : 'da fare'}</small></button>`;
+  // (17/12 sera, prova prove/clienti-tutto) Il titolo dice quale pagamento è; campi a linea, Giorno è una riga,
+  // "Per quale lavoro" sono righe con la spunta; un solo tasto pieno (Salva) ed Elimina in fondo tenendo premuto
+  const rigaLav = l => `<button type="button" class="p-opz${lav === String(l.id) ? ' si' : ''}" data-lav="${l.id}"><span class="t"><b>${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</b><small>${l.fatto ? 'fatto' : 'da fare'}</small></span>${P_ICONA.spunta}</button>`;
   el.innerHTML = `<div class="foglio pag-foglio" role="dialog" aria-modal="true" aria-labelledby="pag-tit">
-    <header class="f-testa gutter"><h2 id="pag-tit">Pagamento</h2><button class="chiudi" id="pag-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
-    <div class="f-corpo gutter">
-      <p class="imp-testo">${sicuro(p.nome)}</p>
-      <label class="campo"><span>Quanto</span><span class="con-euro"><input class="imp-input" id="pag-importo" inputmode="decimal" value="${String(p.importo).replace('.', ',')}"></span></label>
-      <div class="campo"><span>Giorno</span><button type="button" class="secondario" id="pag-giorno">${iconaLinea('calendario')}${sicuro(nomeGiorno(p.data))}</button></div>
-      <label class="campo"><span>Nota</span><input class="imp-input" id="pag-nota" value="${sicuro(p.nota || '')}" placeholder="Es. acconto, in contanti"></label>
-      <div class="campo"><span>Per quale lavoro</span><div class="per-lavoro-chips" id="pag-lavori"><button type="button" class="chip${lav === '' ? ' attivo' : ''}" data-lav="">Dal più vecchio</button>${(() => {   // (6/12) 3 + "+N"; il lavoro già scelto si deve vedere
+    <header class="f-testa gutter"><h2 id="pag-tit">Pagamento del ${sicuro(dataBreve(p.data))}</h2><button class="chiudi" id="pag-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
+    <div class="f-corpo gutter cl-pag">
+      <p class="p-nota cl-pag-chi">${sicuro(p.nome)}</p>
+      ${pCampo('Quanto', `<span class="euro"><input id="pag-importo" inputmode="decimal" autocomplete="off" value="${String(p.importo).replace('.', ',')}"><em>€</em></span>`)}
+      ${pRiga({ nome: 'Giorno', valore: sicuro(nomeGiorno(p.data)), attr: 'id="pag-giorno"' })}
+      ${pCampo('Nota', `<input id="pag-nota" autocomplete="off" value="${sicuro(p.nota || '')}" placeholder="Es. acconto, in contanti">`)}
+      <span class="cl-etich">Per quale lavoro</span>
+      <div class="p-opzioni" id="pag-lavori"><button type="button" class="p-opz${lav === '' ? ' si' : ''}" data-lav=""><span class="t"><b>Dal più vecchio</b></span>${P_ICONA.spunta}</button>${(() => {   // (6/12) 3 + "Mostra altri"; il lavoro già scelto si deve vedere
         const chiave = 'pag-lav:' + pagamenti.indexOf(p);
         if (lav !== '' && suoi.findIndex(l => String(l.id) === lav) >= ELENCO_VISIBILI) _elenchiAperti.add(chiave);
-        return elencoEspandibile(chiave, suoi.map(chipLav), { chip: true });
-      })()}</div></div>
-      <button type="button" class="salva" id="pag-salva">Salva</button>
-      <button type="button" class="pericolo pag-elimina" id="pag-elimina">${iconaLinea('cestino')}Elimina pagamento <small>· tieni premuto</small></button>
+        return elencoEspandibile(chiave, suoi.map(rigaLav));
+      })()}</div>
+      <button type="button" class="p-tasto pieno" id="pag-salva">Salva</button>
+      <button type="button" class="p-tasto elimina pag-elimina" id="pag-elimina">Elimina pagamento <small>· tieni premuto</small></button>
     </div></div>`;
   el.hidden = false; document.body.classList.add('bloccato');
   $('pag-chiudi').onclick = chiudiPagamento;
-  $('pag-lavori').querySelectorAll('[data-lav]').forEach(b => { b.onclick = () => { lav = b.dataset.lav; $('pag-lavori').querySelectorAll('.chip').forEach(x => x.classList.toggle('attivo', x === b)); }; });
-  $('pag-giorno').onclick = () => scegliGiorno(data, d => { data = d; $('pag-giorno').innerHTML = iconaLinea('calendario') + sicuro(nomeGiorno(d)); }, { titolo: 'Giorno del pagamento' });
+  $('pag-lavori').querySelectorAll('[data-lav]').forEach(b => { b.onclick = () => { lav = b.dataset.lav; $('pag-lavori').querySelectorAll('[data-lav]').forEach(x => x.classList.toggle('si', x === b)); }; });
+  $('pag-giorno').onclick = () => scegliGiorno(data, d => { data = d; $('pag-giorno').querySelector('.valore').textContent = nomeGiorno(d); }, { titolo: 'Giorno del pagamento' });
   $('pag-salva').onclick = () => {
     const v = leggiImporto($('pag-importo').value);
     if (!(v > 0)) { avvisa('Scrivi la cifra'); return; }
@@ -466,7 +460,7 @@ function copertoDa(k, p) {
 function disegnaScheda() {
   const c = datiCliente(schedaNome);
   const k = conto(schedaNome);
-  $('s-nome').innerHTML = sicuro(c.nome);   // il colore del cliente si vede nel tondo con le iniziali
+  $('s-nome').innerHTML = sicuro(c.nome);   // il nome si legge grande nella testa della scheda, accanto al tondo
 
   const { testo: ritardo, classe } = etichettaRitardo(k);
   // Parte già pagata dei lavori ancora aperti (acconti)
@@ -475,28 +469,31 @@ function disegnaScheda() {
   // (4/12) Pagato più di tutti i lavori fatti (es. "15.000" invece di "150" confermato due volte): si vede
   const totPagato = arrotonda(pagamenti.filter(p => p.nome === schedaNome).reduce((s, p) => s + p.importo, 0));
   const credito = arrotonda(totPagato - lavori.filter(l => l.nome === schedaNome && l.fatto && l.prezzo).reduce((s, l) => s + l.prezzo, 0));
+  // (17/12 sera, prova prove/clienti-tutto) "Ti deve" senza riquadro: la cifra, un tasto pieno (Pagato tutto) e "In parte"
+  // col bordo; il sollecito sotto, col passo giusto. "In parte" apre la casella della cifra e, con più lavori, per quale.
+  const passo = classe ? testoPassoSollecito(c, k) : '', tastoSol = classe ? tastiSollecito(c, k) : '';
   const dovuto = k.dovuto
-    ? `<div class="riepilogo s-dovuto">
-        <div class="riga-tit"><span>Ti deve</span><span class="ritardo${classe}">${ritardo}</span></div>
+    ? `<div class="cl-deve">
+        <div class="cl-deve-riga"><span>Ti deve</span><span class="rit${classe}">${ritardo}</span></div>
         <strong>${euro(k.dovuto)}</strong>
-        <div class="s-tasti">
-          <button class="salva" id="s-tutto">Pagato tutto</button>
-          <button class="secondario" id="s-apri-parte">Pagato in parte</button>
+        <small>${k.daPagare.length === 1 ? '1 lavoro da pagare' : `${k.daPagare.length} lavori da pagare`}${acconto ? ` · su questi ha già dato ${euro(acconto)}` : ''}</small>
+        <div class="cl-due" id="s-tasti"><button type="button" class="p-tasto pieno" id="s-tutto">Pagato tutto</button><button type="button" class="p-tasto bordo" id="s-apri-parte">In parte</button></div>
+        <div class="cl-parte" id="s-parte" hidden>
+          ${pCampo('Quanto ti ha dato?', `<span class="euro"><input id="s-importo" inputmode="decimal" autocomplete="off" placeholder="Es. 100"><em>€</em></span>`)}
+          <p class="cl-errore" id="s-errore" hidden></p>
+          ${k.daPagare.length > 1 ? `<span class="cl-etich">Per quale lavoro?</span><div class="p-opzioni" id="s-per">${elencoEspandibile('scheda-per:' + schedaNome, [
+            `<button type="button" class="p-opz si" data-l=""><span class="t"><b>Dal più vecchio</b></span>${P_ICONA.spunta}</button>`,
+            ...k.daPagare.map(l => `<button type="button" class="p-opz" data-l="${l.id}"><span class="t"><b>${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</b><small>${euro(l.resta != null ? l.resta : l.prezzo)}</small></span>${P_ICONA.spunta}</button>`)])}</div>` : ''}
+          <button type="button" class="p-tasto pieno" id="s-segna">Segna pagato</button>
+          <button type="button" class="p-link" id="s-lascia">Lascia stare</button>
         </div>
-        <div class="s-acconto">${k.daPagare.length === 1 ? '1 lavoro da pagare' : `${k.daPagare.length} lavori da pagare`}${acconto ? ` · su questi ha già dato <b>${euro(acconto)}</b>` : ''}</div>
-        ${classe && (testoPassoSollecito(c, k) || tastiSollecito(c, k)) ? `<div class="s-sollecito"><span>${testoPassoSollecito(c, k)}</span>${tastiSollecito(c, k)}</div>` : ''}
-        <div class="s-parte" id="s-parte" hidden>
-          ${k.daPagare.length > 1 ? `<span>Per quale lavoro?</span><div class="chips piccoli" id="s-per"><button type="button" class="chip attivo" data-l="">Dal più vecchio</button>${elencoEspandibile('scheda-per:' + schedaNome, k.daPagare.map(l => `<button type="button" class="chip" data-l="${l.id}">${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</button>`), { chip: true })}</div>` : ''}
-          ${htmlRotella({ idValore: 's-importo', etichetta: 'Quanto ti ha dato?', riempi: true, grande: true, sugg: 'scheda' })}
-          <button class="salva" id="s-segna">Segna pagato</button>
-          <p class="errore" id="s-errore" hidden></p>
-        </div>
+        ${passo || tastoSol ? `<div class="cl-sol" id="s-sollecito"><p>${passo}</p>${tastoSol}</div>` : ''}
       </div>`
-    : `<div class="s-ok-riga"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Tutto pagato${credito > 0 ? ` · <b>ha dato ${euro(credito)} in più</b>` : ''}</div>`;
-  // (4/12) I pagamenti, uno per uno: prima non si vedevano mai ("ha pagato 500 €" spariva dentro i lavori)
+    : `<div class="cl-ok">${P_ICONA.spunta}<span>Tutto pagato${credito > 0 ? ` <small>· ha dato ${euro(credito)} in più</small>` : ''}</span></div>`;
+  // (4/12) I pagamenti, uno per uno. (15/12) solo l'ultimo + Mostra altri. Toccandone uno si corregge o si toglie
   const suoiPag = pagamenti.filter(p => p.nome === schedaNome).sort((a, b) => b.data.localeCompare(a.data));
-  const pagHtml = suoiPag.length ? `<div class="s-pagamenti"><div class="s-pag-testa"><h3>Pagamenti</h3><span>${euro(totPagato)} in tutto</span></div>
-      ${elencoEspandibile('scheda-pag:' + schedaNome, suoiPag.map(p => `<button type="button" class="s-pag" data-pag="${pagamenti.indexOf(p)}" aria-label="Correggi il pagamento del ${dataBreve(p.data)}"><span class="s-pag-sx"><span>${dataBreve(p.data)}${p.nota ? ` · ${sicuro(p.nota)}` : ''}</span>${copertoDa(k, p)}</span><b>${euro(p.importo)}</b></button>`), { visibili: 1 })}</div>` : '';   // (15/12) solo l'ultimo pagamento + Mostra altri (prima 3)
+  const pagHtml = suoiPag.length ? pGruppo(`Pagamenti<span>${euro(totPagato)} in tutto</span>`,
+    elencoEspandibile('scheda-pag:' + schedaNome, suoiPag.map(p => `<button type="button" class="cl-voce" data-pag="${pagamenti.indexOf(p)}" aria-label="Correggi il pagamento del ${dataBreve(p.data)}"><span class="sx"><b>${dataBreve(p.data)}${p.nota ? ` · ${sicuro(p.nota)}` : ''}</b>${copertoDa(k, p)}</span><span class="dx"><b>${euro(p.importo)}</b></span>${P_ICONA.freccia}</button>`), { visibili: 1 }), 'style="margin-top:32px"') : '';
 
   // Storico: tutti i lavori fatti, i più recenti in alto.
   // Per ognuno: data, lavoro, euro e dopo quanti giorni ha pagato (dal giorno del lavoro).
@@ -517,49 +514,54 @@ function disegnaScheda() {
   const daFare = lavori.filter(l => l.nome === schedaNome && !l.fatto).sort((a, b) => a.data.localeCompare(b.data));
   const storico = fatti.map(l => {
     const u = utileDi(l);
-    return `<button type="button" class="s-riga" data-id="${l.id}" data-fatto="1"><span class="cosa">${sicuro(l.cosa || 'Lavoro')}${l.iniziale ? ' <span class="etichetta">debito di prima</span>' : ''}</span><small>${dataBreve(l.data)}${l.oreVere != null ? ` · ${fmtDurata(l.oreVere)}` : ''}${u != null ? ` · <b class="${u < 0 ? 'perdita' : 'utile'}">guadagno ${euro(u)}</b>` : ''}</small>
-      <span class="importo">${l.prezzo ? euro(l.prezzo) : '—'}${stato(l)}</span></button>`;
+    return `<button type="button" class="cl-voce" data-id="${l.id}" data-fatto="1"><span class="sx"><b>${sicuro(l.cosa || 'Lavoro')}${l.iniziale ? ' <span class="cl-etichetta">debito di prima</span>' : ''}</b><small>${dataBreve(l.data)}${l.oreVere != null ? ` · ${fmtDurata(l.oreVere)}` : ''}${u != null ? ` · guadagno ${euro(u)}` : ''}</small></span>
+      <span class="dx"><b>${l.prezzo ? euro(l.prezzo) : '—'}</b>${stato(l)}</span></button>`;
   });
-  const righeDF = daFare.map(l => `<button type="button" class="s-riga" data-id="${l.id}"><span class="cosa">${sicuro(l.cosa || 'Lavoro')} <span class="etichetta arancio">da fare</span></span><small>${dataBreve(l.data)}${k.acconti && k.acconti[l.id] ? ` · <b class="s-acc">acconto ${euro(k.acconti[l.id])}${l.prezzo ? `, restano ${euro(Math.max(0, l.prezzo - k.acconti[l.id]))}` : ''}</b>` : ''}</small><span class="importo">${l.prezzo ? euro(l.prezzo) : '—'}</span></button>`);   // (4/12) acconto messo da parte
+  const righeDF = daFare.map(l => `<button type="button" class="cl-voce" data-id="${l.id}"><span class="sx"><b>${sicuro(l.cosa || 'Lavoro')}</b><small>${dataBreve(l.data)}${k.acconti && k.acconti[l.id] ? ` · acconto ${euro(k.acconti[l.id])}${l.prezzo ? `, restano ${euro(Math.max(0, l.prezzo - k.acconti[l.id]))}` : ''}` : ''}</small></span><span class="dx"><b>${l.prezzo ? euro(l.prezzo) : '—'}</b><small class="dafare">da fare</small></span></button>`);   // (4/12) acconto messo da parte
   const tutteRighe = [...righeDF, ...storico];
-  // Con questo cliente: quanto valgono i lavori fatti, quanto sono costati, quanto resta
+  // Con questo cliente: quanto valgono i lavori fatti, quanto sono costati, quanto resta (una riga di tre numeri)
   const conCosti = fatti.filter(l => costiDi(l) != null);
   const ricavi = arrotonda(fatti.reduce((t, l) => t + (l.prezzo || 0), 0));
   const spese = arrotonda(conCosti.reduce((t, l) => t + costiDi(l), 0));
-  const resa = fatti.length ? `<div class="s-resa"><span>Lavori <b>${euro(ricavi)}</b></span><span>Costi <b>${conCosti.length ? euro(spese) : '—'}</b></span><span>Guadagno <b class="${ricavi - spese < 0 ? 'perdita' : 'utile'}">${conCosti.length ? euro(arrotonda(ricavi - spese)) : '—'}</b></span></div>
-    ${conCosti.length < fatti.length ? `<p class="s-nota-costi">${conCosti.length ? `Costi segnati su ${conCosti.length === 1 ? "1 lavoro" : conCosti.length + " lavori"} di ${fatti.length}. Tocca un lavoro per aggiungere i costi.` : "Nessun costo segnato. Tocca un lavoro per aggiungere i costi."}</p>` : ''}` : '';
+  const resa = fatti.length ? `<div class="cl-resa"><div><small>Lavori</small><b>${euro(ricavi)}</b></div><div><small>Costi</small><b>${conCosti.length ? euro(spese) : '—'}</b></div><div><small>Guadagno</small><b class="${ricavi - spese < 0 ? 'perdita' : 'utile'}">${conCosti.length ? euro(arrotonda(ricavi - spese)) : '—'}</b></div></div>
+    ${conCosti.length < fatti.length ? pNota(conCosti.length ? `Costi segnati su ${conCosti.length === 1 ? '1 lavoro' : conCosti.length + ' lavori'} di ${fatti.length}. Tocca un lavoro per aggiungerli.` : 'Nessun costo segnato. Tocca un lavoro per aggiungerli.') : ''}` : '';
 
+  // (17/12 sera, richiesta del titolare) Il bagliore sfumato in cima: arancione se è in ritardo, rosso se molto,
+  // il colore dell'app se è in regola, verde se ha pagato tutto
+  const luce = !k.dovuto ? 'pagato' : classe.trim() || 'regola';
+  const cl = coloreCli(c);
   const bElimina = $('s-elimina');   // Elimina cliente sta in fondo alla scheda (vocabolario 17): si sposta, non si ricrea
   $('s-corpo').innerHTML = `
-    <div class="s-hero">
-    <span class="iniziali grande"${coloreCli(c) ? ` style="--c:${coloreCli(c)}"` : ''} aria-hidden="true">${sicuro(iniziali(c.nome))}</span>
-    <div class="s-info">
-      ${c.tipo !== TIPI[0] ? `<span class="etichetta">${c.tipo}</span>` : ''}
-      ${c.dove ? `<span>${PIN}${sicuro(c.dove)}</span>` : ''}
-      ${telefoniDi(c.tel).map(t => `<span class="s-tel"><span class="s-tel-num">${sicuro(t)}</span><a class="s-tel-ic chiama" href="tel:${t.replace(/[^\d+]/g, '')}" aria-label="Chiama ${sicuro(t)}">${IC_CHIAMA}</a><a class="s-tel-ic wa" href="https://wa.me/${numeroWhatsApp(t)}" target="_blank" rel="noopener" aria-label="Scrivi su WhatsApp a ${sicuro(t)}">${IC_WHATSAPP}</a></span>`).join('')}
-      ${c.ripeti && c.ripeti !== 'no' ? `<span>${iconaLinea('ripeti')}${c.ripeti.startsWith('custom:') ? 'Si ripete, personalizzato' : (RIPETI[c.ripeti]?.nome || c.ripeti)}${c.ripetiFino && chiedeFinoA(c.ripeti) ? ' fino al ' + dataBreve(c.ripetiFino) : ''}</span>` : ''}
-      ${c.note ? `<span class="s-note">${sicuro(c.note)}</span>` : ''}
+    <div class="cl-alto ${luce}">
+      <div class="cl-eroe"><span class="cl-tondo grande"${cl ? ` style="--c:${cl}"` : ''} aria-hidden="true">${sicuro(iniziali(c.nome))}</span>
+        <div class="cl-eroe-testi"><b>${sicuro(c.nome)}</b>${c.tipo !== TIPI[0] || c.dove ? `<small>${c.tipo !== TIPI[0] ? sicuro(c.tipo) + (c.dove ? ' · ' : '') : ''}${sicuro(c.dove || '')}</small>` : ''}</div></div>
+      <div class="cl-info">
+        ${telefoniDi(c.tel).map(t => `<div class="cl-tel"><span>${sicuro(t)}</span><a class="chiama" href="tel:${t.replace(/[^\d+]/g, '')}" aria-label="Chiama ${sicuro(t)}">${IC_CHIAMA}</a><a class="wa" href="https://wa.me/${numeroWhatsApp(t)}" target="_blank" rel="noopener" aria-label="Scrivi su WhatsApp a ${sicuro(t)}">${IC_WHATSAPP}</a></div>`).join('')}
+        ${c.ripeti && c.ripeti !== 'no' ? `<div class="cl-tel"><span>${c.ripeti.startsWith('custom:') ? 'Si ripete, personalizzato' : (RIPETI[c.ripeti]?.nome || c.ripeti)}${c.ripetiFino && chiedeFinoA(c.ripeti) ? ' fino al ' + dataBreve(c.ripetiFino) : ''}</span></div>` : ''}
+        ${c.note ? `<p class="cl-note">${sicuro(c.note)}</p>` : ''}
+      </div>
+      ${dovuto}
     </div>
-    </div>
-    ${dovuto}
     ${pagHtml}
-    <div class="s-sezione"><h3>Lavori</h3><span>${(fatti.length + daFare.length) || ''}</span></div>
-    ${resa}
-    <div class="s-righe">${tutteRighe.length ? elencoEspandibile('scheda-lav:' + schedaNome, tutteRighe) : '<div class="s-vuoto">Ancora nessun lavoro</div>'}</div>`;
+    ${pGruppo(`Lavori<span>${(fatti.length + daFare.length) || ''}</span>`, resa + (tutteRighe.length ? elencoEspandibile('scheda-lav:' + schedaNome, tutteRighe) : '<p class="cl-vuoto">Ancora nessun lavoro</p>'), 'style="margin-top:32px"')}`;
+  $('scheda').querySelector('.foglio').dataset.luce = luce;
   if (bElimina) $('s-corpo').appendChild(bElimina);
-  $('s-corpo').querySelectorAll('.s-riga[data-id]').forEach(b => { b.onclick = () => apriLavoro(+b.dataset.id, b.dataset.fatto ? 'report' : undefined); });
-  contaNumero(document.querySelector('#scheda .s-dovuto strong'), 'scheda:' + schedaNome, k.dovuto);   // "Ti deve" scende contando
+  $('s-corpo').querySelectorAll('.cl-voce[data-id]').forEach(b => { b.onclick = () => apriLavoro(+b.dataset.id, b.dataset.fatto ? 'report' : undefined); });
+  contaNumero(document.querySelector('#scheda .cl-deve strong'), 'scheda:' + schedaNome, k.dovuto);   // "Ti deve" scende contando
 
-  document.querySelectorAll('#scheda .s-pag[data-pag]').forEach(b => { b.onclick = () => apriPagamento(pagamenti[+b.dataset.pag]); });   // (4/12) un pagamento si corregge o si cancella
+  document.querySelectorAll('#scheda .cl-voce[data-pag]').forEach(b => { b.onclick = () => apriPagamento(pagamenti[+b.dataset.pag]); });   // (4/12) un pagamento si corregge o si cancella
   if (!k.dovuto) return;
   $('s-tutto').onclick = () => pagaTutto($('s-tutto'));
-  $('s-apri-parte').onclick = () => {
-    $('s-parte').hidden = false; $('s-apri-parte').hidden = true;
-    montaRotelle($('s-parte')); // la rotella parte da quanto deve: si gira verso il basso
+  const parte = aperta => {
+    $('s-parte').hidden = !aperta; $('s-tasti').hidden = aperta;
+    if ($('s-sollecito')) $('s-sollecito').hidden = aperta;
+    if (aperta) setTimeout(() => $('s-importo').focus(), 50);
   };
+  $('s-apri-parte').onclick = () => parte(true);
+  $('s-lascia').onclick = () => { $('s-errore').hidden = true; parte(false); };
   $('s-segna').onclick = pagaParte;
   pagaPer = null;
-  if ($('s-per')) $('s-per').querySelectorAll('.chip').forEach(b => { b.onclick = () => { pagaPer = b.dataset.l === '' ? null : +b.dataset.l; $('s-per').querySelectorAll('.chip').forEach(x => x.classList.toggle('attivo', x === b)); }; });
+  if ($('s-per')) $('s-per').querySelectorAll('[data-l]').forEach(b => { b.onclick = () => { pagaPer = b.dataset.l === '' ? null : +b.dataset.l; $('s-per').querySelectorAll('[data-l]').forEach(x => x.classList.toggle('si', x === b)); }; });
 }
 
 function pagaTutto(b) {

@@ -52,7 +52,7 @@ function chiudiMenuRapido() {
 
 // ---- Il gesto: dito fermo per mezzo secondo. Se il dito si sposta (stai scorrendo), non succede niente ----
 const DOVE_MENU_RAPIDO = [
-  { sel: '#vista-clienti button.apri[data-nome]', apri: el => apriMenuRapido(el.dataset.nome) },
+  { sel: '#vista-clienti button.cl-apri[data-nome]', apri: el => apriMenuRapido(el.dataset.nome) },
   { sel: '#agenda .lavoro[data-id] .testo', apri: el => { const l = lavoroDaId(el.closest('.lavoro').dataset.id); if (l && !l.memo) apriMenuRapido(l.nome, l); } },
 ];
 {

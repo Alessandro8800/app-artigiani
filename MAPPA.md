@@ -38,7 +38,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `05b-note-rapide.js` | Note rapide |
 | `05c-chiamate-assistente.js` | **Codice o chiave e chiamate all'assistente** (`chiamaClaude`; con il codice passa dal server, `serverAssistente`), limiti e conteggi |
 | `06-assistente-ai.js` | Cosa capisce l'assistente dalle frasi (istruzioni, `categorizzaVoceAI`), microfono, tasto Parla |
-| `07-clienti.js` | Pagina Clienti, rubrica, solleciti, scheda cliente (`apriScheda`) |
+| `07-clienti.js` | Pagina Clienti (`disegnaClienti`, ordine in un foglio `apriMenuOrdine`), rubrica, solleciti, scheda cliente (`apriScheda`/`disegnaScheda`), pagamento da cambiare (`apriPagamento`). Stili nel blocco "CLIENTI COI PEZZI" in fondo a `stili.css` |
 | `08-lavori-e-conti.js` | Dettaglio di un lavoro (`apriLavoro`), costi fissi, stima dei costi (`quotaCosti`) |
 | `09-meteo-e-zona.js` | Meteo (riga del tempo nel titolo del giorno + striscia di 6 giorni, `tempoDelGiorno`), zona di lavoro (`fetchConTempo`) |
 | `09b-per-iniziare.js` | **Per iniziare** in due passi (clienti, poi "Da incassare": `apriInizio`), dati al sicuro, lavori rimasti indietro |

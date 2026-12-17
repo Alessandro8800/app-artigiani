@@ -152,6 +152,7 @@ Se una regola qui sotto contraddice una regola più vecchia, vale questa. Si app
 Stato:
 - [x] Profilo: tutto rifatto coi pezzi (17/12, ramo `meno-roba`, come la prova `prove/profilo-tutto`): elenco coi nomi mai a capo e valori corti, tutte le 12 pagine, la persona di "Chi lavora con te" in una pagina sua
 - [x] Impostazioni: rifatte coi pezzi (17/12 sera, ramo `meno-roba`, come la prova `prove/impostazioni-tutto`): elenco come il Profilo, ogni voce una pagina; Notifiche com'erano ma nello stile nuovo
+- [x] Clienti: rifatti coi pezzi (17/12 sera, ramo `meno-roba`, come la prova `prove/clienti-tutto`): elenco a righe con Pagato = la spunta di Fatto, ordine in un foglio, scheda senza riquadri con l'alone in cima, pagamento, Nuovo/Modifica cliente coi campi a linea, rubrica e menu rapido a righe
 - [ ] Prima pagina
 - [ ] Guida (con il passo 4/8)
 - [ ] Le altre schermate, nell'ordine della revisione

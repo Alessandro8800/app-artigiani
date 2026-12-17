@@ -81,21 +81,22 @@ Il giorno sotto il calendario (`#agenda`)
 
 ### 1.3 Clienti
 `index.html` › `#vista-clienti`; `07-clienti.js` (disegnaClienti).
-- [ ] Icona Rubrica (apre 2.26)
-- [ ] Icona Nuovo cliente (apre 2.13)
-- [ ] "Ti devono" con il totale che scende contando *(prova: percorsi "Clienti: Rossi c'è e deve 30 €")*
-- [ ] Totali per tipo (Privati, Condomini, Aziende)
-- [ ] Casella Cerca (nome o indirizzo)
-- [ ] Sezione "Da sollecitare"
-- [ ] Icona filtri accanto: menu "Ordina chi ti deve" con 4 ordini, ricordato sul telefono; icona colorata se l'ordine non è quello di partenza — solo con più di 1 cliente che deve
-- [ ] Sezione "In regola" (con il conto)
-- [ ] Sezione "Tutto pagato" (per tipo)
-- [ ] Sezione "Altri clienti" (per tipo)
-- [ ] Ogni riga: tondo con le iniziali nel colore del cliente, ritardo scritto, numero di lavori, cifra
-- [ ] Tasto **Pagato** sulla riga, con animazione: paga tutto, messaggio con Annulla *(prova: soldi.test)*
-- [ ] Testo quando non ci sono clienti, e quando la ricerca non trova niente
-- [ ] Cliente tenuto premuto: menu rapido (2.28)
-- [ ] Tocco su un cliente: Scheda cliente (2.24)
+*(17/12 sera, come la prova `prove/clienti-tutto`: "Ti devono" senza riquadro, righe a linea, Pagato = la spunta di Fatto, ordine in un foglio dal basso.)*
+- [x] Icona Rubrica (apre 2.26)
+- [x] Icona Nuovo cliente (apre 2.13)
+- [x] "Ti devono" con il totale che scende contando *(prova: percorsi "Clienti: Rossi c'è e deve 30 €")*
+- [x] Totali per tipo (Privati, Condomini, Aziende)
+- [x] Casella Cerca (nome o indirizzo)
+- [x] Sezione "Da sollecitare"
+- [x] Icona filtri accanto: menu "Ordina chi ti deve" con 4 ordini, ricordato sul telefono; icona colorata se l'ordine non è quello di partenza — solo con più di 1 cliente che deve
+- [x] Sezione "In regola" (con il conto)
+- [x] Sezione "Tutto pagato" (per tipo)
+- [x] Sezione "Altri clienti" (per tipo)
+- [x] Ogni riga: tondo con le iniziali nel colore del cliente, ritardo scritto, numero di lavori, cifra
+- [x] Tasto **Pagato** sulla riga, con animazione: paga tutto, messaggio con Annulla *(prova: soldi.test)*
+- [x] Testo quando non ci sono clienti, e quando la ricerca non trova niente
+- [x] Cliente tenuto premuto: menu rapido (2.28)
+- [x] Tocco su un cliente: Scheda cliente (2.24)
 
 ### 1.4 Conti
 `index.html` › `#vista-conti` (k-prima, k-dopo, k-tipo, k-nome); `21-conti-pagina.js` (disegnaConti); calcoli in `20-conti-calcoli.js` *(prova: conti-calcoli.test, soldi.test)*.
@@ -330,18 +331,19 @@ Dentro le Conferme (`03d-frase-dettata-e-conferme.js`).
 
 ### 2.13 Nuovo cliente
 Stesso foglio `#foglio` (03).
-- [ ] Nome, indirizzo, telefoni
-- [ ] Tipo, colore, note già aperti
-- [ ] Salva; nome già usato = errore *(prova: inizio.test, nomi doppi)*
-- [ ] Dopo il salvataggio si apre la Scheda cliente
+*(17/12 sera: campi a linea, il + per un altro numero in fondo al campo telefono, Tipo a barra divisa.)*
+- [x] Nome, indirizzo, telefoni
+- [x] Tipo, colore, note già aperti
+- [x] Salva; nome già usato = errore *(prova: inizio.test, nomi doppi)*
+- [x] Dopo il salvataggio si apre la Scheda cliente
 
 ### 2.14 Modifica cliente
 Stesso foglio `#foglio` (03) *(prova: percorsi "Modifica cliente")*.
-- [ ] Si salva da solo ("Salvato"), niente tasto Salva
-- [ ] "Nei preventivi › Cliente impegnativo": interruttore con la % in più *(prova: questionario.test)*
+- [x] Si salva da solo ("Salvato"), niente tasto Salva
+- [x] "Nei preventivi › Cliente impegnativo": interruttore con la % in più *(prova: questionario.test)*
 - [ ] "Si ripete"
-- [ ] Nome non valido: torna quello di prima
-- [ ] Cambiare il nome aggiorna lavori, pagamenti, preventivi, note, cronometro
+- [x] Nome non valido: torna quello di prima
+- [x] Cambiare il nome aggiorna lavori, pagamenti, preventivi, note, cronometro
 
 ### 2.15 Scegli il giorno (calendario dell'app)
 `index.html` › `.q-pop`; scegliGiorno.
@@ -428,30 +430,31 @@ Lavoro fatto (modo resoconto, dalla Scheda cliente)
 
 ### 2.24 Scheda cliente
 `index.html` › `#scheda`; `07-clienti.js` (disegnaScheda) *(prova: soldi.test, solleciti.test)*.
-- [ ] In alto: ‹, nome, "+" nuovo lavoro (ricopia l'ultimo lavoro), modifica (apre 2.14)
-- [ ] Iniziali, tipo, indirizzo, telefoni con Chiama / WhatsApp, si ripete, note
-- [ ] "Ti deve" con il ritardo
-- [ ] Pagato tutto (con Annulla)
-- [ ] Pagato in parte: per quale lavoro, quanto, "Segna pagato", errori
-- [ ] Acconto già dato
-- [ ] Riga del sollecito con il tasto del passo giusto (messaggio, Chiama…)
-- [ ] Oppure "Tutto pagato · ha dato X in più"
-- [ ] Pagamenti: l'ultimo più "Mostra altri", totale, "→ cosa ha coperto"; tocco = Pagamento (2.25)
-- [ ] Lavori: resa (Lavori / Costi / Guadagno), nota sui costi; righe da fare e fatte con stato del pagamento e guadagno; tocco = apre il lavoro (resoconto se fatto)
-- [ ] In fondo "Elimina cliente · tieni premuto", con Annulla
+*(17/12 sera: alone sfumato in cima, arancione/rosso/verde secondo il cliente; "Pagato tutto" pieno e "In parte" col bordo; pagamenti e lavori a righe.)*
+- [x] In alto: ‹, nome, "+" nuovo lavoro (ricopia l'ultimo lavoro), modifica (apre 2.14)
+- [x] Iniziali, tipo, indirizzo, telefoni con Chiama / WhatsApp, si ripete, note
+- [x] "Ti deve" con il ritardo
+- [x] Pagato tutto (con Annulla)
+- [x] Pagato in parte: per quale lavoro, quanto, "Segna pagato", errori
+- [x] Acconto già dato
+- [x] Riga del sollecito con il tasto del passo giusto (messaggio, Chiama…)
+- [x] Oppure "Tutto pagato · ha dato X in più"
+- [x] Pagamenti: l'ultimo più "Mostra altri", totale, "→ cosa ha coperto"; tocco = Pagamento (2.25)
+- [x] Lavori: resa (Lavori / Costi / Guadagno), nota sui costi; righe da fare e fatte con stato del pagamento e guadagno; tocco = apre il lavoro (resoconto se fatto)
+- [x] In fondo "Elimina cliente · tieni premuto", con Annulla
 
 ### 2.25 Pagamento (cambiare un pagamento)
 `index.html` › `#pag-pop`.
-- [ ] Quanto, Giorno, Nota, Per quale lavoro
-- [ ] Salva, con Annulla
-- [ ] Elimina (tieni premuto), con Annulla
+- [x] Quanto, Giorno, Nota, Per quale lavoro
+- [x] Salva, con Annulla
+- [x] Elimina (tieni premuto), con Annulla
 
 ### 2.26 Rubrica
 `index.html` › `#rubrica`.
-- [ ] Cerca
-- [ ] Lettere A-Z (spente se non c'è nessuno)
-- [ ] Elenco per lettera col pallino del colore
-- [ ] Tocco = Scheda cliente
+- [x] Cerca
+- [x] Lettere A-Z (spente se non c'è nessuno)
+- [x] Elenco per lettera col pallino del colore
+- [x] Tocco = Scheda cliente
 
 ### 2.27 Menu del lavoro (tenere premuta la carta, mezzo secondo)
 `index.html` › `#menu-lavoro`; `11-gesti-e-animazioni.js`.
@@ -464,12 +467,12 @@ Lavoro fatto (modo resoconto, dalla Scheda cliente)
 
 ### 2.28 Menu rapido (tenere premuto un cliente o una carta)
 `#menu-rapido`; `19-menu-rapido.js` *(prova: menu-rapido.test)*.
-- [ ] Chiama
-- [ ] WhatsApp (senza numero: per prima cosa "Aggiungi il numero")
-- [ ] Portami lì (solo con indirizzo)
-- [ ] Apri il lavoro (dalla carta)
-- [ ] Apri la scheda
-- [ ] Nuovo lavoro
+- [x] Chiama
+- [x] WhatsApp (senza numero: per prima cosa "Aggiungi il numero")
+- [x] Portami lì (solo con indirizzo)
+- [x] Apri il lavoro (dalla carta)
+- [x] Apri la scheda
+- [x] Nuovo lavoro
 
 ### 2.29 Tasse e INPS
 `#tasse-pop` (creato da JS); apriTasse in `21-conti-pagina.js`.

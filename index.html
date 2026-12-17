@@ -109,13 +109,13 @@
       <p id="c-quanti" hidden></p>
     </header>
     <div class="c-riepilogo">
-      <div class="c-totale-riga"><span>Ti devono</span><strong id="c-totale">€0</strong></div>
+      <div class="c-totale-riga"><span>Ti devono</span><strong id="c-totale">0 €</strong></div>
       <div class="c-per-tipo" id="c-per-tipo"></div>
     </div>
     <!-- Cerca -->
     <label class="cerca">
       <svg width="20" height="20" viewBox="0 0 24 24"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-      <input id="c-cerca" type="search" autocomplete="off" placeholder="Cerca un cliente" aria-label="Cerca un cliente">
+      <input id="c-cerca" type="search" autocomplete="off" placeholder="Cerca un cliente o una via" aria-label="Cerca un cliente o una via">
     </label>
     <div id="c-elenco"></div>
   </section>
@@ -671,12 +671,12 @@
 <div class="foglio-sfondo" id="scheda" hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-labelledby="s-nome">
     <header class="f-testa gutter">
-      <button class="chiudi" id="s-chiudi" aria-label="Torna ai clienti"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="chiudi p-torna" id="s-chiudi" aria-label="Torna ai clienti"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Clienti</button>
       <h2 class="s-testa-nome" id="s-nome"></h2>
       <div class="s-testa-azioni">
         <button class="s-ic verde" id="s-nuovo-job" aria-label="Nuovo lavoro per questo cliente"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
         <button class="s-ic" id="s-modifica" aria-label="Modifica cliente"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="pericolo s-elimina" id="s-elimina" aria-label="Elimina cliente"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Elimina cliente <small>· tieni premuto</small></button>
+        <button class="p-tasto elimina s-elimina" id="s-elimina" aria-label="Elimina cliente">Elimina cliente <small>· tieni premuto</small></button>
       </div>
     </header>
     <div class="f-corpo gutter" id="s-corpo"></div>
