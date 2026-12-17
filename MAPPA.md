@@ -59,7 +59,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `15-manuale.js` + `16/17/18-manuale-*.js` | Guida (`apriManuale`): percorso "Le 10 cose da sapere" (`DIECI_COSE`), argomenti (`ARGOMENTI_MANUALE`), disegnini, gesti per tornare indietro (15); i testi dei 19 capitoli in 16-18 |
 | `19-menu-rapido.js` | Menu che compare tenendo premuto (dal 17/12 l'unico anche per la carta del lavoro: in cima Segna come fatto e Sposta) |
 | `20-conti-calcoli.js` | Tasse e INPS (`stimaTasse`), report |
-| `21-conti-pagina.js` | Pagina Conti, Report, Profilo › Tasse e contributi |
+| `21-conti-pagina.js` | Pagina Conti, Report, Profilo › Tasse e contributi (lo stile dal 17/12: blocco "CONTI COI PEZZI" in fondo a `stili.css`) |
 | `22-segnala.js` | Segnala un problema, controllo dei dati |
 | `23-attrezzi.js` | Nuovo assistente ad attrezzi (`ATTREZZI`, `assistenteConAttrezzi`, `contestoPerAI`, frasi a metà): fa subito con Annulla, se mancano dati "Da confermare"; acceso anche sul telefono (spegnerlo: localStorage assistenteNuovo = 0) |
 

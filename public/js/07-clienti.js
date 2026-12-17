@@ -150,7 +150,7 @@ function disegnaClienti() {
   const gruppo = (titolo, destra, dentro) => `<div class="cl-gr"><div class="cl-gr-tit"><h2>${titolo}</h2>${destra}</div>${dentro}</div>`;
   $('c-elenco').innerHTML =
     (sollecitare.length ? gruppo('Da sollecitare', tastoFiltri, sollecitare.map(rigaDeve).join('')) : '')   // (13/12) un elenco solo, nell'ordine scelto
-    + (inRegola.length ? gruppo('In regola', sollecitare.length ? `<span>${inRegola.length}</span>` : tastoFiltri, inRegola.map(rigaDeve).join('')) : '')
+    + (inRegola.length ? gruppo('Da incassare', sollecitare.length ? `<span>${inRegola.length}</span>` : tastoFiltri, inRegola.map(rigaDeve).join('')) : '')
     + (pagati.length ? gruppo('Tutto pagato', `<span>${pagati.length}</span>`, perTipo(pagati, rigaSaldato)) : '')
     + (altri.length ? gruppo('Altri clienti', `<span>${altri.length}</span>`, perTipo(altri, rigaSaldato)) : '')
     + (!d.length && !r.length ? `<p class="cl-vuoto">${$('c-cerca').value.trim()
@@ -523,8 +523,9 @@ function disegnaScheda() {
   const conCosti = fatti.filter(l => costiDi(l) != null);
   const ricavi = arrotonda(fatti.reduce((t, l) => t + (l.prezzo || 0), 0));
   const spese = arrotonda(conCosti.reduce((t, l) => t + costiDi(l), 0));
-  const resa = fatti.length ? `<div class="cl-resa"><div><small>Lavori</small><b>${euro(ricavi)}</b></div><div><small>Costi</small><b>${conCosti.length ? euro(spese) : '—'}</b></div><div><small>Guadagno</small><b class="${ricavi - spese < 0 ? 'perdita' : 'utile'}">${conCosti.length ? euro(arrotonda(ricavi - spese)) : '—'}</b></div></div>
-    ${conCosti.length < fatti.length ? pNota(conCosti.length ? `Costi segnati su ${conCosti.length === 1 ? '1 lavoro' : conCosti.length + ' lavori'} di ${fatti.length}. Tocca un lavoro per aggiungerli.` : 'Nessun costo segnato. Tocca un lavoro per aggiungerli.') : ''}` : '';
+  // (17/12 sera, report occhi nuovi) Senza costi segnati solo "Lavori": niente caselle "—" e niente frase da leggere
+  const resa = fatti.length ? `<div class="cl-resa"><div><small>Lavori</small><b>${euro(ricavi)}</b></div>${conCosti.length ? `<div><small>Costi</small><b>${euro(spese)}</b></div><div><small>Guadagno</small><b class="${ricavi - spese < 0 ? 'perdita' : 'utile'}">${euro(arrotonda(ricavi - spese))}</b></div>` : ''}</div>
+    ${conCosti.length && conCosti.length < fatti.length ? pNota(`Costi su ${conCosti.length} lavor${conCosti.length === 1 ? 'o' : 'i'} di ${fatti.length}`) : ''}` : '';
 
   // (17/12 sera, richiesta del titolare) Il bagliore sfumato in cima: arancione se è in ritardo, rosso se molto,
   // il colore dell'app se è in regola, verde se ha pagato tutto

@@ -520,6 +520,15 @@
   .p-chips button { background: var(--carta); }
   .p-chips button.si { background: var(--accento-fondo); }
   .k-foglio-testa .p-titolo { margin: 2px 0 12px; }
+  /* l'alone in cima ai Conti, come nella scheda del cliente: il colore scelto, oro col traguardo superato, rosso in perdita */
+  [data-pagina="conti"] { isolation: isolate; }
+  .k-luce { position: absolute; top: 0; left: 0; right: 0; height: 340px; z-index: -1; pointer-events: none; --luce: var(--accento);
+    background: radial-gradient(130% 260px at 100% 0%, color-mix(in srgb, var(--luce) 30%, transparent), transparent 70%) no-repeat; transition: --luce .4s; }
+  .k-luce[data-luce="oro"] { --luce: #e3b341; }
+  .k-luce[data-luce="perdita"] { --luce: var(--rosso); }
+  .k-luce[data-luce=""] { display: none; }
+  /* le cifre pronte staccate dal campo sopra */
+  .p-campo + .p-chips { margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -654,7 +663,8 @@ function disegnaConti() {
   const entr = mese ? ENTRATE[2026][S.mese] : ENTRATE[2026].reduce((a, b) => a + b, 0);
   const spese = speseDelPeriodo(), mostra = S.altriSpese ? spese : spese.slice(0, 3);
   const sp = spese.reduce((a, x) => a + (x.come === 'mesi' ? x.euro / x.mesi : x.euro), 0);
-  return `<div class="k-testa"><div class="p-titolo">Conti</div>${P.segm('periodo', [['mese', 'Mese'], ['anno', 'Anno']], S.periodo)}</div>
+  const luce = vuoto ? '' : guadagno() < 0 ? 'perdita' : S.caso === 'record' ? 'oro' : 'base';
+  return `<div class="k-luce" data-luce="${luce}"></div><div class="k-testa"><div class="p-titolo">Conti</div>${P.segm('periodo', [['mese', 'Mese'], ['anno', 'Anno']], S.periodo)}</div>
     <div class="k-periodo"><button type="button" class="k-freccia" data-passo="-1" aria-label="Prima">${I.indietro}</button><b>${nome}</b><button type="button" class="k-freccia" data-passo="1" aria-label="Dopo"${ultimo ? ' disabled' : ''}>${I.avanti}</button></div>
     ${vuoto ? `<div class="k-vuoto"><b>Qui vedrai quanto guadagni</b><p>Quando segni <b>Fatto</b> un lavoro, qui compare quanto hai guadagnato, tolte spese e costi.</p><button type="button" class="p-tasto bordo" data-finto="Nell’app torna al calendario">${I.cal}Vai al calendario</button></div>` : `
     ${eroe()}
@@ -707,7 +717,8 @@ function disegnaSpesa() {
   const x = S.spesa, nuova = !x.id, tre = TIPI_SPESA.slice(0, 3), altri = x.altri || (x.tipo && !tre.includes(x.tipo));
   const quota = x.come === 'mesi' && parseFloat(String(x.euro).replace(',', '.')) > 0 ? euro(parseFloat(String(x.euro).replace(',', '.')) / x.mesi, true) : '';
   return `${!nuova ? `<button type="button" class="p-torna" data-vai="conti">${I.indietro}Conti</button>` : ''}<div class="k-foglio-testa"><div class="p-titolo">${nuova ? 'Nuova spesa' : 'Spesa'}</div>${nuova ? `<button type="button" class="p-mini" data-vai="conti" aria-label="Chiudi">${I.x}</button>` : `<span class="k-salvato${S.salvatoOra ? ' ora' : ''}">${S.salvatoOra ? 'Salvato' : 'Si salva da sola'}</span>`}</div>
-    <div class="p-campo${x.err.tipo ? ' sbagliato' : ''}"><span>Cos’è</span>${P.chips('stipo', [...(altri ? TIPI_SPESA : tre).map(t => [t, t]), ...(altri ? [] : [['···', '···']])], v => v === x.tipo)}${x.err.tipo ? `<span class="h-errore">${x.err.tipo}</span>` : ''}</div>
+    ${P.campo('Cos’è', `<input data-s="tipo" placeholder="Es. carburante furgone" value="${s(x.tipo)}" autocapitalize="sentences">`, x.err.tipo)}
+    ${P.chips('stipo', [...(altri ? TIPI_SPESA : tre).map(t => [t, t]), ...(altri ? [] : [['···', '···']])], v => v === x.tipo)}
     ${P.campo('Quanto', `<span class="euro"><input data-s="euro" inputmode="decimal" placeholder="0" value="${s(x.euro)}"><em>€</em></span>`, x.err.euro)}
     ${P.chips('seuro', [['20', '20 €'], ['50', '50 €'], ['100', '100 €']])}
     ${P.campo('Nota', `<input data-s="nota" placeholder="Es. tagliando del furgone" value="${s(x.nota)}">`)}
@@ -848,7 +859,7 @@ document.addEventListener('click', e => {
   if (d.chip === 'seuro') { X.euro = d.v; X.err.euro = ''; if (X.id) salvato(); return tutto(); }
   if (d.smesi) { X.mesi = Math.min(36, Math.max(2, X.mesi + +d.smesi)); if (X.id) salvato(); return tutto(); }
   if ('salvaSpesa' in d) {
-    X.err = {}; if (!X.tipo) X.err.tipo = 'Scegli cos’è'; if (!numero(X.euro)) X.err.euro = 'Scrivi quanto, es. 45';
+    X.err = {}; if (!X.tipo.trim()) X.err.tipo = 'Scrivi cos’è, o tocca una spesa veloce'; if (!numero(X.euro)) X.err.euro = 'Scrivi quanto, es. 45';
     if (Object.keys(X.err).length) { tutto(); return avvisa(pag, 'Manca qualcosa: guarda le scritte rosse'); }
     S.spese.unshift({ id: Date.now(), tipo: X.tipo, euro: numero(X.euro), giorno: X.giorno, come: X.come, mesi: X.mesi, nota: X.nota }); S.spesa = nuovaSpesa(); tutto();
     avvisa('spesa', 'Spesa salvata'); return setTimeout(() => vai('conti'), 800);

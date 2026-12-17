@@ -99,35 +99,36 @@ Il giorno sotto il calendario (`#agenda`)
 - [x] Tocco su un cliente: Scheda cliente (2.24)
 
 ### 1.4 Conti
+*(17/12 sera: rifatta coi pezzi come `prove/conti-tutto`: niente scatole, alone in cima del colore scelto, oro col traguardo superato, rosso in perdita; sotto la cifra "già incassati X"; il costo fisso è una pagina con "‹ Conti")*
 `index.html` › `#vista-conti` (k-prima, k-dopo, k-tipo, k-nome); `21-conti-pagina.js` (disegnaConti); calcoli in `20-conti-calcoli.js` *(prova: conti-calcoli.test, soldi.test)*.
-- [ ] Scelta Mese / Anno
-- [ ] Frecce periodo prima / dopo (la freccia avanti si ferma al periodo di oggi) e nome del periodo
-- [ ] Senza lavori fatti: invito "Qui vedrai quanto guadagni" con "Vai al calendario", e sotto solo Spese e costi fissi
-- [ ] Riquadro grande: "Al [giorno] hai guadagnato" / "A [mese] hai guadagnato" / "Nel [anno]…", cifra grande (rossa se in perdita), riga "Lavori X · costi e spese già tolti"
-- [ ] Mese in corso: barra verso il traguardo ("Ti mancano X per fare come [mese]")
-- [ ] Traguardo superato: riquadro d'oro con medaglia, vibra una volta, "Hai superato [mese] di X", poi traguardo del mese migliore o "Nuovo record!"
-- [ ] Mese finito: "Il tuo mese migliore dell'anno" o "Sopra la tua media" — solo se è vero
-- [ ] Anno: "Più del [anno prima] (allo stesso giorno): +X" — solo se è vero
-- [ ] Carta "Da incassare" con numero di clienti › (porta a Clienti)
-- [ ] Carta "Spese" con "Vedi ›" (scorre alle spese)
-- [ ] Riquadro "Tasse e INPS del [anno]": circa X, tasse · INPS · IVA, "su X incassati"; tocco = pagina Tasse e INPS (2.29) — solo se nell'anno c'è un incasso
-- [ ] Riga "Prossima: [data] … tra N giorni" con la cifra INPS; tocco = Tasse e INPS
-- [ ] Avviso del tetto (vicino al limite del forfettario) — solo se serve
-- [ ] "Rendi la stima precisa ›" (apre Profilo › Tasse e contributi) — solo se non hai risposto
-- [ ] Riga: lavori fatti · ore di lavoro · euro ogni ora
-- [ ] "i" su "ogni ora": spiegazione (con le ore di chi era con te, se lavori con altri)
-- [ ] Nota "N lavori fatti non hanno le ore…" — solo se ci sono
-- [ ] Grafico "Guadagno, mese per mese" (6 mesi o 12); tocco su una colonna = va a quel mese; i mesi futuri non si toccano
-- [ ] Carta Spese: "i" con spiegazione Spese / Costi fissi
-- [ ] Elenco spese del periodo (3 più "Mostra altri"); tocco = apre la spesa (2.19)
-- [ ] "+ Aggiungi una spesa" (apre 2.19 vuota) *(prova: percorsi "Spesa dell'attività", "Conti: si apre e mostra le spese")*
-- [ ] Elenco costi fissi con "prossima: [data]" e "X/mese|trimestre|anno"
-- [ ] "+ Aggiungi un costo fisso": modulo con nome, importo, Ogni quanto (Mensile, Trimestrale, Annuale), Prossima scadenza (data), Categoria (Mezzi, Ufficio, Personale, Altro), Annulla / Salva
-- [ ] Errori del modulo: "Scrivi il nome del costo", "Scrivi l'importo", "Scegli la data di scadenza"
-- [ ] Costo fisso già salvato: si apre lo stesso modulo, si salva da solo, con Elimina (messaggio con Annulla) e Chiudi
-- [ ] Rata INPS tra i costi fissi: nota "Questo lo tiene in ordine l'app…"
-- [ ] Stipendio di un dipendente tra i costi fissi: al tocco "Lo stipendio si cambia in Profilo › Chi lavora con te"
-- [ ] In fondo "Report avanzato ›" (apre 2.30) — solo dopo 10 lavori fatti con il prezzo; prima un riquadro sfocato "Si apre dopo 10 lavori fatti · Ne mancano N"
+- [x] Scelta Mese / Anno
+- [x] Frecce periodo prima / dopo (la freccia avanti si ferma al periodo di oggi) e nome del periodo
+- [x] Senza lavori fatti: invito "Qui vedrai quanto guadagni" con "Vai al calendario", e sotto solo Spese e costi fissi
+- [x] Riquadro grande: "Al [giorno] hai guadagnato" / "A [mese] hai guadagnato" / "Nel [anno]…", cifra grande (rossa se in perdita), riga "Lavori X · costi e spese già tolti"
+- [x] Mese in corso: barra verso il traguardo ("Ti mancano X per fare come [mese]")
+- [x] Traguardo superato: riquadro d'oro con medaglia, vibra una volta, "Hai superato [mese] di X", poi traguardo del mese migliore o "Nuovo record!"
+- [x] Mese finito: "Il tuo mese migliore dell'anno" o "Sopra la tua media" — solo se è vero
+- [x] Anno: "Più del [anno prima] (allo stesso giorno): +X" — solo se è vero
+- [x] Carta "Da incassare" con numero di clienti › (porta a Clienti)
+- [x] Carta "Spese" con "Vedi ›" (scorre alle spese)
+- [x] Riquadro "Tasse e INPS del [anno]": circa X, tasse · INPS · IVA, "su X incassati"; tocco = pagina Tasse e INPS (2.29) — solo se nell'anno c'è un incasso
+- [x] Riga "Prossima: [data] … tra N giorni" con la cifra INPS; tocco = Tasse e INPS
+- [x] Avviso del tetto (vicino al limite del forfettario) — solo se serve
+- [x] Senza risposte niente cifra: riga "Tasse e INPS · Vuoi sapere quanto mettere da parte? · 3 domande" (apre Profilo › Tasse e contributi)
+- [x] Riga: lavori fatti · ore di lavoro · euro ogni ora
+- [x] "i" su "ogni ora": spiegazione (con le ore di chi era con te, se lavori con altri)
+- [x] Nota "N lavori senza ore non contano nell’euro all’ora" — solo se ci sono
+- [x] Grafico "Guadagno, mese per mese" (6 mesi o 12); tocco su una colonna = va a quel mese; i mesi futuri non si toccano
+- [x] Carta Spese: "i" con spiegazione Spese / Costi fissi
+- [x] Elenco spese del periodo (3 più "Mostra altri"); tocco = apre la spesa (2.19)
+- [x] "+ Aggiungi una spesa" (apre 2.19 vuota) *(prova: percorsi "Spesa dell'attività", "Conti: si apre e mostra le spese")*
+- [x] Elenco costi fissi con "prossima: [data]" e "X/mese|trimestre|anno"
+- [x] "+ Aggiungi un costo fisso": modulo con nome, importo, Ogni quanto (Mensile, Trimestrale, Annuale), Prossima scadenza (data), Categoria (Mezzi, Ufficio, Personale, Altro), Annulla / Salva
+- [x] Errori del modulo: "Scrivi il nome del costo", "Scrivi l'importo", "Scegli la data di scadenza"
+- [x] Costo fisso già salvato: si apre lo stesso modulo, si salva da solo, con Elimina (messaggio con Annulla) e Chiudi
+- [x] Rata INPS tra i costi fissi: nota "Questo lo tiene in ordine l'app…"
+- [x] Stipendio di un dipendente tra i costi fissi: al tocco "Lo stipendio si cambia in Profilo › Chi lavora con te"
+- [x] In fondo "Report avanzato ›" (apre 2.30) — solo dopo 10 lavori fatti con il prezzo; prima un riquadro sfocato "Si apre dopo 10 lavori fatti · Ne mancano N"
 
 ### 1.5 Preventivi
 `index.html` › `#vista-preventivi` (prev-corpo, prev-bar, prev-hint-pill); `11b-preventivi.js` (disegnaPreventivi) *(prova: percorsi "Preventivo…", questionario.test)*.
@@ -390,13 +391,13 @@ Lavoro fatto (modo resoconto, dalla Scheda cliente)
 
 ### 2.19 Spesa (nuova o da cambiare)
 `index.html` › `#spesa-pop`; apriSpesa in `08-lavori-e-conti.js` *(prova: percorsi "Spesa dell'attività")*.
-- [ ] Tipi di spesa: 3 più "···"
-- [ ] Quanto, con cifre pronte
-- [ ] Nota
-- [ ] Giorno
-- [ ] "Come la conto": Una volta / Ogni mese / Ogni anno / Divisa in mesi (− + mesi, quota al mese)
-- [ ] Spesa nuova: Annulla / Salva, con errore se manca qualcosa
-- [ ] Spesa esistente: si salva da sola; "Elimina spesa" con Annulla
+- [x] "Cos’è" scritto a mano (es. "Carburante furgone"); sotto, le spese veloci: 3 più "···"
+- [x] Quanto, con cifre pronte
+- [x] Nota
+- [x] Giorno
+- [x] "Come la conto": Una volta / Ogni mese / Ogni anno / Divisa in mesi (− + mesi, quota al mese)
+- [x] Spesa nuova: solo Salva (si esce con la X), con errore se manca qualcosa
+- [x] Spesa esistente: si salva da sola; "Elimina spesa" con Annulla
 
 ### 2.20 Rimasti indietro
 `index.html` › `#indietro-pop` *(prova: avvisi.test, lavori rimasti indietro)*.
@@ -474,24 +475,24 @@ Lavoro fatto (modo resoconto, dalla Scheda cliente)
 
 ### 2.29 Tasse e INPS
 `#tasse-pop` (creato da JS); apriTasse in `21-conti-pagina.js`.
-- [ ] Indietro (anche Esc)
-- [ ] "Del [anno], per X incassati": circa X, con le righe (tasse, INPS, IVA…)
-- [ ] Avviso del tetto — solo se serve
-- [ ] "Le prossime scadenze" (fino a 8): data, cosa, cifra; la prima evidenziata — solo per l'anno in corso
-- [ ] Nota F24 / sabato-domenica; rate INPS nei costi fissi; IVA il 16
-- [ ] Nota sulle spese (ordinario), nota "Non sai se sei nel forfettario…"
-- [ ] "È una stima…"
-- [ ] "Cambia le risposte ›" / "Rendi la stima precisa ›" (apre Profilo › Tasse e contributi)
+- [x] Indietro (anche Esc)
+- [x] "Del [anno], per X incassati": circa X, con le righe (tasse, INPS, IVA…)
+- [x] Avviso del tetto — solo se serve
+- [x] "Le prossime scadenze" (fino a 8): data, cosa, cifra; la prima evidenziata — solo per l'anno in corso
+- [x] Nota F24 / sabato-domenica; rate INPS nei costi fissi; IVA il 16
+- [x] Nota sulle spese (ordinario), nota "Non sai se sei nel forfettario…"
+- [x] "È una stima…"
+- [x] "Cambia le risposte ›" / "Rendi la stima precisa ›" (apre Profilo › Tasse e contributi)
 
 ### 2.30 Report avanzato
 `#report-pop` (creato da JS); apriReport / disegnaReport in `21-conti-pagina.js` *(prova: conti-calcoli.test)*.
-- [ ] Indietro (anche Esc); scelta Mese / 12 mesi; nome del periodo
-- [ ] "Su cosa puntare": lavori in euro all'ora (barre, la tua tariffa dal listino), consiglio; "servono almeno 2 lavori dello stesso tipo"; nota sui lavori senza ore
-- [ ] Clienti migliori per ora (3 più "Mostra altri"; tocco = Scheda cliente), "Rendono poco", consiglio
-- [ ] Preventivi: quanti diventano lavori (sì / no / in attesa), consigli ("richiama"…)
-- [ ] "Di ogni 100 € che incassi": barra tuoi / tasse / INPS / IVA, frase, consiglio — solo con incassi quest'anno
-- [ ] "Dove vanno i soldi": tipi di spesa ora e prima, percentuale sulle entrate, consiglio sul gasolio
-- [ ] "Da tenere d'occhio": soldi fermi per età (fino a 1 mese, 1-2, più di 2), fino a 3 clienti con Chiama / Apri, mesi senza lavoro con il consiglio di quanto mettere da parte, cliente che vale troppo
+- [x] Indietro (anche Esc); scelta Mese / 12 mesi; nome del periodo
+- [x] "Su cosa puntare": lavori in euro all'ora (barre, la tua tariffa dal listino), consiglio; "servono almeno 2 lavori dello stesso tipo"; nota sui lavori senza ore
+- [x] Clienti migliori per ora (3 più "Mostra altri"; tocco = Scheda cliente), "Rendono poco", consiglio
+- [x] Preventivi: quanti diventano lavori (sì / no / in attesa), consigli ("richiama"…)
+- [x] "Di ogni 100 € che incassi": barra tuoi / tasse / INPS / IVA, frase, consiglio — solo con incassi quest'anno
+- [x] "Dove vanno i soldi": tipi di spesa ora e prima, percentuale sulle entrate, consiglio sul gasolio
+- [x] "Da tenere d'occhio": soldi fermi per età (fino a 1 mese, 1-2, più di 2), fino a 3 clienti con Chiama / Apri, mesi senza lavoro con il consiglio di quanto mettere da parte, cliente che vale troppo
 
 ### 2.31 I tuoi prezzi (questionario)
 `index.html` › `#prev-form`; `12-questionario-prezzi.js` *(prova: questionario.test)*.

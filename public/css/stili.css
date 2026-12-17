@@ -3857,3 +3857,167 @@ a.p-tasto { text-decoration: none; }
 #foglio .prezzo-edit-panel:focus-within, #lavoro .prezzo-edit-panel:focus-within { border-bottom-color: var(--foglia) !important; }
 #foglio .prezzo-edit-panel .rot-scrivi, #lavoro .prezzo-edit-panel .rot-scrivi { border: 0 !important; border-radius: 0 !important; background: none !important; padding: 8px 0 !important; font-weight: 400; }
 #foglio .prezzo-edit-panel > span, #lavoro .prezzo-edit-panel > span { color: var(--testo-2); font-weight: 500; }
+/* (17/12 sera, report occhi nuovi) Nelle pagine rifatte la X e la freccia in alto sono senza quadrato */
+#foglio .f-testa .chiudi, #lavoro .f-testa .chiudi, #menu-rapido .chiudi, #q-pop .chiudi { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 50% !important; color: var(--testo-2) !important; }
+#lavoro .f-testa .chiudi { color: var(--foglia) !important; }
+/* Una scelta fatta non sembra un tasto: bordo e fondo leggero, mai pieno (pieno = solo Salva) */
+#foglio .chip.attivo, #lavoro .chip.attivo { background: var(--p-fondo-si) !important; color: var(--foglia) !important; border-color: var(--p-bordo-si) !important; box-shadow: inset 0 0 0 1px var(--p-bordo-si) !important; }
+
+/* ===== CONTI COI PEZZI (17/12 sera, prova prove/conti-tutto approvata) =====
+   Niente scatole: il guadagno è una cifra grande sullo sfondo con l'alone in cima (il colore scelto, oro col traguardo
+   superato, rosso in perdita), poi colonne e righe separate da linee sottili. Tasse, report, spesa e costo fisso come pagine. */
+#vista-conti { position: relative; isolation: isolate; }
+#vista-conti::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 360px; z-index: -1; pointer-events: none; --luce: var(--foglia);
+  background: radial-gradient(130% 260px at 100% 0%, color-mix(in srgb, var(--luce) 30%, transparent), transparent 70%) no-repeat; }
+#vista-conti[data-luce="oro"]::before { --luce: #e3b341; }
+#vista-conti[data-luce="perdita"]::before { --luce: var(--rosso); }
+#vista-conti[data-luce=""]::before { display: none; }
+#vista-conti .testata { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#vista-conti #k-tipo { width: 150px; margin: 0; }
+#vista-conti .k-periodo .cal-testa { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+#vista-conti .k-periodo .freccia { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--testo-2) !important; border-radius: 50% !important; }
+#vista-conti #k-nome { font-family: var(--font-titoli); font-size: 20px; font-weight: 700; }
+#vista-conti .kc-carta, #vista-conti .kc-eroe, #vista-conti .kc-tasse, #vista-conti .kc-fatti, #vista-conti .kc-vuota { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+/* il guadagno */
+#vista-conti .kc-eroe { position: relative; padding: 8px 0 20px !important; border-bottom: 1px solid var(--linea) !important; }
+#vista-conti .kc-eroe small { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#vista-conti .kc-grande { font-family: var(--font-titoli); font-size: 46px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; margin: 4px 0 2px; }
+#vista-conti .kc-grande.perdita { color: var(--rosso); }
+#vista-conti .kc-conto { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#vista-conti .kc-traguardo { margin-top: 16px; }
+#vista-conti .kc-barra { height: 4px; border-radius: 2px; background: var(--linea); }
+#vista-conti .kc-barra i { border-radius: 2px; background: var(--foglia); }
+#vista-conti .kc-barra.oro i, #vista-conti .kc-eroe.oro .kc-barra i { background: #e3b341; }
+#vista-conti .kc-tr-testo { margin-top: 8px; font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#vista-conti .kc-tr-testo span:last-child { color: var(--testo); font-weight: 600; }
+#vista-conti .kc-superato { margin-top: 14px; color: #e3b341; font-weight: 600; font-size: var(--t-m); background: none; border: 0; padding: 0; }
+#vista-conti .kc-bella { margin-top: 10px; color: var(--verde); font-weight: 500; font-size: var(--t-s); background: none; border: 0; padding: 0; }
+#vista-conti .kc-medaglia { position: absolute; top: 8px; right: 0; width: 36px; height: 36px; }
+/* da incassare e spese: due colonne */
+#vista-conti .kc-due { display: grid; grid-template-columns: 1fr 1fr; gap: 0 !important; border-bottom: 1px solid var(--linea); }
+#vista-conti .kc-due .kc-carta { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 76px; padding: 12px 0 12px 16px !important; text-align: left; }
+#vista-conti .kc-due .kc-carta:first-child { padding-left: 0 !important; }
+#vista-conti .kc-due .kc-carta + .kc-carta::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: var(--linea); }
+#vista-conti .kc-due small { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#vista-conti .kc-num { font-family: var(--font-titoli); font-size: 22px; font-weight: 700; }
+#vista-conti .kc-vai { font-size: var(--t-s); font-weight: 600; color: var(--foglia); }
+/* lavori, ore, ogni ora: tre colonne */
+#vista-conti .kc-fatti { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 0 !important; padding: 0 !important; border-bottom: 1px solid var(--linea) !important; }
+#vista-conti .kc-fatti > span { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 76px; background: none !important; border: 0 !important; font-size: var(--t-s); font-weight: 400; color: var(--testo-2); text-align: center; }
+#vista-conti .kc-fatti > span + span::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 1px; background: var(--linea); }
+#vista-conti .kc-fatti b { font-family: var(--font-titoli); font-size: 20px; font-weight: 700; color: var(--testo); }
+#vista-conti .kc-info { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--testo-3, var(--testo-2)) !important; }
+#vista-conti .kc-nota-ore { margin: 8px 0 0; font-size: var(--t-s); font-weight: 400; color: var(--testo-2); background: none; border: 0; padding: 0; }
+/* il grafico */
+#vista-conti .kc-grafico { padding: 24px 0 0 !important; }
+#vista-conti .kc-grafico > small { font-size: var(--t-s); font-weight: 600; color: var(--testo-3, var(--testo-2)); letter-spacing: .02em; }
+#vista-conti .kc-colonna i { border-radius: 4px 4px 1px 1px; background: var(--carta-2, var(--carta)); }
+#vista-conti .kc-colonna.si i { background: var(--foglia); }
+#vista-conti .kc-colonna span { font-weight: 400; }
+#vista-conti .kc-colonna.si span { color: var(--foglia); font-weight: 700; }
+/* tasse: righe */
+#vista-conti .kc-tasse { margin-top: 24px; padding: 0 !important; display: block !important; }
+#vista-conti .kc-tasse-su, #vista-conti .kc-tasse-prossima, #vista-conti .kc-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0 !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; text-align: left; font-size: var(--t-m); color: var(--testo); }
+#vista-conti .kc-tasse-su::after, #vista-conti .kc-tasse-prossima::after, #vista-conti .kc-riga::after { content: '›'; font-size: var(--t-xl); color: var(--testo-2); margin-left: auto; }
+#vista-conti .kc-tasse-ic { display: none; }
+#vista-conti .kc-tasse-tx { display: flex; flex-direction: column; gap: 2px; }
+#vista-conti .kc-tasse-tit { font-size: var(--t-s) !important; font-weight: 600 !important; color: var(--testo-3, var(--testo-2)) !important; }
+#vista-conti .kc-tasse-tx b { font-size: var(--t-l); font-weight: 500; }
+#vista-conti .kc-tasse-due, #vista-conti .kc-tasse-tx small { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#vista-conti .kc-tasse-prossima b:last-child { margin-left: auto; font-weight: 600; }
+#vista-conti .kc-riga > span { display: flex; flex-direction: column; gap: 2px; }
+#vista-conti .kc-riga b { font-size: var(--t-l); font-weight: 500; }
+#vista-conti .kc-riga small { font-size: var(--t-s); color: var(--testo-2); }
+#vista-conti .kc-riga em { margin-left: auto; font-style: normal; color: var(--foglia); font-weight: 500; }
+#vista-conti .kc-riga::after { margin-left: 0; }
+#vista-conti .kc-tasse-tetto { margin: 10px 0 0; padding: 2px 0 2px 12px; border: 0; border-left: 2px solid var(--foglia); border-radius: 0; background: none; font-size: var(--t-s); }
+#vista-conti .kc-tasse-link { display: none; }
+/* spese e costi fissi: righe */
+#vista-conti .kc-spese { margin-top: 24px; padding: 0 !important; }
+#vista-conti .kc-titoletto { font-size: var(--t-s); font-weight: 600; color: var(--testo-3, var(--testo-2)); letter-spacing: .02em; display: flex; align-items: center; gap: 2px; }
+#vista-conti .kc-gruppo { margin-top: 20px; font-size: var(--t-s); font-weight: 600; color: var(--testo-3, var(--testo-2)); text-transform: none; letter-spacing: .02em; }
+#vista-conti .kc-titoletto + .kc-gruppo { margin-top: 0; }
+#vista-conti .kc-sp-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; text-align: left; }
+#vista-conti .kc-sp-riga > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--t-l); font-weight: 500; }
+#vista-conti .kc-sp-riga small { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#vista-conti .kc-sp-riga b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#vista-conti .kc-sp-riga::after { content: '›'; font-size: var(--t-xl); color: var(--testo-2); }
+#vista-conti .kc-agg { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0; border: 0 !important; background: none !important; color: var(--foglia) !important; font-weight: 600; font-size: var(--t-m); text-align: left; }
+#vista-conti .kc-vuoto { font-size: var(--t-s); color: var(--testo-2); }
+#vista-conti .kc-report { margin-top: 24px; display: flex; align-items: center; width: 100%; min-height: 60px; padding: 0; border: 0 !important; border-top: 1px solid var(--linea) !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; color: var(--testo) !important; font-size: var(--t-l); font-weight: 500; text-align: left; }
+#vista-conti .kc-report-chiuso { margin-top: 24px; border: 0 !important; border-top: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; opacity: .6; }
+#vista-conti .kc-rc-sotto { display: none; }
+#vista-conti .kc-rc-sopra { position: static; padding: 12px 0; align-items: flex-start; text-align: left; }
+#vista-conti .kc-vuota { padding: 24px 0 !important; border-bottom: 1px solid var(--linea) !important; }
+#vista-conti .kc-vuota b { font-family: var(--font-titoli); font-size: var(--t-2xl); }
+#vista-conti .kc-vuota p { font-weight: 400; color: var(--testo-2); }
+#vista-conti .kc-vuota .salva { background: var(--carta) !important; color: var(--testo) !important; border: 1px solid var(--linea) !important; box-shadow: none !important; }
+/* il costo fisso: una pagina (si nasconde tutto il resto) coi campi a linea e le barre divise */
+#vista-conti:has(.k-ric-form)::before { display: none; }
+#vista-conti:has(.k-ric-form) .testata, #vista-conti:has(.k-ric-form) .k-periodo, #k-corpo:has(.k-ric-form) > :not(.kc-spese), .kc-spese:has(.k-ric-form) > :not(.k-ric-form) { display: none !important; }
+#vista-conti .k-ric-form { display: flex; flex-direction: column; gap: 6px; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; }
+#vista-conti .k-ric-torna { display: inline-flex; align-items: center; gap: 2px; align-self: flex-start; min-height: 48px; margin-left: -6px; padding: 0; background: none; border: 0; color: var(--foglia); font-weight: 600; font-size: var(--t-m); }
+#vista-conti .k-ric-torna svg { width: 22px; height: 22px; }
+#vista-conti .k-ric-titolo { margin: 2px 0 12px; font-family: var(--font-titoli); font-size: var(--t-2xl); font-weight: 700; }
+#vista-conti .k-ric-label { margin-top: 14px; font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#vista-conti .k-ric-form input { min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: none; font-size: var(--t-l); box-shadow: none; width: 100%; }
+#vista-conti .k-ric-form input:focus { border-bottom-color: var(--foglia); outline: none; }
+#vista-conti .k-ric-form .chips { display: flex; flex-wrap: nowrap; gap: 2px; padding: 2px; background: var(--carta); border-radius: var(--raggio); }
+#vista-conti .k-ric-form .chip { flex: 1; min-width: 0; justify-content: center; min-height: 44px; padding: 0 4px; border: 0 !important; border-radius: 8px !important; background: none !important; box-shadow: none !important; color: var(--testo-2); font-weight: 600; font-size: var(--t-m); }
+#vista-conti .k-ric-form .chip.attivo { background: var(--p-fondo-si) !important; box-shadow: inset 0 0 0 1px var(--p-bordo-si) !important; color: var(--foglia); }
+#vista-conti .k-ric-form .imp-testo { margin: 4px 0 8px; padding: 2px 0 2px 12px; border-left: 2px solid var(--foglia); font-size: var(--t-s); color: var(--testo); background: none; order: -1; }
+#vista-conti .k-ric-form-azioni { margin-top: 24px; display: block; }
+#vista-conti .k-ric-form-azioni .salva { width: 100%; }
+#vista-conti .k-ric-elimina { width: 100%; justify-content: center; min-height: 52px; background: none !important; border: 0 !important; color: var(--rosso) !important; font-weight: 600; }
+/* Tasse e INPS e il Report: pagine senza riquadri */
+#tasse-pop .rp-cima, #report-pop .rp-cima { background: none !important; border: 0 !important; box-shadow: none !important; }
+#tasse-pop .rp-cima .freccia, #report-pop .rp-cima .freccia { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--foglia) !important; border-radius: 50% !important; }
+#tasse-pop .rp-cima h3, #report-pop .rp-cima h3 { font-family: var(--font-titoli); font-size: var(--t-2xl); font-weight: 700; }
+#tasse-pop .tp-carta, #report-pop .rp-sez { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
+#tasse-pop .tp-carta small { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#tasse-pop .tp-grande { font-family: var(--font-titoli); font-size: 40px; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 12px; }
+#tasse-pop .tp-riga, #tasse-pop .tp-scad { min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--linea); align-items: center; background: none !important; border-radius: 0 !important; }
+#tasse-pop .tp-riga span { font-weight: 500; }
+#tasse-pop .tp-scad.prossima { position: relative; background: none !important; border-color: var(--linea) !important; }
+#tasse-pop .tp-scad.prossima::before { content: ''; position: absolute; left: -12px; top: 14px; bottom: 14px; width: 3px; border-radius: 2px; background: var(--foglia); }
+#tasse-pop .tp-titolo { margin: 28px 0 2px; font-size: var(--t-s); font-weight: 600; color: var(--testo-3, var(--testo-2)); text-transform: none; letter-spacing: .02em; }
+#tasse-pop .tp-nota { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); background: none; border: 0; padding: 0; }
+#tasse-pop .kc-tasse-tetto { padding: 2px 0 2px 12px; border: 0; border-left: 2px solid var(--foglia); border-radius: 0; background: none; font-size: var(--t-s); }
+#tasse-pop .kc-report, #report-pop .kc-report { display: flex; align-items: center; width: 100%; min-height: 60px; margin-top: 16px; padding: 0; border: 0 !important; border-top: 1px solid var(--linea) !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; color: var(--testo) !important; font-size: var(--t-l); font-weight: 500; }
+#report-pop .rp-sez { margin-top: 28px; }
+#report-pop .rp-testa { display: block; margin-bottom: 4px; }
+#report-pop .rp-ic { display: none; }
+#report-pop .rp-testa h4 { margin: 0; font-size: var(--t-s); font-weight: 600; color: var(--testo-3, var(--testo-2)); letter-spacing: .02em; }
+#report-pop .rp-consiglio { margin-top: 14px; padding: 2px 0 2px 12px; border: 0 !important; border-left: 2px solid var(--foglia) !important; border-radius: 0 !important; background: none !important; font-size: var(--t-m); font-weight: 400; }
+#report-pop .rp-ok { background: none; border: 0; padding: 0; color: var(--verde); font-weight: 500; }
+#report-pop .rp-cl, #report-pop .rp-mc { border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+#report-pop .rp-verdetto { font-weight: 500; }
+/* La spesa: titolo, campi a linea, un solo Salva */
+#spesa-pop .chiudi { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--testo-2) !important; border-radius: 50% !important; }
+#spesa-pop .pal-titolo { font-family: var(--font-titoli); font-size: var(--t-2xl); font-weight: 700; }
+#spesa-pop .campo > span { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#spesa-pop .campo input { min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: none; font-weight: 400; box-shadow: none; }
+#spesa-pop .campo input:focus { border-bottom-color: var(--foglia); }
+#spesa-pop #sp-tipi { margin: 10px 0 4px; }
+#spesa-pop .chip.attivo { background: var(--p-fondo-si) !important; color: var(--foglia) !important; border-color: var(--p-bordo-si) !important; }
+#spesa-pop .rot-testa > span { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#spesa-pop .prezzo-edit-panel { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; min-height: 48px; }
+#spesa-pop .prezzo-edit-panel .rot-scrivi { border: 0 !important; background: none !important; padding: 8px 0 !important; font-weight: 400; }
+#spesa-pop .rot-sugg { margin-top: 12px; }
+#spesa-pop .sp-barra { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 2px; background: var(--carta); border-radius: var(--raggio); }
+#spesa-pop .sp-barra .q-giorno { position: relative; min-height: 44px; padding: 2px; border: 0 !important; border-radius: 8px !important; background: none !important; box-shadow: none !important; color: var(--testo-2); justify-content: center; }
+#spesa-pop .sp-barra .q-giorno strong { font-size: var(--t-s); font-weight: 600; white-space: nowrap; }
+#spesa-pop .sp-barra .q-giorno.attivo { background: var(--p-fondo-si) !important; box-shadow: inset 0 0 0 1px var(--p-bordo-si) !important; color: var(--foglia); }
+#spesa-pop .sp-barra .q-giorno + .q-giorno::before { content: ''; position: absolute; left: -1px; top: 25%; bottom: 25%; width: 1px; background: var(--linea); }
+#spesa-pop .sp-barra .q-giorno.attivo::before, #spesa-pop .sp-barra .q-giorno.attivo + .q-giorno::before { display: none; }
+#spesa-pop .sp-piede { display: block; margin-top: 20px; }
+#spesa-pop .sp-piede .salva { width: 100%; }
+#spesa-pop .sp-piede .pericolo { width: 100%; justify-content: center; background: none !important; border: 0 !important; color: var(--rosso) !important; }
+/* le cifre pronte staccate dal campo sopra (anche nel Nuovo lavoro) */
+#foglio .rot-sugg, #lavoro .rot-sugg { margin-top: 12px; }
+#vista-conti #k-tipo, #report-pop .segmenti { display: flex; gap: 2px; padding: 2px; background: var(--carta) !important; border: 0 !important; border-radius: var(--raggio) !important; }
+#vista-conti #k-tipo button, #report-pop .segmenti button { flex: 1; min-height: 36px; border: 0 !important; border-radius: 8px !important; background: none !important; box-shadow: none !important; color: var(--testo-2) !important; font-weight: 600; }
+#vista-conti #k-tipo button.attivo, #report-pop .segmenti button.attivo { background: var(--p-fondo-si) !important; box-shadow: inset 0 0 0 1px var(--p-bordo-si) !important; color: var(--foglia) !important; }
+#vista-conti .kc-tasse-su::after { content: none; }
+#vista-conti .kc-tasse-su .kc-vai { margin-left: auto; color: var(--testo-2); font-size: var(--t-xl); font-weight: 400; }
+#vista-conti .kc-tasse-tx { flex: 1; min-width: 0; }

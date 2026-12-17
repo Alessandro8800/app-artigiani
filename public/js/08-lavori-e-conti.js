@@ -112,8 +112,8 @@ function disegnaLavoro() {
       <button type="button" class="l-cliente${daScheda ? ' fermo' : ''}" id="l-cliente"${daScheda ? ' tabindex="-1"' : ''}>${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span>${daScheda ? '' : `<em>Scheda cliente${iconaLinea('avanti')}</em>`}</button>
       <div class="riepilogo l-soldi">
         <div class="l-soldi-riga"><span>Prezzo</span><b>${l.prezzo != null ? euro(l.prezzo) : '—'}</b></div>
-        <div class="l-soldi-riga"><span>Costi</span><b>${costi != null ? '− ' + euro(costi) : 'non segnati'}</b></div>
-        <div class="l-soldi-riga utile-riga"><span>Guadagno</span><strong class="${utile != null && utile < 0 ? 'perdita' : 'utile'}">${utile != null ? euro(utile) : '—'}</strong></div>
+        ${costi != null ? `<div class="l-soldi-riga"><span>Costi</span><b>− ${euro(costi)}</b></div>
+        <div class="l-soldi-riga utile-riga"><span>Guadagno</span><strong class="${utile != null && utile < 0 ? 'perdita' : 'utile'}">${utile != null ? euro(utile) : '—'}</strong></div>` : ''}<!-- (17/12 sera) senza costi niente "non segnati" e "—" -->
       </div>
       ${vociR.length ? `<div class="l-report-voci">${vociR.map(v => v.tipo === 'Personale' ? `<div class="l-report-voce"><span>${sicuro(v.chi || 'Collaboratore')}</span><b>${euro(importoVoce(v))}</b><small>${fmtDurata(v.ore || 0)} × ${virgola(v.tariffa)} €/h</small></div>` : `<div class="l-report-voce"><span>${sicuro(v.tipo || 'Altro')}</span><b>${v.importo != null ? euro(v.importo) : '—'}</b></div>`).join('')}</div>` : ''}
       <div class="l-report-info">
@@ -174,11 +174,12 @@ function disegnaLavoro() {
     ${l.fatto ? '' : `<!-- (17/12 sera, prova prove/home-tutto) Sposta diventa la riga Giorno, come le altre -->
     <button type="button" class="l-riga" id="l-btn-ripr"><span>Giorno</span><b>${sicuro(maiuscola(nomeGiorno(l.data)))}</b></button>`}<!-- (16/12, scelta del titolare) un lavoro fatto non si sposta più -->
 
-    <div class="riepilogo l-soldi">
-      <div class="l-soldi-riga"><span>Prezzo</span><b>${l.prezzo != null ? euro(l.prezzo) : '—'}</b></div>
-      <div class="l-soldi-riga"><span>Costi</span><b>${costi != null ? '− ' + euro(costi) : 'non segnati'}</b></div>
+    <!-- (17/12 sera, report occhi nuovi) Prezzo · Costi · Guadagno solo quando ci sono i costi: sennò il prezzo comparirebbe due volte -->
+    ${costi != null && l.prezzo != null ? `<div class="riepilogo l-soldi">
+      <div class="l-soldi-riga"><span>Prezzo</span><b>${euro(l.prezzo)}</b></div>
+      <div class="l-soldi-riga"><span>Costi</span><b>− ${euro(costi)}</b></div>
       <div class="l-soldi-riga utile-riga"><span>Guadagno</span><strong class="${utile != null && utile < 0 ? 'perdita' : 'utile'}">${utile != null ? euro(utile) : '—'}</strong></div>
-    </div>
+    </div>` : ''}
 
     <!-- (16/12, scelta del titolare) Ordine come il lavoro: Orario, Prezzo, Costi, Cosa c'è da fare, Note -->
     <!-- (15/12) Prezzo e orario separati: ognuno nella sua tendina (scelta del titolare) -->
@@ -433,6 +434,7 @@ const COSTI_DI_BASE = ['Terra', 'Piante', 'Concime', 'Attrezzature', 'Noleggio',
 const costiNomi = () => { const n = COSTI_RAPIDI.filter(t => typeof t === 'string' && t.trim() && isNaN(+t)); return n.length ? n : COSTI_DI_BASE; };
 const costiPrincipali = () => { const tutti = costiNomi(), s = tutti.filter(n => costiStelle().includes(n)).slice(0, 3); return s.length ? s : tutti.slice(0, 3); };
 const MODI_SPESA = { una: 'Una volta', mese: 'Ogni mese', anno: 'Ogni anno', divisa: 'Divisa in mesi' };
+const MODI_CORTI = { mese: 'Al mese', anno: 'All’anno', divisa: 'In mesi' };   // (17/12 sera) sulla barra divisa, senza andare a capo
 const spese = [];
 // Quanto pesa una spesa tra due date
 function spesaNel(sp, da, a) {
@@ -532,7 +534,9 @@ function apriSpesa(sp) {
 function disegnaSpesa() {
   const b = spesaBozza;
   $('sp-titolo').textContent = spesaAperta ? 'Cambia spesa' : 'Nuova spesa';
+  // (17/12 sera, scelta del titolare) Cos'è: si scrive quello che vuoi (es. "Carburante furgone"); sotto, le spese veloci la riempiono
   $('sp-corpo').innerHTML = `
+    <label class="campo sp-cosa"><span>Cos’è</span><input id="sp-cosa" value="${sicuro(b.tipo || '')}" placeholder="Es. carburante furgone" autocapitalize="sentences" autocomplete="off"></label>
     <div class="chips piccoli" id="sp-tipi">${(() => {
       const princ = speseprincipali(), altri = TIPI_SPESA.filter(t => !princ.includes(t));
       const chipS = t => `<button type="button" class="chip${t === b.tipo ? ' attivo' : ''}" data-t="${sicuro(t)}">${sicuro(t)}</button>`;
@@ -543,10 +547,10 @@ function disegnaSpesa() {
     <div class="campo">${htmlRotella({ idValore: 'sp-importo', etichetta: 'Quanto', valore: b.importo, riempi: true, grande: true, sugg: 'conti' })}</div>
     <label class="campo"><span>Nota <small>· facoltativa</small></span><input id="sp-nota" value="${sicuro(b.nota || '')}" placeholder="Es. Tosaerba nuovo"></label>
     <label class="campo"><span>Giorno</span><input id="sp-data" type="date" value="${b.data}"></label>
-    <div class="campo"><span>Come la conto</span><div class="q-quattro" id="sp-modi">${Object.entries(MODI_SPESA).map(([k, n]) => `<button type="button" class="q-giorno${k === b.modo ? ' attivo' : ''}" data-m="${k}"><span><strong>${n}</strong></span></button>`).join('')}</div></div>
+    <div class="campo"><span>Come la conto</span><div class="q-quattro sp-barra" id="sp-modi">${Object.entries(MODI_SPESA).map(([k, n]) => `<button type="button" class="q-giorno${k === b.modo ? ' attivo' : ''}" data-m="${k}"><span><strong>${MODI_CORTI[k] || n}</strong></span></button>`).join('')}</div></div>
     ${b.modo === 'divisa' ? contatore('mesi', 'In quanti mesi', `${b.mesi} mesi`) + `<small class="nota-campo">${b.importo ? `${euro(arrotonda(b.importo / b.mesi))} al mese, per ${b.mesi} mesi` : 'Es. un attrezzo da 1.200 € in 24 mesi = 50 € al mese'}</small>` : ''}
     <p class="errore" id="sp-errore" hidden></p>
-    <div class="s-azioni sp-piede">${spesaAperta ? `<button type="button" class="pericolo" id="sp-togli">${iconaLinea('cestino')}Elimina spesa</button>` : '<button type="button" class="secondario" id="sp-annulla">Annulla</button><button type="button" class="salva" id="sp-salva">Salva</button>'}</div>`;
+    <div class="s-azioni sp-piede">${spesaAperta ? `<button type="button" class="pericolo" id="sp-togli">${iconaLinea('cestino')}Elimina spesa</button>` : '<button type="button" class="salva" id="sp-salva">Salva</button>'}</div>`;
   if (!$('spesa-pop').hidden) montaRotelle($('sp-corpo'));
   // Spesa già salvata: ogni cambio si salva da solo (se c'è un importo). Spesa nuova: si salva col tasto Salva.
   const leggi = () => {
@@ -554,6 +558,8 @@ function disegnaSpesa() {
     if (spesaAperta && b.importo) { spesaAggiorna(spesaAperta, b); dbSalva(); disegnaConti(); segnaSalvato($('spesa-pop')); }
   };
   $('sp-nota').onchange = leggi; $('sp-data').onchange = leggi;
+  $('sp-cosa').oninput = () => { spesaAggiorna(b, { tipo: $('sp-cosa').value }); $('sp-tipi').querySelectorAll('.chip[data-t]').forEach(c => c.classList.toggle('attivo', c.dataset.t === $('sp-cosa').value.trim())); };
+  $('sp-cosa').onchange = () => { spesaAggiorna(b, { tipo: $('sp-cosa').value.trim() }); leggi(); };
   $('sp-chiudi').onclick = () => { if (spesaAperta) leggi(); $('spesa-pop').hidden = true; };
   $('sp-tipi').querySelectorAll('.chip[data-t]').forEach(x => { x.onclick = () => { spesaAggiorna(b, { tipo: x.dataset.t }); leggi(); disegnaSpesa(); }; });
   const ebSp = $('sp-espandi'); if (ebSp) ebSp.onclick = () => { _speseEspanse = !_speseEspanse; disegnaSpesa(); };
@@ -568,6 +574,8 @@ function disegnaSpesa() {
   };
   if ($('sp-salva')) $('sp-salva').onclick = () => {
     leggi();
+    if (!String(b.tipo || '').trim()) { $('sp-errore').textContent = 'Scrivi cos’è, o tocca una spesa veloce'; $('sp-errore').hidden = false; $('sp-cosa').focus(); return; }
+    spesaAggiorna(b, { tipo: String(b.tipo).trim() });
     if (!b.importo) { $('sp-errore').textContent = 'Scrivi quanto hai speso'; $('sp-errore').hidden = false; return; }
     if (spesaAperta) spesaAggiorna(spesaAperta, b); else spesaAggiungi({ ...b, id: Math.max(0, ...spese.map(x => x.id)) + 1 });
     $('spesa-pop').hidden = true; dbSalva(); disegnaConti();   // (12/12) prima restava solo in memoria: chiudendo l'app si perdeva

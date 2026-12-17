@@ -18,7 +18,8 @@ function htmlEroe(p, k) {
   const titolo = kTipo === 'anno'
     ? (inCorso ? `Dall'inizio del ${p.nome} hai guadagnato` : `Nel ${p.nome} hai guadagnato`)
     : (inCorso ? `Al ${OGGI.getDate()} ${meseLungo(OGGI)} hai guadagnato` : `A ${meseLungo(p.inizio)} hai guadagnato`);
-  const conto = `Lavori ${euro(k.ricavi)} · ${k.costi || k.speseAtt ? 'costi e spese già tolti' : 'nessuna spesa segnata'}`;
+  // (17/12 sera, report occhi nuovi) "guadagnato" faceva credere di avere i soldi: si dice anche quanto è già arrivato
+  const conto = `Lavori ${euro(k.ricavi)}${k.costi || k.speseAtt ? ' meno le spese' : ''} · già incassati ${euro(Math.round(incassatoTra(p.da, p.a < tra(0) ? p.a : tra(0))))}`;
   let riga = '', classe = '', medaglia = '', traguardo = '';
 
   if (kTipo === 'mese' && inCorso) {
@@ -70,6 +71,8 @@ function htmlTasse(p) {
   if (anno > y) return '';
   const s = tasseAnno(anno);
   if (!(s.inc > 0)) return '';
+  // (17/12 sera, report occhi nuovi) Senza risposte la cifra spaventa e non è vera: prima si chiede
+  if (!fiscoImpostato()) return `<div class="kc-tasse kc-tasse-anno"><button type="button" class="kc-riga" id="kc-fisco"><span><b>Tasse e INPS</b><small>Vuoi sapere quanto mettere da parte?</small></span><em>3 domande</em></button></div>`;
   const prossima = anno === y ? scadenzeFisco(tra(0), 1)[0] : null;
   const giorni = prossima ? Math.round((daIso(prossima.data) - OGGI) / 86400000) : 0;
   const tetto = anno === y ? avvisoTetto(s.inc) : '';
@@ -123,7 +126,7 @@ function htmlFatti(k) {
     <span><b>${k.fatti.length}</b>${k.fatti.length === 1 ? 'lavoro fatto' : 'lavori fatti'}</span>
     <span>${c}<b>${k.ore ? fmtDurata(k.ore) : '—'}</b>di lavoro</span>
     <span>${c}<b>${allOra != null && k.fatti.length ? euro(allOra) : '—'}</b>ogni ora${allOra != null && k.fatti.length ? ' ' + tastoInfo('Ogni ora', infoOgniOra(k)) : ''}</span>
-  </div>${senza ? `<p class="kc-nota-ore">${senza === 1 ? '1 lavoro fatto non ha le ore' : senza + ' lavori fatti non hanno le ore'}: non contano nell'euro all'ora. Aprili e metti quanto ci hai messo, o tocca <b>▶ Inizia</b> quando cominci.</p>` : ''}`;
+  </div>${senza ? `<p class="kc-nota-ore">${senza === 1 ? '1 lavoro senza ore non conta' : senza + ' lavori senza ore non contano'} nell'euro all'ora</p>` : ''}`;
 }
 
 // ---- Il grafico mese per mese ----
@@ -147,15 +150,17 @@ const CAT_RIC = ['Mezzi', 'Ufficio', 'Personale', 'Altro'];
 function htmlFormRicorrente() {
   const f = _formRicorrente; if (!f) return '';
   return `<div class="k-ric-form">
+    <button type="button" class="k-ric-torna" id="krf-torna">${iconaLinea('indietro')}Conti</button><h2 class="k-ric-titolo">${f.id ? 'Costo fisso' : 'Nuovo costo fisso'}</h2>
+    <label class="k-ric-label" for="krf-nome">Nome</label>
     <input type="text" id="krf-nome" placeholder="Es. Assicurazione furgone" value="${sicuro(f.nome || '')}" autocomplete="off">
-    <div><div class="k-ric-label">Importo (€)</div><input type="number" id="krf-importo" placeholder="0" value="${f.importo > 0 ? f.importo : ''}" min="0" step="0.01" inputmode="decimal"></div>
+    <div><div class="k-ric-label">Quanto (€)</div><input type="number" id="krf-importo" placeholder="0" value="${f.importo > 0 ? f.importo : ''}" min="0" step="0.01" inputmode="decimal"></div>
     <div><div class="k-ric-label">Ogni quanto</div><div class="chips piccoli" id="krf-freq">${Object.entries(FREQ_RIC).map(([v, l]) => `<button type="button" class="chip${f.frequenza === v ? ' attivo' : ''}" data-f="${v}">${l}</button>`).join('')}</div></div>
     <div><div class="k-ric-label">Prossima scadenza</div><input type="date" id="krf-data" aria-label="Prossima scadenza" value="${f.prossima || ''}"></div>
     <div><div class="k-ric-label">Categoria</div><div class="chips piccoli" id="krf-cat">${CAT_RIC.map(c => `<button type="button" class="chip${f.categoria === c ? ' attivo' : ''}" data-c="${c}">${c}</button>`).join('')}</div></div>
     ${f.id === ID_INPS ? '<p class="imp-testo">Questo lo tiene in ordine l\'app, dalle risposte in Profilo › Tasse e contributi.</p>' : ''}
     <div class="k-ric-form-azioni">${f.id
-      ? `<button type="button" class="k-ric-elimina" id="krf-elimina">${iconaLinea('cestino')}Elimina</button><button type="button" class="secondario" id="krf-annulla">Chiudi</button>`
-      : '<button type="button" class="secondario" id="krf-annulla">Annulla</button><button type="button" class="salva" id="krf-salva">Salva</button>'}</div>
+      ? `<button type="button" class="k-ric-elimina" id="krf-elimina">${iconaLinea('cestino')}Elimina costo fisso</button><button type="button" class="secondario" id="krf-annulla" hidden>Chiudi</button>`
+      : '<button type="button" class="secondario" id="krf-annulla" hidden>Annulla</button><button type="button" class="salva" id="krf-salva">Salva</button>'}</div>
   </div>`;
 }
 function htmlSpese(p) {
@@ -200,6 +205,7 @@ function disegnaConti() {
 
   // Ancora nessun lavoro fatto: un invito, niente numeri a zero
   if (!lavori.some(l => l.fatto && !l.iniziale && !l.memo)) {
+    $('vista-conti').dataset.luce = '';
     $('k-corpo').innerHTML = `<div class="kc-vuota"><b>Qui vedrai quanto guadagni</b><p>Appena segni un lavoro come fatto, qui trovi il guadagno del mese, quanto ti devono, le spese e quanto mettere da parte per le tasse.</p><button type="button" class="salva" id="kc-vai-cal">Vai al calendario</button></div>${htmlSpese(p)}`;
     $('kc-vai-cal').onclick = () => document.querySelector('.barra button[data-vista="calendario"]')?.click();
     agganciaSpese();
@@ -214,12 +220,14 @@ function disegnaConti() {
       <button type="button" class="kc-carta" id="kc-incassare"><small>Da incassare</small><span class="kc-num">${euro(totDevono)}</span><span class="kc-vai">${devono.length ? (devono.length === 1 ? '1 cliente' : devono.length + ' clienti') + ' ›' : 'Nessuno ›'}</span></button>
       <button type="button" class="kc-carta" id="kc-spese-vai"><small>Spese</small><span class="kc-num">${euro(Math.round(k.speseAtt))}</span><span class="kc-vai">Vedi ›</span></button>
     </div>
-    ${htmlTasse(p)}
     ${htmlFatti(k)}
     ${htmlGrafico(p)}
+    ${htmlTasse(p)}
     ${htmlSpese(p)}
     ${htmlTastoReport()}`;
 
+  // (17/12 sera, prova prove/conti-tutto) L'alone in cima, come nella scheda del cliente
+  $('vista-conti').dataset.luce = k.utile < 0 ? 'perdita' : $('k-corpo').querySelector('.kc-eroe.oro') ? 'oro' : 'base';
   $('kc-incassare').onclick = () => document.querySelector('.barra button[data-vista="clienti"]')?.click();
   $('kc-spese-vai').onclick = () => $('k-spese')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if ($('kc-report')) $('kc-report').onclick = () => apriReport();
@@ -243,10 +251,10 @@ function agganciaSpese() {
   if ($('k-nuova-spesa')) $('k-nuova-spesa').onclick = () => apriSpesa(null);
   if ($('k-nuova-ricorrente')) $('k-nuova-ricorrente').onclick = () => {
     _formRicorrente = { nome: '', importo: '', frequenza: 'annuale', prossima: tra(30), categoria: 'Altro' };
-    disegnaConti();   // (12/12) senza tastiera da sola
+    disegnaConti(); scrollTo(0, 0);   // (12/12) senza tastiera da sola; (17/12) è una pagina: si parte dall'alto
   };
   corpo.querySelectorAll('.kc-sp-riga[data-rid]').forEach(b => {
-    b.onclick = () => { const r = speseRicorrenti.find(x => x.id === b.dataset.rid); if (eStipendio(r)) return avvisa('Lo stipendio si cambia in Profilo › Chi lavora con te'); if (r) { _formRicorrente = { ...r }; disegnaConti(); } };   // (16/12)
+    b.onclick = () => { const r = speseRicorrenti.find(x => x.id === b.dataset.rid); if (eStipendio(r)) return avvisa('Lo stipendio si cambia in Profilo › Chi lavora con te'); if (r) { _formRicorrente = { ...r }; disegnaConti(); scrollTo(0, 0); } };   // (16/12)
   });
   if (!_formRicorrente) return;
   // Il modulo del costo fisso
@@ -265,6 +273,7 @@ function agganciaSpese() {
   scegli('krf-freq', 'f', 'frequenza'); scegli('krf-cat', 'c', 'categoria');
   for (const id of ['krf-nome', 'krf-importo', 'krf-data']) $(id)?.addEventListener('change', applica);
   $('krf-annulla').onclick = () => { _formRicorrente = null; disegnaConti(); };
+  $('krf-torna').onclick = () => { if (_formRicorrente && _formRicorrente.id) applica(); _formRicorrente = null; disegnaConti(); $('vista-conti').scrollIntoView(); };
   if ($('krf-elimina')) $('krf-elimina').onclick = () => {
     const vecchio = speseRicorrenti.find(x => x.id === _formRicorrente.id); _formRicorrente = null;
     if (!vecchio) return disegnaConti();
