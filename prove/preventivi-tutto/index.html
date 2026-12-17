@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I Preventivi, coi pezzi</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  /* ================= I COLORI E LE MISURE (gli stessi dell'app, tema scuro) ================= */
+  :root {
+    --sfondo: #0b0b0b; --carta: #171717; --carta-2: #202020; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #707070;
+    --linea: #262626; --accento: hsl(20 100% 62%); --accento-fondo: hsl(20 45% 13%); --sul-accento: hsl(20 30% 8%);
+    --titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --font: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+    /* testi: 13 piccolo · 15 normale · 17 righe e campi · 24 titolo · 30 cifre */
+    --t-s: 13px; --t-m: 15px; --t-l: 17px; --t-2xl: 26px;
+    /* spazi: 4 · 8 · 16 · 24 · 32 */
+    --raggio: 10px; --r-box: 16px; --tocco: 48px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #050505; color: var(--testo); font-family: var(--font); font-size: var(--t-l); line-height: 1.35; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+
+  /* ================= LA PAGINA DI PROVA (non fa parte dei pezzi) ================= */
+  .prova { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+  .prova > h1 { font-family: var(--titoli); font-size: 24px; margin: 0 0 6px; }
+  .prova > p { margin: 0 0 16px; color: var(--testo-2); font-size: var(--t-m); line-height: 1.45; max-width: 640px; }
+  .schede { display: flex; gap: 4px; background: #161616; padding: 4px; border-radius: 12px; margin-bottom: 24px; max-width: 520px; }
+  .schede button { flex: 1; padding: 11px 6px; border-radius: 9px; font-weight: 600; font-size: var(--t-m); color: var(--testo-2); text-align: center; }
+  .schede button.si { background: #2a2a2a; color: var(--testo); }
+  .vista[hidden] { display: none; }
+  .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+  .vetrina { background: var(--sfondo); border: 1px solid #222; border-radius: 20px; padding: 18px 20px 22px; }
+  .vetrina > .etichetta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .vetrina > .etichetta b { font-size: var(--t-m); color: var(--accento); font-weight: 700; }
+  .vetrina > .etichetta span { font-size: var(--t-s); color: var(--testo-3); }
+  .vetrina > .quando { font-size: var(--t-s); color: var(--testo-2); margin: 0 0 16px; line-height: 1.45; }
+  .telefono { width: 100%; max-width: 390px; margin: 0 auto; height: 780px; border-radius: 36px; border: 1px solid #2a2a2a; background: var(--sfondo); overflow: hidden; position: relative; }
+  .telefono .scorre { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 18px 20px 60px; }
+  .telefono .scorre::-webkit-scrollbar { display: none; }
+
+  /* ================= I PEZZI ================= */
+
+  /* 1. Testa della pagina: "‹ Indietro" e il titolo */
+  .p-torna { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tocco); margin-left: -6px; color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+  .p-torna svg { width: 22px; height: 22px; }
+  .p-titolo { font-family: var(--titoli); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.01em; margin: 2px 0 20px; }
+
+  /* 2. Gruppo e riga */
+  .p-gruppo { margin-top: 32px; }
+  .p-gruppo:first-child { margin-top: 0; }
+  .p-gruppo > h3 { margin: 0 0 2px; font-size: var(--t-s); font-weight: 600; color: var(--testo-3); letter-spacing: .02em; }
+  .p-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
+  .p-gruppo > .p-riga:last-child, .p-gruppo > :last-child .p-riga { border-bottom: 0; }
+  .p-riga .nome { font-size: var(--t-l); font-weight: 500; }
+  .p-riga .valore { margin-left: auto; font-size: var(--t-m); color: var(--testo-2); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .p-riga .valore.manca { color: var(--accento); }
+  .p-frecc { width: 18px; height: 18px; flex: none; color: var(--testo-3); }
+  button.p-riga:active { opacity: .6; }
+
+  /* 3. Riquadro: uno, al massimo due per pagina */
+  .p-riquadro { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; background: var(--carta); border-radius: var(--r-box); }
+  .p-iniziali { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: hsl(20 50% 16%); color: var(--accento); font-family: var(--titoli); font-weight: 700; font-size: var(--t-l); }
+  .p-riquadro .testi b { display: block; font-size: var(--t-l); font-weight: 700; }
+  .p-riquadro .testi span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 3px; }
+  .p-riquadro .p-frecc { margin-left: auto; }
+
+  /* 4. Domanda, con la "i" SEMPRE subito dopo il testo. La "i" apre una spiegazione grigia sotto. */
+  .p-domanda { margin: 28px 0 12px; }
+  .p-domanda:first-child { margin-top: 0; }
+  .p-domanda .testo { font-size: var(--t-l); font-weight: 600; line-height: 1.4; }
+  .p-i { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 6px; vertical-align: -3px; border-radius: 50%; border: 1.5px solid var(--testo-3); color: var(--testo-2); font-size: 13px; font-weight: 700; font-style: normal; position: relative; }
+  .p-i::after { content: ''; position: absolute; inset: -13px; }   /* l'area che si tocca è 48 */
+  .p-i.on { border-color: var(--accento); color: var(--accento); }
+  .p-spiega { margin: 8px 0 0; padding: 10px 12px; border-left: 2px solid var(--accento); background: var(--carta); border-radius: 0 var(--raggio) var(--raggio) 0; font-size: var(--t-m); color: var(--testo-2); line-height: 1.45; }
+  .p-spiega[hidden] { display: none; }
+
+  /* 5. Scelta (17/12: niente più scatole grandi e vuote). Due forme, l'app sceglie da sola:
+     5a. risposte corte (Sì / No / Non lo so): una barra sola divisa in parti;
+     5b. risposte con una spiegazione o lunghe: righe con la spunta a destra. */
+  .p-segm { display: flex; padding: 3px; gap: 3px; background: var(--carta); border-radius: var(--raggio); }
+  .p-segm button { flex: 1; min-width: 0; min-height: 44px; padding: 6px 4px; border-radius: 8px; text-align: center; font-size: var(--t-m); font-weight: 600; color: var(--testo-2); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .p-segm button small { font-size: var(--t-s); font-weight: 400; color: var(--testo-3); margin-top: 1px; }
+  .p-segm button.si small { color: hsl(20 60% 70%); }
+  .p-segm button.si { background: var(--accento-fondo); color: var(--accento); box-shadow: inset 0 0 0 1px hsl(20 60% 30%); }
+  .p-opz { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+  .p-opz:last-child { border-bottom: 0; }
+  .p-opz .t { flex: 1; min-width: 0; }
+  .p-opz .t b { display: block; font-size: var(--t-l); font-weight: 500; }
+  .p-opz .t small { display: block; font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-opz .spunta { width: 22px; height: 22px; flex: none; color: var(--accento); visibility: hidden; }
+  .p-opz.si .t b { color: var(--accento); }
+  .p-opz.si .spunta { visibility: visible; }
+
+  /* 6. Numero con − e +: sempre su una riga sua, nome a sinistra */
+  .p-numero { display: flex; align-items: center; gap: 12px; min-height: 56px; margin-top: 8px; }
+  .p-numero .nome { font-size: var(--t-m); color: var(--testo-2); }
+  .p-numero .comandi { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .p-numero button { width: 44px; height: 44px; border-radius: 50%; background: var(--carta); display: grid; place-items: center; font-size: 22px; line-height: 1; text-align: center; }
+  .p-numero button:active { background: var(--carta-2); }
+  .p-numero output { min-width: 56px; text-align: center; font-family: var(--titoli); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+
+  /* 7. Campo da scrivere (17/12: niente scatola). Il nome piccolo sopra, poi il testo su una linea sottile,
+        come le righe; scrivendo la linea diventa arancione. Il testo lungo (i messaggi) ha un fondo leggero, senza bordo. */
+  .p-campo { display: block; margin-top: 20px; }
+  .p-campo:first-child { margin-top: 0; }
+  .p-campo > span { display: block; font-size: var(--t-s); color: var(--testo-2); }
+  .p-campo input { width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid #3a3a3a; border-radius: 0; background: none; font-size: var(--t-l); outline: none; }
+  .p-campo input::placeholder { color: var(--testo-3); }
+  .p-campo input:focus { border-bottom: 2px solid var(--accento); padding-bottom: 7px; }
+  .p-campo textarea { display: block; width: 100%; margin-top: 8px; padding: 12px 14px; border: 0; border-radius: var(--raggio); background: var(--carta); font-size: var(--t-m); outline: none; }
+  .p-campo textarea:focus { box-shadow: inset 0 0 0 1.5px var(--accento); }
+  .p-campo .euro { display: flex; align-items: center; gap: 10px; }
+  .p-campo .euro input { width: 120px; }
+  .p-campo .euro em { font-style: normal; color: var(--testo-2); font-size: var(--t-m); }
+
+  /* 8. "Mostra di più": una riga sola, uguale ovunque */
+  .p-altro { margin-top: 32px; border-top: 1px solid var(--linea); }
+  .p-altro > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; }
+  .p-altro > button svg { width: 18px; height: 18px; margin-left: auto; transition: transform .2s; }
+  .p-altro.aperto > button svg { transform: rotate(180deg); }
+  .p-altro > .dentro { padding-bottom: 8px; }
+  .p-altro:not(.aperto) > .dentro { display: none; }
+
+  /* 9. Messaggio compresso: titolo, quando, prime due righe; si apre toccandolo (uno solo aperto) */
+  .p-msg { border-bottom: 1px solid var(--linea); }
+  .p-msg:last-child { border-bottom: 0; }
+  .p-msg > .testa { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 0; }
+  .p-msg .pallino { width: 12px; height: 12px; flex: none; margin-top: 6px; border-radius: 50%; border: 2.5px solid var(--accento); }
+  .p-msg .pallino.rosso { border-color: #f08a7e; }
+  .p-msg .pallino.grigio { border-color: var(--testo-3); }
+  .p-msg .corpo { flex: 1; min-width: 0; }
+  .p-msg .riga1 { display: flex; align-items: baseline; gap: 8px; }
+  .p-msg .riga1 b { font-size: var(--t-l); font-weight: 600; }
+  .p-msg .riga1 span { margin-left: auto; font-size: var(--t-s); color: var(--testo-2); white-space: nowrap; }
+  .p-msg .anteprima { margin-top: 4px; font-size: var(--t-m); color: var(--testo-3); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* (17/12, scelta del titolare) Solo la freccina, senza scritta, al centro sotto l'anteprima */
+  .p-msg > .testa { flex-wrap: wrap; row-gap: 0; padding-bottom: 4px; }
+  .p-msg .apri { flex-basis: 100%; display: flex; justify-content: center; height: 28px; color: var(--testo-2); }
+  .p-msg .apri svg { width: 22px; height: 22px; transition: transform .2s; }
+  .p-msg.aperto > .testa .apri { display: none; }
+  .p-msg .chiudi { display: flex; justify-content: center; align-items: center; width: calc(100% + 24px); margin: 8px 0 0 -24px; height: 44px; color: var(--testo-2); }
+  .p-msg .chiudi svg { width: 22px; height: 22px; transform: rotate(180deg); }
+  .p-msg.aperto .anteprima { display: none; }
+  .p-msg > .dentro { padding: 0 0 4px 24px; }
+  .p-msg:not(.aperto) > .dentro { display: none; }
+  .p-msg .testo-testa { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: var(--t-s); color: var(--testo-2); }
+  .p-msg .testo-testa .occhio { width: 44px; height: 40px; margin-right: -10px; display: flex; align-items: center; justify-content: center; color: var(--accento); }
+  .p-msg .testo-testa .occhio svg { width: 22px; height: 22px; }
+  .p-msg .p-chat { margin-top: 0; }
+  .p-msg .strumenti { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+  .p-msg .strumenti button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; margin-left: -10px; color: var(--accento); font-size: var(--t-m); font-weight: 600; }
+  .p-msg .strumenti button + button { margin-left: auto; color: var(--testo-2); font-weight: 500; }
+  .p-msg .strumenti svg { width: 20px; height: 20px; }
+  .p-msg textarea { min-height: 150px; resize: none; line-height: 1.45; font-size: var(--t-m); }
+  .p-msg .descrive { font-size: var(--t-m); color: var(--testo-2); line-height: 1.45; margin: 0; }
+  /* la chat come su WhatsApp */
+  .p-chat { background: #0b141a; border-radius: 12px; padding: 14px 10px 10px; }
+  .p-fumetto { margin-left: auto; max-width: 90%; background: #005c4b; color: #e9edef; padding: 8px 10px 6px; border-radius: 10px 2px 10px 10px; font-size: var(--t-m); line-height: 1.4; }
+  .p-fumetto small { display: block; text-align: right; font-size: 11px; color: #9fd3c7; margin-top: 3px; }
+
+  /* 10. Nota: una riga grigia corta, al massimo una per pagina, in fondo */
+  .p-nota { margin: 24px 0 0; font-size: var(--t-s); color: var(--testo-3); line-height: 1.45; }
+
+  /* 11. Tasti: principale (pieno, uno per schermata), secondario (bordo), scritta che si tocca */
+  .p-tasto { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border-radius: var(--raggio); font-size: var(--t-l); font-weight: 700; text-align: center; }
+  .p-tasto.pieno { background: var(--accento); color: var(--sul-accento); }
+  .p-tasto.bordo { min-height: 48px; border: 1px solid var(--linea); background: var(--carta); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.bordo svg { width: 20px; height: 20px; color: var(--accento); }
+  .p-link { display: inline-flex; align-items: center; min-height: var(--tocco); color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+
+  /* 12. Interruttore acceso/spento, sulla riga */
+  .p-interr { margin-left: auto; width: 50px; height: 30px; flex: none; border-radius: 15px; background: #333; position: relative; transition: background .15s; }
+  .p-interr::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #ddd; transition: transform .15s; }
+  .p-interr.on { background: var(--accento); }
+  .p-interr.on::after { transform: translateX(20px); background: #fff; }
+
+  /* ================= PEZZI NUOVI di questa prova ================= */
+  :root { --rosso: #f08a7e; }
+  /* 12. Elenco di parole: ogni riga si scrive direttamente, a destra le azioni piccole (stella, colore, togli) */
+  .p-parola { display: flex; align-items: center; gap: 4px; min-height: 56px; border-bottom: 1px solid var(--linea); }
+  .p-gruppo > .p-parola:last-child { border-bottom: 0; }
+  .p-parola input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font-size: var(--t-l); font-weight: 500; outline: none; }
+  .p-parola input:focus { border-bottom-color: var(--accento); }
+  .p-parola .usato { font-size: var(--t-s); color: var(--testo-3); white-space: nowrap; padding: 0 4px; }
+  .p-mini { width: 44px; height: 48px; flex: none; display: grid; place-items: center; color: var(--testo-3); }
+  .p-mini svg { width: 20px; height: 20px; }
+  .p-mini.stella.on { color: var(--accento); }
+  .p-mini.stella.on svg { fill: currentColor; }
+  .p-mini.togli:active { color: var(--rosso); }
+  .p-pallino { width: 20px; height: 20px; border-radius: 50%; }
+  .p-tavolozza { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 14px 44px; border-bottom: 1px solid var(--linea); }
+  .p-tavolozza button { width: 40px; height: 40px; display: grid; place-items: center; }
+  .p-tavolozza button i { width: 26px; height: 26px; border-radius: 50%; }
+  .p-tavolozza button.si i { box-shadow: 0 0 0 2px var(--sfondo), 0 0 0 4px var(--testo); }
+  .p-nuova { display: flex; align-items: center; gap: 8px; min-height: 56px; margin-top: 4px; color: var(--accento); }
+  .p-nuova svg { width: 22px; height: 22px; flex: none; margin: 0 11px; }
+  .p-nuova input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; background: none; font-size: var(--t-l); outline: none; color: var(--testo); }
+  .p-nuova input::placeholder { color: var(--accento); font-weight: 600; opacity: 1; }
+  .p-nuova input:focus::placeholder { color: var(--testo-3); font-weight: 400; }
+  /* righe con un sotto-testo e un interruttore */
+  .p-riga .due { display: flex; flex-direction: column; min-width: 0; }
+  .p-riga .due small { font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  /* aiuto grigio sotto un campo, quando c'è qualcosa da sistemare */
+  .p-campo .aiuto { display: block; margin-top: 6px; font-size: var(--t-s); color: var(--testo-2); }
+  .p-campo .aiuto b { color: var(--accento); font-weight: 600; }
+  .p-campo .ora { display: block; margin-top: 8px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-campo .ora b { color: var(--testo); font-weight: 600; }
+  /* tasto Elimina: come quello col bordo, ma rosso; sempre in fondo */
+  .p-tasto.elimina { min-height: 48px; margin-top: 40px; border: 1px solid var(--linea); background: none; color: var(--rosso); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.bordo { margin-top: 20px; }
+  /* avviso in basso con Annulla (regola 11) */
+  .avviso { position: absolute; left: 12px; right: 12px; bottom: 16px; display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; min-height: 52px; background: #2a2a2a; border-radius: 12px; font-size: var(--t-m); transform: translateY(140%); transition: transform .2s; z-index: 2; }
+  .avviso.su { transform: none; }
+  .avviso button { margin-left: auto; min-height: 44px; padding: 0 12px; color: var(--accento); font-weight: 700; }
+
+  /* (17/12 sera) I nomi delle righe non vanno mai a capo: se manca spazio si accorcia il valore grigio */
+  .p-riga .nome { flex: none; white-space: nowrap; }
+  .p-riga .valore { flex: 1; }
+  /* Tastini con più risposte (i giorni): la barra divisa, ma se ne accendono quanti vuoi */
+  .p-segm.tanti { gap: 2px; padding: 2px; }
+  .p-segm.tanti button { min-height: 48px; padding: 0; font-size: var(--t-s); }
+  /* Persona: nome sopra, cosa fa sotto in grigio (come la rubrica del telefono) */
+  .p-riga .due .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-riga .due { flex: 1; }
+  /* Sottotitolo della domanda: una riga grigia che cambia con la risposta */
+  .p-domanda .sotto { display: block; margin-top: 4px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-domanda .sotto b { color: var(--testo); font-weight: 600; }
+  .p-tasto.elimina { margin-top: 32px; }
+  button.p-nuova { width: 100%; text-align: left; }
+  button.p-nuova svg { margin: 0 2px 0 0; }
+
+  /* ================= LA PAGINA DI PROVA ================= */
+  .capito { max-width: 760px; background: var(--sfondo); border: 1px solid #222; border-radius: 20px; padding: 18px 20px 8px; margin-bottom: 28px; }
+  .capito h2 { margin: 0 0 6px; font-size: var(--t-l); }
+  .capito ol { margin: 0; padding-left: 20px; color: var(--testo-2); font-size: var(--t-m); line-height: 1.5; }
+  .capito li { margin-bottom: 8px; }
+  .capito li b { color: var(--testo); font-weight: 600; }
+  .vetrina > .cambia { font-size: var(--t-s); color: var(--testo-2); margin: 0 0 14px; line-height: 1.5; }
+  .vetrina > .cambia b { color: var(--testo); font-weight: 600; }
+  .telefono { height: 720px; }
+  /* ================= COSE NUOVE di questa prova (17/12 sera) ================= */
+  .p-riga .nome { flex: none; white-space: nowrap; }
+  .p-riga .valore { flex: 1; }
+  .p-segm.tanti { gap: 2px; padding: 2px; }
+  .p-segm.tanti button { min-height: 48px; padding: 0; font-size: var(--t-s); }
+  .p-riga .due { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .p-riga .due .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-riga .due small { font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-riga .due small.spento { color: var(--testo-3); }
+  .p-riga .nome.rosso { color: var(--rosso); }
+  .p-domanda .sotto { display: block; margin-top: 4px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-tasto.elimina { min-height: 48px; margin-top: 32px; border: 1px solid var(--linea); color: var(--rosso); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.elimina.pronto { background: var(--rosso); color: #1a0806; border-color: var(--rosso); }
+  .p-tasto + .p-tasto, .p-tasto + .p-link { margin-top: 8px; }
+  .avviso { position: absolute; left: 12px; right: 12px; bottom: 16px; display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; min-height: 52px; background: #2a2a2a; border-radius: 12px; font-size: var(--t-m); transform: translateY(140%); transition: transform .2s; z-index: 2; }
+  .avviso.su { transform: none; }
+  .avviso button { margin-left: auto; min-height: 44px; padding: 0 12px; color: var(--accento); font-weight: 700; }
+  /* Colore dell'app: i cerchi */
+  .p-colori { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 4px; }
+  .p-colori button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 84px; padding-top: 6px; font-size: var(--t-s); color: var(--testo-2); text-align: center; }
+  .p-colori i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; }
+  .p-colori i svg { width: 22px; height: 22px; }
+  .p-colori button.si { color: var(--testo); font-weight: 600; }
+  .p-colori button.si i { box-shadow: 0 0 0 3px var(--sfondo), 0 0 0 5px var(--c); }
+  .p-colori .altro i { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+  /* Come si vede davvero: un pezzetto di app dentro la pagina */
+  .p-vedi { margin-top: 24px; padding: 14px 16px; border-radius: var(--r-box); background: var(--carta); }
+  .p-vedi > small { display: block; font-size: var(--t-s); color: var(--testo-3); margin-bottom: 10px; }
+  .p-vedi .carta { display: flex; align-items: center; gap: 12px; }
+  .p-vedi .carta .t { flex: 1; min-width: 0; }
+  .p-vedi .carta b { display: block; font-size: var(--t-l); }
+  .p-vedi .carta span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 2px; }
+  .p-vedi .carta em { font-style: normal; font-family: var(--titoli); font-weight: 700; font-size: var(--t-l); }
+  .p-vedi .fatto { margin-top: 12px; min-height: 44px; border-radius: var(--raggio); background: var(--accento); color: var(--sul-accento); font-weight: 700; display: grid; place-items: center; font-size: var(--t-m); }
+  /* Vista del calendario: l'anteprima di quella scelta */
+  .p-cal { height: 196px; padding: 12px; border-radius: var(--r-box); background: var(--carta); overflow: hidden; margin-bottom: 12px; }
+  .cm-testa { font-family: var(--titoli); font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+  .cm-griglia { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 11px; }
+  .cm-griglia .n { color: var(--testo-3); font-size: 10px; }
+  .cm-griglia .g { height: 22px; display: flex; flex-direction: column; align-items: center; }
+  .cm-griglia .g.oggi span { background: var(--accento); color: var(--sul-accento); border-radius: 50%; width: 16px; height: 16px; line-height: 16px; }
+  .cm-griglia .g i { width: 4px; height: 4px; border-radius: 50%; background: var(--accento); margin-top: 1px; }
+  .cs-riga { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 3px; }
+  .cs-g { height: 32px; border-radius: 4px; background: var(--carta-2); font-size: 9px; padding: 2px; color: var(--testo-2); }
+  .cs-g b { display: block; margin-top: 2px; height: 9px; border-radius: 2px; background: hsl(20 45% 25%); }
+  .cr { display: flex; justify-content: center; align-items: center; gap: 6px; height: 100%; }
+  .cr div { width: 40px; padding: 8px 0; border-radius: 10px; background: var(--carta-2); text-align: center; font-size: 10px; color: var(--testo-2); }
+  .cr div b { display: block; font-size: 16px; color: var(--testo); }
+  .cr div.si { background: var(--accento); color: var(--sul-accento); }
+  .cr div.si b { color: var(--sul-accento); }
+  .ca { display: flex; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--linea); font-size: 12px; }
+  .ca span { width: 34px; color: var(--testo-3); font-size: 10px; text-align: center; }
+  .ca span b { display: block; font-size: 15px; color: var(--testo); }
+  .ca em { font-style: normal; border-left: 3px solid var(--accento); padding-left: 6px; }
+  .cy { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cy div { font-size: 9px; color: var(--testo-3); }
+  .cy div span { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; margin-top: 2px; }
+  .cy div span i { height: 4px; border-radius: 1px; background: var(--accento); }
+  /* Notifiche: com'è sul telefono */
+  .p-notif { padding: 12px 14px; border-radius: 18px; background: var(--carta); margin-top: 8px; }
+  .p-notif small { display: block; font-size: 12px; color: var(--testo-3); }
+  .p-notif b { display: block; font-size: var(--t-m); margin-top: 4px; }
+  .p-notif span { display: block; font-size: var(--t-m); color: var(--testo-2); margin-top: 2px; }
+  .p-stato { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+  .p-stato i { width: 8px; height: 8px; border-radius: 50%; background: var(--accento); flex: none; margin-top: 7px; }
+  /* Segnala: un riassunto in una riga */
+  .p-controllo { margin-top: 16px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-controllo.male { color: var(--accento); }
+  .p-anteprima { margin: 8px 0 0; padding: 12px 14px; border-radius: var(--raggio); background: var(--carta); font: 12px/1.5 ui-monospace, monospace; color: var(--testo-2); white-space: pre-wrap; }
+  .p-testolungo { margin: 0; font-size: var(--t-m); color: var(--testo-2); line-height: 1.5; }
+  .p-testolungo + .p-testolungo { margin-top: 12px; }
+  .p-testolungo b { color: var(--testo); font-weight: 600; }
+  .p-segm button.si { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accento) 45%, transparent); }
+  .p-segm button.si small { color: color-mix(in srgb, var(--accento) 70%, var(--testo)); }
+  .telefono { height: 720px; }
+  /* (17/12 sera, 2ª prova) */
+  :root { --verde: #6fcf8f; }
+  .p-tasto svg { width: 22px; height: 22px; flex: none; }   /* l'icona di WhatsApp era gigante */
+  .p-mini:disabled { opacity: .25; }
+  .p-mini.gira svg { transform: rotate(180deg); }
+  /* Colore dell'app: 6 cose dell'app che cambiano colore */
+  .p-mostra { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px; padding: 16px 4px 4px; }
+  .p-mostra > div { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .p-mostra > div > span { height: 48px; display: flex; align-items: center; justify-content: center; }
+  .p-mostra small { font-size: var(--t-s); color: var(--testo-2); line-height: 1.25; }
+  .p-mostra .parla { width: 48px; border-radius: 50%; background: var(--accento); color: var(--sul-accento); }
+  .p-mostra .parla svg { width: 24px; height: 24px; }
+  .p-mostra .p-interr { margin: 0; }
+  .p-mostra .giorni { gap: 2px; font-size: var(--t-m); color: var(--testo-2); }
+  .p-mostra .giorni i { font-style: normal; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; }
+  .p-mostra .giorni i.si { background: var(--accento); color: var(--sul-accento); font-weight: 700; }
+  .p-mostra .fatto { padding: 0 18px; height: 40px; border-radius: var(--raggio); background: var(--accento); color: var(--sul-accento); font-weight: 700; font-size: var(--t-m); }
+  .p-mostra .barra { padding: 2px; gap: 2px; border-radius: 8px; background: var(--carta); font-size: var(--t-s); font-weight: 600; color: var(--testo-2); }
+  .p-mostra .barra i { font-style: normal; padding: 8px 10px; border-radius: 6px; }
+  .p-mostra .barra i.si { background: var(--accento-fondo); color: var(--accento); }
+  .p-mostra .link { color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+  .p-vedi .fatto { margin-top: 12px; min-height: 44px; border-radius: var(--raggio); background: var(--accento); color: var(--sul-accento); font-weight: 700; display: grid; place-items: center; font-size: var(--t-m); }
+  /* Vista del calendario: il carosello si scorre col dito */
+  .p-car { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--r-box); }
+  .p-car::-webkit-scrollbar { display: none; }
+  .p-car .p-cal { flex: 0 0 100%; scroll-snap-align: center; height: 236px; margin: 0; border-radius: 0; }
+  .p-car-frecce { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .p-car-punti { display: flex; gap: 5px; }
+  .p-car-punti i { width: 7px; height: 7px; border-radius: 4px; background: var(--linea); transition: width .2s; }
+  .p-car-punti i.si { width: 20px; background: var(--accento); }
+  .p-car-nome { text-align: center; margin: 4px 0 16px; }
+  .p-car-nome b { display: block; font-size: var(--t-l); font-weight: 600; }
+  .p-car-nome small { display: block; font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-car-inuso { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; margin: 0; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; }
+  .p-car-inuso svg { width: 18px; height: 18px; color: var(--accento); }
+  /* le anteprime finte */
+  .cm-testa { font-family: var(--titoli); font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  .cm-griglia { gap: 3px 2px; }
+  .cm-griglia .g { height: 28px; }
+  .cm-griglia .g span { width: 18px; height: 18px; line-height: 18px; }
+  .cm-griglia .g.riposo span { color: var(--testo-3); }
+  .cm-griglia .g em { display: flex; gap: 2px; height: 5px; margin-top: 1px; }
+  .cm-griglia .g em i { width: 4px; height: 4px; border-radius: 50%; margin: 0; }
+  .cs-riga { margin-bottom: 4px; }
+  .cs-g { height: 64px; overflow: hidden; }
+  .cs-g span { display: block; font-size: 10px; }
+  .cs-g.oggi span { color: var(--accento); font-weight: 700; }
+  .cs-g b { display: block; height: auto; margin-top: 3px; padding: 1px 2px; border-radius: 3px; font-size: 8px; font-weight: 700; overflow: hidden; white-space: nowrap; }
+  .cr { height: 92px; }
+  .cr-lavori { display: grid; gap: 6px; margin-top: 10px; }
+  .cr-lavori div { border-left: 3px solid; padding: 4px 10px; background: var(--carta-2); border-radius: 0 8px 8px 0; font-size: 12px; }
+  .cr-lavori small { color: var(--testo-3); margin-right: 6px; }
+  .cr-lavori span { color: var(--testo-2); margin-left: 6px; }
+  .ca { align-items: flex-start; padding: 5px 0; }
+  .ca > div { flex: 1; min-width: 0; display: grid; gap: 3px; }
+  .ca em { border-left: 3px solid; padding-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ca em small { color: var(--testo-3); }
+  .cy { gap: 10px 8px; }
+  /* Notifiche come prima, nello stile nuovo */
+  .p-stato-ok { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 20px; }
+  .p-stato-ok svg { width: 20px; height: 20px; flex: none; color: var(--verde); margin-top: 1px; }
+  .p-stato-ok b { display: block; font-size: var(--t-m); font-weight: 600; }
+  .p-stato-ok small { display: block; font-size: var(--t-s); color: var(--testo-2); margin-top: 2px; }
+  .p-linea { margin: 0 0 12px 6px; padding-left: 20px; border-left: 2px solid var(--linea); }
+  .p-tappa { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 48px; padding: 8px 0; }
+  .p-tappa::before { content: ''; position: absolute; left: -27px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--accento); box-shadow: 0 0 0 3px var(--sfondo); }
+  .p-tappa em { font-style: normal; font-size: var(--t-s); font-weight: 600; color: var(--accento); }
+  .p-tappa b { font-size: var(--t-l); font-weight: 500; margin-top: 1px; }
+  .p-tappa small { font-size: var(--t-s); color: var(--testo-2); margin-top: 1px; }
+  .p-tappa.spenta::before { background: var(--linea); }
+  .p-tappa.spenta em, .p-tappa.spenta b { color: var(--testo-3); }
+  .p-pausa { border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+  .p-pausa .p-link { flex: none; margin-left: auto; }
+  .p-notif { border-radius: 14px; padding: 10px 14px; margin-top: 6px; }
+  .p-notif small { font-weight: 600; }
+  /* il foglio che sale dal basso */
+  .p-foglio-sfondo { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); z-index: 3; }
+  .p-foglio { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88%; overflow-y: auto; scrollbar-width: none; background: var(--carta); border-radius: 22px 22px 0 0; padding: 6px 20px 24px; z-index: 4; animation: sale .2s ease-out; }
+  .p-foglio::-webkit-scrollbar { display: none; }
+  @keyframes sale { from { transform: translateY(40%); opacity: .4; } }
+  .p-foglio-testa { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -6px; background: var(--carta); padding-top: 6px; z-index: 1; }
+  .p-foglio-testa b { font-family: var(--titoli); font-size: 20px; font-weight: 700; }
+  .p-foglio-testa .p-mini { margin-right: -12px; color: var(--testo-2); }
+  .p-foglio .p-riga { border-bottom: 0; }
+  .p-foglio h4 { margin: 22px 0 8px; font-size: var(--t-s); font-weight: 600; color: var(--testo-3); }
+  .p-foglio .p-segm { background: var(--sfondo); }
+  .p-ora-grande { display: flex; align-items: center; justify-content: center; gap: 20px; }
+  .p-ora-grande b { font-family: var(--titoli); font-size: 44px; font-weight: 700; min-width: 120px; text-align: center; font-variant-numeric: tabular-nums; }
+  .p-ora-grande button { width: 48px; height: 48px; border-radius: 50%; background: var(--sfondo); font-size: 24px; display: grid; place-items: center; }
+  .p-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .p-chips button { min-height: 40px; padding: 0 14px; border-radius: 99px; background: var(--sfondo); color: var(--testo-2); font-size: var(--t-m); font-weight: 500; }
+  .p-chips button.si { background: var(--accento-fondo); color: var(--accento); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accento) 45%, transparent); }
+  /* ===== Preventivi coi pezzi (prova 17/12 sera) ===== */
+  .p-tasto.tieni { position: relative; overflow: hidden; color: var(--rosso); font-weight: 600; font-size: var(--t-m); }
+  .p-tasto.tieni::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--rosso) 25%, transparent); transform: scaleX(0); transform-origin: left; }
+  .p-tasto.tieni.carica::before { transform: scaleX(1); transition: transform .6s linear; }
+  .p-tasto.tieni small { font-weight: 400; color: var(--testo-3); margin-left: 4px; }
+  .p-tasto.tieni span { position: relative; }
+  .h-errore { display: block; margin-top: 6px; font-size: var(--t-s); color: var(--rosso); }
+  .p-campo.sbagliato input { border-bottom-color: var(--rosso); }
+  .prova-tasti { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .prova-tasti button { padding: 6px 10px; border-radius: 99px; border: 1px solid #333; font-size: 13px; color: var(--testo-2); }
+  .prova-tasti button.si { border-color: var(--accento); color: var(--accento); }
+  .p-chips button { background: var(--carta); }
+  .p-chips button.si { background: var(--accento-fondo); }
+  .p-campo + .p-chips { margin-top: 12px; }
+  .k-nota { margin: 12px 0 0; font-size: var(--t-s); color: var(--testo-2); line-height: 1.5; }
+  .k-consiglio { margin: 14px 0 0; padding: 2px 0 2px 12px; border-left: 2px solid var(--accento); font-size: var(--t-m); line-height: 1.45; }
+  .k-spazio { height: 24px; }
+  .p-campo small.facolt { color: var(--testo-3); }
+
+  /* la spunta di Fatto (mai un cerchio vuoto da riempire) */
+  .cf-segno { width: 26px; height: 26px; flex: none; overflow: visible; border-radius: 50%; }
+  .cf-anello { fill: transparent; stroke: var(--accento); stroke-width: 2; transition: fill .25s .1s ease-out; }
+  .cf-spunta { fill: none; stroke: var(--accento); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .45; stroke-dasharray: 100; }
+  .si .cf-anello { fill: var(--accento); }
+  .si .cf-spunta { stroke: var(--sul-accento); opacity: 1; }
+  .ora .cf-segno { animation: cf-salta .45s cubic-bezier(.3, 1.6, .5, 1); }
+  .ora .cf-spunta { animation: cf-disegna .3s .2s ease-out both; }
+  @keyframes cf-salta { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  @keyframes cf-disegna { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+
+  /* il menu tenendo premuto (come la carta della home) */
+  .h-menu .p-opz { border-bottom: 1px solid var(--linea); }
+  .h-menu .p-opz:last-child { border-bottom: 0; }
+  .h-menu .p-opz .t b { font-weight: 500; }
+  .h-menu .ic { width: 24px; height: 24px; flex: none; color: var(--testo-2); }
+  .h-menu .ic.wa { color: #25d366; }
+  .h-menu .ic.accento { color: var(--accento); }
+  .h-menu .p-opz.rosso .t b, .h-menu .p-opz.rosso .ic { color: var(--rosso); }
+
+  /* l'elenco */
+  .v-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .v-testa .p-titolo { margin: 0; }
+  .v-prezzi { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+  .v-prezzi svg { width: 22px; height: 22px; }
+  .v-prezzi.solo { width: 44px; justify-content: center; color: var(--testo-2); }
+  .v-sotto { margin: 4px 0 4px; font-size: var(--t-s); color: var(--testo-2); }
+  .v-sotto b { color: var(--accento); font-weight: 600; }
+  .v-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 0; border-bottom: 1px solid var(--linea); text-align: left; user-select: none; -webkit-user-select: none; }
+  .v-riga .due { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .v-riga .due b { font-size: var(--t-l); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v-riga .due b.senza { color: var(--testo-3); font-weight: 400; }
+  .v-riga .due small { font-size: var(--t-s); color: var(--testo-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v-riga .tot { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums; }
+  .v-riga .tot b { font-size: var(--t-l); font-weight: 600; }
+  .v-riga .tot em { font-style: normal; font-size: var(--t-s); color: var(--testo-3); }
+  .v-riga .tot em.si { color: var(--verde); }
+  .v-riga .tot em.no { color: var(--rosso); }
+  .v-riga.premuta { opacity: .6; }
+  .v-blocco { border-bottom: 1px solid var(--linea); }
+  .v-blocco .v-riga { border-bottom: 0; }
+  .v-risposta { display: flex; align-items: center; gap: 4px; margin: -6px 0 6px; font-size: var(--t-s); color: var(--testo-2); }
+  .v-risposta span { flex: 1; }
+  .v-risposta button { min-height: 40px; padding: 0 10px; font-size: var(--t-m); font-weight: 600; color: var(--testo); position: relative; }
+  .v-risposta button + button::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: var(--linea); }
+  .v-risposta button.si { color: var(--verde); }
+  .v-risposta button.no { color: var(--rosso); }
+  .v-altri { width: 100%; min-height: 48px; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; text-align: left; }
+  .v-vuoto { padding: 28px 0 8px; }
+  .v-vuoto b { display: block; font-family: var(--titoli); font-size: var(--t-2xl); font-weight: 700; }
+  .v-vuoto p { margin: 8px 0 0; color: var(--testo-2); font-size: var(--t-m); line-height: 1.45; }
+  .v-dire { margin-top: 16px; padding: 2px 0 2px 12px; border-left: 2px solid var(--accento); font-size: var(--t-m); line-height: 1.45; }
+  .v-dire small { display: block; font-size: var(--t-s); color: var(--testo-3); }
+
+  /* la prima volta */
+  .v-benv h2 { margin: 24px 0 8px; font-family: var(--titoli); font-size: var(--t-2xl); font-weight: 700; line-height: 1.15; }
+  .v-benv > p { margin: 0 0 8px; color: var(--testo-2); font-size: var(--t-m); line-height: 1.45; }
+  .v-passo { display: flex; align-items: center; gap: 16px; min-height: 68px; border-bottom: 1px solid var(--linea); }
+  .v-passo i { font-style: normal; width: 28px; flex: none; font-family: var(--titoli); font-size: 24px; font-weight: 700; color: var(--accento); text-align: center; }
+  .v-passo span { display: flex; flex-direction: column; gap: 2px; }
+  .v-passo b { font-size: var(--t-l); font-weight: 500; }
+  .v-passo small { font-size: var(--t-s); color: var(--testo-2); }
+  .v-salta { width: 100%; min-height: 52px; margin-top: 4px; color: var(--testo-2); font-weight: 600; font-size: var(--t-m); }
+
+  /* la barra in basso: Parla grande, Scrivi accanto */
+  .v-barra { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 18px; background: linear-gradient(to top, var(--sfondo) 70%, transparent); z-index: 3; }
+  .v-barra > small { display: block; margin-bottom: 8px; font-size: var(--t-s); color: var(--testo-3); font-weight: 600; letter-spacing: .02em; }
+  .v-barra .fila { display: flex; align-items: center; gap: 8px; }
+  .v-parla { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: 99px; background: var(--accento); color: var(--sul-accento); font-weight: 700; font-size: var(--t-l); }
+  .v-parla svg { width: 22px; height: 22px; }
+  .v-scrivi { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 8px; color: var(--testo); font-weight: 600; font-size: var(--t-m); }
+  .v-scrivi svg { width: 20px; height: 20px; color: var(--accento); }
+  .v-barra .casella { flex: 1; min-width: 0; }
+  .v-barra textarea { width: 100%; min-height: 48px; max-height: 120px; padding: 12px 0; border: 0; border-bottom: 2px solid var(--accento); background: none; font-size: var(--t-l); outline: none; resize: none; line-height: 1.35; }
+  .v-barra textarea::placeholder { color: var(--testo-3); }
+  .v-tondo { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 50%; }
+  .v-tondo svg { width: 22px; height: 22px; }
+  .v-tondo.va { background: var(--accento); color: var(--sul-accento); }
+  .v-tondo.va:disabled { background: var(--carta-2); color: var(--testo-3); }
+  .v-tondo.mic { color: var(--testo-2); }
+  .v-prepara { display: flex; align-items: center; gap: 12px; min-height: 56px; font-size: var(--t-m); color: var(--testo-2); }
+  .v-puntini { display: inline-flex; gap: 5px; }
+  .v-puntini i { width: 8px; height: 8px; border-radius: 50%; background: var(--accento); animation: v-punto 1s infinite ease-in-out; }
+  .v-puntini i:nth-child(2) { animation-delay: .15s; } .v-puntini i:nth-child(3) { animation-delay: .3s; }
+  @keyframes v-punto { 0%, 80%, 100% { opacity: .25; transform: scale(.8); } 40% { opacity: 1; transform: none; } }
+  .v-errore { margin: 0 0 10px; padding: 2px 0 2px 12px; border-left: 2px solid var(--rosso); font-size: var(--t-s); color: var(--testo); line-height: 1.45; }
+  .v-ascolto { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+  .v-ascolto p { flex: 1; margin: 0; font-size: var(--t-m); color: var(--testo-2); }
+  .v-ascolto .onda { display: inline-flex; gap: 3px; align-items: center; height: 24px; }
+  .v-ascolto .onda i { width: 3px; border-radius: 2px; background: var(--accento); animation: v-onda .9s infinite ease-in-out; }
+  .v-ascolto .onda i:nth-child(1) { height: 10px; } .v-ascolto .onda i:nth-child(2) { height: 20px; animation-delay: .1s; } .v-ascolto .onda i:nth-child(3) { height: 14px; animation-delay: .2s; } .v-ascolto .onda i:nth-child(4) { height: 22px; animation-delay: .3s; }
+  @keyframes v-onda { 0%, 100% { transform: scaleY(.5); } 50% { transform: none; } }
+  .v-spazio-barra { height: 130px; }
+
+  /* il nuovo preventivo */
+  .v-sugg { margin-top: 4px; }
+  .v-sugg button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; border-bottom: 1px solid var(--linea); font-size: var(--t-m); text-align: left; }
+  .v-sugg button small { color: var(--testo-3); font-size: var(--t-s); margin-left: auto; }
+  .v-sugg button.nuovo { color: var(--accento); font-weight: 600; }
+  .v-voce { position: relative; padding: 8px 0 10px; border-bottom: 1px solid var(--linea); }
+  .v-voce .fila { display: flex; align-items: center; gap: 8px; }
+  .v-voce input { min-height: 44px; padding: 6px 0; border: 0; background: none; font-size: var(--t-l); outline: none; border-bottom: 1px solid transparent; }
+  .v-voce input:focus { border-bottom-color: var(--accento); }
+  .v-voce input.d { flex: 1; min-width: 0; }
+  .v-voce .euro { display: flex; align-items: center; gap: 4px; }
+  .v-voce .euro input { width: 76px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .v-voce .euro em { font-style: normal; color: var(--testo-2); }
+  .v-voce .p-mini { width: 40px; height: 44px; margin-right: -10px; }
+  .v-fonte { display: inline-block; font-size: var(--t-s); color: var(--testo-3); }
+  .v-fonte.stima { color: var(--ambra, #e3b341); }
+  .v-fonte.corretta { color: var(--verde); }
+  .v-voce .v-iva { display: inline-flex; gap: 2px; margin-left: 12px; vertical-align: middle; }
+  .v-voce .v-iva button { min-height: 32px; padding: 0 8px; border-radius: 8px; font-size: var(--t-s); font-weight: 600; color: var(--testo-3); }
+  .v-voce .v-iva button.si { background: var(--accento-fondo); color: var(--accento); box-shadow: inset 0 0 0 1px hsl(20 60% 30%); }
+  .v-agg-fila { display: flex; align-items: center; justify-content: space-between; }
+  .v-agg { display: flex; align-items: center; gap: 10px; min-height: 52px; color: var(--accento); font-weight: 600; font-size: var(--t-m); }
+  .v-agg svg, .v-a-voce svg { width: 20px; height: 20px; }
+  .v-a-voce { display: flex; align-items: center; gap: 8px; min-height: 52px; color: var(--testo-2); font-weight: 600; font-size: var(--t-m); }
+  .v-a-voce svg { color: var(--accento); }
+  .v-totale { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 16px 0 4px; }
+  .v-totale span { font-size: var(--t-m); color: var(--testo-2); }
+  .v-totale b { font-family: var(--titoli); font-size: 34px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .v-spunta { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; border-bottom: 1px solid var(--linea); font-size: var(--t-l); text-align: left; }
+  .v-spunta span { flex: 1; }
+  .v-spunta small { display: block; font-size: var(--t-s); color: var(--testo-2); }
+  .v-spunta + .p-campo { margin-top: 4px; }
+  .v-ascolta-voci { margin-top: 12px; }
+
+  /* il preventivo intero: il foglio di carta com'è nel PDF */
+  .v-carta { margin-top: 20px; padding: 20px 18px; border-radius: 6px; background: #fafafa; color: #1a1a1a; font-size: 13px; line-height: 1.45; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+  .v-carta .az { font-size: 16px; font-weight: 700; }
+  .v-carta .info { color: #555; font-size: 12px; }
+  .v-carta .tit { margin-top: 16px; font-weight: 700; letter-spacing: .04em; font-size: 14px; }
+  .v-carta .dt { color: #555; font-size: 12px; }
+  .v-carta .cl { margin: 12px 0; padding: 8px 0; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; }
+  .v-carta table { width: 100%; border-collapse: collapse; }
+  .v-carta th { text-align: left; font-size: 11px; color: #777; font-weight: 600; padding: 4px 0; border-bottom: 1px solid #ddd; }
+  .v-carta th:last-child, .v-carta td:last-child { text-align: right; white-space: nowrap; }
+  .v-carta td { padding: 6px 0; border-bottom: 1px solid #eee; }
+  .v-carta .r { display: flex; justify-content: space-between; padding: 3px 0; }
+  .v-carta .r.fin { margin-top: 4px; padding-top: 8px; border-top: 2px solid #1a1a1a; font-weight: 700; font-size: 15px; }
+  .v-carta .forf { margin-top: 10px; font-size: 10.5px; color: #666; }
+  .v-carta .note { margin-top: 10px; font-size: 12px; color: #333; }
+  .v-carta .manca { color: #b0b0b0; font-style: italic; }
+  .v-stato { font-size: var(--t-s); color: var(--testo-2); margin: -12px 0 0; }
+  .v-stato b { font-weight: 600; }
+  .v-stato .si { color: var(--verde); } .v-stato .no { color: var(--rosso); }
+  .p-riga .ic { width: 22px; height: 22px; flex: none; color: var(--testo-2); }
+  .p-riga .ic.wa { color: #25d366; }
+</style>
+</head>
+<body>
+<div class="prova">
+  <h1>I Preventivi, coi pezzi</h1>
+  <p>Ogni telefono è una pagina rifatta con gli stessi pezzi del Profilo, dei Clienti, della home e dei Conti. Si può toccare tutto (niente si salva davvero). Sotto ogni titolo c'è cosa cambia rispetto all'app di oggi, e qualche tasto per vedere i casi diversi.</p>
+
+  <div class="capito">
+    <h2>Cosa cambia nei Preventivi</h2>
+    <ol>
+      <li><b>Niente carte con tre tasti.</b> Oggi ogni preventivo è un riquadro con Modifica · WhatsApp · Elimina. Qui è una riga, come i clienti: chi, quando, cosa, il totale. Si tocca per aprirlo; tenendo premuto c'è il menu con Modifica, WhatsApp ed Elimina, come la carta della home.</li>
+      <li><b>Divisi per quello che devi fare</b>: Da mandare (le bozze), Aspettano risposta (con Accettato · Rifiutato sotto), Accettati, Rifiutati.</li>
+      <li><b>In basso Parla grande</b> e Scrivi accanto: un preventivo nuovo si fa sempre da lì.</li>
+      <li><b>Il nuovo preventivo</b> ha i campi a linea come Nuovo lavoro, le voci a righe, il totale grande, Pagamento e Tempi con la spunta di Fatto. Il preventivo intero mostra il foglio com'è nel PDF, e sotto le righe per mandarlo.</li>
+      <li><b>Niente funzioni tolte.</b> La prima volta, i tuoi prezzi, parlare o scrivere, la domanda dell'assistente con "Non so", gli errori, le voci dal listino o stimate, l'IVA per voce, la validità, il PDF, WhatsApp, la stampa, la risposta del cliente, "Metto X tra i tuoi prezzi?".</li>
+    </ol>
+  </div>
+
+  <div class="griglia" id="griglia"></div>
+</div>
+
+<script>
+const s = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const euro = (n, dec) => { const neg = n < 0; n = Math.abs(n); const [i, d] = (Math.round(n * 100) / 100).toFixed(dec || n % 1 ? 2 : 0).split('.'); return (neg ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + d : '') + ' €'; };
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const maiusc = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+const dataBreve = t => { const [, m, d] = t.split('-').map(Number); return `${d} ${MESI[m - 1].slice(0, 3)}`; };
+const dataLunga = t => { const [y, m, d] = t.split('-').map(Number); return `${d} ${MESI[m - 1]} ${y}`; };
+const numero = v => { const n = parseFloat(String(v).replace(',', '.')); return n > 0 ? n : 0; };
+
+/* ---------- le icone ---------- */
+const sv = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${extra}>${d}</svg>`;
+const I = {
+  frecc: '<svg class="p-frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  indietro: sv('<path d="M15 5l-7 7 7 7"/>', ' stroke-width="2.2"'),
+  x: sv('<path d="M6 6l12 12M18 6L6 18"/>'),
+  piu: sv('<path d="M12 5v14M5 12h14"/>', ' stroke-width="2.2"'),
+  mic: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', ' stroke-width="2.2"'),
+  matita: sv('<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
+  su: sv('<path d="M12 19V5M5 12l7-7 7 7"/>', ' stroke-width="2.5"'),
+  prezzi: sv('<path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
+  apri: sv('<path d="M14 3h7v7M21 3l-9 9"/><path d="M19 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h5"/>'),
+  modifica: sv('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>'),
+  wa: sv('<path d="M3 21l1.7-5A8.5 8.5 0 1112 20.5a8.4 8.4 0 01-4-1L3 21z"/>'),
+  cestino: sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+  pdf: sv('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+  stampa: sv('<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'),
+};
+const CF = '<svg class="cf-segno" viewBox="0 0 32 32"><circle class="cf-anello" cx="16" cy="16" r="14"/><path class="cf-spunta" pathLength="100" d="M10 16.5l4 4 8-9"/></svg>';
+
+/* ---------- i pezzi (come nelle altre prove) ---------- */
+const P = {
+  testa: (torna, titolo, attr = 'data-vai="elenco"') => `<button type="button" class="p-torna" ${attr}>${I.indietro}${torna}</button><div class="p-titolo">${titolo}</div>`,
+  gruppo: (titolo, dentro) => `<div class="p-gruppo">${titolo ? `<h3>${titolo}</h3>` : ''}${dentro}</div>`,
+  riga: (nome, valore, attr = '', cls = '', ic = '') => `<button type="button" class="p-riga" ${attr}>${ic}<span class="nome">${nome}</span><span class="valore ${cls}">${valore}</span>${I.frecc}</button>`,
+  segm: (k, voci, attiva) => `<div class="p-segm">${voci.map(([v, t]) => `<button type="button" class="${String(v) === String(attiva) ? 'si' : ''}" data-scegli="${k}" data-v="${v}">${t}</button>`).join('')}</div>`,
+  campo: (nome, dentro, err) => `<label class="p-campo${err ? ' sbagliato' : ''}"><span>${nome}</span>${dentro}${err ? `<span class="h-errore">${err}</span>` : ''}</label>`,
+  chips: (k, voci) => `<div class="p-chips">${voci.map(([v, t]) => `<button type="button" data-chip="${k}" data-v="${s(v)}">${t}</button>`).join('')}</div>`,
+  foglio: (titolo, dentro) => `<div class="p-foglio-sfondo" data-chiudi></div><div class="p-foglio"><div class="p-foglio-testa"><b>${titolo}</b><button type="button" class="p-mini" data-chiudi aria-label="Chiudi">${I.x}</button></div>${dentro}</div>`,
+  tieni: (testo, k) => `<button type="button" class="p-tasto tieni" data-tieni="${k}"><span>${testo}<small>· tieni premuto</small></span></button>`,
+  prova: (k, voci, attiva) => `<div class="prova-tasti">${voci.map(([v, t]) => `<button type="button" class="${v === attiva ? 'si' : ''}" data-caso="${k}" data-v="${v}">${t}</button>`).join('')}</div>`,
+};
+
+/* ---------- i dati finti ---------- */
+const CLIENTI = ['Rossi Mario', 'Bianchi Luca', 'Verdi Paolo', 'Gialli Anna', 'Condominio Belvedere', 'Erba & Verde srl'];
+const TUTTI = [
+  { id: 1, num: 1, data: '2026-11-12', cliente: 'Rossi Mario', voci: [['Taglio prato 500 m²', 150], ['Potatura siepe 20 m', 240]], stato: 'mandato', esito: 'si' },
+  { id: 2, num: 2, data: '2026-11-20', cliente: 'Bianchi Luca', voci: [['Pulizia giardino', 180], ['Smaltimento del verde', 40]], stato: 'mandato', esito: 'no' },
+  { id: 3, num: 3, data: '2026-12-02', cliente: 'Verdi Paolo', voci: [['Abbattimento albero', 380], ['Smaltimento del verde', 70]], stato: 'mandato', esito: null },
+  { id: 4, num: 4, data: '2026-12-09', cliente: 'Condominio Belvedere', voci: [['Taglio prato 1.200 m²', 320], ['Potatura siepi', 420], ['Pulizia aiuole', 160], ['Smaltimento del verde', 90]], stato: 'mandato', esito: null, pag: 'Bonifico a fine lavori', tempi: 'Inizio entro 7 giorni, 2 giorni di lavoro' },
+  { id: 5, num: 5, data: '2026-12-15', cliente: 'Gialli Anna', voci: [['Semina prato 80 m²', 240]], stato: 'bozza' },
+  { id: 6, num: 6, data: '2026-12-16', cliente: '', voci: [['Potatura ulivi (3 piante)', 210]], stato: 'bozza' },
+];
+const copia = x => JSON.parse(JSON.stringify(x));
+const bozzaNuova = (iva = false) => ({ id: null, cliente: 'Bianchi Luca', ind: 'Via dei Tigli 4', cerca: false, validi: 30, pag: null, tempi: null, ora: '', err: {},
+  nota: 'Lo smaltimento del verde l’ho stimato: controlla la cifra.',
+  voci: [{ d: 'Taglio prato 500 m²', e: 150, f: 'listino', iva: 22 }, { d: 'Potatura siepe 20 m', e: 240, f: 'listino', iva: 22 }, { d: 'Smaltimento del verde', e: 40, f: 'stima', iva: 10 }], conIva: iva });
+const S = {
+  elenco: { caso: 'tanti', barra: 'parla', testo: '', prezzi: true, rifiutati: false },
+  lista: copia(TUTTI), nuovo: bozzaNuova(), intero: { id: 4, dati: true, ora: false }, fogli: {},
+};
+const totaleDi = p => p.voci.reduce((t, [, e]) => t + e, 0);
+
+/* ---------- 1. Elenco ---------- */
+function rigaPrev(p) {
+  const voci = p.voci.slice(0, 2).map(v => v[0]).join(' · ') + (p.voci.length > 2 ? ` · +${p.voci.length - 2}` : '');
+  const stato = p.stato === 'bozza' ? '<em>Bozza</em>' : p.esito === 'si' ? '<em class="si">Accettato</em>' : p.esito === 'no' ? '<em class="no">Rifiutato</em>' : '<em>Mandato</em>';
+  const riga = `<button type="button" class="v-riga" data-apri="${p.id}" data-premi="${p.id}"><span class="due">${p.cliente ? `<b>${s(p.cliente)}</b>` : '<b class="senza">Senza cliente</b>'}<small>N° ${p.num} · ${dataBreve(p.data)} · ${s(voci)}</small></span><span class="tot"><b>${euro(totaleDi(p))}</b>${stato}</span></button>`;
+  if (p.stato === 'mandato' && !p.esito) return `<div class="v-blocco">${riga}<div class="v-risposta"><span>Il cliente ha risposto?</span><button type="button" class="si" data-esito="si" data-id="${p.id}">Accettato</button><button type="button" class="no" data-esito="no" data-id="${p.id}">Rifiutato</button></div></div>`;
+  return riga;
+}
+function disegnaElenco() {
+  const E = S.elenco;
+  if (E.caso === 'prima') return `<div class="v-benv">
+    <div class="p-titolo" style="margin:0">Preventivi</div>
+    <h2>Preventivi con i tuoi prezzi, in un minuto</h2>
+    <p>Dimmi il lavoro a voce, l’assistente prepara il preventivo. Prima però deve sapere quanto chiedi tu.</p>
+    <div class="v-passo"><i>1</i><span><b>Imposti i tuoi prezzi</b><small>11 domande, circa 3 minuti</small></span></div>
+    <div class="v-passo"><i>2</i><span><b>Dici il lavoro</b><small>«Taglio prato da Bianchi, 500 metri»</small></span></div>
+    <div class="v-passo" style="border-bottom:0"><i>3</i><span><b>Controlli e lo mandi</b><small>PDF o WhatsApp</small></span></div>
+    <div class="k-spazio"></div>
+    <button type="button" class="p-tasto pieno" data-finto="Nell’app si apre il questionario dei prezzi">Imposta i prezzi</button>
+    <button type="button" class="v-salta" data-salta>Salta per ora</button></div>`;
+  const L = E.caso === 'vuoto' ? [] : E.caso === 'pochi' ? S.lista.slice(-2) : S.lista;
+  const testa = `<div class="v-testa"><div class="p-titolo">Preventivi</div>${E.prezzi ? `<button type="button" class="v-prezzi solo" data-finto="Nell’app si aprono i tuoi prezzi, da cambiare quando vuoi" aria-label="I tuoi prezzi">${I.prezzi}</button>` : `<button type="button" class="v-prezzi" data-finto="Nell’app si apre il questionario dei prezzi">${I.prezzi}Imposta prezzi</button>`}</div>`;
+  if (!L.length) return `${testa}<div class="v-vuoto"><b>Nessun preventivo</b><p>Tocca <b>Parla</b> qui sotto e descrivi il lavoro: l’assistente lo prepara coi tuoi prezzi.</p>
+    <div class="v-dire"><small>Prova a dire</small>«Preventivo per Bianchi: potatura di 20 metri di siepe»</div></div><div class="v-spazio-barra"></div>`;
+  const bozze = L.filter(p => p.stato === 'bozza').reverse(), aspetta = L.filter(p => p.stato === 'mandato' && !p.esito).reverse(),
+    si = L.filter(p => p.esito === 'si').reverse(), no = L.filter(p => p.esito === 'no').reverse();
+  return `${testa}<p class="v-sotto">${L.length} preventiv${L.length === 1 ? 'o' : 'i'}${bozze.length ? ` · <b>${bozze.length} da mandare</b>` : ''}</p>
+    ${L.length < 3 ? '<p class="k-consiglio">Tocca <b>Parla</b> e descrivi il lavoro, o tocca <b>Scrivi</b>. Tieni premuto un preventivo per mandarlo o cambiarlo.</p>' : ''}
+    ${bozze.length ? P.gruppo('Da mandare', bozze.map(rigaPrev).join('')) : ''}
+    ${aspetta.length ? P.gruppo('Aspettano risposta', aspetta.map(rigaPrev).join('')) : ''}
+    ${si.length ? P.gruppo('Accettati', si.map(rigaPrev).join('')) : ''}
+    ${no.length ? P.gruppo('Rifiutati', E.rifiutati ? no.map(rigaPrev).join('') : `<button type="button" class="v-altri" data-rifiutati>Mostra ${no.length === 1 ? 'il rifiutato' : `i ${no.length} rifiutati`}</button>`) : ''}
+    <div class="v-spazio-barra"></div>`;
+}
+function barraElenco() {
+  const E = S.elenco; if (E.caso === 'prima') return '';
+  const errore = E.errore ? `<p class="v-errore">${E.errore}</p>` : '';
+  if (E.barra === 'ascolto') return `<div class="v-barra"><small>NUOVO PREVENTIVO</small><div class="v-ascolto"><span class="onda"><i></i><i></i><i></i><i></i></span><p>Ti ascolto… dimmi il lavoro e per chi</p><button type="button" class="v-tondo va" data-detto aria-label="Ho finito">${I.su}</button></div></div>`;
+  if (E.barra === 'prepara') return `<div class="v-barra"><small>NUOVO PREVENTIVO</small><div class="v-prepara"><span class="v-puntini"><i></i><i></i><i></i></span>Sto preparando il preventivo…</div></div>`;
+  if (E.barra === 'scrivi') return `<div class="v-barra">${errore}<small>NUOVO PREVENTIVO</small><div class="fila"><button type="button" class="v-tondo mic" data-barra="parla" aria-label="Parla invece di scrivere">${I.mic}</button><div class="casella"><textarea data-t="testo" rows="1" placeholder="Es. potatura siepe da Bianchi, 20 metri">${s(E.testo)}</textarea></div><button type="button" class="v-tondo va" data-prepara aria-label="Prepara il preventivo">${I.su}</button></div></div>`;
+  return `<div class="v-barra">${errore}<small>NUOVO PREVENTIVO</small><div class="fila"><button type="button" class="v-parla" data-barra="ascolto">${I.mic}Parla</button><button type="button" class="v-scrivi" data-barra="scrivi">${I.matita}Scrivi</button></div></div>`;
+}
+function foglioElenco() {
+  const f = S.fogli.elenco; if (!f) return '';
+  if (f.tipo === 'domanda') return P.foglio('Quanti metri è il prato di Bianchi?', `<p class="k-nota" style="margin:0 0 12px">Mi serve per il prezzo del taglio. Tocca una risposta, o scrivila.</p>
+    ${P.chips('risposta', [['200', '200 m²'], ['500', '500 m²'], ['1000', '1.000 m²'], ['nonso', 'Non so']])}`);
+  if (f.tipo === 'menu') {
+    const p = S.lista.find(x => x.id === f.id);
+    const v = (ic, t, sm, attr, cls = '', icls = '') => `<button type="button" class="p-opz ${cls}" ${attr}>${ic.replace('<svg', `<svg class="ic ${icls}"`)}<span class="t"><b>${t}</b>${sm ? `<small>${sm}</small>` : ''}</span></button>`;
+    return P.foglio(`N° ${p.num} · ${p.cliente ? s(p.cliente) : 'Senza cliente'}`, `<div class="h-menu">
+      ${v(I.wa, p.stato === 'bozza' ? 'Manda su WhatsApp' : 'Rimanda su WhatsApp', p.cliente ? 'col PDF del preventivo' : 'prima aggiungi il cliente', `data-wa="${p.id}"`, '', 'wa')}
+      ${v(I.apri, 'Apri il preventivo', euro(totaleDi(p)), `data-apri="${p.id}"`)}
+      ${v(I.modifica, 'Modifica', 'cliente, voci, prezzi', `data-modifica="${p.id}"`)}
+      ${v(I.cestino, 'Elimina', '', `data-elimina="${p.id}"`, 'rosso')}</div>`);
+  }
+  return '';
+}
+
+/* ---------- 2. Nuovo preventivo ---------- */
+function disegnaNuovo() {
+  const N = S.nuovo, tot = N.voci.reduce((t, v) => t + numero(v.e), 0);
+  const ivaTot = N.conIva ? N.voci.reduce((t, v) => t + numero(v.e) * v.iva / 100, 0) : 0;
+  const sugg = N.cerca ? CLIENTI.filter(c => c.toLowerCase().includes(N.cliente.toLowerCase().trim())) : [];
+  const fonte = { listino: '<span class="v-fonte">Dal tuo listino</span>', stima: '<span class="v-fonte stima">Stima · controlla</span>', corretta: '<span class="v-fonte corretta">Stima corretta da te</span>', '': '' };
+  return `${P.testa('Preventivi', N.id ? 'Modifica preventivo' : 'Nuovo preventivo', 'data-indietro')}
+    ${P.campo('Cliente', `<input data-n="cliente" value="${s(N.cliente)}" placeholder="Cerca o scrivi un nome nuovo" autocomplete="off">`)}
+    ${N.cerca && N.cliente.trim() ? `<div class="v-sugg">${sugg.slice(0, 3).map(c => `<button type="button" data-cli="${s(c)}">${s(c)}<small>cliente</small></button>`).join('')}${sugg.some(c => c.toLowerCase() === N.cliente.toLowerCase().trim()) ? '' : `<button type="button" class="nuovo" data-cli="${s(N.cliente.trim())}">+ Nuovo cliente: ${s(N.cliente.trim())}</button>`}</div>` : ''}
+    ${P.campo('Indirizzo <small class="facolt">· facoltativo</small>', `<input data-n="ind" value="${s(N.ind)}" placeholder="Es. Via Roma 12">`)}
+    <div class="p-gruppo"><h3>Voci</h3>
+      ${N.voci.map((v, i) => `<div class="v-voce"><div class="fila"><input class="d" data-v="${i}" data-k="d" value="${s(v.d)}" placeholder="Cosa fai"><span class="euro"><input data-v="${i}" data-k="e" inputmode="decimal" value="${v.e || ''}" placeholder="0"><em>€</em></span><button type="button" class="p-mini" data-togli="${i}" aria-label="Togli la voce">${I.x}</button></div>${fonte[v.f || '']}${N.conIva ? `<span class="v-iva">${[22, 10].map(q => `<button type="button" class="${v.iva === q ? 'si' : ''}" data-iva="${i}" data-q="${q}">IVA ${q}%</button>`).join('')}</span>` : ''}</div>`).join('')}
+      <div class="v-agg-fila"><button type="button" class="v-agg" data-agg>${I.piu}Aggiungi voce</button><button type="button" class="v-a-voce" data-finto="Nell’app ti ascolta: «togli lo smaltimento», «la potatura a 260»">${I.mic}Cambia a voce</button></div></div>
+    <div class="v-totale"><span>${!N.conIva ? 'Totale' : 'Totale con IVA'}</span><b>${euro(tot + ivaTot)}</b></div>
+    ${N.conIva ? `<p class="k-nota" style="margin-top:0">${euro(tot)} + IVA ${euro(ivaTot)}</p>` : ''}
+    ${N.nota ? `<p class="k-consiglio">${s(N.nota)}</p>` : ''}
+    <div class="p-numero"><span class="nome">Offerta valida per</span><span class="comandi"><button type="button" data-validi="-1">−</button><output>${N.validi} giorni</output><button type="button" data-validi="1">+</button></span></div>
+    <div class="p-gruppo"><h3>Da scrivere sul preventivo</h3>
+      <button type="button" class="v-spunta${N.pag !== null ? ' si' : ''}${N.ora === 'pag' ? ' ora' : ''}" data-spunta="pag">${CF}<span>Pagamento<small>come e quando ti paga</small></span></button>
+      ${N.pag !== null ? P.campo('', `<input data-n="pag" value="${s(N.pag)}" placeholder="Es. contanti, bonifico, 30% di acconto">`) : ''}
+      <button type="button" class="v-spunta${N.tempi !== null ? ' si' : ''}${N.ora === 'tempi' ? ' ora' : ''}" data-spunta="tempi">${CF}<span>Tempi dei lavori<small>quando inizi e quanto ci metti</small></span></button>
+      ${N.tempi !== null ? P.campo('', `<input data-n="tempi" value="${s(N.tempi)}" placeholder="Es. inizio entro 7 giorni, 2 giorni di lavoro">`) : ''}</div>
+    <div class="k-spazio"></div>
+    <button type="button" class="p-tasto pieno" data-salva-pdf>Salva e scarica PDF</button>
+    <div style="height:8px"></div>
+    ${P.tieni('Scarta il preventivo', 'scarta')}
+    <div class="k-spazio"></div>`;
+}
+
+/* ---------- 3. Il preventivo intero ---------- */
+function disegnaIntero() {
+  const p = S.lista.find(x => x.id === S.intero.id) || S.lista[3], dati = S.intero.dati, tot = totaleDi(p);
+  return `${P.testa('Preventivi', `Preventivo N° ${p.num}`)}
+    <p class="v-stato">${p.stato === 'bozza' ? 'Bozza: non l’hai ancora mandato' : p.esito === 'si' ? 'Mandato · <b class="si">accettato</b>' : p.esito === 'no' ? 'Mandato · <b class="no">rifiutato</b>' : `Mandato il ${dataBreve(p.data)} · aspetta risposta`}</p>
+    ${!dati ? '<p class="k-consiglio">Sul foglio mancano il tuo nome e la P.IVA. <b style="color:var(--accento)">Aggiungili ›</b></p>' : ''}
+    ${P.campo('Cliente', `<input data-i="cliente" value="${s(p.cliente)}" placeholder="Nome del cliente">`)}
+    <div class="v-carta">
+      <div class="az">${dati ? 'Verde Bruno · Giardini' : '<span class="manca">Il tuo nome</span>'}</div>
+      <div class="info">${dati ? 'P.IVA 01234567890 · 333 123 4567 · bruno@esempio.it' : '<span class="manca">P.IVA</span> · 333 123 4567'}</div>
+      ${dati ? '<div class="info">Via dei Mille 8, Brescia</div>' : ''}
+      <div class="tit">PREVENTIVO N° ${p.num}</div>
+      <div class="dt">${dataLunga(p.data)} · Valido per 30 giorni</div>
+      <div class="cl">Cliente: <b>${p.cliente ? s(p.cliente) : '<span class="manca">da scrivere</span>'}</b></div>
+      <table><thead><tr><th>Descrizione</th><th>Importo</th></tr></thead><tbody>${p.voci.map(([d, e]) => `<tr><td>${s(d)}</td><td>${euro(e)}</td></tr>`).join('')}</tbody></table>
+      <div class="r fin"><span>Totale</span><span>${euro(tot)}</span></div>
+      <div class="forf">Operazione in regime forfettario ai sensi dell’art. 1, cc. 54-89, L. 190/2014 – esente IVA</div>
+      ${p.pag || p.tempi ? `<div class="note">${p.pag ? `Pagamento: ${s(p.pag)}` : ''}${p.pag && p.tempi ? '<br>' : ''}${p.tempi ? `Tempi: ${s(p.tempi)}` : ''}</div>` : ''}
+    </div>
+    <div class="k-spazio"></div>
+    <button type="button" class="p-tasto pieno" data-wa="${p.id}">${p.stato === 'bozza' ? 'Manda su WhatsApp' : 'Rimanda su WhatsApp'}</button>
+    ${P.gruppo('', P.riga('Scarica il PDF', '', 'data-finto="Nell’app si scarica il PDF (senza internet: ti propone Stampa)"', '', I.pdf.replace('<svg', '<svg class="ic"')) +
+      P.riga('Stampa', '', 'data-finto="Nell’app si apre la stampa del telefono"', '', I.stampa.replace('<svg', '<svg class="ic"')) +
+      P.riga('Modifica', 'voci e prezzi', `data-modifica="${p.id}"`, '', I.modifica.replace('<svg', '<svg class="ic"')))}
+    ${p.stato === 'mandato' ? `<div class="p-gruppo"><h3>Il cliente ha risposto?</h3>${P.segm('esito', [['', 'Non ancora'], ['si', 'Accettato'], ['no', 'Rifiutato']], p.esito || '')}</div>` : ''}
+    <div class="k-spazio"></div>
+    ${P.tieni('Elimina preventivo', 'elimina')}
+    <div class="k-spazio"></div>`;
+}
+
+/* ---------- le pagine ---------- */
+const PAGINE = [
+  { id: 'elenco', titolo: 'Preventivi', disegna: disegnaElenco, foglio: foglioElenco, barra: barraElenco,
+    prova: () => P.prova('elenco', [['tanti', 'Tanti'], ['pochi', 'Due'], ['vuoto', 'Nessuno'], ['prima', 'La prima volta'], ['noprezzi', 'Prezzi non messi']], S.elenco.caso === 'tanti' && !S.elenco.prezzi ? 'noprezzi' : S.elenco.caso),
+    cambia: 'Righe al posto delle carte: chi, numero e giorno, le prime voci, il totale e lo stato (Bozza, Mandato, Accettato in verde, Rifiutato in rosso). Divise in <b>Da mandare</b>, <b>Aspettano risposta</b> (con Accettato · Rifiutato sotto), <b>Accettati</b> e <b>Rifiutati</b> (chiusi, si aprono). Tocco = il preventivo intero; <b>tieni premuto</b> = WhatsApp, Apri, Modifica, Elimina. In alto l’icona dei prezzi (o "Imposta prezzi" finché non li hai messi). In basso <b>Parla</b> grande e Scrivi: prova a toccarli (Parla → ascolta → prepara → la domanda con "Non so" → il nuovo preventivo). Scrivi e tocca la freccia senza testo per vedere l’errore.' },
+  { id: 'nuovo', titolo: 'Nuovo preventivo', disegna: disegnaNuovo,
+    prova: () => P.prova('nuovo', [['forf', 'Senza IVA'], ['iva', 'Con l’IVA per voce']], S.nuovo.conIva ? 'iva' : 'forf'),
+    cambia: 'Come Nuovo lavoro: il cliente a linea (scrivendo compaiono i tuoi clienti, o "+ Nuovo cliente"), l’indirizzo facoltativo. Le voci a righe: cosa e quanto si cambiano toccandoli, la ✕ le toglie; sotto, piccolo, da dove viene il prezzo (dal listino, stima da controllare in giallo, corretta da te in verde). Il totale grande, la nota dell’assistente con la linea arancione, i giorni di validità col − +. Pagamento e Tempi con la spunta di Fatto: spuntati, compare il campo. In fondo <b>Salva e scarica PDF</b>; "‹ Preventivi" lo tiene tra le bozze; Scarta si tiene premuto. Cambia la cifra dello smaltimento e salva: ti chiede se metterla tra i tuoi prezzi.' },
+  { id: 'intero', titolo: 'Il preventivo intero', disegna: disegnaIntero,
+    prova: () => P.prova('intero', [['mandato', 'Mandato'], ['bozza', 'Bozza senza cliente'], ['nodati', 'Mancano i tuoi dati']], S.intero.caso || 'mandato'),
+    cambia: 'Il foglio resta bianco com’è nel PDF che riceve il cliente: così vedi cosa gli arriva. Sopra, a che punto è e il cliente da cambiare. Sotto: <b>Manda su WhatsApp</b> pieno (è quello che fai di più), poi a righe Scarica il PDF, Stampa, Modifica. Se l’hai mandato, "Il cliente ha risposto?" a barra divisa. Elimina si tiene premuto. Se mancano nome e P.IVA lo dice una riga, non un riquadro.' },
+];
+
+/* ---------- disegno ---------- */
+function telefoni() {
+  document.getElementById('griglia').innerHTML = PAGINE.map(p => `<section class="vetrina" id="v-${p.id}"><div class="etichetta"><b>${p.titolo}</b></div><p class="cambia">${p.cambia}</p><div data-prova="${p.id}"></div>
+    <div class="telefono"><div class="scorre" data-pagina="${p.id}"></div><div data-barra="${p.id}"></div><div data-foglio="${p.id}"></div><div class="avviso" data-avviso="${p.id}"><span></span><button type="button" data-annulla>Annulla</button></div></div></section>`).join('');
+  tutto();
+}
+function tutto() {
+  const f = document.activeElement, chi = f && f.matches && f.matches('input, textarea') ? [...f.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${a.value}"]`).join('') : '';
+  const pos = chi && f.selectionStart, pagina = f && f.closest && (f.closest('[data-pagina]') || f.closest('[data-barra]'));
+  const scorri = {}; document.querySelectorAll('[data-pagina]').forEach(e => { scorri[e.dataset.pagina] = e.scrollTop; });
+  PAGINE.forEach(p => {
+    document.querySelector(`[data-pagina="${p.id}"]`).innerHTML = p.disegna();
+    document.querySelector(`[data-barra="${p.id}"]`).innerHTML = p.barra ? p.barra() : '';
+    document.querySelector(`[data-foglio="${p.id}"]`).innerHTML = p.foglio ? p.foglio() : '';
+    document.querySelector(`[data-prova="${p.id}"]`).innerHTML = p.prova ? p.prova() : '';
+  });
+  document.querySelectorAll('[data-pagina]').forEach(e => { e.scrollTop = scorri[e.dataset.pagina] || 0; });
+  if (chi && pagina) { const x = pagina.parentNode.querySelector(chi); if (x) { x.focus(); try { x.setSelectionRange(pos, pos); } catch (e) {} } }
+}
+let annulla = null, tAvviso;
+function avvisa(pagina, testo, fai, etichetta = 'Annulla') {
+  document.querySelectorAll('.avviso').forEach(a => a.classList.remove('su'));
+  const a = document.querySelector(`[data-avviso="${pagina}"]`); a.querySelector('span').textContent = testo; const b = a.querySelector('button'); b.hidden = !fai; b.textContent = etichetta;
+  a.classList.add('su'); annulla = fai; clearTimeout(tAvviso); tAvviso = setTimeout(() => a.classList.remove('su'), 5000);
+}
+const vai = id => document.getElementById('v-' + id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+const toglidaElenco = id => { const i = S.lista.findIndex(x => x.id === id), via = S.lista.splice(i, 1)[0]; tutto(); avvisa('elenco', `Preventivo N° ${via.num} eliminato`, () => { S.lista.splice(i, 0, via); }); };
+
+/* ---------- i tocchi ---------- */
+let premutoOra = false;
+document.addEventListener('click', e => {
+  if (premutoOra) { premutoOra = false; e.preventDefault(); return; }
+  const b = e.target.closest('button, [data-chiudi]'); if (!b) return;
+  const d = b.dataset, pag = b.closest('[data-pagina]')?.dataset.pagina || b.closest('[data-foglio]')?.dataset.foglio || b.closest('[data-prova]')?.dataset.prova || b.closest('[data-barra]')?.dataset.barra || b.closest('[data-avviso]')?.dataset.avviso;
+  const E = S.elenco, N = S.nuovo;
+  if ('annulla' in d) { if (annulla) annulla(); annulla = null; b.closest('.avviso').classList.remove('su'); return tutto(); }
+  if ('chiudi' in d) { delete S.fogli[pag]; return tutto(); }
+  if (d.finto) return avvisa(pag, d.finto);
+  if (d.vai) { delete S.fogli[pag]; tutto(); return vai(d.vai); }
+  // tasti di prova
+  if (d.caso === 'elenco') { E.caso = d.v === 'noprezzi' ? 'tanti' : d.v; E.prezzi = d.v !== 'noprezzi'; E.barra = 'parla'; E.errore = ''; S.lista = copia(TUTTI); return tutto(); }
+  if (d.caso === 'nuovo') { S.nuovo = bozzaNuova(d.v === 'iva'); return tutto(); }
+  if (d.caso === 'intero') { S.intero = { id: d.v === 'bozza' ? 6 : 4, dati: d.v !== 'nodati', caso: d.v }; S.lista = copia(TUTTI); return tutto(); }
+  // elenco
+  if ('salta' in d) { E.caso = 'vuoto'; E.prezzi = false; return tutto(); }
+  if ('rifiutati' in d) { E.rifiutati = true; return tutto(); }
+  if (d.esito && d.id) { const p = S.lista.find(x => x.id === +d.id); p.esito = d.esito; tutto(); return avvisa('elenco', d.esito === 'si' ? 'Segnato: accettato' : 'Segnato: rifiutato', () => { p.esito = null; }); }
+  if (d.barra) { E.barra = d.barra; E.errore = ''; tutto(); if (d.barra === 'scrivi') document.querySelector('[data-barra="elenco"] textarea')?.focus(); return; }
+  if ('detto' in d) { E.barra = 'prepara'; tutto(); setTimeout(() => { E.barra = 'parla'; S.fogli.elenco = { tipo: 'domanda' }; tutto(); }, 1400); return; }
+  if ('prepara' in d) {
+    if (!E.testo.trim()) { E.errore = 'Descrivi prima il lavoro da fare'; return tutto(); }
+    E.barra = 'prepara'; tutto(); setTimeout(() => { E.barra = 'parla'; E.testo = ''; S.nuovo = bozzaNuova(); tutto(); vai('nuovo'); }, 1400); return;
+  }
+  if (d.chip === 'risposta') { delete S.fogli.elenco; S.nuovo = bozzaNuova(); if (d.v === 'nonso') S.nuovo.voci[0] = { d: 'Taglio prato', e: 120, f: 'stima', iva: 22 }; tutto(); return vai('nuovo'); }
+  if (d.apri) { delete S.fogli.elenco; S.intero = { id: +d.apri, dati: true, caso: '' }; tutto(); return vai('intero'); }
+  if (d.modifica) { delete S.fogli.elenco; const p = S.lista.find(x => x.id === +d.modifica); S.nuovo = { ...bozzaNuova(), id: p.id, cliente: p.cliente, ind: '', nota: '', voci: p.voci.map(([dd, ee]) => ({ d: dd, e: ee, f: '', iva: 22 })), pag: p.pag ?? null, tempi: p.tempi ?? null }; tutto(); return vai('nuovo'); }
+  if (d.wa) { const p = S.lista.find(x => x.id === +d.wa); delete S.fogli.elenco; if (!p.cliente) { tutto(); return avvisa(pag, 'Aggiungi il nome del cliente prima di mandarlo'); } if (p.stato === 'bozza') p.stato = 'mandato'; tutto(); return avvisa(pag, 'Nell’app si apre WhatsApp col PDF. Ora è tra quelli mandati'); }
+  if (d.elimina) { delete S.fogli.elenco; return toglidaElenco(+d.elimina); }
+  // nuovo
+  if ('indietro' in d) { if (N.voci.length) { avvisa('elenco', 'Tenuto tra le bozze'); } tutto(); return vai('elenco'); }
+  if (d.cli) { N.cliente = d.cli; N.cerca = false; return tutto(); }
+  if (d.togli) { const i = +d.togli, via = N.voci.splice(i, 1)[0]; tutto(); return avvisa('nuovo', `Tolta: ${via.d || 'la voce'}`, () => { N.voci.splice(i, 0, via); }); }
+  if ('agg' in d) { N.voci.push({ d: '', e: '', f: '', iva: 22 }); tutto(); const x = document.querySelectorAll('[data-pagina="nuovo"] input.d'); x[x.length - 1]?.focus(); return; }
+  if (d.iva) { N.voci[+d.iva].iva = +d.q; return tutto(); }
+  if (d.validi) { N.validi = Math.min(180, Math.max(5, N.validi + +d.validi * 5)); return tutto(); }
+  if (d.spunta) { const k = d.spunta; N[k] = N[k] === null ? '' : null; N.ora = N[k] !== null ? k : ''; tutto(); setTimeout(() => { N.ora = ''; }, 600); return; }
+  if ('salvaPdf' in d) {
+    const corr = N.voci.find(v => v.f === 'corretta');
+    tutto(); vai('elenco');
+    return setTimeout(() => corr ? avvisa('elenco', `Metto «${corr.d}» a ${euro(numero(corr.e))} tra i tuoi prezzi?`, () => avvisa('elenco', 'Messo tra i tuoi prezzi'), 'Sì') : avvisa('elenco', 'Salvato. Nell’app si scarica il PDF'), 500);
+  }
+  // intero
+  if (d.scegli === 'esito') { const p = S.lista.find(x => x.id === S.intero.id); p.esito = d.v || null; return tutto(); }
+});
+document.addEventListener('input', e => {
+  const x = e.target, d = x.dataset;
+  if (d.t) { S.elenco.testo = x.value; if (S.elenco.errore) { S.elenco.errore = ''; tutto(); } return; }
+  if (d.n) { S.nuovo[d.n] = x.value; if (d.n === 'cliente') S.nuovo.cerca = true; return tutto(); }
+  if (d.v && d.k) { const v = S.nuovo.voci[+d.v]; if (d.k === 'e') { v.e = x.value; if (v.f === 'stima' || v.f === 'listino') v.f = v.f === 'stima' ? 'corretta' : v.f; } else v.d = x.value; return tutto(); }
+  if (d.i) { const p = S.lista.find(y => y.id === S.intero.id); p.cliente = x.value; return tutto(); }
+});
+
+/* tenere premuto: il menu della riga, o Elimina e Scarta che si caricano */
+let tPrem = null, premuto = null;
+document.addEventListener('pointerdown', e => {
+  premutoOra = false;
+  const pag = e.target.closest('[data-pagina]')?.dataset.pagina;
+  const r = e.target.closest('[data-premi]');
+  if (r) { premuto = r; tPrem = setTimeout(() => { premutoOra = true; r.classList.add('premuta'); setTimeout(() => r.classList.remove('premuta'), 200); S.fogli.elenco = { tipo: 'menu', id: +r.dataset.premi }; tutto(); }, 500); return; }
+  const t = e.target.closest('[data-tieni]'); if (!t) return;
+  premuto = t; t.classList.add('carica');
+  tPrem = setTimeout(() => {
+    premutoOra = true; t.classList.remove('carica');
+    if (t.dataset.tieni === 'scarta') { S.nuovo = bozzaNuova(S.nuovo.conIva); tutto(); vai('elenco'); return avvisa('elenco', 'Preventivo scartato', () => {}); }
+    if (t.dataset.tieni === 'elimina') { vai('elenco'); return toglidaElenco(S.intero.id); }
+  }, 650);
+});
+const lascia = () => { clearTimeout(tPrem); if (premuto) premuto.classList.remove('carica'); premuto = null; };
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, lascia));
+document.addEventListener('contextmenu', e => { if (e.target.closest('[data-premi]')) e.preventDefault(); });
+document.addEventListener('focusout', e => { if (e.target.dataset.n === 'cliente') setTimeout(() => { if (S.nuovo.cerca) { S.nuovo.cerca = false; tutto(); } }, 200); });
+
+telefoni();
+</script>
+</body>
+</html>
