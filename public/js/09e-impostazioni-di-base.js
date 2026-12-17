@@ -7,7 +7,7 @@
 // Giorni in cui lavora (lunedì → domenica): quelli spenti non vengono proposti nel "Quando"
 const giorniLavoro = [true, true, true, true, true, true, false];
 const soglie = { arancio: 7, secondo: 14, rosso: 21 };   // giorni di ritardo: 1° messaggio (arancione), 2° messaggio (16/12), telefonata (rosso)
-let tema = 'auto', testo = 'normale', accento = 'arancio', ultimaCopia = '';
+let tema = 'dark', testo = 'normale', accento = 'arancio', ultimaCopia = '';
 let templateCalendario = 'mensile';
 let tornaAnno = false;   // true quando il mese è stato aperto dal calendario Anno
 let vibrazioneAttiva = true;
@@ -30,7 +30,8 @@ const NOTIFICHE = {
 const GUIDA = { vista: false, notifiche: '', microfono: false };
 // (6/12) Avvisi nascosti con la X: chiave dell'avviso → ultimo giorno in cui resta nascosto
 const AVVISI_NASCOSTI = {};
-const TEMI = { auto: 'Automatico', light: 'Chiaro', dark: 'Scuro' };
+// (17/12 sera, scelta del titolare) Solo Scuro e Chiaro; di base Scuro
+const TEMI = { dark: 'Scuro', light: 'Chiaro' };
 const TESTI = { piccolo: ['Piccolo', 0.9], normale: ['Normale', 1], grande: ['Grande', 1.12] };
 // Colore dell'app: la tinta (0-360) e quanto è viva
 // (il quarto numero, se c'è, è quanto è chiaro il colore nel tema chiaro: l'arancio a 30 diventava marrone); (12/12) arancio 42 → 39: a 42 era appena sotto la soglia di leggibilità su bianco

@@ -99,178 +99,138 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
   });
 } };
 
+// ======== ANTEPRIME DELLA VISTA DEL CALENDARIO (17/12 sera, scelta del titolare) ========
+// Un calendario FINTO e pieno, come se l'app la usassi da sempre: un giardiniere qualunque a dicembre, con i suoi
+// clienti e i loro colori (non i tuoi lavori: con pochi dati l'anteprima sembrava vuota e non si capiva com'è).
+// I numeri "a caso" partono sempre dallo stesso seme: l'anteprima è sempre la stessa.
+const DESCRIVI_CAL = { mensile: 'Il mese intero, coi pallini dei lavori', 'per-settimane': 'Le settimane una sotto l’altra, coi nomi', rotella: 'Un giorno alla volta, giri col dito', agenda: 'L’elenco dei prossimi giorni', anno: 'Tutto l’anno: quanto hai lavorato' };
+let _calVisto = null;   // la vista mostrata nel carosello (si azzera chiudendo la pagina)
+const ANTEPRIME_CAL = (() => {
+  const CLIENTI = [['Rossi', '#3b82c4'], ['Cond. Aurora', '#8a5cc7'], ['Bianchi', '#3d9a5b'], ['Villa Sole', '#d4b11f'], ['Verdi', '#e05591'], ['Colombo', '#9a9a9a'], ['Ferrari', '#3d7a8a'], ['Gallo', '#c47b3b']];
+  const COSE = ['Taglio erba', 'Potatura', 'Siepe', 'Foglie', 'Pulizia', 'Irrigazione'];
+  let seme = 11;
+  const caso = () => { seme = (seme * 9301 + 49297) % 233280; return seme / 233280; };
+  const OGGI_N = 17, CORTI = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+  // Un dicembre che comincia di martedì (sett: 0 = lunedì … 6 = domenica). La domenica niente lavori.
+  const G = Array.from({ length: 31 }, (_, i) => {
+    const n = i + 1, sett = n % 7;
+    if (sett === 6) return { n, sett, lavori: [] };
+    const quanti = sett === 5 ? (caso() < .5 ? 1 : 0) : 1 + Math.floor(caso() * 3);
+    let ora = 8;
+    return { n, sett, lavori: Array.from({ length: quanti }, () => {
+      const c = CLIENTI[Math.floor(caso() * CLIENTI.length)];
+      const l = { chi: c[0], col: c[1], cosa: COSE[Math.floor(caso() * COSE.length)], ora: `${ora}:${caso() < .5 ? '00' : '30'}` };
+      ora += 2 + Math.floor(caso() * 2); return l;
+    }) };
+  });
+  const anno = `<div class="ac-testa">Il tuo anno · 412 lavori</div><div class="ac-anno">${['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'].map((m, k) => {
+    const pieno = [.15, .2, .55, .85, 1, .95, .8, .45, .85, .75, .5, .35][k];
+    return `<div>${m}<span>${Array.from({ length: 28 }, (_, i) => `<i style="opacity:${(i % 7 === 6 ? .06 : Math.max(.08, Math.min(1, pieno * (.4 + caso() * .9)))).toFixed(2)}"></i>`).join('')}</span></div>`;
+  }).join('')}</div>`;
+  return {
+    mensile: () => `<div class="ac-testa">Dicembre</div><div class="ac-mese">${['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(g => `<span class="n">${g}</span>`).join('')}<span></span>`
+      + G.map(g => `<div class="g${g.n === OGGI_N ? ' oggi' : ''}${g.sett === 6 ? ' riposo' : ''}"><span>${g.n}</span><em>${g.lavori.slice(0, 3).map(l => `<i style="background:${l.col}"></i>`).join('')}</em></div>`).join('') + '</div>',
+    'per-settimane': () => [14, 21, 28].map(da => `<div class="ac-sett">${Array.from({ length: 7 }, (_, k) => { const g = G[da - 1 + k]; return `<div class="${g && g.n === OGGI_N ? 'oggi' : ''}"><span>${g ? g.n : k - 3}</span>${g ? g.lavori.slice(0, 2).map(l => `<b style="background:${l.col}33;color:${l.col}">${l.chi.slice(0, 5)}</b>`).join('') : ''}</div>`; }).join('')}</div>`).join(''),
+    rotella: () => `<div class="ac-rot">${[14, 15, 16, 17, 18, 19, 20].map((n, i) => `<div class="${n === OGGI_N ? 'si' : ''}" style="transform:scale(${(1 - Math.abs(i - 3) * .1).toFixed(2)});opacity:${(1 - Math.abs(i - 3) * .2).toFixed(2)}">${CORTI[i].slice(0, 2)}<b>${n}</b></div>`).join('')}</div>`
+      + `<div class="ac-lavori">${G[OGGI_N - 1].lavori.slice(0, 2).map(l => `<div style="border-color:${l.col}"><small>${l.ora}</small><b>${l.chi}</b><span>${l.cosa}</span></div>`).join('')}</div>`,
+    agenda: () => {
+      let righe = 0;
+      return G.slice(OGGI_N - 1).filter(g => g.lavori.length).map(g => {
+        if (righe >= 5) return '';
+        const l = g.lavori.slice(0, Math.min(2, 5 - righe)); righe += l.length;
+        return `<div class="ac-ag"><span>${CORTI[g.sett]}<b>${g.n}</b></span><div>${l.map(x => `<em style="border-color:${x.col}"><small>${x.ora}</small> ${x.chi} · ${x.cosa}</em>`).join('')}</div></div>`;
+      }).join('');
+    },
+    anno: () => anno,
+  };
+})();
+
 const GRUPPI_IMP = [
   ['Come appare', [
-    { id: 'tema', nome: 'Tema', valore: () => TEMI[tema], corpo: el => {
-      el.innerHTML = '<div class="segmenti"></div>';
-      segmenti(el.firstChild, TEMI, tema, k => {
-        tema = k;
-        if (k === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = k;
-        coloreBarraTelefono();
-        ricordaAspetto();
-        disegnaImpostazioni();
-      });
+    // (17/12 sera, prova prove/impostazioni-tutto) Solo Scuro e Chiaro; si parte da Scuro
+    { id: 'tema', nome: 'Tema', valore: () => TEMI[tema] || TEMI.dark, corpo: el => {
+      el.innerHTML = '<div class="p-pagina">' + pScelte('tema', Object.entries(TEMI), tema) + '</div>';
+      pAttiva(el, { scegli: (c, k) => {
+        tema = k; document.documentElement.dataset.theme = k;
+        coloreBarraTelefono(); ricordaAspetto(); disegnaImpostazioni();
+      } });
     } },
+    // (7/12) 5 colori pronti + "Altro" (la tavolozza). (17/12 sera) Sotto, 6 cose dell'app che prendono quel colore
     { id: 'accento', nome: 'Colore dell\'app', valore: nomeAccento, corpo: el => {
-      // (7/12) 5 colori pronti + il sesto cerchio "Altro" (arcobaleno) che apre la scelta dei colori del telefono
       const mio = accento === 'mio' && accentoMio;
-      el.innerHTML = `<div class="accenti">${Object.entries(ACCENTI).map(([k, [n, h, sat]]) =>
-        `<button type="button" class="${k === accento ? 'attivo' : ''}" data-k="${k}" style="--c:hsl(${h} ${sat}% 40%)"><i>${k === accento ? '✓' : ''}</i>${n}</button>`).join('')}
-        <button type="button" class="accento-mio ${mio ? 'attivo' : ''}" data-k="mio" aria-label="Altro colore"${mio ? ` style="--c:hsl(${accentoMio[0]} ${accentoMio[1]}% ${accentoMio[2]}%)"` : ''}>${mio ? '<i>✓</i>' : `<i class="giro-colori">${minianello}</i>`}Altro</button></div>
-        <p class="imp-testo">È il colore dei tasti e delle cose scelte. Tocca "Altro" per sceglierne uno tuo. I colori delle etichette dei clienti non cambiano.</p>`;
-      el.querySelectorAll('.accenti button:not(.accento-mio)').forEach(b => { b.onclick = () => { accento = b.dataset.k; applicaAccento(); ricordaAspetto(); disegnaImpostazioni(); }; });
-      // (7/12) "Altro" apre la stessa tavolozza delle etichette dei clienti (anello di barre + Salva)
-      el.querySelector('.accento-mio').onclick = () => apriTavolozza(c => {
-        accentoMio = accentoDaColore(c); accento = 'mio'; applicaAccento(); ricordaAspetto(); disegnaImpostazioni();
-      });
+      const cerchio = (k, n, c, dentro) => `<button type="button" class="${k === accento ? 'si' : ''}${k === 'mio' ? ' altro' : ''}" data-p-azione="colore" data-v="${k}" style="--c:${c}" aria-pressed="${k === accento}"><i>${dentro}</i>${n}</button>`;
+      el.innerHTML = '<div class="p-pagina">'
+        + pDomanda('colore', 'Di che colore vuoi i tasti?', 'I colori dei tipi di cliente (Privato, Condominio…) non cambiano: quelli si scelgono nel Profilo.')
+        + `<div class="p-colori">${Object.entries(ACCENTI).map(([k, [n, h, sat]]) => cerchio(k, n, `hsl(${h} ${sat}% 50%)`, k === accento ? P_ICONA.spunta : '')).join('')}`
+        + cerchio('mio', 'Altro', mio ? `hsl(${accentoMio[0]} ${accentoMio[1]}% ${accentoMio[2]}%)` : 'transparent', mio ? P_ICONA.spunta : '') + '</div>'
+        + pGruppo('Cambiano di colore', `<div class="p-mostra">
+            <div><span class="parla">${P_ICONA.mic}</span><small>Il tasto Parla</small></div>
+            <div><span><i class="p-interr on" aria-hidden="true"></i></span><small>Gli interruttori</small></div>
+            <div><span class="giorni"><i>16</i><i class="si">17</i><i>18</i></span><small>Il giorno di oggi</small></div>
+            <div><span class="fatto">Fatto</span><small>I tasti principali</small></div>
+            <div><span class="barra"><i class="si">Mese</i><i>Anno</i></span><small>Le cose scelte</small></div>
+            <div><span class="link">Mostra altri</span><small>Le scritte da toccare</small></div>
+          </div>`, 'style="margin-top:24px"') + '</div>';
+      pAttiva(el, { colore: k => {
+        // "Altro" apre la stessa tavolozza delle etichette dei clienti (anello di barre + Salva)
+        if (k === 'mio') return apriTavolozza(c => { accentoMio = accentoDaColore(c); accento = 'mio'; applicaAccento(); ricordaAspetto(); disegnaImpostazioni(); });
+        accento = k; applicaAccento(); ricordaAspetto(); disegnaImpostazioni();
+      } });
     } },
+    // (17/12 sera) Cambia la grandezza di tutta l'app: si vede subito su questa pagina e sulla carta d'esempio
     { id: 'testo', nome: 'Grandezza del testo', valore: () => TESTI[testo][0], corpo: el => {
-      el.innerHTML = '<div class="segmenti"></div>';
-      segmenti(el.firstChild, TESTI, testo, k => { testo = k; document.documentElement.style.fontSize = (TESTI[k][1] * 100) + '%'; ricordaAspetto(); disegnaImpostazioni(); });
+      el.innerHTML = '<div class="p-pagina">' + pScelte('testo', Object.entries(TESTI).map(([k, [n]]) => [k, n]), testo)
+        + '<div class="p-vedi"><div class="carta"><span class="t"><b>Rossi Mario</b><span>Taglio erba · Via Roma 12</span></span><em>80 €</em></div><div class="fatto">Fatto</div></div>'
+        + pNota('Cambia la grandezza di tutte le scritte dell’app.') + '</div>';
+      pAttiva(el, { scegli: (c, k) => { testo = k; document.documentElement.style.fontSize = (TESTI[k][1] * 100) + '%'; ricordaAspetto(); disegnaImpostazioni(); } });
     } },
+    // (17/12 sera, scelta del titolare) Il carosello che si scorre col dito, con anteprime FINTE e piene
+    // (un calendario usato da sempre: ANTEPRIME_CAL), non i lavori veri. "Usa questa vista" la sceglie.
     { id: 'calendario-vista', nome: 'Vista del calendario', valore: () => TEMPLATE_CAL[templateCalendario], corpo: el => {
       const tpl = Object.keys(TEMPLATE_CAL);
-      let idx = tpl.indexOf(templateCalendario);
-      const mp = mappaGiorni();
-      const aa = meseVisto.getFullYear(), mm = meseVisto.getMonth();
-
-      // ======== MINIATURE DEI CALENDARI (impostazioni) ========
-      function miniMensile() {
-        const quanti = new Date(aa, mm + 1, 0).getDate();
-        const vuoti = (new Date(aa, mm, 1).getDay() + 6) % 7;
-        const nome = maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(meseVisto));
-        let h = `<div class="mini-mens"><div class="mini-mens-testa">${nome}</div><div class="mini-mens-griglia">`;
-        for (const g of ['L','M','M','G','V','S','D']) h += `<div class="mini-g-nome">${g}</div>`;
-        for (let i = 0; i < vuoti; i++) h += '<div></div>';
-        for (let n = 1; n <= quanti; n++) {
-          const s = iso(new Date(aa, mm, n));
-          const lavs = (mp[s]?.lavori || []).slice(0, 3);
-          h += `<div class="mini-g${s === tra(0) ? ' oggi' : ''}"><span>${n}</span><div class="mini-pallini">${lavs.map(v => { const c = prendiExtra(v.l.nome).colore; return `<i${c ? ` style="background:${c}"` : ''}></i>`; }).join('')}</div></div>`;
-        }
-        return h + '</div></div>';
-      }
-
-      function miniPerSettimane() {
-        const quanti = new Date(aa, mm + 1, 0).getDate();
-        const vuoti = (new Date(aa, mm, 1).getDay() + 6) % 7;
-        const days = Array(vuoti).fill(null).concat(Array.from({length: quanti}, (_, i) => i + 1));
-        while (days.length % 7) days.push(null);
-        const weeks = [];
-        for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
-        let h = '<div class="mini-sett">';
-        for (const wk of weeks.slice(0, 5)) {
-          h += '<div class="mini-sett-riga">';
-          for (const n of wk) {
-            if (!n) { h += '<div class="mini-sett-g"></div>'; continue; }
-            const s = iso(new Date(aa, mm, n));
-            const lavs = (mp[s]?.lavori || []).slice(0, 2);
-            h += `<div class="mini-sett-g"><span>${n}</span>${lavs.map(v => { const c = prendiExtra(v.l.nome).colore; const bg = c ? `${c}40` : 'var(--foglia-chiara)'; const fg = c || 'var(--foglia)'; return `<div class="mini-sett-blocco" style="background:${bg};color:${fg}">${v.l.nome.slice(0,3)}</div>`; }).join('')}</div>`;
-          }
-          h += '</div>';
-        }
-        return h + '</div>';
-      }
-
-      function miniAgenda() {
-        let h = '<div class="mini-agenda">';
-        for (let i = 0; i < 7; i++) {
-          const s = tra(i);
-          const lavs = (mp[s]?.lavori || []);
-          const dt = daIso(s);
-          const gg = NOMI_GIORNI[(dt.getDay() + 6) % 7].slice(0, 3);
-          h += `<div class="mini-agenda-riga">
-            <div class="mini-agenda-data"><span>${gg}</span><b>${dt.getDate()}</b></div>
-            <div class="mini-agenda-lavori">${lavs.slice(0, 2).map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="mini-agenda-lavoro" style="border-color:${c}">${sicuro(v.l.nome)}</div>`; }).join('') || '<div style="font-size:8px;color:var(--testo-2)">Libero</div>'}</div>
-          </div>`;
-          if (h.split('mini-agenda-riga').length > 5) break;
-        }
-        return h + '</div>';
-      }
-
-      function miniAnno() {
-        const anno = meseVisto.getFullYear();
-        let h = '<div class="mini-anno-g">';
-        for (let m2 = 0; m2 < 12; m2++) {
-          const nm = new Intl.DateTimeFormat('it-IT', { month: 'short' }).format(new Date(anno, m2, 1)).slice(0,3);
-          const qm = new Date(anno, m2 + 1, 0).getDate();
-          const vm = (new Date(anno, m2, 1).getDay() + 6) % 7;
-          h += `<div class="mini-anno-mese"><div class="mini-anno-nome">${nm}</div><div class="mini-anno-griglia">`;
-          for (let i = 0; i < vm; i++) h += '<div class="mini-anno-cella"></div>';
-          for (let n = 1; n <= qm; n++) {
-            const s = iso(new Date(anno, m2, n));
-            const cnt = (mp[s]?.lavori || []).length;
-            const op = cnt === 0 ? 0.08 : Math.min(0.2 + cnt * 0.25, 1);
-            h += `<div class="mini-anno-cella" style="background:var(--foglia);opacity:${op}"></div>`;
-          }
-          h += '</div></div>';
-        }
-        return h + '</div>';
-      }
-
-      function miniRotella() {
-        let h = '<div class="mini-rot">';
-        const mp = mappaGiorni();
-        for (let i = -3; i <= 3; i++) {
-          const s = tra(i);
-          const dt = daIso(s);
-          const gg = NOMI_GIORNI[(dt.getDay() + 6) % 7].slice(0, 2);
-          const n = dt.getDate();
-          const t = Math.min(Math.abs(i) / 3.5, 1);
-          const sc = (1 - t * 0.32).toFixed(2);
-          const op = (1 - t * 0.5).toFixed(2);
-          h += `<div class="mini-rot-g${i === 0 ? ' scelto' : ''}" style="transform:scale(${sc});opacity:${op}"><span>${gg}</span><b>${n}</b></div>`;
-        }
-        return h + '</div>';
-      }
-      const builders = { mensile: miniMensile, 'per-settimane': miniPerSettimane, rotella: miniRotella, agenda: miniAgenda, anno: miniAnno };
-
-      // ======== DISEGNO DELLO SCHERMO ========
-      function render() {
-        const id = tpl[idx];
-        el.innerHTML = `<div class="cal-car">
-          <div class="cal-car-anteprima">${builders[id]()}</div>
-          <div class="cal-car-nav">
-            <button type="button" class="cal-car-nav-btn" id="cc-prec" aria-label="Vista prima" ${idx === 0 ? 'disabled' : ''}>${iconaLinea('indietro')}</button>
-            <div class="cal-car-dots">${tpl.map((_, i) => `<span class="${i === idx ? 'attivo' : ''}"></span>`).join('')}</div>
-            <button type="button" class="cal-car-nav-btn" id="cc-succ" aria-label="Vista dopo" ${idx === tpl.length - 1 ? 'disabled' : ''}>${iconaLinea('avanti')}</button>
-          </div>
-          <div class="cal-car-nome">${TEMPLATE_CAL[id]}</div>
-          <button type="button" class="cal-car-scegli${id === templateCalendario ? ' attivo' : ''}" id="cc-scegli">
-            ${id === templateCalendario ? 'In uso' : 'Usa questo'}
-          </button>
-        </div>`;
-        el.querySelector('#cc-prec').onclick = () => { if (idx > 0) { idx--; render(); } };
-        el.querySelector('#cc-succ').onclick = () => { if (idx < tpl.length - 1) { idx++; render(); } };
-        el.querySelector('#cc-scegli').onclick = () => { templateCalendario = id; tornaAnno = false; meseVisto = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1); tutto(); disegnaImpostazioni(); };
-        // swipe
-        const ap = el.querySelector('.cal-car-anteprima');
-        let sx = null;
-        ap.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-        ap.addEventListener('touchend', e => {
-          if (sx === null) return;
-          const dx = e.changedTouches[0].clientX - sx;
-          if (Math.abs(dx) > 40) { if (dx < 0 && idx < tpl.length - 1) idx++; else if (dx > 0 && idx > 0) idx--; render(); }
-          sx = null;
-        });
-      }
-      render();
+      if (_calVisto == null || !tpl[_calVisto]) _calVisto = Math.max(0, tpl.indexOf(templateCalendario));
+      const nav = () => {
+        const id = tpl[_calVisto];
+        return `<div class="p-car-frecce"><button type="button" class="p-mini" data-p-azione="gira" data-v="-1" aria-label="Vista prima"${_calVisto === 0 ? ' disabled' : ''}>${P_ICONA.indietro}</button>
+          <span class="p-car-punti">${tpl.map((_, i) => `<i class="${i === _calVisto ? 'si' : ''}"></i>`).join('')}</span>
+          <button type="button" class="p-mini p-gira" data-p-azione="gira" data-v="1" aria-label="Vista dopo"${_calVisto === tpl.length - 1 ? ' disabled' : ''}>${P_ICONA.indietro}</button></div>
+          <div class="p-car-nome"><b>${TEMPLATE_CAL[id]}</b><small>${DESCRIVI_CAL[id] || ''}</small></div>
+          ${id === templateCalendario ? `<p class="p-car-inuso">${P_ICONA.spunta}In uso</p>` : pTasto('Usa questa vista', { attr: `data-p-azione="usa" data-v="${id}"` })}`;
+      };
+      el.innerHTML = `<div class="p-pagina"><div class="p-car">${tpl.map(id => `<div class="ac-cal">${ANTEPRIME_CAL[id] ? ANTEPRIME_CAL[id]() : ''}</div>`).join('')}</div><div class="p-car-nav">${nav()}</div></div>`;
+      const car = el.querySelector('.p-car');
+      requestAnimationFrame(() => { car.scrollLeft = _calVisto * car.clientWidth; });
+      let t;
+      car.onscroll = () => { clearTimeout(t); t = setTimeout(() => {
+        const i = Math.round(car.scrollLeft / Math.max(1, car.clientWidth));
+        if (i !== _calVisto && tpl[i]) { _calVisto = i; el.querySelector('.p-car-nav').innerHTML = nav(); }
+      }, 80); };
+      pAttiva(el, {
+        // Le frecce cambiano subito la vista mostrata (poi lo scorrimento la porta in vista)
+        gira: d => { const i = _calVisto + +d; if (!tpl[i]) return; _calVisto = i; el.querySelector('.p-car-nav').innerHTML = nav(); car.scrollTo({ left: i * car.clientWidth, behavior: 'smooth' }); },
+        usa: id => { templateCalendario = id; tornaAnno = false; meseVisto = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1); tutto(); disegnaImpostazioni(); avvisa('Fatto: il calendario ora è ' + TEMPLATE_CAL[id]); },
+      });
     } },
-    // (12/12) Meteo rifatto: spento di base, solo con la zona del Profilo, gelo e vento a scelta. Il credito a MET Norway sta qui
-    { id: 'meteo', nome: 'Meteo', valore: () => !meteoAcceso ? 'Spento' : !zonaScelta ? 'Acceso · manca la tua zona' : `Acceso · ${zonaMeteo.nome}${meteoStato === 'non disponibile' ? ' · non risponde' : ''}`, corpo: el => {
-      const inter = (id, acceso, titolo, sotto) => `<div class="notifica-testa"><span><strong>${titolo}</strong><small>${sotto}</small></span>
-          <button type="button" class="interruttore${acceso ? ' acceso' : ''}" id="${id}" role="switch" aria-checked="${acceso}" aria-label="${titolo}"><i></i></button></div>`;
-      el.innerHTML = inter('i-meteo-acceso', meteoAcceso, 'Mostra il tempo', 'Previsioni di MET Norway (istituto meteorologico norvegese) · <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>')
-        + (!meteoAcceso ? '' : !zonaScelta
-          ? `<p class="imp-testo">Per il meteo serve <b>la tua zona</b>: scrivi il paese dove lavori di solito.</p><div id="i-meteo-zona"></div>`
-          : `<p class="imp-testo">Meteo di <b>${sicuro(zonaMeteo.nome)}</b> (si cambia in Profilo › La tua zona). Lo vedi nel titolo del giorno, sotto il calendario: toccalo per i prossimi 5 giorni.</p>
-            ${meteoStato === 'non disponibile' ? '<p class="imp-testo">Adesso il servizio non risponde: riprovo tra qualche minuto.</p>' : ''}
-            ${inter('i-meteo-gelo', meteoGelo, 'Avvisa anche col gelo', 'Mattina sotto zero')}
-            ${inter('i-meteo-vento', meteoVento, 'Avvisa anche col vento forte', 'Oltre 30 km/h nelle ore di lavoro')}`);
-      $('i-meteo-acceso').onclick = () => { meteoAcceso = !meteoAcceso; if (!meteoAcceso) meteoStrisciaAperta = false; tutto(); disegnaImpostazioni(); if (meteoAcceso) caricaMeteo(true); };
-      if (!meteoAcceso) return;
-      if (!zonaScelta) { GRUPPI_IMP.flatMap(g => g[1]).find(v => v.id === 'zona').corpo($('i-meteo-zona')); $('i-meteo-zona').querySelector('p.imp-testo')?.remove(); return; }   // (12/12) senza la spiegazione doppia
-      $('i-meteo-gelo').onclick = () => { meteoGelo = !meteoGelo; tutto(); disegnaImpostazioni(); };
-      $('i-meteo-vento').onclick = () => { meteoVento = !meteoVento; tutto(); disegnaImpostazioni(); };
+    // (12/12) Meteo rifatto: spento di base, solo con la zona del Profilo, gelo e vento a scelta. Il credito a MET Norway sta qui.
+    // (17/12 sera) Interruttori sulle righe; il paese è una riga che porta a Profilo › La tua zona
+    { id: 'meteo', nome: 'Meteo', valore: () => !meteoAcceso ? 'Spento' : !zonaScelta ? 'Manca la tua zona' : `Acceso${meteoStato === 'non disponibile' ? ' · non risponde' : ''}`,
+      done: () => !meteoAcceso || !!zonaScelta, corpo: el => {
+      const inter = (k, on, nome, sotto) => pRigaDue({ nome, sotto, apre: false, destra: pInterr(k, on, nome) });
+      el.innerHTML = '<div class="p-pagina">'
+        + inter('acceso', meteoAcceso, 'Mostra il tempo', 'Previsioni di MET Norway · <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener">CC BY 4.0</a>')
+        + (!meteoAcceso ? '' : pRiga({ nome: 'Il paese', valore: zonaScelta ? sicuro(zonaMeteo.nome) : 'Da scegliere', manca: !zonaScelta, attr: 'data-p-azione="zona"' })
+          + (meteoStato === 'non disponibile' ? pNota('Adesso il servizio non risponde: riprovo tra qualche minuto.') : '')
+          + (zonaScelta ? pGruppo('Avvisami anche', inter('gelo', meteoGelo, 'Col gelo', 'Mattina sotto zero') + inter('vento', meteoVento, 'Col vento forte', 'Oltre 30 km/h nelle ore di lavoro'), 'style="margin-top:24px"')
+            + pNota('Lo vedi nel titolo del giorno, sotto il calendario: toccalo per i prossimi 5 giorni.') : ''))
+        + '</div>';
+      pAttiva(el, {
+        interr: k => {
+          if (k === 'acceso') { meteoAcceso = !meteoAcceso; if (!meteoAcceso) meteoStrisciaAperta = false; tutto(); disegnaImpostazioni(); if (meteoAcceso) caricaMeteo(true); return; }
+          if (k === 'gelo') meteoGelo = !meteoGelo; else meteoVento = !meteoVento;
+          tutto(); disegnaImpostazioni();
+        },
+        zona: () => { apriProfilo(); apriPaginaProfilo('zona'); },
+      });
     } },
   ]],
   ['Il lavoro', [
@@ -501,100 +461,100 @@ const GRUPPI_IMP = [
     // (24/11) "Tasse" spostata dentro "Il nome della tua attività", sotto l'IVA
   ]],
   ['Notifiche', [
-    { id: 'vibrazione', nome: 'Vibrazione', valore: () => vibrazioneAttiva ? 'Attiva' : 'Disattivata', corpo: el => {
-      el.innerHTML = `<p class="imp-testo">Il telefono vibra quando segni un lavoro fatto o un pagamento, quando elimini qualcosa e quando l'assistente ha capito quello che hai detto. Su iPhone la vibrazione non c'è.</p>
-        <div class="notifica"><div class="notifica-testa"><span><strong>Vibrazione</strong></span>
-          <button type="button" class="interruttore${vibrazioneAttiva ? ' acceso' : ''}" id="vib-toggle" role="switch" aria-label="Vibrazione" aria-checked="${vibrazioneAttiva}"><i></i></button></div></div>`;
-      el.querySelector('#vib-toggle').onclick = () => { vibrazioneAttiva = !vibrazioneAttiva; ricordaAspetto(); if (vibrazioneAttiva) vibra(); disegnaImpostazioni(); };
-    } },
-    // (4/12) Rifatta da zero: quattro momenti (13-notifiche.js)
+    // (4/12) Rifatta da zero: le tappe (13-notifiche.js). (17/12 sera) Com'era, solo nello stile nuovo
     { id: 'notifiche', nome: 'Notifiche', valore: () => riassuntoNotifiche(), corpo: el => disegnaNotificheImp(el) },
+    // (17/12 sera) Si accende e si spegne direttamente sulla riga dell'elenco: niente pagina
+    { id: 'vibrazione', nome: 'Vibrazione', sotto: 'Quando segni Fatto, un pagamento o elimini', interr: () => vibrazioneAttiva,
+      cambia: () => { vibrazioneAttiva = !vibrazioneAttiva; ricordaAspetto(); if (vibrazioneAttiva) vibra(); disegnaImpostazioni(); } },
   ]],
   ['I tuoi dati', [
-    // (10/12) Con il piccolo server si mette il CODICE (es. PANDA42); senza server, la chiave come prima
-    { id: 'chiave-ai', nome: serverAssistente() ? 'Assistente vocale' : 'Chiave dell\'assistente vocale',
-      valore: () => conCodice() ? `Attivo · ${ASSISTENTE_CODICE}` : ANTHROPIC_KEY ? (serverAssistente() ? 'Con la chiave vecchia · metti il codice' : `Salvata · …${ANTHROPIC_KEY.slice(-4)}`) : serverAssistente() ? 'Da attivare' : 'Nessuna chiave',
+    // (10/12) Con il piccolo server si mette il CODICE (es. PANDA42); senza server, la chiave come prima.
+    // (17/12 sera) A righe: il codice, quante volte ha lavorato, "Mi aiuti a migliorare?" Sì/No; "Togli il codice" in fondo
+    { id: 'chiave-ai', nome: 'Assistente vocale',
+      valore: () => conCodice() ? 'Attivo' : ANTHROPIC_KEY ? (serverAssistente() ? 'Chiave vecchia' : 'Attivo') : 'Da attivare',
       done: () => assistenteAttivo(), corpo: el => {
-      const u = usoAI();   // (7/12) quante volte l'assistente ha lavorato questo mese
-      // (10/12) Col server si chiede sempre il codice; la chiave vecchia, se c'è, si può togliere (col codice non serve più)
-      if (serverAssistente()) {
-        el.innerHTML = `<p class="imp-testo">${conCodice() ? `L'assistente è attivo con il codice <b>${sicuro(ASSISTENTE_CODICE)}</b>.` : 'Metti qui il codice per attivare l\'assistente: te lo dà chi ti ha dato l\'app.'}</p>
-          ${conCodice() ? `<div class="imp-riga"><span>Questo mese l’assistente ha lavorato</span><span>${u.richieste === 1 ? '1 volta' : u.richieste + ' volte'}</span></div>` : ''}
-          <button type="button" class="salva" id="i-chiave">${conCodice() ? 'Cambia codice' : 'Metti il codice'}</button>
-          ${conCodice() ? '<button type="button" class="secondario" id="i-chiave-togli">Togli il codice</button>' : ''}
-          ${ANTHROPIC_KEY ? `<p class="imp-testo">${conCodice() ? 'Sul telefono c’è ancora la chiave vecchia: con il codice non serve più.' : 'Per ora l’assistente usa la chiave vecchia (…' + sicuro(ANTHROPIC_KEY.slice(-4)) + '). Quando metti il codice, usa quello.'}</p><button type="button" class="secondario" id="i-chiave-vecchia">Togli la chiave vecchia</button>` : ''}
-          ${conCodice() && typeof aiutaFrasi === 'function' ? `<div class="notifica" style="margin-top:12px"><div class="notifica-testa"><span><strong>Aiutami a migliorare l'assistente</strong><small>Le frasi che dici a Parla, con quello che ha capito, arrivano a chi ti ha dato l'app per 60 giorni. Servono a correggere dove sbaglia.</small></span>
-            <button type="button" class="interruttore${aiutaFrasi() ? ' acceso' : ''}" id="i-aiuta" role="switch" aria-label="Aiutami a migliorare l'assistente" aria-checked="${aiutaFrasi()}"><i></i></button></div></div>` : ''}`;
-        $('i-chiave').onclick = () => apriChiaveAI('impostazioni');
-        // (16/12) Le frasi per migliorare l'assistente: si spegne e si accende qui (24-misure.js)
-        if ($('i-aiuta')) $('i-aiuta').onclick = () => { scegliAiutaFrasi(!aiutaFrasi()); disegnaImpostazioni(); };
-        if ($('i-chiave-togli')) $('i-chiave-togli').onclick = () => { togliCodice(); avvisa('Codice tolto'); disegnaImpostazioni(); };
-        if ($('i-chiave-vecchia')) $('i-chiave-vecchia').onclick = () => { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch (e) {} avvisa('Chiave vecchia tolta'); disegnaImpostazioni(); };
-        return;
-      }
-      el.innerHTML = `<p class="imp-testo">Serve all'assistente vocale per capire quello che dici. Resta salvata solo su questo telefono.</p>
-        ${ANTHROPIC_KEY ? `<div class="imp-riga"><span>Questo mese l’assistente ha lavorato</span><span>${u.richieste === 1 ? '1 volta' : u.richieste + ' volte'}</span></div>` : ''}
-        <button type="button" class="salva" id="i-chiave">${ANTHROPIC_KEY ? 'Cambia chiave' : 'Metti la chiave'}</button>
-        ${ANTHROPIC_KEY ? '<button type="button" class="secondario" id="i-chiave-togli">Togli la chiave</button>' : ''}`;
-      $('i-chiave').onclick = () => apriChiaveAI('impostazioni');
-      if ($('i-chiave-togli')) $('i-chiave-togli').onclick = () => {
-        ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch(e){}
-        avvisa('Chiave tolta'); disegnaImpostazioni();
-      };
+      const u = usoAI(), server = serverAssistente(), attivo = server ? conCodice() : !!ANTHROPIC_KEY;
+      const volte = `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${u.richieste === 1 ? '1 volta' : u.richieste + ' volte'}</span></div>`;
+      const vecchia = server && ANTHROPIC_KEY ? pNota(conCodice() ? 'Sul telefono c’è ancora la chiave vecchia: con il codice non serve più.' : `Per ora l’assistente usa la chiave vecchia (…${sicuro(ANTHROPIC_KEY.slice(-4))}). Quando metti il codice, usa quello.`) + pLink('Togli la chiave vecchia', 'data-p-azione="vecchia"') : '';
+      el.innerHTML = '<div class="p-pagina">' + (attivo
+        ? pRiga({ nome: server ? 'Il codice' : 'La chiave', valore: server ? sicuro(ASSISTENTE_CODICE) : '…' + sicuro(ANTHROPIC_KEY.slice(-4)), attr: 'data-p-azione="cambia"' }) + volte
+          + (server && typeof aiutaFrasi === 'function' ? pDomanda('aiuta', 'Mi aiuti a migliorare l’assistente?', 'Le frasi che dici a Parla, con quello che ha capito, arrivano a chi ti ha dato l’app e restano 60 giorni. Servono a correggere dove sbaglia.')
+            + pScelte('aiuta', [['si', 'Sì'], ['no', 'No']], aiutaFrasi() ? 'si' : 'no') : '')
+          + vecchia + pTasto(server ? 'Togli il codice' : 'Togli la chiave', { tipo: 'elimina', attr: 'data-p-azione="togli"' })
+        : pTasto(server ? 'Metti il codice' : 'Metti la chiave', { attr: 'data-p-azione="cambia"' })
+          + pNota(server ? 'Il codice te lo dà chi ti ha dato l’app.' : 'Serve all’assistente vocale per capire quello che dici. Resta salvata solo su questo telefono.') + vecchia)
+        + '</div>';
+      pAttiva(el, {
+        cambia: () => apriChiaveAI('impostazioni'),
+        // (16/12) Le frasi per migliorare l'assistente si accendono e si spengono qui (24-misure.js)
+        scegli: (c, v) => { scegliAiutaFrasi(v === 'si'); disegnaImpostazioni(); },
+        vecchia: () => { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch (e) {} avvisa('Chiave vecchia tolta'); disegnaImpostazioni(); },
+        togli: () => {
+          if (server) {
+            const c = ASSISTENTE_CODICE; togliCodice(); disegnaImpostazioni();
+            return avvisa('Codice tolto', { etichetta: 'Annulla', fai: () => { ASSISTENTE_CODICE = c; try { localStorage.setItem('assistente-codice', c); } catch (e) {} disegnaImpostazioni(); } });
+          }
+          const k = ANTHROPIC_KEY; ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch (e) {} disegnaImpostazioni();
+          avvisa('Chiave tolta', { etichetta: 'Annulla', fai: () => { ANTHROPIC_KEY = k; try { localStorage.setItem('anthropic_key', k); } catch (e) {} disegnaImpostazioni(); } });
+        },
+      });
     } },
-    { id: 'inizio', nome: 'Per iniziare', valore: () => 'Clienti dalla rubrica e pagamenti da incassare', corpo: el => {
-      el.innerHTML = '<p class="imp-testo">Per prendere i clienti dalla rubrica del telefono e segnare i pagamenti da incassare da prima di usare l\x27app.</p><button type="button" class="salva" id="i-inizio">Apri</button>';
-      $('i-inizio').onclick = apriInizio;
-    } },
-    { id: 'copia', nome: 'Copia dei dati', valore: () => (ultimaCopia ? `Ultima copia: ${nomeGiorno(ultimaCopia).toLowerCase()}` : 'Nessuna copia salvata') + (datiProtetti ? ' · dati protetti' : ''), corpo: el => {
-      el.innerHTML = `<p class="imp-testo">Clienti, lavori e pagamenti restano solo su questo telefono. Se lo perdi o lo cambi, li riprendi solo da una copia. Tocca <b>Salva una copia</b> e mandala a te stesso (WhatsApp, Drive o email): una volta a settimana te lo ricordo io.</p>
-        <button class="salva" id="i-esporta">Manda la copia a me su WhatsApp</button>
-        <button class="secondario" id="i-carica">Rimetti i dati da una copia</button>
-        ${SUL_COMPUTER ? '<button class="secondario" id="i-demo">Carica dati di prova</button>' : ''}`;
+    { id: 'copia', nome: 'Copia dei dati', valore: () => (ultimaCopia ? nomeGiorno(ultimaCopia) : 'Mai fatta') + (datiProtetti ? ' · protetti' : ''), done: () => !!ultimaCopia, corpo: el => {
+      el.innerHTML = '<div class="p-pagina">'
+        + `<div class="p-riga"><span class="nome">Ultima copia</span><span class="valore${ultimaCopia ? '' : ' manca'}">${ultimaCopia ? nomeGiorno(ultimaCopia) : 'Mai fatta'}</span></div>`
+        + (datiProtetti ? '<div class="p-riga"><span class="nome">Dati protetti</span><span class="valore">Sì</span></div>' : '')
+        + pTasto('Manda la copia a me su WhatsApp', { icona: IC_WHATSAPP, attr: 'id="i-esporta" style="margin-top:24px"' })
+        + pLink('Rimetti i dati da una copia', 'id="i-carica"')
+        + (SUL_COMPUTER ? '<br>' + pLink('Carica dati di prova', 'id="i-demo"') : '')
+        + pNota('I tuoi dati sono solo su questo telefono: se lo perdi o lo cambi, li riprendi da una copia. Una volta a settimana te lo ricordo io.') + '</div>';
       $('i-esporta').onclick = mandaCopia;
       $('i-carica').onclick = rimettiCopia;
       if ($('i-demo')) $('i-demo').onclick = caricaDatiDemo;   // (7/12) solo sul computer: cancella i dati veri
     } },
-    { id: 'cancella', nome: 'Ricomincia da zero', valore: () => 'Cancella tutto quello che hai inserito', corpo: el => {
-      el.innerHTML = `<p class="imp-testo">Toglie da questo telefono <b>tutto</b>: clienti (anche quelli presi dalla rubrica), lavori, pagamenti, spese, note, promemoria, notifiche da confermare e preventivi. Poi l'app si riapre vuota, come la prima volta. Non si può annullare: se vuoi tenere qualcosa, prima salva una copia.</p>
-        <p class="imp-testo">Il codice dell'assistente resta (si toglie da "Assistente vocale").</p>
-        <button class="pericolo" id="i-cancella">Ricomincia da zero</button>`;
+    // (17/12 sera) Fa subito la cosa: la riga apre Per iniziare, senza una pagina con un tasto solo
+    { id: 'inizio', nome: 'Per iniziare', valore: () => 'Rubrica e pagamenti', azione: () => apriInizio() },
+    { id: 'cancella', nome: 'Ricomincia da zero', valore: () => '', corpo: el => {
+      el.innerHTML = '<div class="p-pagina"><p class="p-testo">Toglie da questo telefono <b>tutto</b>: clienti (anche quelli presi dalla rubrica), lavori, pagamenti, spese, note, promemoria, notifiche da confermare e preventivi. L’app si riapre vuota, come la prima volta.</p>'
+        + '<p class="p-testo"><b>Non si può annullare.</b> Se vuoi tenere qualcosa, prima salva una copia. Il codice dell’assistente resta.</p>'
+        + pLink('Salva prima una copia', 'data-p-azione="copia"')
+        + pTasto('Cancella tutto', { tipo: 'elimina', attr: 'id="i-cancella"' }) + '</div>';
       let pronto = false, t;
+      pAttiva(el, { copia: () => apriPaginaImp('copia') });
       $('i-cancella').onclick = async () => {
-        if (!pronto) { pronto = true; $('i-cancella').classList.add('conferma'); $('i-cancella').textContent = 'Tocca di nuovo per cancellare tutto'; t = setTimeout(() => { pronto = false; if ($('i-cancella')) disegnaImpostazioni(); }, 4000); return; }
+        // Due tocchi: al primo si riempie di rosso e chiede conferma; dopo 4 secondi torna com'era
+        if (!pronto) { pronto = true; $('i-cancella').classList.add('pronto'); $('i-cancella').textContent = 'Tocca di nuovo per cancellare tutto'; t = setTimeout(() => { pronto = false; if ($('i-cancella')) disegnaImpostazioni(); }, 4000); return; }
         clearTimeout(t);
         $('i-cancella').disabled = true; $('i-cancella').textContent = 'Cancello…';
         await ricominciaDaZero();
       };
     } },
   ]],
-  ['Aiuto e informazioni', [
-    // (6/12) Tutto quello che si spiega sta nella guida completa: qui solo i tasti (niente doppioni da tenere aggiornati)
-    { id: 'guida', nome: 'Come si usa', valore: () => 'Guida completa · tutorial', corpo: el => {
-      el.innerHTML = `<button type="button" class="salva" id="i-manuale">Guida completa</button>
-        <button type="button" class="secondario" id="i-guida">Rivedi il tutorial</button>
-        ${appInstallata() ? '' : '<button type="button" class="secondario" id="i-home">Metti l\'app nella schermata Home</button>'}`;
-      $('i-guida').onclick = () => { rigaAperta = null; tornaAlCalendario(); setTimeout(avviaGuida, 250); };   // (5/12)
-      $('i-manuale').onclick = () => apriManuale();   // (5/12) il manuale
-      if ($('i-home')) $('i-home').onclick = mettiInHome;
-    } },
+  ['Aiuto', [
+    // (17/12 sera) Le tre cose di "Come si usa" sono righe che fanno subito la cosa
+    { id: 'manuale', nome: 'Guida completa', valore: () => '', azione: () => apriManuale() },   // (5/12) il manuale
+    { id: 'tutorial', nome: 'Rivedi il tutorial', valore: () => '', azione: () => { rigaAperta = null; tornaAlCalendario(); setTimeout(avviaGuida, 250); } },
+    { id: 'home', nome: 'Metti l’app nella schermata Home', valore: () => '', nascosta: () => appInstallata(), azione: () => mettiInHome() },
     // (7/12) Segnala un problema: il corpo è in 22-segnala.js
-    { id: 'contatti', nome: 'Segnala un problema', valore: () => { const n = leggiRegistro().filter(x => x.tipo !== 'rete').length; return n ? `Problemi o idee · ${n === 1 ? '1 errore annotato' : n + ' errori annotati'}` : 'Problemi, domande o idee'; }, corpo: el => disegnaSegnala(el) },
-    { id: 'privacy', nome: 'Privacy', valore: () => 'I lavori restano su questo telefono', corpo: el => {
-      // (11/12) Detto com'è davvero, col piccolo server: frasi non salvate, solo conteggi e orari delle notifiche
-      el.innerHTML = `<p class="imp-testo">Clienti, lavori e soldi restano <b>solo su questo telefono</b>: niente account, niente pubblicità.</p>
-        <p class="imp-testo">Le frasi che dici a Parla e le richieste di preventivo passano da un piccolo server e arrivano all'assistente (Claude), per essere capite. <b>Non vengono salvate</b>, a meno che tu non accenda <b>Aiutami a migliorare l'assistente</b> (Impostazioni › Assistente vocale): allora le frasi, con quello che ha capito, restano sul server per 60 giorni e le legge solo chi ti ha dato l'app, per correggere dove sbaglia.</p>
-        <p class="imp-testo">Il server tiene dei <b>conteggi</b>: quante frasi e quanti preventivi al giorno e quanto costano, quante volte usi i tasti principali (per esempio Fatto, Pagamento, Cronometro), i primi passi fatti, la versione dell'app e gli errori dell'app. <b>Mai nomi dei clienti, cifre o testi.</b> Servono a capire cosa migliorare. Se usi "Segnala un problema", quello che scrivi arriva anche lì.</p>
-        <p class="imp-testo">Per le notifiche ad app chiusa il server sa solo <b>a che ora</b> svegliare il telefono, non cosa c'è scritto.</p>
-        <button type="button" class="secondario" id="i-privacy-guida">Cosa esce dal telefono, nel dettaglio</button>
-        <span class="imp-in-arrivo">Informativa completa e termini: presto disponibili</span>`;
+    { id: 'contatti', nome: 'Segnala un problema', valore: () => { const n = leggiRegistro().filter(x => x.tipo !== 'rete').length; return n ? (n === 1 ? '1 errore annotato' : n + ' errori annotati') : ''; }, corpo: el => disegnaSegnala(el) },
+    // (11/12) Detto com'è davvero, col piccolo server. (17/12 sera) In 4 righe: cosa, e in grigio dove va
+    { id: 'privacy', nome: 'Privacy', valore: () => '', corpo: el => {
+      const riga = (nome, sotto) => pRigaDue({ nome, sotto, apre: false });
+      el.innerHTML = '<div class="p-pagina">' + pGruppo('', riga('Clienti, lavori e soldi', 'Solo su questo telefono. Niente account, niente pubblicità')
+          + riga('Le frasi a Parla e i preventivi', 'Passano da un piccolo server per essere capite dall’assistente (Claude). Non vengono salvate')
+          + riga('I conteggi', 'Quante volte usi i tasti, i primi passi, la versione e gli errori dell’app. Mai nomi, cifre o testi')
+          + riga('Le notifiche', 'Il server sa solo a che ora svegliare il telefono, non cosa c’è scritto'))
+        + (typeof aiutaFrasi === 'function' && aiutaFrasi() ? pNota('Hai acceso "Mi aiuti a migliorare l’assistente": le tue frasi, con quello che ha capito, restano sul server 60 giorni e le legge solo chi ti ha dato l’app.') : '')
+        + pNota('Se usi "Segnala un problema", quello che scrivi arriva anche sul server.')
+        + pLink('Cosa esce dal telefono, nel dettaglio', 'id="i-privacy-guida"')
+        + pNota('Informativa completa e termini: presto disponibili.') + '</div>';
       $('i-privacy-guida').onclick = () => apriManuale('inizio-dati');
     } },
     // (7/12) La versione e il tasto "Aggiorna app" (prima erano in una striscia rossa sopra il calendario)
-    { id: 'info', nome: 'Versione dell\'app', valore: () => versioneApp() || 'Informazioni', corpo: el => {
-      el.innerHTML = `<div class="imp-riga"><span>Versione</span><span>${versioneApp() || '—'}</span></div><div class="imp-riga"><span>Meteo</span><span>MET Norway, CC BY 4.0</span></div>
-        <p class="imp-testo">L'app si aggiorna da sola. Se una novità non compare, tocca qui: scarica l'ultima versione e si riapre. I tuoi dati restano.</p>
-        <button type="button" class="secondario" id="i-aggiorna">Aggiorna app</button>`;
+    { id: 'info', nome: 'Versione dell\'app', valore: () => versioneApp() || '', corpo: el => {
+      el.innerHTML = '<div class="p-pagina">'
+        + `<div class="p-riga"><span class="nome">Versione</span><span class="valore">${versioneApp() || '—'}</span></div><div class="p-riga"><span class="nome">Meteo</span><span class="valore">MET Norway, CC BY 4.0</span></div>`
+        + pTasto('Aggiorna app', { tipo: 'bordo', attr: 'id="i-aggiorna"' })
+        + pNota('L’app si aggiorna da sola. Se una novità non compare, tocca qui: scarica l’ultima versione e si riapre. I tuoi dati restano.') + '</div>';
       $('i-aggiorna').onclick = aggiornaApp;
     } },
   ]],

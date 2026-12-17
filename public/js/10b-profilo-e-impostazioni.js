@@ -133,37 +133,48 @@ function tornaAlCalendario() {
 // (24/11) Questi gruppi stanno nel Profilo (te e il tuo lavoro); nelle Impostazioni resta solo l'app
 const GRUPPI_NEL_PROFILO = ['Il lavoro', 'Personalizza'];
 
-// I gruppi a righe che si aprono (stesso disegno in Impostazioni e Profilo)
-function htmlGruppiImp(gruppi, aperta, prefisso) {
-  const freccina = '<svg class="freccina" width="20" height="20" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const chkSvg = ok => ok
-    ? '<svg class="imp-h-chk" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--foglia)" stroke-width="2.5"/><path d="M8 12l3 3 5-5" fill="none" stroke="var(--foglia)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    : '<svg class="imp-h-chk imp-h-chk-no" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="var(--linea)" stroke-width="1.8" stroke-dasharray="4 3"/></svg>';
-  return gruppi.map(([titolo, righe]) => {
-    const haCheck = righe.some(r => r.done);
-    const tuttiOk = haCheck && righe.filter(r => r.done).every(r => r.done());
-    return `<div class="imp-gruppo righe">
-      <h2 class="${haCheck ? 'imp-h2-chk' : ''}">${titolo}${haCheck ? chkSvg(tuttiOk) : ''}</h2>
-      ${righe.map(r => `
-      <div class="imp-r${r.id === aperta ? ' aperta' : ''}">
-        <button type="button" class="imp-testa" data-id="${r.id}" aria-expanded="${r.id === aperta}"><span><strong>${r.nome}</strong><small>${sicuro(r.valore())}</small></span>${freccina}</button>
-        ${r.id === aperta ? `<div class="imp-corpo" id="${prefisso}${r.id}"></div>` : ''}
-      </div>`).join('')}
-    </div>`;
-  }).join('');
-}
-
 // ======== IMPOSTAZIONI ========
+// (17/12 sera, prova prove/impostazioni-tutto) Come il Profilo: un elenco di righe "nome · valore ›"; ogni riga apre una
+// pagina sua (rigaAperta = la voce aperta) con "‹ Impostazioni". Una voce con azione() fa subito la cosa (niente pagina);
+// una voce con interr() ha l'interruttore sulla riga (Vibrazione). nascosta() = la riga non c'è (es. app già installata).
+let _scrollListaImp = 0;
+const vociImpostazioni = () => GRUPPI_IMP.filter(([t]) => !GRUPPI_NEL_PROFILO.includes(t))
+  .map(([t, righe]) => [t, righe.filter(r => !(r.nascosta && r.nascosta()))]).filter(g => g[1].length);
+function apriPaginaImp(id) {
+  const r = vociImpostazioni().flatMap(g => g[1]).find(x => x.id === id);
+  if (!r) return;
+  if (r.azione) return r.azione();
+  if (!rigaAperta) _scrollListaImp = window.scrollY;
+  rigaAperta = id; _calVisto = null; disegnaImpostazioni(); window.scrollTo(0, 0);
+}
+function chiudiPaginaImp() {
+  rigaAperta = null; _calVisto = null; disegnaImpostazioni(); window.scrollTo(0, _scrollListaImp);
+}
 function disegnaImpostazioni() {
   dbSalva();   // ogni modifica alle Impostazioni passa di qui: salvo subito sul telefono
   // Molte voci, dopo una modifica, ridisegnano "le impostazioni": se sono aperte nel Profilo, ridisegno quello
   if ($('vista-profilo') && !$('vista-profilo').hidden) return disegnaProfilo();
-  ridisegnaTenendo([$('i-elenco')], _disegnaImpostazioni);
+  ridisegnaTenendo([$('i-elenco'), $('i-pagina')], _disegnaImpostazioni);
 }
 function _disegnaImpostazioni() {
-  const solaApp = GRUPPI_IMP.filter(([t]) => !GRUPPI_NEL_PROFILO.includes(t));
-  $('i-elenco').innerHTML = htmlGruppiImp(solaApp, rigaAperta, 'ic-');
-  $('i-elenco').querySelectorAll('.imp-testa').forEach(b => { b.onclick = () => { rigaAperta = rigaAperta === b.dataset.id ? null : b.dataset.id; disegnaImpostazioni(); if (rigaAperta) setTimeout(() => { const c = document.getElementById('ic-' + rigaAperta); if (c) c.closest('.imp-r')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); }; });
-  const r = solaApp.flatMap(g => g[1]).find(x => x.id === rigaAperta);
-  if (r) r.corpo($('ic-' + r.id));
+  const gruppi = vociImpostazioni(), r = gruppi.flatMap(g => g[1]).find(x => x.id === rigaAperta && x.corpo);
+  $('imp-lista').hidden = !!r;
+  $('i-pagina').hidden = !r;
+  if (r) {
+    $('i-pagina').innerHTML = pTesta('Impostazioni', r.nome, 'it-torna') + `<div class="imp-r aperta pr-pagina"><div class="imp-corpo" id="ic-${r.id}"></div></div>`;
+    $('it-torna').onclick = chiudiPaginaImp;
+    r.corpo($('ic-' + r.id));
+    return;
+  }
+  rigaAperta = null;
+  $('i-pagina').innerHTML = '';
+  $('i-elenco').innerHTML = gruppi.map(([titolo, righe]) => `
+    <div class="pr-gruppo">
+      <h2>${titolo}</h2>
+      ${righe.map(v => v.interr
+        ? `<div class="pr-riga imp-interr"><span class="pr-due"><span class="pr-nome">${v.nome}</span><small>${v.sotto || ''}</small></span>${pInterr(v.id, v.interr(), v.nome)}</div>`
+        : `<button type="button" class="pr-riga" data-id="${v.id}"><span class="pr-nome">${v.nome}</span><span class="pr-valore${v.done && !v.done() ? ' manca' : ''}">${sicuro(v.valore ? v.valore() : '')}</span>${FRECCIA_RIGA}</button>`).join('')}
+    </div>`).join('');
+  $('i-elenco').querySelectorAll('[data-id]').forEach(b => { b.onclick = () => apriPaginaImp(b.dataset.id); });
+  $('i-elenco').querySelectorAll('[data-p-interr]').forEach(b => { b.onclick = () => gruppi.flatMap(g => g[1]).find(x => x.id === b.dataset.pInterr).cambia(); });
 }

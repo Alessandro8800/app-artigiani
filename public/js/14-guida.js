@@ -148,7 +148,7 @@ function guidaAvanti() {
 function saltaGuida() {
   pulisciVisita(); nascondiLuce(); fermaGiro();
   GUIDA.vista = true; dbSalva(); disegnaAvvisiHome();
-  avvisa('La ritrovi in Impostazioni › Come si usa');
+  avvisa('La ritrovi in Impostazioni › Aiuto');
 }
 // Il lavoro d'esempio del passo 3: solo disegnato, mai salvato
 const NOME_ESEMPIO = 'Esempio · Rossi';
@@ -285,7 +285,7 @@ function collegaRaccontami() {
   if ($('gt-mic')) $('gt-mic').onclick = () => { finisciGuida(); provaMicrofono(); };
   if ($('gt-clienti')) $('gt-clienti').onclick = () => { finisciGuida(); clientiDallaGuida(); };
   if ($('gt-home')) $('gt-home').onclick = mettiInHome;
-  if ($('gt-tardi')) $('gt-tardi').onclick = () => { finisciGuida(); avvisa('La guida la ritrovi in Impostazioni › Come si usa'); };
+  if ($('gt-tardi')) $('gt-tardi').onclick = () => { finisciGuida(); avvisa('La guida la ritrovi in Impostazioni › Aiuto'); };
 }
 function salvaFoglioTe() {
   if (_teFoglio === 0 && $('gt-nome')) {
@@ -433,7 +433,7 @@ async function mettiInHome() {
     _installa.prompt();
     const { outcome } = await _installa.userChoice.catch(() => ({}));
     _installa = null;
-    if (outcome !== 'accepted') avvisa('Va bene: lo ritrovi in Impostazioni › Come si usa');
+    if (outcome !== 'accepted') avvisa('Va bene: lo ritrovi in Impostazioni › Aiuto');
     return;
   }
   const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);

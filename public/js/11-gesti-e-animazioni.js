@@ -44,6 +44,7 @@ window.addEventListener('popstate', () => {
   }
   if (cima) chiudiSopra(cima);
   else if (!$('vista-profilo').hidden && !$('profilo-pagina').hidden) chiudiPaginaProfilo();   // dalla pagina di una voce torna all'elenco del Profilo
+  else if (!$('vista-impostazioni').hidden && !$('i-pagina').hidden) chiudiPaginaImp();   // (17/12 sera) lo stesso nelle Impostazioni
   else tornaAlCalendario();
 });
 

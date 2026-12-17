@@ -46,7 +46,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `09d-avvisi-home.js` | Avvisi in cima alla prima pagina, "Fatto" su un lavoro senza prezzo |
 | `09e-impostazioni-di-base.js` | Le scelte salvate e i loro valori di partenza (`giorniLavoro`, `soglie`, `NOTIFICHE`, tema…) |
 | `10-voci-impostazioni.js` | Tutte le voci del Profilo e delle Impostazioni (`GRUPPI_IMP`), rifatte coi pezzi; `paroleModificabili` = gli elenchi di parole (tipi, lavori comuni, costi, spese) con stella, rinomina, × con Annulla. La persona di "Chi lavora con te" usa `sottoPagina()` (10b la apre e l'indietro la chiude prima) |
-| `10b-profilo-e-impostazioni.js` | Pagine Profilo e Impostazioni (`disegnaImpostazioni`) |
+| `10b-profilo-e-impostazioni.js` | Pagine Profilo e Impostazioni: elenco a righe e una pagina per voce (`apriPaginaProfilo`, `apriPaginaImp`/`chiudiPaginaImp`, `disegnaImpostazioni`) |
 | `10c-copia-dei-dati.js` | **Copia dei dati e ripristino** (`esportaCopia`), domande Sì/No e "A che ora?" (`chiediConferma`, `chiediOra`) |
 | `10d-indirizzi-e-date.js` | Indirizzi suggeriti (OpenStreetMap), date dette a parole (`parsaDataOra`) |
 | `10e-aspetto-e-vibrazione.js` | Tema e colore ricordati, vibrazione, colore della barra del telefono |

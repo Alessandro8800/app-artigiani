@@ -403,11 +403,11 @@ function disegnaNotificheImp(el) {
   el.innerHTML = `${statoPermessoNotifiche()}
     <div class="nt-linea">${TAPPE_NOTIFICHE.map(tappa).join('')}</div>
     <div class="nt-pausa${pausa ? ' attiva' : ''}">${pausa
-      ? `<span><b>In pausa fino a ${nomeGiornoBreve(NOTIFICHE.pausaFino)}</b><small>Niente notifiche fino ad allora.</small></span><button type="button" class="secondario" id="nt-pausa-togli">Togli la pausa</button>`
-      : `<span><b>In ferie?</b><small>Fermi tutte le notifiche fino al giorno che scegli.</small></span><button type="button" class="secondario" id="nt-pausa">Metti in pausa</button>`}</div>
+      ? `<span><b>In pausa fino a ${nomeGiornoBreve(NOTIFICHE.pausaFino)}</b><small>Niente notifiche fino ad allora.</small></span><button type="button" class="p-link" id="nt-pausa-togli">Togli la pausa</button>`
+      : `<span><b>In ferie?</b><small>Fermi tutte le notifiche fino al giorno che scegli.</small></span><button type="button" class="p-link" id="nt-pausa">Metti in pausa</button>`}</div>
     <div class="nt-giorni-tit">Ecco cosa ti arriverà domani</div>
     ${anteprima}
-    <button type="button" class="salva nt-prova" id="nt-prova"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg>Mandami una prova</button>`;
+    <button type="button" class="p-tasto pieno nt-prova" id="nt-prova"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg>Mandami una prova</button>`;
   el.querySelectorAll('[data-tappa]').forEach(b => { b.onclick = () => apriTappaNotifica(b.dataset.tappa); });
   if ($('nt-pausa')) $('nt-pausa').onclick = apriPausaNotifiche;
   if ($('nt-pausa-togli')) $('nt-pausa-togli').onclick = () => { NOTIFICHE.pausaFino = null; vibra(); salvaNotifiche(); avvisa('Notifiche ripartite'); };

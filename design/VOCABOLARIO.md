@@ -151,7 +151,7 @@ Se una regola qui sotto contraddice una regola più vecchia, vale questa. Si app
 
 Stato:
 - [x] Profilo: tutto rifatto coi pezzi (17/12, ramo `meno-roba`, come la prova `prove/profilo-tutto`): elenco coi nomi mai a capo e valori corti, tutte le 12 pagine, la persona di "Chi lavora con te" in una pagina sua
-- [ ] Impostazioni
+- [x] Impostazioni: rifatte coi pezzi (17/12 sera, ramo `meno-roba`, come la prova `prove/impostazioni-tutto`): elenco come il Profilo, ogni voce una pagina; Notifiche com'erano ma nello stile nuovo
 - [ ] Prima pagina
 - [ ] Guida (con il passo 4/8)
 - [ ] Le altre schermate, nell'ordine della revisione

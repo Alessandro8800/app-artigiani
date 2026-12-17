@@ -31,9 +31,10 @@ try {
   // (7/12) Terracotta e Ottanio tolti: chi li aveva li ritrova come colore "Altro", identici
   else if (a.accento === 'terracotta') { accento = 'mio'; accentoMio = [16, 50, 30]; }
   else if (a.accento === 'ottanio') { accento = 'mio'; accentoMio = [186, 45, 30]; }
-  if (TEMI[a.tema]) { tema = a.tema; if (tema !== 'auto') document.documentElement.dataset.theme = tema; }
+  tema = a.tema === 'light' ? 'light' : 'dark';   // (17/12 sera) "Automatico" non c'è più: diventa Scuro
   if (TESTI[a.testo]) { testo = a.testo; document.documentElement.style.fontSize = (TESTI[testo][1] * 100) + '%'; }
 } catch (e) {}
+document.documentElement.dataset.theme = tema;   // anche se il telefono è in chiaro: si parte da Scuro
 applicaAccento();
 // (7/12) La barra in alto del telefono prende il colore dello sfondo dell'app (prima era il verde della prima versione)
 function coloreBarraTelefono() {

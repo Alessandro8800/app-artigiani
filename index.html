@@ -162,12 +162,15 @@
   </div>
 
   <section id="vista-impostazioni" class="gutter" data-autosalva hidden>
+    <div id="imp-lista">
     <button class="imp-torna-btn" id="imp-torna-btn" hidden>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       <span id="imp-torna-label">Indietro</span>
     </button>
     <header class="testata"><h1>Impostazioni</h1></header>
     <div id="i-elenco"></div>
+    </div>
+    <div id="i-pagina" hidden></div>
     <!-- (7/12) Nessun filtro sul tipo: WhatsApp e Drive a volte salvano la copia come "documento generico" e il telefono
          la nascondeva o la mostrava in grigio. Si può scegliere qualsiasi file: è l'app a controllare che sia una copia. -->
     <input type="file" id="i-ripristina" accept=".txt,.json,text/plain,application/json" hidden>

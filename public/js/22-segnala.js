@@ -56,17 +56,19 @@ function testoSegnalazione(descrizione) {
 let _segnalaBozza = '';
 function disegnaSegnala(el) {
   const errori = leggiRegistro(), problemi = controllaDati();
-  el.innerHTML = `<p class="imp-testo">Qualcosa non funziona, non capisci un passaggio o hai un'idea? Scrivilo qui e mandalo su WhatsApp a chi ti ha dato l'app.</p>
-    <label class="campo"><span>Cosa è successo? <small>· facoltativo</small></span><textarea id="sg-testo" rows="4" placeholder="Es. ho toccato Fatto sul lavoro di oggi e non è successo niente">${sicuro(_segnalaBozza)}</textarea></label>
-    <div class="sg-stato">
-      <div class="${problemi.length ? 'sg-male' : 'sg-bene'}">${iconaLinea(problemi.length ? 'avviso' : 'ok')}<span>${problemi.length ? 'Controllo dei dati: ' + sicuro(problemi.join(', ')) : 'Controllo dei dati: tutto a posto'}</span></div>
-      <div class="${errori.length ? 'sg-male' : 'sg-bene'}">${iconaLinea(errori.length ? 'avviso' : 'ok')}<span>${errori.length ? (errori.length === 1 ? '1 errore annotato' : errori.length + ' errori annotati') : 'Nessun errore annotato'}</span></div>
-    </div>
-    <p class="imp-testo">Insieme al messaggio parte un riassunto tecnico: versione dell'app, tipo di telefono, quanti clienti e lavori hai, e gli ultimi errori. <b>Niente nomi, numeri di telefono o cifre.</b> <button type="button" class="kc-link" id="sg-vedi">Vedi cosa parte</button></p>
-    <pre class="sg-anteprima" id="sg-anteprima" hidden></pre>
-    <a class="salva sg-wa" id="sg-manda" href="#" target="_blank" rel="noopener">${IC_WHATSAPP}Manda su WhatsApp</a>
-    <button type="button" class="secondario" id="sg-copia">Copia il testo</button>
-    ${errori.length ? '<button type="button" class="kc-link sg-svuota" id="sg-svuota">Cancella gli errori annotati</button>' : ''}`;
+  // (17/12 sera) Coi pezzi: la casella, il controllo in UNA riga (arancione solo se c'è qualcosa che non va),
+  // "Vedi cosa parte" mostra il testo vero; un solo tasto pieno, il resto sono scritte da toccare
+  const stato = [problemi.length ? 'Controllo dei dati: ' + problemi.join(', ') : 'Dati a posto',
+    errori.length ? (errori.length === 1 ? '1 errore annotato' : errori.length + ' errori annotati') : 'nessun errore'].join(' · ');
+  el.innerHTML = '<div class="p-pagina">'
+    + pCampo('Cosa è successo? Puoi anche non scrivere niente', `<textarea id="sg-testo" rows="4" placeholder="Es. ho toccato Fatto sul lavoro di oggi e non è successo niente">${sicuro(_segnalaBozza)}</textarea>`)
+    + `<p class="sg-riga${problemi.length || errori.length ? ' male' : ''}">${sicuro(stato)}</p>`
+    + pNota('Insieme parte un riassunto tecnico: versione, tipo di telefono, quanti clienti e lavori hai, gli ultimi errori. Niente nomi, numeri di telefono o cifre.')
+    + pLink('Vedi cosa parte', 'id="sg-vedi"')
+    + '<pre class="sg-anteprima" id="sg-anteprima" hidden></pre>'
+    + `<a class="p-tasto pieno sg-wa" id="sg-manda" href="#" target="_blank" rel="noopener">${IC_WHATSAPP}Manda su WhatsApp</a>`
+    + pLink('Copia il testo', 'id="sg-copia"')
+    + (errori.length ? '<br>' + pLink('Cancella gli errori annotati', 'id="sg-svuota"') : '') + '</div>';
   const aggiorna = () => {
     const t = testoSegnalazione(_segnalaBozza);
     $('sg-manda').href = 'https://wa.me/?text=' + encodeURIComponent(t);
@@ -75,6 +77,7 @@ function disegnaSegnala(el) {
   };
   $('sg-testo').oninput = e => { _segnalaBozza = e.target.value; aggiorna(); };
   $('sg-vedi').onclick = () => { const p = $('sg-anteprima'); p.hidden = !p.hidden; $('sg-vedi').textContent = p.hidden ? 'Vedi cosa parte' : 'Nascondi'; aggiorna(); };
+  pAllunga($('sg-testo'));
   // (16/12) Con il codice dell'assistente arriva anche nella paginetta di chi ti ha dato l'app (non si perde tra i messaggi)
   $('sg-manda').onclick = () => { const t = aggiorna(); if (typeof segnalaAlServer === 'function') segnalaAlServer(t); setTimeout(() => { _segnalaBozza = ''; }, 500); };   // il link si apre da solo
   $('sg-copia').onclick = async () => {
@@ -92,8 +95,7 @@ function disegnaSegnala(el) {
 // Dall'avviso "Qualcosa non è andato": apre Impostazioni su Segnala un problema
 function apriSegnala() {
   apriImpostazioni();
-  rigaAperta = 'contatti'; disegnaImpostazioni();
-  setTimeout(() => $('ic-contatti')?.closest('.imp-r')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
+  apriPaginaImp('contatti');
 }
 
 // Dopo l'apertura dell'app, un controllo dei dati: se trova qualcosa lo annota (senza disturbare)

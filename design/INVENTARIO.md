@@ -176,11 +176,11 @@ Preventivo intero
 
 ### 1.6 Impostazioni (l'elenco)
 `index.html` › `#vista-impostazioni`; `10b-profilo-e-impostazioni.js` (disegnaImpostazioni); voci in `10-voci-impostazioni.js` (GRUPPI_IMP).
-- [ ] Tasto Indietro
-- [ ] Gruppi: Come appare, Notifiche, I tuoi dati, Aiuto e informazioni (le voci sono nel capitolo 4)
-- [ ] Ogni voce: nome e valore di adesso; si apre a tendina, una alla volta
-- [ ] Segno "fatto" per gruppo
-- [ ] Casella nascosta per scegliere il file della copia (`i-ripristina`)
+- [x] Tasto Indietro
+- [x] Gruppi: Come appare, Notifiche, I tuoi dati, Aiuto (le voci sono nel capitolo 4)
+- [x] Ogni voce: nome e valore di adesso; *(17/12 sera)* si apre in una pagina sua con "‹ Impostazioni" (come il Profilo); l'indietro del telefono torna all'elenco. Vibrazione ha l'interruttore sulla riga; Per iniziare, Guida completa, Rivedi il tutorial e Metti l'app nella schermata Home fanno subito la cosa
+- [x] ~~Segno "fatto" per gruppo~~ *(17/12 sera: tolto; il valore arancione dice cosa manca)*
+- [x] Casella nascosta per scegliere il file della copia (`i-ripristina`)
 
 ### 1.7 Profilo (l'elenco)
 `index.html` › `#vista-profilo`; `10b-profilo-e-impostazioni.js` (GRUPPI_PROFILO, VOCI_PROFILO, apriPaginaProfilo).
@@ -658,99 +658,99 @@ id `cronometro` *(prova: cronometro.test)*.
 
 ### 4.1 Tema
 id `tema`.
-- [ ] Automatico / Chiaro / Scuro; cambia subito anche il colore della barra del telefono
+- [x] *(17/12 sera)* Solo Scuro / Chiaro, di base Scuro (chi aveva Automatico passa a Scuro); cambia subito anche il colore della barra del telefono
 
 ### 4.2 Colore dell'app
 id `accento` *(prova: colore-app.test)*.
-- [ ] 5 colori pronti: Arancio, Foglia, Mare, Lavanda, Grafite, con ✓
-- [ ] Sesto cerchio "Altro" (apre la tavolozza)
-- [ ] Testo: i colori dei clienti non cambiano
+- [x] 5 colori pronti: Arancio, Foglia, Mare, Lavanda, Grafite, con ✓
+- [x] Sesto cerchio "Altro" (apre la tavolozza)
+- [x] Testo nella "i": i colori dei clienti non cambiano; sotto, 6 cose dell'app che cambiano colore
 
 ### 4.3 Grandezza del testo
 id `testo`.
-- [ ] Piccolo / Normale / Grande
+- [x] Piccolo / Normale / Grande
 
 ### 4.4 Vista del calendario
 id `calendario-vista`.
-- [ ] Anteprima in piccolo con i tuoi lavori veri: Mensile, Per settimane, Rotella, Agenda, Anno · Report
-- [ ] Frecce, puntini, scorrere col dito
-- [ ] "Usa questo" / "In uso"
+- [x] *(17/12 sera)* Anteprima FINTA e piena (non i tuoi lavori): Mensile, Per settimane, Rotella, Agenda, Anno · Report
+- [x] Frecce, puntini, scorrere col dito
+- [x] "Usa questa vista" / "In uso"
 
 ### 4.5 Meteo
 id `meteo` *(prova: meteo.test)*.
-- [ ] Interruttore "Mostra il tempo" (spento di base), con il credito MET Norway
-- [ ] Acceso senza zona: "serve la tua zona" e la ricerca della zona qui
-- [ ] Acceso con zona: "Meteo di …", dove si vede
-- [ ] "Adesso il servizio non risponde" — solo se non risponde
-- [ ] Interruttori "Avvisa anche col gelo" e "Avvisa anche col vento forte"
+- [x] Interruttore "Mostra il tempo" (spento di base), con il credito MET Norway
+- [x] Acceso senza zona: riga "Il paese · Da scegliere" in arancione che porta a Profilo › La tua zona
+- [x] Acceso con zona: "Meteo di …", dove si vede
+- [x] "Adesso il servizio non risponde" — solo se non risponde
+- [x] Interruttori "Avvisa anche col gelo" e "Avvisa anche col vento forte"
 
 ### 4.6 Vibrazione
 id `vibrazione`.
-- [ ] Testo: quando vibra; su iPhone non c'è
-- [ ] Interruttore (accendendolo vibra)
+- [x] Testo: quando vibra; su iPhone non c'è
+- [x] Interruttore (accendendolo vibra)
 
 ### 4.7 Notifiche
 id `notifiche`; disegnaNotificheImp in `13-notifiche.js` *(prova: notifiche.test)*.
-- [ ] Riga di stato: iPhone (passo in più), non permesse, bloccate (con la strada nelle impostazioni del telefono), da attivare, attive (anche ad app chiusa o no)
-- [ ] 6 momenti in fila: Cosa c'è oggi, Si parte, Promemoria, Chiudi la giornata, Com'è andato il mese, (tempo dimenticato); spenti in grigio; tocco = foglio 2.33
-- [ ] "In ferie?" con "Metti in pausa" (2.34); in pausa: "In pausa fino a …" con "Togli la pausa"
-- [ ] "Ecco cosa ti arriverà domani" con le notifiche vere (o "niente", o "in pausa")
-- [ ] "Mandami una prova" (chiede anche il permesso)
+- [x] Riga di stato: iPhone (passo in più), non permesse, bloccate (con la strada nelle impostazioni del telefono), da attivare, attive (anche ad app chiusa o no)
+- [x] 6 momenti in fila: Cosa c'è oggi, Si parte, Promemoria, Chiudi la giornata, Com'è andato il mese, (tempo dimenticato); spenti in grigio; tocco = foglio 2.33
+- [x] "In ferie?" con "Metti in pausa" (2.34); in pausa: "In pausa fino a …" con "Togli la pausa"
+- [x] "Ecco cosa ti arriverà domani" con le notifiche vere (o "niente", o "in pausa")
+- [x] "Mandami una prova" (chiede anche il permesso)
 
 ### 4.8 Assistente vocale
 id `chiave-ai` *(prova: chiama-claude.test)*.
-- [ ] Col codice: "L'assistente è attivo con il codice …" oppure "Metti qui il codice…"
-- [ ] "Questo mese l'assistente ha lavorato N volte"
-- [ ] "Metti il codice" / "Cambia codice" (apre 2.10); "Togli il codice"
-- [ ] Chiave vecchia sul telefono: testo e "Togli la chiave vecchia"
-- [ ] Interruttore "Aiutami a migliorare l'assistente" (frasi al server per 60 giorni) — solo col codice *(prova: misure.test)*
-- [ ] Senza server: "Metti la chiave" / "Cambia chiave" / "Togli la chiave"
+- [x] Col codice: "L'assistente è attivo con il codice …" oppure "Metti qui il codice…"
+- [x] "Questo mese l'assistente ha lavorato N volte"
+- [x] "Metti il codice" / "Cambia codice" (apre 2.10); "Togli il codice"
+- [x] Chiave vecchia sul telefono: testo e "Togli la chiave vecchia"
+- [x] Interruttore "Aiutami a migliorare l'assistente" (frasi al server per 60 giorni) — solo col codice *(prova: misure.test)*
+- [x] Senza server: "Metti la chiave" / "Cambia chiave" / "Togli la chiave"
 
 ### 4.9 Per iniziare
 id `inizio`.
-- [ ] Testo e tasto Apri (apre 2.23)
+- [x] Testo e tasto Apri (apre 2.23)
 
 ### 4.10 Copia dei dati
 id `copia`; `10c-copia-dei-dati.js` *(prova: copia.test)*.
-- [ ] Valore: "Ultima copia: …" / "Nessuna copia salvata", "· dati protetti"
-- [ ] "Manda la copia a me su WhatsApp" (le prime 3 volte i passi "Ora scegli WhatsApp"; "Copia salvata", "Copia non salvata")
-- [ ] "Rimetti i dati da una copia": passi con "Apri WhatsApp" o "Cerca il file nel telefono"
-- [ ] Prima di rimettere: "Rimettere questa copia?" con data e cosa c'è dentro, "Non si può annullare"
-- [ ] "Dati ripristinati…", errore "Questo file non è una copia dei dati…"
-- [ ] "Carica dati di prova" — solo sul computer
+- [x] Valore: "Ultima copia: …" / "Nessuna copia salvata", "· dati protetti"
+- [x] "Manda la copia a me su WhatsApp" (le prime 3 volte i passi "Ora scegli WhatsApp"; "Copia salvata", "Copia non salvata")
+- [x] "Rimetti i dati da una copia": passi con "Apri WhatsApp" o "Cerca il file nel telefono"
+- [x] Prima di rimettere: "Rimettere questa copia?" con data e cosa c'è dentro, "Non si può annullare"
+- [x] "Dati ripristinati…", errore "Questo file non è una copia dei dati…"
+- [x] "Carica dati di prova" — solo sul computer
 
 ### 4.11 Ricomincia da zero
 id `cancella`.
-- [ ] Testo: cosa toglie; il codice dell'assistente resta
-- [ ] Tasto rosso: primo tocco "Tocca di nuovo per cancellare tutto" (4 secondi), secondo tocco "Cancello…"
+- [x] Testo: cosa toglie; il codice dell'assistente resta
+- [x] Tasto rosso: primo tocco "Tocca di nuovo per cancellare tutto" (4 secondi), secondo tocco "Cancello…"
 
-### 4.12 Come si usa
+### 4.12 Come si usa (17/12 sera: tre righe del gruppo Aiuto)
 id `guida`.
-- [ ] "Guida completa" (apre 5.4)
-- [ ] "Rivedi il tutorial" (torna al Calendario e riparte la visita 5.1)
-- [ ] "Metti l'app nella schermata Home" (2.37) — solo se non è installata
+- [x] "Guida completa" (apre 5.4)
+- [x] "Rivedi il tutorial" (torna al Calendario e riparte la visita 5.1)
+- [x] "Metti l'app nella schermata Home" (2.37) — solo se non è installata
 
 ### 4.13 Segnala un problema
 id `contatti`; disegnaSegnala in `22-segnala.js` *(prova: segnala.test)*.
-- [ ] Valore: "N errori annotati" o "Problemi, domande o idee"
-- [ ] Casella "Cosa è successo?" (facoltativa, si ricorda)
-- [ ] Controllo dei dati: tutto a posto / cosa non va
-- [ ] Errori annotati: quanti
-- [ ] "Vedi cosa parte" / "Nascondi" con il riassunto tecnico
-- [ ] "Manda su WhatsApp" (parte anche al server)
-- [ ] "Copia il testo"
-- [ ] "Cancella gli errori annotati" — solo se ce ne sono
+- [x] Valore: "N errori annotati" o "Problemi, domande o idee"
+- [x] Casella "Cosa è successo?" (facoltativa, si ricorda)
+- [x] Controllo dei dati: tutto a posto / cosa non va
+- [x] Errori annotati: quanti
+- [x] "Vedi cosa parte" / "Nascondi" con il riassunto tecnico
+- [x] "Manda su WhatsApp" (parte anche al server)
+- [x] "Copia il testo"
+- [x] "Cancella gli errori annotati" — solo se ce ne sono
 
 ### 4.14 Privacy
 id `privacy`.
-- [ ] I quattro testi (dati sul telefono, frasi, conteggi, notifiche)
-- [ ] "Cosa esce dal telefono, nel dettaglio" (apre la Guida su quell'articolo)
-- [ ] "Informativa completa e termini: presto disponibili"
+- [x] I quattro testi (dati sul telefono, frasi, conteggi, notifiche)
+- [x] "Cosa esce dal telefono, nel dettaglio" (apre la Guida su quell'articolo)
+- [x] "Informativa completa e termini: presto disponibili"
 
 ### 4.15 Versione dell'app
 id `info`.
-- [ ] Versione; riga Meteo MET Norway
-- [ ] "Aggiorna app"
+- [x] Versione; riga Meteo MET Norway
+- [x] "Aggiorna app"
 
 ---
 
