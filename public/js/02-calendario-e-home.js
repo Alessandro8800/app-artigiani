@@ -162,16 +162,16 @@ function disegnaAvvisi() {
     if (!perGruppo.has(a.gruppo)) perGruppo.set(a.gruppo, []);
     const azioni = a.azioni || [{ etichetta: a.azione, fai: a.fai }];
     const azHtml = azioni.map((az, j) => az.link
-      ? `<a class="av-az" href="${sicuro(az.link)}"${az.link.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}${typeof attributiSollecito === 'function' ? attributiSollecito(az) : ''}>${sicuro(az.etichetta)}${iconaLinea('avanti')}</a>`
-      : `<button type="button" class="av-az" data-i="${i}" data-j="${j}">${sicuro(az.etichetta)}${iconaLinea('avanti')}</button>`).join('');
+      ? `<a class="av-az" href="${sicuro(az.link)}"${az.link.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}${typeof attributiSollecito === 'function' ? attributiSollecito(az) : ''}>${sicuro(az.etichetta)}</a>`
+      : `<button type="button" class="av-az" data-i="${i}" data-j="${j}">${sicuro(az.etichetta)}</button>`).join('');
     const apre = a.apri || a.fai;
     perGruppo.get(a.gruppo).push(`<div class="av-voce${a.alto ? ' alto' : ''}"><i class="av-pallino"></i>
       ${apre ? `<button type="button" class="av-testo" data-apri="${i}">` : '<span class="av-testo">'}<strong>${sicuro(a.titolo)}</strong><small>${sicuro(a.sotto)}</small>${apre ? '</button>' : '</span>'}
       <div class="av-az-grp">${azHtml}</div>
       ${a.chiave ? `<button type="button" class="av-x" data-x="${i}" aria-label="Nascondi questo avviso per ${GIORNI_AVVISO_NASCOSTO} giorni">${X}</button>` : ''}</div>`);
   });
-  const html = [...perGruppo].map(([g, righe]) => `<p class="av-gruppo">${g}</p>${elencoEspandibile('avvisi:' + g, righe)}`).join('');
-  $('av-lista').innerHTML = html ||'<p class="av-vuoto">✓ Nessun avviso. Tutto in ordine.</p>';
+  const html = [...perGruppo].map(([g, righe]) => `<p class="av-gruppo">${g}<span>${righe.length}</span></p>${elencoEspandibile('avvisi:' + g, righe)}`).join('');
+  $('av-lista').innerHTML = html ||`<p class="av-vuoto">${CF_SEGNO}Nessun avviso: è tutto a posto</p>`;
   $('av-lista').querySelectorAll('[data-apri]').forEach(b => { b.onclick = () => (avvisi[+b.dataset.apri].apri || avvisi[+b.dataset.apri].fai)(); });
   $('av-lista').querySelectorAll('.av-az[data-i]').forEach(b => { b.onclick = e => { e.stopPropagation(); const a = avvisi[+b.dataset.i]; (a.azioni ? a.azioni[+b.dataset.j].fai : a.fai)(); }; });
   $('av-lista').querySelectorAll('[data-x]').forEach(b => { b.onclick = e => { e.stopPropagation(); nascondiAvviso(avvisi[+b.dataset.x]); }; });
@@ -643,9 +643,10 @@ function apriMemo(id) {
     <div class="f-corpo gutter">
       <label class="campo"><span>Cosa ricordare</span><input class="imp-input" id="memo-nome" value="${sicuro(l.nome || '')}"></label>
       <label class="campo"><span>Dettagli</span><textarea class="imp-input" id="memo-cosa" rows="3" placeholder="Facoltativo">${sicuro(normalizza(l.cosa || '') !== normalizza(l.nome || '') ? (l.cosa || '') : '')}</textarea></label>
-      <div class="campo"><span>Giorno</span><button type="button" class="secondario" id="memo-giorno">${iconaLinea('calendario')}${sicuro(nomeGiorno(l.data))}</button></div>
-      <button type="button" class="salva" id="memo-fatto">${l.fatto ? 'Rimetti da fare' : 'Fatto'}</button>
-      <button type="button" class="pericolo memo-elimina" id="memo-elimina">${iconaLinea('cestino')}Elimina promemoria <small>· tieni premuto</small></button>
+      <button type="button" class="memo-riga" id="memo-giorno"><span>Giorno</span><b>${sicuro(maiuscola(nomeGiorno(l.data)))}</b>${iconaLinea('avanti')}</button>
+      <button type="button" class="memo-spunta${l.fatto ? ' si' : ''}" id="memo-fatto" aria-pressed="${!!l.fatto}">${CF_SEGNO}<span><b>${l.fatto ? 'Fatto' : 'Segna come fatto'}</b><small>${l.fatto ? 'tocca per rimetterlo da fare' : 'sparisce dalla home'}</small></span></button>
+      <p class="memo-nota">I cambi si salvano da soli.</p>
+      <button type="button" class="pericolo memo-elimina" id="memo-elimina">Elimina promemoria <small>· tieni premuto</small></button>
     </div>
   </div>`;
   el.hidden = false; document.body.classList.add('bloccato');
@@ -653,7 +654,7 @@ function apriMemo(id) {
   $('memo-nome').oninput = salva; $('memo-cosa').oninput = salva;
   $('memo-chiudi').onclick = chiudiMemo;
   $('memo-giorno').onclick = () => scegliGiorno(l.data, d => { spostaLavoro(l, d); tutto(); apriMemo(l.id); avvisa(`Promemoria spostato a ${nomeGiorno(d).toLowerCase()}`); }, { titolo: 'Sposta il promemoria', soloFuturi: true });
-  $('memo-fatto').onclick = () => { lavoroAggiorna(l, { fatto: !l.fatto }); chiudiMemo(); avvisa(l.fatto ? `Fatto: ${l.nome}` : 'Di nuovo da fare', { etichetta: 'Annulla', fai: () => { lavoroAggiorna(l, { fatto: !l.fatto }); tutto(); } }); };
+  $('memo-fatto').onclick = () => { lavoroAggiorna(l, { fatto: !l.fatto }); const b = $('memo-fatto'); b.classList.toggle('si', !!l.fatto); b.classList.add('ora'); setTimeout(chiudiMemo, l.fatto ? 450 : 0); avvisa(l.fatto ? `Fatto: ${l.nome}` : 'Di nuovo da fare', { etichetta: 'Annulla', fai: () => { lavoroAggiorna(l, { fatto: !l.fatto }); tutto(); } }); };
   tieniPremutoPer($('memo-elimina'), () => { const i = lavori.indexOf(l); lavoroRimuovi(l); chiudiMemo(); avvisa('Promemoria eliminato', { etichetta: 'Annulla', fai: () => { lavoroReinserisci(l, i); tutto(); } }); });
 }
 function chiudiMemo() { const el = $('memo-pop'); if (el) el.hidden = true; if ($('scheda').hidden && $('lavoro').hidden) document.body.classList.remove('bloccato'); tutto(); if (!$('giorno-panel')?.hidden && typeof _gpVistaMain === 'function') _gpVistaMain(); }

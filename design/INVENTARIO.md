@@ -201,6 +201,7 @@ Preventivo intero
 ## 2. Fogli e finestre
 
 ### 2.1 Avvisi
+*(17/12 sera: rifatta coi pezzi come `prove/finestre-tutto`, stile nel blocco "FINESTRE PICCOLE COI PEZZI" di `stili.css`: righe nei gruppi col numero accanto, a destra un tasto scritto e la ✕; niente più pallino e frecce; vuoto con la spunta di Fatto)*
 `index.html` › `#avvisi-foglio`; `09d-avvisi-home.js` (disegnaAvvisi) *(prova: avvisi.test, avvisi-nascosti.test, solleciti.test)*.
 - [ ] Gruppi in quest'ordine: Cronometro, Non ti hanno pagato, Costi fissi, Lavori in sospeso, Senza prezzo
 - [ ] 3 per gruppo più "Mostra altri"
@@ -213,6 +214,7 @@ Preventivo intero
 - [ ] Tocco fuori: chiude
 
 ### 2.2 Note rapide
+*(17/12 sera: rifatta coi pezzi come `prove/finestre-tutto`, stile nel blocco "FINESTRE PICCOLE COI PEZZI" di `stili.css`: righe con la spunta di Fatto, la ✕ per eliminare, "+ Nuova nota" scritto)*
 `index.html` › `#note-rapide`; `05b-note-rapide.js`.
 - [ ] Elenco delle note
 - [ ] Spunta = fatta (se legata a un promemoria segna anche quello), con Annulla
@@ -224,6 +226,7 @@ Preventivo intero
 - [ ] Una frase "ricordami…" detta a Parla finisce sempre qui (con promemoria se dice un giorno), con Annulla
 
 ### 2.3 Nuova nota
+*(17/12 sera: rifatta coi pezzi come `prove/finestre-tutto`, stile nel blocco "FINESTRE PICCOLE COI PEZZI" di `stili.css`: campo a linea, "Dove la metto?" a barra divisa Solo nota · Cliente · Lavoro · Giorno, clienti e lavori a righe, i giorni a barra)*
 `index.html` › `#nn-pop`; `04-nuove-spese-note-pagamenti.js` *(prova: doppioni.test)*.
 - [ ] Casella del testo
 - [ ] "Dove la metto?": Solo nota (di partenza) / A un cliente / A un lavoro / A un giorno
@@ -235,6 +238,7 @@ Preventivo intero
 - [ ] Tocco fuori: chiude
 
 ### 2.4 Nuovo pagamento
+*(17/12 sera: rifatta coi pezzi come `prove/finestre-tutto`, stile nel blocco "FINESTRE PICCOLE COI PEZZI" di `stili.css`: chi ti deve a righe, la cifra grande a linea col €, le cifre pronte sotto)*
 `index.html` › `#np-pop`; `04-nuove-spese-note-pagamenti.js`.
 - [ ] "Chi ti ha pagato": solo chi deve, in ordine di ritardo; la lista si apre da sola
 - [ ] Importo: mette da solo quanto deve; cifre pronte (tutto / metà)
@@ -242,6 +246,7 @@ Preventivo intero
 - [ ] Nessun messaggio dopo il salvataggio *(prova: percorsi "Pagamento: Rossi paga 50 €")*
 
 ### 2.5 Cosa vuoi aggiungere? (tasto Nuovo)
+*(17/12 sera: rifatta coi pezzi come `prove/finestre-tutto`, stile nel blocco "FINESTRE PICCOLE COI PEZZI" di `stili.css`: righe come il menu della carta, le spente grigie col perché)*
 `index.html` › `#scegli-pop`; apriSceltaAggiungi *(prova: doppioni.test)*.
 - [ ] Nuovo lavoro (apre 2.12)
 - [ ] Nota (apre 2.3)
@@ -252,6 +257,7 @@ Preventivo intero
 - [ ] Toccando Nuovo il messaggio in basso sparisce
 
 ### 2.6 Conferme
+*(17/12 sera: rifatta coi pezzi come `prove/finestre-tutto`, stile nel blocco "FINESTRE PICCOLE COI PEZZI" di `stili.css`: ogni cosa capita è una riga senza riquadro, "Manca: …" in giallo, Conferma / Completa i dati e Scarta scritti)*
 `index.html` › `#ai-inbox`; apriInbox('tutto') in `06-assistente-ai.js` / `03d` *(prova: attrezzi.test, simulazione-correzioni.test)*.
 - [ ] Sezioni: Nuovi lavori, Note, Da spostare, Costi, Pagamenti
 - [ ] Vuota: "Niente da confermare."
@@ -280,6 +286,7 @@ Dentro le Conferme (`03d-frase-dettata-e-conferme.js`).
 - [ ] Voci già decise con Rivedi
 
 ### 2.9 Sposta (scegli il giorno nuovo)
+*(17/12 sera: rifatta coi pezzi come `prove/finestre-tutto`, stile nel blocco "FINESTRE PICCOLE COI PEZZI" di `stili.css`: il calendario senza riquadri come la home)*
 `index.html` › `#ripr-pop`.
 - [ ] Nome del lavoro e data vecchia
 - [ ] Calendario con frecce mese prima / dopo
@@ -383,6 +390,7 @@ Lavoro fatto (modo resoconto, dalla Scheda cliente)
 - [x] Modifica, Rimetti da fare, Elimina (tieni premuto)
 
 ### 2.18 Promemoria
+*(17/12 sera: rifatta coi pezzi come `prove/finestre-tutto`, stile nel blocco "FINESTRE PICCOLE COI PEZZI" di `stili.css`: campi a linea, il giorno come riga, "Segna come fatto" con la spunta di Fatto, Elimina tenendo premuto scritto in rosso)*
 `index.html` › `#memo-pop`; apriMemo.
 - [ ] Cosa ricordare
 - [ ] Dettagli (si salvano da soli)
@@ -401,12 +409,14 @@ Lavoro fatto (modo resoconto, dalla Scheda cliente)
 - [x] Spesa esistente: si salva da sola; "Elimina spesa" con Annulla
 
 ### 2.20 Rimasti indietro
+*(17/12 sera: rifatta coi pezzi come `prove/finestre-tutto`, stile nel blocco "FINESTRE PICCOLE COI PEZZI" di `stili.css`: la spunta di Fatto a sinistra, "Sposta" scritto a destra che apre la barra Oggi · Domani · Altro giorno)*
 `index.html` › `#indietro-pop` *(prova: avvisi.test, lavori rimasti indietro)*.
 - [ ] Elenco dei lavori passati non segnati
 - [ ] Fatto
 - [ ] "Sposta a": Oggi / Domani / Altro giorno
 
 ### 2.21 Quanto ti deve?
+*(17/12 sera: rifatta coi pezzi come `prove/finestre-tutto`, stile nel blocco "FINESTRE PICCOLE COI PEZZI" di `stili.css`: la cifra grande a linea, le cifre pronte, Segna fatto pieno e sotto "Senza prezzo, lo metto dopo")*
 `index.html` › `#prezzo-pop`.
 - [ ] Casella del prezzo
 - [ ] Senza prezzo

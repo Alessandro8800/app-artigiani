@@ -239,20 +239,21 @@ function apriIndietro() { disegnaIndietro(); $('indietro-pop').hidden = false; }
 function disegnaIndietro() {
   const el = rimastiIndietro();
   $('ri-elenco').innerHTML = el.length ? elencoEspandibile('rimasti-indietro', el.map(l => `<div class="ri-voce">
-      <div class="ri-testa"><span><strong>${sicuro(l.nome)}</strong><small>${nomeGiorno(l.data)} · ${sicuro(l.cosa || 'Lavoro')}${l.prezzo != null ? ' · ' + euro(l.prezzo) : ''}</small></span><button type="button" class="chip attivo" data-fatto="${l.id}">Fatto</button></div>
-      <div class="sposta"><small>Sposta a</small><button type="button" class="chip" data-sp="${l.id}" data-a="${tra(0)}">Oggi</button><button type="button" class="chip" data-sp="${l.id}" data-a="${tra(1)}">Domani</button>
+      <div class="ri-testa"><button type="button" class="ri-spunta" data-fatto="${l.id}" aria-label="Fatto: ${sicuro(l.nome)}">${CF_SEGNO}</button><span><strong>${sicuro(l.nome)}</strong><small>${maiuscola(nomeGiorno(l.data))} · ${sicuro(l.cosa || 'Lavoro')}${l.prezzo != null ? ' · ' + euro(l.prezzo) : ''}</small></span><button type="button" class="ri-sposta-tasto" aria-expanded="false">Sposta</button></div>
+      <div class="sposta" hidden><button type="button" class="chip" data-sp="${l.id}" data-a="${tra(0)}">Oggi</button><button type="button" class="chip" data-sp="${l.id}" data-a="${tra(1)}">Domani</button>
         <button type="button" class="chip" data-cal="${l.id}">Altro giorno</button></div></div>`))
     : '<p class="imp-testo">Niente di rimasto indietro.</p>';
   $('ri-elenco').querySelectorAll('[data-fatto]').forEach(b => {
     b.onclick = () => {
-      b.disabled = true;
+      b.disabled = true; b.classList.add('si', 'ora');
       const carta = document.createElement('article'); carta.dataset.id = b.dataset.fatto;   // segnaFatto lavora su una "carta"
       $('indietro-pop').hidden = !(lavoroDaId(b.dataset.fatto).prezzo != null);   // se chiede il prezzo, lascio spazio alla sua finestra
       segnaFatto(carta);
-      setTimeout(() => { disegnaIndietro(); }, 100);
+      setTimeout(() => { disegnaIndietro(); }, 450);
     };
   });
   $('ri-elenco').querySelectorAll('button[data-sp]').forEach(b => { b.onclick = () => { const l = lavoroDaId(b.dataset.sp); spostaLavoro(l, b.dataset.a); disegnaIndietro(); avvisa(`${l.nome} spostato a ${b.dataset.a === tra(0) ? 'oggi' : b.dataset.a === tra(1) ? 'domani' : nomeGiorno(b.dataset.a).toLowerCase()}`); }; });   // (4/12) l'avviso dice dove
+  $('ri-elenco').querySelectorAll('.ri-sposta-tasto').forEach(b => { b.onclick = () => { const s = b.closest('.ri-voce').querySelector('.sposta'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', String(!s.hidden)); }; });
   $('ri-elenco').querySelectorAll('[data-cal]').forEach(b => { b.onclick = () => apriCalSposta(+b.dataset.cal, 'indietro'); });
 }
 $('ri-chiudi').onclick = () => { $('indietro-pop').hidden = true; };

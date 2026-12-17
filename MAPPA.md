@@ -26,7 +26,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `logica/01-soldi-e-conti.js` | Calcoli puri: quanto deve un cliente (`conto`), costi, guadagno, conti del periodo (`contiDi`) |
 | `dati/01-lavori.js`, `dati/02-pagamenti-e-spese.js` | Aggiungere, togliere e cambiare lavori, pagamenti e spese |
 | `logica/02-lavori.js` | Lavori per id, lavori rimasti indietro |
-| `01-base-conti-e-clienti.js` | Date, euro, clienti conosciuti, elenchi "3 + Mostra altri" (`elencoEspandibile`) |
+| `01-base-conti-e-clienti.js` | Date, euro, clienti conosciuti, elenchi "3 + Mostra altri" (`elencoEspandibile`), la spunta di Fatto `CF_SEGNO` (17/12; lo stile delle finestre piccole è nel blocco "FINESTRE PICCOLE COI PEZZI" in fondo a `stili.css`) |
 | `01b-pezzi.js` | **I pezzi fissi** delle pagine rifatte (17/12, vetrina `prove/pezzi/`; dalla sera anche `pTasti`, `pSpunte`, `pRigaDue`, `pParola`/`pNuovaParola`/`pAggiungi`, `pMini`): `pTesta`, `pGruppo`/`pRiga`, `pRiquadro`, `pDomanda` (con la "i"), `pScelte`, `pNumero`, `pCampo`, `pAltro`, `pMessaggio`/`pTestoMessaggio`, `pNota`, `pTasto`/`pLink`; i tocchi con `pAttiva`. Stili: blocco "PEZZI (17/12)" in fondo a `stili.css` |
 | `02-calendario-e-home.js` | **Avvisi** (`calcolaAvvisi`), calendario (tutte le viste), carte dei lavori e dei promemoria, `segnaFatto`, `tutto` (ridisegna), `$` |
 | `03-foglio-lavoro.js` | Foglio Nuovo/Modifica lavoro: cliente, tipo, colore, ripetizioni, ora, durata (`apriFoglio`) |

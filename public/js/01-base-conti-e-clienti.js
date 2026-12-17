@@ -3,6 +3,8 @@
 
 // Icone a linea comuni (vocabolario 02/12: niente emoji). Uso: iconaLinea('calendario')
 const ICONE_LINEA = {"calendario":"<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/>","persona":"<circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M5 20a7 7 0 0 1 14 0\"/>","casa":"<path d=\"M4 11l8-7 8 7v9H4v-9z\"/><path d=\"M10 20v-5h4v5\"/>","avviso":"<path d=\"M12 4l9 16H3l9-16z\"/><path d=\"M12 10v4M12 17v.5\"/>","piu":"<path d=\"M12 5v14M5 12h14\"/>","indietro":"<path d=\"M15 5l-7 7 7 7\"/>","ok":"<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>","avanti":"<path d=\"M9 5l7 7-7 7\"/>","ripeti":"<path d=\"M4 12a8 8 0 0 1 14-5.3M20 4v5h-5M20 12a8 8 0 0 1-14 5.3M4 20v-5h5\"/>","nota":"<path d=\"M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z\"/><path d=\"M16 3v5h5M7 13h10M7 17h6\"/>","cestino":"<path d=\"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6\"/>"};
+// (17/12) La spunta di Fatto (cf-segno): ogni cosa da spuntare usa questa, mai un cerchio vuoto
+const CF_SEGNO = '<svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg>';
 function iconaLinea(nome) { return '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true">' + (ICONE_LINEA[nome] || '') + '</svg>'; }
 
 // ======== ELENCHI CHE SI ALLUNGANO (6/12, regola unica di tutta l'app) ========

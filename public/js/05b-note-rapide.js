@@ -6,7 +6,7 @@ const ICONA_NR_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const ICONA_NR_V = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 const htmlNota = n =>
     `<div class="nr-nota${n.fatta ? ' fatta' : ''}" id="nr-${n.id}">
-      <button class="nr-nota-tick" onclick="toggleNota(${n.id})" aria-label="${n.fatta ? 'Riattiva' : 'Segna fatta'}">${n.fatta ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}</button>
+      <button class="nr-nota-tick${n.fatta ? ' si' : ''}" onclick="this.classList.add('si', 'ora'); setTimeout(() => toggleNota(${n.id}), 380)" aria-label="${n.fatta ? 'Riattiva' : 'Segna fatta'}">${CF_SEGNO}</button>
       <div class="nr-nota-corpo" role="button" tabindex="0" onclick="modificaNota(${n.id})" aria-label="Cambia la nota">
         ${n.titolo ? `<div class="nr-nota-titolo">${sicuro(n.titolo)}</div>` : ''}
         <div class="nr-nota-testo">${sicuro(n.testo)}</div>
