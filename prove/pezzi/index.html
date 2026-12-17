@@ -100,14 +100,18 @@
   .p-numero button:active { background: var(--carta-2); }
   .p-numero output { min-width: 56px; text-align: center; font-family: var(--titoli); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
 
-  /* 7. Campo da scrivere: il nome piccolo sopra */
-  .p-campo { display: block; margin-top: 16px; }
+  /* 7. Campo da scrivere (17/12: niente scatola). Il nome piccolo sopra, poi il testo su una linea sottile,
+        come le righe; scrivendo la linea diventa arancione. Il testo lungo (i messaggi) ha un fondo leggero, senza bordo. */
+  .p-campo { display: block; margin-top: 20px; }
   .p-campo:first-child { margin-top: 0; }
-  .p-campo > span { display: block; font-size: var(--t-s); color: var(--testo-2); margin-bottom: 6px; }
-  .p-campo input, .p-campo textarea { width: 100%; min-height: 52px; padding: 12px 14px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta); font-size: var(--t-l); outline: none; }
-  .p-campo input:focus, .p-campo textarea:focus { border-color: var(--accento); }
+  .p-campo > span { display: block; font-size: var(--t-s); color: var(--testo-2); }
+  .p-campo input { width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid #3a3a3a; border-radius: 0; background: none; font-size: var(--t-l); outline: none; }
+  .p-campo input::placeholder { color: var(--testo-3); }
+  .p-campo input:focus { border-bottom: 2px solid var(--accento); padding-bottom: 7px; }
+  .p-campo textarea { display: block; width: 100%; margin-top: 8px; padding: 12px 14px; border: 0; border-radius: var(--raggio); background: var(--carta); font-size: var(--t-m); outline: none; }
+  .p-campo textarea:focus { box-shadow: inset 0 0 0 1.5px var(--accento); }
   .p-campo .euro { display: flex; align-items: center; gap: 10px; }
-  .p-campo .euro input { width: 140px; }
+  .p-campo .euro input { width: 120px; }
   .p-campo .euro em { font-style: normal; color: var(--testo-2); font-size: var(--t-m); }
 
   /* 8. "Mostra di più": una riga sola, uguale ovunque */
@@ -130,9 +134,10 @@
   .p-msg .riga1 b { font-size: var(--t-l); font-weight: 600; }
   .p-msg .riga1 span { margin-left: auto; font-size: var(--t-s); color: var(--testo-2); white-space: nowrap; }
   .p-msg .anteprima { margin-top: 4px; font-size: var(--t-m); color: var(--testo-3); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  /* "Apri ⌄" in basso a destra, sotto l'anteprima: si capisce che si apre (scelta del titolare il 17/12) */
-  .p-msg .apri { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 6px; color: var(--accento); font-size: var(--t-m); font-weight: 600; }
-  .p-msg .apri svg { width: 18px; height: 18px; transition: transform .2s; }
+  /* (17/12, scelta del titolare) Solo la freccina, senza scritta, al centro sotto l'anteprima */
+  .p-msg > .testa { flex-wrap: wrap; row-gap: 0; padding-bottom: 4px; }
+  .p-msg .apri { flex-basis: 100%; display: flex; justify-content: center; height: 28px; color: var(--testo-2); }
+  .p-msg .apri svg { width: 22px; height: 22px; transition: transform .2s; }
   .p-msg.aperto .apri svg { transform: rotate(180deg); }
   .p-msg.aperto .anteprima { display: none; }
   .p-msg > .dentro { padding: 0 0 18px 24px; }
@@ -350,7 +355,7 @@ function htmlMessaggio(p, dentroEsempio) {
   } else if (p.descr) dentro += `<p class="descrive">${p.descr}</p>`;
   if (p.nota) dentro += pezzo.nota(p.nota).replace('class="p-nota"', 'class="p-nota" style="margin-top:12px"');
   return `<div class="p-msg${aperto ? ' aperto' : ''}"><button type="button" class="testa" data-apri-msg="${p.id}">
-      <span class="pallino ${p.colore}"></span><span class="corpo"><span class="riga1"><b>${p.tit}</b><span>${p.quando()}</span></span><span class="anteprima">${anteprima}</span><span class="apri">${aperto ? 'Chiudi' : 'Apri'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></span></button>
+      <span class="pallino ${p.colore}"></span><span class="corpo"><span class="riga1"><b>${p.tit}</b><span>${p.quando()}</span></span><span class="anteprima">${anteprima}</span></span><span class="apri" aria-label="${aperto ? 'Chiudi' : 'Apri'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
     <div class="dentro">${dentro}</div></div>`;
 }
 function disegnaPagare() {
