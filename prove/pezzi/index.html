@@ -146,6 +146,10 @@
   .p-msg.aperto .anteprima { display: none; }
   .p-msg > .dentro { padding: 0 0 4px 24px; }
   .p-msg:not(.aperto) > .dentro { display: none; }
+  .p-msg .testo-testa { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: var(--t-s); color: var(--testo-2); }
+  .p-msg .testo-testa .occhio { width: 44px; height: 40px; margin-right: -10px; display: flex; align-items: center; justify-content: center; color: var(--accento); }
+  .p-msg .testo-testa .occhio svg { width: 22px; height: 22px; }
+  .p-msg .p-chat { margin-top: 0; }
   .p-msg .strumenti { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
   .p-msg .strumenti button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; margin-left: -10px; color: var(--accento); font-size: var(--t-m); font-weight: 600; }
   .p-msg .strumenti button + button { margin-left: auto; color: var(--testo-2); font-weight: 500; }
@@ -271,6 +275,7 @@
 <script>
 /* ---------- i pezzi come funzioni: le pagine si costruiscono SOLO con queste ---------- */
 const FRECC = '<svg class="p-frecc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
+const OCCHIO_NO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
 const OCCHIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const MATITA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
 const SPUNTA = '<svg class="spunta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
@@ -354,10 +359,13 @@ function htmlMessaggio(p, dentroEsempio) {
   let dentro = '';
   if (p.k) dentro += pezzo.numero(p.k, 'Dopo quanti giorni', S[p.k]);
   if (haTesto) {
+    // (17/12, scelta del titolare) "Il testo" resta sempre; accanto solo l'occhio:
+    // occhio aperto = stai scrivendo; occhio barrato = stai vedendo come arriva su WhatsApp
+    dentro += `<div class="testo-testa"><span>Il testo</span><button type="button" class="occhio" data-vedi-msg="${p.id}" aria-label="${vedi ? 'Torna a scrivere' : 'Come arriva su WhatsApp'}">${vedi ? OCCHIO_NO : OCCHIO}</button></div>`;
     dentro += vedi
-      ? `<div class="p-chat" style="margin-top:8px"><div class="p-fumetto">${riempi(TESTI[p.id])}<small>09:41</small></div></div>`
-      : `<label class="p-campo" style="margin-top:8px"><span>Il testo</span><textarea data-testo="${p.id}">${TESTI[p.id]}</textarea></label>`;
-    dentro += `<div class="strumenti"><button type="button" data-vedi-msg="${p.id}">${vedi ? MATITA + 'Scrivi il testo' : OCCHIO + 'Come arriva'}</button>${TESTI[p.id] !== BASE[p.id] && !vedi ? `<button type="button" data-base="${p.id}">Testo di base</button>` : ''}</div>`;
+      ? `<div class="p-chat"><div class="p-fumetto">${riempi(TESTI[p.id])}<small>09:41</small></div></div>`
+      : `<div class="p-campo" style="margin-top:0"><textarea data-testo="${p.id}" aria-label="Il testo">${TESTI[p.id]}</textarea></div>`;
+    if (TESTI[p.id] !== BASE[p.id] && !vedi) dentro += `<div class="strumenti"><button type="button" data-base="${p.id}" style="margin-left:auto;color:var(--testo-2);font-weight:500">Testo di base</button></div>`;
   } else if (p.descr) dentro += `<p class="descrive">${p.descr}</p>`;
   if (p.nota) dentro += pezzo.nota(p.nota).replace('class="p-nota"', 'class="p-nota" style="margin-top:12px"');
   return `<div class="p-msg${aperto ? ' aperto' : ''}"><button type="button" class="testa" data-apri-msg="${p.id}">
