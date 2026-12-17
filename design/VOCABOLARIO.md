@@ -150,7 +150,7 @@ Se una regola qui sotto contraddice una regola più vecchia, vale questa. Si app
 12. **Un tipo di risposta per ogni cosa (17/12).** Per rispondere a una domanda con 2-3 risposte corte (anche con una riga piccola sotto, es. "Sì · tasse al 5%") si usa la **barra divisa in parti**; solo se le risposte sono troppo lunghe per stare affiancate si usano **righe con la spunta**. Un **numero piccolo** (giorni, percentuali) si cambia con **− e +**; una **cifra grande** (euro all’anno) si **scrive** nel campo. Vetrina: `prove/pezzi/`.
 
 Stato:
-- [~] Profilo: elenco a righe fatto (16/12). I pezzi della vetrina sono nel codice (`public/js/01b-pezzi.js`, 17/12, ramo `meno-roba`); "Chi deve pagare" rifatta coi pezzi (17/12); prossima "Tasse e contributi"
+- [~] Profilo: elenco a righe fatto (16/12). I pezzi della vetrina sono nel codice (`public/js/01b-pezzi.js`, 17/12, ramo `meno-roba`); "Chi deve pagare" e "Tasse e contributi" rifatte coi pezzi (17/12)
 - [ ] Impostazioni
 - [ ] Prima pagina
 - [ ] Guida (con il passo 4/8)

@@ -582,16 +582,17 @@ id `solleciti` *(prova: solleciti.test)*. Rifatta coi pezzi il 17/12 (ramo `meno
 - [x] Nuovo: ogni messaggio è compresso (titolo, quando, due righe); si apre toccandolo, uno per volta, e si richiude con la freccina in fondo
 
 ### 3.4 Tasse e contributi
-VOCE_FISCO in `21-conti-pagina.js` *(prova: conti-calcoli.test)*.
-- [ ] Domanda 1 "C'è scritto regime forfettario?": Sì / No / Non lo so, con "i"
-- [ ] Forfettario: "Meno di 5 anni?" (5% / 15%), con "i"
-- [ ] Forfettario: "Che lavoro fai?" (67% / 86%), con "i"
-- [ ] Forfettario › "Per chi ne sa di più" (resta aperto): coefficiente (− +, 40-86%), gestione INPS (Artigiano / Commerciante), sconto 35%, INPS fisso all'anno con "Usa X (il valore dell'anno)", rate INPS nei costi fissi (Sì / No)
-- [ ] Ordinario: "I prezzi hanno dentro l'IVA?", testo sulle spese; "Per chi ne sa di più": percentuale del commercialista (− +, 5-60%), gestione INPS
-- [ ] Non lo so: spiegazione "tengo la cifra più alta"
-- [ ] Piede "È una stima…"
-- [ ] Errore "Scrivi quanto paghi all'anno"
-- [ ] Ogni scelta si salva e aggiorna la rata INPS nei costi fissi
+VOCE_FISCO in `21-conti-pagina.js` *(prova: conti-calcoli.test)*. Rifatta coi pezzi il 17/12 (ramo `meno-roba`), controllata riga per riga su 127.0.0.9.
+- [x] Domanda 1 "C'è scritto regime forfettario?": Sì / No / Non lo so, con "i" (senza i numeri davanti alle domande)
+- [x] Forfettario: "Meno di 5 anni?" (5% / 15%), con "i"
+- [x] Forfettario: "Che lavoro fai?" (67% / 86%), con "i" (righe con la spunta: risposte lunghe)
+- [x] Forfettario › "Altre domande" (prima "Per chi ne sa di più"; resta aperto): coefficiente (− +, 40-86%), gestione INPS (Artigiano / Commerciante), sconto 35%, INPS fisso all'anno con "Usa X (il valore dell'anno)", rate INPS nei costi fissi (Sì / No)
+- [x] Ordinario: "I prezzi hanno dentro l'IVA?", testo sulle spese (ora nella nota in fondo); "Altre domande": percentuale del commercialista (− +, 5-60%), gestione INPS
+- [x] Non lo so: spiegazione "tengo la cifra più alta"
+- [x] Piede "È una stima…"
+- [x] Errore "Scrivi quanto paghi all'anno"
+- [x] Ogni scelta si salva e aggiorna la rata INPS nei costi fissi
+- Tolte di proposito: la frase in cima "Servono per dirti, nella pagina Conti…" e "Già pronti per un artigiano…" (regola 24.7: niente frasi che spiegano lo schermo)
 
 ### 3.5 La tua zona
 id `zona` *(prova: meteo.test)*.
