@@ -207,3 +207,8 @@ function nomeGiorno(s) {
   // Con il mese, per essere chiari: es. Venerdì 20 novembre
   return maiuscola(fmtSett.format(daIso(s))) + ' ' + daIso(s).getDate() + ' ' + fmtMeseNome.format(daIso(s));
 }
+
+// (17/12) Lo stipendio di un dipendente è un costo fisso con id "stipendio:Nome" (vedi 20-conti-calcoli.js).
+// Sta qui perché lo usano già gli avvisi del calendario (02), caricati prima dei conti: prima dava "Qualcosa non è andato" all'apertura
+const ID_STIPENDIO = 'stipendio:';
+const eStipendio = r => String(r && r.id).startsWith(ID_STIPENDIO);

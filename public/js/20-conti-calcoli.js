@@ -141,8 +141,7 @@ function allineaInpsCostoFisso() {
 // (16/12, scelta del titolare) Lo stipendio di ogni dipendente è un costo fisso del mese (id "stipendio:Nome"):
 // il giorno di paga compare l'avviso "Paga Marco" e "Pagato" lo mette tra le spese (con il costo vero, non solo il netto).
 // Si tiene allineato da solo a Profilo › Chi lavora con te: lì si cambia, non nei costi fissi.
-const ID_STIPENDIO = 'stipendio:';
-const eStipendio = r => String(r && r.id).startsWith(ID_STIPENDIO);
+// (ID_STIPENDIO ed eStipendio sono in 01-base-conti-e-clienti.js: li usa anche il calendario, che si carica prima)
 const giornoDelMese = (y, m, g) => iso(new Date(y, m, Math.min(g, new Date(y, m + 1, 0).getDate())));
 function prossimaPaga(g, oggi = tra(0)) {
   const d = daIso(oggi), q = giornoDelMese(d.getFullYear(), d.getMonth(), g);
