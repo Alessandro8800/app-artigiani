@@ -81,7 +81,9 @@
      5a. risposte corte (Sì / No / Non lo so): una barra sola divisa in parti;
      5b. risposte con una spiegazione o lunghe: righe con la spunta a destra. */
   .p-segm { display: flex; padding: 3px; gap: 3px; background: var(--carta); border-radius: var(--raggio); }
-  .p-segm button { flex: 1; min-height: 44px; border-radius: 8px; text-align: center; font-size: var(--t-m); font-weight: 600; color: var(--testo-2); }
+  .p-segm button { flex: 1; min-width: 0; min-height: 44px; padding: 6px 4px; border-radius: 8px; text-align: center; font-size: var(--t-m); font-weight: 600; color: var(--testo-2); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .p-segm button small { font-size: var(--t-s); font-weight: 400; color: var(--testo-3); margin-top: 1px; }
+  .p-segm button.si small { color: hsl(20 60% 70%); }
   .p-segm button.si { background: var(--accento-fondo); color: var(--accento); box-shadow: inset 0 0 0 1px hsl(20 60% 30%); }
   .p-opz { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
   .p-opz:last-child { border-bottom: 0; }
@@ -214,7 +216,7 @@
       </section>
 
       <section class="vetrina"><div class="etichetta"><b>5 · Scelta</b><span>2 o 3 risposte</span></div>
-        <p class="quando">Per rispondere a una domanda: sempre righe con la spunta, corte o lunghe. La barra divisa in parti (come le schede qui in alto) serve solo a cambiare vista, mai a rispondere.</p>
+        <p class="quando">Risposte corte (anche con una riga piccola sotto): una barra divisa in parti. Solo se le risposte sono troppo lunghe per stare affiancate: righe con la spunta. L'app sceglie da sola.</p>
         <div id="scelte-esempio"></div>
       </section>
 
@@ -277,8 +279,11 @@ const pezzo = {
   testa: (torna, titolo) => `<button type="button" class="p-torna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>${torna}</button><div class="p-titolo">${titolo}</div>`,
   domanda: (testo, spiega) => { const id = 'sp' + (++_n); return `<div class="p-domanda"><span class="testo">${testo}${spiega ? `<button type="button" class="p-i${aperteI.has(testo) ? ' on' : ''}" data-i="${id}" data-chiave="${testo.replace(/"/g, '&quot;')}" aria-label="Spiegazione">i</button>` : ''}</span>${spiega ? `<p class="p-spiega" id="${id}"${aperteI.has(testo) ? '' : ' hidden'}>${spiega}</p>` : ''}</div>`; },
   // risposte corte → barra divisa in parti; con spiegazione o lunghe → righe con la spunta
-  // (17/12) Rispondere a una domanda = SEMPRE righe con la spunta. La barra divisa in parti serve solo a cambiare vista (Mese/Anno, le schede)
-  scelte: (chiave, voci, attiva) => `<div class="p-opzioni">${voci.map(([v, t, s]) => `<button type="button" class="p-opz${String(v) === String(attiva) ? ' si' : ''}" data-scegli="${chiave}" data-v="${v}"><span class="t"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${SPUNTA}</button>`).join('')}</div>`,
+  // (17/12, scelta del titolare) Risposte che stanno affiancate (2-3, corte, anche con una riga piccola sotto) → barra divisa in parti.
+  // Solo se sono troppo lunghe per stare affiancate → righe con la spunta.
+  scelte: (chiave, voci, attiva) => (voci.length <= 3 && voci.every(v => v[1].length <= 12 && (v[2] || '').length <= 22))
+    ? `<div class="p-segm">${voci.map(([v, t, s]) => `<button type="button" class="${String(v) === String(attiva) ? 'si' : ''}" data-scegli="${chiave}" data-v="${v}">${t}${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div>`
+    : `<div class="p-opzioni">${voci.map(([v, t, s]) => `<button type="button" class="p-opz${String(v) === String(attiva) ? ' si' : ''}" data-scegli="${chiave}" data-v="${v}"><span class="t"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${SPUNTA}</button>`).join('')}</div>`,
   numero: (chiave, nome, valore) => `<div class="p-numero"><span class="nome">${nome}</span><span class="comandi"><button type="button" data-piu="${chiave}" data-d="-1" aria-label="Meno">−</button><output>${valore}</output><button type="button" data-piu="${chiave}" data-d="1" aria-label="Più">+</button></span></div>`,
   campo: (nome, html) => `<label class="p-campo"><span>${nome}</span>${html}</label>`,
   altro: (chiave, titolo, dentro) => `<div class="p-altro${aperti.has(chiave) ? ' aperto' : ''}" data-altro="${chiave}"><button type="button">${titolo}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dentro">${dentro}</div></div>`,
