@@ -10,10 +10,19 @@ const IC_MENU = {
   apri: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>',
   persona: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/>',
   piu: '<path d="M12 5v14M5 12h14"/>',
+  ok: '<path d="M4 12.5l5 5L20 6.5"/>',
+  dafare: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
+  sposta: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M10 15h5M13 13l2 2-2 2"/>',
 };
 function vociMenuRapido(nome, lavoro = null) {
   const c = datiCliente(nome), tel = primoTel(c.tel), dove = (lavoro && lavoro.dove) || c.dove;
   const voci = [];
+  // (17/12 sera, prova prove/home-tutto) Un solo menu tenendo premuta la carta: in cima Fatto e Sposta (prima stavano in un menu a parte)
+  if (lavoro && !lavoro.memo) {
+    if (lavoro.fatto) voci.push({ ic: 'dafare', t: 'Rimetti da fare', sotto: lavoro.cosa || 'Lavoro', fai: () => { lavoroSegnaFatto(lavoro, false); tutto(); avvisa(`${lavoro.nome}: di nuovo da fare`); } });
+    else voci.push({ ic: 'ok', t: 'Segna come fatto', sotto: lavoro.prezzo ? euro(lavoro.prezzo) + ' da incassare' : 'ti chiedo il prezzo', fai: () => { const c = document.querySelector(`#agenda .lavoro[data-id="${lavoro.id}"]`) || document.createElement('div'); c.dataset.id = lavoro.id; segnaFatto(c); } });
+    if (!lavoro.fatto) voci.push({ ic: 'sposta', t: 'Sposta', sotto: 'Scegli il giorno nuovo', fai: () => apriCalSposta(lavoro.id) });
+  }
   if (tel) {
     voci.push({ ic: 'tel', t: 'Chiama', sotto: tel, link: 'tel:' + cifreTel(c.tel) });
     voci.push({ ic: 'wa', t: 'WhatsApp', sotto: 'Scrivigli un messaggio', link: `https://wa.me/${numeroWhatsApp(tel)}` });
@@ -36,7 +45,7 @@ function apriMenuRapido(nome, lavoro = null) {
   el.innerHTML = `<div class="foglio mr-foglio" role="dialog" aria-modal="true" aria-labelledby="mr-tit">
     <header class="f-testa gutter"><h2 id="mr-tit">${sicuro(nome)}</h2><button class="chiudi" id="mr-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
     <div class="mr-voci gutter">${voci.map((v, i) => {
-      const dentro = `<span class="mr-ic${v.ic === 'wa' ? ' wa' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_MENU[v.ic]}</svg></span><span class="mr-tx"><b>${sicuro(v.t)}</b><small>${sicuro(v.sotto || '')}</small></span>`;
+      const dentro = `<span class="mr-ic${v.ic === 'wa' ? ' wa' : v.ic === 'ok' ? ' accento' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_MENU[v.ic]}</svg></span><span class="mr-tx"><b>${sicuro(v.t)}</b><small>${sicuro(v.sotto || '')}</small></span>`;
       return v.link ? `<a class="mr-voce" href="${sicuro(v.link)}"${v.link.startsWith('http') ? ' target="_blank" rel="noopener"' : ''} data-i="${i}">${dentro}</a>` : `<button type="button" class="mr-voce" data-i="${i}">${dentro}</button>`;
     }).join('')}</div></div>`;
   el.hidden = false; document.body.classList.add('bloccato');

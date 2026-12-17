@@ -15,48 +15,48 @@ Fatto il 17/12/2026 leggendo il codice (non provando l'app). Le cose dubbie sono
 `index.html` › `#vista-calendario`; `02-calendario-e-home.js` (disegnaTestata, disegnaCalendario, disegnaAgenda, cartaLavoro, cartaMemo); `09d-avvisi-home.js` (disegnaAvvisiHome); `09-meteo-e-zona.js`; `11-gesti-e-animazioni.js`.
 
 In alto
-- [ ] Titolo con la data di oggi
-- [ ] Icona Profilo (apre il Profilo)
-- [ ] Icona Impostazioni (apre le Impostazioni)
+- [x] Titolo con la data di oggi
+- [x] Icona Profilo (apre il Profilo)
+- [x] Icona Impostazioni (apre le Impostazioni)
 
 Strisce in cima (`#avvisi-home`)
 - [ ] Cronometro dimenticato acceso: casella "ora di fine" con i tasti Finito, Stacco, "Sto ancora lavorando" *(prova: cronometro.test)*
 - [ ] "Hai già usato l'app su un altro telefono?" con "Come fare" e X — solo se l'app è vuota, non hai mai fatto una copia e hai visto la guida
-- [ ] "Salva una copia dei tuoi dati" con "Manda a me su WhatsApp" — solo se servono (almeno 3 lavori, ultima copia più vecchia di 7 giorni) *(prova: copia.test)*
+- [x] "Salva una copia dei tuoi dati" con "Manda a me su WhatsApp" — solo se servono (almeno 3 lavori, ultima copia più vecchia di 7 giorni) *(prova: copia.test)*
 - [ ] "Inizia da qui" con Inizia e X — solo senza clienti, se non l'hai chiusa e hai visto la guida; la X dice "Lo ritrovi in Impostazioni › Per iniziare"
 
 Il calendario
-- [ ] Frecce mese prima / mese dopo (nella scelta dei mesi o degli anni cambiano anno)
-- [ ] Tocco sul nome del mese: griglia dei 12 mesi
-- [ ] Tocco sull'anno: griglia di 6 anni (da 2 anni fa)
+- [x] Frecce mese prima / mese dopo (nella scelta dei mesi o degli anni cambiano anno)
+- [x] Tocco sul nome del mese: griglia dei 12 mesi
+- [x] Tocco sull'anno: griglia di 6 anni (da 2 anni fa)
 - [ ] Scorrere col dito di lato: cambia mese
-- [ ] Pallini sotto i giorni, al massimo 3 più "+": pagamenti in rosso, lavori col colore del cliente, note in arancione, lavori fatti in grigio *(prova: avvisi.test, giorno rosso dei condomini)*
-- [ ] Giorni di riposo in grigio
-- [ ] Oggi evidenziato
-- [ ] Tocco su un giorno: apre il Pannello del giorno (2.22)
+- [x] Pallini sotto i giorni, al massimo 3 più "+": pagamenti in rosso, lavori col colore del cliente, note in arancione, lavori fatti in grigio *(prova: avvisi.test, giorno rosso dei condomini)*
+- [x] Giorni di riposo in grigio
+- [x] Oggi evidenziato
+- [x] Tocco su un giorno: apre il Pannello del giorno (2.22)
 - [ ] Le altre viste, scelte in Impostazioni › Vista del calendario: Per settimane, Rotella, Agenda ("Mostra il mese intero" / "Torna alla settimana"), Anno (tocco su un mese, poi "‹ Anno")
 
 Barra dell'assistente (sotto il calendario)
 - [ ] Matita: apre la casella per scrivere all'assistente (Invio o freccia = manda; il tasto torna "Parla")
 - [ ] Sagoma "sta preparando" mentre l'assistente lavora
-- [ ] Riga degli avvisi (`#av-btn`): al massimo 2 frasi più "altri N"; dice "urgenti" se c'è qualcosa di grave; apre il foglio Avvisi (2.1)
-- [ ] Tasto Conferme con il numerino (apre 2.6)
-- [ ] Tasto Note con il numerino (apre 2.2)
-- [ ] Tasto Nuovo (apre 2.5)
+- [x] Riga degli avvisi (`#av-btn`): al massimo 2 frasi più "altri N"; dice "urgenti" se c'è qualcosa di grave; apre il foglio Avvisi (2.1)
+- [x] Tasto Conferme con il numerino (apre 2.6)
+- [x] Tasto Note con il numerino (apre 2.2)
+- [x] Tasto Nuovo (apre 2.5)
 - [ ] Nelle prime 10 aperture le icone hanno il nome scritto sotto; tenendo premuta un'icona compare il nome
 
 Il giorno sotto il calendario (`#agenda`)
-- [ ] Di partenza mostra il prossimo giorno con lavori
-- [ ] Titolo del giorno con il tasto meteo — solo se il meteo è acceso e c'è la zona *(prova: meteo.test)*
+- [x] Di partenza mostra il prossimo giorno con lavori
+- [x] Titolo del giorno con il tasto meteo — solo se il meteo è acceso e c'è la zona *(prova: meteo.test)*
 - [ ] Tocco sul meteo: striscia dei prossimi giorni; un giorno della striscia cambia il giorno mostrato; nota con il nome della zona
 - [ ] Avvisi di quel giorno (pagamenti in rosso)
-- [ ] Promemoria come carte-nota: tocco = apre il Promemoria (2.18); cerchio = fatto, con Annulla
-- [ ] Carte dei lavori, in ordine di ora. Ogni carta mostra: nome, etichetta del tipo di cliente, "giorno X di Y" (lavori di più giorni), prezzo, ora · cosa, indirizzo, ultima riga della nota, riga del cronometro
-- [ ] Tasto **Vai**: apre il navigatore; senza indirizzo è grigio e apre il lavoro con "Manca l'indirizzo"
-- [ ] Tasto **▶** cronometro: Inizia / Pausa / Riprendi; tenuto premuto = stacco per oggi; nessun messaggio al tocco *(prova: cronometro.test)*
-- [ ] Tasto **Fatto** con animazione: senza prezzo chiede il prezzo (2.21); poi messaggio con Annulla; poi "Quanto ci hai messo?" con "Metti le ore" se mancano le ore; si salva subito *(prova: percorsi "Segna fatto", "Chiudo e riapro")*
-- [ ] Tocco sulla carta: apre la Scheda del lavoro (2.17)
-- [ ] Carta tenuta premuta: menu del lavoro (2.27) e/o menu rapido (2.28) *(prova: menu-rapido.test)* — vedi Dubbi
+- [x] Promemoria come carte-nota: tocco = apre il Promemoria (2.18); cerchio = fatto, con Annulla
+- [x] Carte dei lavori, in ordine di ora. Ogni carta mostra: nome, etichetta del tipo di cliente, "giorno X di Y" (lavori di più giorni), prezzo, ora · cosa, indirizzo, ultima riga della nota, riga del cronometro
+- [x] Tasto **Vai**: apre il navigatore; senza indirizzo è grigio e apre il lavoro con "Manca l'indirizzo"
+- [x] Tasto **▶** cronometro: Inizia / Pausa / Riprendi; tenuto premuto = stacco per oggi; nessun messaggio al tocco *(prova: cronometro.test)*
+- [x] Tasto **Fatto** con animazione: senza prezzo chiede il prezzo (2.21); poi messaggio con Annulla; poi "Quanto ci hai messo?" con "Metti le ore" se mancano le ore; si salva subito *(prova: percorsi "Segna fatto", "Chiudo e riapro")*
+- [x] Tocco sulla carta: apre la Scheda del lavoro (2.17)
+- [x] Carta tenuta premuta: un solo menu, il menu rapido (2.28), che in cima ha Segna come fatto e Sposta *(prova: menu-rapido.test)*
 - [ ] Giorno vuoto: "Giornata libera" / "Nessun lavoro" più "Prova a dire «…»"; la frase sparisce dopo 5 frasi capite; toccarla accende il microfono *(prova: esempio-da-dire.test)*
 - [ ] Giorni passati vuoti: solo "Nessun lavoro in questo giorno." *(prova: esempio-da-dire.test)*
 - [ ] Scorrere di lato la carta del giorno: giorno dopo / giorno prima
@@ -314,19 +314,19 @@ Dentro le Conferme (`03d-frase-dettata-e-conferme.js`).
 - [ ] Nome con "Ce l'hai già?" (3 trovati, "Usa questo"); poi cliente scelto con Cambia
 - [ ] Indirizzo (parte con "Via "; indirizzi suggeriti) — nascosto se il cliente noto ha già l'indirizzo
 - [ ] Telefono con "+" fino a 3 — nascosto per un cliente noto
-- [ ] "Cosa c'è da fare" con i lavori comuni: 3 principali, "···" per gli altri; tocco aggiunge / toglie
-- [ ] Prezzo: casella più 3 cifre pronte (ultima volta / solito)
-- [ ] Data: "Altro giorno" più i 3 giorni migliori con quanto sono pieni e la pioggia
-- [ ] "Più giorni": apre subito il calendario da–a; intervalli con ✕, "Scegli/Cambia i giorni", "Scegli ancora N giorni"
-- [ ] Orario: "Nessuna ora" / "Alle…", poi "Fine…" (la fine deve venire dopo l'inizio); "(ogni giorno)" nei lavori di più giorni
+- [x] "Cosa c'è da fare" con i lavori comuni: 3 principali, "···" per gli altri; tocco aggiunge / toglie
+- [x] Prezzo: casella più 3 cifre pronte (ultima volta / solito)
+- [x] Data: "Altro giorno" più i 3 giorni migliori con quanto sono pieni e la pioggia
+- [x] "Più giorni": apre subito il calendario da–a; intervalli con ✕, "Scegli/Cambia i giorni", "Scegli ancora N giorni"
+- [x] Orario: "Nessuna ora" / "Alle…", poi "Fine…" (la fine deve venire dopo l'inizio); "(ogni giorno)" nei lavori di più giorni
 - [ ] "Con chi?" — solo se lavori con dipendenti e c'è l'ora
-- [ ] Costi: "+ Collaboratore" (nome, lista ▾, "+ Nuova persona", ore, minuti, € all'ora), costi rapidi "+", "+ Altro", ✕
-- [ ] "Altre opzioni": Tipo cliente
+- [x] Costi: "+ Collaboratore" (nome, lista ▾, "+ Nuova persona", ore, minuti, € all'ora), costi rapidi "+", "+ Altro", ✕
+- [x] "Altre opzioni": Tipo cliente
 - [ ] "Paga ogni" N mesi — solo per un Condominio nuovo
-- [ ] "Si ripete": 6 scelte con "prossima il…", Personalizzato col calendario, "Fino a quando?", nota
+- [x] "Si ripete": 6 scelte con "prossima il…", Personalizzato col calendario, "Fino a quando?", nota
 - [ ] Colore del cliente: matita per modificare/togliere i colori, "+" apre la tavolozza (2.16), al massimo 7
-- [ ] Note
-- [ ] Salva (diventa "Salvato"); errori: nome, prezzo, giorni, fino a quando; messaggio "(+N ripetuti)"
+- [x] Note
+- [x] Salva (diventa "Salvato"); errori: nome, prezzo, giorni, fino a quando; messaggio "(+N ripetuti)"
 - [ ] Microfono del foglio (`f-micro`, "Prova tu: scrivi una frase") — vedi Dubbi
 
 ### 2.13 Nuovo cliente
@@ -361,24 +361,24 @@ Stesso foglio `#foglio` (03) *(prova: percorsi "Modifica cliente")*.
 `index.html` › `#lavoro`; `08-lavori-e-conti.js` (disegnaLavoro).
 
 Lavoro da fare (modo modifica)
-- [ ] Riga del cliente "Scheda cliente ›" (ferma se sei arrivato dalla scheda)
-- [ ] Sposta — solo se non è fatto
-- [ ] Prezzo / Costi / Guadagno
-- [ ] Tendina Orario: inizio, fine; "Ore fatte" / "Quanto ci hai messo?" con ore, minuti, scelte pronte, "Dal cronometro"; "Con chi?" con ore d'orologio e ore di lavoro *(prova: cronometro.test, costi.test)*
-- [ ] Tendina Prezzo: cambiandolo propone "Anche nei prossimi N? Sì, tutti"
-- [ ] Tendina Costi: righe, ✕ con Annulla, Totale costi, "+ Collaboratore", costi rapidi, "+ Altro"
-- [ ] Tendina Cosa c'è da fare
-- [ ] Tendina Note
-- [ ] "Elimina lavoro · tieni premuto", con Annulla
-- [ ] Si salva da solo; le tendine aperte restano aperte; si può aprire dritta su Costi, Prezzo o Ore
+- [x] Riga del cliente "Scheda cliente ›" (ferma se sei arrivato dalla scheda)
+- [x] Riga Giorno (apre Sposta) — solo se non è fatto
+- [x] Prezzo / Costi / Guadagno
+- [x] Tendina Orario: inizio, fine; "Ore fatte" / "Quanto ci hai messo?" con ore, minuti, scelte pronte, "Dal cronometro"; "Con chi?" con ore d'orologio e ore di lavoro *(prova: cronometro.test, costi.test)*
+- [x] Tendina Prezzo: cambiandolo propone "Anche nei prossimi N? Sì, tutti"
+- [x] Tendina Costi: righe, ✕ con Annulla, Totale costi, "+ Collaboratore", costi rapidi, "+ Altro"
+- [x] Tendina Cosa c'è da fare
+- [x] Tendina Note
+- [x] "Elimina lavoro · tieni premuto", con Annulla
+- [x] Si salva da solo; le tendine aperte restano aperte; si può aprire dritta su Costi, Prezzo o Ore
 
 Lavoro fatto (modo resoconto, dalla Scheda cliente)
-- [ ] Soldi e voci dei costi
-- [ ] Data
-- [ ] Pagamento: "pagato dopo N giorni" / "da incassare"
-- [ ] Tempo di lavoro, oppure "+ Metti le ore"
-- [ ] Giornate, note
-- [ ] Modifica, Rimetti da fare, Elimina (tieni premuto)
+- [x] Soldi e voci dei costi
+- [x] Data
+- [x] Pagamento: "pagato dopo N giorni" / "da incassare"
+- [x] Durata: in ore con "€ all'ora", in giorni con "€ al giorno" (lavori di più giorni), oppure "+ Metti le ore"
+- [x] Giornate, note
+- [x] Modifica, Rimetti da fare, Elimina (tieni premuto)
 
 ### 2.18 Promemoria
 `index.html` › `#memo-pop`; apriMemo.
@@ -457,13 +457,11 @@ Lavoro fatto (modo resoconto, dalla Scheda cliente)
 - [x] Tocco = Scheda cliente
 
 ### 2.27 Menu del lavoro (tenere premuta la carta, mezzo secondo)
-`index.html` › `#menu-lavoro`; `11-gesti-e-animazioni.js`.
-- [ ] Segna come fatto / Rimetti da fare
-- [ ] Sposta
-- [ ] Chiama
-- [ ] Apri la mappa
-- [ ] Apri il lavoro
-- [ ] Annulla
+**Dal 17/12 sera non c'è più**: le sue voci stanno nel menu rapido (2.28). Anche lo scorrimento di lato nel Pannello del giorno apre il menu rapido.
+- [x] Segna come fatto / Rimetti da fare (nel menu rapido)
+- [x] Sposta (nel menu rapido)
+- [x] Chiama, Apri la mappa (= Portami lì), Apri il lavoro (nel menu rapido)
+- [x] Annulla (= la X del menu rapido)
 
 ### 2.28 Menu rapido (tenere premuto un cliente o una carta)
 `#menu-rapido`; `19-menu-rapido.js` *(prova: menu-rapido.test)*.

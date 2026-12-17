@@ -374,8 +374,11 @@ const breveGiorno = s => s === tra(0) ? 'Oggi' : s === tra(1) ? 'Domani' : maius
 
 const SVG_CAL = `<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function calBtn() { return `<button type="button" class="q-cal-btn" id="q-cal">${SVG_CAL}<span>Altro giorno</span></button>`; }
+// (17/12 sera, prova prove/home-tutto) I 3 giorni in una barra divisa; sotto due tasti: Altro giorno e Più giorni
+const SVG_PIU_GIORNI = `<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 15h5M13 13l2 2-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function disegnaQuando() {
   disegnaPiuGiorni();
+  $('f-quando').closest('.campo')?.classList.toggle('un-giorno', quantiGiorni() <= 1);   // un giorno: "Più giorni" sta sotto, come tasto
   if (typeof disegnaOra === 'function') disegnaOra();   // il titolo dell'orario dice "ogni giorno" se sono più giorni
   if (quantiGiorni() > 1) return disegnaQuandoPiuGiorni();
   $('q-info').hidden = true;
@@ -383,9 +386,11 @@ function disegnaQuando() {
   // Griglia: calendario in alto a sinistra + 3 giorni migliori
   const giorni = (migliori.includes(quando) ? migliori.slice(0, 3) : [quando, ...migliori.slice(0, 2)]).sort();
   const m = mappaGiorni();
-  $('f-quando').innerHTML = calBtn() + giorni.map(s => `<button type="button" class="q-giorno${s === quando ? ' attivo' : ''}" data-s="${s}" aria-pressed="${s === quando}">
-      <span><strong>${breveGiorno(s)}</strong><small>${pienezza(s, m)}${testoPioggia(s) ? ' · ' + testoPioggia(s).toLowerCase() : ''}</small></span></button>`).join('');
+  $('f-quando').innerHTML = `<div class="q-tre-giorni">${giorni.map(s => `<button type="button" class="q-giorno${s === quando ? ' attivo' : ''}" data-s="${s}" aria-pressed="${s === quando}">
+      <span><strong>${breveGiorno(s)}</strong><small>${pienezza(s, m)}${testoPioggia(s) ? ' · ' + testoPioggia(s).toLowerCase() : ''}</small></span></button>`).join('')}</div>`
+    + `<div class="q-due">${calBtn()}<button type="button" class="q-cal-btn" id="q-piu">${SVG_PIU_GIORNI}<span>Più giorni</span></button></div>`;
   $('f-quando').querySelector('#q-cal').onclick = () => apriCalFoglio();
+  $('f-quando').querySelector('#q-piu').onclick = () => $('f-piu-giorni').click();
   $('f-quando').querySelectorAll('.q-giorno').forEach(b => { b.onclick = () => { quando = b.dataset.s; quandoFisso = true; disegnaQuando(); }; });
   if (modoFoglio === 'nuovo') disegnaRipeti();
 }

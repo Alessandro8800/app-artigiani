@@ -153,7 +153,7 @@ Stato:
 - [x] Profilo: tutto rifatto coi pezzi (17/12, ramo `meno-roba`, come la prova `prove/profilo-tutto`): elenco coi nomi mai a capo e valori corti, tutte le 12 pagine, la persona di "Chi lavora con te" in una pagina sua
 - [x] Impostazioni: rifatte coi pezzi (17/12 sera, ramo `meno-roba`, come la prova `prove/impostazioni-tutto`): elenco come il Profilo, ogni voce una pagina; Notifiche com'erano ma nello stile nuovo
 - [x] Clienti: rifatti coi pezzi (17/12 sera, ramo `meno-roba`, come la prova `prove/clienti-tutto`): elenco a righe con Pagato = la spunta di Fatto, ordine in un foglio, scheda senza riquadri con l'alone in cima, pagamento, Nuovo/Modifica cliente coi campi a linea, rubrica e menu rapido a righe
-- [ ] Prima pagina
+- [x] Prima pagina e lavoro: rifatti coi pezzi (17/12 sera, ramo `meno-roba`, come la prova `prove/home-tutto`): calendario, avvisi e Conferme/Note/Nuovo senza scatole, carte senza riquadro (lineetta del colore, Vai · Inizia · Fatto), promemoria con la spunta di Fatto, un solo menu tenendo premuta la carta; Nuovo lavoro coi campi a linea, i giorni a barra con Altro giorno e Più giorni, l'ora a barra; il lavoro a righe che aprono una pagina sua; nel lavoro fatto la Durata in ore o in giorni
 - [ ] Guida (con il passo 4/8)
 - [ ] Le altre schermate, nell'ordine della revisione
 

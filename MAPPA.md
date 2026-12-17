@@ -39,7 +39,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `05c-chiamate-assistente.js` | **Codice o chiave e chiamate all'assistente** (`chiamaClaude`; con il codice passa dal server, `serverAssistente`), limiti e conteggi |
 | `06-assistente-ai.js` | Cosa capisce l'assistente dalle frasi (istruzioni, `categorizzaVoceAI`), microfono, tasto Parla |
 | `07-clienti.js` | Pagina Clienti (`disegnaClienti`, ordine in un foglio `apriMenuOrdine`), rubrica, solleciti, scheda cliente (`apriScheda`/`disegnaScheda`), pagamento da cambiare (`apriPagamento`). Stili nel blocco "CLIENTI COI PEZZI" in fondo a `stili.css` |
-| `08-lavori-e-conti.js` | Dettaglio di un lavoro (`apriLavoro`), costi fissi, stima dei costi (`quotaCosti`) |
+| `08-lavori-e-conti.js` | Dettaglio di un lavoro (`apriLavoro`: dal 17/12 righe che aprono una pagina sua, `chiudiPaginaLavoro`; nel fatto la Durata `htmlDurataFatto`), costi fissi, stima dei costi (`quotaCosti`) |
 | `09-meteo-e-zona.js` | Meteo (riga del tempo nel titolo del giorno + striscia di 6 giorni, `tempoDelGiorno`), zona di lavoro (`fetchConTempo`) |
 | `09b-per-iniziare.js` | **Per iniziare** in due passi (clienti, poi "Da incassare": `apriInizio`), dati al sicuro, lavori rimasti indietro |
 | `09c-cronometro.js` | **Cronometro** e ore dette a voce (`segnaOreDette`) |
@@ -57,7 +57,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `13-notifiche.js` | Notifiche: la giornata in fila (mattina, Si parte, promemoria, sera, mese, tempo dimenticato), pausa ferie, sveglie del server |
 | `14-guida.js` | Guida della prima volta (`avviaGuida`) |
 | `15-manuale.js` + `16/17/18-manuale-*.js` | Guida (`apriManuale`): percorso "Le 10 cose da sapere" (`DIECI_COSE`), argomenti (`ARGOMENTI_MANUALE`), disegnini, gesti per tornare indietro (15); i testi dei 19 capitoli in 16-18 |
-| `19-menu-rapido.js` | Menu che compare tenendo premuto |
+| `19-menu-rapido.js` | Menu che compare tenendo premuto (dal 17/12 l'unico anche per la carta del lavoro: in cima Segna come fatto e Sposta) |
 | `20-conti-calcoli.js` | Tasse e INPS (`stimaTasse`), report |
 | `21-conti-pagina.js` | Pagina Conti, Report, Profilo › Tasse e contributi |
 | `22-segnala.js` | Segnala un problema, controllo dei dati |

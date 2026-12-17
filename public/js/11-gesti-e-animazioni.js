@@ -42,6 +42,10 @@ window.addEventListener('popstate', () => {
   if (cima && cima.id === 'manuale' && typeof manualeTornaIndietro === 'function' && manualeTornaIndietro()) {
     history.pushState({ app: passiStoria + 1 }, ''); passiStoria++; return;
   }
+  // (17/12 sera) nel lavoro aperto su una riga (Orario, Prezzo…) l'indietro torna al lavoro
+  if (cima && cima.id === 'lavoro' && typeof chiudiPaginaLavoro === 'function' && chiudiPaginaLavoro()) {
+    history.pushState({ app: passiStoria + 1 }, ''); passiStoria++; return;
+  }
   if (cima) chiudiSopra(cima);
   else if (!$('vista-profilo').hidden && !$('profilo-pagina').hidden) chiudiPaginaProfilo();   // dalla pagina di una voce torna all'elenco del Profilo
   else if (!$('vista-impostazioni').hidden && !$('i-pagina').hidden) chiudiPaginaImp();   // (17/12 sera) lo stesso nelle Impostazioni
@@ -139,28 +143,7 @@ document.addEventListener('touchend', () => {
   agenda.addEventListener('touchend', fine);
   agenda.addEventListener('touchcancel', () => { g = null; const c = carta(); if (c) { c.style.transform = ''; c.style.opacity = ''; } });
 })();
-(() => {
-  const agenda = $('agenda');
-  let premi = null, ingoiaClick = false;
-  const lascia = () => { if (premi) { clearTimeout(premi.timer); premi.c.classList.remove('in-pressione'); premi = null; } };
-  agenda.addEventListener('touchstart', e => {
-    const c = e.target.closest('.lavoro');
-    if (!c || e.target.closest('.ca-fatto, .ca-maps, .ca-play')) return;
-    const t = e.touches[0];
-    c.classList.add('in-pressione');
-    premi = { c, x: t.clientX, y: t.clientY, timer: setTimeout(() => {
-      c.classList.remove('in-pressione'); premi = null; ingoiaClick = true;
-      vibra();
-      apriMenuLavoro(c);
-    }, 500) };
-  }, { passive: true });
-  agenda.addEventListener('touchmove', e => { if (premi && Math.hypot(e.touches[0].clientX - premi.x, e.touches[0].clientY - premi.y) > 10) lascia(); }, { passive: true });
-  agenda.addEventListener('touchend', lascia);
-  agenda.addEventListener('touchcancel', lascia);
-  agenda.addEventListener('contextmenu', e => { if (e.target.closest('.lavoro')) e.preventDefault(); });
-  // dopo la pressione lunga il dito si alza: quel "tocco" non deve aprire anche il lavoro
-  agenda.addEventListener('click', e => { if (ingoiaClick) { ingoiaClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
-})();
+// (17/12 sera) Tenere premuta la carta: ci pensa il menu rapido (19-menu-rapido.js), che ora ha anche Fatto e Sposta
 // Swipe orizzontale su card nel pannello giorno → apre lo stesso menu azioni
 (() => {
   let _sw = null;
@@ -185,34 +168,11 @@ document.addEventListener('touchend', () => {
   }, { passive: true });
   document.body.addEventListener('touchcancel', () => { _sw = null; }, { passive: true });
 })();
+// (17/12 sera, prova prove/home-tutto) Un solo menu: anche lo scorrimento nel pannello del giorno apre il menu rapido
 function apriMenuLavoro(carta) {
   const l = lavoroDaId(carta.dataset.id);
-  if (!l) return;
-  const cifre = String(datiCliente(l.nome).tel || '').replace(/\D/g, '');
-  let m = $('menu-lavoro');
-  if (!m) {
-    m = document.createElement('div'); m.className = 'q-pop menu-lavoro'; m.id = 'menu-lavoro'; m.hidden = true;
-    m.onclick = e => { if (e.target === m) m.hidden = true; };
-    document.body.appendChild(m);
-  }
-  m.innerHTML = `<div class="q-pop-box ml-box" role="dialog" aria-label="Azioni per ${sicuro(l.nome)}">
-    <div class="ml-testa"><strong>${sicuro(l.nome)}</strong><small>${sicuro(l.cosa || 'Lavoro')}${l.prezzo ? ' · ' + euro(l.prezzo) : ''}</small></div>
-    ${l.fatto ? '<button type="button" data-a="dafare">Rimetti da fare</button>' : '<button type="button" class="ml-fatto" data-a="fatto">' + iconaLinea('ok') + 'Segna come fatto</button>'}
-    <button type="button" data-a="sposta">${iconaLinea('calendario')}Sposta a un altro giorno</button>
-    ${cifre ? `<a href="tel:${cifre}">Chiama ${sicuro(l.nome)}</a>` : ''}
-    ${l.dove ? `<a href="https://maps.google.com/?q=${encodeURIComponent(indirizzoCompleto(l.dove))}" target="_blank" rel="noopener">Apri la mappa</a>` : ''}
-    <button type="button" data-a="apri">Apri il lavoro</button>
-    <button type="button" class="ml-annulla" data-a="chiudi">Annulla</button>
-  </div>`;
-  m.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => {
-    const a = b.dataset.a; m.hidden = true;
-    if (a === 'fatto') segnaFatto(carta);
-    else if (a === 'dafare') { lavoroSegnaFatto(l, false); tutto(); }   // (16/12) prima stava solo nella scheda del lavoro
-    else if (a === 'sposta') apriCalSposta(l.id);
-    else if (a === 'apri') apriLavoro(l.id);
-  }; });
-  m.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { m.hidden = true; }));
-  m.hidden = false;
+  if (!l || l.memo) return;
+  apriMenuRapido(l.nome, l);
 }
 
 // ===== ANIMAZIONI (23/11) — decise con il titolare: "si vedono ma non disturbano" =====

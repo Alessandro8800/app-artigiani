@@ -81,6 +81,14 @@ let _annullaTimer = null;
 // (16/12) Solo la fine scelta da lui; se non c'è: "Fine…" da toccare
 const htmlFine = l => { const f = fineScelta(l); return f ? 'Fine ' + f.replace(/^0(?=\d:)/, '') : 'Fine…'; };
 function aggiornaFine(l) { const c = $('l-fine-chip'), i = $('l-fine'); if (!c || !i) return; c.firstChild.textContent = htmlFine(l); i.value = fineScelta(l) || ''; }
+// (17/12 sera) Nel lavoro fatto: se è durato più giorni si conta a giorni, sennò a ore; senza ore: + Metti le ore
+function htmlDurataFatto(l) {
+  const g = giorniDelLavoro(l), o = oreDelLavoro(l);
+  if (g > 1) return `<b>${g} giorni${l.prezzo ? ' · ' + euro(arrotonda(l.prezzo / g)) + ' al giorno' : ''}</b>`;
+  if (o == null) return '<button type="button" class="chip l-metti-ore" id="l-metti-ore">+ Metti le ore</button>';
+  const altri = orePersone(l) !== o ? ` <small class="ore-previste">· ${fmtDurata(orePersone(l))} di lavoro, con ${sicuro(conChiDi(l).join(', '))}</small>` : '';
+  return `<b>${fmtDurata(o)}${l.prezzo && o > 0 ? ' · ' + euro(arrotonda(l.prezzo / o)) + " all'ora" : ''}${altri}</b>`;
+}
 function disegnaLavoro() {
   clearTimeout(_annullaTimer);
   const l = lavoroAperto, c = datiCliente(l.nome);
@@ -111,8 +119,8 @@ function disegnaLavoro() {
       <div class="l-report-info">
         <div class="l-report-riga"><span>Data</span><b>${dataBreve(l.data)}</b></div>
         <div class="l-report-riga"><span>Pagamento</span><b class="${s ? 'pg-pagato' : 'pg-da-incassare'}">${pgInfo}</b></div>
-        <!-- (16/12, scelta del titolare) Niente "Durata" (era solo una previsione): il tempo di lavoro c'è, o si mette col + -->
-        <div class="l-report-riga"><span>Tempo di lavoro</span>${oreDelLavoro(l) != null ? `<b>${fmtDurata(oreDelLavoro(l))}${orePersone(l) !== oreDelLavoro(l) ? ` <small class="ore-previste">· ${fmtDurata(orePersone(l))} di lavoro, con ${sicuro(conChiDi(l).join(', '))}</small>` : ''}</b>` : '<button type="button" class="chip l-metti-ore" id="l-metti-ore">+ Metti le ore</button>'}</div>
+        <!-- (17/12 sera, prova prove/home-tutto) Durata: in ore (con quanto hai preso all'ora) o in giorni (quanto al giorno), o + Metti le ore -->
+        <div class="l-report-riga"><span>Durata</span>${htmlDurataFatto(l)}</div>
         ${(l.sessioni || []).length > 1 ? elencoEspandibile('lavoro-giornate:' + l.id, l.sessioni.map(g => `<div class="l-report-riga l-giornata"><span>${sicuro(nomeGiorno(g.data))}</span><b>${fmtDurata(g.ore)}</b></div>`)) : ''}
         ${l.note ? `<div class="l-report-riga"><span>Note</span><b>${sicuro(l.note)}</b></div>` : ''}
       </div>
@@ -163,9 +171,8 @@ function disegnaLavoro() {
   $('l-corpo').innerHTML = `
     <button type="button" class="l-cliente${daScheda ? ' fermo' : ''}" id="l-cliente"${daScheda ? ' tabindex="-1"' : ''}>${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span>${daScheda ? '' : `<em>Scheda cliente${iconaLinea('avanti')}</em>`}</button>
 
-    ${l.fatto ? '' : `<div class="l-azioni-top">
-      <button type="button" class="l-btn-ripr" id="l-btn-ripr">${iconaLinea('calendario')}Sposta</button>
-    </div>`}<!-- (16/12, scelta del titolare) un lavoro fatto non si sposta più -->
+    ${l.fatto ? '' : `<!-- (17/12 sera, prova prove/home-tutto) Sposta diventa la riga Giorno, come le altre -->
+    <button type="button" class="l-riga" id="l-btn-ripr"><span>Giorno</span><b>${sicuro(maiuscola(nomeGiorno(l.data)))}</b></button>`}<!-- (16/12, scelta del titolare) un lavoro fatto non si sposta più -->
 
     <div class="riepilogo l-soldi">
       <div class="l-soldi-riga"><span>Prezzo</span><b>${l.prezzo != null ? euro(l.prezzo) : '—'}</b></div>
@@ -176,7 +183,7 @@ function disegnaLavoro() {
     <!-- (16/12, scelta del titolare) Ordine come il lavoro: Orario, Prezzo, Costi, Cosa c'è da fare, Note -->
     <!-- (15/12) Prezzo e orario separati: ognuno nella sua tendina (scelta del titolare) -->
     <details class="l-tendina" id="l-tendina-orario">
-      <summary>Orario</summary>
+      <summary>Orario<small class="l-sum-dett">${oraVera(l.ora) ? l.ora.replace(/^0(?=\d:)/, '') + (fineScelta(l) ? '–' + fineScelta(l).replace(/^0(?=\d:)/, '') : '') : 'Nessuna ora'}</small></summary>
       <div class="tendina-corpo">
         <div class="campo"><span>${oraVera(l.ora) ? 'A che ora inizi e finisci' : 'A che ora inizi'}</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}${oraVera(l.ora) ? `<label class="chip${fineScelta(l) ? ' attivo' : ''} l-fine-chip" id="l-fine-chip">${htmlFine(l)}<input type="time" id="l-fine" value="${fineScelta(l) || oraPiuOre(l.ora, 1) || ''}" aria-label="Ora di fine"></label>` : ''}</div></div>
         <!-- (16/12) Tolta "Durata prevista" (scelta del titolare): bastano inizio e fine; le ore vere le dà il cronometro o "Ore fatte" -->
@@ -187,7 +194,7 @@ function disegnaLavoro() {
     </details>
 
     <details class="l-tendina" id="l-tendina-prezzo">
-      <summary>Prezzo</summary>
+      <summary>Prezzo<small class="l-sum-dett">${l.prezzo != null ? euro(l.prezzo) : 'Senza prezzo'}</small></summary>
       <div class="tendina-corpo">
         <div class="campo">${htmlRotella({ idValore: 'l-prezzo', etichetta: 'Prezzo', valore: l.prezzo, senza: true, grande: true, sugg: 'lavoro-aperto' })}</div>
       </div>
@@ -195,7 +202,7 @@ function disegnaLavoro() {
 
     <!-- (15/12) Tolta la tendina "Tipo lavoro": era il tipo del cliente copiato nel lavoro; si sceglie solo nella scheda del cliente -->
     <details class="l-tendina" id="l-costi">
-      <summary>Costi${costi ? `<small class="l-sum-dett">${euro(costi)}</small>` : ''}</summary>
+      <summary>Costi<small class="l-sum-dett">${costi ? euro(costi) : 'Nessuno'}</small></summary>
       <div class="tendina-corpo">
         ${voci.length ? `<div class="costi-voci">${elencoEspandibile('lavoro-costi:' + l.id, voci.map(riga))}</div>` : '<small class="nota-campo">Quanto ti è costato questo lavoro: tocca cosa aggiungere.</small>'}
         <!-- (16/12, scelta del titolare) "+ Collaboratore" c'è sempre, anche con "Lavori da solo": chi crei qui va nel Profilo. I collaboratori si mettono qui, con le loro ore (anche 3 su 6). I dipendenti no: sono pagati a mese e si scelgono in Orario › Con chi? -->
@@ -210,14 +217,14 @@ function disegnaLavoro() {
     </details>
 
     <details class="l-tendina">
-      <summary>Cosa c'è da fare</summary>
+      <summary>Cosa c'è da fare<small class="l-sum-dett">${sicuro(l.cosa || '—')}</small></summary>
       <div class="tendina-corpo">
         <label class="campo"><input id="l-cosa" value="${sicuro(l.cosa || '')}" autocapitalize="sentences"></label>
       </div>
     </details>
 
     <details class="l-tendina">
-      <summary>Note${l.note ? ` <small class="riga-anteprima">${sicuro(l.note)}</small>` : ''}</summary>
+      <summary>Note<small class="l-sum-dett">${l.note ? sicuro(l.note) : 'Nessuna'}</small></summary>
       <div class="tendina-corpo">
         <label class="campo"><textarea id="l-note" rows="3" autocapitalize="sentences" placeholder="Es. codice cancello 1234, c'è il cane">${sicuro(l.note || '')}</textarea></label>
       </div>
@@ -232,7 +239,13 @@ function disegnaLavoro() {
     </div>`;
   $('l-corpo').querySelectorAll('details.l-tendina').forEach(d => {
     if (tendineAperte.includes(titoloTendina(d.querySelector('summary')))) d.open = true;
-    d.addEventListener('toggle', () => { if (d.open) montaRotelle(d); }); // la rotella si posiziona quando si vede
+    d.addEventListener('toggle', () => {
+      if (!d.open) return;
+      // (17/12 sera) Ogni riga apre una pagina sua: una alla volta, in cima
+      $('l-corpo').querySelectorAll('details.l-tendina[open]').forEach(x => { if (x !== d) x.open = false; });
+      scorrevole.scrollTop = 0;
+      montaRotelle(d);   // la rotella si posiziona quando si vede
+    });
     if (d.open) montaRotelle(d);
   });
   scorrevole.scrollTop = scrollPrima;
@@ -390,7 +403,13 @@ function disegnaLavoro() {
   if ($('l-stato')) $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); }; // (12/12) niente avviso: il tasto cambia già
   if ($('l-note')) $('l-note').onchange = e => { lavoroAggiorna(l, { note: e.target.value.trim() }); };
 }
-$('l-chiudi').onclick = chiudiLavoro;
+// (17/12 sera) Dalla pagina di una riga (Orario, Prezzo…) la freccia torna al lavoro, non al calendario
+function chiudiPaginaLavoro() {
+  const d = $('l-corpo')?.querySelector('details.l-tendina[open]');
+  if (!d || $('lavoro').hidden) return false;
+  d.open = false; disegnaLavoro(); $('l-corpo').scrollTop = 0; return true;
+}
+$('l-chiudi').onclick = () => { if (!chiudiPaginaLavoro()) chiudiLavoro(); };
 
 // ---- Conti: la pagina del titolare ----
 // Lavori fatti nel periodo (ricavi) − costi dei lavori = utile dei lavori.

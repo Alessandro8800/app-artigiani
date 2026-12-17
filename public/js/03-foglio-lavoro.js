@@ -40,6 +40,7 @@ function apriFoglio(giorno, perCliente) {
   $('f-tel-wrap').querySelectorAll('.tel-riga:not(:first-of-type)').forEach(r => r.remove());
   aggiornaPlusTel();
   $('f-avanzate').open = false;
+  $('f-avanzate').querySelectorAll('.avanzate-sotto').forEach(d => { d.open = true; });   // (17/12 sera) dentro Altre opzioni tutto in vista, come nella prova prove/home-tutto
   disegnaTipo(); disegnaDurata(); disegnaPrezzoDrum(); disegnaColori(); disegnaRipeti(); disegnaComuni(); disegnaOra(); disegnaSemestrale();
   // Dalla scheda cliente: cliente già scelto, e il suo ultimo lavoro già scritto (cosa, prezzo, durata)
   if (perCliente) {
