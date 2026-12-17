@@ -51,7 +51,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `10d-indirizzi-e-date.js` | Indirizzi suggeriti (OpenStreetMap), date dette a parole (`parsaDataOra`) |
 | `10e-aspetto-e-vibrazione.js` | Tema e colore ricordati, vibrazione, colore della barra del telefono |
 | `11-gesti-e-animazioni.js` | Gesti col dito, animazioni |
-| `11b-preventivi.js` | **Preventivi** (`generaPreventivo`, PDF, WhatsApp) |
+| `11b-preventivi.js` | **Preventivi** (`generaPreventivo`, PDF, WhatsApp) (lo stile dal 17/12: blocco "PREVENTIVI COI PEZZI" in fondo a `stili.css`; il menu tenendo premuta la riga è in `19-menu-rapido.js`) |
 | `11c-tastiera-e-versione.js` | Foglio sopra la tastiera, versione e Aggiorna app |
 | `12-questionario-prezzi.js` | Le domande sui prezzi per i preventivi (anche cosa fa alzare il prezzo, `Q_SCOMODO`) e le istruzioni per l'assistente che li fa (`promptPreventivo`, con le correzioni `prevCorrezioni`) |
 | `13-notifiche.js` | Notifiche: la giornata in fila (mattina, Si parte, promemoria, sera, mese, tempo dimenticato), pausa ferie, sveglie del server |

@@ -131,50 +131,51 @@ Il giorno sotto il calendario (`#agenda`)
 - [x] In fondo "Report avanzato ›" (apre 2.30) — solo dopo 10 lavori fatti con il prezzo; prima un riquadro sfocato "Si apre dopo 10 lavori fatti · Ne mancano N"
 
 ### 1.5 Preventivi
+*(17/12 sera: rifatta coi pezzi come `prove/preventivi-tutto`: righe al posto delle carte, campi a linea, foglio bianco com'è nel PDF con sotto Manda su WhatsApp pieno e le righe Scarica il PDF · Stampa · Modifica; "Scrivi il preventivo" sotto il titolo, Parla è quello grande in basso)*
 `index.html` › `#vista-preventivi` (prev-corpo, prev-bar, prev-hint-pill); `11b-preventivi.js` (disegnaPreventivi) *(prova: percorsi "Preventivo…", questionario.test)*.
 
 Prima volta
-- [ ] Benvenuto "Preventivi con i tuoi prezzi, in un minuto" con i 3 passi
-- [ ] "Imposta i prezzi" (apre 2.31) e "Salta per ora"
+- [x] Benvenuto "Preventivi con i tuoi prezzi, in un minuto" con i 3 passi
+- [x] "Imposta i prezzi" (apre 2.31) e "Salta per ora"
 
 Elenco
-- [ ] Tasto prezzi in alto: "Imposta prezzi" finché non li hai messi, poi solo l'icona; apre 2.31
-- [ ] Barra in basso: Parla, casella "Scrivi il preventivo", freccia per prepararlo
-- [ ] Il cliente nominato nella frase va da solo nel campo Cliente
-- [ ] Senza testo: "Descrivi prima il lavoro da fare"
-- [ ] Prima del primo preventivo, se mancano i tuoi dati (nome, P.IVA, telefono, indirizzo, IVA) si apre "Prima di tutto" e dopo si continua *(prova: questionario.test)*
-- [ ] Assistente non attivo: si apre "Attiva l'assistente" (2.10)
-- [ ] Mentre prepara: puntini sulla freccia
-- [ ] Errore: "Il preventivo non si è preparato…" con il motivo
-- [ ] L'assistente può fare una domanda (es. i metri) con risposte da toccare più "Non so" *(prova: questionario.test)*
-- [ ] Nessun preventivo: "Nessun preventivo", come si fa, "Prova a dire «…»"
-- [ ] Con meno di 3 preventivi: riga "Tocca Parla e descrivi il lavoro…"
-- [ ] Titolo "N preventivi" e "N da mandare"
-- [ ] Ogni carta: numero, data, Bozza o esito, cliente, totale con IVA, prime 3 voci (+N)
-- [ ] "Il cliente ha risposto?" Accettato / Rifiutato — solo se mandato e senza risposta; messaggio con Annulla
-- [ ] Tocco sull'etichetta dell'esito: la toglie (con Annulla)
-- [ ] Tasti della carta: Modifica, WhatsApp, Elimina (messaggio con Annulla)
-- [ ] Tocco sulla carta: apre il preventivo intero
+- [x] Tasto prezzi in alto: "Imposta prezzi" finché non li hai messi, poi solo l'icona; apre 2.31
+- [x] Barra in basso: Parla, casella "Scrivi il preventivo", freccia per prepararlo
+- [x] Il cliente nominato nella frase va da solo nel campo Cliente
+- [x] Senza testo: "Descrivi prima il lavoro da fare"
+- [x] Prima del primo preventivo, se mancano i tuoi dati (nome, P.IVA, telefono, indirizzo, IVA) si apre "Prima di tutto" e dopo si continua *(prova: questionario.test)*
+- [x] Assistente non attivo: si apre "Attiva l'assistente" (2.10)
+- [x] Mentre prepara: puntini sulla freccia
+- [x] Errore: "Il preventivo non si è preparato…" con il motivo
+- [x] L'assistente può fare una domanda (es. i metri) con risposte da toccare più "Non so" *(prova: questionario.test)*
+- [x] Nessun preventivo: "Nessun preventivo", come si fa, "Prova a dire «…»"
+- [x] Con meno di 3 preventivi: riga "Tocca Parla e descrivi il lavoro…"
+- [x] Titolo "N preventivi" e "N da mandare"
+- [x] Ogni riga: cliente, numero, data, prime 2 voci (+N), totale con IVA, Bozza / Mandato / Accettato / Rifiutato; divise in Da mandare, Aspettano risposta, Accettati, Rifiutati (chiusi, "Mostra")
+- [x] "Il cliente ha risposto?" Accettato / Rifiutato — solo se mandato e senza risposta; messaggio con Annulla
+- [x] Tocco sull'etichetta dell'esito: la toglie (con Annulla)
+- [x] Tenendo premuta la riga: WhatsApp, Apri, Modifica, Elimina (messaggio con Annulla) — anche dentro il preventivo
+- [x] Tocco sulla carta: apre il preventivo intero
 
 Anteprima (dopo che l'assistente l'ha preparato, o con Modifica)
-- [ ] "Indietro" (salva come bozza se ci sono voci)
-- [ ] Cliente (cerca o aggiungi, con suggerimenti) e Indirizzo facoltativo
-- [ ] Voci: descrizione, importo, ✕; etichetta "Dal tuo listino" / "Stima · controlla" / "Stima corretta da te"
-- [ ] Scelta dell'IVA per voce — solo se hai più di un'IVA
-- [ ] "+ Aggiungi voce"; microfono per cambiare le voci a voce
-- [ ] Totale (con IVA se c'è); nota dell'assistente
-- [ ] "Offerta valida per N giorni"
-- [ ] Spunte Pagamento e Tempi lavori, con la loro casella
-- [ ] "Salva e scarica PDF" e "Annulla"
-- [ ] Dopo il salvataggio, se hai corretto una stima: "Metto X a Y tra i tuoi prezzi?" con Sì *(prova: questionario.test)*
+- [x] "Indietro" (salva come bozza se ci sono voci)
+- [x] Cliente (cerca o aggiungi, con suggerimenti) e Indirizzo facoltativo
+- [x] Voci: descrizione, importo, ✕; etichetta "Dal tuo listino" / "Stima · controlla" / "Stima corretta da te"
+- [x] Scelta dell'IVA per voce — solo se hai più di un'IVA
+- [x] "+ Aggiungi voce"; microfono per cambiare le voci a voce
+- [x] Totale (con IVA se c'è); nota dell'assistente
+- [x] "Offerta valida per N giorni"
+- [x] Pagamento e Tempi dei lavori con la spunta di Fatto, spuntati compare il campo
+- [x] "Salva e scarica PDF"; "Scarta il preventivo" tenendo premuto
+- [x] Dopo il salvataggio, se hai corretto una stima: "Metto X a Y tra i tuoi prezzi?" con Sì *(prova: questionario.test)*
 
 Preventivo intero
-- [ ] "Tutti i preventivi" per tornare
-- [ ] Avviso "Aggiungi nome e P.IVA…" — solo se mancano
-- [ ] Il documento: tua attività, P.IVA, telefono, email, indirizzo, numero, data, validità, cliente (modificabile), voci, imponibile, IVA, totale, frase del forfettario, note/pagamento/tempi
-- [ ] "Scarica PDF" (senza internet: messaggio con "Stampa")
-- [ ] "Manda su WhatsApp" (senza cliente: "Aggiungi il nome del cliente prima di inviare"); da lì diventa "mandato"
-- [ ] Icona Stampa
+- [x] "Tutti i preventivi" per tornare
+- [x] Avviso "Aggiungi nome e P.IVA…" — solo se mancano
+- [x] Il documento: tua attività, P.IVA, telefono, email, indirizzo, numero, data, validità, cliente (modificabile), voci, imponibile, IVA, totale, frase del forfettario, note/pagamento/tempi
+- [x] "Scarica PDF" (senza internet: messaggio con "Stampa")
+- [x] "Manda su WhatsApp" (senza cliente: "Aggiungi il nome del cliente prima di inviare"); da lì diventa "mandato"
+- [x] Icona Stampa
 
 ### 1.6 Impostazioni (l'elenco)
 `index.html` › `#vista-impostazioni`; `10b-profilo-e-impostazioni.js` (disegnaImpostazioni); voci in `10-voci-impostazioni.js` (GRUPPI_IMP).

@@ -12,6 +12,8 @@ const IC_MENU = {
   piu: '<path d="M12 5v14M5 12h14"/>',
   ok: '<path d="M4 12.5l5 5L20 6.5"/>',
   dafare: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
+  modifica: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  cestino: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
   sposta: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M10 15h5M13 13l2 2-2 2"/>',
 };
 function vociMenuRapido(nome, lavoro = null) {
@@ -33,7 +35,7 @@ function vociMenuRapido(nome, lavoro = null) {
   voci.push({ ic: 'piu', t: 'Nuovo lavoro', sotto: `Per ${nome}`, fai: () => apriFoglio(null, nome) });
   return voci;
 }
-function apriMenuRapido(nome, lavoro = null) {
+function apriMenuRapido(nome, lavoro = null, vociDate = null) {   // (17/12 sera) vociDate: un menu già pronto (es. un preventivo)
   if (!nome) return;
   let el = $('menu-rapido');
   if (!el) {
@@ -41,11 +43,11 @@ function apriMenuRapido(nome, lavoro = null) {
     el.addEventListener('click', e => { if (e.target === el) chiudiMenuRapido(); });
     document.body.appendChild(el);
   }
-  const voci = vociMenuRapido(nome, lavoro);
+  const voci = vociDate || vociMenuRapido(nome, lavoro);
   el.innerHTML = `<div class="foglio mr-foglio" role="dialog" aria-modal="true" aria-labelledby="mr-tit">
     <header class="f-testa gutter"><h2 id="mr-tit">${sicuro(nome)}</h2><button class="chiudi" id="mr-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
     <div class="mr-voci gutter">${voci.map((v, i) => {
-      const dentro = `<span class="mr-ic${v.ic === 'wa' ? ' wa' : v.ic === 'ok' ? ' accento' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_MENU[v.ic]}</svg></span><span class="mr-tx"><b>${sicuro(v.t)}</b><small>${sicuro(v.sotto || '')}</small></span>`;
+      const dentro = `<span class="mr-ic${v.ic === 'wa' ? ' wa' : v.ic === 'ok' ? ' accento' : v.rosso ? ' rosso' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_MENU[v.ic]}</svg></span><span class="mr-tx"><b${v.rosso ? ' class="rosso"' : ''}>${sicuro(v.t)}</b><small>${sicuro(v.sotto || '')}</small></span>`;
       return v.link ? `<a class="mr-voce" href="${sicuro(v.link)}"${v.link.startsWith('http') ? ' target="_blank" rel="noopener"' : ''} data-i="${i}">${dentro}</a>` : `<button type="button" class="mr-voce" data-i="${i}">${dentro}</button>`;
     }).join('')}</div></div>`;
   el.hidden = false; document.body.classList.add('bloccato');
@@ -62,6 +64,7 @@ function chiudiMenuRapido() {
 // ---- Il gesto: dito fermo per mezzo secondo. Se il dito si sposta (stai scorrendo), non succede niente ----
 const DOVE_MENU_RAPIDO = [
   { sel: '#vista-clienti button.cl-apri[data-nome]', apri: el => apriMenuRapido(el.dataset.nome) },
+  { sel: '#prev-corpo .pv-riga[data-id]', apri: el => apriMenuPrev(+el.dataset.id) },   // (17/12 sera) i preventivi
   { sel: '#agenda .lavoro[data-id] .testo', apri: el => { const l = lavoroDaId(el.closest('.lavoro').dataset.id); if (l && !l.memo) apriMenuRapido(l.nome, l); } },
 ];
 {

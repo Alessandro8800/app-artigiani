@@ -130,19 +130,19 @@ function avviaMicPrevBar() {
 
 function disegnaPrevVoci() {
   const el = $('prev-ant-voci'); if (!el) return;
-  const att = ivaArray(); const mostraIva = att.length > 1 || (att.length === 1 && att[0] > 0 && false); // selettore solo se >1 aliquota
-  const mostraSel = att.filter(r => r > 0).length > 1;
+  const att = ivaArray();
+  const mostraSel = att.filter(r => r > 0).length > 1;   // l'IVA per voce solo se ne hai più di una
   el.innerHTML = _prevBozzaVoci.map((v, i) => {
     const vIva = v.iva !== undefined ? +v.iva : (att[0] ?? 0);
+    const fonte = v.stima ? `<span class="prev-etich ${v.corretta ? 'corretta' : 'stima'}">${v.corretta ? 'Stima corretta da te' : 'Stima · controlla'}</span>` : v.listino ? '<span class="prev-etich tuo">Dal tuo listino</span>' : '';
     return `
     <div class="prev-voce">
-      <textarea class="prev-voce-desc" placeholder="Descrizione" data-i="${i}" rows="1">${sicuro(v.descrizione)}</textarea>
-      ${v.stima ? `<span class="prev-etich stima">${v.corretta ? 'Stima corretta da te' : 'Stima · controlla'}</span>` : v.listino ? '<span class="prev-etich tuo">Dal tuo listino</span>' : ''}
-      <div class="prev-voce-fondo">
-        <input class="prev-voce-imp" value="${v.importo || ''}" placeholder="€ importo" data-i="${i}" inputmode="decimal">
-        <button class="prev-voce-togli" data-i="${i}" aria-label="Rimuovi">✕</button>
+      <div class="prev-voce-fila">
+        <textarea class="prev-voce-desc" placeholder="Cosa fai" data-i="${i}" rows="1">${sicuro(v.descrizione)}</textarea>
+        <span class="prev-voce-euro"><input class="prev-voce-imp" value="${v.importo || ''}" placeholder="0" data-i="${i}" inputmode="decimal" aria-label="Importo"><em>€</em></span>
+        <button type="button" class="prev-voce-togli" data-i="${i}" aria-label="Togli la voce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      ${mostraSel ? `<div class="prev-voce-iva">${att.filter(r=>r>0).map(r=>`<button type="button" class="prev-iva-btn${vIva===r?' attivo':''}" data-i="${i}" data-iva="${r}">${r}%</button>`).join('')}</div>` : ''}
+      ${fonte || mostraSel ? `<div class="prev-voce-sotto">${fonte}${mostraSel ? `<span class="prev-voce-iva">${att.filter(r=>r>0).map(r=>`<button type="button" class="prev-iva-btn${vIva===r?' attivo':''}" data-i="${i}" data-iva="${r}">IVA ${r}%</button>`).join('')}</span>` : ''}</div>` : ''}
     </div>`;
   }).join('');
   el.querySelectorAll('.prev-voce-desc').forEach(ta => {
@@ -150,8 +150,11 @@ function disegnaPrevVoci() {
     resize();
     ta.oninput = e => { _prevBozzaVoci[+e.target.dataset.i].descrizione = e.target.value; resize(); aggiornaTotalePrev(); };
   });
-  el.querySelectorAll('.prev-voce-imp').forEach(inp => { inp.oninput = e => { const v = _prevBozzaVoci[+e.target.dataset.i]; v.importo = parseFloat(e.target.value.replace(',', '.')) || 0; if (v.stima) v.corretta = true; aggiornaTotalePrev(); }; });
-  el.querySelectorAll('.prev-voce-togli').forEach(btn => { btn.onclick = e => { _prevBozzaVoci.splice(+e.currentTarget.dataset.i, 1); disegnaPrevVoci(); aggiornaTotalePrev(); }; });
+  el.querySelectorAll('.prev-voce-imp').forEach(inp => { inp.oninput = e => { const v = _prevBozzaVoci[+e.target.dataset.i]; v.importo = parseFloat(e.target.value.replace(',', '.')) || 0; if (v.stima && !v.corretta) { v.corretta = true; const t = inp.closest('.prev-voce').querySelector('.prev-etich'); if (t) { t.className = 'prev-etich corretta'; t.textContent = 'Stima corretta da te'; } } aggiornaTotalePrev(); }; });
+  el.querySelectorAll('.prev-voce-togli').forEach(btn => { btn.onclick = e => {
+    const i = +e.currentTarget.dataset.i, via = _prevBozzaVoci.splice(i, 1)[0]; disegnaPrevVoci(); aggiornaTotalePrev();
+    avvisa(`Tolta: ${via.descrizione || 'la voce'}`, { etichetta: 'Annulla', fai: () => { _prevBozzaVoci.splice(i, 0, via); disegnaPrevVoci(); aggiornaTotalePrev(); } });
+  }; });
   el.querySelectorAll('.prev-iva-btn').forEach(btn => { btn.onclick = () => { _prevBozzaVoci[+btn.dataset.i].iva = +btn.dataset.iva; disegnaPrevVoci(); aggiornaTotalePrev(); }; });
 }
 
@@ -164,7 +167,7 @@ function aggiornaTotalePrev() {
   if (totLabel) totLabel.textContent = !bd.length ? 'Totale' : bd.length === 1 ? `Totale con IVA ${bd[0].perc}%` : 'Totale IVA inclusa';
 }
 
-function prevAggiungiVoce() { const att = ivaArray(); _prevBozzaVoci.push({ descrizione: '', importo: 0, iva: att[0] ?? 0 }); disegnaPrevVoci(); aggiornaTotalePrev(); }
+function prevAggiungiVoce() { const att = ivaArray(); _prevBozzaVoci.push({ descrizione: '', importo: 0, iva: att[0] ?? 0 }); disegnaPrevVoci(); aggiornaTotalePrev(); const d = document.querySelectorAll('#prev-ant-voci .prev-voce-desc'); d[d.length - 1]?.focus(); }
 
 // (4/12) Il numero riparte ogni anno: il primo del 2027 è 2027/001 (prima continuava il contatore del 2026)
 function nuovoNumeroPrev() {
@@ -361,10 +364,40 @@ async function cambiaVociAVoce(btn, testo) {
   }
 }
 
+// (17/12 sera, prova prove/preventivi-tutto approvata) Coi pezzi: righe al posto delle carte, divise per quello che
+// devi fare; tenendo premuto la riga c'è il menu (WhatsApp, Apri, Modifica, Elimina); il nuovo preventivo coi campi
+// a linea e Pagamento/Tempi con la spunta di Fatto; il preventivo intero col foglio com'è nel PDF.
+const CF_PREV = '<svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg>';
+const IC_PV = { scarica: '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', matita: '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>' };
+let _prevRifiutatiAperti = false, _prevSpuntaOra = '';
+const totPrev = p => p.totale + ivaBreakdown(p.voci, p.iva).reduce((s, r) => s + r.iva, 0);
+function apriPrevIntero(id) { _prevCompletoId = id; _prevVista = 'completo'; disegnaPreventivi(); window.scrollTo(0, 0); }
+// Tenendo premuto la riga: lo stesso menu della carta della home (19-menu-rapido.js)
+function apriMenuPrev(id) {
+  const p = preventivi.find(x => x.id === id); if (!p) return;
+  apriMenuRapido(`N° ${p.numero}${p.clienteNome ? ' · ' + p.clienteNome : ''}`, null, [
+    { ic: 'wa', t: p.stato === 'bozza' ? 'Manda su WhatsApp' : 'Rimanda su WhatsApp', sotto: p.clienteNome ? 'col testo del preventivo' : 'prima aggiungi il cliente', fai: () => condividiPrevWhatsApp(id) },
+    { ic: 'apri', t: 'Apri il preventivo', sotto: euro(totPrev(p)), fai: () => apriPrevIntero(id) },
+    { ic: 'modifica', t: 'Modifica', sotto: 'cliente, voci, prezzi', fai: () => modificaPrev(id) },
+    { ic: 'cestino', t: 'Elimina', sotto: '', rosso: true, fai: () => eliminaPrev(id) },
+  ]);
+}
+function rigaPrev(p) {
+  const voci = p.voci.slice(0, 2).map(v => maiuscola(v.descrizione)).join(' · ') + (p.voci.length > 2 ? ` · +${p.voci.length - 2}` : '');
+  const stato = p.stato === 'bozza' ? '<em>Bozza</em>'
+    : p.esito ? `<button type="button" class="pv-esito ${p.esito === 'accettato' ? 'si' : 'no'}" onclick="event.stopPropagation();segnaEsitoPrev(${p.id}, null)" aria-label="Togli la risposta">${p.esito === 'accettato' ? 'Accettato' : 'Rifiutato'}</button>`
+    : '<em>Mandato</em>';
+  const riga = `<div class="pv-riga" role="button" tabindex="0" data-id="${p.id}" onclick="apriPrevIntero(${p.id})" aria-label="Apri il preventivo N° ${sicuro(p.numero)}">
+    <span class="due">${p.clienteNome ? `<b>${sicuro(p.clienteNome)}</b>` : '<b class="senza">Senza cliente</b>'}<small>N° ${sicuro(p.numero)} · ${dataBreve(p.data)} · ${sicuro(voci)}</small></span>
+    <span class="tot"><b>${euro(totPrev(p))}</b>${stato}</span></div>`;
+  if (p.stato === 'inviato' && !p.esito) return `<div class="pv-blocco">${riga}<div class="pv-risposta"><span>Il cliente ha risposto?</span><button type="button" class="si" onclick="segnaEsitoPrev(${p.id}, 'accettato')">Accettato</button><button type="button" class="no" onclick="segnaEsitoPrev(${p.id}, 'rifiutato')">Rifiutato</button></div></div>`;
+  return riga;
+}
+
 function disegnaPreventivi() {
   const corpo = $('prev-corpo');
   const bar = $('prev-bar');
-  // Barra input: visibile solo nella lista; nascosta in anteprima/completo
+  // Barra per scrivere: solo nella lista (Parla è quello grande della barra in basso)
   if (bar) {
     bar.hidden = _prevVista !== 'lista' || (prevDati === null && !_prevSkipped);
     if (!bar.hidden) {
@@ -372,14 +405,14 @@ function disegnaPreventivi() {
       aggiornaCaselleAI();
     }
   }
-  // Tasto prezzi in alto: invito "Imposta prezzi" finché non li hai compilati, poi solo l'icona (si possono cambiare sempre)
+  // Tasto prezzi in alto: "Imposta prezzi" finché non li hai compilati, poi solo l'icona (si possono cambiare sempre)
   const hp = $('prev-hint-pill');
   if (hp) {
     const fatti = prevDati !== null;
     hp.hidden = !(_prevVista === 'lista' && (fatti || _prevSkipped));
     hp.className = fatti ? 'cal-top-ic prev-prezzi' : 'prev-prezzi prev-prezzi--invito';
   }
-
+  $('vista-preventivi').dataset.vista = _prevVista;
   corpo.style.paddingBottom = '';
 
   if (_prevVista === 'completo') {
@@ -390,9 +423,14 @@ function disegnaPreventivi() {
     const totaleFinale = p.totale + ivaImporto;
     const forfettario = !ivaArray(p.iva).some(r => r > 0);
     const datiOk = datiAttivita.nome && datiAttivita.piva;
+    const stato = p.stato === 'bozza' ? 'Bozza: non l’hai ancora mandato'
+      : p.esito ? `Mandato · <b class="${p.esito === 'accettato' ? 'si' : 'no'}">${p.esito}</b>` : `Mandato${p.inviatoIl ? ' il ' + dataBreve(p.inviatoIl) : ''} · aspetta risposta`;
     corpo.innerHTML = `
-      <button class="prev-torna" onclick="_prevVista='lista';disegnaPreventivi()">${iconaLinea('indietro')}Tutti i preventivi</button>
-      ${!datiOk ? `<div class="prev-doc-warn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg><span>Aggiungi nome e P.IVA in Impostazioni → La tua attività per completare il documento.</span></div>` : ''}
+      <button class="prev-torna" onclick="_prevVista='lista';disegnaPreventivi()">${iconaLinea('indietro')}Preventivi</button>
+      <h2 class="pv-titolo">Preventivo N° ${sicuro(p.numero)}</h2>
+      <p class="pv-stato">${stato}</p>
+      ${!datiOk ? `<p class="pv-consiglio">Sul foglio mancano il tuo nome e la P.IVA: aggiungili in Profilo › La tua attività.</p>` : ''}
+      <label class="pv-campo"><span>Cliente</span><input id="prev-cliente-input" value="${sicuro(p.clienteNome || '')}" placeholder="Nome del cliente" autocomplete="off"></label>
       <div class="prev-doc">
         <div class="prev-doc-header">
           <div class="prev-doc-azienda">${sicuro(datiAttivita.nome || 'La tua attività')}</div>
@@ -402,7 +440,7 @@ function disegnaPreventivi() {
         <div class="prev-doc-titolo">PREVENTIVO N° ${sicuro(p.numero)}</div>
         <div class="prev-doc-data">${new Date(p.data + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}${p.validita ? ` · Valido per ${p.validita} giorni` : ''}</div>
         <div class="prev-doc-cliente">
-          <div>Cliente: <input id="prev-cliente-input" value="${sicuro(p.clienteNome || '')}" placeholder="Nome cliente"></div>
+          <div>Cliente: <b>${sicuro(p.clienteNome || '')}</b></div>
           ${p.clienteIndirizzo ? `<div class="prev-doc-indirizzo">${sicuro(p.clienteIndirizzo)}</div>` : ''}
         </div>
         <table class="prev-doc-voci">
@@ -419,17 +457,19 @@ function disegnaPreventivi() {
           p.inizioLavori ? `Tempi: ${sicuro(p.inizioLavori)}` : '',
         ].filter(Boolean).join('<br>')}</div>` : ''}
       </div>
-      <div class="prev-azioni-pdf">
-        <button class="prev-stampa" id="prev-scarica" onclick="scaricaPdfPrev(${p.id})">Scarica PDF</button>
-        <div class="prev-azioni-riga">
-          <button class="prev-wa" onclick="condividiPrevWhatsApp(${p.id})">Manda su WhatsApp</button>
-          <button class="cal-top-ic prev-stampa-ic" onclick="stampaPrev(${p.id})" aria-label="Stampa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></button>
-        </div>
-      </div>`;
+      <div class="pv-azioni">
+        <button type="button" class="salva pv-wa" onclick="condividiPrevWhatsApp(${p.id})">${p.stato === 'bozza' ? 'Manda su WhatsApp' : 'Rimanda su WhatsApp'}</button>
+        <button type="button" class="pv-r" id="prev-scarica" onclick="scaricaPdfPrev(${p.id})">${IC_PV.scarica}<span>Scarica il PDF</span></button>
+        <button type="button" class="pv-r" onclick="stampaPrev(${p.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Stampa</span></button>
+        <button type="button" class="pv-r" onclick="modificaPrev(${p.id})">${IC_PV.matita}<span>Modifica</span><small>voci e prezzi</small></button>
+      </div>
+      ${p.stato === 'inviato' ? `<div class="pv-gruppo"><h3>Il cliente ha risposto?</h3><div class="segmenti pv-segm" role="radiogroup">${[['', 'Non ancora'], ['accettato', 'Accettato'], ['rifiutato', 'Rifiutato']].map(([v, t]) => `<button type="button" class="${(p.esito || '') === v ? 'attivo' : ''}" role="radio" aria-checked="${(p.esito || '') === v}" onclick="segnaEsitoPrev(${p.id}, ${v ? `'${v}'` : 'null'})">${t}</button>`).join('')}</div></div>` : ''}
+      <button type="button" class="pericolo pv-elimina" id="prev-elimina">${iconaLinea('cestino')}Elimina preventivo</button>`;
     $('prev-cliente-input').onchange = e => {
       const idx = preventivi.findIndex(x => x.id === _prevCompletoId);
-      if (idx >= 0) { preventivi[idx].clienteNome = e.target.value.trim(); dbSalva(); }
+      if (idx >= 0) { preventivi[idx].clienteNome = e.target.value.trim(); dbSalva(); disegnaPreventivi(); }
     };
+    tieniPremutoPer($('prev-elimina'), () => { _prevVista = 'lista'; eliminaPrev(p.id); window.scrollTo(0, 0); });
     return;
   }
 
@@ -439,66 +479,53 @@ function disegnaPreventivi() {
     const tot = prevTotale(_prevBozzaVoci);
     const _bd0 = ivaBreakdown(_prevBozzaVoci, datiAttivita.iva);
     const ivaImporto = _bd0.reduce((s,r)=>s+r.iva,0);
+    const spunta = (k, attivo, nome, sotto) => `<button type="button" class="pv-spunta${attivo ? ' si' : ''}${_prevSpuntaOra === k ? ' ora' : ''}" id="prev-${k}-check" aria-pressed="${attivo}">${CF_PREV}<span>${nome}<small>${sotto}</small></span></button>`;
     corpo.innerHTML = `
-      <button class="prev-torna" onclick="tornaIndietroConBozza()">${iconaLinea('indietro')}Indietro</button>
-      <div class="k-blocco">
-        <div class="k-titolo"><h2>Cliente</h2></div>
-        <div class="prev-cerca-cliente inbox-cerca-cliente">
-          <input id="prev-cli-input" class="imp-input" value="${sicuro(_prevBozzaCliente)}" placeholder="Nome cliente (cerca o aggiungi)" autocomplete="off"
-            oninput="cercaClientePrev(this)" onfocus="cercaClientePrev(this)">
-          <div class="inbox-cerca-risultati" id="prev-cli-lista" hidden></div>
-        </div>
-        <input id="prev-ind-input" class="imp-input" style="margin-top:8px" value="${sicuro(_prevBozzaIndirizzo)}" placeholder="Indirizzo / Via (facoltativo)"
-          oninput="_prevBozzaIndirizzo=this.value.trim()">
+      <button class="prev-torna" onclick="tornaIndietroConBozza()">${iconaLinea('indietro')}Preventivi</button>
+      <h2 class="pv-titolo">${_prevEditId !== null ? 'Modifica preventivo' : 'Nuovo preventivo'}</h2>
+      <div class="pv-campo prev-cerca-cliente inbox-cerca-cliente"><span>Cliente</span>
+        <input id="prev-cli-input" value="${sicuro(_prevBozzaCliente)}" placeholder="Cerca o scrivi un nome nuovo" autocomplete="off"
+          oninput="_prevBozzaCliente=this.value.trim();cercaClientePrev(this)" onfocus="cercaClientePrev(this)">
+        <div class="inbox-cerca-risultati" id="prev-cli-lista" hidden></div>
       </div>
-      <div class="k-blocco">
-        <div class="k-titolo"><h2>Anteprima preventivo</h2></div>
-        <p style="font-size:var(--t-s);color:var(--testo-2);margin:0 0 12px">Modifica le voci se vuoi, poi salva o scarta.</p>
+      <label class="pv-campo"><span>Indirizzo <small>· facoltativo</small></span><input id="prev-ind-input" value="${sicuro(_prevBozzaIndirizzo)}" placeholder="Es. Via Roma 12"
+          oninput="_prevBozzaIndirizzo=this.value.trim()"></label>
+      <div class="pv-gruppo"><h3>Voci</h3>
         <div class="prev-ant-voci" id="prev-ant-voci"></div>
         <div class="prev-ant-azioni">
-          <button class="prev-aggiungi" onclick="prevAggiungiVoce()">+ Aggiungi voce</button>
-          <button class="prev-mic-btn" id="prev-mic-btn" onclick="avviaMicPrev()" title="Modifica con il microfono">${SVG_MIC}</button>
+          <button type="button" class="prev-aggiungi" onclick="prevAggiungiVoce()">${iconaLinea('piu')}Aggiungi voce</button>
+          <button type="button" class="prev-mic-btn" id="prev-mic-btn" onclick="avviaMicPrev()" title="Cambia le voci a voce">${SVG_MIC}</button>
         </div>
-        <div class="prev-tot-riga">
-          <span>${!_bd0.length ? 'Totale' : _bd0.length===1 ? `Totale con IVA ${_bd0[0].perc}%` : 'Totale IVA inclusa'}</span>
-          <b>${euro(tot + ivaImporto)}</b>
-        </div>
-        ${_prevBozzaNote ? `<p style="font-size:var(--t-m);color:var(--testo-2);margin:8px 0 0;font-style:italic">${sicuro(_prevBozzaNote)}</p>` : ''}
-        <div class="prev-validita-riga">
-          <span>Offerta valida per</span>
-          <input id="prev-validita-input" class="prev-validita-num" type="number" min="1" max="365" value="${_prevBozzaValidita}" inputmode="numeric">
-          <span>giorni</span>
-        </div>
-        <div class="prev-extra-riga">
-          <label class="prev-extra-toggle">
-            <input type="checkbox" id="prev-condpag-check" ${_prevBozzaCondPag !== null ? 'checked' : ''}>
-            <span>Pagamento</span>
-          </label>
-          <label class="prev-extra-toggle">
-            <input type="checkbox" id="prev-inizio-check" ${_prevBozzaInizio !== null ? 'checked' : ''}>
-            <span>Tempi lavori</span>
-          </label>
-        </div>
-        ${_prevBozzaCondPag !== null ? `<input id="prev-condpag-txt" class="imp-input" style="margin:4px 0 4px" value="${sicuro(_prevBozzaCondPag)}" placeholder="Es. contanti, bonifico, 30% acconto…">` : ''}
-        ${_prevBozzaInizio !== null ? `<input id="prev-inizio-txt" class="imp-input" style="margin:4px 0 2px" value="${sicuro(_prevBozzaInizio)}" placeholder="Es. inizio entro 7 giorni, durata 2 giorni">` : ''}
+      </div>
+      <div class="prev-tot-riga">
+        <span>${!_bd0.length ? 'Totale' : _bd0.length===1 ? `Totale con IVA ${_bd0[0].perc}%` : 'Totale IVA inclusa'}</span>
+        <b>${euro(tot + ivaImporto)}</b>
+      </div>
+      ${_prevBozzaNote ? `<p class="pv-consiglio">${sicuro(_prevBozzaNote)}</p>` : ''}
+      <div class="prev-validita-riga">
+        <span>Offerta valida per</span>
+        <span class="pv-comandi"><button type="button" id="prev-validita-meno" aria-label="Meno giorni">−</button><output id="prev-validita-num">${_prevBozzaValidita} giorni</output><button type="button" id="prev-validita-piu" aria-label="Più giorni">+</button></span>
+      </div>
+      <div class="pv-gruppo"><h3>Da scrivere sul preventivo</h3>
+        ${spunta('condpag', _prevBozzaCondPag !== null, 'Pagamento', 'come e quando ti paga')}
+        ${_prevBozzaCondPag !== null ? `<label class="pv-campo pv-sotto"><input id="prev-condpag-txt" value="${sicuro(_prevBozzaCondPag)}" placeholder="Es. contanti, bonifico, 30% di acconto" aria-label="Pagamento"></label>` : ''}
+        ${spunta('inizio', _prevBozzaInizio !== null, 'Tempi dei lavori', 'quando inizi e quanto ci metti')}
+        ${_prevBozzaInizio !== null ? `<label class="pv-campo pv-sotto"><input id="prev-inizio-txt" value="${sicuro(_prevBozzaInizio)}" placeholder="Es. inizio entro 7 giorni, 2 giorni di lavoro" aria-label="Tempi dei lavori"></label>` : ''}
       </div>
       <div class="prev-azioni-ant">
-        <button class="prev-stampa" onclick="salvaPrevESaltiAPDF()">Salva e scarica PDF</button>
-        <button class="prev-annulla" onclick="scartaPrev()">Annulla</button>
+        <button type="button" class="prev-stampa" onclick="salvaPrevESaltiAPDF()">Salva e scarica PDF</button>
+        <button type="button" class="pericolo prev-annulla" id="prev-scarta">${iconaLinea('cestino')}Scarta il preventivo</button>
       </div>`;
     disegnaPrevVoci();
     $('prev-cli-input')?.addEventListener('blur', () => { setTimeout(() => { const r = $('prev-cli-lista'); if (r) r.hidden = true; }, 200); });
-    $('prev-validita-input')?.addEventListener('input', e => { _prevBozzaValidita = Math.max(1, parseInt(e.target.value) || 30); });
-    $('prev-condpag-check')?.addEventListener('change', e => {
-      _prevBozzaCondPag = e.target.checked ? '' : null;
-      disegnaPreventivi();
-    });
+    const validi = d => { _prevBozzaValidita = Math.min(365, Math.max(5, _prevBozzaValidita + d)); $('prev-validita-num').textContent = `${_prevBozzaValidita} giorni`; };
+    $('prev-validita-meno').onclick = () => validi(-5); $('prev-validita-piu').onclick = () => validi(5);
+    const tocca = (k, leggi, scrivi) => { $(`prev-${k}-check`).onclick = () => { scrivi(leggi() === null ? '' : null); _prevSpuntaOra = leggi() !== null ? k : ''; disegnaPreventivi(); _prevSpuntaOra = ''; if (leggi() !== null) $(`prev-${k}-txt`)?.focus(); }; };
+    tocca('condpag', () => _prevBozzaCondPag, v => { _prevBozzaCondPag = v; });
+    tocca('inizio', () => _prevBozzaInizio, v => { _prevBozzaInizio = v; });
     $('prev-condpag-txt')?.addEventListener('input', e => { _prevBozzaCondPag = e.target.value; });
-    $('prev-inizio-check')?.addEventListener('change', e => {
-      _prevBozzaInizio = e.target.checked ? '' : null;
-      disegnaPreventivi();
-    });
     $('prev-inizio-txt')?.addEventListener('input', e => { _prevBozzaInizio = e.target.value; });
+    tieniPremutoPer($('prev-scarta'), () => { scartaPrev(); window.scrollTo(0, 0); avvisa('Preventivo scartato'); }, 'Tieni premuto per scartarlo');
     return;
   }
 
@@ -506,7 +533,6 @@ function disegnaPreventivi() {
   if (prevDati === null && !_prevSkipped) {
     corpo.innerHTML = `
       <div class="prev-benvenuto">
-        <span class="prev-benv-icona"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>
         <h2>Preventivi con i tuoi prezzi, in un minuto</h2>
         <p>Dimmi il lavoro a voce, l'assistente prepara il preventivo. Prima però deve sapere quanto chiedi tu.</p>
         <ol class="prev-benv-passi">
@@ -520,38 +546,26 @@ function disegnaPreventivi() {
     return;
   }
 
-  // Vista lista. Il nuovo preventivo si fa con Parla in basso (scelta A, 3/12): qui solo come si fa, finché non ne hai fatti 3
-  const comeSiFa = `<b>Tocca Parla</b> e descrivi il lavoro. Tienilo premuto per scriverlo.`;
+  // Vista lista. Il nuovo preventivo si fa con Parla, il tasto grande in basso (scelta A, 3/12), o con "Scrivi il preventivo"
+  const scrivi = `<button type="button" class="pv-scrivi" onclick="cambiaModoAI('prev', true)">${IC_PV.matita}Scrivi il preventivo</button>`;
   if (!preventivi.length) {
     corpo.innerHTML = `
-      <div class="vuoto-dire prev-vuoto"><b>Nessun preventivo</b><p class="prev-vuoto-come">${comeSiFa}</p>${esempioDaDire('Preventivo per Bianchi: potatura di 20 metri di siepe', 'prev-bar-mic')}</div>`;
+      <div class="vuoto-dire prev-vuoto"><b>Nessun preventivo</b><p class="prev-vuoto-come">Tocca <b>Parla</b> qui sotto e descrivi il lavoro: l’assistente lo prepara coi tuoi prezzi.</p>${esempioDaDire('Preventivo per Bianchi: potatura di 20 metri di siepe', 'ai-mic')}</div>${scrivi}`;
     return;
   }
 
-  const daMandare = preventivi.filter(p => p.stato === 'bozza').length;
+  const L = preventivi.slice().reverse();
+  const bozze = L.filter(p => p.stato === 'bozza'), aspetta = L.filter(p => p.stato !== 'bozza' && !p.esito),
+    si = L.filter(p => p.esito === 'accettato'), no = L.filter(p => p.esito === 'rifiutato');
+  const gruppo = (t, righe) => righe.length ? `<div class="pv-gruppo"><h3>${t}</h3>${righe.map(rigaPrev).join('')}</div>` : '';
   corpo.innerHTML = `
-    ${preventivi.length < 3 ? `<div class="prev-come"><span class="prev-come-mic" aria-hidden="true">${SVG_MIC}</span><span>${comeSiFa}</span></div>` : ''}
-    <div class="prev-lista-header">
-      <h2>${preventivi.length} preventiv${preventivi.length === 1 ? 'o' : 'i'}</h2>
-      ${daMandare ? `<small>${daMandare} da mandare</small>` : ''}
-    </div>
-    ${preventivi.slice().reverse().map(p => `
-      <div class="prev-card${p.stato === 'bozza' ? ' prev-card--bozza' : ''}">
-        <div class="prev-card-testa" role="button" tabindex="0" onclick="_prevCompletoId=${p.id};_prevVista='completo';disegnaPreventivi();window.scrollTo(0,0)" aria-label="Apri il preventivo">
-          <div>
-            <div class="prev-card-num">N° ${sicuro(p.numero)} · ${dataBreve(p.data)}${p.stato === 'bozza' ? '<span class="prev-bozza-badge">Bozza</span>' : p.esito ? `<button type="button" class="prev-bozza-badge prev-esito-${p.esito}" onclick="event.stopPropagation();segnaEsitoPrev(${p.id}, null)" aria-label="Cambia la risposta">${p.esito === 'accettato' ? 'Accettato' : 'Rifiutato'}</button>` : p.stato === 'inviato' ? '<span class="prev-bozza-badge prev-mandato">Mandato</span>' : ''}</div>
-            ${p.clienteNome ? `<div style="font-size:var(--t-m);font-weight:700;margin-top:2px">${sicuro(p.clienteNome)}</div>` : ''}
-          </div>
-          <div class="prev-card-tot">${euro(p.totale + ivaBreakdown(p.voci, p.iva).reduce((s, r) => s + r.iva, 0))}</div>
-        </div>
-        <div class="prev-card-voci">${p.voci.slice(0, 3).map(v => sicuro(maiuscola(v.descrizione))).join(' · ')}${p.voci.length > 3 ? ` · +${p.voci.length - 3}` : ''}</div>
-        ${p.stato === 'inviato' && !p.esito ? `<div class="prev-esito"><span>Il cliente ha risposto?</span><button type="button" class="prev-si" onclick="segnaEsitoPrev(${p.id}, 'accettato')">Accettato</button><button type="button" class="prev-no" onclick="segnaEsitoPrev(${p.id}, 'rifiutato')">Rifiutato</button></div>` : ''}
-        <div class="prev-card-btn">
-          <button class="prev-modifica" onclick="modificaPrev(${p.id})">Modifica</button>
-          <button class="prev-wa-card" onclick="condividiPrevWhatsApp(${p.id})">WhatsApp</button>
-          <button class="prev-elimina" onclick="eliminaPrev(${p.id})">Elimina</button>
-        </div>
-      </div>`).join('')}`;
+    <p class="pv-sotto">${preventivi.length} preventiv${preventivi.length === 1 ? 'o' : 'i'}${bozze.length ? ` · <b>${bozze.length} da mandare</b>` : ''}</p>
+    ${scrivi}
+    ${preventivi.length < 3 ? '<p class="pv-consiglio">Tocca <b>Parla</b> e descrivi il lavoro. Tieni premuto un preventivo per mandarlo o cambiarlo.</p>' : ''}
+    ${gruppo('Da mandare', bozze)}
+    ${gruppo('Aspettano risposta', aspetta)}
+    ${gruppo('Accettati', si)}
+    ${no.length ? `<div class="pv-gruppo"><h3>Rifiutati</h3>${_prevRifiutatiAperti ? no.map(rigaPrev).join('') : `<button type="button" class="pv-altri" onclick="_prevRifiutatiAperti=true;disegnaPreventivi()">Mostra ${no.length === 1 ? 'il rifiutato' : `i ${no.length} rifiutati`}</button>`}</div>` : ''}`;
 }
 
 // (6/12) Il cliente ha detto sì o no: serve al report avanzato. Toccando l'etichetta si toglie (con Annulla).
