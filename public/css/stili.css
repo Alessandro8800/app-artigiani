@@ -3667,3 +3667,7 @@ a.p-tasto { text-decoration: none; }
 #foglio.solo-cliente .colori { gap: 10px; }
 #foglio.solo-cliente .colori button { width: 40px; height: 40px; border: 0; }
 #foglio.solo-cliente .f-impegnativo b, #foglio.solo-cliente .f-impegnativo strong { font-weight: 500; }
+/* Icone in alto dei Clienti come quelle della scheda: niente quadrato, solo l'icona (il + arancione) */
+#vista-clienti .cal-top-ic { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 50% !important; color: var(--testo-2) !important; }
+#vista-clienti .cal-top-ic.azione { color: var(--foglia) !important; }
+#vista-clienti .cal-top-icone { gap: 4px; margin-right: -10px; }
