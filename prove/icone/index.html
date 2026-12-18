@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prova: un solo pacchetto di icone</title>
+<title>Prova: un solo pacchetto di icone (Lucide)</title>
 <style>
   :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f2f2f2; --testo-2: #9a9a9a; --linea: #262626; --foglia: hsl(20 100% 62%); }
   body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --testo: #161616; --testo-2: #6b6b6b; --linea: #e2e2dc; --foglia: hsl(20 90% 48%); }
@@ -21,13 +21,16 @@
   .regole b { display: block; color: var(--testo); }
   .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 28px; }
   .voce { display: grid; grid-template-columns: 48px 1fr; gap: 4px 14px; padding: 14px 0; border-bottom: 1px solid var(--linea); cursor: pointer; }
-  .voce .grande { grid-row: span 3; width: 48px; height: 48px; display: grid; place-items: center; color: var(--testo); }
+  .voce .grande { grid-row: span 4; width: 48px; height: 48px; display: grid; place-items: center; color: var(--testo); }
   .voce .grande .ic { width: 36px; height: 36px; }
   .voce b { font-size: 16px; }
   .voce small { color: var(--testo-2); font-size: 13px; }
   .voce .oggi { display: flex; gap: 8px; align-items: center; color: var(--testo-2); font-size: 12px; flex-wrap: wrap; }
   .voce .oggi svg { width: 18px; height: 18px; opacity: .65; }
   .voce .nota { grid-column: 2; color: var(--foglia); font-size: 13px; }
+  .voce .mie { display: flex; gap: 8px; align-items: center; color: var(--testo-2); font-size: 12px; }
+  .voce .mie svg { width: 18px; height: 18px; }
+  svg.ic-wa { color: #25D366 !important; opacity: 1 !important; }
   .voce.no { background: color-mix(in srgb, #ff5a5a 10%, transparent); }
   .voce.no b::after { content: ' · non mi convince'; color: #ff6b6b; font-weight: 600; font-size: 13px; }
   .telefoni { display: flex; gap: 28px; flex-wrap: wrap; }
@@ -53,12 +56,13 @@
 <body>
 <main>
   <h1>Un solo pacchetto di icone</h1>
-  <p class="sotto">Oggi l'app usa <b>81 disegni diversi</b> scritti a mano, più una quarantina sparsi in altre 20 raccolte. La stessa cosa è disegnata in più modi: la freccia indietro in 4, la matita in 5, il più in 4, la spunta in 6. Qui sotto c'è la proposta: <b>un disegno per ogni significato</b>, accanto ai disegni di oggi che sostituisce (quelli piccoli e grigi).</p>
+  <p class="sotto">Oggi l'app usa <b>81 disegni diversi</b> scritti a mano, più una quarantina sparsi in altre 20 raccolte. La stessa cosa è disegnata in più modi: la freccia indietro in 4, la matita in 5, il più in 4, la spunta in 6.</p>
+  <p class="sotto">La proposta ora usa <b>Lucide</b>, un pacchetto gratuito fatto da grafici e usato da tante app professionali: un disegno per ogni significato. Sotto ogni icona ci sono, piccoli, <b>le mie</b> (la prima prova) e <b>quelle di oggi</b>. WhatsApp ha il <b>logo vero</b>, verde.</p>
   <p class="sotto">Se un'icona non ti convince, <b>toccala</b>: diventa rossa e la trovi nel riassunto in fondo. Poi dimmi cosa non va.</p>
   <div class="barra"><button onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button></div>
 
   <div class="regole">
-    <div><b>Solo linea</b>niente icone piene o colorate: si leggono uguali in chiaro e in scuro.</div>
+    <div><b>Solo linea</b>niente icone piene o colorate, tranne il logo di WhatsApp: si leggono uguali in chiaro e in scuro.</div>
     <div><b>Stesso spessore</b>tutte a 2, con le punte tonde, come il calendario e la spunta di oggi.</div>
     <div><b>Due misure</b>24 nelle righe e nella barra in basso, 20 dentro i tasti scritti.</div>
     <div><b>Grigie</b>nelle righe; arancioni solo dentro un tasto arancione. Mai da sole come unico segnale.</div>
@@ -72,6 +76,7 @@
 <div id="riassunto"></div>
 
 <script src="pacchetto.js"></script>
+<script src="mie.js"></script>
 <script>
 // [nome, come si chiama, dove si usa, [disegni di oggi (numeri di oggi.json)], nota]
 const GRUPPI = [
@@ -101,7 +106,7 @@ const GRUPPI = [
   ['Giorni e lavori', [
     ['calendario', 'Calendario', 'barra in basso, scegli il giorno', [18, 30]],
     ['nuovo-lavoro', 'Nuovo lavoro', 'Cosa vuoi aggiungere, menu del lavoro', [56], 'Prima era uguale a Sposta'],
-    ['sposta', 'Sposta', 'pannello del giorno, menu del lavoro', [], 'Ora diverso da Nuovo lavoro: c\'è la freccia'],
+    ['sposta', 'Sposta', 'pannello del giorno, menu del lavoro', [], 'Ora diverso da Nuovo lavoro: le frecce del cambio data'],
     ['piu-giorni', 'Più giorni', 'nuovo lavoro su più giorni', []],
     ['orario', 'Orario', 'a che ora inizi, promemoria con l\'ora', [50]],
     ['cronometro', 'Cronometro', 'Inizia / ore del lavoro', []],
@@ -118,13 +123,13 @@ const GRUPPI = [
     ['rubrica', 'Rubrica', 'prendi dalla rubrica del telefono', [13]],
     ['casa', 'Casa', 'indirizzo di casa (partenza)', []],
     ['telefono', 'Chiama', 'scheda cliente, avvisi', [36]],
-    ['whatsapp', 'WhatsApp', 'scheda cliente, solleciti, preventivo', [37], 'Linea come le altre, non il logo verde'],
+    ['whatsapp', 'WhatsApp', 'scheda cliente, solleciti, preventivo', [37], 'Il logo vero, verde: l’unica icona piena'],
     ['cellulare', 'Il telefono', 'Metti l\'app nella schermata Home', [71]],
   ]],
   ['Soldi', [
     ['pagamento', 'Pagamento', 'Nuovo pagamento, Quanto ti deve', []],
-    ['spesa', 'Spesa', 'Nuova spesa (scontrino)', [79], 'Prima era uguale a Costo'],
-    ['costo-fisso', 'Costo fisso', 'assicurazione, telefono… (si ripete)', [], 'Ora diverso da Spesa: le frecce che girano'],
+    ['spesa', 'Spesa', 'Nuova spesa (scontrino)', [79], 'Prima era uguale a Costo: ora è lo scontrino con l’euro'],
+    ['costo-fisso', 'Costo fisso', 'assicurazione, telefono… (si ripete)', [], 'Ora diverso da Spesa: le frecce che tornano ogni mese'],
     ['prezzo', 'I tuoi prezzi', 'questionario dei prezzi', [16]],
     ['preventivo', 'Preventivo', 'barra in basso, nuovo preventivo', [21]],
     ['tasse', 'Tasse e INPS', 'Conti, Report', [76]],
@@ -162,6 +167,7 @@ function disegna() {
       <div class="grande">${icona(n)}</div>
       <b>${nome}</b>
       <small>${dove}</small>
+      <div class="mie">le mie: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE_MIE[n] || ''}</svg></div>
       <div class="oggi">${oggi.length ? 'oggi: ' + oggi.map(i => OGGI[i] ? piccola(OGGI[i]) : '').join('') : 'oggi: disegnata a mano dentro il codice'}</div>
       ${nota ? `<div class="nota">${nota}</div>` : ''}
     </div>`).join('')}</div>`).join('');
