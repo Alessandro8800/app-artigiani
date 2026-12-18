@@ -1014,7 +1014,7 @@ function apriInbox(key) {
     footer.hidden = true;
   } else {
     footer.hidden = false;
-    footer.innerHTML = `<button class="inbox-vedi-btn" onclick="apriStorico('${key}')">Vedi storico <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">' + ICONE['avanti'] + '</svg></button>`;
+    footer.innerHTML = `<button class="inbox-vedi-btn" onclick="apriStorico('${key}')">Vedi storico <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">${ICONE['avanti']}</svg></button>`;
   }
   $('ai-inbox').hidden = false;
   document.body.classList.add('bloccato');

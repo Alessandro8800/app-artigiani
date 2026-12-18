@@ -185,7 +185,7 @@ const iconaMeteo = tipo => `<svg class="ic-meteo" viewBox="0 0 24 24" fill="none
 function bottoneMeteo(s) {
   const t = tempoDelGiorno(s); if (!t) return '';
   const scritta = t.tipo === 'pioggia' || t.tipo === 'neve' ? `${t.tipo === 'neve' ? 'Neve' : 'Pioggia'} ${t.corto}` : t.tipo === 'gelo' ? `Gelo ${t.corto}` : t.tipo === 'vento' ? 'Vento forte' : t.corto;
-  return `<button type="button" class="meteo-bt${t.brutto ? ' brutto' : ''}" id="meteo-bt" aria-expanded="${meteoStrisciaAperta}" aria-label="${sicuro(t.lungo)}. Tocca per i prossimi giorni">${iconaMeteo(t.tipo)}<span>${sicuro(scritta)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="meteo-fr" aria-hidden="true">' + ICONE['giu'] + '</svg></button>`;
+  return `<button type="button" class="meteo-bt${t.brutto ? ' brutto' : ''}" id="meteo-bt" aria-expanded="${meteoStrisciaAperta}" aria-label="${sicuro(t.lungo)}. Tocca per i prossimi giorni">${iconaMeteo(t.tipo)}<span>${sicuro(scritta)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="meteo-fr" aria-hidden="true">${ICONE['giu']}</svg></button>`;
 }
 const CORTI_GIORNO = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
 function strisciaMeteo(scelto) {

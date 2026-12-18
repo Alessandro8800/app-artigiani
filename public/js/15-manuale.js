@@ -181,8 +181,8 @@ function disegnaManuale(tornando = false) {
         ${a.faq && a.faq.length ? `<details class="mn-parte"><summary>Domande frequenti</summary><div class="mn-parte-c">${a.faq.map(([q, r2]) => `<p><b>${q}</b><br>${r2}</p>`).join('')}</div></details>` : ''}</div>
         ${vedi.length ? `<p class="mn-vedi">Vedi anche: ${vedi.map(x => `<button type="button" data-art="${x.a.id}">${x.a.t}</button>`).join(' · ')}</p>` : ''}
         <div class="mn-utile"><span>Ti è servito?</span><span class="mn-pollici">
-          <button type="button" data-utile="si" data-id="${a.id}" class="${utile === 'si' ? 'on' : ''}" aria-label="Sì"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['si'] + '</svg></button>
-          <button type="button" data-utile="no" data-id="${a.id}" class="${utile === 'no' ? 'on' : ''}" aria-label="No"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['no'] + '</svg></button></span></div></article>`;
+          <button type="button" data-utile="si" data-id="${a.id}" class="${utile === 'si' ? 'on' : ''}" aria-label="Sì"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['si']}</svg></button>
+          <button type="button" data-utile="no" data-id="${a.id}" class="${utile === 'no' ? 'on' : ''}" aria-label="No"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['no']}</svg></button></span></div></article>`;
     }
   }
   foglio.innerHTML = `<header class="mn-testa gutter"><button type="button" class="mn-indietro" id="mn-indietro">${IC_INDIETRO}<span>${sicuro(dietro || 'Indietro')}</span></button>
