@@ -473,7 +473,7 @@ function salvaFisco(cambia) {
   const F = fiscoAttivo();
   cambia(F);
   datiAttivita.fisco = F; dbSalva();
-  allineaInpsCostoFisso(); dbSalva();
+  allineaInpsCostoFisso(); allineaInailCostoFisso(); dbSalva();
 }
 const fissoInps = F => Math.round((INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani).fisso * (F.inps.riduzione ? 0.65 : 1) * 100) / 100;
 function riassuntoFisco() {
@@ -484,79 +484,118 @@ function riassuntoFisco() {
   if (F.regime === 'ordinario') return F.usaPerc ? `Ordinario · ${F.perc}%` : 'Ordinario';
   return 'Non lo so';
 }
-// (17/12) Rifatta coi soli pezzi della vetrina (prove/pezzi, 01b-pezzi.js): domande con la "i" subito dopo il testo,
-// risposte a barra divisa (o righe con la spunta se lunghe), le domande rare dietro "Altre domande", una nota in fondo.
-const VOCE_FISCO = { id: 'fisco', nome: 'Tasse e contributi', valore: riassuntoFisco, done: fiscoImpostato, corpo: el => {
-  const F = fiscoAttivo(), R = INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani, anno = OGGI.getFullYear();
-  const GESTIONE = pDomanda('kf-gestione', 'Come sei iscritto all’INPS?', 'I giardinieri di solito sono nella gestione Artigiani. Chi vende soprattutto merce, nei Commercianti.')
-    + pScelte('gestione', [['artigiani', 'Artigiano'], ['commercianti', 'Commerciante']], F.inps.gestione);
-  let h = pDomanda('kf-regime', 'Sulle tue fatture c’è scritto "regime forfettario"?', 'Il forfettario è quello di quasi tutte le partite IVA piccole (fino a 85.000 € l’anno): niente IVA in fattura e tasse più basse.')
-    + pScelte('regime', [['forfettario', 'Sì'], ['ordinario', 'No'], ['nonso', 'Non lo so']], F.regime);
-  if (F.regime === 'forfettario') {
-    h += pDomanda('kf-nuovo', 'Hai aperto la partita IVA da meno di 5 anni?', 'Nei primi 5 anni le tasse sono al 5% (se è la tua prima attività). Dopo, al 15%.')
-      + pScelte('nuovo', [['si', 'Sì', 'tasse al 5%'], ['no', 'No', 'tasse al 15%']], F.nuovo ? 'si' : 'no');
-    // (12/12) Il coefficiente cambia molto da mestiere a mestiere: per l'edilizia è 86%, non 67%
-    h += pDomanda('kf-mestiere', 'Che lavoro fai?', 'Le tasse si pagano su una parte di quello che incassi, e la parte dipende dal mestiere (codice ATECO). Per altri mestieri chiedi al commercialista e cambialo in "Altre domande".')
-      + pScelte('coeff', [[67, 'Giardiniere, pulizie, altri artigiani', 'conta il 67%'], [86, 'Edilizia: muratore, idraulico, elettricista, imbianchino', 'conta l’86%']], F.coeff);
-    const std = Math.round(fissoInps(F));
-    h += pAltro('kf-avanzate', 'Altre domande',
-      pDomanda('kf-coeff', 'Coefficiente di redditività', 'La parte di quello che incassi su cui si pagano tasse e INPS. 67% giardinieri e altri artigiani, 86% edilizia, 78% professionisti, 62% agenti di commercio, 54% ambulanti, 40% negozi, bar e ristoranti.')
-      + pNumero('coeff', 'Su quanto paghi', `${F.coeff}%`)
-      + GESTIONE
-      + pDomanda('kf-rid', 'Hai chiesto lo sconto del 35% sui contributi?', 'Chi è nel forfettario può chiedere all’INPS di pagare il 35% in meno di contributi. Si paga meno, ma la pensione sarà più bassa.')
-      + pScelte('rid', [['si', 'Sì', 'paghi il 35% in meno'], ['no', 'No']], F.inps.riduzione ? 'si' : 'no')
-      + pDomanda('kf-fisso', 'INPS fisso all’anno', `È la quota che paghi anche se guadagni poco, in 4 rate. Nel ${anno} per gli ${R.nome.toLowerCase()} è circa ${euro(std)}.`)
-      + pCampo('Quanto paghi', `<span class="euro"><input type="number" id="kf-fisso" inputmode="decimal" min="0" step="1" value="${Math.round(F.inps.fisso)}"><em>€ all’anno</em></span>`)
-      + (Math.round(F.inps.fisso) !== std ? pLink(`Usa ${euro(std)} (il valore ${anno})`, 'id="kf-fisso-std"') : '')
-      + pDomanda('kf-modo', 'Le rate INPS anche nei costi fissi?')
-      + pScelte('modo', [['rate', 'Sì', 'ti ricordo le scadenze'], ['accantona', 'No']], F.inps.modo));
-    h += pNota(`È una stima, non sostituisce il commercialista. I valori INPS sono quelli del ${anno}.`);
-  } else if (F.regime === 'ordinario') {
-    h += pDomanda('kf-iva', 'I prezzi che segni nell’app hanno dentro l’IVA?', 'Se fai fattura con l’IVA, su 122 € che ti pagano 22 € sono IVA: non sono tuoi, vanno versati. L’app li mette da parte.')
-      + pScelte('iva', [['si', 'Sì', 'IVA 22% dentro'], ['no', 'No', 'senza IVA']], F.conIva ? 'si' : 'no');
-    h += pAltro('kf-avanzate', 'Altre domande',
-      pDomanda('kf-usaperc', 'Il commercialista ti ha dato una percentuale da mettere da parte?', 'Se sì, l’app usa quella invece del suo calcolo.')
-      + pScelte('usaPerc', [['no', 'No', 'calcola l’app'], ['si', 'Sì', 'uso la sua']], F.usaPerc ? 'si' : 'no')
-      + (F.usaPerc ? pNumero('perc', 'Dei soldi che arrivano', `${F.perc}%`) : '')
-      + GESTIONE);
-    h += pNota('L’app calcola IRPEF (23%, 33%, 43%), addizionali, INPS e IVA da quello che incassi meno le spese che segni: più spese segni, più la stima è giusta. È una stima, non sostituisce il commercialista.');
-  } else {
-    h += pNota('Finché non lo sai, l’app calcola in tutti e due i modi e tiene la cifra più alta, per non restare senza soldi. Guarda una tua fattura o chiedi al commercialista.');
-  }
-  el.innerHTML = `<div class="p-pagina">${h}</div>`;
-
-  const ridisegna = () => { disegnaCorrente(); };
-  // Ogni scelta si salva subito (e aggiorna la rata INPS nei costi fissi: salvaFisco)
-  const SCELTE = {
-    regime: (F2, v) => { F2.regime = v; },
-    nuovo: (F2, v) => { F2.nuovo = v === 'si'; },
-    coeff: (F2, v) => { F2.coeff = +v; },
-    gestione: (F2, v) => { const std = Math.round(F2.inps.fisso) === Math.round(fissoInps(F2)); F2.inps.gestione = v; if (std) F2.inps.fisso = fissoInps(F2); },
-    rid: (F2, v) => { const std = Math.round(F2.inps.fisso) === Math.round(fissoInps(F2)); F2.inps.riduzione = v === 'si'; if (std) F2.inps.fisso = fissoInps(F2); },
-    modo: (F2, v) => { F2.inps.modo = v; },
-    iva: (F2, v) => { F2.conIva = v === 'si'; },
-    usaPerc: (F2, v) => { F2.usaPerc = v === 'si'; },
+// (18/12, prova prove/profilo-nuovo approvata) Tasse e contributi divisa in righe, ognuna col suo valore e la sua tendina:
+// Regime, Da quanto hai la partita IVA (solo forfettario), Incassato l'anno scorso, INPS, INAIL.
+// Tolta "Che lavoro fai?": l'app è per giardinieri, il coefficiente resta 67% (si cambia in Regime › Altre domande).
+const valoreRegime = () => {
+  if (!fiscoImpostato()) return 'Da compilare';
+  const r = fiscoAttivo().regime;
+  return r === 'forfettario' ? 'Forfettario' : r === 'ordinario' ? (fiscoAttivo().usaPerc ? `Ordinario · ${fiscoAttivo().perc}%` : 'Ordinario') : 'Non lo so';
+};
+const fissoInpsAnno = F => F.regime === 'forfettario' ? F.inps.fisso : (INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani).fisso;
+// Il regime comanda anche l'IVA dei preventivi: forfettario = senza IVA; passando all'ordinario, se era "Nessuna" diventa 22%
+function ivaDalRegime(regime) {
+  if (regime === 'forfettario') { datiAttivita.iva = [0]; datiAttivita.ivaScelta = true; }
+  else if (regime === 'ordinario' && !ivaArray().some(x => x > 0)) { datiAttivita.iva = [22]; datiAttivita.ivaScelta = true; }
+}
+const SCELTE_FISCO = {
+  regime: (F2, v) => { F2.regime = v; ivaDalRegime(v); },
+  nuovo: (F2, v) => { F2.nuovo = v === 'si'; },
+  gestione: (F2, v) => { const std = Math.round(F2.inps.fisso) === Math.round(fissoInps(F2)); F2.inps.gestione = v; if (std) F2.inps.fisso = fissoInps(F2); },
+  rid: (F2, v) => { const std = Math.round(F2.inps.fisso) === Math.round(fissoInps(F2)); F2.inps.riduzione = v === 'si'; if (std) F2.inps.fisso = fissoInps(F2); },
+  modo: (F2, v) => { F2.inps.modo = v; },
+  iva: (F2, v) => { F2.conIva = v === 'si'; },
+  usaPerc: (F2, v) => { F2.usaPerc = v === 'si'; },
+};
+// Una casella di euro (incassato, INAIL, INPS fisso): si salva uscendo; vuota = niente
+function casellaEuro(id, max, salva, vuotaOk) {
+  const c = $(id); if (!c) return;
+  c.onchange = e => {
+    const t = String(e.target.value).trim().replace(/\./g, '').replace(',', '.');
+    if (t === '' && vuotaOk) { salvaFisco(F2 => salva(F2, null)); return disegnaCorrente(); }
+    const v = parseFloat(t);
+    if (!(v >= 0) || v > max) { avvisa('Scrivi la cifra in euro'); return disegnaCorrente(); }
+    salvaFisco(F2 => salva(F2, v)); disegnaCorrente();
   };
-  pAttiva(el, {
-    ridisegna,
-    scegli: (k, v) => { if (!SCELTE[k]) return; salvaFisco(F2 => SCELTE[k](F2, v)); ridisegna(); },
-    piu: (k, d) => {
-      if (k === 'coeff') salvaFisco(F2 => { F2.coeff = Math.min(86, Math.max(40, F2.coeff + d)); });
-      else if (k === 'perc') salvaFisco(F2 => { F2.perc = Math.min(60, Math.max(5, F2.perc + d)); });
-      ridisegna();
-    },
-  });
-  if ($('kf-fisso')) $('kf-fisso').onchange = e => {
-    const v = parseFloat(String(e.target.value).replace(',', '.'));
-    if (!(v >= 0) || v > 50000) { e.target.value = Math.round(fiscoAttivo().inps.fisso); return avvisa('Scrivi quanto paghi all\'anno'); }
-    salvaFisco(F2 => { F2.inps.fisso = v; }); ridisegna();
+}
+function corpoFisco(parte) {
+  return el => {
+    const F = fiscoAttivo(), R = INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani, anno = OGGI.getFullYear();
+    let h = '';
+    if (parte === 'regime') {
+      h = pDomanda('kf-regime', 'Sulle tue fatture c’è scritto "regime forfettario"?', 'Il forfettario è quello di quasi tutte le partite IVA piccole (fino a 85.000 € l’anno): niente IVA in fattura e tasse più basse.')
+        + pScelte('regime', [['forfettario', 'Sì'], ['ordinario', 'No'], ['nonso', 'Non lo so']], F.regime);
+      if (F.regime === 'forfettario') {
+        h += pNota('I tuoi preventivi escono senza IVA. Si sceglie solo qui: in "La tua attività" l’IVA segue da sola.')
+          + pAltro('kf-avanzate', 'Altre domande',
+            pDomanda('kf-coeff', 'Coefficiente di redditività', 'La parte di quello che incassi su cui si pagano tasse e INPS. Per i giardinieri è il 67%: cambialo solo se il commercialista ti dice un’altra cifra.')
+            + pNumero('coeff', 'Su quanto paghi', `${F.coeff}%`));
+      } else if (F.regime === 'ordinario') {
+        h += pDomanda('kf-iva', 'I prezzi che segni nell’app hanno dentro l’IVA?', 'Se fai fattura con l’IVA, su 122 € che ti pagano 22 € sono IVA: non sono tuoi, vanno versati. L’app li mette da parte.')
+          + pScelte('iva', [['si', 'Sì', 'IVA 22% dentro'], ['no', 'No', 'senza IVA']], F.conIva ? 'si' : 'no')
+          + pAltro('kf-avanzate', 'Altre domande',
+            pDomanda('kf-usaperc', 'Il commercialista ti ha dato una percentuale da mettere da parte?', 'Se sì, l’app usa quella invece del suo calcolo.')
+            + pScelte('usaPerc', [['no', 'No', 'calcola l’app'], ['si', 'Sì', 'uso la sua']], F.usaPerc ? 'si' : 'no')
+            + (F.usaPerc ? pNumero('perc', 'Dei soldi che arrivano', `${F.perc}%`) : ''))
+          + pNota('L’app calcola IRPEF (23%, 33%, 43%), addizionali, INPS e IVA da quello che incassi meno le spese che segni: più spese segni, più la stima è giusta.');
+      } else if (F.regime === 'nonso') {
+        h += pNota('Finché non lo sai, l’app calcola in tutti e due i modi e tiene la cifra più alta, per non restare senza soldi. Guarda una tua fattura o chiedi al commercialista.');
+      }
+    } else if (parte === 'anni') {
+      h = pDomanda('kf-nuovo', 'Hai aperto la partita IVA da meno di 5 anni?', 'Nei primi 5 anni le tasse sono al 5% (se è la tua prima attività). Dopo, al 15%.')
+        + pScelte('nuovo', [['si', 'Sì', 'tasse al 5%'], ['no', 'No', 'tasse al 15%']], F.nuovo ? 'si' : 'no');
+    } else if (parte === 'scorso') {
+      const acc = accontoStimato(F);
+      h = pDomanda('kf-scorso', `Quanto hai incassato nel ${anno - 1}?`, 'Facoltativo. Con questo l’app stima gli acconti delle tasse di giugno e novembre e ti avvisa se hai superato gli 85.000 €.')
+        + pCampo(`Incassato nel ${anno - 1}`, `<span class="euro"><input type="number" id="kf-scorso" inputmode="decimal" min="0" step="1" placeholder="Se vuoi" value="${F.incassatoScorso > 0 ? Math.round(F.incassatoScorso) : ''}"><em>€</em></span>`)
+        + (acc ? pNota(`Acconto delle tasse del ${anno}: circa ${euro(acc)} a giugno e altrettanto a novembre. La cifra esatta te la dà il commercialista.`) : '');
+    } else if (parte === 'inps') {
+      const std = Math.round(fissoInps(F));
+      h = pDomanda('kf-gestione', 'Come sei iscritto all’INPS?', 'I giardinieri di solito sono nella gestione Artigiani. Chi vende soprattutto merce, nei Commercianti.')
+        + pScelte('gestione', [['artigiani', 'Artigiano'], ['commercianti', 'Commerciante']], F.inps.gestione);
+      if (F.regime === 'forfettario') {
+        h += pDomanda('kf-rid', 'Hai chiesto lo sconto del 35% sui contributi?', 'Chi è nel forfettario può chiedere all’INPS di pagare il 35% in meno di contributi. Si paga meno, ma la pensione sarà più bassa.')
+          + pScelte('rid', [['si', 'Sì', 'paghi il 35% in meno'], ['no', 'No']], F.inps.riduzione ? 'si' : 'no')
+          + pDomanda('kf-fisso', 'Quota fissa all’anno', `La paghi anche se guadagni poco, in 4 rate: 16 maggio, 20 agosto, 16 novembre e 16 febbraio. Nel ${anno} per gli ${R.nome.toLowerCase()} è circa ${euro(std)}.`)
+          + pCampo('Quanto paghi', `<span class="euro"><input type="number" id="kf-fisso" inputmode="decimal" min="0" step="1" value="${Math.round(F.inps.fisso)}"><em>€ all’anno</em></span>`)
+          + (Math.round(F.inps.fisso) !== std ? pLink(`Usa ${euro(std)} (il valore ${anno})`, 'id="kf-fisso-std"') : '')
+          + pDomanda('kf-modo', 'Le rate INPS anche nei costi fissi?')
+          + pScelte('modo', [['rate', 'Sì', 'ti ricordo le scadenze'], ['accantona', 'No']], F.inps.modo);
+      }
+      h += pNota(`Sopra ${euro(R.minimo)} di reddito si aggiunge il ${String(R.sopra).replace('.', ',')}%. Valori INPS del ${anno}.`);
+    } else if (parte === 'inail') {
+      h = pDomanda('kf-inail', 'Quanto paghi di INAIL all’anno?', 'È l’assicurazione contro gli infortuni degli artigiani. La cifra è sulla lettera dell’INAIL; si paga entro il 16 febbraio.')
+        + pCampo('Quanto paghi', `<span class="euro"><input type="number" id="kf-inail" inputmode="decimal" min="0" step="1" placeholder="Da scrivere" value="${F.inail > 0 ? Math.round(F.inail) : ''}"><em>€ all’anno</em></span>`)
+        + pNota('Te lo ricordo nelle scadenze dei Conti e lo metto tra i costi fissi, ogni 16 febbraio.');
+    }
+    el.innerHTML = `<div class="p-pagina">${h}</div>`;
+    pAttiva(el, {
+      ridisegna: disegnaCorrente,
+      scegli: (k, v) => { if (!SCELTE_FISCO[k]) return; salvaFisco(F2 => SCELTE_FISCO[k](F2, v)); disegnaCorrente(); },
+      piu: (k, d) => {
+        if (k === 'coeff') salvaFisco(F2 => { F2.coeff = Math.min(86, Math.max(40, F2.coeff + d)); });
+        else if (k === 'perc') salvaFisco(F2 => { F2.perc = Math.min(60, Math.max(5, F2.perc + d)); });
+        disegnaCorrente();
+      },
+    });
+    casellaEuro('kf-fisso', 50000, (F2, v) => { F2.inps.fisso = v; });
+    casellaEuro('kf-scorso', 10000000, (F2, v) => { F2.incassatoScorso = v; }, true);
+    casellaEuro('kf-inail', 50000, (F2, v) => { F2.inail = v || 0; }, true);
+    if ($('kf-fisso-std')) $('kf-fisso-std').onclick = () => { salvaFisco(F2 => { F2.inps.fisso = fissoInps(F2); }); disegnaCorrente(); };
   };
-  if ($('kf-fisso-std')) $('kf-fisso-std').onclick = () => { salvaFisco(F2 => { F2.inps.fisso = fissoInps(F2); }); ridisegna(); };
-} };
-VOCI_PROFILO.splice(1, 0, VOCE_FISCO);
+}
+const VOCE_FISCO = { id: 'fisco', nome: 'Regime', valore: valoreRegime, done: fiscoImpostato, corpo: corpoFisco('regime') };
+const VOCI_FISCO = [
+  VOCE_FISCO,
+  { id: 'fisco-anni', nome: 'Da quanto hai la partita IVA', valore: () => fiscoAttivo().nuovo ? 'Meno di 5 anni' : 'Da più di 5', nascosta: () => fiscoAttivo().regime !== 'forfettario', corpo: corpoFisco('anni') },
+  { id: 'fisco-scorso', nome: 'Incassato l’anno scorso', valore: () => fiscoAttivo().incassatoScorso > 0 ? euro(Math.round(fiscoAttivo().incassatoScorso)) : 'Se vuoi', corpo: corpoFisco('scorso') },
+  { id: 'fisco-inps', nome: 'INPS', valore: () => `${euro(Math.round(fissoInpsAnno(fiscoAttivo())))} all’anno`, corpo: corpoFisco('inps') },
+  { id: 'fisco-inail', nome: 'INAIL', valore: () => fiscoAttivo().inail > 0 ? `${euro(Math.round(fiscoAttivo().inail))} all’anno` : 'Da scrivere', corpo: corpoFisco('inail') },
+];
+VOCI_PROFILO.splice(1, 0, ...VOCI_FISCO);
 
 // Dalla pagina Conti: apre il Profilo sulla voce "Tasse e contributi"
 function apriFisco() {
   apriProfilo();
-  apriPaginaProfilo('fisco');   // (16/12) ogni voce del Profilo è una pagina sua
+  apriPaginaProfilo('fisco');   // (18/12) apre la tendina Regime di Tasse e contributi
 }

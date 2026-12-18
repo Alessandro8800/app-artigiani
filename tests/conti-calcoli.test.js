@@ -176,3 +176,54 @@ describe('Tasse e INPS sull\'anno, scadenze, tetto (12/12)', () => {
     expect(run('avvisoTetto(120000)')).toBe('');
   });
 });
+
+describe('Profilo › Tasse e contributi a righe (18/12)', () => {
+  it('INAIL: nelle scadenze il 16 febbraio e tra i costi fissi ogni anno; a zero sparisce', () => {
+    fisco({ regime: 'forfettario', inail: 480 });
+    const sc = run(`scadenzeFisco('2027-01-10', 8)`);
+    expect(sc.find(s => s.cosa === 'INAIL')).toMatchObject({ data: '2027-02-16', importo: 480 });
+    run('allineaInailCostoFisso()');
+    expect(run(`speseRicorrenti.find(r => r.id === 'inail')`)).toMatchObject({ importo: 480, frequenza: 'annuale' });
+    expect(run(`speseRicorrenti.find(r => r.id === 'inail').prossima.slice(5)`)).toBe('02-16');
+    fisco({ regime: 'forfettario', inail: 0 });
+    run('allineaInailCostoFisso()');
+    expect(run('speseRicorrenti.length')).toBe(0);
+    expect(run(`scadenzeFisco('2027-01-10', 8).some(s => s.cosa === 'INAIL')`)).toBe(false);
+  });
+  it('incassato dell’anno scorso: stima dell’acconto (metà delle tasse) solo se c’è e nel forfettario', () => {
+    fisco({ regime: 'forfettario', nuovo: false });
+    expect(run('accontoStimato()')).toBe(null);
+    fisco({ regime: 'forfettario', nuovo: false, incassatoScorso: 30000 });
+    const atteso = run('Math.round(tasseForfettario(30000, fiscoAttivo(), 12).tasse / 2)');
+    expect(atteso).toBeGreaterThan(0);
+    expect(run('accontoStimato()')).toBe(atteso);
+    const y = run('OGGI.getFullYear()');
+    expect(run(`scadenzeFisco('${y}-01-01', 12).find(s => s.cosa === 'Tasse del ${y}').sotto`)).toContain('circa');
+    fisco({ regime: 'ordinario', incassatoScorso: 30000 });
+    expect(run('accontoStimato()')).toBe(null);
+  });
+  it('sopra 85.000 € l’anno scorso: avviso che non sei più nel forfettario', () => {
+    fisco({ regime: 'forfettario', incassatoScorso: 90000 });
+    expect(run('avvisoTetto(1000)')).toContain('non sei più nel forfettario');
+    fisco({ regime: 'forfettario', incassatoScorso: 40000 });
+    expect(run('avvisoTetto(1000)')).toBe('');
+  });
+  it('il regime comanda l’IVA dei preventivi', () => {
+    run('datiAttivita.iva = [22]; datiAttivita.ivaScelta = false;');
+    run(`salvaFisco(F => SCELTE_FISCO.regime(F, 'forfettario'))`);
+    expect(run('datiAttivita.iva')).toEqual([0]);
+    expect(run('datiAttivita.ivaScelta')).toBe(true);
+    run(`salvaFisco(F => SCELTE_FISCO.regime(F, 'ordinario'))`);
+    expect(run('datiAttivita.iva')).toEqual([22]);
+    run('datiAttivita.iva = [10]');
+    run(`salvaFisco(F => SCELTE_FISCO.regime(F, 'ordinario'))`);
+    expect(run('datiAttivita.iva')).toEqual([10]);   // nell'ordinario non si tocca l'IVA già scelta
+  });
+  it('le righe del Profilo: Da quanto hai la partita IVA solo nel forfettario, i valori corti', () => {
+    fisco({ regime: 'ordinario' });
+    expect(run(`VOCI_FISCO.find(v => v.id === 'fisco-anni').nascosta()`)).toBe(true);
+    fisco({ regime: 'forfettario', nuovo: true, inail: 0 });
+    expect(run(`VOCI_FISCO.find(v => v.id === 'fisco-anni').nascosta()`)).toBe(false);
+    expect(run(`VOCI_FISCO.map(v => v.valore())`)).toEqual(['Forfettario', 'Meno di 5 anni', 'Se vuoi', run(`euro(4521) + ' all’anno'`), 'Da scrivere']);
+  });
+});

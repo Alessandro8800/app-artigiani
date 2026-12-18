@@ -13,7 +13,8 @@ const INPS_REGOLE = {
   commercianti:  { nome: 'Commercianti',  fisso: 4611.64, minimo: 18808, sopra: 24.48, fascia: 56224, sopraFascia: 25.48 },
 };
 const RATE_INPS = ['05-16', '08-20', '11-16', '02-16'];   // le 4 rate della quota fissa
-const FISCO_BASE = { regime: '', nuovo: false, coeff: 67, perc: 25, usaPerc: false, conIva: true, inps: { gestione: 'artigiani', riduzione: false, fisso: 4521.36, modo: 'rate' } };
+// (18/12) inail = quanto paghi all'anno (dalla lettera INAIL, scadenza 16 febbraio); incassatoScorso = l'incassato dell'anno prima (facoltativo)
+const FISCO_BASE = { regime: '', nuovo: false, coeff: 67, perc: 25, usaPerc: false, conIva: true, inail: 0, incassatoScorso: null, inps: { gestione: 'artigiani', riduzione: false, fisso: 4521.36, modo: 'rate' } };
 
 // Le risposte salvate (datiAttivita.fisco), con quello che manca preso dai valori di base.
 // Chi aveva scelto la vecchia percentuale (5%, 15%, 26%) viene portato alle domande nuove.
@@ -105,17 +106,30 @@ function scadenzeFisco(daGiorno = tra(0), quante = 6) {
   for (const a of [y - 1, y, y + 1]) {
     [['05-16', 1], ['08-20', 2], ['11-16', 3]].forEach(([md, n]) => out.push({ data: `${a}-${md}`, cosa: `INPS, ${n}ª rata`, sotto: `la quota fissa del ${a}`, importo: rata }));
     out.push({ data: `${a + 1}-02-16`, cosa: 'INPS, 4ª rata', sotto: `la quota fissa del ${a}`, importo: rata });
-    out.push({ data: `${a}-06-30`, cosa: `Tasse del ${a - 1}`, sotto: 'saldo e primo acconto: la cifra te la dà il commercialista', importo: null });
-    out.push({ data: `${a}-11-30`, cosa: `Tasse del ${a}`, sotto: 'secondo acconto: la cifra te la dà il commercialista', importo: null });
+    // (18/12) Con l'incassato dell'anno scorso si dice anche quanto è circa l'acconto (metà a giugno, metà a novembre)
+    const acc = a === y ? accontoStimato(F) : null;
+    out.push({ data: `${a}-06-30`, cosa: `Tasse del ${a - 1}`, sotto: acc ? `saldo e primo acconto (l'acconto è circa ${euro(acc)}): la cifra esatta te la dà il commercialista` : 'saldo e primo acconto: la cifra te la dà il commercialista', importo: null });
+    out.push({ data: `${a}-11-30`, cosa: `Tasse del ${a}`, sotto: acc ? `secondo acconto, circa ${euro(acc)}: la cifra esatta te la dà il commercialista` : 'secondo acconto: la cifra te la dà il commercialista', importo: null });
+    if (F.inail > 0) out.push({ data: `${a}-02-16`, cosa: 'INAIL', sotto: `il premio del ${a}`, importo: arrotonda(F.inail) });
   }
   const viste = new Set();
   return out.map(s => ({ ...s, data: giornoUtile(s.data) }))
     .filter(s => s.data >= daGiorno && !viste.has(s.data + s.cosa) && viste.add(s.data + s.cosa))
     .sort((x, z) => x.data.localeCompare(z.data)).slice(0, quante);
 }
+// (18/12) L'acconto delle tasse di quest'anno, stimato dall'incassato dell'anno scorso (solo forfettario):
+// tasse dell'anno scorso divise in due rate uguali (giugno e novembre). Senza l'incassato: null.
+function accontoStimato(F = fiscoAttivo()) {
+  if (F.regime !== 'forfettario' || !(F.incassatoScorso > 0)) return null;
+  const t = tasseForfettario(F.incassatoScorso, F, 12).tasse;
+  return t > 0 ? Math.round(t / 2) : null;
+}
 // Il tetto del forfettario: sopra 85.000 € l'anno dopo si esce; sopra 100.000 € si esce subito
 function avvisoTetto(inc) {
-  if (fiscoAttivo().regime !== 'forfettario' || !(inc > 70000)) return '';
+  const F = fiscoAttivo();
+  // (18/12) Se l'anno scorso hai superato 85.000 €, da quest'anno non sei più nel forfettario
+  if (F.regime === 'forfettario' && F.incassatoScorso > TETTO_FORFETTARIO) return `L'anno scorso hai incassato ${euro(Math.round(F.incassatoScorso))}: sopra 85.000 € quest'anno non sei più nel forfettario. Parlane col commercialista.`;
+  if (F.regime !== 'forfettario' || !(inc > 70000)) return '';
   if (inc > TETTO_SUBITO) return `Hai incassato ${euro(Math.round(inc))} quest'anno: sopra 100.000 € si esce subito dal forfettario. Parlane col commercialista.`;
   if (inc > TETTO_FORFETTARIO) return `Hai incassato ${euro(Math.round(inc))} quest'anno: sopra 85.000 €, dall'anno prossimo esci dal forfettario. Parlane col commercialista.`;
   return `Hai incassato ${euro(Math.round(inc))} quest'anno. Sopra 85.000 € esci dal forfettario: parlane col commercialista.`;
@@ -136,6 +150,16 @@ function allineaInpsCostoFisso() {
   const rata = Math.round(F.inps.fisso / 4 * 100) / 100;
   if (i >= 0) { speseRicorrenti[i].importo = rata; return; }
   speseRicorrenti.push({ id: ID_INPS, nome: 'INPS contributi fissi', importo: rata, frequenza: 'trimestrale', prossima: prossimaRataInps(), categoria: 'Personale' });
+}
+
+// (18/12) L'INAIL come costo fisso di ogni anno, il 16 febbraio (come l'INPS: si crea, si aggiorna o si toglie da sola)
+const ID_INAIL = 'inail';
+function allineaInailCostoFisso() {
+  const F = fiscoAttivo(), i = speseRicorrenti.findIndex(r => r.id === ID_INAIL);
+  if (!(F.inail > 0)) { if (i >= 0) speseRicorrenti.splice(i, 1); return; }
+  if (i >= 0) { speseRicorrenti[i].importo = arrotonda(F.inail); return; }
+  const oggi = tra(0), y = +oggi.slice(0, 4), quest = `${y}-02-16`;
+  speseRicorrenti.push({ id: ID_INAIL, nome: 'INAIL assicurazione', importo: arrotonda(F.inail), frequenza: 'annuale', prossima: quest >= oggi ? quest : `${y + 1}-02-16`, categoria: 'Personale' });
 }
 
 // (16/12, scelta del titolare) Lo stipendio di ogni dipendente è un costo fisso del mese (id "stipendio:Nome"):

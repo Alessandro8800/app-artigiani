@@ -24,15 +24,19 @@ function ridisegnaTenendo(radici, fai) {
   if (n && n !== document.activeElement) { n.focus({ preventScroll: true }); try { if (fuoco.da != null) n.setSelectionRange(fuoco.da, fuoco.a); } catch (e) {} }
 }
 // ======== PROFILO ========
-// (16/12, scelta del titolare da prove/profilo-prima-dopo) A righe: in cima la carta della tua attività, poi due gruppi
-// di righe "nome · valore ›". Toccando una riga si apre la sua pagina (rigaApertaProfilo = la voce aperta),
-// con "‹ Profilo" per tornare. Dentro la pagina c'è lo stesso contenuto di prima (r.corpo).
-// In arancione solo il valore di quello che manca davvero (voci con done() falso).
+// (18/12, prova prove/profilo-nuovo approvata) In cima la carta della tua attività (apre una pagina sua), poi quattro
+// gruppi di righe "nome · valore ›". Toccando una riga si apre A TENDINA sotto di lei (rigaApertaProfilo = la voce aperta),
+// una sola alla volta, e la riga sale in cima allo schermo. Si salva da solo. Una voce con una pagina dentro la sua
+// (una persona in Chi lavora con te: sottoPagina) mostra quella pagina, con "‹ Chi lavora con te" per tornare.
+// nascosta() = la riga non c'è (es. "Da quanto hai la partita IVA" solo nel forfettario).
 const GRUPPI_PROFILO = [
-  ['Il lavoro', ['giorni', 'solleciti', 'fisco', 'zona']],
-  ['Altro', ['persone', 'tipi', 'comuni', 'costirapidi', 'tipispesa', 'giornata', 'cronometro']],
+  ['Come lavori', '', ['giorni', 'giornata', 'zona', 'persone', 'cronometro']],
+  ['Tasse e contributi', 'Servono per sapere quanto mettere da parte. Sono stime: le cifre vere le dà il commercialista.', ['fisco', 'fisco-anni', 'fisco-scorso', 'fisco-inps', 'fisco-inail']],
+  ['Clienti e pagamenti', '', ['solleciti', 'tipi']],
+  ['Scorciatoie', 'Le parole che l’app ti propone mentre scrivi.', ['comuni', 'costirapidi', 'tipispesa']],
 ];
 const TITOLI_PAGINA_PROFILO = { 'dati-attivita': 'La tua attività' };
+const NOMI_PROFILO = { tipispesa: 'Tipi di spesa' };   // nel Profilo il nome corto
 const FRECCIA_RIGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pr-frecc" width="18" height="18" aria-hidden="true">' + ICONE['avanti'] + '</svg>';
 function vociDelProfilo() {
   return [...VOCI_PROFILO, ...GRUPPI_IMP.filter(([t]) => GRUPPI_NEL_PROFILO.includes(t)).flatMap(g => g[1])]
@@ -42,27 +46,39 @@ function inizialiAttivita(nome) {
   return (nome || '').split(/\s+/).filter(p => /[a-zà-ü0-9]/i.test(p)).slice(0, 2).map(p => p[0].toUpperCase()).join('');
 }
 let _scrollListaProfilo = 0;
-// (17/12 sera) Una voce può avere una pagina dentro la sua (es. una persona in Chi lavora con te): sottoPagina() dice
-// dove torna e il titolo; l'indietro (anche quello del telefono) chiude prima quella
 const sottoPaginaDi = id => { const r = vociDelProfilo().find(x => x.id === id); return r && r.sottoPagina ? r.sottoPagina() : null; };
+const eUnaPagina = id => id === 'dati-attivita' || !!sottoPaginaDi(id);
+// Porta la riga aperta in cima allo schermo (sotto la barra in alto, se c'è)
+function rigaInCima(id) {
+  const r = document.querySelector(`#profilo-gruppi .pr-riga[data-id="${id}"]`); if (!r) return;
+  const y = r.getBoundingClientRect().top + window.scrollY - 12;
+  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  setTimeout(() => { if (Math.abs(window.scrollY - y) > 40) window.scrollTo(0, Math.max(0, y)); }, 450);   // dove lo scorrimento dolce non va, ci si salta
+}
+// Apre una voce: la carta dell'attività come pagina, le altre a tendina (da fuori: apriPaginaProfilo('zona'), ('fisco'))
 function apriPaginaProfilo(id) {
-  _scrollListaProfilo = window.scrollY;
-  sottoPaginaDi(id)?.chiudi();   // si riparte sempre dalla pagina della voce
-  rigaApertaProfilo = id; disegnaProfilo(); window.scrollTo(0, 0);
+  sottoPaginaDi(id)?.chiudi();   // si riparte sempre dalla voce, non da una sua pagina interna
+  if (id === 'dati-attivita') { _scrollListaProfilo = window.scrollY; rigaApertaProfilo = id; disegnaProfilo(); window.scrollTo(0, 0); return; }
+  rigaApertaProfilo = id; disegnaProfilo(); rigaInCima(id);
+}
+function toccaRigaProfilo(id) {
+  if (rigaApertaProfilo === id) { rigaApertaProfilo = null; disegnaProfilo(); return; }   // ritocco: si chiude
+  apriPaginaProfilo(id);
 }
 function chiudiPaginaProfilo() {
   const sotto = sottoPaginaDi(rigaApertaProfilo);
-  if (sotto) { sotto.chiudi(); disegnaProfilo(); window.scrollTo(0, 0); return; }
+  if (sotto) { const id = rigaApertaProfilo; sotto.chiudi(); disegnaProfilo(); window.scrollTo(0, _scrollListaProfilo); rigaInCima(id); return; }
   rigaApertaProfilo = null; disegnaProfilo(); window.scrollTo(0, _scrollListaProfilo);
 }
 function disegnaProfilo() { ridisegnaTenendo([$('profilo-lista'), $('profilo-pagina')], _disegnaProfilo); }
 function _disegnaProfilo() {
   const tutte = vociDelProfilo();
   const r = tutte.find(x => x.id === rigaApertaProfilo);
-  $('profilo-lista').hidden = !!r;
-  $('profilo-pagina').hidden = !r;
-  if (r) {
-    // (17/12) La testa è il pezzo fisso "‹ Profilo" + titolo (01b-pezzi.js)
+  const pagina = !!r && eUnaPagina(r.id);
+  if (pagina && $('profilo-pagina').hidden) _scrollListaProfilo = window.scrollY;   // si entra nella pagina di una persona
+  $('profilo-lista').hidden = pagina;
+  $('profilo-pagina').hidden = !pagina;
+  if (pagina) {
     const sotto = r.sottoPagina ? r.sottoPagina() : null;
     $('profilo-pagina').innerHTML = (sotto ? pTesta(sotto.torna, sotto.titolo, 'pr-torna') : pTesta('Profilo', TITOLI_PAGINA_PROFILO[r.id] || r.nome, 'pr-torna'))
       + `<div class="imp-r aperta pr-pagina"><div class="imp-corpo" id="prc-${r.id}"></div></div>`;
@@ -80,18 +96,21 @@ function _disegnaProfilo() {
       <span class="pr-att"><b>${n ? sicuro(n) : 'La tua attività'}</b><span class="${n ? '' : 'manca'}">${n ? (sicuro(sotto) || 'Telefono, indirizzo, P.IVA') : 'Da compilare'}</span></span>
       ${FRECCIA_RIGA}
     </button>`;
-  // I gruppi di righe (una voce non messa in nessun gruppo finisce in "Altro", per non perderla)
-  const messe = new Set(['dati-attivita', ...GRUPPI_PROFILO.flatMap(g => g[1])]);
+  // I gruppi di righe (una voce non messa in nessun gruppo finisce nell'ultimo, per non perderla)
+  const messe = new Set(['dati-attivita', ...GRUPPI_PROFILO.flatMap(g => g[2])]);
   const avanzate = tutte.filter(v => !messe.has(v.id)).map(v => v.id);
-  const gruppi = GRUPPI_PROFILO.map(([t, ids], i) => [t, [...ids, ...(i === GRUPPI_PROFILO.length - 1 ? avanzate : [])]
-    .map(id => tutte.find(v => v.id === id)).filter(Boolean)]);
-  $('profilo-gruppi').innerHTML = gruppi.filter(g => g[1].length).map(([titolo, righe]) => `
+  const gruppi = GRUPPI_PROFILO.map(([t, spiega, ids], i) => [t, spiega, [...ids, ...(i === GRUPPI_PROFILO.length - 1 ? avanzate : [])]
+    .map(id => tutte.find(v => v.id === id)).filter(v => v && !(v.nascosta && v.nascosta()))]);
+  $('profilo-gruppi').innerHTML = gruppi.filter(g => g[2].length).map(([titolo, spiega, righe]) => `
     <div class="pr-gruppo">
-      <h2>${titolo}</h2>
-      ${righe.map(v => { const manca = v.done && !v.done(); return `
-      <button type="button" class="pr-riga" data-id="${v.id}"><span class="pr-nome">${v.nome}</span><span class="pr-valore${manca ? ' manca' : ''}">${sicuro(v.valore())}</span>${FRECCIA_RIGA}</button>`; }).join('')}
+      <h2>${titolo}</h2>${spiega ? `<p class="pr-spiega">${spiega}</p>` : ''}
+      ${righe.map(v => { const manca = v.done && !v.done(), aperta = v.id === rigaApertaProfilo; return `
+      <div class="pr-voce${aperta ? ' aperta' : ''}"><button type="button" class="pr-riga" data-id="${v.id}" aria-expanded="${aperta}"><span class="pr-nome">${NOMI_PROFILO[v.id] || v.nome}</span><span class="pr-valore${manca ? ' manca' : ''}">${sicuro(v.valore())}</span>${FRECCIA_RIGA}</button>${aperta ? `<div class="pr-tendina imp-corpo" id="prc-${v.id}"></div>` : ''}</div>`; }).join('')}
     </div>`).join('');
-  $('vista-profilo').querySelectorAll('#profilo-lista [data-id]').forEach(b => { b.onclick = () => apriPaginaProfilo(b.dataset.id); });
+  $('vista-profilo').querySelectorAll('#profilo-elenco [data-id]').forEach(b => { b.onclick = () => apriPaginaProfilo(b.dataset.id); });
+  $('vista-profilo').querySelectorAll('#profilo-gruppi .pr-riga[data-id]').forEach(b => { b.onclick = () => toccaRigaProfilo(b.dataset.id); });
+  const aperta = r && $('prc-' + r.id);
+  if (aperta) r.corpo(aperta);
 }
 
 function _nascondiTutti() {

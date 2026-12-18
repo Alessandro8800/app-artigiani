@@ -73,6 +73,7 @@ const _valida = {
 // (17/12 sera) Coi pezzi: campi senza scatola; niente ✓ accanto ai campi: se un dato è sbagliato, sotto c'è cosa fare
 const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività', valore: () => datiAttivita.nome || 'Da compilare', done: () => !!(datiAttivita.nome && _valida.piva(datiAttivita.piva) && _valida.tel(datiAttivita.telefono) && _valida.email(datiAttivita.email) && datiAttivita.indirizzo), corpo: el => {
   const A = datiAttivita, cifre = String(A.piva || '').replace(/\D/g, '').length;
+  const regimeScelto = A.fisco && A.fisco.regime;
   const campo = (nome, id, chiave, attr, sbagliato, aiuto) => pCampo(nome, `<input id="${id}" value="${sicuro(A[chiave])}" ${attr}>`, A[chiave] && sbagliato ? aiuto : '');
   el.innerHTML = '<div class="p-pagina">'
     + campo('Nome o ragione sociale', 'i-att-nome', 'nome', 'placeholder="Es. Mario Rossi Impianti"')
@@ -80,8 +81,15 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
     + campo('Telefono', 'i-att-tel', 'telefono', 'type="tel" placeholder="Es. 333 1234567"', !_valida.tel(A.telefono), 'Scrivi il numero intero, almeno 10 cifre')
     + campo('Email', 'i-att-email', 'email', 'type="email" placeholder="Es. mario@esempio.it"', !_valida.email(A.email), 'Scrivila così: nome@esempio.it')
     + campo('Indirizzo della sede', 'i-att-indirizzo', 'indirizzo', 'placeholder="Es. Via Roma 12, Conegliano"')
-    + pDomanda('att-iva', 'IVA sui preventivi', 'Puoi sceglierne più d’una. "Nessuna" è per il regime forfettario. Se non sai quale, chiedi al commercialista.')
-    + pSpunte('iva', [[0, 'Nessuna', 'regime forfettario'], [4, '4%'], [10, '10%'], [22, '22%']], ivaArray())
+    // (18/12) Il regime si sceglie solo in Profilo › Tasse e contributi, e l'IVA lo segue: forfettario = niente IVA;
+    // ordinario = 4, 10 o 22% (anche più d'una); non ancora scelto = come prima, con "Nessuna"
+    + (regimeScelto === 'forfettario'
+      ? pDomanda('att-iva', 'IVA sui preventivi') + pNota('Nessuna: sei nel regime forfettario, i preventivi escono senza IVA. Si cambia in Profilo › Regime.')
+      : regimeScelto === 'ordinario'
+        ? pDomanda('att-iva', 'IVA sui preventivi', 'Puoi sceglierne più d’una. Se non sai quale, chiedi al commercialista.')
+          + pSpunte('iva', [[4, '4%'], [10, '10%'], [22, '22%']], ivaArray())
+        : pDomanda('att-iva', 'IVA sui preventivi', 'Puoi sceglierne più d’una. "Nessuna" è per il regime forfettario. Se non sai quale, chiedi al commercialista.')
+          + pSpunte('iva', [[0, 'Nessuna', 'regime forfettario'], [4, '4%'], [10, '10%'], [22, '22%']], ivaArray()))
     + pNota('Nome, partita IVA, telefono ed email compaiono nei tuoi preventivi.') + '</div>';
   // Si scrive nei dati mentre scrivi; uscendo dalla casella si salva e compare l'aiuto se il dato è sbagliato
   [['i-att-nome', 'nome'], ['i-att-piva', 'piva'], ['i-att-tel', 'telefono'], ['i-att-email', 'email'], ['i-att-indirizzo', 'indirizzo']].forEach(([id, k]) => {
@@ -92,7 +100,7 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
     scegli: (c, v) => {
       const k = +v; let arr = ivaArray();
       if (k === 0) arr = [0];
-      else { arr = arr.filter(x => x !== 0); arr.includes(k) ? arr.splice(arr.indexOf(k), 1) : arr.push(k); if (!arr.length) arr = [0]; }
+      else { arr = arr.filter(x => x !== 0); arr.includes(k) ? arr.splice(arr.indexOf(k), 1) : arr.push(k); if (!arr.length) arr = regimeScelto === 'ordinario' ? [k] : [0]; }   // nell'ordinario ne resta almeno una
       A.iva = arr.sort((a, b) => a - b); A.ivaScelta = true;   // scelta fatta (anche "Nessuna"): serve per poter fare preventivi
       disegnaImpostazioni();
     },

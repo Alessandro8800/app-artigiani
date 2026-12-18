@@ -4631,3 +4631,18 @@ a.p-tasto { text-decoration: none; }
   padding: 8px 0 10px !important; background: none !important; border-bottom: 1px solid var(--linea) !important; }
 #agenda .pan-titolo > span:first-child { font-family: var(--font-titoli); font-size: var(--t-xl); font-weight: 700; letter-spacing: -.01em; color: var(--testo); text-align: center; max-width: 100%; }
 #agenda .pan-titolo > .meteo-bt { margin: 0 !important; }
+
+/* ===== PROFILO A TENDINE (18/12, prova prove/profilo-nuovo approvata) =====
+   Ogni riga del Profilo si apre sotto di sé (una alla volta): nome in grassetto, valore e freccia nel colore dell'app. */
+.pr-spiega { margin: 2px 0 4px; font-size: var(--t-s); color: var(--testo-3); line-height: 1.35; }
+.pr-voce { border-bottom: 1px solid var(--linea); }
+.pr-voce > .pr-riga { border-bottom: 0; }
+.pr-gruppo .pr-voce:last-child { border-bottom: 0; }
+.pr-voce .pr-frecc { transition: transform .2s; }
+.pr-voce.aperta > .pr-riga .pr-nome { font-weight: 700; }
+.pr-voce.aperta > .pr-riga .pr-valore { color: var(--foglia); }
+.pr-voce.aperta > .pr-riga .pr-frecc { transform: rotate(90deg); color: var(--foglia); }
+.pr-tendina.imp-corpo { padding: 0 0 20px; }
+/* I nomi lunghi ("Da quanto hai la partita IVA") vanno a capo invece di tagliare il valore */
+#profilo-gruppi .pr-voce .pr-nome { flex: 1; min-width: 0; max-width: none; white-space: normal; }   /* (18/12) qui un nome lungo va a capo, invece di finire sopra il valore */
+.pr-voce .pr-valore { flex: none; max-width: 52%; }
