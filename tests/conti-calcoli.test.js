@@ -190,6 +190,29 @@ describe('Profilo › Tasse e contributi a righe (18/12)', () => {
     expect(run('speseRicorrenti.length')).toBe(0);
     expect(run(`scadenzeFisco('2027-01-10', 8).some(s => s.cosa === 'INAIL')`)).toBe(false);
   });
+  it('INAIL in 4 rate: un quarto il 16/2, 16/5, 20/8 e 16/11, costo fisso ogni 3 mesi', () => {
+    fisco({ regime: 'forfettario', inail: 480, inailModo: 'rate' });
+    const sc = run(`scadenzeFisco('2027-01-10', 20)`).filter(s => s.cosa.startsWith('INAIL'));
+    expect(sc.slice(0, 4).map(s => s.importo)).toEqual([120, 120, 120, 120]);
+    expect(sc.slice(0, 4).map(s => s.cosa)).toEqual(['INAIL, 1ª rata', 'INAIL, 2ª rata', 'INAIL, 3ª rata', 'INAIL, 4ª rata']);
+    run('allineaInailCostoFisso()');
+    expect(run(`speseRicorrenti.find(r => r.id === 'inail')`)).toMatchObject({ importo: 120, frequenza: 'trimestrale' });
+    fisco({ regime: 'forfettario', inail: 480, inailModo: 'tutto' });
+    run('allineaInailCostoFisso()');
+    expect(run(`speseRicorrenti.find(r => r.id === 'inail')`)).toMatchObject({ importo: 480, frequenza: 'annuale' });
+    expect(run(`speseRicorrenti.find(r => r.id === 'inail').prossima.slice(5)`)).toBe('02-16');
+  });
+  it('tipi di spesa: di base Una volta, Telefono ogni mese; quello scelto resta', () => {
+    run('delete datiAttivita.modiSpesa');
+    expect(run(`modoTipoSpesa('Carburante')`)).toBe('una');
+    expect(run(`modoTipoSpesa('Telefono')`)).toBe('mese');
+    run(`modiSpesa()['Carburante'] = 'anno'`);
+    expect(run(`modoTipoSpesa('Carburante')`)).toBe('anno');
+    run('delete datiAttivita.modiSpesa');
+  });
+  it('regime non scelto: la riga dice Non lo so', () => {
+    expect(run(`VOCE_FISCO.valore()`)).toBe('Non lo so');
+  });
   it('incassato dell’anno scorso: stima dell’acconto (metà delle tasse) solo se c’è e nel forfettario', () => {
     fisco({ regime: 'forfettario', nuovo: false });
     expect(run('accontoStimato()')).toBe(null);

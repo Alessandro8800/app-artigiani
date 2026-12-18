@@ -434,6 +434,11 @@ const COSTI_DI_BASE = ['Terra', 'Piante', 'Concime', 'Attrezzature', 'Noleggio',
 const costiNomi = () => { const n = COSTI_RAPIDI.filter(t => typeof t === 'string' && t.trim() && isNaN(+t)); return n.length ? n : COSTI_DI_BASE; };
 const costiPrincipali = () => { const tutti = costiNomi(), s = tutti.filter(n => costiStelle().includes(n)).slice(0, 3); return s.length ? s : tutti.slice(0, 3); };
 const MODI_SPESA = { una: 'Una volta', mese: 'Ogni mese', anno: 'Ogni anno', divisa: 'Divisa in mesi' };
+// (18/12, chiesto dal titolare) Ogni tipo di spesa sa se di solito è una volta, ogni mese o ogni anno (Profilo › Tipi di spesa):
+// scegliendolo in Nuova spesa, "Come la conto" si mette da solo. Si salva in datiAttivita.modiSpesa (con la tua attività).
+const MODI_TIPO_BASE = { Telefono: 'mese', Assicurazione: 'anno', Commercialista: 'anno' };
+const modiSpesa = () => datiAttivita.modiSpesa || (datiAttivita.modiSpesa = {});
+const modoTipoSpesa = t => modiSpesa()[t] || MODI_TIPO_BASE[t] || 'una';
 const MODI_CORTI = { mese: 'Al mese', anno: 'All’anno', divisa: 'In mesi' };   // (17/12 sera) sulla barra divisa, senza andare a capo
 const spese = [];
 // Quanto pesa una spesa tra due date
@@ -561,7 +566,7 @@ function disegnaSpesa() {
   $('sp-cosa').oninput = () => { spesaAggiorna(b, { tipo: $('sp-cosa').value }); $('sp-tipi').querySelectorAll('.chip[data-t]').forEach(c => c.classList.toggle('attivo', c.dataset.t === $('sp-cosa').value.trim())); };
   $('sp-cosa').onchange = () => { spesaAggiorna(b, { tipo: $('sp-cosa').value.trim() }); leggi(); };
   $('sp-chiudi').onclick = () => { if (spesaAperta) leggi(); $('spesa-pop').hidden = true; };
-  $('sp-tipi').querySelectorAll('.chip[data-t]').forEach(x => { x.onclick = () => { spesaAggiorna(b, { tipo: x.dataset.t }); leggi(); disegnaSpesa(); }; });
+  $('sp-tipi').querySelectorAll('.chip[data-t]').forEach(x => { x.onclick = () => { spesaAggiorna(b, spesaAperta ? { tipo: x.dataset.t } : { tipo: x.dataset.t, modo: modoTipoSpesa(x.dataset.t) }); leggi(); disegnaSpesa(); }; });   // spesa nuova: anche come si conta
   const ebSp = $('sp-espandi'); if (ebSp) ebSp.onclick = () => { _speseEspanse = !_speseEspanse; disegnaSpesa(); };
   $('sp-modi').querySelectorAll('.q-giorno').forEach(x => { x.onclick = () => { spesaAggiorna(b, { modo: x.dataset.m }); leggi(); disegnaSpesa(); }; });
   $('sp-corpo').querySelectorAll('[data-k=mesi]').forEach(x => { x.onclick = () => { spesaAggiorna(b, { mesi: Math.min(120, Math.max(2, b.mesi + +x.dataset.d * (b.mesi >= 12 ? 6 : 1))) }); leggi(); disegnaSpesa(); }; });

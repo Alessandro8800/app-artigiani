@@ -11,13 +11,13 @@ function riassuntoPersona(d) {
 // Ogni riga si scrive direttamente (si salva uscendo); a destra la × per togliere (con Annulla) o perché non si può.
 // Con stelle: l'elenco è diviso in "Subito a vista" (massimo 3, la stella) e "Gli altri, dietro ···".
 // stelle() = l'elenco dei nomi a vista (vuoto = i primi 3). sinistra(v, i) = un tasto piccolo al posto della stella.
-function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogliere, sinistra, onAggiungi, maxVoci, nota = '', azioni = {} }) {
+function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogliere, sinistra, destra, onAggiungi, maxVoci, nota = '', azioni = {} }) {
   const S = stelle ? stelle() : null;
   const aVista = S ? (S.filter(v => elenco.includes(v)).slice(0, 3).length ? S.filter(v => elenco.includes(v)).slice(0, 3) : elenco.slice(0, 3)) : null;
   const riga = v => {
     const i = elenco.indexOf(v), m = puoiTogliere(v, i);
     return pParola('parole', i, sicuro(v), S ? pStella('stella', i, aVista.includes(v), sicuro(v)) : (sinistra ? sinistra(v, i) : ''),
-      m === true ? pTogli('togli', i, sicuro(v)) : m ? `<span class="usato">${sicuro(m)}</span>` : '');
+      (destra ? destra(v, i) : '') + (m === true ? pTogli('togli', i, sicuro(v)) : m ? `<span class="usato">${sicuro(m)}</span>` : ''));
   };
   const altri = S ? elenco.filter(v => !aVista.includes(v)) : [];
   el.innerHTML = '<div class="p-pagina">'
@@ -73,7 +73,6 @@ const _valida = {
 // (17/12 sera) Coi pezzi: campi senza scatola; niente ✓ accanto ai campi: se un dato è sbagliato, sotto c'è cosa fare
 const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività', valore: () => datiAttivita.nome || 'Da compilare', done: () => !!(datiAttivita.nome && _valida.piva(datiAttivita.piva) && _valida.tel(datiAttivita.telefono) && _valida.email(datiAttivita.email) && datiAttivita.indirizzo), corpo: el => {
   const A = datiAttivita, cifre = String(A.piva || '').replace(/\D/g, '').length;
-  const regimeScelto = A.fisco && A.fisco.regime;
   const campo = (nome, id, chiave, attr, sbagliato, aiuto) => pCampo(nome, `<input id="${id}" value="${sicuro(A[chiave])}" ${attr}>`, A[chiave] && sbagliato ? aiuto : '');
   el.innerHTML = '<div class="p-pagina">'
     + campo('Nome o ragione sociale', 'i-att-nome', 'nome', 'placeholder="Es. Mario Rossi Impianti"')
@@ -81,15 +80,10 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
     + campo('Telefono', 'i-att-tel', 'telefono', 'type="tel" placeholder="Es. 333 1234567"', !_valida.tel(A.telefono), 'Scrivi il numero intero, almeno 10 cifre')
     + campo('Email', 'i-att-email', 'email', 'type="email" placeholder="Es. mario@esempio.it"', !_valida.email(A.email), 'Scrivila così: nome@esempio.it')
     + campo('Indirizzo della sede', 'i-att-indirizzo', 'indirizzo', 'placeholder="Es. Via Roma 12, Conegliano"')
-    // (18/12) Il regime si sceglie solo in Profilo › Tasse e contributi, e l'IVA lo segue: forfettario = niente IVA;
-    // ordinario = 4, 10 o 22% (anche più d'una); non ancora scelto = come prima, con "Nessuna"
-    + (regimeScelto === 'forfettario'
-      ? pDomanda('att-iva', 'IVA sui preventivi') + pNota('Nessuna: sei nel regime forfettario, i preventivi escono senza IVA. Si cambia in Profilo › Regime.')
-      : regimeScelto === 'ordinario'
-        ? pDomanda('att-iva', 'IVA sui preventivi', 'Puoi sceglierne più d’una. Se non sai quale, chiedi al commercialista.')
-          + pSpunte('iva', [[4, '4%'], [10, '10%'], [22, '22%']], ivaArray())
-        : pDomanda('att-iva', 'IVA sui preventivi', 'Puoi sceglierne più d’una. "Nessuna" è per il regime forfettario. Se non sai quale, chiedi al commercialista.')
-          + pSpunte('iva', [[0, 'Nessuna', 'regime forfettario'], [4, '4%'], [10, '10%'], [22, '22%']], ivaArray()))
+    // (18/12, chiesto dal titolare) L'IVA a barra divisa: se ne possono accendere una o più; "Nessuna" è da sola.
+    // Il regime in Profilo › Tasse e contributi la mette da solo (forfettario = Nessuna), ma qui si può sempre cambiare
+    + pDomanda('att-iva', 'IVA sui preventivi', 'Puoi sceglierne più d’una. "Nessuna" è per il regime forfettario. Se non sai quale, chiedi al commercialista.')
+    + pTasti('iva', [[0, 'Nessuna'], [4, '4%'], [10, '10%'], [22, '22%']], ivaArray())
     + pNota('Nome, partita IVA, telefono ed email compaiono nei tuoi preventivi.') + '</div>';
   // Si scrive nei dati mentre scrivi; uscendo dalla casella si salva e compare l'aiuto se il dato è sbagliato
   [['i-att-nome', 'nome'], ['i-att-piva', 'piva'], ['i-att-tel', 'telefono'], ['i-att-email', 'email'], ['i-att-indirizzo', 'indirizzo']].forEach(([id, k]) => {
@@ -100,7 +94,7 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
     scegli: (c, v) => {
       const k = +v; let arr = ivaArray();
       if (k === 0) arr = [0];
-      else { arr = arr.filter(x => x !== 0); arr.includes(k) ? arr.splice(arr.indexOf(k), 1) : arr.push(k); if (!arr.length) arr = regimeScelto === 'ordinario' ? [k] : [0]; }   // nell'ordinario ne resta almeno una
+      else { arr = arr.filter(x => x !== 0); arr.includes(k) ? arr.splice(arr.indexOf(k), 1) : arr.push(k); if (!arr.length) arr = [0]; }
       A.iva = arr.sort((a, b) => a - b); A.ivaScelta = true;   // scelta fatta (anche "Nessuna"): serve per poter fare preventivi
       disegnaImpostazioni();
     },
@@ -445,11 +439,16 @@ const GRUPPI_IMP = [
         nota: 'Sono i tasti nei Costi di un lavoro. Le persone e il loro costo sono in Chi lavora con te.',
       });
     } },
+    // (18/12) Accanto a ogni tipo, un tastino dice se di solito è Una volta, Al mese o All'anno: toccandolo cambia
     { id: 'tipispesa', nome: 'Tipi di spesa dell\'attività', valore: () => `${TIPI_SPESA.length} tipi`, corpo: el => {
+      const PROSSIMO = { una: 'mese', mese: 'anno', anno: 'una' }, NOMI = { una: 'Una volta', mese: 'Al mese', anno: 'All’anno' };
       paroleModificabili(el, {
         elenco: TIPI_SPESA, stelle: () => SPESE_STELLE, segnaposto: 'Aggiungi un tipo', maxVoci: 30,
-        rinomina: (v, n) => { speseRinominaTipo(v, n); const i = SPESE_STELLE.indexOf(v); if (i >= 0) SPESE_STELLE[i] = n; },
+        rinomina: (v, n) => { speseRinominaTipo(v, n); const i = SPESE_STELLE.indexOf(v); if (i >= 0) SPESE_STELLE[i] = n; const M = modiSpesa(); if (M[v]) { M[n] = M[v]; delete M[v]; } },
         puoiTogliere: () => TIPI_SPESA.length > 1 || '',
+        destra: (v, i) => { const m = modoTipoSpesa(v); return `<button type="button" class="p-modo${m === 'una' ? '' : ' on'}" data-p-azione="modo" data-v="${i}" aria-label="${sicuro(v)}: ${NOMI[m]}, tocca per cambiare">${NOMI[m]}</button>`; },
+        nota: 'Tocca Una volta, Al mese o All’anno per dire come si ripete di solito: in Nuova spesa si mette da solo.',
+        azioni: { modo: i => { const v = TIPI_SPESA[+i]; if (v == null) return; modiSpesa()[v] = PROSSIMO[modoTipoSpesa(v)]; disegnaImpostazioni(); } },
       });
     } },
     // (16/12, scelta del titolare) Tolta "Durate dei lavori": la scelta della durata non c'è più. Resta solo quante ore fa una giornata

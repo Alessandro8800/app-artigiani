@@ -51,7 +51,7 @@ const eUnaPagina = id => id === 'dati-attivita' || !!sottoPaginaDi(id);
 // Porta la riga aperta in cima allo schermo (sotto la barra in alto, se c'è)
 function rigaInCima(id) {
   const r = document.querySelector(`#profilo-gruppi .pr-riga[data-id="${id}"]`); if (!r) return;
-  const y = r.getBoundingClientRect().top + window.scrollY - 12;
+  const y = r.getBoundingClientRect().top + window.scrollY - 28;   // un po' di spazio sopra: si vede la linea luminosa
   window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   setTimeout(() => { if (Math.abs(window.scrollY - y) > 40) window.scrollTo(0, Math.max(0, y)); }, 450);   // dove lo scorrimento dolce non va, ci si salta
 }

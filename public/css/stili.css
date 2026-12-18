@@ -4646,3 +4646,24 @@ a.p-tasto { text-decoration: none; }
 /* I nomi lunghi ("Da quanto hai la partita IVA") vanno a capo invece di tagliare il valore */
 #profilo-gruppi .pr-voce .pr-nome { flex: 1; min-width: 0; max-width: none; white-space: normal; }   /* (18/12) qui un nome lungo va a capo, invece di finire sopra il valore */
 .pr-voce .pr-valore { flex: none; max-width: 52%; }
+/* (18/12, chiesto dal titolare) La tendina aperta ha il segno dell'app: la linea che sfuma ai lati e la luce sotto,
+   per dire "stai lavorando qui". La riga sopra non ha più la sua linea grigia. */
+.pr-voce { position: relative; }
+.pr-voce.aperta::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 56px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 80%); }
+:root[data-theme="light"] .pr-voce.aperta::before { background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 80%); }
+.pr-voce.aperta { border-bottom-color: color-mix(in srgb, var(--foglia) 35%, var(--linea)); }
+/* Col Sì al forfettario: il coefficiente e la nota sull'IVA in piccolo, sotto la barra */
+.kf-piccolo { margin-top: 4px; }
+.kf-piccolo .p-numero { min-height: 40px; }
+.kf-piccolo .p-numero .nome { font-size: var(--t-s); color: var(--testo-2); }
+.kf-piccolo .p-numero output { font-size: var(--t-m); }
+.kf-piccolo .p-numero button { width: 38px; height: 38px; font-size: 20px; }
+.kf-piccolo p { margin: 2px 0 0; font-size: var(--t-xs, 12px); line-height: 1.4; color: var(--testo-3); }
+/* (18/12) Tipi di spesa: il tastino "Una volta / Al mese / All'anno" accanto al nome */
+.p-parola .p-modo { flex: none; min-height: 32px; padding: 0 10px; border: 1px solid var(--linea); border-radius: 99px; background: none;
+  color: var(--testo-2); font-size: var(--t-s); font-weight: 600; white-space: nowrap; position: relative; }
+.p-parola .p-modo::after { content: ''; position: absolute; inset: -6px -2px; }
+.p-parola .p-modo.on { border-color: var(--foglia); color: var(--foglia); background: var(--p-fondo-si); }

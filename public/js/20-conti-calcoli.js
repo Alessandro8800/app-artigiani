@@ -14,7 +14,7 @@ const INPS_REGOLE = {
 };
 const RATE_INPS = ['05-16', '08-20', '11-16', '02-16'];   // le 4 rate della quota fissa
 // (18/12) inail = quanto paghi all'anno (dalla lettera INAIL, scadenza 16 febbraio); incassatoScorso = l'incassato dell'anno prima (facoltativo)
-const FISCO_BASE = { regime: '', nuovo: false, coeff: 67, perc: 25, usaPerc: false, conIva: true, inail: 0, incassatoScorso: null, inps: { gestione: 'artigiani', riduzione: false, fisso: 4521.36, modo: 'rate' } };
+const FISCO_BASE = { regime: '', nuovo: false, coeff: 67, perc: 25, usaPerc: false, conIva: true, inail: 0, inailModo: 'tutto', incassatoScorso: null, inps: { gestione: 'artigiani', riduzione: false, fisso: 4521.36, modo: 'rate' } };
 
 // Le risposte salvate (datiAttivita.fisco), con quello che manca preso dai valori di base.
 // Chi aveva scelto la vecchia percentuale (5%, 15%, 26%) viene portato alle domande nuove.
@@ -110,7 +110,9 @@ function scadenzeFisco(daGiorno = tra(0), quante = 6) {
     const acc = a === y ? accontoStimato(F) : null;
     out.push({ data: `${a}-06-30`, cosa: `Tasse del ${a - 1}`, sotto: acc ? `saldo e primo acconto (l'acconto è circa ${euro(acc)}): la cifra esatta te la dà il commercialista` : 'saldo e primo acconto: la cifra te la dà il commercialista', importo: null });
     out.push({ data: `${a}-11-30`, cosa: `Tasse del ${a}`, sotto: acc ? `secondo acconto, circa ${euro(acc)}: la cifra esatta te la dà il commercialista` : 'secondo acconto: la cifra te la dà il commercialista', importo: null });
-    if (F.inail > 0) out.push({ data: `${a}-02-16`, cosa: 'INAIL', sotto: `il premio del ${a}`, importo: arrotonda(F.inail) });
+    // INAIL: tutto entro il 16 febbraio, o in 4 rate (16/2, 16/5, 20/8, 16/11; dalla 2ª con pochi euro di interessi)
+    if (F.inail > 0 && F.inailModo === 'rate') RATE_INAIL.forEach((md, n) => out.push({ data: `${a}-${md}`, cosa: `INAIL, ${n + 1}ª rata`, sotto: `il premio del ${a}`, importo: arrotonda(F.inail / 4) }));
+    else if (F.inail > 0) out.push({ data: `${a}-02-16`, cosa: 'INAIL', sotto: `il premio del ${a}`, importo: arrotonda(F.inail) });
   }
   const viste = new Set();
   return out.map(s => ({ ...s, data: giornoUtile(s.data) }))
@@ -153,13 +155,19 @@ function allineaInpsCostoFisso() {
 }
 
 // (18/12) L'INAIL come costo fisso di ogni anno, il 16 febbraio (come l'INPS: si crea, si aggiorna o si toglie da sola)
-const ID_INAIL = 'inail';
+const ID_INAIL = 'inail', RATE_INAIL = ['02-16', '05-16', '08-20', '11-16'];
 function allineaInailCostoFisso() {
   const F = fiscoAttivo(), i = speseRicorrenti.findIndex(r => r.id === ID_INAIL);
   if (!(F.inail > 0)) { if (i >= 0) speseRicorrenti.splice(i, 1); return; }
-  if (i >= 0) { speseRicorrenti[i].importo = arrotonda(F.inail); return; }
-  const oggi = tra(0), y = +oggi.slice(0, 4), quest = `${y}-02-16`;
-  speseRicorrenti.push({ id: ID_INAIL, nome: 'INAIL assicurazione', importo: arrotonda(F.inail), frequenza: 'annuale', prossima: quest >= oggi ? quest : `${y + 1}-02-16`, categoria: 'Personale' });
+  const rate = F.inailModo === 'rate', importo = arrotonda(rate ? F.inail / 4 : F.inail), frequenza = rate ? 'trimestrale' : 'annuale';
+  const oggi = tra(0), y = +oggi.slice(0, 4);
+  const prossima = [y, y + 1].flatMap(a => (rate ? RATE_INAIL : ['02-16']).map(md => `${a}-${md}`)).sort().find(d => d >= oggi);
+  if (i >= 0) {
+    const r = speseRicorrenti[i], cambiaModo = r.frequenza !== frequenza;
+    Object.assign(r, { importo, frequenza }); if (cambiaModo) r.prossima = prossima;
+    return;
+  }
+  speseRicorrenti.push({ id: ID_INAIL, nome: 'INAIL assicurazione', importo, frequenza, prossima, categoria: 'Personale' });
 }
 
 // (16/12, scelta del titolare) Lo stipendio di ogni dipendente è un costo fisso del mese (id "stipendio:Nome"):

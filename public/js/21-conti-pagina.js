@@ -488,7 +488,7 @@ function riassuntoFisco() {
 // Regime, Da quanto hai la partita IVA (solo forfettario), Incassato l'anno scorso, INPS, INAIL.
 // Tolta "Che lavoro fai?": l'app è per giardinieri, il coefficiente resta 67% (si cambia in Regime › Altre domande).
 const valoreRegime = () => {
-  if (!fiscoImpostato()) return 'Da compilare';
+  if (!fiscoImpostato()) return 'Non lo so';   // (18/12) la risposta di base
   const r = fiscoAttivo().regime;
   return r === 'forfettario' ? 'Forfettario' : r === 'ordinario' ? (fiscoAttivo().usaPerc ? `Ordinario · ${fiscoAttivo().perc}%` : 'Ordinario') : 'Non lo so';
 };
@@ -506,6 +506,7 @@ const SCELTE_FISCO = {
   modo: (F2, v) => { F2.inps.modo = v; },
   iva: (F2, v) => { F2.conIva = v === 'si'; },
   usaPerc: (F2, v) => { F2.usaPerc = v === 'si'; },
+  inailModo: (F2, v) => { F2.inailModo = v === 'rate' ? 'rate' : 'tutto'; },
 };
 // Una casella di euro (incassato, INAIL, INPS fisso): si salva uscendo; vuota = niente
 function casellaEuro(id, max, salva, vuotaOk) {
@@ -524,12 +525,10 @@ function corpoFisco(parte) {
     let h = '';
     if (parte === 'regime') {
       h = pDomanda('kf-regime', 'Sulle tue fatture c’è scritto "regime forfettario"?', 'Il forfettario è quello di quasi tutte le partite IVA piccole (fino a 85.000 € l’anno): niente IVA in fattura e tasse più basse.')
-        + pScelte('regime', [['forfettario', 'Sì'], ['ordinario', 'No'], ['nonso', 'Non lo so']], F.regime);
+        + pScelte('regime', [['forfettario', 'Sì'], ['ordinario', 'No'], ['nonso', 'Non lo so']], F.regime || 'nonso');   // (18/12) di base: Non lo so
       if (F.regime === 'forfettario') {
-        h += pNota('I tuoi preventivi escono senza IVA. Si sceglie solo qui: in "La tua attività" l’IVA segue da sola.')
-          + pAltro('kf-avanzate', 'Altre domande',
-            pDomanda('kf-coeff', 'Coefficiente di redditività', 'La parte di quello che incassi su cui si pagano tasse e INPS. Per i giardinieri è il 67%: cambialo solo se il commercialista ti dice un’altra cifra.')
-            + pNumero('coeff', 'Su quanto paghi', `${F.coeff}%`));
+        // (18/12, chiesto dal titolare) Col Sì, in piccolo sotto: il coefficiente (prima era in "Altre domande") e l'IVA
+        h += `<div class="kf-piccolo">${pNumero('coeff', 'Coefficiente di redditività', `${F.coeff}%`)}<p>La parte di quello che incassi su cui paghi tasse e INPS: per i giardinieri il 67%. Cambialo solo se il commercialista ti dice un’altra cifra. I preventivi escono senza IVA.</p></div>`;
       } else if (F.regime === 'ordinario') {
         h += pDomanda('kf-iva', 'I prezzi che segni nell’app hanno dentro l’IVA?', 'Se fai fattura con l’IVA, su 122 € che ti pagano 22 € sono IVA: non sono tuoi, vanno versati. L’app li mette da parte.')
           + pScelte('iva', [['si', 'Sì', 'IVA 22% dentro'], ['no', 'No', 'senza IVA']], F.conIva ? 'si' : 'no')
@@ -538,7 +537,7 @@ function corpoFisco(parte) {
             + pScelte('usaPerc', [['no', 'No', 'calcola l’app'], ['si', 'Sì', 'uso la sua']], F.usaPerc ? 'si' : 'no')
             + (F.usaPerc ? pNumero('perc', 'Dei soldi che arrivano', `${F.perc}%`) : ''))
           + pNota('L’app calcola IRPEF (23%, 33%, 43%), addizionali, INPS e IVA da quello che incassi meno le spese che segni: più spese segni, più la stima è giusta.');
-      } else if (F.regime === 'nonso') {
+      } else {
         h += pNota('Finché non lo sai, l’app calcola in tutti e due i modi e tiene la cifra più alta, per non restare senza soldi. Guarda una tua fattura o chiedi al commercialista.');
       }
     } else if (parte === 'anni') {
@@ -564,9 +563,11 @@ function corpoFisco(parte) {
       }
       h += pNota(`Sopra ${euro(R.minimo)} di reddito si aggiunge il ${String(R.sopra).replace('.', ',')}%. Valori INPS del ${anno}.`);
     } else if (parte === 'inail') {
-      h = pDomanda('kf-inail', 'Quanto paghi di INAIL all’anno?', 'È l’assicurazione contro gli infortuni degli artigiani. La cifra è sulla lettera dell’INAIL; si paga entro il 16 febbraio.')
+      h = pDomanda('kf-inail', 'Quanto paghi di INAIL all’anno?', 'È l’assicurazione contro gli infortuni degli artigiani che lavorano con le mani. La cifra è nella lettera che l’INAIL manda a inizio anno (o te la dà il commercialista).')
         + pCampo('Quanto paghi', `<span class="euro"><input type="number" id="kf-inail" inputmode="decimal" min="0" step="1" placeholder="Da scrivere" value="${F.inail > 0 ? Math.round(F.inail) : ''}"><em>€ all’anno</em></span>`)
-        + pNota('Te lo ricordo nelle scadenze dei Conti e lo metto tra i costi fissi, ogni 16 febbraio.');
+        + pDomanda('kf-inailmodo', 'Come lo paghi?', 'Tutto entro il 16 febbraio, oppure in 4 rate: 16 febbraio, 16 maggio, 20 agosto e 16 novembre (dalla seconda rata con pochi euro di interessi). Lo scegli quando paghi la prima volta.')
+        + pScelte('inailModo', [['tutto', 'Tutto', '16 febbraio'], ['rate', 'In 4 rate', 'feb, mag, ago, nov']], F.inailModo)
+        + pNota('Te lo ricordo nelle scadenze dei Conti e lo metto tra i costi fissi.');
     }
     el.innerHTML = `<div class="p-pagina">${h}</div>`;
     pAttiva(el, {
@@ -590,7 +591,7 @@ const VOCI_FISCO = [
   { id: 'fisco-anni', nome: 'Da quanto hai la partita IVA', valore: () => fiscoAttivo().nuovo ? 'Meno di 5 anni' : 'Da più di 5', nascosta: () => fiscoAttivo().regime !== 'forfettario', corpo: corpoFisco('anni') },
   { id: 'fisco-scorso', nome: 'Incassato l’anno scorso', valore: () => fiscoAttivo().incassatoScorso > 0 ? euro(Math.round(fiscoAttivo().incassatoScorso)) : 'Se vuoi', corpo: corpoFisco('scorso') },
   { id: 'fisco-inps', nome: 'INPS', valore: () => `${euro(Math.round(fissoInpsAnno(fiscoAttivo())))} all’anno`, corpo: corpoFisco('inps') },
-  { id: 'fisco-inail', nome: 'INAIL', valore: () => fiscoAttivo().inail > 0 ? `${euro(Math.round(fiscoAttivo().inail))} all’anno` : 'Da scrivere', corpo: corpoFisco('inail') },
+  { id: 'fisco-inail', nome: 'INAIL', valore: () => fiscoAttivo().inail > 0 ? `${euro(Math.round(fiscoAttivo().inail))}${fiscoAttivo().inailModo === 'rate' ? ' in 4 rate' : ' all’anno'}` : 'Da scrivere', corpo: corpoFisco('inail') },
 ];
 VOCI_PROFILO.splice(1, 0, ...VOCI_FISCO);
 
