@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: pagine vecchie coi pezzi (2) — Report avanzato</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #6e6e6e; --linea: #262626; --foglia: hsl(20 100% 62%); --foglia-2: hsl(20 60% 34%); --sul-foglia: #1b120e; --p-fondo-si: hsl(20 45% 13%); --rosso: #ff6b6b; --grigio: #3a3a3a;
+    --titoli: 'Bricolage Grotesque', system-ui, sans-serif; --font: 'Manrope', system-ui, sans-serif; }
+  body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --testo: #161616; --testo-2: #6b6b6b; --testo-3: #9a9a9a; --linea: #e2e2dc; --foglia: hsl(20 90% 48%); --foglia-2: hsl(20 70% 78%); --sul-foglia: #fff; --p-fondo-si: hsl(20 80% 94%); --rosso: #d63b3b; --grigio: #d6d6d0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: var(--testo); font: 16px/1.4 var(--font); }
+  body.chiaro { background: #e9e9e4; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font: 700 28px var(--titoli); margin: 0 0 6px; }
+  h2 { font: 700 21px var(--titoli); margin: 40px 0 4px; }
+  .sotto { color: var(--testo-2); max-width: 780px; margin: 0 0 12px; }
+  .sotto b { color: var(--testo); }
+  .barra-pag button { background: none; border: 0; color: var(--foglia); font: 600 16px var(--font); padding: 8px 0; cursor: pointer; }
+  .due { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .col { width: 360px; } .col .et { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--testo-2); margin: 0 0 6px; } .col .et.dopo { color: var(--foglia); }
+  .col ul { color: var(--testo-2); font-size: 14px; padding-left: 18px; } .col li { margin: 3px 0; } .col li b { color: var(--testo); }
+  .tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; padding: 16px 20px 22px; }
+  .ic { width: 24px; height: 24px; flex: none; }
+
+  /* ===== DOPO: i pezzi ===== */
+  .testa { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+  .testa .ic { color: var(--foglia); }
+  .testa b { font: 700 24px var(--titoli); }
+  .periodo { color: var(--testo-2); font-size: 14px; margin: 0 0 12px 34px; }
+  .barra { display: flex; background: var(--carta); border-radius: 12px; padding: 3px; }
+  .barra button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--testo); font: 500 15px var(--font); }
+  .barra button.su { background: var(--p-fondo-si); box-shadow: inset 0 0 0 1px var(--foglia); color: var(--foglia); font-weight: 600; }
+  .sez { padding: 20px 0 18px; border-bottom: 1px solid var(--linea); }
+  .sez:last-child { border-bottom: 0; }
+  .sez h3 { font: 700 18px var(--titoli); margin: 0 0 6px; }
+  .frase { font-size: 17px; margin: 0 0 12px; }
+  .frase b { font-weight: 700; }
+  .piano { color: var(--testo-2); font-size: 15px; margin: 0 0 10px; }
+  .consiglio { display: flex; gap: 10px; color: var(--testo-2); font-size: 15px; margin: 12px 0 0; }
+  .consiglio .ic { width: 20px; height: 20px; color: var(--foglia); margin-top: 1px; }
+  .consiglio b { color: var(--testo); }
+  .ok { display: flex; gap: 10px; align-items: center; font-size: 16px; }
+  .ok .ic { color: var(--foglia); }
+  /* una barra: arancione = adesso, grigio = il resto o prima */
+  .cento { display: flex; height: 36px; border-radius: 10px; overflow: hidden; margin: 4px 0 6px; font-size: 13px; font-weight: 700; }
+  .cento div { display: grid; place-items: center; }
+  .cento .tuoi { background: var(--foglia); color: var(--sul-foglia); }
+  .cento .via { background: var(--grigio); color: var(--testo); border-left: 2px solid var(--sfondo); }
+  .leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--testo-2); margin: 0 0 6px; }
+  .leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .riga-b { display: grid; grid-template-columns: 96px 1fr 58px; align-items: center; gap: 10px; min-height: 36px; font-size: 15px; }
+  .riga-b b { text-align: right; font-variant-numeric: tabular-nums; }
+  .tr { display: grid; gap: 3px; }
+  .tr i { display: block; height: 8px; border-radius: 4px; background: var(--foglia); }
+  .tr i.prima { background: var(--grigio); height: 5px; }
+  .eta { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 15px; margin: 8px 0; }
+  .eta .tr i { height: 10px; }
+  .eta .tr i.rosso { background: var(--rosso); }
+  .eta small { color: var(--testo-2); font-size: 13px; }
+  .eta .cifra { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cliente { display: flex; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--linea); }
+  .cliente:last-of-type { border-bottom: 0; }
+  .cliente span { flex: 1; } .cliente small { display: block; color: var(--testo-2); font-size: 14px; }
+  .scritto { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; background: none; border: 0; color: var(--foglia); font: 600 15px var(--font); }
+  .scritto .ic { width: 20px; height: 20px; }
+  .anno { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; align-items: end; height: 90px; margin: 6px 0 4px; }
+  .anno div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; font-size: 12px; color: var(--testo-2); }
+  .anno i { display: block; width: 100%; border-radius: 4px 4px 2px 2px; background: var(--foglia); }
+  .anno .vuoto i { height: 6px !important; background: none; border: 1.5px dashed var(--testo-3); }
+  .anno .vuoto span { color: var(--rosso); font-weight: 700; }
+  .pila { display: flex; height: 30px; border-radius: 8px; overflow: hidden; font-size: 13px; font-weight: 700; margin: 4px 0 6px; }
+  .pila div { display: grid; place-items: center; }
+
+  /* ===== OGGI: com'è adesso ===== */
+  .v-cima { display: flex; align-items: center; gap: 10px; }
+  .v-cima b { font: 700 24px/1.1 var(--titoli); flex: 1; }
+  .v-cima .ic { color: var(--foglia); }
+  .v-seg { display: flex; border-radius: 10px; background: var(--carta); padding: 3px; font-size: 14px; }
+  .v-seg span { padding: 8px 10px; border-radius: 8px; } .v-seg .su { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .v-et { font-size: 13px; color: var(--testo-2); margin: 18px 0 6px; }
+  .v-cons { border-left: 3px solid var(--foglia); padding: 4px 0 4px 12px; margin: 10px 0; font-size: 16px; }
+  .v-cento { display: flex; height: 34px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 700; color: #111; }
+  .v-cento div { display: grid; place-items: center; }
+  .v-nome { color: var(--foglia); font-weight: 700; } .v-sub { color: var(--rosso); font-size: 13px; }
+  .v-mesi { display: flex; gap: 5px; align-items: end; height: 70px; margin: 8px 0; }
+  .v-mesi div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font-size: 11px; color: var(--testo-2); }
+  .v-mesi .vu { border: 1px solid var(--linea); border-radius: 6px; height: 60%; }
+  .v-mesi .vu i { display: block; width: 8px; height: 12px; background: #6b2b2b; border-radius: 3px; margin: 10px auto 6px; }
+  .v-mesi .pi i { display: block; width: 70%; height: 44px; background: #555; border-radius: 3px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pagine vecchie coi pezzi — prova 2: il Report avanzato</h1>
+  <p class="sotto">Si apre da Conti. Oggi usa 5 colori (verde, giallo, arancione, rosso, rosa), i nomi dei clienti sono arancioni come se fossero tasti, i consigli stanno in riquadri con la riga a sinistra e il titolo va a capo. Lo rifaccio coi pezzi delle pagine nuove: <b>un solo colore</b> (arancione = i tuoi soldi, adesso; grigio = il resto o prima), rosso solo per quello che è in ritardo.</p>
+  <div class="barra-pag"><button onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button></div>
+
+  <h2>1. La cima e "Di ogni 100 € che incassi"</h2>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel">
+      <div class="v-cima"><span class="ic" data-i="indietro"></span><b>Report<br>avanzato</b><div class="v-seg"><span>Mese</span><span class="su">12 mesi</span></div></div>
+      <div class="v-et">Ultimi 12 mesi</div>
+      <div class="v-et">Di ogni 100 € che incassi</div>
+      <div class="v-cento"><div style="width:76%;background:#3ddc84">76 € tuoi</div><div style="width:2%;background:var(--foglia)"></div><div style="width:22%;background:#f5c542">22 €</div></div>
+      <div class="leg" style="margin-top:6px"><span><i style="background:#3ddc84"></i>restano a te</span><span><i style="background:var(--foglia)"></i>tasse (allo Stato)</span><span><i style="background:#f5c542"></i>INPS (la tua pensione)</span></div>
+      <p style="font-size:16px">Quest'anno, di ogni 100 € che ti pagano, circa <b>2 €</b> sono tasse e <b>22 €</b> sono INPS…</p>
+      <div class="v-cons">Quando ti pagano, metti subito da parte <b>24 € ogni 100 €</b>: così alle scadenze i soldi ci sono.</div>
+    </div><ul><li>Il titolo va su due righe perché accanto c'è la scelta del periodo.</li><li>Tre colori in una barra, più la legenda.</li><li>Il consiglio sembra una citazione, con la riga arancione.</li></ul></div>
+
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel">
+      <div class="testa"><span class="ic" data-i="indietro"></span><b>Report avanzato</b></div>
+      <div class="barra"><button>Questo mese</button><button class="su">Ultimi 12 mesi</button></div>
+      <section class="sez">
+        <h3>Di ogni 100 € che incassi</h3>
+        <p class="frase"><b>76 €</b> restano a te.</p>
+        <div class="cento"><div class="tuoi" style="width:76%">76 € tuoi</div><div class="via" style="width:24%">24 €</div></div>
+        <p class="piano">I 24 € sono 2 € di tasse (allo Stato) e 22 € di INPS (la tua pensione).</p>
+        <p class="consiglio"><span class="ic" data-i="info"></span><span>Quando ti pagano, metti subito da parte <b>24 € ogni 100 €</b>: così alle scadenze i soldi ci sono.</span></p>
+      </section>
+    </div><ul><li>Il titolo sta su una riga; sotto la barra di <b>Scelta</b> larga, con parole intere: "Questo mese" / "Ultimi 12 mesi".</li><li>Ogni parte ha un titolo e <b>una frase grande</b> con la risposta, poi il disegno.</li><li>La barra ha 2 pezzi: arancione i tuoi, grigio quello che va via. Il dettaglio è scritto sotto.</li><li>Il consiglio è una riga con la "i", senza riquadro.</li></ul></div>
+  </div>
+
+  <h2>2. Dove vanno i soldi</h2>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel">
+      <div class="v-et">Dove vanno i soldi</div>
+      <p style="font-size:16px;margin:0 0 8px">Spese salite per <b>noleggio</b>: 740 € questo periodo, 0 € i 12 mesi prima.</p>
+      <div class="riga-b"><span>Noleggio</span><span class="tr"><i style="width:100%;background:#f5c542"></i></span><b>740 €</b></div>
+      <div class="riga-b"><span>Attrezzatura</span><span class="tr"><i style="width:60%;background:#f5c542"></i></span><b>450 €</b></div>
+      <div class="riga-b"><span>Carburante</span><span class="tr"><i style="width:56%;background:#f5c542"></i></span><b>420 €</b></div>
+      <div class="v-cons">Le spese sono il <b>7%</b> di quello che hai fatto: va bene.</div>
+    </div><ul><li>Barre gialle, mentre le spese nel resto dell'app non sono gialle.</li><li>La barra di "prima" quasi non si vede.</li></ul></div>
+
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel">
+      <section class="sez" style="padding-top:4px">
+        <h3>Dove vanno i soldi</h3>
+        <p class="frase">Le spese sono il <b>7%</b> di quello che hai fatto: <b>va bene</b>.</p>
+        <div class="riga-b"><span>Noleggio</span><span class="tr"><i style="width:100%"></i><i class="prima" style="width:2%"></i></span><b>740 €</b></div>
+        <div class="riga-b"><span>Attrezzatura</span><span class="tr"><i style="width:60%"></i><i class="prima" style="width:40%"></i></span><b>450 €</b></div>
+        <div class="riga-b"><span>Carburante</span><span class="tr"><i style="width:56%"></i><i class="prima" style="width:50%"></i></span><b>420 €</b></div>
+        <div class="leg"><span><i style="background:var(--foglia)"></i>ultimi 12 mesi</span><span><i style="background:var(--grigio)"></i>i 12 mesi prima</span></div>
+        <p class="consiglio"><span class="ic" data-i="info"></span><span>Il <b>noleggio</b> è salito: 740 €, prima niente.</span></p>
+      </section>
+    </div><ul><li>Prima la risposta (va bene o no), poi il dettaglio.</li><li>Arancione = adesso, grigio = prima, come in Conti.</li></ul></div>
+  </div>
+
+  <h2>3. Da tenere d'occhio</h2>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel">
+      <div class="v-et">Da tenere d'occhio</div>
+      <p style="font-size:16px;margin:0 0 8px"><b>5.214 €</b> sono fermi da più di 2 mesi: quasi metà di quello che devi incassare.</p>
+      <div class="v-cento"><div style="width:14%;background:#3ddc84">1.367 €</div><div style="width:30%;background:#f5c542">3.057 €</div><div style="width:56%;background:#f08a8a">5.214 €</div></div>
+      <div class="cliente"><span><span class="v-nome">Fabbri Lucia</span><small class="v-sub">630 € · da 7 mesi</small></span><button class="scritto" data-i="telefono">Chiama</button></div>
+      <div class="cliente"><span><span class="v-nome">Sig. Moretti</span><small class="v-sub">715 € · da 5 mesi</small></span><button class="scritto" data-i="telefono">Chiama</button></div>
+      <p style="font-size:16px">Negli ultimi 12 mesi <b>3 mesi</b> senza lavori (gennaio, febbraio e marzo).</p>
+      <div class="v-mesi"><div class="vu"><i></i>G</div><div class="vu"><i></i>F</div><div class="vu"><i></i>M</div><div class="pi"><i></i>A</div><div class="pi"><i></i>M</div><div class="pi"><i></i>G</div><div class="pi"><i></i>L</div><div class="pi"><i></i>A</div><div class="pi"><i></i>S</div><div class="pi"><i></i>O</div><div class="pi"><i></i>N</div><div class="pi"><i></i>D</div></div>
+    </div><ul><li>Tre colori nella barra (verde, giallo, rosa).</li><li>Nomi arancioni e cifre rosse: sembrano tutti tasti.</li><li>Nei mesi le barre sono tutte uguali: non dicono quanto hai lavorato.</li></ul></div>
+
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel">
+      <section class="sez" style="padding-top:4px">
+        <h3>Da tenere d'occhio</h3>
+        <p class="frase"><b>5.214 €</b> sono fermi da più di 2 mesi: quasi metà di quello che devi incassare.</p>
+        <div class="eta">
+          <span>fino a 1 mese</span><span class="cifra">1.367 €</span><span class="tr" style="grid-column:1/-1"><i style="width:26%"></i></span>
+          <span>1-2 mesi</span><span class="cifra">3.057 €</span><span class="tr" style="grid-column:1/-1"><i style="width:59%"></i></span>
+          <span>più di 2 mesi</span><span class="cifra" style="color:var(--rosso)">5.214 €</span><span class="tr" style="grid-column:1/-1"><i class="rosso" style="width:100%"></i></span>
+        </div>
+        <div class="cliente"><span>Fabbri Lucia<small>630 € · da 7 mesi</small></span><button class="scritto" data-i="telefono">Chiama</button></div>
+        <div class="cliente"><span>Palazzi Arch. Gino<small>623 € · da 5 mesi</small></span><button class="scritto" data-i="whatsapp">Scrivi</button></div>
+        <div class="cliente"><span>Sig. Moretti<small>715 € · da 5 mesi</small></span><button class="scritto" data-i="telefono">Chiama</button></div>
+      </section>
+      <section class="sez">
+        <h3>I mesi senza lavoro</h3>
+        <p class="frase"><b>3 mesi</b> senza lavori: gennaio, febbraio e marzo.</p>
+        <div class="anno">
+          <div class="vuoto"><i></i><span>G</span></div><div class="vuoto"><i></i><span>F</span></div><div class="vuoto"><i></i><span>M</span></div>
+          <div><i style="height:40%"></i>A</div><div><i style="height:72%"></i>M</div><div><i style="height:90%"></i>G</div><div><i style="height:66%"></i>L</div><div><i style="height:30%"></i>A</div><div><i style="height:80%"></i>S</div><div><i style="height:58%"></i>O</div><div><i style="height:35%"></i>N</div><div><i style="height:48%"></i>D</div>
+        </div>
+        <p class="consiglio"><span class="ic" data-i="info"></span><span>Un tuo mese normale vale circa <b>3.626 €</b>. Nei mesi in cui lavori metti da parte circa <b>1.350 € al mese</b>.</span></p>
+      </section>
+    </div><ul><li>Tre righe al posto di una barra a tre colori: si legge subito quanto e da quanto. <b>Rosso solo per più di 2 mesi.</b></li><li>I clienti sono righe come nella lista Clienti: nome bianco, cifra grigia, tasto <b>Chiama</b> o <b>Scrivi</b> scritto.</li><li>I mesi: barre alte quanto hai guadagnato, quelli vuoti tratteggiati con la lettera rossa.</li><li>"I mesi senza lavoro" diventa una parte sua, col suo titolo.</li></ul></div>
+  </div>
+
+  <h2>4. Su cosa puntare</h2>
+  <p class="sotto">Stessi pezzi: titolo, frase grande, barre arancioni, consiglio con la "i". I clienti migliori diventano righe ("Rossi · 42 €/ora") che si toccano per aprire la scheda, e i preventivi una barra arancione (sì) e grigia (no, in attesa) con i numeri scritti sotto.</p>
+  <div class="due">
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel">
+      <section class="sez" style="padding-top:4px">
+        <h3>Su cosa puntare</h3>
+        <p class="frase"><b>Potatura</b> ti rende <b>38 €</b> ogni ora. <b>Taglio prato</b> solo <b>21 €</b>.</p>
+        <div class="riga-b"><span>Potatura</span><span class="tr"><i style="width:100%"></i></span><b>38 €/h</b></div>
+        <div class="riga-b"><span>Siepi</span><span class="tr"><i style="width:80%"></i></span><b>30 €/h</b></div>
+        <div class="riga-b"><span>Taglio prato</span><span class="tr"><i style="width:55%;background:var(--grigio)"></i></span><b>21 €/h</b></div>
+        <p class="consiglio"><span class="ic" data-i="info"></span><span>Cerca più lavori di <b>potatura</b>. Per il taglio prato, al prossimo preventivo prova ad alzare il prezzo.</span></p>
+      </section>
+      <section class="sez">
+        <h3>I clienti migliori</h3>
+        <p class="frase">Con <b>Rossi</b> hai guadagnato <b>42 €</b> ogni ora.</p>
+        <div class="cliente"><span>Rossi Mario<small>42 € ogni ora · 9 ore</small></span><span class="ic" data-i="avanti" style="color:var(--testo-2)"></span></div>
+        <div class="cliente"><span>Bianchi<small>35 € ogni ora · 4 ore</small></span><span class="ic" data-i="avanti" style="color:var(--testo-2)"></span></div>
+      </section>
+      <section class="sez">
+        <h3>I preventivi</h3>
+        <p class="frase">Su <b>6</b> mandati, <b>3</b> sono diventati lavori.</p>
+        <div class="pila"><div style="width:50%;background:var(--foglia);color:var(--sul-foglia)">3 sì</div><div style="width:33%;background:var(--grigio)">2 no</div><div style="width:17%;background:var(--carta);border:1.5px dashed var(--testo-3)">1</div></div>
+        <div class="leg"><span><i style="background:var(--foglia)"></i>accettati</span><span><i style="background:var(--grigio)"></i>rifiutati</span><span><i style="border:1.5px dashed var(--testo-3)"></i>in attesa</span></div>
+      </section>
+    </div><ul><li>"Su cosa puntare", "I clienti migliori" e "I preventivi" diventano tre parti separate, ognuna col suo titolo.</li><li>Il tipo che rende poco ha la barra grigia.</li></ul></div>
+  </div>
+</main>
+<script src="/js/00b-icone.js"></script>
+<script>
+document.querySelectorAll('[data-i]').forEach(el => {
+  const svg = icona(el.dataset.i);
+  if (el.classList.contains('ic')) el.innerHTML = svg; else el.insertAdjacentHTML('afterbegin', svg);
+});
+</script>
+</body>
+</html>
