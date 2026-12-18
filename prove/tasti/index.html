@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: solo 5 tipi di tasto</title>
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --carta-2: #222; --testo: #f2f2f2; --testo-2: #9a9a9a; --linea: #2a2a2a; --foglia: hsl(20 100% 62%); --sul-foglia: #1b120e; --rosso: #ff6b6b; --spento: #2a2a2a; --spento-t: #6d6d6d; }
+  body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --carta-2: #ececea; --testo: #161616; --testo-2: #6b6b6b; --linea: #e2e2dc; --foglia: hsl(20 90% 48%); --sul-foglia: #fff; --rosso: #d43c3c; --spento: #e4e4e0; --spento-t: #9a9a96; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo); font: 16px/1.45 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 120px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 44px 0 4px; }
+  .sotto { color: var(--testo-2); margin: 0 0 14px; max-width: 760px; }
+  .barra-pag { display: flex; gap: 18px; margin: 12px 0 0; }
+  .barra-pag button { background: none; border: 0; color: var(--foglia); font: 600 16px system-ui; padding: 10px 0; cursor: pointer; }
+  .ic { width: 20px; height: 20px; flex: none; }
+
+  /* ── I 5 TIPI ── */
+  .t-pieno { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border: 0; border-radius: 12px; background: var(--foglia); color: var(--sul-foglia); font: 700 17px system-ui; }
+  .t-pieno:disabled { background: var(--spento); color: var(--spento-t); }
+  .t-scritto { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--foglia); font: 600 16px system-ui; }
+  .t-elimina { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--rosso); font: 600 16px system-ui; }
+  .t-elimina small { color: var(--testo-2); font-weight: 400; font-size: 14px; }
+  .t-barra { display: flex; border-radius: 12px; background: var(--carta); padding: 3px; }
+  .t-barra button { flex: 1; min-height: 44px; border: 1.5px solid transparent; border-radius: 10px; background: none; color: var(--testo); font: 500 15px system-ui; }
+  .t-barra button.su, .t-chip.su { border-color: var(--foglia); color: var(--foglia); font-weight: 600; }
+  .t-chip { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--linea); border-radius: 22px; background: none; color: var(--testo); font: 500 15px system-ui; }
+  .t-ic { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--testo-2); }
+  .t-ic .ic { width: 24px; height: 24px; }
+
+  .tipi { display: grid; gap: 0; }
+  .tipo { display: grid; grid-template-columns: 56px 1fr 330px; gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--linea); cursor: pointer; }
+  .tipo .n { font-size: 36px; font-weight: 800; color: var(--testo-2); line-height: 1; }
+  .tipo h3 { margin: 0 0 4px; font-size: 19px; }
+  .tipo p { margin: 4px 0; color: var(--testo-2); }
+  .tipo p b { color: var(--testo); font-weight: 600; }
+  .tipo .es { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; align-content: center; }
+  .tipo.no { background: color-mix(in srgb, #ff5a5a 10%, transparent); }
+  .tipo.no h3::after { content: ' · non mi convince'; color: #ff6b6b; font-size: 14px; }
+
+  .regole { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 28px; }
+  .regole div { padding: 12px 0; border-bottom: 1px solid var(--linea); color: var(--testo-2); }
+  .regole b { display: block; color: var(--testo); }
+
+  /* ── Prima e dopo ── */
+  .coppie { display: grid; gap: 30px; }
+  .coppia h3 { margin: 0 0 4px; font-size: 18px; }
+  .coppia > p { margin: 0 0 12px; color: var(--testo-2); }
+  .due { display: flex; gap: 24px; flex-wrap: wrap; }
+  .tel { width: 340px; border: 1px solid var(--linea); border-radius: 24px; padding: 16px 18px; background: var(--sfondo); }
+  .tel .et { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--testo-2); margin-bottom: 8px; }
+  .tel .et.dopo { color: var(--foglia); }
+  .testa { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .testa b { font-size: 22px; }
+  .riga { display: flex; align-items: center; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--linea); }
+  .riga span { flex: 1; } .riga small { display: block; color: var(--testo-2); font-size: 13px; }
+  .fila { display: flex; gap: 22px; flex-wrap: wrap; padding: 6px 0; }
+  /* i tasti "di oggi", per il confronto */
+  .v-scatola { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--carta); color: var(--testo); font: 600 15px system-ui; }
+  .v-scatola .ic { color: var(--foglia); }
+  .v-x { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--linea); border-radius: 12px; background: var(--carta); color: var(--testo); }
+  .v-pillola { min-height: 32px; padding: 0 12px; border: 1px solid var(--linea); border-radius: 16px; background: none; color: var(--foglia); font: 600 14px system-ui; }
+  .v-marrone { width: 100%; min-height: 52px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--foglia) 45%, #3a2414); color: #2a1a10; font: 700 17px system-ui; }
+  .v-riquadro { width: 100%; min-height: 48px; border: 1px solid var(--linea); border-radius: 12px; background: none; color: var(--rosso); font: 600 16px system-ui; }
+  .v-pieno-scelta { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--foglia) 22%, transparent); color: var(--foglia); font: 600 15px system-ui; }
+
+  #riassunto { position: fixed; left: 0; right: 0; bottom: 0; background: var(--carta); border-top: 1px solid var(--linea); padding: 14px 20px; font-size: 15px; }
+  #riassunto b { color: var(--foglia); }
+  @media (max-width: 760px) { .tipo { grid-template-columns: 40px 1fr; } .tipo .es { grid-column: 2; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Solo 5 tipi di tasto</h1>
+  <p class="sotto">Dal controllo generale: oggi l'app ha tasti di tante forme diverse. Ci sono scatole grigie col bordo, pillole, la ✕ dentro un quadrato, Elimina in un riquadro, il Salva spento marrone. La proposta è che <b>ogni tasto dell'app sia uno di questi 5</b>, sempre della stessa misura.</p>
+  <p class="sotto">Se un tipo non ti convince, <b>toccalo</b>: diventa rosso e lo trovi nel riassunto in fondo.</p>
+  <div class="barra-pag"><button onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button></div>
+
+  <div class="tipi" id="tipi">
+    <div class="tipo" data-n="pieno"><div class="n">1</div><div>
+      <h3>Pieno</h3>
+      <p><b>Uno solo per pagina</b>, in fondo, largo quanto lo schermo: è la cosa che chiude il lavoro (Salva, Avanti, Manda su WhatsApp, Metti in pausa).</p>
+      <p>Alto 52. Quando non si può ancora toccare diventa <b>grigio</b> (oggi è marrone e sembra acceso).</p>
+    </div><div class="es"><button class="t-pieno">Salva</button><button class="t-pieno" disabled>Salva</button></div></div>
+
+    <div class="tipo" data-n="scritto"><div class="n">2</div><div>
+      <h3>Scritto</h3>
+      <p>Tutte le altre azioni: <b>parola arancione</b>, con l'icona davanti se aiuta. Niente scatola, niente bordo. Alto 44, per il dito.</p>
+      <p>Prende il posto delle scatole grigie: Nuovo lavoro, Nuova nota, Sposta, Altro giorno, Più giorni, Importa da file contatti, Incolla, Apri, Chiama, Scrivi, Indietro.</p>
+    </div><div class="es"><button class="t-scritto" data-i="piu">Nuova nota</button><button class="t-scritto" data-i="sposta">Sposta</button><button class="t-scritto" data-i="telefono">Chiama</button><button class="t-scritto">Incolla</button></div></div>
+
+    <div class="tipo" data-n="elimina"><div class="n">3</div><div>
+      <h3>Elimina</h3>
+      <p>Rosso, <b>sempre col cestino</b> e sempre "· tieni premuto". Solo in fondo alla pagina, mai dentro un riquadro.</p>
+      <p>Oggi è così per lavoro e preventivo. Il cliente ha un riquadro, il promemoria non ha il cestino, il preventivo non dice "tieni premuto".</p>
+    </div><div class="es"><button class="t-elimina" data-i="elimina">Elimina lavoro <small>· tieni premuto</small></button></div></div>
+
+    <div class="tipo" data-n="scelta"><div class="n">4</div><div>
+      <h3>Scelta</h3>
+      <p>Quando si sceglie una cosa tra poche: <b>barra divisa</b> (da 2 a 4 voci) o <b>chip</b> (se sono tante o lunghe).</p>
+      <p>La scelta fatta ha il <b>contorno arancione</b>, non lo sfondo pieno: così non si confonde col tasto Pieno.</p>
+    </div><div class="es"><div class="t-barra" style="width:100%"><button class="su">Privato</button><button>Condominio</button><button>Azienda</button></div><button class="t-chip su">Taglio erba</button><button class="t-chip">Potatura</button></div></div>
+
+    <div class="tipo" data-n="icona"><div class="n">5</div><div>
+      <h3>Solo icona</h3>
+      <p>Per le cose che tutti riconoscono: <b>✕ chiudi, indietro, matita, +, filtri, rubrica</b>. Nessuna cornice, nessun quadrato: l'icona e basta, con 44 di spazio intorno per il dito.</p>
+      <p>Oggi la ✕ è in un quadrato in 8 finestre e senza in altre.</p>
+    </div><div class="es"><button class="t-ic" data-i="chiudi" aria-label="Chiudi"></button><button class="t-ic" data-i="indietro" aria-label="Indietro"></button><button class="t-ic" data-i="modifica" aria-label="Modifica"></button><button class="t-ic" data-i="piu" aria-label="Aggiungi"></button><button class="t-ic" data-i="filtri" aria-label="Filtri"></button></div></div>
+  </div>
+
+  <h2>Le regole</h2>
+  <div class="regole">
+    <div><b>Mai due Pieni vicini</b>Se ci sono due tasti, quello importante è Pieno e l'altro è Scritto (es. Indietro · Salva).</div>
+    <div><b>Una sola misura</b>Pieno alto 52, tutti gli altri 44. Le scritte: 17 il Pieno, 16 gli altri.</div>
+    <div><b>Arancione = si tocca</b>Una parola arancione è sempre un tasto. Il rosso è solo per eliminare.</div>
+    <div><b>Niente scatole</b>Nessun tasto ha sfondo grigio o bordo. Il bordo resta solo per i chip.</div>
+  </div>
+
+  <h2>Prima e dopo</h2>
+  <p class="sotto">Le pagine dove si vede di più. A sinistra com'è oggi, a destra con i 5 tipi.</p>
+  <div class="coppie" id="coppie"></div>
+</main>
+<div id="riassunto"></div>
+
+<script src="/js/00b-icone.js"></script>
+<script>
+const I = (n, cl = '') => icona(n, cl);
+document.querySelectorAll('[data-i]').forEach(b => b.insertAdjacentHTML('afterbegin', I(b.dataset.i)));
+
+const tel = (dopo, titolo, corpo, ics = 'chiudi') => `<div class="tel"><div class="et${dopo ? ' dopo' : ''}">${dopo ? 'DOPO' : 'OGGI'}</div>
+  <div class="testa"><b>${titolo}</b>${dopo ? `<button class="t-ic">${I(ics)}</button>` : `<span class="v-x">${I(ics)}</span>`}</div>${corpo}</div>`;
+const righe = '<div class="riga"><b style="width:52px">8:00</b><span>Bianchi<small>taglio prato · 80 €</small></span></div><div class="riga"><b style="width:52px">10:00</b><span>Ferrari<small>potatura siepe · 1.250 €</small></span></div>';
+const COPPIE = [
+  ['Pannello del giorno', 'Si apre ogni volta che tocchi un giorno.',
+    tel(false, 'Oggi', righe + '<div class="fila" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:14px"><span class="v-scatola">' + I('piu') + 'Nuovo lavoro</span><span class="v-scatola">' + I('piu') + 'Nuova nota</span><span class="v-scatola" style="grid-column:span 2">' + I('sposta') + 'Sposta</span></div>'),
+    tel(true, 'Oggi', righe + `<div class="fila" style="padding-top:10px"><button class="t-scritto">${I('piu')}Nuovo lavoro</button><button class="t-scritto">${I('nota')}Nuova nota</button><button class="t-scritto">${I('sposta')}Sposta</button></div>`)],
+  ['Nuovo lavoro: il giorno', 'Altro giorno e Più giorni oggi sono due scatole; i 3 giorni una barra con la scelta piena.',
+    tel(false, 'Nuovo lavoro', '<div class="t-barra"><button class="v-pieno-scelta">Domani</button><button>Mar 22</button><button>Mer 23</button></div><div class="fila" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px"><span class="v-scatola">' + I('calendario') + 'Altro giorno</span><span class="v-scatola">' + I('piu-giorni') + 'Più giorni</span></div><div style="height:12px"></div><button class="v-marrone">Salva</button>'),
+    tel(true, 'Nuovo lavoro', `<div class="t-barra"><button class="su">Domani</button><button>Mar 22</button><button>Mer 23</button></div><div class="fila"><button class="t-scritto">${I('calendario')}Altro giorno</button><button class="t-scritto">${I('piu-giorni')}Più giorni</button></div><div style="height:12px"></div><button class="t-pieno" disabled>Salva</button>`)],
+  ['Scheda cliente e Report', 'Elimina nel riquadro; Apri e Chiama come pillole.',
+    tel(false, 'Rossi Mario', '<div class="riga"><span>Bianchi<small>240 € · da 18 giorni</small></span><button class="v-pillola">Chiama</button></div><div class="riga"><span>Verdi Luca<small>160 € · da 15 giorni</small></span><button class="v-pillola">Apri</button></div><div style="height:18px"></div><button class="v-riquadro">Elimina cliente · tieni premuto</button>', 'modifica'),
+    tel(true, 'Rossi Mario', `<div class="riga"><span>Bianchi<small>240 € · da 18 giorni</small></span><button class="t-scritto">Chiama</button></div><div class="riga"><span>Verdi Luca<small>160 € · da 15 giorni</small></span><button class="t-scritto">Apri</button></div><div style="height:18px"></div><button class="t-elimina">${I('elimina')}Elimina cliente <small>· tieni premuto</small></button>`, 'modifica')],
+  ['Scegli un colore e Attiva l\'assistente', 'Due tasti uno accanto all\'altro; Incolla in una scatola.',
+    tel(false, 'Attiva l\'assistente', '<div style="display:flex;gap:8px"><span style="flex:1;border-bottom:1px solid var(--linea);padding:12px 0;color:var(--testo-2)">es. PANDA42</span><span class="v-scatola">Incolla</span></div><div style="height:16px"></div><div style="display:flex;gap:8px"><span class="v-scatola" style="flex:1">Indietro</span><button class="t-pieno" style="flex:2">Salva e parla</button></div>'),
+    tel(true, 'Attiva l\'assistente', `<div style="display:flex;gap:8px;align-items:center"><span style="flex:1;border-bottom:1px solid var(--linea);padding:12px 0;color:var(--testo-2)">es. PANDA42</span><button class="t-scritto">Incolla</button></div><div style="height:16px"></div><button class="t-pieno">Salva e parla</button><div style="text-align:center"><button class="t-scritto">Indietro</button></div>`)],
+];
+coppie.innerHTML = COPPIE.map(([t, p, a, b]) => `<div class="coppia"><h3>${t}</h3><p>${p}</p><div class="due">${a}${b}</div></div>`).join('');
+
+const no = new Set(JSON.parse(localStorage.getItem('tasti-no') || '[]'));
+const nomi = { pieno: 'Pieno', scritto: 'Scritto', elimina: 'Elimina', scelta: 'Scelta', icona: 'Solo icona' };
+function aggiorna() {
+  document.querySelectorAll('.tipo').forEach(t => t.classList.toggle('no', no.has(t.dataset.n)));
+  riassunto.innerHTML = no.size ? `Non ti convincono: <b>${[...no].map(n => nomi[n]).join(', ')}</b>` : '<b>5 tipi di tasto</b> per tutta l\'app. Nessuno segnato come "non mi convince".';
+}
+tipi.addEventListener('click', e => { const t = e.target.closest('.tipo'); if (!t) return; no.has(t.dataset.n) ? no.delete(t.dataset.n) : no.add(t.dataset.n); localStorage.setItem('tasti-no', JSON.stringify([...no])); aggiorna(); });
+aggiorna();
+</script>
+</body>
+</html>
