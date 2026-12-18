@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: la scheda Clienti</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #6e6e6e; --linea: #2a2a2a; --foglia: hsl(20 100% 62%); --sul-foglia: #1b120e; --p-fondo-si: hsl(20 45% 13%); --spento: #2c2c2c;
+    --titoli: 'Bricolage Grotesque', system-ui, sans-serif; --font: 'Manrope', system-ui, sans-serif; }
+  body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --testo: #161616; --testo-2: #6b6b6b; --testo-3: #9a9a9a; --linea: #e2e2dc; --foglia: hsl(20 90% 45%); --sul-foglia: #fff; --p-fondo-si: hsl(20 80% 94%); --spento: #e4e4df; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: var(--testo); font: 16px/1.4 var(--font); }
+  body.chiaro { background: #e9e9e4; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font: 700 28px var(--titoli); margin: 0 0 6px; }
+  .sotto { color: var(--testo-2); max-width: 800px; margin: 0 0 10px; } .sotto b { color: var(--testo); }
+  .cambia { background: none; border: 0; color: var(--foglia); font: 600 16px var(--font); padding: 8px 0; cursor: pointer; }
+  .due { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; margin-top: 14px; }
+  .col { width: 375px; } .col .et { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--testo-2); margin: 0 0 6px; } .col .et.dopo { color: var(--foglia); }
+  .tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; padding: 14px 20px 28px; }
+  .torna { color: var(--foglia); font-weight: 700; font-size: 15px; padding: 4px 0 10px; }
+  .tit { font: 700 26px var(--titoli); margin: 0 0 14px; }
+  .att { display: flex; align-items: center; gap: 14px; background: var(--carta); border-radius: 16px; padding: 14px; }
+  .att .av { width: 44px; height: 44px; border-radius: 99px; background: var(--p-fondo-si); color: var(--foglia); display: grid; place-items: center; flex: none; }
+  .att b { display: block; font-size: 17px; } .att small { color: var(--foglia); font-weight: 600; font-size: 14px; }
+  .att .fr { margin-left: auto; color: var(--testo-3); }
+  .gruppo { font-size: 13px; color: var(--testo-2); margin: 22px 0 2px; }
+  .gruppo small { display: block; color: var(--testo-3); font-size: 12px; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .riga { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
+  .riga .n { flex: 1; } .riga .v { color: var(--testo-2); font-size: 15px; white-space: nowrap; }
+  .riga .fr { color: var(--testo-3); transition: transform .2s; }
+  .voce.aperta > .riga { border-bottom-color: transparent; }
+  .voce.aperta > .riga .n { font-weight: 700; } .voce.aperta > .riga .v { color: var(--foglia); }
+  .voce.aperta > .riga .fr { transform: rotate(90deg); color: var(--foglia); }
+  .dentro { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+  .voce.aperta .dentro { grid-template-rows: 1fr; border-bottom: 1px solid var(--linea); }
+  .dentro > div { overflow: hidden; }
+  .dentro .pad { padding: 2px 0 16px; }
+  .spiega { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; }
+  .chip { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip span { min-width: 44px; height: 40px; padding: 0 12px; border-radius: 10px; display: grid; place-items: center; background: var(--carta); color: var(--testo-2); font-weight: 600; font-size: 15px; }
+  .chip span.si { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; background: var(--carta); border-radius: 12px; }
+  .seg span { min-height: 44px; display: grid; place-items: center; text-align: center; border-radius: 10px; font-weight: 600; font-size: 15px; color: var(--testo-2); padding: 0 6px; }
+  .seg span.si { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .campo { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--linea); min-height: 48px; padding-top: 12px; font-size: 17px; }
+  .campo .et2 { color: var(--testo-2); font-size: 14px; flex: 1; } .campo b { font-variant-numeric: tabular-nums; }
+  .campo.vuoto b { color: var(--testo-3); font-weight: 500; }
+  .meno-piu { display: flex; align-items: center; gap: 16px; } .meno-piu i { width: 44px; height: 44px; border-radius: 12px; background: var(--carta); display: grid; place-items: center; font-style: normal; font-size: 22px; color: var(--foglia); } .meno-piu b { font-size: 20px; min-width: 70px; text-align: center; }
+  .el { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--linea); font-size: 16px; gap: 10px; } .el:last-of-type { border-bottom: 0; } .el small { color: var(--testo-2); margin-left: auto; font-size: 14px; }
+  .el .pal { width: 12px; height: 12px; border-radius: 99px; }
+  .scritto { color: var(--foglia); font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .info { display: flex; gap: 8px; color: var(--testo-2); font-size: 13px; margin-top: 10px; } .info svg { width: 16px; height: 16px; margin-top: 2px; color: var(--foglia); }
+  .totale { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0 2px; font-size: 15px; color: var(--testo-2); } .totale b { color: var(--testo); font-size: 18px; }
+  .nota-nuovo { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: var(--foglia); vertical-align: middle; }
+  .col ul { color: var(--testo-2); font-size: 14px; padding-left: 18px; } .col li { margin: 4px 0; } .col li b { color: var(--testo); }
+</style>
+<style>
+  h2.sez { font: 700 21px var(--titoli); margin: 44px 0 4px; }
+  .tit.r { display: flex; justify-content: space-between; align-items: center; }
+  .ico { display: flex; gap: 16px; color: var(--foglia); }
+  /* carta "Ti devono" */
+  .devono { padding: 4px 0 14px; } .devono small { color: var(--testo-2); font-size: 13px; } .devono b { display: block; font: 800 34px var(--titoli); }
+  .devono p { margin: 2px 0 0; font-size: 13px; color: var(--testo-2); }
+  .carta-luce { position: relative; background: var(--carta); border-radius: 18px; padding: 16px 16px 14px; overflow: hidden; }
+  .carta-luce::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; pointer-events: none;
+    background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat, radial-gradient(ellipse 55% 100% at 50% 100%, color-mix(in srgb, var(--foglia) 18%, transparent), transparent 80%); }
+  .cerca { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 14px 0 6px; padding: 0 10px; color: var(--testo-3); border-bottom: 1px solid var(--linea); border-radius: 0 0 10px 10px; }
+  .cerca.vecchia { background: var(--carta); border: 0; border-radius: 12px; }
+  .gr { display: flex; justify-content: space-between; font-size: 13px; color: var(--testo-2); margin: 16px 0 2px; }
+  .cl { display: flex; align-items: center; gap: 10px; min-height: 60px; border-bottom: 1px solid var(--linea); }
+  .cl .av { width: 34px; height: 34px; border-radius: 99px; display: grid; place-items: center; font-size: 12px; font-weight: 700; box-shadow: inset 0 0 0 2px var(--c); color: var(--testo); flex: none; }
+  .cl .nm { flex: 1; min-width: 0; } .cl .nm b { display: block; font-size: 16px; font-weight: 600; }
+  .cl.taglia .nm b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cl .nm small { font-size: 13px; color: var(--testo-2); } .cl .nm small em { font-style: normal; color: #f08a7e; }
+  .cl .eu { font-weight: 800; font-size: 16px; white-space: nowrap; }
+  .cl .pg { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--testo-2); gap: 2px; }
+  .cl .pg i { width: 28px; height: 28px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--foglia); display: grid; place-items: center; color: var(--foglia); font-style: normal; font-size: 14px; }
+  /* scheda */
+  .testa { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .testa .av { width: 52px; height: 52px; border-radius: 99px; box-shadow: inset 0 0 0 3px #e3b52b; display: grid; place-items: center; font-weight: 700; flex: none; }
+  .testa b { font: 700 21px var(--titoli); display: block; } .testa small { color: var(--testo-2); font-size: 14px; }
+  .tel-r { display: flex; justify-content: space-between; align-items: center; min-height: 52px; border-bottom: 1px solid var(--linea); font-size: 16px; }
+  .tel-r .ico svg { width: 22px; height: 22px; }
+  .dato { display: flex; justify-content: space-between; align-items: center; min-height: 50px; border-bottom: 1px solid var(--linea); font-size: 16px; }
+  .dato span:first-child { color: var(--testo-2); font-size: 14px; }
+  .deve { padding: 14px 0 4px; } .deve .r1 { display: flex; justify-content: space-between; font-size: 13px; color: var(--testo-2); } .deve .r1 em { color: #f08a7e; font-style: normal; }
+  .deve b { display: block; font: 800 34px var(--titoli); margin: 2px 0; } .deve p { margin: 0 0 12px; font-size: 13px; color: var(--testo-2); }
+  .tasti2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; } .tasti2 span { min-height: 50px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; background: var(--carta); }
+  .tasti2 span.pieno { background: var(--foglia); color: var(--sul-foglia); }
+  .chiama { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--linea); color: var(--testo-2); font-size: 14px; }
+  .chiama span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; background: var(--carta); margin-top: 8px; font-weight: 700; color: var(--testo); }
+  .riga-pl { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--linea); font-size: 15px; }
+  .riga-pl small { display: block; color: var(--testo-2); font-size: 13px; } .riga-pl b { white-space: nowrap; }
+  .riga-pl em { font-style: normal; font-size: 12px; color: var(--foglia); font-weight: 700; display: block; text-align: right; }
+  .altri { color: var(--foglia); font-weight: 600; min-height: 44px; display: flex; align-items: center; font-size: 15px; }
+  .elimina { text-align: center; color: #e5484d; font-weight: 600; margin-top: 26px; font-size: 15px; } .elimina small { color: var(--testo-3); font-weight: 500; }
+  .avviso-pic { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #f08a7e; font-weight: 600; }
+  /* modifica */
+  .lin { margin-top: 14px; } .lin span { display: block; font-size: 13px; color: var(--testo-2); padding-left: 10px; }
+  .lin div { min-height: 44px; display: flex; align-items: center; padding: 0 10px; font-size: 17px; border-bottom: 1px solid var(--linea); border-radius: 0 0 10px 10px; }
+  .lin.su div { border-bottom: 2px solid var(--foglia); box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }
+  .box-v { margin-top: 14px; } .box-v span { display: block; font-size: 13px; color: var(--testo-2); margin-bottom: 4px; }
+  .box-v div { min-height: 48px; display: flex; align-items: center; padding: 0 12px; font-size: 17px; background: var(--carta); border-radius: 12px; }
+  .salv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; } .salv span { min-height: 50px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; background: var(--carta); }
+  .salv span.pieno { background: var(--foglia); color: var(--sul-foglia); }
+  .nota-salva { text-align: center; font-size: 13px; color: var(--testo-3); margin-top: 18px; }
+  .pal7 { display: flex; gap: 8px; flex-wrap: wrap; } .pal7 i { width: 32px; height: 32px; border-radius: 99px; display: block; }
+  .pal7 i.si { box-shadow: 0 0 0 2px var(--sfondo), 0 0 0 4px var(--foglia); }
+</style>
+</head>
+<body>
+<main>
+  <h1>La scheda Clienti</h1>
+  <p class="sotto">Le sei idee, in tre pezzi: <b>l'elenco</b>, <b>la scheda del cliente</b> e <b>Modifica / Nuovo cliente</b>. In ognuno, a sinistra com'è oggi e a destra la proposta. Nella scheda proposta <b>tocca Pagamenti e Lavori</b>: si aprono a tendina come nel Profilo.</p>
+  <button class="cambia" onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button>
+
+  <h2 class="sez">1 · L'elenco</h2>
+  <div class="due">
+    <div class="col"><p class="et">OGGI</p><div class="tel" id="el-oggi"></div>
+      <ul><li>"Ti devono" è testo semplice, anche se è il numero più importante.</li><li>I nomi lunghi si tagliano: "Agriturismo Le Quer…".</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA</p><div class="tel" id="el-prop"></div>
+      <ul><li><b>Idea 1</b>: "Ti devono" in una carta con la linea che sfuma e la luce, come La tua attività.</li>
+        <li><b>Idea 2</b>: il nome va su due righe se serve, si legge sempre tutto.</li>
+        <li>La casella Cerca diventa a linea, come tutte le altre caselle.</li></ul></div>
+  </div>
+
+  <h2 class="sez">2 · La scheda del cliente</h2>
+  <div class="due">
+    <div class="col"><p class="et">OGGI</p><div class="tel" id="sc-oggi"></div>
+      <ul><li>Il telefono c'è in alto <b>e</b> di nuovo nel grosso "È ora di telefonare · Chiama".</li><li>"Ogni mese" da solo non si capisce.</li><li>Pagamenti e Lavori sono liste lunghe con "Mostra altri".</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA</p><div class="tel" id="sc-prop"></div>
+      <ul><li><b>Idea 3</b>: niente doppione: resta l'avviso piccolo rosso "È ora di telefonare" vicino al telefono in alto.</li>
+        <li><b>Idea 5</b>: "Ogni mese" diventa "Paga · Ogni mese".</li>
+        <li><b>Idea 4</b>: Pagamenti e Lavori sono righe col totale; toccandole si aprono a tendina, una alla volta, con la linea luminosa.</li>
+        <li>"Elimina cliente" in fondo, in rosso (si tiene premuto, come oggi).</li></ul></div>
+  </div>
+
+  <h2 class="sez">3 · Modifica cliente e Nuovo cliente</h2>
+  <div class="due">
+    <div class="col"><p class="et">OGGI</p><div class="tel" id="md-oggi"></div>
+      <ul><li>Caselle a scatola, diverse da quelle del resto dell'app.</li><li>Bisogna salvare o "Chiudi senza salvare".</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA</p><div class="tel" id="md-prop"></div>
+      <ul><li><b>Idea 6</b>: caselle a linea uguali a tutte le altre (qui "Telefono" è quella toccata).</li>
+        <li><b>Si salva da solo</b> mentre scrivi, come Chi lavora con te: niente Salva. Si esce con Indietro.</li>
+        <li>Per il Nuovo cliente: il cliente nasce quando scrivi il nome; se esci senza nome, non resta niente.</li></ul></div>
+  </div>
+</main>
+<script>
+const I = { tel: '<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/></svg>', cerca: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+  piu: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', mat: '<svg viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>',
+  fr: '<svg class="fr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>' };
+const CL = [['AL','Agriturismo Le Querce','161','7','1.267','#e3b52b'],['E','Erba & Verde srl','71','6','998','#4caf50'],['VV','Villa Verdi','88','6','938','#4caf50'],['PA','Palazzi Arch. Gino','157','2','623','#e08a3c']];
+const cl = (taglia) => CL.map(([a,n,g,l,e,c]) => '<div class="cl' + (taglia ? ' taglia' : '') + '"><span class="av" style="--c:' + c + '">' + a + '</span><span class="nm"><b>' + n + '</b><small><em>da ' + g + ' giorni</em> · ' + l + ' lavori</small></span><span class="eu">' + e + ' €</span><span class="pg"><i>✓</i>Pagato</span></div>').join('');
+const testaEl = '<div class="tit r">Clienti<span class="ico">' + I.cerca.replace('<circle','<rect x="4" y="4" width="16" height="16" rx="3"/><circle') + I.piu + '</span></div>';
+const devono = '<small>Ti devono</small><b>9.938 €</b><p>Privati 4.328&nbsp;€ · Aziende 2.888&nbsp;€ · Condomini 2.722&nbsp;€</p>';
+document.getElementById('el-oggi').innerHTML = testaEl + '<div class="devono">' + devono + '</div><div class="cerca vecchia">' + I.cerca + 'Cerca un cliente o una via</div><div class="gr"><span>Da sollecitare</span></div>' + cl(true);
+document.getElementById('el-prop').innerHTML = testaEl + '<div class="carta-luce devono">' + devono + '</div><div class="cerca">' + I.cerca + 'Cerca un cliente o una via</div><div class="gr"><span>Da sollecitare</span></div>' + cl(false);
+
+const testa = '<div class="torna">‹ Clienti <span style="float:right" class="ico">' + I.piu + I.mat + '</span></div><div class="testa"><span class="av">AL</span><span><b>Agriturismo Le Querce</b><small>Azienda · Loc. Montefiore 3</small></span></div>';
+const deve = '<div class="deve"><div class="r1"><span>Ti deve</span><em>da 161 giorni</em></div><b>1.267 €</b><p>7 lavori da pagare · su questi ha già dato 113 €</p><div class="tasti2"><span class="pieno">Pagato tutto</span><span>In parte</span></div></div>';
+const PAG = [['28 nov','Parte di diserbo vialetti, pulizia foglie','188 €'],['14 ott','Taglio prato','105 €'],['2 set','Potatura siepe','180 €']];
+const LAV = [['Potatura siepe','9 dic','180 €','da fare'],['Taglio prato','30 dic','105 €','da fare'],['Semina prato','30 mag','180 €','pagato']];
+const pag = PAG.map(([d,c,e]) => '<div class="riga-pl"><span>' + d + '<small>→ ' + c + '</small></span><b>' + e + '</b></div>').join('');
+const lav = LAV.map(([c,d,e,s]) => '<div class="riga-pl"><span>' + c + '<small>' + d + '</small></span><span><b>' + e + '</b><em>' + s + '</em></span></div>').join('');
+document.getElementById('sc-oggi').innerHTML = testa + '<div class="tel-r">0541 112233<span class="ico">' + I.tel + I.wa + '</span></div><div class="tel-r">Ogni mese</div>' + deve
+  + '<div class="chiama">È ora di telefonare<span>' + I.tel + ' Chiama</span></div>'
+  + '<div class="gr"><span>Pagamenti</span><span>833 € in tutto</span></div>' + pag.split('</div>').slice(0,1).join('</div>') + '</div><div class="altri">Mostra altri 4</div>'
+  + '<div class="gr"><span>Lavori</span><span>15</span></div>' + lav + '<div class="altri">Mostra altri 12</div><div class="elimina" style="color:var(--testo-2)">Elimina cliente <small>· tieni premuto</small></div>';
+const voce = (n, v, dentro) => '<div class="voce"><button class="riga" type="button"><span class="n">' + n + '</span><span class="v">' + v + '</span>' + I.fr + '</button><div class="dentro"><div><div class="pad">' + dentro + '</div></div></div></div>';
+document.getElementById('sc-prop').innerHTML = testa + '<div class="tel-r"><span>0541 112233<br><span class="avviso-pic">● È ora di telefonare</span></span><span class="ico">' + I.tel + I.wa + '</span></div>'
+  + '<div class="dato"><span>Paga</span><span>Ogni mese</span></div>' + deve
+  + '<div style="margin-top:10px"></div>' + voce('Pagamenti', '833 € · 5', pag + '<div class="altri">Vedi tutti e 5</div>') + voce('Lavori', '2.100 € · 15', lav + '<div class="altri">Vedi tutti e 15</div>')
+  + '<div class="elimina">Elimina cliente <small>· tieni premuto</small></div>';
+document.getElementById('sc-prop').addEventListener('click', e => {
+  const b = e.target.closest('button.riga'); if (!b) return;
+  const v = b.parentElement, era = v.classList.contains('aperta');
+  document.querySelectorAll('#sc-prop .voce.aperta').forEach(x => x.classList.remove('aperta'));
+  if (!era) v.classList.add('aperta');
+});
+const seg = '<div class="seg"><span>Privato</span><span class="si">Azienda</span><span>Condominio</span></div>';
+const pal = '<div class="pal7"><i style="background:#e5484d"></i><i style="background:#e08a3c"></i><i class="si" style="background:#e3b52b"></i><i style="background:#4caf50"></i><i style="background:#3b82c4"></i><i style="background:#8a7cc7"></i></div>';
+const box = (e, v) => '<div class="box-v"><span>' + e + '</span><div>' + v + '</div></div>';
+const lin = (e, v, su) => '<div class="lin' + (su ? ' su' : '') + '"><span>' + e + '</span><div>' + v + '</div></div>';
+const et = t => '<div class="gruppo" style="margin-top:18px">' + t + '</div>';
+document.getElementById('md-oggi').innerHTML = '<div class="tit">Modifica cliente</div>' + box('Nome', 'Agriturismo Le Querce') + box('Indirizzo', 'Loc. Montefiore 3') + box('Telefono', '0541 112233')
+  + et('Tipo cliente') + seg + et('Colore del cliente') + pal + box('Note', '') + '<div class="salv"><span>Chiudi senza salvare</span><span class="pieno">Salva</span></div>';
+document.getElementById('md-prop').innerHTML = '<div class="torna">‹ Indietro</div><div class="tit">Modifica cliente</div>' + lin('Nome', 'Agriturismo Le Querce') + lin('Indirizzo', 'Loc. Montefiore 3') + lin('Telefono', '0541 112233|', true)
+  + et('Tipo cliente') + seg + et('Colore del cliente') + pal + lin('Note', '<span style="color:var(--testo-3)">Cancello verde, cane buono</span>');
+</script>
+</body>
+</html>
