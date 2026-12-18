@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: le Impostazioni a tendine</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #6e6e6e; --linea: #2a2a2a; --foglia: hsl(20 100% 62%); --sul-foglia: #1b120e; --p-fondo-si: hsl(20 45% 13%); --spento: #2c2c2c;
+    --titoli: 'Bricolage Grotesque', system-ui, sans-serif; --font: 'Manrope', system-ui, sans-serif; }
+  body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --testo: #161616; --testo-2: #6b6b6b; --testo-3: #9a9a9a; --linea: #e2e2dc; --foglia: hsl(20 90% 45%); --sul-foglia: #fff; --p-fondo-si: hsl(20 80% 94%); --spento: #e4e4df; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: var(--testo); font: 16px/1.4 var(--font); }
+  body.chiaro { background: #e9e9e4; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font: 700 28px var(--titoli); margin: 0 0 6px; }
+  .sotto { color: var(--testo-2); max-width: 800px; margin: 0 0 10px; } .sotto b { color: var(--testo); }
+  .cambia { background: none; border: 0; color: var(--foglia); font: 600 16px var(--font); padding: 8px 0; cursor: pointer; }
+  .due { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; margin-top: 14px; }
+  .col { width: 375px; } .col .et { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--testo-2); margin: 0 0 6px; } .col .et.dopo { color: var(--foglia); }
+  .tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; padding: 14px 20px 28px; }
+  .torna { color: var(--foglia); font-weight: 700; font-size: 15px; padding: 4px 0 10px; }
+  .tit { font: 700 26px var(--titoli); margin: 0 0 14px; }
+  .att { display: flex; align-items: center; gap: 14px; background: var(--carta); border-radius: 16px; padding: 14px; }
+  .att .av { width: 44px; height: 44px; border-radius: 99px; background: var(--p-fondo-si); color: var(--foglia); display: grid; place-items: center; flex: none; }
+  .att b { display: block; font-size: 17px; } .att small { color: var(--foglia); font-weight: 600; font-size: 14px; }
+  .att .fr { margin-left: auto; color: var(--testo-3); }
+  .gruppo { font-size: 13px; color: var(--testo-2); margin: 22px 0 2px; }
+  .gruppo small { display: block; color: var(--testo-3); font-size: 12px; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .riga { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
+  .riga .n { flex: 1; } .riga .v { color: var(--testo-2); font-size: 15px; white-space: nowrap; }
+  .riga .fr { color: var(--testo-3); transition: transform .2s; }
+  .voce.aperta > .riga { border-bottom-color: transparent; }
+  .voce.aperta > .riga .n { font-weight: 700; } .voce.aperta > .riga .v { color: var(--foglia); }
+  .voce.aperta > .riga .fr { transform: rotate(90deg); color: var(--foglia); }
+  .dentro { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+  .voce.aperta .dentro { grid-template-rows: 1fr; border-bottom: 1px solid var(--linea); }
+  .dentro > div { overflow: hidden; }
+  .dentro .pad { padding: 2px 0 16px; }
+  .spiega { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; }
+  .chip { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip span { min-width: 44px; height: 40px; padding: 0 12px; border-radius: 10px; display: grid; place-items: center; background: var(--carta); color: var(--testo-2); font-weight: 600; font-size: 15px; }
+  .chip span.si { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; background: var(--carta); border-radius: 12px; }
+  .seg span { min-height: 44px; display: grid; place-items: center; text-align: center; border-radius: 10px; font-weight: 600; font-size: 15px; color: var(--testo-2); padding: 0 6px; }
+  .seg span.si { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .campo { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--linea); min-height: 48px; padding-top: 12px; font-size: 17px; }
+  .campo .et2 { color: var(--testo-2); font-size: 14px; flex: 1; } .campo b { font-variant-numeric: tabular-nums; }
+  .campo.vuoto b { color: var(--testo-3); font-weight: 500; }
+  .meno-piu { display: flex; align-items: center; gap: 16px; } .meno-piu i { width: 44px; height: 44px; border-radius: 12px; background: var(--carta); display: grid; place-items: center; font-style: normal; font-size: 22px; color: var(--foglia); } .meno-piu b { font-size: 20px; min-width: 70px; text-align: center; }
+  .el { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--linea); font-size: 16px; gap: 10px; } .el:last-of-type { border-bottom: 0; } .el small { color: var(--testo-2); margin-left: auto; font-size: 14px; }
+  .el .pal { width: 12px; height: 12px; border-radius: 99px; }
+  .scritto { color: var(--foglia); font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .info { display: flex; gap: 8px; color: var(--testo-2); font-size: 13px; margin-top: 10px; } .info svg { width: 16px; height: 16px; margin-top: 2px; color: var(--foglia); }
+  .totale { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0 2px; font-size: 15px; color: var(--testo-2); } .totale b { color: var(--testo); font-size: 18px; }
+  .nota-nuovo { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: var(--foglia); vertical-align: middle; }
+  .col ul { color: var(--testo-2); font-size: 14px; padding-left: 18px; } .col li { margin: 4px 0; } .col li b { color: var(--testo); }
+</style>
+<style>
+  .voce { position: relative; }
+  .voce.aperta::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 56px; pointer-events: none;
+    background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 80%); }
+  .riga.rossa .n { color: #e5484d; }
+  .riga .va { color: var(--testo-3); }
+  .interr { width: 50px; height: 30px; border-radius: 99px; background: var(--foglia); position: relative; flex: none; }
+  .interr::after { content: ""; position: absolute; right: 3px; top: 3px; width: 24px; height: 24px; border-radius: 99px; background: #fff; }
+  .piede { text-align: center; color: var(--testo-3); font-size: 13px; margin-top: 22px; }
+  .colori { display: flex; gap: 10px; flex-wrap: wrap; } .colori i { width: 40px; height: 40px; border-radius: 99px; display: block; } .colori i.si { box-shadow: 0 0 0 3px var(--sfondo), 0 0 0 5px var(--foglia); }
+  .tasto { min-height: 48px; border-radius: 12px; display: grid; place-items: center; background: var(--carta); color: var(--foglia); font-weight: 700; margin-top: 8px; }
+  .tasto.pieno { background: var(--foglia); color: #1b120e; }
+  .tasto.rosso { color: #e5484d; box-shadow: inset 0 0 0 1px #e5484d; background: none; }
+  .r2 { display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid var(--linea); gap: 10px; font-size: 16px; } .r2 small { display: block; color: var(--testo-2); font-size: 13px; } .r2 b { font-weight: 700; color: var(--foglia); min-width: 56px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Le Impostazioni a tendine</h1>
+  <p class="sotto">A sinistra com'è oggi, a destra la proposta. <b>Tocca le righe della proposta</b>: si aprono a tendina come nel Profilo, una alla volta, con la linea luminosa. Le righe che portano in un'altra schermata (Guida, Tutorial, Per iniziare) hanno la freccia ↗ e non si aprono a tendina. Dentro le tendine c'è lo stesso contenuto di oggi.</p>
+  <button class="cambia" onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button>
+  <div class="due">
+    <div class="col">
+      <p class="et">OGGI</p>
+      <div class="tel"><div class="torna">‹ Indietro</div><div class="tit">Impostazioni</div><div id="oggi"></div></div>
+      <ul>
+        <li>Ogni riga apre una <b>pagina nuova</b>.</li>
+        <li><b>Meteo</b> sta in "Come appare", ma dentro ha la zona (che c'è già nel Profilo) e gli avvisi di gelo e vento: sono avvisi.</li>
+        <li><b>Ricomincia da zero</b> sta in mezzo ai dati, uguale alle altre righe: è la cosa più pericolosa dell'app.</li>
+        <li><b>Versione dell'app</b> occupa una riga intera.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <p class="et dopo">PROPOSTA</p>
+      <div class="tel" id="prop"><div class="torna">‹ Indietro</div><div class="tit">Impostazioni</div><div id="gruppi"></div>
+        <div class="piede">Versione del 18 dic, 17:55 · <span style="color:var(--foglia)">Cerca aggiornamenti</span></div></div>
+      <ul>
+        <li><b>Come appare</b>: solo l'aspetto (tema, colore, testo, calendario).</li>
+        <li><b>Avvisi</b>: Notifiche, Meteo (con gelo e vento) e Vibrazione, con l'interruttore sulla riga.</li>
+        <li><b>I tuoi dati</b>: Copia dei dati in cima; <b>Ricomincia da zero</b> per ultima, scritta in rosso.</li>
+        <li><b>Aiuto</b>: com'è oggi. La versione diventa una riga piccola in fondo.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+<script>
+const FR = '<svg class="fr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
+const VA = '<svg class="fr va" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
+const r = (n, v) => '<div class="riga"><span class="n">' + n + '</span><span class="v">' + v + '</span>' + FR + '</div>';
+const OGGI = [['Come appare', [['Tema','Scuro'],['Colore dell\'app','Arancio'],['Grandezza del testo','Normale'],['Vista del calendario','Mensile'],['Meteo','Acceso']]],
+  ['Notifiche', [['Notifiche','Bloccate dal telefono'],['Vibrazione','●']]],
+  ['I tuoi dati', [['Assistente vocale','Da attivare'],['Copia dei dati','Mai fatta'],['Per iniziare','Rubrica e pagamenti'],['Ricomincia da zero','']]],
+  ['Aiuto', [['Guida completa',''],['Rivedi il tutorial',''],['Metti l’app nella schermata Home',''],['Segnala un problema','1 errore annotato'],['Privacy',''],['Versione dell\'app','del 18 dic, 17:55']]]];
+document.getElementById('oggi').innerHTML = OGGI.map(([g, rr]) => '<div class="gruppo">' + g + '</div>' + rr.map(x => r(...x)).join('')).join('');
+const seg = (tutti, si) => '<div class="seg">' + tutti.map(t => '<span class="' + (t === si ? 'si' : '') + '">' + t + '</span>').join('') + '</div>';
+const opz = (tutti, si) => tutti.map(t => '<div class="el"' + (t === si ? ' style="color:var(--foglia)"' : '') + '>' + t + (t === si ? '<small style="color:var(--foglia)">✓</small>' : '') + '</div>').join('');
+const G = [
+  ['Come appare', '', [
+    ['Tema', 'Scuro', seg(['Scuro','Chiaro'], 'Scuro')],
+    ['Colore dell’app', 'Arancio', '<div class="colori"><i class="si" style="background:hsl(20 100% 62%)"></i><i style="background:#4caf50"></i><i style="background:#3b82c4"></i><i style="background:#8a7cc7"></i><i style="background:#888"></i></div><p class="spiega" style="margin-top:10px">Arancio · Foglia · Mare · Lavanda · Grafite</p>'],
+    ['Grandezza del testo', 'Normale', seg(['Piccolo','Normale','Grande'], 'Normale')],
+    ['Vista del calendario', 'Mensile', opz(['Mensile','Per settimane','Agenda','Rotella','Anno · Report'], 'Mensile')],
+  ]],
+  ['Avvisi', '', [
+    ['Notifiche', 'Bloccate dal telefono', '<p class="spiega" style="color:var(--foglia)">Il telefono blocca le notifiche: Impostazioni del telefono → App → Lavori e Pagamenti → Notifiche → Consenti.</p><div class="r2"><b>7:00</b><span>Cosa c’è oggi<small>lavori, promemoria, meteo, costi fissi</small></span></div><div class="r2"><b>30 min</b><span>Si parte<small>prima di ogni lavoro con l’ora</small></span></div><div class="r2"><b>19:30</b><span>Chiudi la giornata<small>solo se resta qualcosa</small></span></div>'],
+    ['Meteo', 'Acceso', '<div class="campo"><span class="et2">Il paese</span><b>Vittorio Veneto</b></div><div class="el">Col gelo <small>mattina sotto zero</small></div><div class="el">Col vento forte <small>oltre 30 km/h</small></div>'],
+    ['Vibrazione', 'interr', ''],
+  ]],
+  ['I tuoi dati', '', [
+    ['Copia dei dati', 'Mai fatta', '<p class="spiega">I tuoi dati sono solo su questo telefono: se lo perdi o lo cambi, li riprendi da una copia.</p><div class="tasto pieno">Manda la copia a me su WhatsApp</div><div class="tasto">Rimetti i dati da una copia</div>'],
+    ['Assistente vocale', 'Da attivare', '<div class="campo vuoto"><span class="et2">Il codice</span><b>—</b></div><p class="spiega" style="margin-top:8px">Il codice te lo dà chi ti ha dato l’app.</p>'],
+    ['Per iniziare', 'va', ''],
+    ['Ricomincia da zero', 'rossa', '<p class="spiega">Toglie da questo telefono tutto: clienti, lavori, pagamenti, spese, note e preventivi. Non si può annullare.</p><div class="tasto">Salva prima una copia</div><div class="tasto rosso">Cancella tutto</div>'],
+  ]],
+  ['Aiuto', '', [
+    ['Guida completa', 'va', ''], ['Rivedi il tutorial', 'va', ''], ['Metti l’app nella schermata Home', 'va', ''],
+    ['Segnala un problema', '1 errore annotato', '<div class="campo vuoto"><span class="et2">Cosa è successo?</span><b></b></div><div class="tasto pieno">Manda su WhatsApp</div>'],
+    ['Privacy', '', '<p class="spiega">Clienti, lavori e soldi: solo su questo telefono. Niente account, niente pubblicità.</p>'],
+  ]],
+];
+document.getElementById('gruppi').innerHTML = G.map(([g, s, vv]) => '<div class="gruppo">' + g + '</div>' + vv.map(([n, v, c]) => {
+  if (v === 'interr') return '<div class="riga" style="cursor:default"><span class="n">' + n + '<small style="display:block;color:var(--testo-2);font-size:13px">Quando segni Fatto, un pagamento o elimini</small></span><span class="interr"></span></div>';
+  if (v === 'va') return '<div class="voce"><button class="riga" type="button" data-va="1"><span class="n">' + n + '</span><span class="v"></span>' + VA + '</button></div>';
+  return '<div class="voce"><button class="riga' + (v === 'rossa' ? ' rossa' : '') + '" type="button"><span class="n">' + n + '</span><span class="v">' + (v === 'rossa' ? '' : v) + '</span>' + FR + '</button><div class="dentro"><div><div class="pad">' + c + '</div></div></div></div>';
+}).join('')).join('');
+document.getElementById('prop').addEventListener('click', e => {
+  const b = e.target.closest('button.riga'); if (!b || b.dataset.va) return;
+  const v = b.parentElement, era = v.classList.contains('aperta');
+  document.querySelectorAll('#prop .voce.aperta').forEach(x => x.classList.remove('aperta'));
+  if (!era) v.classList.add('aperta');
+});
+</script>
+</body>
+</html>
