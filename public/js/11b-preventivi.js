@@ -432,11 +432,12 @@ function disegnaPreventivi() {
       ${!datiOk ? `<p class="pv-consiglio">Sul foglio mancano il tuo nome e la P.IVA: aggiungili in Profilo › La tua attività.</p>` : ''}
       <label class="pv-campo"><span>Cliente</span><input id="prev-cliente-input" value="${sicuro(p.clienteNome || '')}" placeholder="Nome del cliente" autocomplete="off"></label>
       <div class="prev-doc">
-        <div class="prev-doc-header">
+        <div class="prev-doc-header${datiAttivita.logo ? ' con-logo' : ''}">
+          ${datiAttivita.logo ? `<img class="prev-doc-logo${datiAttivita.logoForma === 'largo' ? ' largo' : ''}" src="${datiAttivita.logo}" alt="">` : ''}<div class="prev-doc-testa">
           <div class="prev-doc-azienda">${sicuro(datiAttivita.nome || 'La tua attività')}</div>
           <div class="prev-doc-info">${[datiAttivita.piva ? `P.IVA ${sicuro(datiAttivita.piva)}` : '', datiAttivita.telefono ? sicuro(datiAttivita.telefono) : '', datiAttivita.email ? sicuro(datiAttivita.email) : ''].filter(Boolean).join(' · ')}</div>
           ${datiAttivita.indirizzo ? `<div class="prev-doc-info">${sicuro(datiAttivita.indirizzo)}</div>` : ''}
-        </div>
+        </div></div>
         <div class="prev-doc-titolo">PREVENTIVO N° ${sicuro(p.numero)}</div>
         <div class="prev-doc-data">${new Date(p.data + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}${p.validita ? ` · Valido per ${p.validita} giorni` : ''}</div>
         <div class="prev-doc-cliente">

@@ -39,3 +39,16 @@ describe('Dentro la copia (18/12)', () => {
     run('delete datiAttivita.nome; delete datiAttivita.fisco');
   });
 });
+
+describe('Il logo (18/12)', () => {
+  it('senza logo: riquadro per aggiungerlo; con il logo: l’immagine e Cambia, Sistema, Togli', () => {
+    run('delete datiAttivita.logo');
+    expect(run('htmlLogoAttivita()')).toContain('Aggiungi il tuo logo');
+    run(`datiAttivita.logo = 'data:image/jpeg;base64,AAAA'; datiAttivita.logoForma = 'largo'`);
+    const h = run('htmlLogoAttivita()');
+    expect(h).toContain('data:image/jpeg;base64,AAAA');
+    expect(h).toContain('largo');
+    expect(h).toContain('Sistema');
+    run('delete datiAttivita.logo; delete datiAttivita.logoForma');
+  });
+});

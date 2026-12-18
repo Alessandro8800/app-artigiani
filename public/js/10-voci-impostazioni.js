@@ -78,10 +78,139 @@ const _valida = {
   email: v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v || ''),
 };
 // (17/12 sera) Coi pezzi: campi senza scatola; niente ✓ accanto ai campi: se un dato è sbagliato, sotto c'è cosa fare
+// ======== IL TUO LOGO (18/12, prova prove/attivita-logo approvata) ========
+// In cima a La tua attività: si sceglie un'immagine, si sistema (sposta col dito, due dita o barra per ingrandire,
+// Gira di 90°, forma Quadrato o Largo) e "Usa questo" salva il ritaglio su fondo bianco, 512 px di lato lungo
+// (datiAttivita.logo, JPEG). L'immagine scelta si tiene rimpicciolita (logoOrig, 1200 px) per poterla risistemare.
+// Il logo si vede al posto dell'omino nella carta del Profilo e in testa al preventivo.
+const LOGO_LATO = 512, LOGO_ORIG_LATO = 1200;
+function htmlLogoAttivita() {
+  const A = datiAttivita;
+  return A.logo
+    ? `<div class="logo-box"><button type="button" class="logo-grande pieno${A.logoForma === 'largo' ? ' largo' : ''}" id="logo-cambia" aria-label="Cambia il logo"><img src="${A.logo}" alt="Il tuo logo"></button>
+        <div class="logo-tasti">${pLink('Cambia', 'id="logo-cambia2"')}${pLink('Sistema', 'id="logo-sistema"')}${pLink('Togli', 'id="logo-togli" class="rosso"')}</div></div>`
+    : `<div class="logo-box"><button type="button" class="logo-grande vuoto" id="logo-agg" aria-label="Aggiungi il tuo logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg></button>
+        <div class="logo-tasti">${pLink('Aggiungi il tuo logo', 'id="logo-agg2"')}</div><small>Si vede nel Profilo e sui preventivi</small></div>`;
+}
+function attivaLogoAttivita() {
+  const scegli = () => scegliImmagineLogo();
+  ['logo-agg', 'logo-agg2', 'logo-cambia', 'logo-cambia2'].forEach(id => { if ($(id)) $(id).onclick = scegli; });
+  if ($('logo-sistema')) $('logo-sistema').onclick = () => apriEditorLogo(datiAttivita.logoOrig || datiAttivita.logo);
+  if ($('logo-togli')) $('logo-togli').onclick = () => {
+    const via = { logo: datiAttivita.logo, logoOrig: datiAttivita.logoOrig, logoForma: datiAttivita.logoForma };
+    delete datiAttivita.logo; delete datiAttivita.logoOrig; delete datiAttivita.logoForma; dbSalva(); disegnaImpostazioni();
+    avvisa('Logo tolto', { etichetta: 'Annulla', fai: () => { Object.assign(datiAttivita, via); dbSalva(); disegnaImpostazioni(); } });
+  };
+}
+function scegliImmagineLogo() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {   // l'originale si tiene più piccolo: una foto del telefono pesa troppo
+        const k = Math.min(1, LOGO_ORIG_LATO / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        apriEditorLogo(c.toDataURL('image/jpeg', 0.9));
+      };
+      im.onerror = () => avvisa('Questa immagine non si apre: provane un’altra');
+      im.src = r.result;
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+let _logoEd = null;   // { img, orig, st, forma }
+function apriEditorLogo(src) {
+  if (!src) return;
+  let ed = $('logo-ed');
+  if (!ed) {
+    ed = document.createElement('div'); ed.id = 'logo-ed'; ed.className = 'logo-ed'; ed.hidden = true;
+    ed.innerHTML = `<div class="testa"><button type="button" id="led-annulla">Annulla</button><b>Il tuo logo</b><button type="button" id="led-rifai">Rifai</button></div>
+      <div class="area" id="led-area"><canvas id="led-vista"></canvas><div class="cornice" id="led-cornice"></div></div>
+      <div class="giu"><p class="aiuto">Sposta col dito · due dita per ingrandire</p>
+        <div class="zoom"><span aria-hidden="true">−</span><input type="range" id="led-zoom" min="0.2" max="4" step="0.01" value="1" aria-label="Ingrandisci"><span aria-hidden="true">+</span></div>
+        <div class="strum"><button type="button" id="led-gira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Gira</button>
+          <button type="button" id="led-quad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>Quadrato</button>
+          <button type="button" id="led-largo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="3"/></svg>Largo</button></div>
+        <button type="button" class="usa" id="led-usa">Usa questo</button></div>`;
+    document.body.appendChild(ed);
+    _attivaEditorLogo();
+  }
+  const img = new Image();
+  img.onload = () => {
+    _logoEd = { img, orig: src, st: null, forma: datiAttivita.logoForma === 'largo' ? 'largo' : 'quad' };
+    ed.hidden = false; _formaEditorLogo(_logoEd.forma);
+  };
+  img.src = src;
+}
+function _misuraCorniceLogo() { const r = $('led-cornice').getBoundingClientRect(), a = $('led-area').getBoundingClientRect(); return { x: r.left - a.left, y: r.top - a.top, w: r.width, h: r.height }; }
+function _iniziaLogo() {
+  const E = _logoEd, c = _misuraCorniceLogo(), a = $('led-area').getBoundingClientRect();
+  E.st = { ang: 0, base: Math.min(c.w / E.img.width, c.h / E.img.height), z: 1, x: a.width / 2, y: a.height / 2 };
+  $('led-zoom').value = 1;
+}
+function _disegnaLogoEd() {
+  const E = _logoEd; if (!E || !E.st) return;
+  const v = $('led-vista'), a = $('led-area').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  v.width = a.width * dpr; v.height = a.height * dpr;
+  const g = v.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, a.width, a.height);
+  const c = _misuraCorniceLogo(); g.fillStyle = '#fff'; g.fillRect(c.x, c.y, c.w, c.h);
+  _disegnaImmagineLogo(g, E);
+}
+function _disegnaImmagineLogo(g, E) {
+  g.save(); g.translate(E.st.x, E.st.y); g.rotate(E.st.ang * Math.PI / 180);
+  const s = E.st.base * E.st.z; g.scale(s, s); g.drawImage(E.img, -E.img.width / 2, -E.img.height / 2); g.restore();
+}
+function _formaEditorLogo(f) {
+  _logoEd.forma = f;
+  $('led-cornice').classList.toggle('largo', f === 'largo');
+  $('led-quad').classList.toggle('si', f === 'quad'); $('led-largo').classList.toggle('si', f === 'largo');
+  requestAnimationFrame(() => { _iniziaLogo(); _disegnaLogoEd(); });
+}
+function _attivaEditorLogo() {
+  const area = $('led-area'), zoom = $('led-zoom'), punti = new Map(); let inizio = null;
+  const z = v => Math.min(4, Math.max(0.2, v));
+  area.addEventListener('pointerdown', e => { if (!_logoEd) return; area.setPointerCapture(e.pointerId); punti.set(e.pointerId, { x: e.clientX, y: e.clientY }); inizio = { st: { ..._logoEd.st }, p: [...punti.values()] }; });
+  area.addEventListener('pointermove', e => {
+    if (!punti.has(e.pointerId) || !inizio) return;
+    punti.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const ora = [...punti.values()], prima = inizio.p, st = _logoEd.st;
+    if (ora.length === 1 && prima.length === 1) { st.x = inizio.st.x + ora[0].x - prima[0].x; st.y = inizio.st.y + ora[0].y - prima[0].y; }
+    else if (ora.length >= 2 && prima.length >= 2) {
+      const d = p => Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
+      st.z = z(inizio.st.z * d(ora) / d(prima)); zoom.value = st.z;
+      st.x = inizio.st.x + (ora[0].x + ora[1].x - prima[0].x - prima[1].x) / 2; st.y = inizio.st.y + (ora[0].y + ora[1].y - prima[0].y - prima[1].y) / 2;
+    }
+    _disegnaLogoEd();
+  });
+  const lascia = e => { punti.delete(e.pointerId); inizio = _logoEd ? { st: { ..._logoEd.st }, p: [...punti.values()] } : null; };
+  area.addEventListener('pointerup', lascia); area.addEventListener('pointercancel', lascia);
+  area.addEventListener('wheel', e => { e.preventDefault(); _logoEd.st.z = z(_logoEd.st.z * (e.deltaY < 0 ? 1.08 : 0.93)); zoom.value = _logoEd.st.z; _disegnaLogoEd(); }, { passive: false });
+  zoom.oninput = () => { _logoEd.st.z = +zoom.value; _disegnaLogoEd(); };
+  $('led-gira').onclick = () => { _logoEd.st.ang = (_logoEd.st.ang + 90) % 360; _disegnaLogoEd(); };
+  $('led-quad').onclick = () => _formaEditorLogo('quad');
+  $('led-largo').onclick = () => _formaEditorLogo('largo');
+  $('led-rifai').onclick = () => { _iniziaLogo(); _disegnaLogoEd(); };
+  $('led-annulla').onclick = () => { $('logo-ed').hidden = true; _logoEd = null; };
+  $('led-usa').onclick = () => {
+    const E = _logoEd, c = _misuraCorniceLogo(), k = LOGO_LATO / Math.max(c.w, c.h), out = document.createElement('canvas');
+    out.width = Math.round(c.w * k); out.height = Math.round(c.h * k);
+    const g = out.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, out.width, out.height);
+    g.scale(k, k); g.translate(-c.x, -c.y); _disegnaImmagineLogo(g, E);
+    Object.assign(datiAttivita, { logo: out.toDataURL('image/jpeg', 0.9), logoOrig: E.orig, logoForma: E.forma });
+    $('logo-ed').hidden = true; _logoEd = null;
+    dbSalva(); disegnaImpostazioni(); avvisa('Logo salvato');
+  };
+  window.addEventListener('resize', () => { if (_logoEd && !$('logo-ed').hidden) { _iniziaLogo(); _disegnaLogoEd(); } });
+}
+
 const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività', valore: () => datiAttivita.nome || 'Da compilare', done: () => !!(datiAttivita.nome && _valida.piva(datiAttivita.piva) && _valida.tel(datiAttivita.telefono) && _valida.email(datiAttivita.email) && datiAttivita.indirizzo), corpo: el => {
   const A = datiAttivita, cifre = String(A.piva || '').replace(/\D/g, '').length;
   const campo = (nome, id, chiave, attr, sbagliato, aiuto) => pCampo(nome, `<input id="${id}" value="${sicuro(A[chiave])}" ${attr}>`, A[chiave] && sbagliato ? aiuto : '');
-  el.innerHTML = '<div class="p-pagina">'
+  el.innerHTML = '<div class="p-pagina">' + htmlLogoAttivita()
     + campo('Nome o ragione sociale', 'i-att-nome', 'nome', 'placeholder="Es. Mario Rossi Impianti"')
     + campo('Partita IVA', 'i-att-piva', 'piva', 'placeholder="Es. 01234567890" inputmode="numeric"', !_valida.piva(A.piva), `La partita IVA ha 11 cifre: ne hai scritte ${cifre}`)
     + campo('Telefono', 'i-att-tel', 'telefono', 'type="tel" placeholder="Es. 333 1234567"', !_valida.tel(A.telefono), 'Scrivi il numero intero, almeno 10 cifre')
@@ -106,6 +235,7 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
       disegnaImpostazioni();
     },
   });
+  attivaLogoAttivita();
 } };
 
 // ======== ANTEPRIME DELLA VISTA DEL CALENDARIO (17/12 sera, scelta del titolare) ========

@@ -97,7 +97,7 @@ function _disegnaProfilo() {
   const sotto = [datiAttivita.telefono, datiAttivita.indirizzo].filter(Boolean).join(' · ');
   $('profilo-elenco').innerHTML = `
     <button type="button" class="pr-attivita" data-id="dati-attivita">
-      <span class="pr-iniziali" aria-hidden="true">${iniz ? sicuro(iniz) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">' + ICONE['persona'] + '</svg>'}</span>
+      ${datiAttivita.logo ? `<span class="pr-iniziali pr-logo" aria-hidden="true"><img src="${datiAttivita.logo}" alt=""></span>` : `<span class="pr-iniziali" aria-hidden="true">${iniz ? sicuro(iniz) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">' + ICONE['persona'] + '</svg>'}</span>`}
       <span class="pr-att"><b>${n ? sicuro(n) : 'La tua attività'}</b><span class="${n ? '' : 'manca'}">${n ? (sicuro(sotto) || 'Telefono, indirizzo, P.IVA') : 'Da compilare'}</span></span>
       ${FRECCIA_RIGA}
     </button>`;

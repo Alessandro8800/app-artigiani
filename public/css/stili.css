@@ -4676,3 +4676,50 @@ a.p-tasto { text-decoration: none; }
 .pers-piede .p-link { color: var(--rosso, #e5484d); }
 /* (18/12) Anche l'ultima riga di un gruppo (es. Cronometro), da aperta, ha la linea sotto come le altre */
 .pr-gruppo .pr-voce.aperta:last-child { border-bottom: 1px solid color-mix(in srgb, var(--foglia) 35%, var(--linea)); }
+
+/* ===== LA TUA ATTIVITÀ: CARTA E LOGO (18/12, prova prove/attivita-logo, la A approvata) =====
+   La carta in cima al Profilo ha il segno dell'app: la linea che sfuma ai lati in alto e la luce sotto. */
+.pr-attivita { position: relative; overflow: hidden; border: 1px solid var(--linea); }
+.pr-attivita::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 0%, color-mix(in srgb, var(--foglia) 22%, transparent), transparent 75%); }
+:root[data-theme="light"] .pr-attivita::after { background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 0%, color-mix(in srgb, var(--foglia) 12%, transparent), transparent 75%); }
+/* Il logo al posto dell'omino: su fondo bianco (come sul foglio), angoli arrotondati invece del tondo, per non tagliarlo */
+.pr-iniziali.pr-logo { border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--linea); overflow: hidden; }
+.pr-iniziali.pr-logo img { width: 100%; height: 100%; object-fit: contain; }
+/* In cima a La tua attività */
+.logo-box { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0 18px; margin-bottom: 4px; border-bottom: 1px solid var(--linea); }
+.logo-box small { color: var(--testo-3); font-size: var(--t-s); }
+.logo-grande { width: 112px; height: 112px; border-radius: 24px; display: grid; place-items: center; overflow: hidden; padding: 0; border: 0; }
+.logo-grande.largo { width: 168px; }
+.logo-grande.vuoto { background: var(--carta); border: 1.5px dashed color-mix(in srgb, var(--foglia) 60%, var(--linea)); color: var(--foglia); }
+.logo-grande.vuoto svg { width: 34px; height: 34px; }
+.logo-grande.pieno { background: #fff; box-shadow: 0 0 0 1px var(--linea); }
+.logo-grande img { width: 100%; height: 100%; object-fit: contain; }
+.logo-tasti { display: flex; gap: 22px; justify-content: center; }
+.logo-tasti #logo-togli { color: var(--rosso, #e5484d); }
+/* L'editor: a tutto schermo, sempre scuro come la fotocamera */
+.logo-ed { position: fixed; inset: 0; z-index: 9000; background: #000; color: #fff; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.logo-ed[hidden] { display: none; }
+.logo-ed .testa { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 4px; }
+.logo-ed .testa b { font-family: var(--font-titoli); font-size: var(--t-l); }
+.logo-ed .testa button { background: none; border: 0; color: #ccc; font-size: var(--t-m); font-weight: 600; min-height: 48px; padding: 0 8px; }
+.logo-ed .area { position: relative; flex: 1; overflow: hidden; touch-action: none; display: grid; place-items: center; }
+.logo-ed canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.logo-ed .cornice { position: absolute; width: min(72vw, 300px); aspect-ratio: 1; border-radius: 4px; box-shadow: 0 0 0 4000px rgba(0, 0, 0, .62); outline: 2px solid #fff; pointer-events: none; }
+.logo-ed .cornice.largo { width: min(86vw, 360px); aspect-ratio: 16 / 9; }
+.logo-ed .giu { padding: 10px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+.logo-ed .aiuto { margin: 0; text-align: center; color: #888; font-size: var(--t-s); }
+.logo-ed .zoom { display: flex; align-items: center; gap: 12px; color: #aaa; font-size: 22px; }
+.logo-ed .zoom input { flex: 1; accent-color: var(--foglia); }
+.logo-ed .strum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.logo-ed .strum button { min-height: 56px; border-radius: 12px; border: 0; background: #1c1c1c; color: #eee; font-size: var(--t-s); font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.logo-ed .strum svg { width: 20px; height: 20px; }
+.logo-ed .strum button.si { color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); background: color-mix(in srgb, var(--foglia) 16%, #111); }
+.logo-ed .usa { min-height: 56px; border-radius: 14px; border: 0; background: var(--foglia); color: #1b120e; font-size: var(--t-l); font-weight: 800; }
+/* Sul preventivo: il logo a sinistra dei tuoi dati */
+.prev-doc-header.con-logo { display: flex; align-items: center; gap: 16px; }
+.prev-doc-logo { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.prev-doc-logo.largo { width: 120px; height: 68px; }
+.prev-doc-testa { min-width: 0; }
