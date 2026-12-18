@@ -7,8 +7,11 @@ function disegnaAvvisiHome() {
   const vuota = (!clientiConosciuti().length && !inizioChiuso && GUIDA.vista)   // (5/12) prima c'è la guida
     ? `<div class="banner"><span><strong>Inizia da qui</strong><small>Prendi i clienti dalla rubrica e segna i pagamenti da incassare.</small></span><button type="button" class="salva" id="b-inizio">Inizia</button><button type="button" class="banner-x" id="b-inizio-x" aria-label="Chiudi, lo ritrovi in Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">${ICONE['chiudi']}</svg></button></div>` : '';
   // (12/12, scelta A in prove/copia.html) Il promemoria della copia, in cima a Oggi: sparisce appena l'hai fatta
-  const dc = GUIDA.vista ? copiaDaFare() : null;
-  const copiaHtml = dc ? `<div class="banner banner-copia"><span><strong>Salva una copia dei tuoi dati</strong><small>${dc.giorni == null ? 'Non l’hai ancora mai fatta' : `L’ultima è di ${dc.giorni} giorni fa`}. Se perdi il telefono, con la copia riprendi tutto.</small></span><button type="button" class="salva" id="b-copia">Manda a me su WhatsApp</button></div>` : '';
+  // (18/12) con la X si rimanda di una settimana (la copia resta in Impostazioni › Copia dei dati)
+  let copiaRimandata = ''; try { copiaRimandata = localStorage.getItem('copia-rimandata') || ''; } catch (e) {}
+  const rimandataDaPoco = copiaRimandata && (OGGI - daIso(copiaRimandata)) / 86400000 < GIORNI_COPIA;
+  const dc = GUIDA.vista && !rimandataDaPoco ? copiaDaFare() : null;
+  const copiaHtml = dc ? `<div class="banner banner-copia"><span><strong>Salva una copia dei tuoi dati</strong><small>${dc.giorni == null ? 'Non l’hai ancora mai fatta' : `L’ultima è di ${dc.giorni} giorni fa`}. Se perdi il telefono, con la copia riprendi tutto.</small></span><button type="button" class="salva" id="b-copia">Manda a me su WhatsApp</button><button type="button" class="banner-x" id="b-copia-x" aria-label="Chiudi, te lo ricordo tra una settimana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">${ICONE['chiudi']}</svg></button></div>` : '';
   // Telefono nuovo (app vuota, mai fatta una copia qui): come rimettere i dati
   let rimettiChiuso = false; try { rimettiChiuso = localStorage.getItem('rimetti-chiuso') === '1'; } catch (e) {}
   const nuovoTel = GUIDA.vista && !rimettiChiuso && !ultimaCopia && !lavori.some(l => !l.iniziale && !l.memo)
@@ -28,6 +31,11 @@ function disegnaAvvisiHome() {
   };
   if ($('b-demo')) $('b-demo').onclick = caricaDatiDemo;
   if ($('b-copia')) $('b-copia').onclick = mandaCopia;
+  if ($('b-copia-x')) $('b-copia-x').onclick = () => {
+    try { localStorage.setItem('copia-rimandata', iso(OGGI)); } catch (e) {}
+    disegnaAvvisiHome();
+    avvisa('Te lo ricordo tra una settimana. La copia è anche in Impostazioni › Copia dei dati');
+  };
   if ($('b-rimetti')) $('b-rimetti').onclick = rimettiCopia;
   if ($('b-rimetti-x')) $('b-rimetti-x').onclick = () => { try { localStorage.setItem('rimetti-chiuso', '1'); } catch (e) {} disegnaAvvisiHome(); };
 }
