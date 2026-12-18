@@ -4674,3 +4674,5 @@ a.p-tasto { text-decoration: none; }
 .pers-scheda > .p-riga svg { transform: rotate(90deg); color: var(--foglia); }
 .pers-piede { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; font-size: var(--t-s); color: var(--testo-3); }
 .pers-piede .p-link { color: var(--rosso, #e5484d); }
+/* (18/12) Anche l'ultima riga di un gruppo (es. Cronometro), da aperta, ha la linea sotto come le altre */
+.pr-gruppo .pr-voce.aperta:last-child { border-bottom: 1px solid color-mix(in srgb, var(--foglia) 35%, var(--linea)); }
