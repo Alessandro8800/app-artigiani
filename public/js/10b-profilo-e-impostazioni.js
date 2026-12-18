@@ -51,8 +51,8 @@ const sottoPaginaDi = id => { const r = vociDelProfilo().find(x => x.id === id);
 function lasciaRigaProfilo() { const v = vociDelProfilo().find(x => x.id === rigaApertaProfilo); if (v && v.chiudi) v.chiudi(); }
 const eUnaPagina = id => id === 'dati-attivita' || !!sottoPaginaDi(id);
 // Porta la riga aperta in cima allo schermo (sotto la barra in alto, se c'è)
-function rigaInCima(id) {
-  const r = document.querySelector(`#profilo-gruppi .pr-riga[data-id="${id}"]`); if (!r) return;
+function rigaInCima(id, radice = '#profilo-gruppi') {
+  const r = document.querySelector(`${radice} .pr-riga[data-id="${id}"]`); if (!r) return;
   const y = r.getBoundingClientRect().top + window.scrollY - 28;   // un po' di spazio sopra: si vede la linea luminosa
   window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   setTimeout(() => { if (Math.abs(window.scrollY - y) > 40) window.scrollTo(0, Math.max(0, y)); }, 450);   // dove lo scorrimento dolce non va, ci si salta
@@ -160,18 +160,36 @@ function tornaAlCalendario() {
 const GRUPPI_NEL_PROFILO = ['Il lavoro', 'Personalizza'];
 
 // ======== IMPOSTAZIONI ========
-// (17/12 sera, prova prove/impostazioni-tutto) Come il Profilo: un elenco di righe "nome · valore ›"; ogni riga apre una
-// pagina sua (rigaAperta = la voce aperta) con "‹ Impostazioni". Una voce con azione() fa subito la cosa (niente pagina);
-// una voce con interr() ha l'interruttore sulla riga (Vibrazione). nascosta() = la riga non c'è (es. app già installata).
+// (18/12, prova prove/impostazioni-tendine approvata) Come il Profilo: righe "nome · valore ›" che si aprono A TENDINA
+// sotto di sé (rigaAperta = la voce aperta), una alla volta, e salgono in cima. Una voce con azione() porta in un'altra
+// schermata (freccia in diagonale ↗, niente tendina); una con interr() ha l'interruttore sulla riga (Vibrazione).
+// nascosta() = la riga non c'è (es. app già installata). La versione dell'app è una scritta piccola in fondo.
+const GRUPPI_IMPOSTAZIONI = [
+  ['Come appare', ['tema', 'accento', 'testo', 'calendario-vista']],
+  ['Avvisi', ['notifiche', 'meteo', 'vibrazione']],
+  ['I tuoi dati', ['copia', 'chiave-ai', 'inizio', 'cancella']],
+  ['Aiuto', ['manuale', 'tutorial', 'home', 'contatti', 'privacy']],
+];
+const IMP_FUORI = ['info'];   // la versione sta in fondo, non tra le righe
+const IMP_ROSSE = ['cancella'];
+const FRECCIA_FUORI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pr-frecc" width="18" height="18" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
 let _scrollListaImp = 0;
-const vociImpostazioni = () => GRUPPI_IMP.filter(([t]) => !GRUPPI_NEL_PROFILO.includes(t))
-  .map(([t, righe]) => [t, righe.filter(r => !(r.nascosta && r.nascosta()))]).filter(g => g[1].length);
+const tutteVociImp = () => GRUPPI_IMP.filter(([t]) => !GRUPPI_NEL_PROFILO.includes(t)).flatMap(g => g[1]);
+function vociImpostazioni() {
+  const tutte = tutteVociImp(), messe = new Set([...GRUPPI_IMPOSTAZIONI.flatMap(g => g[1]), ...IMP_FUORI]);
+  const avanzate = tutte.filter(v => !messe.has(v.id)).map(v => v.id);   // una voce nuova non messa in un gruppo finisce in Aiuto
+  return GRUPPI_IMPOSTAZIONI.map(([t, ids], i) => [t, [...ids, ...(i === GRUPPI_IMPOSTAZIONI.length - 1 ? avanzate : [])]
+    .map(id => tutte.find(v => v.id === id)).filter(v => v && !(v.nascosta && v.nascosta()))]).filter(g => g[1].length);
+}
 function apriPaginaImp(id) {
-  const r = vociImpostazioni().flatMap(g => g[1]).find(x => x.id === id);
+  const r = tutteVociImp().find(x => x.id === id);
   if (!r) return;
   if (r.azione) return r.azione();
-  if (!rigaAperta) _scrollListaImp = window.scrollY;
-  rigaAperta = id; _calVisto = null; disegnaImpostazioni(); window.scrollTo(0, 0);
+  rigaAperta = id; _calVisto = null; disegnaImpostazioni(); rigaInCima(id, '#i-elenco');
+}
+function toccaRigaImp(id) {
+  if (rigaAperta === id) { rigaAperta = null; _calVisto = null; disegnaImpostazioni(); return; }
+  apriPaginaImp(id);
 }
 function chiudiPaginaImp() {
   rigaAperta = null; _calVisto = null; disegnaImpostazioni(); window.scrollTo(0, _scrollListaImp);
@@ -183,24 +201,26 @@ function disegnaImpostazioni() {
   ridisegnaTenendo([$('i-elenco'), $('i-pagina')], _disegnaImpostazioni);
 }
 function _disegnaImpostazioni() {
-  const gruppi = vociImpostazioni(), r = gruppi.flatMap(g => g[1]).find(x => x.id === rigaAperta && x.corpo);
-  $('imp-lista').hidden = !!r;
-  $('i-pagina').hidden = !r;
-  if (r) {
-    $('i-pagina').innerHTML = pTesta('Impostazioni', r.nome, 'it-torna') + `<div class="imp-r aperta pr-pagina"><div class="imp-corpo" id="ic-${r.id}"></div></div>`;
-    $('it-torna').onclick = chiudiPaginaImp;
-    r.corpo($('ic-' + r.id));
-    return;
-  }
-  rigaAperta = null;
-  $('i-pagina').innerHTML = '';
+  const gruppi = vociImpostazioni(), tutte = gruppi.flatMap(g => g[1]);
+  const r = tutte.find(x => x.id === rigaAperta && x.corpo);
+  if (!r) rigaAperta = null;
+  $('imp-lista').hidden = false;
+  $('i-pagina').hidden = true; $('i-pagina').innerHTML = '';
+  const ver = typeof versioneApp === 'function' ? versioneApp() : '';
   $('i-elenco').innerHTML = gruppi.map(([titolo, righe]) => `
     <div class="pr-gruppo">
       <h2>${titolo}</h2>
-      ${righe.map(v => v.interr
-        ? `<div class="pr-riga imp-interr"><span class="pr-due"><span class="pr-nome">${v.nome}</span><small>${v.sotto || ''}</small></span>${pInterr(v.id, v.interr(), v.nome)}</div>`
-        : `<button type="button" class="pr-riga" data-id="${v.id}"><span class="pr-nome">${v.nome}</span><span class="pr-valore${v.done && !v.done() ? ' manca' : ''}">${sicuro(v.valore ? v.valore() : '')}</span>${FRECCIA_RIGA}</button>`).join('')}
-    </div>`).join('');
-  $('i-elenco').querySelectorAll('[data-id]').forEach(b => { b.onclick = () => apriPaginaImp(b.dataset.id); });
-  $('i-elenco').querySelectorAll('[data-p-interr]').forEach(b => { b.onclick = () => gruppi.flatMap(g => g[1]).find(x => x.id === b.dataset.pInterr).cambia(); });
+      ${righe.map(v => {
+        if (v.interr) return `<div class="pr-riga imp-interr"><span class="pr-due"><span class="pr-nome">${v.nome}</span><small>${v.sotto || ''}</small></span>${pInterr(v.id, v.interr(), v.nome)}</div>`;
+        const val = sicuro(v.valore ? v.valore() : ''), manca = v.done && !v.done() ? ' manca' : '', rossa = IMP_ROSSE.includes(v.id) ? ' rossa' : '';
+        if (v.azione) return `<div class="pr-voce"><button type="button" class="pr-riga${rossa}" data-id="${v.id}"><span class="pr-nome">${v.nome}</span><span class="pr-valore${manca}">${val}</span>${FRECCIA_FUORI}</button></div>`;
+        const aperta = v.id === rigaAperta;
+        return `<div class="pr-voce${aperta ? ' aperta' : ''}"><button type="button" class="pr-riga${rossa}" data-id="${v.id}" aria-expanded="${aperta}"><span class="pr-nome">${v.nome}</span><span class="pr-valore${manca}">${val}</span>${FRECCIA_RIGA}</button>${aperta ? `<div class="pr-tendina imp-corpo" id="ic-${v.id}"></div>` : ''}</div>`;
+      }).join('')}
+    </div>`).join('')
+    + `<p class="imp-versione">${ver ? 'Versione ' + sicuro(ver) + ' · ' : ''}<button type="button" class="p-link" id="i-aggiorna-piede">Cerca aggiornamenti</button></p>`;
+  $('i-elenco').querySelectorAll('.pr-riga[data-id]').forEach(b => { b.onclick = () => toccaRigaImp(b.dataset.id); });
+  $('i-elenco').querySelectorAll('[data-p-interr]').forEach(b => { b.onclick = () => tutte.find(x => x.id === b.dataset.pInterr).cambia(); });
+  $('i-aggiorna-piede').onclick = () => aggiornaApp();
+  if (r) r.corpo($('ic-' + r.id));
 }

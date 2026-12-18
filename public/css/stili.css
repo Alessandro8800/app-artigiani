@@ -3405,13 +3405,13 @@ a.p-tasto { text-decoration: none; }
 .p-mostra .parla svg { width: 24px; height: 24px; }
 .p-mostra .p-interr { margin: 0; pointer-events: none; }
 .p-mostra .giorni { gap: 2px; font-size: var(--t-m); color: var(--testo-2); }
-.p-mostra .giorni i, .p-mostra .barra i { font-style: normal; }
+.p-mostra .giorni i, .p-mostra .es-barra i { font-style: normal; }
 .p-mostra .giorni i { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; }
 .p-mostra .giorni i.si { background: var(--foglia); color: var(--sul-foglia); font-weight: 700; }
 .p-mostra .fatto { padding: 0 18px; height: 40px; border-radius: var(--raggio); background: var(--foglia); color: var(--sul-foglia); font-weight: 700; font-size: var(--t-m); }
-.p-mostra .barra { padding: 2px; gap: 2px; border-radius: 8px; background: var(--carta); font-size: var(--t-s); font-weight: 600; color: var(--testo-2); }
-.p-mostra .barra i { padding: 8px 10px; border-radius: 6px; }
-.p-mostra .barra i.si { background: var(--p-fondo-si); color: var(--foglia); }
+.p-mostra .es-barra { padding: 2px; gap: 2px; border-radius: 8px; background: var(--carta); font-size: var(--t-s); font-weight: 600; color: var(--testo-2); }
+.p-mostra .es-barra i { padding: 8px 10px; border-radius: 6px; }
+.p-mostra .es-barra i.si { background: var(--p-fondo-si); color: var(--foglia); }
 .p-mostra .link { color: var(--foglia); font-weight: 600; font-size: var(--t-m); }
 /* Grandezza del testo: una carta vera */
 .p-vedi { margin-top: 24px; padding: 14px 16px; border-radius: var(--r-box); background: var(--carta); }
@@ -4748,3 +4748,9 @@ a.p-tasto { text-decoration: none; }
   border-radius: 0 0 var(--raggio) var(--raggio) !important; padding-left: var(--raggio) !important; padding-right: var(--raggio) !important; }
 #nn-pop #nn-testo:focus, :is(#nn-pop, #np-pop) .inbox-cerca-cliente input:focus, #nn-pop #nn-lavoro-cerca:focus, #nn-pop #nn-titolo:focus {
   box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent) !important; }
+
+/* ===== IMPOSTAZIONI A TENDINE (18/12, prova prove/impostazioni-tendine approvata) ===== */
+.pr-riga.rossa .pr-nome { color: var(--rosso, #e5484d); }
+#i-elenco .pr-voce .pr-nome { flex: 1; min-width: 0; max-width: none; white-space: normal; }
+.imp-versione { margin: 28px 0 110px; text-align: center; font-size: var(--t-s); color: var(--testo-3); }
+.imp-versione .p-link { display: inline; min-height: 0; padding: 0; font-size: var(--t-s); }

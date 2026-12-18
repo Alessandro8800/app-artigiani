@@ -307,7 +307,7 @@ const GRUPPI_IMP = [
             <div><span><i class="p-interr on" aria-hidden="true"></i></span><small>Gli interruttori</small></div>
             <div><span class="giorni"><i>16</i><i class="si">17</i><i>18</i></span><small>Il giorno di oggi</small></div>
             <div><span class="fatto">Fatto</span><small>I tasti principali</small></div>
-            <div><span class="barra"><i class="si">Mese</i><i>Anno</i></span><small>Le cose scelte</small></div>
+            <div><span class="es-barra"><i class="si">Mese</i><i>Anno</i></span><small>Le cose scelte</small></div>
             <div><span class="link">Mostra altri</span><small>Le scritte da toccare</small></div>
           </div>`, 'style="margin-top:24px"') + '</div>';
       pAttiva(el, { colore: k => {
