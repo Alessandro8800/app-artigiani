@@ -4616,3 +4616,6 @@ a.p-tasto { text-decoration: none; }
 /* (18/12) Calendario e barra della Home non hanno più lo sfondo vetro: tolto anche l'effetto dietro,
    che nel tema chiaro faceva una fascia più chiara dietro Avvisi, Conferme, Note e Nuovo */
 #vista-calendario .calendario, #vista-calendario .ai-barra.vetro { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* (18/12) Note rapide: "+ Nuova nota" al centro */
+#note-rapide .nr-open-btn { justify-content: center !important; }
