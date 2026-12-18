@@ -478,6 +478,8 @@
       <strong id="nn-titolo-pop">Nuova nota</strong>
       <button class="chiudi" onclick="chiudiNuovaNota()" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
+    <!-- (18/12) il titolo in cima, come quando cambi una nota: c'è per Solo nota e Giorno -->
+    <input type="text" id="nn-titolo" placeholder="Titolo (se vuoi)" aria-label="Titolo della nota" enterkeyhint="next" autocomplete="off" oninput="aggiornaNuovaNota()">
     <textarea id="nn-testo" rows="3" placeholder="Scrivi qui la nota" aria-label="Nota" oninput="aggiornaNuovaNota()"></textarea>
     <div class="nn-etichetta">Dove la metto?</div>
     <div class="inbox-tipo-row nn-quattro" role="radiogroup" aria-label="Dove la metto?">
@@ -500,7 +502,6 @@
     <div id="nn-giorno-wrap" hidden>
       <div class="nn-giorni" id="nn-giorni"></div>
       <input type="date" id="nn-data" hidden onchange="nnScegliData(this.value)">
-      <label id="nn-titolo-riga">Titolo (facoltativo)<input type="text" id="nn-titolo" placeholder="Es. Portare la scala" oninput="aggiornaNuovaNota()"></label>
     </div>
     <p class="errore" id="nn-errore" hidden></p>
     <button class="salva" id="nn-salva" type="button" onclick="salvaNuovaNota()" disabled>Salva</button>

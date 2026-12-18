@@ -4607,3 +4607,12 @@ a.p-tasto { text-decoration: none; }
 @keyframes av-scende { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @keyframes av-pulsa { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--foglia) 60%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
 @media (prefers-reduced-motion: reduce) { .ai-barra .av-riga, .ai-barra .av-riga > svg:first-child { animation: none !important; } }
+
+/* ===== (18/12) Nuova nota: titolo della finestra al centro, campo Titolo in cima come quando cambi una nota ===== */
+#nn-pop .chiave-testa strong { flex: 1; text-align: center; padding-left: 44px; }
+#nn-pop #nn-titolo { margin-top: 4px; font-size: var(--t-l) !important; font-weight: 700; }
+#nn-pop #nn-titolo[hidden] { display: none; }
+
+/* (18/12) Calendario e barra della Home non hanno più lo sfondo vetro: tolto anche l'effetto dietro,
+   che nel tema chiaro faceva una fascia più chiara dietro Avvisi, Conferme, Note e Nuovo */
+#vista-calendario .calendario, #vista-calendario .ai-barra.vetro { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

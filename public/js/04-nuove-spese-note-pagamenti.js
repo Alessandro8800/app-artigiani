@@ -134,6 +134,7 @@ function disegnaNuovaNota() {
   $('nn-cliente-wrap').hidden = !cli;
   $('nn-lavoro-wrap').hidden = !lav;
   $('nn-giorno-wrap').hidden = !gio;
+  $('nn-titolo').hidden = cli || lav;   // il titolo serve a Solo nota e Giorno; cliente e lavoro tengono solo il testo
   if (lav) disegnaLavoriNota();
   const veloci = [[tra(0), 'Oggi'], [tra(1), 'Domani'], [tra(2), 'Dopodomani']];
   const altro = _nn.data && !veloci.some(([d]) => d === _nn.data);
@@ -154,7 +155,7 @@ function salvaNuovaNota() {
   const testo = $('nn-testo').value.trim();
   if (_nn.modo === 'nota') {
     if (!testo) return err('Scrivi la nota');
-    noteRapide.unshift({ id: ++_nrId, titolo: generaTitoloAuto(testo), testo, fatta: false });
+    noteRapide.unshift({ id: ++_nrId, titolo: $('nn-titolo').value.trim() || generaTitoloAuto(testo), testo, fatta: false });
     if (typeof contaTocco === 'function') contaTocco('nota');
     chiudiNuovaNota();
     if (!$('note-rapide').hidden) disegnaNoteRapide();
