@@ -4623,3 +4623,11 @@ a.p-tasto { text-decoration: none; }
 /* (18/12) La spunta di Fatto è sempre una linea, mai riempita: senza questa regola, dove non c'era uno stile suo
    (per esempio "Tutto confermato" nelle Conferme) il segno usciva pieno, come una freccia. Peso zero: vince ogni regola più precisa. */
 :where(.cf-segno) :where(.cf-spunta) { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ===== RIGA DEL GIORNO SOTTO I TASTI (prova prove/riga-domani, la A2, approvata il 18/12) =====
+   Linea sotto i tasti, il giorno grande al centro, il meteo centrato sotto, linea sotto: poi i lavori. */
+#agenda .pan-card { margin-top: 0 !important; }
+#agenda .pan-titolo { flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 2px !important;
+  padding: 8px 0 10px !important; background: none !important; border-bottom: 1px solid var(--linea) !important; }
+#agenda .pan-titolo > span:first-child { font-family: var(--font-titoli); font-size: var(--t-xl); font-weight: 700; letter-spacing: -.01em; color: var(--testo); text-align: center; max-width: 100%; }
+#agenda .pan-titolo > .meteo-bt { margin: 0 !important; }
