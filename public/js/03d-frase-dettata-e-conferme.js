@@ -996,7 +996,7 @@ function apriInbox(key) {
       html += `<div class="inbox-sezione">${cfg.titolo}</div>`;
       html += cfg.voci.map(v => inbox_cardHtml(v, cfg.cat)).join('');
     });
-    if (!html) html = '<p class="imp-testo">Niente da confermare.</p>';
+    if (!html) html = `<p class="av-vuoto cf-vuoto">${CF_SEGNO}<span><b>Tutto confermato</b><small>Qui arriva quello che dici a voce, da controllare prima di salvarlo.</small></span></p>`;   // (18/12) come gli Avvisi vuoti
     $('ai-inbox-titolo').textContent = 'Conferme';   // (4/12) lo stesso nome del tasto
     $('ai-inbox-footer').hidden = true;
   } else {

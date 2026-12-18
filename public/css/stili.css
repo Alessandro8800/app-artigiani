@@ -4381,3 +4381,30 @@ a.p-tasto { text-decoration: none; }
 
 /* 5. Solo icona: la ✕ senza quadrato, dappertutto */
 .chiudi:not(.p-torna) { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 50% !important; color: var(--testo-2) !important; }
+
+/* ===== PAGINE VECCHIE COI PEZZI 1 (18/12, prova prove/vecchie-1 approvata) ===== */
+/* Pannello del giorno: gruppi col numero, promemoria a riga con la spunta di Fatto, freccia sui lavori */
+.gp-gruppo { display: flex; justify-content: space-between; font-size: var(--t-s); color: var(--testo-2); margin: 16px 0 2px; }
+.gp-gruppo:first-child { margin-top: 4px; }
+#gp-corpo .memo-carta { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; }
+#gp-corpo .memo-apri { padding: 8px 0; gap: 12px; }
+#gp-corpo .memo-ic { display: none; }
+#gp-corpo .memo-tx b { font-weight: 500; }
+#gp-corpo .memo-tx small { font-weight: 400; }
+#gp-corpo .memo-ok .cf-anello, #gp-corpo .memo-ok .cf-spunta { stroke: var(--foglia); }
+#gp-corpo .memo-carta.fatto .memo-ok .cf-anello { fill: var(--foglia); }
+#gp-corpo .memo-carta.fatto .memo-ok .cf-spunta { stroke: var(--sul-foglia); }
+#gp-corpo .gp-card { cursor: pointer; border-top: 0 !important; border-bottom: 1px solid var(--linea); border-radius: 0 !important; }
+.gp-freccia { flex: none; display: flex; align-items: center; color: var(--testo-2); }
+.gp-freccia svg { width: 20px; height: 20px; }
+/* Nuovo lavoro e Spesa: "Altri N" al posto di "···", col bordo tratteggiato; "Scegli l'ora" con l'orologio */
+.chip.chip-espandi { display: inline-flex; align-items: center; gap: 6px; border-style: dashed !important; color: var(--testo-2) !important; font-size: var(--t-m) !important; letter-spacing: 0 !important; background: none !important; }
+.chip.chip-espandi.aperto { color: var(--foglia) !important; border-style: solid !important; }
+.chip.chip-espandi svg, #f-ora label.chip svg, .l-ora-chips label.chip svg { width: 18px; height: 18px; flex: none; }
+#f-ora label.chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+/* Conferme vuote: la spunta di Fatto piena e una frase, come gli Avvisi vuoti */
+.av-vuoto.cf-vuoto { display: flex; align-items: center; gap: 12px; padding: 16px 0 !important; text-align: left; color: var(--testo); font-size: var(--t-l); }
+.av-vuoto.cf-vuoto .cf-segno { width: 32px; height: 32px; flex: none; }
+.av-vuoto.cf-vuoto .cf-anello { fill: var(--foglia); stroke: var(--foglia); }
+.av-vuoto.cf-vuoto .cf-spunta { stroke: var(--sul-foglia); opacity: 1; }
+.av-vuoto.cf-vuoto small { display: block; color: var(--testo-2); font-size: var(--t-s); margin-top: 2px; }

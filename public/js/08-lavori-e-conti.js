@@ -541,7 +541,7 @@ function disegnaSpesa() {
       const princ = speseprincipali(), altri = TIPI_SPESA.filter(t => !princ.includes(t));
       const chipS = t => `<button type="button" class="chip${t === b.tipo ? ' attivo' : ''}" data-t="${sicuro(t)}">${sicuro(t)}</button>`;
       return princ.map(chipS).join('') +
-        (altri.length ? `<button type="button" class="chip chip-espandi${_speseEspanse ? ' aperto' : ''}" id="sp-espandi">···</button>` : '') +
+        (altri.length ? `<button type="button" class="chip chip-espandi${_speseEspanse ? ' aperto' : ''}" id="sp-espandi" aria-expanded="${_speseEspanse}">${_speseEspanse ? 'Meno' : icona('altro') + 'Altri ' + altri.length}</button>` : '') +
         (_speseEspanse && altri.length ? `<div class="comuni-extra">${altri.map(chipS).join('')}</div>` : '');
     })()}</div>
     <div class="campo">${htmlRotella({ idValore: 'sp-importo', etichetta: 'Quanto', valore: b.importo, riempi: true, grande: true, sugg: 'conti' })}</div>

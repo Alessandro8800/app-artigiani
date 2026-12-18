@@ -11,7 +11,7 @@ function disegnaComuni() {
     return `<button type="button" class="chip${attivo ? ' attivo' : ''}${lungo ? ' scorri' : ''}" data-l="${sicuro(l)}"><span class="cht">${sicuro(l)}</span></button>`;
   };
   const espandiBtn = altri.length
-    ? `<button type="button" class="chip chip-espandi${_comuniEspansi ? ' aperto' : ''}" id="f-comuni-espandi" aria-label="${_comuniEspansi ? 'Comprimi' : 'Mostra tutti'}">···</button>`
+    ? `<button type="button" class="chip chip-espandi${_comuniEspansi ? ' aperto' : ''}" id="f-comuni-espandi" aria-expanded="${_comuniEspansi}">${_comuniEspansi ? 'Meno' : icona('altro') + 'Altri ' + altri.length}</button>`
     : '';
   $('f-comuni').innerHTML =
     principali.map(chipHtml).join('') + espandiBtn +

@@ -702,7 +702,8 @@ function apriGiornoPanel(s) {
     meseVisto = new Date(d.getFullYear(), d.getMonth(), 1);
     disegnaCalendario();
   }
-  $('gp-titolo').textContent = nomeGiorno(s);
+  // (18/12, prova prove/vecchie-1) il titolo dice il giorno: "Venerdì 18" (col mese se non è questo)
+  $('gp-titolo').textContent = maiuscola(fmtSett.format(d)) + ' ' + d.getDate() + (d.getMonth() !== OGGI.getMonth() || d.getFullYear() !== OGGI.getFullYear() ? ' ' + fmtMeseNome.format(d) : '');
   _gpVistaMain();
   $('giorno-panel').hidden = false;
   document.body.classList.add('bloccato');
@@ -726,7 +727,11 @@ function _gpVistaMain() {
     // (13/12) a sinistra della riga colorata l'ora di inizio (in alto) e di fine (in basso), se il lavoro ha un'ora
     const conOre = entrie.some(e => !e.l.memo && oraVera(e.l.ora));
     const hm = o => o.replace(/^0(?=\d:)/, '');
-    html = promem.map(e => cartaMemo(e.l).replace('class="memo-carta"', `class="memo-carta${e.l.fatto ? ' fatto' : ''}"`)).join('')
+    // (18/12, prova prove/vecchie-1) due gruppi col numero: Da ricordare (i promemoria, a righe) e Lavori
+    const nLav = entrie.length - promem.length;
+    const gruppo = (t, n) => `<div class="gp-gruppo"><span>${t}</span><span>${n}</span></div>`;
+    html = (promem.length ? gruppo('Da ricordare', promem.length) : '') + promem.map(e => cartaMemo(e.l).replace('class="memo-carta"', `class="memo-carta${e.l.fatto ? ' fatto' : ''}"`)).join('')
+      + (nLav && promem.length ? gruppo('Lavori', nLav) : '')
       + entrie.filter(e => !e.l.memo).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora)).map(({l, parte, di}) => {
       const c = prendiExtra(l.nome).colore;
       const fatto = l.fatto;
@@ -737,6 +742,7 @@ function _gpVistaMain() {
           <span class="gp-nome">${sicuro(l.nome)}${l.memo ? ' <span class="etichetta">Promemoria</span>' : ''}${di > 1 ? ` <span class="etichetta piu-giorni">giorno ${parte} di ${di}</span>` : ''}</span>
           <span class="gp-cosa">${l.cosa ? sicuro(l.cosa) : ''}${l.prezzo ? ' · ' + euro(l.prezzo) : ''}</span>
         </button>
+        <span class="gp-freccia" aria-hidden="true">${iconaLinea('avanti')}</span>
         ${fatto ? `<span class="gp-spunta-fatto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['ok']}</svg></span>` : ''}
       </article>`;
     }).join('');
@@ -744,7 +750,7 @@ function _gpVistaMain() {
   $('gp-corpo').innerHTML = html;
   collegaCarteMemo($('gp-corpo'));
   $('gp-corpo').querySelectorAll('.gp-card').forEach(card => {
-    card.querySelector('.gp-card-btn').onclick = () => { chiudiGiornoPanel(); apriLavoro(+card.dataset.id); };
+    card.onclick = () => { chiudiGiornoPanel(); apriLavoro(+card.dataset.id); };   // tutta la riga, freccia compresa
   });
   $('gp-azioni').innerHTML = `
     <button onclick="gpNuovoLavoro()">${iconaLinea('piu')}Nuovo lavoro</button>

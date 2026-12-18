@@ -202,7 +202,7 @@ capitolo({ id: 'lavori', n: 5, gruppo: 'Tutti i giorni', t: 'I lavori', sotto: '
     vedi: ['cli-condomini'] },
   { id: 'lav-prezzo', t: 'Prezzo e orario', breve: ['Il prezzo si gira sulla rotella o si scrive.', 'Nell\'Orario metti, se vuoi, a che ora inizi e finisci.', 'Inizio e fine danno anche le ore del lavoro.'],
     c: mH('Prezzo') + mP('La rotella del prezzo si fa scorrere col dito; tenendo premuta una cifra, i passi diventano più fini. Toccandola puoi scrivere la cifra con la tastiera (anche con i centesimi: 80,50).')
-      + mH('Orario') + mTab(['Scegli', 'Sulla carta'], ['Alle… (un\'ora precisa)', 'l\'orologio con l\'ora, e i lavori in ordine di ora'], ['Fine… (quando finisci)', 'le ore del lavoro: fine meno inizio'], ['Nessuna ora', 'nessun orologio'])
+      + mH('Orario') + mTab(['Scegli', 'Sulla carta'], ['Scegli l\'ora (un\'ora precisa)', 'l\'orologio con l\'ora, e i lavori in ordine di ora'], ['Fine… (quando finisci)', 'le ore del lavoro: fine meno inizio'], ['Nessuna ora', 'nessun orologio'])
       + mInfo('Se non metti inizio e fine e usi il cronometro, li mette lui.')
       + mH('Con chi?') + mP('Se in Profilo → <b>Chi lavora con te</b> hai almeno un <b>dipendente</b>, nell\'Orario c\'è <b>Con chi?</b> (con solo collaboratori non c\'è: loro si mettono in Costi). Tocca i dipendenti che erano con te. Parte già con chi c\'era l\'ultima volta. I dipendenti si aggiungono in Profilo.')
       + mInfo('Ore di orologio e ore di lavoro: 4 ore in due fanno 8 ore di lavoro. È solo un’informazione: nei Conti, «ogni ora» conta solo le tue ore. I collaboratori si mettono in <b>Costi</b>, con le loro ore: contano anche loro nelle ore di lavoro. Con chi? compare quando le ore del lavoro ci sono.'),
