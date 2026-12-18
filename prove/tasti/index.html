@@ -27,6 +27,9 @@
   .t-barra button { flex: 1; min-height: 44px; border: 1.5px solid transparent; border-radius: 10px; background: none; color: var(--testo); font: 500 15px system-ui; }
   .t-barra button.su, .t-chip.su { border-color: var(--foglia); color: var(--foglia); font-weight: 600; }
   .t-chip { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--linea); border-radius: 22px; background: none; color: var(--testo); font: 500 15px system-ui; }
+  .t-giorni { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .t-giorni button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 0; border-radius: 10px; background: var(--carta); color: var(--testo); font: 500 15px system-ui; }
+  .t-giorni .ic { color: var(--foglia); }
   .t-ic { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--testo-2); }
   .t-ic .ic { width: 24px; height: 24px; }
 
@@ -87,13 +90,14 @@
 
     <div class="tipo" data-n="scritto"><div class="n">2</div><div>
       <h3>Scritto</h3>
-      <p>Tutte le altre azioni: <b>parola arancione</b>, con l'icona davanti se aiuta. Niente scatola, niente bordo. Alto 44, per il dito.</p>
+      <p>Tutte le altre azioni: <b>parola arancione</b>, con l'icona davanti se aiuta. Niente scatola, niente bordo. Alto 44, per il dito. Se è uno solo in fondo, sta <b>al centro</b>.</p>
+      <p>Un'eccezione: accanto a una barra di Scelta (come i 3 giorni di Nuovo lavoro) i tasti vicini restano <b>a scatola</b>, uguali alle caselle della barra.</p>
       <p>Prende il posto delle scatole grigie: Nuovo lavoro, Nuova nota, Sposta, Altro giorno, Più giorni, Importa da file contatti, Incolla, Apri, Chiama, Scrivi, Indietro.</p>
     </div><div class="es"><button class="t-scritto" data-i="piu">Nuova nota</button><button class="t-scritto" data-i="sposta">Sposta</button><button class="t-scritto" data-i="telefono">Chiama</button><button class="t-scritto">Incolla</button></div></div>
 
     <div class="tipo" data-n="elimina"><div class="n">3</div><div>
       <h3>Elimina</h3>
-      <p>Rosso, <b>sempre col cestino</b> e sempre "· tieni premuto". Solo in fondo alla pagina, mai dentro un riquadro.</p>
+      <p>Rosso, <b>sempre col cestino</b> e sempre "· tieni premuto". Solo in fondo alla pagina, <b>al centro</b>, mai dentro un riquadro.</p>
       <p>Oggi è così per lavoro e preventivo. Il cliente ha un riquadro, il promemoria non ha il cestino, il preventivo non dice "tieni premuto".</p>
     </div><div class="es"><button class="t-elimina" data-i="elimina">Elimina lavoro <small>· tieni premuto</small></button></div></div>
 
@@ -135,13 +139,13 @@ const righe = '<div class="riga"><b style="width:52px">8:00</b><span>Bianchi<sma
 const COPPIE = [
   ['Pannello del giorno', 'Si apre ogni volta che tocchi un giorno.',
     tel(false, 'Oggi', righe + '<div class="fila" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:14px"><span class="v-scatola">' + I('piu') + 'Nuovo lavoro</span><span class="v-scatola">' + I('piu') + 'Nuova nota</span><span class="v-scatola" style="grid-column:span 2">' + I('sposta') + 'Sposta</span></div>'),
-    tel(true, 'Oggi', righe + `<div class="fila" style="padding-top:10px"><button class="t-scritto">${I('piu')}Nuovo lavoro</button><button class="t-scritto">${I('nota')}Nuova nota</button><button class="t-scritto">${I('sposta')}Sposta</button></div>`)],
-  ['Nuovo lavoro: il giorno', 'Altro giorno e Più giorni oggi sono due scatole; i 3 giorni una barra con la scelta piena.',
+    tel(true, 'Oggi', righe + `<div class="fila" style="padding-top:10px;justify-content:space-around"><button class="t-scritto">${I('piu')}Nuovo lavoro</button><button class="t-scritto">${I('nota')}Nuova nota</button></div><div class="fila" style="justify-content:center;padding-top:0"><button class="t-scritto">${I('sposta')}Sposta</button></div>`)],
+  ['Nuovo lavoro: il giorno', 'Qui le scatole restano, perché stanno sotto la barra dei 3 giorni e ne fanno parte: stessa altezza, stesso sfondo, scritte dritte e al centro. Cambiano solo la scelta (contorno, non pieno) e Salva spento (grigio).',
     tel(false, 'Nuovo lavoro', '<div class="t-barra"><button class="v-pieno-scelta">Domani</button><button>Mar 22</button><button>Mer 23</button></div><div class="fila" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px"><span class="v-scatola">' + I('calendario') + 'Altro giorno</span><span class="v-scatola">' + I('piu-giorni') + 'Più giorni</span></div><div style="height:12px"></div><button class="v-marrone">Salva</button>'),
-    tel(true, 'Nuovo lavoro', `<div class="t-barra"><button class="su">Domani</button><button>Mar 22</button><button>Mer 23</button></div><div class="fila"><button class="t-scritto">${I('calendario')}Altro giorno</button><button class="t-scritto">${I('piu-giorni')}Più giorni</button></div><div style="height:12px"></div><button class="t-pieno" disabled>Salva</button>`)],
+    tel(true, 'Nuovo lavoro', `<div class="t-barra"><button class="su">Domani</button><button>Mar 22</button><button>Mer 23</button></div><div class="t-giorni"><button>${I('calendario')}Altro giorno</button><button>${I('piu-giorni')}Più giorni</button></div><div style="height:12px"></div><button class="t-pieno" disabled>Salva</button>`)],
   ['Scheda cliente e Report', 'Elimina nel riquadro; Apri e Chiama come pillole.',
     tel(false, 'Rossi Mario', '<div class="riga"><span>Bianchi<small>240 € · da 18 giorni</small></span><button class="v-pillola">Chiama</button></div><div class="riga"><span>Verdi Luca<small>160 € · da 15 giorni</small></span><button class="v-pillola">Apri</button></div><div style="height:18px"></div><button class="v-riquadro">Elimina cliente · tieni premuto</button>', 'modifica'),
-    tel(true, 'Rossi Mario', `<div class="riga"><span>Bianchi<small>240 € · da 18 giorni</small></span><button class="t-scritto">Chiama</button></div><div class="riga"><span>Verdi Luca<small>160 € · da 15 giorni</small></span><button class="t-scritto">Apri</button></div><div style="height:18px"></div><button class="t-elimina">${I('elimina')}Elimina cliente <small>· tieni premuto</small></button>`, 'modifica')],
+    tel(true, 'Rossi Mario', `<div class="riga"><span>Bianchi<small>240 € · da 18 giorni</small></span><button class="t-scritto">Chiama</button></div><div class="riga"><span>Verdi Luca<small>160 € · da 15 giorni</small></span><button class="t-scritto">Apri</button></div><div style="height:18px;"></div><div style="text-align:center"><button class="t-elimina">${I('elimina')}Elimina cliente <small>· tieni premuto</small></button></div>`, 'modifica')],
   ['Scegli un colore e Attiva l\'assistente', 'Due tasti uno accanto all\'altro; Incolla in una scatola.',
     tel(false, 'Attiva l\'assistente', '<div style="display:flex;gap:8px"><span style="flex:1;border-bottom:1px solid var(--linea);padding:12px 0;color:var(--testo-2)">es. PANDA42</span><span class="v-scatola">Incolla</span></div><div style="height:16px"></div><div style="display:flex;gap:8px"><span class="v-scatola" style="flex:1">Indietro</span><button class="t-pieno" style="flex:2">Salva e parla</button></div>'),
     tel(true, 'Attiva l\'assistente', `<div style="display:flex;gap:8px;align-items:center"><span style="flex:1;border-bottom:1px solid var(--linea);padding:12px 0;color:var(--testo-2)">es. PANDA42</span><button class="t-scritto">Incolla</button></div><div style="height:16px"></div><button class="t-pieno">Salva e parla</button><div style="text-align:center"><button class="t-scritto">Indietro</button></div>`)],
