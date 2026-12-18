@@ -4754,3 +4754,7 @@ a.p-tasto { text-decoration: none; }
 #i-elenco .pr-voce .pr-nome { flex: 1; min-width: 0; max-width: none; white-space: normal; }
 .imp-versione { margin: 28px 0 110px; text-align: center; font-size: var(--t-s); color: var(--testo-3); }
 .imp-versione .p-link { display: inline; min-height: 0; padding: 0; font-size: var(--t-s); }
+/* (18/12) Anteprima "Mensile" nelle Impostazioni: oggi come nel calendario vero, solo il cerchio pieno, senza riquadro */
+.ac-mese .g.oggi { box-shadow: none !important; background: none !important; color: inherit; border-radius: 0; }
+.ac-mese .g span { width: 22px; height: 22px; line-height: 22px; display: grid; place-items: center; margin: 0 auto; }
+.ac-mese .g { height: 30px; }
