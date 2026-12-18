@@ -323,7 +323,7 @@ const GRUPPI_IMP = [
           + (dip ? euroCampo('stipendio', 'Stipendio al mese', '€') + euroCampo('costoMese', 'Quanto ti costa al mese', '€, con tasse e contributi')
               + pNumero('paga', 'Giorno di paga', d.giornoPaga ? `${d.giornoPaga} del mese` : 'Da scegliere')
             : euroCampo('tariffa', 'Costo all’ora', '€ all’ora'))
-          + `<div class="pers-piede"><span>Si salva da solo</span>${pLink(`Togli ${sicuro(d.nome) || 'questa persona'}`, 'data-p-azione="togli"')}</div></div>`;
+          + `<div class="pers-piede">${pLink(`Togli ${sicuro(d.nome) || 'questa persona'}`, 'data-p-azione="togli"')}</div></div>`;
       };
       el.innerHTML = '<div class="p-pagina">'
         + pRigaDue({ nome: 'Lavori con altre persone?', sotto: 'Collaboratori o dipendenti', apre: false, destra: pInterr('altri', si, 'Lavori con altre persone?') })

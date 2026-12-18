@@ -4672,5 +4672,5 @@ a.p-tasto { text-decoration: none; }
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foglia) 30%, var(--linea)); }
 .pers-scheda > .p-riga .nome { font-weight: 700; }
 .pers-scheda > .p-riga svg { transform: rotate(90deg); color: var(--foglia); }
-.pers-piede { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: var(--t-s); color: var(--testo-3); }
+.pers-piede { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; font-size: var(--t-s); color: var(--testo-3); }
 .pers-piede .p-link { color: var(--rosso, #e5484d); }
