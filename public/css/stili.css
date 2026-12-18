@@ -4408,3 +4408,67 @@ a.p-tasto { text-decoration: none; }
 .av-vuoto.cf-vuoto .cf-anello { fill: var(--foglia); stroke: var(--foglia); }
 .av-vuoto.cf-vuoto .cf-spunta { stroke: var(--sul-foglia); opacity: 1; }
 .av-vuoto.cf-vuoto small { display: block; color: var(--testo-2); font-size: var(--t-s); margin-top: 2px; }
+
+/* ===== PAGINE VECCHIE COI PEZZI 2: il Report avanzato (18/12, prova prove/vecchie-2 approvata) ===== */
+/* Un solo colore: arancione = adesso / i tuoi, grigio = prima / il resto, rosso solo per i soldi fermi da più di 2 mesi */
+#report-pop { --rp-grigio: color-mix(in srgb, var(--testo) 22%, var(--sfondo)); }
+#report-pop .rp-cima h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#report-pop #rp-tipo { margin: 8px 0 4px; }
+#report-pop #rp-tipo button { min-height: 44px !important; font-size: var(--t-m) !important; }
+#report-pop .rp-sez { margin-top: 0 !important; padding: 20px 0 18px !important; border-bottom: 1px solid var(--linea) !important; }
+#report-pop .rp-sez:last-child { border-bottom: 0 !important; }
+#report-pop .rp-titolo { margin: 0 0 6px; font-family: var(--font-titoli); font-size: var(--t-l); font-weight: 700; color: var(--testo); }
+#report-pop .rp-verdetto { font-size: var(--t-l); font-weight: 500; line-height: 1.4; margin: 0 0 12px; }
+#report-pop .rp-verdetto b { font-family: inherit; font-size: inherit; font-weight: 700; }
+#report-pop .rp-piano { font-size: var(--t-m); margin: 8px 0 0; }
+#report-pop .rp-piano b { color: inherit; font-weight: 600; }
+#report-pop .rp-consiglio { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0 !important; padding: 0 !important; border: 0 !important; background: none !important; border-radius: 0 !important; color: var(--testo-2); font-size: var(--t-m); line-height: 1.45; }
+#report-pop .rp-consiglio .ic { width: 20px; height: 20px; flex: none; color: var(--foglia); margin-top: 1px; }
+#report-pop .rp-consiglio b { color: var(--testo); }
+#report-pop .rp-ok { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: var(--testo) !important; font-size: var(--t-l); font-weight: 500; }
+#report-pop .rp-ok .cf-segno { width: 28px; height: 28px; flex: none; }
+#report-pop .rp-ok .cf-anello { fill: var(--foglia); stroke: var(--foglia); }
+#report-pop .rp-ok .cf-spunta { stroke: var(--sul-foglia); opacity: 1; }
+#report-pop .rp-legenda { font-size: var(--t-s); font-weight: 400; margin: 6px 0 0; }
+#report-pop .rp-legenda i { background: var(--foglia); }
+#report-pop .rp-legenda i.prima { background: var(--rp-grigio); }
+#report-pop .rp-legenda i.attesa { background: none; border: 1.5px dashed var(--testo-2); }
+#report-pop .rp-legenda i.soglia { width: 3px; background: var(--testo); }
+/* barre */
+#report-pop .rp-hb, #report-pop .rp-doppia { font-size: var(--t-m); margin: 0; min-height: 36px; }
+#report-pop .rp-tr { height: 10px; background: none; }
+#report-pop .rp-tr i { background: var(--foglia); }
+#report-pop .rp-tr i.prima { background: var(--rp-grigio); }
+#report-pop .rp-soglia { background: var(--testo); }
+#report-pop .rp-mini i.ora { background: var(--foglia); height: 8px; }
+#report-pop .rp-mini i.prima { background: var(--rp-grigio); height: 5px; }
+#report-pop .rp-cento { height: 40px; border-radius: 10px; margin: 0 0 4px; }
+#report-pop .rp-cento-tuoi { background: var(--foglia); color: var(--sul-foglia); }
+#report-pop .rp-cento-via { display: flex; align-items: center; justify-content: center; min-width: 46px; background: var(--rp-grigio); color: var(--testo); border-left: 2px solid var(--sfondo); }
+#report-pop .rp-pila { height: 32px; }
+#report-pop .rp-pila i.ora { background: var(--foglia); color: var(--sul-foglia); }
+#report-pop .rp-pila i.prima { background: var(--rp-grigio); color: var(--testo); }
+#report-pop .rp-pila i.attesa { background: none; color: var(--testo-2); box-shadow: inset 0 0 0 1.5px var(--testo-2); border-radius: 0 8px 8px 0; outline: 0; border: 0; }
+/* Da tenere d'occhio: tre righe */
+#report-pop .rp-fascia { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: var(--t-m); margin: 0 0 10px; }
+#report-pop .rp-fascia b { font-variant-numeric: tabular-nums; }
+#report-pop .rp-fascia .rp-tr { grid-column: 1 / -1; height: 8px; }
+#report-pop .rp-fascia.rosso b { color: var(--rosso); }
+#report-pop .rp-fascia.rosso .rp-tr i { background: var(--rosso); }
+/* clienti a righe come nella lista Clienti: nome bianco, cifra grigia */
+#report-pop .rp-ritardi { margin-top: 4px; }
+#report-pop .rp-cl { min-height: 60px; padding: 4px 0; }
+#report-pop .rp-cl:last-child, #report-pop .rp-clienti .rp-riga:last-of-type { border-bottom: 0 !important; }
+#report-pop .rp-cl-nome { font-weight: 500; font-size: var(--t-l); }
+#report-pop .rp-cl-nome small { color: var(--testo-2); font-weight: 400; font-size: var(--t-m); }
+#report-pop .rp-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 0; background: none; border: 0; border-bottom: 1px solid var(--linea); color: var(--testo); font: inherit; font-size: var(--t-l); text-align: left; cursor: pointer; }
+#report-pop .rp-riga-tx { flex: 1; min-width: 0; }
+#report-pop .rp-riga small { display: block; color: var(--testo-2); font-size: var(--t-m); }
+#report-pop .rp-riga svg { width: 20px; height: 20px; flex: none; color: var(--testo-2); }
+/* i mesi: barre alte quanto hai guadagnato, i vuoti tratteggiati con la lettera rossa */
+#report-pop .rp-anno { height: 96px; gap: 5px; margin: 4px 0 0; }
+#report-pop .rp-anno div, #report-pop .rp-anno div.vuoto { justify-content: flex-end; border: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; min-height: 0 !important; height: 100% !important; }
+#report-pop .rp-anno i { flex: none; background: var(--foglia); border-radius: 4px 4px 2px 2px; }
+#report-pop .rp-anno .vuoto i { height: 6px !important; min-height: 6px; background: none; border: 1.5px dashed var(--testo-2); }
+#report-pop .rp-anno span { font-weight: 500; font-size: var(--t-s); }
+#report-pop .rp-anno .vuoto span { color: var(--rosso); font-weight: 700; }
