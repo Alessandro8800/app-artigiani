@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: Avvisi, Conferme, Note e Nuovo quando c'è qualcosa</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<link rel="stylesheet" href="/css/stili.css">
+<style>
+  :root { --foglia: hsl(20 100% 39%); --foglia-chiara: hsl(20 35% 91%); --sul-foglia: #fff; }
+  :root[data-theme="dark"] { --foglia: hsl(20 100% 62%); --foglia-chiara: hsl(20 25% 17%); --sul-foglia: hsl(20 30% 8%); }
+  body { margin: 0; background: #050505; }
+  :root[data-theme="light"] body { background: #e9e9e4; }
+  main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 21px; margin: 44px 0 2px; } h2 .n { color: var(--foglia); margin-right: 6px; }
+  .sotto { color: var(--testo-2); max-width: 820px; margin: 0 0 10px; font-size: 16px; } .sotto b { color: var(--testo); }
+  .comandi button { background: none; border: 0; color: var(--foglia); font: 600 16px inherit; padding: 8px 14px 8px 0; cursor: pointer; }
+  .fila { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin-top: 12px; }
+  .stato { width: 375px; } .stato .et { font-size: 13px; font-weight: 700; color: var(--testo-2); margin: 0 0 6px; }
+  .tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; padding: 14px 0 16px; overflow: hidden; }
+  .tel .ai-barra { margin: 0 !important; }
+
+  /* ===================== A. Arancione e pallino col numero ===================== */
+  .pA .av-riga:not([hidden]) { animation: entra .35s ease-out; }
+  .pA .av-riga > svg:first-child { color: var(--foglia) !important; }
+  .pA .av-riga.urgenti { background: color-mix(in srgb, var(--foglia) 10%, transparent) !important; border-left: 3px solid var(--foglia) !important; padding-left: 10px !important; }
+  .pA .av-riga.urgenti .av-testo { font-weight: 700; color: var(--testo); }
+  .pA .av-riga.urgenti .av-va { color: var(--foglia); }
+  .pA .ai-barra .tre-tasti .ci-sono, .pA .ai-barra .tre-tasti .ci-sono svg { color: var(--foglia) !important; }
+
+  /* ===================== B. Luce, come la cornice del calendario ===================== */
+  .pB .av-riga:not([hidden]) { animation: entra .35s ease-out; }
+  .pB .av-riga > svg:first-child { color: var(--foglia) !important; }
+  .pB .av-riga.urgenti { position: relative; border-radius: 14px !important; border: 1px solid var(--linea) !important; padding: 0 12px !important; margin-bottom: 14px !important;
+    background: radial-gradient(ellipse 60% 120% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 75%) !important; }
+  .pB .av-riga.urgenti::before { content: ""; position: absolute; left: 8%; right: 8%; top: -1px; height: 1.5px; background: linear-gradient(90deg, transparent, var(--foglia), transparent); }
+  .pB .av-riga.urgenti > svg:first-child { box-sizing: content-box; padding: 6px; border-radius: 99px; background: var(--foglia); color: var(--sul-foglia) !important; animation: pulsa 1.2s ease-out 1; }
+  .pB .av-riga.urgenti .av-testo { font-weight: 700; color: var(--testo); }
+  .pB .av-riga.urgenti .av-va { color: var(--foglia); }
+  .pB .ai-barra .tre-tasti .ci-sono, .pB .ai-barra .tre-tasti .ci-sono svg { color: var(--foglia) !important; }
+  .pB .ci-sono::after { content: ""; position: absolute; left: 25%; right: 25%; top: 0; height: 40px; pointer-events: none;
+    background: radial-gradient(ellipse 50% 70% at 50% 0%, color-mix(in srgb, var(--foglia) 22%, transparent), transparent 80%); }
+  .pB .ci-sono { box-shadow: inset 0 1.5px 0 -0px transparent; }
+  .pB .ci-sono .riga-luce { position: absolute; left: 30%; right: 30%; top: 0; height: 1.5px; background: linear-gradient(90deg, transparent, var(--foglia), transparent); }
+
+  /* ===================== C. Il numero scritto accanto al nome ===================== */
+  .pC .av-riga:not([hidden]) { animation: entra .35s ease-out; }
+  .pC .av-riga > svg:first-child { color: var(--foglia) !important; }
+  .pC .av-riga .et-imp { display: none; }
+  .pC .av-riga.urgenti { border-top-color: var(--foglia) !important; border-bottom-color: var(--foglia) !important; }
+  .pC .av-riga.urgenti .et-imp { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 99px; background: var(--foglia); color: var(--sul-foglia); font-size: 12px; font-weight: 800; flex: none; }
+  .pC .av-riga.urgenti .av-testo { font-weight: 700; color: var(--testo); }
+  .pC .av-riga.urgenti .av-va { color: var(--foglia); }
+  .pC .ai-barra .tre-tasti .ci-sono, .pC .ai-barra .tre-tasti .ci-sono svg { color: var(--foglia) !important; }
+  .pC .ci-sono .ai-badge:not([hidden]) { position: static !important; display: inline !important; min-width: 0 !important; height: auto !important; padding: 0 !important; background: none !important; color: var(--foglia) !important; font-size: var(--t-s) !important; font-weight: 800 !important; }
+  .pC .ci-sono .ic-nome { font-weight: 700 !important; }
+  .pC .ci-sono > span.nome-e-n { display: inline-flex; gap: 5px; align-items: baseline; }
+
+  /* il pallino non si allunga più (nell'app oggi esce lungo: difetto) */
+  .pA .ai-barra .tre-tasti .ai-badge:not([hidden]), .pB .ai-barra .tre-tasti .ai-badge:not([hidden]) { right: auto !important; top: 2px; left: calc(50% + 11px); }
+
+  @keyframes entra { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  @keyframes pulsa { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--foglia) 60%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Avvisi, Conferme, Note e Nuovo quando c'è qualcosa</h1>
+  <p class="sotto">Ogni proposta ha 3 momenti: <b>niente da fare</b>, <b>c'è qualcosa</b> (3 da segnare, 3 conferme, 2 note) e <b>c'è una cosa importante</b> (clienti in ritardo, scadenze). Gli Avvisi compaiono e spariscono da soli: quando compaiono scendono piano. Conferme e Note diventano arancioni quando hanno qualcosa dentro. Nuovo resta sempre arancione.</p>
+  <div class="comandi">
+    <button onclick="const r=document.documentElement; r.dataset.theme = r.dataset.theme==='dark' ? 'light' : 'dark'">Chiaro / scuro</button>
+    <button onclick="disegna()">Fai ricomparire gli Avvisi</button>
+  </div>
+  <div id="tutte"></div>
+</main>
+
+<script>
+  const IC = {
+    avviso: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    va: '<path d="m9 18 6-6-6-6"/>',
+    campana: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+    nota: '<path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M15 3v5a1 1 0 0 0 1 1h5"/>',
+    piu: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  };
+  const sv = (k, cl) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${cl ? ` class="${cl}"` : ''} aria-hidden="true">${IC[k]}</svg>`;
+
+  const STATI = [
+    { et: 'Niente da fare', avv: null, conf: 0, note: 0 },
+    { et: 'C’è qualcosa', avv: '3 da segnare', conf: 3, note: 2 },
+    { et: 'C’è una cosa importante', avv: '2 clienti in ritardo · 1 da segnare', urg: true, conf: 3, note: 2 },
+  ];
+  const PROPOSTE = [
+    ['OGGI', '', 'Com’è adesso: le icone restano bianche, il numero è un pallino arancione (che oggi esce allungato: è un difetto, lo correggo comunque); quando è importante, il triangolo diventa rosso.'],
+    ['A', 'pA', '<b>Arancione e pallino col numero.</b> Le icone con qualcosa dentro diventano arancioni, il pallino col numero resta. Quando c’è una cosa importante, la riga Avvisi prende una striscia arancione a sinistra e uno sfondo leggero, e la scritta va in grassetto.'],
+    ['B', 'pB', '<b>Luce, come la cornice del calendario.</b> Le icone attive diventano arancioni con una piccola luce sopra. La cosa importante diventa una carta con la linea luminosa in alto, e il triangolo dentro un cerchio pieno che pulsa una volta quando compare.'],
+    ['C', 'pC', '<b>Il numero scritto accanto al nome.</b> Niente pallino: "Conferme 3", tutto arancione. La cosa importante ha le due linee della riga arancioni e un’etichetta "Importante" piena prima della scritta.'],
+  ];
+
+  function barra(s, p) {
+    const avv = s.avv ? `<button type="button" class="av-riga${s.urg ? ' urgenti' : ''}">${sv('avviso')}${p === 'pC' ? '<span class="et-imp">Importante</span>' : ''}<span class="av-testo">${s.avv}</span>${sv('va', 'av-va')}</button>` : '';
+    const tasto = (id, ic, nome, n) => {
+      const badge = `<span class="ai-badge"${n ? '' : ' hidden'}>${n}</span>`;
+      const nomeHtml = p === 'pC' ? `<span class="nome-e-n"><span class="ic-nome">${nome}</span>${badge}</span>` : `<span class="ic-nome">${nome}</span>${badge}`;
+      return `<button class="ai-ic-row-btn${n ? ' ci-sono' : ''}" id="${id}">${p === 'pB' && n ? '<span class="riga-luce"></span>' : ''}${sv(ic)}${nomeHtml}</button>`;
+    };
+    return `<section id="vista-calendario"><div class="gutter"><div class="ai-barra vetro">${avv}
+      <div class="ai-ic-row tre-tasti">${tasto('ai-tutto', 'campana', 'Conferme', s.conf)}${tasto('nr-btn', 'nota', 'Note', s.note)}<button class="ai-ic-row-btn" id="ai-nuovo">${sv('piu')}<span class="ic-nome">Nuovo</span></button></div>
+    </div></div></section>`;
+  }
+  function disegna() {
+    document.getElementById('tutte').innerHTML = PROPOSTE.map(([n, p, testo]) => `
+      <h2><span class="n">${n}</span></h2><p class="sotto">${testo}</p>
+      <div class="fila ${p}">${STATI.map(s => `<div class="stato"><p class="et">${s.et}</p><div class="tel">${barra(s, p)}</div></div>`).join('')}</div>`).join('');
+  }
+  disegna();
+</script>
+</body>
+</html>

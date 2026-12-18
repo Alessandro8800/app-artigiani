@@ -4582,3 +4582,28 @@ a.p-tasto { text-decoration: none; }
   background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 75%); }
 :root[data-theme="light"] #vista-calendario .calendario::before { border-width: 1px; }
 :root[data-theme="light"] #vista-calendario .calendario::after { background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 75%); }
+
+/* ===== AVVISI, CONFERME, NOTE E NUOVO QUANDO C'È QUALCOSA (prova prove/avvisi-tasti, la B, approvata il 18/12) =====
+   Lo stesso segno della cornice del calendario: la linea luminosa che sfuma ai lati con una luce leggera sotto. */
+/* La riga Avvisi scende piano quando compare; il triangolo è arancione */
+.ai-barra .av-riga:not([hidden]) { animation: av-scende .35s ease-out; }
+.ai-barra .av-riga > svg:first-child { color: var(--foglia) !important; }
+/* Cosa importante: una carta con la linea luminosa in alto, il triangolo in un cerchio pieno che pulsa una volta */
+.ai-barra .av-riga.urgenti { position: relative; border: 1px solid var(--linea) !important; border-radius: 14px !important; padding: 0 12px !important; margin-bottom: 14px !important;
+  background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 120% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 75%) !important; }
+:root[data-theme="light"] .ai-barra .av-riga.urgenti { background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 120% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 75%) !important; }
+.ai-barra .av-riga.urgenti > svg:first-child { box-sizing: content-box; padding: 6px; border-radius: 99px; background: var(--foglia); color: var(--sul-foglia) !important; animation: av-pulsa 1.2s ease-out 1; }
+.ai-barra .av-riga.urgenti .av-testo { font-weight: 700; color: var(--testo); }
+.ai-barra .av-riga.urgenti .av-va { color: var(--foglia); }
+/* Conferme e Note con qualcosa dentro: arancioni, con la piccola luce sopra */
+.ai-barra .tre-tasti .ai-ic-row-btn.ci-sono, .ai-barra .tre-tasti .ai-ic-row-btn.ci-sono svg { color: var(--foglia) !important; }
+.ai-barra .tre-tasti .ai-ic-row-btn.ci-sono::after { content: ""; position: absolute; left: 25%; right: 25%; top: 0; height: 40px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 10%, var(--foglia) 50%, transparent 90%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 50% 70% at 50% 0%, color-mix(in srgb, var(--foglia) 22%, transparent), transparent 80%); }
+:root[data-theme="light"] .ai-barra .tre-tasti .ai-ic-row-btn.ci-sono::after { background: linear-gradient(90deg, transparent 10%, var(--foglia) 50%, transparent 90%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 50% 70% at 50% 0%, color-mix(in srgb, var(--foglia) 12%, transparent), transparent 80%); }
+/* Il pallino col numero: tondo (allungato solo da 10 in su), sull'angolo dell'icona, staccato da un bordino del colore di fondo */
+.ai-barra .tre-tasti .ai-badge:not([hidden]) { box-sizing: border-box; right: auto !important; top: 7px !important; left: calc(50% + 4px) !important; width: auto !important; min-width: 18px !important; height: 18px !important; padding: 0 5px !important;
+  border-radius: 99px !important; display: grid !important; place-items: center; line-height: 1; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--sfondo); }
+@keyframes av-scende { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes av-pulsa { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--foglia) 60%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+@media (prefers-reduced-motion: reduce) { .ai-barra .av-riga, .ai-barra .av-riga > svg:first-child { animation: none !important; } }
