@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: il Profilo riorganizzato, a tendine</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #6e6e6e; --linea: #2a2a2a; --foglia: hsl(20 100% 62%); --sul-foglia: #1b120e; --p-fondo-si: hsl(20 45% 13%); --spento: #2c2c2c;
+    --titoli: 'Bricolage Grotesque', system-ui, sans-serif; --font: 'Manrope', system-ui, sans-serif; }
+  body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --testo: #161616; --testo-2: #6b6b6b; --testo-3: #9a9a9a; --linea: #e2e2dc; --foglia: hsl(20 90% 45%); --sul-foglia: #fff; --p-fondo-si: hsl(20 80% 94%); --spento: #e4e4df; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: var(--testo); font: 16px/1.4 var(--font); }
+  body.chiaro { background: #e9e9e4; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font: 700 28px var(--titoli); margin: 0 0 6px; }
+  .sotto { color: var(--testo-2); max-width: 800px; margin: 0 0 10px; } .sotto b { color: var(--testo); }
+  .cambia { background: none; border: 0; color: var(--foglia); font: 600 16px var(--font); padding: 8px 0; cursor: pointer; }
+  .due { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; margin-top: 14px; }
+  .col { width: 375px; } .col .et { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--testo-2); margin: 0 0 6px; } .col .et.dopo { color: var(--foglia); }
+  .tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; padding: 14px 20px 28px; }
+  .torna { color: var(--foglia); font-weight: 700; font-size: 15px; padding: 4px 0 10px; }
+  .tit { font: 700 26px var(--titoli); margin: 0 0 14px; }
+  .att { display: flex; align-items: center; gap: 14px; background: var(--carta); border-radius: 16px; padding: 14px; }
+  .att .av { width: 44px; height: 44px; border-radius: 99px; background: var(--p-fondo-si); color: var(--foglia); display: grid; place-items: center; flex: none; }
+  .att b { display: block; font-size: 17px; } .att small { color: var(--foglia); font-weight: 600; font-size: 14px; }
+  .att .fr { margin-left: auto; color: var(--testo-3); }
+  .gruppo { font-size: 13px; color: var(--testo-2); margin: 22px 0 2px; }
+  .gruppo small { display: block; color: var(--testo-3); font-size: 12px; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .riga { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
+  .riga .n { flex: 1; } .riga .v { color: var(--testo-2); font-size: 15px; white-space: nowrap; }
+  .riga .fr { color: var(--testo-3); transition: transform .2s; }
+  .voce.aperta > .riga { border-bottom-color: transparent; }
+  .voce.aperta > .riga .n { font-weight: 700; } .voce.aperta > .riga .v { color: var(--foglia); }
+  .voce.aperta > .riga .fr { transform: rotate(90deg); color: var(--foglia); }
+  .dentro { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+  .voce.aperta .dentro { grid-template-rows: 1fr; border-bottom: 1px solid var(--linea); }
+  .dentro > div { overflow: hidden; }
+  .dentro .pad { padding: 2px 0 16px; }
+  .spiega { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; }
+  .chip { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip span { min-width: 44px; height: 40px; padding: 0 12px; border-radius: 10px; display: grid; place-items: center; background: var(--carta); color: var(--testo-2); font-weight: 600; font-size: 15px; }
+  .chip span.si { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; background: var(--carta); border-radius: 12px; }
+  .seg span { min-height: 44px; display: grid; place-items: center; text-align: center; border-radius: 10px; font-weight: 600; font-size: 15px; color: var(--testo-2); padding: 0 6px; }
+  .seg span.si { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .campo { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--linea); min-height: 48px; padding-top: 12px; font-size: 17px; }
+  .campo .et2 { color: var(--testo-2); font-size: 14px; flex: 1; } .campo b { font-variant-numeric: tabular-nums; }
+  .campo.vuoto b { color: var(--testo-3); font-weight: 500; }
+  .meno-piu { display: flex; align-items: center; gap: 16px; } .meno-piu i { width: 44px; height: 44px; border-radius: 12px; background: var(--carta); display: grid; place-items: center; font-style: normal; font-size: 22px; color: var(--foglia); } .meno-piu b { font-size: 20px; min-width: 70px; text-align: center; }
+  .el { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--linea); font-size: 16px; gap: 10px; } .el:last-of-type { border-bottom: 0; } .el small { color: var(--testo-2); margin-left: auto; font-size: 14px; }
+  .el .pal { width: 12px; height: 12px; border-radius: 99px; }
+  .scritto { color: var(--foglia); font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .info { display: flex; gap: 8px; color: var(--testo-2); font-size: 13px; margin-top: 10px; } .info svg { width: 16px; height: 16px; margin-top: 2px; color: var(--foglia); }
+  .totale { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0 2px; font-size: 15px; color: var(--testo-2); } .totale b { color: var(--testo); font-size: 18px; }
+  .nota-nuovo { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: var(--foglia); vertical-align: middle; }
+  .col ul { color: var(--testo-2); font-size: 14px; padding-left: 18px; } .col li { margin: 4px 0; } .col li b { color: var(--testo); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Il Profilo riorganizzato, a tendine</h1>
+  <p class="sotto">A sinistra com'è oggi, a destra la proposta. <b>Tocca le righe della proposta</b>: si aprono a tendina, una alla volta, e quella aperta sale in cima. Il valore si legge anche a tendina chiusa. Si salva da solo. <b>La tua attività</b> resta una pagina sua (la miglioriamo dopo). Le righe con <span style="color:var(--foglia);font-weight:800;font-size:12px">NUOVO</span> non c'erano.</p>
+  <button class="cambia" onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button>
+
+  <div class="due">
+    <div class="col">
+      <p class="et">OGGI</p>
+      <div class="tel">
+        <div class="torna">‹ Indietro</div><div class="tit">Profilo</div>
+        <div class="att"><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg></span><span><b>La tua attività</b><small>Da compilare</small></span><svg class="fr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+        <div class="gruppo">Il lavoro</div>
+        <div id="oggi1"></div>
+        <div class="gruppo">Altro</div>
+        <div id="oggi2"></div>
+      </div>
+      <ul>
+        <li>Due gruppi vaghi: <b>"Il lavoro"</b> e <b>"Altro"</b>.</li>
+        <li>Ogni riga apre una <b>pagina nuova</b>.</li>
+        <li>"Tasse e contributi" è <b>una riga sola</b> con dentro tutte le domande, compresa "Che lavoro fai?".</li>
+        <li>Niente INAIL, niente incassato dell'anno scorso.</li>
+      </ul>
+    </div>
+
+    <div class="col">
+      <p class="et dopo">PROPOSTA</p>
+      <div class="tel" id="prop">
+        <div class="torna">‹ Indietro</div><div class="tit">Profilo</div>
+        <div class="att"><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg></span><span><b>La tua attività</b><small>Da compilare</small></span><svg class="fr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+        <div id="gruppi"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const FR = '<svg class="fr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
+  const INFO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>';
+  const riga = (n, v) => `<div class="riga"><span class="n">${n}</span><span class="v">${v}</span>${FR}</div>`;
+  document.getElementById('oggi1').innerHTML = [['Giorni in cui lavoro','Lun–Sab'],['Chi deve pagare','13 · 20 · 21 giorni'],['Tasse e contributi','Forfettario 5%'],['La tua zona','Vittorio Veneto']].map(r => riga(...r)).join('');
+  document.getElementById('oggi2').innerHTML = [['Chi lavora con te','4 persone'],['Tipi di cliente','3 tipi'],['Lavori più comuni','5 lavori'],['Costi rapidi','7 costi'],['Tipi di spesa dell’attività','5 tipi'],['Giornata di lavoro','8 ore'],['Cronometro','A 5 minuti']].map(r => riga(...r)).join('');
+
+  const chip = (tutti, si) => `<div class="chip">${tutti.map(t => `<span class="${si.includes(t) ? 'si' : ''}">${t}</span>`).join('')}</div>`;
+  const seg = (tutti, si) => `<div class="seg">${tutti.map(t => `<span class="${t === si ? 'si' : ''}">${t}</span>`).join('')}</div>`;
+  const elenco = (voci, piu) => voci.map(v => `<div class="el">${v}</div>`).join('') + `<span class="scritto">+ ${piu}</span>`;
+  const NUOVO = '<span class="nota-nuovo">NUOVO</span>';
+
+  const GRUPPI = [
+    ['Come lavori', '', [
+      ['Giorni in cui lavoro', 'Lun–Sab', chip(['Lun','Mar','Mer','Gio','Ven','Sab','Dom'], ['Lun','Mar','Mer','Gio','Ven','Sab'])],
+      ['Giornata di lavoro', '8 ore', '<p class="spiega">Quante ore è "una giornata" quando dici "mi serve una giornata".</p><div class="meno-piu"><i>−</i><b>8 ore</b><i>+</i></div>'],
+      ['La tua zona', 'Vittorio Veneto', '<div class="campo"><b>Vittorio Veneto</b></div><span class="scritto">Usa dove sono adesso</span><p class="spiega" style="margin-top:6px">Serve per il meteo e per trovare gli indirizzi vicini.</p>'],
+      ['Chi lavora con te', '4 persone', elenco(['Ale <small>collaboratore · 15 €/h</small>','Nick <small>collaboratore · 15 €/h</small>','Vassil <small>dipendente · 1.800 €/mese</small>','Marco <small>dipendente · 1.600 €/mese</small>'], 'Aggiungi una persona')],
+      ['Cronometro', 'A 5 minuti', '<p class="spiega">Come arrotondare il tempo segnato col cronometro.</p>' + seg(['1 min','5 min','15 min','30 min'], '5 min')],
+    ]],
+    ['Tasse e contributi', 'Servono per sapere quanto mettere da parte. Sono stime: le cifre vere le dà il commercialista.', [
+      ['Regime', 'Forfettario', seg(['Forfettario','Ordinario'], 'Forfettario') + `<div class="info">${INFO}<span>Forfettario: i preventivi escono senza IVA, da soli. Prima l'IVA si sceglieva anche in "La tua attività": ora si sceglie solo qui.</span></div>`],
+      ['Da quanto hai la partita IVA', 'Meno di 5 anni', seg(['Meno di 5 anni','Da più di 5'], 'Meno di 5 anni') + `<div class="info">${INFO}<span>Nei primi 5 anni paghi il 5% invece del 15%.</span></div>`],
+      ['Incassato l’anno scorso' + NUOVO, 'Se vuoi', '<p class="spiega">Facoltativo. Con questo l\'app stima gli acconti di giugno e novembre e ti avvisa in tempo se ti avvicini agli 85.000 €.</p><div class="campo vuoto"><span class="et2">Incassato nel 2025</span><b>— €</b></div>'],
+      ['INPS', '4.521 € all’anno', '<div class="campo"><span class="et2">Gestione</span><b>Artigiani</b></div><div class="campo"><span class="et2">Sconto del 35%</span><b>No</b></div><div class="campo"><span class="et2">Quota fissa all\'anno</span><b>4.521 €</b></div><p class="spiega" style="margin-top:8px">Rate il 16 maggio, 20 agosto, 16 novembre e 16 febbraio. Sopra 18.808 € di reddito si aggiunge il 24%.</p>'],
+      ['INAIL' + NUOVO, 'Da scrivere', '<p class="spiega">L\'assicurazione contro gli infortuni degli artigiani. Scrivi quanto c\'è sulla lettera dell\'INAIL: si paga entro il 16 febbraio.</p><div class="campo vuoto"><span class="et2">Quanto paghi all\'anno</span><b>— €</b></div>'],
+    ]],
+    ['Clienti e pagamenti', '', [
+      ['Chi deve pagare', '13 · 20 · 21 giorni', '<p class="spiega">Dopo quanti giorni dalla fine del lavoro parte ogni sollecito.</p><div class="campo"><span class="et2">1° messaggio</span><b>13 giorni</b></div><div class="campo"><span class="et2">2° messaggio</span><b>20 giorni</b></div><div class="campo"><span class="et2">Telefona</span><b>21 giorni</b></div><span class="scritto">Cambia i testi dei messaggi</span>'],
+      ['Tipi di cliente', '3 tipi', elenco(['<span class="pal" style="background:#3b82c4"></span>Privato <small>18 clienti</small>','<span class="pal" style="background:#3d9a5b"></span>Azienda <small>4 clienti</small>','<span class="pal" style="background:#8a5cc7"></span>Condominio <small>3 clienti</small>'], 'Aggiungi un tipo')],
+    ]],
+    ['Scorciatoie', 'Le parole che l\'app ti propone mentre scrivi.', [
+      ['Lavori più comuni', '5 lavori', elenco(['Taglio prato','Potatura siepe','Potatura alberi','Trattamento antiparassitario','Pulizia foglie autunnali'], 'Aggiungi un lavoro')],
+      ['Costi rapidi', '7 costi', elenco(['Terra','Piante','Concime','Attrezzature','Noleggio','Carburante','Smaltimento'], 'Aggiungi un costo')],
+      ['Tipi di spesa', '5 tipi', elenco(['Carburante','Attrezzatura','Materiali','Noleggio','Varie'], 'Aggiungi un tipo')],
+    ]],
+  ];
+  document.getElementById('gruppi').innerHTML = GRUPPI.map(([g, sotto, voci]) => `
+    <div class="gruppo">${g}${sotto ? `<small>${sotto}</small>` : ''}</div>
+    ${voci.map(([n, v, corpo]) => `<div class="voce"><button class="riga" type="button"><span class="n">${n}</span><span class="v">${v}</span>${FR}</button><div class="dentro"><div><div class="pad">${corpo}</div></div></div></div>`).join('')}`).join('');
+
+  document.getElementById('prop').addEventListener('click', e => {
+    const r = e.target.closest('.riga'); if (!r || !r.parentElement.classList.contains('voce')) return;
+    const v = r.parentElement, era = v.classList.contains('aperta');
+    document.querySelectorAll('#prop .voce.aperta').forEach(x => x.classList.remove('aperta'));
+    if (!era) { v.classList.add('aperta'); setTimeout(() => v.scrollIntoView({ behavior: 'smooth', block: 'start' }), 260); }
+  });
+</script>
+</body>
+</html>
