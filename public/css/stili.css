@@ -4723,3 +4723,18 @@ a.p-tasto { text-decoration: none; }
 .prev-doc-logo { width: 64px; height: 64px; object-fit: contain; flex: none; }
 .prev-doc-logo.largo { width: 120px; height: 68px; }
 .prev-doc-testa { min-width: 0; }
+/* (18/12, chiesto dal titolare) Il logo a sinistra, a destra Cambia, Sistema, Togli uno sotto l'altro */
+.logo-box { flex-direction: row; align-items: center; justify-content: flex-start; gap: 20px; }
+.logo-tasti { flex-direction: column; align-items: flex-start; gap: 0; }
+.logo-tasti .p-link { min-height: 36px; }
+.logo-tasti small { color: var(--testo-3); font-size: var(--t-s); }
+
+/* ===== CASELLE A LINEA, TUTTE UGUALI (18/12, chiesto dal titolare) =====
+   La linea sotto la casella ha le estremità appena rialzate (gli angoli in basso arrotondati), in tutte le caselle a linea;
+   il testo (e il nome sopra) parte dove la linea diventa dritta. Toccandola: linea arancio più spessa e una luce piccola sotto. */
+.p-campo input, #foglio .campo input, #foglio .campo textarea, #spesa-pop .campo input, #vista-conti .k-ric-form input, #vista-preventivi .pv-campo input {
+  border-radius: 0 0 var(--raggio) var(--raggio) !important; padding-left: var(--raggio) !important; padding-right: var(--raggio) !important; }
+.p-campo > span:first-child, #foglio .campo > span:first-child, #spesa-pop .campo > span:first-child, #vista-conti .k-ric-form label > span:first-child, #vista-preventivi .pv-campo > span:first-child { padding-left: var(--raggio); }
+.p-campo > .aiuto { padding-left: var(--raggio); }
+.p-campo input:focus, #foglio .campo input:focus, #foglio .campo textarea:focus, #spesa-pop .campo input:focus, #vista-conti .k-ric-form input:focus, #vista-preventivi .pv-campo input:focus {
+  border-bottom: 2px solid var(--foglia) !important; padding-bottom: 7px; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent) !important; }

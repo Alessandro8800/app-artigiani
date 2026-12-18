@@ -90,7 +90,7 @@ function htmlLogoAttivita() {
     ? `<div class="logo-box"><button type="button" class="logo-grande pieno${A.logoForma === 'largo' ? ' largo' : ''}" id="logo-cambia" aria-label="Cambia il logo"><img src="${A.logo}" alt="Il tuo logo"></button>
         <div class="logo-tasti">${pLink('Cambia', 'id="logo-cambia2"')}${pLink('Sistema', 'id="logo-sistema"')}${pLink('Togli', 'id="logo-togli" class="rosso"')}</div></div>`
     : `<div class="logo-box"><button type="button" class="logo-grande vuoto" id="logo-agg" aria-label="Aggiungi il tuo logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg></button>
-        <div class="logo-tasti">${pLink('Aggiungi il tuo logo', 'id="logo-agg2"')}</div><small>Si vede nel Profilo e sui preventivi</small></div>`;
+        <div class="logo-tasti">${pLink('Aggiungi il tuo logo', 'id="logo-agg2"')}<small>Si vede nel Profilo e sui preventivi</small></div></div>`;
 }
 function attivaLogoAttivita() {
   const scegli = () => scegliImmagineLogo();
