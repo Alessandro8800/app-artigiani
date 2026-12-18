@@ -79,6 +79,8 @@ function _disegnaProfilo() {
   $('profilo-lista').hidden = pagina;
   $('profilo-pagina').hidden = !pagina;
   if (pagina) {
+    // (18/12) L'elenco dietro si svuota: la tendina aperta ha lo stesso id (prc-…) e la pagina finiva disegnata lì, nascosta
+    $('profilo-gruppi').innerHTML = ''; $('profilo-elenco').innerHTML = '';
     const sotto = r.sottoPagina ? r.sottoPagina() : null;
     $('profilo-pagina').innerHTML = (sotto ? pTesta(sotto.torna, sotto.titolo, 'pr-torna') : pTesta('Profilo', TITOLI_PAGINA_PROFILO[r.id] || r.nome, 'pr-torna'))
       + `<div class="imp-r aperta pr-pagina"><div class="imp-corpo" id="prc-${r.id}"></div></div>`;
