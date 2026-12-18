@@ -364,6 +364,9 @@ function rpPuntare(R, quando) {
 function rpCento() {
   const s = tasseAnno(OGGI.getFullYear());
   if (!(s.inc > 0) || s.perc == null) return '';
+  // (18/12) Incassato poco: tasse e INPS superano l'incassato. "Di ogni 100 €… 5651 € sono INPS" non ha senso: lo si dice in parole
+  if (s.perc > 100) return `<section class="rp-sez">${rpTesta('tasse', 'giallo', 'Di ogni 100 € che incassi')}
+    <p class="rp-verdetto">Quest'anno hai incassato <b>${euro(s.inc)}</b>, ma tasse e INPS sono circa <b>${euro(s.tot)}</b>: più di quello che hai incassato. Succede perché l’INPS ha una quota fissa, che si paga anche se incassi poco.</p></section>`;
   const t = Math.min(100, Math.max(0, s.perc)), tuoi = 100 - t;
   const due = s.percTasse != null;   // forfettario: tasse e INPS separati (sono due cose diverse: Stato e pensione)
   const pezzo = (cl, w, testo) => w > 0 ? `<div class="${cl}" style="width:${w}%">${testo}</div>` : '';
@@ -424,7 +427,8 @@ function rpOcchio(R) {
       const vuoto = !m.k.fatti.length && m.p.a < tra(0);
       return `<div class="${vuoto ? 'vuoto' : ''}"><i style="height:${vuoto ? 100 : Math.max(3, Math.round(Math.max(0, m.k.utile) / max * 100))}%"></i><span>${meseLungo(m.p.inizio).charAt(0).toUpperCase()}</span></div>`;
     }).join('') + '</div>';
-    if (R.daParte) h += rpConsiglio(`Un tuo mese normale vale circa <b>${euro(R.mediaMese)}</b>. Per avere lo stesso anche nei mesi senza lavoro, metti da parte circa <b>${euro(R.daParte)} al mese</b> nei mesi in cui lavori.`);
+    // (18/12) solo se i mesi di lavoro sono in guadagno: prima diceva "metti da parte -4.300 € al mese"
+    if (R.daParte > 0 && R.mediaMese > 0) h += rpConsiglio(`Un tuo mese normale vale circa <b>${euro(R.mediaMese)}</b>. Per avere lo stesso anche nei mesi senza lavoro, metti da parte circa <b>${euro(R.daParte)} al mese</b> nei mesi in cui lavori.`);
   }
   if (R.primo && R.primo.quota >= 15) h += rpConsiglio(`<b>${sicuro(R.primo.nome)}</b> da solo vale il <b>${R.primo.quota}%</b> del tuo lavoro: tienilo stretto, ma non dipendere solo da lui.`);
   return `<section class="rp-sez">${h}</section>`;

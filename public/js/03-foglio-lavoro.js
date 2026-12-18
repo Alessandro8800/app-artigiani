@@ -120,7 +120,7 @@ function apriModifica(nome) {
   ripetiFino = prendiExtra(nome).ripetiFino || ''; semestrale = pagaASemestri(nome);
   mesiSemestrale = semestrale ? ((c.mesiSemestrale && c.mesiSemestrale.length) ? c.mesiSemestrale : [6, 12]) : [];
   semCfgAperto = false; disegnaSemestrale();
-  $('f-nome').value = c.nome; $('f-dove').value = c.dove; $('f-note').value = c.note;
+  $('f-nome').value = c.nome; $('f-dove').value = c.dove; $('f-note').value = c.note || '';   // (18/12) clienti senza nota (copie vecchie, rubrica): prima si leggeva "undefined"
   mettiImpegnativo(!!c.impegnativo);
   const telsM = (c.tel || '').split('\n').filter(Boolean);
   const wrapM = $('f-tel-wrap');

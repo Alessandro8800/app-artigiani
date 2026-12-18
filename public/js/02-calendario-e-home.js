@@ -34,7 +34,9 @@ function calcolaAvvisi() {
       // (6/12) Un solo tasto, che va dritto: Chiama, o il messaggio giusto su WhatsApp.
       // Il nome apre la scheda (lì ci sono anche la cornetta e WhatsApp accanto al numero)
       const cifre = cifreTel(c.tel);
-      const azioni = [azioneSollecito(c, k, passo)];
+      // (18/12) Negli Avvisi il tasto è corto ("Manda il 1° messaggio" schiacciava il nome sul telefono stretto):
+      // quale messaggio è lo dice già la riga sotto ("è ora del 1° messaggio"). Nella scheda resta il nome lungo
+      const az = azioneSollecito(c, k, passo), azioni = [az && az.tipo === 'wa' ? { ...az, etichetta: 'Scrivi' } : az];
       const cosa = passo === 'chiama' ? 'è ora di telefonare' : passo === 'ultimo' ? 'è ora dell’ultimo avviso' : passo === 'secondo' ? 'è ora del 2° messaggio' : 'è ora del 1° messaggio';
       avvisi.push({ gruppo: 'Non ti hanno pagato', chiave: `pag:${c.nome}:${passo === 'ultimo' ? 'ultimo' : rosso ? 'rosso' : passo === 'secondo' ? 'secondo' : 'arancio'}`, alto: rosso, giorno: rosso ? giornoRossoDi(c.nome) : null, titolo: `${c.nome} · ${euro(k.dovuto)}`, sotto: `da ${k.giorni} giorni · ${cosa}${cifre ? '' : ' · manca il numero'}`, giorni: k.giorni, apri: () => { chiudiAvvisi(); apriScheda(c.nome); }, azioni });
     }

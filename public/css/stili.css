@@ -3636,6 +3636,11 @@ a.p-tasto { text-decoration: none; }
 
 /* La rubrica: righe col pallino del colore */
 #rubrica .rubrica-cerca { border: 0; background: var(--carta); }
+/* (18/12) La ricerca va sotto il titolo, larga quanto la pagina: accanto al titolo si leggeva "Cerca un n" */
+#rubrica .f-testa { flex-wrap: wrap; }
+#rubrica .f-testa h2 { flex: 1; order: 1; }
+#rubrica .f-testa .chiudi:not(#l-chiudi) { order: 2; }
+#rubrica .rubrica-cerca { order: 3; flex: 1 1 100%; height: 44px; }
 #rubrica .rubrica-sez { font-size: var(--t-s); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--foglia); padding: 16px 0 2px; background: var(--sfondo); }
 #rubrica .cl-riga { min-height: 56px; }
 #rubrica .rubrica-alfa button { color: var(--foglia); font-size: 11px; height: 20px; }

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controllo generale dell'app (18/12)</title>
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f2f2f2; --testo-2: #a8a8a8; --linea: #2a2a2a; --accento: hsl(20 100% 62%); --rosso: #ff6b6b; --ambra: #e3b341; --verde: #5bd38a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 44px 0 4px; }
+  h2 small { font-size: 15px; font-weight: 500; color: var(--testo-2); margin-left: 8px; }
+  p.sotto { color: var(--testo-2); margin: 0 0 16px; }
+  .riassunto { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2px; margin: 24px 0; }
+  .riassunto div { padding: 14px 0; border-bottom: 1px solid var(--linea); }
+  .riassunto b { display: block; font-size: 30px; }
+  .riassunto span { color: var(--testo-2); font-size: 14px; }
+  .p { display: grid; grid-template-columns: 1fr 200px; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--linea); }
+  .p:has(.foto:empty) { grid-template-columns: 1fr; }
+  .p h3 { margin: 0 0 4px; font-size: 18px; }
+  .p p { margin: 4px 0; color: var(--testo-2); }
+  .p p.cura { color: var(--testo); }
+  .p p.cura::before { content: 'Come lo sistemo: '; color: var(--accento); font-weight: 600; }
+  .g { display: inline-block; margin-right: 8px; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+  .g.alta { color: var(--rosso); } .g.media { color: var(--ambra); } .g.bassa { color: var(--testo-2); }
+  .foto img { width: 100%; border-radius: 10px; display: block; }
+  .foto a { display: block; }
+  .ok { color: var(--verde); font-weight: 600; }
+  ul.semplice { padding-left: 20px; color: var(--testo-2); }
+  ul.semplice li { margin: 4px 0; }
+  ul.semplice b { color: var(--testo); font-weight: 600; }
+  code { background: var(--carta); padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+  @media (max-width: 640px) { .p { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Controllo generale dell'app</h1>
+  <p class="sotto">18 dicembre, sul ramo <code>meno-roba</code> (non pubblicato). Ho guardato se il nuovo stile ha tolto o rotto qualcosa, e dove l'app non sembra fatta tutta allo stesso modo. Le foto vengono da <code>foto.mjs</code>: 35 pagine e finestre, su telefono normale (375) e stretto (320), scuro e chiaro. Toccando una foto si apre grande.</p>
+
+  <div class="riassunto">
+    <div><b class="ok">0</b><span>funzioni perse rispetto a prima</span></div>
+    <div><b>6</b><span>errori veri da sistemare</span></div>
+    <div><b>12</b><span>pagine ancora nel vecchio stile</span></div>
+    <div><b>~160</b><span>icone disegnate a mano, in ~20 raccolte</span></div>
+    <div><b>965</b><span>regole "forzate" negli stili</span></div>
+  </div>
+
+  <h2>1. Funzioni perse <small>nessuna</small></h2>
+  <ul class="semplice">
+    <li><b>Confronto con l'app di prima (ramo <code>main</code>):</b> mancano solo 3 pezzi di codice interni, riscritti in modo nuovo e non più usati da nessuno. Nessun tasto, menu o funzione è sparito.</li>
+    <li><b>Tasti collegati a cose che non esistono più:</b> nessuno. I 14 nomi sospetti li ho controllati uno per uno: ci sono tutti.</li>
+    <li><b>Cose nascoste dal nuovo stile:</b> tutte volute. Per esempio "Rendi la stima precisa" nei Conti è diventato la riga "Tasse e INPS · 3 domande", e c'è ancora dentro la pagina delle Tasse.</li>
+    <li><b>Prove automatiche:</b> i 526 test e i 10 percorsi principali passano tutti. <span id="auto">Il giro dei telefoni e le altre prove sono ancora in corso: aggiungo qui il risultato quando finiscono.</span></li>
+  </ul>
+
+  <h2>2. Errori veri <small>da sistemare per primi</small></h2>
+
+  <div class="p"><div>
+    <h3><span class="g alta">ALTA</span>Modifica cliente: nelle Note compare "undefined"</h3>
+    <p>Succede coi clienti salvati senza il campo note (per esempio da una copia vecchia o dalla rubrica). Se tocchi Salva, la parola "undefined" resta scritta come nota. C'era già prima del nuovo stile.</p>
+    <p class="cura">una riga: se la nota non c'è, il campo resta vuoto.</p>
+  </div><div class="foto"><a href="foto/375 scuro - 17 modifica cliente a.png"><img src="foto/375 scuro - 17 modifica cliente a.png" alt=""></a></div></div>
+
+  <div class="p"><div>
+    <h3><span class="g alta">ALTA</span>Report avanzato: consigli con cifre negative</h3>
+    <p>Con un mese in perdita scrive "Un tuo mese normale vale circa -860 €… metti da parte circa -4.300 € al mese". Non ha senso e confonde.</p>
+    <p class="cura">quando il guadagno è sotto zero, al posto di quel consiglio scrivo "Questo mese le spese superano i lavori".</p>
+  </div><div class="foto"><a href="foto/375 scuro - 22 report b.png"><img src="foto/375 scuro - 22 report b.png" alt=""></a></div></div>
+
+  <div class="p"><div>
+    <h3><span class="g media">MEDIA</span>Report avanzato: "5651 €" senza il punto</h3>
+    <p>Dappertutto c'è "1.130 €", qui invece "5651 €" (nella barra e nella frase sull'INPS).</p>
+    <p class="cura">uso la stessa funzione degli euro del resto dell'app.</p>
+  </div><div class="foto"><a href="foto/375 scuro - 22 report a.png"><img src="foto/375 scuro - 22 report a.png" alt=""></a></div></div>
+
+  <div class="p"><div>
+    <h3><span class="g alta">ALTA</span>Avvisi: "Manda il 1° messaggio" schiaccia il nome</h3>
+    <p>Il tasto è troppo lungo. Sul telefono stretto il nome e la cifra finiscono in una colonna sottile, con 2 parole per riga.</p>
+    <p class="cura">il tasto scritto si chiama "Scrivi" (o "Chiama"), come nella prova approvata. "1° messaggio" va nella riga piccola sotto il nome.</p>
+  </div><div class="foto"><a href="foto/320 scuro - 06 avvisi a.png"><img src="foto/320 scuro - 06 avvisi a.png" alt=""></a></div></div>
+
+  <div class="p"><div>
+    <h3><span class="g media">MEDIA</span>Impostazioni › Notifiche: scritta tagliata</h3>
+    <p>"6 su 6 accese · bloccate dal te…": non si capisce se le notifiche funzionano o no.</p>
+    <p class="cura">una parola sola a destra, "Bloccate" in rosso oppure "Accese", e la spiegazione dentro la pagina.</p>
+  </div><div class="foto"><a href="foto/375 scuro - 27 impostazioni a.png"><img src="foto/375 scuro - 27 impostazioni a.png" alt=""></a></div></div>
+
+  <div class="p"><div>
+    <h3><span class="g bassa">BASSA</span>Rubrica: la ricerca si legge "Cerca un n"</h3>
+    <p>La casella accanto al titolo è troppo stretta.</p>
+    <p class="cura">la casella va sotto il titolo, larga quanto la pagina, come nei Clienti.</p>
+  </div><div class="foto"><a href="foto/375 scuro - 35 rubrica a.png"><img src="foto/375 scuro - 35 rubrica a.png" alt=""></a></div></div>
+
+  <h2>3. Pagine ancora nel vecchio stile <small>si vede che sono "di un'altra app"</small></h2>
+  <p class="sotto">Hanno ancora riquadri, la ✕ dentro un quadrato e i tasti grigi a scatola. Vanno rifatte coi pezzi come le altre, una prova alla volta.</p>
+
+  <div class="p"><div>
+    <h3><span class="g alta">ALTA</span>Pannello del giorno</h3>
+    <p>Il promemoria sta in una carta col bordo giallo, la ✕ è nel quadrato, e "Nuovo lavoro / Nuova nota / Sposta" sono 3 scatole grigie. Si apre ogni volta che tocchi un giorno: è la più vista.</p>
+  </div><div class="foto"><a href="foto/375 scuro - 02 pannello giorno a.png"><img src="foto/375 scuro - 02 pannello giorno a.png" alt=""></a></div></div>
+
+  <div class="p"><div>
+    <h3><span class="g alta">ALTA</span>Nuovo lavoro (la parte sotto)</h3>
+    <p>"Altro giorno" e "Più giorni" sono scatole, "Alle…" non si capisce, e il tastino "…" sotto Cosa c'è da fare (c'è anche nella Spesa) non dice cosa fa.</p>
+  </div><div class="foto"><a href="foto/375 scuro - 04 nuovo lavoro b.png"><img src="foto/375 scuro - 04 nuovo lavoro b.png" alt=""></a></div></div>
+
+  <div class="p"><div>
+    <h3><span class="g media">MEDIA</span>Preventivi › Prima di tutto (i tuoi dati)</h3>
+    <p>Campi a scatola con un "!" rosso davanti a ognuno: sembra un errore, anche se sono solo vuoti.</p>
+  </div><div class="foto"><a href="foto/375 scuro - 24 nuovo preventivo a.png"><img src="foto/375 scuro - 24 nuovo preventivo a.png" alt=""></a></div></div>
+
+  <div class="p"><div>
+    <h3><span class="g media">MEDIA</span>Report avanzato</h3>
+    <p>Barre e pillole colorate, tasti "Apri" e "Chiama" a pillola, i mesi a scatoline che escono dallo schermo a destra.</p>
+  </div><div class="foto"><a href="foto/375 scuro - 22 report b.png"><img src="foto/375 scuro - 22 report b.png" alt=""></a></div></div>
+
+  <div class="p"><div>
+    <h3><span class="g media">MEDIA</span>Guida (manuale)</h3>
+    <p>Etichette TUTTE MAIUSCOLE, la ✕ nel quadrato e soprattutto i <b>cerchi vuoti</b> davanti alle 10 cose da sapere, contro la regola "spunta di Fatto, mai cerchio vuoto".</p>
+  </div><div class="foto"><a href="foto/375 scuro - 30 guida a.png"><img src="foto/375 scuro - 30 guida a.png" alt=""></a></div></div>
+
+  <div class="p"><div>
+    <h3><span class="g bassa">BASSA</span>Le altre, meno usate</h3>
+    <ul class="semplice">
+      <li><b>Storico:</b> "Ancora niente qui." dentro una scatola.</li>
+      <li><b>Per iniziare</b> (i primi passi): tasti a scatola.</li>
+      <li><b>Pausa delle notifiche:</b> le 3 scelte sono scatole.</li>
+      <li><b>Attiva l'assistente:</b> casella e "Incolla" a scatola.</li>
+      <li><b>Scegli un colore:</b> "Indietro" e "Salva" uno accanto all'altro.</li>
+      <li><b>Scheda cliente:</b> "Elimina cliente" dentro un riquadro, mentre gli altri Elimina sono scritti senza riquadro.</li>
+    </ul>
+  </div><div class="foto"></div></div>
+
+  <h2>4. Cose fatte in modi diversi <small>da rendere uguali</small></h2>
+  <div class="p"><div>
+    <ul class="semplice">
+      <li><b>La ✕ per chiudere:</b> senza cornice in Avvisi, Note, Lavoro e Nuovo lavoro; dentro un quadrato in Pannello del giorno, Storico, Guida, Per iniziare, Pausa notifiche, Attiva assistente, Rubrica e Prima di tutto.</li>
+      <li><b>Elimina:</b> a volte col cestino (lavoro, preventivo), a volte senza (promemoria, cliente); a volte con "· tieni premuto", a volte no (preventivo).</li>
+      <li><b>Salva spento</b> (Nuova nota, Nuovo pagamento): è marrone scuro e non si capisce che è spento.</li>
+      <li><b>Niente da fare:</b> gli Avvisi vuoti hanno la spunta di Fatto; le Conferme vuote solo "Niente da confermare.".</li>
+      <li><b>Menu del lavoro:</b> "Segna come fatto" ha una ✓ semplice, non la spunta di Fatto.</li>
+      <li><b>Cosa vuoi aggiungere:</b> Spesa e Costo hanno due icone quasi uguali (due fogli); anche Nuovo lavoro e Sposta sono due calendari quasi uguali.</li>
+      <li><b>Home:</b> il numerino arancione delle Note copre metà dell'icona.</li>
+      <li><b>Conti:</b> "3 domande" va a capo su due righe. "Ti mancano 1.881 € per fare come novembre" non è chiaro: va detto meglio.</li>
+    </ul>
+  </div><div class="foto"></div></div>
+
+  <h2>5. Icone e tasti <small>i prossimi due passi</small></h2>
+  <ul class="semplice">
+    <li><b>Icone:</b> circa 160 icone scritte a mano, in una ventina di raccolte diverse. La stessa cosa (chiudi, matita, calendario, più) è disegnata in 3-4 modi, con spessori diversi. Faccio una vetrina con un solo disegno per ogni significato; tu scegli, poi lo metto dappertutto.</li>
+    <li><b>Tasti:</b> propongo solo 5 tipi:
+      <ul class="semplice">
+        <li>pieno (uno per pagina);</li>
+        <li>scritto arancione;</li>
+        <li>rosso tenendo premuto;</li>
+        <li>scelta a barra o chip;</li>
+        <li>solo icona (✕, frecce).</li>
+      </ul>
+      Sempre la stessa misura. Anche questi prima in una vetrina.</li>
+  </ul>
+</main>
+</body>
+</html>

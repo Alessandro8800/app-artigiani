@@ -365,7 +365,9 @@ function tappaNotifica(t) {
 }
 function riassuntoNotifiche() {
   const stato = !('Notification' in window) ? ' · non disponibili qui' : Notification.permission === 'denied' ? ' · bloccate dal telefono' : Notification.permission === 'default' ? ' · da attivare' : '';
-  if (NOTIFICHE.pausaFino && NOTIFICHE.pausaFino >= tra(0)) return `In pausa fino a ${nomeGiornoBreve(NOTIFICHE.pausaFino)}${stato}`;
+  // (18/12) Se il telefono le blocca conta solo quello (prima: "6 su 6 accese · bloccate dal te…", tagliato e contraddittorio)
+  if (NOTIFICHE.pausaFino && NOTIFICHE.pausaFino >= tra(0)) return `In pausa fino a ${nomeGiornoBreve(NOTIFICHE.pausaFino)}`;
+  if (stato) return stato.slice(3).charAt(0).toUpperCase() + stato.slice(4);
   return `${TAPPE_NOTIFICHE.filter(tappaAccesa).length} su ${TAPPE_NOTIFICHE.length} accese${stato}`;
 }
 const nomeGiornoBreve = g => daIso(g).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
