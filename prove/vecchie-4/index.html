@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: pagine vecchie coi pezzi (4) — le finestre meno usate</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #6e6e6e; --linea: #262626; --foglia: hsl(20 100% 62%); --sul-foglia: #1b120e; --p-fondo-si: hsl(20 45% 13%); --spento: #2c2c2c; --rosso: #ff6b6b;
+    --titoli: 'Bricolage Grotesque', system-ui, sans-serif; --font: 'Manrope', system-ui, sans-serif; }
+  body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --testo: #161616; --testo-2: #6b6b6b; --testo-3: #9a9a9a; --linea: #e2e2dc; --foglia: hsl(20 90% 48%); --sul-foglia: #fff; --p-fondo-si: hsl(20 80% 94%); --spento: #e4e4df; --rosso: #d63b3b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: var(--testo); font: 16px/1.4 var(--font); }
+  body.chiaro { background: #e9e9e4; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font: 700 28px var(--titoli); margin: 0 0 6px; }
+  h2 { font: 700 21px var(--titoli); margin: 40px 0 4px; }
+  .sotto { color: var(--testo-2); max-width: 780px; margin: 0 0 12px; } .sotto b { color: var(--testo); }
+  .barra-pag button { background: none; border: 0; color: var(--foglia); font: 600 16px var(--font); padding: 8px 0; cursor: pointer; }
+  .due { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .col { width: 360px; } .col .et { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--testo-2); margin: 0 0 6px; } .col .et.dopo { color: var(--foglia); }
+  .col ul { color: var(--testo-2); font-size: 14px; padding-left: 18px; } .col li { margin: 3px 0; } .col li b { color: var(--testo); }
+  .tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; padding: 16px 20px 22px; }
+  .ic { width: 24px; height: 24px; flex: none; }
+  .testa { display: flex; align-items: center; justify-content: space-between; min-height: 48px; } .testa b { font: 700 24px var(--titoli); } .testa .x { color: var(--testo-2); }
+  .spiega { color: var(--testo-2); font-size: 15px; margin: 4px 0 8px; }
+  .gruppo { font-size: 13px; color: var(--testo-2); margin: 16px 0 2px; }
+  .riga { display: flex; align-items: center; gap: 14px; min-height: 56px; border-bottom: 1px solid var(--linea); font-size: 17px; }
+  .riga > span:not(.ic):not(.data):not(.punto):not(.v-punto):not(.v-data) { flex: 1; } .riga small { display: block; color: var(--testo-2); font-size: 14px; }
+  .riga b.cifra { font-variant-numeric: tabular-nums; }
+  .cf-segno { width: 26px; height: 26px; flex: none; }
+  .cf-segno circle { fill: none; stroke: var(--testo-3); stroke-width: 1.6; } .cf-segno path { fill: none; stroke: var(--testo-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cf-segno.su circle { fill: var(--foglia); stroke: var(--foglia); } .cf-segno.su path { stroke: var(--sul-foglia); }
+  .campo { padding: 10px 0; border-bottom: 1px solid var(--linea); } .campo span { display: block; font-size: 13px; color: var(--testo-2); } .campo div { display: flex; justify-content: space-between; align-items: center; font-size: 17px; color: var(--testo-3); padding-top: 4px; }
+  .campo div.pieno-t { color: var(--testo); }
+  .campo em { font-style: normal; color: var(--foglia); }
+  .scritto { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; background: none; border: 0; color: var(--foglia); font: 600 15px var(--font); padding: 0; }
+  .pieno { width: 100%; min-height: 52px; margin-top: 18px; border: 0; border-radius: 12px; background: var(--foglia); color: var(--sul-foglia); font: 700 17px var(--font); }
+  .barra { display: flex; background: var(--carta); border-radius: 12px; padding: 3px; margin-top: 6px; }
+  .barra button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--testo); font: 500 15px var(--font); }
+  .barra button.su { background: var(--p-fondo-si); box-shadow: inset 0 0 0 1px var(--foglia); color: var(--foglia); font-weight: 600; }
+  .data { width: 46px; flex: none; text-align: center; line-height: 1.1; } .data b { display: block; font-size: 20px; } .data small { font-size: 12px; color: var(--testo-2); text-transform: lowercase; }
+  .data.prima b { color: var(--foglia); }
+  .vuoto { display: flex; gap: 12px; align-items: center; padding: 14px 0; } .vuoto .ic { color: var(--testo-2); } .vuoto small { display: block; color: var(--testo-2); font-size: 14px; }
+  .punto { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .lettera { font-size: 13px; color: var(--foglia); font-weight: 700; margin: 12px 0 0; }
+  /* com'è oggi */
+  .v-scelta { color: var(--foglia); font-weight: 700; font-size: 16px; margin: 12px 0 0 12px; } .v-scelta small { display: block; color: var(--testo-2); font-weight: 400; font-size: 13px; }
+  .v-box { min-height: 46px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); padding: 12px 14px; color: var(--testo-3); margin-top: 6px; }
+  .v-box.trat { border-style: dashed; color: var(--testo-2); }
+  .v-err { display: flex; gap: 12px; padding: 12px; border-bottom: 1px solid var(--linea); } .v-err i { width: 24px; height: 24px; border-radius: 50%; background: #4a1a1a; color: var(--rosso); display: grid; place-items: center; font-style: normal; font-weight: 800; flex: none; }
+  .v-err > div { flex: 1; font-weight: 700; }
+  .v-data { width: 48px; height: 48px; border: 1px solid var(--linea); border-radius: 10px; display: grid; place-items: center; line-height: 1; text-align: center; font-weight: 800; flex: none; } .v-data small { font-size: 11px; font-weight: 500; color: var(--testo-2); }
+  .v-data.su { border-color: var(--foglia); color: var(--foglia); }
+  .v-punto { width: 8px; height: 8px; border-radius: 50%; background: #aaa; flex: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pagine vecchie coi pezzi — prova 4: le finestre meno usate</h1>
+  <p class="sotto">Le ultime finestre ancora nel vecchio stile. Si aprono poco, ma devono essere fatte come le altre: <b>scelte con la spunta, campi a riga, niente riquadri e punti esclamativi rossi</b>.</p>
+  <div class="barra-pag"><button onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button></div>
+
+  <h2>1. Pausa delle notifiche</h2>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel">
+      <div class="testa"><b>Pausa delle notifiche</b><span class="x ic" data-i="chiudi"></span></div>
+      <p class="spiega">Niente notifiche fino al giorno compreso. Poi ripartono da sole.</p>
+      <div class="v-scelta">Fino a domenica<small>fino a domenica 20 dicembre</small></div>
+      <div class="v-scelta">Una settimana<small>fino a venerdì 25 dicembre</small></div>
+      <div class="v-scelta">Due settimane<small>fino a venerdì 1 gennaio</small></div>
+      <div class="gruppo">Oppure scegli il giorno</div><div class="v-box" style="color:var(--testo)">12/25/2026</div>
+      <button class="pieno">Metti in pausa</button>
+    </div><ul><li>Le tre scelte sono scritte arancioni: sembrano tasti che fanno subito qualcosa.</li><li>Non si vede quale è scelta.</li><li>Il giorno in un riquadro.</li></ul></div>
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel">
+      <div class="testa"><b>Pausa delle notifiche</b><span class="x ic" data-i="chiudi"></span></div>
+      <p class="spiega">Niente notifiche fino al giorno compreso. Poi ripartono da sole.</p>
+      <div class="riga"><svg class="cf-segno su" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.2 3.2 6.4-6.6"/></svg><span>Fino a domenica<small>domenica 20 dicembre</small></span></div>
+      <div class="riga"><svg class="cf-segno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.2 3.2 6.4-6.6"/></svg><span>Una settimana<small>venerdì 25 dicembre</small></span></div>
+      <div class="riga"><svg class="cf-segno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.2 3.2 6.4-6.6"/></svg><span>Due settimane<small>venerdì 1 gennaio</small></span></div>
+      <div class="riga"><svg class="cf-segno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.2 3.2 6.4-6.6"/></svg><span>Scegli il giorno</span><span class="ic" data-i="calendario" style="color:var(--testo-2)"></span></div>
+      <button class="pieno">Metti in pausa fino a domenica</button>
+    </div><ul><li>Quattro righe con la <b>spunta di Fatto</b>: si vede quale è scelta.</li><li>"Scegli il giorno" è la quarta riga, apre il calendario.</li><li>Il tasto dice fino a quando: "Metti in pausa fino a domenica".</li></ul></div>
+  </div>
+
+  <h2>2. Prima di tutto (prima del primo preventivo)</h2>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel">
+      <div class="testa"><b>Prima di tutto</b><span class="x ic" data-i="chiudi"></span></div>
+      <div style="border:1px solid var(--linea);border-radius:16px;background:var(--carta)">
+        <div class="v-err"><i>!</i><div>Nome attività<div class="v-box">Es. Verde Rossi</div></div></div>
+        <div class="v-err"><i>!</i><div>Partita IVA<div class="v-box">11 cifre</div></div></div>
+        <div class="v-err" style="border:0"><i>!</i><div>IVA sul preventivo<div style="display:flex;gap:6px;margin-top:6px"><span class="v-box" style="margin:0;color:var(--testo)">Nessuna, forfettario</span><span class="v-box" style="margin:0;color:var(--testo)">10%</span></div></div></div>
+      </div>
+      <button class="pieno">Avanti</button>
+    </div><ul><li>Un <b>punto esclamativo rosso</b> per ogni campo: sembra un errore, ma sono solo da compilare.</li><li>Campi a scatola dentro un'altra scatola.</li></ul></div>
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel">
+      <div class="testa"><b>Prima di tutto</b><span class="x ic" data-i="chiudi"></span></div>
+      <p class="spiega">Servono per scrivere il preventivo. Finiscono anche nel Profilo.</p>
+      <div class="campo"><span>Nome dell'attività <em>· serve</em></span><div>Es. Verde Rossi</div></div>
+      <div class="campo"><span>Partita IVA <em>· serve</em></span><div>11 cifre</div></div>
+      <div class="campo"><span>Telefono</span><div>Es. 333 1234567</div></div>
+      <div class="gruppo">IVA sul preventivo</div>
+      <div class="barra"><button class="su">Nessuna</button><button>10%</button><button>22%</button></div>
+      <p class="spiega" style="font-size:13px">Nel forfettario è "Nessuna". Se non sai, chiedi al commercialista.</p>
+      <button class="pieno">Avanti</button>
+    </div><ul><li>Campi a riga, come in Nuovo lavoro; "· serve" su quelli che servono.</li><li>Niente punti esclamativi.</li><li>L'IVA è una barra di <b>Scelta</b>.</li></ul></div>
+  </div>
+
+  <h2>3. Tasse e INPS: le scadenze</h2>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel">
+      <div class="gruppo">Le prossime scadenze</div>
+      <div class="riga"><span class="v-data su">16<small>FEB</small></span><span>INPS, 4ª rata<small>la quota fissa del 2026</small></span><b class="cifra">1.130 €</b></div>
+      <div class="riga"><span class="v-data">17<small>MAG</small></span><span>INPS, 1ª rata<small>la quota fissa del 2027</small></span><b class="cifra">1.130 €</b></div>
+      <div class="riga"><span class="v-data">30<small>GIU</small></span><span>Tasse del 2026<small>saldo e primo acconto</small></span><b class="cifra"></b></div>
+      <p style="text-align:center;font-weight:700;margin:14px 0 0">Rendi la stima precisa ›</p>
+    </div><ul><li>Ogni data in un quadratino, la prima col bordo arancione.</li><li>Mesi in MAIUSCOLO.</li><li>"Rendi la stima precisa" bianco: non si capisce che è un tasto.</li></ul></div>
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel">
+      <div class="gruppo">Le prossime scadenze</div>
+      <div class="riga"><span class="data prima"><b>16</b><small>feb</small></span><span>INPS, 4ª rata<small>la quota fissa del 2026</small></span><b class="cifra">1.130 €</b></div>
+      <div class="riga"><span class="data"><b>17</b><small>mag</small></span><span>INPS, 1ª rata<small>la quota fissa del 2027</small></span><b class="cifra">1.130 €</b></div>
+      <div class="riga"><span class="data"><b>30</b><small>giu</small></span><span>Tasse del 2026<small>saldo e primo acconto</small></span></div>
+      <div style="text-align:center;margin-top:10px"><button class="scritto">Rendi la stima precisa<span class="ic" data-i="avanti" style="width:18px;height:18px"></span></button></div>
+    </div><ul><li>La data a sinistra senza quadratino, come l'ora nel Pannello del giorno; la prima col giorno arancione.</li><li>Mesi in minuscolo.</li><li>"Rendi la stima precisa" è un tasto <b>scritto</b> arancione.</li></ul></div>
+  </div>
+
+  <h2>4. Storico vuoto, Attiva l'assistente, Rubrica</h2>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel">
+      <div class="testa"><b>Storico nuovi lavori</b><span class="x ic" data-i="chiudi"></span></div>
+      <div class="v-box trat" style="color:var(--testo)">Ancora niente qui.</div>
+      <div class="testa" style="margin-top:18px"><b style="font-size:20px">Attiva l'assistente</b><span class="x ic" data-i="chiudi"></span></div>
+      <div style="display:flex;gap:10px;align-items:center"><div class="v-box" style="flex:1;margin:0">es. PANDA42</div><span class="scritto">Incolla</span></div>
+      <div class="lettera">B</div>
+      <div class="riga"><span class="v-punto"></span><span>Bianchi<small>Via Roma 12</small></span></div>
+      <div class="riga"><span class="v-punto"></span><span>Condominio Villa Bianca<small>Via Roma 12</small></span></div>
+    </div><ul><li>Storico vuoto: una frase in un riquadro tratteggiato.</li><li>Il codice in un campo a scatola.</li><li>Rubrica: un pallino grigio davanti a ogni nome, che non vuol dire niente.</li></ul></div>
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel">
+      <div class="testa"><b>Storico nuovi lavori</b><span class="x ic" data-i="chiudi"></span></div>
+      <div class="vuoto"><span class="ic" data-i="calendario"></span><span>Ancora nessun lavoro nuovo<small>Qui trovi i lavori che aggiungi, dal più recente.</small></span></div>
+      <div class="testa" style="margin-top:18px"><b style="font-size:20px">Attiva l'assistente</b><span class="x ic" data-i="chiudi"></span></div>
+      <div class="campo"><span>Il codice</span><div>es. PANDA42 <button class="scritto">Incolla</button></div></div>
+      <div class="lettera">B</div>
+      <div class="riga"><span>Bianchi<small>Via Roma 12</small></span></div>
+      <div class="riga"><span class="punto" style="background:#e05591"></span><span>Condominio Villa Bianca<small>Via Roma 12</small></span></div>
+    </div><ul><li>Storico vuoto con un'icona e due righe, come gli altri vuoti.</li><li>Il codice in un campo a riga, con Incolla scritto dentro la riga.</li><li>Rubrica: il pallino resta <b>solo per i clienti che hanno un colore</b>.</li></ul></div>
+  </div>
+</main>
+<script src="/js/00b-icone.js"></script>
+<script>
+document.querySelectorAll('[data-i]').forEach(el => {
+  const svg = icona(el.dataset.i);
+  if (el.classList.contains('ic')) el.innerHTML = svg; else el.insertAdjacentHTML('afterbegin', svg);
+});
+</script>
+</body>
+</html>
