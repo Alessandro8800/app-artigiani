@@ -4519,3 +4519,54 @@ a.p-tasto { text-decoration: none; }
 #guida-te .campo em { font-style: normal; color: var(--foglia); }
 #guida-te .campo .imp-input { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; padding: 8px 0 10px !important; font-size: var(--t-l); box-shadow: none !important; }
 #guida-te .campo .imp-input:focus { border-bottom-color: var(--foglia) !important; outline: 0; }
+
+/* ============ PAGINE VECCHIE COI PEZZI 4: le finestre meno usate (prova prove/vecchie-4) ============ */
+/* Pausa delle notifiche: righe con la spunta di Fatto, il giorno a mano è la quarta riga */
+.nt-pausa-scelte { display: block; gap: 0; }
+.nt-scelta { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: none; color: var(--testo); font: inherit; font-size: var(--t-m); text-align: left; }
+.nt-scelta > span { flex: 1; } .nt-scelta small { display: block; color: var(--testo-2); font-size: var(--t-s); font-weight: 400; }
+.nt-scelta > svg:not(.cf-segno) { width: 22px; height: 22px; flex: none; color: var(--testo-2); }
+.nt-scelta .cf-segno { width: 26px; height: 26px; flex: none; overflow: visible; }
+.nt-scelta .cf-anello, .q-ck-riga .cf-anello { fill: transparent; stroke: var(--testo-3, var(--testo-2)); stroke-width: 1.6; }
+.nt-scelta .cf-spunta, .q-ck-riga .cf-spunta { fill: none; stroke: var(--testo-3, var(--testo-2)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.nt-scelta .si .cf-anello, .q-ck-riga .si .cf-anello { fill: var(--foglia); stroke: var(--foglia); }
+.nt-scelta .si .cf-spunta, .q-ck-riga .si .cf-spunta { stroke: var(--sul-foglia); }
+.nt-scelta-giorno { position: relative; cursor: pointer; }
+.nt-scelta-giorno #nt-fino { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; border: 0; padding: 0; cursor: pointer; }
+
+/* Prima di tutto: campi a riga con "· serve", niente "!" rossi, IVA a barra di Scelta */
+#prev-form .q-ck-lista { background: none; border: 0; border-radius: 0; padding: 0; }
+#prev-form .q-ck-riga { min-height: 56px; }
+#prev-form .q-ck-riga.manca { border-bottom: 0; padding: 8px 0 4px; }
+#prev-form .q-ck-riga .cf-segno { width: 26px; height: 26px; flex: none; }
+#prev-form .q-et { display: block; font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#prev-form .q-et em { font-style: normal; color: var(--foglia); }
+#prev-form .q-ck-riga.ok .q-et em { display: none; }
+#prev-form .q-ck-campo { gap: 2px; }
+#prev-form .q-ck-campo .imp-input { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; padding: 6px 0 10px !important; height: auto; font-size: var(--t-l); box-shadow: none !important; }
+#prev-form .q-ck-campo .imp-input:focus { border-bottom-color: var(--foglia) !important; outline: 0; }
+#prev-form .q-ck-campo > small { font-weight: 400; margin-top: 4px; }
+#prev-form .q-iva.segmenti { display: flex; flex-wrap: nowrap; gap: 0; margin-top: 8px; }
+#prev-form .q-iva.segmenti > button { flex: 1; }
+
+/* Tasse e INPS: la data a sinistra senza quadratino, mese in minuscolo; "Rendi la stima precisa" scritto */
+#tasse-pop .tp-data { width: 46px; height: auto; border: 0 !important; border-radius: 0; background: none; color: var(--testo) !important; }
+#tasse-pop .tp-data b { font-size: 1.25rem; } #tasse-pop .tp-data small { font-size: var(--t-s); font-weight: 400; text-transform: lowercase; }
+#tasse-pop .tp-scad.prossima .tp-data b { color: var(--foglia); }
+#tasse-pop .tp-scad.prossima::before { display: none; }
+#tasse-pop .kc-report.tp-scritto { justify-content: center; gap: 6px; min-height: 48px; border: 0 !important; color: var(--foglia) !important; font-weight: 600; }
+#tasse-pop .kc-report.tp-scritto svg { width: 18px; height: 18px; }
+
+/* Storico vuoto: icona e due righe, come gli altri vuoti */
+.vuoto.st-vuoto { display: flex; align-items: center; gap: 12px; padding: 14px 2px; border: 0 !important; background: none !important; text-align: left; color: var(--testo); }
+.vuoto.st-vuoto > svg { width: 24px; height: 24px; flex: none; color: var(--testo-2); }
+.vuoto.st-vuoto b { display: block; font-weight: 600; } .vuoto.st-vuoto small { display: block; color: var(--testo-2); font-size: var(--t-s); }
+
+/* Attiva l'assistente: il codice in un campo a riga, Incolla scritto */
+.chiave-riga { align-items: center; border-bottom: 1px solid var(--linea); }
+.chiave-riga:focus-within { border-bottom-color: var(--foglia); }
+.chiave-riga #chiave-input { border: 0 !important; border-radius: 0; background: none; padding: 0; }
+.chiave-riga #chiave-incolla { border: 0 !important; background: none !important; color: var(--foglia); font-weight: 600; min-height: 44px; box-shadow: none; }
+
+/* Rubrica: il pallino si vede solo per i clienti che hanno un colore; lo spazio resta, così i nomi stanno in fila */
+#rubrica .cl-pallino:not([style]) { background: none; }

@@ -290,7 +290,7 @@ function apriStorico(key) {
   const decisi = (STORICO_ESEMPI[key] || []).map((it, i) => ({ ...it, _idx: i }));
   const tutto = [...inAttesa, ...decisi];
   if (!tutto.length) {
-    $('storico-lista').innerHTML = '<div class="vuoto">Ancora niente qui.</div>';
+    $('storico-lista').innerHTML = '<p class="vuoto st-vuoto">' + icona('calendario') + '<span><b>Ancora niente qui</b><small>Quando ce ne saranno, li trovi qui, dal più recente.</small></span></p>';
   } else {
     $('storico-lista').innerHTML = tutto.map((it) => {
       const icona = it.stato === 'ok' ? '✓' : it.stato === 'no' ? '✕' : '···';

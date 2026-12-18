@@ -101,7 +101,7 @@ function apriTasse(anno = OGGI.getFullYear()) {
     <p class="tp-nota">Si paga col modulo F24, che di solito prepara il commercialista. Se la data cade di sabato o domenica, si paga il lunedì dopo.${F.regime === 'forfettario' && F.inps.modo === 'rate' ? ' Le rate INPS sono anche nei costi fissi.' : ''}${s.iva > 0 ? ' L’IVA si versa ogni mese o ogni 3 mesi, il giorno 16: le date te le dà il commercialista.' : ''}</p>` : ''}
     ${F.regime === 'ordinario' && !F.usaPerc ? '<p class="tp-nota">Il calcolo toglie le spese che hai segnato nell’app: se non le segni tutte, la cifra viene più alta del vero.</p>' : ''}${F.regime !== 'forfettario' && F.regime !== 'ordinario' ? '<p class="tp-nota">Non sai se sei nel forfettario: l’app tiene la cifra più alta tra i due modi di calcolo.</p>' : ''}
     <p class="tp-nota">È una stima per non trovarti senza soldi: il conto giusto lo fa il commercialista.</p>
-    <button type="button" class="kc-report" id="tp-risposte">${fiscoImpostato() ? 'Cambia le risposte ›' : 'Rendi la stima precisa ›'}</button>
+    <button type="button" class="kc-report tp-scritto" id="tp-risposte">${fiscoImpostato() ? 'Cambia le risposte' : 'Rendi la stima precisa'}${icona('avanti')}</button>
   </div>`;
   pop.hidden = false; document.body.classList.add('rp-aperto'); pop.scrollTop = 0;
   $('tp-chiudi').onclick = chiudiTasse;

@@ -398,17 +398,16 @@ function disegnaQ() {
     const m = prevProfiloMancante();
     s.daCompilare ||= m.slice();
     const riga = (k, t, val, campo) => s.daCompilare.includes(k)
-      ? `<div class="q-ck-riga manca" data-riga="${k}"><span class="q-ck${m.includes(k) ? ' no' : ''}">${m.includes(k) ? '!' : qSpunta}</span><span class="q-ck-campo"><b>${t}</b>${campo}</span></div>`
-      : `<div class="q-ck-riga"><span class="q-ck">${qSpunta}</span><span><b>${t}</b><small>${sicuro(val)}</small></span></div>`;
+      ? `<div class="q-ck-riga manca${m.includes(k) ? '' : ' ok'}" data-riga="${k}"><span class="q-ck-campo"><span class="q-et">${t} <em>· serve</em></span>${campo}</span></div>`
+      : `<div class="q-ck-riga">${CF_SEGNO.replace('class="cf-segno"', 'class="cf-segno si"')}<span><b>${t}</b><small>${sicuro(val)}</small></span></div>`;
     const iva = ivaArray();
-    h = `<p class="q-domanda" id="q-prof-titolo">${qTitoloProfilo(m.length)}</p>
-      <p class="q-sotto">Vanno in testa al preventivo. Senza questi dati il preventivo non si può fare. Quello che scrivi qui finisce anche nel Profilo.</p>
+    h = `<p class="q-sotto">Servono per scrivere il preventivo. Finiscono anche nel Profilo.</p>
       <div class="q-ck-lista">
         ${riga('nome', 'Nome attività', datiAttivita.nome, `<input class="imp-input" data-att="nome" value="${sicuro(datiAttivita.nome)}" placeholder="Es. Verde Rossi" autocapitalize="words">`)}
         ${riga('piva', 'Partita IVA', datiAttivita.piva, `<input class="imp-input" data-att="piva" value="${sicuro(datiAttivita.piva)}" placeholder="11 cifre" inputmode="numeric"><small class="q-controlla" hidden></small>`)}
         ${riga('telefono', 'Telefono', datiAttivita.telefono, `<input class="imp-input" data-att="telefono" type="tel" value="${sicuro(datiAttivita.telefono)}" placeholder="Es. 333 1234567"><small class="q-controlla" hidden></small>`)}
         ${riga('indirizzo', 'Indirizzo sede', datiAttivita.indirizzo, `<input class="imp-input" data-att="indirizzo" value="${sicuro(datiAttivita.indirizzo)}" placeholder="Es. Via Roma 12, Conegliano">`)}
-        ${riga('iva', 'IVA sul preventivo', iva.some(x => x > 0) ? iva.filter(x => x > 0).map(x => x + '%').join(', ') : 'Nessuna (forfettario)', `<span class="q-iva">${[[0, 'Nessuna, forfettario'], [10, '10%'], [22, '22%']].map(([k, t]) => `<button type="button" class="chip${datiAttivita.ivaScelta && iva.includes(k) ? ' attivo' : ''}" data-iva="${k}">${t}</button>`).join('')}</span><small>Se non sai, chiedi al commercialista.</small>`)}
+        ${riga('iva', 'IVA sul preventivo', iva.some(x => x > 0) ? iva.filter(x => x > 0).map(x => x + '%').join(', ') : 'Nessuna (forfettario)', `<span class="q-iva segmenti" role="radiogroup">${[[0, 'Nessuna'], [10, '10%'], [22, '22%']].map(([k, t]) => { const su = !!datiAttivita.ivaScelta && iva.includes(k); return `<button type="button" class="${su ? 'attivo' : ''}" role="radio" aria-checked="${su}" data-iva="${k}">${t}</button>`; }).join('')}</span><small>Nel forfettario è «Nessuna». Se non sai, chiedi al commercialista.</small>`)}
       </div>`;
   } else if (passo === 'ora') {
     h = `<p class="q-domanda">Quanto vale un'ora del tuo lavoro?</p><p class="q-sotto">Quello che fai pagare al cliente, senza IVA.</p>
@@ -503,8 +502,8 @@ function qCollega(passo) {
     // Si aggiorna solo la riga toccata (spunta o "!", e "Controlla…") e il titolo: i campi non si muovono
     const aggiornaRiga = (k, uscito) => {
       const r = corpo.querySelector(`[data-riga="${k}"]`); if (!r) return;
-      const manca = prevProfiloMancante().includes(k), ic = r.querySelector('.q-ck');
-      ic.classList.toggle('no', manca); ic.innerHTML = manca ? '!' : qSpunta;
+      const manca = prevProfiloMancante().includes(k);
+      r.classList.toggle('ok', !manca);
       const c = r.querySelector('.q-controlla'), v = datiAttivita[k] || '';
       if (c) {
         const cifre = v.replace(/\D/g, '').length;
@@ -522,7 +521,7 @@ function qCollega(passo) {
     corpo.querySelectorAll('[data-iva]').forEach(b => { b.onclick = () => {
       const k = +b.dataset.iva;
       datiAttivita.iva = k === 0 ? [0] : [k]; datiAttivita.ivaScelta = true; dbSalva();
-      corpo.querySelectorAll('[data-iva]').forEach(x => x.classList.toggle('attivo', x === b));
+      corpo.querySelectorAll('[data-iva]').forEach(x => { x.classList.toggle('attivo', x === b); x.setAttribute('aria-checked', x === b); });
       aggiornaRiga('iva', true);
     }; });
   }

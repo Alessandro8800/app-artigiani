@@ -470,24 +470,39 @@ function apriTappaNotifica(t) {
   disegna(); el.hidden = false;
 }
 // "In ferie?": fino a quale giorno niente notifiche
+// (18/12, prova prove/vecchie-4) righe con la spunta di Fatto: si sceglie, poi il tasto dice fino a quando.
+// "Scegli il giorno" ha sopra un campo data invisibile: toccando la riga si apre il calendario del telefono.
 function apriPausaNotifiche() {
   const el = foglioNotifiche(), oggi = OGGI;
   const domenica = iso(new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + ((7 - oggi.getDay()) % 7 || 7)));
   const scelte = [['Fino a domenica', domenica], ['Una settimana', tra(7)], ['Due settimane', tra(14)]];
+  let scelto = 0, giorno = '';   // 0-2: una delle scelte; 3: il giorno scelto a mano
+  const fino = () => scelto < 3 ? scelte[scelto][1] : giorno;
   el.innerHTML = `<div class="foglio nt-foglio" role="dialog" aria-modal="true" aria-labelledby="nt-tit">
     <header class="f-testa gutter"><h2 id="nt-tit">Pausa delle notifiche</h2><button class="chiudi" id="nt-chiudi" aria-label="Chiudi">${X_FOGLIO}</button></header>
     <div class="f-corpo gutter">
       <p class="imp-testo">Niente notifiche fino al giorno compreso. Poi ripartono da sole.</p>
-      <div class="nt-pausa-scelte">${scelte.map(([n, g]) => `<button type="button" class="secondario" data-fino="${g}"><b>${n}</b><small>fino a ${nomeGiornoBreve(g)}</small></button>`).join('')}</div>
-      <div class="nt-giorni-tit">Oppure scegli il giorno</div>
-      <input type="date" id="nt-fino" min="${tra(0)}" value="${tra(7)}">
-      <button type="button" class="salva" id="nt-fino-ok">Metti in pausa</button>
+      <div class="nt-pausa-scelte" role="radiogroup" aria-label="Fino a quando">
+        ${scelte.map(([n, g], i) => `<button type="button" class="nt-scelta" data-i="${i}" role="radio">${CF_SEGNO}<span>${n}<small>${maiuscola(nomeGiornoBreve(g))}</small></span></button>`).join('')}
+        <label class="nt-scelta nt-scelta-giorno" data-i="3">${CF_SEGNO}<span>Scegli il giorno<small id="nt-giorno-sotto" hidden></small></span>${icona('calendario')}<input type="date" id="nt-fino" min="${tra(0)}" aria-label="Scegli il giorno"></label>
+      </div>
+      <button type="button" class="salva" id="nt-fino-ok"></button>
     </div></div>`;
+  // si cambiano solo spunte, scritta sotto "Scegli il giorno" e tasto: niente ridisegno della finestra
+  const aggiorna = () => {
+    el.querySelectorAll('.nt-scelta').forEach(r => { const su = +r.dataset.i === scelto; r.querySelector('.cf-segno').classList.toggle('si', su); r.setAttribute('aria-checked', su); });
+    const sotto = $('nt-giorno-sotto'); sotto.hidden = !giorno; sotto.textContent = giorno ? maiuscola(nomeGiornoBreve(giorno)) : '';
+    $('nt-fino-ok').textContent = scelto === 3 && !giorno ? 'Metti in pausa' : `Metti in pausa fino a ${scelto === 0 ? 'domenica' : nomeGiornoBreve(fino()).replace(/^\S+ /, '')}`;
+  };
   const metti = g => { if (!/^\d{4}-\d{2}-\d{2}$/.test(g || '') || g < tra(0)) { avvisa('Scegli un giorno da oggi in poi'); return; }
     NOTIFICHE.pausaFino = g; el.hidden = true; vibraConferma(); salvaNotifiche(); avvisa(`Notifiche in pausa fino a ${nomeGiornoBreve(g)}`); };
   el.querySelector('#nt-chiudi').onclick = () => { el.hidden = true; };
-  el.querySelectorAll('[data-fino]').forEach(b => { b.onclick = () => metti(b.dataset.fino); });
-  el.querySelector('#nt-fino-ok').onclick = () => metti($('nt-fino').value);
+  el.querySelectorAll('button.nt-scelta').forEach(x => { x.onclick = () => { scelto = +x.dataset.i; aggiorna(); }; });
+  const d = $('nt-fino');
+  d.onclick = () => { scelto = 3; aggiorna(); try { d.showPicker(); } catch (e) { /* il telefono apre il calendario da solo */ } };
+  d.onchange = () => { giorno = d.value; scelto = 3; aggiorna(); };
+  el.querySelector('#nt-fino-ok').onclick = () => metti(fino());
+  aggiorna();
   el.hidden = false;
 }
 
