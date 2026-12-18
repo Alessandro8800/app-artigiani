@@ -97,7 +97,7 @@ addEventListener('scroll', () => _guidaRidisegna && _guidaRidisegna(), { passive
 const FRECCIA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['avanti'] + '</svg>';
 // Le lineette contano tutta la guida: 4 passi di visita + 4 fogli di "Raccontami di te". Fatte arancio, da fare grigie.
 const PASSI_TOTALI = 8;
-const lineette = (fatti, cls) => `<span class="${cls}" role="img" aria-label="Passo ${fatti} di ${PASSI_TOTALI}">${Array.from({ length: PASSI_TOTALI }, (_, i) => `<i class="${i < fatti ? 'si' : ''}"></i>`).join('')}</span><span class="gf-conta">${fatti}/${PASSI_TOTALI}</span>`;
+const lineette = (fatti, cls) => `<span class="${cls}" role="img" aria-label="Passo ${fatti} di ${PASSI_TOTALI}">${Array.from({ length: PASSI_TOTALI }, (_, i) => `<i class="${i < fatti ? 'si' : ''}"></i>`).join('')}</span><span class="gf-conta">${fatti} di ${PASSI_TOTALI}</span>`;
 const fumetto = ({ passo, titolo, testo, avanti = 'Avanti', salta = true, altri = '', indietro = false }) => `
   ${passo || salta ? `<div class="gf-testa">${passo ? lineette(passo, 'gf-barra') : '<span></span>'}${salta ? '<button type="button" class="gf-x" data-g="salta">Salta</button>' : ''}</div>` : ''}
   ${titolo ? `<h4>${titolo}</h4>` : ''}<div class="gf-testo">${testo}</div>
@@ -214,8 +214,8 @@ function disegnaRaccontami() {
   if (_teFoglio === 0) {
     avantiOk = !!(datiAttivita.nome || '').trim();
     corpo = `<h2 class="gt-tit">La tua attività</h2>
-      <p class="gt-spiega">Va sui preventivi e nei messaggi ai clienti. Solo il nome è obbligatorio.</p>
-      ${campoTe('gt-nome', 'Nome <em>*</em>', datiAttivita.nome, 'placeholder="Es. Il Giardino di Marco" autocapitalize="words" enterkeyhint="next"')}
+      <p class="gt-spiega">Va sui preventivi e nei messaggi ai clienti.</p>
+      ${campoTe('gt-nome', 'Nome <em>· serve</em>', datiAttivita.nome, 'placeholder="Es. Il Giardino di Marco" autocapitalize="words" enterkeyhint="next"')}
       ${campoTe('gt-indirizzo', 'Indirizzo', datiAttivita.indirizzo, 'placeholder="Es. Via Roma 12, Conegliano" autocapitalize="words" enterkeyhint="next"')}
       ${campoTe('gt-tel', 'Telefono', datiAttivita.telefono, 'type="tel" inputmode="tel" placeholder="333 1234567" enterkeyhint="next"')}
       ${campoTe('gt-email', 'Email', datiAttivita.email, 'type="email" inputmode="email" placeholder="nome@email.it" autocapitalize="off" enterkeyhint="done"')}`;   // (9/12) email sotto il telefono: affiancata non si leggeva per intero

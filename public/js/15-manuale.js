@@ -14,7 +14,7 @@ const mHIc = (ic, t) => `<h2 class="mn-h-ic"><span class="mn-ic"><svg viewBox="0
 const mPassi = (...l) => `<ol class="mn-passi">${l.map(x => `<li>${x}</li>`).join('')}</ol>`;
 const mElenco = (...l) => `<ul class="mn-elenco">${l.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const mVoce = (frase, cosa = '') => `<div class="mn-voce">"${frase}"${cosa ? `<small>${cosa}</small>` : ''}</div>`;
-const mBox = tipo => t => `<div class="mn-box ${tipo}"><svg viewBox="0 0 24 24" aria-hidden="true">${{ info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>', att: '<path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>' }[tipo]}</svg><span>${t}</span></div>`;
+const mBox = tipo => t => `<div class="mn-box ${tipo}">${icona({ info: 'info', att: 'attenzione', ok: 'ok' }[tipo])}<span>${t}</span></div>`;   // (18/12) icone del pacchetto, senza riquadro
 const mInfo = mBox('info'), mAtt = mBox('att'), mOk = mBox('ok');
 const mTab = (testa, ...righe) => `<table class="mn-tab"><tr>${testa.map(x => `<th>${x}</th>`).join('')}</tr>${righe.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
 const mT = t => `<span class="mn-tasto">${t}</span>`;
@@ -140,7 +140,9 @@ function scorriPerTornare(el) {
 
 const IC_INDIETRO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['indietro'] + '</svg>';
 const IC_AVANTI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mn-freccia" aria-hidden="true">' + ICONE['avanti'] + '</svg>';
-const rigaArt = (a, letti, prossimo) => `<button type="button" class="mn-riga${prossimo ? ' prossimo' : ''}" data-art="${a.id}"><span class="mn-pallino${letti.has(a.id) ? ' letto' : ''}"></span><span class="mn-tx">${a.t}</span></button>`;
+// (18/12, prova prove/vecchie-3) la spunta di Fatto: grigia da leggere, piena arancione quando letto; il prossimo arancione
+const segnoArt = (letto, prossimo) => CF_SEGNO.replace('class="cf-segno"', `class="cf-segno mn-segno${letto ? ' letto' : ''}${prossimo ? ' prossimo' : ''}"`);
+const rigaArt = (a, letti, prossimo, sotto = '') => `<button type="button" class="mn-riga${prossimo ? ' prossimo' : ''}" data-art="${a.id}">${segnoArt(letti.has(a.id), prossimo)}<span class="mn-tx">${a.t}${prossimo ? '<small>Leggi questo adesso</small>' : sotto ? `<small>${sotto}</small>` : ''}</span>${IC_AVANTI}</button>`;
 function disegnaManuale(tornando = false) {
   const foglio = $('manuale').querySelector('.mn-foglio'), s = _mnPila[_mnPila.length - 1], letti = lettiManuale();
   const prima = _mnPila[_mnPila.length - 2];
@@ -179,10 +181,10 @@ function disegnaManuale(tornando = false) {
         ${DISEGNO_ART[a.id] ? DISEGNI_MANUALE[DISEGNO_ART[a.id]] : ''}
         <div class="mn-corpo">${partiArticolo(a.c)}
         ${a.faq && a.faq.length ? `<details class="mn-parte"><summary>Domande frequenti</summary><div class="mn-parte-c">${a.faq.map(([q, r2]) => `<p><b>${q}</b><br>${r2}</p>`).join('')}</div></details>` : ''}</div>
-        ${vedi.length ? `<p class="mn-vedi">Vedi anche: ${vedi.map(x => `<button type="button" data-art="${x.a.id}">${x.a.t}</button>`).join(' · ')}</p>` : ''}
+        ${vedi.length ? `<div class="mn-gruppo">Vedi anche</div><div class="mn-righe mn-vedi-righe">${vedi.map(x => `<button type="button" class="mn-riga" data-art="${x.a.id}"><span class="mn-tx">${x.a.t}</span>${IC_AVANTI}</button>`).join('')}</div>` : ''}
         <div class="mn-utile"><span>Ti è servito?</span><span class="mn-pollici">
-          <button type="button" data-utile="si" data-id="${a.id}" class="${utile === 'si' ? 'on' : ''}" aria-label="Sì"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['si']}</svg></button>
-          <button type="button" data-utile="no" data-id="${a.id}" class="${utile === 'no' ? 'on' : ''}" aria-label="No"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['no']}</svg></button></span></div></article>`;
+          <button type="button" data-utile="si" data-id="${a.id}" class="${utile === 'si' ? 'on' : ''}">Sì</button>
+          <button type="button" data-utile="no" data-id="${a.id}" class="${utile === 'no' ? 'on' : ''}">No</button></span></div></article>`;
     }
   }
   foglio.innerHTML = `<header class="mn-testa gutter"><button type="button" class="mn-indietro" id="mn-indietro">${IC_INDIETRO}<span>${sicuro(dietro || 'Indietro')}</span></button>
@@ -198,7 +200,7 @@ function disegnaManuale(tornando = false) {
       const r = cercaManuale(q.value), box = $('mn-risultati');
       $('mn-normale').hidden = !!q.value.trim();
       box.innerHTML = !q.value.trim() ? '' : r.length
-        ? `<div class="mn-gruppo">${r.length === 1 ? '1 articolo' : r.length + ' articoli'}</div><div class="mn-righe">${r.map(({ c, a }) => `<button type="button" class="mn-riga" data-art="${a.id}"><span class="mn-pallino${letti.has(a.id) ? ' letto' : ''}"></span><span class="mn-tx">${a.t}<small>${c.t}</small></span></button>`).join('')}</div>`
+        ? `<div class="mn-gruppo">${r.length === 1 ? '1 articolo' : r.length + ' articoli'}</div><div class="mn-righe">${r.map(({ c, a }) => rigaArt(a, letti, false, c.t)).join('')}</div>`
         : `<p class="mn-sotto">Non trovo niente per "${sicuro(q.value)}". Prova con un'altra parola, per esempio "pagamento" o "calendario".</p>`;
     };
     q.oninput = mostra;
