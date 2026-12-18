@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: un contorno per il calendario della Home</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<link rel="stylesheet" href="/css/stili.css">
+<style>
+  /* i colori veri dell'app (arancione scelto nelle Impostazioni) */
+  :root { --foglia: hsl(20 100% 39%); --foglia-chiara: hsl(20 35% 91%); --sul-foglia: #fff; }
+  :root[data-theme="dark"] { --foglia: hsl(20 100% 62%); --foglia-chiara: hsl(20 25% 17%); --sul-foglia: hsl(20 30% 8%); }
+
+  body { margin: 0; background: #050505; }
+  :root[data-theme="light"] body { background: #e9e9e4; }
+  main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font: 700 28px var(--font-titoli, system-ui); margin: 0 0 6px; }
+  .sotto { color: var(--testo-2); max-width: 780px; margin: 0 0 12px; font-size: 16px; }
+  .cambia { background: none; border: 0; color: var(--foglia); font: 600 16px inherit; padding: 8px 0; cursor: pointer; }
+  .tutte { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin-top: 18px; }
+  .prova { width: 375px; }
+  .prova h2 { font-size: 18px; margin: 0 0 2px; }
+  .prova h2 .n { color: var(--foglia); margin-right: 6px; }
+  .prova p { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; min-height: 38px; }
+  .tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; padding: 18px 0 22px; overflow: hidden; }
+  .tel .giorno { font-size: 24px; font-weight: 700; padding: 0 20px 10px; }
+
+  /* ---------- le proposte (il calendario "OGGI" non ha niente, come nell'app) ---------- */
+  .con-cornice #vista-calendario .calendario { position: relative; padding: 10px 8px 6px !important; border-radius: 20px !important; }
+
+  /* 1. Cornice semplice */
+  .v1 #vista-calendario .calendario { border: 1px solid var(--linea) !important; }
+
+  /* 2. Bagliore sfumato: niente riga, solo un alone */
+  .v2 #vista-calendario .calendario { box-shadow: 0 0 0 1px color-mix(in srgb, var(--foglia) 14%, transparent), 0 0 26px -6px color-mix(in srgb, var(--foglia) 45%, transparent) !important; }
+  :root[data-theme="light"] .v2 #vista-calendario .calendario { box-shadow: 0 0 0 1px color-mix(in srgb, var(--foglia) 12%, transparent), 0 4px 22px -8px color-mix(in srgb, var(--foglia) 35%, transparent) !important; }
+
+  /* 3. Neon sfumato: riga colorata col bagliore, che in basso si spegne */
+  .v3 #vista-calendario .calendario::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    border: 1.5px solid var(--foglia);
+    box-shadow: 0 0 12px -2px color-mix(in srgb, var(--foglia) 60%, transparent), inset 0 0 12px -4px color-mix(in srgb, var(--foglia) 40%, transparent);
+    -webkit-mask: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.55) 45%, transparent 100%); mask: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.55) 45%, transparent 100%); }
+  .v3 #vista-calendario .calendario { overflow: visible; }
+  :root[data-theme="light"] .v3 #vista-calendario .calendario::before { border-width: 1px; box-shadow: 0 0 8px -2px color-mix(in srgb, var(--foglia) 40%, transparent); }
+
+  /* 4. Luce dall'alto: solo il bordo in alto, che sfuma verso i lati */
+  .v4 #vista-calendario .calendario::before { content: ""; position: absolute; left: 8%; right: 8%; top: 0; height: 1.5px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--foglia), transparent); }
+  .v4 #vista-calendario .calendario::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 70px; pointer-events: none; border-radius: 20px 20px 0 0;
+    background: radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 75%); }
+  :root[data-theme="light"] .v4 #vista-calendario .calendario::after { background: radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 75%); }
+
+  /* ---------- MISTI tra 3 e 4: la cornice intera della 3, con la luce della 4 ---------- */
+  .misto #vista-calendario .calendario::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; border: 1.5px solid var(--foglia); }
+  .misto #vista-calendario .calendario::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 80px; pointer-events: none; border-radius: 20px 20px 0 0;
+    background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 75%); }
+  :root[data-theme="light"] .misto #vista-calendario .calendario::after { background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 75%); }
+  :root[data-theme="light"] .misto #vista-calendario .calendario::before { border-width: 1px; }
+
+  /* 6. La luce parte dal centro in alto e scende lungo i lati, poi si spegne */
+  .v6 #vista-calendario .calendario::before {
+    -webkit-mask: radial-gradient(ellipse 95% 115% at 50% 0%, #000 40%, rgba(0,0,0,.45) 72%, transparent 100%);
+            mask: radial-gradient(ellipse 95% 115% at 50% 0%, #000 40%, rgba(0,0,0,.45) 72%, transparent 100%); }
+
+  /* 7. Come la 6, ma sotto resta una riga grigia leggera: la cornice si vede sempre intera */
+  .v7 #vista-calendario .calendario { border: 1px solid var(--linea) !important; }
+  .v7 #vista-calendario .calendario::before { inset: -1px;
+    -webkit-mask: radial-gradient(ellipse 95% 115% at 50% 0%, #000 40%, rgba(0,0,0,.45) 72%, transparent 100%);
+            mask: radial-gradient(ellipse 95% 115% at 50% 0%, #000 40%, rgba(0,0,0,.45) 72%, transparent 100%); }
+
+  /* 8. Luce in alto e in basso, i lati spenti al centro */
+  .v8 #vista-calendario .calendario::before {
+    -webkit-mask: radial-gradient(ellipse 85% 70% at 50% 0%, #000 40%, transparent 100%), radial-gradient(ellipse 80% 55% at 50% 100%, rgba(0,0,0,.7) 30%, transparent 100%);
+            mask: radial-gradient(ellipse 85% 70% at 50% 0%, #000 40%, transparent 100%), radial-gradient(ellipse 80% 55% at 50% 100%, rgba(0,0,0,.7) 30%, transparent 100%); }
+
+  /* 5. Angoli: solo 4 piccoli angoli, come il mirino della fotocamera */
+  .v5 #vista-calendario .calendario::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    border: 2px solid color-mix(in srgb, var(--foglia) 75%, transparent);
+    -webkit-mask: linear-gradient(#000 0 0) top left / 30px 30px no-repeat, linear-gradient(#000 0 0) top right / 30px 30px no-repeat, linear-gradient(#000 0 0) bottom left / 30px 30px no-repeat, linear-gradient(#000 0 0) bottom right / 30px 30px no-repeat;
+            mask: linear-gradient(#000 0 0) top left / 30px 30px no-repeat, linear-gradient(#000 0 0) top right / 30px 30px no-repeat, linear-gradient(#000 0 0) bottom left / 30px 30px no-repeat, linear-gradient(#000 0 0) bottom right / 30px 30px no-repeat; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Un contorno per il calendario della Home</h1>
+  <p class="sotto">L'interno del calendario non cambia: cambia solo quello che c'è attorno. Il colore è sempre quello dell'app, quindi se lo cambi nelle Impostazioni, cambia anche il contorno. Scegli un numero, o una via di mezzo (per esempio "la 3 ma più leggera").</p>
+  <button class="cambia" onclick="const r=document.documentElement; r.dataset.theme = r.dataset.theme==='dark' ? 'light' : 'dark'">Chiaro / scuro</button>
+  <div class="tutte" id="tutte"></div>
+</main>
+
+<template id="cal"><div class="calendario">
+        <div class="cal-testa">
+          <button class="freccia" aria-label="Mese prima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m15 18-6-6 6-6"></path></svg></button>
+          <span class="q-titoli">
+            <button class="q-tasto">Dicembre</button>
+            <button class="q-tasto">2026</button>
+          </span>
+          <button class="freccia" aria-label="Mese dopo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m9 18 6-6-6-6"></path></svg></button>
+        </div>
+        <div class="griglia"><div class="nome-g">L</div><div class="nome-g">M</div><div class="nome-g">M</div><div class="nome-g">G</div><div class="nome-g">V</div><div class="nome-g">S</div><div class="nome-g">D</div><div></div><button class="g passato"><span><b class="num">1</b></span><span class="pallini"></span></button><button class="g passato"><span><b class="num">2</b></span><span class="pallini"><i class="lav" style="background:#3b82c4"></i><i class="lav" style="background:#3d9a5b"></i></span></button><button class="g passato"><span><b class="num">3</b></span><span class="pallini"><i class="lav" style="background:#3d9a5b"></i></span></button><button class="g passato"><span><b class="num">4</b></span><span class="pallini"><i class="lav" style="background:#8a5cc7"></i></span></button><button class="g passato"><span><b class="num">5</b></span><span class="pallini"></span></button><button class="g passato riposo"><span><b class="num">6</b></span><span class="pallini"></span></button><button class="g passato"><span><b class="num">7</b></span><span class="pallini"><i class="lav" style="background:#d64545"></i></span></button><button class="g passato"><span><b class="num">8</b></span><span class="pallini"><i class="lav" style="background:#d64545"></i></span></button><button class="g passato"><span><b class="num">9</b></span><span class="pallini"><i class="lav" style="background:#e08a2e"></i><i class="lav" style="background:#d4b11f"></i></span></button><button class="g passato"><span><b class="num">10</b></span><span class="pallini"><i class="lav" style="background:#3d9a5b"></i><i class="lav" style="background:#8a5cc7"></i></span></button><button class="g passato"><span><b class="num">11</b></span><span class="pallini"></span></button><button class="g passato"><span><b class="num">12</b></span><span class="pallini"><i class="nota"></i></span></button><button class="g passato riposo"><span><b class="num">13</b></span><span class="pallini"></span></button><button class="g passato"><span><b class="num">14</b></span><span class="pallini"><i class="lav" style="background:#3d9a5b"></i></span></button><button class="g passato"><span><b class="num">15</b></span><span class="pallini"></span></button><button class="g passato"><span><b class="num">16</b></span><span class="pallini"></span></button><button class="g passato"><span><b class="num">17</b></span><span class="pallini"><i class="lav" style="background:#8a5cc7"></i></span></button><button class="g oggi scelto"><span><b class="num">18</b></span><span class="pallini"></span></button><button class="g"><span><b class="num">19</b></span><span class="pallini"><i class="lav" style="background:#e05591"></i></span></button><button class="g riposo"><span><b class="num">20</b></span><span class="pallini"></span></button><button class="g"><span><b class="num">21</b></span><span class="pallini"><i class="lav" style="background:#3d9a5b"></i><i class="lav" style="background:#d4b11f"></i><i class="lav" style="background:#3d9a5b"></i><em class="piu-n">+</em></span></button><button class="g"><span><b class="num">22</b></span><span class="pallini"><i class="nota"></i></span></button><button class="g"><span><b class="num">23</b></span><span class="pallini"></span></button><button class="g"><span><b class="num">24</b></span><span class="pallini"></span></button><button class="g"><span><b class="num">25</b></span><span class="pallini"><i class="lav" style="background:#3b82c4"></i><i class="nota"></i></span></button><button class="g"><span><b class="num">26</b></span><span class="pallini"><i class="lav" style="background:#8a5cc7"></i></span></button><button class="g riposo"><span><b class="num">27</b></span><span class="pallini"></span></button><button class="g"><span><b class="num">28</b></span><span class="pallini"><i class="lav" style="background:#e08a2e"></i><i class="lav" style="background:#d64545"></i><i class="nota"></i></span></button><button class="g"><span><b class="num">29</b></span><span class="pallini"></span></button><button class="g"><span><b class="num">30</b></span><span class="pallini"><i class="lav" style="background:#3d9a5b"></i><i class="lav" style="background:#d4b11f"></i></span></button><button class="g"><span><b class="num">31</b></span><span class="pallini"><i class="lav" style="background:#d64545"></i></span></button></div>
+      </div></template>
+
+<script>
+  const PROVE = [
+    ['6', 'v6 misto', '<b>Misto 3 + 4</b>: cornice intera; la luce parte dal centro in alto, scende lungo i lati e in fondo si spegne.'],
+    ['7', 'v7 misto', '<b>Come la 6</b>, ma dove la luce si spegne resta una riga grigia leggera: la cornice si vede sempre intera.'],
+    ['8', 'v8 misto', '<b>Luce in alto e in basso</b>: più forte in alto, più leggera in basso, i lati spenti a metà.'],
+    ['OGGI', '', 'Com’è adesso: niente attorno.'],
+    ['1', 'v1', '<b>Cornice semplice</b>: una riga sottile grigia con gli angoli tondi, come le altre carte.'],
+    ['2', 'v2', '<b>Bagliore sfumato</b>: nessuna riga, solo un alone morbido del colore dell’app.'],
+    ['3', 'v3', '<b>Neon sfumato</b>: riga colorata con un piccolo bagliore, che verso il basso si spegne.'],
+    ['4', 'v4', '<b>Luce dall’alto</b>: solo il bordo in alto, colorato, che sfuma verso i lati.'],
+    ['5', 'v5', '<b>Angoli</b>: solo 4 piccoli angoli, come il mirino della fotocamera.'],
+  ];
+  const tpl = document.getElementById('cal').innerHTML;
+  document.getElementById('tutte').innerHTML = PROVE.map(([n, cl, testo]) => `
+    <div class="prova ${cl} ${cl ? 'con-cornice' : ''}">
+      <h2><span class="n">${n}</span></h2>
+      <p>${testo}</p>
+      <div class="tel"><div class="giorno">Venerdì 18 dicembre</div>
+        <section id="vista-calendario"><div class="gutter">${tpl}</div></section>
+      </div>
+    </div>`).join('');
+</script>
+</body>
+</html>

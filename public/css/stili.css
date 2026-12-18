@@ -4570,3 +4570,15 @@ a.p-tasto { text-decoration: none; }
 
 /* Rubrica: il pallino si vede solo per i clienti che hanno un colore; lo spazio resta, così i nomi stanno in fila */
 #rubrica .cl-pallino:not([style]) { background: none; }
+
+/* ===== CALENDARIO DELLA HOME CON LA CORNICE (prova prove/calendario-cornice, la 7, approvata il 18/12) =====
+   Riga grigia leggera tutto attorno; sopra, la cornice nel colore dell'app che parte dal centro in alto,
+   scende lungo i lati e si spegne; in cima la linea luminosa che sfuma ai lati e una luce leggera. */
+#vista-calendario .calendario { position: relative; padding: 10px 8px 6px !important; border: 1px solid var(--linea) !important; border-radius: 20px !important; }
+#vista-calendario .calendario::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; border: 1.5px solid var(--foglia);
+  -webkit-mask: radial-gradient(ellipse 95% 115% at 50% 0%, #000 40%, rgba(0,0,0,.45) 72%, transparent 100%);
+          mask: radial-gradient(ellipse 95% 115% at 50% 0%, #000 40%, rgba(0,0,0,.45) 72%, transparent 100%); }
+#vista-calendario .calendario::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 80px; pointer-events: none; border-radius: 20px 20px 0 0;
+  background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 75%); }
+:root[data-theme="light"] #vista-calendario .calendario::before { border-width: 1px; }
+:root[data-theme="light"] #vista-calendario .calendario::after { background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 75%); }
