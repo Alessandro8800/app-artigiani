@@ -474,7 +474,8 @@ const _apertaPerRipristino = (() => { try { return /[?&]ripristina\b/.test(locat
 (function aspettaGuida(n = 0) {
   if (!ARCHIVIO.pronto()) { if (n < 100) setTimeout(() => aspettaGuida(n + 1), 100); return; }
   if (!GUIDA.vista && !lavori.length && !clientiConosciuti().length && !new URLSearchParams(location.search).get('notifica') && !_apertaPerRipristino) {
-    if (serveChrome()) apriConChromePrima(() => setTimeout(avviaGuida, 300));
-    else setTimeout(avviaGuida, 600);
+    const parti = () => { if (!GUIDA.vista) avviaGuida(); };   // (18/12) si ricontrolla: nel frattempo può essere stata saltata
+    if (serveChrome()) apriConChromePrima(() => setTimeout(parti, 300));
+    else setTimeout(parti, 600);
   }
 })();
