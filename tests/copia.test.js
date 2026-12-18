@@ -30,3 +30,12 @@ describe('Il promemoria della copia (12/12: in cima a Oggi, non più nella campa
     expect(avvisoCopia()).toBeUndefined();
   });
 });
+
+describe('Dentro la copia (18/12)', () => {
+  it('c’è anche la tua attività: nome, tasse e contributi, INAIL', async () => {
+    run(`datiAttivita.nome = 'Verde Ale'; datiAttivita.fisco = { regime: 'forfettario', inail: 480 }`);
+    const d = await run('datiDellaCopia()');
+    expect(d.impostazioni.datiAttivita).toMatchObject({ nome: 'Verde Ale', fisco: { regime: 'forfettario', inail: 480 } });
+    run('delete datiAttivita.nome; delete datiAttivita.fisco');
+  });
+});
