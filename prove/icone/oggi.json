@@ -1,0 +1,700 @@
+[
+ {
+  "svg": "<svg viewBox=\"0 0 512 512\"><path class=\"ap-riga\" pathLength=\"100\" d=\"M106 256C118 150 148 150 160 256S202 362 214 256S242 190 254 256S276 290 286 256L350 256\" fill=\"none\" stroke=\"#1b120e\" stroke-width=\"30\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle class=\"ap-punto\" cx=\"396\" cy=\"256\" r=\"24\" fill=\"#1b120e\"/></svg>",
+  "dove": [
+   "index.html:32"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M5 20a7 7 0 0114 0\"/></svg>",
+  "dove": [
+   "index.html:42",
+   "index.html:485"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 15a3 3 0 100-6 3 3 0 000 6z M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z\"/></svg>",
+  "dove": [
+   "index.html:45"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M15 5l-7 7 7 7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "dove": [
+   "index.html:52",
+   "index.html:127",
+   "index.html:446",
+   "index.html:561",
+   "index.html:590",
+   "index.html:674"
+  ],
+  "et": [
+   "Mese prima",
+   "Periodo prima",
+   "Indietro",
+   "Torna ai clienti"
+  ]
+ },
+ {
+  "svg": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M9 5l7 7-7 7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "dove": [
+   "index.html:57",
+   "index.html:129",
+   "index.html:451",
+   "index.html:566"
+  ],
+  "et": [
+   "Mese dopo",
+   "Periodo dopo"
+  ]
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"12\" y1=\"19\" x2=\"12\" y2=\"5\"/><polyline points=\"5 12 12 5 19 12\"/></svg>",
+  "dove": [
+   "index.html:69",
+   "index.html:148",
+   "11b-preventivi.js:96"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg id=\"ai-scrivi-ic-matita\" class=\"ic-matita\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7\"/><path d=\"M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z\"/></svg>",
+  "dove": [
+   "index.html:72",
+   "index.html:144",
+   "index.html:662",
+   "03d-frase-dettata-e-conferme.js:325"
+  ],
+  "et": [
+   "Modifica"
+  ]
+ },
+ {
+  "svg": "<svg id=\"ai-scrivi-ic-mic\" class=\"ic-mic\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" hidden><rect x=\"8.5\" y=\"2\" width=\"7\" height=\"12.5\" rx=\"3.5\" fill=\"currentColor\"/><path d=\"M5 11a7 7 0 0014 0M12 18v3.5\"/></svg>",
+  "dove": [
+   "index.html:73",
+   "index.html:145",
+   "index.html:205",
+   "02-calendario-e-home.js:126",
+   "06-assistente-ai.js:786"
+  ],
+  "et": [
+   "Parla con l'assistente"
+  ]
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z\"/><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"/><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"/></svg>",
+  "dove": [
+   "index.html:80"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg class=\"av-va\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\"/></svg>",
+  "dove": [
+   "index.html:82",
+   "15-manuale.js:152"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 17H2a3 3 0 004-3V9a8 8 0 1116 0v5a3 3 0 004 3\"/><path d=\"M9 17v1a3 3 0 006 0v-1\"/></svg>",
+  "dove": [
+   "index.html:86"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z\"/><polyline points=\"16 3 16 8 21 8\"/><line x1=\"8\" y1=\"13\" x2=\"16\" y2=\"13\"/><line x1=\"8\" y1=\"17\" x2=\"13\" y2=\"17\"/></svg>",
+  "dove": [
+   "index.html:90"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v8M8 12h8\"/></svg>",
+  "dove": [
+   "index.html:93"
+  ],
+  "et": [
+   "Nuovo"
+  ]
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><circle cx=\"11\" cy=\"10\" r=\"2.5\"/><path d=\"M7 17a4 4 0 018 0M21 7v3M21 14v3\"/></svg>",
+  "dove": [
+   "index.html:106"
+  ],
+  "et": [
+   "Rubrica clienti"
+  ]
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"8\" r=\"3.5\"/><path d=\"M3 20a7 7 0 0114 0M19 8v6M16 11h6\"/></svg>",
+  "dove": [
+   "index.html:107"
+  ],
+  "et": [
+   "Nuovo cliente"
+  ]
+ },
+ {
+  "svg": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>",
+  "dove": [
+   "index.html:117",
+   "index.html:267"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.5\"/></svg>",
+  "dove": [
+   "index.html:137"
+  ],
+  "et": [
+   "I tuoi prezzi"
+  ]
+ },
+ {
+  "svg": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 18l-6-6 6-6\"/></svg>",
+  "dove": [
+   "index.html:167",
+   "index.html:184"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\"><path d=\"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "dove": [
+   "index.html:198",
+   "03b-rotelle-durate-e-giorni.js:376"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\"><path d=\"M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "dove": [
+   "index.html:202"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "dove": [
+   "index.html:207"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\"><path d=\"M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"14 2 14 8 20 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"12\" y1=\"11\" x2=\"12\" y2=\"17\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"9\" y1=\"14\" x2=\"15\" y2=\"14\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+  "dove": [
+   "index.html:211"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M6 6l12 12M18 6L6 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>",
+  "dove": [
+   "index.html:222",
+   "index.html:234",
+   "index.html:252",
+   "index.html:264",
+   "index.html:302",
+   "index.html:442",
+   "index.html:466",
+   "index.html:479",
+   "index.html:515",
+   "index.html:538",
+   "index.html:557",
+   "index.html:600",
+   "index.html:608",
+   "index.html:633",
+   "index.html:647",
+   "index.html:659",
+   "02-calendario-e-home.js:644",
+   "07-clienti.js:84",
+   "07-clienti.js:412",
+   "09d-avvisi-home.js:8",
+   "09d-avvisi-home.js:15",
+   "12-questionario-prezzi.js:355",
+   "13-notifiche.js:425",
+   "15-manuale.js:199",
+   "19-menu-rapido.js:48"
+  ],
+  "et": [
+   "Chiudi",
+   "Chiudi storico",
+   "Chiudi rubrica",
+   "Chiudi senza salvare"
+  ]
+ },
+ {
+  "svg": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"/></svg>",
+  "dove": [
+   "index.html:241"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>",
+  "dove": [
+   "index.html:284",
+   "01b-pezzi.js:15",
+   "02-calendario-e-home.js:160",
+   "05b-note-rapide.js:5",
+   "11b-preventivi.js:143"
+  ],
+  "et": [
+   "Annulla, non salvare",
+   "Togli la voce"
+  ]
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20h4L19 9l-4-4L4 16z\"/></svg>",
+  "dove": [
+   "index.html:294"
+  ],
+  "et": [
+   "Scrivi invece di parlare"
+  ]
+ },
+ {
+  "svg": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2.5\"/><path d=\"M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8\"/></svg>",
+  "dove": [
+   "index.html:343",
+   "index.html:524",
+   "index.html:620",
+   "03b-rotelle-durate-e-giorni.js:13"
+  ],
+  "et": [
+   "Scrivi la cifra con la tastiera"
+  ]
+ },
+ {
+  "svg": "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\"><path d=\"M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>",
+  "dove": [
+   "index.html:428",
+   "index.html:690",
+   "03-foglio-lavoro.js:149"
+  ],
+  "et": [
+   "Detta tutto a voce"
+  ]
+ },
+ {
+  "svg": "<svg class=\"ic-linea\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z\"/><path d=\"M16 3v5h5M8 13h8M8 17h5\"/></svg>",
+  "dove": [
+   "index.html:484"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg class=\"ic-linea\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 11l2 2 4-4M9 17h6\"/></svg>",
+  "dove": [
+   "index.html:486"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg class=\"ic-linea\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/></svg>",
+  "dove": [
+   "index.html:487"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M9 9l6 6M15 9l-6 6\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+  "dove": [
+   "index.html:556"
+  ],
+  "et": [
+   "Deseleziona tutto"
+  ]
+ },
+ {
+  "svg": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M12 5v14M5 12h14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>",
+  "dove": [
+   "index.html:677"
+  ],
+  "et": [
+   "Nuovo lavoro per questo cliente"
+  ]
+ },
+ {
+  "svg": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><path d=\"M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "dove": [
+   "index.html:678"
+  ],
+  "et": [
+   "Modifica cliente"
+  ]
+ },
+ {
+  "svg": "<svg class=\"cf-segno\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle class=\"cf-anello\" cx=\"12\" cy=\"12\" r=\"10.5\"/><path class=\"cf-spunta\" d=\"M7.2 12.4l3.2 3.2 6.4-6.6\" pathLength=\"100\"/></svg>",
+  "dove": [
+   "01-base-conti-e-clienti.js:7",
+   "02-calendario-e-home.js:539",
+   "02-calendario-e-home.js:618",
+   "03-foglio-lavoro.js:273",
+   "07-clienti.js:141",
+   "11b-preventivi.js:370"
+  ],
+  "et": [
+   "Segna come fatto",
+   "Fatto: ${sicuro(l.nome || 'promemoria')}"
+  ]
+ },
+ {
+  "svg": "<svg class=\"ic-linea\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">' + (ICONE_LINEA[nome] || '') + '</svg>",
+  "dove": [
+   "01-base-conti-e-clienti.js:8"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 4h3.5l1.5 4-2 1.5a11 11 0 006.5 6.5l1.5-2 4 1.5V19a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z\"/></svg>",
+  "dove": [
+   "01-base-conti-e-clienti.js:174"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3.6 20.4l1.2-4.3a8.6 8.6 0 113.2 3.1z\"/><path d=\"M9.2 8.1c-.4 0-.9.4-.9 1.2 0 2.6 3.7 6.3 6.3 6.3.8 0 1.2-.5 1.2-.9l-.2-.7-1.8-.8-.9.9a4.6 4.6 0 01-2.6-2.6l.9-.9-.8-1.8z\"/></svg>",
+  "dove": [
+   "01-base-conti-e-clienti.js:175"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 5l-7 7 7 7\"/></svg>",
+  "dove": [
+   "01b-pezzi.js:9",
+   "14-guida.js:209",
+   "15-manuale.js:151"
+  ],
+  "et": [
+   "Indietro"
+  ]
+ },
+ {
+  "svg": "<svg class=\"p-frecc\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"/></svg>",
+  "dove": [
+   "01b-pezzi.js:10"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\"/></svg>",
+  "dove": [
+   "01b-pezzi.js:11",
+   "03-foglio-lavoro.js:443",
+   "08-lavori-e-conti.js:151"
+  ],
+  "et": [
+   "Scegli tra i tuoi collaboratori"
+  ]
+ },
+ {
+  "svg": "<svg class=\"p-spunta\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12.5l5 5L20 6.5\"/></svg>",
+  "dove": [
+   "01b-pezzi.js:12"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>",
+  "dove": [
+   "01b-pezzi.js:13"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\" fill=\"none\" aria-hidden=\"true\"><path d=\"M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z\"/></svg>",
+  "dove": [
+   "01b-pezzi.js:14"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg>",
+  "dove": [
+   "01b-pezzi.js:16"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/></svg>",
+  "dove": [
+   "01b-pezzi.js:17"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0014 0M12 18v3\"/></svg>",
+  "dove": [
+   "01b-pezzi.js:18",
+   "14-guida.js:251"
+  ],
+  "et": [
+   "Prova il microfono"
+  ]
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0\"/></svg>",
+  "dove": [
+   "01b-pezzi.js:19",
+   "13-notifiche.js:412",
+   "14-guida.js:405"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M3 3l18 18\"/></svg>",
+  "dove": [
+   "01b-pezzi.js:20"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.6\"/></svg>",
+  "dove": [
+   "02-calendario-e-home.js:521"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></svg>",
+  "dove": [
+   "02-calendario-e-home.js:522"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 11l18-8-8 18-2-8z\"/></svg>",
+  "dove": [
+   "02-calendario-e-home.js:523"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"20 6 9 17 4 12\"/></svg>",
+  "dove": [
+   "02-calendario-e-home.js:740",
+   "03-foglio-lavoro.js:181",
+   "05b-note-rapide.js:6"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z\"/></svg>",
+  "dove": [
+   "03-foglio-lavoro.js:180"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 12H5M12 5l-7 7 7 7\"/></svg>",
+  "dove": [
+   "03b-rotelle-durate-e-giorni.js:7"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"10\" rx=\"3\"/><path d=\"M8 7v10M16 7v10M5 12h.01M12 12h.01M19 12h.01\"/></svg>",
+  "dove": [
+   "03b-rotelle-durate-e-giorni.js:42"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\"><path d=\"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 15h5M13 13l2 2-2 2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "dove": [
+   "03b-rotelle-durate-e-giorni.js:379"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><path d=\"M5 12.5l4.5 4.5L19 7.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "dove": [
+   "03c-calendario-del-foglio.js:169"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg>",
+  "dove": [
+   "03d-frase-dettata-e-conferme.js:1017"
+  ],
+  "et": [
+   "Vedi storico ·"
+  ]
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M7 12h10M10 18h4\"/></svg>",
+  "dove": [
+   "07-clienti.js:77"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\"><path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z M12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg>",
+  "dove": [
+   "07-clienti.js:388"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg class=\"meteo-fr\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 9l6 6 6-6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "dove": [
+   "09-meteo-e-zona.js:197"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg class=\"pr-frecc\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+  "dove": [
+   "10b-profilo-e-impostazioni.js:36"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"8\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M4 21c0-4 4-6 8-6s8 2 8 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
+  "dove": [
+   "10b-profilo-e-impostazioni.js:79"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg class=\"ic-linea\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/></svg>",
+  "dove": [
+   "11b-preventivi.js:371"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg class=\"ic-linea\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20h4L19 9l-4-4L4 16v4z\"/><path d=\"M13.5 6.5l4 4\"/></svg>",
+  "dove": [
+   "11b-preventivi.js:371"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 9V3h12v6\"/><rect x=\"3\" y=\"9\" width=\"18\" height=\"8\" rx=\"2\"/><path d=\"M7 14h10v7H7z\"/></svg>",
+  "dove": [
+   "11b-preventivi.js:463"
+  ],
+  "et": [
+   "Stampa"
+  ]
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12l5 5 9-10\"/></svg>",
+  "dove": [
+   "12-questionario-prezzi.js:325"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>",
+  "dove": [
+   "14-guida.js:97"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>",
+  "dove": [
+   "14-guida.js:248"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\"><circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20a6 6 0 0112 0M16 4a3 3 0 010 6M21 20a6 6 0 00-4-5.6\"/></svg>",
+  "dove": [
+   "14-guida.js:252"
+  ],
+  "et": [
+   "Metti i tuoi clienti"
+  ]
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\"><rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2.5\"/><path d=\"M11 18h2\"/></svg>",
+  "dove": [
+   "14-guida.js:253",
+   "14-guida.js:446"
+  ],
+  "et": [
+   "Mettila nella schermata Home"
+  ]
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7.5v5.5M12 16.5h.01\"/></svg>",
+  "dove": [
+   "14-guida.js:462"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/></svg>",
+  "dove": [
+   "15-manuale.js:163"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 11v9H4v-9zM7 11l4-7a2 2 0 012 2v4h5a2 2 0 012 2.3l-1.2 6A2 2 0 0116.8 20H7\"/></svg>",
+  "dove": [
+   "15-manuale.js:194"
+  ],
+  "et": [
+   "Sì"
+  ]
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 13V4H4v9zM7 13l4 7a2 2 0 002-2v-4h5a2 2 0 002-2.3l-1.2-6A2 2 0 0016.8 4H7\"/></svg>",
+  "dove": [
+   "15-manuale.js:195"
+  ],
+  "et": [
+   "No"
+  ]
+ },
+ {
+  "svg": "<svg class=\"kc-medaglia\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M16 4h16l-4 12h-8z\" fill=\"#c98b16\"/><circle cx=\"24\" cy=\"29\" r=\"14\" fill=\"#f5b83d\"/><circle cx=\"24\" cy=\"29\" r=\"10\" fill=\"none\" stroke=\"#fff3c4\" stroke-width=\"2\"/><path d=\"M24 22l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z\" fill=\"#fff3c4\"/></svg>",
+  "dove": [
+   "21-conti-pagina.js:7"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16l-3-2-2 2-2-2-2 2-2-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/></svg>",
+  "dove": [
+   "21-conti-pagina.js:8"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\"><path d=\"M3 17l6-6 4 4 8-8M15 7h6v6\"/></svg>",
+  "dove": [
+   "21-conti-pagina.js:311"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 6h15l-1.5 9h-12z\"/><path d=\"M6 6L5 3H2\"/><circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/></svg>",
+  "dove": [
+   "21-conti-pagina.js:312"
+  ],
+  "et": []
+ },
+ {
+  "svg": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 4l9 16H3l9-16z\"/><path d=\"M12 10v4M12 17v.5\"/></svg>",
+  "dove": [
+   "21-conti-pagina.js:313"
+  ],
+  "et": []
+ }
+]

@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Icone di oggi</title>
+<style>body{background:#111;color:#eee;font:12px system-ui;margin:12px}#g{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+.c{background:#1c1c1c;padding:6px;border-radius:6px;min-height:84px}.c svg{width:28px;height:28px;color:#f2f2f2;stroke:currentColor;fill:none;display:block;margin:0 auto 4px}
+.c b{color:#ff8a4c}.c small{display:block;color:#999;word-break:break-all;font-size:10px}</style></head><body><div id="g"></div>
+<script>fetch('oggi.json').then(r=>r.json()).then(a=>{g.innerHTML=a.map((v,i)=>`<div class="c">${v.svg.replace(/<svg/,'<svg viewBox="0 0 24 24"').replace(/(<svg[^>]*?)\swidth="[^"]*"/,'$1').replace(/(<svg[^>]*?)\sheight="[^"]*"/,'$1')}<b>${i}</b> ${v.et.join(' / ')}<small>${v.dove.slice(0,3).join(' ')}${v.dove.length>3?' +'+(v.dove.length-3):''}</small></div>`).join('')})</script></body></html>

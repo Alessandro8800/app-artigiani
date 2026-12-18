@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: un solo pacchetto di icone</title>
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f2f2f2; --testo-2: #9a9a9a; --linea: #262626; --foglia: hsl(20 100% 62%); }
+  body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --testo: #161616; --testo-2: #6b6b6b; --linea: #e2e2dc; --foglia: hsl(20 90% 48%); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo); font: 16px/1.45 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 120px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 21px; margin: 40px 0 8px; }
+  .sotto { color: var(--testo-2); margin: 0 0 14px; max-width: 760px; }
+  .barra { display: flex; gap: 18px; align-items: center; margin: 16px 0 0; flex-wrap: wrap; }
+  .barra button { background: none; border: 0; color: var(--foglia); font: 600 16px system-ui; padding: 10px 0; cursor: pointer; }
+  .ic { width: 24px; height: 24px; display: block; }
+  .regole { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 28px; margin: 18px 0 0; }
+  .regole div { padding: 12px 0; border-bottom: 1px solid var(--linea); color: var(--testo-2); }
+  .regole b { display: block; color: var(--testo); }
+  .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 28px; }
+  .voce { display: grid; grid-template-columns: 48px 1fr; gap: 4px 14px; padding: 14px 0; border-bottom: 1px solid var(--linea); cursor: pointer; }
+  .voce .grande { grid-row: span 3; width: 48px; height: 48px; display: grid; place-items: center; color: var(--testo); }
+  .voce .grande .ic { width: 36px; height: 36px; }
+  .voce b { font-size: 16px; }
+  .voce small { color: var(--testo-2); font-size: 13px; }
+  .voce .oggi { display: flex; gap: 8px; align-items: center; color: var(--testo-2); font-size: 12px; flex-wrap: wrap; }
+  .voce .oggi svg { width: 18px; height: 18px; opacity: .65; }
+  .voce .nota { grid-column: 2; color: var(--foglia); font-size: 13px; }
+  .voce.no { background: color-mix(in srgb, #ff5a5a 10%, transparent); }
+  .voce.no b::after { content: ' · non mi convince'; color: #ff6b6b; font-weight: 600; font-size: 13px; }
+  .telefoni { display: flex; gap: 28px; flex-wrap: wrap; }
+  .tel { width: 340px; background: var(--sfondo); border: 1px solid var(--linea); border-radius: 28px; padding: 18px 18px 0; overflow: hidden; }
+  .tel h3 { margin: 4px 0 12px; font-size: 24px; display: flex; align-items: center; gap: 10px; }
+  .tel h3 .ic { color: var(--testo-2); }
+  .tel h3 span { flex: 1; }
+  .riga { display: flex; align-items: center; gap: 14px; min-height: 56px; border-bottom: 1px solid var(--linea); }
+  .riga .ic { color: var(--testo-2); flex: none; }
+  .riga span { flex: 1; }
+  .riga small { display: block; color: var(--testo-2); font-size: 13px; }
+  .riga .ic.fine { width: 20px; height: 20px; }
+  .tasti { display: flex; gap: 20px; padding: 14px 0; }
+  .tasti a { display: flex; align-items: center; gap: 6px; color: var(--foglia); font-weight: 600; }
+  .tasti .ic { width: 20px; height: 20px; }
+  .nav { display: flex; justify-content: space-around; border-top: 1px solid var(--linea); margin: 14px -18px 0; padding: 10px 0 14px; color: var(--testo-2); font-size: 11px; }
+  .nav div { display: grid; justify-items: center; gap: 4px; }
+  .nav .su { color: var(--foglia); }
+  #riassunto { position: fixed; left: 0; right: 0; bottom: 0; background: var(--carta); border-top: 1px solid var(--linea); padding: 14px 20px; font-size: 15px; }
+  #riassunto b { color: var(--foglia); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Un solo pacchetto di icone</h1>
+  <p class="sotto">Oggi l'app usa <b>81 disegni diversi</b> scritti a mano, più una quarantina sparsi in altre 20 raccolte. La stessa cosa è disegnata in più modi: la freccia indietro in 4, la matita in 5, il più in 4, la spunta in 6. Qui sotto c'è la proposta: <b>un disegno per ogni significato</b>, accanto ai disegni di oggi che sostituisce (quelli piccoli e grigi).</p>
+  <p class="sotto">Se un'icona non ti convince, <b>toccala</b>: diventa rossa e la trovi nel riassunto in fondo. Poi dimmi cosa non va.</p>
+  <div class="barra"><button onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button></div>
+
+  <div class="regole">
+    <div><b>Solo linea</b>niente icone piene o colorate: si leggono uguali in chiaro e in scuro.</div>
+    <div><b>Stesso spessore</b>tutte a 2, con le punte tonde, come il calendario e la spunta di oggi.</div>
+    <div><b>Due misure</b>24 nelle righe e nella barra in basso, 20 dentro i tasti scritti.</div>
+    <div><b>Grigie</b>nelle righe; arancioni solo dentro un tasto arancione. Mai da sole come unico segnale.</div>
+  </div>
+
+  <h2>Come si vedono nell'app</h2>
+  <div class="telefoni" id="telefoni"></div>
+
+  <div id="gruppi"></div>
+</main>
+<div id="riassunto"></div>
+
+<script src="pacchetto.js"></script>
+<script>
+// [nome, come si chiama, dove si usa, [disegni di oggi (numeri di oggi.json)], nota]
+const GRUPPI = [
+  ['Muoversi', [
+    ['chiudi', 'Chiudi', 'ogni finestra, togli una voce', [22, 24, 31]],
+    ['indietro', 'Indietro', 'pagine, mese prima, guida', [3, 17, 38, 54]],
+    ['avanti', 'Avanti / apri la riga', 'fine di ogni riga, mese dopo', [4, 9, 39, 62, 58, 68]],
+    ['giu', 'Apri sotto', 'tendine, "scegli tra…"', [40, 61]],
+    ['su', 'Chiudi sopra', 'tendine aperte', [5]],
+    ['altro', 'Altre cose', 'al posto del tastino "…" che oggi non dice cosa fa', [], 'Nuovo: oggi è un "…" scritto'],
+    ['apri', 'Apri fuori', 'apri il lavoro, il PDF, il sito', []],
+  ]],
+  ['Fare', [
+    ['piu', 'Aggiungi', 'nuovo lavoro, nuova nota, + voce', [12, 23, 32, 44]],
+    ['ok', 'Fatto (piccolo)', 'dentro le righe e i tasti. La spunta grande col cerchio resta quella di Fatto', [41, 52, 57, 67, 69], 'La spunta di Fatto (cf-segno) non cambia'],
+    ['modifica', 'Modifica', 'cliente, preventivo, tavolozza', [6, 25, 33, 53, 65]],
+    ['elimina', 'Elimina', 'lavoro, preventivo, cliente, promemoria', []],
+    ['cerca', 'Cerca', 'clienti, rubrica, guida', [15, 73]],
+    ['filtri', 'Filtri', 'elenco clienti', [59]],
+    ['ripeti', 'Si ripete', 'lavori che tornano ogni settimana', []],
+    ['scarica', 'Scarica', 'PDF del preventivo, copia dei dati', [64]],
+    ['stampa', 'Stampa', 'preventivo', [66]],
+    ['copia', 'Copia', 'copia il testo, copia dei dati', []],
+    ['manda', 'Manda', 'manda il preventivo, segnala', []],
+    ['impostazioni', 'Impostazioni', 'in alto nella Home', [2]],
+  ]],
+  ['Giorni e lavori', [
+    ['calendario', 'Calendario', 'barra in basso, scegli il giorno', [18, 30]],
+    ['nuovo-lavoro', 'Nuovo lavoro', 'Cosa vuoi aggiungere, menu del lavoro', [56], 'Prima era uguale a Sposta'],
+    ['sposta', 'Sposta', 'pannello del giorno, menu del lavoro', [], 'Ora diverso da Nuovo lavoro: c\'è la freccia'],
+    ['piu-giorni', 'Più giorni', 'nuovo lavoro su più giorni', []],
+    ['orario', 'Orario', 'a che ora inizi, promemoria con l\'ora', [50]],
+    ['cronometro', 'Cronometro', 'Inizia / ore del lavoro', []],
+    ['inizia', 'Inizia', 'riga del lavoro: Vai · Inizia · Fatto', []],
+    ['pausa', 'Pausa', 'cronometro acceso', []],
+    ['da-fare', 'Da fare', 'cose rimaste indietro', [29]],
+    ['vai', 'Vai (navigatore)', 'riga del lavoro, Portami lì', [51]],
+    ['posizione', 'Indirizzo', 'zona, indirizzo del cliente', [45, 49, 60]],
+  ]],
+  ['Persone', [
+    ['persona', 'Persona / profilo', 'Profilo, Apri la scheda', [1, 63]],
+    ['persone', 'Clienti', 'barra in basso, collaboratori', [19, 70]],
+    ['nuovo-cliente', 'Nuovo cliente', 'Clienti, Cosa vuoi aggiungere', [14]],
+    ['rubrica', 'Rubrica', 'prendi dalla rubrica del telefono', [13]],
+    ['casa', 'Casa', 'indirizzo di casa (partenza)', []],
+    ['telefono', 'Chiama', 'scheda cliente, avvisi', [36]],
+    ['whatsapp', 'WhatsApp', 'scheda cliente, solleciti, preventivo', [37], 'Linea come le altre, non il logo verde'],
+    ['cellulare', 'Il telefono', 'Metti l\'app nella schermata Home', [71]],
+  ]],
+  ['Soldi', [
+    ['pagamento', 'Pagamento', 'Nuovo pagamento, Quanto ti deve', []],
+    ['spesa', 'Spesa', 'Nuova spesa (scontrino)', [79], 'Prima era uguale a Costo'],
+    ['costo-fisso', 'Costo fisso', 'assicurazione, telefono… (si ripete)', [], 'Ora diverso da Spesa: le frecce che girano'],
+    ['prezzo', 'I tuoi prezzi', 'questionario dei prezzi', [16]],
+    ['preventivo', 'Preventivo', 'barra in basso, nuovo preventivo', [21]],
+    ['tasse', 'Tasse e INPS', 'Conti, Report', [76]],
+    ['conti', 'Conti', 'barra in basso', [20]],
+    ['crescita', 'Andamento', 'Report avanzato', [78]],
+  ]],
+  ['Avvisi, note e aiuto', [
+    ['avviso', 'Avviso', 'avvisi sotto il calendario', [8, 80, 72]],
+    ['notifica', 'Notifiche', 'Impostazioni, prova il suono', [10, 47]],
+    ['nota', 'Nota / promemoria', 'Note rapide, promemoria', [11, 28, 77]],
+    ['aiuto', 'Aiuto', 'Guida', []],
+    ['info', 'Spiegazione', 'la "i" accanto a Spese', []],
+    ['segnala', 'Segnala', 'Segnala un problema', []],
+    ['privacy', 'Privacy', 'Impostazioni', []],
+    ['stella', 'Preferito', 'lavori più comuni', [43]],
+    ['occhio', 'Mostra', 'mostra le cifre', [42]],
+    ['occhio-no', 'Nascondi', 'nascondi le cifre', [48]],
+    ['microfono', 'Parla', 'tasto grande in basso, detta', [7, 27, 46]],
+    ['tastiera', 'Scrivi', 'scrivi invece di parlare', [26]],
+  ]],
+  ['Meteo', [
+    ['sole', 'Sole', 'meteo nel calendario', []],
+    ['nuvola', 'Nuvoloso', 'meteo nel calendario', []],
+    ['pioggia', 'Pioggia', 'meteo nel calendario', []],
+  ]],
+];
+
+let OGGI = [];
+const no = new Set(JSON.parse(localStorage.getItem('icone-no') || '[]'));
+const piccola = v => v.svg.replace(/(<svg[^>]*?)\s(width|height)="[^"]*"/g, '$1').replace(/(<svg[^>]*?)\s(width|height)="[^"]*"/g, '$1').replace('<svg', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"');
+
+function disegna() {
+  gruppi.innerHTML = GRUPPI.map(([tit, voci]) => `<h2>${tit}</h2><div class="griglia">${voci.map(([n, nome, dove, oggi, nota]) => `
+    <div class="voce${no.has(n) ? ' no' : ''}" data-n="${n}">
+      <div class="grande">${icona(n)}</div>
+      <b>${nome}</b>
+      <small>${dove}</small>
+      <div class="oggi">${oggi.length ? 'oggi: ' + oggi.map(i => OGGI[i] ? piccola(OGGI[i]) : '').join('') : 'oggi: disegnata a mano dentro il codice'}</div>
+      ${nota ? `<div class="nota">${nota}</div>` : ''}
+    </div>`).join('')}</div>`).join('');
+  const tutte = GRUPPI.flatMap(g => g[1]).length;
+  riassunto.innerHTML = no.size ? `Non ti convincono: <b>${[...no].map(n => GRUPPI.flatMap(g => g[1]).find(v => v[0] === n)[1]).join(', ')}</b>` : `<b>${tutte} icone</b> al posto di circa 120 disegni. Nessuna segnata come "non mi convince".`;
+}
+gruppi.addEventListener('click', e => {
+  const v = e.target.closest('.voce'); if (!v) return;
+  no.has(v.dataset.n) ? no.delete(v.dataset.n) : no.add(v.dataset.n);
+  localStorage.setItem('icone-no', JSON.stringify([...no])); disegna();
+});
+
+const riga = (ic, t, s) => `<div class="riga">${icona(ic)}<span>${t}${s ? `<small>${s}</small>` : ''}</span>${icona('avanti', 'fine')}</div>`;
+const nav = su => `<div class="nav">${[['calendario', 'Calendario'], ['persone', 'Clienti'], ['microfono', 'Parla'], ['conti', 'Conti'], ['preventivo', 'Preventivi']].map(([i, t]) => `<div class="${t === su ? 'su' : ''}">${icona(i)}${t}</div>`).join('')}</div>`;
+telefoni.innerHTML = `
+  <div class="tel"><h3><span>Cosa vuoi aggiungere</span>${icona('chiudi')}</h3>
+    ${riga('nuovo-lavoro', 'Nuovo lavoro')}${riga('nuovo-cliente', 'Nuovo cliente')}${riga('nota', 'Nota')}${riga('pagamento', 'Pagamento')}${riga('spesa', 'Spesa')}${riga('costo-fisso', 'Costo fisso')}${riga('sposta', 'Sposta un lavoro')}
+    ${nav('Calendario')}</div>
+  <div class="tel"><h3>${icona('indietro')}<span>Rossi Mario</span>${icona('modifica')}</h3>
+    ${riga('posizione', 'Via Roma 12', 'Vittorio Veneto')}${riga('telefono', '333 123 4567', 'Chiama')}${riga('whatsapp', 'Scrivi su WhatsApp')}${riga('calendario', 'Prossimo lavoro', 'venerdì 20 · taglio prato')}${riga('pagamento', 'Ti deve 240 €', 'da 18 giorni')}
+    <div class="tasti"><a>${icona('vai')}Vai</a><a>${icona('inizia')}Inizia</a><a>${icona('piu')}Nuovo lavoro</a></div>
+    ${nav('Clienti')}</div>
+  <div class="tel"><h3><span>Impostazioni</span></h3>
+    ${riga('notifica', 'Notifiche', 'Accese')}${riga('microfono', 'Assistente vocale', 'Da attivare')}${riga('scarica', 'Copia dei dati', 'Mai fatta')}${riga('aiuto', 'Guida completa')}${riga('segnala', 'Segnala un problema')}${riga('privacy', 'Privacy')}${riga('cellulare', 'Metti l\'app nella schermata Home')}
+    ${nav('')}</div>`;
+
+fetch('oggi.json').then(r => r.json()).then(a => { OGGI = a; disegna(); }).catch(disegna);
+</script>
+</body>
+</html>
