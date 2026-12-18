@@ -3277,7 +3277,7 @@ button.p-riga:active { opacity: .6; }
 .p-campo:first-child { margin-top: 0; }
 .p-campo > span { display: block; font-size: var(--t-s); color: var(--testo-2); }
 .p-campo input { width: 100%; min-height: 48px; height: auto; padding: 8px 0; border: 0; border-bottom: 1px solid var(--p-linea-campo); background: none; color: var(--testo); font-size: var(--t-l); outline: none; }
-.p-campo input:not([type=checkbox]):not([type=radio]):not([type=range]) { border-radius: 0 !important; }   /* vince sulla regola degli angoli di tutte le caselle (VOCABOLARIO 18): qui niente scatola */
+.p-campo input:not([type=checkbox]):not([type=radio]):not([type=range]) { border-radius: 0 0 var(--raggio) var(--raggio) !important; }   /* (18/12) linea con le estremità appena rialzate, come tutte   /* vince sulla regola degli angoli di tutte le caselle (VOCABOLARIO 18): qui niente scatola */
 .p-campo input::placeholder, .p-campo textarea::placeholder { color: var(--p-3); }
 .p-campo input:focus { border-bottom: 2px solid var(--foglia); padding-bottom: 7px; }
 .p-campo input:focus-visible, .p-campo textarea:focus-visible { outline: none; }
@@ -4738,3 +4738,13 @@ a.p-tasto { text-decoration: none; }
 .p-campo > .aiuto { padding-left: var(--raggio); }
 .p-campo input:focus, #foglio .campo input:focus, #foglio .campo textarea:focus, #spesa-pop .campo input:focus, #vista-conti .k-ric-form input:focus, #vista-preventivi .pv-campo input:focus {
   border-bottom: 2px solid var(--foglia) !important; padding-bottom: 7px; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent) !important; }
+/* (18/12) Anche gli elenchi di parole (Tipi di cliente, Lavori più comuni, Costi rapidi, Tipi di spesa) e la riga "Aggiungi":
+   stessa linea con le estremità rialzate e il testo che parte dal dritto */
+.p-parola input:not([type=checkbox]):not([type=radio]):not([type=range]), .p-nuova input:not([type=checkbox]):not([type=radio]):not([type=range]) {
+  border-radius: 0 0 var(--raggio) var(--raggio) !important; padding-left: var(--raggio) !important; padding-right: var(--raggio) !important; }
+.p-parola input:focus { box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent) !important; }
+/* (18/12) Nuova nota e Nuovo pagamento: le caselle a linea come tutte le altre */
+#nn-pop #nn-testo, :is(#nn-pop, #np-pop) .inbox-cerca-cliente input, #nn-pop #nn-lavoro-cerca, #nn-pop #nn-titolo {
+  border-radius: 0 0 var(--raggio) var(--raggio) !important; padding-left: var(--raggio) !important; padding-right: var(--raggio) !important; }
+#nn-pop #nn-testo:focus, :is(#nn-pop, #np-pop) .inbox-cerca-cliente input:focus, #nn-pop #nn-lavoro-cerca:focus, #nn-pop #nn-titolo:focus {
+  box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent) !important; }
