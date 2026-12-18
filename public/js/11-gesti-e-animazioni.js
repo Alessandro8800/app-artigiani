@@ -33,6 +33,10 @@ function sincronizzaStoria() {
 }
 new MutationObserver(() => { clearTimeout(_sincStoria); _sincStoria = setTimeout(sincronizzaStoria, 0); })
   .observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+// (18/12, collaudo) Anche le finestre create al volo la prima volta (menu "tieni premuto", Promemoria): nascono già
+// aperte, senza che cambi "hidden", e l'indietro del telefono non le vedeva (rischiava di chiudere l'app)
+new MutationObserver(() => { clearTimeout(_sincStoria); _sincStoria = setTimeout(sincronizzaStoria, 0); })
+  .observe(document.body, { childList: true });
 window.addEventListener('popstate', () => {
   if (ignoraIndietro) { ignoraIndietro--; return; }
   if (passiStoria === 0) return;

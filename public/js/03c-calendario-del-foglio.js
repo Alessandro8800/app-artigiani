@@ -34,7 +34,7 @@ function chiudiCalFoglio() {
   rangeStart = null;
   // (16/12) "Più giorni" chiuso senza scegliere: si torna a un giorno solo
   if (modoFoglio === 'nuovo' && piuGiorniFoglio && !dateScelte.length) { piuGiorniFoglio = false; durata = Math.min(durataSolita, oreGiornata); disegnaQuando(); }
-  if (calDa === 'indietro') { calDa = null; apriIndietro(); }
+  if (calDa === 'indietro') { calDa = null; apriIndietro(_indietroSolo); }
   calSposta = null; calRipeti = false;
 }
 function disegnaCalFoglio() {
@@ -148,8 +148,12 @@ const CIFRA_MAX = 1e6;
 // Il messaggio giusto per un prezzo che non va: troppo grande, o scritto male
 function erroreCifra(t) {
   const n = Number(String(t || '').replace(/[€\s.]/g, '').replace(',', '.'));
+  if (/^s*-/.test(String(t || ''))) return 'Il prezzo non può essere col meno: scrivi per esempio 80 oppure 80,50';   // (18/12, collaudo)
   return n > CIFRA_MAX ? 'Cifra troppo grande: al massimo 1.000.000 €' : 'Scrivi il prezzo così: 80 oppure 80,50';
 }
+
+// (18/12, collaudo) La scritta rossa sparisce appena correggi: prima restava finché non toccavi di nuovo Salva
+$('foglio').addEventListener('input', e => { if (e.target.matches && e.target.matches('#f-prezzo, #f-nome') && !$('f-errore').hidden) $('f-errore').hidden = true; });
 
 function salva() {
   if (salvando) return;                      // niente doppioni con tocchi ripetuti

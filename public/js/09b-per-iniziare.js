@@ -235,14 +235,24 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 const daSistemare = [];
 
 // Finestra "Rimasti indietro": Fatto oppure sposta a Oggi / Domani / Altro giorno
-function apriIndietro() { disegnaIndietro(); $('indietro-pop').hidden = false; }
+// (18/12, collaudo) "Sistema" su un lavoro degli Avvisi apre solo quello (prima tutti i 27); sotto, "Vedi tutti"
+let _indietroSolo = null;
+function apriIndietro(solo = null) { _indietroSolo = solo; disegnaIndietro(); $('indietro-pop').hidden = false; }
 function disegnaIndietro() {
-  const el = rimastiIndietro();
+  const tutti = rimastiIndietro();
+  if (_indietroSolo != null && !tutti.some(l => l.id === _indietroSolo)) {   // sistemato: si chiude
+    _indietroSolo = null; $('indietro-pop').hidden = true; return;
+  }
+  const el = _indietroSolo != null ? tutti.filter(l => l.id === _indietroSolo) : tutti;
   $('ri-elenco').innerHTML = el.length ? elencoEspandibile('rimasti-indietro', el.map(l => `<div class="ri-voce">
       <div class="ri-testa"><button type="button" class="ri-spunta" data-fatto="${l.id}" aria-label="Fatto: ${sicuro(l.nome)}">${CF_SEGNO}</button><span><strong>${sicuro(l.nome)}</strong><small>${maiuscola(nomeGiorno(l.data))} · ${sicuro(l.cosa || 'Lavoro')}${l.prezzo != null ? ' · ' + euro(l.prezzo) : ''}</small></span><button type="button" class="ri-sposta-tasto" aria-expanded="false">Sposta</button></div>
       <div class="sposta" hidden><button type="button" class="chip" data-sp="${l.id}" data-a="${tra(0)}">Oggi</button><button type="button" class="chip" data-sp="${l.id}" data-a="${tra(1)}">Domani</button>
         <button type="button" class="chip" data-cal="${l.id}">Altro giorno</button></div></div>`))
     : '<p class="imp-testo">Niente di rimasto indietro.</p>';
+  if (_indietroSolo != null && tutti.length > 1) {
+    $('ri-elenco').insertAdjacentHTML('beforeend', `<button type="button" class="p-link" id="ri-tutti">Vedi tutti (${tutti.length})</button>`);
+    $('ri-tutti').onclick = () => { _indietroSolo = null; disegnaIndietro(); };
+  }
   $('ri-elenco').querySelectorAll('[data-fatto]').forEach(b => {
     b.onclick = () => {
       b.disabled = true; b.classList.add('si', 'ora');

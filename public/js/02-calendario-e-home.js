@@ -15,7 +15,7 @@ function calcolaAvvisi() {
   for (const l of rimastiIndietro()) {
     // (7/12) un promemoria non ripete la sua frase due volte (vedi testoMemo)
     const m = l.memo ? testoMemo(l) : null;
-    avvisi.push({ gruppo: 'Lavori in sospeso', chiave: `sosp:${l.id}`, titolo: m ? m.titolo : l.nome, sotto: m ? `${nomeGiorno(l.data)}${m.sotto ? ' · ' + m.sotto : ''} · non segnato come fatto` : `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · non segnato come fatto`, azione: 'Sistema', fai: () => { chiudiAvvisi(); apriIndietro(); } });
+    avvisi.push({ gruppo: 'Lavori in sospeso', chiave: `sosp:${l.id}`, titolo: m ? m.titolo : l.nome, sotto: m ? `${nomeGiorno(l.data)}${m.sotto ? ' · ' + m.sotto : ''} · non segnato come fatto` : `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · non segnato come fatto`, azione: 'Sistema', fai: () => { chiudiAvvisi(); apriIndietro(l.id); } });   // (18/12) solo quel lavoro
   }
   // 3. Lavori fatti senza prezzo (non risulterebbero mai da pagare)
   for (const l of lavori.filter(x => x.fatto && !x.memo && !(x.prezzo > 0)))
@@ -328,7 +328,7 @@ function riempiGrigliaSettimane(g) {
         const bg = `${c || std}40`;
         const fg = c || std;
         return `<div class="sett-blocco" style="background:${bg};color:${fg}">${sicuro(v.l.nome.split(' ')[0])}</div>`;
-      }).join('')}`;
+      }).join('')}${lavs.length > 3 ? `<div class="sett-piu">+${lavs.length - 3}</div>` : ''}`;   // (18/12) come nel mese: si vede che ce ne sono altri
       col.onclick = () => apriGiornoPanel(s);
       riga.appendChild(col);
     }
@@ -345,7 +345,9 @@ function riempiAgenda(g) {
     const a = meseVisto.getFullYear(), m = meseVisto.getMonth();
     giorni = Array.from({ length: new Date(a, m + 1, 0).getDate() }, (_, i) => iso(new Date(a, m, i + 1)));
   } else {
-    const lun = daIso(sel || tra(0));
+    // (18/12, collaudo) Parte dalla settimana di oggi quando guardi il mese di oggi (prima: dall'ultimo giorno toccato)
+    const oggiNelMese = tra(0).slice(0, 7) === iso(meseVisto).slice(0, 7);
+    const lun = daIso(oggiNelMese ? tra(0) : (sel && sel.slice(0, 7) === iso(meseVisto).slice(0, 7) ? sel : iso(meseVisto)));
     lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7));
     giorni = Array.from({ length: 7 }, (_, i) => { const x = new Date(lun); x.setDate(lun.getDate() + i); return iso(x); });
   }
@@ -361,6 +363,8 @@ function riempiAgenda(g) {
   }).join('') + `<button type="button" class="agenda-espandi" id="agenda-espandi">${agendaMeseIntero ? 'Torna alla settimana' : 'Mostra il mese intero'}</button>`;
   g.querySelectorAll('.agenda-riga').forEach(r => { r.onclick = () => apriGiornoPanel(r.dataset.s); });
   g.querySelector('#agenda-espandi').onclick = () => { agendaMeseIntero = !agendaMeseIntero; disegnaCalendario(); };
+  // col mese intero, si arriva subito a oggi (prima bisognava scorrere dal giorno 1)
+  if (agendaMeseIntero) { const o = g.querySelector('.agenda-riga.oggi'); if (o) setTimeout(() => o.scrollIntoView({ block: 'center' }), 60); }
 }
 
 function riempiRotella(g) {
@@ -425,7 +429,7 @@ function riempiRotella(g) {
     strip.querySelectorAll('.rot-g').forEach(b => b.classList.toggle('scelto', b.dataset.s === scelto));
     const lavs = (mp[scelto]?.lavori || []);
     const dt = daIso(scelto);
-    const titolo = `${NOMI_GIORNI[(dt.getDay() + 6) % 7]} ${dt.getDate()} ${maiuscola(new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(dt))}`;
+    const titolo = `${NOMI_GIORNI[(dt.getDay() + 6) % 7]} ${dt.getDate()} ${new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(dt)}`;   // (18/12) "18 dicembre", come in cima
     agDiv.innerHTML = `<div style="font-size:var(--t-s);color:var(--testo-2);padding:0 2px 4px">${titolo}</div>` +
       (lavs.length > 0
         ? lavs.map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="rot-av" onclick="apriGiornoPanel('${scelto}')"><div class="rot-av-testo" style="border-color:${c}"><b>${sicuro(v.l.nome)}</b>${v.l.cosa ? `<small>${sicuro(v.l.cosa)}</small>` : ''}</div></div>`; }).join('')
@@ -510,6 +514,8 @@ function riempiAnno(g) {
     mDiv.onclick = () => { meseVisto = new Date(a, mm, 1); templateCalendario = 'mensile'; tornaAnno = true; tutto(); };
     g.appendChild(mDiv);
   }
+  // (18/12, collaudo) Cosa vogliono dire i quadratini
+  g.insertAdjacentHTML('beforeend', '<p class="anno-legenda"><span><i style="opacity:.07"></i>nessun lavoro</span><span><i style="opacity:.45"></i>1 lavoro</span><span><i style="opacity:1"></i>3 o più</span></p>');
 }
 
 // ======== HOME: riquadro Prossimo giorno ========
@@ -740,7 +746,7 @@ function _gpVistaMain() {
         ${conOre ? `<span class="gp-ore" aria-label="${inizio ? 'dalle ' + inizio + (fine ? ' alle ' + fine : '') : 'senza ora'}"><b>${inizio ? hm(inizio) : ''}</b><small>${fine ? hm(fine) : ''}</small></span>` : ''}
         <button class="gp-card-btn">
           <span class="gp-nome">${sicuro(l.nome)}${l.memo ? ' <span class="etichetta">Promemoria</span>' : ''}${di > 1 ? ` <span class="etichetta piu-giorni">giorno ${parte} di ${di}</span>` : ''}</span>
-          <span class="gp-cosa">${l.cosa ? sicuro(l.cosa) : ''}${l.prezzo ? ' · ' + euro(l.prezzo) : ''}</span>
+          <span class="gp-cosa">${[l.cosa ? sicuro(l.cosa) : '', l.prezzo ? euro(l.prezzo) : ''].filter(Boolean).join(' · ')}</span>
         </button>
         <span class="gp-freccia" aria-hidden="true">${iconaLinea('avanti')}</span>
         ${fatto ? `<span class="gp-spunta-fatto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['ok']}</svg></span>` : ''}

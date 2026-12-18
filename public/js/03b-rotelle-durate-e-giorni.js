@@ -301,6 +301,10 @@ function mappaGiorni() {
     const g = giorniDel(l);
     g.forEach(([s, o], i) => { (m[s] || (m[s] = { lavori: [], ore: 0 })).lavori.push({ l, parte: i + 1, di: g.length }); if (!l.fatto && !l.memo) m[s].ore += o; });
   }
+  // (18/12, collaudo) In ogni giorno i lavori in ordine di ora (quelli senza ora dopo): prima Rotella e Per settimane
+  // li mettevano nell'ordine in cui erano stati scritti
+  const ora = v => oraVera(v.l.ora) ? v.l.ora : '99:99';
+  for (const s in m) m[s].lavori.sort((x, y) => ora(x).localeCompare(ora(y)));
   return m;
 }
 // Da oggi in avanti, solo giorni di lavoro: i 4 più liberi dove il lavoro ci sta (tutti i suoi giorni)

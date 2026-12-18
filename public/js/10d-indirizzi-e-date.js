@@ -162,6 +162,7 @@ function _doveAvviaAutocomplete() {
         // _photonVie e _nomCerca). Se la mappa non ce l'ha (OpenStreetMap non conosce tutte le piazze) lo dice,
         // e l'indirizzo resta come l'hai scritto. Prima uscivano vie con lo stesso nome a Asti o Gaggiano.
         if (input.value.trim() !== q) return;   // nel frattempo hai scritto altro
+        if (document.activeElement !== input) return;   // (18/12, collaudo) sei già passato a un'altra casella: la lista arrivata in ritardo non deve coprirla
         mostra(tuoi, ris, !ris.length && !!paeseScritto(q));
       } catch { /* abort o rete assente: restano i tuoi */ }
     }, 300);

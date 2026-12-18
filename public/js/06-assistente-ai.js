@@ -995,7 +995,7 @@ function toggleAiScrivi() {
 function inviaTestoAI() {
   const inp = $('ai-testo-input'); if (!inp) return;
   const testo = inp.value.trim(); if (!testo) return;
-  if (fraseVuota(testo)) { inp.value = ''; cambiaModoAI('home', false); avvisa('Non ho segnato niente'); return; }
+  if (fraseVuota(testo)) { inp.value = ''; cambiaModoAI('home', false); avvisa('Non ho capito: scrivi cosa devo segnare, per esempio «domani taglio erba da Rossi, 50 euro»'); return; }
   if (!assistenteAttivo()) { apriChiaveAI('globale'); return; }
   inp.value = '';
   cambiaModoAI('home', false);
@@ -1006,6 +1006,8 @@ function inviaTestoAI() {
   categorizzaVoceAI(testo).then(ris => aggiungiVoceInbox(testo, ris)).catch(() => aggiungiVoceInbox(testo, { operations: [{ tipo: 'nota', testo }], _fallback: true }));
 }
 $('mic-box-chiudi').onclick = chiudiMicBox;
+// (18/12, collaudo) La casella "Scrivi un messaggio…" si chiude da sola se la lasci vuota (prima restava lì per sempre)
+$('ai-testo-input').addEventListener('blur', () => setTimeout(() => { const i = $('ai-testo-input'); if (i && !i.value.trim() && document.activeElement !== i) cambiaModoAI('home', false); }, 200));
 
 // Costi rapidi: con un tocco si aggiunge la voce e si scrive l'importo. Si cambiano dalle Impostazioni.
 // "Personale" è sempre il primo ed è speciale: ore × costo all'ora.

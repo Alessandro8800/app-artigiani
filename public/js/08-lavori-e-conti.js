@@ -22,7 +22,9 @@ function htmlOreFatte(l) {
 function apriLavoro(id, vai) {
   lavoroAperto = lavoroDaId(id);
   if (!lavoroAperto) return;
-  lavoroModo = vai === 'report' ? 'report' : 'modifica';
+  // (18/12, collaudo) Un lavoro già fatto si apre col resoconto (fatto, pagato o da incassare, Rimetti da fare)
+  // anche dal calendario, non solo dalla scheda del cliente; "Modifica" porta alle righe di sempre
+  lavoroModo = vai === 'report' || (!vai && lavoroAperto.fatto && !lavoroAperto.memo) ? 'report' : 'modifica';
   disegnaLavoro();
   $('lavoro').hidden = false; document.body.classList.add('bloccato');
   $('l-corpo').scrollTop = 0;
@@ -408,6 +410,9 @@ function disegnaLavoro() {
 function chiudiPaginaLavoro() {
   const d = $('l-corpo')?.querySelector('details.l-tendina[open]');
   if (!d || $('lavoro').hidden) return false;
+  // (18/12, collaudo) con l'indietro del telefono la casella (es. Prezzo) aveva ancora il cursore: prima la faccio salvare,
+  // poi ridisegno; se no la riga mostrava il prezzo vecchio
+  if (document.activeElement && d.contains(document.activeElement)) document.activeElement.blur();
   d.open = false; disegnaLavoro(); $('l-corpo').scrollTop = 0; return true;
 }
 $('l-chiudi').onclick = () => { if (!chiudiPaginaLavoro()) chiudiLavoro(); };
@@ -507,7 +512,10 @@ function quotaCosti() {
 }
 let tasse = 0;   // % da mettere da parte per le tasse (si sceglie nelle Impostazioni; 0 = non mostrare)
 let datiAttivita = { nome: '', piva: '', telefono: '', iva: [0], email: '', indirizzo: '', descrizione: '', TIPI_COLORI: { Privato: '#aaaaaa', Condominio: '#3b82c4', Azienda: '#8a5cc7' }, TIPI_COLORI_V: 2 };
-function nuovoIdLavoro() { return lavori.length ? Math.max(...lavori.map(l => +l.id || 0)) + 1 : 0; }
+// (18/12, collaudo) Il numero di un lavoro appena cancellato non si ridà alla cosa dopo: un "Annulla" tardivo
+// o un pagamento legato a quel numero si sarebbero confusi
+let _ultimoIdDato = -1;
+function nuovoIdLavoro() { const id = Math.max(lavori.length ? Math.max(...lavori.map(l => +l.id || 0)) + 1 : 0, _ultimoIdDato + 1); _ultimoIdDato = id; return id; }
 let preventivi = [];
 let _prevContatore = 1;
 let _prevVista = 'lista'; // 'lista' | 'nuovo' | 'anteprima' | 'completo'

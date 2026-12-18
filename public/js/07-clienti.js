@@ -387,8 +387,14 @@ const fmtDataAnno = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 's
 const dataBreve = s => (daIso(s).getFullYear() === OGGI.getFullYear() ? fmtData : fmtDataAnno).format(daIso(s));
 const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">' + ICONE['posizione'] + '</svg>';
 
+// (18/12, prova prove/clienti-nuovo) Pagamenti e Lavori a tendina, come nel Profilo: una riga col totale; toccandola
+// si apre sotto di sé, una alla volta, con la linea luminosa. schedaAperta = 'pag' | 'lav' | null
+let schedaAperta = null;
+const tendinaScheda = (id, nome, valore, dentro) => `<div class="pr-voce${schedaAperta === id ? ' aperta' : ''}"><button type="button" class="pr-riga" data-tendina="${id}" aria-expanded="${schedaAperta === id}"><span class="pr-nome">${nome}</span><span class="pr-valore">${valore}</span>${FRECCIA_RIGA}</button>${schedaAperta === id ? `<div class="pr-tendina cl-tendina">${dentro}</div>` : ''}</div>`;
+
 // ======== SCHEDA CLIENTE ========
 function apriScheda(nome) {
+  if (nome !== schedaNome) schedaAperta = null;
   schedaNome = nome;
   disegnaScheda();
   $('scheda').hidden = false; document.body.classList.add('bloccato');
@@ -471,7 +477,10 @@ function disegnaScheda() {
   const credito = arrotonda(totPagato - lavori.filter(l => l.nome === schedaNome && l.fatto && l.prezzo).reduce((s, l) => s + l.prezzo, 0));
   // (17/12 sera, prova prove/clienti-tutto) "Ti deve" senza riquadro: la cifra, un tasto pieno (Pagato tutto) e "In parte"
   // col bordo; il sollecito sotto, col passo giusto. "In parte" apre la casella della cifra e, con più lavori, per quale.
-  const passo = classe ? testoPassoSollecito(c, k) : '', tastoSol = classe ? tastiSollecito(c, k) : '';
+  // (18/12, prova prove/clienti-nuovo) Col passo "Chiama" niente tasto grosso: il telefono in alto si illumina e,
+  // toccandolo, l'app si ricorda che hai chiamato. I messaggi (1°, 2°, ultimo avviso) restano col loro tasto WhatsApp.
+  const qSol = classe ? passoSollecito(c, k) : null, oraChiama = qSol === 'chiama' && telefoniDi(c.tel).length > 0;
+  const passo = classe ? testoPassoSollecito(c, k) : '', tastoSol = classe && !oraChiama ? tastiSollecito(c, k) : '';
   const dovuto = k.dovuto
     ? `<div class="cl-deve">
         <div class="cl-deve-riga"><span>Ti deve</span><span class="rit${classe}">${ritardo}</span></div>
@@ -487,13 +496,13 @@ function disegnaScheda() {
           <button type="button" class="p-tasto pieno" id="s-segna">Segna pagato</button>
           <button type="button" class="p-link" id="s-lascia">Lascia stare</button>
         </div>
-        ${passo || tastoSol ? `<div class="cl-sol" id="s-sollecito"><p>${passo}</p>${tastoSol}</div>` : ''}
+        ${(passo || tastoSol) && !oraChiama ? `<div class="cl-sol" id="s-sollecito"><p>${passo}</p>${tastoSol}</div>` : ''}
       </div>`
     : `<div class="cl-ok">${P_ICONA.spunta}<span>Tutto pagato${credito > 0 ? ` <small>· ha dato ${euro(credito)} in più</small>` : ''}</span></div>`;
   // (4/12) I pagamenti, uno per uno. (15/12) solo l'ultimo + Mostra altri. Toccandone uno si corregge o si toglie
   const suoiPag = pagamenti.filter(p => p.nome === schedaNome).sort((a, b) => b.data.localeCompare(a.data));
-  const pagHtml = suoiPag.length ? pGruppo(`Pagamenti<span>${euro(totPagato)} in tutto</span>`,
-    elencoEspandibile('scheda-pag:' + schedaNome, suoiPag.map(p => `<button type="button" class="cl-voce" data-pag="${pagamenti.indexOf(p)}" aria-label="Correggi il pagamento del ${dataBreve(p.data)}"><span class="sx"><b>${dataBreve(p.data)}${p.nota ? ` · ${sicuro(p.nota)}` : ''}</b>${copertoDa(k, p)}</span><span class="dx"><b>${euro(p.importo)}</b></span>${P_ICONA.freccia}</button>`), { visibili: 1 }), 'style="margin-top:32px"') : '';
+  const pagHtml = suoiPag.length ? tendinaScheda('pag', 'Pagamenti', `${euro(totPagato)} · ${suoiPag.length}`,
+    elencoEspandibile('scheda-pag:' + schedaNome, suoiPag.map(p => `<button type="button" class="cl-voce" data-pag="${pagamenti.indexOf(p)}" aria-label="Correggi il pagamento del ${dataBreve(p.data)}"><span class="sx"><b>${dataBreve(p.data)}${p.nota ? ` · ${sicuro(p.nota)}` : ''}</b>${copertoDa(k, p)}</span><span class="dx"><b>${euro(p.importo)}</b></span>${P_ICONA.freccia}</button>`), { visibili: 3 })) : '';
 
   // Storico: tutti i lavori fatti, i più recenti in alto.
   // Per ognuno: data, lavoro, euro e dopo quanti giorni ha pagato (dal giorno del lavoro).
@@ -537,16 +546,20 @@ function disegnaScheda() {
       <div class="cl-eroe"><span class="cl-tondo grande"${cl ? ` style="--c:${cl}"` : ''} aria-hidden="true">${sicuro(iniziali(c.nome))}</span>
         <div class="cl-eroe-testi"><b>${sicuro(c.nome)}</b>${c.tipo !== TIPI[0] || c.dove ? `<small>${c.tipo !== TIPI[0] ? sicuro(c.tipo) + (c.dove ? ' · ' : '') : ''}${sicuro(c.dove || '')}</small>` : ''}</div></div>
       <div class="cl-info">
-        ${telefoniDi(c.tel).map(t => `<div class="cl-tel"><span>${sicuro(t)}</span><a class="chiama" href="tel:${t.replace(/[^\d+]/g, '')}" aria-label="Chiama ${sicuro(t)}">${IC_CHIAMA}</a><a class="wa" href="https://wa.me/${numeroWhatsApp(t)}" target="_blank" rel="noopener" aria-label="Scrivi su WhatsApp a ${sicuro(t)}">${IC_WHATSAPP}</a></div>`).join('')}
-        ${c.ripeti && c.ripeti !== 'no' ? `<div class="cl-tel"><span>${c.ripeti.startsWith('custom:') ? 'Si ripete, personalizzato' : (RIPETI[c.ripeti]?.nome || c.ripeti)}${c.ripetiFino && chiedeFinoA(c.ripeti) ? ' fino al ' + dataBreve(c.ripetiFino) : ''}</span></div>` : ''}
+        ${telefoniDi(c.tel).map((t, n) => `<div class="cl-tel"><span>${sicuro(t)}${oraChiama && !n ? `<small class="cl-ora-chiama">${passo}</small>` : ''}</span><a class="chiama${oraChiama && !n ? ' ora' : ''}" href="tel:${t.replace(/[^\d+]/g, '')}"${oraChiama && !n ? attributiSollecito({ sol: { nome: c.nome, quale: 'chiama' } }) : ''} aria-label="Chiama ${sicuro(t)}">${IC_CHIAMA}</a><a class="wa" href="https://wa.me/${numeroWhatsApp(t)}" target="_blank" rel="noopener" aria-label="Scrivi su WhatsApp a ${sicuro(t)}">${IC_WHATSAPP}</a></div>`).join('')}
+        ${c.ripeti && c.ripeti !== 'no' ? `<div class="cl-tel cl-dato"><span class="cl-dato-n">Si ripete</span><span>${c.ripeti.startsWith('custom:') ? 'Si ripete, personalizzato' : (RIPETI[c.ripeti]?.nome || c.ripeti)}${c.ripetiFino && chiedeFinoA(c.ripeti) ? ' fino al ' + dataBreve(c.ripetiFino) : ''}</span></div>` : ''}
         ${c.note ? `<p class="cl-note">${sicuro(c.note)}</p>` : ''}
       </div>
       ${dovuto}
     </div>
-    ${pagHtml}
-    ${pGruppo(`Lavori<span>${(fatti.length + daFare.length) || ''}</span>`, resa + (tutteRighe.length ? elencoEspandibile('scheda-lav:' + schedaNome, tutteRighe) : '<p class="cl-vuoto">Ancora nessun lavoro</p>'), 'style="margin-top:32px"')}`;
+    <div class="cl-tendine">${pagHtml}${tendinaScheda('lav', 'Lavori', `${ricavi ? euro(ricavi) + ' · ' : ''}${fatti.length + daFare.length}`, resa + (tutteRighe.length ? elencoEspandibile('scheda-lav:' + schedaNome, tutteRighe, { visibili: 3 }) : '<p class="cl-vuoto">Ancora nessun lavoro</p>'))}</div>`;
   $('scheda').querySelector('.foglio').dataset.luce = luce;
   if (bElimina) $('s-corpo').appendChild(bElimina);
+  $('s-corpo').querySelectorAll('[data-tendina]').forEach(b => { b.onclick = () => {
+    schedaAperta = schedaAperta === b.dataset.tendina ? null : b.dataset.tendina; disegnaScheda();
+    const r = $('s-corpo').querySelector(`[data-tendina="${schedaAperta}"]`);
+    if (r) setTimeout(() => r.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+  }; });
   $('s-corpo').querySelectorAll('.cl-voce[data-id]').forEach(b => { b.onclick = () => apriLavoro(+b.dataset.id, b.dataset.fatto ? 'report' : undefined); });
   contaNumero(document.querySelector('#scheda .cl-deve strong'), 'scheda:' + schedaNome, k.dovuto);   // "Ti deve" scende contando
 

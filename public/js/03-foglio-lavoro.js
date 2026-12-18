@@ -8,11 +8,12 @@ function preparaFoglio(modo) {
   // Niente durata, ora, "si ripete" né "paga ogni": sono del lavoro, non del cliente
   $('foglio').classList.toggle('solo-cliente', modo === 'cliente' || modo === 'modifica');
   $('f-lavoro').hidden = modo !== 'nuovo';
-  $('f-micro').hidden = modo !== 'nuovo';
+  // (18/12, collaudo) Il microfono del foglio era una prova finta (scriveva "Luca Bassi…"): tolto. Per la voce c'è Parla
+  $('f-micro').hidden = true;
   $('f-errore').hidden = true;
   $('f-salva').disabled = false; $('f-salva').textContent = 'Salva';
   // Modifica cliente: niente tasto Salva, ogni cambio si salva da solo (vocabolario: cose nuove = Salva, modifiche = da sole)
-  const riga = $('f-salva').closest('.f-piede-riga'); if (riga) riga.hidden = modo === 'modifica';
+  const riga = $('f-salva').closest('.f-piede-riga'); if (riga) riga.hidden = modo === 'modifica' || modo === 'cliente';   // (18/12) anche Nuovo cliente si salva da solo, uscendo
   const pw = $('f-prev-wrap'); if (pw) pw.hidden = modo !== 'modifica';   // (9/12) "Cliente impegnativo" solo per un cliente che c'è già
 }
 // (9/12) Cliente impegnativo: l'interruttore nel foglio Modifica cliente (si salva da solo, come il resto)
@@ -135,6 +136,9 @@ function apriModifica(nome) {
   mostraFoglio();
 }
 function chiudiFoglio() {
+  // (18/12, prova prove/clienti-nuovo) Nuovo cliente senza Salva: uscendo, se c'è il nome il cliente nasce
+  // (e si apre la sua scheda); senza nome non resta niente. Con un nome già usato il foglio resta aperto e lo dice
+  if (modoFoglio === 'cliente' && !$('foglio').hidden && !salvando && $('f-nome').value.trim()) return salvaNuovoCliente();
   // Modifica cliente: chiudendo si salva quello che è rimasto da salvare (es. un campo ancora col cursore dentro)
   if (modoFoglio === 'modifica' && !$('foglio').hidden) {
     clearTimeout(_salvaModTimer);
@@ -149,7 +153,7 @@ function chiudiFoglio() {
         <button class="microfono" id="f-micro" aria-label="Detta tutto a voce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">${ICONE['microfono']}</svg></button>
       </div>`;
     $('f-salva').onclick = salva;
-    $('f-micro').onclick = ascolta;
+    $('f-micro').onclick = ascolta; $('f-micro').hidden = true;
     modoFoglio = 'nuovo';
   }
   // (16/12) Nuovo lavoro chiuso con qualcosa scritto e senza salvare: forse il foglio è troppo lungo

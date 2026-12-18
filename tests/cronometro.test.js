@@ -551,3 +551,17 @@ describe('Chi lavora con te: la persona si apre nella tendina (18/12)', () => {
     run('DIPENDENTI.length = 0');
   });
 });
+
+// (18/12, collaudo della scheda Calendario)
+describe('calendario: ordine e numeri dei lavori', () => {
+  it('in ogni giorno i lavori sono in ordine di ora, quelli senza ora dopo', () => {
+    imposta([lav({ id: 1, ora: '' }), lav({ id: 2, ora: '14:00' }), lav({ id: 3, ora: '09:00' })]);
+    expect(run(`JSON.stringify(mappaGiorni()[tra(0)].lavori.map(v => v.l.id))`)).toBe('[3,2,1]');
+  });
+  it('il numero di un lavoro appena cancellato non viene ridato', () => {
+    imposta([lav({ id: 1 }), lav({ id: 2 })]);
+    const primo = run(`nuovoIdLavoro()`);
+    run(`lavori.pop()`);   // cancello l'ultimo
+    expect(run(`nuovoIdLavoro()`)).toBeGreaterThan(primo);
+  });
+});
