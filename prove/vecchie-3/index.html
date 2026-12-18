@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: pagine vecchie coi pezzi (3) — Guida e manuale</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #6e6e6e; --linea: #262626; --foglia: hsl(20 100% 62%); --sul-foglia: #1b120e; --p-fondo-si: hsl(20 45% 13%); --spento: #2c2c2c;
+    --titoli: 'Bricolage Grotesque', system-ui, sans-serif; --font: 'Manrope', system-ui, sans-serif; }
+  body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --testo: #161616; --testo-2: #6b6b6b; --testo-3: #9a9a9a; --linea: #e2e2dc; --foglia: hsl(20 90% 48%); --sul-foglia: #fff; --p-fondo-si: hsl(20 80% 94%); --spento: #e4e4df; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: var(--testo); font: 16px/1.4 var(--font); }
+  body.chiaro { background: #e9e9e4; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font: 700 28px var(--titoli); margin: 0 0 6px; }
+  h2 { font: 700 21px var(--titoli); margin: 40px 0 4px; }
+  .sotto { color: var(--testo-2); max-width: 780px; margin: 0 0 12px; } .sotto b { color: var(--testo); }
+  .barra-pag button { background: none; border: 0; color: var(--foglia); font: 600 16px var(--font); padding: 8px 0; cursor: pointer; }
+  .due { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .col { width: 360px; } .col .et { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--testo-2); margin: 0 0 6px; } .col .et.dopo { color: var(--foglia); }
+  .col ul { color: var(--testo-2); font-size: 14px; padding-left: 18px; } .col li { margin: 3px 0; } .col li b { color: var(--testo); }
+  .tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; padding: 16px 20px 22px; position: relative; overflow: hidden; }
+  .ic { width: 24px; height: 24px; flex: none; }
+  .testa { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--foglia); font-weight: 600; }
+  .testa span { display: inline-flex; align-items: center; gap: 4px; } .testa .x { color: var(--testo-2); }
+  .tit { font: 700 26px var(--titoli); margin: 6px 0 10px; }
+  .cerca { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 12px; background: var(--carta); color: var(--testo-3); }
+  .cerca .ic { width: 20px; height: 20px; }
+  .gruppo { display: flex; justify-content: space-between; font-size: 13px; color: var(--testo-2); margin: 18px 0 4px; }
+  .riga { display: flex; align-items: center; gap: 14px; min-height: 52px; border-bottom: 1px solid var(--linea); font-size: 16px; }
+  .riga span { flex: 1; } .riga small { display: block; color: var(--testo-2); font-size: 13px; }
+  .riga .freccia { flex: none; color: var(--testo-2); width: 20px; height: 20px; }
+  .riga .ic-g { flex: none; color: var(--testo-2); width: 22px; height: 22px; }
+  .riga.prossimo small { color: var(--foglia); }
+  .cf-segno { width: 26px; height: 26px; flex: none; }
+  .cf-segno circle { fill: none; stroke: var(--testo-3); stroke-width: 1.6; } .cf-segno path { fill: none; stroke: var(--testo-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .cf-segno.letto circle { fill: var(--foglia); stroke: var(--foglia); } .cf-segno.letto path { stroke: var(--sul-foglia); }
+  .cf-segno.prossimo circle, .cf-segno.prossimo path { stroke: var(--foglia); }
+  .prog { height: 4px; border-radius: 2px; background: var(--spento); margin: 2px 0 4px; } .prog i { display: block; height: 100%; width: 30%; border-radius: 2px; background: var(--foglia); }
+  /* articolo */
+  .lead { font-size: 18px; margin: 0 0 6px; }
+  .parte { border-bottom: 1px solid var(--linea); padding: 14px 0; } .parte b.t { display: flex; justify-content: space-between; font-size: 17px; }
+  .parte p { margin: 10px 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
+  th { text-align: left; font-weight: 400; font-size: 13px; color: var(--testo-2); padding: 6px 8px 6px 0; }
+  td { padding: 8px 8px 8px 0; border-top: 1px solid var(--linea); vertical-align: top; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .consiglio { display: flex; gap: 10px; color: var(--testo-2); font-size: 15px; margin: 12px 0 0; }
+  .consiglio .ic { width: 20px; height: 20px; color: var(--foglia); margin-top: 1px; }
+  .consiglio a { color: var(--foglia); font-weight: 600; text-decoration: none; }
+  .vedi { font-size: 15px; color: var(--testo-2); margin: 18px 0 0; }
+  .vedi .riga { color: var(--testo); }
+  .servito { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; color: var(--testo-2); }
+  .scritto { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 10px; background: none; border: 0; color: var(--foglia); font: 600 15px var(--font); }
+  .scritto .ic { width: 20px; height: 20px; }
+  .pieno { width: 100%; min-height: 52px; border: 0; border-radius: 12px; background: var(--foglia); color: var(--sul-foglia); font: 700 17px var(--font); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .pieno.spento { background: var(--spento); color: var(--testo-2); }
+  .pieno .ic { width: 20px; height: 20px; }
+  /* visita guidata */
+  .velo { background: #050505; border-radius: 26px; height: 430px; position: relative; overflow: hidden; border: 1px solid var(--linea); }
+  .velo .dietro { position: absolute; inset: 0; padding: 20px; color: #333; font: 700 22px var(--titoli); }
+  .velo .mic { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: 64px; height: 64px; border-radius: 50%; background: var(--foglia); display: grid; place-items: center; color: var(--sul-foglia); box-shadow: 0 0 0 6px rgba(255,255,255,.08); }
+  .fum { position: absolute; left: 14px; right: 14px; bottom: 100px; border-radius: 18px; padding: 16px 18px; }
+  .fum .su { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .fum .tratti { flex: 1; display: flex; gap: 4px; } .fum .tratti i { flex: 1; height: 4px; border-radius: 2px; background: currentColor; opacity: .2; } .fum .tratti i.on { background: var(--foglia); opacity: 1; }
+  .fum b.t { display: block; font: 700 22px var(--titoli); margin: 12px 0 6px; }
+  .fum p { margin: 0 0 6px; font-size: 16px; } .fum small { display: block; font-size: 14px; opacity: .75; }
+  .fum .giu { display: flex; justify-content: flex-end; margin-top: 12px; }
+  .fum.oggi { background: #fff; color: #111; }
+  .fum.oggi .salta { background: #eee; border-radius: 16px; padding: 6px 12px; font-weight: 600; }
+  .fum.oggi .avanti { background: #111; color: #fff; border-radius: 12px; padding: 12px 22px; font-weight: 700; }
+  .fum.dopo { background: var(--carta); color: var(--testo); border: 1px solid var(--linea); }
+  .fum.dopo .pieno { width: auto; padding: 0 26px; min-height: 48px; }
+  /* raccontami */
+  .icona-q { width: 52px; height: 52px; border-radius: 14px; background: #3a2418; color: var(--foglia); display: grid; place-items: center; margin: 14px 0 10px; }
+  .campo-box { margin: 12px 0 0; } .campo-box span { display: block; font-size: 14px; font-weight: 700; color: var(--testo-2); margin-bottom: 6px; }
+  .campo-box div { min-height: 46px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); padding: 12px 14px; color: var(--testo-3); }
+  .campo { padding: 10px 0; border-bottom: 1px solid var(--linea); } .campo span { display: block; font-size: 13px; color: var(--testo-2); } .campo div { font-size: 17px; color: var(--testo-3); padding-top: 4px; }
+  .campo.richiesto span::after { content: ' · serve'; color: var(--foglia); }
+  .passi { display: flex; gap: 4px; align-items: center; font-size: 13px; color: var(--testo-2); } .passi i { width: 22px; height: 4px; border-radius: 2px; background: var(--spento); } .passi i.on { background: var(--foglia); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pagine vecchie coi pezzi — prova 3: Guida e manuale</h1>
+  <p class="sotto">La Guida (Impostazioni › Come si usa) e la visita della prima volta. Oggi la Guida segna gli articoli con un <b>cerchio vuoto</b>, ha i titoli in MAIUSCOLO e la nota in un riquadro con la riga a sinistra; il fumetto della visita è bianco con un tasto nero, diverso da tutta l'app; "Raccontami di te" ha i campi a scatola e l'icona in un quadratino.</p>
+  <div class="barra-pag"><button onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button></div>
+
+  <h2>1. L'indice della Guida</h2>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel">
+      <div class="testa"><span><i class="ic" data-i="indietro" style="width:18px;height:18px"></i>Impostazioni</span><span class="x ic" data-i="chiudi"></span></div>
+      <div class="tit">Guida</div><div class="cerca"><span class="ic" data-i="cerca"></span>Cerca: "acconto", "sposta"…</div>
+      <div class="gruppo" style="letter-spacing:.06em;font-weight:700">LE 10 COSE DA SAPERE <span>0 di 10</span></div>
+      <div class="riga" style="color:var(--foglia)"><svg class="cf-segno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" style="stroke:var(--foglia)"/></svg><span>Cos'è l'app e cosa fa per te</span></div>
+      <div class="riga"><svg class="cf-segno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" style="stroke:#333"/></svg><span>Metterla nella schermata Home</span></div>
+      <div class="riga"><svg class="cf-segno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" style="stroke:#333"/></svg><span>Parlare con l'app</span></div>
+      <div class="gruppo" style="letter-spacing:.06em;font-weight:700">TUTTO IL RESTO</div>
+      <div class="riga"><span class="ic ic-g" data-i="microfono"></span><span>Parla e Conferme<small>dire le cose, controllare</small></span><span class="freccia" data-i="avanti"></span></div>
+    </div><ul><li><b>Cerchi vuoti</b>: la regola dice spunta di Fatto, mai cerchio vuoto.</li><li>Titoli dei gruppi in MAIUSCOLO.</li><li>Il primo articolo è tutto arancione: sembra un tasto diverso dagli altri.</li></ul></div>
+
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel">
+      <div class="testa"><span><i class="ic" data-i="indietro" style="width:18px;height:18px"></i>Impostazioni</span><span class="x ic" data-i="chiudi"></span></div>
+      <div class="tit">Guida</div><div class="cerca"><span class="ic" data-i="cerca"></span>Cerca: "acconto", "sposta"…</div>
+      <div class="gruppo"><span>Le 10 cose da sapere</span><span>3 di 10</span></div><div class="prog"><i></i></div>
+      <div class="riga"><svg class="cf-segno letto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.2 3.2 6.4-6.6"/></svg><span>Cos'è l'app e cosa fa per te</span><span class="freccia" data-i="avanti"></span></div>
+      <div class="riga"><svg class="cf-segno letto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.2 3.2 6.4-6.6"/></svg><span>Metterla nella schermata Home</span><span class="freccia" data-i="avanti"></span></div>
+      <div class="riga prossimo"><svg class="cf-segno prossimo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.2 3.2 6.4-6.6"/></svg><span>Parlare con l'app<small>Leggi questo adesso</small></span><span class="freccia" data-i="avanti"></span></div>
+      <div class="riga"><svg class="cf-segno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><path d="M7.2 12.4l3.2 3.2 6.4-6.6"/></svg><span>Cosa capisce: tutte le frasi</span><span class="freccia" data-i="avanti"></span></div>
+      <div class="gruppo"><span>Tutto il resto</span></div>
+      <div class="riga"><span class="ic ic-g" data-i="microfono"></span><span>Parla e Conferme<small>dire le cose, controllare</small></span><span class="freccia" data-i="avanti"></span></div>
+    </div><ul><li>Ogni articolo ha la <b>spunta di Fatto</b>: grigia da leggere, <b>piena arancione</b> quando l'hai letto (come i promemoria).</li><li>Il prossimo da leggere ha la spunta arancione e sotto "Leggi questo adesso".</li><li>Gruppi in minuscolo, col numero a destra; la freccia su ogni riga.</li></ul></div>
+  </div>
+
+  <h2>2. Un articolo</h2>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel">
+      <div class="parte"><b class="t">Le cinque pagine <span>−</span></b>
+        <table><tr><th style="text-transform:uppercase;font-weight:700;letter-spacing:.04em">Pagina</th><th style="text-transform:uppercase;font-weight:700;letter-spacing:.04em">Cosa trovi</th></tr><tr><td>Calendario</td><td>i tuoi giorni di lavoro</td></tr><tr><td>Clienti</td><td>tutti i clienti</td></tr></table>
+        <p style="border-left:2px solid var(--linea);padding-left:12px;color:var(--testo-2);font-size:15px"><span class="ic" data-i="info" style="width:16px;height:16px;vertical-align:-3px"></span> Se sei all'inizio, leggi prima <u style="color:var(--foglia)">Parlare con l'app</u>.</p></div>
+      <p class="vedi">Vedi anche: <span style="color:var(--foglia);font-weight:600">La guida della prima volta · Parlare con l'app · Dove stanno i tuoi dati</span></p>
+      <div class="servito"><span>Ti è servito?</span><span style="color:var(--testo-3);font-size:13px">(i pollici non si vedono)</span></div>
+    </div><ul><li>Intestazione della tabella in MAIUSCOLO.</li><li>Nota in un riquadro con la riga a sinistra e i link sottolineati.</li><li>"Vedi anche" è una fila di parole arancioni che vanno a capo a caso.</li><li>"Ti è servito?": <b>i due pollici non si vedevano</b> (errore del cambio icone, già corretto).</li></ul></div>
+
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel">
+      <div class="parte"><b class="t">Le cinque pagine <span>−</span></b>
+        <table><tr><th>Pagina</th><th>Cosa trovi</th></tr><tr><td>Calendario</td><td>i tuoi giorni di lavoro</td></tr><tr><td>Clienti</td><td>tutti i clienti</td></tr></table>
+        <p class="consiglio"><span class="ic" data-i="info"></span><span>Se sei all'inizio, leggi prima <a>Parlare con l'app</a>.</span></p></div>
+      <div class="gruppo"><span>Vedi anche</span></div>
+      <div class="riga"><span>La guida della prima volta</span><span class="freccia" data-i="avanti"></span></div>
+      <div class="riga"><span>Parlare con l'app</span><span class="freccia" data-i="avanti"></span></div>
+      <div class="servito"><span>Ti è servito?</span><span><button class="scritto" data-i="si">Sì</button><button class="scritto" data-i="no">No</button></span></div>
+    </div><ul><li>Intestazione della tabella in minuscolo, grigia.</li><li>La nota è il consiglio con la "i", come nel Report.</li><li><b>"Vedi anche"</b> diventa un gruppo di righe con la freccia.</li><li>"Ti è servito?" con due tasti <b>scritti</b>: Sì e No.</li></ul></div>
+  </div>
+
+  <h2>3. La visita della prima volta</h2>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="velo"><div class="dietro">Venerdì 18 dicembre</div>
+      <div class="fum oggi"><div class="su"><span class="tratti"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>1/8 <span class="salta">Salta</span></div>
+        <b class="t">Parla</b><p><b>Tocca</b> e di' cosa hai fatto o devi fare: scrivo io.</p><small>Preferisci scrivere? <b>Tienilo premuto</b>.</small>
+        <div class="giu"><span class="avanti">Avanti ›</span></div></div>
+      <div class="mic"><span class="ic" data-i="microfono"></span></div></div>
+      <ul><li>Fumetto bianco con tasto <b>nero</b>: l'unico tasto nero dell'app.</li><li>"Salta" in una pillola grigia.</li></ul></div>
+
+    <div class="col"><div class="et dopo">DOPO</div><div class="velo"><div class="dietro">Venerdì 18 dicembre</div>
+      <div class="fum dopo"><div class="su"><span class="tratti"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>1 di 8 <button class="scritto" style="min-height:32px;padding:0 0 0 8px">Salta</button></div>
+        <b class="t">Parla</b><p><b>Tocca</b> e di' cosa hai fatto o devi fare: scrivo io.</p><small>Preferisci scrivere? <b>Tienilo premuto</b>.</small>
+        <div class="giu"><button class="pieno">Avanti<span class="ic" data-i="avanti"></span></button></div></div>
+      <div class="mic"><span class="ic" data-i="microfono"></span></div></div>
+      <ul><li>Il fumetto ha i colori dell'app (scuro in scuro, bianco in chiaro).</li><li>"Avanti" è il tasto <b>Pieno</b> arancione; "Salta" è <b>scritto</b>.</li><li>"1/8" diventa "1 di 8".</li></ul></div>
+  </div>
+
+  <h2>4. "Raccontami di te" (passi 5-8 della prima volta)</h2>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel" style="min-height:520px">
+      <div class="passi" style="justify-content:center"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i> 5/8</div>
+      <div class="icona-q"><span class="ic" data-i="casa"></span></div>
+      <div class="tit" style="margin:0 0 6px">La tua attività</div>
+      <p style="color:var(--testo-2);margin:0 0 4px;font-size:15px">Va sui preventivi e nei messaggi ai clienti. Solo il nome è obbligatorio.</p>
+      <div class="campo-box"><span>Nome <b style="color:var(--foglia)">*</b></span><div>Es. Il Giardino di Marco</div></div>
+      <div class="campo-box"><span>Indirizzo</span><div>Es. Via Roma 12, Conegliano</div></div>
+      <div class="campo-box"><span>Telefono</span><div>333 1234567</div></div>
+      <div style="margin-top:20px"><button class="pieno spento">Avanti</button></div>
+    </div><ul><li>Campi a scatola, mentre in Nuovo lavoro e in Profilo sono righe.</li><li>Icona dentro un quadratino.</li><li>L'asterisco per dire "obbligatorio".</li><li>Non c'è modo di tornare al passo prima.</li></ul></div>
+
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel" style="min-height:520px">
+      <div class="testa"><span><i class="ic" data-i="indietro" style="width:18px;height:18px"></i>Indietro</span><span class="passi"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i>&nbsp;5 di 8</span></div>
+      <div class="tit">La tua attività</div>
+      <p style="color:var(--testo-2);margin:0 0 4px;font-size:15px">Va sui preventivi e nei messaggi ai clienti.</p>
+      <div class="campo richiesto"><span>Nome</span><div>Es. Il Giardino di Marco</div></div>
+      <div class="campo"><span>Indirizzo</span><div>Es. Via Roma 12, Conegliano</div></div>
+      <div class="campo"><span>Telefono</span><div>333 1234567</div></div>
+      <div class="campo"><span>Email</span><div>nome@email.it</div></div>
+      <div style="margin-top:20px"><button class="pieno spento">Avanti</button></div>
+    </div><ul><li>Campi a riga, come in Nuovo lavoro e nel Profilo.</li><li>Niente quadratino con l'icona: il titolo basta.</li><li>Al posto dell'asterisco, accanto al nome "· serve".</li><li>In alto <b>Indietro</b> per tornare al passo prima, e "5 di 8".</li></ul></div>
+  </div>
+</main>
+<script src="/js/00b-icone.js"></script>
+<script>
+document.querySelectorAll('[data-i]').forEach(el => {
+  const svg = icona(el.dataset.i);
+  if (el.classList.contains('ic') || el.classList.contains('freccia')) el.innerHTML = svg; else el.insertAdjacentHTML(el.tagName === 'BUTTON' && el.classList.contains('pieno') ? 'beforeend' : 'afterbegin', svg);
+});
+</script>
+</body>
+</html>
