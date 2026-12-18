@@ -4619,3 +4619,7 @@ a.p-tasto { text-decoration: none; }
 
 /* (18/12) Note rapide: "+ Nuova nota" al centro */
 #note-rapide .nr-open-btn { justify-content: center !important; }
+
+/* (18/12) La spunta di Fatto è sempre una linea, mai riempita: senza questa regola, dove non c'era uno stile suo
+   (per esempio "Tutto confermato" nelle Conferme) il segno usciva pieno, come una freccia. Peso zero: vince ogni regola più precisa. */
+:where(.cf-segno) :where(.cf-spunta) { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
