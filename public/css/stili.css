@@ -4350,3 +4350,34 @@ a.p-tasto { text-decoration: none; }
 #prezzo-pop #pp-senza { min-height: 48px; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--testo-2) !important; font-weight: 600; }
 #nn-pop .nn-lavori { margin-top: 4px; padding: 0 !important; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 :is(#nn-pop, #np-pop) .nn-tutti, #nn-pop .nn-altri { display: block !important; text-align: left !important; justify-content: flex-start !important; }
+
+/* ===== TASTI UGUALI (18/12, prova prove/tasti approvata; regola 26 di design/VOCABOLARIO.md) =====
+   Solo 5 tipi: Pieno (uno per pagina), Scritto (parola arancione), Elimina (rosso, cestino, al centro),
+   Scelta (barra o chip, scelta col contorno), Solo icona (senza cornice). Questo blocco sta in fondo e vince sugli altri. */
+
+/* 1. Pieno spento: grigio, non arancione sbiadito (sembrava acceso). #f-salva no: lì "spento" è la spunta che si disegna */
+:is(.salva, #nn-salva, #np-salva, .p-tasto.pieno):disabled:not(#f-salva) { opacity: 1 !important; background: color-mix(in srgb, var(--testo) 10%, var(--carta)) !important; color: var(--testo-2) !important; border-color: transparent !important; box-shadow: none !important; }
+
+/* 2. Scritto: i vecchi tasti "secondari" a scatola diventano una parola arancione */
+.secondario { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px !important; padding: 0 8px; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--foglia) !important; font-weight: 600 !important; font-size: var(--t-m) !important; }
+.secondario svg { color: var(--foglia) !important; stroke: currentColor; width: 20px; height: 20px; }
+/* Pannello del giorno: Nuovo lavoro e Nuova nota su una riga, Sposta al centro sotto */
+.gp-azioni { display: grid !important; grid-template-columns: 1fr 1fr; gap: 0 !important; }
+.gp-azioni button { justify-content: center; min-height: 44px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--foglia) !important; font-weight: 600 !important; }
+.gp-azioni button svg { color: var(--foglia) !important; }
+.gp-azioni .gp-ripr { grid-column: 1 / -1; justify-self: center; }
+#gp-azioni .gp-ripr, #gp-azioni button { background: none !important; border: 0 !important; box-shadow: none !important; outline: 0; }
+.gp-azioni .gp-torna { grid-column: 1 / -1; justify-self: start; }
+/* Report: Apri e Chiama scritti, non pillole */
+.rp-cl-tasto { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 4px !important; min-height: 44px; display: inline-flex; align-items: center; color: var(--foglia) !important; font-weight: 600; }
+
+/* 3. Elimina: rosso, senza riquadro, al centro (il cestino è nella scritta) */
+.pericolo:not(.conferma), .p-tasto.elimina { display: flex !important; align-items: center; justify-content: center; gap: 6px; width: auto !important; min-height: 44px !important; margin-left: auto !important; margin-right: auto !important; padding: 0 8px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--rosso) !important; font-weight: 600 !important; font-size: var(--t-m) !important; }
+.pericolo small, .p-tasto.elimina small { color: var(--testo-2); font-weight: 400; font-size: var(--t-s); }
+.pericolo svg, .p-tasto.elimina svg { width: 20px; height: 20px; color: var(--rosso) !important; }
+
+/* 4. Scelta: Altro giorno e Più giorni restano caselle come la barra dei 3 giorni, con la scritta dritta al centro */
+.q-cal-btn { display: flex !important; align-items: center; justify-content: center !important; gap: 8px; text-align: center; }
+
+/* 5. Solo icona: la ✕ senza quadrato, dappertutto */
+.chiudi:not(.p-torna) { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 50% !important; color: var(--testo-2) !important; }

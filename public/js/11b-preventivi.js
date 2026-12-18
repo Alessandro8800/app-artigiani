@@ -464,7 +464,7 @@ function disegnaPreventivi() {
         <button type="button" class="pv-r" onclick="modificaPrev(${p.id})">${IC_PV.matita}<span>Modifica</span><small>voci e prezzi</small></button>
       </div>
       ${p.stato === 'inviato' ? `<div class="pv-gruppo"><h3>Il cliente ha risposto?</h3><div class="segmenti pv-segm" role="radiogroup">${[['', 'Non ancora'], ['accettato', 'Accettato'], ['rifiutato', 'Rifiutato']].map(([v, t]) => `<button type="button" class="${(p.esito || '') === v ? 'attivo' : ''}" role="radio" aria-checked="${(p.esito || '') === v}" onclick="segnaEsitoPrev(${p.id}, ${v ? `'${v}'` : 'null'})">${t}</button>`).join('')}</div></div>` : ''}
-      <button type="button" class="pericolo pv-elimina" id="prev-elimina">${iconaLinea('cestino')}Elimina preventivo</button>`;
+      <button type="button" class="pericolo pv-elimina" id="prev-elimina">${iconaLinea('cestino')}Elimina preventivo <small>· tieni premuto</small></button>`;
     $('prev-cliente-input').onchange = e => {
       const idx = preventivi.findIndex(x => x.id === _prevCompletoId);
       if (idx >= 0) { preventivi[idx].clienteNome = e.target.value.trim(); dbSalva(); disegnaPreventivi(); }

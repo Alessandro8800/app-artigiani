@@ -168,6 +168,16 @@ Stato:
 - Coppie che non si confondono: Spesa (scontrino con l'euro) / Costo fisso (frecce che tornano) / Costo di un lavoro (monete); Nuovo lavoro (calendario col +) / Sposta (calendario con le frecce).
 - Un'icona nuova si prende da Lucide e si aggiunge al file, mai disegnata a mano. Restano fuori: la spunta di Fatto (`CF_SEGNO`), il logo dell'app, la medaglia dei Conti.
 
+## 26. Solo 5 tipi di tasto (scelti il 18/12 dalla pagina `prove/tasti/`)
+
+1. **Pieno**: arancione, largo, uno solo per pagina, in fondo. Spento = grigio.
+2. **Scritto**: parola arancione (con icona se aiuta), senza scatola né bordo, alto 44. Da solo in fondo sta al centro. Eccezione: accanto a una barra di Scelta (Altro giorno / Più giorni sotto i 3 giorni) resta a casella, scritta dritta al centro.
+3. **Elimina**: rosso, sempre col cestino e "· tieni premuto", in fondo e al centro, mai in un riquadro.
+4. **Scelta**: barra divisa (2-4 voci) o chip; la scelta ha il contorno arancione.
+5. **Solo icona**: ✕, indietro, matita, +, filtri: senza cornice né quadrato.
+- Mai due Pieni vicini. Pannello del giorno: Nuovo lavoro e Nuova nota su una riga, Sposta al centro sotto.
+- Gli stili stanno nel blocco **TASTI UGUALI** in fondo a `stili.css`.
+
 ## Famiglie di bottoni (scelte il 2/12 dalla pagina `prove/bottoni.html`: 3B 4C 6A 7A)
 
 Ogni bottone dell'app appartiene a **una sola** di queste famiglie. Niente bottoni "a parte".

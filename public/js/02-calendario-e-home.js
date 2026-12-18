@@ -648,7 +648,7 @@ function apriMemo(id) {
       <button type="button" class="memo-riga" id="memo-giorno"><span>Giorno</span><b>${sicuro(maiuscola(nomeGiorno(l.data)))}</b>${iconaLinea('avanti')}</button>
       <button type="button" class="memo-spunta${l.fatto ? ' si' : ''}" id="memo-fatto" aria-pressed="${!!l.fatto}">${CF_SEGNO}<span><b>${l.fatto ? 'Fatto' : 'Segna come fatto'}</b><small>${l.fatto ? 'tocca per rimetterlo da fare' : 'sparisce dalla home'}</small></span></button>
       <p class="memo-nota">I cambi si salvano da soli.</p>
-      <button type="button" class="pericolo memo-elimina" id="memo-elimina">Elimina promemoria <small>· tieni premuto</small></button>
+      <button type="button" class="pericolo memo-elimina" id="memo-elimina">${iconaLinea('cestino')}Elimina promemoria <small>· tieni premuto</small></button>
     </div>
   </div>`;
   el.hidden = false; document.body.classList.add('bloccato');
@@ -748,8 +748,8 @@ function _gpVistaMain() {
   });
   $('gp-azioni').innerHTML = `
     <button onclick="gpNuovoLavoro()">${iconaLinea('piu')}Nuovo lavoro</button>
-    <button onclick="gpNuovaNota()">${iconaLinea('piu')}Nuova nota</button>
-    <button class="gp-ripr" onclick="_gpVistaRiprogramma()">${iconaLinea('calendario')}Sposta</button>`;
+    <button onclick="gpNuovaNota()">${iconaLinea('nota')}Nuova nota</button>
+    <button class="gp-ripr" onclick="_gpVistaRiprogramma()">${icona('sposta', 'ic-linea')}Sposta</button>`;
 }
 
 function gpNuovoLavoro() { chiudiGiornoPanel(); apriFoglio(_gpGiorno); }
