@@ -2,8 +2,8 @@
 
 // ======== NOTE RAPIDE ========
 // (13/12) X e ✓ disegnate, un po' più grandi del vecchio "×"
-const ICONA_NR_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-const ICONA_NR_V = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const ICONA_NR_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['chiudi'] + '</svg>';
+const ICONA_NR_V = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['ok'] + '</svg>';
 const htmlNota = n =>
     `<div class="nr-nota${n.fatta ? ' fatta' : ''}" id="nr-${n.id}">
       <button class="nr-nota-tick${n.fatta ? ' si' : ''}" onclick="this.classList.add('si', 'ora'); setTimeout(() => toggleNota(${n.id}), 380)" aria-label="${n.fatta ? 'Riattiva' : 'Segna fatta'}">${CF_SEGNO}</button>

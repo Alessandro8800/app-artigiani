@@ -4,13 +4,13 @@
 const PREZZO_COARSE = [null, 20, 50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000, 3000, 5000];
 const PREZZO_W = 80;
 
-const SVG_INDIETRO_P = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>`;
+const SVG_INDIETRO_P = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">${ICONE['indietro']}</svg>`;
 // ---- Rotella delle cifre (prezzi, importi, spese, pagamenti): la stessa ovunque ----
 // Si gira a destra e sinistra. Tenendo premuto su una cifra si scende di livello:
 // passi da 5 € (25 € sopra i 1000), poi da 1 €, poi da 0,10 €. "Tutti" riporta ai valori normali.
 // L'icona della tastiera accanto alla scritta apre la casella per scrivere la cifra a mano.
 const PASSI_ROTELLA = [null, c => c >= 1000 ? 25 : 5, () => 1, () => 0.1];
-const SVG_TASTIERA = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/></svg>`;
+const SVG_TASTIERA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">${ICONE['tastiera']}</svg>`;
 function valoriPrezzoFine(centro, livello) {
   const passo = PASSI_ROTELLA[livello](centro);
   const vals = new Set();
@@ -373,10 +373,10 @@ function tocca(s) {
 // I giorni di lavoro con la giornata tutta libera, per i riquadri
 const breveGiorno = s => s === tra(0) ? 'Oggi' : s === tra(1) ? 'Domani' : maiuscola(fmtSettBreve.format(daIso(s)));
 
-const SVG_CAL = `<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SVG_CAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">${ICONE['calendario']}</svg>`;
 function calBtn() { return `<button type="button" class="q-cal-btn" id="q-cal">${SVG_CAL}<span>Altro giorno</span></button>`; }
 // (17/12 sera, prova prove/home-tutto) I 3 giorni in una barra divisa; sotto due tasti: Altro giorno e Più giorni
-const SVG_PIU_GIORNI = `<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 15h5M13 13l2 2-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SVG_PIU_GIORNI = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">${ICONE['piu-giorni']}</svg>`;
 function disegnaQuando() {
   disegnaPiuGiorni();
   $('f-quando').closest('.campo')?.classList.toggle('un-giorno', quantiGiorni() <= 1);   // un giorno: "Più giorni" sta sotto, come tasto

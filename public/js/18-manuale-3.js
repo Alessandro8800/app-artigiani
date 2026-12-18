@@ -1,7 +1,7 @@
 // Guida completa · capitoli 14-19 (5/12)
 
 capitolo({ id: 'avvisi', n: 14, gruppo: 'Tutti i giorni', t: 'Avvisi', sotto: 'Le cose che l\'app nota da sola',
-  ic: '<path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/>', art: [
+  ic: ICONE['avviso'], art: [
   { id: 'avv-cosa', t: 'Cosa compare nella riga degli avvisi', breve: ['Una riga sotto il calendario dice cosa c\'è da sistemare.', 'Compare solo quando c\'è qualcosa.', 'Tocca la riga per vedere tutto.'],
     c: mP('Sopra i tasti Conferme, Note e Nuovo, quando serve, compare una riga con le parole: per esempio "<b>2 clienti in ritardo · 1 da segnare</b>". Mostra le due cose più urgenti; il resto è "altri N".')
       + mTab(['Gruppo', 'Quando compare', 'Il tasto'], ['Cronometro', 'il tempo di un lavoro è acceso da troppo', 'Sistema: scegli a che ora avevi finito'], ['Lavori in sospeso', 'lavori di giorni passati non segnati fatti', 'Sistema: apre Rimasti indietro'], ['Senza prezzo', 'lavori fatti senza prezzo (non risulterebbero mai da pagare)', 'Metti prezzo'], ['Non ti hanno pagato', 'clienti oltre la soglia arancione o rossa', 'un solo tasto: Manda il 1° o il 2° messaggio (arancione: WhatsApp col messaggio pronto) o Chiama (rosso: il telefono col numero)'], ['Costi fissi', 'un costo fisso sta per scadere (3 giorni prima se è mensile, 7 se ogni 3 mesi, 15 se annuale) o è scaduto', 'Pagata o Sposta']),
@@ -15,7 +15,7 @@ capitolo({ id: 'avvisi', n: 14, gruppo: 'Tutti i giorni', t: 'Avvisi', sotto: 'L
 ] });
 
 capitolo({ id: 'notifiche', n: 15, gruppo: 'Impostazioni e dati', t: 'Notifiche', sotto: 'Cosa arriva sul telefono e quando',
-  ic: '<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/>', art: [
+  ic: ICONE['notifica'], art: [
   { id: 'not-momenti', t: 'I quattro momenti', parole: 'notifica mattina sera report mese', breve: ['La mattina: la tua giornata. La sera: cosa resta da chiudere.', 'Il 1° del mese: il report del mese finito.', 'Al momento giusto: promemoria con l\'ora, cronometro dimenticato.'],
     c: mTab(['Momento', 'Quando', 'Cosa dice'], ['La tua giornata', 'la mattina (7:00)', 'i lavori di oggi, il primo con indirizzo, i promemoria, la pioggia, i costi fissi in scadenza'], ['Chiudi la giornata', 'la sera (19:00)', 'lavori non segnati, cose in Conferme, cronometro acceso, i lavori di domani'], ['Report del mese', 'il 1° del mese (8:00)', 'quanto hai guadagnato, il confronto col mese prima, chi ti deve, preventivi senza risposta, la copia dei dati'], ['Al momento giusto', 'senza ora fissa', 'un promemoria all\'ora che hai detto; il cronometro acceso da 9 ore'])
       + mH('Toccando la notifica') + mElenco('La tua giornata → il calendario su oggi; con "Portami da …" parte il navigatore.', 'Chiudi la giornata → le cose da sistemare; con "Tutto fatto" segni fatti i lavori di oggi (con Annulla).', 'Report → Conti sul mese finito.')
@@ -35,7 +35,7 @@ capitolo({ id: 'notifiche', n: 15, gruppo: 'Impostazioni e dati', t: 'Notifiche'
 ] });
 
 capitolo({ id: 'impostazioni', n: 16, gruppo: 'Impostazioni e dati', t: 'Profilo e impostazioni', sotto: 'Ogni scelta, una per una',
-  ic: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', art: [
+  ic: ICONE['impostazioni'], art: [
   { id: 'imp-attivita', t: 'I dati della tua attività', parole: 'partita iva telefono email indirizzo tasse', breve: ['Profilo (l’omino in alto) → Il nome della tua attività.', 'Nome, partita IVA, telefono, email, indirizzo, IVA.', 'Vanno sui preventivi e nei messaggi.'],
     c: mPassi('Tocca l’<b>omino</b> in alto a destra del calendario: si apre il ' + mT('Profilo') + '.', 'Apri <b>Il nome della tua attività</b>.', 'Compila: nome o ragione sociale, partita IVA, telefono, email, indirizzo della sede. Una spunta verde dice che il campo è a posto.', 'Scegli l\'<b>IVA sui preventivi</b> (Nessuna, 4%, 10%, 22%: anche più d\'una). Tasse e INPS sono nella voce <b>Tasse e contributi</b>.')
       + mInfo('In cima al Profilo, "Per l\'assistente" dice quante cose mancano: più è completo, meglio lavorano i preventivi.'), vedi: ['prev-numeri', 'conti-tasse'] },
@@ -52,7 +52,7 @@ capitolo({ id: 'impostazioni', n: 16, gruppo: 'Impostazioni e dati', t: 'Profilo
 ] });
 
 capitolo({ id: 'dati', n: 17, gruppo: 'Impostazioni e dati', t: 'I tuoi dati', sotto: 'Copia, ripristino, cambio telefono',
-  ic: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', art: [
+  ic: ICONE['scarica'], art: [
   { id: 'dati-copia', t: 'Salvare una copia', parole: 'backup copia salvare whatsapp', breve: ['Una volta a settimana, in cima a Oggi: Manda a me su WhatsApp.', 'Scegli WhatsApp, la chat con te stesso, Invia.', 'Se perdi il telefono, con la copia riprendi tutto.'],
     c: mPassi('Quando la copia ha più di 7 giorni, in cima a ' + mT('Oggi') + ' compare <b>Salva una copia dei tuoi dati</b>. Tocca ' + mT('Manda a me su WhatsApp') + ' (lo stesso tasto c’è in ' + mT('Impostazioni') + ' → <b>Copia dei dati</b>).', 'Nella lista che si apre tocca <b>WhatsApp</b>.', 'Scegli la chat con <b>te stesso</b> e tocca <b>Invia</b>.')
       + mP('Nella copia c’è tutto: clienti, lavori, pagamenti, spese, note, preventivi, prezzi e impostazioni. Appena l’hai fatta, l’avviso sparisce per una settimana.')
@@ -71,7 +71,7 @@ capitolo({ id: 'dati', n: 17, gruppo: 'Impostazioni e dati', t: 'I tuoi dati', s
 ] });
 
 capitolo({ id: 'problemi', n: 18, gruppo: 'Aiuto', t: 'Problemi comuni', sotto: 'Cosa fare quando qualcosa non va',
-  ic: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17v.5"/>', art: [
+  ic: ICONE['aiuto'], art: [
   { id: 'pb-parla', t: 'Parla non mi sente', parole: 'microfono non funziona', breve: ['Controlla il permesso del microfono.', 'Serve internet.', 'Tocca, non tenere premuto.'],
     c: mTab(['Vedi', 'Cosa fare'], ['"Microfono bloccato"', 'dai il permesso: vedi ' + mL('parla-permesso', 'Il permesso del microfono')], ['si apre la casella per scrivere', 'hai tenuto premuto: per parlare basta un tocco'], ['ascolta ma non capisce niente', 'parla più vicino, senza rumori forti; controlla di avere campo'], ['dice che manca la chiave', 'vedi ' + mL('inizio-chiave', 'La chiave dell\'assistente')], ['si chiude subito', 'chiudi e riapri l\'app; se continua, prova a scrivere tenendo premuto Parla'])
       + mInfo('Il riconoscimento della voce lo fa il telefono (Chrome su Android, Safari su iPhone): con il browser aggiornato funziona meglio.'), vedi: ['parla-come'] },
@@ -107,7 +107,7 @@ capitolo({ id: 'problemi', n: 18, gruppo: 'Aiuto', t: 'Problemi comuni', sotto: 
 ] });
 
 capitolo({ id: 'glossario', n: 19, gruppo: 'Aiuto', t: 'Parole dell\'app', sotto: 'Cosa vuol dire ogni parola',
-  ic: '<path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5z"/><path d="M4 19.5V21h16"/>', art: [
+  ic: ICONE['info'], art: [
   { id: 'glossario-parole', t: 'Glossario', parole: 'significato parola', breve: ['Le parole che trovi nell\'app, in ordine.', 'Ognuna con una spiegazione breve.', 'Tocca i collegamenti per saperne di più.'],
     c: mTab(['Parola', 'Vuol dire'],
       ['Acconto', 'soldi dati prima di fare un lavoro; restano messi da parte per quel lavoro'],

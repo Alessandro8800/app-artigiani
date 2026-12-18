@@ -93,7 +93,7 @@ async function avviaGeneraPreventivo(senzaDomande = false) {
   const invia = $('prev-bar-invia');
   if (invia) { invia.disabled = true; invia.innerHTML = '<span class="mic-box-elabora"><span></span><span></span><span></span></span>'; }
   const ris = await generaPreventivo(desc, senzaDomande === true);
-  if (invia) { invia.disabled = false; invia.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>'; }
+  if (invia) { invia.disabled = false; invia.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['su'] + '</svg>'; }
   if (!ris) { avvisa(_ultimoErrorePrev && _ultimoErrorePrev.stato ? `Il preventivo non si è preparato: ${motivoErroreAI(_ultimoErrorePrev)}` : 'Il preventivo non si è preparato. Riprova tra poco.'); return; }
   if (ris.domanda) { mostraDomandaPrev(ris.domanda); return; }   // manca un dato importante (es. i m²): lo chiede invece di inventarlo
   txt.value = ''; txt.style.height = 'auto'; cambiaModoAI('prev', false);   // preventivo fatto: torna "Parla"
@@ -140,7 +140,7 @@ function disegnaPrevVoci() {
       <div class="prev-voce-fila">
         <textarea class="prev-voce-desc" placeholder="Cosa fai" data-i="${i}" rows="1">${sicuro(v.descrizione)}</textarea>
         <span class="prev-voce-euro"><input class="prev-voce-imp" value="${v.importo || ''}" placeholder="0" data-i="${i}" inputmode="decimal" aria-label="Importo"><em>€</em></span>
-        <button type="button" class="prev-voce-togli" data-i="${i}" aria-label="Togli la voce"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button type="button" class="prev-voce-togli" data-i="${i}" aria-label="Togli la voce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['chiudi']}</svg></button>
       </div>
       ${fonte || mostraSel ? `<div class="prev-voce-sotto">${fonte}${mostraSel ? `<span class="prev-voce-iva">${att.filter(r=>r>0).map(r=>`<button type="button" class="prev-iva-btn${vIva===r?' attivo':''}" data-i="${i}" data-iva="${r}">IVA ${r}%</button>`).join('')}</span>` : ''}</div>` : ''}
     </div>`;
@@ -368,7 +368,7 @@ async function cambiaVociAVoce(btn, testo) {
 // devi fare; tenendo premuto la riga c'è il menu (WhatsApp, Apri, Modifica, Elimina); il nuovo preventivo coi campi
 // a linea e Pagamento/Tempi con la spunta di Fatto; il preventivo intero col foglio com'è nel PDF.
 const CF_PREV = '<svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg>';
-const IC_PV = { scarica: '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', matita: '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>' };
+const IC_PV = { scarica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true">' + ICONE['scarica'] + '</svg>', matita: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true">' + ICONE['modifica'] + '</svg>' };
 let _prevRifiutatiAperti = false, _prevSpuntaOra = '';
 const totPrev = p => p.totale + ivaBreakdown(p.voci, p.iva).reduce((s, r) => s + r.iva, 0);
 function apriPrevIntero(id) { _prevCompletoId = id; _prevVista = 'completo'; disegnaPreventivi(); window.scrollTo(0, 0); }
@@ -460,7 +460,7 @@ function disegnaPreventivi() {
       <div class="pv-azioni">
         <button type="button" class="salva pv-wa" onclick="condividiPrevWhatsApp(${p.id})">${p.stato === 'bozza' ? 'Manda su WhatsApp' : 'Rimanda su WhatsApp'}</button>
         <button type="button" class="pv-r" id="prev-scarica" onclick="scaricaPdfPrev(${p.id})">${IC_PV.scarica}<span>Scarica il PDF</span></button>
-        <button type="button" class="pv-r" onclick="stampaPrev(${p.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span>Stampa</span></button>
+        <button type="button" class="pv-r" onclick="stampaPrev(${p.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['stampa']}</svg><span>Stampa</span></button>
         <button type="button" class="pv-r" onclick="modificaPrev(${p.id})">${IC_PV.matita}<span>Modifica</span><small>voci e prezzi</small></button>
       </div>
       ${p.stato === 'inviato' ? `<div class="pv-gruppo"><h3>Il cliente ha risposto?</h3><div class="segmenti pv-segm" role="radiogroup">${[['', 'Non ancora'], ['accettato', 'Accettato'], ['rifiutato', 'Rifiutato']].map(([v, t]) => `<button type="button" class="${(p.esito || '') === v ? 'attivo' : ''}" role="radio" aria-checked="${(p.esito || '') === v}" onclick="segnaEsitoPrev(${p.id}, ${v ? `'${v}'` : 'null'})">${t}</button>`).join('')}</div></div>` : ''}

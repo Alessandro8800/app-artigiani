@@ -160,6 +160,14 @@ Stato:
 - [ ] Guida (con il passo 4/8)
 - [ ] Le altre schermate, nell'ordine della revisione
 
+## 25. Un solo pacchetto di icone (scelto il 18/12 dalla pagina `prove/icone/`)
+
+- Tutte le icone vengono da **`public/js/00b-icone.js`**: icone **Lucide** (gratuite, licenza ISC: la nota resta in cima al file), a linea, spessore 2, punte tonde.
+- **Un disegno per ogni significato**: si usa `icona(nome)` (l'icona intera) o `ICONE[nome]` (solo il disegno, dentro un `<svg>` già pronto). `iconaLinea()` resta per i nomi vecchi.
+- **WhatsApp** è il logo vero (Simple Icons), ma **dello stesso colore** delle altre icone: niente verde.
+- Coppie che non si confondono: Spesa (scontrino con l'euro) / Costo fisso (frecce che tornano) / Costo di un lavoro (monete); Nuovo lavoro (calendario col +) / Sposta (calendario con le frecce).
+- Un'icona nuova si prende da Lucide e si aggiunge al file, mai disegnata a mano. Restano fuori: la spunta di Fatto (`CF_SEGNO`), il logo dell'app, la medaglia dei Conti.
+
 ## Famiglie di bottoni (scelte il 2/12 dalla pagina `prove/bottoni.html`: 3B 4C 6A 7A)
 
 Ogni bottone dell'app appartiene a **una sola** di queste famiglie. Niente bottoni "a parte".

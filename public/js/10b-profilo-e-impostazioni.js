@@ -33,7 +33,7 @@ const GRUPPI_PROFILO = [
   ['Altro', ['persone', 'tipi', 'comuni', 'costirapidi', 'tipispesa', 'giornata', 'cronometro']],
 ];
 const TITOLI_PAGINA_PROFILO = { 'dati-attivita': 'La tua attività' };
-const FRECCIA_RIGA = '<svg class="pr-frecc" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FRECCIA_RIGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pr-frecc" width="18" height="18" aria-hidden="true">' + ICONE['avanti'] + '</svg>';
 function vociDelProfilo() {
   return [...VOCI_PROFILO, ...GRUPPI_IMP.filter(([t]) => GRUPPI_NEL_PROFILO.includes(t)).flatMap(g => g[1])]
     .filter((v, i, tutte) => v && tutte.findIndex(x => x && x.id === v.id) === i);
@@ -76,7 +76,7 @@ function _disegnaProfilo() {
   const sotto = [datiAttivita.telefono, datiAttivita.indirizzo].filter(Boolean).join(' · ');
   $('profilo-elenco').innerHTML = `
     <button type="button" class="pr-attivita" data-id="dati-attivita">
-      <span class="pr-iniziali" aria-hidden="true">${iniz ? sicuro(iniz) : '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'}</span>
+      <span class="pr-iniziali" aria-hidden="true">${iniz ? sicuro(iniz) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">' + ICONE['persona'] + '</svg>'}</span>
       <span class="pr-att"><b>${n ? sicuro(n) : 'La tua attività'}</b><span class="${n ? '' : 'manca'}">${n ? (sicuro(sotto) || 'Telefono, indirizzo, P.IVA') : 'Da compilare'}</span></span>
       ${FRECCIA_RIGA}
     </button>`;

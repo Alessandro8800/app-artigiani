@@ -783,7 +783,7 @@ function chiudiMicBox() {
 // ---- Microfono unico: stesso percorso (voce → AI → inbox) per tutti e 3 i bottoni ----
 // sorgente: 'globale' (barra in basso) | 'inbox' (dentro le notifiche) | 'clienti' (pagina Clienti)
 const _MIC_BOTTONI = { globale: 'ai-mic', clienti: 'c-btn-mic' };
-const SVG_MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>`;
+const SVG_MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['microfono']}</svg>`;
 
 // (13/12) opz (per i Preventivi, scelta A di prove/ascolto-preventivi.html): lo stesso riquadro "Ti ascolto",
 //   ma la frase va a opz.alFinale invece che all'assistente. { bottone, tornaCome, esempio, alFinale }

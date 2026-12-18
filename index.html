@@ -39,22 +39,22 @@
       <p id="t-riassunto" hidden></p>
       <div class="cal-top-icone">
         <button class="cal-top-ic" onclick="apriProfilo()" aria-label="Profilo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </button>
         <button class="cal-top-ic" onclick="apriImpostazioni()" aria-label="Impostazioni">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
       </div>
     </header>
     <div class="gutter">
       <div class="calendario">
         <div class="cal-testa">
-          <button class="freccia" id="mese-prima" aria-label="Mese prima"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="freccia" id="mese-prima" aria-label="Mese prima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m15 18-6-6 6-6"/></svg></button>
           <span class="q-titoli">
             <button class="q-tasto" id="c-mese" title="Scegli il mese"></button>
             <button class="q-tasto" id="c-anno" title="Scegli l’anno"></button>
           </span>
-          <button class="freccia" id="mese-dopo" aria-label="Mese dopo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="freccia" id="mese-dopo" aria-label="Mese dopo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m9 18 6-6-6-6"/></svg></button>
         </div>
         <div class="griglia" id="griglia"></div>
       </div>
@@ -66,31 +66,31 @@
           <textarea class="ai-testo-input" id="ai-testo-input" rows="1" placeholder="Scrivi un messaggio…" aria-label="Scrivi all'assistente" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();inviaTestoAI()}" hidden></textarea>
           <!-- Parla è al centro della barra in basso (3/12, versione C di prove/barra-2.html) -->
           <button class="ai-testo-invia tasto-ai" id="ai-testo-invia" onclick="inviaTestoAI()" aria-label="Invia" hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
           </button>
           <button class="ai-scrivi-btn tasto-cambia" id="ai-scrivi" onclick="toggleAiScrivi()" aria-label="Scrivi invece di parlare">
-            <svg id="ai-scrivi-ic-matita" class="ic-matita" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            <svg id="ai-scrivi-ic-mic" class="ic-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="ai-scrivi-ic-matita" class="ic-matita"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="ai-scrivi-ic-mic" class="ic-mic" hidden><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>
           </button>
         </div>
         <!-- Mentre l'assistente ci pensa: la sagoma del lavoro che sta arrivando (3/12, versione B) -->
         <div class="ai-sagoma" id="ai-sagoma" role="status" aria-label="L'assistente sta preparando quello che hai detto" hidden><i></i><i></i><i></i></div>
         <!-- Avvisi (3/12, versione B di prove/vuoti-avvisi.html): una riga con le parole, solo quando c'è qualcosa -->
         <button type="button" class="av-riga" id="av-btn" onclick="apriAvvisi()" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
           <span class="av-testo" id="av-testo"></span>
-          <svg class="av-va" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="av-va" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
         <div class="ai-ic-row tre-tasti">
           <button class="ai-ic-row-btn" id="ai-tutto" onclick="apriInbox('tutto')" aria-label="Conferme">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17H2a3 3 0 004-3V9a8 8 0 1116 0v5a3 3 0 004 3"/><path d="M9 17v1a3 3 0 006 0v-1"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
             <span class="ic-nome">Conferme</span><span class="ai-badge" id="ai-b-tutto" hidden>0</span>
           </button>
           <button class="ai-ic-row-btn" id="nr-btn" onclick="apriNoteRapide()" aria-label="Note rapide">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z"/><polyline points="16 3 16 8 21 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M15 3v5a1 1 0 0 0 1 1h5"/></svg>
             <span class="ic-nome">Note</span><span class="ai-badge" id="nr-badge" hidden>0</span>
           </button>
-          <button class="ai-ic-row-btn" id="ai-nuovo" onclick="apriSceltaAggiungi()" aria-label="Nuovo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="ic-nome">Nuovo</span></button>
+          <button class="ai-ic-row-btn" id="ai-nuovo" onclick="apriSceltaAggiungi()" aria-label="Nuovo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span class="ic-nome">Nuovo</span></button>
         </div>
       </div>
 
@@ -103,8 +103,8 @@
     <header class="testata">
       <h1>Clienti</h1>
       <div class="c-testa-azioni cal-top-icone">
-        <button type="button" class="cal-top-ic" onclick="apriRubrica()" aria-label="Rubrica clienti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="14" height="18" rx="2"/><circle cx="11" cy="10" r="2.5"/><path d="M7 17a4 4 0 018 0M21 7v3M21 14v3"/></svg></button>
-        <button type="button" class="cal-top-ic azione" onclick="apriNuovoCliente()" aria-label="Nuovo cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20a7 7 0 0114 0M19 8v6M16 11h6"/></svg></button>
+        <button type="button" class="cal-top-ic" onclick="apriRubrica()" aria-label="Rubrica clienti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2v2"/><path d="M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/><path d="M8 2v2"/><circle cx="12" cy="10" r="3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></button>
+        <button type="button" class="cal-top-ic azione" onclick="apriNuovoCliente()" aria-label="Nuovo cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg></button>
       </div>
       <p id="c-quanti" hidden></p>
     </header>
@@ -114,7 +114,7 @@
     </div>
     <!-- Cerca -->
     <label class="cerca">
-      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
       <input id="c-cerca" type="search" autocomplete="off" placeholder="Cerca un cliente o una via" aria-label="Cerca un cliente o una via">
     </label>
     <div id="c-elenco"></div>
@@ -124,9 +124,9 @@
     <header class="testata"><h1>Conti</h1><p id="k-sotto"></p><div class="segmenti" id="k-tipo" role="radiogroup" aria-label="Periodo"></div></header>
     <div class="k-periodo">
       <div class="cal-testa k-nav">
-        <button class="freccia" id="k-prima" aria-label="Periodo prima"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="freccia" id="k-prima" aria-label="Periodo prima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m15 18-6-6 6-6"/></svg></button>
         <strong id="k-nome"></strong>
-        <button class="freccia" id="k-dopo" aria-label="Periodo dopo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="freccia" id="k-dopo" aria-label="Periodo dopo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
     </div>
     <div id="k-corpo"></div>
@@ -134,18 +134,18 @@
 
   <section id="vista-preventivi" class="gutter" hidden>
     <header class="testata"><h1>Preventivi</h1><!-- Tasto prezzi (3/12): prima di compilare è un invito arancione "Imposta prezzi"; dopo resta solo l icona per cambiarli quando vuoi -->
-      <button type="button" id="prev-hint-pill" class="prev-prezzi" hidden onclick="apriPrevForm()" aria-label="I tuoi prezzi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span class="prev-prezzi-testo">Imposta prezzi</span></button></header>
+      <button type="button" id="prev-hint-pill" class="prev-prezzi" hidden onclick="apriPrevForm()" aria-label="I tuoi prezzi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg><span class="prev-prezzi-testo">Imposta prezzi</span></button></header>
     <div id="prev-bar" class="vetro chiusa" hidden>
       <p class="prev-crea-label">Nuovo preventivo</p>
       <div class="prev-bar-inner casella-ai">
         <textarea id="prev-bar-txt" class="prev-bar-txt" placeholder="Descrivi il lavoro da preventivare…" rows="1" hidden></textarea>
         <button id="prev-bar-mic" class="prev-bar-btn tasto-parla" onclick="avviaMicPrevBar()" title="Parla con il microfono" aria-label="Parla con il microfono"></button>
         <button id="prev-bar-scrivi" class="tasto-cambia" onclick="cambiaModoAI('prev')" aria-label="Scrivi invece di parlare"><span class="scrivi-nome">Scrivi il preventivo</span>
-          <svg class="ic-matita" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          <svg class="ic-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-matita"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-mic" hidden><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>
         </button>
         <button id="prev-bar-invia" class="prev-bar-btn prev-bar-invia tasto-ai" onclick="avviaGeneraPreventivo()" title="Genera preventivo" aria-label="Genera preventivo" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
         </button>
       </div>
     </div>
@@ -164,7 +164,7 @@
   <section id="vista-impostazioni" class="gutter" data-autosalva hidden>
     <div id="imp-lista">
     <button class="imp-torna-btn" id="imp-torna-btn" hidden>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="m15 18-6-6 6-6"/></svg>
       <span id="imp-torna-label">Indietro</span>
     </button>
     <header class="testata"><h1>Impostazioni</h1></header>
@@ -181,7 +181,7 @@
   <section id="vista-profilo" class="gutter" data-autosalva hidden>
     <div id="profilo-lista">
       <button class="imp-torna-btn" onclick="tornaAlCalendario()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="m15 18-6-6 6-6"/></svg>
         Indietro
       </button>
       <header class="testata"><h1>Profilo</h1></header>
@@ -195,20 +195,20 @@
 
 <nav class="barra">
   <button class="attiva" data-vista="calendario">
-    <svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
     Calendario
   </button>
   <button data-vista="clienti">
-    <svg width="28" height="28" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M19 15c2 .8 3 2.8 3 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>
     Clienti
   </button>
-  <button class="barra-parla" id="ai-mic" type="button" aria-label="Parla con l'assistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg> Parla</button>
+  <button class="barra-parla" id="ai-mic" type="button" aria-label="Parla con l'assistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg> Parla</button>
   <button data-vista="conti">
-    <svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
     Conti
   </button>
   <button data-vista="preventivi">
-    <svg width="28" height="28" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="11" x2="12" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="14" x2="15" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
     Preventivi
   </button>
 </nav>
@@ -219,7 +219,7 @@
 <div class="foglio-sfondo" id="avvisi-foglio" hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-label="Avvisi" style="max-height:85vh;height:auto">
     <header class="f-testa gutter">
-      <button class="chiudi" onclick="chiudiAvvisi()" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" onclick="chiudiAvvisi()" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2 style="margin:0;font-family:var(--font-titoli);font-size:var(--t-2xl)">Avvisi</h2>
       <span></span>
     </header>
@@ -231,14 +231,14 @@
 <div class="foglio-sfondo" id="note-rapide" hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-label="Note rapide" style="max-height:85vh;height:auto">
     <header class="f-testa gutter">
-      <button class="chiudi" onclick="chiudiNoteRapide()" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" onclick="chiudiNoteRapide()" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2 style="margin:0;font-family:var(--font-titoli);font-size:var(--t-2xl)">Note rapide</h2>
       <span></span>
     </header>
     <div class="f-corpo gutter" id="nr-lista"></div>
     <footer class="f-piede gutter" id="nr-footer">
       <button class="nr-open-btn" id="nr-open-btn" onclick="apriNuovaNota()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
         Nuova nota
       </button>
     </footer>
@@ -249,7 +249,7 @@
 <div class="foglio-sfondo" id="storico" hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-labelledby="storico-titolo" style="max-height:75vh;height:auto">
     <header class="f-testa gutter">
-      <button class="chiudi" onclick="chiudiStorico()" aria-label="Chiudi storico"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" onclick="chiudiStorico()" aria-label="Chiudi storico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2 id="storico-titolo" style="margin:0;font-family:var(--font-titoli);font-size:var(--t-2xl)">Storico</h2>
       <span></span>
     </header>
@@ -261,10 +261,10 @@
 <div class="foglio-sfondo" id="rubrica" hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-label="Rubrica clienti">
     <header class="f-testa gutter" style="gap:12px">
-      <button class="chiudi" onclick="chiudiRubrica()" aria-label="Chiudi rubrica"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" onclick="chiudiRubrica()" aria-label="Chiudi rubrica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2 style="margin:0;font-family:var(--font-titoli);font-size:var(--t-2xl)">Rubrica</h2>
       <label class="rubrica-cerca" aria-label="Cerca cliente">
-        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
         <input id="rubrica-search" type="search" autocomplete="off" placeholder="Cerca un nome" oninput="filtraRubrica(this.value)">
       </label>
     </header>
@@ -281,7 +281,7 @@
   <div class="mic-box">
     <div class="mic-box-testa">
       <strong class="mic-box-stato" id="mic-box-stato">Ti ascolto</strong>
-      <button id="mic-box-chiudi" class="mic-box-chiudi-btn" aria-label="Annulla, non salvare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button id="mic-box-chiudi" class="mic-box-chiudi-btn" aria-label="Annulla, non salvare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <p id="mic-box-testo" class="mic-box-testo"><em>Parla pure…</em></p>
     <div id="mic-box-cat-wrap" hidden>
@@ -291,7 +291,7 @@
       <div class="mic-box-silenzio-traccia"><i id="mic-box-silenzio-barra"></i></div>
       <p class="mic-box-silenzio-scritte"><span class="sil-calma">Quando hai finito, salvo da solo</span><span class="sil-attiva"><b>Salvo tra un attimo</b> · se non hai finito, continua a parlare</span></p>
     </div>
-    <button type="button" class="secondario mic-box-scrivi" id="mic-box-scrivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Scrivi invece di parlare<small>oppure tieni premuto Parla</small></span></button>
+    <button type="button" class="secondario mic-box-scrivi" id="mic-box-scrivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg><span>Scrivi invece di parlare<small>oppure tieni premuto Parla</small></span></button>
   </div>
 </div>
 
@@ -299,7 +299,7 @@
 <div class="foglio-sfondo" id="foglio" hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-labelledby="f-titolo">
     <header class="f-testa gutter">
-      <button class="chiudi" id="f-chiudi" aria-label="Chiudi senza salvare"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" id="f-chiudi" aria-label="Chiudi senza salvare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2 id="f-titolo">Nuovo lavoro</h2>
     </header>
 
@@ -340,7 +340,7 @@
         <!-- 4. Quanto -->
         <div class="campo">
           <div class="rot rot-grande" id="rot-lavoro" data-senza="1" data-sugg="foglio">
-            <div class="rot-testa"><span>Prezzo <small>· tieni premuto per il dettaglio</small></span><button type="button" class="rot-tastiera" aria-label="Scrivi la cifra con la tastiera"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/></svg></button></div>
+            <div class="rot-testa"><span>Prezzo <small>· tieni premuto per il dettaglio</small></span><button type="button" class="rot-tastiera" aria-label="Scrivi la cifra con la tastiera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg></button></div>
             <div class="drum-contenitore drum-prezzo-contenitore"><div class="drum-scorribile" id="f-prezzo-drum" aria-label="Prezzo del lavoro"></div></div>
             <div class="prezzo-edit-panel" hidden><input type="text" class="rot-scrivi" inputmode="decimal" autocomplete="off" placeholder="Scrivi la cifra"><span>€</span></div>
             <input type="hidden" class="rot-valore" id="f-prezzo">
@@ -425,7 +425,7 @@
       <p class="errore" id="f-errore" hidden></p>
       <div class="f-piede-riga">
         <button class="salva" id="f-salva">Salva</button>
-        <button class="microfono" id="f-micro" aria-label="Detta tutto a voce"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        <button class="microfono" id="f-micro" aria-label="Detta tutto a voce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></button>
       </div>
     </footer>
   </div>
@@ -439,16 +439,16 @@
         <strong id="ripr-nome" class="ripr-nome"></strong>
         <span id="ripr-data-vec" class="ripr-data-vec"></span>
       </div>
-      <button class="chiudi" id="ripr-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" id="ripr-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div class="calendario">
       <div class="cal-testa">
-        <button class="freccia" id="ripr-prima" aria-label="Mese prima"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="freccia" id="ripr-prima" aria-label="Mese prima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m15 18-6-6 6-6"/></svg></button>
         <span class="q-titoli">
           <button class="q-tasto" id="ripr-mese" aria-label="Scegli il mese"></button>
           <button class="q-tasto" id="ripr-anno" aria-label="Scegli l'anno"></button>
         </span>
-        <button class="freccia" id="ripr-dopo" aria-label="Mese dopo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="freccia" id="ripr-dopo" aria-label="Mese dopo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
       <div class="griglia" id="ripr-griglia"></div>
     </div>
@@ -463,7 +463,7 @@
   <div class="q-pop-box chiave-box" role="dialog" aria-modal="true" aria-labelledby="scegli-titolo">
     <div class="chiave-testa">
       <strong id="scegli-titolo">Cosa vuoi aggiungere?</strong>
-      <button class="chiudi" onclick="$('scegli-pop').hidden = true" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" onclick="$('scegli-pop').hidden = true" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div class="scegli-lista" id="scegli-lista"></div>
   </div>
@@ -476,15 +476,15 @@
   <div class="q-pop-box chiave-box nn-box inbox-edit-panel" role="dialog" aria-modal="true" aria-labelledby="nn-titolo-pop">
     <div class="chiave-testa">
       <strong id="nn-titolo-pop">Nuova nota</strong>
-      <button class="chiudi" onclick="chiudiNuovaNota()" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" onclick="chiudiNuovaNota()" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <textarea id="nn-testo" rows="3" placeholder="Scrivi qui la nota" aria-label="Nota" oninput="aggiornaNuovaNota()"></textarea>
     <div class="nn-etichetta">Dove la metto?</div>
     <div class="inbox-tipo-row nn-quattro" role="radiogroup" aria-label="Dove la metto?">
-      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-nota" onclick="nnScegli('nota')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z"/><path d="M16 3v5h5M8 13h8M8 17h5"/></svg>Solo nota</button>
-      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-cliente" onclick="nnScegli('cliente')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>Cliente</button>
-      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-lavoro" onclick="nnScegli('lavoro')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>Lavoro</button>
-      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-giorno" onclick="nnScegli('giorno')"><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Giorno</button>
+      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-nota" onclick="nnScegli('nota')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M15 3v5a1 1 0 0 0 1 1h5"/></svg>Solo nota</button>
+      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-cliente" onclick="nnScegli('cliente')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Cliente</button>
+      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-lavoro" onclick="nnScegli('lavoro')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Lavoro</button>
+      <button type="button" class="inbox-tipo-btn nn-scelta" id="nn-btn-giorno" onclick="nnScegli('giorno')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>Giorno</button>
     </div>
     <div id="nn-cliente-wrap" hidden>
       <div class="inbox-cerca-cliente">
@@ -512,7 +512,7 @@
   <div class="q-pop-box chiave-box nn-box inbox-edit-panel" role="dialog" aria-modal="true" aria-labelledby="np-titolo-pop">
     <div class="chiave-testa">
       <strong id="np-titolo-pop">Nuovo pagamento</strong>
-      <button class="chiudi" onclick="chiudiNuovoPagamento()" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" onclick="chiudiNuovoPagamento()" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <label>Chi ti ha pagato
       <div class="inbox-cerca-cliente">
@@ -521,7 +521,7 @@
       </div>
     </label>
     <div class="rot" id="rot-pagamento" data-riempi="1" data-sugg="np">
-      <div class="rot-testa"><span>Importo <small>· tieni premuto per il dettaglio</small></span><button type="button" class="rot-tastiera" aria-label="Scrivi la cifra con la tastiera"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/></svg></button></div>
+      <div class="rot-testa"><span>Importo <small>· tieni premuto per il dettaglio</small></span><button type="button" class="rot-tastiera" aria-label="Scrivi la cifra con la tastiera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg></button></div>
       <div class="drum-contenitore drum-prezzo-contenitore"><div class="drum-scorribile" aria-label="Importo ricevuto"></div></div>
       <div class="prezzo-edit-panel" hidden><input type="text" class="rot-scrivi" inputmode="decimal" autocomplete="off" placeholder="Scrivi la cifra"><span>€</span></div>
       <input type="hidden" class="rot-valore" id="np-importo">
@@ -535,7 +535,7 @@
   <div class="q-pop-box chiave-box" role="dialog" aria-modal="true" aria-labelledby="chiave-titolo">
     <div class="chiave-testa">
       <strong id="chiave-titolo">Chiave dell'assistente vocale</strong>
-      <button class="chiudi" id="chiave-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" id="chiave-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <p class="chiave-motivo" id="chiave-motivo" hidden></p>
     <p class="chiave-spiega" id="chiave-spiega">Incolla la chiave Anthropic (inizia con <b>sk-ant-</b>). Resta salvata solo su questo telefono.</p>
@@ -553,17 +553,17 @@
   <div class="q-pop-box" role="dialog" aria-modal="true" aria-label="Scegli il giorno">
     <div class="q-pop-testa">
       <strong id="q-titolo">Scegli il giorno</strong>
-      <button class="chiudi" id="q-deseleziona" aria-label="Deseleziona tutto" hidden><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      <button class="chiudi" id="q-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" id="q-deseleziona" aria-label="Deseleziona tutto" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <button class="chiudi" id="q-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div class="calendario">
       <div class="cal-testa">
-        <button class="freccia" id="q-prima" aria-label="Mese prima"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="freccia" id="q-prima" aria-label="Mese prima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m15 18-6-6 6-6"/></svg></button>
         <span class="q-titoli">
           <button class="q-tasto" id="q-mese" aria-label="Scegli il mese"></button>
           <button class="q-tasto" id="q-anno" aria-label="Scegli l'anno"></button>
         </span>
-        <button class="freccia" id="q-dopo" aria-label="Mese dopo"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="freccia" id="q-dopo" aria-label="Mese dopo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m9 18 6-6-6-6"/></svg></button>
       </div>
       <div class="griglia" id="q-griglia"></div>
     </div>
@@ -587,7 +587,7 @@
 <div class="foglio-sfondo" id="lavoro" data-autosalva hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-labelledby="l-titolo">
     <header class="f-testa gutter">
-      <button class="chiudi" id="l-chiudi" aria-label="Indietro"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="chiudi" id="l-chiudi" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m15 18-6-6 6-6"/></svg></button>
       <h2 class="s-testa-nome" id="l-titolo">Lavoro</h2>
     </header>
     <div class="f-corpo gutter" id="l-corpo"></div>
@@ -597,7 +597,7 @@
 <!-- Finestra "Nuova spesa" (spese dell'attività, nella pagina Conti) -->
 <div class="q-pop" id="spesa-pop" hidden>
   <div class="q-pop-box pal-box" role="dialog" aria-modal="true" aria-labelledby="sp-titolo">
-    <div class="q-pop-testa"><strong class="pal-titolo" id="sp-titolo">Nuova spesa</strong><button class="chiudi" id="sp-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
+    <div class="q-pop-testa"><strong class="pal-titolo" id="sp-titolo">Nuova spesa</strong><button class="chiudi" id="sp-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <div class="sp-corpo" id="sp-corpo"></div>
   </div>
 </div>
@@ -605,7 +605,7 @@
 <!-- Rimasti indietro: lavori di giorni passati non segnati "Fatto" -->
 <div class="q-pop" id="indietro-pop" hidden>
   <div class="q-pop-box pal-box" role="dialog" aria-modal="true" aria-labelledby="ri-titolo">
-    <div class="q-pop-testa"><strong class="pal-titolo" id="ri-titolo">Rimasti indietro</strong><button class="chiudi" id="ri-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
+    <div class="q-pop-testa"><strong class="pal-titolo" id="ri-titolo">Rimasti indietro</strong><button class="chiudi" id="ri-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <p class="imp-testo">Lavori di giorni passati non segnati "Fatto": segnali o spostali.</p>
     <div class="nv-elenco" id="ri-elenco"></div>
   </div>
@@ -617,7 +617,7 @@
     <strong class="pal-titolo" id="pp-titolo">Quanto ti deve?</strong>
     <p class="imp-testo" id="pp-chi"></p>
     <div class="rot" id="rot-pp" data-riempi="1" data-sugg="lavoro-fatto">
-      <div class="rot-testa"><span>Prezzo <small>· tieni premuto per il dettaglio</small></span><button type="button" class="rot-tastiera" aria-label="Scrivi la cifra con la tastiera"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"/></svg></button></div>
+      <div class="rot-testa"><span>Prezzo <small>· tieni premuto per il dettaglio</small></span><button type="button" class="rot-tastiera" aria-label="Scrivi la cifra con la tastiera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg></button></div>
       <div class="drum-contenitore drum-prezzo-contenitore"><div class="drum-scorribile" aria-label="Prezzo del lavoro"></div></div>
       <div class="prezzo-edit-panel" hidden><input type="text" class="rot-scrivi" inputmode="decimal" autocomplete="off" placeholder="Scrivi la cifra"><span>€</span></div>
       <input type="hidden" class="rot-valore" id="pp-importo">
@@ -630,7 +630,7 @@
 <div class="foglio-sfondo" id="giorno-panel" hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-labelledby="gp-titolo">
     <header class="f-testa gutter">
-      <button class="chiudi" onclick="chiudiGiornoPanel()" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" onclick="chiudiGiornoPanel()" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2 id="gp-titolo"></h2>
     </header>
     <div class="f-corpo gutter" id="gp-corpo"></div>
@@ -644,7 +644,7 @@
 <div class="foglio-sfondo" id="inizio" hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-labelledby="in-titolo">
     <header class="f-testa gutter">
-      <button class="chiudi" id="in-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" id="in-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2 id="in-titolo">Per iniziare</h2>
     </header>
     <div class="f-corpo gutter" id="in-corpo"></div>
@@ -656,10 +656,10 @@
 <div class="foglio-sfondo" id="ai-inbox" hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-labelledby="ai-inbox-titolo">
     <header class="f-testa gutter">
-      <button class="chiudi" id="ai-inbox-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+      <button class="chiudi" id="ai-inbox-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       <h2 id="ai-inbox-titolo">Notifiche</h2>
       <div class="inbox-header-azioni">
-        <button class="inbox-ic" id="ai-inbox-edit" aria-label="Modifica" title="Modifica" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        <button class="inbox-ic" id="ai-inbox-edit" aria-label="Modifica" title="Modifica" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>
       </div>
     </header>
     <div class="f-corpo gutter" id="ai-inbox-lista"></div>
@@ -671,11 +671,11 @@
 <div class="foglio-sfondo" id="scheda" hidden>
   <div class="foglio" role="dialog" aria-modal="true" aria-labelledby="s-nome">
     <header class="f-testa gutter">
-      <button class="chiudi p-torna" id="s-chiudi" aria-label="Torna ai clienti"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Clienti</button>
+      <button class="chiudi p-torna" id="s-chiudi" aria-label="Torna ai clienti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="m15 18-6-6 6-6"/></svg>Clienti</button>
       <h2 class="s-testa-nome" id="s-nome"></h2>
       <div class="s-testa-azioni">
-        <button class="s-ic verde" id="s-nuovo-job" aria-label="Nuovo lavoro per questo cliente"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
-        <button class="s-ic" id="s-modifica" aria-label="Modifica cliente"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="s-ic verde" id="s-nuovo-job" aria-label="Nuovo lavoro per questo cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
+        <button class="s-ic" id="s-modifica" aria-label="Modifica cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>
         <button class="p-tasto elimina s-elimina" id="s-elimina" aria-label="Elimina cliente">Elimina cliente <small>· tieni premuto</small></button>
       </div>
     </header>
@@ -687,7 +687,7 @@
 <div class="ascolto" id="ascolto" hidden>
   <div class="ascolto-box gutter">
     <span class="simulato">Simulazione: nella prova la voce è finta</span>
-    <div class="onda"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+    <div class="onda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></div>
     <strong>Ti ascolto…</strong>
     <div class="schema" aria-label="Parole chiave"><span>nome</span><span>indirizzo</span><span>lavoro</span><span>prezzo</span><span>durata</span><span>giorno</span></div>
     <p id="ascolto-testo">Di' la parola chiave prima di ogni dato</p>
@@ -708,6 +708,7 @@
 <script src="./js/dati/01-lavori.js"></script>
 <script src="./js/dati/02-pagamenti-e-spese.js"></script>
 <script src="./js/logica/02-lavori.js"></script>
+<script src="./js/00b-icone.js"></script>   <!-- (18/12) il pacchetto di icone (Lucide), prima di tutto il resto -->
 <script src="./js/01-base-conti-e-clienti.js"></script>
 <script src="./js/01b-pezzi.js"></script>   <!-- (17/12) i pezzi fissi delle pagine (prove/pezzi) -->
 <script src="./js/02-calendario-e-home.js"></script>

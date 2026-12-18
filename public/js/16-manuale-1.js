@@ -1,7 +1,7 @@
 // Guida completa · capitoli 1-7 (5/12). Ogni frase d'esempio è tra quelle provate in tests/voci.json o nella gara (prove/gara.js). (7/12) Riscritti Parla e Conferme: il nuovo assistente fa subito, con Annulla.
 
 capitolo({ id: 'inizio', n: 1, gruppo: 'Per cominciare', t: 'Per cominciare', sotto: 'Cos\'è l\'app e i primi passi',
-  ic: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', art: [
+  ic: ICONE['ok'], art: [
   { id: 'inizio-cose', t: 'Cos\'è l\'app e cosa fa per te', breve: ['Segna i lavori, chi ti deve soldi e quanto guadagni.', 'Si usa soprattutto <b>parlando</b>: dici, l\'app scrive.', 'È pensata per chi lavora fuori, con le mani occupate.'],
     c: mH('A cosa serve') + mP('L\'app tiene in ordine il tuo lavoro di tutti i giorni, al posto di agende di carta, quaderni e messaggi sparsi:')
       + mElenco('<b>Calendario</b>: i lavori di ogni giorno, con indirizzo, ora e prezzo.', '<b>Clienti</b>: chi ti deve soldi, da quanti giorni, e quando è ora di sollecitarlo.', '<b>Conti</b>: quanto hai incassato e quanto ti resta davvero, tolte le spese.', '<b>Preventivi</b>: li dici a voce e l\'app li prepara con i tuoi prezzi, pronti da mandare.')
@@ -54,7 +54,7 @@ capitolo({ id: 'inizio', n: 1, gruppo: 'Per cominciare', t: 'Per cominciare', so
 ] });
 
 capitolo({ id: 'parla', n: 2, gruppo: 'Tutti i giorni', t: 'Parla, l\'assistente', sotto: 'Dire le cose invece di scriverle',
-  ic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', art: [
+  ic: ICONE['microfono'], art: [
   { id: 'parla-come', t: 'Parlare con l\'app', parole: 'microfono voce dire', breve: ['<b>Tocca</b> Parla e di\' quello che hai fatto o devi fare.', 'Quando smetti di parlare, l\'app <b>lo fa subito</b> e in basso ti dice cosa ha fatto.', 'Sbagliato? Tocca <b>Annulla</b>. Se manca qualcosa, va in <b>Conferme</b>.'],
     c: mH('A cosa serve') + mP('Parla è il tasto arancione al centro della barra in basso. Serve a fare le cose <b>senza scrivere</b>: un lavoro, un pagamento, una spesa, un promemoria, le ore. Lo dici come lo diresti a un collega, e l\'app lo mette al suo posto: cliente, giorno, ora, prezzo. Puoi anche fare <b>domande</b>: "cosa ho domani?", "quanto mi deve Bruni?".')
       + mH('Come si fa') + mPassi('<b>Tocca</b> ' + mT('Parla') + ' una volta, senza tenere premuto. Si apre il riquadro <b>Ti ascolto</b>.', 'Parla normalmente. Vedi comparire le parole che ho capito.', 'Quando hai finito, <b>fermati</b>. Compare la barra <b>Salvo tra un attimo</b>: se non avevi finito, continua a parlare e ti ascolto ancora.', 'Allo scadere della barra il riquadro si chiude. In un secondo o due, in basso, leggi cosa ho fatto: per esempio "Rossi: taglio prato lun 14 alle 9 · 100 €".', 'Se è sbagliato, tocca ' + mT('Annulla') + ' su quel messaggio (resta qualche secondo): tutto torna com\'era.')
@@ -107,7 +107,7 @@ capitolo({ id: 'parla', n: 2, gruppo: 'Tutti i giorni', t: 'Parla, l\'assistente
 ] });
 
 capitolo({ id: 'conferme', n: 3, gruppo: 'Tutti i giorni', t: 'Conferme', sotto: 'Le cose da controllare',
-  ic: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', art: [
+  ic: ICONE['ok'], art: [
   { id: 'conf-perche', t: 'Cosa finisce in Conferme', breve: ['Quasi tutto quello che dici a Parla si fa subito.', 'In Conferme va solo quello che non è sicuro: manca un dato o una cifra è strana.', 'Lì lo vedi, lo completi e decidi tu.'],
     c: mP('L\'assistente fa subito le cose chiare. Quando invece manca qualcosa (il giorno di un lavoro, quanto hai speso) o una cifra sembra sbagliata, non tira a indovinare: la mette in ' + mT('Conferme') + ', il tasto sotto il calendario con il numero di cose in attesa. Il messaggio in basso ti dice già cosa manca.')
       + mTab(['Esempio', 'Perché va in Conferme'], ['"la Bianchi vuole anche il diserbo"', 'manca il giorno'], ['"taglio prato dalla Bianchi ogni due settimane"', 'devi scegliere fino a quando'], ['"Ferrari mi ha pagato 15.000"', 'ti deve molto meno: cifra da controllare'], ['"Bruni mi ha dato meno 30"', 'cifra poco chiara'], ['una frase detta senza internet', 'non si è potuta capire: resta come nota'])
@@ -139,7 +139,7 @@ capitolo({ id: 'conferme', n: 3, gruppo: 'Tutti i giorni', t: 'Conferme', sotto:
 ] });
 
 capitolo({ id: 'calendario', n: 4, gruppo: 'Tutti i giorni', t: 'Il calendario', sotto: 'Viste, puntini, giorni di riposo',
-  ic: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', art: [
+  ic: ICONE['calendario'], art: [
   { id: 'cal-viste', t: 'Le quattro viste (e l\'anno)', parole: 'mensile settimane rotella agenda', breve: ['Mese, Settimane, Rotella, Agenda: scegli quella che ti piace.', 'Si cambia in Impostazioni → Vista del calendario.', 'La scelta resta anche quando riapri l\'app.'],
     c: mTab(['Vista', 'Com\'è', 'Per chi'], ['Mese', 'tutto il mese a griglia, con i puntini dei lavori', 'chi vuole vedere il mese intero'], ['Settimane', 'le settimane una sotto l\'altra, con i nomi dei clienti', 'chi pianifica settimana per settimana'], ['Rotella', 'una striscia di giorni da far scorrere col dito', 'chi guarda soprattutto oggi e domani'], ['Agenda', 'l\'elenco dei giorni con i lavori, uno sotto l\'altro', 'chi preferisce una lista'])
       + mP('C\'è anche la vista <b>Anno · Report</b>, con i dodici mesi: si sceglie dallo stesso posto e serve a guardare l\'andamento dell\'anno. Toccando un mese si apre quel mese.')
@@ -168,7 +168,7 @@ capitolo({ id: 'calendario', n: 4, gruppo: 'Tutti i giorni', t: 'Il calendario',
 ] });
 
 capitolo({ id: 'lavori', n: 5, gruppo: 'Tutti i giorni', t: 'I lavori', sotto: 'Creare, spostare, segnare fatto',
-  ic: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>', art: [
+  ic: ICONE['preventivo'], art: [
   { id: 'lav-crea', t: 'Creare un lavoro (a voce o a mano)', parole: 'nuovo lavoro aggiungere', breve: ['A voce: tocca Parla e dillo.', 'A mano: Nuovo → Nuovo lavoro.', 'Dalla scheda di un cliente: il + in alto.'],
     c: mH('A voce (il più veloce)') + mVoce('domani alle 9 taglio prato da Rossi, 100 euro') + mP('Il lavoro entra subito nel calendario; il messaggio in basso lo ripete, con ' + mT('Annulla') + '. Se non dici il giorno, va in ' + mT('Conferme') + ' e lì lo scegli. Se non dici il prezzo, lo metti dopo.')
       + mH('A mano') + mPassi('Sotto il calendario tocca ' + mT('Nuovo') + ' → <b>Nuovo lavoro</b>.', '<b>Cliente</b>: cerca tra i tuoi clienti, oppure scrivi un nome nuovo (con telefono, indirizzo, tipo e colore).', '<b>Cosa c\'è da fare</b>: scrivi, o tocca uno dei lavori più comuni.', '<b>Data</b>: scegli il giorno; sotto, se serve, <b>a che ora inizi e finisci</b> (<b>Alle…</b> e <b>Fine…</b>).', 'Sotto l\'orario: <b>Con chi?</b> (i dipendenti, se ne hai) e i <b>Costi</b> (' + mT('+ Collaboratore') + ', i costi rapidi, ' + mT('+ Altro') + '), se li sai già. Si possono mettere anche dopo.', '<b>Prezzo</b>: gira la rotella, o toccala per scrivere la cifra con la tastiera.', '<b>Si ripete</b> e <b>Note</b>, se servono. Poi ' + mT('Salva') + '.')
@@ -218,7 +218,7 @@ capitolo({ id: 'lavori', n: 5, gruppo: 'Tutti i giorni', t: 'I lavori', sotto: '
 ] });
 
 capitolo({ id: 'tempo', n: 6, gruppo: 'Tutti i giorni', t: 'Tempo e ore', sotto: 'Il cronometro e le ore lavorate',
-  ic: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', art: [
+  ic: ICONE['orario'], art: [
   { id: 'tempo-crono', t: 'Contare le ore col cronometro', parole: 'inizia cronometro ore', breve: ['Sulla carta del lavoro tocca ▶ Inizia.', 'Il tempo corre anche ad app chiusa.', 'Fatto ferma il tempo e chiude il lavoro.'],
     c: mPassi('Arrivato dal cliente, sulla carta del lavoro tocca ' + mT('▶ Inizia') + '.', 'Il tempo corre: un pallino sul tasto Calendario ti ricorda che c\'è un cronometro acceso. Puoi chiudere l\'app, il tempo continua.', 'Finito il lavoro, tocca ' + mT('Fatto') + ': il cronometro si ferma e le ore vengono segnate sul lavoro.')
       + mVoce('inizio da Rossi', 'lo stesso, a voce') + mVoce('ho finito da Rossi')
@@ -240,7 +240,7 @@ capitolo({ id: 'tempo', n: 6, gruppo: 'Tutti i giorni', t: 'Tempo e ore', sotto:
 ] });
 
 capitolo({ id: 'promemoria', n: 7, gruppo: 'Tutti i giorni', t: 'Promemoria e note', sotto: 'Ricordarsi le cose, appunti',
-  ic: '<path d="M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z"/><path d="M16 3v5h5M7 13h10M7 17h6"/>', art: [
+  ic: ICONE['nota'], art: [
   { id: 'promo-giorno', t: 'I promemoria con un giorno', parole: 'ricordami ricordare', breve: ['"Ricordami venerdì di chiamare il Belvedere".', 'Compare come carta-nota in cima a quel giorno.', 'Con un\'ora, arriva anche una notifica a quell\'ora.'],
     c: mVoce('ricordami venerdì di chiamare il Belvedere per il bilancio') + mVoce('ricordami che domenica devo chiamare il Belvedere')
       + mP('Il promemoria compare nel calendario quel giorno, in cima, con la cornice colorata e senza prezzo: così non lo confondi con un lavoro.')

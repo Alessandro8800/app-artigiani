@@ -9,17 +9,7 @@ const MANUALE = [];
 const mP = t => `<p>${t}</p>`;
 const mH = t => `<h2>${t}</h2>`;
 // Titolo con icona (le sezioni di "Cosa capisce: tutte le frasi": prima era il foglio "Cosa puoi dire a Parla")
-const ICONE_FRASI = {
-  lavoro: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-  ripete: '<path d="M4 12a8 8 0 0114-5.3M20 4v5h-5M20 12a8 8 0 01-14 5.3M4 20v-5h5"/>',
-  pagamento: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
-  spesa: '<path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>',
-  promemoria: '<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/>',
-  sposta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-  ore: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  preventivo: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
-  domanda: '<path d="M4 5h16v11H9l-5 4z"/><path d="M10 8.5a2 2 0 113 1.7c-.6.4-1 .8-1 1.5M12 13.5v.5"/>',
-};
+const ICONE_FRASI = { lavoro: ICONE.calendario, ripete: ICONE.ripeti, pagamento: ICONE.pagamento, spesa: ICONE.spesa, promemoria: ICONE.notifica, sposta: ICONE.sposta, ore: ICONE.orario, preventivo: ICONE.preventivo, domanda: ICONE.aiuto };   // (18/12) dal pacchetto
 const mHIc = (ic, t) => `<h2 class="mn-h-ic"><span class="mn-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE_FRASI[ic]}</svg></span>${t}</h2>`;
 const mPassi = (...l) => `<ol class="mn-passi">${l.map(x => `<li>${x}</li>`).join('')}</ol>`;
 const mElenco = (...l) => `<ul class="mn-elenco">${l.map(x => `<li>${x}</li>`).join('')}</ul>`;
@@ -45,9 +35,9 @@ const ARGOMENTI_MANUALE = [
   { id: 'a-imp', t: 'Impostazioni e dati', sotto: 'primi passi, notifiche, copia dei dati', ic: 'ingranaggio', cap: ['inizio', 'notifiche', 'impostazioni', 'dati'] },
   { id: 'a-aiuto', t: 'Problemi e parole', sotto: 'quando qualcosa non va', ic: 'domanda', cap: ['problemi', 'glossario'] },
 ];
-ICONE_FRASI.mic = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>';
-ICONE_FRASI.persone = '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 010 7M18 14c2 .6 3 2.6 3 6"/>';
-ICONE_FRASI.ingranaggio = '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>';
+ICONE_FRASI.mic = ICONE.microfono;
+ICONE_FRASI.persone = ICONE.persone;
+ICONE_FRASI.ingranaggio = ICONE.impostazioni;
 const icPiccola = n => `<svg class="mn-icp" viewBox="0 0 24 24" aria-hidden="true">${ICONE_FRASI[n] || ''}</svg>`;
 
 // Disegnini: il pezzo vero dell'app in piccolo, così si capisce al volo (niente foto da rifare a ogni cambiamento)
@@ -148,8 +138,8 @@ function scorriPerTornare(el) {
   }, { passive: true });
 }
 
-const IC_INDIETRO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-const IC_AVANTI = '<svg class="mn-freccia" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const IC_INDIETRO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['indietro'] + '</svg>';
+const IC_AVANTI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mn-freccia" aria-hidden="true">' + ICONE['avanti'] + '</svg>';
 const rigaArt = (a, letti, prossimo) => `<button type="button" class="mn-riga${prossimo ? ' prossimo' : ''}" data-art="${a.id}"><span class="mn-pallino${letti.has(a.id) ? ' letto' : ''}"></span><span class="mn-tx">${a.t}</span></button>`;
 function disegnaManuale(tornando = false) {
   const foglio = $('manuale').querySelector('.mn-foglio'), s = _mnPila[_mnPila.length - 1], letti = lettiManuale();
@@ -160,7 +150,7 @@ function disegnaManuale(tornando = false) {
     const dieci = DIECI_COSE.map(id => artManuale(id)).filter(Boolean).map(r => r.a);
     const fatti = dieci.filter(a => letti.has(a.id)).length, prossimo = dieci.find(a => !letti.has(a.id));
     corpo = `<h1 class="mn-tit">Guida</h1>
-      <label class="mn-cerca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mn-q" type="search" placeholder='Cerca: "acconto", "sposta"…' value="${sicuro(_mnCerca)}" autocomplete="off" enterkeyhint="search"></label>
+      <label class="mn-cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['cerca']}</svg><input id="mn-q" type="search" placeholder='Cerca: "acconto", "sposta"…' value="${sicuro(_mnCerca)}" autocomplete="off" enterkeyhint="search"></label>
       <div id="mn-risultati"></div>
       <div id="mn-normale"${_mnCerca ? ' hidden' : ''}>
         <div class="mn-gruppo">Le 10 cose da sapere</div>
@@ -191,12 +181,12 @@ function disegnaManuale(tornando = false) {
         ${a.faq && a.faq.length ? `<details class="mn-parte"><summary>Domande frequenti</summary><div class="mn-parte-c">${a.faq.map(([q, r2]) => `<p><b>${q}</b><br>${r2}</p>`).join('')}</div></details>` : ''}</div>
         ${vedi.length ? `<p class="mn-vedi">Vedi anche: ${vedi.map(x => `<button type="button" data-art="${x.a.id}">${x.a.t}</button>`).join(' · ')}</p>` : ''}
         <div class="mn-utile"><span>Ti è servito?</span><span class="mn-pollici">
-          <button type="button" data-utile="si" data-id="${a.id}" class="${utile === 'si' ? 'on' : ''}" aria-label="Sì"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 012 2v4h5a2 2 0 012 2.3l-1.2 6A2 2 0 0116.8 20H7"/></svg></button>
-          <button type="button" data-utile="no" data-id="${a.id}" class="${utile === 'no' ? 'on' : ''}" aria-label="No"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13V4H4v9zM7 13l4 7a2 2 0 002-2v-4h5a2 2 0 002-2.3l-1.2-6A2 2 0 0016.8 4H7"/></svg></button></span></div></article>`;
+          <button type="button" data-utile="si" data-id="${a.id}" class="${utile === 'si' ? 'on' : ''}" aria-label="Sì"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['si'] + '</svg></button>
+          <button type="button" data-utile="no" data-id="${a.id}" class="${utile === 'no' ? 'on' : ''}" aria-label="No"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['no'] + '</svg></button></span></div></article>`;
     }
   }
   foglio.innerHTML = `<header class="mn-testa gutter"><button type="button" class="mn-indietro" id="mn-indietro">${IC_INDIETRO}<span>${sicuro(dietro || 'Indietro')}</span></button>
-      <button type="button" class="chiudi" id="mn-chiudi" aria-label="Chiudi la guida"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
+      <button type="button" class="chiudi" id="mn-chiudi" aria-label="Chiudi la guida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">${ICONE['chiudi']}</svg></button></header>
     <div class="f-corpo gutter mn-scorre${tornando ? ' mn-da-sx' : ' mn-da-dx'}">${corpo}</div>`;
   foglio.querySelector('.mn-scorre').scrollTop = 0;
   $('mn-indietro').onclick = indietroManuale;

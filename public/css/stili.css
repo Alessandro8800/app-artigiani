@@ -2657,14 +2657,14 @@ a.av-az { display: inline-flex; align-items: center; gap: 2px; text-decoration: 
 .s-tel-ic { width: 40px; height: 40px; border-radius: 99px; display: grid; place-items: center; flex: none; text-decoration: none; }
 .s-tel-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .s-tel-ic.chiama { background: var(--foglia-chiara); color: var(--foglia); }
-.s-tel-ic.wa { background: color-mix(in srgb, #25d366 16%, transparent); color: #25d366; }
+/* (18/12) WhatsApp: logo vero ma dello stesso colore delle altre icone (scelta del titolare) */
 .s-tel-ic:active { transform: scale(.94); }
 .s-tel-ic:first-of-type { margin-left: 4px; }
-.mr-ic.wa { background: color-mix(in srgb, #25d366 16%, transparent); color: #25d366; }
+/* (18/12) WhatsApp: logo vero ma dello stesso colore delle altre icone (scelta del titolare) */
 /* (6/12) Un solo tasto per sollecitare, nella scheda: quello consigliato */
 .s-sollecito a.sol-unico { flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 6px; border-radius: 12px; background: var(--sfondo); border: 1.5px solid var(--linea); color: var(--testo); font-size: var(--t-m); font-weight: 800; }
 .s-sollecito a.sol-unico svg { width: 20px; height: 20px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.s-sollecito a.sol-unico.wa svg { stroke: #25d366; }
+/* (18/12) WhatsApp: logo vero ma dello stesso colore delle altre icone (scelta del titolare) */
 .s-sollecito a.sol-unico.tel svg { stroke: var(--rosso); }
 .s-sollecito a.sol-unico:active { transform: scale(.98); }
 /* (6/12) Elenchi che si allungano: 3 righe + "Mostra altri N" / "Mostra meno", uguale in tutta l'app */
@@ -3577,7 +3577,7 @@ a.p-tasto { text-decoration: none; }
 .cl-tel > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .cl-tel a { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; color: var(--foglia); }
 .cl-tel a svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.cl-tel a.wa { color: #25d366; }
+/* (18/12) WhatsApp: logo vero ma dello stesso colore delle altre icone (scelta del titolare) */
 .cl-note { margin: 12px 0 0; font-size: var(--t-m); color: var(--testo-2); line-height: 1.45; overflow-wrap: anywhere; }
 .cl-deve { margin-top: 24px; }
 .cl-deve-riga { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--t-s); color: var(--testo-2); }
@@ -3598,7 +3598,7 @@ a.p-tasto { text-decoration: none; }
 .cl-sol p:empty { display: none; }
 .cl-sol a.sol-unico { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta); color: var(--testo); font-weight: 600; font-size: var(--t-m); text-decoration: none; }
 .cl-sol a.sol-unico svg { width: 22px; height: 22px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.cl-sol a.sol-unico.wa svg { stroke: #25d366; }
+/* (18/12) WhatsApp: logo vero ma dello stesso colore delle altre icone (scelta del titolare) */
 .cl-sol a.sol-unico.tel svg { stroke: var(--foglia); }
 .cl-ok { display: flex; align-items: center; gap: 8px; margin-top: 24px; font-size: var(--t-l); font-weight: 600; }
 .cl-ok svg { width: 22px; height: 22px; color: var(--verde); visibility: visible; }
@@ -3650,7 +3650,7 @@ a.p-tasto { text-decoration: none; }
 /* Il menu tenendo premuto: righe con l'icona a sinistra, senza i tondi colorati */
 #menu-rapido .mr-voce { border: 0; background: none; border-radius: 0; min-height: 64px; }
 #menu-rapido .mr-ic { background: none !important; box-shadow: none; color: var(--testo-2); }
-#menu-rapido .mr-ic.wa { color: #25d366; }
+/* (18/12) WhatsApp: logo vero ma dello stesso colore delle altre icone (scelta del titolare) */
 #menu-rapido .mr-tx b { font-weight: 500; font-size: var(--t-l); }
 #menu-rapido .mr-tx small { font-weight: 400; }
 

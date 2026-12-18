@@ -409,7 +409,7 @@ function disegnaNotificheImp(el) {
       : `<span><b>In ferie?</b><small>Fermi tutte le notifiche fino al giorno che scegli.</small></span><button type="button" class="p-link" id="nt-pausa">Metti in pausa</button>`}</div>
     <div class="nt-giorni-tit">Ecco cosa ti arriverà domani</div>
     ${anteprima}
-    <button type="button" class="p-tasto pieno nt-prova" id="nt-prova"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg>Mandami una prova</button>`;
+    <button type="button" class="p-tasto pieno nt-prova" id="nt-prova"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['notifica']}</svg>Mandami una prova</button>`;
   el.querySelectorAll('[data-tappa]').forEach(b => { b.onclick = () => apriTappaNotifica(b.dataset.tappa); });
   if ($('nt-pausa')) $('nt-pausa').onclick = apriPausaNotifiche;
   if ($('nt-pausa-togli')) $('nt-pausa-togli').onclick = () => { NOTIFICHE.pausaFino = null; vibra(); salvaNotifiche(); avvisa('Notifiche ripartite'); };
@@ -422,7 +422,7 @@ function foglioNotifiche() {
   if (!el) { el = document.createElement('div'); el.id = 'nt-pop'; el.className = 'foglio-sfondo'; el.onclick = e => { if (e.target === el) el.hidden = true; }; document.body.appendChild(el); }
   return el;
 }
-const X_FOGLIO = '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+const X_FOGLIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">' + ICONE['chiudi'] + '</svg>';
 
 // Il foglio di una tappa: accesa/spenta, l'ora (o quanti minuti prima), i giorni, cosa dice, se suona
 function apriTappaNotifica(t) {

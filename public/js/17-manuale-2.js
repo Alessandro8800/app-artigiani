@@ -1,7 +1,7 @@
 // Guida completa · capitoli 8-13 (5/12)
 
 capitolo({ id: 'clienti', n: 8, gruppo: 'Tutti i giorni', t: 'Clienti', sotto: 'Elenco, rubrica, scheda del cliente',
-  ic: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0M16 4a3 3 0 010 6M21 20a6 6 0 00-4-5.6"/>', art: [
+  ic: ICONE['persone'], art: [
   { id: 'cli-elenco', t: 'L\'elenco dei clienti', breve: ['In cima: quanto ti devono in tutto.', 'Poi chi ti deve soldi, dal ritardo più grave.', 'Sotto, gli altri clienti.'],
     c: mP('La pagina ' + mT('Clienti') + ' si apre con <b>Ti devono</b>: la somma di tutto quello che i clienti ti devono, divisa per tipo di cliente.')
       + mElenco('Sotto trovi <b>chi ti deve soldi</b>: per ognuno quanto e da quanti giorni. Il colore dice quanto è in ritardo (arancione: messaggio; rosso: telefonata).', 'Accanto a ognuno c\'è un <b>cerchio</b>: toccalo quando ti ha pagato tutto.', 'Più in basso, <b>Altri clienti</b>: quelli che non ti devono niente.')
@@ -37,7 +37,7 @@ capitolo({ id: 'clienti', n: 8, gruppo: 'Tutti i giorni', t: 'Clienti', sotto: '
 ] });
 
 capitolo({ id: 'pagamenti', n: 9, gruppo: 'I soldi', t: 'Pagamenti e chi ti deve', sotto: 'Incassi, acconti, correzioni',
-  ic: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>', art: [
+  ic: ICONE['pagamento'], art: [
   { id: 'pag-quando', t: 'Quando un cliente ti paga', parole: 'pagato incasso soldi', breve: ['Tre modi: <b>a voce</b>, dal cerchio in <b>Clienti</b>, da <b>Nuovo</b>.', 'Se non dici per quale lavoro, copre prima il più vecchio.', 'Ogni pagamento si può correggere o togliere.'],
     c: mH('Modo 1 · A voce') + mPassi('Tocca ' + mT('Parla') + ' e di\': "Rossi mi ha pagato 100 euro".', 'Il pagamento è segnato subito: in basso leggi "Rossi Mario: 100 € pagati", con ' + mT('Annulla') + '.', 'Copre prima il lavoro più vecchio da pagare (o quello che hai detto).') + mP('Se il cliente non ti deve niente, o la cifra è molto più alta di quanto deve, il pagamento aspetta in ' + mT('Conferme') + ': lì scegli <b>Per quale lavoro?</b> e confermi.')
       + mVoce('la De Luca mi ha pagato', 'senza cifra: tutto quello che deve') + mVoce('Romano mi ha pagato il taglio prato in contanti, 250', 'la nota "in contanti" resta sul pagamento')
@@ -73,7 +73,7 @@ capitolo({ id: 'pagamenti', n: 9, gruppo: 'I soldi', t: 'Pagamenti e chi ti deve
 ] });
 
 capitolo({ id: 'solleciti', n: 10, gruppo: 'I soldi', t: 'Solleciti', sotto: 'Quando e come chiedere i soldi',
-  ic: '<path d="M4 5h16v11H9l-5 4V5z"/>', art: [
+  ic: ICONE['whatsapp'], art: [
   { id: 'sol-colori', t: 'Quando sollecitare: la scaletta', parole: 'ritardo soglia arancione rosso secondo', breve: ['Dopo 7 giorni: il 1° messaggio (arancione).', 'Dopo 14: il 2° messaggio, se il 1° è partito.', 'Dopo 21: telefona (rosso).'],
     c: mTab(['Giorni di ritardo', 'Colore', 'Cosa fare'], ['meno di 7', 'nessuno', 'niente, è presto'], ['più di 7', 'arancione', 'mandare il 1° messaggio, cortese'], ['più di 14', 'arancione', 'mandare il 2° messaggio, con una data per pagare (solo se il 1° è già partito)'], ['più di 21', 'rosso', 'telefonare'], ['5 giorni di lavoro dopo la chiamata', 'rosso', 'se non ha ancora pagato: l’ultimo avviso'])
       + mP('I giorni sono quelli passati dal lavoro più vecchio non pagato. L’app si ricorda quale messaggio hai già mandato a ogni cliente: dopo il 1° non ti disturba più fino al momento del 2°. Quando il cliente paga tutto, si riparte da capo.')
@@ -94,7 +94,7 @@ capitolo({ id: 'solleciti', n: 10, gruppo: 'I soldi', t: 'Solleciti', sotto: 'Qu
 ] });
 
 capitolo({ id: 'conti', n: 11, gruppo: 'I soldi', t: 'Conti', sotto: 'Quanto guadagni davvero',
-  ic: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', art: [
+  ic: ICONE['conti'], art: [
   { id: 'conti-periodo', t: 'Mese e anno', breve: ['In alto a destra scegli Mese o Anno.', 'Con le frecce vai avanti e indietro.', 'Nel grafico tocca una barra per andare a quel mese.'],
     c: mPassi('Apri ' + mT('Conti') + ' dalla barra in basso.', 'In alto scegli <b>Mese</b> o <b>Anno</b>.', 'Con le frecce ‹ › passi al periodo prima o dopo (non oltre quello di oggi).')
       + mP('Nel grafico <b>Guadagno, mese per mese</b> tocca una barra: la pagina passa a quel mese. La barra del mese in corso è a righe, perché il mese non è finito.')
@@ -130,7 +130,7 @@ capitolo({ id: 'conti', n: 11, gruppo: 'I soldi', t: 'Conti', sotto: 'Quanto gua
 ] });
 
 capitolo({ id: 'spese', n: 12, gruppo: 'I soldi', t: 'Spese e costi', sotto: 'Attività, lavori, costi fissi',
-  ic: '<path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>', art: [
+  ic: ICONE['spesa'], art: [
   { id: 'spe-attivita', t: 'Spese dell\'attività', parole: 'carburante gasolio benzina spesa', breve: ['Le spese generali: carburante, attrezzi, telefono…', 'A voce: "speso 60 euro di gasolio".', 'O da Nuovo → Spesa → Dell\'attività.'],
     c: mVoce('speso 120 euro di benzina') + mVoce('speso 60 euro di gasolio e 25 di filo per decespugliatore', 'due spese')
       + mH('A mano') + mPassi(mT('Nuovo') + ' → <b>Spesa</b> → <b>Dell\'attività</b>.', 'Scegli il tipo (Carburante, Attrezzi nuovi, Manutenzione mezzi, Assicurazione, Telefono, Commercialista, Altro) e la cifra.', 'Salva: la ritrovi in Conti, nelle spese del periodo.')
@@ -162,7 +162,7 @@ capitolo({ id: 'spese', n: 12, gruppo: 'I soldi', t: 'Spese e costi', sotto: 'At
 ] });
 
 capitolo({ id: 'preventivi', n: 13, gruppo: 'I soldi', t: 'Preventivi', sotto: 'Con i tuoi prezzi, in un minuto',
-  ic: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>', art: [
+  ic: ICONE['preventivo'], art: [
   { id: 'prev-prezzi', t: 'I tuoi prezzi (il questionario)', parole: 'listino prezzi questionario', breve: ['Prima del primo preventivo, l\'app ti chiede i prezzi.', 'Prezzo all\'ora, minimo, viaggio e i lavori che fai di più.', 'Più è completo, più i preventivi sono giusti.'],
     c: mH('Prima: i dati per il preventivo') + mP('Un preventivo deve avere i tuoi dati. Se mancano, l\'app li chiede: nome, partita IVA, telefono, indirizzo e l\'IVA da usare.')
       + mH('Poi: i prezzi') + mPassi('Nella pagina Preventivi tocca ' + mT('Imposta i prezzi') + ' (poi diventa una piccola icona).', 'Rispondi: quanto chiedi all\'ora, il minimo per un intervento, il costo del viaggio.', 'Scegli i lavori che fai di più (tra i 12 più comuni, quelli del tuo profilo, o "Un lavoro che non c\'è").', 'Per ogni lavoro: il prezzo e come lo conti (a lavoro, al metro, all\'ora…).', 'Aggiungi, se vuoi, quanto in più per i lavori difficili, le voci extra e le tue regole.', 'Alla fine l\'app ti mostra 3 preventivi di prova calcolati con i tuoi prezzi: controlla che tornino.')

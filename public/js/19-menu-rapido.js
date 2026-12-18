@@ -3,18 +3,9 @@
 // Chiama, WhatsApp, Portami lì, Apri il lavoro, Apri la scheda, Nuovo lavoro. Niente tasti in più sulle righe:
 // l'elenco resta pulito. Il gesto è spiegato nella guida completa (articolo "Tenere premuto").
 
-const IC_MENU = {
-  tel: '<path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 006.5 6.5l1.5-2 4 1.5V19a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
-  wa: IC_WHATSAPP.replace(/^<svg[^>]*>|<\/svg>$/g, ''),   // (6/12) il simbolo di WhatsApp, come nella scheda
-  vai: '<path d="M3 11l18-8-8 18-2-8z"/>',
-  apri: '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>',
-  persona: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/>',
-  piu: '<path d="M12 5v14M5 12h14"/>',
-  ok: '<path d="M4 12.5l5 5L20 6.5"/>',
-  dafare: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
-  modifica: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
-  cestino: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
-  sposta: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M10 15h5M13 13l2 2-2 2"/>',
+const IC_MENU = {   // (18/12) dal pacchetto (00b-icone.js)
+  tel: ICONE.telefono, wa: ICONE.whatsapp, vai: ICONE.vai, apri: ICONE.calendario, persona: ICONE.persona, piu: ICONE.piu,
+  ok: ICONE.ok, dafare: ICONE.annulla, modifica: ICONE.modifica, cestino: ICONE.elimina, sposta: ICONE.sposta,
 };
 function vociMenuRapido(nome, lavoro = null) {
   const c = datiCliente(nome), tel = primoTel(c.tel), dove = (lavoro && lavoro.dove) || c.dove;
@@ -45,7 +36,7 @@ function apriMenuRapido(nome, lavoro = null, vociDate = null) {   // (17/12 sera
   }
   const voci = vociDate || vociMenuRapido(nome, lavoro);
   el.innerHTML = `<div class="foglio mr-foglio" role="dialog" aria-modal="true" aria-labelledby="mr-tit">
-    <header class="f-testa gutter"><h2 id="mr-tit">${sicuro(nome)}</h2><button class="chiudi" id="mr-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
+    <header class="f-testa gutter"><h2 id="mr-tit">${sicuro(nome)}</h2><button class="chiudi" id="mr-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">${ICONE['chiudi']}</svg></button></header>
     <div class="mr-voci gutter">${voci.map((v, i) => {
       const dentro = `<span class="mr-ic${v.ic === 'wa' ? ' wa' : v.ic === 'ok' ? ' accento' : v.rosso ? ' rosso' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC_MENU[v.ic]}</svg></span><span class="mr-tx"><b${v.rosso ? ' class="rosso"' : ''}>${sicuro(v.t)}</b><small>${sicuro(v.sotto || '')}</small></span>`;
       return v.link ? `<a class="mr-voce" href="${sicuro(v.link)}"${v.link.startsWith('http') ? ' target="_blank" rel="noopener"' : ''} data-i="${i}">${dentro}</a>` : `<button type="button" class="mr-voce" data-i="${i}">${dentro}</button>`;

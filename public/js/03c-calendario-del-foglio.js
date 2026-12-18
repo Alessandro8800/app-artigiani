@@ -166,7 +166,7 @@ function salva() {
   salvando = true;
   buttaBozza();   // (12/12) salvato: la bozza non serve più
   const salvaBt = $('f-salva');
-  if (salvaBt) { salvaBt.disabled = true; salvaBt.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Salvato'; }
+  if (salvaBt) { salvaBt.disabled = true; salvaBt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">' + ICONE['ok'] + '</svg>Salvato'; }
   const nuovo = {
     id: nuovoIdLavoro(), nome, data: quando, fatto: false, prezzo,
     dove: (clienteScelto && clienteScelto.dove) || ($('f-dove').value.trim() === 'Via' ? '' : $('f-dove').value.trim()),

@@ -123,7 +123,7 @@ function fraseAvvisi(avvisi) {
 }
 // Schermate vuote (3/12, versione B di prove/vuoti-avvisi.html): al posto della spiegazione, una frase d'esempio
 // da dire. Toccandola parte il microfono (idMic = il tasto Parla di quella schermata).
-const MIC_LINEA = '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3.5"/></svg>';
+const MIC_LINEA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true">' + ICONE['microfono'] + '</svg>';
 // L'esempio serve a insegnare che si può parlare: dopo 5 volte che l'assistente ha capito quello che hai detto, sparisce
 // e resta solo il titolo ("Giornata libera"). Si conta sul telefono (localStorage), come le aperture per i nomi delle icone.
 const VOCI_PER_IMPARARE = 5;
@@ -157,7 +157,7 @@ function disegnaAvvisi() {
   avvisi.sort((a, b) => ordine.indexOf(a.gruppo) - ordine.indexOf(b.gruppo) || (b.giorni || 0) - (a.giorni || 0));
   // (6/12) Ogni avviso: il testo (toccandolo si apre la cosa), i suoi tasti (Messaggio e Chiama vanno dritti a
   // WhatsApp e al telefono) e la X per nasconderlo 7 giorni
-  const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['chiudi'] + '</svg>';
   // (6/12) ogni gruppo: 3 avvisi + "Mostra altri N" (con 20 lavori in sospeso il foglio era lunghissimo)
   const perGruppo = new Map();
   avvisi.forEach((a, i) => {
@@ -518,9 +518,9 @@ function cartaLavoro(l, parte = 1, di = 1) {
   // sotto un rettangolo diviso in tre: Vai (navigatore fino all'indirizzo), tempo, Fatto.
   const c = prendiExtra(l.nome).colore;
   const giorni = di > 1 ? `<span class="etichetta piu-giorni">giorno ${parte} di ${di}</span>` : '';
-  const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>';
-  const OROLOGIO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
-  const VAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>';
+  const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['posizione'] + '</svg>';
+  const OROLOGIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['orario'] + '</svg>';
+  const VAI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['vai'] + '</svg>';
   const vai = l.dove
     ? `<a class="ca-maps" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(indirizzoCompleto(l.dove))}&travelmode=driving" target="_blank" rel="noopener" aria-label="Portami da ${sicuro(l.nome)} col navigatore">${VAI}Vai</a>`
     // (4/12) Senza via resta grigio, ma toccandolo si apre il lavoro per scriverla
@@ -641,7 +641,7 @@ function apriMemo(id) {
     document.body.appendChild(el);
   }
   el.innerHTML = `<div class="foglio memo-foglio" role="dialog" aria-modal="true" aria-labelledby="memo-tit">
-    <header class="f-testa gutter"><h2 id="memo-tit">Promemoria</h2><button class="chiudi" id="memo-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
+    <header class="f-testa gutter"><h2 id="memo-tit">Promemoria</h2><button class="chiudi" id="memo-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">${ICONE['chiudi']}</svg></button></header>
     <div class="f-corpo gutter">
       <label class="campo"><span>Cosa ricordare</span><input class="imp-input" id="memo-nome" value="${sicuro(l.nome || '')}"></label>
       <label class="campo"><span>Dettagli</span><textarea class="imp-input" id="memo-cosa" rows="3" placeholder="Facoltativo">${sicuro(normalizza(l.cosa || '') !== normalizza(l.nome || '') ? (l.cosa || '') : '')}</textarea></label>
@@ -737,7 +737,7 @@ function _gpVistaMain() {
           <span class="gp-nome">${sicuro(l.nome)}${l.memo ? ' <span class="etichetta">Promemoria</span>' : ''}${di > 1 ? ` <span class="etichetta piu-giorni">giorno ${parte} di ${di}</span>` : ''}</span>
           <span class="gp-cosa">${l.cosa ? sicuro(l.cosa) : ''}${l.prezzo ? ' · ' + euro(l.prezzo) : ''}</span>
         </button>
-        ${fatto ? `<span class="gp-spunta-fatto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>` : ''}
+        ${fatto ? `<span class="gp-spunta-fatto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['ok']}</svg></span>` : ''}
       </article>`;
     }).join('');
   }

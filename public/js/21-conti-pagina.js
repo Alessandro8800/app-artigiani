@@ -5,7 +5,7 @@
 // I calcoli stanno in 20-conti-calcoli.js; qui solo il disegno.
 
 const MEDAGLIA_SVG = '<svg class="kc-medaglia" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 4h16l-4 12h-8z" fill="#c98b16"/><circle cx="24" cy="29" r="14" fill="#f5b83d"/><circle cx="24" cy="29" r="10" fill="none" stroke="#fff3c4" stroke-width="2"/><path d="M24 22l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fff3c4"/></svg>';
-const IC_TASSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>';
+const IC_TASSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['tasse'] + '</svg>';
 const tastoInfo = (titolo, testo) => `<button type="button" class="prev-info-btn kc-info" data-titolo="${sicuro(titolo)}" data-testo="${sicuro(testo)}" aria-label="Spiegazione">i</button>`;
 const _oroVibrato = new Set();   // il telefono vibra una volta sola per mese superato
 // Il numero di mesi da oggi (0 = questo mese, -1 = il mese scorso)
@@ -308,9 +308,9 @@ function chiudiReport() { const pop = $('report-pop'); if (pop) pop.hidden = tru
 
 const IC_RP = {
   tasse: IC_TASSE,
-  su: '<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>',
-  carrello: '<svg viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>',
-  occhio: '<svg viewBox="0 0 24 24"><path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/></svg>',
+  su: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['crescita'] + '</svg>',
+  carrello: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['spesa'] + '</svg>',
+  occhio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['avviso'] + '</svg>',
 };
 const rpTesta = (ic, colore, titolo) => `<div class="rp-testa"><span class="rp-ic ${colore}">${IC_RP[ic]}</span><h4>${titolo}</h4></div>`;
 const rpTuttoOk = testo => `<p class="rp-ok">${iconaLinea('ok')}${testo}</p>`;

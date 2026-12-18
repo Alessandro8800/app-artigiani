@@ -148,7 +148,7 @@ function disegnaLavoro() {
   const togli = i => `<button type="button" class="togli" data-i="${i}" aria-label="Togli">✕</button>`;
   // Personale: una riga per persona (se aiuta solo metà del lavoro, metti le sue ore); altro costo: nome e cifra
   // (15/12) Personale: il nome di chi ti aiuta (si scrive, o si sceglie con ▾ tra quelli già salvati, che portano il loro costo all'ora)
-  const FRECCIA_GIU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const FRECCIA_GIU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['giu'] + '</svg>';
   const giaNelLavoro = d => !d.nome || voci.some(v => v.tipo === 'Personale' && normalizza(v.chi || '') === normalizza(d.nome));   // (15/12) chi è già nel lavoro, anche in questa riga, non si ripropone
   const usaDip = d => { const k = DIPENDENTI.indexOf(d); if (k > 0) { DIPENDENTI.splice(k, 1); DIPENDENTI.unshift(d); } };   // chi usi va in cima
   // (16/12) I dipendenti non sono un costo del lavoro (sono pagati a mese): qui solo chi lavora a ore

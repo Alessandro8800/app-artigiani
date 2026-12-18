@@ -177,16 +177,7 @@ function tempoDelGiorno(s) {
 const livelloPioggia = s => { const m = meteoGiorno(s); return m && m.piove ? 1 : 0; };
 const testoPioggia = s => { const m = meteoGiorno(s); return m && m.piove ? `${m.neve ? 'Neve' : 'Pioggia'} dalle ${m.dalle} alle ${m.alle}` : ''; };
 
-const ICONE_METEO = {
-  sole: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  poco: '<path d="M8 3v1.5M3.5 8H2M4.5 4.5l1 1M13 5.5l-1 1"/><path d="M5.3 11A3.5 3.5 0 0 1 11.4 7.6"/><path d="M8 20a3.5 3.5 0 0 1-.4-7A5 5 0 0 1 17 12.5a3.5 3.5 0 0 1 .5 7H8z"/>',
-  nuvola: '<path d="M7 18a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 11a3.5 3.5 0 0 1 .5 7H7z"/>',
-  nebbia: '<path d="M4 9h16M3 13h18M5 17h14"/>',
-  pioggia: '<path d="M7 15a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 8a3.5 3.5 0 0 1 .5 7H7z"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3"/>',
-  neve: '<path d="M7 14a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 7a3.5 3.5 0 0 1 .5 7H7z"/><path d="M8 18h.01M12 18h.01M16 18h.01M10 21h.01M14 21h.01"/>',
-  gelo: '<path d="M12 2v20M4 7l16 10M20 7L4 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/>',
-  vento: '<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
-};
+const ICONE_METEO = { sole: ICONE.sole, poco: ICONE['poco-nuvoloso'], nuvola: ICONE.nuvola, nebbia: ICONE.nebbia, pioggia: ICONE.pioggia, neve: ICONE.neve, gelo: ICONE.gelo, vento: ICONE.vento };   // (18/12) dal pacchetto
 const iconaMeteo = tipo => `<svg class="ic-meteo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE_METEO[tipo] || ICONE_METEO.sole}</svg>`;
 
 // La riga del tempo nel titolo del giorno (sotto il calendario): tocchi e si apre la striscia.
@@ -194,7 +185,7 @@ const iconaMeteo = tipo => `<svg class="ic-meteo" viewBox="0 0 24 24" fill="none
 function bottoneMeteo(s) {
   const t = tempoDelGiorno(s); if (!t) return '';
   const scritta = t.tipo === 'pioggia' || t.tipo === 'neve' ? `${t.tipo === 'neve' ? 'Neve' : 'Pioggia'} ${t.corto}` : t.tipo === 'gelo' ? `Gelo ${t.corto}` : t.tipo === 'vento' ? 'Vento forte' : t.corto;
-  return `<button type="button" class="meteo-bt${t.brutto ? ' brutto' : ''}" id="meteo-bt" aria-expanded="${meteoStrisciaAperta}" aria-label="${sicuro(t.lungo)}. Tocca per i prossimi giorni">${iconaMeteo(t.tipo)}<span>${sicuro(scritta)}</span><svg class="meteo-fr" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  return `<button type="button" class="meteo-bt${t.brutto ? ' brutto' : ''}" id="meteo-bt" aria-expanded="${meteoStrisciaAperta}" aria-label="${sicuro(t.lungo)}. Tocca per i prossimi giorni">${iconaMeteo(t.tipo)}<span>${sicuro(scritta)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="meteo-fr" aria-hidden="true">' + ICONE['giu'] + '</svg></button>`;
 }
 const CORTI_GIORNO = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
 function strisciaMeteo(scelto) {

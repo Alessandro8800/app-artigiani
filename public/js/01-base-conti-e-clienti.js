@@ -2,7 +2,8 @@
 // Qui dentro: Funzioni di base: date, conti, clienti e avvisi di servizio. Qui sono definite le regole di calcolo dei soldi.
 
 // Icone a linea comuni (vocabolario 02/12: niente emoji). Uso: iconaLinea('calendario')
-const ICONE_LINEA = {"calendario":"<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/>","persona":"<circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M5 20a7 7 0 0 1 14 0\"/>","casa":"<path d=\"M4 11l8-7 8 7v9H4v-9z\"/><path d=\"M10 20v-5h4v5\"/>","avviso":"<path d=\"M12 4l9 16H3l9-16z\"/><path d=\"M12 10v4M12 17v.5\"/>","piu":"<path d=\"M12 5v14M5 12h14\"/>","indietro":"<path d=\"M15 5l-7 7 7 7\"/>","ok":"<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>","avanti":"<path d=\"M9 5l7 7-7 7\"/>","ripeti":"<path d=\"M4 12a8 8 0 0 1 14-5.3M20 4v5h-5M20 12a8 8 0 0 1-14 5.3M4 20v-5h5\"/>","nota":"<path d=\"M16 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V8z\"/><path d=\"M16 3v5h5M7 13h10M7 17h6\"/>","cestino":"<path d=\"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6\"/>"};
+// (18/12) i nomi di prima, coi disegni del pacchetto (00b-icone.js)
+const ICONE_LINEA = { calendario: ICONE.calendario, persona: ICONE.persona, casa: ICONE.casa, avviso: ICONE.avviso, piu: ICONE.piu, indietro: ICONE.indietro, ok: ICONE.ok, avanti: ICONE.avanti, ripeti: ICONE.ripeti, nota: ICONE.nota, cestino: ICONE.elimina };
 // (17/12) La spunta di Fatto (cf-segno): ogni cosa da spuntare usa questa, mai un cerchio vuoto
 const CF_SEGNO = '<svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg>';
 function iconaLinea(nome) { return '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true">' + (ICONE_LINEA[nome] || '') + '</svg>'; }
@@ -171,8 +172,8 @@ const telefoniDi = tel => String(tel || '').split(/[\n,;]+/).map(s => s.trim()).
 const primoTel = tel => telefoniDi(tel)[0] || '';
 const cifreTel = tel => primoTel(tel).replace(/[^\d+]/g, '');   // per tel: il primo numero (anche con +39)
 // (6/12) Icone per chiamare e scrivere: la cornetta e il simbolo di WhatsApp (fumetto con la cornetta dentro)
-const IC_CHIAMA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 006.5 6.5l1.5-2 4 1.5V19a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>';
-const IC_WHATSAPP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.2-4.3a8.6 8.6 0 113.2 3.1z"/><path d="M9.2 8.1c-.4 0-.9.4-.9 1.2 0 2.6 3.7 6.3 6.3 6.3.8 0 1.2-.5 1.2-.9l-.2-.7-1.8-.8-.9.9a4.6 4.6 0 01-2.6-2.6l.9-.9-.8-1.8z"/></svg>';
+const IC_CHIAMA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['telefono'] + '</svg>';
+const IC_WHATSAPP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['whatsapp'] + '</svg>';
 // (4/12) Il numero come lo vuole WhatsApp: solo cifre, con il prefisso 39 una volta sola.
 // "340 765 4321" → 393407654321; "+39 333 1234567" e "0039 333…" → 393331234567. Un numero estero (+41…) resta com'è.
 function numeroWhatsApp(tel) {

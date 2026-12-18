@@ -146,7 +146,7 @@ function chiudiFoglio() {
     $('f-piede').innerHTML = `<p class="errore" id="f-errore" hidden></p>
       <div class="f-piede-riga">
         <button class="salva" id="f-salva">Salva</button>
-        <button class="microfono" id="f-micro" aria-label="Detta tutto a voce"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        <button class="microfono" id="f-micro" aria-label="Detta tutto a voce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">${ICONE['microfono']}</svg></button>
       </div>`;
     $('f-salva').onclick = salva;
     $('f-micro').onclick = ascolta;
@@ -177,8 +177,8 @@ let _etMod = false;
 function disegnaColori() {
   const tutti = [...COLORI, ...coloriMiei.map(c => [c, 'Colore scelto'])];
   if (colore && !tutti.some(([c]) => c === colore)) tutti.push([colore, 'Colore scelto']);
-  const matitaSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
-  const doneSvg  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const matitaSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">' + ICONE['modifica'] + '</svg>';
+  const doneSvg  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">' + ICONE['ok'] + '</svg>';
   const bottoni = tutti.map(([c, n]) => {
     if (_etMod && c) return `<button type="button" class="et-togli" data-c="${c}" style="--c:${c}" aria-label="Togli ${n}"><span>✕</span></button>`;
     return `<button type="button" class="${c ? '' : 'nessuno'}${c === colore ? ' attivo' : ''}" style="--c:${c || 'var(--carta)'}" data-c="${c}" role="radio" aria-checked="${c === colore}" aria-label="${n}">${c ? (c === colore ? iconaLinea('ok') : '') : 'No'}</button>`;
@@ -440,7 +440,7 @@ function disegnaCostiFoglio() {
     `<button type="button" class="pers-dip" data-i="${i}" data-nome="${sicuro(d.nome)}"><span>${sicuro(d.nome)}</span><small>${virgola(d.tariffa)} € all'ora</small></button>`).join('') + `<button type="button" class="pers-nuova" data-i="${i}">+ Nuova persona</button>`;
   const togli = i => `<button type="button" class="togli" data-i="${i}" aria-label="Togli">✕</button>`;
   const riga = (v, i) => v.tipo === 'Personale'
-    ? `<div class="costo-voce pers-voce"><div class="costo-testa"><span class="pers-chi"><input class="pers-nome" data-i="${i}" value="${sicuro(v.chi || '')}" placeholder="Collaboratore" autocapitalize="words" autocomplete="off" aria-label="Nome del collaboratore"><button type="button" class="pers-scegli" data-i="${i}" aria-label="Scegli tra i tuoi collaboratori" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span><b>${euro(importoVoce(v))}</b>${togli(i)}</div>
+    ? `<div class="costo-voce pers-voce"><div class="costo-testa"><span class="pers-chi"><input class="pers-nome" data-i="${i}" value="${sicuro(v.chi || '')}" placeholder="Collaboratore" autocapitalize="words" autocomplete="off" aria-label="Nome del collaboratore"><button type="button" class="pers-scegli" data-i="${i}" aria-label="Scegli tra i tuoi collaboratori" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['giu'] + '</svg></button></span><b>${euro(importoVoce(v))}</b>${togli(i)}</div>
         <div class="pers-lista" hidden>${listaCollab(v, i)}</div>
         <div class="personale"><label class="pers-campo"><input type="text" data-i="${i}" data-k="h" inputmode="numeric" autocomplete="off" placeholder="0" value="${v.ore != null ? oreMin(v.ore)[0] : ''}" aria-label="Ore"><span>ore</span></label><label class="pers-campo"><input type="text" data-i="${i}" data-k="m" inputmode="numeric" autocomplete="off" placeholder="0" value="${v.ore != null ? oreMin(v.ore)[1] : ''}" aria-label="Minuti"><span>min</span></label><label class="pers-campo"><span>€ all'ora</span><input type="text" data-i="${i}" data-k="tariffa" inputmode="decimal" autocomplete="off" placeholder="0" value="${virgola(v.tariffa)}"></label></div></div>`
     : `<div class="costo-voce riga-unica">${v.libero ? `<input class="costo-nome" data-nome="${i}" value="${sicuro(v.tipo)}" placeholder="Es. benzina" autocapitalize="sentences" aria-label="Cos'è questo costo">` : `<span class="etichetta">${sicuro(v.tipo)}</span>`}<span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo || 'costo')}"></span>${togli(i)}</div>`;

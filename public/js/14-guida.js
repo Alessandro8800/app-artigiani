@@ -94,7 +94,7 @@ addEventListener('resize', () => _guidaRidisegna && _guidaRidisegna());
 addEventListener('scroll', () => _guidaRidisegna && _guidaRidisegna(), { passive: true });
 
 // Fumetto: barra di avanzamento, titolo, poche parole; "Salta" piccolo in alto, "Indietro" e "Avanti" in basso
-const FRECCIA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const FRECCIA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['avanti'] + '</svg>';
 // Le lineette contano tutta la guida: 4 passi di visita + 4 fogli di "Raccontami di te". Fatte arancio, da fare grigie.
 const PASSI_TOTALI = 8;
 const lineette = (fatti, cls) => `<span class="${cls}" role="img" aria-label="Passo ${fatti} di ${PASSI_TOTALI}">${Array.from({ length: PASSI_TOTALI }, (_, i) => `<i class="${i < fatti ? 'si' : ''}"></i>`).join('')}</span><span class="gf-conta">${fatti}/${PASSI_TOTALI}</span>`;
@@ -206,7 +206,7 @@ function esempioSoglie() {
 function disegnaRaccontami() {
   const el = $('guida-te'), finale = _teFoglio >= FOGLI_TE;
   const testa = finale ? '' : `<div class="gt-alto">
-      ${_teFoglio > 0 ? '<button type="button" class="gt-indietro" id="gt-indietro" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' : '<span class="gt-indietro vuoto"></span>'}
+      ${_teFoglio > 0 ? '<button type="button" class="gt-indietro" id="gt-indietro" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['indietro'] + '</svg></button>' : '<span class="gt-indietro vuoto"></span>'}
       <span class="gt-linee">${lineette(4 + _teFoglio + 1, 'gt-segmenti')}</span>
       ${_teFoglio > 0 ? '<button type="button" class="gt-salta" id="gt-salta">Salta</button>' : '<span class="gt-salta vuoto"></span>'}</div>
     <span class="gt-icona"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE_TE[_teFoglio]}</svg></span>`;
@@ -245,12 +245,12 @@ function disegnaRaccontami() {
       <div class="gt-sotto">Il colore</div>
       <div class="gt-colori">${Object.entries(ACCENTI).map(([k, [n, h, sat, luce = 45]]) => `<button type="button" class="${k === accento ? 'si' : ''}" data-c="${k}" aria-pressed="${k === accento}" style="--c:hsl(${h} ${sat}% ${Math.max(luce, 42)}%)"><i></i>${n}</button>`).join('')}</div>`;
   } else {
-    corpo = `<div class="gt-fine"><span class="gt-icona grande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    corpo = `<div class="gt-fine"><span class="gt-icona grande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['ok']}</svg></span>
       <h2 class="gt-tit">Tutto pronto!</h2>
       <p class="gt-spiega">Da dove vuoi cominciare? Puoi fare tutte e due le cose.</p>
-      <button type="button" class="gt-scelta prima" id="gt-mic"><span class="gt-ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span><b>Prova il microfono</b><small>Ti do una frase da dire</small></span></button>
-      <button type="button" class="gt-scelta" id="gt-clienti"><span class="gt-ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0112 0M16 4a3 3 0 010 6M21 20a6 6 0 00-4-5.6"/></svg></span><span><b>Metti i tuoi clienti</b><small>Dalla rubrica, e i pagamenti da incassare</small></span></button>
-      ${appInstallata() ? '' : `<button type="button" class="gt-home dopo" id="gt-home"><span class="gt-ic"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span><span><b>Mettila nella schermata Home</b><small>Si apre come un'app, e le notifiche arrivano</small></span><em>Aggiungi</em></button>`}</div>`;
+      <button type="button" class="gt-scelta prima" id="gt-mic"><span class="gt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['microfono']}</svg></span><span><b>Prova il microfono</b><small>Ti do una frase da dire</small></span></button>
+      <button type="button" class="gt-scelta" id="gt-clienti"><span class="gt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['persone']}</svg></span><span><b>Metti i tuoi clienti</b><small>Dalla rubrica, e i pagamenti da incassare</small></span></button>
+      ${appInstallata() ? '' : `<button type="button" class="gt-home dopo" id="gt-home"><span class="gt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['cellulare']}</svg></span><span><b>Mettila nella schermata Home</b><small>Si apre come un'app, e le notifiche arrivano</small></span><em>Aggiungi</em></button>`}</div>`;
   }
   const piede = finale ? '<button type="button" class="gt-dopo" id="gt-tardi">Più tardi</button>'
     : `<button type="button" class="salva" id="gt-avanti"${avantiOk ? '' : ' disabled'}>${_teFoglio === FOGLI_TE - 1 ? 'Fatto' : 'Avanti'}</button>`;
@@ -402,7 +402,7 @@ function forseChiediNotifiche(l) {
     let el = $('guida-notifiche');
     if (!el) { el = document.createElement('div'); el.id = 'guida-notifiche'; el.className = 'foglio-sfondo'; document.body.appendChild(el); }
     el.innerHTML = `<div class="gn-carta" role="dialog" aria-modal="true" aria-labelledby="gn-tit">
-      <span class="gn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 003.4 0"/></svg></span>
+      <span class="gn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['notifica']}</svg></span>
       <b id="gn-tit">Te lo ricordo domattina?</b>
       <p>Alle ${oraBella(NOTIFICHE.mattina.ora)} ti scrivo i lavori del giorno, la sera cosa resta da chiudere. Lo cambi quando vuoi da Impostazioni › Notifiche.</p>
       <div class="gn-due"><button type="button" class="secondario" id="gn-no">No grazie</button><button type="button" class="salva" id="gn-si">Sì, avvisami</button></div></div>`;
@@ -443,7 +443,7 @@ async function mettiInHome() {
     ? ['Tocca <b>Condividi</b> in basso (il quadrato con la freccia in su)', 'Scorri e tocca <b>Aggiungi alla schermata Home</b>', 'Tocca <b>Aggiungi</b>: da lì apri sempre l\'app dall\'icona']
     : ['Tocca i <b>tre puntini ⋮</b> del browser, in alto a destra', 'Tocca <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>)', 'Conferma: da lì apri sempre l\'app dall\'icona'];
   el.innerHTML = `<div class="gn-carta" role="dialog" aria-modal="true" aria-labelledby="gh-tit">
-    <span class="gn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+    <span class="gn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['cellulare']}</svg></span>
     <b id="gh-tit">Metti l'app nella schermata Home</b>
     <ol class="gh-passi">${passi.map(p => `<li>${p}</li>`).join('')}</ol>
     ${iphone ? '<p>Su iPhone serve anche per ricevere le notifiche.</p>' : ''}
@@ -459,7 +459,7 @@ function apriConChromePrima(poi) {
   let el = $('guida-chrome');
   if (!el) { el = document.createElement('div'); el.id = 'guida-chrome'; el.className = 'foglio-sfondo'; document.body.appendChild(el); }
   el.innerHTML = `<div class="gn-carta" role="dialog" aria-modal="true" aria-labelledby="gc-tit">
-    <span class="gn-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg></span>
+    <span class="gn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['attenzione']}</svg></span>
     <b id="gc-tit">Apri l'app con Chrome</b>
     <p>Con questo browser <b class="in-riga-b">la rubrica non si apre</b>. Con Chrome funziona tutto.</p>
     <p>Fallo adesso: i lavori che metti qui restano qui, e in Chrome non li ritrovi.</p>

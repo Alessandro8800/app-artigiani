@@ -322,7 +322,7 @@ function qScrivi(k, v) {
   const p = k.split('.'), ult = p.pop(); const o = p.reduce((o, x) => o[x], _q); o[ult] = v;
   if (p[0] === 'lavori') o.toccato = true;
 }
-const qSpunta = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const qSpunta = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['ok'] + '</svg>';
 const qScelta = (attiva, testo, sotto, dati) => `<button type="button" class="q-scelta${attiva ? ' si' : ''}" ${dati} role="radio" aria-checked="${attiva}"><i class="q-cerchio" aria-hidden="true"></i><span>${testo}${sotto ? `<small>${sotto}</small>` : ''}</span></button>`;
 const qSpuntabile = (attiva, testo, sotto, dati) => `<button type="button" class="q-scelta q-check${attiva ? ' si' : ''}" ${dati} role="checkbox" aria-checked="${attiva}"><i class="q-quadro" aria-hidden="true">${qSpunta}</i><span>${testo}${sotto ? `<small>${sotto}</small>` : ''}</span></button>`;
 
@@ -352,7 +352,7 @@ function qQuantitaPer(unita, def) {
 function disegnaQ() {
   const s = _qStato, corpo = $('prev-form-corpo'), testa = $('prev-form-testa'), piede = $('prev-form-piede');
   const passo = s.passi[s.i];
-  const X = `<button class="chiudi" onclick="chiudiPrevForm()" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>`;
+  const X = `<button class="chiudi" onclick="chiudiPrevForm()" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">${ICONE['chiudi']}</svg></button>`;
   const indietro = `<button class="chiudi q-indietro" onclick="qIndietro()" aria-label="Indietro">${iconaLinea('indietro')}</button>`;
 
   // ---- riepilogo (questionario già fatto) ----

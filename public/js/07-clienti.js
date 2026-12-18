@@ -74,14 +74,14 @@ $('foglio').addEventListener('click', e => { if (e.target === $('foglio')) chiud
 // (13/12) Rimesso l'ordine di chi ti deve (era stato tolto il 2/12 nel ritocco della pagina): si ricorda la scelta
 // (13/12, scelta del titolare) Si sceglie dall'icona dei filtri a destra di "Da sollecitare", come nelle altre app
 const ORDINI_CLIENTI = { 'ritardo-desc': 'In ritardo da più tempo', 'ritardo-asc': 'In ritardo da meno tempo', 'importo-desc': 'Devono più soldi', 'importo-asc': 'Devono meno soldi' };
-const ICONA_FILTRI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>';
+const ICONA_FILTRI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['filtri'] + '</svg>';
 // (17/12 sera, prova prove/clienti-tutto) L'ordine si sceglie in un foglio dal basso, a righe con la spunta
 function apriMenuOrdine() {
   chiudiMenuOrdine();
   const m = document.createElement('div');
   m.className = 'foglio-sfondo'; m.id = 'c-filtro-menu';
   m.innerHTML = `<div class="foglio cl-ordine" role="dialog" aria-modal="true" aria-labelledby="c-ordine-tit">
-    <header class="f-testa gutter"><h2 id="c-ordine-tit">Ordina chi ti deve</h2><button class="chiudi" id="c-ordine-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
+    <header class="f-testa gutter"><h2 id="c-ordine-tit">Ordina chi ti deve</h2><button class="chiudi" id="c-ordine-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">${ICONE['chiudi']}</svg></button></header>
     <div class="gutter cl-ordine-corpo">${pSpunte('ordine', Object.entries(ORDINI_CLIENTI), [cFiltro])}<p class="p-nota">Il telefono si ricorda la scelta.</p></div></div>`;
   m.onclick = e => {
     if (e.target === m || e.target.closest('#c-ordine-chiudi')) return chiudiMenuOrdine();
@@ -385,7 +385,7 @@ let schedaNome = null;
 const fmtData = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' });
 const fmtDataAnno = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
 const dataBreve = s => (daIso(s).getFullYear() === OGGI.getFullYear() ? fmtData : fmtDataAnno).format(daIso(s));
-const PIN = '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z M12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">' + ICONE['posizione'] + '</svg>';
 
 // ======== SCHEDA CLIENTE ========
 function apriScheda(nome) {
@@ -409,7 +409,7 @@ function apriPagamento(p) {
   // "Per quale lavoro" sono righe con la spunta; un solo tasto pieno (Salva) ed Elimina in fondo tenendo premuto
   const rigaLav = l => `<button type="button" class="p-opz${lav === String(l.id) ? ' si' : ''}" data-lav="${l.id}"><span class="t"><b>${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</b><small>${l.fatto ? 'fatto' : 'da fare'}</small></span>${P_ICONA.spunta}</button>`;
   el.innerHTML = `<div class="foglio pag-foglio" role="dialog" aria-modal="true" aria-labelledby="pag-tit">
-    <header class="f-testa gutter"><h2 id="pag-tit">Pagamento del ${sicuro(dataBreve(p.data))}</h2><button class="chiudi" id="pag-chiudi" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>
+    <header class="f-testa gutter"><h2 id="pag-tit">Pagamento del ${sicuro(dataBreve(p.data))}</h2><button class="chiudi" id="pag-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">${ICONE['chiudi']}</svg></button></header>
     <div class="f-corpo gutter cl-pag">
       <p class="p-nota cl-pag-chi">${sicuro(p.nome)}</p>
       ${pCampo('Quanto', `<span class="euro"><input id="pag-importo" inputmode="decimal" autocomplete="off" value="${String(p.importo).replace('.', ',')}"><em>€</em></span>`)}

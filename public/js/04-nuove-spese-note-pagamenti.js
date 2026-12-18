@@ -11,14 +11,14 @@ const SCELTA_EXTRA = {
                  fai: () => apriSceltaLavoro() },
 };
 // Icone a linea del menu "+" (vocabolario 02/12: niente emoji). Se manca, resta l'emoji.
-const _svgLinea = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const ICONE_SCELTA = {
-  cliente:     _svgLinea('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/>'),
-  nota:        _svgLinea('<path d="M6 3h9l4 4v14H6V3z"/><path d="M9 11h7M9 15h5"/>'),
-  spesa:       _svgLinea('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>'),
-  costo:       _svgLinea('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>'),
-  paga:        _svgLinea('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'),
-  riprogramma: _svgLinea('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15h6M13 13l2 2-2 2"/>'),
+const _svgLinea = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICONE_SCELTA = {   // (18/12) dal pacchetto: Spesa e Costo, Nuovo lavoro e Sposta ora sono diversi
+  cliente: _svgLinea(ICONE['nuovo-lavoro']),
+  nota: _svgLinea(ICONE.nota),
+  spesa: _svgLinea(ICONE.spesa),
+  costo: _svgLinea(ICONE['costo-lavoro']),   // costo di un lavoro (terra, piante): le monete
+  paga: _svgLinea(ICONE.pagamento),
+  riprogramma: _svgLinea(ICONE.sposta),
 };
 function apriSceltaAggiungi() {
   $('scegli-titolo').textContent = 'Cosa vuoi aggiungere?';
