@@ -540,3 +540,14 @@ describe('collaboratore anche lavorando da solo', () => {
     run(`conAltri = null; DIPENDENTI.length = 0; costiFoglio = [];`);
   });
 });
+
+describe('Chi lavora con te: la persona si apre nella tendina (18/12)', () => {
+  it('una persona nuova lasciata senza nome sparisce chiudendo; con il nome resta', () => {
+    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: '', tipo: 'ore', nuovo: true }); persAperta = 0; chiudiPersona();`);
+    expect(run('DIPENDENTI.length')).toBe(0);
+    run(`DIPENDENTI.push({ nome: 'Marco', tipo: 'ore', tariffa: 18, nuovo: true }); persAperta = 0; chiudiPersona();`);
+    expect(run('DIPENDENTI[0]')).toEqual({ nome: 'Marco', tipo: 'ore', tariffa: 18 });
+    expect(run('persAperta')).toBe(null);
+    run('DIPENDENTI.length = 0');
+  });
+});

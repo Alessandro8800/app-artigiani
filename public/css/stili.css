@@ -4667,3 +4667,10 @@ a.p-tasto { text-decoration: none; }
   color: var(--testo-2); font-size: var(--t-s); font-weight: 600; white-space: nowrap; position: relative; }
 .p-parola .p-modo::after { content: ''; position: absolute; inset: -6px -2px; }
 .p-parola .p-modo.on { border-color: var(--foglia); color: var(--foglia); background: var(--p-fondo-si); }
+/* (18/12) Chi lavora con te: la persona aperta dentro la tendina, in una scheda leggera sotto il suo nome */
+.pers-scheda { margin: 4px -12px 8px; padding: 0 12px 12px; border-radius: 16px; background: var(--carta);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foglia) 30%, var(--linea)); }
+.pers-scheda > .p-riga .nome { font-weight: 700; }
+.pers-scheda > .p-riga svg { transform: rotate(90deg); color: var(--foglia); }
+.pers-piede { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: var(--t-s); color: var(--testo-3); }
+.pers-piede .p-link { color: var(--rosso, #e5484d); }

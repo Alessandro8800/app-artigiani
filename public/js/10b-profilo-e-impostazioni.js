@@ -47,6 +47,8 @@ function inizialiAttivita(nome) {
 }
 let _scrollListaProfilo = 0;
 const sottoPaginaDi = id => { const r = vociDelProfilo().find(x => x.id === id); return r && r.sottoPagina ? r.sottoPagina() : null; };
+// (18/12) Quando una tendina si chiude (se ne apre un'altra, o esci dal Profilo) la voce può fare ordine (chiudi())
+function lasciaRigaProfilo() { const v = vociDelProfilo().find(x => x.id === rigaApertaProfilo); if (v && v.chiudi) v.chiudi(); }
 const eUnaPagina = id => id === 'dati-attivita' || !!sottoPaginaDi(id);
 // Porta la riga aperta in cima allo schermo (sotto la barra in alto, se c'è)
 function rigaInCima(id) {
@@ -58,11 +60,12 @@ function rigaInCima(id) {
 // Apre una voce: la carta dell'attività come pagina, le altre a tendina (da fuori: apriPaginaProfilo('zona'), ('fisco'))
 function apriPaginaProfilo(id) {
   sottoPaginaDi(id)?.chiudi();   // si riparte sempre dalla voce, non da una sua pagina interna
+  if (rigaApertaProfilo !== id) lasciaRigaProfilo();
   if (id === 'dati-attivita') { _scrollListaProfilo = window.scrollY; rigaApertaProfilo = id; disegnaProfilo(); window.scrollTo(0, 0); return; }
   rigaApertaProfilo = id; disegnaProfilo(); rigaInCima(id);
 }
 function toccaRigaProfilo(id) {
-  if (rigaApertaProfilo === id) { rigaApertaProfilo = null; disegnaProfilo(); return; }   // ritocco: si chiude
+  if (rigaApertaProfilo === id) { lasciaRigaProfilo(); rigaApertaProfilo = null; disegnaProfilo(); return; }   // ritocco: si chiude
   apriPaginaProfilo(id);
 }
 function chiudiPaginaProfilo() {
@@ -116,6 +119,7 @@ function _disegnaProfilo() {
 }
 
 function _nascondiTutti() {
+  if ($('vista-profilo') && !$('vista-profilo').hidden) lasciaRigaProfilo();   // uscendo dal Profilo
   ['calendario','clienti','conti','preventivi','impostazioni','profilo'].forEach(v => {
     const el = $('vista-' + v); if (el) el.hidden = true;
   });
@@ -123,6 +127,7 @@ function _nascondiTutti() {
 }
 
 function apriProfilo() {
+  lasciaRigaProfilo();
   rigaApertaProfilo = null;
   _nascondiTutti();
   $('vista-profilo').hidden = false;

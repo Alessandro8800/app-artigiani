@@ -2,6 +2,13 @@
 
 // (16/12) Chi lavora con te: una persona alla volta aperta, le altre chiuse in una riga (nome + tipo e cifra)
 let persAperta = null;
+// (18/12) Chiude la persona aperta in Chi lavora con te: una nuova lasciata senza nome sparisce
+function chiudiPersona() {
+  const d = persAperta != null ? DIPENDENTI[persAperta] : null;
+  if (d && d.nuovo && !d.nome) DIPENDENTI.splice(persAperta, 1);
+  if (d && d.nome) delete d.nuovo;
+  persAperta = null; dbSalva();
+}
 function riassuntoPersona(d) {
   if (eDipendente(d)) return 'Dipendente' + (d.stipendio ? ` · ${euro(d.stipendio)} al mese` : '');
   return 'Collaboratore' + (d.tariffa ? ` · ${euro(d.tariffa)} all’ora` : '');
@@ -298,57 +305,60 @@ const GRUPPI_IMP = [
     } },
     // (16/12, scelta del titolare) Chi lavora con te: interruttore principale + persone a ore (collaboratori) o dipendenti.
     // Con "No" nell'app non compare niente di persone (niente "+ Personale" nei costi).
-    // (17/12 sera) Le persone sono righe come nella rubrica (nome sopra, cosa fa sotto); ognuna apre la sua pagina (sottoPagina)
+    // (18/12, chiesto dal titolare) Niente più pagina a parte: la persona si apre DENTRO la tendina, sotto il suo nome
+    // (una alla volta). Ogni casella si salva da sola mentre scrivi; "Aggiungi una persona" ne apre una nuova lì.
+    // Chiudendo (altra persona, altra tendina, uscita dal Profilo) una persona nuova lasciata senza nome sparisce.
     { id: 'persone', nome: 'Chi lavora con te', valore: () => !lavoriConAltri() ? 'Da solo' : (n => n === 1 ? '1 persona' : n ? n + ' persone' : 'Nessuno ancora')(DIPENDENTI.length),
-      sottoPagina: () => persAperta != null && DIPENDENTI[persAperta] ? { torna: 'Chi lavora con te', titolo: sicuro(DIPENDENTI[persAperta].nome) || 'Nuova persona', chiudi: () => {
-        const d = DIPENDENTI[persAperta]; if (d && d.nuovo && !d.nome) DIPENDENTI.splice(persAperta, 1);   // nuova lasciata senza nome: sparisce
-        persAperta = null; dbSalva();
-      } } : null,
+      chiudi: () => chiudiPersona(),
       corpo: el => {
-      const si = lavoriConAltri(), k = persAperta, d = k != null ? DIPENDENTI[k] : null;
-      if (si && d) {
+      const si = lavoriConAltri(), k = persAperta;
+      const scheda = (d, i) => {
         const dip = eDipendente(d);
         const euroCampo = (c, nome, unita) => pCampo(nome, `<span class="euro"><input data-c="${c}" inputmode="decimal" value="${d[c] != null ? String(d[c]).replace('.', ',') : ''}" placeholder="0" aria-label="${nome}"><em>${unita}</em></span>`);
-        el.innerHTML = '<div class="p-pagina">'
+        return `<div class="pers-scheda">`
+          + pRigaDue({ nome: sicuro(d.nome) || 'Nuova persona', sotto: riassuntoPersona(d), attr: `data-p-azione="apri" data-v="${i}" aria-expanded="true"` })
           + pCampo('Nome', `<input id="pers-nome" value="${sicuro(d.nome)}" placeholder="Es. Marco" autocapitalize="words" autocomplete="off">`)
           + pDomanda('pers-tipo', 'Come lavora con te?', 'Il collaboratore lo paghi a ore: lo aggiungi nei Costi del lavoro. Il dipendente ha lo stipendio ogni mese: va da solo tra i costi fissi.')
           + pScelte('tipo', [['ore', 'Collaboratore', 'a ore'], ['dip', 'Dipendente', 'a mese']], dip ? 'dip' : 'ore')
           + (dip ? euroCampo('stipendio', 'Stipendio al mese', '€') + euroCampo('costoMese', 'Quanto ti costa al mese', '€, con tasse e contributi')
               + pNumero('paga', 'Giorno di paga', d.giornoPaga ? `${d.giornoPaga} del mese` : 'Da scegliere')
-              + pNota('Il costo vero, con tasse e contributi, te lo dice il commercialista.')
             : euroCampo('tariffa', 'Costo all’ora', '€ all’ora'))
-          + pTasto(`Togli ${sicuro(d.nome) || 'questa persona'}`, { tipo: 'elimina', attr: 'data-p-azione="togli"' }) + '</div>';
+          + `<div class="pers-piede"><span>Si salva da solo</span>${pLink(`Togli ${sicuro(d.nome) || 'questa persona'}`, 'data-p-azione="togli"')}</div></div>`;
+      };
+      el.innerHTML = '<div class="p-pagina">'
+        + pRigaDue({ nome: 'Lavori con altre persone?', sotto: 'Collaboratori o dipendenti', apre: false, destra: pInterr('altri', si, 'Lavori con altre persone?') })
+        + (!si ? pNota('Lavori da solo: nell’app non compare niente di persone. Puoi cambiarlo quando vuoi.')
+          : pGruppo('Le persone', DIPENDENTI.map((p, i) => i === k ? scheda(p, i) : pRigaDue({ nome: sicuro(p.nome) || 'Senza nome', sotto: riassuntoPersona(p), attr: `data-p-azione="apri" data-v="${i}"` })).join('')
+            + pAggiungi('Aggiungi una persona', 'aggiungi'), 'style="margin-top:24px"'))
+        + '</div>';
+      const d = k != null ? DIPENDENTI[k] : null;
+      if (si && d) {
+        $('pers-nome').oninput = e => { const n = maiuscola(e.target.value.trim().replace(/ +/g, ' ')); if (n) { d.nome = n; delete d.nuovo; } };
         $('pers-nome').onchange = e => {
           const n = maiuscola(e.target.value.trim().replace(/ +/g, ' '));
           if (n) { d.nome = n; delete d.nuovo; } else if (!d.nuovo) { e.target.value = d.nome; return avvisa('Scrivi un nome'); }
           disegnaImpostazioni();
         };
-        el.querySelectorAll('input[data-c]').forEach(i => { i.onchange = () => {
-          const v = leggiImporto(i.value); if (v > 0) d[i.dataset.c] = v; else if (!String(i.value).trim()) delete d[i.dataset.c];
-          dbSalva();
-        }; });
-        pAttiva(el, {
-          scegli: (c, v) => { d.tipo = v; disegnaImpostazioni(); },
-          piu: (c, dd) => { const g = d.giornoPaga ? d.giornoPaga + dd : 10; if (g >= 1 && g <= 31) d.giornoPaga = g; disegnaImpostazioni(); },
-          togli: () => {
-            const via = DIPENDENTI.splice(k, 1)[0]; persAperta = null; disegnaImpostazioni(); window.scrollTo(0, 0);
-            avvisa(`Tolto: ${via.nome || 'persona'}`, { etichetta: 'Annulla', fai: () => { DIPENDENTI.splice(k, 0, via); disegnaImpostazioni(); } });
-          },
+        el.querySelectorAll('input[data-c]').forEach(i => {
+          const leggi = () => { const v = leggiImporto(i.value); if (v > 0) d[i.dataset.c] = v; else if (!String(i.value).trim()) delete d[i.dataset.c]; };
+          i.oninput = leggi;   // si tiene mentre scrivi: chiudendo non si perde niente
+          i.onchange = () => { leggi(); disegnaImpostazioni(); };
         });
-        return;
       }
-      el.innerHTML = '<div class="p-pagina">'
-        + pRigaDue({ nome: 'Lavori con altre persone?', sotto: 'Collaboratori o dipendenti', apre: false, destra: pInterr('altri', si, 'Lavori con altre persone?') })
-        + (!si ? pNota('Lavori da solo: nell’app non compare niente di persone. Puoi cambiarlo quando vuoi.')
-          : pGruppo('Le persone', DIPENDENTI.map((p, i) => pRigaDue({ nome: sicuro(p.nome) || 'Senza nome', sotto: riassuntoPersona(p), attr: `data-p-azione="apri" data-v="${i}"` })).join('')
-            + pAggiungi('Aggiungi una persona', 'aggiungi'), 'style="margin-top:24px"'))
-        + '</div>';
       pAttiva(el, {
-        interr: () => { conAltri = !si; disegnaImpostazioni(); },
-        apri: i => { persAperta = +i; disegnaImpostazioni(); window.scrollTo(0, 0); },
+        interr: () => { chiudiPersona(); conAltri = !si; disegnaImpostazioni(); },
+        apri: i => { i = +i; const era = persAperta === i; chiudiPersona(); if (!era) persAperta = DIPENDENTI[i] ? i : null; disegnaImpostazioni(); },
         aggiungi: () => {
+          chiudiPersona();
           DIPENDENTI.push({ nome: '', tipo: 'ore', tariffa: costoOrario, nuovo: true }); persAperta = DIPENDENTI.length - 1;
-          disegnaImpostazioni(); window.scrollTo(0, 0); $('pers-nome')?.focus();
+          disegnaImpostazioni(); $('pers-nome')?.focus();
+        },
+        scegli: (c, v) => { if (d) { d.tipo = v; disegnaImpostazioni(); } },
+        piu: (c, dd) => { if (!d) return; const g = d.giornoPaga ? d.giornoPaga + dd : 10; if (g >= 1 && g <= 31) d.giornoPaga = g; disegnaImpostazioni(); },
+        togli: () => {
+          if (!d) return;
+          const via = DIPENDENTI.splice(k, 1)[0]; persAperta = null; disegnaImpostazioni();
+          if (via.nome) avvisa(`Tolto: ${via.nome}`, { etichetta: 'Annulla', fai: () => { DIPENDENTI.splice(k, 0, via); disegnaImpostazioni(); } });
         },
       });
     } },
