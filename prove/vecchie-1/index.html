@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: pagine vecchie coi pezzi (1) — Pannello del giorno, Nuovo lavoro, Conferme</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #262626; --foglia: hsl(20 100% 62%); --sul-foglia: #1b120e; --p-fondo-si: hsl(20 45% 13%); --rosso: #ff6b6b;
+    --titoli: 'Bricolage Grotesque', system-ui, sans-serif; --font: 'Manrope', system-ui, sans-serif; }
+  body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --testo: #161616; --testo-2: #6b6b6b; --linea: #e2e2dc; --foglia: hsl(20 90% 48%); --sul-foglia: #fff; --p-fondo-si: hsl(20 80% 94%); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: var(--testo); font: 16px/1.4 var(--font); }
+  body.chiaro { background: #e9e9e4; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font: 700 28px var(--titoli); margin: 0 0 6px; }
+  h2 { font: 700 21px var(--titoli); margin: 40px 0 4px; }
+  .sotto { color: var(--testo-2); max-width: 780px; margin: 0 0 12px; }
+  .sotto b { color: var(--testo); }
+  .barra-pag button { background: none; border: 0; color: var(--foglia); font: 600 16px var(--font); padding: 8px 0; cursor: pointer; }
+  .due { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  .col { width: 360px; } .col .et { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--testo-2); margin: 0 0 6px; } .col .et.dopo { color: var(--foglia); }
+  .col ul { color: var(--testo-2); font-size: 14px; padding-left: 18px; } .col li { margin: 3px 0; }
+  .tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; padding: 14px 20px 18px; }
+  .maniglia { width: 36px; height: 4px; border-radius: 2px; background: var(--linea); margin: 0 auto 10px; }
+  .testa { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+  .testa b { font: 700 24px var(--titoli); }
+  .ic { width: 24px; height: 24px; flex: none; }
+  .x { color: var(--testo-2); }
+  .gruppo { font-size: 13px; color: var(--testo-2); margin: 16px 0 2px; display: flex; justify-content: space-between; }
+  .riga { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+  .riga .ora { width: 46px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .riga span { flex: 1; } .riga .ora, .riga .ic { flex: none; } .riga small { display: block; color: var(--testo-2); font-size: 14px; }
+  .riga .tag { color: var(--foglia); font-size: 13px; }
+  .riga .ic.grigia { color: var(--testo-2); }
+  .fatto { width: 28px; height: 28px; flex: none; }
+  .fatto circle { fill: none; stroke: var(--foglia); stroke-width: 1.6; } .fatto path { fill: none; stroke: var(--foglia); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .scritti { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; }
+  .scritto { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; background: none; border: 0; color: var(--foglia); font: 600 15px var(--font); }
+  .scritto .ic { width: 20px; height: 20px; }
+  .centro { grid-column: 1 / -1; justify-self: center; }
+  .etich { font-size: 13px; color: var(--testo-2); margin: 16px 0 6px; }
+  .campo { border-bottom: 1px solid var(--linea); padding: 10px 0; color: var(--testo-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { min-height: 40px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 20px; background: none; color: var(--testo); font: 500 15px var(--font); display: inline-flex; align-items: center; gap: 6px; }
+  .chip.su { border-color: var(--foglia); color: var(--foglia); background: var(--p-fondo-si); }
+  .chip.altri { border-style: dashed; color: var(--testo-2); }
+  .chip .ic { width: 18px; height: 18px; }
+  .barra { display: flex; background: var(--carta); border-radius: 12px; padding: 3px; }
+  .barra button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--testo); font: 500 15px var(--font); display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .barra button.su { background: var(--p-fondo-si); box-shadow: inset 0 0 0 1px var(--foglia); color: var(--foglia); font-weight: 600; }
+  .barra .ic { width: 18px; height: 18px; }
+  .caselle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .caselle button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 0; border-radius: 10px; background: var(--carta); color: var(--testo); font: 500 15px var(--font); }
+  .caselle .ic { color: var(--foglia); width: 20px; height: 20px; }
+  .pieno { width: 100%; min-height: 52px; margin-top: 18px; border: 0; border-radius: 12px; background: var(--foglia); color: var(--sul-foglia); font: 700 17px var(--font); }
+  .vuoto { display: grid; justify-items: center; gap: 10px; padding: 40px 0 30px; color: var(--testo-2); text-align: center; }
+  .vuoto .fatto { width: 44px; height: 44px; }
+  .vuoto b { color: var(--testo); font-size: 17px; }
+  /* oggi, per il confronto */
+  .v-carta { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1.5px solid #d9a63a; border-radius: 14px; background: var(--carta); margin: 6px 0 8px; }
+  .v-carta .quadro { width: 36px; height: 36px; border-radius: 10px; background: #2a2412; display: grid; place-items: center; color: #e3b341; }
+  .v-carta .quadro { flex: none; } .v-carta span:not(.quadro) { flex: 1; font-weight: 700; font-size: 15px; } .v-carta small { display: block; font-weight: 400; color: var(--testo-2); font-size: 13px; }
+  .v-x { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--linea); border-radius: 12px; background: var(--carta); }
+  .v-riga { display: flex; gap: 14px; padding: 12px 0; border-top: 1px solid var(--linea); }
+  .v-scatola { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; min-height: 40px; border: 1px solid var(--linea); border-radius: 10px; background: var(--carta); color: var(--testo); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pagine vecchie coi pezzi — prova 1</h1>
+  <p class="sotto">Le tre parti dell'app che si vedono di più e sono rimaste nel vecchio stile. A sinistra com'è oggi, a destra come diventa, con gli stessi pezzi delle pagine già rifatte: righe senza riquadri, la spunta di Fatto, tasti scritti, i 5 tipi di tasto e le icone nuove.</p>
+  <div class="barra-pag"><button onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button></div>
+
+  <h2>1. Pannello del giorno</h2>
+  <p class="sotto">Si apre toccando un giorno. Il promemoria era una carta col bordo giallo: diventa <b>una riga come le altre</b>, con la spunta di Fatto, e i lavori hanno l'ora a sinistra e il prezzo sotto.</p>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel"><div class="maniglia"></div>
+      <div class="testa"><b>Oggi</b><span class="v-x" data-i="chiudi"></span></div>
+      <div class="v-carta"><span class="quadro" data-i="nota"></span><span>Comprare il concime per gli olivi<small>dal consorzio</small></span><svg class="fatto" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12"/><path d="M9 14.5l3.5 3.5 7-7.5"/></svg></div>
+      <div class="v-riga"><b>8:00</b><span>Bianchi<br><small style="color:var(--testo-2)">taglio prato · 80 €</small></span></div>
+      <div class="v-riga"><b>10:00</b><span>Ferrari<br><small style="color:var(--testo-2)">potatura siepe · 1.250 €</small></span></div>
+      <div class="scritti"><button class="scritto" data-i="piu">Nuovo lavoro</button><button class="scritto" data-i="nota">Nuova nota</button><button class="scritto centro" data-i="sposta">Sposta</button></div>
+    </div><ul><li>Promemoria in una carta col bordo giallo e l'icona in un quadratino.</li><li>Righe dei lavori con una linea sopra e una sotto di spessori diversi.</li></ul></div>
+
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel"><div class="maniglia"></div>
+      <div class="testa"><b>Venerdì 18</b><span class="x" data-i="chiudi"></span></div>
+      <div class="gruppo"><span>Da ricordare</span><span>1</span></div>
+      <div class="riga"><svg class="fatto" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12"/><path d="M9 14.5l3.5 3.5 7-7.5"/></svg><span>Comprare il concime per gli olivi<small>dal consorzio</small></span></div>
+      <div class="gruppo"><span>Lavori</span><span>3</span></div>
+      <div class="riga"><span class="ora">8:00</span><span>Bianchi<small>taglio prato · 80 €</small></span><span class="ic grigia" data-i="avanti"></span></div>
+      <div class="riga"><span class="ora">10:00</span><span>Ferrari Giuseppe e Anna Maria<small>potatura siepe · 1.250 €</small></span><span class="ic grigia" data-i="avanti"></span></div>
+      <div class="riga"><span class="ora">12:00</span><span>Ditta Neri Costruzioni<small>pulizia giardino · da fare il prezzo</small></span><span class="ic grigia" data-i="avanti"></span></div>
+      <div class="scritti"><button class="scritto" data-i="piu">Nuovo lavoro</button><button class="scritto" data-i="nota">Nuova nota</button><button class="scritto centro" data-i="sposta">Sposta</button></div>
+    </div><ul><li>Il titolo dice il giorno ("Venerdì 18"), non solo "Oggi".</li><li>Due gruppi, <b>Da ricordare</b> e <b>Lavori</b>, col numero a destra.</li><li>Il promemoria si spunta col Fatto, come nella Home.</li><li>Ogni lavoro ha la freccia: si tocca e si apre.</li></ul></div>
+  </div>
+
+  <h2>2. Nuovo lavoro, la parte sotto</h2>
+  <p class="sotto">Due tasti non dicevano cosa fanno: il <b>"…"</b> sotto i lavori comuni e <b>"Alle…"</b> per l'ora. Diventano parole chiare.</p>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel">
+      <div class="etich">Cosa c'è da fare</div><div class="campo">Es. Taglio prato e siepe</div>
+      <div class="chips"><span class="v-scatola" style="padding:0 12px">Taglio erba</span><span class="v-scatola" style="padding:0 12px">Potatura</span><span class="v-scatola" style="padding:0 12px">Taglio siepe</span><span class="v-scatola">…</span></div>
+      <div class="etich">A che ora inizi</div>
+      <div class="barra"><button class="su">Nessuna ora</button><button>Alle…</button></div>
+    </div><ul><li>"…" in una casella vuota: non si capisce che apre gli altri lavori.</li><li>"Alle…": non si capisce che apre l'orologio.</li></ul></div>
+
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel">
+      <div class="etich">Cosa c'è da fare</div><div class="campo">Es. Taglio prato e siepe</div>
+      <div class="chips"><span class="chip">Taglio erba</span><span class="chip">Potatura</span><span class="chip">Taglio siepe</span><span class="chip altri" data-i="altro">Altri 5</span></div>
+      <div class="etich">A che ora inizi</div>
+      <div class="barra"><button class="su">Nessuna ora</button><button data-i="orario">Scegli l'ora</button></div>
+      <div class="etich">Data</div>
+      <div class="barra"><button class="su">Domani</button><button>Mar 22</button><button>Mer 23</button></div>
+      <div class="caselle"><button data-i="calendario">Altro giorno</button><button data-i="piu-giorni">Più giorni</button></div>
+      <button class="pieno">Salva</button>
+    </div><ul><li>"…" diventa <b>"Altri 5"</b>, coi puntini e il bordo tratteggiato: si capisce che ce ne sono altri.</li><li>"Alle…" diventa <b>"Scegli l'ora"</b> con l'orologio. Dopo la scelta si legge "Alle 8:30".</li><li>Data, Altro giorno e Più giorni come approvato nella prova dei tasti.</li></ul></div>
+  </div>
+
+  <h2>3. Conferme, quando non c'è niente</h2>
+  <p class="sotto">Gli Avvisi vuoti hanno la spunta di Fatto e una frase; le Conferme vuote solo "Niente da confermare.". Le rendo uguali.</p>
+  <div class="due">
+    <div class="col"><div class="et">OGGI</div><div class="tel"><div class="testa"><b>Conferme</b><span class="x" data-i="chiudi"></span></div><p style="margin:16px 0 60px">Niente da confermare.</p></div></div>
+    <div class="col"><div class="et dopo">DOPO</div><div class="tel"><div class="testa"><b>Conferme</b><span class="x" data-i="chiudi"></span></div>
+      <div class="vuoto"><svg class="fatto" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12"/><path d="M9 14.5l3.5 3.5 7-7.5"/></svg><b>Tutto confermato</b><span>Qui arriva quello che dici a voce,<br>da controllare prima di salvarlo.</span></div></div></div>
+  </div>
+</main>
+<script src="/js/00b-icone.js"></script>
+<script>
+document.querySelectorAll('[data-i]').forEach(el => {
+  const svg = icona(el.dataset.i);
+  if (el.classList.contains('ic') || el.classList.contains('x') || el.classList.contains('v-x') || el.classList.contains('quadro')) el.innerHTML = svg;
+  else el.insertAdjacentHTML('afterbegin', svg);
+});
+</script>
+</body>
+</html>
