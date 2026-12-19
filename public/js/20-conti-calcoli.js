@@ -184,12 +184,16 @@ function prossimaPaga(g, oggi = tra(0)) {
   return q >= oggi ? q : giornoDelMese(d.getFullYear(), d.getMonth() + 1, g);
 }
 function pagaDelMeseDopo(r, g) { const d = daIso(r.prossima); return giornoDelMese(d.getFullYear(), d.getMonth() + 1, g); }
+// (19/12 sera, il titolare) Il dipendente costa stipendio + tasse e contributi (due caselle chiare).
+// Prima c'era una casella sola "Quanto ti costa al mese" (costoMese = il totale): da lì le tasse sono il totale meno lo stipendio.
+const tasseDip = d => d.tasse != null ? d.tasse : d.costoMese > 0 && d.stipendio > 0 ? Math.max(0, arrotonda(d.costoMese - d.stipendio)) : null;
+const costoDip = d => (d.stipendio || 0) + (tasseDip(d) || 0) || (d.costoMese > 0 ? d.costoMese : 0);
 function allineaStipendi() {
   if (typeof DIPENDENTI === 'undefined') return;
-  const dip = lavoriConAltri() ? DIPENDENTI.filter(d => eDipendente(d) && d.nome && (d.costoMese > 0 || d.stipendio > 0) && d.giornoPaga) : [];
+  const dip = lavoriConAltri() ? DIPENDENTI.filter(d => eDipendente(d) && d.nome && costoDip(d) > 0 && d.giornoPaga) : [];
   for (let i = speseRicorrenti.length - 1; i >= 0; i--) if (eStipendio(speseRicorrenti[i]) && !dip.some(d => ID_STIPENDIO + d.nome === speseRicorrenti[i].id)) speseRicorrenti.splice(i, 1);
   for (const d of dip) {
-    const id = ID_STIPENDIO + d.nome, importo = d.costoMese > 0 ? d.costoMese : d.stipendio;
+    const id = ID_STIPENDIO + d.nome, importo = costoDip(d);
     const r = speseRicorrenti.find(x => x.id === id);
     if (!r) { speseRicorrenti.push({ id, nome: 'Stipendio ' + d.nome, chi: d.nome, importo, netto: d.stipendio || null, frequenza: 'mensile', prossima: prossimaPaga(d.giornoPaga), categoria: 'Stipendi' }); continue; }
     Object.assign(r, { importo, netto: d.stipendio || null });

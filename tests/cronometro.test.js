@@ -461,6 +461,16 @@ describe('stipendio del dipendente', () => {
   });
 });
 
+// (19/12 sera, il titolare) Dipendente: stipendio + tasse e contributi (prima un totale "quanto ti costa")
+describe('costo del dipendente', () => {
+  it('stipendio 1500 + tasse 500 = 2000; i dati vecchi col totale danno le tasse per differenza', () => {
+    expect(run(`costoDip({ stipendio: 1500, tasse: 500 })`)).toBe(2000);
+    expect(run(`tasseDip({ stipendio: 1500, costoMese: 2050 })`)).toBe(550);
+    expect(run(`costoDip({ stipendio: 1500, costoMese: 2050 })`)).toBe(2050);
+    expect(run(`costoDip({ stipendio: 1500 })`)).toBe(1500);
+  });
+});
+
 // (16/12) "Con chi?" compare solo quando le ore del lavoro ci sono
 describe('con chi solo con le ore', () => {
   it('senza ore non c\'è, con inizio e fine sì', () => {

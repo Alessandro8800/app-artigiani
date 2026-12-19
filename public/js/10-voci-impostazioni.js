@@ -447,7 +447,8 @@ const GRUPPI_IMP = [
       const k = persAperta;
       const scheda = (d, i) => {
         const dip = eDipendente(d);
-        const euroCampo = (c, nome, unita) => pCampo(nome, `<span class="euro"><input data-c="${c}" inputmode="decimal" value="${d[c] != null ? String(d[c]).replace('.', ',') : ''}" placeholder="0" aria-label="${nome}"><em>${unita}</em></span>`);
+        if (dip && !d.giornoPaga) d.giornoPaga = 10;   // (19/12 sera) il giorno di paga parte dal 10
+        const euroCampo = (c, nome, unita) => pCampo(nome, `<span class="euro"><input data-c="${c}" inputmode="decimal" value="${(v => v != null ? String(v).replace('.', ',') : '')(c === 'tasse' ? tasseDip(d) : d[c])}" placeholder="0" aria-label="${nome}"><em>${unita}</em></span>`);
         return `<div class="pers-scheda">`
           + pRigaDue({ nome: sicuro(d.nome) || 'Nuova persona', sotto: riassuntoPersona(d), attr: `data-p-azione="apri" data-v="${i}" aria-expanded="true"` })
           + (persAvviso && Date.now() - persAvviso.t < 1000 ? (persAvviso.ok
@@ -456,8 +457,9 @@ const GRUPPI_IMP = [
           + pCampo('Nome', `<input id="pers-nome" value="${sicuro(d.nome)}" placeholder="Es. Marco" autocapitalize="words" autocomplete="off">`)
           + pDomanda('pers-tipo', 'Come lavora con te?', 'Il collaboratore lo paghi a ore: lo aggiungi nei Costi del lavoro. Il dipendente ha lo stipendio ogni mese: va da solo tra i costi fissi.')
           + pScelte('tipo', [['ore', 'Collaboratore', 'a ore'], ['dip', 'Dipendente', 'a mese']], dip ? 'dip' : 'ore')
-          + (dip ? euroCampo('stipendio', 'Stipendio al mese', '€') + euroCampo('costoMese', 'Quanto ti costa al mese', '€, con tasse e contributi')
-              + pNumero('paga', 'Giorno di paga', d.giornoPaga ? `${d.giornoPaga} del mese` : 'Da scegliere')
+          // (19/12 sera, il titolare) due caselle chiare: lo stipendio che gli dai e, a parte, tasse e contributi (prima "Quanto ti costa al mese" era ambiguo)
+          + (dip ? euroCampo('stipendio', 'Stipendio al mese', '€, quello che gli dai') + euroCampo('tasse', 'Tasse e contributi al mese', '€, in più dello stipendio')
+              + pNumero('paga', 'Giorno di paga', `<span class="paga-num">${d.giornoPaga || 10}</span><small>del mese</small>`)
             : euroCampo('tariffa', 'Costo all’ora', '€ all’ora'))
           + `<div class="pers-piede">${pLink(`Togli ${sicuro(d.nome) || 'questa persona'}`, 'data-p-azione="togli"')}</div></div>`;
       };
@@ -479,7 +481,8 @@ const GRUPPI_IMP = [
           segnaPersona(d); disegnaImpostazioni();
         };
         el.querySelectorAll('input[data-c]').forEach(i => {
-          const leggi = () => { const v = leggiImporto(i.value); if (v > 0) d[i.dataset.c] = v; else if (!String(i.value).trim()) delete d[i.dataset.c]; };
+          const leggi = () => { const v = leggiImporto(i.value); if (v > 0) d[i.dataset.c] = v; else if (!String(i.value).trim()) delete d[i.dataset.c];
+            if (i.dataset.c === 'tasse') delete d.costoMese; };   // le tasse scritte a parte prendono il posto del vecchio totale
           i.oninput = leggi;   // si tiene mentre scrivi: chiudendo non si perde niente
           i.onchange = () => { leggi(); segnaPersona(d); disegnaImpostazioni(); };
           i.onkeydown = e => { if (e.key === 'Enter') i.blur(); };
@@ -492,8 +495,8 @@ const GRUPPI_IMP = [
           DIPENDENTI.push({ nome: '', tipo: 'ore', tariffa: costoOrario, nuovo: true }); persAperta = DIPENDENTI.length - 1;
           disegnaImpostazioni(); $('pers-nome')?.focus();
         },
-        scegli: (c, v) => { if (d) { d.tipo = v; segnaPersona(d); disegnaImpostazioni(); } },
-        piu: (c, dd) => { if (!d) return; const g = d.giornoPaga ? d.giornoPaga + dd : 10; if (g >= 1 && g <= 31) d.giornoPaga = g; segnaPersona(d); disegnaImpostazioni(); },
+        scegli: (c, v) => { if (d) { d.tipo = v; if (v === 'dip' && !d.giornoPaga) d.giornoPaga = 10; segnaPersona(d); disegnaImpostazioni(); } },   // (19/12 sera) paga di base il 10
+        piu: (c, dd) => { if (!d) return; const g = (d.giornoPaga || 10) + dd; if (g >= 1 && g <= 31) d.giornoPaga = g; segnaPersona(d); disegnaImpostazioni(); },
         togli: () => {
           if (!d) return;
           const via = DIPENDENTI.splice(k, 1)[0]; persAperta = null; disegnaImpostazioni();
