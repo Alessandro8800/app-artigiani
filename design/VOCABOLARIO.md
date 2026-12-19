@@ -171,7 +171,7 @@ Stato:
 - **Caselle a linea**, tutte uguali: niente riquadro, solo la linea sotto con le estremità appena rialzate; quando la tocchi la linea diventa arancio con la luce piccola sotto. Vale anche per Cerca.
 - **Si salva da solo** nelle modifiche (Modifica cliente, scheda del lavoro, Profilo): niente Salva, si esce con Indietro; un cliente nuovo nasce quando scrivi il nome.
 - **Elimina** sempre in fondo, rosso, col cestino e "· tieni premuto" (regola 26); Ricomincia da zero è l'ultima riga del suo gruppo, in rosso.
-- **Finestre piccole** (Quanto ti deve?, Nuova spesa, Scegli il giorno, Sposta…) salgono dal basso come i fogli.
+- **Finestre piccole** (Quanto ti deve?, Nuova spesa, Scegli il giorno, Sposta…) compaiono **al centro del telefono** (19/12 sera, il titolare: "lo voglio ovunque nel mezzo"). Solo i fogli grandi salgono dal basso.
 - **Un solo calendario per scegliere un giorno**, con conferma: tocchi il giorno, poi il tasto "Sposta a Dom 20 dic" (scelta del titolare il 19/12).
 - **L'indietro del telefono** torna sempre di un passo: dal lavoro aperto dal giorno torna al giorno, dalla scheda cliente aperta dal lavoro torna al lavoro.
 
