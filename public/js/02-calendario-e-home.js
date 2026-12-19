@@ -69,10 +69,12 @@ function calcolaAvvisi() {
     const sottoData = passata ? `Scaduta il ${dataBreve(r.prossima)}` : diff === 0 ? 'Scade oggi' : `Tra ${diff} giorno${diff === 1 ? '' : 'i'}`;
     avvisi.push({
       gruppo: 'Costi fissi',
-      chiave: `fisso:${r.id}:${r.prossima}:${passata ? 'scaduto' : 'in-arrivo'}`,   // scadendo cambia chiave: ricompare
+      // scadendo cambia chiave: ricompare. (19/12, titolare) Scaduto e non pagato: chiuso con la X torna il giorno dopo, finché non tocchi Pagata
+      chiave: `fisso:${r.id}:${r.prossima}:${passata ? 'scaduto:' + tra(0) : 'in-arrivo'}`,
       alto: passata,
       titolo: r.nome,
-      sotto: `${sottoData} · ${euro(r.importo)}`,
+      // (19/12) stessa cifra già tra le spese ripetute: con Pagata conterebbe due volte
+      sotto: `${sottoData} · ${euro(r.importo)}${spese.some(x => (x.modo === 'mese' || x.modo === 'anno') && Math.abs(x.importo - r.importo) < 0.01) ? ' · attento: c’è già una spesa ripetuta uguale' : ''}`,
       azioni: [
         { etichetta: 'Pagata', fai: () => {
           spesaAggiungi({ id: nuovoIdSpesa(), tipo: r.categoria || 'Altro', importo: r.importo, data: r.prossima, modo: 'una', nota: r.nome });   // (19/12, titolare) conta nel giorno della scadenza

@@ -19,27 +19,27 @@ function htmlEroe(p, k) {
     ? (inCorso ? `Dall'inizio del ${p.nome} hai guadagnato` : `Nel ${p.nome} hai guadagnato`)
     : (inCorso ? `Al ${OGGI.getDate()} ${meseLungo(OGGI)} hai guadagnato` : `A ${meseLungo(p.inizio)} hai guadagnato`);
   // (17/12 sera, report occhi nuovi) "guadagnato" faceva credere di avere i soldi: si dice anche quanto è già arrivato
-  const conto = `Lavori ${euro(k.ricavi)}${k.costi || k.speseAtt ? ' meno le spese' : ''} · già incassati ${euro(Math.round(incassatoTra(p.da, p.a < tra(0) ? p.a : tra(0))))}`;
+  const conto = `Lavori ${euro(k.ricavi)}${k.costi || k.speseAtt ? ' meno le spese' : ''} · già incassati ${euro(arrotonda(incassatoTra(p.da, p.a < tra(0) ? p.a : tra(0))))}`;
   let riga = '', classe = '', medaglia = '', traguardo = '';
 
   if (kTipo === 'mese' && inCorso) {
     // Mese in corso: la barra verso il mese da battere (stesso mese dell'anno scorso, se no il mese prima)
     const t = traguardoDi(0);
     if (t.valore > 0) {
-      const barra = (val, cosa, quanto, oro) => `<div class="kc-traguardo"><div class="kc-barra${oro ? ' oro' : ''}"><i style="width:${Math.max(3, Math.min(100, Math.round(val / quanto * 100)))}%"></i></div><div class="kc-tr-testo"><span>${cosa}</span><span>${euro(Math.round(quanto))}</span></div></div>`;
+      const barra = (val, cosa, quanto, oro) => `<div class="kc-traguardo"><div class="kc-barra${oro ? ' oro' : ''}"><i style="width:${Math.max(3, Math.min(100, Math.round(val / quanto * 100)))}%"></i></div><div class="kc-tr-testo"><span>${cosa}</span><span>${euro(arrotonda(quanto))}</span></div></div>`;
       if (k.utile < t.valore) {
-        traguardo = barra(k.utile, `Ti mancano ${euro(Math.round(t.valore - k.utile))} per fare come ${t.nome}`, t.valore);
+        traguardo = barra(k.utile, `Ti mancano ${euro(arrotonda(t.valore - k.utile))} per fare come ${t.nome}`, t.valore);
       } else {
         classe = ' oro'; medaglia = MEDAGLIA_SVG;
         const chiave = p.da; if (!_oroVibrato.has(chiave)) { _oroVibrato.add(chiave); try { vibraConferma(); } catch (e) { /* niente vibrazione */ } }
         const rec = t.record;
         if (rec && k.utile < rec.valore && rec.nome !== t.nome) {
-          riga = `<div class="kc-superato">Hai superato ${t.nome} di <b>${euro(Math.round(k.utile - t.valore))}</b></div>`;
+          riga = `<div class="kc-superato">Hai superato ${t.nome} di <b>${euro(arrotonda(k.utile - t.valore))}</b></div>`;
           traguardo = barra(k.utile, `Prossimo traguardo: ${rec.nome}, il tuo mese migliore`, rec.valore, true);
         } else if (rec && k.utile >= rec.valore) {
           riga = `<div class="kc-superato"><b>Nuovo record!</b> Il tuo mese migliore</div>`;
         } else {
-          riga = `<div class="kc-superato">Hai superato ${t.nome} di <b>${euro(Math.round(k.utile - t.valore))}</b></div>`;
+          riga = `<div class="kc-superato">Hai superato ${t.nome} di <b>${euro(arrotonda(k.utile - t.valore))}</b></div>`;
         }
       }
     }
@@ -54,7 +54,7 @@ function htmlEroe(p, k) {
     const prima = periodo('anno', kSpost - 1);
     const fine = inCorso ? (prima.inizio.getFullYear() + tra(0).slice(4)) : prima.a;   // l'anno scorso fino allo stesso giorno
     const kp = contiDi(prima.da, fine);
-    if (kp.fatti.length && k.utile > kp.utile) riga = `<div class="kc-bella">Più del ${prima.nome}${inCorso ? ' allo stesso giorno' : ''}: +${euro(Math.round(k.utile - kp.utile))}</div>`;
+    if (kp.fatti.length && k.utile > kp.utile) riga = `<div class="kc-bella">Più del ${prima.nome}${inCorso ? ' allo stesso giorno' : ''}: +${euro(arrotonda(k.utile - kp.utile))}</div>`;
   }
 
   return `<div class="kc-eroe${classe}">${medaglia}
@@ -78,8 +78,8 @@ function htmlTasse(p) {
   const giorni = prossima ? Math.round((daIso(prossima.data) - OGGI) / 86400000) : 0;
   const tetto = anno === y ? avvisoTetto(s.inc) : '';
   return `<div class="kc-tasse kc-tasse-anno">
-    <button type="button" class="kc-tasse-su" id="kc-tasse"><span class="kc-tasse-ic">${IC_TASSE}</span><span class="kc-tasse-tx"><small class="kc-tasse-tit">Tasse e INPS del ${anno}</small><b>circa ${euro(s.tot)}</b>${s.tasse != null ? `<small class="kc-tasse-due">tasse ${euro(s.tasse)} · INPS ${euro(s.inps)}${s.iva > 0 ? ` · IVA ${euro(s.iva)}` : ''}</small>` : ''}<small>su ${euro(Math.round(s.inc))} incassati ${anno === y ? "quest'anno" : 'nel ' + anno}</small></span><span class="kc-vai">›</span></button>
-    ${prossima ? `<button type="button" class="kc-tasse-prossima" id="kc-tasse-prossima"><span>Prossima: <b>${fmtGiornoLungo.format(daIso(prossima.data))}</b>${giorni <= 14 ? ` <em>${giorni === 0 ? 'oggi' : giorni === 1 ? 'domani' : 'tra ' + giorni + ' giorni'}</em>` : ''}</span><b>${prossima.importo ? 'INPS ' + euro(Math.round(prossima.importo)) : sicuro(prossima.cosa)}</b></button>` : ''}
+    <button type="button" class="kc-tasse-su" id="kc-tasse"><span class="kc-tasse-ic">${IC_TASSE}</span><span class="kc-tasse-tx"><small class="kc-tasse-tit">Tasse e INPS del ${anno}</small><b>circa ${euro(s.tot)}</b>${s.tasse != null ? `<small class="kc-tasse-due">tasse ${euro(s.tasse)} · INPS ${euro(s.inps)}${s.iva > 0 ? ` · IVA ${euro(s.iva)}` : ''}</small>` : ''}<small>su ${euro(arrotonda(s.inc))} incassati ${anno === y ? "quest'anno" : 'nel ' + anno}</small></span><span class="kc-vai">›</span></button>
+    ${prossima ? `<button type="button" class="kc-tasse-prossima" id="kc-tasse-prossima"><span>Prossima: <b>${fmtGiornoLungo.format(daIso(prossima.data))}</b>${giorni <= 14 ? ` <em>${giorni === 0 ? 'oggi' : giorni === 1 ? 'domani' : 'tra ' + giorni + ' giorni'}</em>` : ''}</span><b>${prossima.importo ? 'INPS ' + euro(arrotonda(prossima.importo)) : sicuro(prossima.cosa)}</b></button>` : ''}
     ${tetto ? `<p class="kc-tasse-tetto">${tetto}</p>` : ''}
     ${!fiscoImpostato() ? '<button type="button" class="kc-link kc-tasse-link" id="kc-fisco">Rendi la stima precisa ›</button>' : ''}
   </div>`;
@@ -95,10 +95,10 @@ function apriTasse(anno = OGGI.getFullYear()) {
   const mese = d => fmtGiornoLungo.format(daIso(d)).split(' ');
   pop.innerHTML = `<div class="rp-dentro gutter">
     <div class="rp-cima"><button type="button" class="freccia" id="tp-chiudi" aria-label="Indietro">${iconaLinea('indietro')}</button><h3>Tasse e INPS</h3></div>
-    <div class="tp-carta"><small>Del ${anno}, per ${euro(Math.round(s.inc))} incassati</small><div class="tp-grande">circa ${euro(s.tot)}</div>
+    <div class="tp-carta"><small>Del ${anno}, per ${euro(arrotonda(s.inc))} incassati</small><div class="tp-grande">circa ${euro(s.tot)}</div>
       ${s.pezzi.map(([n, v]) => `<div class="tp-riga"><span>${n}</span><b>${euro(v)}</b></div>`).join('')}
       ${tetto ? `<p class="kc-tasse-tetto">${tetto}</p>` : ''}</div>
-    ${scad.length ? `<h4 class="tp-titolo">Le prossime scadenze</h4><div class="tp-carta">${scad.map((x, i) => `<div class="tp-scad${i === 0 ? ' prossima' : ''}"><span class="tp-data"><b>${mese(x.data)[0]}</b><small>${mese(x.data)[1].slice(0, 3)}</small></span><span class="tp-cosa"><b>${x.cosa}</b><small>${x.sotto}</small></span>${x.importo ? `<b class="tp-quanto">${euro(Math.round(x.importo))}</b>` : ''}</div>`).join('')}</div>
+    ${scad.length ? `<h4 class="tp-titolo">Le prossime scadenze</h4><div class="tp-carta">${scad.map((x, i) => `<div class="tp-scad${i === 0 ? ' prossima' : ''}"><span class="tp-data"><b>${mese(x.data)[0]}</b><small>${mese(x.data)[1].slice(0, 3)}</small></span><span class="tp-cosa"><b>${x.cosa}</b><small>${x.sotto}</small></span>${x.importo ? `<b class="tp-quanto">${euro(arrotonda(x.importo))}</b>` : ''}</div>`).join('')}</div>
     <p class="tp-nota">Si paga col modulo F24, che di solito prepara il commercialista. Se la data cade di sabato o domenica, si paga il lunedì dopo.${F.regime === 'forfettario' && F.inps.modo === 'rate' ? ' Le rate INPS sono anche nei costi fissi.' : ''}${s.iva > 0 ? ' L’IVA si versa ogni mese o ogni 3 mesi, il giorno 16: le date te le dà il commercialista.' : ''}</p>` : ''}
     ${F.regime === 'ordinario' && !F.usaPerc ? '<p class="tp-nota">Il calcolo toglie le spese che hai segnato nell’app: se non le segni tutte, la cifra viene più alta del vero.</p>' : ''}${F.regime !== 'forfettario' && F.regime !== 'ordinario' ? '<p class="tp-nota">Non sai se sei nel forfettario: l’app tiene la cifra più alta tra i due modi di calcolo.</p>' : ''}
     <p class="tp-nota">È una stima per non trovarti senza soldi: il conto giusto lo fa il commercialista.</p>
@@ -116,7 +116,7 @@ function chiudiTasse() { const pop = $('tasse-pop'); if (pop) pop.hidden = true;
 function infoOgniOra(k) {
   let t = 'Il guadagno diviso le tue ore: quanto ti rende ogni ora che lavori tu.\n\nSono già tolti i costi dei lavori (anche i collaboratori) e le spese dell’attività (anche gli stipendi). I lavori senza ore non contano.';
   if (k.orePersoneFatti > k.oreFatti && typeof lavoriConAltri === 'function' && lavoriConAltri())
-    t += `\n\nContando anche le ore di chi era con te (${fmtDurata(k.orePersoneFatti)} in tutto), ogni ora di lavoro rende ${euro(Math.round(k.utileConOre / k.orePersoneFatti))}.`;
+    t += `\n\nContando anche le ore di chi era con te (${fmtDurata(k.orePersoneFatti)} in tutto), ogni ora di lavoro rende ${euro(arrotonda(k.utileConOre / k.orePersoneFatti))}.`;
   return t;
 }
 function htmlFatti(k) {
@@ -140,7 +140,7 @@ function htmlGrafico(p) {
   const barre = mesi.map((m, i) => {
     const sp = spostDi(m.inizio), scelto = kTipo === 'mese' && sp === kSpost, corso = sp === 0, futuro = val[i] == null;
     const h = futuro ? 0 : Math.max(val[i] > 0 ? 4 : 2, Math.round(Math.max(0, val[i]) / max * 100));
-    return `<button type="button" class="kc-colonna${scelto ? ' si' : ''}${corso ? ' in-corso' : ''}" data-sp="${sp}"${futuro ? ' disabled' : ''} aria-label="${maiuscola(meseLungo(m.inizio))}: ${futuro ? 'non ancora' : euro(Math.round(val[i]))}"><i style="height:${h}%"${futuro ? '' : ` data-v="${fmtNumero.format(Math.round(val[i]))}"`}></i><span>${maiuscola(fmtMeseCortoK.format(m.inizio)).replace('.', '')}</span></button>`;
+    return `<button type="button" class="kc-colonna${scelto ? ' si' : ''}${corso ? ' in-corso' : ''}" data-sp="${sp}"${futuro ? ' disabled' : ''} aria-label="${maiuscola(meseLungo(m.inizio))}: ${futuro ? 'non ancora' : euro(arrotonda(val[i]))}"><i style="height:${h}%"${futuro ? '' : ` data-v="${fmtNumero.format(Math.round(val[i]))}"`}></i><span>${maiuscola(fmtMeseCortoK.format(m.inizio)).replace('.', '')}</span></button>`;
   }).join('');
   return `<div class="kc-carta kc-grafico"><small>Guadagno, mese per mese</small><div class="kc-barre${kTipo === 'anno' ? ' dodici' : ''}">${barre}</div></div>`;
 }
@@ -223,7 +223,7 @@ function disegnaConti() {
   }
 
   const devono = clientiConosciuti().map(c => conto(c.nome).dovuto).filter(v => v > 0);
-  const totDevono = Math.round(devono.reduce((t, v) => t + v, 0));
+  const totDevono = arrotonda(devono.reduce((t, v) => t + v, 0));
   $('k-corpo').innerHTML = `
     ${htmlEroe(p, k)}
     <div class="kc-due">
@@ -438,7 +438,7 @@ function rpOcchio(R) {
     h += fascia('fino a 1 mese', f1) + fascia('1-2 mesi', f2) + fascia('più di 2 mesi', f3, f3 > 0);
     if (R.inRitardo.length) h += '<div class="rp-ritardi">' + R.inRitardo.slice(0, 3).map(({ c, k }) => {
       const tel = primoTel(datiCliente(c.nome).tel);
-      return `<div class="rp-cl"><button type="button" class="rp-cl-nome" data-n="${sicuro(c.nome)}">${sicuro(c.nome)}<small>${euro(Math.round(k.dovuto))} · ${daQuanto(k.giorni)}</small></button>${tel ? `<a class="rp-cl-tasto" href="tel:${cifreTel(tel)}">${icona('telefono')}Chiama</a>` : `<button type="button" class="rp-cl-tasto" data-n="${sicuro(c.nome)}">Apri</button>`}</div>`;
+      return `<div class="rp-cl"><button type="button" class="rp-cl-nome" data-n="${sicuro(c.nome)}">${sicuro(c.nome)}<small>${euro(arrotonda(k.dovuto))} · ${daQuanto(k.giorni)}</small></button>${tel ? `<a class="rp-cl-tasto" href="tel:${cifreTel(tel)}">${icona('telefono')}Chiama</a>` : `<button type="button" class="rp-cl-tasto" data-n="${sicuro(c.nome)}">Apri</button>`}</div>`;
     }).join('') + '</div>';
   }
   if (R.primo && R.primo.quota >= 15) h += rpConsiglio(`<b>${sicuro(R.primo.nome)}</b> da solo vale il <b>${R.primo.quota}%</b> del tuo lavoro: tienilo stretto, ma non dipendere solo da lui.`);
@@ -608,9 +608,9 @@ const VOCE_FISCO = { id: 'fisco', nome: 'Regime', valore: valoreRegime, done: fi
 const VOCI_FISCO = [
   VOCE_FISCO,
   { id: 'fisco-anni', nome: 'Da quanto hai la partita IVA', valore: () => fiscoAttivo().nuovo ? 'Meno di 5 anni' : 'Da più di 5', nascosta: () => fiscoAttivo().regime !== 'forfettario', corpo: corpoFisco('anni') },
-  { id: 'fisco-scorso', nome: 'Incassato l’anno scorso', valore: () => fiscoAttivo().incassatoScorso > 0 ? euro(Math.round(fiscoAttivo().incassatoScorso)) : 'Se vuoi', corpo: corpoFisco('scorso') },
-  { id: 'fisco-inps', nome: 'INPS', valore: () => `${euro(Math.round(fissoInpsAnno(fiscoAttivo())))} all’anno`, corpo: corpoFisco('inps') },
-  { id: 'fisco-inail', nome: 'INAIL', valore: () => fiscoAttivo().inail > 0 ? `${euro(Math.round(fiscoAttivo().inail))}${fiscoAttivo().inailModo === 'rate' ? ' in 4 rate' : ' all’anno'}` : 'Da scrivere', corpo: corpoFisco('inail') },
+  { id: 'fisco-scorso', nome: 'Incassato l’anno scorso', valore: () => fiscoAttivo().incassatoScorso > 0 ? euro(arrotonda(fiscoAttivo().incassatoScorso)) : 'Se vuoi', corpo: corpoFisco('scorso') },
+  { id: 'fisco-inps', nome: 'INPS', valore: () => `${euro(arrotonda(fissoInpsAnno(fiscoAttivo())))} all’anno`, corpo: corpoFisco('inps') },
+  { id: 'fisco-inail', nome: 'INAIL', valore: () => fiscoAttivo().inail > 0 ? `${euro(arrotonda(fiscoAttivo().inail))}${fiscoAttivo().inailModo === 'rate' ? ' in 4 rate' : ' all’anno'}` : 'Da scrivere', corpo: corpoFisco('inail') },
 ];
 VOCI_PROFILO.splice(1, 0, ...VOCI_FISCO);
 
