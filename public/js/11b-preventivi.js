@@ -400,7 +400,7 @@ function apriMenuPrev(id) {
     { ic: 'wa', t: p.stato === 'bozza' ? 'Manda su WhatsApp' : 'Rimanda su WhatsApp', sotto: p.clienteNome ? 'col testo del preventivo' : 'prima aggiungi il cliente', fai: () => condividiPrevWhatsApp(id) },
     { ic: 'apri', t: 'Apri il preventivo', sotto: euro(totPrev(p)), fai: () => apriPrevIntero(id) },
     { ic: 'modifica', t: 'Modifica', sotto: 'cliente, voci, prezzi', fai: () => modificaPrev(id) },
-    { ic: 'cestino', t: 'Elimina', sotto: '', rosso: true, fai: () => eliminaPrev(id) },
+    { ic: 'cestino', t: 'Elimina', sotto: 'tieni premuto', rosso: true, fai: () => eliminaPrev(id) },
   ]);
 }
 function rigaPrev(p) {
@@ -538,7 +538,7 @@ function disegnaPreventivi() {
       </div>
       <div class="prev-azioni-ant">
         <button type="button" class="prev-stampa" onclick="salvaPrevESaltiAPDF()">Salva e scarica PDF</button>
-        <button type="button" class="pericolo prev-annulla" id="prev-scarta">${iconaLinea('cestino')}Scarta il preventivo</button>
+        <button type="button" class="pericolo prev-annulla" id="prev-scarta">${iconaLinea('cestino')}Scarta il preventivo <small>· tieni premuto</small></button>
       </div>`;
     disegnaPrevVoci();
     $('prev-cli-input')?.addEventListener('blur', () => { setTimeout(() => { const r = $('prev-cli-lista'); if (r) r.hidden = true; }, 200); });

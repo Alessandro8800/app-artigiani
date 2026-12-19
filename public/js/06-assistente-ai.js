@@ -793,19 +793,10 @@ function avviaMicrofono(sorgente, opz = null) {
   const btn = $(opz ? opz.bottone : _MIC_BOTTONI[sorgente]);
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    // Nessun supporto vocale: simulazione come prima (solo bottone globale)
-    if (sorgente === 'globale') {
-      if (btn.classList.contains('ascolta')) {
-        btn.classList.remove('ascolta');
-        btn.innerHTML = SVG_MIC + ' Parla';
-        aggiungiItemSimulato();
-      } else {
-        btn.classList.add('ascolta');
-        btn.innerHTML = SVG_MIC + ' In ascolto…';
-      }
-    } else if (sorgente === 'inbox') {
-      btn.classList.toggle('attivo');
-    }
+    // (19/12, controllo) Nessun microfono: si dice e si apre lo scrivi, come nei Preventivi.
+    // Prima si faceva finta di ascoltare e al secondo tocco nasceva una carta falsa "Simulazione AI" nelle Conferme.
+    avvisa('Qui il microfono non funziona: scrivi invece di parlare.');
+    if (sorgente === 'globale' && typeof apriScrivi === 'function') apriScrivi();
     return;
   }
 

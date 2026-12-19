@@ -44,7 +44,10 @@ function apriMenuRapido(nome, lavoro = null, vociDate = null) {   // (17/12 sera
   el.hidden = false; document.body.classList.add('bloccato');
   $('mr-chiudi').onclick = chiudiMenuRapido;
   el.querySelectorAll('.mr-voce').forEach(b => {
-    b.onclick = () => { const v = voci[+b.dataset.i]; vibra(); chiudiMenuRapido(); if (v.fai) setTimeout(v.fai, 150); };   // i link (telefono, WhatsApp, Maps) li apre il telefono
+    const v = voci[+b.dataset.i];
+    // (19/12, controllo) le voci rosse (Elimina) si tengono premute, come in tutta l'app: prima bastava un tocco
+    if (v.rosso && v.fai && typeof tieniPremutoPer === 'function') { tieniPremutoPer(b, () => { chiudiMenuRapido(); setTimeout(v.fai, 150); }); return; }
+    b.onclick = () => { vibra(); chiudiMenuRapido(); if (v.fai) setTimeout(v.fai, 150); };   // i link (telefono, WhatsApp, Maps) li apre il telefono
   });
 }
 function chiudiMenuRapido() {

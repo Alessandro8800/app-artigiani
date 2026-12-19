@@ -499,7 +499,8 @@ function apriPausaNotifiche() {
   el.querySelector('#nt-chiudi').onclick = () => { el.hidden = true; };
   el.querySelectorAll('button.nt-scelta').forEach(x => { x.onclick = () => { scelto = +x.dataset.i; aggiorna(); }; });
   const d = $('nt-fino');
-  d.onclick = () => { scelto = 3; aggiorna(); try { d.showPicker(); } catch (e) { /* il telefono apre il calendario da solo */ } };
+  // (19/12, controllo) il calendario lo apre già quello dell'app (03c): prima si apriva anche quello del telefono
+  d.onclick = () => { scelto = 3; aggiorna(); };
   d.onchange = () => { giorno = d.value; scelto = 3; aggiorna(); };
   el.querySelector('#nt-fino-ok').onclick = () => metti(fino());
   aggiorna();

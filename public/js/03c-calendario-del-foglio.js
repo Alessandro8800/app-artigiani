@@ -137,15 +137,15 @@ $('q-dopo').onclick = () => sposta(1);
 $('q-chiudi').onclick = chiudiCalFoglio;
 $('q-pop').addEventListener('click', e => { if (e.target === $('q-pop')) chiudiCalFoglio(); });
 
-function leggiPrezzo(t) {
-  t = t.replace(/[€\s]/g, '');
+function leggiPrezzo(t, max = CIFRA_MAX) {
+  t = String(t).replace(/[€\s]/g, '');
   // Con la virgola, i punti sono separatori delle migliaia (1.200,50 = 1200,50)
   if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
   // Senza virgola, 1.200 o 12.345 (punto e tre cifre) sono migliaia, non decimali
   else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
   if (t === '') return null;
   if (!/^\d+(\.\d{1,2})?$/.test(t)) return NaN;
-  return Number(t) > CIFRA_MAX ? NaN : Number(t);   // (12/12) oltre un milione: cifra sbagliata (prima il prezzo entrava, il pagamento no)
+  return Number(t) > max ? NaN : Number(t);   // (12/12) oltre un milione: cifra sbagliata (prima il prezzo entrava, il pagamento no)
 }
 const CIFRA_MAX = 1e6;
 // Il messaggio giusto per un prezzo che non va: troppo grande, o scritto male

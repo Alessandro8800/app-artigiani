@@ -685,16 +685,6 @@ function cercaClienteInbox(input) {
   if (eraNascosto) setTimeout(() => risultati.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 50);
 }
 
-// --- Simulazione: aggiunge item dopo la registrazione vocale ---
-function aggiungiItemSimulato() {
-  const simulazioni = [
-    { key: 'nota', item: { testa: 'Simulazione AI', dati: '"aggiunto dalla registrazione vocale"', campi: [['Cliente','Simulazione AI'],['Nota','aggiunto dalla registrazione vocale']] } },
-  ];
-  const s = simulazioni[0];
-  INBOX_ESEMPI[s.key].voci.unshift(s.item);
-  aggiornaBadge();
-}
-
 function animaCard(card, tipo) {
   card.classList.add(tipo === 'ok' ? 'exit-ok' : 'exit-no');
   const h = card.offsetHeight + 10; // include margin

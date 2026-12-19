@@ -154,7 +154,7 @@ function htmlFormRicorrente() {
     <button type="button" class="k-ric-torna" id="krf-torna">${iconaLinea('indietro')}Conti</button><h2 class="k-ric-titolo">${f.id ? 'Costo fisso' : 'Nuovo costo fisso'}</h2>
     <label class="k-ric-label" for="krf-nome">Nome</label>
     <input type="text" id="krf-nome" placeholder="Es. Assicurazione furgone" value="${sicuro(f.nome || '')}" autocomplete="off">
-    <div><div class="k-ric-label">Quanto (€)</div><input type="number" id="krf-importo" placeholder="0" value="${f.importo > 0 ? f.importo : ''}" min="0" step="0.01" inputmode="decimal"></div>
+    <div><div class="k-ric-label">Quanto (€)</div><input type="text" id="krf-importo" placeholder="0" value="${f.importo > 0 ? f.importo : ''}" min="0" step="0.01" inputmode="decimal"></div>
     <div><div class="k-ric-label">Quando si paga</div><div class="chips piccoli" id="krf-freq">${Object.entries(FREQ_RIC).map(([v, l]) => `<button type="button" class="chip${f.frequenza === v ? ' attivo' : ''}" data-f="${v}">${l}</button>`).join('')}</div></div>
     <div><div class="k-ric-label">Prossima scadenza</div><input type="date" id="krf-data" aria-label="Prossima scadenza" value="${f.prossima || ''}"></div>
     <div><div class="k-ric-label">Categoria</div><div class="chips piccoli" id="krf-cat">${CAT_RIC.map(c => `<button type="button" class="chip${f.categoria === c ? ' attivo' : ''}" data-c="${c}">${c}</button>`).join('')}</div></div>
@@ -280,7 +280,7 @@ function agganciaSpese() {
   const applica = () => {
     const f = _formRicorrente; if (!f || !f.id) return;
     const r = speseRicorrenti.find(x => x.id === f.id); if (!r) return;
-    const nome = $('krf-nome').value.trim(), importo = parseFloat($('krf-importo').value), prossima = $('krf-data').value;
+    const nome = $('krf-nome').value.trim(), importo = leggiPrezzo($('krf-importo').value), prossima = $('krf-data').value;
     if (!nome || !(importo > 0) || !prossima) return;
     if (prossima !== r.prossima) delete r.giorno;   // scadenza cambiata a mano: il giorno da tenere è quello nuovo
     Object.assign(r, { nome, importo, frequenza: f.frequenza, prossima, categoria: f.categoria }); dbSalva();
@@ -301,7 +301,7 @@ function agganciaSpese() {
     tornaAiFissi();
   });
   if ($('krf-salva')) $('krf-salva').onclick = () => {
-    const nome = $('krf-nome').value.trim(), importo = parseFloat($('krf-importo').value), prossima = $('krf-data').value;
+    const nome = $('krf-nome').value.trim(), importo = leggiPrezzo($('krf-importo').value), prossima = $('krf-data').value;
     if (!nome) { $('krf-nome').focus(); return avvisa('Scrivi il nome del costo'); }
     if (!(importo > 0) || importo > 1e6) { $('krf-importo').focus(); return avvisa('Scrivi l\'importo'); }
     if (!prossima) return avvisa('Scegli la data di scadenza');
@@ -531,9 +531,9 @@ const SCELTE_FISCO = {
 function casellaEuro(id, max, salva, vuotaOk) {
   const c = $(id); if (!c) return;
   c.onchange = e => {
-    const t = String(e.target.value).trim().replace(/\./g, '').replace(',', '.');
+    const t = String(e.target.value).trim();
     if (t === '' && vuotaOk) { salvaFisco(F2 => salva(F2, null)); return disegnaCorrente(); }
-    const v = parseFloat(t);
+    const v = leggiPrezzo(t, max);   // (19/12) 12,50 e 1.250 letti come li scrive una persona
     if (!(v >= 0) || v > max) { avvisa('Scrivi la cifra in euro'); return disegnaCorrente(); }
     salvaFisco(F2 => salva(F2, v)); disegnaCorrente();
   };
@@ -565,7 +565,7 @@ function corpoFisco(parte) {
     } else if (parte === 'scorso') {
       const acc = accontoStimato(F);
       h = pDomanda('kf-scorso', `Quanto hai incassato nel ${anno - 1}?`, 'Facoltativo. Con questo l’app stima gli acconti delle tasse di giugno e novembre e ti avvisa se hai superato gli 85.000 €.')
-        + pCampo(`Incassato nel ${anno - 1}`, `<span class="euro"><input type="number" id="kf-scorso" inputmode="decimal" min="0" step="1" placeholder="Se vuoi" value="${F.incassatoScorso > 0 ? Math.round(F.incassatoScorso) : ''}"><em>€</em></span>`)
+        + pCampo(`Incassato nel ${anno - 1}`, `<span class="euro"><input type="text" id="kf-scorso" inputmode="decimal" min="0" step="1" placeholder="Se vuoi" value="${F.incassatoScorso > 0 ? Math.round(F.incassatoScorso) : ''}"><em>€</em></span>`)
         + (acc ? pNota(`Acconto delle tasse del ${anno}: circa ${euro(acc)} a giugno e altrettanto a novembre. La cifra esatta te la dà il commercialista.`) : '');
     } else if (parte === 'inps') {
       const std = Math.round(fissoInps(F));
@@ -575,7 +575,7 @@ function corpoFisco(parte) {
         h += pDomanda('kf-rid', 'Hai chiesto lo sconto del 35% sui contributi?', 'Chi è nel forfettario può chiedere all’INPS di pagare il 35% in meno di contributi. Si paga meno, ma la pensione sarà più bassa.')
           + pScelte('rid', [['si', 'Sì', 'paghi il 35% in meno'], ['no', 'No']], F.inps.riduzione ? 'si' : 'no')
           + pDomanda('kf-fisso', 'Quota fissa all’anno', `La paghi anche se guadagni poco, in 4 rate: 16 maggio, 20 agosto, 16 novembre e 16 febbraio. Nel ${anno} per gli ${R.nome.toLowerCase()} è circa ${euro(std)}.`)
-          + pCampo('Quanto paghi', `<span class="euro"><input type="number" id="kf-fisso" inputmode="decimal" min="0" step="1" value="${Math.round(F.inps.fisso)}"><em>€ all’anno</em></span>`)
+          + pCampo('Quanto paghi', `<span class="euro"><input type="text" id="kf-fisso" inputmode="decimal" min="0" step="1" value="${Math.round(F.inps.fisso)}"><em>€ all’anno</em></span>`)
           + (Math.round(F.inps.fisso) !== std ? pLink(`Usa ${euro(std)} (il valore ${anno})`, 'id="kf-fisso-std"') : '')
           + pDomanda('kf-modo', 'Le rate INPS anche nei costi fissi?')
           + pScelte('modo', [['rate', 'Sì', 'ti ricordo le scadenze'], ['accantona', 'No']], F.inps.modo);
@@ -583,7 +583,7 @@ function corpoFisco(parte) {
       h += pNota(`Sopra ${euro(R.minimo)} di reddito si aggiunge il ${String(R.sopra).replace('.', ',')}%. Valori INPS del ${anno}.`);
     } else if (parte === 'inail') {
       h = pDomanda('kf-inail', 'Quanto paghi di INAIL all’anno?', 'È l’assicurazione contro gli infortuni degli artigiani che lavorano con le mani. La cifra è nella lettera che l’INAIL manda a inizio anno (o te la dà il commercialista).')
-        + pCampo('Quanto paghi', `<span class="euro"><input type="number" id="kf-inail" inputmode="decimal" min="0" step="1" placeholder="Da scrivere" value="${F.inail > 0 ? Math.round(F.inail) : ''}"><em>€ all’anno</em></span>`)
+        + pCampo('Quanto paghi', `<span class="euro"><input type="text" id="kf-inail" inputmode="decimal" min="0" step="1" placeholder="Da scrivere" value="${F.inail > 0 ? Math.round(F.inail) : ''}"><em>€ all’anno</em></span>`)
         + pDomanda('kf-inailmodo', 'Come lo paghi?', 'Tutto entro il 16 febbraio, oppure in 4 rate: 16 febbraio, 16 maggio, 20 agosto e 16 novembre (dalla seconda rata con pochi euro di interessi). Lo scegli quando paghi la prima volta.')
         + pScelte('inailModo', [['tutto', 'Tutto', '16 febbraio'], ['rate', 'In 4 rate', 'feb, mag, ago, nov']], F.inailModo)
         + pNota('Te lo ricordo nelle scadenze dei Conti e lo metto tra i costi fissi.');
