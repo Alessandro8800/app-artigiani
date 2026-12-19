@@ -3093,7 +3093,6 @@ label.chip { position: relative; }
 .gp-ore b { font-size: 1em; font-weight: 800; color: var(--testo); }
 .gp-ore small { font-size: var(--t-s); font-weight: 700; color: var(--testo-2); }
 /* (13/12) inizio e fine uno di fianco all'altro; "Nessuna ora" in fondo (se non ci sta va sotto) */
-#l-ora .chip[data-o] { order: 3; }
 #l-ora .chip { white-space: nowrap; }
 
 /* (13/12) i lavori sotto il calendario: il dito di lato sposta il giorno, la pagina non rimbalza di lato */
@@ -4392,7 +4391,7 @@ a.p-tasto { text-decoration: none; }
 /* Nuovo lavoro e Spesa: "Altri N" al posto di "···", col bordo tratteggiato; "Scegli l'ora" con l'orologio */
 .chip.chip-espandi { display: inline-flex; align-items: center; gap: 6px; border-style: dashed !important; color: var(--testo-2) !important; font-size: var(--t-m) !important; letter-spacing: 0 !important; background: none !important; }
 .chip.chip-espandi.aperto { color: var(--foglia) !important; border-style: solid !important; }
-.chip.chip-espandi svg, #f-ora label.chip svg, .l-ora-chips label.chip svg { width: 18px; height: 18px; flex: none; }
+.chip.chip-espandi svg, #f-ora label.chip svg, #l-ora label.chip svg, .l-ora-chips label.chip svg { width: 18px; height: 18px; flex: none; }
 #f-ora label.chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* Conferme vuote: la spunta di Fatto piena e una frase, come gli Avvisi vuoti */
 .av-vuoto.cf-vuoto { display: flex; align-items: center; gap: 12px; padding: 16px 0 !important; text-align: left; color: var(--testo); font-size: var(--t-l); }

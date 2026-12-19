@@ -265,7 +265,7 @@ function agganciaSpese() {
   corpo.querySelectorAll('.kc-sp-riga[data-s]').forEach(b => { b.onclick = () => apriSpesa(spese.find(x => x.id === +b.dataset.s)); });
   if ($('k-nuova-spesa')) $('k-nuova-spesa').onclick = () => apriSpesa(null);
   if ($('k-nuova-ricorrente')) $('k-nuova-ricorrente').onclick = () => {
-    _formRicorrente = { nome: '', importo: '', frequenza: 'annuale', prossima: tra(30), categoria: 'Altro' };
+    _formRicorrente = { nome: '', importo: '', frequenza: 'mensile', prossima: tra(30), categoria: 'Altro' };
     disegnaConti(); scrollTo(0, 0);   // (12/12) senza tastiera da sola; (17/12) è una pagina: si parte dall'alto
   };
   corpo.querySelectorAll('.kc-sp-riga[data-rid]').forEach(b => {

@@ -407,7 +407,7 @@ function inbox_cardHtml(item, cat) {
   const rigaManca = mancantiAI.length ? `<div class="inbox-card-suggerimenti">Manca: ${sicuro(mancantiAI.join(', '))}</div>`
     : senzaVia ? `<div class="inbox-card-suggerimenti inbox-card-piano">Senza via: la aggiungi quando vuoi</div>` : '';
   // Pagamenti dalla voce: si chiede sempre se sono stati davvero ricevuti
-  const etichettaOk = (cat === 'paga' && item.stato === 'da_verificare') ? '✓ Ricevuto' : '✓ Conferma';
+  const etichettaOk = (cat === 'paga' && item.stato === 'da_verificare') ? 'Ricevuto' : 'Conferma';   // (19/12) senza il ✓ scritto: i tasti pieni hanno solo la parola
 
   return `<div class="inbox-card${classeSosp}" data-cat="${cat}">
     <div class="inbox-card-top">
