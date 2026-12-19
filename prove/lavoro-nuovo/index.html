@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: la scheda del lavoro</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #6e6e6e; --linea: #2a2a2a; --foglia: hsl(20 100% 62%); --sul-foglia: #1b120e; --p-fondo-si: hsl(20 45% 13%); --spento: #2c2c2c;
+    --titoli: 'Bricolage Grotesque', system-ui, sans-serif; --font: 'Manrope', system-ui, sans-serif; }
+  body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --testo: #161616; --testo-2: #6b6b6b; --testo-3: #9a9a9a; --linea: #e2e2dc; --foglia: hsl(20 90% 45%); --sul-foglia: #fff; --p-fondo-si: hsl(20 80% 94%); --spento: #e4e4df; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: var(--testo); font: 16px/1.4 var(--font); }
+  body.chiaro { background: #e9e9e4; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font: 700 28px var(--titoli); margin: 0 0 6px; }
+  .sotto { color: var(--testo-2); max-width: 800px; margin: 0 0 10px; } .sotto b { color: var(--testo); }
+  .cambia { background: none; border: 0; color: var(--foglia); font: 600 16px var(--font); padding: 8px 0; cursor: pointer; }
+  .due { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; margin-top: 14px; }
+  .col { width: 375px; } .col .et { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--testo-2); margin: 0 0 6px; } .col .et.dopo { color: var(--foglia); }
+  .tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; padding: 14px 20px 28px; }
+  .torna { color: var(--foglia); font-weight: 700; font-size: 15px; padding: 4px 0 10px; }
+  .tit { font: 700 26px var(--titoli); margin: 0 0 14px; }
+  .att { display: flex; align-items: center; gap: 14px; background: var(--carta); border-radius: 16px; padding: 14px; }
+  .att .av { width: 44px; height: 44px; border-radius: 99px; background: var(--p-fondo-si); color: var(--foglia); display: grid; place-items: center; flex: none; }
+  .att b { display: block; font-size: 17px; } .att small { color: var(--foglia); font-weight: 600; font-size: 14px; }
+  .att .fr { margin-left: auto; color: var(--testo-3); }
+  .gruppo { font-size: 13px; color: var(--testo-2); margin: 22px 0 2px; }
+  .gruppo small { display: block; color: var(--testo-3); font-size: 12px; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .riga { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
+  .riga .n { flex: 1; } .riga .v { color: var(--testo-2); font-size: 15px; white-space: nowrap; }
+  .riga .fr { color: var(--testo-3); transition: transform .2s; }
+  .voce.aperta > .riga { border-bottom-color: transparent; }
+  .voce.aperta > .riga .n { font-weight: 700; } .voce.aperta > .riga .v { color: var(--foglia); }
+  .voce.aperta > .riga .fr { transform: rotate(90deg); color: var(--foglia); }
+  .dentro { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+  .voce.aperta .dentro { grid-template-rows: 1fr; border-bottom: 1px solid var(--linea); }
+  .dentro > div { overflow: hidden; }
+  .dentro .pad { padding: 2px 0 16px; }
+  .spiega { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; }
+  .chip { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip span { min-width: 44px; height: 40px; padding: 0 12px; border-radius: 10px; display: grid; place-items: center; background: var(--carta); color: var(--testo-2); font-weight: 600; font-size: 15px; }
+  .chip span.si { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; background: var(--carta); border-radius: 12px; }
+  .seg span { min-height: 44px; display: grid; place-items: center; text-align: center; border-radius: 10px; font-weight: 600; font-size: 15px; color: var(--testo-2); padding: 0 6px; }
+  .seg span.si { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .campo { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--linea); min-height: 48px; padding-top: 12px; font-size: 17px; }
+  .campo .et2 { color: var(--testo-2); font-size: 14px; flex: 1; } .campo b { font-variant-numeric: tabular-nums; }
+  .campo.vuoto b { color: var(--testo-3); font-weight: 500; }
+  .meno-piu { display: flex; align-items: center; gap: 16px; } .meno-piu i { width: 44px; height: 44px; border-radius: 12px; background: var(--carta); display: grid; place-items: center; font-style: normal; font-size: 22px; color: var(--foglia); } .meno-piu b { font-size: 20px; min-width: 70px; text-align: center; }
+  .el { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--linea); font-size: 16px; gap: 10px; } .el:last-of-type { border-bottom: 0; } .el small { color: var(--testo-2); margin-left: auto; font-size: 14px; }
+  .el .pal { width: 12px; height: 12px; border-radius: 99px; }
+  .scritto { color: var(--foglia); font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .info { display: flex; gap: 8px; color: var(--testo-2); font-size: 13px; margin-top: 10px; } .info svg { width: 16px; height: 16px; margin-top: 2px; color: var(--foglia); }
+  .totale { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0 2px; font-size: 15px; color: var(--testo-2); } .totale b { color: var(--testo); font-size: 18px; }
+  .nota-nuovo { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: var(--foglia); vertical-align: middle; }
+  .col ul { color: var(--testo-2); font-size: 14px; padding-left: 18px; } .col li { margin: 4px 0; } .col li b { color: var(--testo); }
+</style>
+<style>
+  h2.sez { font: 700 21px var(--titoli); margin: 44px 0 4px; }
+  .tit.r { display: flex; justify-content: space-between; align-items: center; }
+  .ico { display: flex; gap: 16px; color: var(--foglia); }
+  /* carta "Ti devono" */
+  .devono { padding: 4px 0 14px; } .devono small { color: var(--testo-2); font-size: 13px; } .devono b { display: block; font: 800 34px var(--titoli); }
+  .devono p { margin: 2px 0 0; font-size: 13px; color: var(--testo-2); }
+  .carta-luce { position: relative; background: var(--carta); border-radius: 18px; padding: 16px 16px 14px; overflow: hidden; }
+  .carta-luce::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; pointer-events: none;
+    background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat, radial-gradient(ellipse 55% 100% at 50% 100%, color-mix(in srgb, var(--foglia) 18%, transparent), transparent 80%); }
+  .cerca { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 14px 0 6px; padding: 0 10px; color: var(--testo-3); border-bottom: 1px solid var(--linea); border-radius: 0 0 10px 10px; }
+  .cerca.vecchia { background: var(--carta); border: 0; border-radius: 12px; }
+  .gr { display: flex; justify-content: space-between; font-size: 13px; color: var(--testo-2); margin: 16px 0 2px; }
+  .cl { display: flex; align-items: center; gap: 10px; min-height: 60px; border-bottom: 1px solid var(--linea); }
+  .cl .av { width: 34px; height: 34px; border-radius: 99px; display: grid; place-items: center; font-size: 12px; font-weight: 700; box-shadow: inset 0 0 0 2px var(--c); color: var(--testo); flex: none; }
+  .cl .nm { flex: 1; min-width: 0; } .cl .nm b { display: block; font-size: 16px; font-weight: 600; }
+  .cl.taglia .nm b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cl .nm small { font-size: 13px; color: var(--testo-2); } .cl .nm small em { font-style: normal; color: #f08a7e; }
+  .cl .eu { font-weight: 800; font-size: 16px; white-space: nowrap; }
+  .cl .pg { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--testo-2); gap: 2px; }
+  .cl .pg i { width: 28px; height: 28px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--foglia); display: grid; place-items: center; color: var(--foglia); font-style: normal; font-size: 14px; }
+  /* scheda */
+  .testa { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .testa .av { width: 52px; height: 52px; border-radius: 99px; box-shadow: inset 0 0 0 3px #e3b52b; display: grid; place-items: center; font-weight: 700; flex: none; }
+  .testa b { font: 700 21px var(--titoli); display: block; } .testa small { color: var(--testo-2); font-size: 14px; }
+  .tel-r { display: flex; justify-content: space-between; align-items: center; min-height: 52px; border-bottom: 1px solid var(--linea); font-size: 16px; }
+  .tel-r .ico svg { width: 22px; height: 22px; }
+  .dato { display: flex; justify-content: space-between; align-items: center; min-height: 50px; border-bottom: 1px solid var(--linea); font-size: 16px; }
+  .dato span:first-child { color: var(--testo-2); font-size: 14px; }
+  .deve { padding: 14px 0 4px; } .deve .r1 { display: flex; justify-content: space-between; font-size: 13px; color: var(--testo-2); } .deve .r1 em { color: #f08a7e; font-style: normal; }
+  .deve b { display: block; font: 800 34px var(--titoli); margin: 2px 0; } .deve p { margin: 0 0 12px; font-size: 13px; color: var(--testo-2); }
+  .tasti2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; } .tasti2 span { min-height: 50px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; background: var(--carta); }
+  .tasti2 span.pieno { background: var(--foglia); color: var(--sul-foglia); }
+  .chiama { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--linea); color: var(--testo-2); font-size: 14px; }
+  .chiama span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; background: var(--carta); margin-top: 8px; font-weight: 700; color: var(--testo); }
+  .riga-pl { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--linea); font-size: 15px; }
+  .riga-pl small { display: block; color: var(--testo-2); font-size: 13px; } .riga-pl b { white-space: nowrap; }
+  .riga-pl em { font-style: normal; font-size: 12px; color: var(--foglia); font-weight: 700; display: block; text-align: right; }
+  .altri { color: var(--foglia); font-weight: 600; min-height: 44px; display: flex; align-items: center; font-size: 15px; }
+  .elimina { text-align: center; color: #e5484d; font-weight: 600; margin-top: 26px; font-size: 15px; } .elimina small { color: var(--testo-3); font-weight: 500; }
+  .avviso-pic { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #f08a7e; font-weight: 600; }
+  /* modifica */
+  .lin { margin-top: 14px; } .lin span { display: block; font-size: 13px; color: var(--testo-2); padding-left: 10px; }
+  .lin div { min-height: 44px; display: flex; align-items: center; padding: 0 10px; font-size: 17px; border-bottom: 1px solid var(--linea); border-radius: 0 0 10px 10px; }
+  .lin.su div { border-bottom: 2px solid var(--foglia); box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }
+  .box-v { margin-top: 14px; } .box-v span { display: block; font-size: 13px; color: var(--testo-2); margin-bottom: 4px; }
+  .box-v div { min-height: 48px; display: flex; align-items: center; padding: 0 12px; font-size: 17px; background: var(--carta); border-radius: 12px; }
+  .salv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; } .salv span { min-height: 50px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; background: var(--carta); }
+  .salv span.pieno { background: var(--foglia); color: var(--sul-foglia); }
+  .nota-salva { text-align: center; font-size: 13px; color: var(--testo-3); margin-top: 18px; }
+  .pal7 { display: flex; gap: 8px; flex-wrap: wrap; } .pal7 i { width: 32px; height: 32px; border-radius: 99px; display: block; }
+  .pal7 i.si { box-shadow: 0 0 0 2px var(--sfondo), 0 0 0 4px var(--foglia); }
+</style>
+<style>
+  .segm { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; background: var(--carta); border-radius: 10px; width: 130px; font-size: 14px; font-weight: 600; }
+  .segm span { text-align: center; padding: 6px 0; border-radius: 8px; color: var(--testo-2); } .segm span.si { background: var(--p-fondo-si); color: var(--foglia); }
+  .mese { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 10px; font-weight: 700; font-size: 18px; } .mese i { color: var(--foglia); font-style: normal; font-size: 22px; padding: 0 8px; }
+  .gua small { color: var(--testo-2); font-size: 13px; } .gua b { display: block; font: 800 36px var(--titoli); color: #f08a7e; } .gua p { margin: 2px 0 0; font-size: 13px; color: var(--testo-2); }
+  .gua .bar { height: 4px; border-radius: 9px; background: var(--linea); margin: 10px 0 4px; } .gua .bar i { display: block; height: 100%; width: 12%; background: var(--foglia); border-radius: 9px; }
+  .gua .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--testo-2); }
+  .due-box { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 14px; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+  .due-box > div { padding: 12px 0; } .due-box > div + div { padding-left: 14px; border-left: 1px solid var(--linea); }
+  .due-box small { color: var(--testo-2); font-size: 13px; display: block; } .due-box b { font: 800 22px var(--titoli); display: block; } .due-box em { font-style: normal; color: var(--foglia); font-size: 13px; font-weight: 600; }
+  .tre { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding: 12px 0; border-bottom: 1px solid var(--linea); } .tre b { display: block; font-size: 20px; } .tre small { font-size: 12px; color: var(--testo-2); }
+  .grafico { display: flex; align-items: flex-end; gap: 8px; height: 80px; margin: 14px 0 4px; } .grafico i { flex: 1; background: var(--carta); border-radius: 6px 6px 0 0; } .grafico i.si { background: var(--foglia); }
+  .mesi { display: flex; gap: 8px; font-size: 11px; color: var(--testo-3); } .mesi span { flex: 1; text-align: center; }
+  .tasse-box { border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px; margin-top: 18px; }
+  .tasse-box b { font-size: 16px; display: block; } .tasse-box small { color: var(--testo-2); font-size: 13px; } .tasse-box em { font-style: normal; color: var(--foglia); font-weight: 700; }
+  .big-box { min-height: 48px; border-radius: 12px; background: var(--carta); display: grid; place-items: center; color: var(--foglia); font-weight: 700; margin-top: 8px; }
+  .link { color: var(--foglia); font-weight: 600; font-size: 15px; min-height: 44px; display: flex; align-items: center; gap: 6px; }
+  .rigafuori { display: flex; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--linea); font-size: 16px; } .rigafuori .n { flex: 1; } .rigafuori .v { color: var(--testo-2); font-size: 15px; } .rigafuori.ar .v { color: var(--foglia); font-weight: 700; }
+  .rigafuori svg { color: var(--testo-3); }
+  .pv { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--linea); } .pv b { display: block; font-size: 16px; } .pv small { color: var(--testo-2); font-size: 13px; }
+  .pv .t { text-align: right; } .pv .t em { display: block; font-style: normal; font-size: 12px; font-weight: 700; color: var(--testo-2); } .pv .t em.si { color: #4caf50; } .pv .t em.att { color: var(--foglia); }
+  .risp { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--testo-2); padding: 0 0 12px; border-bottom: 1px solid var(--linea); } .risp span { flex: 1; } .risp i { font-style: normal; padding: 6px 10px; border-radius: 9px; background: var(--carta); font-weight: 700; } .risp i.si { color: #4caf50; } .risp i.no { color: #e5484d; }
+  .foglio-doc { background: #fff; color: #222; border-radius: 8px; padding: 14px; font-size: 11px; margin: 14px 0; } .foglio-doc b { font-size: 13px; } .foglio-doc .tt { font-weight: 800; margin: 10px 0 6px; }
+  .foglio-doc .r { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 4px 0; } .foglio-doc .tot { font-weight: 800; font-size: 13px; }
+  .pieno { min-height: 54px; border-radius: 14px; background: var(--foglia); color: var(--sul-foglia); font-weight: 800; display: grid; place-items: center; font-size: 17px; margin-top: 6px; }
+  .quattro { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; } .quattro span { min-height: 64px; border-radius: 12px; background: var(--carta); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; gap: 4px; } .quattro small { font-size: 11px; color: var(--testo-3); }
+  .pv .t em { background: none !important; padding: 0 !important; min-height: 0 !important; box-shadow: none !important; }
+  .stato { color: var(--testo-2); font-size: 14px; margin: 0 0 6px; } .stato b { color: var(--foglia); }
+</style>
+<style>
+  .cli { display: flex; align-items: center; gap: 10px; padding: 4px 0 12px; border-bottom: 1px solid var(--linea); }
+  .cli i { width: 10px; height: 10px; border-radius: 50%; background: #e0559a; flex: none; } .cli span { flex: 1; } .cli b { display: block; font-size: 17px; } .cli small { color: var(--testo-2); font-size: 13px; } .cli em { font-style: normal; color: var(--foglia); font-weight: 600; font-size: 14px; }
+  .r2 { display: flex; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--linea); font-size: 16px; } .r2 .n { flex: 1; } .r2 .v { color: var(--testo-2); font-size: 15px; } .r2 svg { width: 18px; height: 18px; fill: none; stroke: var(--testo-3); stroke-width: 2; }
+  .r2 .v.ok { color: #4caf50; font-weight: 600; } .r2 .v.ar { color: var(--foglia); font-weight: 600; }
+  .vecchio-elimina { text-align: center; color: var(--foglia); font-weight: 600; margin-top: 26px; font-size: 15px; } .vecchio-elimina small { color: var(--testo-3); }
+  .pagina-sola { padding-top: 4px; } .pagina-sola h3 { font: 700 26px var(--titoli); margin: 8px 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .chips span { padding: 9px 12px; border-radius: 12px; background: var(--carta); color: var(--foglia); font-weight: 700; font-size: 15px; }
+  .chips span.si { background: var(--p-fondo-si); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .rot { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 10px 0 6px; } .rot i { font-style: normal; width: 44px; height: 44px; border-radius: 50%; background: var(--carta); display: grid; place-items: center; font-size: 22px; } .rot b { font: 800 34px var(--titoli); }
+  .costo { display: flex; justify-content: space-between; align-items: center; min-height: 50px; border-bottom: 1px solid var(--linea); font-size: 16px; } .costo small { color: var(--testo-2); font-size: 13px; display: block; } .costo b { font-weight: 700; }
+  .gua small { color: var(--testo-2); font-size: 13px; } .gua b { display: block; font: 800 34px var(--titoli); } .gua p { margin: 2px 0 0; font-size: 13px; color: var(--testo-2); } .gua p.ok { color: #4caf50; font-weight: 600; }
+  .vr { display: flex; justify-content: space-between; min-height: 48px; align-items: center; border-bottom: 1px solid var(--linea); font-size: 15px; } .vr span:first-child { color: var(--testo-2); } .vr .ok { color: #4caf50; } .vr .ar { padding: 6px 12px; border-radius: 10px; background: var(--carta); font-weight: 700; font-size: 13px; }
+  .vnote { display: flex; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--linea); font-size: 14px; } .vnote span:first-child { color: var(--testo-2); }
+  .vtasti { display: flex; justify-content: space-around; color: var(--foglia); font-weight: 600; margin-top: 18px; font-size: 15px; }
+  .nota-piena { padding: 12px 0; border-bottom: 1px solid var(--linea); } .nota-piena small { color: var(--testo-2); font-size: 13px; display: block; } .nota-piena div { font-size: 16px; margin-top: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>La scheda del lavoro</h1>
+  <p class="sotto">Quella che si apre toccando un lavoro. Stesse regole di Profilo, Clienti e Conti: <b>tendine che si aprono sotto</b> invece di pagine a parte, <b>la carta con la linea che sfuma</b> per i soldi, <b>caselle a linea</b>, l'Elimina in rosso in fondo. Nelle proposte <b>tocca le righe con la freccia ›</b>.</p>
+  <button class="cambia" onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button>
+
+  <h2 class="sez">1 · Un lavoro da fare</h2>
+  <div class="due">
+    <div class="col"><p class="et">OGGI</p><div class="tel" id="a-oggi"></div>
+      <ul><li>Ogni riga apre <b>una pagina a parte</b> (qui sotto, Costi): per tornare c'è "‹ Lavoro". Profilo, Clienti e Conti invece si aprono sotto.</li>
+        <li>Prezzo, Costi e Guadagno compaiono in un riquadro solo quando ci sono dei costi.</li>
+        <li>"Elimina lavoro" è arancio, come un tasto qualsiasi.</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA</p><div class="tel" id="a-prop"></div>
+      <ul><li><b>Le righe si aprono sotto</b>, una alla volta, con la linea luminosa; la riga aperta sale in cima. Dentro c'è la stessa roba di oggi.</li>
+        <li><b>Quando ci sono i costi, il Guadagno</b> va nella carta con la linea che sfuma, con sotto "100 € meno 30 € di costi".</li>
+        <li><b>Cosa c'è da fare</b> e <b>Note</b> con le caselle a linea.</li>
+        <li><b>Elimina lavoro</b> in rosso, in fondo.</li></ul></div>
+  </div>
+  <div class="due">
+    <div class="col"><p class="et">OGGI · toccando Costi</p><div class="tel" id="b-oggi"></div></div>
+    <div class="col"><p class="et dopo">PROPOSTA · toccando Costi</p><div class="tel" id="b-prop"></div></div>
+  </div>
+
+  <h2 class="sez">2 · Un lavoro già fatto</h2>
+  <div class="due">
+    <div class="col"><p class="et">OGGI</p><div class="tel" id="c-oggi"></div>
+      <ul><li>Tutto in righe uguali: il prezzo non spicca.</li>
+        <li>La nota lunga si stringe a destra di "Note".</li>
+        <li>Modifica, Rimetti da fare ed Elimina sono tre scritte arancio uguali.</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA</p><div class="tel" id="c-prop"></div>
+      <ul><li><b>In cima la carta</b>: il prezzo (o il guadagno, se ci sono costi) e sotto se è <b>pagato</b> o <b>da incassare</b>.</li>
+        <li>Data e Durata in righe; la <b>nota a tutta larghezza</b>, sotto il suo nome.</li>
+        <li><b>Modifica</b> e <b>Rimetti da fare</b> diventano righe con la freccia ›; <b>Elimina lavoro</b> in rosso, in fondo.</li></ul></div>
+  </div>
+</main>
+<script>
+const FR = '<svg class="fr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
+const voce = (n, v, dentro, aperta) => '<div class="voce' + (aperta ? ' aperta' : '') + '"><button class="riga" type="button"><span class="n">' + n + '</span><span class="v">' + v + '</span>' + FR + '</button><div class="dentro"><div><div class="pad">' + dentro + '</div></div></div></div>';
+const r2 = (n, v, cl) => '<div class="r2"><span class="n">' + n + '</span><span class="v' + (cl ? ' ' + cl : '') + '">' + v + '</span>' + FR + '</div>';
+const testa = t => '<div class="torna">‹</div><div class="tit">' + t + '</div>';
+const cli = (n, d) => '<div class="cli"><i></i><span><b>' + n + '</b><small>' + d + '</small></span><em>Scheda cliente ›</em></div>';
+const lin = (e, v, su) => '<div class="lin' + (su ? ' su' : '') + '"><span>' + e + '</span><div>' + v + '</div></div>';
+
+// Dentro le tendine (la stessa roba di oggi, in breve)
+const dOrario = '<div class="spiega">A che ora inizi e finisci</div><div class="chips"><span>8:00</span><span>9:00</span><span class="si">15:00</span><span>Altra ora</span></div><div class="chips"><span class="si">fine 19:00</span></div><div class="spiega" style="margin-top:12px">Con chi?</div><div class="seg" style="margin-top:6px"><span class="si">Da solo</span><span>Marco</span><span>Luca</span></div>';
+const dPrezzo = '<div class="rot"><i>−</i><b>100 €</b><i>+</i></div><div class="chips" style="justify-content:center"><span>80 €</span><span class="si">100 €</span><span>120 €</span></div>';
+const dCosti = '<div class="costo"><span>Collaboratore · Marco<small>2 h × 12,50 €/h</small></span><b>25 €</b></div><div class="costo"><span>Concime</span><b>5 €</b></div><div class="chips"><span>+ Collaboratore</span><span>+ Terra</span><span>+ Piante</span><span>+ Concime</span><span>+ Altro</span></div>';
+const dCosa = lin('Cosa c\'è da fare', 'Potatura siepe', true);
+const dNote = lin('Note', '<span style="color:var(--testo-3)">Es. codice cancello 1234, c\'è il cane</span>');
+
+// 1 · da fare, chiuso
+document.getElementById('a-oggi').innerHTML = testa('Potatura siepe') + cli('Sig. Moretti', 'Via Garibaldi 17')
+  + r2('Giorno', 'Oggi') + r2('Orario', '15:00–19:00') + r2('Prezzo', '100 €') + r2('Costi', 'Nessuno') + r2('Cosa c\'è da fare', 'Potatura siepe') + r2('Note', 'Nessuna')
+  + '<div class="vecchio-elimina">🗑 Elimina lavoro <small>· tieni premuto</small></div>';
+const da = aperta => testa('Potatura siepe') + cli('Sig. Moretti', 'Via Garibaldi 17')
+  + (aperta === 'costi' ? '<div class="carta-luce gua" style="margin-top:12px"><small>Guadagno</small><b>70 €</b><p>100 € meno 30 € di costi</p></div>' : '')
+  + r2('Giorno', 'Oggi') + voce('Orario', '15:00–19:00', dOrario) + voce('Prezzo', '100 €', dPrezzo) + voce('Costi', aperta === 'costi' ? '30 €' : 'Nessuno', dCosti, aperta === 'costi')
+  + voce('Cosa c\'è da fare', 'Potatura siepe', dCosa) + voce('Note', 'Nessuna', dNote)
+  + '<div class="elimina">Elimina lavoro <small>· tieni premuto</small></div>';
+document.getElementById('a-prop').innerHTML = da();
+// 1b · toccando Costi
+document.getElementById('b-oggi').innerHTML = '<div class="pagina-sola"><div class="torna">‹ Lavoro</div><h3>Costi</h3><div class="spiega">Quanto ti è costato questo lavoro: tocca cosa aggiungere.</div>' + dCosti.replace(/<div class="costo">.*?<\/div>/g, '') + '<p class="spiega" style="margin-top:40px">Il resto della scheda sparisce finché non torni indietro.</p></div>';
+document.getElementById('b-prop').innerHTML = da('costi');
+
+// 2 · fatto
+document.getElementById('c-oggi').innerHTML = testa('Sistemazione aiuole') + cli('Erba & Verde srl', 'Via dell\'Industria 5')
+  + '<div class="vr"><span>Prezzo</span><b>120 €</b></div><div class="vr"><span>Data</span><span>2 apr</span></div><div class="vr"><span>Pagamento</span><span class="ok">pagato dopo 29 giorni</span></div><div class="vr"><span>Durata</span><span class="ar">+ Metti le ore</span></div>'
+  + '<div class="vnote"><span>Note</span><span>Ha un cane in giardino, avvisare prima di aprire il cancello</span></div>'
+  + '<div class="vtasti"><span>Modifica</span><span>Rimetti da fare</span></div><div class="vecchio-elimina" style="margin-top:14px">Elimina lavoro <small>· tieni premuto</small></div>';
+document.getElementById('c-prop').innerHTML = testa('Sistemazione aiuole') + cli('Erba & Verde srl', 'Via dell\'Industria 5')
+  + '<div class="carta-luce gua" style="margin-top:12px"><small>Prezzo</small><b>120 €</b><p class="ok">Pagato dopo 29 giorni</p></div>'
+  + '<div class="r2"><span class="n">Data</span><span class="v">2 aprile</span></div>' + r2('Durata', '+ Metti le ore', 'ar')
+  + '<div class="nota-piena"><small>Note</small><div>Ha un cane in giardino, avvisare prima di aprire il cancello</div></div>'
+  + r2('Modifica', 'orario, prezzo, costi') + r2('Rimetti da fare', '')
+  + '<div class="elimina">Elimina lavoro <small>· tieni premuto</small></div>';
+
+document.querySelectorAll('.tel').forEach(t => t.addEventListener('click', e => {
+  const b = e.target.closest('button.riga'); if (!b) return;
+  const v = b.parentElement, era = v.classList.contains('aperta');
+  t.querySelectorAll('.voce.aperta').forEach(x => x.classList.remove('aperta'));
+  if (!era) v.classList.add('aperta');
+}));
+</script>
+</body>
+</html>
