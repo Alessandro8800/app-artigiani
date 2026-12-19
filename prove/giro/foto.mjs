@@ -35,7 +35,7 @@ const SCHERMATE = [
   ['12-modifica-cliente', `apriModifica('Rossi Mario')`],
   ['13-nuovo-cliente', `apriNuovoCliente()`],
   ['14-conti', `document.querySelector('.barra button[data-vista="conti"]').click()`],
-  ['15-conti-spese', `document.querySelector('.barra button[data-vista="conti"]').click(); document.querySelector('[data-kt="spese"]').click()`],
+  ['15-conti-spese', `document.querySelector('.barra button[data-vista="conti"]').click(); document.querySelector('[data-kt="attivita"]').click()`],
   ['16-nuova-spesa', `apriSpesa()`],
   ['17-report', `document.querySelector('.barra button[data-vista="conti"]').click(); apriReport()`],
   ['18-preventivi', `document.querySelector('.barra button[data-vista="preventivi"]').click()`],

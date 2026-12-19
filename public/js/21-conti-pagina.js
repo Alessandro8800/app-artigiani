@@ -118,7 +118,12 @@ function htmlGrafico(p) {
 
 // ---- Spese e costi fissi ----
 const FREQ_RIC = { mensile: 'Ogni mese', trimestrale: 'Ogni 3 mesi', annuale: 'Ogni anno' };   // (19/12) come Come la conto delle spese
-const CAT_RIC = ['Mezzi', 'Ufficio', 'Personale', 'Altro'];
+// (19/12 sera, il titolare) Le categorie dei costi fissi si scelgono in Profilo › Lavori e spese › Costi fissi: quante ne vuoi
+const CAT_RIC_BASE = ['Mezzi', 'Ufficio', 'Personale', 'Altro'];
+const categorieFissi = () => datiAttivita.categorieFissi || (datiAttivita.categorieFissi = [...CAT_RIC_BASE]);
+const fissiStelle = () => datiAttivita.fissiStelle || (datiAttivita.fissiStelle = []);
+const fissiPrincipali = () => { const t = categorieFissi(), s = fissiStelle().filter(n => t.includes(n)).slice(0, STELLE_MAX); return s.length ? s : t.slice(0, STELLE_MAX); };
+let _krfCatTutte = false;
 function htmlFormRicorrente() {
   const f = _formRicorrente; if (!f) return '';
   return `<div class="k-ric-form">
@@ -128,18 +133,18 @@ function htmlFormRicorrente() {
     <div><div class="k-ric-label">Quanto (€)</div><input type="text" id="krf-importo" placeholder="0" value="${f.importo > 0 ? f.importo : ''}" min="0" step="0.01" inputmode="decimal"></div>
     <div><div class="k-ric-label">Quando si paga</div><div class="chips piccoli" id="krf-freq">${Object.entries(FREQ_RIC).map(([v, l]) => `<button type="button" class="chip${f.frequenza === v ? ' attivo' : ''}" data-f="${v}">${l}</button>`).join('')}</div></div>
     <div><div class="k-ric-label">Prossima scadenza</div><input type="date" id="krf-data" aria-label="Prossima scadenza" value="${f.prossima || ''}"></div>
-    <div><div class="k-ric-label">Categoria</div><div class="chips piccoli" id="krf-cat">${CAT_RIC.map(c => `<button type="button" class="chip${f.categoria === c ? ' attivo' : ''}" data-c="${c}">${c}</button>`).join('')}</div></div>
+    <div><div class="k-ric-label">Categoria</div><div class="chips piccoli" id="krf-cat">${chipsConAltri(categorieFissi().includes(f.categoria) || !f.categoria ? categorieFissi() : [...categorieFissi(), f.categoria], fissiPrincipali(), f.categoria, _krfCatTutte, 'data-c', 'krf-cat-altri')}</div></div>
     <div class="k-ric-form-azioni">${f.id
       ? `<button type="button" class="k-ric-elimina" id="krf-elimina">${iconaLinea('cestino')}Elimina costo fisso <small>· tieni premuto</small></button><button type="button" class="secondario" id="krf-annulla" hidden>Chiudi</button>`
       : '<button type="button" class="secondario" id="krf-annulla" hidden>Annulla</button><button type="button" class="salva" id="krf-salva">Salva</button>'}</div>
   </div>`;
 }
-// (19/12, prova prove/conti-preventivi-nuovo) Spese e Costi fissi a tendina, come nel Profilo: una alla volta, col totale sulla riga
-let contiAperta = null;   // 'spese' | 'fissi' | null
-let kSpeseVista = null;   // (19/12 sera) dentro Spese: null (le 3 parti) | 'lavori' | 'attivita' | 'fissi' | 'cat:<categoria>'
+// (19/12 sera, il titolare) Nei Conti le spese sono 3 tendine: Spese dei lavori, Spese dell'attività, Costi fissi.
+// Sotto, una barra dritta divisa nei 3 colori: si vede subito dove spendi di più.
+// Lavori: ogni costo, 3 e poi Mostra altri. Attività e Costi fissi: le categorie col totale; tocchi una categoria → ogni spesa.
+let contiAperta = null;   // 'lavori' | 'attivita' | 'fissi' | null
+let kSpeseVista = null;   // dentro Attività o Costi fissi: 'att:<categoria>' | 'fis:<categoria>' | null
 const tendinaConti = (id, nome, valore, dentro) => `<div class="pr-voce${contiAperta === id ? ' aperta' : ''}"><button type="button" class="pr-riga" data-kt="${id}" aria-expanded="${contiAperta === id}"><span class="pr-nome">${nome}</span><span class="pr-valore">${valore}</span>${FRECCIA_RIGA}</button>${contiAperta === id ? `<div class="pr-tendina kc-tendina">${dentro}</div>` : ''}</div>`;
-// (19/12 sera, il titolare) Le spese in 3 parti: dei lavori (i Costi dentro i lavori fatti), dell'attività (per categoria)
-// e i costi fissi pagati. Una barra divisa nei 3 colori; tocchi una parte → le categorie (o le spese); tocchi una categoria → le spese.
 const spesaDaFisso = sp => sp.fisso != null || speseRicorrenti.some(r => r.nome && r.nome === sp.nota);
 function speseInTre(da, a) {
   const qui = spese.map(sp => ({ sp, v: spesaNel(sp, da, a) })).filter(x => x.v > 0).sort((x, y) => (y.sp.data || '').localeCompare(x.sp.data || ''));
@@ -155,47 +160,59 @@ function speseInTre(da, a) {
   const tot = arr => arrotonda(arr.reduce((t, x) => t + x.v, 0));
   return { lav, att, fis, totLav: tot(lav), totAtt: tot(att), totFis: tot(fis), tutte: tot(lav) + tot(att) + tot(fis), n: lav.length + att.length + fis.length };
 }
+// Le categorie col loro totale e una barretta, dalla più cara
+function htmlCategorie(perCat, pref) {
+  const el = Object.entries(perCat).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...el.map(x => x[1]));
+  return el.map(([c, t]) => `<button type="button" class="ks-cat" data-ksv="${pref}:${sicuro(c)}"><span class="ks-cat-su"><span>${sicuro(c)}</span><b>${euro(arrotonda(t))}</b>${FRECCIA_RIGA}</span><span class="ks-mini ks-mini-${pref}"><i style="width:${t > 0 ? Math.max(3, Math.round(t / max * 100)) : 0}%"></i></span></button>`).join('');
+}
 function htmlSpese(p) {
-  // (19/12) Fino a oggi, come la casella "Spese" in alto: le due cifre sono sempre uguali
-  const S = speseInTre(p.da, p.a < tra(0) ? p.a : tra(0));
-  const riga = ({ sp, v }) => `<button type="button" class="kc-sp-riga" data-s="${sp.id}"><span>${sicuro(sp.nota && !spesaDaFisso(sp) ? sp.nota : sp.tipo)}<small>${descriviSpesa(sp)}${spesaDaFisso(sp) ? ' · ' + sicuro(sp.nota || '') : ''}</small></span><b>${euro(v)}</b></button>`;
+  // (19/12) Fino a oggi, come la casella "Spese" in alto: le cifre sono sempre uguali
+  const S = speseInTre(p.da, p.a < tra(0) ? p.a : tra(0)), vista = kSpeseVista || '';
+  const quando = kTipo === 'mese' ? 'questo mese' : 'quest’anno';
+  const riga = ({ sp, v }) => `<button type="button" class="kc-sp-riga" data-s="${sp.id}"><span>${sicuro(sp.nota || sp.tipo)}<small>${descriviSpesa(sp)}</small></span><b>${euro(v)}</b></button>`;
   const rigaLav = ({ l, nome, v }) => `<button type="button" class="kc-sp-riga" data-lav="${l.id}"><span>${sicuro(maiuscola(nome))}<small>${sicuro(l.nome)} · ${dataBreve(l.data)}</small></span><b>${euro(v)}</b></button>`;
-  const piedeSpesa = `<button type="button" class="kc-agg" id="k-nuova-spesa">+ Aggiungi una spesa</button>`;
-  const freq = r => r.frequenza === 'mensile' ? 'mese' : r.frequenza === 'trimestrale' ? 'trimestre' : 'anno';
-  const fissi = speseRicorrenti.map(r => `<button type="button" class="kc-sp-riga" data-rid="${sicuro(r.id)}"><span>${sicuro(r.nome)}<small>prossima: ${dataBreve(r.prossima)}</small></span><b>${euro(r.importo)}/${freq(r)}</b></button>`);
-  const nomeSpese = kTipo === 'mese' ? `Spese di ${meseLungo(p.inizio)}` : `Spese del ${p.nome}`;
-  const alMese = r => r.importo / (r.frequenza === 'mensile' ? 1 : r.frequenza === 'trimestrale' ? 3 : 12);
-  const totFissi = arrotonda(speseRicorrenti.reduce((t, r) => t + alMese(r), 0));
-  const aggFisso = _formRicorrente ? '' : '<button type="button" class="kc-agg" id="k-nuova-ricorrente">+ Aggiungi un costo fisso</button>';
+  const torna = (testo) => `<button type="button" class="ks-torna" data-ksv="">${iconaLinea('indietro')}${testo}</button>`;
+  const vuoto = t => `<p class="kc-vuoto">${t}</p>`;
+  const nome = (k, t) => `<i class="ks-pallino ks-${k}"></i>${t}`;
+  // 1. Spese dei lavori
+  const dentroLav = (S.lav.length ? elencoEspandibile('ks-lav', S.lav.map(rigaLav), { visibili: 3 }) : vuoto(`Nessuna spesa sui lavori fatti ${quando}.`))
+    + '<button type="button" class="kc-agg" id="k-nuova-spesa-lav">+ Aggiungi una spesa di un lavoro</button>';
+  // 2. Spese dell'attività
+  let dentroAtt;
+  if (vista.startsWith('att:')) {
+    const cat = vista.slice(4), q = S.att.filter(x => x.sp.tipo === cat);
+    dentroAtt = torna('Tutte le categorie') + `<p class="ks-tit">${sicuro(cat)} · ${euro(arrotonda(q.reduce((t, x) => t + x.v, 0)))}</p>` + (q.length ? elencoEspandibile('ks-cat', q.map(riga), { visibili: 3 }) : vuoto('Nessuna.'));
+  } else {
+    const per = {}; S.att.forEach(x => { per[x.sp.tipo] = (per[x.sp.tipo] || 0) + x.v; });
+    dentroAtt = S.att.length ? htmlCategorie(per, 'att') : vuoto(`Nessuna spesa dell’attività ${quando}.`);
+  }
+  dentroAtt += '<button type="button" class="kc-agg" id="k-nuova-spesa">+ Aggiungi una spesa dell’attività</button>';
+  // 3. Costi fissi: le categorie col pagato del periodo; dentro, i costi fissi di quella categoria e i pagamenti
+  const freq = r => r.frequenza === 'mensile' ? 'ogni mese' : r.frequenza === 'trimestrale' ? 'ogni 3 mesi' : 'ogni anno';
+  const catDi = r => r.categoria || 'Altro';
+  let dentroFis;
+  if (vista.startsWith('fis:')) {
+    const cat = vista.slice(4), def = speseRicorrenti.filter(r => catDi(r) === cat), q = S.fis.filter(x => x.sp.tipo === cat);
+    dentroFis = torna('Tutte le categorie') + `<p class="ks-tit">${sicuro(cat)} · pagati ${euro(arrotonda(q.reduce((t, x) => t + x.v, 0)))}</p>`
+      + def.map(r => `<button type="button" class="kc-sp-riga" data-rid="${sicuro(r.id)}"><span>${sicuro(r.nome)}<small>${freq(r)} · prossima ${dataBreve(r.prossima)}</small></span><b>${euro(r.importo)}</b></button>`).join('')
+      + (q.length ? `<p class="ks-tit ks-tit-pagati">Pagati ${quando}</p>` + elencoEspandibile('ks-fis', q.map(riga), { visibili: 3 }) : '')
+      + (!def.length && !q.length ? vuoto('Nessuno.') : '');
+  } else {
+    const per = {}; speseRicorrenti.forEach(r => { per[catDi(r)] = per[catDi(r)] || 0; }); S.fis.forEach(x => { per[x.sp.tipo] = (per[x.sp.tipo] || 0) + x.v; });
+    dentroFis = Object.keys(per).length ? htmlCategorie(per, 'fis')
+      : vuoto('Quelli che tornano sempre uguali: assicurazione, telefono, abbonamenti. Li segni una volta, l’app li conta da sola e ti avvisa alla scadenza.');
+  }
+  dentroFis += _formRicorrente ? '' : '<button type="button" class="kc-agg" id="k-nuova-ricorrente">+ Aggiungi un costo fisso</button>';
+  const pc = v => S.tutte > 0 ? Math.max(v > 0 ? 2 : 0, Math.round(v / S.tutte * 100)) : 0;
+  const nFissi = speseRicorrenti.length;
   return `<div class="kc-carta kc-spese" id="k-spese">
     ${htmlFormRicorrente()}
-    ${tendinaConti('spese', nomeSpese, S.n ? `${euro(S.tutte)} · ${S.n}` : 'nessuna', htmlSpeseDentro(S, riga, rigaLav, piedeSpesa))}
-    ${tendinaConti('fissi', 'Costi fissi', fissi.length ? `${euro(totFissi)} al mese · ${fissi.length}` : 'nessuno',
-      '<p class="kc-vuoto">Quelli che tornano sempre uguali: assicurazione, telefono, abbonamenti. Li segni una volta, l\'app li conta da sola e ti avvisa alla scadenza.</p>'
-      + (fissi.length ? elencoEspandibile('conti-fissi', fissi, { visibili: 3, piede: aggFisso }) : aggFisso))}
+    <p class="ks-testa">${kTipo === 'mese' ? `Spese di ${meseLungo(p.inizio)}` : `Spese del ${p.nome}`}<b>${euro(S.tutte)}</b></p>
+    ${tendinaConti('lavori', nome('lavori', 'Spese dei lavori'), S.lav.length ? `${euro(S.totLav)} · ${S.lav.length}` : 'nessuna', dentroLav)}
+    ${tendinaConti('attivita', nome('attivita', 'Spese dell’attività'), S.att.length ? `${euro(S.totAtt)} · ${S.att.length}` : 'nessuna', dentroAtt)}
+    ${tendinaConti('fissi', nome('fissi', 'Costi fissi'), S.fis.length ? `${euro(S.totFis)} · ${S.fis.length}` : nFissi ? `0 € · ${nFissi === 1 ? '1 costo' : nFissi + ' costi'}` : 'nessuno', dentroFis)}
+    <div class="ks-barra" role="img" aria-label="Lavori ${euro(S.totLav)}, attività ${euro(S.totAtt)}, costi fissi ${euro(S.totFis)}">${S.tutte > 0 ? [['lavori', S.totLav], ['attivita', S.totAtt], ['fissi', S.totFis]].filter(([, t]) => t > 0).map(([k, t]) => `<i class="ks-${k}" style="width:${pc(t)}%"></i>`).join('') : ''}</div>
   </div>`;
-}
-
-function htmlSpeseDentro(S, riga, rigaLav, piede) {
-  if (!S.n) return `<p class="kc-vuoto">Nessuna spesa ${kTipo === 'mese' ? 'questo mese' : 'quest\'anno'}.</p>${piede}`;
-  const pc = v => S.tutte > 0 ? Math.max(v > 0 ? 2 : 0, Math.round(v / S.tutte * 100)) : 0;
-  const torna = (vista, testo) => `<button type="button" class="ks-torna" data-ksv="${vista}">${iconaLinea('indietro')}${testo}</button>`;
-  const v = kSpeseVista;
-  if (v === 'lavori') return torna('', 'Tutte le spese') + `<p class="ks-tit">Spese dei lavori · ${euro(S.totLav)}</p>` + (S.lav.length ? elencoEspandibile('ks-lav', S.lav.map(rigaLav), { visibili: 8 }) : '<p class="kc-vuoto">Nessuna.</p>');
-  if (v === 'fissi') return torna('', 'Tutte le spese') + `<p class="ks-tit">Costi fissi pagati · ${euro(S.totFis)}</p>` + (S.fis.length ? elencoEspandibile('ks-fis', S.fis.map(riga), { visibili: 8 }) : '<p class="kc-vuoto">Nessun costo fisso segnato Pagata.</p>');
-  if (v && v.startsWith('cat:')) {
-    const cat = v.slice(4), q = S.att.filter(x => x.sp.tipo === cat);
-    return torna('attivita', 'Spese dell’attività') + `<p class="ks-tit">${sicuro(cat)} · ${euro(arrotonda(q.reduce((t, x) => t + x.v, 0)))}</p>` + (q.length ? elencoEspandibile('ks-cat', q.map(riga), { visibili: 8 }) : '<p class="kc-vuoto">Nessuna.</p>') + piede;
-  }
-  if (v === 'attivita') {
-    const cats = {}; S.att.forEach(x => { cats[x.sp.tipo] = (cats[x.sp.tipo] || 0) + x.v; });
-    const el = Object.entries(cats).sort((a, b) => b[1] - a[1]), max = el.length ? el[0][1] : 1;
-    return torna('', 'Tutte le spese') + `<p class="ks-tit">Spese dell’attività · ${euro(S.totAtt)}</p>`
-      + (el.length ? el.map(([c, t]) => `<button type="button" class="ks-cat" data-ksv="cat:${sicuro(c)}"><span class="ks-cat-su"><span>${sicuro(c)}</span><b>${euro(arrotonda(t))}</b>${FRECCIA_RIGA}</span><span class="ks-mini"><i style="width:${Math.max(3, Math.round(t / max * 100))}%"></i></span></button>`).join('') : '<p class="kc-vuoto">Nessuna.</p>') + piede;
-  }
-  const parte = (k, nome, t) => `<button type="button" class="ks-parte" data-ksv="${k}"><i class="ks-pallino ks-${k}"></i><span>${nome}</span><b>${euro(t)}</b>${FRECCIA_RIGA}</button>`;
-  return `<div class="ks-barra" role="img" aria-label="Lavori ${euro(S.totLav)}, attività ${euro(S.totAtt)}, costi fissi ${euro(S.totFis)}">${[['lavori', S.totLav], ['attivita', S.totAtt], ['fissi', S.totFis]].filter(([, t]) => t > 0).map(([k, t]) => `<i class="ks-${k}" style="width:${pc(t)}%"></i>`).join('')}</div>`
-    + parte('lavori', 'Dei lavori', S.totLav) + parte('attivita', 'Dell’attività', S.totAtt) + parte('fissi', 'Costi fissi', S.totFis) + piede;
 }
 
 // ---- La pagina ----
@@ -248,7 +265,7 @@ function disegnaConti() {
   // (17/12 sera, prova prove/conti-tutto) L'alone in cima, come nella scheda del cliente
   $('vista-conti').dataset.luce = k.utile < 0 ? 'perdita' : $('k-corpo').querySelector('.kc-eroe.oro') ? 'oro' : 'base';
   $('kc-incassare').onclick = () => document.querySelector('.barra button[data-vista="clienti"]')?.click();
-  $('kc-spese-vai').onclick = () => { contiAperta = 'spese'; disegnaConti(); setTimeout(() => $('k-corpo').querySelector('[data-kt="spese"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
+  $('kc-spese-vai').onclick = () => { disegnaConti(); setTimeout(() => $('k-spese')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
   if ($('kc-report')) $('kc-report').onclick = () => apriReport();
   if ($('kc-fisco')) $('kc-fisco').onclick = () => apriFisco();
   $('k-corpo').querySelectorAll('.kc-colonna[data-sp]').forEach(b => {
@@ -265,20 +282,22 @@ document.addEventListener('click', e => {
 function agganciaSpese() {
   const corpo = $('k-corpo');
   corpo.querySelectorAll('[data-kt]').forEach(b => { b.onclick = () => {
-    contiAperta = contiAperta === b.dataset.kt ? null : b.dataset.kt; disegnaConti();
+    contiAperta = contiAperta === b.dataset.kt ? null : b.dataset.kt; kSpeseVista = null; disegnaConti();
     const r = $('k-corpo').querySelector(`[data-kt="${contiAperta}"]`);
     if (r) setTimeout(() => r.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
   }; });
   corpo.querySelectorAll('.kc-sp-riga[data-s]').forEach(b => { b.onclick = () => apriSpesa(spese.find(x => x.id === +b.dataset.s)); });
   corpo.querySelectorAll('.kc-sp-riga[data-lav]').forEach(b => { b.onclick = () => apriLavoro(+b.dataset.lav); });
-  corpo.querySelectorAll('[data-ksv]').forEach(b => { b.onclick = () => { kSpeseVista = b.dataset.ksv || null; disegnaConti(); $('k-corpo').querySelector('[data-kt="spese"]')?.scrollIntoView({ block: 'start' }); }; });
+  corpo.querySelectorAll('[data-ksv]').forEach(b => { b.onclick = () => { kSpeseVista = b.dataset.ksv || null; disegnaConti(); $('k-corpo').querySelector(`[data-kt="${contiAperta}"]`)?.scrollIntoView({ block: 'start' }); }; });
+  if ($('k-nuova-spesa-lav')) $('k-nuova-spesa-lav').onclick = () => { apriSpesa(null); spesaAggiorna(spesaBozza, { per: 'lavoro' }); disegnaSpesa(); };
   if ($('k-nuova-spesa')) $('k-nuova-spesa').onclick = () => apriSpesa(null);
   if ($('k-nuova-ricorrente')) $('k-nuova-ricorrente').onclick = () => {
-    _formRicorrente = { nome: '', importo: '', frequenza: 'mensile', prossima: tra(30), categoria: 'Altro' };
+    _krfCatTutte = false;   // dentro una categoria, il costo fisso nuovo parte da quella
+    _formRicorrente = { nome: '', importo: '', frequenza: 'mensile', prossima: tra(30), categoria: (kSpeseVista || '').startsWith('fis:') ? kSpeseVista.slice(4) : fissiPrincipali()[0] || 'Altro' };
     disegnaConti(); scrollTo(0, 0);   // (12/12) senza tastiera da sola; (17/12) è una pagina: si parte dall'alto
   };
   corpo.querySelectorAll('.kc-sp-riga[data-rid]').forEach(b => {
-    b.onclick = () => { const r = speseRicorrenti.find(x => x.id === b.dataset.rid); if (eStipendio(r)) return avvisa('Lo stipendio si cambia in Profilo › Chi lavora con te'); if (r) { _formRicorrente = { ...r }; disegnaConti(); scrollTo(0, 0); } };   // (16/12)
+    b.onclick = () => { const r = speseRicorrenti.find(x => x.id === b.dataset.rid); if (eStipendio(r)) return avvisa('Lo stipendio si cambia in Profilo › Chi lavora con te'); if (r) { _krfCatTutte = false; _formRicorrente = { ...r }; disegnaConti(); scrollTo(0, 0); } };   // (16/12)
   });
   if (!_formRicorrente) return;
   // Il modulo del costo fisso
@@ -296,6 +315,7 @@ function agganciaSpese() {
     segnaSalvato(document.querySelector('.k-ric-form-azioni'));
   };
   scegli('krf-freq', 'f', 'frequenza'); scegli('krf-cat', 'c', 'categoria');
+  if ($('krf-cat-altri')) $('krf-cat-altri').onclick = () => { _krfCatTutte = !_krfCatTutte; const t = $('krf-nome').value, i = $('krf-importo').value, d = $('krf-data').value; disegnaConti(); $('krf-nome').value = t; $('krf-importo').value = i; $('krf-data').value = d; };
   for (const id of ['krf-nome', 'krf-importo', 'krf-data']) $(id)?.addEventListener('change', applica);
   $('krf-annulla').onclick = () => { _formRicorrente = null; disegnaConti(); };
   // (19/12, collaudo) uscendo si torna alla tendina dei costi fissi, aperta (prima in cima ai Conti)

@@ -618,6 +618,20 @@ const GRUPPI_IMP = [
         nota: 'Le scegli quando segni una spesa dell’attività. Nei Conti vedi quanto spendi in ognuna.',
       });
     } },
+    // (19/12 sera, il titolare) Le categorie dei costi fissi, come quelle delle spese dell'attività: quante ne vuoi, 5 con la stella
+    { id: 'catfissi', nome: 'Costi fissi', valore: () => `${categorieFissi().length} categorie`, corpo: el => {
+      const L = categorieFissi();
+      paroleModificabili(el, {
+        elenco: L, stelle: fissiStelle, segnaposto: 'Aggiungi una categoria', maxVoci: 100,
+        rinomina: (vec, nuo) => {
+          speseRicorrenti.forEach(r => { if (r.categoria === vec) r.categoria = nuo; });
+          spese.forEach(sp => { if (sp.tipo === vec && spesaDaFisso(sp)) sp.tipo = nuo; });
+          const S = fissiStelle(), i = S.indexOf(vec); if (i >= 0) S[i] = nuo;
+        },
+        puoiTogliere: () => L.length > 1 || '',
+        nota: 'Le scegli quando segni un costo fisso. Nei Conti vedi quanto paghi in ognuna.',
+      });
+    } },
     // (16/12, scelta del titolare) Tolta "Durate dei lavori": la scelta della durata non c'è più. Resta solo quante ore fa una giornata
     { id: 'giornata', nome: 'Giornata di lavoro', valore: () => oreGiornata + ' ore', corpo: el => {
       el.innerHTML = '<div class="p-pagina">' + pNumero('giornata', 'Ore in una giornata', oreGiornata + ' ore')

@@ -394,3 +394,13 @@
 /* niente scritta: un tondo arancio con la freccia */
 .p-nuova .p-nuova-ok { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
 .p-nuova .p-nuova-ok svg { width: 20px; height: 20px; margin: 0 !important; color: var(--sul-foglia); }
+
+/* (19/12 sera, il titolare) Conti › Spese: il titolo col totale, le 3 tendine col pallino del loro colore, sotto la barra dritta */
+#k-spese .ks-testa { display: flex; justify-content: space-between; align-items: baseline; margin: 28px 0 4px; font-size: var(--t-l); font-weight: 700; color: var(--testo); }
+#k-spese .ks-testa b { font-weight: 700; }
+#k-spese .pr-nome .ks-pallino { display: inline-block; vertical-align: middle; margin: -2px 10px 0 0; }
+#k-spese .ks-barra { margin: 16px 0 4px; background: var(--linea); }
+#k-spese .ks-barra:empty { display: none; }
+#k-spese .ks-mini-fis i { background: var(--testo-2); }
+#k-spese .ks-mini-att i { background: color-mix(in srgb, var(--foglia) 45%, var(--carta)); }
+#k-spese .ks-tit-pagati { margin-top: 14px; }

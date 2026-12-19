@@ -33,7 +33,7 @@ const GRUPPI_PROFILO = [
   ['Come lavori', '', ['giorni', 'giornata', 'zona', 'persone', 'cronometro']],
   // (19/12 sera, il titolare) tolto il gruppo Tasse e contributi: il regime sta in La tua attività, INPS e INAIL non ci sono più
   ['Clienti e pagamenti', '', ['solleciti', 'tipi']],
-  ['Lavori e spese', 'Le parole che l’app ti propone. Con la stella ne tieni 5 subito a vista.', ['comuni', 'tipispesa', 'spesalavori']],
+  ['Lavori e spese', 'Le parole che l’app ti propone. Con la stella ne tieni 5 subito a vista.', ['comuni', 'tipispesa', 'spesalavori', 'catfissi']],
 ];
 const TITOLI_PAGINA_PROFILO = { 'dati-attivita': 'La tua attività' };
 const NOMI_PROFILO = { tipispesa: 'Spese dell’attività' };   // nel Profilo il nome corto (19/12 sera: accanto a Spese dei lavori)
