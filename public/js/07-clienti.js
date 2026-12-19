@@ -362,7 +362,8 @@ function registraPagamento(nome, importo, lavoro = null, nota = '') {
   if (nota) p.nota = String(nota).trim().slice(0, 60);   // (4/12) "acconto", "in contanti"…: si vede nei Pagamenti della scheda
   if (lavoro != null) p.lavoro = lavoro;
   pagamentoAggiungi(p);
-  return () => pagamentoRimuovi(p);
+  dbSalva();   // (19/12, collaudo) prima si salvava solo chiudendo la scheda: ricaricando la pagina il pagamento spariva
+  return () => { pagamentoRimuovi(p); dbSalva(); };
 }
 
 // "Pagato" dalla lista: il cliente paga tutto quello che deve

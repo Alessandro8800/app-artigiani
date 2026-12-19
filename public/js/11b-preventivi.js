@@ -256,6 +256,9 @@ async function scaricaPdfPrev(id) {
   const p = preventivi.find(x => x.id === id); if (!p) return;
   const el = document.querySelector('#prev-corpo .prev-doc'); if (!el) return;
   const btn = $('prev-scarica'); if (btn) { btn.disabled = true; btn.querySelector('span').textContent = 'Preparo…'; }
+  // (19/12, collaudo) con la pagina scorsa in giù il PDF veniva tagliato (parte alta bianca, senza voci e totale):
+  // si torna in cima per fare il PDF e poi si rimette la pagina dov'era
+  const eraY = window.scrollY; window.scrollTo(0, 0);
   try {
     const h2p = await caricaHtml2pdf();
     await h2p().set({ margin: 10, filename: nomeFilePrev(p), image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4' } }).from(el).save();
@@ -264,6 +267,7 @@ async function scaricaPdfPrev(id) {
     avvisa('Serve internet per creare il PDF: usa la stampa (Salva come PDF)', { etichetta: 'Stampa', fai: () => stampaPrev(id) });
   } finally {
     const b = $('prev-scarica'); if (b) { b.disabled = false; b.querySelector('span').textContent = 'PDF'; }
+    if (eraY) window.scrollTo(0, eraY);
   }
 }
 
