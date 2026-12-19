@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: le schermate meno usate</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #6e6e6e; --linea: #2a2a2a; --foglia: hsl(20 100% 62%); --sul-foglia: #1b120e; --p-fondo-si: hsl(20 45% 13%); --spento: #2c2c2c;
+    --titoli: 'Bricolage Grotesque', system-ui, sans-serif; --font: 'Manrope', system-ui, sans-serif; }
+  body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --testo: #161616; --testo-2: #6b6b6b; --testo-3: #9a9a9a; --linea: #e2e2dc; --foglia: hsl(20 90% 45%); --sul-foglia: #fff; --p-fondo-si: hsl(20 80% 94%); --spento: #e4e4df; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: var(--testo); font: 16px/1.4 var(--font); }
+  body.chiaro { background: #e9e9e4; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font: 700 28px var(--titoli); margin: 0 0 6px; }
+  .sotto { color: var(--testo-2); max-width: 800px; margin: 0 0 10px; } .sotto b { color: var(--testo); }
+  .cambia { background: none; border: 0; color: var(--foglia); font: 600 16px var(--font); padding: 8px 0; cursor: pointer; }
+  .due { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; margin-top: 14px; }
+  .col { width: 375px; } .col .et { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--testo-2); margin: 0 0 6px; } .col .et.dopo { color: var(--foglia); }
+  .tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; padding: 14px 20px 28px; }
+  .torna { color: var(--foglia); font-weight: 700; font-size: 15px; padding: 4px 0 10px; }
+  .tit { font: 700 26px var(--titoli); margin: 0 0 14px; }
+  .att { display: flex; align-items: center; gap: 14px; background: var(--carta); border-radius: 16px; padding: 14px; }
+  .att .av { width: 44px; height: 44px; border-radius: 99px; background: var(--p-fondo-si); color: var(--foglia); display: grid; place-items: center; flex: none; }
+  .att b { display: block; font-size: 17px; } .att small { color: var(--foglia); font-weight: 600; font-size: 14px; }
+  .att .fr { margin-left: auto; color: var(--testo-3); }
+  .gruppo { font-size: 13px; color: var(--testo-2); margin: 22px 0 2px; }
+  .gruppo small { display: block; color: var(--testo-3); font-size: 12px; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .riga { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
+  .riga .n { flex: 1; } .riga .v { color: var(--testo-2); font-size: 15px; white-space: nowrap; }
+  .riga .fr { color: var(--testo-3); transition: transform .2s; }
+  .voce.aperta > .riga { border-bottom-color: transparent; }
+  .voce.aperta > .riga .n { font-weight: 700; } .voce.aperta > .riga .v { color: var(--foglia); }
+  .voce.aperta > .riga .fr { transform: rotate(90deg); color: var(--foglia); }
+  .dentro { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+  .voce.aperta .dentro { grid-template-rows: 1fr; border-bottom: 1px solid var(--linea); }
+  .dentro > div { overflow: hidden; }
+  .dentro .pad { padding: 2px 0 16px; }
+  .spiega { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; }
+  .chip { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip span { min-width: 44px; height: 40px; padding: 0 12px; border-radius: 10px; display: grid; place-items: center; background: var(--carta); color: var(--testo-2); font-weight: 600; font-size: 15px; }
+  .chip span.si { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; background: var(--carta); border-radius: 12px; }
+  .seg span { min-height: 44px; display: grid; place-items: center; text-align: center; border-radius: 10px; font-weight: 600; font-size: 15px; color: var(--testo-2); padding: 0 6px; }
+  .seg span.si { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .campo { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--linea); min-height: 48px; padding-top: 12px; font-size: 17px; }
+  .campo .et2 { color: var(--testo-2); font-size: 14px; flex: 1; } .campo b { font-variant-numeric: tabular-nums; }
+  .campo.vuoto b { color: var(--testo-3); font-weight: 500; }
+  .meno-piu { display: flex; align-items: center; gap: 16px; } .meno-piu i { width: 44px; height: 44px; border-radius: 12px; background: var(--carta); display: grid; place-items: center; font-style: normal; font-size: 22px; color: var(--foglia); } .meno-piu b { font-size: 20px; min-width: 70px; text-align: center; }
+  .el { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--linea); font-size: 16px; gap: 10px; } .el:last-of-type { border-bottom: 0; } .el small { color: var(--testo-2); margin-left: auto; font-size: 14px; }
+  .el .pal { width: 12px; height: 12px; border-radius: 99px; }
+  .scritto { color: var(--foglia); font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .info { display: flex; gap: 8px; color: var(--testo-2); font-size: 13px; margin-top: 10px; } .info svg { width: 16px; height: 16px; margin-top: 2px; color: var(--foglia); }
+  .totale { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0 2px; font-size: 15px; color: var(--testo-2); } .totale b { color: var(--testo); font-size: 18px; }
+  .nota-nuovo { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: var(--foglia); vertical-align: middle; }
+  .col ul { color: var(--testo-2); font-size: 14px; padding-left: 18px; } .col li { margin: 4px 0; } .col li b { color: var(--testo); }
+</style>
+<style>
+  h2.sez { font: 700 21px var(--titoli); margin: 44px 0 4px; }
+  .tit.r { display: flex; justify-content: space-between; align-items: center; }
+  .ico { display: flex; gap: 16px; color: var(--foglia); }
+  /* carta "Ti devono" */
+  .devono { padding: 4px 0 14px; } .devono small { color: var(--testo-2); font-size: 13px; } .devono b { display: block; font: 800 34px var(--titoli); }
+  .devono p { margin: 2px 0 0; font-size: 13px; color: var(--testo-2); }
+  .carta-luce { position: relative; background: var(--carta); border-radius: 18px; padding: 16px 16px 14px; overflow: hidden; }
+  .carta-luce::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; pointer-events: none;
+    background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat, radial-gradient(ellipse 55% 100% at 50% 100%, color-mix(in srgb, var(--foglia) 18%, transparent), transparent 80%); }
+  .cerca { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 14px 0 6px; padding: 0 10px; color: var(--testo-3); border-bottom: 1px solid var(--linea); border-radius: 0 0 10px 10px; }
+  .cerca.vecchia { background: var(--carta); border: 0; border-radius: 12px; }
+  .gr { display: flex; justify-content: space-between; font-size: 13px; color: var(--testo-2); margin: 16px 0 2px; }
+  .cl { display: flex; align-items: center; gap: 10px; min-height: 60px; border-bottom: 1px solid var(--linea); }
+  .cl .av { width: 34px; height: 34px; border-radius: 99px; display: grid; place-items: center; font-size: 12px; font-weight: 700; box-shadow: inset 0 0 0 2px var(--c); color: var(--testo); flex: none; }
+  .cl .nm { flex: 1; min-width: 0; } .cl .nm b { display: block; font-size: 16px; font-weight: 600; }
+  .cl.taglia .nm b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cl .nm small { font-size: 13px; color: var(--testo-2); } .cl .nm small em { font-style: normal; color: #f08a7e; }
+  .cl .eu { font-weight: 800; font-size: 16px; white-space: nowrap; }
+  .cl .pg { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--testo-2); gap: 2px; }
+  .cl .pg i { width: 28px; height: 28px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--foglia); display: grid; place-items: center; color: var(--foglia); font-style: normal; font-size: 14px; }
+  /* scheda */
+  .testa { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .testa .av { width: 52px; height: 52px; border-radius: 99px; box-shadow: inset 0 0 0 3px #e3b52b; display: grid; place-items: center; font-weight: 700; flex: none; }
+  .testa b { font: 700 21px var(--titoli); display: block; } .testa small { color: var(--testo-2); font-size: 14px; }
+  .tel-r { display: flex; justify-content: space-between; align-items: center; min-height: 52px; border-bottom: 1px solid var(--linea); font-size: 16px; }
+  .tel-r .ico svg { width: 22px; height: 22px; }
+  .dato { display: flex; justify-content: space-between; align-items: center; min-height: 50px; border-bottom: 1px solid var(--linea); font-size: 16px; }
+  .dato span:first-child { color: var(--testo-2); font-size: 14px; }
+  .deve { padding: 14px 0 4px; } .deve .r1 { display: flex; justify-content: space-between; font-size: 13px; color: var(--testo-2); } .deve .r1 em { color: #f08a7e; font-style: normal; }
+  .deve b { display: block; font: 800 34px var(--titoli); margin: 2px 0; } .deve p { margin: 0 0 12px; font-size: 13px; color: var(--testo-2); }
+  .tasti2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; } .tasti2 span { min-height: 50px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; background: var(--carta); }
+  .tasti2 span.pieno { background: var(--foglia); color: var(--sul-foglia); }
+  .chiama { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--linea); color: var(--testo-2); font-size: 14px; }
+  .chiama span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; background: var(--carta); margin-top: 8px; font-weight: 700; color: var(--testo); }
+  .riga-pl { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--linea); font-size: 15px; }
+  .riga-pl small { display: block; color: var(--testo-2); font-size: 13px; } .riga-pl b { white-space: nowrap; }
+  .riga-pl em { font-style: normal; font-size: 12px; color: var(--foglia); font-weight: 700; display: block; text-align: right; }
+  .altri { color: var(--foglia); font-weight: 600; min-height: 44px; display: flex; align-items: center; font-size: 15px; }
+  .elimina { text-align: center; color: #e5484d; font-weight: 600; margin-top: 26px; font-size: 15px; } .elimina small { color: var(--testo-3); font-weight: 500; }
+  .avviso-pic { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #f08a7e; font-weight: 600; }
+  /* modifica */
+  .lin { margin-top: 14px; } .lin span { display: block; font-size: 13px; color: var(--testo-2); padding-left: 10px; }
+  .lin div { min-height: 44px; display: flex; align-items: center; padding: 0 10px; font-size: 17px; border-bottom: 1px solid var(--linea); border-radius: 0 0 10px 10px; }
+  .lin.su div { border-bottom: 2px solid var(--foglia); box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }
+  .box-v { margin-top: 14px; } .box-v span { display: block; font-size: 13px; color: var(--testo-2); margin-bottom: 4px; }
+  .box-v div { min-height: 48px; display: flex; align-items: center; padding: 0 12px; font-size: 17px; background: var(--carta); border-radius: 12px; }
+  .salv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; } .salv span { min-height: 50px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; background: var(--carta); }
+  .salv span.pieno { background: var(--foglia); color: var(--sul-foglia); }
+  .nota-salva { text-align: center; font-size: 13px; color: var(--testo-3); margin-top: 18px; }
+  .pal7 { display: flex; gap: 8px; flex-wrap: wrap; } .pal7 i { width: 32px; height: 32px; border-radius: 99px; display: block; }
+  .pal7 i.si { box-shadow: 0 0 0 2px var(--sfondo), 0 0 0 4px var(--foglia); }
+</style>
+<style>
+  .segm { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; background: var(--carta); border-radius: 10px; width: 130px; font-size: 14px; font-weight: 600; }
+  .segm span { text-align: center; padding: 6px 0; border-radius: 8px; color: var(--testo-2); } .segm span.si { background: var(--p-fondo-si); color: var(--foglia); }
+  .mese { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 10px; font-weight: 700; font-size: 18px; } .mese i { color: var(--foglia); font-style: normal; font-size: 22px; padding: 0 8px; }
+  .gua small { color: var(--testo-2); font-size: 13px; } .gua b { display: block; font: 800 36px var(--titoli); color: #f08a7e; } .gua p { margin: 2px 0 0; font-size: 13px; color: var(--testo-2); }
+  .gua .bar { height: 4px; border-radius: 9px; background: var(--linea); margin: 10px 0 4px; } .gua .bar i { display: block; height: 100%; width: 12%; background: var(--foglia); border-radius: 9px; }
+  .gua .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--testo-2); }
+  .due-box { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 14px; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+  .due-box > div { padding: 12px 0; } .due-box > div + div { padding-left: 14px; border-left: 1px solid var(--linea); }
+  .due-box small { color: var(--testo-2); font-size: 13px; display: block; } .due-box b { font: 800 22px var(--titoli); display: block; } .due-box em { font-style: normal; color: var(--foglia); font-size: 13px; font-weight: 600; }
+  .tre { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding: 12px 0; border-bottom: 1px solid var(--linea); } .tre b { display: block; font-size: 20px; } .tre small { font-size: 12px; color: var(--testo-2); }
+  .grafico { display: flex; align-items: flex-end; gap: 8px; height: 80px; margin: 14px 0 4px; } .grafico i { flex: 1; background: var(--carta); border-radius: 6px 6px 0 0; } .grafico i.si { background: var(--foglia); }
+  .mesi { display: flex; gap: 8px; font-size: 11px; color: var(--testo-3); } .mesi span { flex: 1; text-align: center; }
+  .tasse-box { border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px; margin-top: 18px; }
+  .tasse-box b { font-size: 16px; display: block; } .tasse-box small { color: var(--testo-2); font-size: 13px; } .tasse-box em { font-style: normal; color: var(--foglia); font-weight: 700; }
+  .big-box { min-height: 48px; border-radius: 12px; background: var(--carta); display: grid; place-items: center; color: var(--foglia); font-weight: 700; margin-top: 8px; }
+  .link { color: var(--foglia); font-weight: 600; font-size: 15px; min-height: 44px; display: flex; align-items: center; gap: 6px; }
+  .rigafuori { display: flex; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--linea); font-size: 16px; } .rigafuori .n { flex: 1; } .rigafuori .v { color: var(--testo-2); font-size: 15px; } .rigafuori.ar .v { color: var(--foglia); font-weight: 700; }
+  .rigafuori svg { color: var(--testo-3); }
+  .pv { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--linea); } .pv b { display: block; font-size: 16px; } .pv small { color: var(--testo-2); font-size: 13px; }
+  .pv .t { text-align: right; } .pv .t em { display: block; font-style: normal; font-size: 12px; font-weight: 700; color: var(--testo-2); } .pv .t em.si { color: #4caf50; } .pv .t em.att { color: var(--foglia); }
+  .risp { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--testo-2); padding: 0 0 12px; border-bottom: 1px solid var(--linea); } .risp span { flex: 1; } .risp i { font-style: normal; padding: 6px 10px; border-radius: 9px; background: var(--carta); font-weight: 700; } .risp i.si { color: #4caf50; } .risp i.no { color: #e5484d; }
+  .foglio-doc { background: #fff; color: #222; border-radius: 8px; padding: 14px; font-size: 11px; margin: 14px 0; } .foglio-doc b { font-size: 13px; } .foglio-doc .tt { font-weight: 800; margin: 10px 0 6px; }
+  .foglio-doc .r { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 4px 0; } .foglio-doc .tot { font-weight: 800; font-size: 13px; }
+  .pieno { min-height: 54px; border-radius: 14px; background: var(--foglia); color: var(--sul-foglia); font-weight: 800; display: grid; place-items: center; font-size: 17px; margin-top: 6px; }
+  .quattro { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; } .quattro span { min-height: 64px; border-radius: 12px; background: var(--carta); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; gap: 4px; } .quattro small { font-size: 11px; color: var(--testo-3); }
+  .pv .t em { background: none !important; padding: 0 !important; min-height: 0 !important; box-shadow: none !important; }
+  .stato { color: var(--testo-2); font-size: 14px; margin: 0 0 6px; } .stato b { color: var(--foglia); }
+</style>
+<style>
+  .cli { display: flex; align-items: center; gap: 10px; padding: 4px 0 12px; border-bottom: 1px solid var(--linea); }
+  .cli i { width: 10px; height: 10px; border-radius: 50%; background: #e0559a; flex: none; } .cli span { flex: 1; } .cli b { display: block; font-size: 17px; } .cli small { color: var(--testo-2); font-size: 13px; } .cli em { font-style: normal; color: var(--foglia); font-weight: 600; font-size: 14px; }
+  .r2 { display: flex; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--linea); font-size: 16px; } .r2 .n { flex: 1; } .r2 .v { color: var(--testo-2); font-size: 15px; } .r2 svg { width: 18px; height: 18px; fill: none; stroke: var(--testo-3); stroke-width: 2; }
+  .r2 .v.ok { color: #4caf50; font-weight: 600; } .r2 .v.ar { color: var(--foglia); font-weight: 600; }
+  .vecchio-elimina { text-align: center; color: var(--foglia); font-weight: 600; margin-top: 26px; font-size: 15px; } .vecchio-elimina small { color: var(--testo-3); }
+  .pagina-sola { padding-top: 4px; } .pagina-sola h3 { font: 700 26px var(--titoli); margin: 8px 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .chips span { padding: 9px 12px; border-radius: 12px; background: var(--carta); color: var(--foglia); font-weight: 700; font-size: 15px; }
+  .chips span.si { background: var(--p-fondo-si); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .rot { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 10px 0 6px; } .rot i { font-style: normal; width: 44px; height: 44px; border-radius: 50%; background: var(--carta); display: grid; place-items: center; font-size: 22px; } .rot b { font: 800 34px var(--titoli); }
+  .costo { display: flex; justify-content: space-between; align-items: center; min-height: 50px; border-bottom: 1px solid var(--linea); font-size: 16px; } .costo small { color: var(--testo-2); font-size: 13px; display: block; } .costo b { font-weight: 700; }
+  .gua small { color: var(--testo-2); font-size: 13px; } .gua b { display: block; font: 800 34px var(--titoli); } .gua p { margin: 2px 0 0; font-size: 13px; color: var(--testo-2); } .gua p.ok { color: #4caf50; font-weight: 600; }
+  .vr { display: flex; justify-content: space-between; min-height: 48px; align-items: center; border-bottom: 1px solid var(--linea); font-size: 15px; } .vr span:first-child { color: var(--testo-2); } .vr .ok { color: #4caf50; } .vr .ar { padding: 6px 12px; border-radius: 10px; background: var(--carta); font-weight: 700; font-size: 13px; }
+  .vnote { display: flex; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--linea); font-size: 14px; } .vnote span:first-child { color: var(--testo-2); }
+  .vtasti { display: flex; justify-content: space-around; color: var(--foglia); font-weight: 600; margin-top: 18px; font-size: 15px; }
+  .nota-piena { padding: 12px 0; border-bottom: 1px solid var(--linea); } .nota-piena small { color: var(--testo-2); font-size: 13px; display: block; } .nota-piena div { font-size: 16px; margin-top: 2px; }
+</style>
+<style>
+  .passo { display: flex; align-items: center; gap: 10px; color: var(--testo-2); font-size: 13px; margin-bottom: 10px; } .passo .pb { flex: 1; height: 4px; border-radius: 9px; background: var(--linea); } .passo .pb i { display: block; height: 100%; border-radius: 9px; background: var(--foglia); }
+  .dom { font: 700 22px var(--titoli); margin: 4px 0 6px; } .dsot { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; }
+  .card-r { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 14px; background: var(--carta); margin-bottom: 8px; font-weight: 700; font-size: 15px; } .card-r.si { box-shadow: inset 0 0 0 1.5px var(--foglia); }
+  .card-r .o { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--testo-3); flex: none; } .card-r.si .o { border: 6px solid var(--foglia); }
+  .cifra { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-radius: 12px; background: var(--carta); margin: 0 0 8px 18px; } .cifra i { font-style: normal; width: 40px; height: 40px; border-radius: 10px; background: var(--sfondo); display: grid; place-items: center; } .cifra b { font: 800 24px var(--titoli); } .cifra small { display: block; text-align: center; font-size: 11px; color: var(--testo-2); font-weight: 500; }
+  .cifra.l { background: none; margin-left: 34px; padding: 4px 0; } .cifra.l i { background: var(--carta); border-radius: 50%; }
+  .sp { display: flex; align-items: center; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--linea); font-size: 16px; } .sp .n { flex: 1; } .sp small { display: block; font-size: 12px; color: var(--testo-2); } .sp.si .n { font-weight: 700; }
+  .cf { width: 26px; height: 26px; flex: none; } .cf circle { fill: transparent; stroke: var(--foglia); stroke-width: 2; } .cf path { fill: none; stroke: var(--foglia); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .4; }
+  .si .cf circle, .cf.si circle { fill: var(--foglia); } .si .cf path, .cf.si path { stroke: var(--sul-foglia); opacity: 1; }
+  .griglia2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .griglia2 span { min-height: 48px; border-radius: 12px; background: var(--carta); display: grid; place-items: center; text-align: center; font-weight: 700; font-size: 13px; padding: 4px; } .griglia2 span.si { box-shadow: inset 0 0 0 1.5px var(--foglia); color: var(--foglia); }
+  .box-in { display: flex; gap: 8px; align-items: center; margin-top: 12px; } .box-in div { flex: 1; min-height: 46px; border-radius: 12px; background: var(--carta); display: flex; align-items: center; padding: 0 12px; color: var(--testo-3); } .box-in b { color: var(--foglia); }
+  .lk { color: var(--foglia); font-weight: 600; text-align: center; margin: 10px 0; font-size: 15px; }
+  .chipz { display: flex; flex-wrap: wrap; gap: 8px; } .chipz span { padding: 9px 12px; border-radius: 999px; background: var(--p-fondo-si); box-shadow: inset 0 0 0 1px var(--foglia); color: var(--foglia); font-weight: 600; font-size: 14px; }
+  .ora { display: flex; align-items: center; justify-content: space-between; margin: 6px 0; } .ora i { font-style: normal; width: 44px; height: 44px; border-radius: 50%; background: var(--carta); display: grid; place-items: center; font-size: 22px; } .ora b { font: 800 40px var(--titoli); }
+  .gg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; } .gg span { height: 38px; border-radius: 9px; background: var(--carta); display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--testo-2); } .gg span.si { background: var(--p-fondo-si); color: var(--foglia); }
+  .tt { font-size: 13px; color: var(--testo-2); margin: 16px 0 8px; }
+  .acc { display: flex; justify-content: space-between; align-items: center; padding: 6px 0 12px; border-bottom: 1px solid var(--linea); } .acc b { display: block; } .acc small { color: var(--testo-2); font-size: 13px; } .acc i { width: 46px; height: 28px; border-radius: 99px; background: var(--foglia); position: relative; } .acc i::after { content: ""; position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+  .cerca-box { min-height: 46px; border-radius: 12px; background: var(--carta); display: flex; align-items: center; padding: 0 12px; color: var(--testo-3); font-size: 15px; margin-bottom: 12px; }
+  .cerca-lin { min-height: 46px; display: flex; align-items: center; padding: 0 10px; color: var(--testo-3); font-size: 15px; border-bottom: 1px solid var(--linea); border-radius: 0 0 10px 10px; margin-bottom: 14px; }
+  .gl { display: flex; align-items: center; gap: 10px; min-height: 50px; border-bottom: 1px solid var(--linea); font-size: 15px; } .gl .n { flex: 1; } .gl .n small { display: block; color: var(--foglia); font-size: 12px; } .gl .o { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--testo-3); flex: none; } .gl .o.ar { border-color: var(--foglia); }
+  .gl svg.fr { width: 16px; height: 16px; fill: none; stroke: var(--testo-3); stroke-width: 2; }
+  .piu { display: flex; justify-content: space-between; align-items: center; min-height: 52px; border-bottom: 1px solid var(--linea); font-weight: 700; font-size: 15px; } .piu i { font-style: normal; color: var(--testo-2); font-size: 20px; font-weight: 400; }
+  .art p { color: var(--testo-2); font-size: 15px; margin: 0 0 12px; } .serv { display: flex; justify-content: space-between; margin-top: 18px; color: var(--testo-2); font-size: 14px; } .serv b { color: var(--foglia); margin-left: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Le schermate meno usate</h1>
+  <p class="sotto">Questionario prezzi, Per iniziare, Notifiche e Guida, con le regole già usate nel resto dell'app: <b>la spunta di Fatto</b> per le scelte (mai il cerchio vuoto), <b>righe con la linea</b> invece di riquadri, <b>caselle a linea</b>, <b>tendine</b> che si aprono sotto, <b>la carta con la linea che sfuma</b> per la cosa più importante. Nelle proposte <b>tocca le righe con la freccia ›</b>.</p>
+  <button class="cambia" onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button>
+
+  <h2 class="sez">1 · Questionario prezzi (le 11 domande dei Preventivi)</h2>
+  <div class="due">
+    <div class="col"><p class="et">OGGI</p><div class="tel" id="q1-oggi"></div>
+      <ul><li>Le scelte sono riquadri con il <b>cerchio vuoto</b> (quello che avevamo deciso di non usare più).</li>
+        <li>Le cifre (km, €) stanno in altri riquadri dentro il riquadro.</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA</p><div class="tel" id="q1-prop"></div>
+      <ul><li><b>Righe con la linea e la spunta di Fatto</b>, come le altre scelte dell'app.</li>
+        <li>Le cifre si aprono <b>sotto la scelta</b>, senza riquadri intorno; − e + tondi come nella scheda del lavoro.</li>
+        <li>La barra in alto e "3/12" restano.</li></ul></div>
+  </div>
+  <div class="due">
+    <div class="col"><p class="et">OGGI · Quali lavori fai?</p><div class="tel" id="q2-oggi"></div>
+      <ul><li>14 riquadri in due colonne: quelli scelti si riconoscono solo dal bordo arancio.</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA · Quali lavori fai?</p><div class="tel" id="q2-prop"></div>
+      <ul><li><b>Un elenco con la spunta</b>: si vede subito cosa hai scelto. Quelli presi dal Profilo hanno la scritta piccola sotto.</li>
+        <li>"Cosa ti fa alzare il prezzo?" e "La prova" restano come sono: le barre a 5 e a 3 scelte sono già quelle dell'app.</li></ul></div>
+  </div>
+
+  <h2 class="sez">2 · Per iniziare (la prima volta: clienti e da incassare)</h2>
+  <div class="due">
+    <div class="col"><p class="et">OGGI</p><div class="tel" id="pi-oggi"></div>
+      <ul><li>"Passo 1 di 2" è solo una scritta.</li><li>"O scrivi un nome" è un riquadro.</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA</p><div class="tel" id="pi-prop"></div>
+      <ul><li><b>La barra dei passi</b> come nel questionario.</li>
+        <li><b>Casella a linea</b> per il nome, con "+ Aggiungi".</li>
+        <li>Il passo 2 (Da incassare, con gli interruttori) resta com'è.</li></ul></div>
+  </div>
+
+  <h2 class="sez">3 · Notifiche (il foglio di una notifica, es. "Cosa c'è oggi")</h2>
+  <div class="due">
+    <div class="col"><p class="et">OGGI</p><div class="tel" id="nt-oggi"></div>
+      <ul><li>"Cosa ti dico" sono pillole arancio: non si capisce bene quali sono accese.</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA</p><div class="tel" id="nt-prop"></div>
+      <ul><li><b>"Cosa ti dico" con la spunta</b>, una riga per cosa.</li>
+        <li>Ora, giorni e "Come arriva" restano come sono.</li></ul></div>
+  </div>
+
+  <h2 class="sez">4 · Guida</h2>
+  <div class="due">
+    <div class="col"><p class="et">OGGI</p><div class="tel" id="gu-oggi"></div>
+      <ul><li>Le 10 cose da sapere hanno <b>cerchi vuoti</b>; "0 di 10" è piccolo, a destra.</li><li>Cerca è un riquadro.</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA</p><div class="tel" id="gu-prop"></div>
+      <ul><li><b>In cima la carta con la linea che sfuma</b>: "Le 10 cose da sapere", quante ne hai lette e la barra.</li>
+        <li>Nell'elenco <b>la spunta di Fatto</b>: piena quando l'hai letta.</li>
+        <li><b>Cerca a linea</b>.</li></ul></div>
+  </div>
+  <div class="due">
+    <div class="col"><p class="et">OGGI · una pagina della guida</p><div class="tel" id="ga-oggi"></div>
+      <ul><li>Le parti si aprono col "+", e se ne possono aprire tante insieme.</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA · una pagina della guida</p><div class="tel" id="ga-prop"></div>
+      <ul><li><b>Le parti a tendina</b>, una alla volta, con la freccia › e la linea luminosa, come nel Profilo.</li></ul></div>
+  </div>
+</main>
+<script>
+const FR = '<svg class="fr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
+const CF = '<svg class="cf" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5"/><path d="m8 13.5 3.3 3.2L18 10"/></svg>';
+const voce = (n, v, dentro, aperta) => '<div class="voce' + (aperta ? ' aperta' : '') + '"><button class="riga" type="button"><span class="n">' + n + '</span><span class="v">' + v + '</span>' + FR + '</button><div class="dentro"><div><div class="pad">' + dentro + '</div></div></div></div>';
+const sp = (n, si, sotto) => '<div class="sp' + (si ? ' si' : '') + '"><span class="n">' + n + (sotto ? '<small>' + sotto + '</small>' : '') + '</span>' + CF + '</div>';
+const passo = (i, n) => '<div class="passo"><span>‹</span><span class="pb"><i style="width:' + Math.round(i / n * 100) + '%"></i></span><span>' + i + '/' + n + '</span><span>✕</span></div>';
+const $ = id => document.getElementById(id);
+
+// 1 · questionario
+$('q1-oggi').innerHTML = passo(3, 12) + '<div class="dom">Fai pagare il viaggio?</div>'
+  + '<div class="card-r"><span class="o"></span>No, mai</div><div class="card-r si"><span class="o"></span>Solo se è lontano</div>'
+  + '<div class="cifra"><i>−</i><span><b>20 km</b><small>gratis entro, dalla tua sede</small></span><i>+</i></div><div class="cifra"><i>−</i><span><b>0,5 €</b><small>al km, oltre</small></span><i>+</i></div>'
+  + '<div class="card-r"><span class="o"></span>Sempre una cifra fissa</div><div class="pieno" style="margin-top:16px">Avanti</div>';
+$('q1-prop').innerHTML = passo(3, 12) + '<div class="dom">Fai pagare il viaggio?</div>'
+  + sp('No, mai') + sp('Solo se è lontano', true)
+  + '<div class="cifra l"><i>−</i><span><b>20 km</b><small>gratis entro, dalla tua sede</small></span><i>+</i></div><div class="cifra l"><i>−</i><span><b>0,5 €</b><small>al km, oltre</small></span><i>+</i></div>'
+  + sp('Sempre una cifra fissa') + '<div class="pieno" style="margin-top:16px">Avanti</div>';
+const LAV = [['Taglio erba',1],['Siepi'],['Potatura arbusti'],['Potatura alberi',1],['Foglie e pulizia'],['Erbacce e aiuole'],['Piantare'],['Prato nuovo'],['Potatura siepe',1,'dal Profilo'],['Trattamento antiparassitario',1,'dal Profilo']];
+$('q2-oggi').innerHTML = passo(4, 12) + '<div class="dom">Quali lavori fai?</div><p class="dsot">Tocca i tuoi: ti chiedo i prezzi solo di questi.</p><div class="griglia2">' + LAV.map(([n, s, d]) => '<span class="' + (s ? 'si' : '') + '">' + n + (d ? '<small style="font-weight:500;font-size:11px">' + d + '</small>' : '') + '</span>').join('') + '</div>';
+$('q2-prop').innerHTML = passo(4, 12) + '<div class="dom">Quali lavori fai?</div><p class="dsot">Tocca i tuoi: ti chiedo i prezzi solo di questi.</p>' + LAV.map(([n, s, d]) => sp(n, s, d)).join('');
+
+// 2 · per iniziare
+$('pi-oggi').innerHTML = '<div class="spiega">Passo 1 di 2</div><div class="dom">I tuoi clienti</div><p class="dsot">Prendili dalla rubrica del telefono: nome e numero si scrivono da soli.</p><div class="lk">Apri con Chrome</div><div class="lk">Importa da file contatti</div><div class="box-in"><div>O scrivi un nome</div><b>Aggiungi</b></div><div class="pieno" style="margin-top:30px">Avanti</div>';
+$('pi-prop').innerHTML = passo(1, 2).replace('<span>✕</span>', '') + '<div class="dom">I tuoi clienti</div><p class="dsot">Prendili dalla rubrica del telefono: nome e numero si scrivono da soli.</p><div class="lk">Apri con Chrome</div><div class="lk">Importa da file contatti</div>'
+  + '<div class="lin su"><span>O scrivi un nome</span><div>Bianchi Laura</div></div><div class="link">+ Aggiungi</div><div class="pieno" style="margin-top:20px">Avanti</div>';
+
+// 3 · notifiche
+const testaNt = '<div class="tit r">Cosa c’è oggi<span style="color:var(--testo-2)">✕</span></div><div class="acc"><span><b>Accesa</b><small>La mattina, prima di partire</small></span><i></i></div><div class="tt">A che ora</div><div class="ora"><i>−</i><b>7:00</b><i>+</i></div><div class="tt">In questi giorni</div><div class="gg">' + 'LMMGVSD'.split('').map((g, i) => '<span class="' + (i < 6 ? 'si' : '') + '">' + g + '</span>').join('') + '</div><div class="tt">Cosa ti dico</div>';
+$('nt-oggi').innerHTML = testaNt + '<div class="chipz"><span>Lavori di oggi</span><span>Promemoria</span><span>Meteo</span><span>Costi fissi in scadenza</span></div>';
+$('nt-prop').innerHTML = testaNt + sp('Lavori di oggi', true) + sp('Promemoria', true) + sp('Meteo', true) + sp('Costi fissi in scadenza', false);
+
+// 4 · guida
+const DIECI = ['Cos’è l’app e cosa fa per te', 'Metterla nella schermata Home', 'Parlare con l’app', 'Cosa capisce: tutte le frasi', 'Se capisce male', 'Cosa finisce in Conferme'];
+$('gu-oggi').innerHTML = '<div class="torna">‹ Impostazioni</div><div class="tit">Guida</div><div class="cerca-box">Cerca: "acconto", "sposta"…</div><div class="spiega r" style="display:flex;justify-content:space-between"><span>Le 10 cose da sapere</span><span>2 di 10</span></div>'
+  + DIECI.map((n, i) => '<div class="gl"><span class="o' + (i === 2 ? ' ar' : '') + '"></span><span class="n">' + n + (i === 2 ? '<small>Leggi questo adesso</small>' : '') + '</span>' + FR + '</div>').join('');
+$('gu-prop').innerHTML = '<div class="torna">‹ Impostazioni</div><div class="tit">Guida</div><div class="cerca-lin">Cerca: "acconto", "sposta"…</div>'
+  + '<div class="carta-luce devono"><small>Le 10 cose da sapere</small><b>2 di 10</b><div class="bar" style="height:4px;border-radius:9px;background:var(--linea);margin-top:8px"><i style="display:block;height:100%;width:20%;background:var(--foglia);border-radius:9px"></i></div></div>'
+  + DIECI.map((n, i) => '<div class="gl' + (i < 2 ? ' si' : '') + '">' + CF.replace('class="cf"', 'class="cf' + (i < 2 ? ' si' : '') + '"') + '<span class="n">' + n + (i === 2 ? '<small>Leggi questo adesso</small>' : '') + '</span>' + FR + '</div>').join('');
+const testaArt = '<div class="torna">‹ Guida</div><div class="tit">La scheda del cliente</div><div class="art"><p>Tocca un cliente per aprire la sua scheda. Quanto ti deve, i lavori, i pagamenti, le note.</p></div>';
+$('ga-oggi').innerHTML = testaArt + '<div class="piu">Cosa c’è<i>+</i></div><div class="piu">Eliminare un cliente<i>+</i></div><div class="tt">Vedi anche</div>' + '<div class="gl"><span class="n">Mandare il sollecito</span>' + FR + '</div><div class="serv"><span>Ti è servito?</span><span><b>Sì</b><b>No</b></span></div>';
+$('ga-prop').innerHTML = testaArt + voce('Cosa c’è', '', '<div class="art"><p>In alto il telefono e WhatsApp, poi quanto ti deve, i pagamenti e i lavori a tendina.</p></div>', true) + voce('Eliminare un cliente', '', '<div class="art"><p>In fondo alla scheda, in rosso: tieni premuto.</p></div>') + '<div class="tt">Vedi anche</div><div class="gl"><span class="n">Mandare il sollecito</span>' + FR + '</div><div class="serv"><span>Ti è servito?</span><span><b>Sì</b><b>No</b></span></div>';
+
+document.querySelectorAll('.tel').forEach(t => t.addEventListener('click', e => {
+  const b = e.target.closest('button.riga'); if (b) { const v = b.parentElement, era = v.classList.contains('aperta'); t.querySelectorAll('.voce.aperta').forEach(x => x.classList.remove('aperta')); if (!era) v.classList.add('aperta'); return; }
+  const s = e.target.closest('.sp'); if (s && t.id !== 'q1-prop') s.classList.toggle('si');
+}));
+</script>
+</body>
+</html>
