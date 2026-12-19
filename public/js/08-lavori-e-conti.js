@@ -84,7 +84,7 @@ let _annullaTimer = null;
 // (13/12) La scritta dell'ora di fine nella scheda del lavoro; si aggiorna quando cambi la durata
 // (16/12) Solo la fine scelta da lui; se non c'è: "Fine…" da toccare
 const htmlFine = l => { const f = fineScelta(l); return f ? 'Fine ' + f.replace(/^0(?=\d:)/, '') : 'Fine…'; };
-function aggiornaFine(l) { const c = $('l-fine-chip'), i = $('l-fine'); if (!c || !i) return; c.firstChild.textContent = htmlFine(l); i.value = fineScelta(l) || ''; }
+function aggiornaFine(l) { const c = $('l-fine-chip'), i = $('l-fine'); if (!c || !i) return; c.firstChild.textContent = htmlFine(l); i.value = fineScelta(l) || oraPiuOre(l.ora, l.durata || 1) || ''; }   // (19/12) propone la fine con la durata vera, non sempre +1 ora
 // (17/12 sera) Nel lavoro fatto: se è durato più giorni si conta a giorni, sennò a ore; senza ore: + Metti le ore
 function htmlDurataFatto(l) {
   const g = giorniDelLavoro(l), o = oreDelLavoro(l);
@@ -194,7 +194,7 @@ function disegnaLavoro() {
     <details class="l-tendina" id="l-tendina-orario">
       <summary>Orario<small class="l-sum-dett">${oraVera(l.ora) ? l.ora.replace(/^0(?=\d:)/, '') + (fineScelta(l) ? '–' + fineScelta(l).replace(/^0(?=\d:)/, '') : '') : 'Nessuna ora'}</small></summary>
       <div class="tendina-corpo">
-        <div class="campo"><span>${oraVera(l.ora) ? 'A che ora inizi e finisci' : 'A che ora inizi'}</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}${oraVera(l.ora) ? `<label class="chip${fineScelta(l) ? ' attivo' : ''} l-fine-chip" id="l-fine-chip">${htmlFine(l)}<input type="time" id="l-fine" value="${fineScelta(l) || oraPiuOre(l.ora, 1) || ''}" aria-label="Ora di fine"></label>` : ''}</div></div>
+        <div class="campo"><span>${oraVera(l.ora) ? 'A che ora inizi e finisci' : 'A che ora inizi'}</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}${oraVera(l.ora) ? `<label class="chip${fineScelta(l) ? ' attivo' : ''} l-fine-chip" id="l-fine-chip">${htmlFine(l)}<input type="time" id="l-fine" value="${fineScelta(l) || oraPiuOre(l.ora, l.durata || 1) || ''}" aria-label="Ora di fine"></label>` : ''}</div></div>
         <!-- (16/12) Tolta "Durata prevista" (scelta del titolare): bastano inizio e fine; le ore vere le dà il cronometro o "Ore fatte" -->
         ${l.fatto ? `<div class="campo" id="l-ore-fatte"><span>${oreDelLavoro(l) == null ? '<b class="ore-mancano">Quanto ci hai messo?</b>' : 'Ore fatte'}${l.oreVere == null && oreDaOrari(l) != null ? ` <small class="ore-previste">dagli orari ${fmtDurata(oreDaOrari(l))}</small>` : ''}</span>${htmlOreFatte(l)}</div>` : ''}
         ${htmlConChi(l)}
