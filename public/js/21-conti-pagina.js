@@ -115,8 +115,7 @@ function chiudiTasse() { const pop = $('tasse-pop'); if (pop) pop.hidden = true;
 // come costi). Il conto con le ore di chi era con te non sta più fisso sotto: è dentro la "i".
 function infoOgniOra(k) {
   let t = 'Il guadagno diviso le tue ore: quanto ti rende ogni ora che lavori tu.\n\nSono già tolti i costi dei lavori (anche i collaboratori) e le spese dell’attività (anche gli stipendi). I lavori senza ore non contano.';
-  if (k.orePersoneFatti > k.oreFatti && typeof lavoriConAltri === 'function' && lavoriConAltri())
-    t += `\n\nContando anche le ore di chi era con te (${fmtDurata(k.orePersoneFatti)} in tutto), ogni ora di lavoro rende ${euro(arrotonda(k.utileConOre / k.orePersoneFatti))}.`;
+  // (19/12 sera, il titolare) nei Conti le ore di dipendenti e collaboratori non entrano mai: tolta anche la frase che le contava
   return t;
 }
 function htmlFatti(k) {

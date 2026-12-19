@@ -460,6 +460,8 @@ const GRUPPI_IMP = [
           // (19/12 sera, il titolare) due caselle chiare: lo stipendio che gli dai e, a parte, tasse e contributi (prima "Quanto ti costa al mese" era ambiguo)
           + (dip ? euroCampo('stipendio', 'Stipendio al mese', '€, quello che gli dai') + euroCampo('tasse', 'Tasse e contributi al mese', '€, in più dello stipendio')
               + pNumero('paga', 'Giorno di paga', `<span class="paga-num">${d.giornoPaga || 10}</span><small>del mese</small>`)
+              // (19/12 sera, il titolare) avviso "Paga …" il giorno prima, acceso di base; spento arriva il giorno stesso
+              + pSpunte('avvisoPaga', [['si', 'Avvisami il giorno prima', `“Paga ${sicuro(d.nome) || 'lui'}” negli avvisi`]], d.avvisoPaga === false ? [] : ['si'])
             : euroCampo('tariffa', 'Costo all’ora', '€ all’ora'))
           + `<div class="pers-piede">${pLink(`Togli ${sicuro(d.nome) || 'questa persona'}`, 'data-p-azione="togli"')}</div></div>`;
       };
@@ -495,7 +497,10 @@ const GRUPPI_IMP = [
           DIPENDENTI.push({ nome: '', tipo: 'ore', tariffa: costoOrario, nuovo: true }); persAperta = DIPENDENTI.length - 1;
           disegnaImpostazioni(); $('pers-nome')?.focus();
         },
-        scegli: (c, v) => { if (d) { d.tipo = v; if (v === 'dip' && !d.giornoPaga) d.giornoPaga = 10; segnaPersona(d); disegnaImpostazioni(); } },   // (19/12 sera) paga di base il 10
+        scegli: (c, v) => { if (!d) return;
+          if (c === 'avvisoPaga') { if (d.avvisoPaga === false) delete d.avvisoPaga; else d.avvisoPaga = false; }
+          else { d.tipo = v; if (v === 'dip' && !d.giornoPaga) d.giornoPaga = 10; }   // (19/12 sera) paga di base il 10
+          segnaPersona(d); disegnaImpostazioni(); },   // (19/12 sera) paga di base il 10
         piu: (c, dd) => { if (!d) return; const g = (d.giornoPaga || 10) + dd; if (g >= 1 && g <= 31) d.giornoPaga = g; segnaPersona(d); disegnaImpostazioni(); },
         togli: () => {
           if (!d) return;

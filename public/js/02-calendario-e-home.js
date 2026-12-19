@@ -45,10 +45,12 @@ function calcolaAvvisi() {
   // si paga: ogni mese 3 giorni prima, ogni 3 mesi 7, ogni anno 15 (prima 30 per tutti: una rata mensile era sempre negli avvisi)
   if (typeof allineaStipendi === 'function') allineaStipendi();
   for (const r of speseRicorrenti) {
-    // (16/12) Stipendio del dipendente: "Paga Marco", mensile come gli altri (3 giorni prima)
+    // (16/12) Stipendio del dipendente: "Paga Marco". (19/12 sera, il titolare) arriva il giorno prima; tolta la spunta
+    // "Avvisami il giorno prima" nel Profilo arriva il giorno stesso (serve per segnarlo Pagato e farlo entrare nei Conti)
     if (eStipendio(r)) {
-      if (!r.prossima || r.prossima > tra(giorniAvvisoFisso(r))) continue;
-      const passata = r.prossima < tra(0), d = DIPENDENTI.find(x => x.nome === r.chi);
+      const d = DIPENDENTI.find(x => x.nome === r.chi);
+      if (!r.prossima || r.prossima > tra(d && d.avvisoPaga === false ? 0 : 1)) continue;
+      const passata = r.prossima < tra(0);
       avvisi.push({
         gruppo: 'Costi fissi',
         chiave: `fisso:${r.id}:${r.prossima}:${passata ? 'scaduto' : 'in-arrivo'}`,
