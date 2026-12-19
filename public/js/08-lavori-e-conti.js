@@ -110,28 +110,31 @@ function disegnaLavoro() {
       : ricevutiParz > 0 ? `${euro(ricevutiParz)} ricevuti · restano ${euro(parziale.resta)}`
       : 'da incassare';
     const vociR = l.costi?.voci || [];
+    // (19/12, prova prove/lavoro-nuovo) In cima la carta con la linea che sfuma: il prezzo (o il guadagno, se ci sono costi) e se è pagato
+    const conCosti = costi != null && l.prezzo != null;
+    const cartaFatto = `<div class="l-carta">
+        <small>${conCosti ? 'Guadagno' : 'Prezzo'}</small>
+        <b class="${conCosti && utile < 0 ? 'perdita' : ''}">${conCosti ? euro(utile) : l.prezzo != null ? euro(l.prezzo) : 'Senza prezzo'}</b>
+        ${conCosti ? `<p>${euro(l.prezzo)} meno ${euro(costi)} di costi</p>` : ''}
+        ${l.prezzo != null ? `<p class="${s ? 'pg-pagato' : 'pg-da-incassare'}">${maiuscola(pgInfo)}</p>` : ''}
+      </div>`;
     $('l-corpo').innerHTML = `
       <button type="button" class="l-cliente${daScheda ? ' fermo' : ''}" id="l-cliente"${daScheda ? ' tabindex="-1"' : ''}>${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span>${daScheda ? '' : `<em>Scheda cliente${iconaLinea('avanti')}</em>`}</button>
-      <div class="riepilogo l-soldi">
-        <div class="l-soldi-riga"><span>Prezzo</span><b>${l.prezzo != null ? euro(l.prezzo) : '—'}</b></div>
-        ${costi != null ? `<div class="l-soldi-riga"><span>Costi</span><b>− ${euro(costi)}</b></div>
-        <div class="l-soldi-riga utile-riga"><span>Guadagno</span><strong class="${utile != null && utile < 0 ? 'perdita' : 'utile'}">${utile != null ? euro(utile) : '—'}</strong></div>` : ''}<!-- (17/12 sera) senza costi niente "non segnati" e "—" -->
-      </div>
+      ${cartaFatto}
       ${vociR.length ? `<div class="l-report-voci">${vociR.map(v => v.tipo === 'Personale' ? `<div class="l-report-voce"><span>${sicuro(v.chi || 'Collaboratore')}</span><b>${euro(importoVoce(v))}</b><small>${fmtDurata(v.ore || 0)} × ${virgola(v.tariffa)} €/h</small></div>` : `<div class="l-report-voce"><span>${sicuro(v.tipo || 'Altro')}</span><b>${v.importo != null ? euro(v.importo) : '—'}</b></div>`).join('')}</div>` : ''}
       <div class="l-report-info">
         <div class="l-report-riga"><span>Data</span><b>${dataBreve(l.data)}</b></div>
-        <div class="l-report-riga"><span>Pagamento</span><b class="${s ? 'pg-pagato' : 'pg-da-incassare'}">${pgInfo}</b></div>
         <!-- (17/12 sera, prova prove/home-tutto) Durata: in ore (con quanto hai preso all'ora) o in giorni (quanto al giorno), o + Metti le ore -->
         <div class="l-report-riga"><span>Durata</span>${htmlDurataFatto(l)}</div>
         ${(l.sessioni || []).length > 1 ? elencoEspandibile('lavoro-giornate:' + l.id, l.sessioni.map(g => `<div class="l-report-riga l-giornata"><span>${sicuro(nomeGiorno(g.data))}</span><b>${fmtDurata(g.ore)}</b></div>`)) : ''}
-        ${l.note ? `<div class="l-report-riga"><span>Note</span><b>${sicuro(l.note)}</b></div>` : ''}
       </div>
-      <div class="l-azioni-report">
-        <button type="button" class="secondario" id="l-modifica-btn">Modifica</button>
+      ${l.note ? `<div class="l-nota-piena"><small>Note</small><div>${sicuro(l.note)}</div></div>` : ''}
+      <div class="l-azioni-righe">
+        <button type="button" class="pr-riga" id="l-modifica-btn"><span class="pr-nome">Modifica</span><span class="pr-valore">orario, prezzo, costi</span>${FRECCIA_RIGA}</button>
         <!-- (16/12) tolto dall'Orario: un lavoro segnato fatto per sbaglio si rimette da fare da qui -->
-        ${l.fatto ? '<button type="button" class="secondario" id="l-dafare-btn">Rimetti da fare</button>' : ''}
-        <button type="button" class="secondario" id="l-elimina-btn" style="color:var(--testo-2)">Elimina lavoro <small>· tieni premuto</small></button>
-      </div>`;
+        ${l.fatto ? `<button type="button" class="pr-riga" id="l-dafare-btn"><span class="pr-nome">Rimetti da fare</span><span class="pr-valore"></span>${FRECCIA_RIGA}</button>` : ''}
+      </div>
+      <div class="in-fondo"><button type="button" class="l-btn-annulla" id="l-elimina-btn">${iconaLinea('cestino')}Elimina lavoro <small>· tieni premuto</small></button></div>`;
     $('l-cliente').onclick = () => { const nome = l.nome; $('lavoro').hidden = true; lavoroModo = 'modifica'; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
     $('l-modifica-btn').onclick = () => { lavoroModo = 'modifica'; disegnaLavoro(); };
     if ($('l-dafare-btn')) $('l-dafare-btn').onclick = () => { lavoroSegnaFatto(l, false); lavoroModo = 'modifica'; tutto(); disegnaLavoro(); };
@@ -173,15 +176,16 @@ function disegnaLavoro() {
   $('l-corpo').innerHTML = `
     <button type="button" class="l-cliente${daScheda ? ' fermo' : ''}" id="l-cliente"${daScheda ? ' tabindex="-1"' : ''}>${coloreCli(c) ? `<span class="punto" style="--c:${coloreCli(c)}"></span>` : ''}<span><strong>${sicuro(l.nome)}</strong><small>${sicuro(c.dove || '')}</small></span>${daScheda ? '' : `<em>Scheda cliente${iconaLinea('avanti')}</em>`}</button>
 
+    <!-- (19/12, prova prove/lavoro-nuovo) Con i costi, il guadagno nella carta con la linea che sfuma -->
+    ${costi != null && l.prezzo != null ? `<div class="l-carta">
+      <small>Guadagno</small>
+      <b class="${utile != null && utile < 0 ? 'perdita' : ''}">${utile != null ? euro(utile) : '—'}</b>
+      <p>${euro(l.prezzo)} meno ${euro(costi)} di costi</p>
+    </div>` : ''}
+
     ${l.fatto ? '' : `<!-- (17/12 sera, prova prove/home-tutto) Sposta diventa la riga Giorno, come le altre -->
     <button type="button" class="l-riga" id="l-btn-ripr"><span>Giorno</span><b>${sicuro(maiuscola(nomeGiorno(l.data)))}</b></button>`}<!-- (16/12, scelta del titolare) un lavoro fatto non si sposta più -->
 
-    <!-- (17/12 sera, report occhi nuovi) Prezzo · Costi · Guadagno solo quando ci sono i costi: sennò il prezzo comparirebbe due volte -->
-    ${costi != null && l.prezzo != null ? `<div class="riepilogo l-soldi">
-      <div class="l-soldi-riga"><span>Prezzo</span><b>${euro(l.prezzo)}</b></div>
-      <div class="l-soldi-riga"><span>Costi</span><b>− ${euro(costi)}</b></div>
-      <div class="l-soldi-riga utile-riga"><span>Guadagno</span><strong class="${utile != null && utile < 0 ? 'perdita' : 'utile'}">${utile != null ? euro(utile) : '—'}</strong></div>
-    </div>` : ''}
 
     <!-- (16/12, scelta del titolare) Ordine come il lavoro: Orario, Prezzo, Costi, Cosa c'è da fare, Note -->
     <!-- (15/12) Prezzo e orario separati: ognuno nella sua tendina (scelta del titolare) -->
@@ -244,9 +248,9 @@ function disegnaLavoro() {
     if (tendineAperte.includes(titoloTendina(d.querySelector('summary')))) d.open = true;
     d.addEventListener('toggle', () => {
       if (!d.open) return;
-      // (17/12 sera) Ogni riga apre una pagina sua: una alla volta, in cima
+      // (19/12, prova prove/lavoro-nuovo) Si apre sotto, come nel Profilo: una alla volta, la riga sale in cima
       $('l-corpo').querySelectorAll('details.l-tendina[open]').forEach(x => { if (x !== d) x.open = false; });
-      scorrevole.scrollTop = 0;
+      setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
       montaRotelle(d);   // la rotella si posiziona quando si vede
     });
     if (d.open) montaRotelle(d);
@@ -413,7 +417,7 @@ function chiudiPaginaLavoro() {
   // (18/12, collaudo) con l'indietro del telefono la casella (es. Prezzo) aveva ancora il cursore: prima la faccio salvare,
   // poi ridisegno; se no la riga mostrava il prezzo vecchio
   if (document.activeElement && d.contains(document.activeElement)) document.activeElement.blur();
-  d.open = false; disegnaLavoro(); $('l-corpo').scrollTop = 0; return true;
+  return false;   // (19/12) le righe si aprono sotto: l'indietro esce dal lavoro
 }
 $('l-chiudi').onclick = () => { if (!chiudiPaginaLavoro()) chiudiLavoro(); };
 

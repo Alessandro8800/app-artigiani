@@ -3791,15 +3791,8 @@ a.p-tasto { text-decoration: none; }
 #lavoro .l-tendina { border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible; }
 #lavoro .l-tendina > summary { justify-content: flex-start; }
 #lavoro .l-tendina > summary .l-sum-dett { display: block; flex: 1; min-width: 0; margin: 0; text-align: right; font-size: var(--t-m); font-weight: 400; color: var(--testo-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#lavoro .l-tendina[open] > summary::after { transform: none; }
 #lavoro .l-tendina .tendina-corpo { border-top: 0; padding: 16px 0 24px; }
 /* La riga aperta è una pagina: sparisce tutto il resto, il titolo della riga diventa "‹ Lavoro" + il suo nome */
-#lavoro #l-corpo:has(details.l-tendina[open]) > :not(details.l-tendina[open]) { display: none !important; }
-#lavoro .foglio:has(details.l-tendina[open]) .f-testa h2 { visibility: hidden; }
-#lavoro .l-tendina[open] > summary { position: relative; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 0; padding: 0 0 8px; border-bottom: 0; font-family: var(--font-titoli); font-size: var(--t-2xl, 24px); font-weight: 700; pointer-events: none; }
-#lavoro .l-tendina[open] > summary .l-sum-dett, #lavoro .l-tendina[open] > summary::after { display: none; }
-#lavoro .foglio:has(details.l-tendina[open]) #l-chiudi::after { content: 'Lavoro'; margin-left: 2px; font-size: var(--t-m); font-weight: 600; }
-#lavoro .foglio:has(details.l-tendina[open]) #l-chiudi { width: auto; padding-right: 8px; color: var(--foglia); background: none !important; border: 0 !important; }
 #lavoro .in-fondo .l-btn-annulla { background: none !important; border: 0 !important; color: var(--rosso, #e5484d) !important; }
 /* Il lavoro fatto */
 #lavoro .l-report-info, #lavoro .l-report-voci { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
@@ -3810,7 +3803,6 @@ a.p-tasto { text-decoration: none; }
 #lavoro .l-report-riga > b.pg-da-incassare { color: var(--ambra); }
 #lavoro .l-azioni-report { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #lavoro .l-azioni-report #l-elimina-btn { grid-column: 1 / -1; background: none !important; border: 0 !important; }
-#lavoro .foglio:has(details.l-tendina[open]) #l-chiudi { display: inline-flex; flex-direction: row; align-items: center; white-space: nowrap; }
 /* Si ripete (17/12 sera): righe a linea, senza riquadro che salta; al posto del pallino la spunta di Fatto, piccola.
    Quella appena toccata si riempie e la spunta si disegna (come Fatto sulla carta); le altre sono solo un cerchio sottile */
 #foglio .ripeti-opzioni { gap: 0; }
@@ -4855,3 +4847,44 @@ a.p-tasto { text-decoration: none; }
 #vista-preventivi .pv-tre .pv-r small { margin: 0; font-size: var(--t-xs); line-height: 1.1; }
 #vista-preventivi .pv-tre .pv-r svg { stroke: var(--foglia); }
 #vista-preventivi .pv-elimina { color: var(--rosso, #e5484d) !important; }
+
+
+/* ===== SCHEDA DEL LAVORO (19/12, prova prove/lavoro-nuovo approvata) ===== */
+/* Le righe si aprono sotto, come nel Profilo: una alla volta, con la linea luminosa */
+#lavoro .l-tendina { position: relative; border-bottom: 1px solid var(--linea) !important; }
+#lavoro .l-tendina > summary { border-bottom: 0; }
+#lavoro .l-tendina > summary::after { transition: transform .2s; }
+#lavoro .l-tendina[open] > summary { font-weight: 700; }
+#lavoro .l-tendina[open] > summary .l-sum-dett { color: var(--foglia); }
+#lavoro .l-tendina[open] > summary::after { transform: rotate(90deg); color: var(--foglia); }
+#lavoro .l-tendina[open] { border-bottom-color: color-mix(in srgb, var(--foglia) 35%, var(--linea)) !important; }
+#lavoro .l-tendina[open]::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 60px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 80%); }
+:root[data-theme="light"] #lavoro .l-tendina[open]::before { background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 80%); }
+#lavoro .l-tendina .tendina-corpo { padding: 4px 0 20px; }
+#lavoro .l-tendina { scroll-margin-top: 8px; }
+/* Cosa c'è da fare e Note: caselle a linea */
+#lavoro #l-cosa, #lavoro #l-note { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 0 var(--raggio) var(--raggio) !important; padding-left: var(--raggio) !important; padding-right: var(--raggio) !important; box-shadow: none !important; }
+#lavoro #l-cosa:focus, #lavoro #l-note:focus { border-bottom: 2px solid var(--foglia) !important; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent) !important; outline: none; }
+/* Il guadagno (o il prezzo, nel lavoro fatto) nella carta con la linea che sfuma */
+#lavoro .l-carta { position: relative; overflow: hidden; margin: 12px 0 4px; padding: 16px; border-radius: 18px; background: var(--carta); border: 1px solid var(--linea); }
+#lavoro .l-carta::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 20%, transparent), transparent 75%); }
+:root[data-theme="light"] #lavoro .l-carta::after { background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 10%, transparent), transparent 75%); }
+#lavoro .l-carta small { font-size: var(--t-s); color: var(--testo-2); }
+#lavoro .l-carta b { display: block; font-family: var(--font-titoli); font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin: 2px 0; }
+#lavoro .l-carta b.perdita { color: var(--rosso); }
+#lavoro .l-carta p { margin: 2px 0 0; font-size: var(--t-s); color: var(--testo-2); }
+#lavoro .l-carta p.pg-pagato { color: var(--verde, #30a46c); font-weight: 600; }
+#lavoro .l-carta p.pg-da-incassare { color: var(--ambra); font-weight: 600; }
+/* Lavoro fatto: la nota a tutta larghezza, Modifica e Rimetti da fare come righe, Elimina rosso in fondo */
+#lavoro .l-nota-piena { padding: 12px 0; border-bottom: 1px solid var(--linea); }
+#lavoro .l-nota-piena small { display: block; font-size: var(--t-s); color: var(--testo-2); }
+#lavoro .l-nota-piena div { margin-top: 2px; font-size: var(--t-m); overflow-wrap: anywhere; }
+#lavoro .l-azioni-righe .pr-riga { border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font: inherit; cursor: pointer; }
+#lavoro .l-azioni-righe .pr-nome { flex: 1; max-width: none; }
+#lavoro .l-btn-annulla, #lavoro .l-btn-annulla svg { color: var(--rosso, #e5484d) !important; stroke: var(--rosso, #e5484d) !important; }
