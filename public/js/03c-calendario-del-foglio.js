@@ -37,7 +37,7 @@ function chiudiCalFoglio() {
   if (calDa === 'indietro') { calDa = null; apriIndietro(_indietroSolo); }
   // (19/12, collaudo) Sposta aperto dalla riga Giorno del lavoro e chiuso con la X: si torna al lavoro, non al Calendario
   if (calDa === 'lavoro' && calSposta != null) { const id = calSposta; calDa = null; apriLavoro(id); }
-  calSposta = null; calRipeti = false;
+  calSposta = null; calRipeti = false; calSpostaGiorno = null;
 }
 function disegnaCalFoglio() {
   const a = meseFoglio.getFullYear(), m = meseFoglio.getMonth();
@@ -48,6 +48,7 @@ function disegnaCalFoglio() {
   $('q-prima').style.visibility = $('q-dopo').style.visibility = vistaCal === 'anni' ? 'hidden' : '';
   const g = $('q-griglia');
   g.className = vistaCal === 'giorni' ? 'griglia' : 'q-scelte';
+  $('q-sposta-row').hidden = !(vistaCal === 'giorni' && calSposta != null && calSpostaGiorno);
   if (vistaCal === 'giorni' && calScegli) {
     $('q-titolo').textContent = calScegli.titolo;
     const btnDes = $('q-deseleziona'); if (btnDes) btnDes.hidden = true;
@@ -59,11 +60,18 @@ function disegnaCalFoglio() {
   } else if (vistaCal === 'giorni' && calSposta != null) {
     const l = lavoroDaId(calSposta);
     $('q-titolo').textContent = `Sposta: ${l.nome}`;
-    riempiGriglia(g, meseFoglio, l.data, giorno => {
-      if (calDa === 'lavoro') calDa = null;   // spostato davvero: non si riapre il lavoro
-      spostaLavoro(l, giorno); disegnaCalFoglio();
-      setTimeout(chiudiCalFoglio, 250);
+    // (19/12, scelta del titolare) un solo calendario con conferma: il tocco sceglie il giorno, "Sposta a…" sposta
+    riempiGriglia(g, meseFoglio, calSpostaGiorno || l.data, giorno => {
+      calSpostaGiorno = giorno === l.data ? null : giorno; disegnaCalFoglio();
     }, true);
+    const btn = $('q-sposta-btn');
+    btn.textContent = calSpostaGiorno ? 'Sposta a ' + maiuscola(fmtSettBreve.format(daIso(calSpostaGiorno))) : 'Sposta';
+    btn.onclick = () => {
+      if (!calSpostaGiorno) return;
+      if (calDa === 'lavoro') calDa = null;   // spostato davvero: non si riapre il lavoro
+      const giorno = calSpostaGiorno; calSpostaGiorno = null;
+      spostaLavoro(l, giorno); chiudiCalFoglio();
+    };
   } else if (vistaCal === 'giorni' && calRipeti) {
     $('q-titolo').textContent = 'Scegli la data';
     const dataRip = ripeti.startsWith('custom:') ? ripeti.slice(7) : quando;

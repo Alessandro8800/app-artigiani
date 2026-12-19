@@ -457,7 +457,7 @@ let vistaCal = 'giorni';   // 'giorni' | 'mesi' | 'anni'
 const fmtMeseSolo = new Intl.DateTimeFormat('it-IT', { month: 'long' });
 const fmtMeseCorto = new Intl.DateTimeFormat('it-IT', { month: 'short' });
 // Il calendario a finestra serve anche a spostare un lavoro: si tocca il giorno e il lavoro va lì
-let calSposta = null, calDa = null, calRipeti = false;
+let calSposta = null, calDa = null, calRipeti = false, calSpostaGiorno = null;
 function apriCalRipeti() {
   calSposta = null; calDa = null; calRipeti = true;
   const data = ripeti.startsWith('custom:') ? ripeti.slice(7) : quando;
@@ -468,7 +468,7 @@ function apriCalRipeti() {
   $('q-pop').hidden = false;
 }
 function apriCalSposta(id, da = null) {
-  calSposta = id; calDa = da;
+  calSposta = id; calDa = da; calSpostaGiorno = null;
   const lid = lavoroDaId(id);
   const d = daIso(lid.data < tra(0) ? tra(0) : lid.data);
   meseFoglio = new Date(d.getFullYear(), d.getMonth(), 1);
