@@ -117,23 +117,35 @@ function htmlGrafico(p) {
 }
 
 // ---- Spese e costi fissi ----
-const FREQ_RIC = { mensile: 'Ogni mese', trimestrale: 'Ogni 3 mesi', annuale: 'Ogni anno' };   // (19/12) come Come la conto delle spese
 // (19/12 sera, il titolare) Le categorie dei costi fissi si scelgono in Profilo › Lavori e spese › Costi fissi: quante ne vuoi
 const CAT_RIC_BASE = ['Mezzi', 'Ufficio', 'Personale', 'Altro'];
 const categorieFissi = () => datiAttivita.categorieFissi || (datiAttivita.categorieFissi = [...CAT_RIC_BASE]);
 const fissiStelle = () => datiAttivita.fissiStelle || (datiAttivita.fissiStelle = []);
 const fissiPrincipali = () => { const t = categorieFissi(), s = fissiStelle().filter(n => t.includes(n)).slice(0, STELLE_MAX); return s.length ? s : t.slice(0, STELLE_MAX); };
 let _krfCatTutte = false;
+function apriMesiRic(ora, fatto) {
+  let pop = $('krf-mesi-pop');
+  if (!pop) { pop = document.createElement('div'); pop.id = 'krf-mesi-pop'; pop.className = 'q-pop'; document.body.appendChild(pop); }
+  const chiudi = () => { pop.hidden = true; };
+  pop.innerHTML = `<div class="q-pop-box chiave-box mesi-box" role="dialog" aria-modal="true" aria-labelledby="krf-mesi-tit">
+    <div class="chiave-testa"><strong id="krf-mesi-tit">Ogni quanto si paga?</strong><button type="button" class="chiudi" id="krf-mesi-x" aria-label="Chiudi">${iconaLinea('chiudi')}</button></div>
+    <div class="mesi-griglia">${Array.from({ length: 12 }, (_, i) => i + 1).map(n => `<button type="button" class="mesi-casella${n === ora ? ' si' : ''}" data-n="${n}" aria-pressed="${n === ora}"><b>${n === 12 ? 1 : n}</b><small>${n === 1 ? 'mese' : n === 12 ? 'anno' : 'mesi'}</small></button>`).join('')}</div>
+  </div>`;
+  pop.hidden = false;
+  pop.onclick = e => { if (e.target === pop) chiudi(); };
+  $('krf-mesi-x').onclick = chiudi;
+  pop.querySelectorAll('[data-n]').forEach(b => { b.onclick = () => { chiudi(); fatto(+b.dataset.n); }; });
+}
 function htmlFormRicorrente() {
   const f = _formRicorrente; if (!f) return '';
   return `<div class="k-ric-form">
     <button type="button" class="k-ric-torna" id="krf-torna">${iconaLinea('indietro')}Conti</button><h2 class="k-ric-titolo">${f.id ? 'Costo fisso' : 'Nuovo costo fisso'}</h2>
+    <div><div class="k-ric-label">Categoria</div><div class="chips piccoli" id="krf-cat">${chipsConAltri(categorieFissi().includes(f.categoria) || !f.categoria ? categorieFissi() : [...categorieFissi(), f.categoria], fissiPrincipali(), f.categoria, _krfCatTutte, 'data-c', 'krf-cat-altri')}</div></div>
     <label class="k-ric-label" for="krf-nome">Nome</label>
     <input type="text" id="krf-nome" placeholder="Es. Assicurazione furgone" value="${sicuro(f.nome || '')}" autocomplete="off">
     <div><div class="k-ric-label">Quanto (€)</div><input type="text" id="krf-importo" placeholder="0" value="${f.importo > 0 ? f.importo : ''}" min="0" step="0.01" inputmode="decimal"></div>
-    <div><div class="k-ric-label">Quando si paga</div><div class="chips piccoli" id="krf-freq">${Object.entries(FREQ_RIC).map(([v, l]) => `<button type="button" class="chip${f.frequenza === v ? ' attivo' : ''}" data-f="${v}">${l}</button>`).join('')}</div></div>
+    <div><div class="k-ric-label">Quando si paga</div><div class="chips piccoli" id="krf-freq">${[[1, 'Ogni mese'], [3, 'Ogni 3 mesi']].map(([n, t]) => `<button type="button" class="chip${f.ogniMesi === n ? ' attivo' : ''}" data-m="${n}">${t}</button>`).join('')}<button type="button" class="chip${f.ogniMesi !== 1 && f.ogniMesi !== 3 ? ' attivo' : ''}" id="krf-pers">${f.ogniMesi !== 1 && f.ogniMesi !== 3 ? maiuscola(testoOgni(f.ogniMesi)) : 'Personalizzato'}</button></div></div>
     <div><div class="k-ric-label">Prossima scadenza</div><input type="date" id="krf-data" aria-label="Prossima scadenza" value="${f.prossima || ''}"></div>
-    <div><div class="k-ric-label">Categoria</div><div class="chips piccoli" id="krf-cat">${chipsConAltri(categorieFissi().includes(f.categoria) || !f.categoria ? categorieFissi() : [...categorieFissi(), f.categoria], fissiPrincipali(), f.categoria, _krfCatTutte, 'data-c', 'krf-cat-altri')}</div></div>
     <div class="k-ric-form-azioni">${f.id
       ? `<button type="button" class="k-ric-elimina" id="krf-elimina">${iconaLinea('cestino')}Elimina costo fisso <small>· tieni premuto</small></button><button type="button" class="secondario" id="krf-annulla" hidden>Chiudi</button>`
       : '<button type="button" class="secondario" id="krf-annulla" hidden>Annulla</button><button type="button" class="salva" id="krf-salva">Salva</button>'}</div>
@@ -188,7 +200,7 @@ function htmlSpese(p) {
   }
   dentroAtt += '<button type="button" class="kc-agg" id="k-nuova-spesa">+ Aggiungi una spesa dell’attività</button>';
   // 3. Costi fissi: le categorie col pagato del periodo; dentro, i costi fissi di quella categoria e i pagamenti
-  const freq = r => r.frequenza === 'mensile' ? 'ogni mese' : r.frequenza === 'trimestrale' ? 'ogni 3 mesi' : 'ogni anno';
+  const freq = r => testoOgni(mesiRic(r));
   const catDi = r => r.categoria || 'Altro';
   let dentroFis;
   if (vista.startsWith('fis:')) {
@@ -293,11 +305,11 @@ function agganciaSpese() {
   if ($('k-nuova-spesa')) $('k-nuova-spesa').onclick = () => apriSpesa(null);
   if ($('k-nuova-ricorrente')) $('k-nuova-ricorrente').onclick = () => {
     _krfCatTutte = false;   // dentro una categoria, il costo fisso nuovo parte da quella
-    _formRicorrente = { nome: '', importo: '', frequenza: 'mensile', prossima: tra(30), categoria: (kSpeseVista || '').startsWith('fis:') ? kSpeseVista.slice(4) : fissiPrincipali()[0] || 'Altro' };
+    _formRicorrente = { nome: '', importo: '', frequenza: 'mensile', ogniMesi: 1, prossima: scadenzaDopo(1), categoria: (kSpeseVista || '').startsWith('fis:') ? kSpeseVista.slice(4) : fissiPrincipali()[0] || 'Altro' };
     disegnaConti(); scrollTo(0, 0);   // (12/12) senza tastiera da sola; (17/12) è una pagina: si parte dall'alto
   };
   corpo.querySelectorAll('.kc-sp-riga[data-rid]').forEach(b => {
-    b.onclick = () => { const r = speseRicorrenti.find(x => x.id === b.dataset.rid); if (eStipendio(r)) return avvisa('Lo stipendio si cambia in Profilo › Chi lavora con te'); if (r) { _krfCatTutte = false; _formRicorrente = { ...r }; disegnaConti(); scrollTo(0, 0); } };   // (16/12)
+    b.onclick = () => { const r = speseRicorrenti.find(x => x.id === b.dataset.rid); if (eStipendio(r)) return avvisa('Lo stipendio si cambia in Profilo › Chi lavora con te'); if (r) { _krfCatTutte = false; _formRicorrente = { ...r, ogniMesi: mesiRic(r) }; disegnaConti(); scrollTo(0, 0); } };   // (16/12)
   });
   if (!_formRicorrente) return;
   // Il modulo del costo fisso
@@ -311,10 +323,21 @@ function agganciaSpese() {
     const nome = $('krf-nome').value.trim(), importo = leggiPrezzo($('krf-importo').value), prossima = $('krf-data').value;
     if (!nome || !(importo > 0) || !prossima) return;
     if (prossima !== r.prossima) delete r.giorno;   // scadenza cambiata a mano: il giorno da tenere è quello nuovo
-    Object.assign(r, { nome, importo, frequenza: f.frequenza, prossima, categoria: f.categoria }); dbSalva();
+    Object.assign(r, { nome, importo, frequenza: freqDaMesi(f.ogniMesi), ogniMesi: f.ogniMesi, prossima, categoria: f.categoria }); dbSalva();
     segnaSalvato(document.querySelector('.k-ric-form-azioni'));
   };
-  scegli('krf-freq', 'f', 'frequenza'); scegli('krf-cat', 'c', 'categoria');
+  scegli('krf-cat', 'c', 'categoria');
+  // (19/12 sera, il titolare) Ogni mese / Ogni 3 mesi / Personalizzato: la finestrella coi 12 riquadri dei mesi
+  const tieniCampi = fn => {
+    const t = $('krf-nome').value, i = $('krf-importo').value, d = $('krf-data').value, f = _formRicorrente;
+    if (!f.id && d !== f.prossima) f.dataAMano = true;
+    fn();
+    // costo fisso nuovo: se la data non l'hai cambiata tu, segue ogni quanto si paga
+    const segue = !f.id && !f.dataAMano; if (segue) f.prossima = scadenzaDopo(f.ogniMesi);
+    disegnaConti(); $('krf-nome').value = t; $('krf-importo').value = i; $('krf-data').value = segue ? f.prossima : d; applica();
+  };
+  $('krf-freq').querySelectorAll('[data-m]').forEach(b => { b.onclick = () => tieniCampi(() => { _formRicorrente.ogniMesi = +b.dataset.m; }); });
+  $('krf-pers').onclick = () => apriMesiRic(_formRicorrente.ogniMesi, n => tieniCampi(() => { _formRicorrente.ogniMesi = n; }));
   if ($('krf-cat-altri')) $('krf-cat-altri').onclick = () => { _krfCatTutte = !_krfCatTutte; const t = $('krf-nome').value, i = $('krf-importo').value, d = $('krf-data').value; disegnaConti(); $('krf-nome').value = t; $('krf-importo').value = i; $('krf-data').value = d; };
   for (const id of ['krf-nome', 'krf-importo', 'krf-data']) $(id)?.addEventListener('change', applica);
   $('krf-annulla').onclick = () => { _formRicorrente = null; disegnaConti(); };
@@ -335,7 +358,7 @@ function agganciaSpese() {
     if (!(importo > 0) || importo > 1e6) { $('krf-importo').focus(); return avvisa('Scrivi l\'importo'); }
     if (!prossima) return avvisa('Scegli la data di scadenza');
     const f = _formRicorrente;
-    nuovaRicorrente({ nome, importo, frequenza: f.frequenza, prossima, categoria: f.categoria });
+    nuovaRicorrente({ nome, importo, frequenza: freqDaMesi(f.ogniMesi), ogniMesi: f.ogniMesi, prossima, categoria: f.categoria });
     tornaAiFissi();
   };
 }

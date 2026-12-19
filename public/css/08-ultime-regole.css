@@ -404,3 +404,20 @@
 #k-spese .ks-mini-fis i { background: var(--testo-2); }
 #k-spese .ks-mini-att i { background: color-mix(in srgb, var(--foglia) 45%, var(--carta)); }
 #k-spese .ks-tit-pagati { margin-top: 14px; }
+
+/* (19/12 sera, il titolare) Costo fisso: la categoria in cima, a tasti normali che vanno a capo (prima stretti in una barra) */
+#vista-conti .k-ric-form #krf-cat { flex-wrap: wrap; gap: 8px; padding: 0; background: none; }
+#vista-conti .k-ric-form #krf-cat .chip { flex: none; min-width: 0; padding: 0 16px; border: 1px solid var(--linea) !important; border-radius: var(--raggio) !important; background: var(--carta) !important; color: var(--testo); font-weight: 600; }
+#vista-conti .k-ric-form #krf-cat .chip.attivo { background: var(--p-fondo-si) !important; border-color: var(--p-bordo-si) !important; box-shadow: none !important; color: var(--foglia); }
+#vista-conti .k-ric-form #krf-cat .chip-espandi { border-style: dashed !important; }
+/* Personalizzato: la finestrella coi 12 mesi, al centro come il calendario */
+.mesi-box { max-width: 360px; }
+.mesi-griglia { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.mesi-casella { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 64px; padding: 6px 2px; border: 1px solid var(--linea); border-radius: var(--raggio); background: var(--carta); color: var(--testo); }
+.mesi-casella b { font-size: var(--t-xl, 1.5rem); font-weight: 700; line-height: 1.1; }
+.mesi-casella small { font-size: var(--t-s); color: var(--testo-2); }
+.mesi-casella.si { background: var(--p-fondo-si); border-color: var(--p-bordo-si); color: var(--foglia); }
+.mesi-casella.si small { color: var(--foglia); }
+
+/* (19/12 sera) Spesa: la barra in cima ha 3 scelte (Di un lavoro, Dell'attività, Costo fisso); Quando si paga a barra */
+#spesa-pop .sp-per button, #spesa-pop .sp-ogni button { font-size: var(--t-s); padding: 6px 2px; }

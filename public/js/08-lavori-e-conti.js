@@ -395,18 +395,23 @@ const speseNel = (da, a) => arrotonda(spese.reduce((t, sp) => t + spesaNel(sp, d
 const descriviSpesa = sp => sp.modo === 'divisa' ? `${euro(sp.importo)} in ${sp.mesi} mesi · ${euro(arrotonda(sp.importo / sp.mesi))} al mese` : sp.modo === 'una' ? `${dataBreve(sp.data)}` : `${euro(sp.importo)} ${sp.modo === 'mese' ? 'al mese' : "all'anno"}`;
 
 // Spese ricorrenti (costi fissi): assicurazioni, telefono, commercialista, ecc.
-// { id, nome, importo, frequenza: 'mensile'|'trimestrale'|'annuale', prossima: 'YYYY-MM-DD', categoria }
+// { id, nome, importo, frequenza: 'mensile'|'trimestrale'|'annuale'|'mesi', ogniMesi (1–12), prossima: 'YYYY-MM-DD', categoria }
 const speseRicorrenti = [];
 
 // (19/12, controllo) giorno = il giorno di scadenza scelto all'inizio: dal 31, dopo febbraio (28) si torna al 31
-function _avanzaData(isoDate, frequenza, giorno) {
-  const mesi = frequenza === 'mensile' ? 1 : frequenza === 'trimestrale' ? 3 : 12;
+function _avanzaData(isoDate, mesi, giorno) {
   return iso(piuMesi(daIso(isoDate), mesi, giorno));
 }
+// (19/12 sera, il titolare) Ogni quanti mesi si paga: 1, 3, 12 o un numero scelto (Personalizzato: da 1 a 12)
+const mesiRic = r => +r.ogniMesi || (r.frequenza === 'mensile' ? 1 : r.frequenza === 'trimestrale' ? 3 : 12);
+const testoOgni = n => n === 1 ? 'ogni mese' : n === 12 ? 'ogni anno' : `ogni ${n} mesi`;
+// (19/12 sera, il titolare) Costo fisso nuovo: la prossima scadenza segue ogni quanto si paga (oggi + 1, 3… mesi), finché non la cambi a mano
+const scadenzaDopo = n => iso(piuMesi(new Date(), n));
+const freqDaMesi = n => n === 1 ? 'mensile' : n === 3 ? 'trimestrale' : n === 12 ? 'annuale' : 'mesi';
 
 // ======== LAVORI RICORRENTI ========
-function nuovaRicorrente({ nome, importo, frequenza, prossima, categoria }) {
-  speseRicorrenti.push({ id: String(Date.now()), nome, importo: +importo, frequenza, prossima, categoria: categoria || 'Altro' });
+function nuovaRicorrente({ nome, importo, frequenza, ogniMesi, prossima, categoria }) {
+  speseRicorrenti.push({ id: String(Date.now()), nome, importo: +importo, frequenza, ...(ogniMesi ? { ogniMesi } : {}), prossima, categoria: categoria || 'Altro' });
   dbSalva();
 }
 
@@ -415,7 +420,7 @@ function avanzaRicorrente(id) {
   if (!r) return;
   // (19/12) la quota fissa INPS segue le sue date (16 maggio, 20 agosto, 16 novembre, 16 febbraio), non "3 mesi dopo"
   if (r.id === 'inps-fisso' && typeof prossimaRataInps === 'function') { r.prossima = prossimaRataInps(iso(new Date(daIso(r.prossima).getTime() + 86400000))); dbSalva(); return; }
-  if (!r.giorno) r.giorno = +r.prossima.slice(8); r.prossima = _avanzaData(r.prossima, r.frequenza, r.giorno); dbSalva();
+  if (!r.giorno) r.giorno = +r.prossima.slice(8); r.prossima = _avanzaData(r.prossima, mesiRic(r), r.giorno); dbSalva();
 }
 
 function eliminaRicorrente(id) {
@@ -461,7 +466,7 @@ function apriSpesa(sp) {
   spesaAperta = sp; _spLavoriTutti = false; _spLavCerca = ''; _spCatTutte = false; _spCostiTutti = false;
   // (19/12, collaudo) le spese vecchie senza "modo" sono spese di una volta: così in Come la conto c'è una scelta accesa
   // (19/12 sera, il titolare) una spesa nuova parte "Dell'attività"; "Di un lavoro" finisce nei Costi del lavoro scelto
-  spesaBozza = sp ? { ...sp, modo: MODI_SPESA[sp.modo] ? sp.modo : 'una' } : { per: 'attivita', tipo: speseprincipali()[0], nota: '', importo: null, data: tra(0), modo: 'una', mesi: 12, lavoroId: null, cosa: '', vociLav: [] };
+  spesaBozza = sp ? { ...sp, modo: MODI_SPESA[sp.modo] ? sp.modo : 'una' } : { per: 'attivita', tipo: speseprincipali()[0], nota: '', importo: null, data: tra(0), modo: 'una', mesi: 12, lavoroId: null, cosa: '', vociLav: [], catFisso: null, ogniMesi: 1, prossima: null };
   disegnaSpesa(); $('spesa-pop').hidden = false;
   montaRotelle($('sp-corpo')); // dopo che la finestra si vede, così la rotella si posiziona
 }
@@ -487,11 +492,21 @@ function listaLavoriSpesa() {
   return `<div class="sp-lavori">${vis.map(riga).join('')}</div>${!t && L.length > 3 ? `<button type="button" class="esp-tasto" id="sp-lav-altri">${_spLavoriTutti ? 'Mostra meno' : 'Mostra altri ' + (L.length - 3)}</button>` : ''}`;
 }
 function disegnaSpesa() {
-  const b = spesaBozza, nuova = !spesaAperta, perLavoro = nuova && b.per === 'lavoro';
+  const b = spesaBozza, nuova = !spesaAperta, perLavoro = nuova && b.per === 'lavoro', perFisso = nuova && b.per === 'fisso';
   $('sp-titolo').textContent = spesaAperta ? 'Cambia spesa' : 'Spesa';
-  const barra = nuova ? `<div class="p-segm sp-per" role="group" aria-label="Di cosa è la spesa">${[['lavoro', 'Di un lavoro'], ['attivita', 'Dell’attività']].map(([v, t]) => `<button type="button" class="${b.per === v ? 'si' : ''}" data-per="${v}" aria-pressed="${b.per === v}">${t}</button>`).join('')}</div>` : '';
+  const barra = nuova ? `<div class="p-segm sp-per" role="group" aria-label="Di cosa è la spesa">${[['lavoro', 'Di un lavoro'], ['attivita', 'Dell’attività'], ['fisso', 'Costo fisso']].map(([v, t]) => `<button type="button" class="${b.per === v ? 'si' : ''}" data-per="${v}" aria-pressed="${b.per === v}">${t}</button>`).join('')}</div>` : '';
   let corpo;
-  if (perLavoro) {
+  // (19/12 sera, il titolare) Costo fisso dalla Spesa: come nei Conti (categoria, nome, quanto, ogni quanto, prossima scadenza)
+  if (perFisso) {
+    if (!b.catFisso) b.catFisso = fissiPrincipali()[0] || 'Altro';
+    if (!b.prossima || !b.dataAMano) b.prossima = scadenzaDopo(b.ogniMesi);
+    const pers = b.ogniMesi !== 1 && b.ogniMesi !== 3;
+    corpo = `<div class="campo"><span>Categoria</span><div class="chips piccoli" id="sp-cat-fisso">${chipsConAltri(categorieFissi(), fissiPrincipali(), b.catFisso, _spCatTutte, 'data-cf', 'sp-cf-altri')}</div></div>
+      <label class="campo"><span>Nome</span><input id="sp-nota" value="${sicuro(b.nota || '')}" placeholder="Es. Assicurazione furgone" autocapitalize="sentences" autocomplete="off"></label>
+      <div class="campo">${htmlRotella({ idValore: 'sp-importo', etichetta: 'Quanto', valore: b.importo, riempi: true, grande: true, sugg: 'conti' })}</div>
+      <div class="campo"><span>Quando si paga</span><div class="p-segm sp-ogni" role="group" aria-label="Quando si paga">${[[1, 'Ogni mese'], [3, 'Ogni 3 mesi']].map(([n, t]) => `<button type="button" class="${b.ogniMesi === n ? 'si' : ''}" data-m="${n}">${t}</button>`).join('')}<button type="button" class="${pers ? 'si' : ''}" id="sp-pers">${pers ? maiuscola(testoOgni(b.ogniMesi)) : 'Personalizzato'}</button></div></div>
+      <label class="campo"><span>Prossima scadenza</span><input id="sp-data" type="date" value="${b.prossima}"></label>`;
+  } else if (perLavoro) {
     // (19/12 sera, il titolare) scelto il lavoro, restano solo lui in alto: via l'elenco e Cerca. Toccandolo si torna a scegliere.
     const scelto = lavori.find(x => x.id === b.lavoroId);
     corpo = (scelto ? `<div class="campo"><span>Per quale lavoro?</span>
@@ -523,12 +538,19 @@ function disegnaSpesa() {
   const leggi = () => {
     spesaAggiorna(b, { importo: leggiImporto($('sp-importo').value) });
     if (perLavoro) { spesaAggiorna(b, { cosa: $('sp-cosa-lav').value.trim() }); return; }
+    if (perFisso) { const d = $('sp-data').value; spesaAggiorna(b, { nota: $('sp-nota').value.trim(), prossima: d || b.prossima, dataAMano: b.dataAMano || (!!d && d !== b.prossima) }); return; }
     spesaAggiorna(b, { nota: $('sp-nota').value.trim(), data: $('sp-data').value || b.data });
     if (spesaAperta && b.importo) { spesaAggiorna(spesaAperta, b); dbSalva(); disegnaConti(); segnaSalvato($('spesa-pop')); }
   };
   $('sp-chiudi').onclick = () => { if (spesaAperta) leggi(); $('spesa-pop').hidden = true; };
   $('sp-importo').onchange = leggi;
-  if (perLavoro) {
+  if (perFisso) {
+    $('sp-nota').onchange = leggi; $('sp-data').onchange = leggi;
+    if ($('sp-cf-altri')) $('sp-cf-altri').onclick = () => { leggi(); _spCatTutte = !_spCatTutte; disegnaSpesa(); };
+    $('sp-cat-fisso').querySelectorAll('[data-cf]').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { catFisso: x.dataset.cf }); disegnaSpesa(); }; });
+    $('sp-corpo').querySelectorAll('.sp-ogni [data-m]').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { ogniMesi: +x.dataset.m }); disegnaSpesa(); }; });
+    $('sp-pers').onclick = () => { leggi(); apriMesiRic(b.ogniMesi, n => { spesaAggiorna(b, { ogniMesi: n }); disegnaSpesa(); }); };
+  } else if (perLavoro) {
     const agganciaLista = () => {
       $('sp-lav-lista').querySelectorAll('[data-lav]').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { lavoroId: +x.dataset.lav }); disegnaSpesa(); }; });
       if ($('sp-lav-altri')) $('sp-lav-altri').onclick = () => { leggi(); _spLavoriTutti = !_spLavoriTutti; disegnaSpesa(); };
@@ -566,6 +588,15 @@ function disegnaSpesa() {
   });
   if ($('sp-salva')) $('sp-salva').onclick = () => {
     leggi();
+    if (perFisso) {
+      if (!b.nota) { erroreSp('Scrivi il nome del costo', $('sp-nota')); return; }
+      if (!b.importo) { erroreSp('Scrivi quanto paghi', $('sp-importo')); return; }
+      if (!b.prossima) { erroreSp('Scegli la prossima scadenza', $('sp-data')); return; }
+      nuovaRicorrente({ nome: maiuscola(b.nota), importo: b.importo, frequenza: freqDaMesi(b.ogniMesi), ogniMesi: b.ogniMesi, prossima: b.prossima, categoria: b.catFisso });
+      $('spesa-pop').hidden = true; disegnaConti(); if (typeof tutto === 'function') tutto();
+      avvisa(`Costo fisso: ${maiuscola(b.nota)} ${euro(b.importo)} ${testoOgni(b.ogniMesi)}`);
+      return;
+    }
     if (perLavoro) {
       const l = lavori.find(x => x.id === b.lavoroId);
       if (!l) { erroreSp('Tocca il lavoro di questa spesa', $('sp-corpo').querySelector('.sp-lavori') || $('sp-cosa-lav')); return; }

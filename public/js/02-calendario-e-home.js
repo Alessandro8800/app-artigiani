@@ -5,7 +5,7 @@
 // Diverso dalla campanella (cose dette a voce da confermare). Ogni avviso si sistema toccandolo
 // e sparisce da solo quando il problema è risolto.
 // (16/12, scelta del titolare) Quanti giorni prima avvisa un costo fisso: ogni mese 3, ogni 3 mesi 7, ogni anno (o non detto) 15
-const giorniAvvisoFisso = r => r.frequenza === 'mensile' ? 3 : r.frequenza === 'trimestrale' ? 7 : 15;
+const giorniAvvisoFisso = r => { const n = mesiRic(r); return n === 1 ? 3 : n <= 3 ? 7 : 15; };
 function calcolaAvvisi() {
   const avvisi = [];
   // 1. Cronometro dimenticato acceso (resta anche la card in alto: è urgente)
