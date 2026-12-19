@@ -542,9 +542,7 @@ let oreGiornata = 8;                 // ore di lavoro in una giornata
 const DURATE = [1, 2, 4, 8, 16];     // in ore: 1 ora, 2 ore, 4 ore, 1 giornata, 2 giorni
 let durataSolita = 2;                // quella già scelta nel foglio
 let durata = durataSolita;
-const MAX_DURATE = 10;               // massimo quante durate in lista
 const giorniMese = () => datiAttivita.giorniMese || 24;   // quanti giorni di lavoro fanno un mese (scelto dall'utente)
-let durataInModifica = null;         // form aperto: { i, unita, n, g }; i = 'nuova' per una nuova durata
 function nomeDurata(ore) {
   if (ore < oreGiornata) return ore === 1 ? '1 ora' : `${ore} ore`;
   if (ore % oreGiornata) return `${ore} ore`;
@@ -554,28 +552,4 @@ function nomeDurata(ore) {
   const testoMesi = mesi === 1 ? '1 mese' : `${mesi} mesi`;
   if (!giorni) return testoMesi;
   return `${testoMesi} e ${giorni === 1 ? '1 giorno' : `${giorni} giorni`}`;
-}
-function durataComeCampi(ore) {
-  if (ore < oreGiornata || ore % oreGiornata) return { unita: 'ore', n: ore, g: 0 };
-  const g = ore / oreGiornata;
-  if (g >= giorniMese()) return { unita: 'mesi', n: Math.floor(g / giorniMese()), g: g % giorniMese() };
-  return { unita: 'giorni', n: g, g: 0 };
-}
-function oreDaCampi(unita, n, g) {
-  if (unita === 'ore') return Math.round(n * 2) / 2;
-  if (unita === 'giorni') return n * oreGiornata;
-  return (n * giorniMese() + g) * oreGiornata;
-}
-function htmlEditorDurata(m) {
-  const etichetta = m.unita === 'ore' ? 'Ore' : m.unita === 'giorni' ? 'Giorni' : 'Mesi';
-  return `<div class="durata-form">
-    <b>${m.i === 'nuova' ? 'Nuova durata' : 'Modifica durata'}</b>
-    <div class="durata-unita">${['ore', 'giorni', 'mesi'].map(u => `<button type="button" class="durata-pill-unita${m.unita === u ? ' attivo' : ''}" data-u="${u}">${u}</button>`).join('')}<button type="button" class="durata-gm-btn" id="dur-gm-btn" aria-label="Quanti giorni fanno un mese">⚙</button></div>
-    <div class="durata-campi">
-      <label><span>${etichetta}</span><input id="dur-n" type="number" inputmode="decimal" min="0" step="${m.unita === 'ore' ? '0.5' : '1'}" value="${m.n}"></label>
-      ${m.unita === 'mesi' ? `<label><span>Più giorni</span><input id="dur-g" type="number" inputmode="numeric" min="0" max="${giorniMese() - 1}" step="1" value="${m.g}"></label>` : ''}
-    </div>
-    ${m.gmAperto ? `<label class="durata-gm-campo"><span>Giorni di lavoro in un mese</span><input id="dur-gm" type="number" inputmode="numeric" min="1" max="31" step="1" value="${giorniMese()}"></label>` : ''}
-    <div class="durata-azioni"><button type="button" class="secondario" id="dur-annulla">Annulla</button><button type="button" id="dur-ok">Salva</button></div>
-  </div>`;
 }

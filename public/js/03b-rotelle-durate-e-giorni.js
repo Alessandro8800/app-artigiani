@@ -211,72 +211,10 @@ function montaRotelle(radice, opzioni) {
 const rotellaLavoro = { get r() { return creaRotella($('rot-lavoro')); }, reset() { this.r.reset(); } };
 function disegnaPrezzoDrum() { rotellaLavoro.r.disegna(); }
 function scorriPrezzoDrum() { rotellaLavoro.r.scorri(); }
-// Picker durata: casella + pill unità (cicla ore→giorni→mesi→ore) + numeri suggeriti
-// (7/12) In ore anche 10, 12, 16, 24 (tutti su una riga, larga quanto la casella); per giorni e mesi bastano i primi 5
+// (7/12) Le ore proposte per "Ore fatte" nel lavoro (08)
 const DURATA_OPZ_SUGGERITI = [1, 2, 4, 6, 8, 10, 12, 16, 24];
-const UNITA_CICLO = ['ore', 'giorni', 'mesi'];
-const ORE_MESE = () => oreGiornata * giorniMese();
-const durataAOre = (n, u) => u === 'ore' ? n : u === 'giorni' ? n * oreGiornata : n * ORE_MESE();
-const oreDurata = (v) => {
-  if (!v || v <= 0) return { n: 2, u: 'ore' };
-  const om = ORE_MESE();
-  if (v >= om && v % om === 0) return { n: v / om, u: 'mesi' };
-  if (v >= oreGiornata && v % oreGiornata === 0) return { n: v / oreGiornata, u: 'giorni' };
-  return { n: v, u: 'ore' };
-};
-function htmlDurataPicker(prefix, valOre) {
-  const { n, u } = oreDurata(valOre || 2);
-  return `<div class="durata-picker" id="${prefix}-picker">
-    <div class="durata-riga-top">
-      <input type="number" id="${prefix}-input" inputmode="decimal" min="0.5" step="0.5" value="${n}">
-      <button type="button" class="durata-pill-unita" id="${prefix}-pill">${u}</button>
-    </div>
-    <div class="durata-suggeriti" id="${prefix}-suggeriti"></div>
-  </div>`;
-}
-function montaDurataPicker(prefix, onChange) {
-  const input = $(prefix + '-input');
-  const pill = $(prefix + '-pill');
-  const suggeriti = $(prefix + '-suggeriti');
-  if (!input || !pill || !suggeriti) return;
-  let unita = pill.textContent.trim() || 'ore';
-  const ridisegnaSuggeriti = () => {
-    suggeriti.innerHTML = (unita === 'ore' ? DURATA_OPZ_SUGGERITI : DURATA_OPZ_SUGGERITI.slice(0, 5))
-      .map(v => `<button type="button" class="chip" data-v="${v}">${v}</button>`)
-      .join('');
-    suggeriti.querySelectorAll('.chip').forEach(b => {
-      b.onclick = () => {
-        input.value = String(b.dataset.v).replace(',', '.');
-        onChange(durataAOre(parseFloat(b.dataset.v), unita));
-      };
-    });
-  };
-  ridisegnaSuggeriti();
-  input.oninput = () => { const n = parseFloat(input.value); if (n > 0) onChange(durataAOre(n, unita)); };
-  pill.onclick = () => {
-    unita = UNITA_CICLO[(UNITA_CICLO.indexOf(unita) + 1) % UNITA_CICLO.length];
-    pill.textContent = unita;
-    ridisegnaSuggeriti();
-    const n = parseFloat(input.value);
-    if (n > 0) onChange(durataAOre(n, unita));
-  };
-}
-function disegnaDurata() {
-  const picker = $('f-durata-picker');
-  if (!picker) return;   // (16/12) la scelta della durata non c'è più nel Nuovo lavoro: la durata resta solo per il calendario
-  if (!picker?.dataset.init) {
-    if (picker) picker.dataset.init = '1';
-    montaDurataPicker('f-durata', (oreVal) => {
-      durata = oreVal;
-      dateScelte = []; allineaDate(); if (!quandoFisso) quando = giorniMigliori()[0] || quando; disegnaQuando();
-    });
-  } else {
-    // Sincronizza input + pill con il valore corrente (es. da voce AI)
-    const { n, u } = oreDurata(durata);
-    const inp = $('f-durata-input'); if (inp && parseFloat(inp.value) !== n) inp.value = n;
-    const p = $('f-durata-pill'); if (p && p.textContent.trim() !== u) p.textContent = u;
-  }
-}
+// (16/12) La scelta della durata non c'è più nel Nuovo lavoro: la durata resta solo per il calendario. Chiamata da più punti, non fa niente
+function disegnaDurata() {}
 
 // I giorni occupati da un lavoro, con le ore di ciascuno. Un lavoro lungo continua
 // nei giorni di lavoro successivi (es. 2 giorni dal venerdì = venerdì e sabato).
