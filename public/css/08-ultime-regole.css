@@ -322,3 +322,6 @@
 /* (19/12 sera, il titolare) la cifra accanto alla scritta, non sotto: più compatto */
 .ore-conto .ore-riga { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; min-height: 48px; }
 .ore-conto .ore-riga b { font-size: var(--t-l); }
+
+/* (19/12 sera, il titolare) Conti: tolta la luce in alto a destra dietro l'intestazione */
+#vista-conti::before { display: none !important; }
