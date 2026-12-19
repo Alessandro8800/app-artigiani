@@ -123,6 +123,7 @@
 .chiudi:active { transform: scale(.92); }
 .f-testa h2 { font-size: var(--t-2xl); }
 .q-pop { background: rgba(0, 0, 0, .55); }
+.q-pop-box { animation: apri-pop .32s cubic-bezier(.3, 1.4, .5, 1); }
 @keyframes apri-pop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
 
 /* Impostazioni e Profilo */

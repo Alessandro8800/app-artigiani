@@ -782,7 +782,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .q-giorno small { font-weight: 600; color: var(--testo-2); }
 .q-giorno.attivo { border-color: var(--foglia); background: var(--foglia-chiara); color: var(--foglia); }
 .q-giorno.attivo small { color: var(--foglia); }
-.q-pop { position: fixed; inset: 0; z-index: 25; display: flex; justify-content: center; }
+.q-pop { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.q-pop-box { width: 100%; max-width: 420px; }
 .q-pop-testa { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .q-pop-testa strong { font-family: var(--font-titoli); font-size: var(--t-xl); color: #fff; }
 .q-pop .g:disabled { opacity: .35; }

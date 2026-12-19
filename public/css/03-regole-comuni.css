@@ -152,6 +152,7 @@
 .ai-barra-top, .prev-bar-inner, .casella-ai, #agenda .lavoro, .av-voce, .inbox-cerca-risultati, .vuoto, .inbox-card, .prev-card, .gp-card { border-radius: var(--r-carta) !important; }
 /* 20 — fogli che salgono dal basso (solo in alto) e finestre al centro */
 .foglio { border-radius: var(--r-foglio) var(--r-foglio) 0 0 !important; }
+.q-pop-box { border-radius: var(--r-foglio) !important; }
 /* 10 — chip (non più pillole), campi da scrivere, giorni del calendario, ricerca */
 .chip, .foglio .chip, .nn-giorni button, .sem-chip, .prev-iva-btn, .rubrica-cerca, .cerca, .g, input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select { border-radius: var(--raggio) !important; }
 /* 6 — etichette piccole */

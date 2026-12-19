@@ -170,13 +170,9 @@
 
 
 /* ===== (19/12) COSE RIMASTE INDIETRO ===== */
-/* Le finestre piccole (Quanto ti deve?, Sposta, Nuova nota, Nuova spesa…) salgono dal basso, come i fogli, invece di comparire al centro */
-.q-pop { align-items: flex-end !important; padding: 0 !important; }
-.q-pop-box { width: 100%; max-width: 480px !important; border-radius: var(--r-foglio) var(--r-foglio) 0 0 !important; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; animation: sali .25s ease-out !important; max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+/* Le finestre piccole (Quanto ti deve?, Sposta, Scegli il giorno, Nuova spesa…) compaiono al centro del telefono, come prima (19/12 sera, il titolare: "lo voglio ovunque nel mezzo") */
 /* Conferme: la frase che hai detto, piccola, sotto il titolo */
 .inbox-card-detto { margin-top: 2px; font-size: var(--t-s); font-style: italic; color: var(--testo-2); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-/* I calendari (Scegli il giorno, Sposta) non avevano un fondo: al centro andava, in basso sembrava tagliato */
-.q-pop-box:not(.pal-box) { background: var(--carta); padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important; }
 
 
 /* ===== SCHERMATE MENO USATE (19/12, prova prove/schermate-minori approvata) ===== */
