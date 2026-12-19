@@ -609,6 +609,7 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
     }
     const { cat, item } = _operazioneInItem(o, giorno);
     if (risultato._fraseId) item.fraseId = risultato._fraseId;   // (16/12) confermata o scartata: si sa di quale frase era
+    if (testo && !item.detto) item.detto = String(testo).trim();   // (19/12) sulla carta si vede la frase che hai detto
     // Sempre nell'inbox, mai schermate che si aprono da sole: l'utente parla e torna a lavorare,
     // poi conferma con calma (es. la sera).
     INBOX_ESEMPI[cat].voci.unshift(item);

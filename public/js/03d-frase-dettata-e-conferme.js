@@ -309,6 +309,8 @@ function collegaFinoCarte(dentro) {
 function lavoroSceltoInCarta(card) { const r = card.querySelector('.per-lavoro'); return r ? r.dataset.scelto : null; }
 
 // ======== INBOX (cose da confermare) ========
+// (19/12) La frase che hai detto, piccola, sotto il titolo della carta: così capisci da dove viene
+const dettoCarta = item => item.detto ? `<div class="inbox-card-detto">«${sicuro(item.detto)}»</div>` : '';
 function inbox_cardHtml(item, cat) {
   const campiHtml = inboxCampiHtml(item, cat);
   const ic = `${JSON.stringify(item).replace(/"/g, '&quot;')}`;
@@ -335,7 +337,7 @@ function inbox_cardHtml(item, cat) {
       return `<div class="inbox-card${mancaR.length || item.avviso ? ' inbox-card-sospeso' : ''}" data-cat="${cat}">
         <div class="inbox-card-top">
           <div class="inbox-card-info">
-            <div class="inbox-card-testa">${sicuro(item.testa)}</div>
+            <div class="inbox-card-testa">${sicuro(item.testa)}</div>${dettoCarta(item)}
             <div class="inbox-card-dati">${sicuro(item.dati)}</div>
             ${item.avviso ? `<div class="inbox-card-suggerimenti inbox-card-avviso">${iconaLinea('avviso')}${sicuro(item.avviso)}: scegli un altro giorno</div>` : ''}
             ${mancaR.length ? `<div class="inbox-card-suggerimenti">Manca: ${sicuro(mancaR.join(', '))}</div>` : ''}
@@ -355,7 +357,7 @@ function inbox_cardHtml(item, cat) {
     return `<div class="inbox-card" data-cat="${cat}">
       <div class="inbox-card-top">
         <div class="inbox-card-info">
-          <div class="inbox-card-testa">${sicuro(item.testa)}</div>
+          <div class="inbox-card-testa">${sicuro(item.testa)}</div>${dettoCarta(item)}
           <div class="inbox-card-dati">${sicuro(lavoroDetto)}</div>
           <div class="inbox-card-suggerimenti">Ha già un lavoro ${sicuro(item.aggiungiGiorno || '')}${item.aggiungiCosa ? ': ' + sicuro(item.aggiungiCosa) : ''}</div>
         </div>
@@ -385,7 +387,7 @@ function inbox_cardHtml(item, cat) {
       return `<div class="inbox-card inbox-card-sospeso" data-cat="${cat}">
         <div class="inbox-card-top">
           <div class="inbox-card-info">
-            <div class="inbox-card-testa">${sicuro(item.testa)}</div>
+            <div class="inbox-card-testa">${sicuro(item.testa)}</div>${dettoCarta(item)}
             <div class="inbox-card-dati">${sicuro(item.dati)}</div>
             <div class="inbox-card-suggerimenti">Manca: ${mancanti.join(', ')}</div>
           </div>
@@ -410,7 +412,7 @@ function inbox_cardHtml(item, cat) {
   return `<div class="inbox-card${classeSosp}" data-cat="${cat}">
     <div class="inbox-card-top">
       <div class="inbox-card-info">
-        <div class="inbox-card-testa">${sicuro(item.testa)}</div>
+        <div class="inbox-card-testa">${sicuro(item.testa)}</div>${dettoCarta(item)}
         <div class="inbox-card-dati">${sicuro(item.dati)}</div>
         ${rigaManca}
       </div>
@@ -586,7 +588,7 @@ function disegnaRiprCalendario() {
       // Inbox o ricorrente: seleziona il giorno, mostra bottone Conferma
       _riprogrammaDataScelta = giorno;
       const gg = maiuscola(fmtSettBreve.format(daIso(giorno)));
-      $('ripr-conferma-btn').textContent = `Conferma ${gg}`;
+      $('ripr-conferma-btn').textContent = `Sposta a ${gg}`;   // (19/12) prima diceva "Conferma"
       $('ripr-conferma-row').hidden = false;
       disegnaRiprCalendario();
     }

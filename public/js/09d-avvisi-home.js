@@ -60,7 +60,17 @@ function chiediPrezzo(carta) {
   $('pp-importo').value = '';
   $('prezzo-pop').hidden = false;
   const r = creaRotella($('rot-pp')); r.reset(); r.disegna();
+  tastoPrezzoFatto();
 }
+// (19/12) Il tasto dice la cifra che stai segnando: "Segna fatto · 80 €"
+function tastoPrezzoFatto() {
+  const p = leggiImporto($('pp-importo').value);
+  $('pp-salva').textContent = p ? `Segna fatto · ${euro(p)}` : 'Segna fatto';
+}
+$('pp-importo').addEventListener('change', tastoPrezzoFatto);
+$('rot-pp').addEventListener('input', () => setTimeout(tastoPrezzoFatto, 0));
+$('rot-pp').addEventListener('pointerup', () => setTimeout(tastoPrezzoFatto, 400));
+$('rot-pp').addEventListener('scroll', () => { clearTimeout(tastoPrezzoFatto._t); tastoPrezzoFatto._t = setTimeout(tastoPrezzoFatto, 150); }, true);
 $('pp-salva').onclick = () => {
   const p = leggiImporto($('pp-importo').value);
   if (!p) return;
