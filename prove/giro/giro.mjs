@@ -46,7 +46,8 @@ const NON_TOCCARE = /elimina tutto|cancella tutto|svuota|azzera|ripristina|impor
 // ---------- I controlli, dentro la pagina ----------
 const CONTROLLI = (inFondo) => {
   const W = innerWidth, H = innerHeight, problemi = [];
-  const vis = el => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; const s = getComputedStyle(el); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity <= 0.05) return false;
+  const vis = el => { const dc = el.closest('details:not([open])'); if (dc && !el.closest('summary')) return false;   // (19/12) dentro una tendina chiusa: non si vede
+    const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; const s = getComputedStyle(el); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity <= 0.05) return false;
     for (let q = el.parentElement; q && q !== document.body; q = q.parentElement) { const qs = getComputedStyle(q); if (+qs.opacity <= 0.05) return false; if (/(hidden|clip|auto|scroll)/.test(qs.overflow)) { const qr = q.getBoundingClientRect(); if (r.bottom <= qr.top + 1 || r.top >= qr.bottom - 1 || r.right <= qr.left + 1 || r.left >= qr.right - 1) return false; } if (qs.position === 'fixed') break; } return true; };
   const nome = el => {
     const id = el.id ? '#' + el.id : '';
@@ -202,7 +203,9 @@ async function giroDi(tel, aspetto) {
           if (!p.url().startsWith(BASE)) { await p.goBack().catch(() => {}); continue; }
           await controlla(`${posto} › ${t.testo || t.sel}`);
           // (19/12) l'indietro del telefono: non deve mai uscire dall'app né lasciare errori
-          if (!LEGGIBILITA) { await p.goBack({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(350);
+          // (solo se il tasto ha aperto qualcosa: se non ha aperto niente, uscire con l'indietro è normale)
+          const aperto = !LEGGIBILITA && await p.evaluate(() => typeof passiStoria === 'number' ? passiStoria : 0).catch(() => 0);
+          if (aperto) { await p.goBack({ timeout: 1500 }).catch(() => {}); await p.waitForTimeout(350);
             if (!p.url().startsWith(BASE)) tuttiProblemi.push({ tipo: 'indietro esce dall\'app', cosa: t.testo || t.sel, dove: posto, telefono: chi });
             for (const e of errori.splice(0)) tuttiProblemi.push({ tipo: 'errore dopo l\'indietro', cosa: e.slice(0, 160), dove: `${posto} › ${t.testo}`, telefono: chi }); }
           const prima = new Set(giro1.map(x => x.testo));
