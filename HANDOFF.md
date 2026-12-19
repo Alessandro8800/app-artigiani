@@ -4,6 +4,31 @@ Leggi questo file prima di toccare il codice. Le regole di lavoro sono in `CLAUD
 Come funzionano i pezzi nel dettaglio (calendario, cronometro, condomini, preventivi, simulazioni) e la storia delle scelte
 grafiche: `archivio/HANDOFF-storia.md`. Le scelte grafiche valide oggi: `design/VOCABOLARIO.md`.
 
+## Stato al 19/12/2026 sera: ramo `meno-roba` pronto, non ancora pubblicato
+
+Tutto il lavoro dal 16/12 sta sul ramo `meno-roba` (circa 125 salvataggi sopra `main`, che è la versione sul telefono del fratello).
+**Per pubblicare** (solo quando lo dice il titolare): portare `meno-roba` su `main` (`main` è già dentro `meno-roba`, quindi il passaggio è diretto) e `git push` di `main`.
+GitHub rifà test, percorsi e build e pubblica; sul telefono l'app si aggiorna da sola alla prima apertura (provato il 19/12: la versione nuova
+arriva sopra la vecchia e i dati restano), oppure in fondo alle Impostazioni "Cerca aggiornamenti".
+
+**I dati del fratello:** la copia fatta con la versione pubblicata si rimette nella nuova (Impostazioni › Copia dei dati) e passa tutto:
+lavori, pagamenti, spese, costi fissi, preventivi, persone, Profilo. Le cose cambiate si sistemano da sole quando si apre l'app:
+- le vecchie risposte su INPS e INAIL restano nei dati ma non contano più (le tasse si calcolano solo dal regime);
+- il dipendente col vecchio "Quanto ti costa al mese" trova già le "Tasse e contributi" (costo − stipendio), e il suo stipendio diventa un costo fisso "Stipendi";
+- le spese vecchie "ogni mese", "ogni anno" e "divisa in mesi" si contano come allora (le nuove sono sempre "una volta");
+- i costi fissi vecchi (mensile, trimestrale, annuale) valgono come Ogni mese, Ogni 3 mesi, Ogni anno.
+
+**Cosa è cambiato, in breve** (le regole grafiche sono in `design/VOCABOLARIO.md`, regole 24–28):
+- tutta l'app col nuovo stile: tendine con la linea luminosa, caselle a linea, frecce › e ↗, spunta di Fatto al posto dei cerchi vuoti;
+- Profilo e Impostazioni a tendine; Profilo › Lavori e spese: Lavori più comuni, Spese dell'attività, Spese dei lavori, Costi fissi (categorie, 5 con la stella);
+- Chi lavora con te senza interruttore; dipendente con stipendio + tasse, giorno di paga con − e +, avviso il giorno prima; "Con chi?" nei lavori, il collaboratore va da solo nei Costi col suo prezzo del giorno;
+- tasse semplici: solo il regime (Forfettario 5% o 15%, Ordinario) in La tua attività; via INPS, INAIL, acconti, scadenze; nel forfettario preventivi senza IVA e bollo da 2 € sopra 77,47 €;
+- Spesa in tre: Di un lavoro, Dell'attività, Costo fisso; nei Conti le spese in tre tendine con la barra a tre colori; costo fisso ogni 1–12 mesi (Personalizzato);
+- niente più costi stimati: il guadagno toglie solo i costi segnati; i costi fissi contano quando tocchi "Pagata", alla data della scadenza;
+- controllo da 0 a 100 col robot (`npm run giro`), le foto delle schermate (`npm run foto`) e tre agenti; pulizia del codice (circa 760 righe in meno); gli stili in 8 file.
+
+**Resta da fare:** la prova su un telefono vero (PDF del preventivo col logo, gesti col dito, microfono, app aperta due volte).
+
 ## Ultime modifiche (16/12/2026, pubblicate la sera del 16/12 con `f7608ac`)
 
 Fatte col titolare guardando l'app. Proposte scelte in `prove/persone.html` e `prove/solleciti.html`.
@@ -403,7 +428,8 @@ Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. 
 - Database: `public/js/dati/00-archivio.js` (Dexie). Salvataggio in `05-salvataggio.js`, diviso per argomento
   (`dbSalvaLavori`, `dbSalvaSoldi`, `dbSalvaNote`, `dbSalvaInbox`, `dbSalvaPreventivi`, `dbSalvaImpostazioni`); `dbSalva()` le chiama tutte.
 - **Non cambiare i nomi delle 21 chiavi**: i dati già sul telefono si ritrovano solo con quei nomi. I campi nuovi si
-  aggiungono dentro le chiavi esistenti (es. `ultimaCopia`, `avvisiNascosti`, `guida` dentro `impostazioniLavoro`; `fisco` dentro `datiAttivita`).
+  aggiungono dentro le chiavi esistenti (es. `ultimaCopia`, `avvisiNascosti`, `guida` dentro `impostazioniLavoro`; `fisco`, `categorieFissi`,
+  `fissiStelle`, `costiStelle` dentro `datiAttivita`; `ogniMesi` dentro ogni costo fisso; `fisso` dentro la spesa nata da "Pagata").
 - Fuori dal database, in `localStorage`: `anthropic_key`, `uso-ai` (richieste del mese), `registro-errori`, `apertureApp`,
   `aspetto`, `manualeUtile`, `prev-skipped`, `scriviPremuto`, `vociCapite`.
 - Importi in euro con i decimali (`arrotonda`), date come testo `AAAA-MM-GG`.
@@ -419,5 +445,5 @@ Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. 
 - **Copione di due mesi** (127.0.0.1 con la demo, `?oggi=2026-12-04`): `await import('/prove/copione.js')`, `await eseguiCopione()`.
   Dopo aver cambiato le istruzioni dell'assistente: `await registraVoci()` e salvare il risultato in `tests/voci-registrate.json`.
 - Telefono simulato: preset `mobile` del browser, poi `desktop`. Sul telefono vero (stesso Wi-Fi): `http://192.168.1.51:5173`.
-- Test: `npm test` (299 al 7/12). Costruzione: `npm run build`.
-- Pubblicazione: `git push` su `main` → GitHub Pages; sul telefono Impostazioni › Versione dell'app › Aggiorna app.
+- Test: `npm test` (562 al 19/12). Costruzione: `npm run build`. Prove fisse: `npm run percorsi`, foto delle schermate `npm run foto` (confronta con `prove/giro/foto-giuste/`), robot dei tasti `npm run giro`: tutte con `GIRO_URL=http://127.0.0.9:5174/`.
+- Pubblicazione: `git push` su `main` → GitHub Pages; sul telefono l'app si aggiorna da sola alla prima apertura (o "Cerca aggiornamenti" in fondo alle Impostazioni).

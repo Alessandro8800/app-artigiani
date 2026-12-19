@@ -166,7 +166,7 @@ Stato:
 ## 27. Tendine e linea luminosa (scelte dal 18/12 al 19/12, prove `profilo-nuovo`, `impostazioni-tendine`, `clienti-nuovo`, `conti-preventivi-nuovo`, `lavoro-nuovo`)
 
 - **La linea che sfuma ai lati con la luce sotto** è il segno dell'app: sotto la riga aperta, sotto la casella che stai usando e sotto la carta della cifra importante ("Ti devono", il guadagno, "Aspettano risposta", il prezzo del lavoro fatto).
-- **Tendine**: Profilo, Impostazioni, scheda cliente (Pagamenti, Lavori), Conti (Spese, Costi fissi), Preventivi (Già decisi), scheda del lavoro (Orario, Prezzo, Costi, Cosa c'è da fare, Note), pagine della Guida. Una aperta alla volta, la riga aperta sale in cima, il totale scritto sulla riga ("810 € · 5"), dentro "Vedi tutte" scritto invece del riquadro "Mostra altri".
+- **Tendine**: Profilo, Impostazioni, scheda cliente (Pagamenti, Lavori), Conti (Spese dei lavori, Spese dell'attività, Costi fissi, con sotto la barra dritta nei tre colori), Preventivi (Già decisi), scheda del lavoro (Orario, Prezzo, Costi, Cosa c'è da fare, Note), pagine della Guida. Una aperta alla volta, la riga aperta sale in cima, il totale scritto sulla riga ("810 € · 5"), dentro "Vedi tutte" scritto invece del riquadro "Mostra altri".
 - **Frecce**: › = si apre sotto; ↗ = porta in un'altra schermata (es. Guida completa, Report avanzato, "Rispondi nel Profilo").
 - **Caselle a linea**, tutte uguali: niente riquadro, solo la linea sotto con le estremità appena rialzate; quando la tocchi la linea diventa arancio con la luce piccola sotto. Vale anche per Cerca.
 - **Si salva da solo** nelle modifiche (Modifica cliente, scheda del lavoro, Profilo): niente Salva, si esce con Indietro; un cliente nuovo nasce quando scrivi il nome.
@@ -174,6 +174,18 @@ Stato:
 - **Finestre piccole** (Quanto ti deve?, Nuova spesa, Scegli il giorno, Sposta…) compaiono **al centro del telefono** (19/12 sera, il titolare: "lo voglio ovunque nel mezzo"). Solo i fogli grandi salgono dal basso.
 - **Un solo calendario per scegliere un giorno**, con conferma: tocchi il giorno, poi il tasto "Sposta a Dom 20 dic" (scelta del titolare il 19/12).
 - **L'indietro del telefono** torna sempre di un passo: dal lavoro aperto dal giorno torna al giorno, dalla scheda cliente aperta dal lavoro torna al lavoro.
+
+## 28. Elenchi, stelle e scelte (19/12 sera, il titolare)
+
+- **Elenchi lunghi**: 3 righe e poi "Mostra altri" (lavori della Spesa, spese dei lavori nei Conti, spese di una categoria).
+- **Le stelle**: in ogni elenco del Profilo (Lavori più comuni, Spese dell'attività, Spese dei lavori, Costi fissi) al massimo **5 con la stella**, che si vedono subito come tasti; le altre dietro **"··· Altri N"**.
+- **Aggiungere una parola**: nelle caselle "Aggiungi…" appena scrivi compare a destra un **tondo arancio con la freccia →** (mai la scritta "Aggiungi"); va anche l'Invio.
+- **Scelte da accendere/spegnere** (es. "Avvisami il giorno prima"): il pallino con la spunta di Fatto a sinistra della scritta; spento come Fatto da fare, acceso come Fatto toccato.
+- **"✓ salvato"** piccolo, arancio, sulla riga a destra, solo quando hai finito di scrivere (tocchi fuori, Invio, casella dopo).
+- **Cerca** sempre come nei Clienti: lente a sinistra, una sola linea sotto.
+- **Scelte a barra** (2 o 3 riquadri in fila): Di un lavoro / Dell'attività / Costo fisso; Forfettario / Ordinario; Ogni mese / Ogni 3 mesi / Personalizzato.
+- **Personalizzato** apre al centro una finestrella con i 12 riquadri piccoli dei mesi (da "1 mese" a "1 anno"), come il calendario.
+- **Categorie in cima** nei moduli di spesa e costo fisso, a tasti che vanno a capo.
 
 ## 25. Un solo pacchetto di icone (scelto il 18/12 dalla pagina `prove/icone/`)
 
