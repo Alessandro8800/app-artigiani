@@ -378,3 +378,12 @@
 #spesa-pop .sp-voce-via { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--testo-2); }
 #spesa-pop .sp-voce-via svg { width: 18px; height: 18px; }
 #spesa-pop .sp-altra { margin: 4px 0 8px; }
+
+/* (19/12 sera) Spesa › Di un lavoro: il lavoro scelto resta da solo in alto, con "Cambia" a destra */
+#spesa-pop .sp-scelto em { font-style: normal; font-size: var(--t-s); font-weight: 600; color: var(--foglia); padding-left: 8px; }
+/* le spese già messe si scrivono lì: senza riquadri, come il testo della riga; la linea arancio sotto quando le tocchi */
+#spesa-pop .sp-voce input { min-height: 44px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; outline: none; color: var(--testo); font: inherit; }
+#spesa-pop .sp-voce .sp-voce-nome { flex: 1; min-width: 0; }
+#spesa-pop .sp-voce-cifra { display: flex; align-items: center; gap: 3px; font-weight: 700; }
+#spesa-pop .sp-voce-cifra input { width: 5.5ch; text-align: right; font-weight: 700; }
+#spesa-pop .sp-voce:focus-within { border-bottom: 2px solid var(--foglia); box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }

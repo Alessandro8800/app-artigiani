@@ -463,6 +463,7 @@ const ordineSpesa = (a, b) => {
   if (fa !== fb) return fa ? -1 : 1;
   return (fa ? a.data.localeCompare(b.data) : b.data.localeCompare(a.data)) || (a.ora || '').localeCompare(b.ora || '');
 };
+const cifraVoce = n => Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',');   // 162,50 e non 162,5
 const rigaLavSpesa = l => `<button type="button" class="sp-lav${l.id === spesaBozza.lavoroId ? ' si' : ''}" data-lav="${l.id}" aria-pressed="${l.id === spesaBozza.lavoroId}">${CF_SEGNO}<span>${sicuro(l.nome)}<small>${sicuro(maiuscola(nomeGiorno(l.data)))}${l.cosa ? ' · ' + sicuro(l.cosa) : ''}</small></span></button>`;
 function listaLavoriSpesa() {
   const riga = rigaLavSpesa, t = normalizza(_spLavCerca), tutti = lavoriPerSpesa();
@@ -477,10 +478,14 @@ function disegnaSpesa() {
   const barra = nuova ? `<div class="p-segm sp-per" role="group" aria-label="Di cosa è la spesa">${[['lavoro', 'Di un lavoro'], ['attivita', 'Dell’attività']].map(([v, t]) => `<button type="button" class="${b.per === v ? 'si' : ''}" data-per="${v}" aria-pressed="${b.per === v}">${t}</button>`).join('')}</div>` : '';
   let corpo;
   if (perLavoro) {
-    corpo = `<div class="campo"><span>Per quale lavoro?</span>
+    // (19/12 sera, il titolare) scelto il lavoro, restano solo lui in alto: via l'elenco e Cerca. Toccandolo si torna a scegliere.
+    const scelto = lavori.find(x => x.id === b.lavoroId);
+    corpo = (scelto ? `<div class="campo"><span>Per quale lavoro?</span>
+        <div class="sp-lavori"><button type="button" class="sp-lav si sp-scelto" id="sp-lav-cambia" aria-label="Cambia lavoro">${CF_SEGNO}<span>${sicuro(scelto.nome)}<small>${sicuro(maiuscola(nomeGiorno(scelto.data)))}${scelto.cosa ? ' · ' + sicuro(scelto.cosa) : ''}</small></span><em>Cambia</em></button></div></div>
+` : `<div class="campo"><span>Per quale lavoro?</span>
         <label class="cerca sp-cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input id="sp-lav-cerca" type="search" autocomplete="off" placeholder="Cerca un cliente o un lavoro" aria-label="Cerca un cliente o un lavoro" value="${sicuro(_spLavCerca)}"></label>
         <div id="sp-lav-lista">${listaLavoriSpesa()}</div></div>
-`+(b.vociLav || []).map((v, i) => `<div class="sp-voce"><span>${sicuro(v.tipo)}</span><b>${euro(v.importo)}</b><button type="button" class="sp-voce-via" data-via="${i}" aria-label="Togli ${sicuro(v.tipo)}">${iconaLinea('chiudi')}</button></div>`).join('')+`
+`)+(b.vociLav || []).map((v, i) => `<div class="sp-voce"><input class="sp-voce-nome" data-vn="${i}" value="${sicuro(v.tipo)}" aria-label="Cos’è" autocapitalize="sentences" autocomplete="off"><label class="sp-voce-cifra"><input data-vi="${i}" value="${cifraVoce(v.importo)}" inputmode="decimal" aria-label="Quanto" autocomplete="off" size="5"><b>€</b></label><button type="button" class="sp-voce-via" data-via="${i}" aria-label="Togli ${sicuro(v.tipo)}">${iconaLinea('chiudi')}</button></div>`).join('')+`
       <label class="campo"><span>${(b.vociLav || []).length ? 'Un’altra spesa: cos’è' : 'Cos’è'}</span><input id="sp-cosa-lav" value="${sicuro(b.cosa || '')}" placeholder="Es. terra, noleggio, smaltimento" autocapitalize="sentences" autocomplete="off"></label>
       <div class="chips piccoli sp-rapidi" id="sp-rapidi">${COSTI_LAVORO.map(t => `<button type="button" class="chip${t === b.cosa ? ' attivo' : ''}" data-cosa="${sicuro(t)}">${sicuro(t)}</button>`).join('')}</div>
       <div class="campo">${htmlRotella({ idValore: 'sp-importo', etichetta: 'Quanto', valore: b.importo, riempi: true, grande: true, sugg: 'conti' })}</div>
@@ -514,8 +519,9 @@ function disegnaSpesa() {
       $('sp-lav-lista').querySelectorAll('[data-lav]').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { lavoroId: +x.dataset.lav }); disegnaSpesa(); }; });
       if ($('sp-lav-altri')) $('sp-lav-altri').onclick = () => { leggi(); _spLavoriTutti = !_spLavoriTutti; disegnaSpesa(); };
     };
-    agganciaLista();
-    $('sp-lav-cerca').oninput = e => { _spLavCerca = e.target.value; $('sp-lav-lista').innerHTML = listaLavoriSpesa(); agganciaLista(); };
+    if ($('sp-lav-cambia')) $('sp-lav-cambia').onclick = () => { leggi(); spesaAggiorna(b, { lavoroId: null }); disegnaSpesa(); };
+    else agganciaLista();
+    if ($('sp-lav-cerca')) $('sp-lav-cerca').oninput = e => { _spLavCerca = e.target.value; $('sp-lav-lista').innerHTML = listaLavoriSpesa(); agganciaLista(); };
     $('sp-cosa-lav').onchange = leggi;
     // (19/12 sera, il titolare) più spese sullo stesso lavoro: "+ Aggiungi un'altra spesa" mette da parte questa e svuota le caselle
     $('sp-altra').onclick = () => {
@@ -524,6 +530,9 @@ function disegnaSpesa() {
       b.vociLav = [...(b.vociLav || []), { tipo: maiuscola(b.cosa || 'Spesa'), importo: b.importo }];
       spesaAggiorna(b, { cosa: '', importo: null }); disegnaSpesa(); $('sp-cosa-lav').focus();
     };
+    // (19/12 sera, il titolare) le spese già messe si correggono lì sulla riga: nome e cifra
+    $('sp-corpo').querySelectorAll('[data-vn]').forEach(x => { x.onchange = () => { const v = b.vociLav[+x.dataset.vn]; v.tipo = maiuscola(x.value.trim() || v.tipo); x.value = v.tipo; }; });
+    $('sp-corpo').querySelectorAll('[data-vi]').forEach(x => { x.onchange = () => { const v = b.vociLav[+x.dataset.vi], n = leggiImporto(x.value); if (n > 0) v.importo = n; x.value = cifraVoce(v.importo); }; });
     $('sp-corpo').querySelectorAll('[data-via]').forEach(x => { x.onclick = () => { leggi(); b.vociLav.splice(+x.dataset.via, 1); disegnaSpesa(); }; });
     // (19/12 sera, il titolare) i tasti rapidi scrivono Cos'è con un tocco
     $('sp-rapidi').querySelectorAll('[data-cosa]').forEach(x => { x.onclick = () => {
