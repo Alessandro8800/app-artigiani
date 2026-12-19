@@ -442,7 +442,10 @@ function disegnaPreventivi() {
     const bd = ivaBreakdown(p.voci, p.iva);
     const ivaImporto = bd.reduce((s,r) => s + r.iva, 0);
     const totaleFinale = p.totale + ivaImporto;
-    const forfettario = !ivaArray(p.iva).some(r => r > 0);
+    // (19/12) il testo del forfettario solo se il regime nel Profilo è davvero Forfettario: con 'Non lo so' un preventivo vecchio lo stampava lo stesso
+    const regime = typeof fiscoAttivo === 'function' ? fiscoAttivo().regime : '';
+    const forfettario = !ivaArray(p.iva).some(r => r > 0) && regime === 'forfettario';
+    const regimeIgnoto = !ivaArray(p.iva).some(r => r > 0) && regime !== 'forfettario' && regime !== 'ordinario';
     const datiOk = datiAttivita.nome && datiAttivita.piva;
     const stato = p.stato === 'bozza' ? 'Bozza: non l’hai ancora mandato'
       : p.esito ? `Mandato · <b class="${p.esito === 'accettato' ? 'si' : 'no'}">${p.esito}</b>` : `Mandato${p.inviatoIl ? ' il ' + dataBreve(p.inviatoIl) : ''} · <b class="aspetta">aspetta risposta</b>`;
@@ -451,6 +454,7 @@ function disegnaPreventivi() {
       <h2 class="pv-titolo">Preventivo N° ${sicuro(p.numero)}</h2>
       <p class="pv-stato">${stato}</p>
       ${!datiOk ? `<p class="pv-consiglio">Sul foglio mancano il tuo nome e la P.IVA: aggiungili in Profilo › La tua attività.</p>` : ''}
+      ${regimeIgnoto ? `<p class="pv-consiglio">Sul foglio non c’è scritto se l’IVA c’è o no: scegli il regime in Profilo › Tasse e contributi.</p>` : ''}
       <label class="pv-campo"><span>Cliente</span><input id="prev-cliente-input" value="${sicuro(p.clienteNome || '')}" placeholder="Nome del cliente" autocomplete="off"></label>
       <div class="prev-doc">
         <div class="prev-doc-header${datiAttivita.logo ? ' con-logo' : ''}">
