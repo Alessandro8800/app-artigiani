@@ -363,3 +363,18 @@
 
 /* (19/12 sera) Spesa › Di un lavoro: i tasti rapidi stanno subito sotto Cos'è */
 #spesa-pop .sp-rapidi { margin: -6px 0 18px; }
+
+/* (19/12 sera, il titolare) Spesa › Per quale lavoro?: la casella Cerca uguale a quella dei Clienti (a linea, con la lente) */
+#spesa-pop .sp-cerca { position: static; margin: 4px 0 8px; background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 0 var(--raggio) var(--raggio) !important; padding: 0 var(--raggio); }
+#spesa-pop .sp-cerca:focus-within { border-bottom: 2px solid var(--foglia) !important; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }
+#spesa-pop .sp-cerca input { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
+/* la casella dentro non ha la sua linea: la linea è una sola, quella della riga Cerca (prima se ne vedevano due) */
+#spesa-pop .campo .sp-cerca input#sp-lav-cerca, #spesa-pop .campo .sp-cerca input#sp-lav-cerca:focus { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; outline: none !important; }
+
+/* (19/12 sera) Spesa › Di un lavoro: le spese già messe, una per riga con la X; il tasto per aggiungerne un'altra */
+#spesa-pop .sp-voce { display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--linea); font-size: var(--t-l); }
+#spesa-pop .sp-voce span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#spesa-pop .sp-voce b { white-space: nowrap; }
+#spesa-pop .sp-voce-via { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--testo-2); }
+#spesa-pop .sp-voce-via svg { width: 18px; height: 18px; }
+#spesa-pop .sp-altra { margin: 4px 0 8px; }

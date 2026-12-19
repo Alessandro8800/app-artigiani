@@ -3,7 +3,7 @@
 
 // Icone a linea comuni (vocabolario 02/12: niente emoji). Uso: iconaLinea('calendario')
 // (18/12) i nomi di prima, coi disegni del pacchetto (00b-icone.js)
-const ICONE_LINEA = { calendario: ICONE.calendario, persona: ICONE.persona, casa: ICONE.casa, avviso: ICONE.avviso, piu: ICONE.piu, indietro: ICONE.indietro, ok: ICONE.ok, avanti: ICONE.avanti, ripeti: ICONE.ripeti, nota: ICONE.nota, cestino: ICONE.elimina };
+const ICONE_LINEA = { chiudi: ICONE.chiudi, calendario: ICONE.calendario, persona: ICONE.persona, casa: ICONE.casa, avviso: ICONE.avviso, piu: ICONE.piu, indietro: ICONE.indietro, ok: ICONE.ok, avanti: ICONE.avanti, ripeti: ICONE.ripeti, nota: ICONE.nota, cestino: ICONE.elimina };
 // (17/12) La spunta di Fatto (cf-segno): ogni cosa da spuntare usa questa, mai un cerchio vuoto
 const CF_SEGNO = '<svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg>';
 function iconaLinea(nome) { return '<svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true">' + (ICONE_LINEA[nome] || '') + '</svg>'; }

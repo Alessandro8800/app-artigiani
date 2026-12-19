@@ -444,32 +444,47 @@ $('k-dopo').onclick = () => { if (kSpost < 0) { kSpost++; kBarra = null; disegna
 let spesaAperta = null, spesaBozza = null;
 // ======== SPESE ========
 function apriSpesa(sp) {
-  spesaAperta = sp; _spLavoriTutti = false;
+  spesaAperta = sp; _spLavoriTutti = false; _spLavCerca = '';
   // (19/12, collaudo) le spese vecchie senza "modo" sono spese di una volta: così in Come la conto c'è una scelta accesa
   // (19/12 sera, il titolare) una spesa nuova parte "Dell'attività"; "Di un lavoro" finisce nei Costi del lavoro scelto
-  spesaBozza = sp ? { ...sp, modo: MODI_SPESA[sp.modo] ? sp.modo : 'una' } : { per: 'attivita', tipo: speseprincipali()[0], nota: '', importo: null, data: tra(0), modo: 'una', mesi: 12, lavoroId: null, cosa: '' };
+  spesaBozza = sp ? { ...sp, modo: MODI_SPESA[sp.modo] ? sp.modo : 'una' } : { per: 'attivita', tipo: speseprincipali()[0], nota: '', importo: null, data: tra(0), modo: 'una', mesi: 12, lavoroId: null, cosa: '', vociLav: [] };
   disegnaSpesa(); $('spesa-pop').hidden = false;
   montaRotelle($('sp-corpo')); // dopo che la finestra si vede, così la rotella si posiziona
 }
 // (19/12 sera, il titolare) Spesa: in cima la barra Di un lavoro / Dell'attività.
 // Dell'attività: categoria (Profilo › Categorie spese dell'attività), quanto, nota, giorno. Sempre di una volta:
 // si ripetono solo i costi fissi. Di un lavoro: scegli il lavoro, scrivi cos'è e quanto; finisce nei suoi Costi.
-let _spLavoriTutti = false;
-const lavoriPerSpesa = () => lavori.filter(l => !l.memo && l.data >= tra(-30) && l.data <= tra(14))
-  .sort((a, b) => Math.abs(daIso(a.data) - OGGI) - Math.abs(daIso(b.data) - OGGI) || (a.ora || '').localeCompare(b.ora || ''));
+let _spLavoriTutti = false, _spLavCerca = '';
+const lavoriPerSpesa = () => lavori.filter(l => !l.memo && l.data >= tra(-30) && l.data <= tra(30)).sort(ordineSpesa);
+// (19/12 sera, il titolare) 3 lavori e poi Mostra altri; con Cerca, tutti quelli che corrispondono.
+// Prima i lavori programmati (oggi e i prossimi, dal più vicino), poi quelli già passati (dal più recente).
+const ordineSpesa = (a, b) => {
+  const fa = a.data >= tra(0), fb = b.data >= tra(0);
+  if (fa !== fb) return fa ? -1 : 1;
+  return (fa ? a.data.localeCompare(b.data) : b.data.localeCompare(a.data)) || (a.ora || '').localeCompare(b.ora || '');
+};
+const rigaLavSpesa = l => `<button type="button" class="sp-lav${l.id === spesaBozza.lavoroId ? ' si' : ''}" data-lav="${l.id}" aria-pressed="${l.id === spesaBozza.lavoroId}">${CF_SEGNO}<span>${sicuro(l.nome)}<small>${sicuro(maiuscola(nomeGiorno(l.data)))}${l.cosa ? ' · ' + sicuro(l.cosa) : ''}</small></span></button>`;
+function listaLavoriSpesa() {
+  const riga = rigaLavSpesa, t = normalizza(_spLavCerca), tutti = lavoriPerSpesa();
+  const L = t ? lavori.filter(l => !l.memo && normalizza((l.nome || '') + ' ' + (l.cosa || '')).includes(t)).sort(ordineSpesa).slice(0, 30) : tutti;
+  if (!L.length) return `<small class="nota-campo">${t ? 'Nessun lavoro con questo nome.' : 'Non ci sono lavori nell’ultimo mese: cercalo qui sopra.'}</small>`;
+  const vis = t || _spLavoriTutti ? L : L.slice(0, 3);
+  return `<div class="sp-lavori">${vis.map(riga).join('')}</div>${!t && L.length > 3 ? `<button type="button" class="esp-tasto" id="sp-lav-altri">${_spLavoriTutti ? 'Mostra meno' : 'Mostra altri ' + (L.length - 3)}</button>` : ''}`;
+}
 function disegnaSpesa() {
   const b = spesaBozza, nuova = !spesaAperta, perLavoro = nuova && b.per === 'lavoro';
   $('sp-titolo').textContent = spesaAperta ? 'Cambia spesa' : 'Spesa';
   const barra = nuova ? `<div class="p-segm sp-per" role="group" aria-label="Di cosa è la spesa">${[['lavoro', 'Di un lavoro'], ['attivita', 'Dell’attività']].map(([v, t]) => `<button type="button" class="${b.per === v ? 'si' : ''}" data-per="${v}" aria-pressed="${b.per === v}">${t}</button>`).join('')}</div>` : '';
   let corpo;
   if (perLavoro) {
-    const L = lavoriPerSpesa(), vis = _spLavoriTutti ? L : L.slice(0, 5);
-    const riga = l => `<button type="button" class="sp-lav${l.id === b.lavoroId ? ' si' : ''}" data-lav="${l.id}" aria-pressed="${l.id === b.lavoroId}">${CF_SEGNO}<span>${sicuro(l.nome)}<small>${sicuro(maiuscola(nomeGiorno(l.data)))}${l.cosa ? ' · ' + sicuro(l.cosa) : ''}</small></span></button>`;
     corpo = `<div class="campo"><span>Per quale lavoro?</span>
-        ${L.length ? `<div class="sp-lavori">${vis.map(riga).join('')}</div>${L.length > 5 ? `<button type="button" class="esp-tasto" id="sp-lav-altri">${_spLavoriTutti ? 'Mostra meno' : 'Mostra altri ' + (L.length - 5)}</button>` : ''}` : '<small class="nota-campo">Non ci sono lavori nell’ultimo mese.</small>'}</div>
-      <label class="campo"><span>Cos’è</span><input id="sp-cosa-lav" value="${sicuro(b.cosa || '')}" placeholder="Es. terra, noleggio, smaltimento" autocapitalize="sentences" autocomplete="off"></label>
+        <label class="cerca sp-cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input id="sp-lav-cerca" type="search" autocomplete="off" placeholder="Cerca un cliente o un lavoro" aria-label="Cerca un cliente o un lavoro" value="${sicuro(_spLavCerca)}"></label>
+        <div id="sp-lav-lista">${listaLavoriSpesa()}</div></div>
+`+(b.vociLav || []).map((v, i) => `<div class="sp-voce"><span>${sicuro(v.tipo)}</span><b>${euro(v.importo)}</b><button type="button" class="sp-voce-via" data-via="${i}" aria-label="Togli ${sicuro(v.tipo)}">${iconaLinea('chiudi')}</button></div>`).join('')+`
+      <label class="campo"><span>${(b.vociLav || []).length ? 'Un’altra spesa: cos’è' : 'Cos’è'}</span><input id="sp-cosa-lav" value="${sicuro(b.cosa || '')}" placeholder="Es. terra, noleggio, smaltimento" autocapitalize="sentences" autocomplete="off"></label>
       <div class="chips piccoli sp-rapidi" id="sp-rapidi">${COSTI_LAVORO.map(t => `<button type="button" class="chip${t === b.cosa ? ' attivo' : ''}" data-cosa="${sicuro(t)}">${sicuro(t)}</button>`).join('')}</div>
-      <div class="campo">${htmlRotella({ idValore: 'sp-importo', etichetta: 'Quanto', valore: b.importo, riempi: true, grande: true, sugg: 'conti' })}</div>`;
+      <div class="campo">${htmlRotella({ idValore: 'sp-importo', etichetta: 'Quanto', valore: b.importo, riempi: true, grande: true, sugg: 'conti' })}</div>
+      <button type="button" class="kc-agg sp-altra" id="sp-altra">+ Aggiungi un’altra spesa</button>`;
   } else {
     const cats = TIPI_SPESA.includes(b.tipo) || !b.tipo ? TIPI_SPESA : [...TIPI_SPESA, b.tipo];   // una spesa vecchia col nome scritto a mano resta scelta
     corpo = `<div class="campo"><span>Categoria</span><div class="chips piccoli" id="sp-tipi">${cats.map(t => `<button type="button" class="chip${t === b.tipo ? ' attivo' : ''}" data-t="${sicuro(t)}">${sicuro(t)}</button>`).join('')}</div></div>
@@ -483,6 +498,8 @@ function disegnaSpesa() {
     <div class="s-azioni sp-piede">${spesaAperta ? `<button type="button" class="pericolo" id="sp-togli">${iconaLinea('cestino')}Elimina spesa <small>· tieni premuto</small></button>` : '<button type="button" class="salva" id="sp-salva">Salva</button>'}</div>`;
   if (!$('spesa-pop').hidden) montaRotelle($('sp-corpo'));
   $('sp-corpo').querySelectorAll('[data-per]').forEach(x => { x.onclick = () => { spesaAggiorna(b, { per: x.dataset.per, importo: leggiImporto($('sp-importo').value) ?? b.importo }); disegnaSpesa(); }; });
+  // (19/12, collaudo) l'errore va sotto la casella sbagliata, in rosso: prima finiva in fondo, nascosto dietro Salva
+  const erroreSp = (testo, campo) => { const e = $('sp-errore'); e.textContent = testo; e.hidden = false; (campo.closest('.campo') || campo).after(e); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
   // Spesa già salvata: ogni cambio si salva da solo (se c'è un importo). Spesa nuova: si salva col tasto Salva.
   const leggi = () => {
     spesaAggiorna(b, { importo: leggiImporto($('sp-importo').value) });
@@ -493,9 +510,21 @@ function disegnaSpesa() {
   $('sp-chiudi').onclick = () => { if (spesaAperta) leggi(); $('spesa-pop').hidden = true; };
   $('sp-importo').onchange = leggi;
   if (perLavoro) {
-    $('sp-corpo').querySelectorAll('[data-lav]').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { lavoroId: +x.dataset.lav }); disegnaSpesa(); }; });
-    if ($('sp-lav-altri')) $('sp-lav-altri').onclick = () => { leggi(); _spLavoriTutti = !_spLavoriTutti; disegnaSpesa(); };
+    const agganciaLista = () => {
+      $('sp-lav-lista').querySelectorAll('[data-lav]').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { lavoroId: +x.dataset.lav }); disegnaSpesa(); }; });
+      if ($('sp-lav-altri')) $('sp-lav-altri').onclick = () => { leggi(); _spLavoriTutti = !_spLavoriTutti; disegnaSpesa(); };
+    };
+    agganciaLista();
+    $('sp-lav-cerca').oninput = e => { _spLavCerca = e.target.value; $('sp-lav-lista').innerHTML = listaLavoriSpesa(); agganciaLista(); };
     $('sp-cosa-lav').onchange = leggi;
+    // (19/12 sera, il titolare) più spese sullo stesso lavoro: "+ Aggiungi un'altra spesa" mette da parte questa e svuota le caselle
+    $('sp-altra').onclick = () => {
+      leggi();
+      if (!b.importo) { erroreSp('Scrivi quanto hai speso', $('sp-importo')); return; }
+      b.vociLav = [...(b.vociLav || []), { tipo: maiuscola(b.cosa || 'Spesa'), importo: b.importo }];
+      spesaAggiorna(b, { cosa: '', importo: null }); disegnaSpesa(); $('sp-cosa-lav').focus();
+    };
+    $('sp-corpo').querySelectorAll('[data-via]').forEach(x => { x.onclick = () => { leggi(); b.vociLav.splice(+x.dataset.via, 1); disegnaSpesa(); }; });
     // (19/12 sera, il titolare) i tasti rapidi scrivono Cos'è con un tocco
     $('sp-rapidi').querySelectorAll('[data-cosa]').forEach(x => { x.onclick = () => {
       $('sp-cosa-lav').value = x.dataset.cosa; leggi();
@@ -510,19 +539,18 @@ function disegnaSpesa() {
     $('spesa-pop').hidden = true; dbSalva(); disegnaConti();   // (12/12) prima non si salvava sul telefono
     avvisa(`Tolta: ${tolta.tipo}`, { etichetta: 'Annulla', fai: () => { spesaReinserisci(tolta, i); dbSalva(); disegnaConti(); } });
   });
-  // (19/12, collaudo) l'errore va sotto la casella sbagliata, in rosso: prima finiva in fondo, nascosto dietro Salva
-  const erroreSp = (testo, campo) => { const e = $('sp-errore'); e.textContent = testo; e.hidden = false; (campo.closest('.campo') || campo).after(e); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
   if ($('sp-salva')) $('sp-salva').onclick = () => {
     leggi();
     if (perLavoro) {
       const l = lavori.find(x => x.id === b.lavoroId);
       if (!l) { erroreSp('Tocca il lavoro di questa spesa', $('sp-corpo').querySelector('.sp-lavori') || $('sp-cosa-lav')); return; }
-      if (!b.importo) { erroreSp('Scrivi quanto hai speso', $('sp-importo')); return; }
+      const tutte = [...(b.vociLav || []), ...(b.importo ? [{ tipo: maiuscola(b.cosa || 'Spesa'), importo: b.importo }] : [])];
+      if (!tutte.length) { erroreSp('Scrivi quanto hai speso', $('sp-importo')); return; }
       if (!l.costi) l.costi = { generale: null, voci: [] };
       if (!Array.isArray(l.costi.voci)) l.costi.voci = [];
-      l.costi.voci.push({ tipo: maiuscola(b.cosa || 'Spesa'), importo: b.importo, libero: true });
+      tutte.forEach(v => l.costi.voci.push({ ...v, libero: true }));
       $('spesa-pop').hidden = true; dbSalva(); disegnaConti(); if (typeof tutto === 'function') tutto();
-      avvisa(`Spesa aggiunta ai costi di ${l.nome}`);
+      avvisa(tutte.length > 1 ? `${tutte.length} spese aggiunte ai costi di ${l.nome}` : `Spesa aggiunta ai costi di ${l.nome}`);
       return;
     }
     if (!String(b.tipo || '').trim()) { erroreSp('Tocca la categoria', $('sp-tipi')); return; }
