@@ -19,11 +19,11 @@ function riassuntoPersona(d) {
 
 // ======== ELENCO DI PAROLE (17/12 sera, prova prove/profilo-tutto) ========
 // Ogni riga si scrive direttamente (si salva uscendo); a destra la × per togliere (con Annulla) o perché non si può.
-// Con stelle: l'elenco è diviso in "Subito a vista" (massimo 3, la stella) e "Gli altri, dietro ···".
-// stelle() = l'elenco dei nomi a vista (vuoto = i primi 3). sinistra(v, i) = un tasto piccolo al posto della stella.
+// Con stelle: l'elenco è diviso in "Subito a vista" (massimo 5, la stella: 19/12 sera) e "Gli altri, dietro ···".
+// stelle() = l'elenco dei nomi a vista (vuoto = i primi 5). sinistra(v, i) = un tasto piccolo al posto della stella.
 function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogliere, sinistra, destra, onAggiungi, maxVoci, nota = '', azioni = {} }) {
   const S = stelle ? stelle() : null;
-  const aVista = S ? (S.filter(v => elenco.includes(v)).slice(0, 3).length ? S.filter(v => elenco.includes(v)).slice(0, 3) : elenco.slice(0, 3)) : null;
+  const aVista = S ? (S.filter(v => elenco.includes(v)).slice(0, STELLE_MAX).length ? S.filter(v => elenco.includes(v)).slice(0, STELLE_MAX) : elenco.slice(0, STELLE_MAX)) : null;
   const riga = v => {
     const i = elenco.indexOf(v), m = puoiTogliere(v, i);
     return pParola('parole', i, sicuro(v), S ? pStella('stella', i, aVista.includes(v), sicuro(v)) : (sinistra ? sinistra(v, i) : ''),
@@ -31,7 +31,7 @@ function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogl
   };
   const altri = S ? elenco.filter(v => !aVista.includes(v)) : [];
   el.innerHTML = '<div class="p-pagina">'
-    + (S ? pGruppo(`Subito a vista · ${aVista.length} di 3`, aVista.map(riga).join('')) + (altri.length ? pGruppo('Gli altri, dietro ···', altri.map(riga).join('')) : '')
+    + (S ? pGruppo(`Subito a vista · ${aVista.length} di ${STELLE_MAX}`, aVista.map(riga).join('')) + (altri.length ? pGruppo('Gli altri, dietro ···', altri.map(riga).join('')) : '')
       : pGruppo('', elenco.map(riga).join('')))
     + (maxVoci && elenco.length >= maxVoci ? '' : pNuovaParola('parole', segnaposto)) + (nota ? pNota(nota) : '') + '</div>';
   pAttiva(el, {
@@ -41,7 +41,7 @@ function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogl
       if (!L.filter(x => elenco.includes(x)).length) L.splice(0, L.length, ...aVista);   // prima volta: le 3 di adesso diventano scelte
       const k = L.indexOf(v);
       if (k >= 0) L.splice(k, 1);
-      else if (L.filter(x => elenco.includes(x)).length >= 3) return avvisa('A vista ne stanno 3: togline uno prima');
+      else if (L.filter(x => elenco.includes(x)).length >= STELLE_MAX) return avvisa(`A vista ne stanno ${STELLE_MAX}: togline uno prima`);
       else L.push(v);
       disegnaImpostazioni();
     },
@@ -591,7 +591,7 @@ const GRUPPI_IMP = [
     } },
   ]],
   ['Personalizza', [
-    // (17/12 sera) Gli elenchi di parole: "Subito a vista" (la stella, massimo 3) e "Gli altri, dietro ···"
+    // (17/12 sera) Gli elenchi di parole: "Subito a vista" (la stella, massimo 5) e "Gli altri, dietro ···"
     { id: 'comuni', nome: 'Lavori più comuni', valore: () => `${LAVORI_COMUNI.length} lavori`, corpo: el => {
       paroleModificabili(el, {
         elenco: LAVORI_COMUNI, stelle: () => LAVORI_STELLE, segnaposto: 'Aggiungi un lavoro', maxVoci: 30,
@@ -599,7 +599,16 @@ const GRUPPI_IMP = [
         puoiTogliere: () => true,
       });
     } },
-    // (19/12 sera, il titolare) Tolti i Costi rapidi: le spese dei lavori non hanno categorie.
+    // (19/12 sera, il titolare) Spese dei lavori: i tasti rapidi sotto Cos'è (Terra, Concime…), quanti ne vuoi; 5 con la stella a vista
+    { id: 'spesalavori', nome: 'Spese dei lavori', valore: () => `${costiNomi().length} voci`, corpo: el => {
+      if (!COSTI_RAPIDI.some(t => typeof t === 'string' && t.trim() && isNaN(+t))) COSTI_RAPIDI.splice(0, Infinity, ...costiNomi());
+      paroleModificabili(el, {
+        elenco: COSTI_RAPIDI, stelle: costiStelle, segnaposto: 'Aggiungi una voce', maxVoci: 60,
+        rinomina: (v, n) => { const S = costiStelle(), i = S.indexOf(v); if (i >= 0) S[i] = n; },
+        puoiTogliere: () => COSTI_RAPIDI.length > 1 || '',
+        nota: 'Le tocchi in Spesa › Di un lavoro, sotto Cos’è, per scrivere prima.',
+      });
+    } },
     // Le categorie delle spese dell'attività: quante ne vuoi; una spesa dell'attività è sempre di una volta (si ripetono solo i costi fissi)
     { id: 'tipispesa', nome: 'Categorie spese dell\'attività', valore: () => `${TIPI_SPESA.length} categorie`, corpo: el => {
       paroleModificabili(el, {
