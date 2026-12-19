@@ -115,7 +115,8 @@ function disegnaInizio() {
   const rubrica = rubricaPresente();
   const passo2 = _inPasso === 2;
   // (9/12) "Passo 1 di 2" in alto, sopra il titolo
-  $('in-titolo').innerHTML = `<small class="in-conta">Passo ${passo2 ? 2 : 1} di 2</small>${passo2 ? 'Da incassare' : 'I tuoi clienti'}`;
+  // (19/12, prova prove/schermate-minori) la barra dei passi, come nel questionario dei prezzi
+  $('in-titolo').innerHTML = `<span class="in-passi" aria-label="Passo ${passo2 ? 2 : 1} di 2"><span class="in-barra"><i style="width:${passo2 ? 100 : 50}%"></i></span><small>${passo2 ? 2 : 1}/2</small></span>${passo2 ? 'Da incassare' : 'I tuoi clienti'}`;
   $('in-salva').textContent = passo2 ? 'Salva' : 'Avanti';
   $('in-indietro').hidden = !passo2;
   if (!passo2) {
@@ -125,7 +126,7 @@ function disegnaInizio() {
       ${SUL_COMPUTER || /Android/i.test(navigator.userAgent) ? `<p class="imp-testo"><small>La rubrica non passa i contatti? Apri <b>Contatti</b>, scegli i clienti, tocca <b>Condividi</b> e poi <b>Lavori</b>.</small></p>` : ''}
       <button type="button" class="secondario" id="in-file">Importa da file contatti</button>
       <input type="file" id="in-vcf" accept=".vcf,text/vcard,text/x-vcard" hidden>
-      <div class="in-scrivi"><input id="in-nuovo" placeholder="O scrivi un nome" autocapitalize="words" enterkeyhint="done" aria-label="Nome di un cliente"><button type="button" class="secondario" id="in-aggiungi">Aggiungi</button></div>
+      <div class="in-scrivi"><input id="in-nuovo" placeholder="O scrivi un nome" autocapitalize="words" enterkeyhint="done" aria-label="Nome di un cliente"><button type="button" class="in-agg" id="in-aggiungi">+ Aggiungi</button></div>
       ${presiRubrica.length ? `<div class="in-presi"><p class="imp-testo"><b>${presiRubrica.length === 1 ? 'Preso 1 cliente' : `Presi ${presiRubrica.length} clienti`}.</b> Togli chi non è un cliente (parenti, amici…).</p>
         ${presiRubrica.map((n, i) => `<div class="in-preso"><span><b>${sicuro(n)}</b><small>${sicuro(datiCliente(n).tipo)}${extra[n]?.tel ? ' · ' + sicuro(extra[n].tel) : ''}</small></span><button type="button" class="togli" data-togli="${i}" aria-label="Togli ${sicuro(n)}">✕</button></div>`).join('')}</div>` : ''}`;
     collegaPasso1(rubrica);

@@ -323,8 +323,9 @@ function qScrivi(k, v) {
   if (p[0] === 'lavori') o.toccato = true;
 }
 const qSpunta = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['ok'] + '</svg>';
-const qScelta = (attiva, testo, sotto, dati) => `<button type="button" class="q-scelta${attiva ? ' si' : ''}" ${dati} role="radio" aria-checked="${attiva}"><i class="q-cerchio" aria-hidden="true"></i><span>${testo}${sotto ? `<small>${sotto}</small>` : ''}</span></button>`;
-const qSpuntabile = (attiva, testo, sotto, dati) => `<button type="button" class="q-scelta q-check${attiva ? ' si' : ''}" ${dati} role="checkbox" aria-checked="${attiva}"><i class="q-quadro" aria-hidden="true">${qSpunta}</i><span>${testo}${sotto ? `<small>${sotto}</small>` : ''}</span></button>`;
+// (19/12, prova prove/schermate-minori) righe con la spunta di Fatto, mai il cerchio vuoto
+const qScelta = (attiva, testo, sotto, dati) => `<button type="button" class="q-scelta${attiva ? ' si' : ''}" ${dati} role="radio" aria-checked="${attiva}"><span>${testo}${sotto ? `<small>${sotto}</small>` : ''}</span>${CF_SEGNO.replace('class="cf-segno"', `class="cf-segno${attiva ? ' si' : ''}"`)}</button>`;
+const qSpuntabile = (attiva, testo, sotto, dati) => `<button type="button" class="q-scelta q-check${attiva ? ' si' : ''}" ${dati} role="checkbox" aria-checked="${attiva}"><span>${testo}${sotto ? `<small>${sotto}</small>` : ''}</span>${CF_SEGNO.replace('class="cf-segno"', `class="cf-segno${attiva ? ' si' : ''}"`)}</button>`;
 
 function qNomeUnita(l, def, n) {
   if (l.unita === 'm2') return `per ${n} m²`;
@@ -428,7 +429,8 @@ function disegnaQ() {
   } else if (passo === 'lavori') {
     const { fuori } = qDalProfilo();
     const extra = [...new Set([...fuori.map(qIdProfilo), ...Object.keys(_q.lavori).filter(id => !Q_LAVORI.some(l => l.id === id))])];
-    const chip = (id, nome, nota) => `<button type="button" class="q-lav${_q.scelti.includes(id) ? ' si' : ''}" data-lav="${id}" data-nome="${sicuro(nome)}" aria-pressed="${_q.scelti.includes(id)}">${sicuro(nome)}${nota ? `<small>${nota}</small>` : ''}</button>`;
+    // (19/12) un elenco con la spunta di Fatto, al posto dei riquadri
+    const chip = (id, nome, nota) => { const attiva = _q.scelti.includes(id); return `<button type="button" class="q-lav${attiva ? ' si' : ''}" data-lav="${id}" data-nome="${sicuro(nome)}" aria-pressed="${attiva}"><span>${sicuro(nome)}${nota ? `<small>${nota}</small>` : ''}</span>${CF_SEGNO.replace('class="cf-segno"', `class="cf-segno${attiva ? ' si' : ''}"`)}</button>`; };
     h = `<p class="q-domanda">Quali lavori fai?</p><p class="q-sotto">Tocca i tuoi: ti chiedo i prezzi solo di questi.</p>
       <div class="q-griglia">${Q_LAVORI.map(l => chip(l.id, l.nome)).join('')}
       ${extra.map(id => { const l = _q.lavori[id]; const nm = l?.nome || fuori.find(f => qIdProfilo(f) === id) || id; return chip(id, nm, l?.tuo ? 'tuo' : 'dal Profilo'); }).join('')}</div>

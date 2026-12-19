@@ -443,7 +443,7 @@ function apriTappaNotifica(t) {
         ${acc && t === 'parti' ? `<div class="nt-giorni-tit">Quanto prima del lavoro</div>
           <div class="nt-ore-veloci">${MINUTI_PARTI.map(m => `<button type="button" class="${m === N.minuti ? 'si' : ''}" data-minuti="${m}">${m === 60 ? '1 ora' : m + ' min'}</button>`).join('')}</div>` : ''}
         ${acc && (t === 'mattina' || t === 'sera') ? `<div class="nt-giorni-tit">In questi giorni</div><div class="nt-giorni">${nomiGiorniBrevi.map((g, i) => `<button type="button" class="${giorni[i] ? 'si' : ''}" data-g="${i}" aria-pressed="${!!giorni[i]}">${g}</button>`).join('')}</div>` : ''}
-        ${acc && Object.keys(M.dentro).length && t !== 'promemoria' && t !== 'tempo' ? `<div class="nt-giorni-tit">Cosa ti dico</div><div class="nt-dentro">${Object.entries(M.dentro).map(([d, n]) => `<button type="button" class="${N.dentro[d] ? 'si' : ''}" data-d="${d}" aria-pressed="${N.dentro[d]}">${n}</button>`).join('')}</div>` : ''}
+        ${acc && Object.keys(M.dentro).length && t !== 'promemoria' && t !== 'tempo' ? `<div class="nt-giorni-tit">Cosa ti dico</div><div class="nt-dentro nt-dentro-righe">${Object.entries(M.dentro).map(([d, n]) => `<button type="button" class="${N.dentro[d] ? 'si' : ''}" data-d="${d}" aria-pressed="${N.dentro[d]}"><span>${n}</span>${CF_SEGNO.replace('class="cf-segno"', `class="cf-segno${N.dentro[d] ? ' si' : ''}"`)}</button>`).join('')}</div>` : ''}
         ${acc ? `<div class="nt-giorni-tit">Come arriva</div><div class="segmenti" id="nt-suona"></div>
           ${t === 'promemoria' || t === 'tempo' ? '<p class="nt-vuoto">Vale per i promemoria e per il tempo dimenticato acceso.</p>' : ''}` : ''}`;
     const gia = el.querySelector(`.nt-foglio[data-tappa="${t}"]`);

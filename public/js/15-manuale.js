@@ -155,8 +155,8 @@ function disegnaManuale(tornando = false) {
       <label class="mn-cerca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['cerca']}</svg><input id="mn-q" type="search" placeholder='Cerca: "acconto", "sposta"…' value="${sicuro(_mnCerca)}" autocomplete="off" enterkeyhint="search"></label>
       <div id="mn-risultati"></div>
       <div id="mn-normale"${_mnCerca ? ' hidden' : ''}>
-        <div class="mn-gruppo">Le 10 cose da sapere</div>
-        <div class="mn-prog"><span class="mn-prog-barra"><i style="width:${Math.round(fatti / dieci.length * 100)}%"></i></span><span>${fatti === dieci.length ? 'Tutte lette' : `${fatti} di ${dieci.length}`}</span></div>
+        <!-- (19/12, prova prove/schermate-minori) la carta con la linea che sfuma: quante ne hai lette -->
+        <div class="mn-carta"><small>Le 10 cose da sapere</small><b>${fatti === dieci.length ? 'Tutte lette' : `${fatti} di ${dieci.length}`}</b><span class="mn-prog-barra"><i style="width:${Math.round(fatti / dieci.length * 100)}%"></i></span></div>
         <div class="mn-righe">${dieci.map(a => rigaArt(a, letti, a === prossimo)).join('')}</div>
         <div class="mn-gruppo">Tutto il resto</div>
         <div class="mn-righe">${ARGOMENTI_MANUALE.map(g => `<button type="button" class="mn-riga" data-arg="${g.id}">${icPiccola(g.ic)}<span class="mn-tx">${g.t}<small>${g.sotto}</small></span>${IC_AVANTI}</button>`).join('')}</div>
@@ -192,6 +192,12 @@ function disegnaManuale(tornando = false) {
     <div class="f-corpo gutter mn-scorre${tornando ? ' mn-da-sx' : ' mn-da-dx'}">${corpo}</div>`;
   foglio.querySelector('.mn-scorre').scrollTop = 0;
   $('mn-indietro').onclick = indietroManuale;
+  // (19/12) le parti di un articolo: una alla volta, come le tendine del Profilo
+  foglio.querySelectorAll('details.mn-parte').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    foglio.querySelectorAll('details.mn-parte[open]').forEach(x => { if (x !== d) x.open = false; });
+    setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 30);
+  }));
   $('mn-chiudi').onclick = chiudiManuale;
   const q = $('mn-q');
   if (q) {

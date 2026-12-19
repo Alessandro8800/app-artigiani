@@ -4898,3 +4898,59 @@ a.p-tasto { text-decoration: none; }
 .inbox-card-detto { margin-top: 2px; font-size: var(--t-s); font-style: italic; color: var(--testo-2); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* I calendari (Scegli il giorno, Sposta) non avevano un fondo: al centro andava, in basso sembrava tagliato */
 .q-pop-box:not(.pal-box) { background: var(--carta); padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important; }
+
+
+/* ===== SCHERMATE MENO USATE (19/12, prova prove/schermate-minori approvata) ===== */
+/* Questionario prezzi: righe con la spunta di Fatto al posto dei riquadri col cerchio vuoto */
+.q-opzioni { gap: 0 !important; }
+.q-scelta, .q-lav { display: flex !important; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0 !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; color: var(--testo) !important; text-align: left; font-size: var(--t-l); font-weight: 500; box-shadow: none !important; }
+.q-lav { flex-direction: row !important; justify-content: flex-start !important; line-height: 1.3 !important; }
+.q-scelta > span, .q-lav > span { flex: 1; min-width: 0; }
+.q-scelta.si, .q-lav.si { font-weight: 700; }
+.q-lav small, .q-scelta small { display: block; font-size: var(--t-s); font-weight: 400; color: var(--testo-2) !important; margin-top: 2px; }
+.q-griglia { display: block !important; }
+.q-scelta .cf-segno, .q-lav .cf-segno { width: 26px; height: 26px; flex: none; overflow: visible; }
+:is(.q-scelta, .q-lav, .nt-dentro-righe) .cf-segno .cf-anello { fill: transparent; stroke: var(--foglia); stroke-width: 2; transition: fill .2s; }
+:is(.q-scelta, .q-lav, .nt-dentro-righe) .cf-segno .cf-spunta { stroke: var(--foglia); opacity: .4; }
+:is(.q-scelta, .q-lav, .nt-dentro-righe) .cf-segno.si .cf-anello { fill: var(--foglia); }
+:is(.q-scelta, .q-lav, .nt-dentro-righe) .cf-segno.si .cf-spunta { stroke: var(--sul-foglia); opacity: 1; }
+/* Le cifre si aprono sotto la scelta, senza riquadri intorno */
+.q-dentro { border-left: 0 !important; margin-left: 0 !important; padding: 8px 0 12px 0 !important; border-bottom: 1px solid var(--linea); gap: 4px !important; }
+.q-dentro .q-cifra { background: none; border: 0; padding: 4px 0; }
+.q-dentro .q-cifra > button { width: 48px; height: 48px; border-radius: 50%; background: var(--carta); border: 0; }
+/* Per iniziare: la barra dei passi, la casella a linea, "+ Aggiungi" scritto */
+.in-passi { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.in-barra { flex: 1; height: 4px; border-radius: 9px; background: var(--linea); overflow: hidden; }
+.in-barra i { display: block; height: 100%; border-radius: 9px; background: var(--foglia); transition: width .3s; }
+.in-passi small { font-family: var(--font-testo, inherit); font-size: var(--t-s); font-weight: 500; color: var(--testo-2); }
+#in-nuovo { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 0 var(--raggio) var(--raggio) !important; padding-left: var(--raggio) !important; padding-right: var(--raggio) !important; box-shadow: none !important; }
+#in-nuovo:focus { border-bottom: 2px solid var(--foglia) !important; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent) !important; outline: none; }
+.in-agg { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--foglia); font: inherit; font-weight: 700; font-size: var(--t-m); cursor: pointer; }
+/* Notifiche: "Cosa ti dico" con la spunta, una riga per cosa */
+.nt-dentro.nt-dentro-righe { display: block; margin-top: 4px; }
+.nt-dentro.nt-dentro-righe button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: none; box-shadow: none; color: var(--testo); font-size: var(--t-m); font-weight: 500; text-align: left; }
+.nt-dentro.nt-dentro-righe button > span { flex: 1; }
+.nt-dentro.nt-dentro-righe button.si { background: none; box-shadow: none; color: var(--testo); font-weight: 700; }
+.nt-dentro.nt-dentro-righe .cf-segno { width: 26px; height: 26px; flex: none; overflow: visible; }
+/* Guida: la carta delle 10 cose, Cerca a linea, le parti a tendina con la linea luminosa */
+.mn-carta { position: relative; overflow: hidden; margin: 16px 0 6px; padding: 16px; border-radius: 18px; background: var(--carta); border: 1px solid var(--linea); }
+.mn-carta::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 20%, transparent), transparent 75%); }
+:root[data-theme="light"] .mn-carta::after { background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 10%, transparent), transparent 75%); }
+.mn-carta small { display: block; font-size: var(--t-s); color: var(--testo-2); }
+.mn-carta b { display: block; font-family: var(--font-titoli); font-size: 30px; font-weight: 700; margin: 2px 0 10px; }
+.mn-carta .mn-prog-barra { display: block; height: 4px; border-radius: 9px; background: var(--linea); overflow: hidden; }
+.mn-carta .mn-prog-barra i { display: block; height: 100%; border-radius: 9px; background: var(--foglia); }
+.mn-cerca { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 0 var(--raggio) var(--raggio) !important; padding: 0 var(--raggio) !important; }
+.mn-cerca:focus-within { border-bottom: 2px solid var(--foglia) !important; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }
+.mn-parte { position: relative; }
+.mn-parte summary::after { content: '›' !important; font-size: var(--t-xl) !important; transition: transform .2s; }
+.mn-parte[open] summary::after { content: '›' !important; transform: rotate(90deg); color: var(--foglia); }
+.mn-parte[open] { border-bottom: 1px solid color-mix(in srgb, var(--foglia) 35%, var(--linea)); }
+.mn-parte[open]::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 50px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 80%); }
+:root[data-theme="light"] .mn-parte[open]::before { background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 80%); }
