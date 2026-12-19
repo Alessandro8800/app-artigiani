@@ -12,7 +12,9 @@
     "giro": "node prove/giro/giro.mjs",
     "dati": "node prove/giro/dati.mjs",
     "gatto": "node prove/giro/gatto.mjs",
-    "telefono": "node prove/giro/telefono.mjs"
+    "telefono": "node prove/giro/telefono.mjs",
+    "foto": "node prove/giro/foto.mjs",
+    "foto:giuste": "node prove/giro/foto.mjs --giuste"
   },
   "dependencies": {
     "dexie": "^4.4.7",
