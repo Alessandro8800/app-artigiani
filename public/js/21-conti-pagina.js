@@ -608,9 +608,9 @@ const VOCE_FISCO = { id: 'fisco', nome: 'Regime', valore: valoreRegime, done: fi
 const VOCI_FISCO = [
   VOCE_FISCO,
   { id: 'fisco-anni', nome: 'Da quanto hai la partita IVA', valore: () => fiscoAttivo().nuovo ? 'Meno di 5 anni' : 'Da più di 5', nascosta: () => fiscoAttivo().regime !== 'forfettario', corpo: corpoFisco('anni') },
-  { id: 'fisco-scorso', nome: 'Incassato l’anno scorso', valore: () => fiscoAttivo().incassatoScorso > 0 ? euro(arrotonda(fiscoAttivo().incassatoScorso)) : 'Se vuoi', corpo: corpoFisco('scorso') },
-  { id: 'fisco-inps', nome: 'INPS', valore: () => `${euro(arrotonda(fissoInpsAnno(fiscoAttivo())))} all’anno`, corpo: corpoFisco('inps') },
-  { id: 'fisco-inail', nome: 'INAIL', valore: () => fiscoAttivo().inail > 0 ? `${euro(arrotonda(fiscoAttivo().inail))}${fiscoAttivo().inailModo === 'rate' ? ' in 4 rate' : ' all’anno'}` : 'Da scrivere', corpo: corpoFisco('inail') },
+  { id: 'fisco-scorso', nome: 'Incassato l’anno scorso', valore: () => fiscoAttivo().incassatoScorso > 0 ? euro(Math.round(fiscoAttivo().incassatoScorso)) : 'Se vuoi', corpo: corpoFisco('scorso') },
+  { id: 'fisco-inps', nome: 'INPS', valore: () => `${euro(Math.round(fissoInpsAnno(fiscoAttivo())))} all’anno`, corpo: corpoFisco('inps') },
+  { id: 'fisco-inail', nome: 'INAIL', valore: () => fiscoAttivo().inail > 0 ? `${euro(Math.round(fiscoAttivo().inail))}${fiscoAttivo().inailModo === 'rate' ? ' in 4 rate' : ' all’anno'}` : 'Da scrivere', corpo: corpoFisco('inail') },
 ];
 VOCI_PROFILO.splice(1, 0, ...VOCI_FISCO);
 
