@@ -472,12 +472,19 @@ describe('costo del dipendente', () => {
 });
 
 // (16/12) "Con chi?" compare solo quando le ore del lavoro ci sono
-describe('con chi solo con le ore', () => {
-  it('senza ore non c\'è, con inizio e fine sì', () => {
-    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Marco', tipo: 'dip', stipendio: 1500 }); conAltri = true;`);
-    imposta([lav({ ora: '' }), lav({ id: 2, ora: '08:00', fine: '12:00' })]);
+// (19/12 sera, il titolare) Con chi? c'è sempre (anche senza orario) se in Chi lavora con te c'è qualcuno; il conto delle ore solo con le ore
+describe('con chi sempre, il conto delle ore solo con le ore', () => {
+  it('senza persone non c\'è; con persone c\'è anche senza orario, ma senza il conto delle ore', () => {
+    run(`DIPENDENTI.length = 0;`);
+    imposta([lav({ ora: '08:00', fine: '12:00' })]);
     expect(run(`htmlConChi(lavori[0])`)).toBe('');
-    expect(run(`htmlConChi(lavori[1]).includes('Con chi?')`)).toBe(true);
+    run(`DIPENDENTI.push({ nome: 'Marco', tipo: 'dip', stipendio: 1500 }, { nome: 'Luca', tipo: 'ore', tariffa: 30 });`);
+    imposta([lav({ ora: '', conChi: ['Marco'] }), lav({ id: 2, ora: '08:00', fine: '12:00', conChi: ['Marco'] })]);
+    expect(run(`htmlConChi(lavori[0]).includes('Con chi?')`)).toBe(true);
+    expect(run(`htmlConChi(lavori[0]).includes('ore-conto')`)).toBe(false);
+    expect(run(`htmlConChi(lavori[1]).includes('Ore di tutti')`)).toBe(true);
+    // prima i dipendenti, poi i collaboratori
+    expect(run(`(h => h.indexOf('data-conchi="Marco"') < h.indexOf('data-conchi="Luca"'))(htmlConChi(lavori[1]))`)).toBe(true);
     run(`conAltri = null; DIPENDENTI.length = 0;`);
   });
 });
@@ -546,7 +553,7 @@ describe('scegliere in Con chi?', () => {
     run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Marco', tipo: 'dip', stipendio: 1500 }, { nome: 'Luca', tipo: 'ore', tariffa: 30 }); conAltri = true;`);
     imposta([lav({ ora: '08:00', fine: '12:00', conChi: [] })]);
     run(`globalThis._v = []; globalThis._d = scegliConChi(lavori[0], _v, 'Luca');`);
-    expect(run('JSON.stringify(_v)')).toBe(JSON.stringify([{ tipo: 'Personale', chi: 'Luca', ore: 4, tariffa: 30 }]));
+    expect(run('JSON.stringify(_v)')).toBe(JSON.stringify([{ tipo: 'Personale', chi: 'Luca', ore: 4, oreMano: false, tariffa: 30 }]));
     expect(run('JSON.stringify(_d)')).toBe('[]');
     expect(run(`JSON.stringify(scegliConChi(lavori[0], _v, 'Marco'))`)).toBe('["Marco"]');
     run(`scegliConChi(lavori[0], _v, 'Luca')`);
@@ -580,5 +587,38 @@ describe('calendario: ordine e numeri dei lavori', () => {
     const primo = run(`nuovoIdLavoro()`);
     run(`lavori.pop()`);   // cancello l'ultimo
     expect(run(`nuovoIdLavoro()`)).toBeGreaterThan(primo);
+  });
+});
+
+// (19/12 sera, il titolare) Il collaboratore nei Costi: ore che seguono il lavoro, ore scritte a mano, costo all'ora bloccato
+describe('collaboratore nei costi', () => {
+  it('le ore si scrivono come si parla', () => {
+    expect(run(`[leggiOre('1'), leggiOre('1,30'), leggiOre('1.30'), leggiOre('1:30'), leggiOre('1,5'), leggiOre('0,45'), leggiOre('2h15'), leggiOre('1,75'), leggiOre('ciao')]`))
+      .toEqual([1, 1.5, 1.5, 1.5, 1.5, 0.75, 2.25, null, null]);
+  });
+  it('senza orario niente costo; con l\'orario le sue ore seguono quelle del lavoro', () => {
+    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Luca', tipo: 'ore', tariffa: 30 });`);
+    imposta([lav({ ora: '', prezzo: 200, costi: { generale: null, voci: [] } })]);
+    run(`scegliConChi(lavori[0], lavori[0].costi.voci, 'Luca'); allineaPersonale(lavori[0]);`);
+    expect(run(`costiDi(lavori[0])`)).toBe(null);
+    run(`lavori[0].ora = '08:00'; lavori[0].fine = '12:00'; allineaPersonale(lavori[0]);`);
+    expect(run(`costiDi(lavori[0])`)).toBe(120);
+    run(`lavori[0].oreVere = 5; allineaPersonale(lavori[0]);`);   // il cronometro dice 5 ore
+    expect(run(`costiDi(lavori[0])`)).toBe(150);
+    run(`lavori[0].costi.voci[0].ore = 2; lavori[0].costi.voci[0].oreMano = true; lavori[0].oreVere = 6; allineaPersonale(lavori[0]);`);   // scritte a mano: restano
+    expect(run(`costiDi(lavori[0])`)).toBe(60);
+    run(`DIPENDENTI.length = 0;`);
+  });
+  it('cambiando il suo € all\'ora nel Profilo i lavori già fatti non cambiano', () => {
+    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Luca', tipo: 'ore', tariffa: 30 });`);
+    imposta([lav({ ora: '08:00', fine: '12:00', costi: { generale: null, voci: [] } })]);
+    run(`scegliConChi(lavori[0], lavori[0].costi.voci, 'Luca'); DIPENDENTI[0].tariffa = 40; allineaPersonale(lavori[0]);`);
+    expect(run(`costiDi(lavori[0])`)).toBe(120);
+    run(`DIPENDENTI.length = 0;`);
+  });
+  it('voce di prima con ore scritte a mano diverse dal lavoro: restano', () => {
+    imposta([lav({ ora: '08:00', fine: '12:00', costi: { generale: null, voci: [{ tipo: 'Personale', chi: 'Luca', ore: 2, tariffa: 30 }] } })]);
+    run(`allineaPersonale(lavori[0]);`);
+    expect(run(`costiDi(lavori[0])`)).toBe(60);
   });
 });

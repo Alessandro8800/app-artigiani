@@ -408,14 +408,60 @@ function scegliConChi(l, voci, n) {
   if (eDipendente(d)) return dip.some(x => normalizza(x) === normalizza(n)) ? dip.filter(x => normalizza(x) !== normalizza(n)) : [...dip, n];
   const k = voci.findIndex(v => v.tipo === 'Personale' && normalizza(v.chi || '') === normalizza(n));
   if (k >= 0) voci.splice(k, 1);
-  else { const o = oreDelLavoro(l); voci.push({ tipo: 'Personale', chi: d ? d.nome : n, ore: o != null ? o : null, tariffa: d && d.tariffa > 0 ? d.tariffa : costoOrario }); }
+  else { const o = oreDelLavoro(l); voci.push({ tipo: 'Personale', chi: d ? d.nome : n, ore: o != null ? o : null, oreMano: false, tariffa: d && d.tariffa > 0 ? d.tariffa : costoOrario }); }   // l'€ all'ora di adesso: resta a questo lavoro
   return dip;
 }
-// (19/12 sera) Il collaboratore nei Costi: nome ed € all'ora vengono dal Profilo e qui non si cambiano; le ore sì (es. 3 su 6)
-function htmlVocePersonale(v, i, togli) {
-  const [h, m] = v.ore != null ? oreMin(v.ore) : ['', ''];
-  return `<div class="costo-voce pers-voce"><div class="costo-testa"><span class="pers-chi"><span class="pers-nome-fisso">${sicuro(v.chi || 'Collaboratore')}</span></span><b>${euro(importoVoce(v))}</b>${togli(i)}</div>
-        <div class="personale"><label class="pers-campo"><input type="text" data-i="${i}" data-k="h" inputmode="numeric" autocomplete="off" placeholder="0" value="${h}" aria-label="Ore"><span>ore</span></label><label class="pers-campo"><input type="text" data-i="${i}" data-k="m" inputmode="numeric" autocomplete="off" placeholder="0" value="${m}" aria-label="Minuti"><span>min</span></label><span class="pers-tariffa">${euro(v.tariffa || 0)} all’ora</span></div></div>`;
+// (19/12 sera, il titolare) Il collaboratore nei Costi. Il suo € all'ora si prende dal Profilo quando lo scegli in Con chi?
+// e resta quello: se poi nel Profilo cambia, i lavori già fatti non cambiano. Le sue ore seguono quelle del lavoro
+// (orario, cronometro, ore fatte) finché non le scrivi tu: toccando il nome si apre la casella delle ore (mai il costo).
+// Senza ore (niente orario) non c'è costo.
+function allineaPersonale(l) {
+  if (!l || !l.costi || !Array.isArray(l.costi.voci)) return;
+  const o = oreDelLavoro(l);
+  for (const v of l.costi.voci) {
+    if (v.tipo !== 'Personale') continue;
+    if (!('oreMano' in v)) v.oreMano = v.ore != null && (o == null || Math.abs(v.ore - o) > 0.01);   // voci di prima: le ore diverse erano scritte a mano
+    if (!v.oreMano) v.ore = o;
+  }
+}
+// Le ore scritte come si parla: 1 = un'ora, 1,30 / 1.30 / 1:30 = un'ora e mezza, 1,5 = un'ora e mezza, 0,45 = tre quarti d'ora
+function leggiOre(t) {
+  const m = String(t || '').trim().toLowerCase().match(/^(\d{1,3})(?:\s*(?:[.,:]|h|ore?)\s*(\d{1,2})?\s*(?:min)?)?$/);
+  if (!m) return null;
+  const h = +m[1], d = m[2];
+  if (d == null) return h;
+  if (d.length === 1) return alMinuto(h + +d / 10);
+  if (+d > 59) return null;
+  return alMinuto(h + +d / 60);
+}
+const oreScritte = ore => { if (ore == null) return ''; const [h, m] = oreMin(ore); return m ? `${h},${String(m).padStart(2, '0')}` : String(h); };
+let persCostoAperto = '';   // quale collaboratore ha aperta la casella delle ore ('lavoro:2', 'foglio:0')
+function htmlVocePersonale(v, i, dove) {
+  const aperta = persCostoAperto === dove + ':' + i, senza = v.ore == null;
+  return `<div class="costo-voce pers-voce${aperta ? ' aperta' : ''}">
+    <button type="button" class="pers-testa" data-pers-apri="${i}" aria-expanded="${aperta}"><span class="pers-chi"><b>${sicuro(v.chi || 'Collaboratore')}</b><small>${senza ? 'metti l’orario e compare il costo' : `${fmtDurata(v.ore)} × ${euro(v.tariffa || 0)} all’ora`}</small></span><b class="pers-costo">${senza ? '—' : euro(importoVoce(v))}</b>${iconaLinea('avanti')}</button>
+    ${aperta ? `<div class="pers-ore"><label class="pers-ore-casella"><span>Quante ore ha fatto ${sicuro(v.chi || '')}?</span><input type="text" data-pers-ore="${i}" inputmode="decimal" autocomplete="off" placeholder="es. 1,30" value="${oreScritte(v.ore)}" aria-label="Ore di ${sicuro(v.chi || '')}"></label>
+      <small class="pers-legge" data-pers-legge="${i}">1 = un’ora · 1,30 = un’ora e mezza</small>${v.oreMano ? `<button type="button" class="link pers-auto" data-pers-auto="${i}">Rimetti le ore del lavoro</button>` : ''}</div>` : ''}
+  </div>`;
+}
+// Collega le righe dei collaboratori nei Costi (scheda del lavoro e Nuovo lavoro)
+function collegaVociPersonale(radice, l, voci, dove, ridisegna) {
+  radice.querySelectorAll('[data-pers-apri]').forEach(b => { b.onclick = () => {
+    const k = dove + ':' + b.dataset.persApri; persCostoAperto = persCostoAperto === k ? '' : k; ridisegna();
+    if (persCostoAperto) setTimeout(() => radice.querySelector('[data-pers-ore]')?.focus(), 30);
+  }; });
+  radice.querySelectorAll('[data-pers-ore]').forEach(inp => {
+    const v = voci[+inp.dataset.persOre], legge = radice.querySelector(`[data-pers-legge="${inp.dataset.persOre}"]`);
+    inp.oninput = () => { const o = leggiOre(inp.value); if (legge) { legge.textContent = !inp.value.trim() ? '1 = un’ora · 1,30 = un’ora e mezza' : o == null ? 'Scrivi le ore così: 2 oppure 2,30' : '= ' + fmtDurata(o) + (o > 0 ? ' · ' + euro(arrotonda(o * (v.tariffa || 0))) : ''); legge.classList.toggle('sbagliato', !!inp.value.trim() && o == null); } };
+    inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
+    inp.onchange = () => {
+      if (!inp.value.trim()) { v.oreMano = false; allineaPersonale(l); ridisegna(true); return; }
+      const o = leggiOre(inp.value); if (o == null) return;
+      const lav = oreDelLavoro(l); v.ore = o; v.oreMano = lav == null || Math.abs(o - lav) > 0.01;
+      persCostoAperto = ''; ridisegna(true);
+    };
+  });
+  radice.querySelectorAll('[data-pers-auto]').forEach(b => { b.onclick = () => { voci[+b.dataset.persAuto].oreMano = false; allineaPersonale(l); persCostoAperto = ''; ridisegna(true); }; });
 }
 // Ore di lavoro = le tue + quelle di chi era con te (chi è a ore: le sue ore nei costi; il dipendente: le stesse tue).
 // (16/12, scelta del titolare) Contano sempre tutti: è solo un'informazione (scheda e "i" dei Conti); "ogni ora" nei Conti usa le tue ore
@@ -452,11 +498,10 @@ const lavoroDelFoglio = () => ({ id: -1, data: quando, ora, fine: oraVera(ora) ?
 function disegnaCostiFoglio() {
   const box = $('f-costi'); if (!box) return;
   const l = lavoroDelFoglio(), voci = costiFoglio;
-  // (16/12) collaboratore aggiunto prima dell'orario: appena le ore ci sono, prende quelle del lavoro (si cambiano dopo)
-  const oreL = oreDelLavoro(l); if (oreL != null) voci.forEach(v => { if (v.tipo === 'Personale' && v.ore == null) v.ore = oreL; });
+  allineaPersonale(l);   // (19/12 sera) le ore del collaboratore seguono quelle del lavoro, finché non le scrivi tu
   const conChi = typeof htmlConChi === 'function' ? htmlConChi(l).replace('id="l-conchi"', 'id="f-conchi"') : '';
   const togli = i => `<button type="button" class="togli" data-i="${i}" aria-label="Togli">✕</button>`;
-  const riga = (v, i) => v.tipo === 'Personale' ? htmlVocePersonale(v, i, togli)
+  const riga = (v, i) => v.tipo === 'Personale' ? htmlVocePersonale(v, i, 'foglio')
     : `<div class="costo-voce riga-unica">${v.libero ? `<input class="costo-nome" data-nome="${i}" value="${sicuro(v.tipo)}" placeholder="Es. benzina" autocapitalize="sentences" aria-label="Cos'è questo costo">` : `<span class="etichetta">${sicuro(v.tipo)}</span>`}<span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo || 'costo')}"></span>${togli(i)}</div>`;
   box.innerHTML = conChi + `<div class="campo"><span>Costi</span>
     ${voci.length ? `<div class="costi-voci">${voci.map(riga).join('')}</div>` : ''}
@@ -479,11 +524,7 @@ function disegnaCostiFoglio() {
   box.querySelectorAll('.togli').forEach(b => { b.onclick = () => { voci.splice(+b.dataset.i, 1); disegnaCostiFoglio(); }; });
   box.querySelectorAll('.con-euro input[data-i]').forEach(inp => { inp.onchange = () => { voci[+inp.dataset.i].importo = leggiImporto(inp.value); }; });
   box.querySelectorAll('.costo-nome').forEach(inp => { inp.onchange = () => { voci[+inp.dataset.nome].tipo = maiuscola(inp.value.trim()); }; });
-  box.querySelectorAll('.personale input').forEach(inp => { inp.oninput = inp.onchange = () => {
-    const voce = voci[+inp.dataset.i], k = inp.dataset.k;
-    if (k === 'h' || k === 'm') { const pb = inp.closest('.personale'), n = x => +((pb.querySelector(`[data-k="${x}"]`).value || '').replace(/\D/g, '')) || 0; voce.ore = alMinuto(n('h') + n('m') / 60); }
-    inp.closest('.costo-voce').querySelector('.costo-testa b').textContent = euro(importoVoce(voce));
-  }; });
+  collegaVociPersonale(box, l, voci, 'foglio', () => disegnaCostiFoglio());
 }
 // Al Salva: i costi scritti (senza le righe vuote) e chi c'era vanno nel lavoro nuovo
 function costiDelFoglioIn(nuovo) {
@@ -494,6 +535,7 @@ function costiDelFoglioIn(nuovo) {
   if (voci.length) campi.costi = { generale: null, voci };
   if (Array.isArray(conChiFoglio)) campi.conChi = conChiFoglio;
   if (Object.keys(campi).length) lavoroAggiorna(nuovo, campi);
+  allineaPersonale(nuovo);
 }
 const MESI_BREVI = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
 const MESI_ESTESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];

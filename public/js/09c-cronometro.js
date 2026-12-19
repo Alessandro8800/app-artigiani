@@ -175,6 +175,7 @@ function registraOre(l, giorno, ore, modo) {
   const prima = { oreVere: l.oreVere, cronoOre: l.cronoOre, fatto: l.fatto, sessioni: l.sessioni, data: l.data, date: l.date };
   lavoroAggiorna(l, { cronoOre: alMinuto((l.cronoOre || 0) + ore) });   // più giorni ("stacco" e poi di nuovo "inizio") si sommano
   lavoroAggiorna(l, { oreVere: l.cronoOre });
+  if (typeof allineaPersonale === 'function') allineaPersonale(l);   // (19/12 sera) il collaboratore prende le ore del cronometro
   aggiungiGiornata(l, giorno, ore);                                      // e ogni giornata resta segnata a parte
   if (modo === 'fine') lavoroSegnaFatto(l, true);
   const dopo = modo === 'stacco' ? continuaDopo(l, giorno) : '';

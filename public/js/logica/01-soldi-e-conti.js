@@ -18,8 +18,10 @@ const importoVoce = v => v.tipo === 'Personale' ? arrotonda((v.ore || 0) * (v.ta
 
 function costiDi(l) {
   const c = l.costi;
-  if (!c || (c.generale == null && !c.voci.length)) return null;
-  return arrotonda((c.generale || 0) + c.voci.reduce((t, v) => t + importoVoce(v), 0));
+  // (19/12 sera, il titolare) il collaboratore senza ore (lavoro senza orario) non è ancora un costo
+  const voci = c && Array.isArray(c.voci) ? c.voci.filter(v => !(v.tipo === 'Personale' && v.ore == null)) : [];
+  if (!c || (c.generale == null && !voci.length)) return null;
+  return arrotonda((c.generale || 0) + voci.reduce((t, v) => t + importoVoce(v), 0));
 }
 
 const utileDi = l => { const c = costiDi(l); return c == null || l.prezzo == null ? null : arrotonda(l.prezzo - c); };

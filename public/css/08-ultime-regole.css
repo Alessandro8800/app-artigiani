@@ -282,3 +282,33 @@
 .pers-avviso.si .cf-spunta { stroke: var(--sul-foglia); opacity: 1; }
 .pers-avviso.appena .cf-segno { animation: cf-salta .45s cubic-bezier(.3, 1.6, .5, 1), cf-onda .6s .15s ease-out; }
 .pers-avviso.appena .cf-spunta { animation: cf-disegna .3s .2s ease-out both; }
+
+/* (19/12 sera, il titolare) Con chi?: prima i dipendenti, con l'omino davanti al nome */
+.conchi-chips .chip.dip { display: inline-flex; align-items: center; gap: 6px; }
+.conchi-chips .chip .ic-linea, .conchi-legenda .ic-linea { width: 16px; height: 16px; margin: 0; stroke-width: 2.2; }
+.conchi-legenda { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: var(--t-xs); color: var(--testo-2); }
+/* Il conto delle ore: due righe pulite come quelle del Profilo (nome a sinistra, cifra a destra), niente riquadri */
+.ore-conto { margin-top: 12px; border-top: 1px solid var(--linea); }
+.ore-riga { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
+.ore-riga > span { display: flex; flex-direction: column; gap: 1px; font-size: var(--t-m); color: var(--testo); }
+.ore-riga small { font-size: var(--t-xs); color: var(--testo-2); }
+.ore-riga b { font-size: var(--t-l); font-weight: 700; color: var(--testo); white-space: nowrap; }
+.ore-riga.tutti b { color: var(--foglia); }
+/* Il collaboratore nei Costi: nome, "3 h × 20 € all'ora" sotto, costo a destra; toccando si aprono le sue ore */
+.pers-voce { padding: 0 !important; gap: 0 !important; overflow: hidden; }
+.pers-testa { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 10px 8px 12px; border: 0; background: none; color: var(--testo); text-align: left; font: inherit; cursor: pointer; }
+.pers-testa .pers-chi { display: flex !important; flex-direction: column; align-items: flex-start !important; gap: 1px; flex: 1 1 auto; min-width: 0; margin: 0 !important; background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; }
+.pers-testa .pers-chi b { font-size: var(--t-m); font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pers-testa .pers-chi small { font-size: var(--t-s); color: var(--testo-2); }
+.pers-testa .pers-costo { flex: none; font-size: var(--t-m); font-weight: 800; color: var(--testo); }
+.pers-testa .ic-linea { flex: none; width: 18px; height: 18px; margin: 0; color: var(--testo-2); transition: transform .2s; }
+.pers-voce.aperta .pers-testa .ic-linea { transform: rotate(90deg); }
+.pers-ore { display: flex; flex-direction: column; gap: 6px; padding: 4px 12px 14px; }
+.pers-ore-casella { display: flex; flex-direction: column; gap: 4px; }
+.pers-ore-casella > span { font-size: var(--t-s); color: var(--testo-2); }
+.pers-ore-casella input { width: 130px; padding: 8px 2px; border: 0; border-bottom: 1.5px solid var(--linea); border-radius: 0; background: none; color: var(--testo); font-size: var(--t-xl); font-weight: 700; outline: none; transition: border-color .2s, box-shadow .2s; }
+.pers-ore-casella input:focus { border-bottom-color: var(--foglia); box-shadow: 0 10px 14px -12px var(--foglia); }
+.pers-legge { font-size: var(--t-s); color: var(--testo-2); }
+.pers-legge.sbagliato { color: var(--rosso); }
+.pers-auto { align-self: flex-start; padding: 6px 0; border: 0; background: none; color: var(--foglia); font: inherit; font-size: var(--t-s); font-weight: 700; }
+#f-conchi { margin-bottom: 14px; }
