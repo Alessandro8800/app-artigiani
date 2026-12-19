@@ -312,3 +312,10 @@
 .pers-legge.sbagliato { color: var(--rosso); }
 .pers-auto { align-self: flex-start; padding: 6px 0; border: 0; background: none; color: var(--foglia); font: inherit; font-size: var(--t-s); font-weight: 700; }
 #f-conchi { margin-bottom: 14px; }
+/* (19/12 sera, il titolare) il dipendente si riconosce da un angolino bianco in alto a destra (nel tema chiaro scuro), niente icona */
+.conchi-chips .chip.dip { position: relative; overflow: hidden; }
+.conchi-chips .chip.dip::after { content: ''; position: absolute; top: 0; right: 0; width: 0; height: 0; border-style: solid; border-width: 0 12px 12px 0; border-color: transparent var(--testo) transparent transparent; }
+/* Durata del lavoro e Ore di tutti sulla stessa linea */
+.ore-conto { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-bottom: 1px solid var(--linea); }
+.ore-conto .ore-riga { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; border-bottom: 0; }
+.ore-conto .ore-riga b { font-size: var(--t-xl); }

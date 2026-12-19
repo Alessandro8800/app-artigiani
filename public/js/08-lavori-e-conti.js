@@ -47,7 +47,7 @@ function chiudiLavoro() {
 // conta nelle ore, il collaboratore diventa la sua voce nei Costi. Si vede dopo aver messo l'orario.
 // (16/12, scelta del titolare) tolta la scelta "contano per tutti / le mie": i Conti usano già solo le tue ore
 // (19/12 sera, il titolare) Con chi? c'è SOLO se in Profilo › Chi lavora con te hai messo qualcuno, e c'è sempre:
-// anche senza orario (scegli chi c'era quando vuoi). Prima i dipendenti (col segno dell'omino), poi i collaboratori.
+// anche senza orario (scegli chi c'era quando vuoi). Prima i dipendenti (con l'angolino bianco), poi i collaboratori.
 // Il conto delle ore si vede solo quando le ore ci sono: inizio e fine, il cronometro finito o le ore fatte.
 function htmlConChi(l) {
   const persone = DIPENDENTI.filter(d => d.nome);
@@ -59,8 +59,7 @@ function htmlConChi(l) {
     : l.sessioni && l.sessioni.length ? 'dal cronometro' : 'dall’orario';
   return `<div class="campo" id="l-conchi"><span>Con chi?</span>
     <div class="chips piccoli conchi-chips"><button type="button" class="chip${chi.length ? '' : ' attivo'}" data-conchi="" aria-pressed="${!chi.length}">Solo io</button>${ordine.map(d =>
-      `<button type="button" class="chip${c(d.nome) ? ' attivo' : ''}${eDipendente(d) ? ' dip' : ''}" data-conchi="${sicuro(d.nome)}" aria-pressed="${c(d.nome)}"${eDipendente(d) ? ' title="Dipendente"' : ''}>${eDipendente(d) ? iconaLinea('persona') : ''}${sicuro(d.nome)}</button>`).join('')}</div>
-    ${persone.some(eDipendente) && persone.some(d => !eDipendente(d)) ? `<small class="conchi-legenda">${iconaLinea('persona')} dipendente · gli altri sono collaboratori</small>` : ''}
+      `<button type="button" class="chip${c(d.nome) ? ' attivo' : ''}${eDipendente(d) ? ' dip' : ''}" data-conchi="${sicuro(d.nome)}" aria-pressed="${c(d.nome)}"${eDipendente(d) ? ' title="Dipendente"' : ''}>${sicuro(d.nome)}</button>`).join('')}</div>
     ${ol != null ? `<div class="ore-conto">
       <div class="ore-riga"><span>Durata del lavoro<small>${daDove}</small></span><b>${fmtDurata(o)}</b></div>
       <div class="ore-riga tutti"><span>Ore di tutti<small>${chi.length + 1} persone</small></span><b>${fmtDurata(ol)}</b></div>
