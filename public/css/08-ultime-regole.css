@@ -252,3 +252,15 @@
 .pers-voce .pers-chi { background: none !important; border: 0 !important; padding: 0 !important; }
 .pers-nome-fisso { font-weight: 700; font-size: var(--t-m); color: var(--testo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pers-tariffa { align-self: center; font-size: var(--t-s); color: var(--testo-2); white-space: nowrap; }
+
+/* (19/12 sera, il titolare) Chi lavora con te: finito di scrivere, in cima alla persona la spunta di Fatto che si disegna e "Salvato", per un attimo */
+.pers-scheda { position: relative; }
+.pers-salvato { position: absolute; top: 0; left: 0; right: 0; height: 64px; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: var(--r-foglio) var(--r-foglio) 0 0; background: var(--carta); border-bottom: 1px solid var(--verde, #3fae6a); color: var(--verde, #3fae6a); font-size: var(--t-l);
+  pointer-events: none; animation: pers-salvato 1.8s ease-out forwards; }
+.pers-salvato .cf-segno { width: 22px; height: 22px; }
+.pers-salvato .cf-anello { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.pers-salvato .cf-spunta { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: pers-spunta .45s .1s ease-out forwards; }
+.pers-salvato.manca { border-color: var(--foglia); color: var(--foglia); }
+@keyframes pers-salvato { 0% { opacity: 0; } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pers-spunta { to { stroke-dashoffset: 0; } }

@@ -262,7 +262,7 @@ function segnaSalvato(dentro) {
 // Zone con data-autosalva (dettaglio lavoro, impostazioni, profilo): ogni campo cambiato o scelta toccata mostra "Salvato"
 document.addEventListener('change', e => {
   const z = e.target.closest('[data-autosalva]');
-  if (z && !e.target.closest('input[type=file]')) segnaSalvato(z);
+  if (z && !e.target.closest('input[type=file], .pers-scheda')) segnaSalvato(z);   // (19/12 sera) la persona ha la sua spunta grande in cima
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-autosalva] .chip, [data-autosalva] .interruttore, [data-autosalva] .segmenti > button, [data-autosalva] .accenti button, [data-autosalva] .contatore button, [data-autosalva] .contatore-mini button:not(.num)');

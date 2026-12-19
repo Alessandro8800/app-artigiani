@@ -2,6 +2,9 @@
 
 // (16/12) Chi lavora con te: una persona alla volta aperta, le altre chiuse in una riga (nome + tipo e cifra)
 let persAperta = null;
+// (19/12 sera, il titolare) Finito di scrivere (tocco fuori, Invio, casella dopo): in cima alla persona la spunta e "Salvato" per un attimo
+let persAvviso = null;   // { t: quando, ok: c'è il nome }
+const segnaPersona = d => { persAvviso = { t: Date.now(), ok: !!(d && d.nome) }; };
 // (18/12) Chiude la persona aperta in Chi lavora con te: una nuova lasciata senza nome sparisce
 function chiudiPersona() {
   const d = persAperta != null ? DIPENDENTI[persAperta] : null;
@@ -447,6 +450,9 @@ const GRUPPI_IMP = [
         const euroCampo = (c, nome, unita) => pCampo(nome, `<span class="euro"><input data-c="${c}" inputmode="decimal" value="${d[c] != null ? String(d[c]).replace('.', ',') : ''}" placeholder="0" aria-label="${nome}"><em>${unita}</em></span>`);
         return `<div class="pers-scheda">`
           + pRigaDue({ nome: sicuro(d.nome) || 'Nuova persona', sotto: riassuntoPersona(d), attr: `data-p-azione="apri" data-v="${i}" aria-expanded="true"` })
+          + (persAvviso && Date.now() - persAvviso.t < 1000 ? (persAvviso.ok
+              ? `<div class="pers-salvato" role="status">${CF_SEGNO}<b>Salvato</b></div>`
+              : '<div class="pers-salvato manca" role="status"><b>Scrivi il nome per salvarla</b></div>') : '')
           + pCampo('Nome', `<input id="pers-nome" value="${sicuro(d.nome)}" placeholder="Es. Marco" autocapitalize="words" autocomplete="off">`)
           + pDomanda('pers-tipo', 'Come lavora con te?', 'Il collaboratore lo paghi a ore: lo aggiungi nei Costi del lavoro. Il dipendente ha lo stipendio ogni mese: va da solo tra i costi fissi.')
           + pScelte('tipo', [['ore', 'Collaboratore', 'a ore'], ['dip', 'Dipendente', 'a mese']], dip ? 'dip' : 'ore')
@@ -462,16 +468,21 @@ const GRUPPI_IMP = [
         + '</div>';
       const d = k != null ? DIPENDENTI[k] : null;
       if (d) {
+        $('pers-nome').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+        // uscendo dal nome lasciato vuoto (lì non scatta il cambio): l'avviso arancio, senza ridisegnare (il tocco fuori va a segno)
+        $('pers-nome').onblur = e => { if (e.target.value.trim()) return; const sch = e.target.closest('.pers-scheda'); if (!sch) return;
+          sch.querySelector('.pers-salvato')?.remove(); sch.insertAdjacentHTML('afterbegin', '<div class="pers-salvato manca" role="status"><b>Scrivi il nome per salvarla</b></div>'); };
         $('pers-nome').oninput = e => { const n = maiuscola(e.target.value.trim().replace(/ +/g, ' ')); if (n) { d.nome = n; delete d.nuovo; } };
         $('pers-nome').onchange = e => {
           const n = maiuscola(e.target.value.trim().replace(/ +/g, ' '));
           if (n) { d.nome = n; delete d.nuovo; } else if (!d.nuovo) { e.target.value = d.nome; return avvisa('Scrivi un nome'); }
-          disegnaImpostazioni();
+          segnaPersona(d); disegnaImpostazioni();
         };
         el.querySelectorAll('input[data-c]').forEach(i => {
           const leggi = () => { const v = leggiImporto(i.value); if (v > 0) d[i.dataset.c] = v; else if (!String(i.value).trim()) delete d[i.dataset.c]; };
           i.oninput = leggi;   // si tiene mentre scrivi: chiudendo non si perde niente
-          i.onchange = () => { leggi(); disegnaImpostazioni(); };
+          i.onchange = () => { leggi(); segnaPersona(d); disegnaImpostazioni(); };
+          i.onkeydown = e => { if (e.key === 'Enter') i.blur(); };
         });
       }
       pAttiva(el, {
@@ -481,8 +492,8 @@ const GRUPPI_IMP = [
           DIPENDENTI.push({ nome: '', tipo: 'ore', tariffa: costoOrario, nuovo: true }); persAperta = DIPENDENTI.length - 1;
           disegnaImpostazioni(); $('pers-nome')?.focus();
         },
-        scegli: (c, v) => { if (d) { d.tipo = v; disegnaImpostazioni(); } },
-        piu: (c, dd) => { if (!d) return; const g = d.giornoPaga ? d.giornoPaga + dd : 10; if (g >= 1 && g <= 31) d.giornoPaga = g; disegnaImpostazioni(); },
+        scegli: (c, v) => { if (d) { d.tipo = v; segnaPersona(d); disegnaImpostazioni(); } },
+        piu: (c, dd) => { if (!d) return; const g = d.giornoPaga ? d.giornoPaga + dd : 10; if (g >= 1 && g <= 31) d.giornoPaga = g; segnaPersona(d); disegnaImpostazioni(); },
         togli: () => {
           if (!d) return;
           const via = DIPENDENTI.splice(k, 1)[0]; persAperta = null; disegnaImpostazioni();
