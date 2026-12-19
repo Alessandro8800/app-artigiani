@@ -7,6 +7,8 @@ const ICONE = {
   chiudi: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   indietro: '<path d="m15 18-6-6 6-6"/>',
   avanti: '<path d="m9 18 6-6-6-6"/>',
+  fuori: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',   // (19/12) le righe che portano in un'altra schermata
+  gira: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',   // (19/12) ruota la foto del logo
   giu: '<path d="m6 9 6 6 6-6"/>',
   su: '<path d="m18 15-6-6-6 6"/>',
   altro: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',

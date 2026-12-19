@@ -132,7 +132,7 @@ function apriEditorLogo(src) {
       <div class="area" id="led-area"><canvas id="led-vista"></canvas><div class="cornice" id="led-cornice"></div></div>
       <div class="giu"><p class="aiuto">Sposta col dito · due dita per ingrandire</p>
         <div class="zoom"><span aria-hidden="true">−</span><input type="range" id="led-zoom" min="0.2" max="4" step="0.01" value="1" aria-label="Ingrandisci"><span aria-hidden="true">+</span></div>
-        <div class="strum"><button type="button" id="led-gira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Gira</button>
+        <div class="strum"><button type="button" id="led-gira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['gira']}</svg>Gira</button>
           <button type="button" id="led-quad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>Quadrato</button>
           <button type="button" id="led-largo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="3"/></svg>Largo</button></div>
         <button type="button" class="usa" id="led-usa">Usa questo</button></div>`;

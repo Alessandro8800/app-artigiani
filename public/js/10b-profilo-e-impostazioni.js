@@ -172,7 +172,7 @@ const GRUPPI_IMPOSTAZIONI = [
 ];
 const IMP_FUORI = ['info'];   // la versione sta in fondo, non tra le righe
 const IMP_ROSSE = ['cancella'];
-const FRECCIA_FUORI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pr-frecc" width="18" height="18" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
+const FRECCIA_FUORI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pr-frecc" width="18" height="18" aria-hidden="true">' + ICONE['fuori'] + '</svg>';
 let _scrollListaImp = 0;
 const tutteVociImp = () => GRUPPI_IMP.filter(([t]) => !GRUPPI_NEL_PROFILO.includes(t)).flatMap(g => g[1]);
 function vociImpostazioni() {
