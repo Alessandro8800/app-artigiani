@@ -4,6 +4,8 @@
 function preparaFoglio(modo) {
   modoFoglio = modo; salvando = false; clienteScelto = null;
   $('f-titolo').textContent = modo === 'nuovo' ? 'Nuovo lavoro' : modo === 'cliente' ? 'Nuovo cliente' : 'Modifica cliente';
+  // (19/12, controllo) solo il Nuovo lavoro si chiude senza salvare: cliente nuovo e modifica si salvano da soli
+  $('f-chiudi').setAttribute('aria-label', modo === 'nuovo' ? 'Chiudi senza salvare' : 'Chiudi');
   // (15/12) Nuovo cliente e Modifica cliente uguali: nome, indirizzo, telefono, tipo, colore, note (+ "Nei preventivi" in modifica).
   // Niente durata, ora, "si ripete" né "paga ogni": sono del lavoro, non del cliente
   $('foglio').classList.toggle('solo-cliente', modo === 'cliente' || modo === 'modifica');

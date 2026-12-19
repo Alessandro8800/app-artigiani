@@ -24,12 +24,14 @@ function cimaAperta() {
   // la finestra più in alto: z-index più alto, a parità quella che viene dopo nella pagina
   return sopraAperti().sort((a, b) => (+getComputedStyle(a).zIndex || 0) - (+getComputedStyle(b).zIndex || 0)).pop();
 }
-let passiStoria = 0, ignoraIndietro = 0, _sincStoria = null;
+let passiStoria = 0, ignoraIndietro = 0, _sincStoria = null, _livelliPrima = 0, chiusoAlle = 0;
 history.replaceState({ app: 0 }, '');
 function sincronizzaStoria() {
   const n = livelliAperti();
   if (n > passiStoria) { for (let i = passiStoria; i < n; i++) history.pushState({ app: i + 1 }, ''); passiStoria = n; }
-  else if (n < passiStoria) { const togli = passiStoria - n; passiStoria = n; ignoraIndietro++; history.go(-togli); }   // chiuso con un tasto: tolgo i passi in più
+  else if (n < passiStoria) { const togli = passiStoria - n; passiStoria = n; ignoraIndietro++; history.go(-togli); }
+  if (n < _livelliPrima) chiusoAlle = Date.now();   // (19/12) una finestra si è appena chiusa: vedi il tasto Parla (06)
+  _livelliPrima = n;   // chiuso con un tasto: tolgo i passi in più
 }
 new MutationObserver(() => { clearTimeout(_sincStoria); _sincStoria = setTimeout(sincronizzaStoria, 0); })
   .observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });

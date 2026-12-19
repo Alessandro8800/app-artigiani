@@ -945,6 +945,8 @@ function avviaMicrofono(sorgente, opz = null) {
 let _parlaPremuto = false;
 $('ai-mic').onclick = () => {
   if (_parlaPremuto) { _parlaPremuto = false; return; }   // il dito era rimasto giù: la casella è già aperta
+  // (19/12, controllo) doppio tocco su Salva: il secondo tocco cadeva su Parla appena il foglio si chiudeva
+  if (typeof chiusoAlle === 'number' && Date.now() - chiusoAlle < 600) return;
   if (!$('vista-preventivi').hidden) avviaMicPrevBar(); else avviaMicrofono('globale');
 };
 // Apre la casella per scrivere: in Preventivi quella del preventivo, altrove quella sotto il calendario

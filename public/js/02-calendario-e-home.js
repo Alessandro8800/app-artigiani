@@ -758,7 +758,8 @@ function _gpVistaMain() {
   $('gp-corpo').innerHTML = html;
   collegaCarteMemo($('gp-corpo'));
   $('gp-corpo').querySelectorAll('.gp-card').forEach(card => {
-    card.onclick = () => { chiudiGiornoPanel(); apriLavoro(+card.dataset.id); };   // tutta la riga, freccia compresa
+    // (19/12, controllo) il giorno resta aperto sotto il lavoro: l'indietro torna al giorno (prima chiudeva tutto)
+    card.onclick = () => apriLavoro(+card.dataset.id);   // tutta la riga, freccia compresa
   });
   $('gp-azioni').innerHTML = `
     <button onclick="gpNuovoLavoro()">${iconaLinea('piu')}Nuovo lavoro</button>

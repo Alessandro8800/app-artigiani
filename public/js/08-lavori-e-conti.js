@@ -38,8 +38,9 @@ function apriLavoro(id, vai) {
 function chiudiLavoro() {
   lavoroModo = 'modifica';
   $('lavoro').hidden = true;
-  if ($('scheda').hidden) document.body.classList.remove('bloccato'); else disegnaScheda();
+  if ($('scheda').hidden && $('giorno-panel').hidden) document.body.classList.remove('bloccato'); else if (!$('scheda').hidden) disegnaScheda();
   tutto();
+  if (!$('giorno-panel').hidden && typeof _gpGiorno === 'string') apriGiornoPanel(_gpGiorno);   // il giorno sotto, aggiornato
 }
 // (16/12, scelta del titolare) "Con chi?" nella tendina Orario: solo se lavori con altre persone e ne hai almeno una
 // (16/12, scelta del titolare) Qui solo i DIPENDENTI (si mettono una volta in Profilo: niente "+ Nuovo").
@@ -136,7 +137,7 @@ function disegnaLavoro() {
         ${l.fatto ? `<button type="button" class="pr-riga" id="l-dafare-btn"><span class="pr-nome">Rimetti da fare</span><span class="pr-valore"></span>${FRECCIA_RIGA}</button>` : ''}
       </div>
       <div class="in-fondo"><button type="button" class="l-btn-annulla" id="l-elimina-btn">${iconaLinea('cestino')}Elimina lavoro <small>· tieni premuto</small></button></div>`;
-    $('l-cliente').onclick = () => { const nome = l.nome; $('lavoro').hidden = true; lavoroModo = 'modifica'; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
+    $('l-cliente').onclick = () => { const nome = l.nome; lavoroDaRiaprire = l.id; $('lavoro').hidden = true; lavoroModo = 'modifica'; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
     $('l-modifica-btn').onclick = () => { lavoroModo = 'modifica'; disegnaLavoro(); };
     if ($('l-dafare-btn')) $('l-dafare-btn').onclick = () => { lavoroSegnaFatto(l, false); lavoroModo = 'modifica'; tutto(); disegnaLavoro(); };
     if ($('l-metti-ore')) $('l-metti-ore').onclick = () => apriLavoro(l.id, 'ore');
@@ -258,7 +259,7 @@ function disegnaLavoro() {
   });
   scorrevole.scrollTop = scrollPrima;
 
-  $('l-cliente').onclick =() => { const nome = l.nome; $('lavoro').hidden = true; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
+  $('l-cliente').onclick =() => { const nome = l.nome; lavoroDaRiaprire = l.id; $('lavoro').hidden = true; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
   if ($('l-btn-ripr')) $('l-btn-ripr').onclick = () => { const id = l.id; chiudiLavoro(); apriCalSposta(id, 'lavoro'); };   // (19/12) con la X si torna al lavoro
   // (4/12) Come "Elimina cliente": si tiene premuto (un tocco dice "Tieni premuto per eliminare"), poi "Annulla" per 5 secondi
   tieniPremutoPer($('l-btn-annulla'), () => eliminaLavoroConAnnulla(l));

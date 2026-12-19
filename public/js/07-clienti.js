@@ -412,7 +412,13 @@ function apriScheda(nome) {
   $('scheda').hidden = false; document.body.classList.add('bloccato');
   $('s-corpo').scrollTop = 0;
 }
-function chiudiScheda() { $('scheda').hidden = true; document.body.classList.remove('bloccato'); tutto(); }
+// (19/12, controllo) aperta dal lavoro: chiudendola si torna al lavoro (prima l'indietro lo saltava e si finiva nel calendario)
+let lavoroDaRiaprire = null;
+function chiudiScheda() {
+  const torna = lavoroDaRiaprire; lavoroDaRiaprire = null;
+  $('scheda').hidden = true; document.body.classList.remove('bloccato'); tutto();
+  if (torna != null && lavoroDaId(torna)) apriLavoro(torna);
+}
 
 // (4/12) Correggere o cancellare un pagamento (prima non si poteva: un "15.000" sbagliato restava per sempre).
 // Cifra, giorno, nota e per quale lavoro; si salva con "Salva". Elimina: tieni premuto, poi "Annulla".
