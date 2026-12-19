@@ -41,7 +41,7 @@ const ASPETTI = LEGGIBILITA ? [{ tema: 'dark', testo: 'normale' }, { tema: 'ligh
   { tema: 'dark', testo: 'normale' }, { tema: 'light', testo: 'normale' }, { tema: 'dark', testo: 'grande' },
 ];
 // Tasti che non si toccano: escono dall'app o cancellano tutto
-const NON_TOCCARE = /elimina tutto|cancella tutto|svuota|azzera|ripristina|importa|carica una copia|esci|disinstalla|whatsapp|chiama|portami|navigatore|condividi|invia|scarica|segnala/i;
+const NON_TOCCARE = /elimina tutto|cancella tutto|svuota|azzera|ripristina|importa|carica una copia|esci|disinstalla|whatsapp|chiama|portami|navigatore|condividi|invia|scarica|segnala|cerca aggiornamenti/i;   // (19/12) Cerca aggiornamenti ricarica la pagina: i tocchi dopo cadevano a metà caricamento
 
 // ---------- I controlli, dentro la pagina ----------
 const CONTROLLI = (inFondo) => {
