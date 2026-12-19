@@ -323,7 +323,6 @@ function qScrivi(k, v) {
   const p = k.split('.'), ult = p.pop(); const o = p.reduce((o, x) => o[x], _q); o[ult] = v;
   if (p[0] === 'lavori') o.toccato = true;
 }
-const qSpunta = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['ok'] + '</svg>';
 // (19/12, prova prove/schermate-minori) righe con la spunta di Fatto, mai il cerchio vuoto
 const qScelta = (attiva, testo, sotto, dati) => `<button type="button" class="q-scelta${attiva ? ' si' : ''}" ${dati} role="radio" aria-checked="${attiva}"><span>${testo}${sotto ? `<small>${sotto}</small>` : ''}</span>${CF_SEGNO.replace('class="cf-segno"', `class="cf-segno${attiva ? ' si' : ''}"`)}</button>`;
 const qSpuntabile = (attiva, testo, sotto, dati) => `<button type="button" class="q-scelta q-check${attiva ? ' si' : ''}" ${dati} role="checkbox" aria-checked="${attiva}"><span>${testo}${sotto ? `<small>${sotto}</small>` : ''}</span>${CF_SEGNO.replace('class="cf-segno"', `class="cf-segno${attiva ? ' si' : ''}"`)}</button>`;

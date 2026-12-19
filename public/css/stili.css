@@ -535,10 +535,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .l-azioni-top { display: flex; gap: 8px; padding-top: 2px; }
 .l-btn-ripr { flex: 1; min-height: 44px; border-radius: 12px; background: var(--foglia-chiara); color: var(--foglia); border: none; font-size: var(--t-m); font-weight: 800; cursor: pointer; }
 .l-btn-annulla { flex: 1; min-height: 44px; border-radius: 12px; background: none; color: #d44; border: 1.5px solid #d44; font-size: var(--t-m); font-weight: 800; cursor: pointer; }
-.l-annulla-conto { padding: 8px 0; display: flex; flex-direction: column; gap: 4px; }
-.l-annulla-bar-wrap { height: 4px; background: var(--linea); border-radius: 2px; overflow: hidden; }
-.l-annulla-bar-progr { height: 100%; background: #d44; border-radius: 2px; width: 100%; transition: width 5s linear; }
-.l-annulla-conto-btn { font-size: var(--t-s); font-weight: 700; color: var(--testo-2); background: none; border: none; cursor: pointer; text-align: center; padding: 4px 0; text-decoration: underline; }
 .l-tendina { border: 1.5px solid var(--linea); overflow: hidden; }
 .l-tendina > summary { padding: 12px 16px; font-weight: 800; font-size: var(--t-m); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; color: var(--testo); background: none; }
 .l-tendina > summary::-webkit-details-marker { display: none; }
@@ -1716,12 +1712,12 @@ html { scrollbar-gutter: auto; }   /* (10/12) niente spazio per la barra: le bar
 .f-testa .chiudi:not(#l-chiudi):not(#s-chiudi) { order: 9; margin-right: 0; }
 
 /* 16. SCRITTA CHE SI TOCCA — arancione 15 grassetto, con freccia, alta 48, sempre in un angolo */
-.imp-torna-btn, .prev-torna, .gp-azioni .gp-torna, .nn-tutti, .inbox-vedi-btn, .prev-salta, .l-annulla-conto-btn {
+.imp-torna-btn, .prev-torna, .gp-azioni .gp-torna, .nn-tutti, .inbox-vedi-btn, .prev-salta {
   min-height: var(--tocco); height: auto; padding: 0; margin: 0; border: 0 !important; border-radius: 0; box-shadow: none;
   background: none !important; color: var(--foglia) !important; font-size: var(--t-m); font-weight: 800; text-decoration: none;
   display: inline-flex; align-items: center; gap: 4px; flex: none; width: auto;
 }
-.inbox-vedi-btn, .nn-tutti, .l-annulla-conto-btn { align-self: center; }
+.inbox-vedi-btn, .nn-tutti { align-self: center; }
 
 /* 17. ELIMINA — come il secondario, scritta e icona rosse; solo in fondo ai fogli; dopo compare "Annulla" o una conferma */
 .pericolo, .l-btn-annulla, .prev-elimina, .prev-card-btn .prev-elimina, .k-ric-elimina {

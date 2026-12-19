@@ -10,8 +10,6 @@ function preparaFoglio(modo) {
   // Niente durata, ora, "si ripete" né "paga ogni": sono del lavoro, non del cliente
   $('foglio').classList.toggle('solo-cliente', modo === 'cliente' || modo === 'modifica');
   $('f-lavoro').hidden = modo !== 'nuovo';
-  // (18/12, collaudo) Il microfono del foglio era una prova finta (scriveva "Luca Bassi…"): tolto. Per la voce c'è Parla
-  $('f-micro').hidden = true;
   $('f-errore').hidden = true;
   $('f-salva').disabled = false; $('f-salva').textContent = 'Salva';
   // Modifica cliente: niente tasto Salva, ogni cambio si salva da solo (vocabolario: cose nuove = Salva, modifiche = da sole)
@@ -152,10 +150,8 @@ function chiudiFoglio() {
     $('f-piede').innerHTML = `<p class="errore" id="f-errore" hidden></p>
       <div class="f-piede-riga">
         <button class="salva" id="f-salva">Salva</button>
-        <button class="microfono" id="f-micro" aria-label="Detta tutto a voce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28">${ICONE['microfono']}</svg></button>
       </div>`;
     $('f-salva').onclick = salva;
-    $('f-micro').onclick = ascolta; $('f-micro').hidden = true;
     modoFoglio = 'nuovo';
   }
   // (16/12) Nuovo lavoro chiuso con qualcosa scritto e senza salvare: forse il foglio è troppo lungo

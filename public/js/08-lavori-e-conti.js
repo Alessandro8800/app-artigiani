@@ -80,7 +80,6 @@ const virgola = n => n == null ? '' : String(n).replace('.', ',');
 // Numero con − e +; toccando il numero si scrive a mano
 const numero = (chiave, valore, unita) => `<div class="contatore-mini"><button type="button" data-n="${chiave}" data-d="-1" aria-label="Meno">−</button><button type="button" class="num" data-n="${chiave}" aria-label="Scrivi il valore">${virgola(valore)} ${unita}</button><button type="button" data-n="${chiave}" data-d="1" aria-label="Più">+</button></div>`;
 
-let _annullaTimer = null;
 // (13/12) La scritta dell'ora di fine nella scheda del lavoro; si aggiorna quando cambi la durata
 // (16/12) Solo la fine scelta da lui; se non c'è: "Fine…" da toccare
 const htmlFine = l => { const f = fineScelta(l); return f ? 'Fine ' + f.replace(/^0(?=\d:)/, '') : 'Fine…'; };
@@ -94,7 +93,6 @@ function htmlDurataFatto(l) {
   return `<b>${fmtDurata(o)}${l.prezzo && o > 0 ? ' · ' + euro(arrotonda(l.prezzo / o)) + " all'ora" : ''}${altri}</b>`;
 }
 function disegnaLavoro() {
-  clearTimeout(_annullaTimer);
   const l = lavoroAperto, c = datiCliente(l.nome);
   if (!l.costi) lavoroAggiorna(l, { costi: { generale: null, voci: [] } });
   const costi = costiDi(l), utile = utileDi(l);
@@ -241,10 +239,6 @@ function disegnaLavoro() {
 
     <div class="in-fondo">
       <button type="button" class="l-btn-annulla" id="l-btn-annulla">${iconaLinea('cestino')}Elimina lavoro <small>· tieni premuto</small></button>
-      <div class="l-annulla-conto" id="l-annulla-conto" hidden>
-        <div class="l-annulla-bar-wrap"><div class="l-annulla-bar-progr" id="l-annulla-progr"></div></div>
-        <button type="button" class="l-annulla-conto-btn" id="l-annulla-no">Non eliminare</button>
-      </div>
     </div>`;
   $('l-corpo').querySelectorAll('details.l-tendina').forEach(d => {
     if (tendineAperte.includes(titoloTendina(d.querySelector('summary')))) d.open = true;
@@ -263,13 +257,6 @@ function disegnaLavoro() {
   if ($('l-btn-ripr')) $('l-btn-ripr').onclick = () => { const id = l.id; chiudiLavoro(); apriCalSposta(id, 'lavoro'); };   // (19/12) con la X si torna al lavoro
   // (4/12) Come "Elimina cliente": si tiene premuto (un tocco dice "Tieni premuto per eliminare"), poi "Annulla" per 5 secondi
   tieniPremutoPer($('l-btn-annulla'), () => eliminaLavoroConAnnulla(l));
-  $('l-annulla-no').onclick = () => {
-    clearTimeout(_annullaTimer);
-    $('l-annulla-conto').hidden = true;
-    const p = $('l-annulla-progr');
-    p.style.transition = 'none'; p.style.width = '100%';
-    setTimeout(() => { p.style.transition = ''; }, 50);
-  };
   // Costi rapidi: si aggiunge la voce; il personale parte dalle ore del lavoro e dal costo all'ora delle Impostazioni.
   // "Altro": una voce col nome da scrivere. La tendina resta aperta e si va subito alla casella giusta.
   $('l-corpo').querySelectorAll('.rapido').forEach(b => {

@@ -174,7 +174,6 @@ function tempoDelGiorno(s) {
   return { tipo: m.cielo, brutto: false, corto: `${gradi(m.min)}–${gradi(m.max)}`, lungo: `${NOMI_SIMBOLO[m.cielo]} · ${gradi(m.min)}–${gradi(m.max)}` };
 }
 // Per le notifiche e per la scelta del giorno: c'è pioggia? (0 = no, 1 = sì)
-const livelloPioggia = s => { const m = meteoGiorno(s); return m && m.piove ? 1 : 0; };
 const testoPioggia = s => { const m = meteoGiorno(s); return m && m.piove ? `${m.neve ? 'Neve' : 'Pioggia'} dalle ${m.dalle} alle ${m.alle}` : ''; };
 
 const ICONE_METEO = { sole: ICONE.sole, poco: ICONE['poco-nuvoloso'], nuvola: ICONE.nuvola, nebbia: ICONE.nebbia, pioggia: ICONE.pioggia, neve: ICONE.neve, gelo: ICONE.gelo, vento: ICONE.vento };   // (18/12) dal pacchetto

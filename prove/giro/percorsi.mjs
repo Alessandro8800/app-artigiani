@@ -144,6 +144,9 @@ await passo('Preventivo: lo scrivo a parole, l’assistente (finto) prepara le v
   await p.locator('#prev-bar-txt').fill('Preventivo per Prova Rossi: potatura siepe di lauro 20 metri');
   await tocca(p.locator('#prev-bar-invia'));
   await p.waitForTimeout(800);
+  // (19/12) senza regime il preventivo chiede prima Forfettario o Ordinario: si sceglie, come farebbe lui
+  const forf = p.locator('[data-regime="forfettario"]').filter({ visible: true }).first();
+  if (await forf.isVisible()) { await tocca(forf); await tocca(p.getByRole('button', { name: 'Continua' }).filter({ visible: true }).first()); await p.waitForTimeout(800); }
   await tocca(p.locator('#vista-preventivi').getByRole('button', { name: /^Salva/ }).filter({ visible: true }).first());
   await p.waitForTimeout(500);
   const pr = await dati(() => preventivi.map(x => ({ cliente: x.clienteNome, totale: x.totale, voci: x.voci.length })));

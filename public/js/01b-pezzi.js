@@ -51,11 +51,6 @@ function pInterr(chiave, acceso, nome) {
   return `<button type="button" class="p-interr${acceso ? ' on' : ''}" data-p-interr="${chiave}" role="switch" aria-checked="${!!acceso}" aria-label="${_pAttr(nome)}"></button>`;
 }
 
-// 3. Riquadro: solo per la cosa più importante (al massimo 2 per pagina, mai uno dentro l'altro)
-function pRiquadro({ iniziali = '', titolo, sotto = '', attr = '' }) {
-  return `<button type="button" class="p-riquadro" ${attr}>${iniziali ? `<span class="p-iniziali" aria-hidden="true">${iniziali}</span>` : ''}`
-    + `<span class="testi"><b>${titolo}</b>${sotto ? `<span>${sotto}</span>` : ''}</span>${P_ICONA.freccia}</button>`;
-}
 
 // 4. Domanda, con la "i" SEMPRE subito dopo il testo: toccandola la spiegazione compare sotto (e si richiude)
 //    sotto = una riga grigia sotto la domanda (es. l'esempio che cambia con la risposta)

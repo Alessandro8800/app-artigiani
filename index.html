@@ -425,7 +425,6 @@
       <p class="errore" id="f-errore" hidden></p>
       <div class="f-piede-riga">
         <button class="salva" id="f-salva">Salva</button>
-        <button class="microfono" id="f-micro" aria-label="Detta tutto a voce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></button>
       </div>
     </footer>
   </div>
@@ -686,22 +685,6 @@
   </div>
 </div>
 
-<!-- Dettatura: nella prova è simulata -->
-<div class="ascolto" id="ascolto" hidden>
-  <div class="ascolto-box gutter">
-    <span class="simulato">Simulazione: nella prova la voce è finta</span>
-    <div class="onda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></div>
-    <strong>Ti ascolto…</strong>
-    <div class="schema" aria-label="Parole chiave"><span>nome</span><span>indirizzo</span><span>lavoro</span><span>prezzo</span><span>durata</span><span>giorno</span></div>
-    <p id="ascolto-testo">Di' la parola chiave prima di ogni dato</p>
-    <button class="salva" id="ascolto-stop">Ho finito</button>
-    <details class="prova-tu" id="prova-tu">
-      <summary>Prova tu: scrivi una frase come se la dicessi</summary>
-      <textarea id="prova-frase" rows="3" placeholder="Es. nome Mario Rossi indirizzo via Roma 10 lavoro taglio prato prezzo 50 giorno domani"></textarea>
-      <button class="chip" id="prova-usa">Usa questa frase</button>
-    </details>
-  </div>
-</div>
 
 <script src="./js/00-registro-errori.js"></script>
 <script src="./vendor/dexie.min.js"></script>   <!-- (10/12) Dexie 4.0.8, dentro l'app (prima da cdnjs) -->
