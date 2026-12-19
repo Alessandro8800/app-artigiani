@@ -131,7 +131,7 @@ function disegnaLavoro() {
       </div>
       ${l.note ? `<div class="l-nota-piena"><small>Note</small><div>${sicuro(l.note)}</div></div>` : ''}
       <div class="l-azioni-righe">
-        <button type="button" class="pr-riga" id="l-modifica-btn"><span class="pr-nome">Modifica</span><span class="pr-valore">orario, prezzo, costi</span>${FRECCIA_RIGA}</button>
+        <button type="button" class="pr-riga" id="l-modifica-btn"><span class="pr-nome">Modifica</span><span class="pr-valore">${DIPENDENTI.some(d => d.nome) ? "orario, con chi, prezzo, costi" : "orario, prezzo, costi"}</span>${FRECCIA_RIGA}</button>
         <!-- (16/12) tolto dall'Orario: un lavoro segnato fatto per sbaglio si rimette da fare da qui -->
         ${l.fatto ? `<button type="button" class="pr-riga" id="l-dafare-btn"><span class="pr-nome">Rimetti da fare</span><span class="pr-valore"></span>${FRECCIA_RIGA}</button>` : ''}
       </div>
@@ -183,10 +183,15 @@ function disegnaLavoro() {
         <div class="campo"><span>${oraVera(l.ora) ? 'A che ora inizi e finisci' : 'A che ora inizi'}</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}${oraVera(l.ora) ? `<label class="chip${fineScelta(l) ? ' attivo' : ''} l-fine-chip" id="l-fine-chip">${htmlFine(l)}<input type="time" id="l-fine" value="${fineScelta(l) || oraPiuOre(l.ora, l.durata || 1) || ''}" aria-label="Ora di fine"></label>` : ''}</div></div>
         <!-- (16/12) Tolta "Durata prevista" (scelta del titolare): bastano inizio e fine; le ore vere le dà il cronometro o "Ore fatte" -->
         ${l.fatto ? `<div class="campo" id="l-ore-fatte"><span>${oreDelLavoro(l) == null ? '<b class="ore-mancano">Quanto ci hai messo?</b>' : 'Ore fatte'}${l.oreVere == null && oreDaOrari(l) != null ? ` <small class="ore-previste">dagli orari ${fmtDurata(oreDaOrari(l))}</small>` : ''}</span>${htmlOreFatte(l)}</div>` : ''}
-        ${htmlConChi(l)}
         <!-- (16/12, scelta del titolare) tolto "Segna come fatto" dall'Orario: lì non ha senso. Fatto: la spunta sulla carta o il menu (tieni premuto), che ha anche "Rimetti da fare" -->
       </div>
     </details>
+
+    <!-- (19/12 sera, il titolare) Con chi? è una tendina a sé, sotto Orario: si cambia sempre, anche aprendo un lavoro già creato -->
+    ${(h => h ? `<details class="l-tendina" id="l-tendina-conchi">
+      <summary>Con chi?<small class="l-sum-dett">${(n => n.length ? sicuro(n.join(', ')) : 'Solo io')(conChiDi(l))}</small></summary>
+      <div class="tendina-corpo">${h}</div>
+    </details>` : '')(htmlConChi(l).replace('<span>Con chi?</span>', ''))}
 
     <details class="l-tendina" id="l-tendina-prezzo">
       <summary>Prezzo<small class="l-sum-dett">${l.prezzo != null ? euro(l.prezzo) : 'Senza prezzo'}</small></summary>
