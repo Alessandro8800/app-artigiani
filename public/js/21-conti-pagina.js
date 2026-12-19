@@ -168,7 +168,8 @@ function htmlFormRicorrente() {
 let contiAperta = null;   // 'spese' | 'fissi' | null
 const tendinaConti = (id, nome, valore, dentro) => `<div class="pr-voce${contiAperta === id ? ' aperta' : ''}"><button type="button" class="pr-riga" data-kt="${id}" aria-expanded="${contiAperta === id}"><span class="pr-nome">${nome}</span><span class="pr-valore">${valore}</span>${FRECCIA_RIGA}</button>${contiAperta === id ? `<div class="pr-tendina kc-tendina">${dentro}</div>` : ''}</div>`;
 function htmlSpese(p) {
-  const qui = spese.map(sp => ({ sp, v: spesaNel(sp, p.da, p.a) })).filter(x => x.v > 0).sort((a, b) => (b.sp.data || '').localeCompare(a.sp.data || ''));
+  // (19/12) Fino a oggi, come la casella "Spese" in alto: le due cifre sono sempre uguali
+  const qui = spese.map(sp => ({ sp, v: spesaNel(sp, p.da, p.a < tra(0) ? p.a : tra(0)) })).filter(x => x.v > 0).sort((a, b) => (b.sp.data || '').localeCompare(a.sp.data || ''));
   const riga = ({ sp, v }) => `<button type="button" class="kc-sp-riga" data-s="${sp.id}"><span>${sicuro(sp.tipo)}<small>${descriviSpesa(sp)}${sp.nota ? ' · ' + sicuro(sp.nota) : ''}</small></span><b>${euro(v)}</b></button>`;
   const piedeSpesa = `<button type="button" class="kc-agg" id="k-nuova-spesa">+ Aggiungi una spesa</button>`;
   const freq = r => r.frequenza === 'mensile' ? 'mese' : r.frequenza === 'trimestrale' ? 'trimestre' : 'anno';
