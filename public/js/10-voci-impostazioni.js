@@ -3,7 +3,7 @@
 // (16/12) Chi lavora con te: una persona alla volta aperta, le altre chiuse in una riga (nome + tipo e cifra)
 let persAperta = null;
 // (19/12 sera, il titolare) Finito di scrivere (tocco fuori, Invio, casella dopo): in cima alla persona la spunta e "Salvato" per un attimo
-let persAvviso = null;   // { t: quando, ok: c'è il nome }
+let persAvviso = null, persAvvisoAppena = false;   // { t: quando, ok: c'è il nome }
 const segnaPersona = d => { persAvviso = { t: Date.now(), ok: !!(d && d.nome) }; };
 // (18/12) Chiude la persona aperta in Chi lavora con te: una nuova lasciata senza nome sparisce
 function chiudiPersona() {
@@ -461,7 +461,8 @@ const GRUPPI_IMP = [
           + (dip ? euroCampo('stipendio', 'Stipendio al mese', '€, quello che gli dai') + euroCampo('tasse', 'Tasse e contributi al mese', '€, in più dello stipendio')
               + pNumero('paga', 'Giorno di paga', `<span class="paga-num">${d.giornoPaga || 10}</span><small>del mese</small>`)
               // (19/12 sera, il titolare) avviso "Paga …" il giorno prima, acceso di base; spento arriva il giorno stesso
-              + pSpunte('avvisoPaga', [['si', 'Avvisami il giorno prima', `“Paga ${sicuro(d.nome) || 'lui'}” negli avvisi`]], d.avvisoPaga === false ? [] : ['si'])
+              // pallino con la spunta a sinistra, come il tasto Fatto dei lavori (spento = da fare, acceso = fatto)
+              + (on => `<button type="button" class="pers-avviso${on ? ' si' : ''}${on && persAvvisoAppena ? ' appena' : ''}" data-p-scegli="avvisoPaga" data-v="si" role="checkbox" aria-checked="${on}">${CF_SEGNO}<span><b>Avvisami il giorno prima</b><small>“Paga ${sicuro(d.nome) || 'lui'}” negli avvisi</small></span></button>`)(d.avvisoPaga !== false)
             : euroCampo('tariffa', 'Costo all’ora', '€ all’ora'))
           + `<div class="pers-piede">${pLink(`Togli ${sicuro(d.nome) || 'questa persona'}`, 'data-p-azione="togli"')}</div></div>`;
       };
@@ -498,9 +499,9 @@ const GRUPPI_IMP = [
           disegnaImpostazioni(); $('pers-nome')?.focus();
         },
         scegli: (c, v) => { if (!d) return;
-          if (c === 'avvisoPaga') { if (d.avvisoPaga === false) delete d.avvisoPaga; else d.avvisoPaga = false; }
+          if (c === 'avvisoPaga') { if (d.avvisoPaga === false) { delete d.avvisoPaga; persAvvisoAppena = true; } else d.avvisoPaga = false; }
           else { d.tipo = v; if (v === 'dip' && !d.giornoPaga) d.giornoPaga = 10; }   // (19/12 sera) paga di base il 10
-          segnaPersona(d); disegnaImpostazioni(); },   // (19/12 sera) paga di base il 10
+          segnaPersona(d); disegnaImpostazioni(); persAvvisoAppena = false; },   // (19/12 sera) paga di base il 10
         piu: (c, dd) => { if (!d) return; const g = (d.giornoPaga || 10) + dd; if (g >= 1 && g <= 31) d.giornoPaga = g; segnaPersona(d); disegnaImpostazioni(); },
         togli: () => {
           if (!d) return;
