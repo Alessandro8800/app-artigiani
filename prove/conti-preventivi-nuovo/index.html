@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: Conti e Preventivi</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --testo-3: #6e6e6e; --linea: #2a2a2a; --foglia: hsl(20 100% 62%); --sul-foglia: #1b120e; --p-fondo-si: hsl(20 45% 13%); --spento: #2c2c2c;
+    --titoli: 'Bricolage Grotesque', system-ui, sans-serif; --font: 'Manrope', system-ui, sans-serif; }
+  body.chiaro { --sfondo: #f4f4f1; --carta: #fff; --testo: #161616; --testo-2: #6b6b6b; --testo-3: #9a9a9a; --linea: #e2e2dc; --foglia: hsl(20 90% 45%); --sul-foglia: #fff; --p-fondo-si: hsl(20 80% 94%); --spento: #e4e4df; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: var(--testo); font: 16px/1.4 var(--font); }
+  body.chiaro { background: #e9e9e4; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font: 700 28px var(--titoli); margin: 0 0 6px; }
+  .sotto { color: var(--testo-2); max-width: 800px; margin: 0 0 10px; } .sotto b { color: var(--testo); }
+  .cambia { background: none; border: 0; color: var(--foglia); font: 600 16px var(--font); padding: 8px 0; cursor: pointer; }
+  .due { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; margin-top: 14px; }
+  .col { width: 375px; } .col .et { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--testo-2); margin: 0 0 6px; } .col .et.dopo { color: var(--foglia); }
+  .tel { background: var(--sfondo); border: 1px solid var(--linea); border-radius: 26px; padding: 14px 20px 28px; }
+  .torna { color: var(--foglia); font-weight: 700; font-size: 15px; padding: 4px 0 10px; }
+  .tit { font: 700 26px var(--titoli); margin: 0 0 14px; }
+  .att { display: flex; align-items: center; gap: 14px; background: var(--carta); border-radius: 16px; padding: 14px; }
+  .att .av { width: 44px; height: 44px; border-radius: 99px; background: var(--p-fondo-si); color: var(--foglia); display: grid; place-items: center; flex: none; }
+  .att b { display: block; font-size: 17px; } .att small { color: var(--foglia); font-weight: 600; font-size: 14px; }
+  .att .fr { margin-left: auto; color: var(--testo-3); }
+  .gruppo { font-size: 13px; color: var(--testo-2); margin: 22px 0 2px; }
+  .gruppo small { display: block; color: var(--testo-3); font-size: 12px; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .riga { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
+  .riga .n { flex: 1; } .riga .v { color: var(--testo-2); font-size: 15px; white-space: nowrap; }
+  .riga .fr { color: var(--testo-3); transition: transform .2s; }
+  .voce.aperta > .riga { border-bottom-color: transparent; }
+  .voce.aperta > .riga .n { font-weight: 700; } .voce.aperta > .riga .v { color: var(--foglia); }
+  .voce.aperta > .riga .fr { transform: rotate(90deg); color: var(--foglia); }
+  .dentro { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+  .voce.aperta .dentro { grid-template-rows: 1fr; border-bottom: 1px solid var(--linea); }
+  .dentro > div { overflow: hidden; }
+  .dentro .pad { padding: 2px 0 16px; }
+  .spiega { color: var(--testo-2); font-size: 14px; margin: 0 0 10px; }
+  .chip { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip span { min-width: 44px; height: 40px; padding: 0 12px; border-radius: 10px; display: grid; place-items: center; background: var(--carta); color: var(--testo-2); font-weight: 600; font-size: 15px; }
+  .chip span.si { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 2px; background: var(--carta); border-radius: 12px; }
+  .seg span { min-height: 44px; display: grid; place-items: center; text-align: center; border-radius: 10px; font-weight: 600; font-size: 15px; color: var(--testo-2); padding: 0 6px; }
+  .seg span.si { background: var(--p-fondo-si); color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); }
+  .campo { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--linea); min-height: 48px; padding-top: 12px; font-size: 17px; }
+  .campo .et2 { color: var(--testo-2); font-size: 14px; flex: 1; } .campo b { font-variant-numeric: tabular-nums; }
+  .campo.vuoto b { color: var(--testo-3); font-weight: 500; }
+  .meno-piu { display: flex; align-items: center; gap: 16px; } .meno-piu i { width: 44px; height: 44px; border-radius: 12px; background: var(--carta); display: grid; place-items: center; font-style: normal; font-size: 22px; color: var(--foglia); } .meno-piu b { font-size: 20px; min-width: 70px; text-align: center; }
+  .el { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--linea); font-size: 16px; gap: 10px; } .el:last-of-type { border-bottom: 0; } .el small { color: var(--testo-2); margin-left: auto; font-size: 14px; }
+  .el .pal { width: 12px; height: 12px; border-radius: 99px; }
+  .scritto { color: var(--foglia); font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .info { display: flex; gap: 8px; color: var(--testo-2); font-size: 13px; margin-top: 10px; } .info svg { width: 16px; height: 16px; margin-top: 2px; color: var(--foglia); }
+  .totale { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0 2px; font-size: 15px; color: var(--testo-2); } .totale b { color: var(--testo); font-size: 18px; }
+  .nota-nuovo { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: var(--foglia); vertical-align: middle; }
+  .col ul { color: var(--testo-2); font-size: 14px; padding-left: 18px; } .col li { margin: 4px 0; } .col li b { color: var(--testo); }
+</style>
+<style>
+  h2.sez { font: 700 21px var(--titoli); margin: 44px 0 4px; }
+  .tit.r { display: flex; justify-content: space-between; align-items: center; }
+  .ico { display: flex; gap: 16px; color: var(--foglia); }
+  /* carta "Ti devono" */
+  .devono { padding: 4px 0 14px; } .devono small { color: var(--testo-2); font-size: 13px; } .devono b { display: block; font: 800 34px var(--titoli); }
+  .devono p { margin: 2px 0 0; font-size: 13px; color: var(--testo-2); }
+  .carta-luce { position: relative; background: var(--carta); border-radius: 18px; padding: 16px 16px 14px; overflow: hidden; }
+  .carta-luce::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; pointer-events: none;
+    background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat, radial-gradient(ellipse 55% 100% at 50% 100%, color-mix(in srgb, var(--foglia) 18%, transparent), transparent 80%); }
+  .cerca { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 14px 0 6px; padding: 0 10px; color: var(--testo-3); border-bottom: 1px solid var(--linea); border-radius: 0 0 10px 10px; }
+  .cerca.vecchia { background: var(--carta); border: 0; border-radius: 12px; }
+  .gr { display: flex; justify-content: space-between; font-size: 13px; color: var(--testo-2); margin: 16px 0 2px; }
+  .cl { display: flex; align-items: center; gap: 10px; min-height: 60px; border-bottom: 1px solid var(--linea); }
+  .cl .av { width: 34px; height: 34px; border-radius: 99px; display: grid; place-items: center; font-size: 12px; font-weight: 700; box-shadow: inset 0 0 0 2px var(--c); color: var(--testo); flex: none; }
+  .cl .nm { flex: 1; min-width: 0; } .cl .nm b { display: block; font-size: 16px; font-weight: 600; }
+  .cl.taglia .nm b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cl .nm small { font-size: 13px; color: var(--testo-2); } .cl .nm small em { font-style: normal; color: #f08a7e; }
+  .cl .eu { font-weight: 800; font-size: 16px; white-space: nowrap; }
+  .cl .pg { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--testo-2); gap: 2px; }
+  .cl .pg i { width: 28px; height: 28px; border-radius: 99px; box-shadow: inset 0 0 0 1.5px var(--foglia); display: grid; place-items: center; color: var(--foglia); font-style: normal; font-size: 14px; }
+  /* scheda */
+  .testa { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .testa .av { width: 52px; height: 52px; border-radius: 99px; box-shadow: inset 0 0 0 3px #e3b52b; display: grid; place-items: center; font-weight: 700; flex: none; }
+  .testa b { font: 700 21px var(--titoli); display: block; } .testa small { color: var(--testo-2); font-size: 14px; }
+  .tel-r { display: flex; justify-content: space-between; align-items: center; min-height: 52px; border-bottom: 1px solid var(--linea); font-size: 16px; }
+  .tel-r .ico svg { width: 22px; height: 22px; }
+  .dato { display: flex; justify-content: space-between; align-items: center; min-height: 50px; border-bottom: 1px solid var(--linea); font-size: 16px; }
+  .dato span:first-child { color: var(--testo-2); font-size: 14px; }
+  .deve { padding: 14px 0 4px; } .deve .r1 { display: flex; justify-content: space-between; font-size: 13px; color: var(--testo-2); } .deve .r1 em { color: #f08a7e; font-style: normal; }
+  .deve b { display: block; font: 800 34px var(--titoli); margin: 2px 0; } .deve p { margin: 0 0 12px; font-size: 13px; color: var(--testo-2); }
+  .tasti2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; } .tasti2 span { min-height: 50px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; background: var(--carta); }
+  .tasti2 span.pieno { background: var(--foglia); color: var(--sul-foglia); }
+  .chiama { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--linea); color: var(--testo-2); font-size: 14px; }
+  .chiama span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; background: var(--carta); margin-top: 8px; font-weight: 700; color: var(--testo); }
+  .riga-pl { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--linea); font-size: 15px; }
+  .riga-pl small { display: block; color: var(--testo-2); font-size: 13px; } .riga-pl b { white-space: nowrap; }
+  .riga-pl em { font-style: normal; font-size: 12px; color: var(--foglia); font-weight: 700; display: block; text-align: right; }
+  .altri { color: var(--foglia); font-weight: 600; min-height: 44px; display: flex; align-items: center; font-size: 15px; }
+  .elimina { text-align: center; color: #e5484d; font-weight: 600; margin-top: 26px; font-size: 15px; } .elimina small { color: var(--testo-3); font-weight: 500; }
+  .avviso-pic { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #f08a7e; font-weight: 600; }
+  /* modifica */
+  .lin { margin-top: 14px; } .lin span { display: block; font-size: 13px; color: var(--testo-2); padding-left: 10px; }
+  .lin div { min-height: 44px; display: flex; align-items: center; padding: 0 10px; font-size: 17px; border-bottom: 1px solid var(--linea); border-radius: 0 0 10px 10px; }
+  .lin.su div { border-bottom: 2px solid var(--foglia); box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }
+  .box-v { margin-top: 14px; } .box-v span { display: block; font-size: 13px; color: var(--testo-2); margin-bottom: 4px; }
+  .box-v div { min-height: 48px; display: flex; align-items: center; padding: 0 12px; font-size: 17px; background: var(--carta); border-radius: 12px; }
+  .salv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; } .salv span { min-height: 50px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; background: var(--carta); }
+  .salv span.pieno { background: var(--foglia); color: var(--sul-foglia); }
+  .nota-salva { text-align: center; font-size: 13px; color: var(--testo-3); margin-top: 18px; }
+  .pal7 { display: flex; gap: 8px; flex-wrap: wrap; } .pal7 i { width: 32px; height: 32px; border-radius: 99px; display: block; }
+  .pal7 i.si { box-shadow: 0 0 0 2px var(--sfondo), 0 0 0 4px var(--foglia); }
+</style>
+<style>
+  .segm { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; background: var(--carta); border-radius: 10px; width: 130px; font-size: 14px; font-weight: 600; }
+  .segm span { text-align: center; padding: 6px 0; border-radius: 8px; color: var(--testo-2); } .segm span.si { background: var(--p-fondo-si); color: var(--foglia); }
+  .mese { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 10px; font-weight: 700; font-size: 18px; } .mese i { color: var(--foglia); font-style: normal; font-size: 22px; padding: 0 8px; }
+  .gua small { color: var(--testo-2); font-size: 13px; } .gua b { display: block; font: 800 36px var(--titoli); color: #f08a7e; } .gua p { margin: 2px 0 0; font-size: 13px; color: var(--testo-2); }
+  .gua .bar { height: 4px; border-radius: 9px; background: var(--linea); margin: 10px 0 4px; } .gua .bar i { display: block; height: 100%; width: 12%; background: var(--foglia); border-radius: 9px; }
+  .gua .meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--testo-2); }
+  .due-box { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 14px; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+  .due-box > div { padding: 12px 0; } .due-box > div + div { padding-left: 14px; border-left: 1px solid var(--linea); }
+  .due-box small { color: var(--testo-2); font-size: 13px; display: block; } .due-box b { font: 800 22px var(--titoli); display: block; } .due-box em { font-style: normal; color: var(--foglia); font-size: 13px; font-weight: 600; }
+  .tre { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding: 12px 0; border-bottom: 1px solid var(--linea); } .tre b { display: block; font-size: 20px; } .tre small { font-size: 12px; color: var(--testo-2); }
+  .grafico { display: flex; align-items: flex-end; gap: 8px; height: 80px; margin: 14px 0 4px; } .grafico i { flex: 1; background: var(--carta); border-radius: 6px 6px 0 0; } .grafico i.si { background: var(--foglia); }
+  .mesi { display: flex; gap: 8px; font-size: 11px; color: var(--testo-3); } .mesi span { flex: 1; text-align: center; }
+  .tasse-box { border: 1px solid var(--linea); border-radius: 14px; padding: 12px 14px; margin-top: 18px; }
+  .tasse-box b { font-size: 16px; display: block; } .tasse-box small { color: var(--testo-2); font-size: 13px; } .tasse-box em { font-style: normal; color: var(--foglia); font-weight: 700; }
+  .big-box { min-height: 48px; border-radius: 12px; background: var(--carta); display: grid; place-items: center; color: var(--foglia); font-weight: 700; margin-top: 8px; }
+  .link { color: var(--foglia); font-weight: 600; font-size: 15px; min-height: 44px; display: flex; align-items: center; gap: 6px; }
+  .rigafuori { display: flex; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--linea); font-size: 16px; } .rigafuori .n { flex: 1; } .rigafuori .v { color: var(--testo-2); font-size: 15px; } .rigafuori.ar .v { color: var(--foglia); font-weight: 700; }
+  .rigafuori svg { color: var(--testo-3); }
+  .pv { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--linea); } .pv b { display: block; font-size: 16px; } .pv small { color: var(--testo-2); font-size: 13px; }
+  .pv .t { text-align: right; } .pv .t em { display: block; font-style: normal; font-size: 12px; font-weight: 700; color: var(--testo-2); } .pv .t em.si { color: #4caf50; } .pv .t em.att { color: var(--foglia); }
+  .risp { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--testo-2); padding: 0 0 12px; border-bottom: 1px solid var(--linea); } .risp span { flex: 1; } .risp i { font-style: normal; padding: 6px 10px; border-radius: 9px; background: var(--carta); font-weight: 700; } .risp i.si { color: #4caf50; } .risp i.no { color: #e5484d; }
+  .foglio-doc { background: #fff; color: #222; border-radius: 8px; padding: 14px; font-size: 11px; margin: 14px 0; } .foglio-doc b { font-size: 13px; } .foglio-doc .tt { font-weight: 800; margin: 10px 0 6px; }
+  .foglio-doc .r { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 4px 0; } .foglio-doc .tot { font-weight: 800; font-size: 13px; }
+  .pieno { min-height: 54px; border-radius: 14px; background: var(--foglia); color: var(--sul-foglia); font-weight: 800; display: grid; place-items: center; font-size: 17px; margin-top: 6px; }
+  .quattro { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; } .quattro span { min-height: 64px; border-radius: 12px; background: var(--carta); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; gap: 4px; } .quattro small { font-size: 11px; color: var(--testo-3); }
+  .pv .t em { background: none !important; padding: 0 !important; min-height: 0 !important; box-shadow: none !important; }
+  .stato { color: var(--testo-2); font-size: 14px; margin: 0 0 6px; } .stato b { color: var(--foglia); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Conti e Preventivi</h1>
+  <p class="sotto">Le ultime due schede in basso, con le stesse regole di Profilo, Impostazioni e Clienti: <b>la carta con la linea che sfuma</b> per il numero più importante, <b>le tendine</b> per gli elenchi, <b>la freccia ↗</b> per le righe che portano altrove, <b>un solo tasto pieno</b>, l'Elimina rosso in fondo. Nelle proposte <b>tocca le righe con la freccia ›</b>: si aprono a tendina.</p>
+  <button class="cambia" onclick="document.body.classList.toggle('chiaro')">Chiaro / scuro</button>
+
+  <h2 class="sez">1 · Conti</h2>
+  <div class="due">
+    <div class="col"><p class="et">OGGI</p><div class="tel" id="co-oggi"></div>
+      <ul><li>Il guadagno del mese è testo semplice, come era "Ti devono".</li>
+        <li><b>Tasse e INPS</b> chiede "3 domande": ma quelle domande adesso stanno nel Profilo, in Tasse e contributi.</li>
+        <li>Spese e Costi fissi sono liste lunghe, con un grosso riquadro "Mostra altri 2".</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA</p><div class="tel" id="co-prop"></div>
+      <ul><li><b>Il guadagno del mese</b> nella carta con la linea che sfuma, come "Ti devono" in Clienti.</li>
+        <li><b>Tasse e INPS</b>: se non hai ancora risposto, la riga ti porta al Profilo (freccia ↗). Quando hai risposto resta la stima di oggi (quanto mettere da parte e la prossima scadenza).</li>
+        <li><b>Spese del mese</b> e <b>Costi fissi</b> a tendina, col totale sulla riga; dentro "+ Aggiungi" e "Vedi tutte" scritto, non in un riquadro.</li>
+        <li><b>Report avanzato</b> è una riga con la freccia ↗.</li></ul></div>
+  </div>
+
+  <h2 class="sez">2 · Preventivi, l'elenco</h2>
+  <div class="due">
+    <div class="col"><p class="et">OGGI</p><div class="tel" id="pe-oggi"></div>
+      <ul><li>Nessun riassunto: per sapere quanti aspettano risposta bisogna contarli.</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA</p><div class="tel" id="pe-prop"></div>
+      <ul><li>In cima una carta con la linea che sfuma: <b>quanti aspettano risposta e quanto valgono</b>, e quanti accettati quest'anno.</li>
+        <li>Sotto, l'elenco come oggi, diviso in <b>Aspettano risposta</b>, <b>Bozze</b> e <b>Già decisi</b> (questi a tendina, chiusi).</li>
+        <li>"Il cliente ha risposto?" resta sotto ogni preventivo mandato.</li></ul></div>
+  </div>
+
+  <h2 class="sez">3 · Un preventivo aperto</h2>
+  <div class="due">
+    <div class="col"><p class="et">OGGI</p><div class="tel" id="pa-oggi"></div>
+      <ul><li>Quattro tasti in colonna, tutti uguali di peso; la casella Cliente è a scatola.</li></ul></div>
+    <div class="col"><p class="et dopo">PROPOSTA</p><div class="tel" id="pa-prop"></div>
+      <ul><li><b>Un solo tasto pieno</b>: Manda su WhatsApp. Sotto, tre tasti piccoli in fila: PDF, Stampa, Modifica.</li>
+        <li>La casella <b>Cliente a linea</b>, come tutte le altre.</li>
+        <li><b>Il cliente ha risposto?</b> con la scelta a barra, poi <b>Elimina preventivo</b> in fondo, in rosso (si tiene premuto).</li></ul></div>
+  </div>
+</main>
+<script>
+const FR = '<svg class="fr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>';
+const VA = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
+const voce = (n, v, dentro) => '<div class="voce"><button class="riga" type="button"><span class="n">' + n + '</span><span class="v">' + v + '</span>' + FR + '</button><div class="dentro"><div><div class="pad">' + dentro + '</div></div></div></div>';
+const fuori = (n, v, ar) => '<div class="rigafuori' + (ar ? ' ar' : '') + '"><span class="n">' + n + '</span><span class="v">' + v + '</span>' + VA + '</div>';
+const testa = t => '<div class="tit r">' + t + '</div>';
+const SP = [['Attrezzatura','30 € all’anno','30 €'],['Attrezzatura','200 € all’anno','200 €'],['Attrezzatura','350 € all’anno','350 €']];
+const spese = SP.map(([n,s,e]) => '<div class="riga-pl"><span>' + n + '<small>' + s + '</small></span><b>' + e + '</b></div>').join('');
+const guad = '<small>Al 19 dicembre hai guadagnato</small><b>−580 €</b><p>Lavori 0 € meno le spese · già incassati 300 €</p><div class="bar"><i></i></div><div class="meta"><span>Ti mancano 4.192 € per fare come novembre</span><span>3.612 €</span></div>';
+const sopra = '<div class="tit r">Conti<span class="segm"><span class="si">Mese</span><span>Anno</span></span></div><div class="mese"><i>‹</i>Dicembre 2026<i style="opacity:.3">›</i></div>';
+const resto = '<div class="due-box"><div><small>Da incassare</small><b>11.778 €</b><em>14 clienti ›</em></div><div><small>Spese</small><b>580 €</b><em>Vedi ›</em></div></div><div class="tre"><span><b>0</b><small>lavori fatti</small></span><span><b>—</b><small>di lavoro</small></span><span><b>—</b><small>ogni ora</small></span></div><div class="gruppo">Guadagno, mese per mese</div><div class="grafico"><i style="height:70%"></i><i style="height:55%"></i><i style="height:62%"></i><i style="height:60%"></i><i style="height:65%"></i><i class="si" style="height:6%"></i></div><div class="mesi"><span>Lug</span><span>Ago</span><span>Set</span><span>Ott</span><span>Nov</span><span style="color:var(--foglia)">Dic</span></div>';
+document.getElementById('co-oggi').innerHTML = sopra + '<div class="gua devono">' + guad + '</div>' + resto
+  + '<div class="tasse-box rigafuori" style="border-bottom:1px solid var(--linea)"><span class="n"><b>Tasse e INPS</b><small>Vuoi sapere quanto mettere da parte?</small></span><em>3 domande</em></div>'
+  + '<div class="gruppo">Spese · Di dicembre</div>' + spese + '<div class="link">+ Aggiungi una spesa</div><div class="big-box">Mostra altri 2</div>'
+  + '<div class="gruppo">Costi fissi</div><p class="spiega">Per esempio: assicurazione, telefono, abbonamenti.</p><div class="link">+ Aggiungi un costo fisso</div><div class="link" style="justify-content:center">Report avanzato ›</div>';
+document.getElementById('co-prop').innerHTML = sopra + '<div class="carta-luce gua">' + guad + '</div>' + resto
+  + '<div style="margin-top:14px"></div>' + fuori('Tasse e INPS', 'Rispondi nel Profilo', true)
+  + voce('Spese di dicembre', '580 € · 5', spese + '<div class="link">Vedi tutte e 5</div><div class="link">+ Aggiungi una spesa</div>')
+  + voce('Costi fissi', 'nessuno', '<p class="spiega">Per esempio: assicurazione, telefono, abbonamenti. Li segni una volta e l’app li conta da sola ogni mese.</p><div class="link">+ Aggiungi un costo fisso</div>')
+  + fuori('Report avanzato', '');
+
+const PV = [['Bianchi Laura','N° 7 · 12 dic · Potatura siepe · Taglio prato','480 €','Mandato','att',1],['Villa Verdi','N° 6 · 9 dic · Abbattimento albero','1.200 €','Mandato','att',1],['Rossi Marco','N° 5 · 2 dic · Semina prato','350 €','Bozza','',0],['Erba & Verde srl','N° 4 · 20 nov · Manutenzione','2.100 €','Accettato','si',0]];
+const pv = ([n,s,e,st,c,r]) => '<div class="pv"><span><b>' + n + '</b><small>' + s + '</small></span><span class="t"><b>' + e + '</b><em class="' + c + '">' + st + '</em></span></div>' + (r ? '<div class="risp"><span>Il cliente ha risposto?</span><i class="si">Accettato</i><i class="no">Rifiutato</i></div>' : '');
+const testaPv = '<div class="tit r">Preventivi<span style="color:var(--foglia);font-size:14px;font-weight:700">Prezzi</span></div>';
+document.getElementById('pe-oggi').innerHTML = testaPv + PV.map(pv).join('');
+document.getElementById('pe-prop').innerHTML = testaPv + '<div class="carta-luce devono"><small>Aspettano risposta</small><b>1.680 €</b><p>2 preventivi · quest’anno accettati 4 su 6</p></div>'
+  + '<div class="gruppo">Aspettano risposta</div>' + PV.slice(0,2).map(pv).join('') + '<div class="gruppo">Bozze</div>' + pv(PV[2])
+  + '<div style="margin-top:10px"></div>' + voce('Già decisi', '4', pv(PV[3]));
+
+const doc = '<div class="foglio-doc"><b>Marior giardini</b><div>P.IVA 12345678901 · 333 1234567</div><div class="tt">PREVENTIVO N° 7</div><div>12 dicembre 2026 · Cliente: <b style="font-size:11px">Bianchi Laura</b></div><div class="r"><span>Potatura siepe</span><span>300 €</span></div><div class="r"><span>Taglio prato</span><span>180 €</span></div><div class="r tot"><span>Totale</span><span>480 €</span></div></div>';
+document.getElementById('pa-oggi').innerHTML = '<div class="torna">‹ Preventivi</div><div class="tit">Preventivo N° 7</div><p class="stato">Mandato il 12 dic · aspetta risposta</p>' + box('Cliente', 'Bianchi Laura') + doc
+  + '<div class="pieno">Rimanda su WhatsApp</div><div class="big-box" style="color:var(--testo)">Scarica il PDF</div><div class="big-box" style="color:var(--testo)">Stampa</div><div class="big-box" style="color:var(--testo)">Modifica · voci e prezzi</div>'
+  + '<div class="gruppo">Il cliente ha risposto?</div><div class="seg"><span class="si">Non ancora</span><span>Accettato</span><span>Rifiutato</span></div><div class="elimina" style="color:var(--testo-2)">Elimina preventivo <small>· tieni premuto</small></div>';
+document.getElementById('pa-prop').innerHTML = '<div class="torna">‹ Preventivi</div><div class="tit">Preventivo N° 7</div><p class="stato">Mandato il 12 dic · <b>aspetta risposta</b></p>' + lin('Cliente', 'Bianchi Laura') + doc
+  + '<div class="pieno">Rimanda su WhatsApp</div><div class="quattro"><span>⬇<b>PDF</b></span><span>🖨<b>Stampa</b></span><span>✎<b>Modifica</b><small>voci e prezzi</small></span></div>'
+  + '<div class="gruppo">Il cliente ha risposto?</div><div class="seg"><span class="si">Non ancora</span><span>Accettato</span><span>Rifiutato</span></div><div class="elimina">Elimina preventivo <small>· tieni premuto</small></div>';
+function box(e, v) { return '<div class="box-v"><span>' + e + '</span><div>' + v + '</div></div>'; }
+function lin(e, v) { return '<div class="lin"><span>' + e + '</span><div>' + v + '</div></div>'; }
+document.querySelectorAll('.tel').forEach(t => t.addEventListener('click', e => {
+  const b = e.target.closest('button.riga'); if (!b) return;
+  const v = b.parentElement, era = v.classList.contains('aperta');
+  t.querySelectorAll('.voce.aperta').forEach(x => x.classList.remove('aperta'));
+  if (!era) v.classList.add('aperta');
+}));
+</script>
+</body>
+</html>
