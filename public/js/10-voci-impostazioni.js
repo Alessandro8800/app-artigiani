@@ -451,8 +451,8 @@ const GRUPPI_IMP = [
         return `<div class="pers-scheda">`
           + pRigaDue({ nome: sicuro(d.nome) || 'Nuova persona', sotto: riassuntoPersona(d), attr: `data-p-azione="apri" data-v="${i}" aria-expanded="true"` })
           + (persAvviso && Date.now() - persAvviso.t < 1000 ? (persAvviso.ok
-              ? `<div class="pers-salvato" role="status">${CF_SEGNO}<b>Salvato</b></div>`
-              : '<div class="pers-salvato manca" role="status"><b>Scrivi il nome per salvarla</b></div>') : '')
+              ? `<div class="pers-salvato" role="status">${CF_SEGNO}<b>salvato</b></div>`
+              : '<div class="pers-salvato manca" role="status"><b>scrivi il nome</b></div>') : '')
           + pCampo('Nome', `<input id="pers-nome" value="${sicuro(d.nome)}" placeholder="Es. Marco" autocapitalize="words" autocomplete="off">`)
           + pDomanda('pers-tipo', 'Come lavora con te?', 'Il collaboratore lo paghi a ore: lo aggiungi nei Costi del lavoro. Il dipendente ha lo stipendio ogni mese: va da solo tra i costi fissi.')
           + pScelte('tipo', [['ore', 'Collaboratore', 'a ore'], ['dip', 'Dipendente', 'a mese']], dip ? 'dip' : 'ore')
@@ -471,7 +471,7 @@ const GRUPPI_IMP = [
         $('pers-nome').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
         // uscendo dal nome lasciato vuoto (lì non scatta il cambio): l'avviso arancio, senza ridisegnare (il tocco fuori va a segno)
         $('pers-nome').onblur = e => { if (e.target.value.trim()) return; const sch = e.target.closest('.pers-scheda'); if (!sch) return;
-          sch.querySelector('.pers-salvato')?.remove(); sch.insertAdjacentHTML('afterbegin', '<div class="pers-salvato manca" role="status"><b>Scrivi il nome per salvarla</b></div>'); };
+          sch.querySelector('.pers-salvato')?.remove(); sch.insertAdjacentHTML('afterbegin', '<div class="pers-salvato manca" role="status"><b>scrivi il nome</b></div>'); };
         $('pers-nome').oninput = e => { const n = maiuscola(e.target.value.trim().replace(/ +/g, ' ')); if (n) { d.nome = n; delete d.nuovo; } };
         $('pers-nome').onchange = e => {
           const n = maiuscola(e.target.value.trim().replace(/ +/g, ' '));
