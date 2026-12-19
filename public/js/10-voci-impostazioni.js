@@ -599,25 +599,14 @@ const GRUPPI_IMP = [
         puoiTogliere: () => true,
       });
     } },
-    { id: 'costirapidi', nome: 'Costi rapidi', valore: () => `${costiNomi().length} costi`, corpo: el => {
-      // (15/12) Ogni persona ha il suo costo in "Chi lavora con te"
+    // (19/12 sera, il titolare) Tolti i Costi rapidi: le spese dei lavori non hanno categorie.
+    // Le categorie delle spese dell'attività: quante ne vuoi; una spesa dell'attività è sempre di una volta (si ripetono solo i costi fissi)
+    { id: 'tipispesa', nome: 'Categorie spese dell\'attività', valore: () => `${TIPI_SPESA.length} categorie`, corpo: el => {
       paroleModificabili(el, {
-        elenco: COSTI_RAPIDI, stelle: costiStelle, segnaposto: 'Aggiungi un costo',
-        rinomina: (v, n) => { lavori.forEach(l => ((l.costi && l.costi.voci) || []).forEach(x => { if (x.tipo === v) x.tipo = n; })); const s = costiStelle(), i = s.indexOf(v); if (i >= 0) s[i] = n; },
-        puoiTogliere: () => true,
-        nota: 'Sono i tasti nei Costi di un lavoro. Le persone e il loro costo sono in Chi lavora con te.',
-      });
-    } },
-    // (18/12) Accanto a ogni tipo, un tastino dice se di solito è Una volta, Al mese o All'anno: toccandolo cambia
-    { id: 'tipispesa', nome: 'Tipi di spesa dell\'attività', valore: () => `${TIPI_SPESA.length} tipi`, corpo: el => {
-      const PROSSIMO = { una: 'mese', mese: 'anno', anno: 'una' }, NOMI = { una: 'Una volta', mese: 'Al mese', anno: 'All’anno' };
-      paroleModificabili(el, {
-        elenco: TIPI_SPESA, stelle: () => SPESE_STELLE, segnaposto: 'Aggiungi un tipo', maxVoci: 30,
-        rinomina: (v, n) => { speseRinominaTipo(v, n); const i = SPESE_STELLE.indexOf(v); if (i >= 0) SPESE_STELLE[i] = n; const M = modiSpesa(); if (M[v]) { M[n] = M[v]; delete M[v]; } },
+        elenco: TIPI_SPESA, stelle: () => SPESE_STELLE, segnaposto: 'Aggiungi una categoria', maxVoci: 200,
+        rinomina: (v, n) => { speseRinominaTipo(v, n); const i = SPESE_STELLE.indexOf(v); if (i >= 0) SPESE_STELLE[i] = n; },
         puoiTogliere: () => TIPI_SPESA.length > 1 || '',
-        destra: (v, i) => { const m = modoTipoSpesa(v); return `<button type="button" class="p-modo${m === 'una' ? '' : ' on'}" data-p-azione="modo" data-v="${i}" aria-label="${sicuro(v)}: ${NOMI[m]}, tocca per cambiare">${NOMI[m]}</button>`; },
-        nota: 'Tocca Una volta, Al mese o All’anno per dire come si ripete di solito: in Nuova spesa si mette da solo.',
-        azioni: { modo: i => { const v = TIPI_SPESA[+i]; if (v == null) return; modiSpesa()[v] = PROSSIMO[modoTipoSpesa(v)]; disegnaImpostazioni(); } },
+        nota: 'Le scegli quando segni una spesa dell’attività. Nei Conti vedi quanto spendi in ognuna.',
       });
     } },
     // (16/12, scelta del titolare) Tolta "Durate dei lavori": la scelta della durata non c'è più. Resta solo quante ore fa una giornata

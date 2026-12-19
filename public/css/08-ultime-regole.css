@@ -328,3 +328,35 @@
 
 /* (19/12 sera) Regime e poi 5%/15%: due barre una sotto l'altra, un po' staccate */
 .p-segm + .p-segm { margin-top: 8px; }
+
+/* (19/12 sera, il titolare) Spesa: in cima Di un lavoro / Dell'attività; i lavori da scegliere con la spunta di Fatto */
+#spesa-pop .sp-per { margin-bottom: 18px; }
+#spesa-pop .sp-lavori { display: flex; flex-direction: column; }
+#spesa-pop .sp-lav { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid var(--linea); background: none; text-align: left; font-size: var(--t-l); color: var(--testo); }
+#spesa-pop .sp-lav > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#spesa-pop .sp-lav small { font-size: var(--t-s); color: var(--testo-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#spesa-pop .sp-lav .cf-segno { width: 26px; height: 26px; flex: none; overflow: visible; border-radius: 50%; }
+#spesa-pop .sp-lav .cf-anello { fill: transparent; stroke: var(--foglia); stroke-width: 2; transition: fill .25s .1s ease-out; }
+#spesa-pop .sp-lav .cf-spunta { fill: none; stroke: var(--foglia); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
+#spesa-pop .sp-lav.si .cf-anello { fill: var(--foglia); }
+#spesa-pop .sp-lav.si .cf-spunta { stroke: var(--sul-foglia); opacity: 1; }
+#spesa-pop .sp-lav.si .cf-segno { animation: cf-salta .45s cubic-bezier(.3, 1.6, .5, 1); }
+
+/* Conti › Spese: la barra divisa in 3 (lavori, attività, costi fissi), le parti, le categorie con la loro barretta */
+.ks-barra { display: flex; gap: 3px; height: 14px; margin: 6px 0 14px; border-radius: 7px; overflow: hidden; }
+.ks-barra i, .ks-pallino { display: block; background: var(--foglia); }
+.ks-barra .ks-attivita, .ks-pallino.ks-attivita { background: color-mix(in srgb, var(--foglia) 45%, var(--carta)); }
+.ks-barra .ks-fissi, .ks-pallino.ks-fissi { background: var(--testo-2); }
+.ks-parte { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font-size: var(--t-l); text-align: left; }
+.ks-parte > span { flex: 1; }
+.ks-parte b { font-weight: 700; white-space: nowrap; }
+.ks-pallino { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.ks-torna { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--foglia); font-size: var(--t-m); font-weight: 600; }
+.ks-torna svg { width: 18px; height: 18px; }
+.ks-tit { margin: 4px 0 6px; font-size: var(--t-s); font-weight: 600; color: var(--testo-2); }
+.ks-cat { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); text-align: left; }
+.ks-cat-su { display: flex; align-items: center; gap: 10px; font-size: var(--t-l); }
+.ks-cat-su > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ks-cat-su b { white-space: nowrap; }
+.ks-mini { display: block; height: 6px; border-radius: 3px; background: var(--linea); overflow: hidden; }
+.ks-mini i { display: block; height: 100%; border-radius: 3px; background: color-mix(in srgb, var(--foglia) 45%, var(--carta)); }

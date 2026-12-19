@@ -505,7 +505,7 @@ function disegnaCostiFoglio() {
     : `<div class="costo-voce riga-unica">${v.libero ? `<input class="costo-nome" data-nome="${i}" value="${sicuro(v.tipo)}" placeholder="Es. benzina" autocapitalize="sentences" aria-label="Cos'è questo costo">` : `<span class="etichetta">${sicuro(v.tipo)}</span>`}<span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo || 'costo')}"></span>${togli(i)}</div>`;
   box.innerHTML = conChi + `<div class="campo"><span>Costi</span>
     ${voci.length ? `<div class="costi-voci">${voci.map(riga).join('')}</div>` : ''}
-    <div class="chips piccoli">${costiPrincipali().map(t => `<button type="button" class="chip" data-t="${sicuro(t)}">+ ${sicuro(t)}</button>`).join('')}<button type="button" class="chip" data-t="" data-libero="1">+ Altro</button></div>
+    <div class="chips piccoli"><button type="button" class="chip" data-t="" data-libero="1">+ Aggiungi un costo</button></div>
   </div>`;
   // Con chi?: dipendenti e collaboratori del Profilo (il collaboratore diventa una voce dei Costi)
   box.querySelectorAll('[data-conchi]').forEach(b => { b.onclick = () => {

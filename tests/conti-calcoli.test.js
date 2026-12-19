@@ -146,13 +146,12 @@ describe('Le tasse sull\'anno e il tetto (19/12 sera)', () => {
 });
 
 describe('Il regime in La tua attività (19/12 sera)', () => {
-  it('tipi di spesa: di base Una volta, Telefono ogni mese; quello scelto resta', () => {
-    run('delete datiAttivita.modiSpesa');
-    expect(run(`modoTipoSpesa('Carburante')`)).toBe('una');
-    expect(run(`modoTipoSpesa('Telefono')`)).toBe('mese');
-    run(`modiSpesa()['Carburante'] = 'anno'`);
-    expect(run(`modoTipoSpesa('Carburante')`)).toBe('anno');
-    run('delete datiAttivita.modiSpesa');
+  it('le spese in tre parti: dei lavori, dell’attività, costi fissi pagati (19/12 sera)', () => {
+    run(`lavori.push({ id: 7, fatto: true, nome: 'Rossi', data: '2025-03-10', prezzo: 300, costi: { generale: null, voci: [{ tipo: 'Terra', importo: 40, libero: true }, { tipo: 'Personale', chi: 'Luca', ore: 2, tariffa: 20 }, { tipo: 'Personale', chi: 'Ugo', ore: null, tariffa: 20 }] } });
+         spese.push({ id: 1, tipo: 'Carburante', importo: 60, data: '2025-03-05', modo: 'una' }, { id: 2, tipo: 'Altro', importo: 30, data: '2025-03-20', modo: 'una', nota: 'Telefono', fisso: 'r1' })`);
+    const S = run(`speseInTre('2025-03-01', '2025-03-31')`);
+    expect([S.totLav, S.totAtt, S.totFis, S.tutte, S.n]).toEqual([80, 60, 30, 170, 4]);
+    expect(S.lav.map(x => x.nome)).toEqual(['Terra', 'Luca · collaboratore']);
   });
   it('regime non scelto: Non scelto; forfettario col 5 o 15%', () => {
     expect(run('valoreRegime()')).toBe('Non scelto');

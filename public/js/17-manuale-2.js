@@ -131,25 +131,26 @@ capitolo({ id: 'conti', n: 11, gruppo: 'I soldi', t: 'Conti', sotto: 'Quanto gua
 
 capitolo({ id: 'spese', n: 12, gruppo: 'I soldi', t: 'Spese e costi', sotto: 'Attività, lavori, costi fissi',
   ic: ICONE['spesa'], art: [
-  { id: 'spe-attivita', t: 'Spese dell\'attività', parole: 'carburante gasolio benzina spesa', breve: ['Le spese generali: carburante, attrezzi, telefono…', 'A voce: "speso 60 euro di gasolio".', 'O da Nuovo → Spesa → Dell\'attività.'],
+  { id: 'spe-attivita', t: 'Spese dell\'attività', parole: 'carburante gasolio benzina spesa categoria', breve: ['Le spese generali: carburante, attrezzi, telefono…', 'A voce: "speso 60 euro di gasolio".', 'O da Nuovo → Spesa → Dell\'attività.'],
     c: mVoce('speso 120 euro di benzina') + mVoce('speso 60 euro di gasolio e 25 di filo per decespugliatore', 'due spese')
-      + mH('A mano') + mPassi(mT('Nuovo') + ' → <b>Spesa</b> → <b>Dell\'attività</b>.', 'Scegli il tipo (Carburante, Attrezzi nuovi, Manutenzione mezzi, Assicurazione, Telefono, Commercialista, Altro) e la cifra.', 'Salva: la ritrovi in Conti, nelle spese del periodo.')
-      + mH('Come conta nel tempo') + mTab(['Modo', 'Come si divide'], ['Una volta', 'tutta nel giorno della spesa'], ['Ogni mese / Ogni anno', 'si ripete'], ['Divisa in mesi', 'una spesa grossa spalmata su più mesi (es. un tagliaerba)'])
-      + mInfo('Toccando una spesa in Conti la correggi; per toglierla c\'è Togli, con Annulla. I tipi di spesa si cambiano in Profilo → Tipi di spesa dell\'attività.'),
-    vedi: ['spe-fissi', 'spe-lavoro'] },
-  { id: 'spe-lavoro', t: 'Costi di un lavoro', parole: 'materiale concime costo lavoro', breve: ['Il materiale comprato per un cliente.', 'Va sul lavoro: così sai quanto ti è rimasto.', 'A voce: "ho comprato concime per Villa Verdi, 40 euro".'],
+      + mH('A mano') + mPassi(mT('Nuovo') + ' → <b>Spesa</b>, in alto tocca <b>Dell\'attività</b>.', 'Tocca la categoria (Carburante, Attrezzi nuovi, Telefono…), scrivi quanto e, se vuoi, una nota.', 'Salva: la ritrovi in Conti, nelle spese del periodo.')
+      + mInfo('Una spesa dell\'attività conta una volta sola, nel suo giorno. Quelle che si ripetono (assicurazione, telefono, abbonamenti) vanno nei ' + mL('spe-fissi', 'Costi fissi') + '.')
+      + mInfo('Le categorie sono tue: in Profilo → <b>Categorie spese dell\'attività</b> ne aggiungi quante vuoi, le rinomini o le togli. Toccando una spesa in Conti la correggi; per toglierla tieni premuto Elimina.'),
+    vedi: ['spe-fissi', 'spe-lavoro', 'spe-dove'] },
+  { id: 'spe-lavoro', t: 'Spese di un lavoro', parole: 'materiale concime costo lavoro terra noleggio', breve: ['Il materiale comprato per un lavoro.', 'Va nei Costi del lavoro: così sai quanto ti è rimasto.', 'A voce: "ho comprato concime per Villa Verdi, 40 euro".'],
     c: mVoce('ho comprato concime per Villa Verdi, 40 euro') + mVoce('per il lavoro di Villa Verdi sull\'impianto di irrigazione ho comprato tubi per 40 euro', 'lavoro già scelto')
       + mP('Va subito sui costi del lavoro di quel cliente più vicino a oggi (o di quello che hai detto); il messaggio in basso dice quale, con ' + mT('Annulla') + '.')
-      + mH('A mano') + mPassi(mT('Nuovo') + ' → <b>Spesa</b> → <b>Di un cliente</b>.', 'Scegli il cliente e la cifra (o uno dei costi rapidi: Terra, Piante, Concime…).', 'Salva: va sul suo lavoro più vicino a oggi.') + mP('Dal lavoro aperto c\'è anche ' + mT('Nuova spesa') + '.')
-      + mInfo('Un costo per un cliente che non ha lavori va tra le spese generali.'), vedi: ['spe-lavoratore', 'spe-rapidi'] },
+      + mH('A mano') + mPassi(mT('Nuovo') + ' → <b>Spesa</b>, in alto tocca <b>Di un lavoro</b>.', 'Tocca il lavoro (prima quelli di oggi e dei giorni vicini), scrivi cos\'è e quanto.', 'Salva: va nei Costi di quel lavoro.') + mP('Dal lavoro aperto, in <b>Costi</b>, c\'è anche ' + mT('+ Aggiungi un costo') + '.')
+      + mInfo('Le spese dei lavori non hanno categorie: scrivi solo cos\'è (terra, noleggio, smaltimento…). Nei Conti contano quando il lavoro è fatto.'), vedi: ['spe-lavoratore', 'spe-dove'] },
   { id: 'spe-lavoratore', t: 'Il collaboratore', breve: ['Per chi ti aiuta su un lavoro e lo paghi tu.', 'Si sceglie nel lavoro, in Con chi?.', 'Ore × euro all’ora: va nei costi di quel lavoro.'],
     c: mPassi('Prima mettilo in Profilo → <b>Chi lavora con te</b>, col suo costo all’ora.', 'Nel lavoro, in <b>Con chi?</b> (sotto l’orario), tocca il suo nome: va bene anche prima di mettere l’orario.', 'In <b>Costi</b> compare da solo. Quando le ore del lavoro ci sono (inizio e fine, o il cronometro) diventa un costo: ore × il suo costo all’ora. Senza ore, niente costo.', 'Se ha lavorato meno di te, tocca il suo nome nei Costi e scrivi le sue ore: 2 = due ore, 2,30 = due ore e mezza. Il costo all’ora lì non si cambia.')
       + mInfo('Se poi nel Profilo cambi il suo costo all’ora, i lavori già fatti restano col costo di allora: il nuovo vale per i lavori che scegli da lì in poi. Lo stesso per stipendio e tasse di un dipendente: i mesi già pagati non cambiano.')
       + mInfo('Collaboratori e dipendenti si trovano e si cambiano in Profilo → <b>Chi lavora con te</b>. Un collaboratore nuovo parte da 30 € all’ora.')
       + mInfo('I <b>dipendenti</b> non sono un costo del lavoro (li paghi a mese): si scelgono anche loro in <b>Con chi?</b>, e hanno un angolino bianco. Nomi e costi delle persone si cambiano solo in Profilo → Chi lavora con te.'),
-    vedi: ['spe-rapidi'] },
-  { id: 'spe-rapidi', t: 'Costi rapidi', breve: ['I materiali che compri più spesso, pronti da toccare.', 'Terra, Piante, Concime, Attrezzature, Noleggio, Carburante, Smaltimento.', 'Si cambiano in Profilo → Costi rapidi.'],
-    c: mP('Quando segni un costo per un lavoro, invece di scrivere tocchi una delle voci pronte. Puoi aggiungerne e toglierne in Profilo → <b>Costi rapidi</b>. Le persone che lavorano con te sono in Profilo → <b>Chi lavora con te</b>.'), vedi: ['spe-lavoro'] },
+    vedi: ['spe-lavoro'] },
+  { id: 'spe-dove', t: 'Dove spendi', parole: 'spese categorie barra conti dove spendo', breve: ['In Conti, Spese del mese o dell\'anno.', 'Una barra divisa in 3: dei lavori, dell\'attività, costi fissi.', 'Tocca una parte per vedere le categorie e ogni spesa.'],
+    c: mPassi('Apri ' + mT('Conti') + ' e tocca <b>Spese di …</b>.', 'La barra ti mostra quanto pesano le 3 parti: <b>Dei lavori</b>, <b>Dell\'attività</b> e <b>Costi fissi</b> (quelli segnati Pagata).', 'Tocca <b>Dell\'attività</b>: vedi le categorie dalla più cara, ognuna con la sua barretta. Tocca una categoria per vedere ogni spesa.', 'Tocca <b>Dei lavori</b> per vedere i costi di ogni lavoro: toccandone uno si apre il lavoro.')
+      + mInfo('La casella <b>Spese</b> in alto è la somma delle 3 parti.'), vedi: ['spe-attivita', 'spe-lavoro', 'spe-fissi'] },
   { id: 'spe-fissi', t: 'Costi fissi', parole: 'assicurazione commercialista ricorrente scadenza', breve: ['Le spese che tornano: assicurazione, commercialista…', 'Ogni mese, ogni 3 mesi o ogni anno.', 'Prima della scadenza compare un avviso.'],
     c: mVoce('ogni mese pago 45 euro di assicurazione del furgone') + mVoce('ogni anno pago 300 euro di commercialista')
       + mH('A mano') + mPassi('In ' + mT('Conti') + ' → <b>Costi fissi</b> → aggiungi.', 'Scrivi il nome, l\'importo, quando si paga (Ogni mese, Ogni 3 mesi, Ogni anno), la prossima scadenza e la categoria.', 'Salva.')
@@ -157,8 +158,6 @@ capitolo({ id: 'spese', n: 12, gruppo: 'I soldi', t: 'Spese e costi', sotto: 'At
       + mInfo('Con le notifiche accese, la mattina della scadenza te lo ricorda anche "La tua giornata".')
       + mH('Lo stipendio dei dipendenti') + mP('Se in Profilo → <b>Chi lavora con te</b> hai un dipendente con stipendio, tasse e contributi e giorno di paga, il suo stipendio compare da solo tra i costi fissi. Il giorno prima compare l\'avviso <b>Paga Marco</b> (o il giorno stesso, se hai tolto «Avvisami il giorno prima»): tocca ' + mT('Pagato') + ' e stipendio più tasse vanno tra le spese del mese.')
       + mInfo('Lo stipendio si cambia in Profilo → Chi lavora con te, non nei costi fissi. Nei Conti, «ogni ora» conta solo le tue ore (stipendi e collaboratori sono già tolti).'), vedi: ['avv-cosa'] },
-  { id: 'spe-divisa', t: 'Spese divise su più mesi', breve: ['Per gli acquisti grossi: un tagliaerba, un furgone.', 'Scegli "Divisa in mesi" e quanti mesi.', 'Così un mese non sembra in perdita.'],
-    c: mPassi('Segna la spesa (Nuovo → Spesa → Dell\'attività).', 'Aprila da Conti e scegli <b>Divisa in mesi</b>.', 'Con − e + scegli su quanti mesi dividerla (da 2 a 120).') + mP('Ogni mese porta la sua parte: i Conti di ogni mese restano realistici.'), vedi: ['spe-attivita'] },
 ] });
 
 capitolo({ id: 'preventivi', n: 13, gruppo: 'I soldi', t: 'Preventivi', sotto: 'Con i tuoi prezzi, in un minuto',

@@ -79,7 +79,7 @@ function calcolaAvvisi() {
       sotto: `${sottoData} · ${euro(r.importo)}${spese.some(x => (x.modo === 'mese' || x.modo === 'anno') && Math.abs(x.importo - r.importo) < 0.01) ? ' · attento: c’è già una spesa ripetuta uguale' : ''}`,
       azioni: [
         { etichetta: 'Pagata', fai: () => {
-          spesaAggiungi({ id: nuovoIdSpesa(), tipo: r.categoria || 'Altro', importo: r.importo, data: r.prossima, modo: 'una', nota: r.nome });   // (19/12, titolare) conta nel giorno della scadenza
+          spesaAggiungi({ id: nuovoIdSpesa(), tipo: r.categoria || 'Altro', importo: r.importo, data: r.prossima, modo: 'una', nota: r.nome, fisso: r.id });   // (19/12 sera) fisso: nei Conti va tra i Costi fissi   // (19/12, titolare) conta nel giorno della scadenza
           avanzaRicorrente(r.id);
           chiudiAvvisi();
         }},
