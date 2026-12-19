@@ -219,8 +219,14 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
     + campo('Telefono', 'i-att-tel', 'telefono', 'type="tel" placeholder="Es. 333 1234567"', !_valida.tel(A.telefono), 'Scrivi il numero intero, almeno 10 cifre')
     + campo('Email', 'i-att-email', 'email', 'type="email" placeholder="Es. mario@esempio.it"', !_valida.email(A.email), 'Scrivila così: nome@esempio.it')
     + campo('Indirizzo della sede', 'i-att-indirizzo', 'indirizzo', 'placeholder="Es. Via Roma 12, Conegliano"')
+    // (19/12 sera, il titolare) Il regime sta qui, sopra l'IVA: nel forfettario anche 5% (primi 5 anni) o 15%.
+    // Le tasse si calcolano da sole (gli scalini restano dentro l'app) e si vedono nei Conti.
+    + pDomanda('att-regime', 'Regime', 'Lo trovi sulle tue fatture o te lo dice il commercialista. Serve per stimare le tasse nei Conti.')
+    // (19/12 sera, il titolare) solo Forfettario o Ordinario, a barra; finché non scegli, nei Conti si tiene la stima più alta
+    + pScelte('regime', [['forfettario', 'Forfettario'], ['ordinario', 'Ordinario']], fiscoImpostato() ? fiscoAttivo().regime : '')
+    + (fiscoAttivo().regime === 'forfettario' ? pScelte('nuovo', [['si', 'Meno di 5 anni', 'tasse al 5%'], ['no', 'Più di 5 anni', 'tasse al 15%']], fiscoAttivo().nuovo ? 'si' : 'no') : '')
     // (18/12, chiesto dal titolare) L'IVA a barra divisa: se ne possono accendere una o più; "Nessuna" è da sola.
-    // Il regime in Profilo › Tasse e contributi la mette da solo (forfettario = Nessuna), ma qui si può sempre cambiare
+    // Il regime qui sopra la mette da solo (forfettario = Nessuna), ma si può sempre cambiare
     + pDomanda('att-iva', 'IVA sui preventivi', 'Puoi sceglierne più d’una. "Nessuna" è per il regime forfettario. Se non sai quale, chiedi al commercialista.')
     + pTasti('iva', [[0, 'Nessuna'], [4, '4%'], [10, '10%'], [22, '22%']], ivaArray())
     + pNota('Nome, partita IVA, telefono ed email compaiono nei tuoi preventivi.') + '</div>';
@@ -231,6 +237,8 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
   });
   pAttiva(el, {
     scegli: (c, v) => {
+      if (c === 'regime') { salvaFisco(F => { F.regime = v; ivaDalRegime(v); }); return disegnaImpostazioni(); }
+      if (c === 'nuovo') { salvaFisco(F => { F.nuovo = v === 'si'; }); return disegnaImpostazioni(); }
       const k = +v; let arr = ivaArray();
       if (k === 0) arr = [0];
       else { arr = arr.filter(x => x !== 0); arr.includes(k) ? arr.splice(arr.indexOf(k), 1) : arr.push(k); if (!arr.length) arr = [0]; }

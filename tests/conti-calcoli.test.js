@@ -1,4 +1,4 @@
-// Conti per tutti (6/12): stima di tasse e INPS, traguardo del mese, numeri del report avanzato.
+// Conti per tutti (6/12): stima delle tasse, traguardo del mese, numeri del report avanzato.
 // Si usa il mese scorso, così i test non dipendono dal giorno del mese in cui girano.
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { run, avviaAmbiente } from './ambiente.js';
@@ -15,24 +15,16 @@ const paga = (importo, data) => run(`pagamenti.push({ nome: 'Rossi', importo: ${
 const lavoro = (o) => run(`lavori.push({ id: lavori.length + 1, fatto: true, durata: 2, nome: 'Rossi', cosa: 'Taglio', ...${JSON.stringify(o)} });`);
 const fisco = f => run(`datiAttivita.fisco = ${JSON.stringify(f)}`);
 
-describe('Tasse e INPS', () => {
-  it('chi aveva la vecchia percentuale viene portato alle domande nuove', () => {
+// (19/12 sera, il titolare) Tasse semplici: niente INPS, INAIL, acconti e scadenze; il regime sta in La tua attività
+describe('Le tasse', () => {
+  it('chi aveva la vecchia percentuale viene portato al regime giusto', () => {
     run('tasse = 15');
     expect(run('fiscoAttivo()')).toMatchObject({ regime: 'forfettario', nuovo: false });
     run('tasse = 5');
     expect(run('fiscoAttivo()')).toMatchObject({ regime: 'forfettario', nuovo: true });
     run('tasse = 26');
-    expect(run('fiscoAttivo()')).toMatchObject({ regime: 'ordinario', perc: 26 });
+    expect(run('fiscoAttivo()')).toMatchObject({ regime: 'ordinario' });
     expect(run('fiscoImpostato()')).toBe(true);
-  });
-  it('la quota fissa INPS "a rate" diventa un costo fisso trimestrale, e sparisce se cambi idea', () => {
-    fisco({ regime: 'forfettario', inps: { modo: 'rate', fisso: 4521.36 } });
-    run('allineaInpsCostoFisso()');
-    expect(run(`speseRicorrenti.find(r => r.id === 'inps-fisso')`)).toMatchObject({ importo: 1130.34, frequenza: 'trimestrale' });
-    expect(run(`['05-16','08-20','11-16','02-16'].includes(speseRicorrenti[0].prossima.slice(5))`)).toBe(true);
-    fisco({ regime: 'forfettario', inps: { modo: 'accantona', fisso: 4521.36 } });
-    run('allineaInpsCostoFisso()');
-    expect(run('speseRicorrenti.length')).toBe(0);
   });
 });
 
@@ -103,42 +95,23 @@ describe('Preventivi: Accettato / Rifiutato', () => {
   });
 });
 
-describe('Tasse e INPS sull\'anno, scadenze, tetto (12/12)', () => {
-  const anno = () => run('OGGI.getFullYear()');
-  it('forfettario 15%: i contributi INPS si tolgono prima di calcolare le tasse', () => {
-    run(`pagamenti.push({ nome: 'Rossi', importo: 24300, data: OGGI.getFullYear() + '-01-15' })`);
-    fisco({ regime: 'forfettario', nuovo: false, coeff: 67, inps: { fisso: 4800 } });
-    const s = run(`tasseAnno(OGGI.getFullYear())`), mesi = run('OGGI.getMonth() + 1');
-    const fisso = Math.round(4800 * mesi / 12), tasse = Math.round((24300 * 0.67 - fisso) * 0.15);
-    expect(s).toMatchObject({ inc: 24300, inps: fisso, tasse, tot: tasse + fisso });
-    expect(s.percTasse + s.percInps).toBe(s.perc);
+describe('Le tasse sull\'anno e il tetto (19/12 sera)', () => {
+  // Conti fatti a mano: forfettario = incassato × 67% × 15% (o 5%); ordinario = IRPEF 23/33/43% meno la detrazione, più 2,5% di addizionali
+  it('forfettario 15% e 5%: solo le tasse, senza INPS', () => {
+    run(`pagamenti.push({ nome: 'Rossi', importo: 30000, data: '2025-06-01' })`);
+    fisco({ regime: 'forfettario', nuovo: false });
+    expect(run('tasseAnno(2025)')).toMatchObject({ inc: 30000, tasse: 3015, iva: 0, tot: 3015, scalino: '15%' });
+    expect(run('tasseAnno(2025).perc')).toBe(10);
+    fisco({ regime: 'forfettario', nuovo: true });
+    expect(run('tasseAnno(2025)')).toMatchObject({ tasse: 1005, tot: 1005, scalino: '5%' });
   });
-  it('sopra il minimo INPS: 24% in più, 25% oltre 56.224 €, e lo sconto del 35%', () => {
-    run(`pagamenti.push({ nome: 'Rossi', importo: 100000, data: (OGGI.getFullYear() - 1) + '-05-10' })`);
-    fisco({ regime: 'forfettario', nuovo: false, coeff: 67, inps: { fisso: 4521.36 } });
-    const red = 67000, varia = Math.round(((56224 - 18808) * 24 + (red - 56224) * 25) / 100);
-    const s = run(`tasseAnno(OGGI.getFullYear() - 1)`);
-    expect(s.inps).toBe(4521 + varia);
-    expect(s.tasse).toBe(Math.round((red - 4521 - varia) * 0.15));
-    fisco({ regime: 'forfettario', nuovo: false, coeff: 67, inps: { fisso: 4521.36, riduzione: true } });
-    expect(run(`tasseAnno(OGGI.getFullYear() - 1)`).inps).toBe(4521 + Math.round(((56224 - 18808) * 24 + (red - 56224) * 25) / 100 * 0.65));
-  });
-  it('anno passato: la quota fissa intera; ordinario: la percentuale scelta', () => {
-    run(`pagamenti.push({ nome: 'Rossi', importo: 10000, data: (OGGI.getFullYear() - 1) + '-05-10' })`);
-    fisco({ regime: 'forfettario', nuovo: true, coeff: 67, inps: { fisso: 4800 } });
-    expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBe(Math.round((10000 * 0.67 - 4800) * 0.05) + 4800);
-    fisco({ regime: 'ordinario', perc: 30, usaPerc: true });
-    expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBe(3000);
-  });
-  // Conti fatti a mano (12/12) sulle regole 2026: IVA 22/122, INPS 4.521 + 24% sopra 18.808,
-  // IRPEF 23% fino a 28.000 meno la detrazione 500 + 765 × (28.000 − reddito) / 22.500, addizionali 2,5%
-  it('ordinario con IVA: 40.000 € incassati senza spese', () => {
-    run('spese.length = 0');
-    run(`pagamenti.push({ nome: 'Rossi', importo: 40000, data: (OGGI.getFullYear() - 1) + '-05-10' })`);
-    fisco({ regime: 'ordinario', conIva: true });
-    expect(run(`tasseAnno(OGGI.getFullYear() - 1)`)).toMatchObject({ iva: 7213, inps: 4521 + 3355, tasse: 5961, tot: 7213 + 7876 + 5961 });   // (19/12) detrazione sul reddito prima dei contributi: +214 € di tasse
-    fisco({ regime: 'ordinario', conIva: false });
-    expect(run(`tasseAnno(OGGI.getFullYear() - 1).iva`)).toBe(0);
+  it('ordinario: IRPEF a scaglioni, lo scalino, e l\'IVA dei preventivi che non è tua', () => {
+    run(`pagamenti.push({ nome: 'Rossi', importo: 40000, data: '2025-06-01' }); datiAttivita.iva = [0]`);
+    fisco({ regime: 'ordinario' });
+    expect(run('tasseAnno(2025)')).toMatchObject({ iva: 0, tasse: 11173, tot: 11173, scalino: '33%' });
+    run('datiAttivita.iva = [22]');
+    expect(run('tasseAnno(2025)')).toMatchObject({ iva: 7213, tasse: 8448, tot: 15661, scalino: '33%' });
+    run('datiAttivita.iva = [0]');
   });
   it('la detrazione e l’IRPEF a scaglioni', () => {
     expect(run('detrazioneAutonomi(20000)')).toBe(772);
@@ -146,25 +119,14 @@ describe('Tasse e INPS sull\'anno, scadenze, tetto (12/12)', () => {
     expect(run('detrazioneAutonomi(15000)')).toBeCloseTo(500 + 765 * 13000 / 22500 + 50);
     expect(run('detrazioneAutonomi(60000)')).toBe(0);
     expect(run('irpefLorda(60000)')).toBe(28000 * 0.23 + 22000 * 0.33 + 10000 * 0.43);
+    expect([run('scalinoIrpef(10000)'), run('scalinoIrpef(30000)'), run('scalinoIrpef(80000)')]).toEqual([23, 33, 43]);
   });
-  it('non lo so: tiene la cifra più alta; edilizia conta l’86%', () => {
-    run('spese.length = 0');
-    run(`pagamenti.push({ nome: 'Rossi', importo: 30000, data: (OGGI.getFullYear() - 1) + '-05-10' })`);
-    fisco({ regime: 'forfettario', coeff: 67, inps: { fisso: 4521.36 } }); const fo = run(`tasseAnno(OGGI.getFullYear() - 1).tot`);
-    fisco({ regime: 'ordinario', conIva: false }); const or = run(`tasseAnno(OGGI.getFullYear() - 1).tot`);
+  it('non lo so: tiene la cifra più alta', () => {
+    run(`pagamenti.push({ nome: 'Rossi', importo: 30000, data: '2025-06-01' }); datiAttivita.iva = [0]`);
+    fisco({ regime: 'forfettario' }); const fo = run('tasseAnno(2025).tot');
+    fisco({ regime: 'ordinario' }); const or = run('tasseAnno(2025).tot');
     fisco({ regime: 'nonso' });
-    expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBe(Math.max(fo, or));
-    fisco({ regime: 'forfettario', coeff: 86, inps: { fisso: 4521.36 } });
-    expect(run(`tasseAnno(OGGI.getFullYear() - 1).tot`)).toBeGreaterThan(fo);
-  });
-  it('le scadenze: in ordine, da oggi in poi, mai di sabato o domenica, rate INPS da un quarto', () => {
-    fisco({ regime: 'forfettario', inps: { fisso: 4800 } });
-    const sc = run(`scadenzeFisco('2027-01-10', 8)`);
-    expect(sc.map(x => x.data)).toEqual([...sc.map(x => x.data)].sort());
-    expect(sc[0]).toMatchObject({ data: '2027-02-16', cosa: 'INPS, 4ª rata', importo: 1200 });
-    expect(sc.some(x => x.cosa === 'Tasse del 2026' && x.data === '2027-06-30')).toBe(true);
-    for (const x of sc) expect([0, 6]).not.toContain(new Date(x.data + 'T12:00:00').getDay());
-    expect(run(`scadenzeFisco('2026-05-16', 1)[0].data`)).toBe('2026-05-18');   // il 16/5/2026 è sabato
+    expect(run('tasseAnno(2025).tot')).toBe(Math.max(fo, or));
   });
   it('il tetto del forfettario: niente sotto 70.000, avviso sopra, "subito" sopra 100.000', () => {
     fisco({ regime: 'forfettario' });
@@ -172,36 +134,18 @@ describe('Tasse e INPS sull\'anno, scadenze, tetto (12/12)', () => {
     expect(run('avvisoTetto(79000)')).toMatch(/85\.000/);
     expect(run('avvisoTetto(90000)')).toMatch(/anno prossimo/);
     expect(run('avvisoTetto(120000)')).toMatch(/subito/);
-    fisco({ regime: 'ordinario', perc: 30 });
+    fisco({ regime: 'ordinario' });
     expect(run('avvisoTetto(120000)')).toBe('');
+  });
+  it('vecchie risposte su INPS e INAIL nei dati: non contano più', () => {
+    run(`pagamenti.push({ nome: 'Rossi', importo: 30000, data: '2025-06-01' })`);
+    fisco({ regime: 'forfettario', nuovo: false, inail: 480, incassatoScorso: 90000, inps: { fisso: 4521.36, modo: 'rate' } });
+    expect(run('tasseAnno(2025).tot')).toBe(3015);
+    expect(run('avvisoTetto(1000)')).toBe('');
   });
 });
 
-describe('Profilo › Tasse e contributi a righe (18/12)', () => {
-  it('INAIL: nelle scadenze il 16 febbraio e tra i costi fissi ogni anno; a zero sparisce', () => {
-    fisco({ regime: 'forfettario', inail: 480 });
-    const sc = run(`scadenzeFisco('2027-01-10', 8)`);
-    expect(sc.find(s => s.cosa === 'INAIL')).toMatchObject({ data: '2027-02-16', importo: 480 });
-    run('allineaInailCostoFisso()');
-    expect(run(`speseRicorrenti.find(r => r.id === 'inail')`)).toMatchObject({ importo: 480, frequenza: 'annuale' });
-    expect(run(`speseRicorrenti.find(r => r.id === 'inail').prossima.slice(5)`)).toBe('02-16');
-    fisco({ regime: 'forfettario', inail: 0 });
-    run('allineaInailCostoFisso()');
-    expect(run('speseRicorrenti.length')).toBe(0);
-    expect(run(`scadenzeFisco('2027-01-10', 8).some(s => s.cosa === 'INAIL')`)).toBe(false);
-  });
-  it('INAIL in 4 rate: un quarto il 16/2, 16/5, 20/8 e 16/11, costo fisso ogni 3 mesi', () => {
-    fisco({ regime: 'forfettario', inail: 480, inailModo: 'rate' });
-    const sc = run(`scadenzeFisco('2027-01-10', 20)`).filter(s => s.cosa.startsWith('INAIL'));
-    expect(sc.slice(0, 4).map(s => s.importo)).toEqual([120, 120, 120, 120]);
-    expect(sc.slice(0, 4).map(s => s.cosa)).toEqual(['INAIL, 1ª rata', 'INAIL, 2ª rata', 'INAIL, 3ª rata', 'INAIL, 4ª rata']);
-    run('allineaInailCostoFisso()');
-    expect(run(`speseRicorrenti.find(r => r.id === 'inail')`)).toMatchObject({ importo: 120, frequenza: 'trimestrale' });
-    fisco({ regime: 'forfettario', inail: 480, inailModo: 'tutto' });
-    run('allineaInailCostoFisso()');
-    expect(run(`speseRicorrenti.find(r => r.id === 'inail')`)).toMatchObject({ importo: 480, frequenza: 'annuale' });
-    expect(run(`speseRicorrenti.find(r => r.id === 'inail').prossima.slice(5)`)).toBe('02-16');
-  });
+describe('Il regime in La tua attività (19/12 sera)', () => {
   it('tipi di spesa: di base Una volta, Telefono ogni mese; quello scelto resta', () => {
     run('delete datiAttivita.modiSpesa');
     expect(run(`modoTipoSpesa('Carburante')`)).toBe('una');
@@ -210,43 +154,26 @@ describe('Profilo › Tasse e contributi a righe (18/12)', () => {
     expect(run(`modoTipoSpesa('Carburante')`)).toBe('anno');
     run('delete datiAttivita.modiSpesa');
   });
-  it('regime non scelto: la riga dice Non lo so', () => {
-    expect(run(`VOCE_FISCO.valore()`)).toBe('Non lo so');
-  });
-  it('incassato dell’anno scorso: stima dell’acconto (metà delle tasse) solo se c’è e nel forfettario', () => {
-    fisco({ regime: 'forfettario', nuovo: false });
-    expect(run('accontoStimato()')).toBe(null);
-    fisco({ regime: 'forfettario', nuovo: false, incassatoScorso: 30000 });
-    const atteso = run('Math.round(tasseForfettario(30000, fiscoAttivo(), 12).tasse / 2)');
-    expect(atteso).toBeGreaterThan(0);
-    expect(run('accontoStimato()')).toBe(atteso);
-    const y = run('OGGI.getFullYear()');
-    expect(run(`scadenzeFisco('${y}-01-01', 12).find(s => s.cosa === 'Tasse del ${y}').sotto`)).toContain('circa');
-    fisco({ regime: 'ordinario', incassatoScorso: 30000 });
-    expect(run('accontoStimato()')).toBe(null);
-  });
-  it('sopra 85.000 € l’anno scorso: avviso che non sei più nel forfettario', () => {
-    fisco({ regime: 'forfettario', incassatoScorso: 90000 });
-    expect(run('avvisoTetto(1000)')).toContain('non sei più nel forfettario');
-    fisco({ regime: 'forfettario', incassatoScorso: 40000 });
-    expect(run('avvisoTetto(1000)')).toBe('');
+  it('regime non scelto: Non scelto; forfettario col 5 o 15%', () => {
+    expect(run('valoreRegime()')).toBe('Non scelto');
+    fisco({ regime: 'forfettario', nuovo: true });
+    expect(run('valoreRegime()')).toBe('Forfettario · 5%');
+    fisco({ regime: 'ordinario' });
+    expect(run('valoreRegime()')).toBe('Ordinario');
   });
   it('il regime comanda l’IVA dei preventivi', () => {
     run('datiAttivita.iva = [22]; datiAttivita.ivaScelta = false;');
-    run(`salvaFisco(F => SCELTE_FISCO.regime(F, 'forfettario'))`);
+    run(`salvaFisco(F => { F.regime = 'forfettario'; ivaDalRegime('forfettario'); })`);
     expect(run('datiAttivita.iva')).toEqual([0]);
     expect(run('datiAttivita.ivaScelta')).toBe(true);
-    run(`salvaFisco(F => SCELTE_FISCO.regime(F, 'ordinario'))`);
+    run(`salvaFisco(F => { F.regime = 'ordinario'; ivaDalRegime('ordinario'); })`);
     expect(run('datiAttivita.iva')).toEqual([22]);
     run('datiAttivita.iva = [10]');
-    run(`salvaFisco(F => SCELTE_FISCO.regime(F, 'ordinario'))`);
+    run(`salvaFisco(F => { F.regime = 'ordinario'; ivaDalRegime('ordinario'); })`);
     expect(run('datiAttivita.iva')).toEqual([10]);   // nell'ordinario non si tocca l'IVA già scelta
   });
-  it('le righe del Profilo: Da quanto hai la partita IVA solo nel forfettario, i valori corti', () => {
-    fisco({ regime: 'ordinario' });
-    expect(run(`VOCI_FISCO.find(v => v.id === 'fisco-anni').nascosta()`)).toBe(true);
-    fisco({ regime: 'forfettario', nuovo: true, inail: 0 });
-    expect(run(`VOCI_FISCO.find(v => v.id === 'fisco-anni').nascosta()`)).toBe(false);
-    expect(run(`VOCI_FISCO.map(v => v.valore())`)).toEqual(['Forfettario', 'Meno di 5 anni', 'Se vuoi', run(`euro(4521) + ' all’anno'`), 'Da scrivere']);
+  it('nel Profilo non ci sono più Tasse e contributi, INPS e INAIL', () => {
+    expect(run('GRUPPI_PROFILO.map(g => g[0])')).not.toContain('Tasse e contributi');
+    expect(run(`vociDelProfilo().some(v => /^fisco/.test(v.id))`)).toBe(false);
   });
 });

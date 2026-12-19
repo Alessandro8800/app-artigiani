@@ -415,7 +415,7 @@ function disegnaQ() {
           const bar = (attr, voci, su) => `<span class="q-iva segmenti" role="radiogroup">${voci.map(([k, t]) => `<button type="button" class="${su(k) ? 'attivo' : ''}" role="radio" aria-checked="${su(k)}" ${attr}="${k}">${t}</button>`).join('')}</span>`;
           return riga('regime', 'Regime', val, bar('data-regime', [['forfettario', 'Forfettario'], ['ordinario', 'Ordinario']], k => k === reg)
             + `<span class="q-iva-ord"${reg === 'ordinario' ? '' : ' hidden'}><span class="q-et">IVA sul preventivo</span>${bar('data-iva', [[4, '4%'], [10, '10%'], [22, '22%']], k => (ivaOk[0] || 22) === k)}</span>`
-            + '<small>Se non sai, chiedi al commercialista. Lo trovi anche nel Profilo, in Tasse e contributi.</small>');
+            + '<small>Se non sai, chiedi al commercialista. Lo trovi anche nel Profilo, in La tua attività.</small>');
         })()}
       </div>`;
   } else if (passo === 'ora') {
@@ -531,7 +531,7 @@ function qCollega(passo) {
     const segna = (sel, b) => corpo.querySelectorAll(sel).forEach(x => { x.classList.toggle('attivo', x === b); x.setAttribute('aria-checked', x === b); });
     corpo.querySelectorAll('[data-regime]').forEach(b => { b.onclick = () => {
       const v = b.dataset.regime;
-      salvaFisco(F => SCELTE_FISCO.regime(F, v));   // come nel Profilo: il regime mette da solo l'IVA (forfettario = senza)
+      salvaFisco(F => { F.regime = v; ivaDalRegime(v); });   // come nel Profilo: il regime mette da solo l'IVA (forfettario = senza)
       segna('[data-regime]', b);
       const ord = corpo.querySelector('.q-iva-ord'); if (ord) ord.hidden = v !== 'ordinario';
       const k = ivaArray().find(x => x > 0) || 22; segna('[data-iva]', corpo.querySelector(`[data-iva="${k}"]`));

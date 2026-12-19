@@ -1,29 +1,25 @@
 // ======== CONTI PER TUTTI: i calcoli (6/12, decisi con Ale: prove/conti.html) ========
-// 1. Tasse e INPS: quanto mettere da parte, dalle risposte nel Profilo ("Tasse e contributi").
+// 1. Le tasse: quanto mettere da parte, dal regime in Profilo › La tua attività.
 // 2. Il traguardo del mese: lo stesso mese dell'anno scorso (il lavoro va a stagioni), se no il mese prima.
 // 3. Le ore: se non sono quelle vere (cronometro o dette), i numeri all'ora sono "circa".
 // 4. I numeri del report avanzato: su cosa puntare, dove vanno i soldi, da tenere d'occhio.
 
-// ---------- 1. Tasse e INPS ----------
-// Valori INPS 2026 (circolare INPS n. 14 del 9/2/2026, DA AGGIORNARE OGNI ANNO a febbraio):
-// fino al reddito minimo si paga la quota fissa; sopra, il 24% (24,48 i commercianti), e oltre 56.224 € un punto in più.
-// Nel forfettario si può avere lo sconto del 35%.
-const INPS_REGOLE = {
-  artigiani:     { nome: 'Artigiani',     fisso: 4521.36, minimo: 18808, sopra: 24,    fascia: 56224, sopraFascia: 25 },
-  commercianti:  { nome: 'Commercianti',  fisso: 4611.64, minimo: 18808, sopra: 24.48, fascia: 56224, sopraFascia: 25.48 },
-};
-const RATE_INPS = ['05-16', '08-20', '11-16', '02-16'];   // le 4 rate della quota fissa
-// (18/12) inail = quanto paghi all'anno (dalla lettera INAIL, scadenza 16 febbraio); incassatoScorso = l'incassato dell'anno prima (facoltativo)
-const FISCO_BASE = { regime: '', nuovo: false, coeff: 67, perc: 25, usaPerc: false, conIva: true, inail: 0, inailModo: 'tutto', incassatoScorso: null, inps: { gestione: 'artigiani', riduzione: false, fisso: 4521.36, modo: 'rate' } };
-
+// ---------- 1. Le tasse ----------
+// (19/12 sera, il titolare) PIÙ SEMPLICE: l'app non fa il commercialista, dà una direzione. Niente INPS, INAIL, acconti,
+// scadenze né "incassato l'anno scorso": chi li conosce li mette tra le spese o i costi fissi. Resta solo il regime
+// (in Profilo › La tua attività) e, nel forfettario, 5% o 15%. Gli scalini (forfettario: coefficiente 67% e 5/15%;
+// ordinario: IRPEF 23/33/43% con detrazione e addizionali) restano dentro l'app: nei Conti si legge solo "Tasse" e lo scalino.
+// (Le vecchie risposte su INPS e INAIL restano nei dati salvati ma non si usano più; i loro costi fissi restano come gli altri.)
+const RATE_INPS = ['05-16', '08-20', '11-16', '02-16'];   // solo per far avanzare il vecchio costo fisso "INPS" di chi ce l'ha
+const FISCO_BASE = { regime: '', nuovo: false, coeff: 67 };
 // Le risposte salvate (datiAttivita.fisco), con quello che manca preso dai valori di base.
-// Chi aveva scelto la vecchia percentuale (5%, 15%, 26%) viene portato alle domande nuove.
+// Chi aveva scelto la vecchia percentuale (5%, 15%, 26%) viene portato al regime giusto.
 function fiscoAttivo() {
   const f = datiAttivita.fisco || {};
-  const r = { ...FISCO_BASE, ...f, inps: { ...FISCO_BASE.inps, ...(f.inps || {}) } };
+  const r = { ...FISCO_BASE, ...f };
   if (!f.regime && typeof tasse === 'number' && tasse > 0) {
     if (tasse === 5 || tasse === 15) { r.regime = 'forfettario'; r.nuovo = tasse === 5; }
-    else { r.regime = 'ordinario'; r.perc = tasse; r.usaPerc = true; }
+    else r.regime = 'ordinario';
   }
   return r;
 }
@@ -31,147 +27,64 @@ const fiscoImpostato = () => !!(datiAttivita.fisco && datiAttivita.fisco.regime)
 const incassatoTra = (da, a) => arrotonda(pagamenti.filter(p => p.data >= da && p.data <= a).reduce((t, p) => t + (+p.importo || 0), 0));
 const giornoPrima = g => { const d = daIso(g); d.setDate(d.getDate() - 1); return iso(d); };
 
-
-// ---------- 1b. Sull'anno, le scadenze, il tetto (12/12, rifatto: scelta del titolare "A + B") ----------
-// Le tasse non si pagano a mesi ma in poche date: la pagina Conti mostra il totale dell'anno (per i soldi
-// arrivati fin qui) e le prossime scadenze. La quota fissa INPS conta per i mesi già passati dell'anno.
 const TETTO_FORFETTARIO = 85000, TETTO_SUBITO = 100000;
-// (12/12, controllato sulle regole 2026 per TUTTE le situazioni: vedi le fonti in HANDOFF)
-// IRPEF 2026: 23% fino a 28.000, 33% fino a 50.000, 43% sopra (legge di bilancio 2026).
+// IRPEF 2026: 23% fino a 28.000, 33% fino a 50.000, 43% sopra (legge di bilancio 2026)
 const IRPEF_SCAGLIONI = [[28000, 23], [50000, 33], [Infinity, 43]];
-const ADDIZIONALI = 2.5;   // regionale (1,23–3,33%) + comunale (0–0,8%): cambia da posto a posto, si tiene una cifra prudente
+const ADDIZIONALI = 2.5;   // regionale + comunale: cambiano da posto a posto, si tiene una cifra prudente
 const IVA = 22;
 const irpefLorda = r => { let t = 0, giu = 0; for (const [su, p] of IRPEF_SCAGLIONI) { if (r > giu) t += (Math.min(r, su) - giu) * p / 100; giu = su; } return t; };
+const scalinoIrpef = r => (IRPEF_SCAGLIONI.find(([su]) => r <= su) || IRPEF_SCAGLIONI[IRPEF_SCAGLIONI.length - 1])[1];
 // Detrazione per chi ha partita IVA (art. 13 comma 5 TUIR) + 50 € tra 11.000 e 17.000 (comma 5-ter)
 function detrazioneAutonomi(r) {
   const d = r <= 5500 ? 1265 : r <= 28000 ? 500 + 765 * (28000 - r) / 22500 : r <= 50000 ? 500 * (50000 - r) / 22000 : 0;
   return d + (r > 11000 && r <= 17000 ? 50 : 0);
 }
-// INPS artigiani/commercianti sul reddito: quota fissa (per i mesi passati) + 24% sopra il minimo, 25% oltre 56.224
-function inpsSu(reddito, F, mesi) {
-  const R = INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani, rid = F.inps.riduzione && F.regime === 'forfettario' ? 0.65 : 1;
-  const variabile = Math.round((Math.max(0, Math.min(reddito, R.fascia) - R.minimo) * R.sopra + Math.max(0, reddito - R.fascia) * R.sopraFascia) / 100 * rid);
-  const fissoAnno = F.regime === 'forfettario' ? F.inps.fisso : R.fisso;
-  return { fisso: Math.round(fissoAnno * mesi / 12), variabile };
+function tasseForfettario(inc, F) {
+  // reddito = incassato × coefficiente (67% per i giardinieri); tasse = 5% o 15% del reddito
+  const p = F.nuovo ? 5 : 15, reddito = inc * F.coeff / 100;
+  return { tasse: Math.round(reddito * p / 100), iva: 0, scalino: `${p}%`, spiega: `il ${p}% sul ${F.coeff}% di quello che incassi` };
 }
-function tasseForfettario(inc, F, mesi) {
-  //  1. reddito = incassato × coefficiente (67% giardinieri e altri artigiani, 86% edilizia);
-  //  2. INPS = quota fissa + la parte sopra il minimo (meno 35% con lo sconto);
-  //  3. tasse = 5% o 15% del reddito MENO i contributi INPS. Niente IRPEF, addizionali né IVA: le sostituisce questa.
-  const reddito = inc * F.coeff / 100, { fisso, variabile } = inpsSu(reddito, F, mesi);
-  const tasse = Math.round(Math.max(0, reddito - fisso - variabile) * (F.nuovo ? 0.05 : 0.15));
-  return { tasse, fisso, variabile, iva: 0, pezzoTasse: `Tasse (${F.nuovo ? 5 : 15}%)` };
-}
-function tasseOrdinario(inc, F, mesi, anno) {
-  //  1. IVA: se i prezzi la contengono, 22 € ogni 122 € non sono tuoi (va versata);
-  //  2. reddito = incassato senza IVA − spese segnate nell'app;
-  //  3. INPS su quel reddito; 4. IRPEF a scaglioni sul reddito meno l'INPS, meno la detrazione; 5. addizionali.
-  // (19/12, controllo) l'IVA vera del Profilo (la più alta, per prudenza), le spese solo fino a oggi e anche i costi segnati nei lavori
-  const aliq = typeof ivaBase === 'function' && ivaBase() > 0 ? ivaBase() : IVA;
-  const iva = F.conIva ? Math.round(inc * aliq / (100 + aliq)) : 0;
+function tasseOrdinario(inc, F, anno) {
+  // 1. l'IVA nei prezzi non è tua (se nei preventivi usi l'IVA); 2. reddito = incassato senza IVA − spese − costi dei lavori;
+  // 3. IRPEF a scaglioni meno la detrazione, più le addizionali
+  const aliq = typeof ivaBase === 'function' && ivaBase() > 0 ? ivaBase() : 0;
+  const iva = aliq ? Math.round(inc * aliq / (100 + aliq)) : 0;
   const fineSpese = `${anno}-12-31` < tra(0) ? `${anno}-12-31` : tra(0);
   const costiLavori = lavori.filter(l => l.fatto && !l.memo && l.data >= `${anno}-01-01` && l.data <= `${anno}-12-31`).reduce((t, l) => t + (costiDi(l) || 0), 0);
   const reddito = Math.max(0, inc - iva - (typeof speseNel === 'function' ? speseNel(`${anno}-01-01`, fineSpese) : 0) - costiLavori);
-  const { fisso, variabile } = inpsSu(reddito, F, mesi);
-  const base = Math.max(0, reddito - fisso - variabile);
-  const irpef = Math.max(0, irpefLorda(base) - detrazioneAutonomi(reddito));   // (19/12) la detrazione si calcola sul reddito prima dei contributi (art. 13 TUIR)
-  const tasse = Math.round(irpef + (irpef > 0 ? base * ADDIZIONALI / 100 : 0));
-  return { tasse, fisso, variabile, iva, pezzoTasse: 'Tasse (IRPEF e addizionali)' };
+  const irpef = Math.max(0, irpefLorda(reddito) - detrazioneAutonomi(reddito));
+  const tasse = Math.round(irpef + (irpef > 0 ? reddito * ADDIZIONALI / 100 : 0));
+  return { tasse, iva, scalino: `${scalinoIrpef(reddito)}%`, spiega: `sei nello scalino del ${scalinoIrpef(reddito)}%, su quello che incassi meno le spese` };
 }
 function tasseAnno(anno) {
-  const F = fiscoAttivo(), y = OGGI.getFullYear();
+  const F = fiscoAttivo();
   const inc = incassatoTra(`${anno}-01-01`, `${anno}-12-31`);
-  const mesi = anno < y ? 12 : anno > y ? 0 : OGGI.getMonth() + 1;
-  const pc = v => inc > 0 ? Math.round(v / inc * 100) : null;
-  // Percentuale data dal commercialista: si usa quella, senza dividere
-  if (F.regime === 'ordinario' && F.usaPerc) {
-    const tot = Math.round(inc * F.perc / 100);
-    return { tot, inc, perc: F.perc, regime: F.regime, pezzi: [[`Tasse e INPS (il ${F.perc}% che ti ha detto il commercialista)`, tot]] };
-  }
   let r;
-  if (F.regime === 'forfettario') r = tasseForfettario(inc, F, mesi);
-  else if (F.regime === 'ordinario') r = tasseOrdinario(inc, F, mesi, anno);
+  if (F.regime === 'forfettario') r = tasseForfettario(inc, F);
+  else if (F.regime === 'ordinario') r = tasseOrdinario(inc, F, anno);
   else {   // "Non lo so": la più alta delle due, per non restare senza soldi
-    const a = tasseForfettario(inc, { ...F, regime: 'forfettario', nuovo: false }, mesi), b = tasseOrdinario(inc, { ...F, regime: 'ordinario', conIva: false }, mesi, anno);
-    r = a.tasse + a.fisso + a.variabile >= b.tasse + b.fisso + b.variabile ? a : b;
+    const a = tasseForfettario(inc, { ...F, nuovo: false }), b = tasseOrdinario(inc, F, anno);
+    r = a.tasse + a.iva >= b.tasse + b.iva ? a : b;
   }
-  const inps = r.fisso + r.variabile, tot = r.tasse + inps + r.iva;
-  const pezzi = [[r.pezzoTasse, r.tasse], [mesi === 12 ? 'INPS fisso' : `INPS fisso (${mesi} mesi su 12)`, r.fisso]];
-  if (r.variabile > 0) pezzi.push(['INPS in più (guadagni sopra il minimo)', r.variabile]);
+  const tot = r.tasse + r.iva;
+  const pezzi = [['Tasse', r.tasse]];
   if (r.iva > 0) pezzi.push(['IVA da versare (era nei prezzi)', r.iva]);
-  const percTasse = pc(r.tasse), percIva = pc(r.iva), perc = pc(tot);
-  return { tot, inc, tasse: r.tasse, inps, iva: r.iva, perc, percTasse, percIva, percInps: perc == null ? null : perc - percTasse - percIva, regime: F.regime, pezzi };
-}
-// Le date dei pagamenti (uguali ogni anno). Sabato o domenica: si paga il lunedì dopo.
-function giornoUtile(g) { const d = daIso(g); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return iso(d); }
-function scadenzeFisco(daGiorno = tra(0), quante = 6) {
-  const F = fiscoAttivo(), y = +daGiorno.slice(0, 4), out = [];
-  const rata = arrotonda((F.regime === 'forfettario' ? F.inps.fisso : (INPS_REGOLE[F.inps.gestione] || INPS_REGOLE.artigiani).fisso) / 4);
-  for (const a of [y - 1, y, y + 1]) {
-    [['05-16', 1], ['08-20', 2], ['11-16', 3]].forEach(([md, n]) => out.push({ data: `${a}-${md}`, cosa: `INPS, ${n}ª rata`, sotto: `la quota fissa del ${a}`, importo: rata }));
-    out.push({ data: `${a + 1}-02-16`, cosa: 'INPS, 4ª rata', sotto: `la quota fissa del ${a}`, importo: rata });
-    // (18/12) Con l'incassato dell'anno scorso si dice anche quanto è circa l'acconto (metà a giugno, metà a novembre)
-    const acc = a === y ? accontoStimato(F) : null;
-    out.push({ data: `${a}-06-30`, cosa: `Tasse del ${a - 1}`, sotto: acc ? `saldo e primo acconto (l'acconto è circa ${euro(acc)}): la cifra esatta te la dà il commercialista` : 'saldo e primo acconto: la cifra te la dà il commercialista', importo: null });
-    out.push({ data: `${a}-11-30`, cosa: `Tasse del ${a}`, sotto: acc ? `secondo acconto, circa ${euro(acc)}: la cifra esatta te la dà il commercialista` : 'secondo acconto: la cifra te la dà il commercialista', importo: null });
-    // INAIL: tutto entro il 16 febbraio, o in 4 rate (16/2, 16/5, 20/8, 16/11; dalla 2ª con pochi euro di interessi)
-    if (F.inail > 0 && F.inailModo === 'rate') RATE_INAIL.forEach((md, n) => out.push({ data: `${a}-${md}`, cosa: `INAIL, ${n + 1}ª rata`, sotto: `il premio del ${a}`, importo: arrotonda(F.inail / 4) }));
-    else if (F.inail > 0) out.push({ data: `${a}-02-16`, cosa: 'INAIL', sotto: `il premio del ${a}`, importo: arrotonda(F.inail) });
-  }
-  const viste = new Set();
-  return out.map(s => ({ ...s, data: giornoUtile(s.data) }))
-    .filter(s => s.data >= daGiorno && !viste.has(s.data + s.cosa) && viste.add(s.data + s.cosa))
-    .sort((x, z) => x.data.localeCompare(z.data)).slice(0, quante);
-}
-// (18/12) L'acconto delle tasse di quest'anno, stimato dall'incassato dell'anno scorso (solo forfettario):
-// tasse dell'anno scorso divise in due rate uguali (giugno e novembre). Senza l'incassato: null.
-function accontoStimato(F = fiscoAttivo()) {
-  if (F.regime !== 'forfettario' || !(F.incassatoScorso > 0)) return null;
-  const t = tasseForfettario(F.incassatoScorso, F, 12).tasse;
-  return t > 0 ? Math.round(t / 2) : null;
+  const pc = v => inc > 0 ? Math.round(v / inc * 100) : null;
+  return { tot, inc, tasse: r.tasse, iva: r.iva, perc: pc(tot), percTasse: pc(r.tasse), percIva: pc(r.iva), scalino: r.scalino, spiega: r.spiega, regime: F.regime, pezzi };
 }
 // Il tetto del forfettario: sopra 85.000 € l'anno dopo si esce; sopra 100.000 € si esce subito
 function avvisoTetto(inc) {
   const F = fiscoAttivo();
-  // (18/12) Se l'anno scorso hai superato 85.000 €, da quest'anno non sei più nel forfettario
-  if (F.regime === 'forfettario' && F.incassatoScorso > TETTO_FORFETTARIO) return `L'anno scorso hai incassato ${euro(Math.round(F.incassatoScorso))}: sopra 85.000 € quest'anno non sei più nel forfettario. Parlane col commercialista.`;
   if (F.regime !== 'forfettario' || !(inc > 70000)) return '';
   if (inc > TETTO_SUBITO) return `Hai incassato ${euro(Math.round(inc))} quest'anno: sopra 100.000 € si esce subito dal forfettario. Parlane col commercialista.`;
   if (inc > TETTO_FORFETTARIO) return `Hai incassato ${euro(Math.round(inc))} quest'anno: sopra 85.000 €, dall'anno prossimo esci dal forfettario. Parlane col commercialista.`;
   return `Hai incassato ${euro(Math.round(inc))} quest'anno. Sopra 85.000 € esci dal forfettario: parlane col commercialista.`;
 }
-
-// La quota fissa INPS come costo fisso a rate (16 maggio, 20 agosto, 16 novembre, 16 febbraio): così finisce nelle
-// spese quando la paghi e gli avvisi ti ricordano la scadenza. Si crea, si aggiorna o si toglie dalle risposte.
-const ID_INPS = 'inps-fisso';
+// Il vecchio costo fisso "INPS" (creato dall'app fino al 19/12) segue ancora le sue date
 function prossimaRataInps(oggi = tra(0)) {
   const anno = +oggi.slice(0, 4);
   const date = [anno, anno + 1].flatMap(y => RATE_INPS.map(md => `${y}-${md}`)).sort();
   return date.find(d => d >= oggi);
-}
-function allineaInpsCostoFisso() {
-  const F = fiscoAttivo(), i = speseRicorrenti.findIndex(r => r.id === ID_INPS);
-  const serve = F.regime === 'forfettario' && F.inps.modo === 'rate' && F.inps.fisso > 0;
-  if (!serve) { if (i >= 0) speseRicorrenti.splice(i, 1); return; }
-  const rata = Math.round(F.inps.fisso / 4 * 100) / 100;
-  if (i >= 0) { speseRicorrenti[i].importo = rata; return; }
-  speseRicorrenti.push({ id: ID_INPS, nome: 'INPS contributi fissi', importo: rata, frequenza: 'trimestrale', prossima: prossimaRataInps(), categoria: 'Personale' });
-}
-
-// (18/12) L'INAIL come costo fisso di ogni anno, il 16 febbraio (come l'INPS: si crea, si aggiorna o si toglie da sola)
-const ID_INAIL = 'inail', RATE_INAIL = ['02-16', '05-16', '08-20', '11-16'];
-function allineaInailCostoFisso() {
-  const F = fiscoAttivo(), i = speseRicorrenti.findIndex(r => r.id === ID_INAIL);
-  if (!(F.inail > 0)) { if (i >= 0) speseRicorrenti.splice(i, 1); return; }
-  const rate = F.inailModo === 'rate', importo = arrotonda(rate ? F.inail / 4 : F.inail), frequenza = rate ? 'trimestrale' : 'annuale';
-  const oggi = tra(0), y = +oggi.slice(0, 4);
-  const prossima = [y, y + 1].flatMap(a => (rate ? RATE_INAIL : ['02-16']).map(md => `${a}-${md}`)).sort().find(d => d >= oggi);
-  if (i >= 0) {
-    const r = speseRicorrenti[i], cambiaModo = r.frequenza !== frequenza;
-    Object.assign(r, { importo, frequenza }); if (cambiaModo) r.prossima = prossima;
-    return;
-  }
-  speseRicorrenti.push({ id: ID_INAIL, nome: 'INAIL assicurazione', importo, frequenza, prossima, categoria: 'Personale' });
 }
 
 // (16/12, scelta del titolare) Lo stipendio di ogni dipendente è un costo fisso del mese (id "stipendio:Nome"):

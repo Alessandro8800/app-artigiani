@@ -325,3 +325,6 @@
 
 /* (19/12 sera, il titolare) Conti: tolta la luce in alto a destra dietro l'intestazione */
 #vista-conti::before { display: none !important; }
+
+/* (19/12 sera) Regime e poi 5%/15%: due barre una sotto l'altra, un po' staccate */
+.p-segm + .p-segm { margin-top: 8px; }

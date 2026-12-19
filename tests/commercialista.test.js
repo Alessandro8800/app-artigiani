@@ -70,19 +70,19 @@ describe('M2 — stesse cifre in Conti e Clienti', () => {
 describe('M4 / M5 — tasse ordinario', () => {
   it('una spesa con data futura non abbassa le tasse di oggi', () => {
     const y = run('OGGI.getFullYear()');
-    run(`datiAttivita.fisco = { regime: 'ordinario', conIva: false, inps: { gestione: 'artigiani' } }; pagamenti.push({ nome: 'X', importo: 30000, data: tra(-1) })`);
+    run(`datiAttivita.fisco = { regime: 'ordinario' }; pagamenti.push({ nome: 'X', importo: 30000, data: tra(-1) })`);
     const prima = run(`tasseAnno(${y}).tot`);
     run(`spese.push({ id: 1, tipo: 'Attrezzi', importo: 6000, data: tra(5) > '${y}-12-31' ? '${y}-12-31' : tra(5), modo: 'una' })`);
     expect(run(`tasseAnno(${y}).tot`)).toBe(prima);
   });
   it('i costi dei lavori (materiali, collaboratori) si tolgono dal reddito', () => {
-    run(`datiAttivita.fisco = { regime: 'ordinario', conIva: false, inps: { gestione: 'artigiani' } };
+    run(`datiAttivita.fisco = { regime: 'ordinario' };
          pagamenti.push({ nome: 'X', importo: 30000, data: '2025-06-01' })`);
     const senza = run(`tasseAnno(2025).tot`);
     run(`lavori.push({ id: 1, nome: 'X', data: '2025-06-01', fatto: true, prezzo: 30000, costi: { generale: 5000, voci: [] } })`);
     expect(run(`tasseAnno(2025).tot`)).toBeLessThan(senza);
   });
-  it('detrazione sul reddito prima dei contributi: 40.000 € con IVA → detrazione di 391 €', () => {
+  it('detrazione: 40.000 € con IVA 22% → reddito 32.787 € → detrazione di 391 €', () => {
     expect(Math.round(run(`detrazioneAutonomi(32787)`))).toBe(391);
   });
 });
@@ -95,8 +95,8 @@ describe('M6 — IVA di base del preventivo', () => {
 });
 
 describe('Piccoli', () => {
-  it('P2: la rata INPS dopo il 16 maggio è il 20 agosto', () => {
-    run(`datiAttivita.fisco = { regime: 'forfettario', inps: { modo: 'rate', fisso: 4521.36 } }; allineaInpsCostoFisso(); speseRicorrenti[0].prossima = '2027-05-16'`);
+  it('P2: il vecchio costo fisso INPS (creato dall’app prima del 19/12): dopo il 16 maggio viene il 20 agosto', () => {
+    run(`speseRicorrenti.push({ id: 'inps-fisso', nome: 'INPS contributi fissi', importo: 1130.34, frequenza: 'trimestrale', prossima: '2027-05-16' })`);
     run(`avanzaRicorrente('inps-fisso')`);
     expect(run(`speseRicorrenti[0].prossima`)).toBe('2027-08-20');
   });
@@ -116,19 +116,13 @@ describe('Piccoli', () => {
 });
 
 describe('Calcoli giusti da tenere fermi', () => {
-  it('forfettario 15%, 30.000 € incassati: tasse 2.290, INPS 4.521 + 310, totale 7.121', () => {
-    run(`datiAttivita.fisco = { regime: 'forfettario', nuovo: false, coeff: 67, inps: { gestione: 'artigiani', riduzione: false, fisso: 4521.36 } };
-         pagamenti.push({ nome: 'X', importo: 30000, data: '2025-06-01' })`);
-    expect(run(`tasseAnno(2025)`)).toMatchObject({ tasse: 2290, inps: 4831, tot: 7121 });
+  it('forfettario 15%, 30.000 € incassati: 30.000 × 67% × 15% = 3.015 € di tasse (19/12 sera: senza INPS)', () => {
+    run(`datiAttivita.fisco = { regime: 'forfettario', nuovo: false, coeff: 67 }; pagamenti.push({ nome: 'X', importo: 30000, data: '2025-06-01' })`);
+    expect(run(`tasseAnno(2025)`)).toMatchObject({ tasse: 3015, tot: 3015 });
   });
-  it('forfettario 5%: 763 € di tasse', () => {
-    run(`datiAttivita.fisco = { regime: 'forfettario', nuovo: true, coeff: 67, inps: { gestione: 'artigiani', fisso: 4521.36 } };
-         pagamenti.push({ nome: 'X', importo: 30000, data: '2025-06-01' })`);
-    expect(run(`tasseAnno(2025).tasse`)).toBe(763);
-  });
-  it('acconto: metà delle tasse dell’anno scorso (30.000 € → 1.145 € a giugno e a novembre)', () => {
-    run(`datiAttivita.fisco = { regime: 'forfettario', nuovo: false, coeff: 67, incassatoScorso: 30000, inps: { gestione: 'artigiani', fisso: 4521.36 } }`);
-    expect(run(`accontoStimato()`)).toBe(1145);
+  it('forfettario 5%: 1.005 € di tasse', () => {
+    run(`datiAttivita.fisco = { regime: 'forfettario', nuovo: true, coeff: 67 }; pagamenti.push({ nome: 'X', importo: 30000, data: '2025-06-01' })`);
+    expect(run(`tasseAnno(2025).tasse`)).toBe(1005);
   });
   it('cronometro al quarto d’ora: 7 → 15, 22 → 15, 23 → 30, 52 → 45, 53 → 60 minuti', () => {
     run(`arrotondaCrono = 15`);

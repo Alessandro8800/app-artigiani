@@ -42,7 +42,7 @@ const SCHERMATE = [
   ['19-preventivo', `document.querySelector('.barra button[data-vista="preventivi"]').click(); apriPrevIntero(1)`],
   ['20-preventivo-nuovo', `document.querySelector('.barra button[data-vista="preventivi"]').click(); apriPrevForm()`],
   ['21-profilo', `apriProfilo()`],
-  ['22-profilo-regime', `apriProfilo(); [...document.querySelectorAll('.pr-riga')].find(b => /Regime/.test(b.textContent)).click()`],
+  ['22-profilo-regime', `apriProfilo(); apriPaginaProfilo('dati-attivita'); setTimeout(() => [...document.querySelectorAll('h3, .p-domanda, label, span')].find(e => e.offsetParent && e.textContent.trim().startsWith('Regime')).scrollIntoView({ block: 'start' }), 300)`],
   ['23-impostazioni', `apriImpostazioni()`],
   ['24-impostazioni-colore', `apriImpostazioni(); [...document.querySelectorAll('.pr-riga')].find(b => /Colore/.test(b.textContent)).click()`],
   ['25-guida', `apriManuale()`],

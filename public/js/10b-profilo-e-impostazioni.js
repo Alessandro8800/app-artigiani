@@ -31,7 +31,7 @@ function ridisegnaTenendo(radici, fai) {
 // nascosta() = la riga non c'è (es. "Da quanto hai la partita IVA" solo nel forfettario).
 const GRUPPI_PROFILO = [
   ['Come lavori', '', ['giorni', 'giornata', 'zona', 'persone', 'cronometro']],
-  ['Tasse e contributi', 'Servono per sapere quanto mettere da parte. Sono stime: le cifre vere le dà il commercialista.', ['fisco', 'fisco-anni', 'fisco-scorso', 'fisco-inps', 'fisco-inail']],
+  // (19/12 sera, il titolare) tolto il gruppo Tasse e contributi: il regime sta in La tua attività, INPS e INAIL non ci sono più
   ['Clienti e pagamenti', '', ['solleciti', 'tipi']],
   ['Scorciatoie', 'Le parole che l’app ti propone mentre scrivi.', ['comuni', 'costirapidi', 'tipispesa']],
 ];

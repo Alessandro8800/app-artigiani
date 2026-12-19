@@ -454,7 +454,7 @@ function disegnaPreventivi() {
       <h2 class="pv-titolo">Preventivo N° ${sicuro(p.numero)}</h2>
       <p class="pv-stato">${stato}</p>
       ${!datiOk ? `<p class="pv-consiglio">Sul foglio mancano il tuo nome e la P.IVA: aggiungili in Profilo › La tua attività.</p>` : ''}
-      ${regimeIgnoto ? `<p class="pv-consiglio">Sul foglio non c’è scritto se l’IVA c’è o no: scegli il regime in Profilo › Tasse e contributi.</p>` : ''}
+      ${regimeIgnoto ? `<p class="pv-consiglio">Sul foglio non c’è scritto se l’IVA c’è o no: scegli il regime in Profilo › La tua attività.</p>` : ''}
       <label class="pv-campo"><span>Cliente</span><input id="prev-cliente-input" value="${sicuro(p.clienteNome || '')}" placeholder="Nome del cliente" autocomplete="off"></label>
       <div class="prev-doc">
         <div class="prev-doc-header${datiAttivita.logo ? ' con-logo' : ''}">
