@@ -109,7 +109,8 @@ function pMini(azione, v, icona, etichetta, classe = '') {
 const pStella = (azione, v, on, nome) => pMini(azione, v, P_ICONA.stella, on ? `Togli ${nome} da quelli a vista` : `Metti ${nome} a vista`, 'p-stella' + (on ? ' on' : ''));
 const pTogli = (azione, v, nome) => pMini(azione, v, P_ICONA.x, 'Togli ' + nome, 'p-via');
 function pNuovaParola(chiave, segnaposto) {
-  return `<label class="p-nuova">${P_ICONA.piu}<input data-p-nuova="${chiave}" placeholder="${segnaposto}" enterkeyhint="done" autocomplete="off" aria-label="${segnaposto}"></label>`;
+  // (19/12 sera, il titolare) sul telefono serve un tasto: appena scrivi compare a destra il tondo con la freccia (oltre al tasto Invio della tastiera)
+  return `<label class="p-nuova">${P_ICONA.piu}<input data-p-nuova="${chiave}" placeholder="${segnaposto}" enterkeyhint="done" autocomplete="off" aria-label="${segnaposto}"><button type="button" class="p-nuova-ok" data-p-ok="${chiave}" aria-label="Aggiungi" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></label>`;
 }
 // Riga "Aggiungi …" che si tocca (con il +), al posto di un tasto grosso
 const pAggiungi = (testo, azione) => `<button type="button" class="p-nuova" data-p-azione="${azione}">${P_ICONA.piu}<span>${testo}</span></button>`;
@@ -161,6 +162,7 @@ function pAttiva(radice, azioni = {}) {
   radice.onclick = e => {
     const b = e.target.closest('button'); if (!b || !radice.contains(b)) return;
     const d = b.dataset;
+    if (d.pOk) { const t = b.parentElement.querySelector('[data-p-nuova]'); if (t && t.value.trim() && azioni.nuova) azioni.nuova(t.dataset.pNuova, t.value.trim(), t); return; }
     if (d.pI) {
       const k = 'i:' + d.pI, p = radice.querySelector(`[data-p-spiega="${d.pI}"]`);
       if (!p) return;
@@ -197,7 +199,12 @@ function pAttiva(radice, azioni = {}) {
     if (d.pInterr && azioni.interr) return azioni.interr(d.pInterr);
     if (d.pBase && azioni.base) return azioni.base(d.pBase);
   };
-  radice.oninput = e => { if (e.target.matches('[data-p-testo]')) pAllunga(e.target); };
+  radice.oninput = e => {
+    if (e.target.matches('[data-p-testo]')) pAllunga(e.target);
+    if (e.target.matches('[data-p-nuova]')) { const ok = e.target.parentElement.querySelector('[data-p-ok]'); if (ok) ok.hidden = !e.target.value.trim(); }
+  };
+  // il tocco su Aggiungi non deve chiudere la tastiera prima (sennò la casella perde il testo prima del tocco)
+  radice.onpointerdown = e => { if (e.target.closest('[data-p-ok]')) e.preventDefault(); };
   radice.onchange = e => {
     const t = e.target, d = t.dataset;
     if (d.pTesto && azioni.testo) azioni.testo(d.pTesto, t.value);
