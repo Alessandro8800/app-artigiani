@@ -1,6 +1,6 @@
 // 01b-pezzi.js — I PEZZI FISSI dell'app (17/12, scelti dal titolare nella vetrina prove/pezzi/).
 // Regola 24 di design/VOCABOLARIO.md: ogni pagina rifatta si costruisce SOLO con questi pezzi, sempre uguali.
-// Ogni pezzo è una funzione che restituisce l'HTML; gli stili sono nel blocco "PEZZI (17/12)" in fondo a stili.css.
+// Ogni pezzo è una funzione che restituisce l'HTML; gli stili sono nel blocco "PEZZI (17/12)" di css/05-pezzi.css.
 // I testi che arrivano dall'utente vanno passati già puliti con sicuro().
 // I tocchi si collegano con pAttiva(radice, azioni): la "i", "Altre domande", i messaggi che si aprono e l'occhio
 // funzionano da soli; scelte, − e +, interruttori e testi chiamano le azioni della pagina.

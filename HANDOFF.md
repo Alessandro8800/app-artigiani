@@ -388,7 +388,7 @@ Da una lista di "20 cose" vista online: tenute solo quelle che valgono per noi. 
 - **`$`** è definita in `02-calendario-e-home.js`: il codice che gira al caricamento prima di lei non può usarla
   (né `soglie`, `NOTIFICHE` o altre `const` definite dopo): blocca tutta l'app. Usa `document.getElementById`.
 - **Anti-flash:** non chiamare `disegnaCorrente()` da `oninput`, `onchange` o `onclick`. Aggiorna solo il DOM necessario.
-- **CSS:** le regole più in basso in `stili.css` vincono. Se una modifica non si vede, cerca un'altra regola dello stesso elemento.
+- **CSS:** le regole più in basso vincono: dal 19/12 gli stili sono in 8 file (`public/css/01-…` → `08-…`), e quelli dopo vincono su quelli prima. Se una modifica non si vede, cerca un'altra regola dello stesso elemento.
 - **Nomi lunghi (13/12):** una lista in `display: grid` senza `grid-template-columns: minmax(0, 1fr)` si allarga quanto il nome più lungo
   e le X escono dallo schermo (successo con la rubrica vera del fratello). Le prove dei percorsi (ultimo passo, `fuoriSchermo`) lo controllano
   in Nuovo lavoro, Calendario, Clienti, scheda, Conti, Per iniziare (tutti e due i passi) e Preventivi: una schermata nuova va aggiunta lì.

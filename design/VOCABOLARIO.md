@@ -4,7 +4,10 @@ Scelte del titolare il 2/12/2026 dalla pagina `prove/vocabolario.html`, più due
 Ogni schermata nuova o rifatta segue queste regole. Si applicano una schermata alla volta,
 partendo dal Calendario.
 
-Gli stili che applicano le regole sono nel blocco **"VOCABOLARIO (02/12)"** in fondo a `public/css/stili.css`.
+Gli stili che applicano le regole sono nel blocco **"VOCABOLARIO (02/12)"** di `public/css/02-nuovo-look.css`.
+**Dal 19/12 gli stili sono divisi in 8 file** (`public/css/01-base.css` … `08-ultime-regole.css`), caricati in ordine da `index.html`:
+vince la regola scritta più in basso, quindi l'ordine dei file non si cambia. Quando qui si dice "in fondo a `stili.css`" vuol dire negli ultimi file.
+**Se una regola vecchia contraddice la 24 o la 27, vale la più nuova.**
 
 ## Le regole
 
@@ -12,7 +15,7 @@ Gli stili che applicano le regole sono nel blocco **"VOCABOLARIO (02/12)"** in f
 |---|---|---|---|
 | 1 | Bottone principale | Arancione pieno, **rettangolo arrotondato** (angoli `--raggio`, 10 px dal 3/12), come i campi da scrivere. Uno solo per schermata. | B |
 | 2 | Bottoni secondari | **Scuri** con bordo sottile, icona arancione, testo chiaro. Stessi angoli del principale. | A |
-| 3 | Fatto / Pagato | **Cerchio** senza scritta: vuoto = da fare, pieno = fatto o pagato. Il cerchio si usa solo per gli stati. Dentro c'è sempre la spunta accennata; toccandolo salta, si riempie e la spunta si disegna (Pagato in Clienti, Fatto nella carta: dal 9/12 uguali). | A |
+| 3 | Fatto / Pagato | ~~Cerchio vuoto = da fare~~ → dal 18/12 **la spunta di Fatto** (`CF_SEGNO`, sempre a linea), mai un cerchio vuoto: vale per ogni cosa da spuntare. Prima: **Cerchio** senza scritta: vuoto = da fare, pieno = fatto o pagato. Il cerchio si usa solo per gli stati. Dentro c'è sempre la spunta accennata; toccandolo salta, si riempie e la spunta si disegna (Pagato in Clienti, Fatto nella carta: dal 9/12 uguali). | A |
 | 4 | Icone | **Solo a linea**, ovunque. Niente emoji. | A |
 | 5 | Chiudere un foglio | **X in alto a destra**. La freccia a sinistra resta solo per "indietro" (scheda cliente, dettaglio lavoro). | A |
 | 6 | Margini ai lati | **20 px** in tutte le schermate (`.gutter`). Da verificare sul telefono vero: se nomi o cifre vanno a capo, si torna a 16. | B |
@@ -138,7 +141,7 @@ Se una regola qui sotto contraddice una regola più vecchia, vale questa. Si app
 2. **Righe, non scatole.** Un elenco è fatto di righe separate da una **linea sottile** (`--linea`), senza bordo intorno e senza ombra.
    Al massimo **2 riquadri** per schermata, mai uno dentro l'altro. Il riquadro si tiene per la cosa più importante (es. "La tua attività", "Ti deve 60 €").
 3. **Mostra il valore, non il cassetto.** Ogni riga ha il nome a sinistra, il **valore in grigio a destra** e la freccia ›.
-   Toccandola si apre **una pagina sua**, con "‹ Indietro" e il titolo, come le Impostazioni del telefono. Niente righe che si aprono in giù.
+   ~~Toccandola si apre una pagina sua. Niente righe che si aprono in giù.~~ Dal 18/12 (regola 27): la riga **si apre sotto, a tendina**, una alla volta, con la freccia ›; la freccia ↗ solo per le righe che portano in un'altra schermata.
 4. **Il grassetto è raro.** I nomi delle righe sono a peso normale (500). Il grassetto (700) si usa solo per i titoli delle pagine, le cifre importanti e i nomi che contano (il cliente, la ditta).
 5. **Titoli di gruppo piccoli e grigi**: 13, peso 600, `--testo-3`, niente MAIUSCOLO. Tra un gruppo e l'altro 32 di spazio; dentro un gruppo le righe sono attaccate (alte almeno 56).
 6. **L'arancione nel testo** si usa solo per due cose: quello che **manca davvero** ("Da fare", "Da scegliere") e le scritte che si toccano ("Cambia il testo", "Indietro").
@@ -157,8 +160,20 @@ Stato:
 - [x] Conti: rifatti coi pezzi (17/12 sera, come la prova `prove/conti-tutto`): il guadagno come cifra grande con l'alone in cima (colore scelto, oro col traguardo superato, rosso in perdita), colonne e righe con le linee sottili, grafico senza scatola, Tasse e INPS e Report come pagine senza riquadri; Spesa con "Cos’è" scritto a mano e le spese veloci sotto, solo Salva; costo fisso come pagina coi campi a linea e le barre divise
 - [x] Preventivi: rifatti coi pezzi (17/12 sera, come la prova `prove/preventivi-tutto`): righe al posto delle carte coi tre tasti, divise in Da mandare / Aspettano risposta / Accettati / Rifiutati, il menu tenendo premuta la riga (come la carta della home); nuovo preventivo coi campi a linea, voci a righe, totale grande, Pagamento e Tempi con la spunta di Fatto, Scarta tenendo premuto; preventivo intero col foglio bianco, Manda su WhatsApp pieno e le righe sotto, Elimina tenendo premuto
 - [x] Finestre piccole: rifatte coi pezzi (17/12 sera, come la prova `prove/finestre-tutto`): Avvisi, Cosa vuoi aggiungere, Note rapide, Nuova nota, Nuovo pagamento, Conferme, Sposta, Promemoria, Rimasti indietro e Quanto ti deve con righe senza riquadri, un tasto scritto per riga, la spunta di Fatto (`CF_SEGNO` in `01-base-conti-e-clienti.js`), le scelte a barra
-- [ ] Guida (con il passo 4/8)
-- [ ] Le altre schermate, nell'ordine della revisione
+- [x] Guida, Questionario prezzi, Per iniziare, Notifiche (19/12, prova `prove/schermate-minori`)
+- [x] Tutte le schermate col nuovo stile (19/12): Profilo, Impostazioni, Clienti, Conti, Preventivi e scheda del lavoro anche a tendine (regola 27)
+
+## 27. Tendine e linea luminosa (scelte dal 18/12 al 19/12, prove `profilo-nuovo`, `impostazioni-tendine`, `clienti-nuovo`, `conti-preventivi-nuovo`, `lavoro-nuovo`)
+
+- **La linea che sfuma ai lati con la luce sotto** è il segno dell'app: sotto la riga aperta, sotto la casella che stai usando e sotto la carta della cifra importante ("Ti devono", il guadagno, "Aspettano risposta", il prezzo del lavoro fatto).
+- **Tendine**: Profilo, Impostazioni, scheda cliente (Pagamenti, Lavori), Conti (Spese, Costi fissi), Preventivi (Già decisi), scheda del lavoro (Orario, Prezzo, Costi, Cosa c'è da fare, Note), pagine della Guida. Una aperta alla volta, la riga aperta sale in cima, il totale scritto sulla riga ("810 € · 5"), dentro "Vedi tutte" scritto invece del riquadro "Mostra altri".
+- **Frecce**: › = si apre sotto; ↗ = porta in un'altra schermata (es. Guida completa, Report avanzato, "Rispondi nel Profilo").
+- **Caselle a linea**, tutte uguali: niente riquadro, solo la linea sotto con le estremità appena rialzate; quando la tocchi la linea diventa arancio con la luce piccola sotto. Vale anche per Cerca.
+- **Si salva da solo** nelle modifiche (Modifica cliente, scheda del lavoro, Profilo): niente Salva, si esce con Indietro; un cliente nuovo nasce quando scrivi il nome.
+- **Elimina** sempre in fondo, rosso, col cestino e "· tieni premuto" (regola 26); Ricomincia da zero è l'ultima riga del suo gruppo, in rosso.
+- **Finestre piccole** (Quanto ti deve?, Nuova spesa, Scegli il giorno, Sposta…) salgono dal basso come i fogli.
+- **Un solo calendario per scegliere un giorno**, con conferma: tocchi il giorno, poi il tasto "Sposta a Dom 20 dic" (scelta del titolare il 19/12).
+- **L'indietro del telefono** torna sempre di un passo: dal lavoro aperto dal giorno torna al giorno, dalla scheda cliente aperta dal lavoro torna al lavoro.
 
 ## 25. Un solo pacchetto di icone (scelto il 18/12 dalla pagina `prove/icone/`)
 
@@ -176,12 +191,12 @@ Stato:
 4. **Scelta**: barra divisa (2-4 voci) o chip; la scelta ha il contorno arancione.
 5. **Solo icona**: ✕, indietro, matita, +, filtri: senza cornice né quadrato.
 - Mai due Pieni vicini. Pannello del giorno: Nuovo lavoro e Nuova nota su una riga, Sposta al centro sotto.
-- Gli stili stanno nel blocco **TASTI UGUALI** in fondo a `stili.css`.
+- Gli stili stanno nel blocco **TASTI UGUALI** di `public/css/07-tasti-e-pagine.css`.
 
 ## Famiglie di bottoni (scelte il 2/12 dalla pagina `prove/bottoni.html`: 3B 4C 6A 7A)
 
 Ogni bottone dell'app appartiene a **una sola** di queste famiglie. Niente bottoni "a parte".
-Gli stili sono nel blocco **"FAMIGLIE DI BOTTONI (02/12)"** in fondo a `public/css/stili.css`.
+Gli stili sono nel blocco **"FAMIGLIE DI BOTTONI (02/12)"** di `public/css/03-regole-comuni.css`.
 
 | # | Famiglia | Come è fatta | Dove |
 |---|---|---|---|

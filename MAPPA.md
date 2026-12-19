@@ -6,8 +6,11 @@ Aggiornare questa mappa quando si aggiunge un file o si sposta un pezzo grande.
 ## La pagina
 
 - `index.html` — tutte le schermate e i fogli (nascosti finché non servono) e, in fondo, il richiamo degli script.
-- `public/css/stili.css` — tutti gli stili. I blocchi più in basso vincono su quelli più in alto (es. "VOCABOLARIO",
-  "ANGOLI", "PROPORZIONI"). Regole grafiche: `design/VOCABOLARIO.md`.
+- `public/css/01-base.css` … `08-ultime-regole.css` — gli stili, divisi il 19/12 in 8 file nell'ordine in cui sono stati scritti
+  (01 le prime regole, 02 il nuovo look e il vocabolario, 03 tasti, angoli, testi, proporzioni, 04 le schermate di dicembre,
+  05 i pezzi, 06 le schermate coi pezzi, 07 tasti uguali e pagine vecchie, 08 caselle a linea e tendine). `index.html` li carica in ordine
+  e i blocchi più in basso vincono: **non cambiare l'ordine** (lo controlla `tests/stili-divisi.test.js`). `stili.css` li richiama
+  solo per le pagine di prova. Per trovare uno stile: cerca il nome della classe in `public/css/`. Regole grafiche: `design/VOCABOLARIO.md`.
 - `public/sw-notifiche.js` — cosa succede toccando una notifica, e la sveglia dal server (mostra le notifiche pronte in `prossime-notifiche.json`). Il resto del service worker lo crea `vite-plugin-pwa` (`vite.config.ts`).
 - `public/demo-dati.json` — i dati di prova (solo sul computer). `public/reset.html` — pagina per azzerare tutto.
 
