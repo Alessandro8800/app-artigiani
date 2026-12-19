@@ -115,10 +115,11 @@ function disegnaClienti() {
   // (17/12 sera, prova prove/clienti-tutto) Sotto "Ti devono", i totali per tipo in una riga di testo
   const PLURALI_TIPO = { Privato: 'Privati', Condominio: 'Condomini', Azienda: 'Aziende' };
   const cpt = $('c-per-tipo');
-  if (cpt) cpt.textContent = [...TIPI, ...new Set(devono.map(c => c.tipo).filter(t => !TIPI.includes(t)))]
+  // (19/12, collaudo) ogni tipo resta intero sulla sua riga: prima "Condomini 2.722 €" andava a capo spezzato
+  if (cpt) cpt.innerHTML = [...TIPI, ...new Set(devono.map(c => c.tipo).filter(t => !TIPI.includes(t)))]
     .map(tp => [tp, devono.filter(c => (c.tipo || TIPI[0]) === tp).reduce((x, c) => x + c.dovuto, 0)])
     .filter(([, v]) => v > 0)
-    .map(([tp, v]) => `${PLURALI_TIPO[tp] || tp} ${euro(v)}`).join(' · ');
+    .map(([tp, v]) => `<span class="cpt-v">${sicuro(PLURALI_TIPO[tp] || tp)} ${euro(v)}</span>`).join(' · ');
 
   const filtro = c => !t || normalizza(c.nome).includes(t) || normalizza(c.dove || '').includes(t);
   const d = devono.filter(filtro), r = saldati.filter(filtro);
@@ -269,8 +270,18 @@ function sollecitiMandati(nome, k) {
 }
 function segnaSollecito(nome, quale) {
   if (!nome || !['primo', 'secondo', 'chiama', 'ultimo'].includes(quale)) return;
-  const e = prendiExtra(nome); e.sollecito = { ...(e.sollecito || {}), [quale]: tra(0) };
+  const e = prendiExtra(nome), prima = e.sollecito ? { ...e.sollecito } : null;
+  e.sollecito = { ...(e.sollecito || {}), [quale]: tra(0) };
   dbSalva();
+  // (19/12, collaudo) toccato per sbaglio? Tornando nell'app c'è Annulla (prima restava segnato per sempre)
+  const nomeQ = { primo: '1° messaggio', secondo: '2° messaggio', chiama: 'Telefonata', ultimo: 'Ultimo avviso' }[quale];
+  let detto = false;
+  const dillo = () => {
+    if (detto || document.visibilityState !== 'visible') return;
+    detto = true; document.removeEventListener('visibilitychange', dillo);
+    avvisa(`${nomeQ} segnato`, { etichetta: 'Annulla', fai: () => { const x = prendiExtra(nome); if (prima) x.sollecito = prima; else delete x.sollecito; dbSalva(); tutto(); if (!$('scheda').hidden && schedaNome === nome) disegnaScheda(); } });
+  };
+  document.addEventListener('visibilitychange', dillo); setTimeout(dillo, 1500);
   if (typeof tutto === 'function') setTimeout(() => { tutto(); if (!$('scheda').hidden && schedaNome === nome) disegnaScheda(); }, 400);
 }
 function testoSollecito(c, k, quale = 'primo') {
@@ -525,7 +536,7 @@ function disegnaScheda() {
   const storico = fatti.map(l => {
     const u = utileDi(l);
     return `<button type="button" class="cl-voce" data-id="${l.id}" data-fatto="1"><span class="sx"><b>${sicuro(l.cosa || 'Lavoro')}${l.iniziale ? ' <span class="cl-etichetta">debito di prima</span>' : ''}</b><small>${dataBreve(l.data)}${l.oreVere != null ? ` · ${fmtDurata(l.oreVere)}` : ''}${u != null ? ` · guadagno ${euro(u)}` : ''}</small></span>
-      <span class="dx"><b>${l.prezzo ? euro(l.prezzo) : '—'}</b>${stato(l)}</span></button>`;
+      <span class="dx"><b>${euro(l.prezzo || 0)}</b>${stato(l)}</span></button>`;
   });
   const righeDF = daFare.map(l => `<button type="button" class="cl-voce" data-id="${l.id}"><span class="sx"><b>${sicuro(l.cosa || 'Lavoro')}</b><small>${dataBreve(l.data)}${k.acconti && k.acconti[l.id] ? ` · acconto ${euro(k.acconti[l.id])}${l.prezzo ? `, restano ${euro(Math.max(0, l.prezzo - k.acconti[l.id]))}` : ''}` : ''}</small></span><span class="dx"><b>${l.prezzo ? euro(l.prezzo) : '—'}</b><small class="dafare">da fare</small></span></button>`);   // (4/12) acconto messo da parte
   const tutteRighe = [...righeDF, ...storico];

@@ -28,6 +28,7 @@ function versioneApp() {
 }
 // Scarica di nuovo l'app (toglie la copia vecchia salvata dal telefono). I dati dell'utente non si toccano.
 async function aggiornaApp() {
+  try { sessionStorage.setItem('aggiornaDa', versioneApp() || '?'); } catch (e) { /* niente */ }
   try {
     for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
     for (const k of await caches.keys()) await caches.delete(k);
@@ -36,3 +37,11 @@ async function aggiornaApp() {
 }
 // Sul computer (indirizzi di prova) restano gli strumenti per le prove, come i dati di prova
 const SUL_COMPUTER = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+
+// (19/12, collaudo) Dopo "Cerca aggiornamenti" la pagina si ricaricava senza dire niente
+setTimeout(() => {
+  let da = null; try { da = sessionStorage.getItem('aggiornaDa'); sessionStorage.removeItem('aggiornaDa'); } catch (e) { /* niente */ }
+  if (!da || typeof avvisa !== 'function') return;
+  const ora = versioneApp();
+  avvisa(ora && ora === da ? "Hai già l'ultima versione" : `App aggiornata${ora ? ': versione ' + ora : ''}`);
+}, 1200);

@@ -59,7 +59,7 @@ function htmlEroe(p, k) {
 
   return `<div class="kc-eroe${classe}">${medaglia}
     <small>${titolo}</small>
-    <div class="kc-grande${k.utile < 0 ? ' perdita' : ''}">${euro(Math.round(k.utile))}</div>
+    <div class="kc-grande${k.utile < 0 ? ' perdita' : ''}">${euro(arrotonda(k.utile))}</div>
     <div class="kc-conto">${conto}</div>${riga}${traguardo}
   </div>`;
 }
@@ -135,18 +135,18 @@ function htmlGrafico(p) {
   const mesi = kTipo === 'mese'
     ? Array.from({ length: 6 }, (_, i) => periodo('mese', kSpost - 5 + i))
     : Array.from({ length: 12 }, (_, i) => periodo('mese', spostDi(new Date(p.inizio.getFullYear(), i, 1))));
-  const val = mesi.map(m => m.da > tra(0) ? null : contiDi(m.da, m.a).utile);
+  const val = mesi.map(m => m.da > tra(0) ? null : contiDi(m.da, m.a < tra(0) ? m.a : tra(0)).utile);   // (19/12) fino a oggi, come la cifra grande
   const max = Math.max(1, ...val.map(v => v || 0));
   const barre = mesi.map((m, i) => {
     const sp = spostDi(m.inizio), scelto = kTipo === 'mese' && sp === kSpost, corso = sp === 0, futuro = val[i] == null;
     const h = futuro ? 0 : Math.max(val[i] > 0 ? 4 : 2, Math.round(Math.max(0, val[i]) / max * 100));
-    return `<button type="button" class="kc-colonna${scelto ? ' si' : ''}${corso ? ' in-corso' : ''}" data-sp="${sp}"${futuro ? ' disabled' : ''} aria-label="${maiuscola(meseLungo(m.inizio))}: ${futuro ? 'non ancora' : euro(Math.round(val[i]))}"><i style="height:${h}%"></i><span>${maiuscola(fmtMeseCortoK.format(m.inizio)).replace('.', '')}</span></button>`;
+    return `<button type="button" class="kc-colonna${scelto ? ' si' : ''}${corso ? ' in-corso' : ''}" data-sp="${sp}"${futuro ? ' disabled' : ''} aria-label="${maiuscola(meseLungo(m.inizio))}: ${futuro ? 'non ancora' : euro(Math.round(val[i]))}"><i style="height:${h}%"${futuro ? '' : ` data-v="${fmtNumero.format(Math.round(val[i]))}"`}></i><span>${maiuscola(fmtMeseCortoK.format(m.inizio)).replace('.', '')}</span></button>`;
   }).join('');
   return `<div class="kc-carta kc-grafico"><small>Guadagno, mese per mese</small><div class="kc-barre${kTipo === 'anno' ? ' dodici' : ''}">${barre}</div></div>`;
 }
 
 // ---- Spese e costi fissi ----
-const FREQ_RIC = { mensile: 'Mensile', trimestrale: 'Trimestrale', annuale: 'Annuale' };
+const FREQ_RIC = { mensile: 'Ogni mese', trimestrale: 'Ogni 3 mesi', annuale: 'Ogni anno' };   // (19/12) come Come la conto delle spese
 const CAT_RIC = ['Mezzi', 'Ufficio', 'Personale', 'Altro'];
 function htmlFormRicorrente() {
   const f = _formRicorrente; if (!f) return '';
@@ -155,12 +155,12 @@ function htmlFormRicorrente() {
     <label class="k-ric-label" for="krf-nome">Nome</label>
     <input type="text" id="krf-nome" placeholder="Es. Assicurazione furgone" value="${sicuro(f.nome || '')}" autocomplete="off">
     <div><div class="k-ric-label">Quanto (€)</div><input type="number" id="krf-importo" placeholder="0" value="${f.importo > 0 ? f.importo : ''}" min="0" step="0.01" inputmode="decimal"></div>
-    <div><div class="k-ric-label">Ogni quanto</div><div class="chips piccoli" id="krf-freq">${Object.entries(FREQ_RIC).map(([v, l]) => `<button type="button" class="chip${f.frequenza === v ? ' attivo' : ''}" data-f="${v}">${l}</button>`).join('')}</div></div>
+    <div><div class="k-ric-label">Quando si paga</div><div class="chips piccoli" id="krf-freq">${Object.entries(FREQ_RIC).map(([v, l]) => `<button type="button" class="chip${f.frequenza === v ? ' attivo' : ''}" data-f="${v}">${l}</button>`).join('')}</div></div>
     <div><div class="k-ric-label">Prossima scadenza</div><input type="date" id="krf-data" aria-label="Prossima scadenza" value="${f.prossima || ''}"></div>
     <div><div class="k-ric-label">Categoria</div><div class="chips piccoli" id="krf-cat">${CAT_RIC.map(c => `<button type="button" class="chip${f.categoria === c ? ' attivo' : ''}" data-c="${c}">${c}</button>`).join('')}</div></div>
     ${f.id === ID_INPS ? '<p class="imp-testo">Questo lo tiene in ordine l\'app, dalle risposte in Profilo › Tasse e contributi.</p>' : ''}
     <div class="k-ric-form-azioni">${f.id
-      ? `<button type="button" class="k-ric-elimina" id="krf-elimina">${iconaLinea('cestino')}Elimina costo fisso</button><button type="button" class="secondario" id="krf-annulla" hidden>Chiudi</button>`
+      ? `<button type="button" class="k-ric-elimina" id="krf-elimina">${iconaLinea('cestino')}Elimina costo fisso <small>· tieni premuto</small></button><button type="button" class="secondario" id="krf-annulla" hidden>Chiudi</button>`
       : '<button type="button" class="secondario" id="krf-annulla" hidden>Annulla</button><button type="button" class="salva" id="krf-salva">Salva</button>'}</div>
   </div>`;
 }
@@ -175,9 +175,9 @@ function htmlSpese(p) {
   const freq = r => r.frequenza === 'mensile' ? 'mese' : r.frequenza === 'trimestrale' ? 'trimestre' : 'anno';
   const fissi = speseRicorrenti.map(r => `<button type="button" class="kc-sp-riga" data-rid="${sicuro(r.id)}"><span>${sicuro(r.nome)}<small>prossima: ${dataBreve(r.prossima)}</small></span><b>${euro(r.importo)}/${freq(r)}</b></button>`);
   const nomeSpese = kTipo === 'mese' ? `Spese di ${meseLungo(p.inizio)}` : `Spese del ${p.nome}`;
-  const totSpese = Math.round(qui.reduce((t, x) => t + x.v, 0));
+  const totSpese = arrotonda(qui.reduce((t, x) => t + x.v, 0));
   const alMese = r => r.importo / (r.frequenza === 'mensile' ? 1 : r.frequenza === 'trimestrale' ? 3 : 12);
-  const totFissi = Math.round(speseRicorrenti.reduce((t, r) => t + alMese(r), 0));
+  const totFissi = arrotonda(speseRicorrenti.reduce((t, r) => t + alMese(r), 0));
   const aggFisso = _formRicorrente ? '' : '<button type="button" class="kc-agg" id="k-nuova-ricorrente">+ Aggiungi un costo fisso</button>';
   return `<div class="kc-carta kc-spese" id="k-spese">
     ${htmlFormRicorrente()}
@@ -209,6 +209,9 @@ function disegnaConti() {
   const p = periodo(kTipo, kSpost), k = contiDi(p.da, p.a < tra(0) ? p.a : tra(0));   // "Al 7 dicembre": solo fino a oggi
   $('k-nome').textContent = p.nome;
   $('k-dopo').disabled = kSpost >= 0;
+  // (19/12, collaudo) indietro solo finché ci sono dati: prima si andava nel 2024, 2023… tutti vuoti
+  const primoDato = [...lavori.filter(l => !l.memo).map(l => l.data), ...pagamenti.map(x => x.data), ...spese.map(x => x.data)].filter(Boolean).sort()[0];
+  $('k-prima').disabled = !primoDato || periodo(kTipo, kSpost - 1).a < primoDato;
   $('k-sotto').hidden = true;
 
   // Ancora nessun lavoro fatto: un invito, niente numeri a zero
@@ -226,7 +229,7 @@ function disegnaConti() {
     ${htmlEroe(p, k)}
     <div class="kc-due">
       <button type="button" class="kc-carta" id="kc-incassare"><small>Da incassare</small><span class="kc-num">${euro(totDevono)}</span><span class="kc-vai">${devono.length ? (devono.length === 1 ? '1 cliente' : devono.length + ' clienti') + ' ›' : 'Nessuno ›'}</span></button>
-      <button type="button" class="kc-carta" id="kc-spese-vai"><small>Spese</small><span class="kc-num">${euro(Math.round(k.speseAtt))}</span><span class="kc-vai">Vedi ›</span></button>
+      <button type="button" class="kc-carta" id="kc-spese-vai"><small>Spese</small><span class="kc-num">${euro(arrotonda(k.speseAtt))}</span><span class="kc-vai">Vedi ›</span></button>
     </div>
     ${htmlFatti(k)}
     ${htmlGrafico(p)}
@@ -286,14 +289,17 @@ function agganciaSpese() {
   scegli('krf-freq', 'f', 'frequenza'); scegli('krf-cat', 'c', 'categoria');
   for (const id of ['krf-nome', 'krf-importo', 'krf-data']) $(id)?.addEventListener('change', applica);
   $('krf-annulla').onclick = () => { _formRicorrente = null; disegnaConti(); };
-  $('krf-torna').onclick = () => { if (_formRicorrente && _formRicorrente.id) applica(); _formRicorrente = null; disegnaConti(); $('vista-conti').scrollIntoView(); };
-  if ($('krf-elimina')) $('krf-elimina').onclick = () => {
-    const vecchio = speseRicorrenti.find(x => x.id === _formRicorrente.id); _formRicorrente = null;
-    if (!vecchio) return disegnaConti();
+  // (19/12, collaudo) uscendo si torna alla tendina dei costi fissi, aperta (prima in cima ai Conti)
+  const tornaAiFissi = () => { _formRicorrente = null; contiAperta = 'fissi'; disegnaConti(); setTimeout(() => document.querySelector('[data-kt="fissi"]')?.scrollIntoView({ block: 'start' }), 30); };
+  $('krf-torna').onclick = () => { if (_formRicorrente && _formRicorrente.id) applica(); tornaAiFissi(); };
+  // (19/12) Elimina si tiene premuto, come cliente, lavoro e preventivo
+  if ($('krf-elimina')) tieniPremutoPer($('krf-elimina'), () => {
+    const vecchio = speseRicorrenti.find(x => x.id === _formRicorrente.id);
+    if (!vecchio) return tornaAiFissi();
     const copia = { ...vecchio }; eliminaRicorrente(copia.id);
     avvisa(`${copia.nome}: eliminato`, { etichetta: 'Annulla', fai: () => { speseRicorrenti.push(copia); dbSalva(); disegnaConti(); } });
-    disegnaConti();
-  };
+    tornaAiFissi();
+  });
   if ($('krf-salva')) $('krf-salva').onclick = () => {
     const nome = $('krf-nome').value.trim(), importo = parseFloat($('krf-importo').value), prossima = $('krf-data').value;
     if (!nome) { $('krf-nome').focus(); return avvisa('Scrivi il nome del costo'); }
@@ -301,7 +307,7 @@ function agganciaSpese() {
     if (!prossima) return avvisa('Scegli la data di scadenza');
     const f = _formRicorrente;
     nuovaRicorrente({ nome, importo, frequenza: f.frequenza, prossima, categoria: f.categoria });
-    _formRicorrente = null; disegnaConti();
+    tornaAiFissi();
   };
 }
 

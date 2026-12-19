@@ -25,6 +25,7 @@ function apriLavoro(id, vai) {
   // (18/12, collaudo) Un lavoro già fatto si apre col resoconto (fatto, pagato o da incassare, Rimetti da fare)
   // anche dal calendario, non solo dalla scheda del cliente; "Modifica" porta alle righe di sempre
   lavoroModo = vai === 'report' || (!vai && lavoroAperto.fatto && !lavoroAperto.memo) ? 'report' : 'modifica';
+  $('l-corpo').innerHTML = '';   // (19/12, collaudo) un altro lavoro si apre con le righe chiuse (prima restava aperta l'ultima)
   disegnaLavoro();
   $('lavoro').hidden = false; document.body.classList.add('bloccato');
   $('l-corpo').scrollTop = 0;
@@ -544,7 +545,8 @@ let spesaAperta = null, spesaBozza = null, _speseEspanse = false;
 // ======== SPESE ========
 function apriSpesa(sp) {
   spesaAperta = sp; _speseEspanse = false;
-  spesaBozza = sp ? { ...sp } : { tipo: speseprincipali()[0], nota: '', importo: null, data: tra(0), modo: 'una', mesi: 12 };
+  // (19/12, collaudo) le spese vecchie senza "modo" sono spese di una volta: così in Come la conto c'è una scelta accesa
+  spesaBozza = sp ? { ...sp, modo: MODI_SPESA[sp.modo] ? sp.modo : 'una' } : { tipo: speseprincipali()[0], nota: '', importo: null, data: tra(0), modo: 'una', mesi: 12 };
   disegnaSpesa(); $('spesa-pop').hidden = false;
   montaRotelle($('sp-corpo')); // dopo che la finestra si vede, così la rotella si posiziona
 }
@@ -567,7 +569,7 @@ function disegnaSpesa() {
     <div class="campo"><span>Come la conto</span><div class="q-quattro sp-barra" id="sp-modi">${Object.entries(MODI_SPESA).map(([k, n]) => `<button type="button" class="q-giorno${k === b.modo ? ' attivo' : ''}" data-m="${k}"><span><strong>${MODI_CORTI[k] || n}</strong></span></button>`).join('')}</div></div>
     ${b.modo === 'divisa' ? contatore('mesi', 'In quanti mesi', `${b.mesi} mesi`) + `<small class="nota-campo">${b.importo ? `${euro(arrotonda(b.importo / b.mesi))} al mese, per ${b.mesi} mesi` : 'Es. un attrezzo da 1.200 € in 24 mesi = 50 € al mese'}</small>` : ''}
     <p class="errore" id="sp-errore" hidden></p>
-    <div class="s-azioni sp-piede">${spesaAperta ? `<button type="button" class="pericolo" id="sp-togli">${iconaLinea('cestino')}Elimina spesa</button>` : '<button type="button" class="salva" id="sp-salva">Salva</button>'}</div>`;
+    <div class="s-azioni sp-piede">${spesaAperta ? `<button type="button" class="pericolo" id="sp-togli">${iconaLinea('cestino')}Elimina spesa <small>· tieni premuto</small></button>` : '<button type="button" class="salva" id="sp-salva">Salva</button>'}</div>`;
   if (!$('spesa-pop').hidden) montaRotelle($('sp-corpo'));
   // Spesa già salvata: ogni cambio si salva da solo (se c'è un importo). Spesa nuova: si salva col tasto Salva.
   const leggi = () => {
@@ -584,11 +586,11 @@ function disegnaSpesa() {
   $('sp-corpo').querySelectorAll('[data-k=mesi]').forEach(x => { x.onclick = () => { spesaAggiorna(b, { mesi: Math.min(120, Math.max(2, b.mesi + +x.dataset.d * (b.mesi >= 12 ? 6 : 1))) }); leggi(); disegnaSpesa(); }; });
   $('sp-importo').onchange = () => { leggi(); if (b.modo === 'divisa') disegnaSpesa(); };
   if ($('sp-annulla')) $('sp-annulla').onclick = () => { $('spesa-pop').hidden = true; };
-  if ($('sp-togli')) $('sp-togli').onclick = () => {
+  if ($('sp-togli')) tieniPremutoPer($('sp-togli'), () => {   // (19/12) si tiene premuto, come le altre cose da eliminare
     const i = spese.indexOf(spesaAperta), tolta = spesaRimuovi(spesaAperta);
     $('spesa-pop').hidden = true; dbSalva(); disegnaConti();   // (12/12) prima non si salvava sul telefono
     avvisa(`Tolta: ${tolta.tipo}`, { etichetta: 'Annulla', fai: () => { spesaReinserisci(tolta, i); dbSalva(); disegnaConti(); } });
-  };
+  });
   // (19/12, collaudo) l'errore va sotto la casella sbagliata, in rosso: prima finiva in fondo, nascosto dietro Salva
   const erroreSp = (testo, campo) => { const e = $('sp-errore'); e.textContent = testo; e.hidden = false; (campo.closest('.campo') || campo).after(e); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
   if ($('sp-salva')) $('sp-salva').onclick = () => {

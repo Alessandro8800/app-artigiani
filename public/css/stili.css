@@ -4957,3 +4957,18 @@ a.p-tasto { text-decoration: none; }
 
 /* (19/12, collaudo) errore di Nuova spesa: rosso, sotto la casella sbagliata */
 #spesa-pop #sp-errore { color: var(--rosso); font-weight: 600; margin: -4px 0 10px; }
+
+/* (19/12, collaudo) costo fisso: etichette come tutte le altre caselle (prima MAIUSCOLE) */
+#vista-conti .k-ric-form .k-ric-label { text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+/* (19/12, collaudo) grafico dei Conti: barre più chiare e la cifra sopra ogni mese (non nella vista Anno, troppo stretta) */
+#vista-conti .kc-colonna i { position: relative; background: color-mix(in srgb, var(--testo) 24%, transparent); }
+#vista-conti .kc-colonna.si i { background: var(--foglia); }
+#vista-conti .kc-barre:not(.dodici) .kc-colonna i[data-v]::before { content: attr(data-v); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 3px; font-size: 11px; line-height: 1; white-space: nowrap; color: var(--testo-2); }
+#vista-conti .kc-barre:not(.dodici) .kc-colonna.si i[data-v]::before { color: var(--foglia); font-weight: 700; }
+#vista-conti .kc-barre:not(.dodici) { margin-top: 26px; }
+/* (19/12, collaudo) altri piccoli: totali per tipo dei clienti interi, nomi lunghi dei lavori comuni coi puntini, nome cliente nel lavoro su 2 righe al massimo, costi del lavoro fatto staccati dalla carta */
+.cpt-v { white-space: nowrap; }
+.pr-tendina input { text-overflow: ellipsis; }
+#lavoro .l-cliente strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#lavoro .l-carta + .l-report-voci { margin-top: 8px; }

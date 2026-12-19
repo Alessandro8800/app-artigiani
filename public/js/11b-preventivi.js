@@ -245,8 +245,9 @@ function salvaPrevESaltiAPDF() {
 // Stampa (icona piccola): anche questo vuol dire che il preventivo esce dal telefono
 function stampaPrev(id) {
   const p = preventivi.find(x => x.id === id);
-  if (p && p.stato !== 'inviato') { p.stato = 'inviato'; p.inviatoIl = tra(0); dbSalva(); }
   window.print();
+  // (19/12, collaudo) prima diventava "mandato" anche annullando la stampa: ora lo chiede
+  if (p && p.stato !== 'inviato') avvisa('L’hai dato al cliente?', { etichetta: 'Sì, segna mandato', fai: () => { p.stato = 'inviato'; p.inviatoIl = tra(0); dbSalva(); disegnaPreventivi(); } });
 }
 // (4/12) Il PDF vero, scaricato nel telefono (Download). Il pezzo che crea il PDF (html2pdf) si carica solo la prima
 // volta che serve (10/12: dal telefono stesso, prima da internet); se non si carica si usa la stampa (Android: "Salva come PDF").
@@ -278,7 +279,7 @@ async function scaricaPdfPrev(id) {
     await h2p().set({ margin: 10, filename: nomeFilePrev(p), image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4' } }).from(el).save();
     avvisa('PDF salvato nei Download');
   } catch (e) {
-    avvisa('Serve internet per creare il PDF: usa la stampa (Salva come PDF)', { etichetta: 'Stampa', fai: () => stampaPrev(id) });
+    avvisa('Il PDF non si è creato: usa la stampa (Salva come PDF)', { etichetta: 'Stampa', fai: () => stampaPrev(id) });   // (19/12) il pezzo del PDF è dentro l'app, internet non serve
   } finally {
     const b = $('prev-scarica'); if (b) { b.disabled = false; b.querySelector('span').textContent = 'PDF'; }
     if (eraY) window.scrollTo(0, eraY);

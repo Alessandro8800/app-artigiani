@@ -20,7 +20,7 @@ function valoriPrezzoFine(centro, livello) {
   }
   return ['torna', ...[...vals].sort((a, b) => a - b)];
 }
-const cifraRotella = v => Number.isInteger(v) ? String(v) : String(v).replace('.', ',');
+const cifraRotella = v => Number.isInteger(v) ? String(v) : Number(v).toFixed(2).replace('.', ',');   // (19/12) 12,50 e non 12,5
 // Il livello in cui una cifra c'è esattamente (100 → normale, 135 → passi da 5, 137 → da 1, 12,4 → da 0,10)
 const livelloPer = v => PREZZO_COARSE.includes(v) ? 0 : v % 5 === 0 ? (v >= 1000 && v % 25 ? 2 : 1) : Number.isInteger(v) ? 2 : 3;
 // Il pezzo di pagina di una rotella. idValore = id della casella nascosta con la cifra (la leggono le altre funzioni).
