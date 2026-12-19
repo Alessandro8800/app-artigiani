@@ -94,6 +94,7 @@ async function avviaGeneraPreventivo(senzaDomande = false) {
   if (invia) { invia.disabled = true; invia.innerHTML = '<span class="mic-box-elabora"><span></span><span></span><span></span></span>'; }
   const ris = await generaPreventivo(desc, senzaDomande === true);
   if (invia) { invia.disabled = false; invia.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['su'] + '</svg>'; }
+  if (!ris && !assistenteAttivo()) return;   // (19/12) senza il codice si apre solo la richiesta del codice, senza l'errore sopra
   if (!ris) { avvisa(_ultimoErrorePrev && _ultimoErrorePrev.stato ? `Il preventivo non si è preparato: ${motivoErroreAI(_ultimoErrorePrev)}` : 'Il preventivo non si è preparato. Riprova tra poco.'); return; }
   if (ris.domanda) { mostraDomandaPrev(ris.domanda); return; }   // manca un dato importante (es. i m²): lo chiede invece di inventarlo
   txt.value = ''; txt.style.height = 'auto'; cambiaModoAI('prev', false);   // preventivo fatto: torna "Parla"
@@ -213,6 +214,19 @@ function statoDopoModifica() {
   const snapNow = JSON.stringify({ voci: _prevBozzaVoci, note: _prevBozzaNote, cliente: _prevBozzaCliente, indirizzo: _prevBozzaIndirizzo, validita: _prevBozzaValidita, condPag: _prevBozzaCondPag, inizio: _prevBozzaInizio });
   const cambiato = !_prevBozzaSnapOrig || snapNow !== _prevBozzaSnapOrig;
   return cambiato ? 'bozza' : _prevBozzaStatoOrig;
+}
+// (19/12, collaudo) L'indietro del telefono dentro i Preventivi: dalla modifica torna al preventivo (le modifiche restano
+// salvate, come col tasto ‹), dal preventivo aperto torna all'elenco. Prima finiva nel Calendario con la modifica a metà.
+function prevIndietro() {
+  if ($('vista-preventivi').hidden) return false;
+  if (_prevVista === 'anteprima') {
+    const id = _prevEditId;
+    tornaIndietroConBozza();
+    if (id != null && preventivi.some(p => p.id === id)) apriPrevIntero(id); else window.scrollTo(0, 0);
+    return true;
+  }
+  if (_prevVista === 'completo') { _prevVista = 'lista'; disegnaPreventivi(); window.scrollTo(0, 0); return true; }
+  return false;
 }
 function tornaIndietroConBozza() {
   if (_prevBozzaVoci.length > 0) {

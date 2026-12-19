@@ -75,10 +75,16 @@ describe('frasi per l\'assistente', () => {
 
 describe('dati del Profilo per i preventivi', () => {
   it('senza dati mancano tutti', () => {
-    expect(run(`prevProfiloMancante()`)).toEqual(['nome', 'piva', 'telefono', 'indirizzo', 'iva']);
+    expect(run(`prevProfiloMancante()`)).toEqual(['nome', 'piva', 'telefono', 'indirizzo', 'regime']);
   });
   it('con tutto compilato non manca niente, anche con IVA "nessuna" scelta', () => {
-    run(`Object.assign(datiAttivita, { nome: 'Verde Rossi', piva: '01234567890', telefono: '333 1234567', indirizzo: 'Via Roma 1, Conegliano', iva: [0], ivaScelta: true })`);
+    run(`Object.assign(datiAttivita, { nome: 'Verde Rossi', piva: '01234567890', telefono: '333 1234567', indirizzo: 'Via Roma 1, Conegliano', iva: [0], ivaScelta: true, fisco: { regime: 'forfettario' } })`);
+    expect(run(`prevProfiloMancante()`)).toEqual([]);
+  });
+  it('(19/12) col regime "Non lo so" i preventivi non partono', () => {
+    run(`datiAttivita.fisco = { regime: 'nonso' }`);
+    expect(run(`prevProfiloMancante()`)).toEqual(['regime']);
+    run(`datiAttivita.fisco = { regime: 'ordinario' }`);
     expect(run(`prevProfiloMancante()`)).toEqual([]);
   });
 });

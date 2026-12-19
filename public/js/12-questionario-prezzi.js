@@ -210,7 +210,8 @@ function prevProfiloMancante() {
   if (!_valida.piva(datiAttivita.piva)) m.push('piva');
   if (!_valida.tel(datiAttivita.telefono)) m.push('telefono');
   if (!datiAttivita.indirizzo) m.push('indirizzo');
-  if (!datiAttivita.ivaScelta && !ivaArray().some(x => x > 0)) m.push('iva');
+  // (19/12, collaudo) senza il regime niente preventivi: dal regime dipende se c'è l'IVA e la frase «esente IVA»
+  { const r = typeof fiscoAttivo === 'function' ? fiscoAttivo().regime : ''; if (r !== 'forfettario' && r !== 'ordinario') m.push('regime'); }
   return m;
 }
 const qTitoloProfilo = n => n ? `Prima dei preventivi ${n === 1 ? 'manca una cosa' : `mancano ${n} cose`}` : 'I tuoi dati ci sono tutti';
@@ -408,7 +409,15 @@ function disegnaQ() {
         ${riga('piva', 'Partita IVA', datiAttivita.piva, `<input class="imp-input" data-att="piva" value="${sicuro(datiAttivita.piva)}" placeholder="11 cifre" inputmode="numeric"><small class="q-controlla" hidden></small>`)}
         ${riga('telefono', 'Telefono', datiAttivita.telefono, `<input class="imp-input" data-att="telefono" type="tel" value="${sicuro(datiAttivita.telefono)}" placeholder="Es. 333 1234567"><small class="q-controlla" hidden></small>`)}
         ${riga('indirizzo', 'Indirizzo sede', datiAttivita.indirizzo, `<input class="imp-input" data-att="indirizzo" value="${sicuro(datiAttivita.indirizzo)}" placeholder="Es. Via Roma 12, Conegliano">`)}
-        ${riga('iva', 'IVA sul preventivo', iva.some(x => x > 0) ? iva.filter(x => x > 0).map(x => x + '%').join(', ') : 'Nessuna (forfettario)', `<span class="q-iva segmenti" role="radiogroup">${[[0, 'Nessuna'], [10, '10%'], [22, '22%']].map(([k, t]) => { const su = !!datiAttivita.ivaScelta && iva.includes(k); return `<button type="button" class="${su ? 'attivo' : ''}" role="radio" aria-checked="${su}" data-iva="${k}">${t}</button>`; }).join('')}</span><small>Nel forfettario è «Nessuna». Se non sai, chiedi al commercialista.</small>`)}
+        ${(() => {   // (19/12) il regime, e con l'ordinario l'IVA (anche il 4%), che parte da quella del Profilo
+          const reg = typeof fiscoAttivo === 'function' ? fiscoAttivo().regime : '';
+          const ivaOk = iva.filter(x => x > 0);
+          const val = reg === 'forfettario' ? 'Forfettario · senza IVA' : `Ordinario · IVA ${ivaOk.length ? ivaOk.map(x => x + '%').join(', ') : '22%'}`;
+          const bar = (attr, voci, su) => `<span class="q-iva segmenti" role="radiogroup">${voci.map(([k, t]) => `<button type="button" class="${su(k) ? 'attivo' : ''}" role="radio" aria-checked="${su(k)}" ${attr}="${k}">${t}</button>`).join('')}</span>`;
+          return riga('regime', 'Regime', val, bar('data-regime', [['forfettario', 'Forfettario'], ['ordinario', 'Ordinario']], k => k === reg)
+            + `<span class="q-iva-ord"${reg === 'ordinario' ? '' : ' hidden'}><span class="q-et">IVA sul preventivo</span>${bar('data-iva', [[4, '4%'], [10, '10%'], [22, '22%']], k => (ivaOk[0] || 22) === k)}</span>`
+            + '<small>Se non sai, chiedi al commercialista. Lo trovi anche nel Profilo, in Tasse e contributi.</small>');
+        })()}
       </div>`;
   } else if (passo === 'ora') {
     h = `<p class="q-domanda">Quanto vale un'ora del tuo lavoro?</p><p class="q-sotto">Quello che fai pagare al cliente, senza IVA.</p>
@@ -520,11 +529,18 @@ function qCollega(passo) {
       i.oninput = () => { datiAttivita[i.dataset.att] = i.value.trim(); aggiornaRiga(i.dataset.att, false); };
       i.onchange = () => { dbSalva(); aggiornaRiga(i.dataset.att, true); };
     });
+    const segna = (sel, b) => corpo.querySelectorAll(sel).forEach(x => { x.classList.toggle('attivo', x === b); x.setAttribute('aria-checked', x === b); });
+    corpo.querySelectorAll('[data-regime]').forEach(b => { b.onclick = () => {
+      const v = b.dataset.regime;
+      salvaFisco(F => SCELTE_FISCO.regime(F, v));   // come nel Profilo: il regime mette da solo l'IVA (forfettario = senza)
+      segna('[data-regime]', b);
+      const ord = corpo.querySelector('.q-iva-ord'); if (ord) ord.hidden = v !== 'ordinario';
+      const k = ivaArray().find(x => x > 0) || 22; segna('[data-iva]', corpo.querySelector(`[data-iva="${k}"]`));
+      aggiornaRiga('regime', true);
+    }; });
     corpo.querySelectorAll('[data-iva]').forEach(b => { b.onclick = () => {
-      const k = +b.dataset.iva;
-      datiAttivita.iva = k === 0 ? [0] : [k]; datiAttivita.ivaScelta = true; dbSalva();
-      corpo.querySelectorAll('[data-iva]').forEach(x => { x.classList.toggle('attivo', x === b); x.setAttribute('aria-checked', x === b); });
-      aggiornaRiga('iva', true);
+      datiAttivita.iva = [+b.dataset.iva]; datiAttivita.ivaScelta = true; dbSalva();
+      segna('[data-iva]', b);
     }; });
   }
   corpo.querySelectorAll('[data-viaggio]').forEach(b => { b.onclick = () => { _q.viaggio.modo = b.dataset.viaggio; disegnaQ(); }; });

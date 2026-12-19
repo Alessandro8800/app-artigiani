@@ -4954,3 +4954,6 @@ a.p-tasto { text-decoration: none; }
     radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 80%); }
 :root[data-theme="light"] .mn-parte[open]::before { background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
     radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 80%); }
+
+/* (19/12, collaudo) errore di Nuova spesa: rosso, sotto la casella sbagliata */
+#spesa-pop #sp-errore { color: var(--rosso); font-weight: 600; margin: -4px 0 10px; }

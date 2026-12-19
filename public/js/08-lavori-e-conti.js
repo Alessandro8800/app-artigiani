@@ -258,7 +258,7 @@ function disegnaLavoro() {
   scorrevole.scrollTop = scrollPrima;
 
   $('l-cliente').onclick =() => { const nome = l.nome; $('lavoro').hidden = true; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
-  if ($('l-btn-ripr')) $('l-btn-ripr').onclick = () => { const id = l.id; chiudiLavoro(); apriCalSposta(id); };
+  if ($('l-btn-ripr')) $('l-btn-ripr').onclick = () => { const id = l.id; chiudiLavoro(); apriCalSposta(id, 'lavoro'); };   // (19/12) con la X si torna al lavoro
   // (4/12) Come "Elimina cliente": si tiene premuto (un tocco dice "Tieni premuto per eliminare"), poi "Annulla" per 5 secondi
   tieniPremutoPer($('l-btn-annulla'), () => eliminaLavoroConAnnulla(l));
   $('l-annulla-no').onclick = () => {
@@ -589,11 +589,13 @@ function disegnaSpesa() {
     $('spesa-pop').hidden = true; dbSalva(); disegnaConti();   // (12/12) prima non si salvava sul telefono
     avvisa(`Tolta: ${tolta.tipo}`, { etichetta: 'Annulla', fai: () => { spesaReinserisci(tolta, i); dbSalva(); disegnaConti(); } });
   };
+  // (19/12, collaudo) l'errore va sotto la casella sbagliata, in rosso: prima finiva in fondo, nascosto dietro Salva
+  const erroreSp = (testo, campo) => { const e = $('sp-errore'); e.textContent = testo; e.hidden = false; (campo.closest('.campo') || campo).after(e); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
   if ($('sp-salva')) $('sp-salva').onclick = () => {
     leggi();
-    if (!String(b.tipo || '').trim()) { $('sp-errore').textContent = 'Scrivi cos’è, o tocca una spesa veloce'; $('sp-errore').hidden = false; $('sp-cosa').focus(); return; }
+    if (!String(b.tipo || '').trim()) { erroreSp('Scrivi cos’è, o tocca una spesa veloce', $('sp-cosa')); $('sp-cosa').focus(); return; }
     spesaAggiorna(b, { tipo: String(b.tipo).trim() });
-    if (!b.importo) { $('sp-errore').textContent = 'Scrivi quanto hai speso'; $('sp-errore').hidden = false; return; }
+    if (!b.importo) { erroreSp('Scrivi quanto hai speso', $('sp-importo')); return; }
     if (spesaAperta) spesaAggiorna(spesaAperta, b); else spesaAggiungi({ ...b, id: Math.max(0, ...spese.map(x => x.id)) + 1 });
     $('spesa-pop').hidden = true; dbSalva(); disegnaConti();   // (12/12) prima restava solo in memoria: chiudendo l'app si perdeva
   };

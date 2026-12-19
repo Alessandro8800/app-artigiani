@@ -35,6 +35,8 @@ function chiudiCalFoglio() {
   // (16/12) "Più giorni" chiuso senza scegliere: si torna a un giorno solo
   if (modoFoglio === 'nuovo' && piuGiorniFoglio && !dateScelte.length) { piuGiorniFoglio = false; durata = Math.min(durataSolita, oreGiornata); disegnaQuando(); }
   if (calDa === 'indietro') { calDa = null; apriIndietro(_indietroSolo); }
+  // (19/12, collaudo) Sposta aperto dalla riga Giorno del lavoro e chiuso con la X: si torna al lavoro, non al Calendario
+  if (calDa === 'lavoro' && calSposta != null) { const id = calSposta; calDa = null; apriLavoro(id); }
   calSposta = null; calRipeti = false;
 }
 function disegnaCalFoglio() {
@@ -58,6 +60,7 @@ function disegnaCalFoglio() {
     const l = lavoroDaId(calSposta);
     $('q-titolo').textContent = `Sposta: ${l.nome}`;
     riempiGriglia(g, meseFoglio, l.data, giorno => {
+      if (calDa === 'lavoro') calDa = null;   // spostato davvero: non si riapre il lavoro
       spostaLavoro(l, giorno); disegnaCalFoglio();
       setTimeout(chiudiCalFoglio, 250);
     }, true);

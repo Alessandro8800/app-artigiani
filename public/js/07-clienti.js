@@ -532,6 +532,8 @@ function disegnaScheda() {
   // Con questo cliente: quanto valgono i lavori fatti, quanto sono costati, quanto resta (una riga di tre numeri)
   const conCosti = fatti.filter(l => costiDi(l) != null);
   const ricavi = arrotonda(fatti.reduce((t, l) => t + (l.prezzo || 0), 0));
+  // (19/12) sulla riga Lavori il totale di tutti i lavori: pagati, ancora da pagare e da fare (prima solo i fatti, ma il numero li contava tutti)
+  const totLavori = arrotonda([...fatti, ...daFare].reduce((t, l) => t + (l.prezzo || 0), 0));
   const spese = arrotonda(conCosti.reduce((t, l) => t + costiDi(l), 0));
   // (17/12 sera, report occhi nuovi) Senza costi segnati solo "Lavori": niente caselle "—" e niente frase da leggere
   const resa = fatti.length ? `<div class="cl-resa"><div><small>Lavori</small><b>${euro(ricavi)}</b></div>${conCosti.length ? `<div><small>Costi</small><b>${euro(spese)}</b></div><div><small>Guadagno</small><b class="${ricavi - spese < 0 ? 'perdita' : 'utile'}">${euro(arrotonda(ricavi - spese))}</b></div>` : ''}</div>
@@ -553,7 +555,7 @@ function disegnaScheda() {
       </div>
       ${dovuto}
     </div>
-    <div class="cl-tendine">${pagHtml}${tendinaScheda('lav', 'Lavori', `${ricavi ? euro(ricavi) + ' · ' : ''}${fatti.length + daFare.length}`, resa + (tutteRighe.length ? elencoEspandibile('scheda-lav:' + schedaNome, tutteRighe, { visibili: 3 }) : '<p class="cl-vuoto">Ancora nessun lavoro</p>'))}</div>`;
+    <div class="cl-tendine">${pagHtml}${tendinaScheda('lav', 'Lavori', `${totLavori ? euro(totLavori) + ' · ' : ''}${fatti.length + daFare.length}`, resa + (tutteRighe.length ? elencoEspandibile('scheda-lav:' + schedaNome, tutteRighe, { visibili: 3 }) : '<p class="cl-vuoto">Ancora nessun lavoro</p>'))}</div>`;
   $('scheda').querySelector('.foglio').dataset.luce = luce;
   if (bElimina) $('s-corpo').appendChild(bElimina);
   $('s-corpo').querySelectorAll('[data-tendina]').forEach(b => { b.onclick = () => {
