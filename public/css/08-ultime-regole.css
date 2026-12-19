@@ -247,3 +247,8 @@
 .pr-tendina input { text-overflow: ellipsis; }
 #lavoro .l-cliente strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #lavoro .l-carta + .l-report-voci { margin-top: 8px; }
+
+/* (19/12 sera, scelta del titolare) Il collaboratore nei Costi: nome ed € all'ora dal Profilo, solo da leggere; si cambiano le ore */
+.pers-voce .pers-chi { background: none !important; border: 0 !important; padding: 0 !important; }
+.pers-nome-fisso { font-weight: 700; font-size: var(--t-m); color: var(--testo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pers-tariffa { align-self: center; font-size: var(--t-s); color: var(--testo-2); white-space: nowrap; }

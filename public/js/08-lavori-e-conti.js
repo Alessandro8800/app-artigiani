@@ -43,35 +43,28 @@ function chiudiLavoro() {
   if (!$('giorno-panel').hidden && typeof _gpGiorno === 'string') apriGiornoPanel(_gpGiorno);   // il giorno sotto, aggiornato
 }
 // (16/12, scelta del titolare) "Con chi?" nella tendina Orario: solo se lavori con altre persone e ne hai almeno una
-// (16/12, scelta del titolare) Qui solo i DIPENDENTI (si mettono una volta in Profilo: niente "+ Nuovo").
-// I collaboratori si mettono in Costi, con le loro ore: qui si vedono solo nel conto delle ore di lavoro.
+// (19/12 sera, scelta del titolare) Qui tutte le persone del Profilo › Chi lavora con te (si cambiano solo lì): il dipendente
+// conta nelle ore, il collaboratore diventa la sua voce nei Costi. Si vede dopo aver messo l'orario.
 // (16/12, scelta del titolare) tolta la scelta "contano per tutti / le mie": i Conti usano già solo le tue ore
 function htmlConChi(l) {
-  const dip = DIPENDENTI.filter(d => d.nome && eDipendente(d));
+  const persone = DIPENDENTI.filter(d => d.nome);
   // (16/12, scelta del titolare) solo quando le ore del lavoro ci sono (inizio e fine, cronometro o ore scritte): senza, il conto delle ore non ha senso
-  if (!lavoriConAltri() || oreDelLavoro(l) == null) return '';
+  if (!lavoriConAltri() || oreDelLavoro(l) == null || !persone.length) return '';
   const chi = conChiDi(l), c = n => chi.some(x => normalizza(x) === normalizza(n));
-  const coll = personaleDi(l), dipScelti = dip.filter(d => c(d.nome));
-  // (16/12, scelta del titolare) chi ha solo collaboratori non vede mai Con chi?: è solo per chi ha dipendenti
-  if (!dip.length) return '';
   const o = oreDelLavoro(l), ol = orePersone(l);
   return `<div class="campo" id="l-conchi"><span>Con chi?</span>
-    ${dip.length ? `<div class="chips piccoli"><button type="button" class="chip${dipScelti.length ? '' : ' attivo'}" data-conchi="" aria-pressed="${!dipScelti.length}">${coll.length ? 'Nessun dipendente' : 'Solo io'}</button>${dip.map(d =>
-      `<button type="button" class="chip${c(d.nome) ? ' attivo' : ''}" data-conchi="${sicuro(d.nome)}" aria-pressed="${c(d.nome)}">${sicuro(d.nome)}</button>`).join('')}</div>` : ''}
-    ${coll.length ? `<small class="nota-campo">Dai Costi: ${coll.map(v => `${sicuro(v.chi)} ${v.ore ? fmtDurata(v.ore) : '(ore da mettere)'}`).join(', ')}</small>` : ''}
+    <div class="chips piccoli"><button type="button" class="chip${chi.length ? '' : ' attivo'}" data-conchi="" aria-pressed="${!chi.length}">Solo io</button>${persone.map(d =>
+      `<button type="button" class="chip${c(d.nome) ? ' attivo' : ''}" data-conchi="${sicuro(d.nome)}" aria-pressed="${c(d.nome)}">${sicuro(d.nome)}</button>`).join('')}</div>
     ${chi.length ? `
     <div class="ore-due"><div><small>Ore di orologio</small><b>${o != null ? fmtDurata(o) : '—'}</b></div><div><small>Ore di lavoro</small><b class="${ol != null && ol !== o ? 'su' : ''}">${ol != null ? fmtDurata(ol) : '—'}</b>${ol != null && ol !== o ? `<small>${chi.length + 1} persone</small>` : ''}</div></div>` : ''}
   </div>`;
 }
 function collegaConChi(l) {
   const box = $('l-conchi'); if (!box) return;
-  // l.conChi tiene solo i dipendenti scelti; i collaboratori stanno nei Costi
-  const dipDi = () => conChiDi(l).filter(n => eDipendente(DIPENDENTI.find(d => normalizza(d.nome) === normalizza(n))));
+  // l.conChi tiene i dipendenti scelti; il collaboratore diventa (o smette di essere) una voce dei Costi
   box.querySelectorAll('[data-conchi]').forEach(b => { b.onclick = () => {
-    const n = b.dataset.conchi, ora = dipDi();
-    if (!n) lavoroAggiorna(l, { conChi: [] });
-    else if (ora.some(x => normalizza(x) === normalizza(n))) lavoroAggiorna(l, { conChi: ora.filter(x => normalizza(x) !== normalizza(n)) });
-    else lavoroAggiorna(l, { conChi: [...ora, n] });
+    if (!l.costi) l.costi = { generale: null, voci: [] }; if (!Array.isArray(l.costi.voci)) l.costi.voci = [];
+    lavoroAggiorna(l, { conChi: scegliConChi(l, l.costi.voci, b.dataset.conchi) });
     dbSalva(); disegnaLavoro();
   }; });
 }
@@ -148,22 +141,9 @@ function disegnaLavoro() {
     l.costi.generale = null; dbSalva();
   }
   const voci = l.costi.voci;
-  const quantiPers = voci.filter(v => v.tipo === 'Personale').length;
-  let nPers = 0;
   const togli = i => `<button type="button" class="togli" data-i="${i}" aria-label="Togli">✕</button>`;
   // Personale: una riga per persona (se aiuta solo metà del lavoro, metti le sue ore); altro costo: nome e cifra
-  // (15/12) Personale: il nome di chi ti aiuta (si scrive, o si sceglie con ▾ tra quelli già salvati, che portano il loro costo all'ora)
-  const FRECCIA_GIU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['giu'] + '</svg>';
-  const giaNelLavoro = d => !d.nome || voci.some(v => v.tipo === 'Personale' && normalizza(v.chi || '') === normalizza(d.nome));   // (15/12) chi è già nel lavoro, anche in questa riga, non si ripropone
-  const usaDip = d => { const k = DIPENDENTI.indexOf(d); if (k > 0) { DIPENDENTI.splice(k, 1); DIPENDENTI.unshift(d); } };   // chi usi va in cima
-  // (16/12) I dipendenti non sono un costo del lavoro (sono pagati a mese): qui solo chi lavora a ore
-  const listaDip = i => DIPENDENTI.map((d, k) => giaNelLavoro(d) || eDipendente(d) ? '' :
-    `<button type="button" class="pers-dip" data-i="${i}" data-d="${k}"><span>${sicuro(d.nome)}</span><small>${virgola(d.tariffa)} € all'ora</small></button>`
-    ).join('') + `<button type="button" class="pers-nuova" data-i="${i}">+ Nuova persona</button>`;
-  const riga = (v, i) => v.tipo === 'Personale'
-    ? `<div class="costo-voce pers-voce"><div class="costo-testa"><span class="pers-chi"><input class="pers-nome" data-i="${i}" value="${sicuro(v.chi || '')}" placeholder="Collaboratore${quantiPers > 1 ? ' ' + (++nPers) : ''}" autocapitalize="words" autocomplete="off" aria-label="Chi ti ha aiutato"><button type="button" class="pers-scegli" data-i="${i}" aria-label="Scegli tra chi ti aiuta di solito" aria-expanded="false">${FRECCIA_GIU}</button></span><b>${euro(importoVoce(v))}</b>${togli(i)}</div>
-        <div class="pers-lista" hidden>${listaDip(i)}</div>
-        <div class="personale"><label class="pers-campo"><input type="text" data-i="${i}" data-k="h" inputmode="numeric" autocomplete="off" placeholder="0" value="${oreMin(v.ore)[0]}" aria-label="Ore"><span>ore</span></label><label class="pers-campo"><input type="text" data-i="${i}" data-k="m" inputmode="numeric" autocomplete="off" placeholder="0" value="${oreMin(v.ore)[1]}" aria-label="Minuti"><span>min</span></label><label class="pers-campo"><span>€ all'ora</span><input type="text" data-i="${i}" data-k="tariffa" inputmode="decimal" autocomplete="off" placeholder="0" value="${virgola(v.tariffa)}"></label></div></div>`
+  const riga = (v, i) => v.tipo === 'Personale' ? htmlVocePersonale(v, i, togli)
     : `<div class="costo-voce riga-unica">${v.libero ? `<input class="costo-nome" data-nome="${i}" value="${sicuro(v.tipo)}" placeholder="Es. benzina" autocapitalize="sentences" aria-label="Cos'è questo costo">` : `<span class="etichetta">${sicuro(v.tipo)}</span>`}<span class="con-euro"><input data-i="${i}" inputmode="decimal" value="${virgola(v.importo)}" placeholder="0" aria-label="Importo ${sicuro(v.tipo || 'costo')}"></span>${togli(i)}</div>`;
   const nomiCosti = costiNomi();
   const principali = nomiCosti.filter(n => costiPrincipali().includes(n)).slice(0, 3);
@@ -212,10 +192,8 @@ function disegnaLavoro() {
       <summary>Costi<small class="l-sum-dett">${costi ? euro(costi) : 'Nessuno'}</small></summary>
       <div class="tendina-corpo">
         ${voci.length ? `<div class="costi-voci">${elencoEspandibile('lavoro-costi:' + l.id, voci.map(riga))}</div>` : '<small class="nota-campo">Quanto ti è costato questo lavoro: tocca cosa aggiungere.</small>'}
-        <!-- (16/12, scelta del titolare) "+ Collaboratore" c'è sempre, anche con "Lavori da solo": chi crei qui va nel Profilo. I collaboratori si mettono qui, con le loro ore (anche 3 su 6). I dipendenti no: sono pagati a mese e si scelgono in Orario › Con chi? -->
-        ${quantiPers ? '<button type="button" class="rapido pers-aggiungi" data-t="Personale">+ Collaboratore</button>' : ''}
+        <!-- (19/12 sera, scelta del titolare) niente "+ Collaboratore": i collaboratori si scelgono in Orario › Con chi? e si cambiano nel Profilo -->
         <div class="chips piccoli" id="l-rapidi">
-          ${quantiPers ? '' : '<button type="button" class="chip rapido" data-t="Personale">+ Collaboratore</button>'}
           ${principali.map(t => `<button type="button" class="chip rapido" data-t="${sicuro(t)}">+ ${sicuro(t)}</button>`).join('')}
           <button type="button" class="chip rapido" data-t="" data-libero="1">+ Altro</button>
         </div>
@@ -257,19 +235,15 @@ function disegnaLavoro() {
   if ($('l-btn-ripr')) $('l-btn-ripr').onclick = () => { const id = l.id; chiudiLavoro(); apriCalSposta(id, 'lavoro'); };   // (19/12) con la X si torna al lavoro
   // (4/12) Come "Elimina cliente": si tiene premuto (un tocco dice "Tieni premuto per eliminare"), poi "Annulla" per 5 secondi
   tieniPremutoPer($('l-btn-annulla'), () => eliminaLavoroConAnnulla(l));
-  // Costi rapidi: si aggiunge la voce; il personale parte dalle ore del lavoro e dal costo all'ora delle Impostazioni.
+  // Costi rapidi: si aggiunge la voce.
   // "Altro": una voce col nome da scrivere. La tendina resta aperta e si va subito alla casella giusta.
   $('l-corpo').querySelectorAll('.rapido').forEach(b => {
     b.onclick = () => {
       const t = b.dataset.t;
-      // (15/12) Personale: mette subito la persona usata per ultima (che non c'è già nel lavoro), col suo costo all'ora
-      const prima = t === 'Personale' ? DIPENDENTI.find(d => !giaNelLavoro(d) && !eDipendente(d)) : null;
-      if (prima) usaDip(prima);
-      voci.push(t === 'Personale' ? { tipo: t, ore: oreDelLavoro(l) != null ? oreDelLavoro(l) : Math.min(l.durata || 2, oreGiornata * 10), tariffa: prima ? prima.tariffa : costoOrario, ...(prima ? { chi: prima.nome } : {}) }
-        : b.dataset.libero ? { tipo: '', importo: null, libero: true } : { tipo: t, importo: null });
+      voci.push(b.dataset.libero ? { tipo: '', importo: null, libero: true } : { tipo: t, importo: null });
       dbSalva(); disegnaLavoro();
       const ultima = [...$('l-corpo').querySelectorAll('.costo-voce')].pop();
-      const casella = ultima && (b.dataset.libero ? ultima.querySelector('.costo-nome') : t === 'Personale' ? (prima ? null : ultima.querySelector('.pers-nome')) : ultima.querySelector('.con-euro input'));
+      const casella = ultima && (b.dataset.libero ? ultima.querySelector('.costo-nome') : ultima.querySelector('.con-euro input'));
       if (casella) { casella.focus(); casella.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     };
   });
@@ -287,7 +261,7 @@ function disegnaLavoro() {
   $('l-corpo').querySelectorAll('.costo-voce .togli').forEach(b => {
     b.onclick = () => { const i = +b.dataset.i, tolta = voci.splice(i, 1)[0]; dbSalva(); disegnaLavoro(); avvisa(`Tolto: ${tolta.tipo || 'costo'}`, { etichetta: 'Annulla', fai: () => { voci.splice(i, 0, tolta); dbSalva(); if (!$('lavoro').hidden) disegnaLavoro(); } }); };
   });
-  // Personale: casella diretta per ore e costo all'ora
+  // Personale: le ore della persona (nome ed € all'ora vengono dal Profilo)
   $('l-corpo').querySelectorAll('.personale input').forEach(inp => {
     // (15/12) "3,5" e "3.5" valgono uguale; la cifra resta nella casella e il totale della persona si aggiorna subito
     const aggiorna = salva => {
@@ -295,59 +269,13 @@ function disegnaLavoro() {
       if (k === 'h' || k === 'm') {   // (15/12) ore e minuti in due caselle
         const box = inp.closest('.personale'), n = x => +((box.querySelector(`[data-k="${x}"]`).value || '').replace(/\D/g, '')) || 0;
         voce.ore = alMinuto(n('h') + n('m') / 60);
-      } else {
-        const v = leggiImporto(inp.value);
-        if (v == null && inp.value.trim()) return;   // scritta a metà ("3,"): aspetto
-        voce[k] = v == null ? 0 : v;
       }
       const b = inp.closest('.costo-voce').querySelector('.costo-testa b'); if (b) b.textContent = euro(importoVoce(voce));
-      if (salva) { if (inp.dataset.k === 'tariffa') ricordaDip(voce); dbSalva(); ridisegnaFuoriDaiCosti(); }
+      if (salva) { dbSalva(); ridisegnaFuoriDaiCosti(); }
     };
     inp.oninput = () => aggiorna(false);
     inp.onchange = () => aggiorna(true);
     inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
-  });
-  $('l-corpo').querySelectorAll('.pers-nuova').forEach(b => {
-    b.onmousedown = e => e.preventDefault();
-    // (15/12) "+ Nuova persona": la casella del nome si svuota, il costo torna a quello di base, il cursore va sul nome
-    b.onclick = () => {
-      const voce = voci[+b.dataset.i], box = b.closest('.costo-voce'), inp = box.querySelector('.pers-nome');
-      voce.chi = ''; voce.tariffa = costoOrario; dbSalva();
-      inp.value = ''; const t = box.querySelector('[data-k="tariffa"]'); if (t) t.value = virgola(costoOrario);
-      box.querySelector('.costo-testa b').textContent = euro(importoVoce(voce));
-      box.querySelector('.pers-lista').hidden = true; box.querySelector('.pers-scegli').setAttribute('aria-expanded', 'false');
-      inp.focus();
-    };
-  });
-  // (15/12) Chi ti aiuta: nome scritto o scelto con ▾; chi ha nome e costo all'ora si ricorda da solo per la prossima volta
-  const trovaDip = nome => !nome ? undefined : DIPENDENTI.find(d => normalizza(d.nome) === normalizza(nome || ''));
-  const ricordaDip = voce => {   // (15/12) chi usi va in cima all'elenco
-    if (!voce.chi || !(voce.tariffa > 0)) return;
-    const d = trovaDip(voce.chi);
-    // (16/12) un collaboratore nuovo va nel Profilo, che passa a "Lavori con altre persone: Sì"
-    if (d) { if (!eDipendente(d)) d.tariffa = voce.tariffa; usaDip(d); } else { DIPENDENTI.unshift({ nome: voce.chi, tipo: 'ore', tariffa: voce.tariffa }); conAltri = true; }
-  };
-  $('l-corpo').querySelectorAll('.pers-scegli').forEach(b => {
-    b.onmousedown = e => e.preventDefault();   // il nome scritto non perde il cursore
-    b.onclick = () => { const lista = b.closest('.costo-voce').querySelector('.pers-lista'); lista.hidden = !lista.hidden; b.setAttribute('aria-expanded', String(!lista.hidden)); };
-  });
-  $('l-corpo').querySelectorAll('.pers-dip').forEach(b => {
-    b.onmousedown = e => e.preventDefault();
-    b.onclick = () => { const voce = voci[+b.dataset.i], d = DIPENDENTI[+b.dataset.d]; voce.chi = d.nome; voce.tariffa = d.tariffa; usaDip(d); dbSalva(); disegnaLavoro(); };
-  });
-  $('l-corpo').querySelectorAll('.pers-nome').forEach(inp => {
-    inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
-    inp.onchange = () => {
-      const voce = voci[+inp.dataset.i], nome = maiuscola(inp.value.trim().replace(/\s+/g, ' '));
-      voce.chi = nome; inp.value = nome;
-      const d = trovaDip(nome), box = inp.closest('.costo-voce');
-      // (16/12) un dipendente non è un costo del lavoro: si sceglie in Orario › Con chi?
-      if (eDipendente(d)) { voce.chi = ''; inp.value = ''; dbSalva(); avvisa(`${d.nome} è un dipendente: sceglilo in Orario › Con chi?`); return; }
-      if (d) { usaDip(d); voce.chi = d.nome; inp.value = d.nome; voce.tariffa = d.tariffa; const t = box.querySelector('[data-k="tariffa"]'); if (t) t.value = virgola(d.tariffa); box.querySelector('.costo-testa b').textContent = euro(importoVoce(voce)); }
-      else ricordaDip(voce);
-      box.querySelector('.pers-lista').hidden = true;
-      dbSalva(); ridisegnaFuoriDaiCosti();
-    };
   });
   // Dati del lavoro: si salvano appena cambiano
   $('l-cosa').onchange = e => { lavoroAggiorna(l, { cosa: e.target.value.trim() }); disegnaLavoro(); };

@@ -471,27 +471,27 @@ describe('con chi solo con le ore', () => {
   });
 });
 
-// (16/12, scelta del titolare) In Con chi? solo i dipendenti; i collaboratori si mettono in Costi e le loro ore contano
-describe('con chi solo dipendenti', () => {
+// (19/12 sera, scelta del titolare) In Con chi? dipendenti e collaboratori del Profilo; il collaboratore diventa una voce dei Costi
+describe('con chi: tutte le persone del Profilo', () => {
   const prepara = () => run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Marco', tipo: 'dip', stipendio: 1500 }, { nome: 'Luca', tipo: 'ore', tariffa: 30 }); conAltri = true; oreContanoTutti = true;`);
-  it('ci sono i dipendenti, non i collaboratori, e niente "+ Nuovo"', () => {
+  it('ci sono dipendenti e collaboratori, e niente "+ Nuovo"', () => {
     prepara();
     imposta([lav({ ora: '08:00', fine: '14:00' })]);
     const h = run(`htmlConChi(lavori[0])`);
     expect(h.includes('data-conchi="Marco"')).toBe(true);
-    expect(h.includes('data-conchi="Luca"')).toBe(false);
+    expect(h.includes('data-conchi="Luca"')).toBe(true);
     expect(h.includes('+ Nuovo')).toBe(false);
   });
-  it('senza dipendenti niente Con chi?, anche con un collaboratore nei costi', () => {
+  it('anche con solo collaboratori c\'è Con chi?, col collaboratore dei costi già scelto', () => {
     run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Luca', tipo: 'ore', tariffa: 30 }); conAltri = true;`);
     imposta([lav({ ora: '08:00', fine: '14:00', costi: { generale: null, voci: [{ tipo: 'Personale', chi: 'Luca', ore: 3, tariffa: 30 }] } })]);
-    expect(run(`htmlConChi(lavori[0])`)).toBe('');
+    expect(run(`htmlConChi(lavori[0]).includes('chip attivo" data-conchi="Luca"')`)).toBe(true);
   });
   it('6 ore tue e 3 del collaboratore (in Costi) = 9 ore di lavoro', () => {
     prepara();
     imposta([lav({ ora: '08:00', fine: '14:00', costi: { generale: null, voci: [{ tipo: 'Personale', chi: 'Luca', ore: 3, tariffa: 30 }] } })]);
     expect(run(`orePersone(lavori[0])`)).toBe(9);
-    expect(run(`htmlConChi(lavori[0]).includes('Dai Costi: Luca')`)).toBe(true);
+    expect(run(`htmlConChi(lavori[0]).includes('2 persone')`)).toBe(true);
     run(`conAltri = null; DIPENDENTI.length = 0;`);
   });
 });
@@ -506,14 +506,14 @@ describe('riassunto della persona', () => {
 
 // (16/12, scelta del titolare) Nuovo lavoro: Costi e Con chi? sotto l'orario, salvati nel lavoro (non nelle ripetizioni)
 describe('costi nel nuovo lavoro', () => {
-  it('le righe scritte vanno nel lavoro, quelle vuote no; il collaboratore nuovo si ricorda', () => {
+  it('le righe scritte vanno nel lavoro, quelle vuote no; le persone nuove nascono solo nel Profilo', () => {
     run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Marco', tipo: 'dip', stipendio: 1500 }); conAltri = true;`);
     imposta([lav({ id: 7, ora: '08:00', fine: '14:00' })]);
     run(`costiFoglio = [{ tipo: 'Personale', chi: 'Luca', ore: 3, tariffa: 25 }, { tipo: 'Benzina', importo: 12 }, { tipo: '', importo: null, libero: true }]; conChiFoglio = ['Marco']; costiDelFoglioIn(lavori[0]);`);
     expect(run(`lavori[0].costi.voci.length`)).toBe(2);
     expect(run(`JSON.stringify(lavori[0].conChi)`)).toBe('["Marco"]');
     expect(run(`orePersone(lavori[0])`)).toBe(15);
-    expect(run(`DIPENDENTI.some(d => d.nome === 'Luca' && d.tipo === 'ore' && d.tariffa === 25)`)).toBe(true);
+    expect(run(`DIPENDENTI.some(d => d.nome === 'Luca')`)).toBe(false);
     run(`conAltri = null; DIPENDENTI.length = 0; costiFoglio = []; conChiFoglio = null;`);
   });
 });
@@ -524,20 +524,26 @@ describe('collaboratore senza ore', () => {
     run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Luca', tipo: 'ore', tariffa: 30 }, { nome: 'Marco', tipo: 'dip', stipendio: 1500 }); conAltri = true;`);
     imposta([lav({ ora: '08:00', fine: '09:00', conChi: [], costi: { generale: null, voci: [{ tipo: 'Personale', chi: 'Luca', ore: null, tariffa: 30 }] } })]);
     expect(run(`orePersone(lavori[0])`)).toBe(1);
-    expect(run(`htmlConChi(lavori[0]).includes('ore da mettere')`)).toBe(true);
+    expect(run(`htmlConChi(lavori[0]).includes('data-conchi="Luca"')`)).toBe(true);
     run(`conAltri = null; DIPENDENTI.length = 0;`);
   });
 });
 
-// (16/12, scelta del titolare) "+ Collaboratore" c'è sempre; un collaboratore nuovo va nel Profilo
-describe('collaboratore anche lavorando da solo', () => {
-  it('dal Nuovo lavoro: nuovo collaboratore salvato e interruttore su Sì', () => {
-    run(`DIPENDENTI.length = 0; conAltri = false;`);
-    imposta([lav({ id: 9, ora: '08:00', fine: '12:00' })]);
-    run(`costiFoglio = [{ tipo: 'Personale', chi: 'Gino', ore: 2, tariffa: 20 }]; conChiFoglio = null; costiDelFoglioIn(lavori[0]);`);
-    expect(run(`DIPENDENTI.some(d => d.nome === 'Gino' && d.tipo === 'ore')`)).toBe(true);
-    expect(run(`conAltri`)).toBe(true);
-    run(`conAltri = null; DIPENDENTI.length = 0; costiFoglio = [];`);
+// (19/12 sera, scelta del titolare) Con chi? sceglie: il dipendente va in conChi, il collaboratore diventa la sua voce nei Costi
+describe('scegliere in Con chi?', () => {
+  it('collaboratore: voce con le ore del lavoro e il suo € all\'ora; un altro tocco lo toglie; Solo io toglie tutti', () => {
+    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Marco', tipo: 'dip', stipendio: 1500 }, { nome: 'Luca', tipo: 'ore', tariffa: 30 }); conAltri = true;`);
+    imposta([lav({ ora: '08:00', fine: '12:00', conChi: [] })]);
+    run(`globalThis._v = []; globalThis._d = scegliConChi(lavori[0], _v, 'Luca');`);
+    expect(run('JSON.stringify(_v)')).toBe(JSON.stringify([{ tipo: 'Personale', chi: 'Luca', ore: 4, tariffa: 30 }]));
+    expect(run('JSON.stringify(_d)')).toBe('[]');
+    expect(run(`JSON.stringify(scegliConChi(lavori[0], _v, 'Marco'))`)).toBe('["Marco"]');
+    run(`scegliConChi(lavori[0], _v, 'Luca')`);
+    expect(run('_v.length')).toBe(0);
+    run(`_v.push({ tipo: 'Personale', chi: 'Luca', ore: 2, tariffa: 30 }, { tipo: 'Benzina', importo: 10 })`);
+    expect(run(`JSON.stringify(scegliConChi(lavori[0], _v, ''))`)).toBe('[]');
+    expect(run('JSON.stringify(_v)')).toBe(JSON.stringify([{ tipo: 'Benzina', importo: 10 }]));
+    run(`conAltri = null; DIPENDENTI.length = 0;`);
   });
 });
 

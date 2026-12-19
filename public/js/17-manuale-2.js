@@ -142,11 +142,11 @@ capitolo({ id: 'spese', n: 12, gruppo: 'I soldi', t: 'Spese e costi', sotto: 'At
       + mP('Va subito sui costi del lavoro di quel cliente più vicino a oggi (o di quello che hai detto); il messaggio in basso dice quale, con ' + mT('Annulla') + '.')
       + mH('A mano') + mPassi(mT('Nuovo') + ' → <b>Spesa</b> → <b>Di un cliente</b>.', 'Scegli il cliente e la cifra (o uno dei costi rapidi: Terra, Piante, Concime…).', 'Salva: va sul suo lavoro più vicino a oggi.') + mP('Dal lavoro aperto c\'è anche ' + mT('Nuova spesa') + '.')
       + mInfo('Un costo per un cliente che non ha lavori va tra le spese generali.'), vedi: ['spe-lavoratore', 'spe-rapidi'] },
-  { id: 'spe-lavoratore', t: 'Il collaboratore', breve: ['Per chi ti aiuta su un lavoro e lo paghi tu.', 'Si mette in Costi → + Collaboratore.', 'Ore × euro all’ora: va nei costi di quel lavoro.'],
-    c: mPassi('Nel lavoro apri <b>Costi</b> e tocca ' + mT('+ Collaboratore') + '.', 'Scrivi il nome, oppure tocca la freccina e scegli tra quelli che hai già.', 'Metti le sue ore e il costo all’ora. Se ha lavorato meno di te, metti le sue (per esempio 3 invece di 6).')
+  { id: 'spe-lavoratore', t: 'Il collaboratore', breve: ['Per chi ti aiuta su un lavoro e lo paghi tu.', 'Si sceglie nel lavoro, in Orario → Con chi?.', 'Ore × euro all’ora: va nei costi di quel lavoro.'],
+    c: mPassi('Prima mettilo in Profilo → <b>Chi lavora con te</b>, col suo costo all’ora.', 'Nel lavoro apri <b>Orario</b>, metti a che ora inizi e finisci, poi in <b>Con chi?</b> tocca il suo nome.', 'In <b>Costi</b> compare da solo, con le ore del lavoro. Se ha lavorato meno di te, cambia le sue ore (per esempio 3 invece di 6).')
       + mInfo('Le sue ore contano anche nelle <b>ore di lavoro</b>: 6 ore tue e 3 sue fanno 9 ore di lavoro.')
       + mInfo('Collaboratori e dipendenti si trovano e si cambiano in Profilo → <b>Chi lavora con te</b>. Un collaboratore nuovo parte da 30 € all’ora.')
-      + mInfo('I <b>dipendenti</b> non sono un costo del lavoro (li paghi a mese): si scelgono in Orario → <b>Con chi?</b>. + Collaboratore c’è sempre: un collaboratore nuovo scritto nel lavoro si salva da solo in Profilo → Chi lavora con te.'),
+      + mInfo('I <b>dipendenti</b> non sono un costo del lavoro (li paghi a mese): si scelgono anche loro in Orario → <b>Con chi?</b>. Nomi e costi delle persone si cambiano solo in Profilo → Chi lavora con te.'),
     vedi: ['spe-rapidi'] },
   { id: 'spe-rapidi', t: 'Costi rapidi', breve: ['I materiali che compri più spesso, pronti da toccare.', 'Terra, Piante, Concime, Attrezzature, Noleggio, Carburante, Smaltimento.', 'Si cambiano in Profilo → Costi rapidi.'],
     c: mP('Quando segni un costo per un lavoro, invece di scrivere tocchi una delle voci pronte. Puoi aggiungerne e toglierne in Profilo → <b>Costi rapidi</b>. Le persone che lavorano con te sono in Profilo → <b>Chi lavora con te</b>.'), vedi: ['spe-lavoro'] },
