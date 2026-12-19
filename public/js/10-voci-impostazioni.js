@@ -438,10 +438,10 @@ const GRUPPI_IMP = [
     // (18/12, chiesto dal titolare) Niente più pagina a parte: la persona si apre DENTRO la tendina, sotto il suo nome
     // (una alla volta). Ogni casella si salva da sola mentre scrivi; "Aggiungi una persona" ne apre una nuova lì.
     // Chiudendo (altra persona, altra tendina, uscita dal Profilo) una persona nuova lasciata senza nome sparisce.
-    { id: 'persone', nome: 'Chi lavora con te', valore: () => !lavoriConAltri() ? 'Da solo' : (n => n === 1 ? '1 persona' : n ? n + ' persone' : 'Nessuno ancora')(DIPENDENTI.length),
+    { id: 'persone', nome: 'Chi lavora con te', valore: () => (n => n === 1 ? '1 persona' : n ? n + ' persone' : 'Da solo')(DIPENDENTI.filter(d => d.nome).length),   // (19/12 sera) niente più interruttore: con nessuno sei da solo
       chiudi: () => chiudiPersona(),
       corpo: el => {
-      const si = lavoriConAltri(), k = persAperta;
+      const k = persAperta;
       const scheda = (d, i) => {
         const dip = eDipendente(d);
         const euroCampo = (c, nome, unita) => pCampo(nome, `<span class="euro"><input data-c="${c}" inputmode="decimal" value="${d[c] != null ? String(d[c]).replace('.', ',') : ''}" placeholder="0" aria-label="${nome}"><em>${unita}</em></span>`);
@@ -456,13 +456,12 @@ const GRUPPI_IMP = [
           + `<div class="pers-piede">${pLink(`Togli ${sicuro(d.nome) || 'questa persona'}`, 'data-p-azione="togli"')}</div></div>`;
       };
       el.innerHTML = '<div class="p-pagina">'
-        + pRigaDue({ nome: 'Lavori con altre persone?', sotto: 'Collaboratori o dipendenti', apre: false, destra: pInterr('altri', si, 'Lavori con altre persone?') })
-        + (!si ? pNota('Lavori da solo: nell’app non compare niente di persone. Puoi cambiarlo quando vuoi.')
-          : pGruppo('Le persone', DIPENDENTI.map((p, i) => i === k ? scheda(p, i) : pRigaDue({ nome: sicuro(p.nome) || 'Senza nome', sotto: riassuntoPersona(p), attr: `data-p-azione="apri" data-v="${i}"` })).join('')
-            + pAggiungi('Aggiungi una persona', 'aggiungi'), 'style="margin-top:24px"'))
+        // (19/12 sera, il titolare) niente interruttore "Lavori con altre persone?": aprendo la tendina c'è subito "Aggiungi una persona"
+        + DIPENDENTI.map((p, i) => i === k ? scheda(p, i) : pRigaDue({ nome: sicuro(p.nome) || 'Senza nome', sotto: riassuntoPersona(p), attr: `data-p-azione="apri" data-v="${i}"` })).join('')
+        + pAggiungi('Aggiungi una persona', 'aggiungi')
         + '</div>';
       const d = k != null ? DIPENDENTI[k] : null;
-      if (si && d) {
+      if (d) {
         $('pers-nome').oninput = e => { const n = maiuscola(e.target.value.trim().replace(/ +/g, ' ')); if (n) { d.nome = n; delete d.nuovo; } };
         $('pers-nome').onchange = e => {
           const n = maiuscola(e.target.value.trim().replace(/ +/g, ' '));
@@ -476,7 +475,6 @@ const GRUPPI_IMP = [
         });
       }
       pAttiva(el, {
-        interr: () => { chiudiPersona(); conAltri = !si; disegnaImpostazioni(); },
         apri: i => { i = +i; const era = persAperta === i; chiudiPersona(); if (!era) persAperta = DIPENDENTI[i] ? i : null; disegnaImpostazioni(); },
         aggiungi: () => {
           chiudiPersona();

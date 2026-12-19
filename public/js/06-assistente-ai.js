@@ -1017,8 +1017,8 @@ const DIPENDENTI = [];
 // Interruttore principale "Lavori con altre persone?": null = non ancora scelto (sì se hai già persone o costi di personale)
 let conAltri = null;
 const eDipendente = d => !!d && d.tipo === 'dip';
-const lavoriConAltri = () => conAltri != null ? conAltri
-  : DIPENDENTI.some(d => d.nome) || (typeof lavori !== 'undefined' && lavori.some(l => ((l.costi && l.costi.voci) || []).some(v => v.tipo === 'Personale')));
+// (19/12 sera, il titolare) tolto l'interruttore nel Profilo: lavori con altri se in Chi lavora con te c'è qualcuno (conAltri resta solo nei dati salvati)
+const lavoriConAltri = () => DIPENDENTI.some(d => d.nome) || (typeof lavori !== 'undefined' && lavori.some(l => ((l.costi && l.costi.voci) || []).some(v => v.tipo === 'Personale')));
 
 // Lavori più comuni: un tocco li aggiunge a "Cosa c'è da fare", un altro tocco li toglie.
 // In futuro si potranno cambiare dalle Impostazioni.

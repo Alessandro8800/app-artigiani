@@ -388,11 +388,12 @@ describe('chi lavora con te', () => {
     imposta([lav({})]);
     expect(run(`lavoriConAltri()`)).toBe(false);
   });
-  it('con un costo di personale: sì da solo, finché non lo cambi', () => {
-    run(`DIPENDENTI.length = 0; conAltri = null;`);
+  // (19/12 sera) niente più interruttore: conta solo chi c'è (persone del Profilo o un costo di personale)
+  it('con un costo di personale: sì da solo; il vecchio interruttore spento non conta più', () => {
+    run(`DIPENDENTI.length = 0; conAltri = false;`);
     imposta([lav({ costi: { voci: [{ tipo: 'Personale', chi: 'Luca', ore: 2, tariffa: 30 }] } })]);
     expect(run(`lavoriConAltri()`)).toBe(true);
-    run(`conAltri = false;`);
+    imposta([lav({})]);
     expect(run(`lavoriConAltri()`)).toBe(false);
     run(`conAltri = null;`);
   });
@@ -428,8 +429,8 @@ describe('con chi e ore di lavoro', () => {
     imposta([lav({ id: 1, data: run(`tra(-2)`), conChi: ['Marco'] }), lav({ id: 2, data: oggi() })]);
     expect(run(`JSON.stringify(conChiDi(lavori[1]))`)).toBe('["Marco"]');
   });
-  it('lavori da solo: nessuno', () => {
-    prepara(); run(`conAltri = false;`);
+  it('lavori da solo (nessuno in Chi lavora con te): nessuno', () => {
+    prepara(); run(`DIPENDENTI.length = 0;`);
     imposta([lav({ ora: '08:00', fine: '12:00', conChi: ['Marco'] })]);
     expect(run(`orePersone(lavori[0])`)).toBe(4);
     run(`conAltri = null; DIPENDENTI.length = 0;`);
@@ -452,7 +453,7 @@ describe('stipendio del dipendente', () => {
     expect(run(`prossimaPaga(10, '2027-02-11')`)).toBe('2027-03-10');
   });
   it('se lavori da solo, o non è più dipendente, sparisce', () => {
-    prepara(); run(`allineaStipendi(); conAltri = false; allineaStipendi();`);
+    prepara(); run(`allineaStipendi(); DIPENDENTI.length = 0; allineaStipendi();`);
     expect(run(`speseRicorrenti.length`)).toBe(0);
     prepara(); run(`allineaStipendi(); DIPENDENTI[0].tipo = 'ore'; allineaStipendi();`);
     expect(run(`speseRicorrenti.length`)).toBe(0);
