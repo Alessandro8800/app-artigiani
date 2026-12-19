@@ -47,11 +47,20 @@ function ivaArray(src) {
 }
 // (19/12, titolare) L'aliquota da cui parte una voce nuova: la più alta scelta nel Profilo (prima la più bassa: 10% invece di 22%)
 const ivaBase = src => Math.max(0, ...ivaArray(src));
+// (19/12 sera, il titolare) Nel forfettario niente IVA, ma sopra 77,47 € c'è il bollo da 2 € (DPR 642/1972):
+// lo si scrive già nel preventivo, così il cliente non ha sorprese in fattura
+const BOLLO = 2, BOLLO_SOPRA = 77.47;
+function bolloDi(voci, ivaSrc) {
+  const regime = typeof fiscoAttivo === 'function' ? fiscoAttivo().regime : '';
+  if (regime !== 'forfettario') return 0;
+  return prevTotale(voci) > BOLLO_SOPRA ? BOLLO : 0;
+}
 // Calcola imponibile e IVA per aliquota: [{perc, imponibile, iva}]
 function ivaBreakdown(voci, ivaSrc) {
   const att = ivaArray(ivaSrc);
   const def = ivaBase(ivaSrc);
   if (!def) return []; // forfettario
+  if (typeof fiscoAttivo === 'function' && fiscoAttivo().regime === 'forfettario') return [];   // (19/12 sera) nel forfettario mai IVA
   const gruppi = {};
   voci.forEach(v => {
     const p = v.iva !== undefined ? +v.iva : def;
@@ -163,11 +172,12 @@ function disegnaPrevVoci() {
 
 function aggiornaTotalePrev() {
   const bd = ivaBreakdown(_prevBozzaVoci, datiAttivita.iva);
-  const totFinale = prevTotale(_prevBozzaVoci) + bd.reduce((s,r) => s + r.iva, 0);
+  const bollo = bolloDi(_prevBozzaVoci, datiAttivita.iva);
+  const totFinale = prevTotale(_prevBozzaVoci) + bd.reduce((s,r) => s + r.iva, 0) + bollo;
   const totRow = $('prev-corpo')?.querySelector('.prev-tot-riga b');
   if (totRow) totRow.textContent = euro(totFinale);
   const totLabel = $('prev-corpo')?.querySelector('.prev-tot-riga span');
-  if (totLabel) totLabel.textContent = !bd.length ? 'Totale' : bd.length === 1 ? `Totale con IVA ${bd[0].perc}%` : 'Totale IVA inclusa';
+  if (totLabel) totLabel.textContent = bollo ? 'Totale con bollo 2 €' : !bd.length ? 'Totale' : bd.length === 1 ? `Totale con IVA ${bd[0].perc}%` : 'Totale IVA inclusa';
 }
 
 function prevAggiungiVoce() { const att = ivaArray(); _prevBozzaVoci.push({ descrizione: '', importo: 0, iva: ivaBase() }); disegnaPrevVoci(); aggiornaTotalePrev(); const d = document.querySelectorAll('#prev-ant-voci .prev-voce-desc'); d[d.length - 1]?.focus(); }
@@ -310,7 +320,8 @@ function condividiPrevWhatsApp(id) {
   if (!p.clienteNome) { avvisa('Aggiungi il nome del cliente prima di inviare'); return; }
   const bd = ivaBreakdown(p.voci, p.iva);
   const ivaWa = bd.reduce((s,r) => s + r.iva, 0);
-  const totale = p.totale + ivaWa;
+  const bolloWa = bolloDi(p.voci, p.iva);
+  const totale = p.totale + ivaWa + bolloWa;
   const righe = [
     datiAttivita.nome ? `*${datiAttivita.nome}*` : '',
     `Preventivo N° ${p.numero} — ${new Date(p.data + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}`,
@@ -319,6 +330,7 @@ function condividiPrevWhatsApp(id) {
     ...p.voci.map(v => `• ${maiuscola(v.descrizione)}: ${euro(v.importo)}`),
     '',
     ...(bd.length ? [`Imponibile: ${euro(p.totale)}`, ...bd.map(r => `IVA ${r.perc}%: ${euro(r.iva)}`)] : []),
+    ...(bolloWa ? [`Lavori: ${euro(p.totale)}`, `Imposta di bollo: ${euro(bolloWa)}`] : []),
     `*Totale: ${euro(totale)}*`,
     p.note ? `\n_${p.note}_` : '',
   ].filter(r => r !== '');
@@ -391,7 +403,7 @@ async function cambiaVociAVoce(btn, testo) {
 const CF_PREV = '<svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg>';
 const IC_PV = { scarica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true">' + ICONE['scarica'] + '</svg>', matita: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true">' + ICONE['modifica'] + '</svg>' };
 let _prevDecisiAperti = false, _prevSpuntaOra = '';
-const totPrev = p => p.totale + ivaBreakdown(p.voci, p.iva).reduce((s, r) => s + r.iva, 0);
+const totPrev = p => p.totale + ivaBreakdown(p.voci, p.iva).reduce((s, r) => s + r.iva, 0) + bolloDi(p.voci, p.iva);
 function apriPrevIntero(id) { _prevCompletoId = id; _prevVista = 'completo'; disegnaPreventivi(); window.scrollTo(0, 0); }
 // Tenendo premuto la riga: lo stesso menu della carta della home (19-menu-rapido.js)
 function apriMenuPrev(id) {
@@ -441,7 +453,8 @@ function disegnaPreventivi() {
     if (!p) { _prevVista = 'lista'; disegnaPreventivi(); return; }
     const bd = ivaBreakdown(p.voci, p.iva);
     const ivaImporto = bd.reduce((s,r) => s + r.iva, 0);
-    const totaleFinale = p.totale + ivaImporto;
+    const bolloDoc = bolloDi(p.voci, p.iva);
+    const totaleFinale = p.totale + ivaImporto + bolloDoc;
     // (19/12) il testo del forfettario solo se il regime nel Profilo è davvero Forfettario: con 'Non lo so' un preventivo vecchio lo stampava lo stesso
     const regime = typeof fiscoAttivo === 'function' ? fiscoAttivo().regime : '';
     const forfettario = !ivaArray(p.iva).some(r => r > 0) && regime === 'forfettario';
@@ -475,6 +488,7 @@ function disegnaPreventivi() {
         </table>
         ${bd.length ? `<div class="prev-doc-tot-riga"><span>Imponibile</span><span>${euro(p.totale)}</span></div>
         ${bd.map(r => `<div class="prev-doc-tot-riga"><span>IVA ${r.perc}%${bd.length>1?` (su ${euro(r.imponibile)})`:''}  </span><span>${euro(r.iva)}</span></div>`).join('')}` : ''}
+        ${bolloDoc ? `<div class="prev-doc-tot-riga"><span>Lavori</span><span>${euro(p.totale)}</span></div><div class="prev-doc-tot-riga"><span>Imposta di bollo</span><span>${euro(bolloDoc)}</span></div>` : ''}
         <div class="prev-doc-tot-riga prev-doc-tot-finale"><span>Totale</span><span>${euro(totaleFinale)}</span></div>
         ${forfettario ? `<div class="prev-doc-forfettario">Operazione in regime forfettario ai sensi dell'art. 1, cc. 54-89, L. 190/2014 – esente IVA</div>` : ''}
         ${(p.note || p.condPagamento || p.inizioLavori) ? `<div class="prev-doc-note">${[
@@ -506,7 +520,8 @@ function disegnaPreventivi() {
   if (_prevVista === 'anteprima') {
     const tot = prevTotale(_prevBozzaVoci);
     const _bd0 = ivaBreakdown(_prevBozzaVoci, datiAttivita.iva);
-    const ivaImporto = _bd0.reduce((s,r)=>s+r.iva,0);
+    const ivaImporto = _bd0.reduce((s,r)=>s+r.iva,0) + bolloDi(_prevBozzaVoci, datiAttivita.iva);
+    const _bollo0 = bolloDi(_prevBozzaVoci, datiAttivita.iva);
     const spunta = (k, attivo, nome, sotto) => `<button type="button" class="pv-spunta${attivo ? ' si' : ''}${_prevSpuntaOra === k ? ' ora' : ''}" id="prev-${k}-check" aria-pressed="${attivo}">${CF_PREV}<span>${nome}<small>${sotto}</small></span></button>`;
     corpo.innerHTML = `
       <button class="prev-torna" onclick="tornaIndietroConBozza()">${iconaLinea('indietro')}Preventivi</button>
@@ -526,7 +541,7 @@ function disegnaPreventivi() {
         </div>
       </div>
       <div class="prev-tot-riga">
-        <span>${!_bd0.length ? 'Totale' : _bd0.length===1 ? `Totale con IVA ${_bd0[0].perc}%` : 'Totale IVA inclusa'}</span>
+        <span>${_bollo0 ? 'Totale con bollo 2 €' : !_bd0.length ? 'Totale' : _bd0.length===1 ? `Totale con IVA ${_bd0[0].perc}%` : 'Totale IVA inclusa'}</span>
         <b>${euro(tot + ivaImporto)}</b>
       </div>
       ${_prevBozzaNote ? `<p class="pv-consiglio">${sicuro(_prevBozzaNote)}</p>` : ''}

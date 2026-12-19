@@ -226,9 +226,12 @@ const VOCE_DATI_ATT = { id: 'dati-attivita', nome: 'Il nome della tua attività'
     + pScelte('regime', [['forfettario', 'Forfettario'], ['ordinario', 'Ordinario']], fiscoImpostato() ? fiscoAttivo().regime : '')
     + (fiscoAttivo().regime === 'forfettario' ? pScelte('nuovo', [['si', 'Meno di 5 anni', 'tasse al 5%'], ['no', 'Più di 5 anni', 'tasse al 15%']], fiscoAttivo().nuovo ? 'si' : 'no') : '')
     // (18/12, chiesto dal titolare) L'IVA a barra divisa: se ne possono accendere una o più; "Nessuna" è da sola.
-    // Il regime qui sopra la mette da solo (forfettario = Nessuna), ma si può sempre cambiare
-    + pDomanda('att-iva', 'IVA sui preventivi', 'Puoi sceglierne più d’una. "Nessuna" è per il regime forfettario. Se non sai quale, chiedi al commercialista.')
-    + pTasti('iva', [[0, 'Nessuna'], [4, '4%'], [10, '10%'], [22, '22%']], ivaArray())
+    // Il regime qui sopra la mette da solo; nel forfettario la scelta non si vede (niente IVA)
+    // (19/12 sera, il titolare) nel forfettario i preventivi sono senza IVA: la scelta non si vede, c'è solo la frase (e il bollo)
+    + (fiscoAttivo().regime === 'forfettario'
+      ? '<p class="imp-testo">Nel forfettario i preventivi sono <b>senza IVA</b>. Sopra 77,47 € l’app aggiunge da sola il <b>bollo da 2 €</b>.</p>'
+      : pDomanda('att-iva', 'IVA sui preventivi', 'Puoi sceglierne più d’una. Se non sai quale, chiedi al commercialista.')
+        + pTasti('iva', [[0, 'Nessuna'], [4, '4%'], [10, '10%'], [22, '22%']], ivaArray()))
     + pNota('Nome, partita IVA, telefono ed email compaiono nei tuoi preventivi.') + '</div>';
   // Si scrive nei dati mentre scrivi; uscendo dalla casella si salva e compare l'aiuto se il dato è sbagliato
   [['i-att-nome', 'nome'], ['i-att-piva', 'piva'], ['i-att-tel', 'telefono'], ['i-att-email', 'email'], ['i-att-indirizzo', 'indirizzo']].forEach(([id, k]) => {

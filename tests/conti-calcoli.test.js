@@ -172,6 +172,18 @@ describe('Il regime in La tua attività (19/12 sera)', () => {
     run(`salvaFisco(F => { F.regime = 'ordinario'; ivaDalRegime('ordinario'); })`);
     expect(run('datiAttivita.iva')).toEqual([10]);   // nell'ordinario non si tocca l'IVA già scelta
   });
+  it('forfettario: preventivi senza IVA e bollo da 2 € sopra 77,47 €', () => {
+    fisco({ regime: 'forfettario' }); run('datiAttivita.iva = [22]');
+    const voci = n => JSON.stringify([{ descrizione: 'Taglio', importo: n, iva: 22 }]);
+    expect(run(`ivaBreakdown(${voci(100)}, [22])`)).toEqual([]);
+    expect(run(`bolloDi(${voci(100)}, [22])`)).toBe(2);
+    expect(run(`bolloDi(${voci(77.47)}, [0])`)).toBe(0);
+    expect(run(`totPrev({ totale: 100, voci: ${voci(100)}, iva: [0] })`)).toBe(102);
+    fisco({ regime: 'ordinario' });
+    expect(run(`bolloDi(${voci(100)}, [0])`)).toBe(0);
+    expect(run(`totPrev({ totale: 100, voci: ${voci(100)}, iva: [22] })`)).toBe(122);
+    run('datiAttivita.iva = [0]');
+  });
   it('nel Profilo non ci sono più Tasse e contributi, INPS e INAIL', () => {
     expect(run('GRUPPI_PROFILO.map(g => g[0])')).not.toContain('Tasse e contributi');
     expect(run(`vociDelProfilo().some(v => /^fisco/.test(v.id))`)).toBe(false);
