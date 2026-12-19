@@ -364,6 +364,10 @@ function disegnaLavoro() {
   });
   // Dati del lavoro: si salvano appena cambiano
   $('l-cosa').onchange = e => { lavoroAggiorna(l, { cosa: e.target.value.trim() }); disegnaLavoro(); };
+  // (19/12, controllo) il prezzo si salva mentre lo scrivi: prima solo uscendo dalla casella, e tornando indietro si perdeva
+  let _salvaPrezzo = 0;
+  $('l-prezzo').oninput = e => { clearTimeout(_salvaPrezzo); const p = leggiPrezzo(e.target.value);
+    if (p != null && !Number.isNaN(p)) _salvaPrezzo = setTimeout(() => { lavoroAggiorna(l, { prezzo: p }); dbSalva(); }, 300); };
   $('l-prezzo').onchange = e => {
     const p = leggiPrezzo(e.target.value);
     if (Number.isNaN(p)) { avvisa(erroreCifra(e.target.value)); return disegnaLavoro(); }

@@ -136,7 +136,9 @@ function esempioDaDire(frase, idMic) {
   return `<button type="button" class="esempio-dire" onclick="document.getElementById('${idMic}')?.click()">${MIC_LINEA}<span>Prova a dire <q>${sicuro(frase)}</q></span></button>`;
 }
 // Giorno senza lavori: oggi e i giorni dopo hanno l'esempio; i giorni passati solo la riga
-function vuotoGiorno(s) {
+// (19/12, controllo) fatti = lavori del giorno già fatti: allora non è una giornata libera, è tutto fatto
+function vuotoGiorno(s, fatti = 0) {
+  if (fatti) return `<p class="pan-vuoto">Tutto fatto: ${fatti === 1 ? '1 lavoro' : fatti + ' lavori'} in questo giorno.</p>`;
   if (s < tra(0)) return '<p class="pan-vuoto">Nessun lavoro in questo giorno.</p>';
   const quando = s === tra(0) ? 'Oggi' : s === tra(1) ? 'Domani' : nomeGiorno(s);
   return `<div class="vuoto-dire"><b>${s === tra(0) ? 'Giornata libera' : 'Nessun lavoro'}</b>${esempioDaDire(quando + ' da Rossi, siepe, 80 euro', 'ai-mic')}</div>`;
@@ -599,7 +601,7 @@ function disegnaAgenda() {
       ${strisciaMeteo(s)}
       ${avvisiHtml}
       ${promem.length ? `<div class="lista-memo">${promem.map(cartaMemo).join('')}</div>` : ''}
-      ${att.length ? `<div class="lista">${att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : (avvisiG.length || promem.length ? '' : vuotoGiorno(s))}
+      ${att.length ? `<div class="lista">${att.map(v => cartaLavoro(v.l, v.parte, v.di)).join('')}</div>` : (avvisiG.length || promem.length ? '' : vuotoGiorno(s, ((mappa[s] || { lavori: [] }).lavori).filter(v => v.l.fatto && !v.l.memo).length))}
     </article>`;
   collegaCarteMemo(document.getElementById('agenda'));
   collegaMeteo(document.getElementById('agenda'), g => { agendaGiornoScelto = g; disegnaAgenda(); });
