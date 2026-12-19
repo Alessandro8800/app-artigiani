@@ -5,7 +5,6 @@
 // I calcoli stanno in 20-conti-calcoli.js; qui solo il disegno.
 
 const MEDAGLIA_SVG = '<svg class="kc-medaglia" viewBox="0 0 48 48" aria-hidden="true"><path d="M16 4h16l-4 12h-8z" fill="#c98b16"/><circle cx="24" cy="29" r="14" fill="#f5b83d"/><circle cx="24" cy="29" r="10" fill="none" stroke="#fff3c4" stroke-width="2"/><path d="M24 22l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fff3c4"/></svg>';
-const IC_TASSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['tasse'] + '</svg>';
 const tastoInfo = (titolo, testo) => `<button type="button" class="prev-info-btn kc-info" data-titolo="${sicuro(titolo)}" data-testo="${sicuro(testo)}" aria-label="Spiegazione">i</button>`;
 const _oroVibrato = new Set();   // il telefono vibra una volta sola per mese superato
 // Il numero di mesi da oggi (0 = questo mese, -1 = il mese scorso)
@@ -73,36 +72,15 @@ function htmlTasse(p) {
   const s = tasseAnno(anno);
   if (!(s.inc > 0)) return '';
   if (!fiscoImpostato()) return `<div class="kc-tasse kc-tasse-fuori"><button type="button" class="pr-riga" id="kc-fisco"><span class="pr-nome">Tasse</span><span class="pr-valore manca">Scegli il regime</span>${FRECCIA_FUORI}</button></div>`;
+  // (19/12 sera, il titolare) solo da leggere: niente seconda pagina, niente esempi. Sotto la cifra la percentuale
+  // su quello che incassi (e nell'ordinario lo scalino). Le spiegazioni stanno nella Guida.
   const tetto = anno === y ? avvisoTetto(s.inc) : '';
+  const sotto = `circa il ${s.perc}% di quello che incassi${s.regime === 'ordinario' ? ` · scalino del ${s.scalino}` : ''}`;
   return `<div class="kc-tasse kc-tasse-anno">
-    <button type="button" class="kc-tasse-su" id="kc-tasse"><span class="kc-tasse-ic">${IC_TASSE}</span><span class="kc-tasse-tx"><small class="kc-tasse-tit">Tasse del ${anno}</small><b>circa ${euro(s.tot)}</b><small class="kc-tasse-due">${s.spiega}</small></span>${FRECCIA_RIGA}</button>
+    <div class="kc-tasse-su"><span class="kc-tasse-tx"><small class="kc-tasse-tit">Tasse del ${anno}</small><b>circa ${euro(s.tot)}</b><small class="kc-tasse-due">${sotto}</small></span></div>
     ${tetto ? `<p class="kc-tasse-tetto">${tetto}</p>` : ''}
   </div>`;
 }
-
-// La pagina "Tasse": da dove viene la cifra, in parole
-function apriTasse(anno = OGGI.getFullYear()) {
-  let pop = $('tasse-pop');
-  if (!pop) { pop = document.createElement('div'); pop.id = 'tasse-pop'; pop.className = 'rp-foglio'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Tasse'); document.body.appendChild(pop); }
-  const s = tasseAnno(anno), y = OGGI.getFullYear(), F = fiscoAttivo();
-  const tetto = anno === y ? avvisoTetto(s.inc) : '';
-  const regime = F.regime === 'forfettario' ? 'Forfettario' : F.regime === 'ordinario' ? 'Ordinario' : 'da scegliere';
-  pop.innerHTML = `<div class="rp-dentro gutter">
-    <div class="rp-cima"><button type="button" class="freccia" id="tp-chiudi" aria-label="Indietro">${iconaLinea('indietro')}</button><h3>Tasse</h3></div>
-    <div class="tp-carta"><small>Del ${anno}, per ${euro(arrotonda(s.inc))} incassati</small><div class="tp-grande">circa ${euro(s.tot)}</div>
-      ${s.pezzi.length > 1 ? s.pezzi.map(([n, v]) => `<div class="tp-riga"><span>${n}</span><b>${euro(v)}</b></div>`).join('') : ''}
-      <div class="tp-riga"><span>Scalino</span><b>${s.scalino}</b></div>
-      <p class="tp-nota">${maiuscola(s.spiega)}.</p>
-      ${tetto ? `<p class="kc-tasse-tetto">${tetto}</p>` : ''}</div>
-    ${F.regime === 'ordinario' ? '<p class="tp-nota">Il conto toglie le spese che hai segnato nell’app: se non le segni tutte, la cifra viene più alta del vero.</p>' : ''}${F.regime !== 'forfettario' && F.regime !== 'ordinario' ? '<p class="tp-nota">Non hai ancora scelto il regime: l’app fa il conto in tutti e due i modi e tiene la cifra più alta. Sceglilo in Profilo › La tua attività.</p>' : ''}
-    <p class="tp-nota">Contributi INPS, INAIL e simili non sono qui: se li paghi, mettili tra le spese o i costi fissi. È una stima per darti una direzione: il conto giusto lo fa il commercialista.</p>
-    <button type="button" class="kc-report tp-scritto" id="tp-risposte">Regime: ${regime}${icona('avanti')}</button>
-  </div>`;
-  pop.hidden = false; document.body.classList.add('rp-aperto'); pop.scrollTop = 0;
-  $('tp-chiudi').onclick = chiudiTasse;
-  $('tp-risposte').onclick = () => { chiudiTasse(); apriFisco(); };
-}
-function chiudiTasse() { const pop = $('tasse-pop'); if (pop) pop.hidden = true; if (!$('report-pop') || $('report-pop').hidden) document.body.classList.remove('rp-aperto'); }
 
 // ---- Lavori, ore, euro all'ora ----
 // (16/12, scelta del titolare) "Ogni ora" è sempre il guadagno diviso le TUE ore (collaboratori e stipendi sono già tolti
@@ -234,8 +212,6 @@ function disegnaConti() {
   $('kc-spese-vai').onclick = () => { contiAperta = 'spese'; disegnaConti(); setTimeout(() => $('k-corpo').querySelector('[data-kt="spese"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
   if ($('kc-report')) $('kc-report').onclick = () => apriReport();
   if ($('kc-fisco')) $('kc-fisco').onclick = () => apriFisco();
-  if ($('kc-tasse')) $('kc-tasse').onclick = () => apriTasse(periodo(kTipo, kSpost).inizio.getFullYear());
-  if ($('kc-tasse-prossima')) $('kc-tasse-prossima').onclick = () => apriTasse();
   $('k-corpo').querySelectorAll('.kc-colonna[data-sp]').forEach(b => {
     b.onclick = () => { kTipo = 'mese'; kSpost = +b.dataset.sp; disegnaConti(); };
   });
@@ -382,7 +358,7 @@ function rpCento() {
   const s = tasseAnno(OGGI.getFullYear());
   if (!(s.inc > 0) || s.perc == null) return '';
   const t = Math.min(100, Math.max(0, s.perc)), tuoi = 100 - t;
-  const dettaglio = s.percIva > 0 ? `I ${t} € sono ${s.percTasse} € di tasse e ${s.percIva} € di IVA, che non è tua.` : `I ${t} € sono tasse: ${s.spiega}.`;
+  const dettaglio = s.percIva > 0 ? `I ${t} € sono ${s.percTasse} € di tasse e ${s.percIva} € di IVA, che non è tua.` : `I ${t} € sono tasse.`;
   return rpSez(rpTesta('Di ogni 100 € che incassi')
     + `<p class="rp-verdetto"><b>${tuoi} €</b> restano a te.</p>`
     + `<div class="rp-cento" role="img" aria-label="${tuoi} euro tuoi, ${t} di tasse">${tuoi > 0 ? `<div class="rp-cento-tuoi" style="width:${tuoi}%">${tuoi} € tuoi</div>` : ''}${t > 0 ? `<div class="rp-cento-via" style="width:${t}%">${t} €</div>` : ''}</div>`
@@ -467,7 +443,6 @@ function disegnaReport() {
   $('rp-chiudi').onclick = chiudiReport;
   pop.querySelectorAll('[data-n]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => { chiudiReport(); apriScheda(b.dataset.n); }; });
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tasse-pop') && !$('tasse-pop').hidden) chiudiTasse(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('report-pop') && !$('report-pop').hidden) chiudiReport(); });
 
 // ======== IL REGIME (19/12 sera, il titolare: in Profilo › La tua attività, sopra l'IVA dei preventivi) ========

@@ -199,12 +199,6 @@
 #prev-form .q-iva.segmenti > button { flex: 1; }
 
 /* Tasse e INPS: la data a sinistra senza quadratino, mese in minuscolo; "Rendi la stima precisa" scritto */
-#tasse-pop .tp-data { width: 46px; height: auto; border: 0 !important; border-radius: 0; background: none; color: var(--testo) !important; }
-#tasse-pop .tp-data b { font-size: 1.25rem; } #tasse-pop .tp-data small { font-size: var(--t-s); font-weight: 400; text-transform: lowercase; }
-#tasse-pop .tp-scad.prossima .tp-data b { color: var(--foglia); }
-#tasse-pop .tp-scad.prossima::before { display: none; }
-#tasse-pop .kc-report.tp-scritto { justify-content: center; gap: 6px; min-height: 48px; border: 0 !important; color: var(--foglia) !important; font-weight: 600; }
-#tasse-pop .kc-report.tp-scritto svg { width: 18px; height: 18px; }
 
 /* Storico vuoto: icona e due righe, come gli altri vuoti */
 .vuoto.st-vuoto { display: flex; align-items: center; gap: 12px; padding: 14px 2px; border: 0 !important; background: none !important; text-align: left; color: var(--testo); }

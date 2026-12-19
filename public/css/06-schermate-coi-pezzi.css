@@ -573,20 +573,11 @@ a.p-tasto { text-decoration: none; }
 #vista-conti .k-ric-form-azioni .salva { width: 100%; }
 #vista-conti .k-ric-elimina { width: 100%; justify-content: center; min-height: 52px; background: none !important; border: 0 !important; color: var(--rosso) !important; font-weight: 600; }
 /* Tasse e INPS e il Report: pagine senza riquadri */
-#tasse-pop .rp-cima, #report-pop .rp-cima { background: none !important; border: 0 !important; box-shadow: none !important; }
-#tasse-pop .rp-cima .freccia, #report-pop .rp-cima .freccia { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--foglia) !important; border-radius: 50% !important; }
-#tasse-pop .rp-cima h3, #report-pop .rp-cima h3 { font-family: var(--font-titoli); font-size: var(--t-2xl); font-weight: 700; }
-#tasse-pop .tp-carta, #report-pop .rp-sez { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
-#tasse-pop .tp-carta small { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
-#tasse-pop .tp-grande { font-family: var(--font-titoli); font-size: 40px; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 12px; }
-#tasse-pop .tp-riga, #tasse-pop .tp-scad { min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--linea); align-items: center; background: none !important; border-radius: 0 !important; }
-#tasse-pop .tp-riga span { font-weight: 500; }
-#tasse-pop .tp-scad.prossima { position: relative; background: none !important; border-color: var(--linea) !important; }
-#tasse-pop .tp-scad.prossima::before { content: ''; position: absolute; left: -12px; top: 14px; bottom: 14px; width: 3px; border-radius: 2px; background: var(--foglia); }
-#tasse-pop .tp-titolo { margin: 28px 0 2px; font-size: var(--t-s); font-weight: 600; color: var(--testo-3, var(--testo-2)); text-transform: none; letter-spacing: .02em; }
-#tasse-pop .tp-nota { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); background: none; border: 0; padding: 0; }
-#tasse-pop .kc-tasse-tetto { padding: 2px 0 2px 12px; border: 0; border-left: 2px solid var(--foglia); border-radius: 0; background: none; font-size: var(--t-s); }
-#tasse-pop .kc-report, #report-pop .kc-report { display: flex; align-items: center; width: 100%; min-height: 60px; margin-top: 16px; padding: 0; border: 0 !important; border-top: 1px solid var(--linea) !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; color: var(--testo) !important; font-size: var(--t-l); font-weight: 500; }
+#report-pop .rp-cima { background: none !important; border: 0 !important; box-shadow: none !important; }
+#report-pop .rp-cima .freccia { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--foglia) !important; border-radius: 50% !important; }
+#report-pop .rp-cima h3 { font-family: var(--font-titoli); font-size: var(--t-2xl); font-weight: 700; }
+#report-pop .rp-sez { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
+#report-pop .kc-report { display: flex; align-items: center; width: 100%; min-height: 60px; margin-top: 16px; padding: 0; border: 0 !important; border-top: 1px solid var(--linea) !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; color: var(--testo) !important; font-size: var(--t-l); font-weight: 500; }
 #report-pop .rp-consiglio { margin-top: 14px; border-left: 2px solid var(--foglia) !important; font-weight: 400; }
 #report-pop .rp-ok { background: none; border: 0; padding: 0; }
 #report-pop .rp-cl { border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
