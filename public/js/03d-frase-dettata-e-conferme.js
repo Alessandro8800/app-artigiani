@@ -26,7 +26,7 @@ function leggiGiorno(v) {
   if (/\boggi\b/.test(t)) return sposta(0);
   { const m = t.match(/\btra\s+(\w+)\s+settiman/); if (m) { const n = {una:1,due:2,tre:3,quattro:4}[m[1]] || parseInt(m[1]) || 1; return sposta(n * 7); } }
   if (/\bprossima\s+settiman/.test(t)) return sposta(7);
-  if (/\bprossimo\s+mese\b/.test(t)) { const d = new Date(OGGI); d.setMonth(d.getMonth() + 1); return iso(d); }
+  if (/\bprossimo\s+mese\b/.test(t)) return iso(piuMesi(OGGI, 1));
   { const m = t.match(/\btra\s+(\w+)\s+giorn/); if (m) { const n = {uno:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7}[m[1]] || parseInt(m[1]) || 1; return sposta(n); } }
   const gs = GIORNI_SETT.findIndex(g => new RegExp('\\b' + g + '\\b').test(t));
   if (gs >= 0) return sposta(((gs - OGGI.getDay() + 7) % 7) || 7);   // il prossimo giorno con quel nome
@@ -600,7 +600,7 @@ function confRiprCalendario() {
   if (_ricorrenteInRiprogramma !== null) {
     // Ricorrente: aggiorna solo la prossima scadenza
     const r = speseRicorrenti.find(x => x.id === _ricorrenteInRiprogramma);
-    if (r) { r.prossima = _riprogrammaDataScelta; dbSalva(); avvisa(`${r.nome}: nuova scadenza ${dataBreve(_riprogrammaDataScelta)}`); }
+    if (r) { r.prossima = _riprogrammaDataScelta; delete r.giorno; dbSalva(); avvisa(`${r.nome}: nuova scadenza ${dataBreve(_riprogrammaDataScelta)}`); }
     _ricorrenteInRiprogramma = null; _riprogrammaDataScelta = null;
     $('ripr-conferma-row').hidden = true;
     setTimeout(() => { $('ripr-pop').hidden = true; }, 200);

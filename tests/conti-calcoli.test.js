@@ -6,13 +6,13 @@ import { run, avviaAmbiente } from './ambiente.js';
 beforeAll(() => { avviaAmbiente(); });
 beforeEach(() => {
   run(`lavori.length = 0; pagamenti.length = 0; spese.length = 0; speseRicorrenti.length = 0; preventivi.length = 0;
-       delete datiAttivita.fisco; tasse = 0; quotaCache = null; MS = periodo('mese', -1);`);
+       delete datiAttivita.fisco; tasse = 0; MS = periodo('mese', -1);`);
 });
 // un giorno del mese scorso (1-28), un giorno di N mesi fa
 const giorno = g => `MS.da.slice(0, 8) + '${String(g).padStart(2, '0')}'`;
 const mesiFa = (n, g = 10) => `iso(new Date(OGGI.getFullYear(), OGGI.getMonth() - ${n}, ${g}))`;
 const paga = (importo, data) => run(`pagamenti.push({ nome: 'Rossi', importo: ${importo}, data: ${data} })`);
-const lavoro = (o) => run(`lavori.push({ id: lavori.length + 1, fatto: true, durata: 2, nome: 'Rossi', cosa: 'Taglio', ...${JSON.stringify(o)} }); quotaCache = null;`);
+const lavoro = (o) => run(`lavori.push({ id: lavori.length + 1, fatto: true, durata: 2, nome: 'Rossi', cosa: 'Taglio', ...${JSON.stringify(o)} });`);
 const fisco = f => run(`datiAttivita.fisco = ${JSON.stringify(f)}`);
 
 describe('Tasse e INPS', () => {
@@ -136,7 +136,7 @@ describe('Tasse e INPS sull\'anno, scadenze, tetto (12/12)', () => {
     run('spese.length = 0');
     run(`pagamenti.push({ nome: 'Rossi', importo: 40000, data: (OGGI.getFullYear() - 1) + '-05-10' })`);
     fisco({ regime: 'ordinario', conIva: true });
-    expect(run(`tasseAnno(OGGI.getFullYear() - 1)`)).toMatchObject({ iva: 7213, inps: 4521 + 3355, tasse: 5747, tot: 7213 + 7876 + 5747 });
+    expect(run(`tasseAnno(OGGI.getFullYear() - 1)`)).toMatchObject({ iva: 7213, inps: 4521 + 3355, tasse: 5961, tot: 7213 + 7876 + 5961 });   // (19/12) detrazione sul reddito prima dei contributi: +214 € di tasse
     fisco({ regime: 'ordinario', conIva: false });
     expect(run(`tasseAnno(OGGI.getFullYear() - 1).iva`)).toBe(0);
   });

@@ -49,9 +49,11 @@ const SCHERMATE = [
   ['26-per-iniziare', `apriInizio()`],
 ];
 const TEMI = ['dark', 'light'];
-const FERMA = `*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; } #apertura { display: none !important; }`;
+const FERMA = `*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; } #apertura { display: none !important; } .imp-versione { visibility: hidden !important; }`;   // la versione cambia a ogni avvio
 
-fs.rmSync(CARTELLA, { recursive: true, force: true }); fs.mkdirSync(CARTELLA, { recursive: true });
+// con --solo si rifanno solo quelle schermate: le altre foto restano (prima si cancellavano tutte)
+if (SOLO) { fs.mkdirSync(CARTELLA, { recursive: true }); for (const f of fs.readdirSync(CARTELLA)) if (f.includes(SOLO)) fs.rmSync(path.join(CARTELLA, f)); }
+else { fs.rmSync(CARTELLA, { recursive: true, force: true }); fs.mkdirSync(CARTELLA, { recursive: true }); }
 const browser = await chromium.launch();
 const problemi = [];
 
@@ -99,7 +101,7 @@ if (problemi.length) console.log('Problemi:\n  ' + problemi.join('\n  '));
 if (!GIUSTE) {
   if (!fs.existsSync(CART_GIUSTE)) { console.log('Mancano le foto giuste: lancia prima con --giuste'); process.exit(1); }
   const cambiate = [];
-  for (const f of fs.readdirSync(CARTELLA).sort()) {
+  for (const f of fs.readdirSync(CARTELLA).filter(f => !SOLO || f.includes(SOLO)).sort()) {
     const g = path.join(CART_GIUSTE, f);
     if (!fs.existsSync(g)) { cambiate.push(`${f}: nuova (non c'era tra le giuste)`); continue; }
     const [a, b] = await Promise.all([sharp(g).raw().toBuffer({ resolveWithObject: true }), sharp(path.join(CARTELLA, f)).raw().toBuffer({ resolveWithObject: true })]);

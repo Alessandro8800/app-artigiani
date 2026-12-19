@@ -124,11 +124,9 @@ function contiDi(da, a, pagatiIl = giorniDiPagamento()) {
   // Tempo medio di pagamento: dal giorno del lavoro al giorno in cui è stato pagato tutto
   const attese = fatti.filter(l => pagatiIl[l.id]).map(l => Math.max(0, Math.round((daIso(pagatiIl[l.id]) - daIso(l.data)) / 86400000)));
   const mediaPagamento = attese.length ? Math.round(attese.reduce((t, g) => t + g, 0) / attese.length) : null;
-  // Lavori senza costi segnati: stimo i costi con la media degli altri (costi ÷ prezzo), così l'utile non è gonfiato
-  const senza = fatti.filter(l => costiDi(l) == null && l.prezzo);
-  const stima = Math.round(senza.reduce((t, l) => t + l.prezzo * quotaCosti(), 0));   // stima: in euro interi
-  const costiTot = arrotonda(costi + stima);
-  const utileLavori = arrotonda(ricavi - costiTot);
-  return { stima, quota: quotaCosti(), fatti, ricavi, costi: costiTot, costiSegnati: costi, utileLavori, speseAtt, utile: arrotonda(utileLavori - speseAtt), conCosti: conCosti.length, orePersoneFatti, ore, oreFatti, utileConOre: arrotonda(utileConOre), senzaOre: fatti.length - conOre.length, incassato, perGruppo, mediaPagamento, pagatiQuanti: attese.length };
+  // (19/12, titolare) Niente costi stimati: se un lavoro non ha costi segnati, vuol dire che non ne ha.
+  // Prima si toglieva una stima che non si vedeva da nessuna parte (775 € di lavori, 0 € di spese, guadagno 525 €).
+  const utileLavori = arrotonda(ricavi - costi);
+  return { fatti, ricavi, costi, costiSegnati: costi, utileLavori, speseAtt, utile: arrotonda(utileLavori - speseAtt), conCosti: conCosti.length, orePersoneFatti, ore, oreFatti, utileConOre: arrotonda(utileConOre), senzaOre: fatti.length - conOre.length, incassato, perGruppo, mediaPagamento, pagatiQuanti: attese.length };
 }
 

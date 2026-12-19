@@ -56,7 +56,7 @@ function calcolaAvvisi() {
         titolo: `Paga ${r.chi}`,
         sotto: `${passata ? 'Era il ' : r.prossima === tra(0) ? 'Oggi, ' : 'Il '}${dataBreve(r.prossima)} · ${r.netto ? 'stipendio ' + euro(r.netto) : euro(r.importo)}`,
         azioni: [{ etichetta: 'Pagato', fai: () => {
-          spesaAggiungi({ id: String(Date.now()), tipo: 'Stipendi', importo: r.importo, data: tra(0), modo: 'una', note: r.nome });
+          spesaAggiungi({ id: nuovoIdSpesa(), tipo: 'Stipendi', importo: r.importo, data: r.prossima, modo: 'una', nota: r.nome });   // (19/12) nel giorno della paga, non in quello del tocco
           r.prossima = pagaDelMeseDopo(r, (d && d.giornoPaga) || +r.prossima.slice(8)); dbSalva();
           chiudiAvvisi();
         } }],
@@ -75,7 +75,7 @@ function calcolaAvvisi() {
       sotto: `${sottoData} · ${euro(r.importo)}`,
       azioni: [
         { etichetta: 'Pagata', fai: () => {
-          spesaAggiungi({ id: String(Date.now()), tipo: r.categoria || 'Altro', importo: r.importo, data: tra(0), modo: 'una', note: r.nome });
+          spesaAggiungi({ id: nuovoIdSpesa(), tipo: r.categoria || 'Altro', importo: r.importo, data: r.prossima, modo: 'una', nota: r.nome });   // (19/12, titolare) conta nel giorno della scadenza
           avanzaRicorrente(r.id);
           chiudiAvvisi();
         }},

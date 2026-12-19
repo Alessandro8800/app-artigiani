@@ -460,7 +460,7 @@ function spesaNel(sp, da, a) {
   const passi = sp.modo === 'anno' ? 12 : 1, quota = sp.modo === 'divisa' ? sp.importo / (sp.mesi || 1) : sp.importo;
   for (let k = 0; k < 600; k++) {
     if (sp.modo === 'divisa' && k >= (sp.mesi || 1)) break;
-    const d = new Date(d0.getFullYear(), d0.getMonth() + k * passi, Math.min(d0.getDate(), 28));
+    const d = piuMesi(d0, k * passi);   // (19/12) il giorno vero (il 31 conta il 31, o l'ultimo del mese), non il 28
     if (d > fine || (sp.modo !== 'divisa' && d > oggi)) break;   // le spese ripetute si contano fino a oggi
     if (d >= inizio) tot += quota;
   }
@@ -473,12 +473,10 @@ const descriviSpesa = sp => sp.modo === 'divisa' ? `${euro(sp.importo)} in ${sp.
 // { id, nome, importo, frequenza: 'mensile'|'trimestrale'|'annuale', prossima: 'YYYY-MM-DD', categoria }
 const speseRicorrenti = [];
 
-function _avanzaData(isoDate, frequenza) {
-  const d = daIso(isoDate);
-  if (frequenza === 'mensile')    d.setMonth(d.getMonth() + 1);
-  else if (frequenza === 'trimestrale') d.setMonth(d.getMonth() + 3);
-  else                            d.setFullYear(d.getFullYear() + 1);
-  return iso(d);
+// (19/12, controllo) giorno = il giorno di scadenza scelto all'inizio: dal 31, dopo febbraio (28) si torna al 31
+function _avanzaData(isoDate, frequenza, giorno) {
+  const mesi = frequenza === 'mensile' ? 1 : frequenza === 'trimestrale' ? 3 : 12;
+  return iso(piuMesi(daIso(isoDate), mesi, giorno));
 }
 
 // ======== LAVORI RICORRENTI ========
@@ -489,7 +487,10 @@ function nuovaRicorrente({ nome, importo, frequenza, prossima, categoria }) {
 
 function avanzaRicorrente(id) {
   const r = speseRicorrenti.find(x => x.id === id);
-  if (r) { r.prossima = _avanzaData(r.prossima, r.frequenza); dbSalva(); }
+  if (!r) return;
+  // (19/12) la quota fissa INPS segue le sue date (16 maggio, 20 agosto, 16 novembre, 16 febbraio), non "3 mesi dopo"
+  if (r.id === 'inps-fisso' && typeof prossimaRataInps === 'function') { r.prossima = prossimaRataInps(iso(new Date(daIso(r.prossima).getTime() + 86400000))); dbSalva(); return; }
+  if (!r.giorno) r.giorno = +r.prossima.slice(8); r.prossima = _avanzaData(r.prossima, r.frequenza, r.giorno); dbSalva();
 }
 
 function eliminaRicorrente(id) {
@@ -502,18 +503,6 @@ function periodo(tipo, spost) {
   if (tipo === 'anno') d.setFullYear(OGGI.getFullYear() + spost);
   const fine = tipo === 'mese' ? new Date(d.getFullYear(), d.getMonth() + 1, 0) : new Date(d.getFullYear(), 11, 31);
   return { da: iso(d), a: iso(fine), nome: tipo === 'mese' ? maiuscola(fmtMeseAnno.format(d)) : String(d.getFullYear()), inizio: d };
-}
-// Quanto costano in media i lavori, rispetto al prezzo (dai lavori con i costi segnati)
-let quotaCache = null;
-const MIN_LAVORI_PER_STIMA = 3;
-function quotaCosti() {
-  if (quotaCache != null) return quotaCache;
-  const con = lavori.filter(l => l.fatto && !l.iniziale && l.prezzo && costiDi(l) != null);
-  // (7/12) Con meno di 3 lavori con i costi la media non vuol dire niente: un concime da 40 € su un lavoro da 120 €
-  // faceva togliere un terzo a tutti gli altri lavori. Finché non ce ne sono 3, niente stima.
-  if (con.length < MIN_LAVORI_PER_STIMA) return (quotaCache = 0);
-  const p = con.reduce((t, l) => t + l.prezzo, 0), c = con.reduce((t, l) => t + costiDi(l), 0);
-  return (quotaCache = p ? Math.min(c / p, 0.95) : 0);
 }
 let tasse = 0;   // % da mettere da parte per le tasse (si sceglie nelle Impostazioni; 0 = non mostrare)
 let datiAttivita = { nome: '', piva: '', telefono: '', iva: [0], email: '', indirizzo: '', descrizione: '', TIPI_COLORI: { Privato: '#aaaaaa', Condominio: '#3b82c4', Azienda: '#8a5cc7' }, TIPI_COLORI_V: 2 };

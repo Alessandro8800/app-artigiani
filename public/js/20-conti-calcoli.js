@@ -66,11 +66,15 @@ function tasseOrdinario(inc, F, mesi, anno) {
   //  1. IVA: se i prezzi la contengono, 22 € ogni 122 € non sono tuoi (va versata);
   //  2. reddito = incassato senza IVA − spese segnate nell'app;
   //  3. INPS su quel reddito; 4. IRPEF a scaglioni sul reddito meno l'INPS, meno la detrazione; 5. addizionali.
-  const iva = F.conIva ? Math.round(inc * IVA / (100 + IVA)) : 0;
-  const reddito = Math.max(0, inc - iva - (typeof speseNel === 'function' ? speseNel(`${anno}-01-01`, `${anno}-12-31`) : 0));
+  // (19/12, controllo) l'IVA vera del Profilo (la più alta, per prudenza), le spese solo fino a oggi e anche i costi segnati nei lavori
+  const aliq = typeof ivaBase === 'function' && ivaBase() > 0 ? ivaBase() : IVA;
+  const iva = F.conIva ? Math.round(inc * aliq / (100 + aliq)) : 0;
+  const fineSpese = `${anno}-12-31` < tra(0) ? `${anno}-12-31` : tra(0);
+  const costiLavori = lavori.filter(l => l.fatto && !l.memo && l.data >= `${anno}-01-01` && l.data <= `${anno}-12-31`).reduce((t, l) => t + (costiDi(l) || 0), 0);
+  const reddito = Math.max(0, inc - iva - (typeof speseNel === 'function' ? speseNel(`${anno}-01-01`, fineSpese) : 0) - costiLavori);
   const { fisso, variabile } = inpsSu(reddito, F, mesi);
   const base = Math.max(0, reddito - fisso - variabile);
-  const irpef = Math.max(0, irpefLorda(base) - detrazioneAutonomi(base));
+  const irpef = Math.max(0, irpefLorda(base) - detrazioneAutonomi(reddito));   // (19/12) la detrazione si calcola sul reddito prima dei contributi (art. 13 TUIR)
   const tasse = Math.round(irpef + (irpef > 0 ? base * ADDIZIONALI / 100 : 0));
   return { tasse, fisso, variabile, iva, pezzoTasse: 'Tasse (IRPEF e addizionali)' };
 }

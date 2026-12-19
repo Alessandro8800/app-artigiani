@@ -204,7 +204,6 @@ function htmlTastoReport() {
 }
 function disegnaConti() {
   allineaStipendi();   // (16/12) lo stipendio dei dipendenti tra i costi fissi
-  quotaCache = null;   // ricalcolo la media dei costi ogni volta che apro la pagina
   segmenti($('k-tipo'), { mese: 'Mese', anno: 'Anno' }, kTipo, t => { kTipo = t; kSpost = 0; kBarra = null; disegnaConti(); });
   const p = periodo(kTipo, kSpost), k = contiDi(p.da, p.a < tra(0) ? p.a : tra(0));   // "Al 7 dicembre": solo fino a oggi
   $('k-nome').textContent = p.nome;
@@ -283,6 +282,7 @@ function agganciaSpese() {
     const r = speseRicorrenti.find(x => x.id === f.id); if (!r) return;
     const nome = $('krf-nome').value.trim(), importo = parseFloat($('krf-importo').value), prossima = $('krf-data').value;
     if (!nome || !(importo > 0) || !prossima) return;
+    if (prossima !== r.prossima) delete r.giorno;   // scadenza cambiata a mano: il giorno da tenere è quello nuovo
     Object.assign(r, { nome, importo, frequenza: f.frequenza, prossima, categoria: f.categoria }); dbSalva();
     segnaSalvato(document.querySelector('.k-ric-form-azioni'));
   };

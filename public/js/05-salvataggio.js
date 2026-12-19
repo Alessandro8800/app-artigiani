@@ -29,7 +29,7 @@ async function dbCarica() {
     // Inbox da confermare, storico, spese e note da sistemare: restano anche chiudendo l'app
     if (r[7]) { const ib = JSON.parse(r[7].valore); for (const k of Object.keys(INBOX_ESEMPI)) INBOX_ESEMPI[k].voci.splice(0, Infinity, ...(ib[k] || [])); }
     if (r[8]) { const st = JSON.parse(r[8].valore); for (const k of Object.keys(STORICO_ESEMPI)) STORICO_ESEMPI[k].splice(0, Infinity, ...(st[k] || [])); }
-    if (r[9]) spese.splice(0, Infinity, ...JSON.parse(r[9].valore));
+    if (r[9]) speseSostituisci(JSON.parse(r[9].valore));   // (19/12) sistema anche le spese vecchie di "Pagata" (numero e nota)
     if (r[10]) daSistemare.splice(0, Infinity, ...JSON.parse(r[10].valore));
     // Durate, ore della giornata, costi rapidi e costo all'ora (impostati in Impostazioni)
     if (r[20] && r[20].valore) {

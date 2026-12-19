@@ -113,7 +113,7 @@ const ATTREZZI = [
       return { da, a, lavori_fatti: k.fatti.length, valore_lavori_fatti: k.ricavi, costi_dei_lavori: k.costi, spese_generali: k.speseAtt,
         guadagno: k.utile, come_si_calcola_il_guadagno: 'valore_lavori_fatti - costi_dei_lavori - spese_generali',
         soldi_incassati: k.incassato, nota_incassati: 'gli incassati sono i soldi ricevuti nel periodo, anche per lavori vecchi: non entrano nel guadagno',
-        ore: k.ore, costi_stimati: k.stima ? 'una parte dei costi dei lavori è stimata' : undefined };
+        ore: k.ore };
     } },
 
   // ---------- FARE: subito, con Annulla ----------

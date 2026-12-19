@@ -56,9 +56,17 @@ const RIPETI = { no: { nome: 'No' }, sett: { nome: 'Ogni settimana', giorni: 7 }
 
 // La k-esima volta dopo la data di partenza (le domeniche passano al lunedì)
 // ======== FUNZIONI DI SUPPORTO (ripetizioni, costi, clienti, date) ========
+// (19/12, controllo) Sommare mesi senza scavalcare: dal 31 gennaio, "un mese dopo" è il 28 febbraio, non il 3 marzo.
+// giorno = il giorno voluto (di solito quello di partenza): se il mese è più corto, l'ultimo giorno del mese.
+function piuMesi(data, mesi, giorno) {
+  const d = new Date(data), g = giorno || d.getDate();
+  const x = new Date(d.getFullYear(), d.getMonth() + mesi, 1);
+  x.setDate(Math.min(g, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate()));
+  return x;
+}
 function volta(partenza, regola, k) {
-  const r = RIPETI[regola], d = daIso(partenza);
-  if (r.giorni) d.setDate(d.getDate() + r.giorni * k); else d.setMonth(d.getMonth() + r.mesi * k);
+  const r = RIPETI[regola]; let d = daIso(partenza);
+  if (r.giorni) d.setDate(d.getDate() + r.giorni * k); else d = piuMesi(d, r.mesi * k);
   if (d.getDay() === 0) d.setDate(d.getDate() + 1);
   return d;
 }
@@ -66,7 +74,7 @@ function volta(partenza, regola, k) {
 // Prima si ripeteva sempre per 12 mesi, anche d'inverno.
 function scelteFinoA(partenza) {
   const d = daIso(partenza || tra(0));
-  const piu = m => { const x = new Date(d); x.setMonth(x.getMonth() + m); return iso(x); };
+  const piu = m => iso(piuMesi(d, m));
   const ott = new Date(d.getFullYear(), 9, 31); if (ott <= d) ott.setFullYear(ott.getFullYear() + 1);
   return [['1m', 'Per 1 mese', piu(1)], ['3m', 'Per 3 mesi', piu(3)], ['ott', 'Fino a fine ottobre', iso(ott)], ['anno', 'Per un anno', piu(12)]]
     .sort((a, b) => a[2].localeCompare(b[2]));

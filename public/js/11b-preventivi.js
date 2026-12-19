@@ -45,10 +45,12 @@ function ivaArray(src) {
   if (Array.isArray(v)) return v.map(Number);
   const n = +(v || 0); return [isNaN(n) ? 0 : n];
 }
+// (19/12, titolare) L'aliquota da cui parte una voce nuova: la più alta scelta nel Profilo (prima la più bassa: 10% invece di 22%)
+const ivaBase = src => Math.max(0, ...ivaArray(src));
 // Calcola imponibile e IVA per aliquota: [{perc, imponibile, iva}]
 function ivaBreakdown(voci, ivaSrc) {
   const att = ivaArray(ivaSrc);
-  const def = att[0] ?? 0;
+  const def = ivaBase(ivaSrc);
   if (!def) return []; // forfettario
   const gruppi = {};
   voci.forEach(v => {
@@ -98,7 +100,7 @@ async function avviaGeneraPreventivo(senzaDomande = false) {
   if (!ris) { avvisa(_ultimoErrorePrev && _ultimoErrorePrev.stato ? `Il preventivo non si è preparato: ${motivoErroreAI(_ultimoErrorePrev)}` : 'Il preventivo non si è preparato. Riprova tra poco.'); return; }
   if (ris.domanda) { mostraDomandaPrev(ris.domanda); return; }   // manca un dato importante (es. i m²): lo chiede invece di inventarlo
   txt.value = ''; txt.style.height = 'auto'; cambiaModoAI('prev', false);   // preventivo fatto: torna "Parla"
-  const _defIva = ivaArray()[0] ?? 0;
+  const _defIva = ivaBase();
   _prevBozzaVoci = ris.voci.map(v => ({ ...v, iva: v.iva ?? _defIva })); _prevBozzaNote = ris.note; _prevBozzaInput = desc; _prevEditId = null;
   _prevVista = 'anteprima'; disegnaPreventivi();
 }
@@ -134,7 +136,7 @@ function disegnaPrevVoci() {
   const att = ivaArray();
   const mostraSel = att.filter(r => r > 0).length > 1;   // l'IVA per voce solo se ne hai più di una
   el.innerHTML = _prevBozzaVoci.map((v, i) => {
-    const vIva = v.iva !== undefined ? +v.iva : (att[0] ?? 0);
+    const vIva = v.iva !== undefined ? +v.iva : ivaBase();
     const fonte = v.stima ? `<span class="prev-etich ${v.corretta ? 'corretta' : 'stima'}">${v.corretta ? 'Stima corretta da te' : 'Stima · controlla'}</span>` : v.listino ? '<span class="prev-etich tuo">Dal tuo listino</span>' : '';
     return `
     <div class="prev-voce">
@@ -168,7 +170,7 @@ function aggiornaTotalePrev() {
   if (totLabel) totLabel.textContent = !bd.length ? 'Totale' : bd.length === 1 ? `Totale con IVA ${bd[0].perc}%` : 'Totale IVA inclusa';
 }
 
-function prevAggiungiVoce() { const att = ivaArray(); _prevBozzaVoci.push({ descrizione: '', importo: 0, iva: att[0] ?? 0 }); disegnaPrevVoci(); aggiornaTotalePrev(); const d = document.querySelectorAll('#prev-ant-voci .prev-voce-desc'); d[d.length - 1]?.focus(); }
+function prevAggiungiVoce() { const att = ivaArray(); _prevBozzaVoci.push({ descrizione: '', importo: 0, iva: ivaBase() }); disegnaPrevVoci(); aggiornaTotalePrev(); const d = document.querySelectorAll('#prev-ant-voci .prev-voce-desc'); d[d.length - 1]?.focus(); }
 
 // (4/12) Il numero riparte ogni anno: il primo del 2027 è 2027/001 (prima continuava il contatore del 2026)
 function nuovoNumeroPrev() {

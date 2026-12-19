@@ -11,9 +11,18 @@ function pagamentiRinominaCliente(vecchio, nuovo) { for (const p of pagamenti) i
 function pagamentiSostituisci(lista) { pagamenti.splice(0, pagamenti.length, ...lista); }
 
 // Spese
-function spesaAggiungi(s) { spese.push(s); }
+// (19/12, controllo) Ogni spesa ha un numero vero e la nota in "nota": quelle nate da "Pagata" e "Paga" avevano
+// il numero scritto come testo e la nota in "note", e toccandole si apriva una spesa nuova vuota.
+const nuovoIdSpesa = () => Math.max(0, ...spese.map(x => +x.id || 0)) + 1;
+function spesaSistemata(s) {
+  if (typeof s.id !== 'number') s.id = +s.id || nuovoIdSpesa();
+  if (s.note != null && !s.nota) s.nota = s.note;
+  delete s.note;
+  return s;
+}
+function spesaAggiungi(s) { spese.push(spesaSistemata(s)); }
 function spesaRimuovi(s) { const i = spese.indexOf(s); if (i >= 0) spese.splice(i, 1); return s; }
 function spesaReinserisci(s, posizione) { spese.splice(posizione, 0, s); }
 function spesaAggiorna(s, campi) { Object.assign(s, campi); }
 function speseRinominaTipo(vecchio, nuovo) { spese.forEach(x => { if (x.tipo === vecchio) x.tipo = nuovo; }); }
-function speseSostituisci(lista) { spese.splice(0, spese.length, ...lista); }
+function speseSostituisci(lista) { spese.splice(0, spese.length, ...lista); spese.forEach(spesaSistemata); }
