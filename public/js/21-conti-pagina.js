@@ -72,7 +72,8 @@ function htmlTasse(p) {
   const s = tasseAnno(anno);
   if (!(s.inc > 0)) return '';
   // (17/12 sera, report occhi nuovi) Senza risposte la cifra spaventa e non è vera: prima si chiede
-  if (!fiscoImpostato()) return `<div class="kc-tasse kc-tasse-anno"><button type="button" class="kc-riga" id="kc-fisco"><span><b>Tasse e INPS</b><small>Vuoi sapere quanto mettere da parte?</small></span><em>3 domande</em></button></div>`;
+  // (19/12, prova prove/conti-preventivi-nuovo) Le domande stanno nel Profilo: la riga porta lì (freccia in diagonale)
+  if (!fiscoImpostato()) return `<div class="kc-tasse kc-tasse-fuori"><button type="button" class="pr-riga" id="kc-fisco"><span class="pr-nome">Tasse e INPS</span><span class="pr-valore manca">Rispondi nel Profilo</span>${FRECCIA_FUORI}</button></div>`;
   const prossima = anno === y ? scadenzeFisco(tra(0), 1)[0] : null;
   const giorni = prossima ? Math.round((daIso(prossima.data) - OGGI) / 86400000) : 0;
   const tetto = anno === y ? avvisoTetto(s.inc) : '';
@@ -163,21 +164,27 @@ function htmlFormRicorrente() {
       : '<button type="button" class="secondario" id="krf-annulla" hidden>Annulla</button><button type="button" class="salva" id="krf-salva">Salva</button>'}</div>
   </div>`;
 }
+// (19/12, prova prove/conti-preventivi-nuovo) Spese e Costi fissi a tendina, come nel Profilo: una alla volta, col totale sulla riga
+let contiAperta = null;   // 'spese' | 'fissi' | null
+const tendinaConti = (id, nome, valore, dentro) => `<div class="pr-voce${contiAperta === id ? ' aperta' : ''}"><button type="button" class="pr-riga" data-kt="${id}" aria-expanded="${contiAperta === id}"><span class="pr-nome">${nome}</span><span class="pr-valore">${valore}</span>${FRECCIA_RIGA}</button>${contiAperta === id ? `<div class="pr-tendina kc-tendina">${dentro}</div>` : ''}</div>`;
 function htmlSpese(p) {
   const qui = spese.map(sp => ({ sp, v: spesaNel(sp, p.da, p.a) })).filter(x => x.v > 0).sort((a, b) => (b.sp.data || '').localeCompare(a.sp.data || ''));
   const riga = ({ sp, v }) => `<button type="button" class="kc-sp-riga" data-s="${sp.id}"><span>${sicuro(sp.tipo)}<small>${descriviSpesa(sp)}${sp.nota ? ' · ' + sicuro(sp.nota) : ''}</small></span><b>${euro(v)}</b></button>`;
   const piedeSpesa = `<button type="button" class="kc-agg" id="k-nuova-spesa">+ Aggiungi una spesa</button>`;
   const freq = r => r.frequenza === 'mensile' ? 'mese' : r.frequenza === 'trimestrale' ? 'trimestre' : 'anno';
   const fissi = speseRicorrenti.map(r => `<button type="button" class="kc-sp-riga" data-rid="${sicuro(r.id)}"><span>${sicuro(r.nome)}<small>prossima: ${dataBreve(r.prossima)}</small></span><b>${euro(r.importo)}/${freq(r)}</b></button>`);
-  const quando = kTipo === 'mese' ? `Di ${meseLungo(p.inizio)}` : `Del ${p.nome}`;
+  const nomeSpese = kTipo === 'mese' ? `Spese di ${meseLungo(p.inizio)}` : `Spese del ${p.nome}`;
+  const totSpese = Math.round(qui.reduce((t, x) => t + x.v, 0));
+  const alMese = r => r.importo / (r.frequenza === 'mensile' ? 1 : r.frequenza === 'trimestrale' ? 3 : 12);
+  const totFissi = Math.round(speseRicorrenti.reduce((t, r) => t + alMese(r), 0));
+  const aggFisso = _formRicorrente ? '' : '<button type="button" class="kc-agg" id="k-nuova-ricorrente">+ Aggiungi un costo fisso</button>';
   return `<div class="kc-carta kc-spese" id="k-spese">
-    <div class="kc-titoletto">Spese ${tastoInfo('Spese e costi fissi', 'Spese: le cose che compri ogni tanto (gasolio, un attrezzo).\n\nCosti fissi: quelli che tornano sempre uguali (assicurazione, telefono). Li segni una volta; quando arriva la scadenza l\'app te lo ricorda e, quando li paghi, diventano una spesa.')}</div>
-    <div class="kc-gruppo">${quando}</div>
-    ${qui.length ? elencoEspandibile('conti-spese', qui.map(riga), { piede: piedeSpesa }) : `<p class="kc-vuoto">Nessuna spesa ${kTipo === 'mese' ? 'questo mese' : 'quest\'anno'}.</p>${piedeSpesa}`}
-    <div class="kc-gruppo">Costi fissi</div>
     ${htmlFormRicorrente()}
-    ${fissi.length ? elencoEspandibile('conti-fissi', fissi, { piede: _formRicorrente ? '' : '<button type="button" class="kc-agg" id="k-nuova-ricorrente">+ Aggiungi un costo fisso</button>' })
-      : `<p class="kc-vuoto">Per esempio: assicurazione, telefono, abbonamenti.</p>${_formRicorrente ? '' : '<button type="button" class="kc-agg" id="k-nuova-ricorrente">+ Aggiungi un costo fisso</button>'}`}
+    ${tendinaConti('spese', nomeSpese, qui.length ? `${euro(totSpese)} · ${qui.length}` : 'nessuna',
+      qui.length ? elencoEspandibile('conti-spese', qui.map(riga), { visibili: 3, piede: piedeSpesa }) : `<p class="kc-vuoto">Nessuna spesa ${kTipo === 'mese' ? 'questo mese' : 'quest\'anno'}.</p>${piedeSpesa}`)}
+    ${tendinaConti('fissi', 'Costi fissi', fissi.length ? `${euro(totFissi)} al mese · ${fissi.length}` : 'nessuno',
+      '<p class="kc-vuoto">Quelli che tornano sempre uguali: assicurazione, telefono, abbonamenti. Li segni una volta, l\'app li conta da sola e ti avvisa alla scadenza.</p>'
+      + (fissi.length ? elencoEspandibile('conti-fissi', fissi, { visibili: 3, piede: aggFisso }) : aggFisso))}
   </div>`;
 }
 
@@ -189,7 +196,7 @@ const REPORT_DOPO = 10;
 function lavoriPerReport() { return lavori.filter(l => l.fatto && !l.iniziale && !l.memo && l.prezzo != null).length; }
 function htmlTastoReport() {
   const n = lavoriPerReport();
-  if (n >= REPORT_DOPO) return '<button type="button" class="kc-report" id="kc-report">Report avanzato ›</button>';
+  if (n >= REPORT_DOPO) return `<button type="button" class="pr-riga kc-report-riga" id="kc-report"><span class="pr-nome">Report avanzato</span><span class="pr-valore"></span>${FRECCIA_FUORI}</button>`;
   const manca = REPORT_DOPO - n;
   return `<div class="kc-report-chiuso" role="note"><div class="kc-rc-sotto" aria-hidden="true"><i style="width:70%"></i><i style="width:90%"></i><i style="width:55%"></i><i style="width:80%"></i></div>
     <div class="kc-rc-sopra"><b>Report avanzato</b><small>Si apre dopo ${REPORT_DOPO} lavori fatti</small><small>${manca === 1 ? 'Ne manca 1' : 'Ne mancano ' + manca}</small></div></div>`;
@@ -229,7 +236,7 @@ function disegnaConti() {
   // (17/12 sera, prova prove/conti-tutto) L'alone in cima, come nella scheda del cliente
   $('vista-conti').dataset.luce = k.utile < 0 ? 'perdita' : $('k-corpo').querySelector('.kc-eroe.oro') ? 'oro' : 'base';
   $('kc-incassare').onclick = () => document.querySelector('.barra button[data-vista="clienti"]')?.click();
-  $('kc-spese-vai').onclick = () => $('k-spese')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('kc-spese-vai').onclick = () => { contiAperta = 'spese'; disegnaConti(); setTimeout(() => $('k-corpo').querySelector('[data-kt="spese"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); };
   if ($('kc-report')) $('kc-report').onclick = () => apriReport();
   if ($('kc-fisco')) $('kc-fisco').onclick = () => apriFisco();
   if ($('kc-tasse')) $('kc-tasse').onclick = () => apriTasse(periodo(kTipo, kSpost).inizio.getFullYear());
@@ -247,6 +254,11 @@ document.addEventListener('click', e => {
 
 function agganciaSpese() {
   const corpo = $('k-corpo');
+  corpo.querySelectorAll('[data-kt]').forEach(b => { b.onclick = () => {
+    contiAperta = contiAperta === b.dataset.kt ? null : b.dataset.kt; disegnaConti();
+    const r = $('k-corpo').querySelector(`[data-kt="${contiAperta}"]`);
+    if (r) setTimeout(() => r.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+  }; });
   corpo.querySelectorAll('.kc-sp-riga[data-s]').forEach(b => { b.onclick = () => apriSpesa(spese.find(x => x.id === +b.dataset.s)); });
   if ($('k-nuova-spesa')) $('k-nuova-spesa').onclick = () => apriSpesa(null);
   if ($('k-nuova-ricorrente')) $('k-nuova-ricorrente').onclick = () => {

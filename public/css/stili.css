@@ -4798,3 +4798,60 @@ a.p-tasto { text-decoration: none; }
 /* (18/12, collaudo) Le frecce del mese grandi abbastanza per un dito */
 #mese-prima, #mese-dopo { min-width: 44px; min-height: 44px; }
 .cl-dato > span:last-child { margin-left: auto; }
+
+
+/* ===== CONTI E PREVENTIVI (19/12, prova prove/conti-preventivi-nuovo approvata) ===== */
+/* Il guadagno del mese in una carta con la linea che sfuma e la luce, come "Ti devono" in Clienti */
+#vista-conti .kc-eroe { margin-top: 4px; padding: 16px 16px 18px !important; border-radius: 18px !important; background: var(--carta) !important; border: 1px solid var(--linea) !important; overflow: hidden; }
+#vista-conti .kc-eroe::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 20%, transparent), transparent 75%); }
+:root[data-theme="light"] #vista-conti .kc-eroe::after { background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 10%, transparent), transparent 75%); }
+#vista-conti .kc-eroe.oro::after { background: linear-gradient(90deg, transparent 6%, #e3b341 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, rgba(227, 179, 65, .2), transparent 75%); }
+#vista-conti .kc-eroe .kc-medaglia { right: 12px; top: 12px; }
+#vista-conti .kc-eroe > * { position: relative; }
+#vista-conti .kc-eroe > .kc-medaglia { position: absolute; }
+/* Tasse e INPS senza risposte, Report avanzato: righe che portano altrove */
+#vista-conti .kc-tasse-fuori { margin-top: 24px; border-top: 1px solid var(--linea) !important; }
+#vista-conti .kc-tasse-fuori .pr-riga, #vista-conti .kc-report-riga { border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font: inherit; cursor: pointer; }
+#vista-conti .kc-tasse-fuori .pr-nome, #vista-conti .kc-report-riga .pr-nome { flex: 1; max-width: none; }
+#vista-conti .kc-tasse-fuori .pr-valore { flex: none; }
+#vista-conti .kc-report-riga { margin-top: 0; }
+/* Spese e Costi fissi a tendina */
+#vista-conti .kc-spese { margin-top: 0; }
+#vista-conti .kc-tasse + .kc-spese .pr-voce:first-of-type, #vista-conti .kc-spese .pr-voce:first-child { border-top: 0; }
+#vista-conti .kc-spese .pr-riga { border: 0; background: none; color: var(--testo); font: inherit; cursor: pointer; }
+#vista-conti .kc-spese .pr-nome { flex: 1; max-width: none; }
+#vista-conti .kc-tendina { padding: 0 0 12px; }
+#vista-conti .kc-tendina .kc-sp-riga:last-of-type { border-bottom: 0 !important; }
+#vista-conti .kc-tendina .kc-vuoto { margin: 4px 0 6px; line-height: 1.4; }
+/* "Mostra altri" scritto, non in un riquadro */
+#vista-conti .kc-tendina .esp-tasto { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0; margin: 0; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--foglia) !important; font-weight: 600; font-size: var(--t-m); justify-content: flex-start; }
+#vista-conti .kc-spese + .kc-report-riga, #vista-conti .kc-spese + .kc-report-chiuso { margin-top: 0; }
+
+/* Preventivi: la carta "Aspettano risposta" con la linea che sfuma */
+#vista-preventivi .pv-carta { position: relative; overflow: hidden; margin: 8px 0 4px; padding: 16px; border-radius: 18px; background: var(--carta); border: 1px solid var(--linea); }
+#vista-preventivi .pv-carta::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 20%, transparent), transparent 75%); }
+:root[data-theme="light"] #vista-preventivi .pv-carta::after { background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 10%, transparent), transparent 75%); }
+#vista-preventivi .pv-carta small { font-size: var(--t-s); color: var(--testo-2); }
+#vista-preventivi .pv-carta b { display: block; font-family: var(--font-titoli); font-size: 36px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin: 2px 0; }
+#vista-preventivi .pv-carta p { margin: 0; font-size: var(--t-s); color: var(--testo-2); }
+/* Già decisi: a tendina, chiusa */
+#vista-preventivi .pv-decisi { margin-top: 16px; border-top: 1px solid var(--linea); }
+#vista-preventivi .pv-decisi .pr-riga { border: 0; background: none; color: var(--testo); font: inherit; cursor: pointer; }
+#vista-preventivi .pv-decisi .pr-nome { flex: 1; max-width: none; }
+#vista-preventivi .pv-decisi .pr-tendina { padding: 0 0 8px; }
+/* Il preventivo aperto: un solo tasto pieno, poi PDF Stampa Modifica piccoli in fila */
+#vista-preventivi .pv-stato b.aspetta { color: var(--foglia); font-weight: 700; }
+#vista-preventivi .pv-tre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#vista-preventivi .pv-tre .pv-r { flex-direction: column; justify-content: center; gap: 4px; min-height: 76px; padding: 8px 4px; border: 0 !important; border-radius: 14px; background: var(--carta) !important; text-align: center; font-weight: 600; font-size: var(--t-m); color: var(--testo); }
+#vista-preventivi .pv-tre .pv-r::after { content: none; }
+#vista-preventivi .pv-tre .pv-r > span { flex: none; }
+#vista-preventivi .pv-tre .pv-r small { margin: 0; font-size: var(--t-xs); line-height: 1.1; }
+#vista-preventivi .pv-tre .pv-r svg { stroke: var(--foglia); }
+#vista-preventivi .pv-elimina { color: var(--rosso, #e5484d) !important; }

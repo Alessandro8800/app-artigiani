@@ -255,7 +255,7 @@ function nomeFilePrev(p) {
 async function scaricaPdfPrev(id) {
   const p = preventivi.find(x => x.id === id); if (!p) return;
   const el = document.querySelector('#prev-corpo .prev-doc'); if (!el) return;
-  const btn = $('prev-scarica'); if (btn) { btn.disabled = true; btn.textContent = 'Preparo il PDF…'; }
+  const btn = $('prev-scarica'); if (btn) { btn.disabled = true; btn.querySelector('span').textContent = 'Preparo…'; }
   try {
     const h2p = await caricaHtml2pdf();
     await h2p().set({ margin: 10, filename: nomeFilePrev(p), image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4' } }).from(el).save();
@@ -263,7 +263,7 @@ async function scaricaPdfPrev(id) {
   } catch (e) {
     avvisa('Serve internet per creare il PDF: usa la stampa (Salva come PDF)', { etichetta: 'Stampa', fai: () => stampaPrev(id) });
   } finally {
-    const b = $('prev-scarica'); if (b) { b.disabled = false; b.textContent = 'Scarica PDF'; }
+    const b = $('prev-scarica'); if (b) { b.disabled = false; b.querySelector('span').textContent = 'PDF'; }
   }
 }
 
@@ -369,7 +369,7 @@ async function cambiaVociAVoce(btn, testo) {
 // a linea e Pagamento/Tempi con la spunta di Fatto; il preventivo intero col foglio com'è nel PDF.
 const CF_PREV = '<svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg>';
 const IC_PV = { scarica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true">' + ICONE['scarica'] + '</svg>', matita: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true">' + ICONE['modifica'] + '</svg>' };
-let _prevRifiutatiAperti = false, _prevSpuntaOra = '';
+let _prevDecisiAperti = false, _prevSpuntaOra = '';
 const totPrev = p => p.totale + ivaBreakdown(p.voci, p.iva).reduce((s, r) => s + r.iva, 0);
 function apriPrevIntero(id) { _prevCompletoId = id; _prevVista = 'completo'; disegnaPreventivi(); window.scrollTo(0, 0); }
 // Tenendo premuto la riga: lo stesso menu della carta della home (19-menu-rapido.js)
@@ -424,7 +424,7 @@ function disegnaPreventivi() {
     const forfettario = !ivaArray(p.iva).some(r => r > 0);
     const datiOk = datiAttivita.nome && datiAttivita.piva;
     const stato = p.stato === 'bozza' ? 'Bozza: non l’hai ancora mandato'
-      : p.esito ? `Mandato · <b class="${p.esito === 'accettato' ? 'si' : 'no'}">${p.esito}</b>` : `Mandato${p.inviatoIl ? ' il ' + dataBreve(p.inviatoIl) : ''} · aspetta risposta`;
+      : p.esito ? `Mandato · <b class="${p.esito === 'accettato' ? 'si' : 'no'}">${p.esito}</b>` : `Mandato${p.inviatoIl ? ' il ' + dataBreve(p.inviatoIl) : ''} · <b class="aspetta">aspetta risposta</b>`;
     corpo.innerHTML = `
       <button class="prev-torna" onclick="_prevVista='lista';disegnaPreventivi()">${iconaLinea('indietro')}Preventivi</button>
       <h2 class="pv-titolo">Preventivo N° ${sicuro(p.numero)}</h2>
@@ -460,9 +460,11 @@ function disegnaPreventivi() {
       </div>
       <div class="pv-azioni">
         <button type="button" class="salva pv-wa" onclick="condividiPrevWhatsApp(${p.id})">${p.stato === 'bozza' ? 'Manda su WhatsApp' : 'Rimanda su WhatsApp'}</button>
-        <button type="button" class="pv-r" id="prev-scarica" onclick="scaricaPdfPrev(${p.id})">${IC_PV.scarica}<span>Scarica il PDF</span></button>
+        <div class="pv-tre">
+        <button type="button" class="pv-r" id="prev-scarica" onclick="scaricaPdfPrev(${p.id})">${IC_PV.scarica}<span>PDF</span></button>
         <button type="button" class="pv-r" onclick="stampaPrev(${p.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['stampa']}</svg><span>Stampa</span></button>
         <button type="button" class="pv-r" onclick="modificaPrev(${p.id})">${IC_PV.matita}<span>Modifica</span><small>voci e prezzi</small></button>
+        </div>
       </div>
       ${p.stato === 'inviato' ? `<div class="pv-gruppo"><h3>Il cliente ha risposto?</h3><div class="segmenti pv-segm" role="radiogroup">${[['', 'Non ancora'], ['accettato', 'Accettato'], ['rifiutato', 'Rifiutato']].map(([v, t]) => `<button type="button" class="${(p.esito || '') === v ? 'attivo' : ''}" role="radio" aria-checked="${(p.esito || '') === v}" onclick="segnaEsitoPrev(${p.id}, ${v ? `'${v}'` : 'null'})">${t}</button>`).join('')}</div></div>` : ''}
       <button type="button" class="pericolo pv-elimina" id="prev-elimina">${iconaLinea('cestino')}Elimina preventivo <small>· tieni premuto</small></button>`;
@@ -559,14 +561,25 @@ function disegnaPreventivi() {
   const bozze = L.filter(p => p.stato === 'bozza'), aspetta = L.filter(p => p.stato !== 'bozza' && !p.esito),
     si = L.filter(p => p.esito === 'accettato'), no = L.filter(p => p.esito === 'rifiutato');
   const gruppo = (t, righe) => righe.length ? `<div class="pv-gruppo"><h3>${t}</h3>${righe.map(rigaPrev).join('')}</div>` : '';
+  // (19/12, prova prove/conti-preventivi-nuovo) In cima la carta con la linea che sfuma: quanto aspetta risposta
+  const anno = String(OGGI.getFullYear());
+  const mandatiAnno = L.filter(p => p.stato !== 'bozza' && String(p.data || '').startsWith(anno));
+  const accAnno = mandatiAnno.filter(p => p.esito === 'accettato').length;
+  const suAnno = mandatiAnno.length ? `quest’anno accettati ${accAnno} su ${mandatiAnno.length}` : '';
+  const carta = aspetta.length
+    ? `<div class="pv-carta"><small>Aspettano risposta</small><b>${euro(Math.round(aspetta.reduce((t, p) => t + totPrev(p), 0)))}</b><p>${aspetta.length === 1 ? '1 preventivo' : aspetta.length + ' preventivi'}${suAnno ? ' · ' + suAnno : ''}</p></div>`
+    : mandatiAnno.length ? `<div class="pv-carta"><small>Quest’anno accettati</small><b>${accAnno} su ${mandatiAnno.length}</b><p>Nessun preventivo aspetta risposta</p></div>`
+    : `<p class="pv-sotto">${preventivi.length} preventiv${preventivi.length === 1 ? 'o' : 'i'}${bozze.length ? ` · <b>${bozze.length} da mandare</b>` : ''}</p>`;
+  const decisi = L.filter(p => p.esito);
+  const valDecisi = [si.length ? (si.length === 1 ? '1 accettato' : si.length + ' accettati') : '', no.length ? (no.length === 1 ? '1 rifiutato' : no.length + ' rifiutati') : ''].filter(Boolean).join(' · ');
+  const tendinaDecisi = decisi.length ? `<div class="pr-voce pv-decisi${_prevDecisiAperti ? ' aperta' : ''}"><button type="button" class="pr-riga" aria-expanded="${_prevDecisiAperti}" onclick="_prevDecisiAperti=!_prevDecisiAperti;disegnaPreventivi()"><span class="pr-nome">Già decisi</span><span class="pr-valore">${valDecisi}</span>${FRECCIA_RIGA}</button>${_prevDecisiAperti ? `<div class="pr-tendina">${decisi.map(rigaPrev).join('')}</div>` : ''}</div>` : '';
   corpo.innerHTML = `
-    <p class="pv-sotto">${preventivi.length} preventiv${preventivi.length === 1 ? 'o' : 'i'}${bozze.length ? ` · <b>${bozze.length} da mandare</b>` : ''}</p>
+    ${carta}
     ${scrivi}
     ${preventivi.length < 3 ? '<p class="pv-consiglio">Tocca <b>Parla</b> e descrivi il lavoro. Tieni premuto un preventivo per mandarlo o cambiarlo.</p>' : ''}
-    ${gruppo('Da mandare', bozze)}
     ${gruppo('Aspettano risposta', aspetta)}
-    ${gruppo('Accettati', si)}
-    ${no.length ? `<div class="pv-gruppo"><h3>Rifiutati</h3>${_prevRifiutatiAperti ? no.map(rigaPrev).join('') : `<button type="button" class="pv-altri" onclick="_prevRifiutatiAperti=true;disegnaPreventivi()">Mostra ${no.length === 1 ? 'il rifiutato' : `i ${no.length} rifiutati`}</button>`}</div>` : ''}`;
+    ${gruppo('Bozze', bozze)}
+    ${tendinaDecisi}`;
 }
 
 // (6/12) Il cliente ha detto sì o no: serve al report avanzato. Toccando l'etichetta si toglie (con Annulla).
