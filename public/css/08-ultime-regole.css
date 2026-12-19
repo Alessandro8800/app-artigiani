@@ -1,0 +1,253 @@
+/* 08-ultime-regole: Caselle a linea, Impostazioni e Clienti a tendine, Conti, Preventivi, lavoro, schermate minori (18-19/12).
+   L'ordine dei file conta (vince la regola scritta più in basso): non cambiarlo, vedi index.html. */
+/* ===== CASELLE A LINEA, TUTTE UGUALI (18/12, chiesto dal titolare) =====
+   La linea sotto la casella ha le estremità appena rialzate (gli angoli in basso arrotondati), in tutte le caselle a linea;
+   il testo (e il nome sopra) parte dove la linea diventa dritta. Toccandola: linea arancio più spessa e una luce piccola sotto. */
+.p-campo input, #foglio .campo input, #foglio .campo textarea, #spesa-pop .campo input, #vista-conti .k-ric-form input, #vista-preventivi .pv-campo input {
+  border-radius: 0 0 var(--raggio) var(--raggio) !important; padding-left: var(--raggio) !important; padding-right: var(--raggio) !important; }
+.p-campo > span:first-child, #foglio .campo > span:first-child, #spesa-pop .campo > span:first-child, #vista-conti .k-ric-form label > span:first-child, #vista-preventivi .pv-campo > span:first-child { padding-left: var(--raggio); }
+.p-campo > .aiuto { padding-left: var(--raggio); }
+.p-campo input:focus, #foglio .campo input:focus, #foglio .campo textarea:focus, #spesa-pop .campo input:focus, #vista-conti .k-ric-form input:focus, #vista-preventivi .pv-campo input:focus {
+  border-bottom: 2px solid var(--foglia) !important; padding-bottom: 7px; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent) !important; }
+/* (18/12) Anche gli elenchi di parole (Tipi di cliente, Lavori più comuni, Costi rapidi, Tipi di spesa) e la riga "Aggiungi":
+   stessa linea con le estremità rialzate e il testo che parte dal dritto */
+.p-parola input:not([type=checkbox]):not([type=radio]):not([type=range]), .p-nuova input:not([type=checkbox]):not([type=radio]):not([type=range]) {
+  border-radius: 0 0 var(--raggio) var(--raggio) !important; padding-left: var(--raggio) !important; padding-right: var(--raggio) !important; }
+.p-parola input:focus { box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent) !important; }
+/* (18/12) Nuova nota e Nuovo pagamento: le caselle a linea come tutte le altre */
+#nn-pop #nn-testo, :is(#nn-pop, #np-pop) .inbox-cerca-cliente input, #nn-pop #nn-lavoro-cerca, #nn-pop #nn-titolo {
+  border-radius: 0 0 var(--raggio) var(--raggio) !important; padding-left: var(--raggio) !important; padding-right: var(--raggio) !important; }
+#nn-pop #nn-testo:focus, :is(#nn-pop, #np-pop) .inbox-cerca-cliente input:focus, #nn-pop #nn-lavoro-cerca:focus, #nn-pop #nn-titolo:focus {
+  box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent) !important; }
+
+/* ===== IMPOSTAZIONI A TENDINE (18/12, prova prove/impostazioni-tendine approvata) ===== */
+.pr-riga.rossa .pr-nome { color: var(--rosso, #e5484d); }
+#i-elenco .pr-voce .pr-nome { flex: 1; min-width: 0; max-width: none; white-space: normal; }
+.imp-versione { margin: 28px 0 110px; text-align: center; font-size: var(--t-s); color: var(--testo-3); }
+.imp-versione .p-link { display: inline; min-height: 0; padding: 0; font-size: var(--t-s); }
+/* (18/12) Anteprima "Mensile" nelle Impostazioni: oggi come nel calendario vero, solo il cerchio pieno, senza riquadro */
+.ac-mese .g.oggi { box-shadow: none !important; background: none !important; color: inherit; border-radius: 0; }
+.ac-mese .g span { width: 22px; height: 22px; line-height: 22px; display: grid; place-items: center; margin: 0 auto; }
+.ac-mese .g { height: 30px; }
+
+/* ===== SCHEDA CLIENTI (18/12, prova prove/clienti-nuovo approvata) ===== */
+/* "Ti devono" in una carta con la linea che sfuma e la luce, come La tua attività */
+#vista-clienti .c-riepilogo { position: relative; overflow: hidden; margin-top: 8px; padding: 16px; border-radius: 18px; background: var(--carta); border: 1px solid var(--linea); }
+#vista-clienti .c-riepilogo::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 20%, transparent), transparent 75%); }
+:root[data-theme="light"] #vista-clienti .c-riepilogo::after { background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 10%, transparent), transparent 75%); }
+/* I nomi lunghi vanno a capo (al massimo due righe) invece di tagliarsi */
+#vista-clienti .cl-testi b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.25; overflow-wrap: anywhere; }
+/* Cerca: casella a linea come tutte le altre */
+#vista-clienti .cerca { background: var(--sfondo) !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 0 var(--raggio) var(--raggio) !important; padding: 0 var(--raggio); }
+#vista-clienti .cerca:focus-within { border-bottom: 2px solid var(--foglia) !important; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }
+/* Scheda: "è ora di telefonare" sotto il numero, il telefono illuminato */
+.cl-tel > span:first-child { display: flex; flex-direction: column; min-width: 0; }
+.cl-ora-chiama { font-size: var(--t-s); font-weight: 600; color: var(--rosso); margin-top: 2px; }
+.cl-tel a.chiama.ora { background: var(--foglia); color: var(--sul-foglia); border-radius: 50%; box-shadow: 0 0 14px color-mix(in srgb, var(--foglia) 55%, transparent); }
+.cl-dato { justify-content: space-between; } .cl-dato .cl-dato-n { color: var(--testo-2); font-size: var(--t-s); }
+/* Pagamenti e Lavori a tendina */
+#scheda .cl-tendine { margin-top: 24px; }
+#scheda .cl-tendine .pr-nome { flex: 1; }
+#scheda .cl-tendina { padding-bottom: 12px; }
+/* (18/12, collaudo) Note con una parola lunghissima (un indirizzo internet, un codice): vanno a capo, la spunta resta in vista */
+.memo-carta { min-width: 0; max-width: 100%; }
+.memo-tx { flex: 1; overflow-wrap: anywhere; }
+.memo-tx b, .memo-tx small { overflow-wrap: anywhere; }
+/* (18/12, collaudo) Spazio in fondo al calendario: l'ultima carta sale sopra il tondo di Parla anche sui telefoni piccoli */
+#vista-calendario { padding-bottom: 56px; }
+/* (18/12, collaudo) I lavori comuni lunghi ("Potatura siepe") vanno su due righe invece di scorrere tagliati */
+.chips-uniform .chip.scorri .cht { animation: none !important; transform: none !important; white-space: normal; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.chips-uniform .chip.scorri { height: auto; min-height: 44px; padding-top: 4px; padding-bottom: 4px; }
+/* (18/12, collaudo) Per settimane: "+2" quando i lavori sono più di 3; Anno: cosa vogliono dire i quadratini */
+.sett-piu { font-size: 10px; font-weight: 700; color: var(--testo-2); text-align: center; }
+.anno-legenda { grid-column: 1 / -1; display: flex; justify-content: center; gap: 14px; margin: 10px 0 0; font-size: var(--t-s); color: var(--testo-2); }
+.anno-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.anno-legenda i { width: 10px; height: 10px; border-radius: 2px; background: var(--foglia); display: inline-block; }
+/* (18/12, collaudo) Le frecce del mese grandi abbastanza per un dito */
+#mese-prima, #mese-dopo { min-width: 44px; min-height: 44px; }
+.cl-dato > span:last-child { margin-left: auto; }
+
+
+/* ===== CONTI E PREVENTIVI (19/12, prova prove/conti-preventivi-nuovo approvata) ===== */
+/* Il guadagno del mese in una carta con la linea che sfuma e la luce, come "Ti devono" in Clienti */
+#vista-conti .kc-eroe { margin-top: 4px; padding: 16px 16px 18px !important; border-radius: 18px !important; background: var(--carta) !important; border: 1px solid var(--linea) !important; overflow: hidden; }
+#vista-conti .kc-eroe::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 20%, transparent), transparent 75%); }
+:root[data-theme="light"] #vista-conti .kc-eroe::after { background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 10%, transparent), transparent 75%); }
+#vista-conti .kc-eroe.oro::after { background: linear-gradient(90deg, transparent 6%, #e3b341 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, rgba(227, 179, 65, .2), transparent 75%); }
+#vista-conti .kc-eroe .kc-medaglia { right: 12px; top: 12px; }
+#vista-conti .kc-eroe > * { position: relative; }
+#vista-conti .kc-eroe > .kc-medaglia { position: absolute; }
+/* Tasse e INPS senza risposte, Report avanzato: righe che portano altrove */
+#vista-conti .kc-tasse-fuori { margin-top: 24px; border-top: 1px solid var(--linea) !important; }
+#vista-conti .kc-tasse-fuori .pr-riga, #vista-conti .kc-report-riga { border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font: inherit; cursor: pointer; }
+#vista-conti .kc-tasse-fuori .pr-nome, #vista-conti .kc-report-riga .pr-nome { flex: 1; max-width: none; }
+#vista-conti .kc-tasse-fuori .pr-valore { flex: none; }
+#vista-conti .kc-report-riga { margin-top: 0; }
+/* Spese e Costi fissi a tendina */
+#vista-conti .kc-spese { margin-top: 0; }
+#vista-conti .kc-tasse + .kc-spese .pr-voce:first-of-type, #vista-conti .kc-spese .pr-voce:first-child { border-top: 0; }
+#vista-conti .kc-spese .pr-riga { border: 0; background: none; color: var(--testo); font: inherit; cursor: pointer; }
+#vista-conti .kc-spese .pr-nome { flex: 1; max-width: none; }
+#vista-conti .kc-tendina { padding: 0 0 12px; }
+#vista-conti .kc-tendina .kc-sp-riga:last-of-type { border-bottom: 0 !important; }
+#vista-conti .kc-tendina .kc-vuoto { margin: 4px 0 6px; line-height: 1.4; }
+/* "Mostra altri" scritto, non in un riquadro */
+#vista-conti .kc-tendina .esp-tasto { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0; margin: 0; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--foglia) !important; font-weight: 600; font-size: var(--t-m); justify-content: flex-start; }
+#vista-conti .kc-spese + .kc-report-riga, #vista-conti .kc-spese + .kc-report-chiuso { margin-top: 0; }
+
+/* Preventivi: la carta "Aspettano risposta" con la linea che sfuma */
+#vista-preventivi .pv-carta { position: relative; overflow: hidden; margin: 8px 0 4px; padding: 16px; border-radius: 18px; background: var(--carta); border: 1px solid var(--linea); }
+#vista-preventivi .pv-carta::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 20%, transparent), transparent 75%); }
+:root[data-theme="light"] #vista-preventivi .pv-carta::after { background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 10%, transparent), transparent 75%); }
+#vista-preventivi .pv-carta small { font-size: var(--t-s); color: var(--testo-2); }
+#vista-preventivi .pv-carta b { display: block; font-family: var(--font-titoli); font-size: 36px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin: 2px 0; }
+#vista-preventivi .pv-carta p { margin: 0; font-size: var(--t-s); color: var(--testo-2); }
+/* Già decisi: a tendina, chiusa */
+#vista-preventivi .pv-decisi { margin-top: 16px; border-top: 1px solid var(--linea); }
+#vista-preventivi .pv-decisi .pr-riga { border: 0; background: none; color: var(--testo); font: inherit; cursor: pointer; }
+#vista-preventivi .pv-decisi .pr-nome { flex: 1; max-width: none; }
+#vista-preventivi .pv-decisi .pr-tendina { padding: 0 0 8px; }
+/* Il preventivo aperto: un solo tasto pieno, poi PDF Stampa Modifica piccoli in fila */
+#vista-preventivi .pv-stato b.aspetta { color: var(--foglia); font-weight: 700; }
+#vista-preventivi .pv-tre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#vista-preventivi .pv-tre .pv-r { flex-direction: column; justify-content: center; gap: 4px; min-height: 76px; padding: 8px 4px; border: 0 !important; border-radius: 14px; background: var(--carta) !important; text-align: center; font-weight: 600; font-size: var(--t-m); color: var(--testo); }
+#vista-preventivi .pv-tre .pv-r::after { content: none; }
+#vista-preventivi .pv-tre .pv-r > span { flex: none; }
+#vista-preventivi .pv-tre .pv-r small { margin: 0; font-size: var(--t-xs); line-height: 1.1; }
+#vista-preventivi .pv-tre .pv-r svg { stroke: var(--foglia); }
+#vista-preventivi .pv-elimina { color: var(--rosso, #e5484d) !important; }
+
+
+/* ===== SCHEDA DEL LAVORO (19/12, prova prove/lavoro-nuovo approvata) ===== */
+/* Le righe si aprono sotto, come nel Profilo: una alla volta, con la linea luminosa */
+#lavoro .l-tendina { position: relative; border-bottom: 1px solid var(--linea) !important; }
+#lavoro .l-tendina > summary { border-bottom: 0; }
+#lavoro .l-tendina > summary::after { transition: transform .2s; }
+#lavoro .l-tendina[open] > summary { font-weight: 700; }
+#lavoro .l-tendina[open] > summary .l-sum-dett { color: var(--foglia); }
+#lavoro .l-tendina[open] > summary::after { transform: rotate(90deg); color: var(--foglia); }
+#lavoro .l-tendina[open] { border-bottom-color: color-mix(in srgb, var(--foglia) 35%, var(--linea)) !important; }
+#lavoro .l-tendina[open]::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 60px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 80%); }
+:root[data-theme="light"] #lavoro .l-tendina[open]::before { background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 80%); }
+#lavoro .l-tendina .tendina-corpo { padding: 4px 0 20px; }
+#lavoro .l-tendina { scroll-margin-top: 8px; }
+/* Cosa c'è da fare e Note: caselle a linea */
+#lavoro #l-cosa, #lavoro #l-note { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 0 var(--raggio) var(--raggio) !important; padding-left: var(--raggio) !important; padding-right: var(--raggio) !important; box-shadow: none !important; }
+#lavoro #l-cosa:focus, #lavoro #l-note:focus { border-bottom: 2px solid var(--foglia) !important; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent) !important; outline: none; }
+/* Il guadagno (o il prezzo, nel lavoro fatto) nella carta con la linea che sfuma */
+#lavoro .l-carta { position: relative; overflow: hidden; margin: 12px 0 4px; padding: 16px; border-radius: 18px; background: var(--carta); border: 1px solid var(--linea); }
+#lavoro .l-carta::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 20%, transparent), transparent 75%); }
+:root[data-theme="light"] #lavoro .l-carta::after { background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 10%, transparent), transparent 75%); }
+#lavoro .l-carta small { font-size: var(--t-s); color: var(--testo-2); }
+#lavoro .l-carta b { display: block; font-family: var(--font-titoli); font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin: 2px 0; }
+#lavoro .l-carta b.perdita { color: var(--rosso); }
+#lavoro .l-carta p { margin: 2px 0 0; font-size: var(--t-s); color: var(--testo-2); }
+#lavoro .l-carta p.pg-pagato { color: var(--verde, #30a46c); font-weight: 600; }
+#lavoro .l-carta p.pg-da-incassare { color: var(--ambra); font-weight: 600; }
+/* Lavoro fatto: la nota a tutta larghezza, Modifica e Rimetti da fare come righe, Elimina rosso in fondo */
+#lavoro .l-nota-piena { padding: 12px 0; border-bottom: 1px solid var(--linea); }
+#lavoro .l-nota-piena small { display: block; font-size: var(--t-s); color: var(--testo-2); }
+#lavoro .l-nota-piena div { margin-top: 2px; font-size: var(--t-m); overflow-wrap: anywhere; }
+#lavoro .l-azioni-righe .pr-riga { border: 0; border-bottom: 1px solid var(--linea); background: none; color: var(--testo); font: inherit; cursor: pointer; }
+#lavoro .l-azioni-righe .pr-nome { flex: 1; max-width: none; }
+#lavoro .l-btn-annulla, #lavoro .l-btn-annulla svg { color: var(--rosso, #e5484d) !important; stroke: var(--rosso, #e5484d) !important; }
+
+
+/* ===== (19/12) COSE RIMASTE INDIETRO ===== */
+/* Le finestre piccole (Quanto ti deve?, Sposta, Nuova nota, Nuova spesa…) salgono dal basso, come i fogli, invece di comparire al centro */
+.q-pop { align-items: flex-end !important; padding: 0 !important; }
+.q-pop-box { width: 100%; max-width: 480px !important; border-radius: var(--r-foglio) var(--r-foglio) 0 0 !important; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; animation: sali .25s ease-out !important; max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+/* Conferme: la frase che hai detto, piccola, sotto il titolo */
+.inbox-card-detto { margin-top: 2px; font-size: var(--t-s); font-style: italic; color: var(--testo-2); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* I calendari (Scegli il giorno, Sposta) non avevano un fondo: al centro andava, in basso sembrava tagliato */
+.q-pop-box:not(.pal-box) { background: var(--carta); padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important; }
+
+
+/* ===== SCHERMATE MENO USATE (19/12, prova prove/schermate-minori approvata) ===== */
+/* Questionario prezzi: righe con la spunta di Fatto al posto dei riquadri col cerchio vuoto */
+.q-opzioni { gap: 0 !important; }
+.q-scelta, .q-lav { display: flex !important; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0 !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; color: var(--testo) !important; text-align: left; font-size: var(--t-l); font-weight: 500; box-shadow: none !important; }
+.q-lav { flex-direction: row !important; justify-content: flex-start !important; line-height: 1.3 !important; }
+.q-scelta > span, .q-lav > span { flex: 1; min-width: 0; }
+.q-scelta.si, .q-lav.si { font-weight: 700; }
+.q-lav small, .q-scelta small { display: block; font-size: var(--t-s); font-weight: 400; color: var(--testo-2) !important; margin-top: 2px; }
+.q-griglia { display: block !important; }
+.q-scelta .cf-segno, .q-lav .cf-segno { width: 26px; height: 26px; flex: none; overflow: visible; }
+:is(.q-scelta, .q-lav, .nt-dentro-righe) .cf-segno .cf-anello { fill: transparent; stroke: var(--foglia); stroke-width: 2; transition: fill .2s; }
+:is(.q-scelta, .q-lav, .nt-dentro-righe) .cf-segno .cf-spunta { stroke: var(--foglia); opacity: .4; }
+:is(.q-scelta, .q-lav, .nt-dentro-righe) .cf-segno.si .cf-anello { fill: var(--foglia); }
+:is(.q-scelta, .q-lav, .nt-dentro-righe) .cf-segno.si .cf-spunta { stroke: var(--sul-foglia); opacity: 1; }
+/* Le cifre si aprono sotto la scelta, senza riquadri intorno */
+.q-dentro { border-left: 0 !important; margin-left: 0 !important; padding: 8px 0 12px 0 !important; border-bottom: 1px solid var(--linea); gap: 4px !important; }
+.q-dentro .q-cifra { background: none; border: 0; padding: 4px 0; }
+.q-dentro .q-cifra > button { width: 48px; height: 48px; border-radius: 50%; background: var(--carta); border: 0; }
+/* Per iniziare: la barra dei passi, la casella a linea, "+ Aggiungi" scritto */
+.in-passi { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.in-barra { flex: 1; height: 4px; border-radius: 9px; background: var(--linea); overflow: hidden; }
+.in-barra i { display: block; height: 100%; border-radius: 9px; background: var(--foglia); transition: width .3s; }
+.in-passi small { font-family: var(--font-testo, inherit); font-size: var(--t-s); font-weight: 500; color: var(--testo-2); }
+#in-nuovo { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 0 var(--raggio) var(--raggio) !important; padding-left: var(--raggio) !important; padding-right: var(--raggio) !important; box-shadow: none !important; }
+#in-nuovo:focus { border-bottom: 2px solid var(--foglia) !important; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent) !important; outline: none; }
+.in-agg { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--foglia); font: inherit; font-weight: 700; font-size: var(--t-m); cursor: pointer; }
+/* Notifiche: "Cosa ti dico" con la spunta, una riga per cosa */
+.nt-dentro.nt-dentro-righe { display: block; margin-top: 4px; }
+.nt-dentro.nt-dentro-righe button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: none; box-shadow: none; color: var(--testo); font-size: var(--t-m); font-weight: 500; text-align: left; }
+.nt-dentro.nt-dentro-righe button > span { flex: 1; }
+.nt-dentro.nt-dentro-righe button.si { background: none; box-shadow: none; color: var(--testo); font-weight: 700; }
+.nt-dentro.nt-dentro-righe .cf-segno { width: 26px; height: 26px; flex: none; overflow: visible; }
+/* Guida: la carta delle 10 cose, Cerca a linea, le parti a tendina con la linea luminosa */
+.mn-carta { position: relative; overflow: hidden; margin: 16px 0 6px; padding: 16px; border-radius: 18px; background: var(--carta); border: 1px solid var(--linea); }
+.mn-carta::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 20%, transparent), transparent 75%); }
+:root[data-theme="light"] .mn-carta::after { background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 10%, transparent), transparent 75%); }
+.mn-carta small { display: block; font-size: var(--t-s); color: var(--testo-2); }
+.mn-carta b { display: block; font-family: var(--font-titoli); font-size: 30px; font-weight: 700; margin: 2px 0 10px; }
+.mn-carta .mn-prog-barra { display: block; height: 4px; border-radius: 9px; background: var(--linea); overflow: hidden; }
+.mn-carta .mn-prog-barra i { display: block; height: 100%; border-radius: 9px; background: var(--foglia); }
+.mn-cerca { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 0 var(--raggio) var(--raggio) !important; padding: 0 var(--raggio) !important; }
+.mn-cerca:focus-within { border-bottom: 2px solid var(--foglia) !important; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }
+.mn-parte { position: relative; }
+.mn-parte summary::after { content: '›' !important; font-size: var(--t-xl) !important; transition: transform .2s; }
+.mn-parte[open] summary::after { content: '›' !important; transform: rotate(90deg); color: var(--foglia); }
+.mn-parte[open] { border-bottom: 1px solid color-mix(in srgb, var(--foglia) 35%, var(--linea)); }
+.mn-parte[open]::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 50px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 80%); }
+:root[data-theme="light"] .mn-parte[open]::before { background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 80%); }
+
+/* (19/12, collaudo) errore di Nuova spesa: rosso, sotto la casella sbagliata */
+#spesa-pop #sp-errore { color: var(--rosso); font-weight: 600; margin: -4px 0 10px; }
+
+/* (19/12, collaudo) costo fisso: etichette come tutte le altre caselle (prima MAIUSCOLE) */
+#vista-conti .k-ric-form .k-ric-label { text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+/* (19/12, collaudo) grafico dei Conti: barre più chiare e la cifra sopra ogni mese (non nella vista Anno, troppo stretta) */
+#vista-conti .kc-colonna i { position: relative; background: color-mix(in srgb, var(--testo) 24%, transparent); }
+#vista-conti .kc-colonna.si i { background: var(--foglia); }
+#vista-conti .kc-barre:not(.dodici) .kc-colonna i[data-v]::before { content: attr(data-v); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 3px; font-size: 11px; line-height: 1; white-space: nowrap; color: var(--testo-2); }
+#vista-conti .kc-barre:not(.dodici) .kc-colonna.si i[data-v]::before { color: var(--foglia); font-weight: 700; }
+#vista-conti .kc-barre:not(.dodici) { margin-top: 26px; }
+/* (19/12, collaudo) altri piccoli: totali per tipo dei clienti interi, nomi lunghi dei lavori comuni coi puntini, nome cliente nel lavoro su 2 righe al massimo, costi del lavoro fatto staccati dalla carta */
+.cpt-v { white-space: nowrap; }
+.pr-tendina input { text-overflow: ellipsis; }
+#lavoro .l-cliente strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#lavoro .l-carta + .l-report-voci { margin-top: 8px; }

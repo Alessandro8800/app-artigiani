@@ -1,0 +1,379 @@
+/* 02-nuovo-look: Il nuovo look del 23/11 e il primo vocabolario (2/12): barra, fogli, avvisi, schermate.
+   L'ordine dei file conta (vince la regola scritta più in basso): non cambiarlo, vedi index.html. */
+/* ===== NUOVO LOOK (23/11) — prima pagina =====
+   Calendario più leggero (senza riquadro, giorni tondi) e lavori su una linea del tempo:
+   a sinistra una linea verticale con un cerchio per ogni lavoro (toccandolo = Fatto). */
+#vista-calendario .cal-testa { padding: 0 0 4px; }
+#vista-calendario .freccia { background: none; color: var(--testo-2); }
+#vista-calendario .nome-g { font-size: var(--t-xs); letter-spacing: .06em; padding-block: 0 4px; }
+#vista-calendario .griglia .g { width: auto; height: 56px; justify-self: stretch; border-radius: 12px; font-weight: 600; }
+.pallini i { background: var(--foglia); }
+.pallini i.fatto { background: var(--testo-2); opacity: .55; }
+
+#agenda .lista { position: relative; }
+#agenda .lavoro { grid-template-columns: minmax(0, 1fr) auto; }
+#agenda .lavoro.colorato .nome::before { display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: var(--c); margin-right: 8px; vertical-align: 2px; }
+#agenda .lavoro .testo { grid-column: 1; grid-row: 1; background: none; border: 0; text-align: left; }
+#agenda .card-azioni { grid-column: 2; grid-row: 1; align-items: center; }
+#agenda .ca-fatto { grid-column: 1; grid-row: 1; position: relative; z-index: 1; width: 30px; height: 30px; margin: 8px; font-size: var(--t-m); background: var(--sfondo); box-shadow: inset 0 0 0 2.5px var(--foglia); color: color-mix(in srgb, var(--foglia) 45%, transparent); }
+#agenda .ca-fatto::after { content: ''; position: absolute; }
+#agenda .ca-maps { width: 40px; height: 40px; margin: 0; border: 0; background: var(--carta); color: var(--testo-2); }
+
+/* ===== NUOVO LOOK (23/11) — movimenti e pezzi comuni, presi dalle ispirazioni =====
+   1. Barra in basso a pillola che galleggia, con una "luce" che scivola sulla sezione scelta (#27-28)
+   2. Fogli che salgono morbidi con lo sfondo sfocato (#37-38)
+   3. Avvisi chiari col bordo del colore dell'app che entrano dal basso (#32-33)
+   4. Microfono: quando ascolta, una luce gira sul bordo (#11-12)
+   5. "Fatto": il cerchio si gonfia e manda un'onda di luce (#30)
+   6. Tasti che si schiacciano al tocco (#10) */
+
+/* 1. Barra in basso */
+.barra { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.barra button { position: relative; z-index: 1; height: calc(var(--barra) - 8px); border-radius: 30px; font-size: var(--t-s); transition: color .25s, transform .12s; }
+.barra button svg { width: 24px; height: 24px; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.barra button.attiva svg { background: none; padding: 0; width: 24px; transform: translateY(-1px) scale(1.08); }
+
+/* 2. Fogli dal basso */
+.foglio-sfondo { animation: sfuma .25s ease-out; background: rgba(0, 0, 0, .5); }
+.foglio, .mic-box { animation: sali-morbido .42s cubic-bezier(.22, 1, .36, 1); box-shadow: 0 -12px 40px rgba(0, 0, 0, .35); }
+@keyframes sfuma { from { opacity: 0; } }
+@keyframes sali-morbido { from { transform: translateY(70%); opacity: .4; } to { transform: none; opacity: 1; } }
+
+/* 3. Avvisi */
+.avviso { background: var(--carta); color: var(--testo); border: 1px solid color-mix(in srgb, var(--foglia) 45%, var(--linea)); border-radius: 18px; box-shadow: 0 12px 32px rgba(0, 0, 0, .35); animation: avviso-entra .4s cubic-bezier(.3, 1.3, .5, 1); }
+.avviso button { color: var(--foglia); text-decoration: none; }
+.avviso-tempo { background: var(--foglia); }
+@keyframes avviso-entra { from { opacity: 0; transform: translate(-50%, 18px) scale(.95); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* 4. Microfono */
+
+/* 5. Fatto */
+@keyframes scoppia {
+  0% { transform: scale(1); box-shadow: inset 0 0 0 2.5px var(--foglia), 0 0 0 0 color-mix(in srgb, var(--foglia) 60%, transparent); }
+  35% { transform: scale(1.25); }
+  100% { transform: scale(1); box-shadow: inset 0 0 0 2.5px var(--foglia), 0 0 0 14px transparent; }
+}
+#vista-calendario .griglia .g.scelto { animation: pop .3s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pop { from { transform: scale(.7); } }
+
+/* 6. Tasti che si schiacciano */
+.ai-scrivi-btn, .ai-ic-row-btn, .riprogramma, .freccia, .cal-top-ic, .ca-maps, .barra button { transition: transform .12s ease-out, background .2s, color .2s; }
+.ai-scrivi-btn:active, .ai-ic-row-btn:active, .riprogramma:active, .freccia:active, .cal-top-ic:active, .ca-maps:active, .barra button:active { transform: scale(.92); }
+
+/* ===== NUOVO LOOK (23/11) — Clienti =====
+   In alto i riquadri coi numeri (Ti devono grande, In ritardo in rosso, Clienti),
+   poi i tasti rapidi, la ricerca e le liste in un unico riquadro con le iniziali di ogni cliente (#34). */
+#vista-clienti .cerca { border-width: 1px; }
+
+#vista-clienti .lista { gap: 0; background: var(--carta); border: 1px solid var(--linea); border-radius: 22px; overflow: hidden; }
+#vista-clienti .cliente { gap: 8px; background: none; border: 0; border-top: 1px solid var(--linea); border-radius: 0; }
+#vista-clienti .cliente .iniziali { width: 36px; height: 36px; font-size: var(--t-s); }
+#vista-clienti .cliente:first-child { border-top: 0; }
+#vista-clienti .cliente .nome { font-size: var(--t-l); }
+#vista-clienti .cliente .apri { column-gap: 8px; }
+#vista-clienti .cliente .spunta small { font-size: var(--t-xs); }
+#vista-clienti .cliente.fatto .spunta { animation: salta .5s ease-out; }
+#vista-clienti .sollecito { padding-left: 48px; }
+.iniziali { flex: none; width: 42px; height: 42px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: var(--t-m); font-weight: 800; color: var(--testo); background: var(--sfondo); box-shadow: inset 0 0 0 2px var(--c, var(--linea)); }
+@keyframes salta { 35% { transform: scale(1.15); } }
+
+/* ===== NUOVO LOOK (23/11) — Scheda cliente =====
+   In alto il tondo grande con le iniziali e i dati; "Ti deve" in un riquadro con una luce arancio
+   (rossa se è molto in ritardo); Ricavi/Costi/Utile in tre riquadri; lavori su una linea del tempo
+   con un pallino per stato: arancio = da fare, giallo/rosso = da pagare in ritardo, pieno = pagato. */
+#scheda .chiudi, #scheda .s-ic { border-radius: 50%; transition: transform .12s ease-out; }
+#scheda .chiudi:active, #scheda .s-ic:active { transform: scale(.92); }
+#scheda .s-ic.verde { box-shadow: 0 6px 18px color-mix(in srgb, var(--foglia) 35%, transparent); }
+.iniziali.grande { width: 60px; height: 60px; font-size: var(--t-xl); box-shadow: inset 0 0 0 3px var(--c, var(--foglia)); }
+
+/* ===== NUOVO LOOK (23/11) — Conti =====
+   Riquadri con l'icona in un quadratino e lo sfondo appena tinto del loro colore (#24, #41);
+   "Risultato" con la luce arancio; grafici con una sola barra accesa; costi ad anello (#8). */
+   /* soldi entrati = verde, così non si confonde con le spese rosse */
+
+/* ===== NUOVO LOOK (23/11) — pezzi comuni a tutte le schermate =====
+   Campi da scrivere, scelte a pillola, tasti Salva e secondari, interruttori, fogli e finestre. */
+.salva { box-shadow: 0 8px 22px color-mix(in srgb, var(--foglia) 30%, transparent); transition: transform .12s ease-out, box-shadow .2s; }
+.salva:active { transform: scale(.97); }
+.salva.premuto { animation: onda-salva .55s ease-out; }
+@keyframes onda-salva { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--foglia) 60%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
+.secondario { transition: transform .12s ease-out; }
+.secondario:active { transform: scale(.97); }
+
+.campo input, .campo textarea, .imp-input, .k-ric-form input[type="text"], .k-ric-form input[type="number"], .k-ric-form input[type="date"], .inbox-edit-panel input, .inbox-edit-panel textarea {
+  border: 1px solid var(--linea); border-radius: 16px; background: var(--carta); transition: border-color .2s, box-shadow .2s;
+}
+.campo input:focus, .campo textarea:focus, .imp-input:focus, .inbox-edit-panel input:focus, .inbox-edit-panel textarea:focus {
+  outline: none; border-color: var(--foglia); box-shadow: 0 0 0 3px var(--foglia-chiara);
+}
+.campo > span { font-size: var(--t-m); color: var(--testo-2); }
+
+.chip, .foglio .chip { border: 1px solid var(--linea); border-radius: 99px; transition: transform .12s ease-out, background .2s, color .2s, border-color .2s; }
+.chip:active { transform: scale(.95); }
+.chip.attivo { background: var(--foglia); border-color: var(--foglia); color: var(--sul-foglia); }
+.chip.rapido { color: var(--foglia); }
+.chip.attivo.rapido { color: var(--sul-foglia); }
+
+.interruttore { transition: background .25s; }
+.interruttore i { transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.interruttore.acceso { box-shadow: 0 0 12px color-mix(in srgb, var(--foglia) 45%, transparent); }
+
+.foglio::before { content: ''; flex: none; align-self: center; width: 40px; height: 5px; margin-top: 8px; border-radius: 3px; background: var(--linea); }
+.chiudi { border-radius: 50%; transition: transform .12s ease-out; }
+.chiudi:active { transform: scale(.92); }
+.f-testa h2 { font-size: var(--t-2xl); }
+.q-pop { background: rgba(0, 0, 0, .55); }
+@keyframes apri-pop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+
+/* Impostazioni e Profilo */
+.imp-r.aperta { background: color-mix(in srgb, var(--foglia) 5%, transparent); }
+.imp-torna-btn { font-weight: 800; }
+
+/* Notifiche da confermare, avvisi, note rapide */
+.inbox-card { border-radius: 20px; }
+.inbox-btn-ok, .inbox-btn-no, .inbox-btn-sospeso, .inbox-btn-pianifica { transition: transform .12s ease-out; }
+.inbox-btn-ok:active, .inbox-btn-no:active, .inbox-btn-sospeso:active, .inbox-btn-pianifica:active { transform: scale(.95); }
+.inbox-ic { border-radius: 50%; }
+.av-voce { border-width: 1px; border-radius: 18px; transition: transform .12s ease-out; }
+.av-voce:active { transform: scale(.98); }
+.nr-nota-tick { transition: transform .3s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
+.nr-nota.fatta .nr-nota-tick { transform: scale(1.1); }
+
+/* Preventivi */
+.prev-bar-inner { border-width: 1px; border-radius: 26px; background: var(--carta); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
+.prev-bar-inner:focus-within { border-color: var(--foglia); }
+.prev-bar-invia { box-shadow: 0 4px 14px color-mix(in srgb, var(--foglia) 40%, transparent); }
+.prev-card { border-radius: 22px; padding: 16px; }
+.prev-card-tot { font-size: var(--t-2xl); }
+.prev-card-btn button { border-radius: 99px; transition: transform .12s ease-out; }
+.prev-card-btn button:active { transform: scale(.96); }
+.prev-voce { border-radius: 18px; }
+.prev-hint-pill { border-radius: 99px; }
+
+/* Gesti (23/11): calendario che scivola, lavoro tenuto premuto, menu rapido del lavoro */
+#griglia.scorri-sx { animation: entra-da-destra .28s cubic-bezier(.22, 1, .36, 1); }
+#griglia.scorri-dx { animation: entra-da-sinistra .28s cubic-bezier(.22, 1, .36, 1); }
+@keyframes entra-da-destra { from { opacity: .3; transform: translateX(36px); } }
+@keyframes entra-da-sinistra { from { opacity: .3; transform: translateX(-36px); } }
+#agenda .lavoro { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform .45s ease-out; }
+
+/* Animazioni (23/11) — "si vedono ma non disturbano" */
+/* Fatto: il lavoro scivola via di lato, poi quelli sotto salgono */
+#agenda .lavoro.via, #vista-clienti .cliente.via { transform: translateX(45%); opacity: 0; max-height: 0; padding-block: 0; margin-top: 0; border-width: 0;
+  transition: transform .32s ease-in, opacity .28s ease-in, max-height .3s .22s ease-out, padding .3s .22s ease-out; }
+/* Lavoro appena salvato: si illumina un attimo */
+#agenda .lavoro.appena-salvato { animation: brilla 1.8s ease-out; }
+@keyframes brilla { 0%, 30% { background: color-mix(in srgb, var(--foglia) 20%, transparent); } 100% { background: transparent; } }
+/* Salva → "✓ Salvato": la spunta si disegna */
+#f-salva:disabled { opacity: 1; }
+#f-salva:disabled svg path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: disegna-spunta .3s .05s ease-out forwards; }
+@keyframes disegna-spunta { to { stroke-dashoffset: 0; } }
+/* Numero che cambia: un lampo di luce mentre scorre */
+.cambia { animation: lampo-numero .8s ease-out; }
+@keyframes lampo-numero { 0%, 40% { text-shadow: 0 0 18px color-mix(in srgb, var(--foglia) 70%, transparent); } 100% { text-shadow: none; } }
+/* Elimina tenendo premuto: il tasto si riempie di rosso dal basso */
+.tieni { position: relative; overflow: hidden; isolation: isolate; touch-action: none; -webkit-user-select: none; user-select: none; }
+.tieni > svg { position: relative; }
+.tieni-pieno { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: color-mix(in srgb, var(--rosso) 45%, transparent); transform: scaleY(0); transform-origin: bottom; pointer-events: none; }
+/* Cambio schermata dalla barra */
+.entra-dx { animation: entra-da-destra .3s cubic-bezier(.22, 1, .36, 1); }
+.entra-sx { animation: entra-da-sinistra .3s cubic-bezier(.22, 1, .36, 1); }
+/* Numerini che saltano quando aumentano */
+.salta { animation: salta-badge .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes salta-badge { 0% { transform: scale(.6); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
+/* Onde del microfono: 9 barrette arancio che si muovono a ritmi diversi */
+
+/* Barra dei comandi sotto il calendario (24/11): un unico riquadro come la casella di un'AI (#17).
+   Sopra: Parla (oppure la casella di testo) + matita/microfono; sotto: tre pillole con il nome. */
+.ai-barra-top { gap: 8px; }
+.ai-barra .ai-scrivi-btn, .ai-barra .ai-testo-invia { width: 56px; height: 56px; border-radius: 22px; transition: transform .12s ease-out, background .2s; }
+.ai-barra .ai-scrivi-btn { border: 0; background: var(--sfondo); color: var(--testo); }
+.ai-barra .ai-scrivi-btn svg, .ai-barra .ai-testo-invia svg { width: 22px; height: 22px; }
+.ai-barra .ai-testo-invia { box-shadow: 0 6px 18px color-mix(in srgb, var(--foglia) 40%, transparent); }
+.ai-barra .ai-testo-input { min-width: 0; height: 56px; border-radius: 22px; border: 1px solid var(--linea); background: var(--sfondo); font-size: var(--t-l); padding: 0 16px; animation: apri-pop .25s ease-out; }
+.ai-barra .ai-testo-input:focus { border-color: var(--foglia); box-shadow: 0 0 0 3px var(--foglia-chiara); }
+   /* in modalità testo il tasto è il microfono arancio */
+.ai-barra .ai-ic-row { justify-content: space-between; gap: 4px; }
+.ai-barra .ai-ic-row-btn { flex: 1; width: auto; color: var(--testo-2); gap: 4px; font-size: var(--t-s); font-weight: 700; }
+.ai-barra .ai-ic-row-btn svg { width: 18px; height: 18px; flex: none; }
+.ai-barra .ai-ic-row-btn::after { order: 1; }
+.ai-barra .ai-ic-row-btn:active { transform: scale(.95); background: var(--foglia-chiara); color: var(--foglia); }
+.ai-barra .ai-ic-row-btn.ci-sono { color: var(--ic-colore); }
+.ai-barra .ai-ic-row-btn.ci-sono .ai-badge { background: var(--ic-colore); }
+#ai-tutto { --ic-colore: var(--foglia); }
+.ai-barra .av-btn.urgenti { color: var(--rosso); }
+
+/* Cornice "vetro" (24/11): calendario, barra della prima pagina e barra dei Preventivi */
+.vetro, #vista-calendario .calendario {
+  background: color-mix(in srgb, var(--carta) 82%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--testo) 10%, transparent); border-radius: 30px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 10px 30px rgba(0, 0, 0, .25);
+}
+#prev-bar { margin-bottom: 12px; }
+
+/* Casella "scrivi o parla": identica nella prima pagina e nei Preventivi (presa da quella dei Preventivi) */
+.casella-ai { display: flex; align-items: flex-end; gap: 8px; width: 100%; max-width: none; padding: 4px 4px 4px 16px; border: 1px solid var(--linea); background: var(--sfondo); box-shadow: none; transition: border-color .2s, box-shadow .2s; }
+.casella-ai:focus-within { border-color: var(--foglia); box-shadow: 0 0 0 3px var(--foglia-chiara); }
+.casella-ai .ai-testo-input, .casella-ai .prev-bar-txt { flex: 1; min-width: 0; height: auto; min-height: 24px; max-height: 140px; margin: 0; padding: 12px 0; border: 0; border-radius: 0; background: none; box-shadow: none; animation: none; color: var(--testo); font: 600 var(--t-l)/1.4 var(--font-testo); resize: none; overflow-y: auto; field-sizing: content; }
+.casella-ai .ai-testo-input:focus, .casella-ai .prev-bar-txt:focus { outline: none; border: 0; box-shadow: none; }
+.casella-ai .ai-testo-input::placeholder, .casella-ai .prev-bar-txt::placeholder { color: var(--testo-2); font-weight: 600; }
+.casella-ai .tasto-ai { flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; gap: 0; font-size: 0; background: var(--foglia); color: var(--sul-foglia); box-shadow: 0 6px 18px color-mix(in srgb, var(--foglia) 40%, transparent); transition: transform .12s ease-out, background .2s; animation: apri-pop .25s ease-out; }
+.casella-ai .tasto-ai svg { width: 22px; height: 22px; }
+.casella-ai .tasto-ai:active { transform: scale(.92); }
+.casella-ai .tasto-ai.ascolta { background: var(--rosso); color: #fff; }
+/* Modalità "parla" (di base): il tasto grande arancio "Parla" occupa la casella, accanto la matita */
+.casella-ai:not(.modo-testo) { padding-left: 4px; align-items: center; }
+.casella-ai .tasto-parla { flex: 1; min-width: 0; width: auto; height: 52px; padding: 0 16px; border: 0; display: flex; align-items: center; justify-content: center; background: var(--foglia); color: var(--sul-foglia); transition: transform .12s ease-out, background .2s; }
+.casella-ai .tasto-parla svg { width: 22px; height: 22px; flex: none; }
+.casella-ai .tasto-parla:active { transform: scale(.97); }
+.casella-ai .tasto-parla.ascolta { background: var(--rosso); color: #fff; }
+/* Tasto piccolo: matita (in "parla") oppure microfono (in "scrivi", casella vuota) */
+.casella-ai .tasto-cambia { flex: none; width: 48px; height: 48px; padding: 0; border: 1px solid var(--linea); border-radius: 50%; display: grid; place-items: center; background: var(--carta); color: var(--testo); transition: transform .12s ease-out, background .2s, color .2s; animation: apri-pop .25s ease-out; }
+.casella-ai .tasto-cambia svg { width: 20px; height: 20px; }
+.casella-ai .tasto-cambia:active { transform: scale(.92); }
+
+/* Scheda del lavoro */
+.l-tendina { border-width: 1px; border-radius: 20px; }
+.l-btn-ripr, .l-btn-annulla { border-radius: 99px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* Scarta e Riprogramma: sotto la card del lavoro nel calendario */
+
+/* ===== VOCABOLARIO (02/12) — regole uguali in tutta l'app =====
+   Le regole sono in design/VOCABOLARIO.md. Si applicano una schermata alla volta: qui il Calendario
+   (più i pezzi comuni che si aprono da lì: menu "+", testata dei fogli, margini). */
+/* 6. Margini: 20 ai lati, uguali in tutte le schermate */
+.gutter { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+/* sul computer la barra di scorrimento che compare e sparisce faceva "saltare" il contenuto */
+html { scrollbar-gutter: auto; }   /* (10/12) niente spazio per la barra: le barre di scorrimento sono nascoste */
+
+/* 1. Bottone principale: rettangolo arrotondato */
+.casella-ai .tasto-parla { gap: 8px; font: 800 var(--t-l) var(--font-testo); box-shadow: 0 8px 22px color-mix(in srgb, var(--foglia) 35%, transparent); border-radius: var(--raggio); }
+.casella-ai { border-radius: calc(var(--raggio) + 6px); }
+/* 2. Bottoni secondari: scuri, bordo sottile, icona arancione, stessi angoli */
+.casella-ai .tasto-cambia, .ai-barra .ai-scrivi-btn { width: 52px; height: 52px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--carta); color: var(--foglia); }
+.casella-ai.modo-testo .tasto-cambia { background: var(--carta); border-color: var(--linea); color: var(--foglia); }
+
+/* 11. Tutto quello che si tocca è almeno 48 px */
+#vista-calendario .freccia { width: var(--tocco); height: var(--tocco); border-radius: var(--raggio); }
+.cal-top-ic { min-width: var(--tocco); min-height: var(--tocco); }
+#agenda .ca-fatto::after { inset: auto; left: 50%; top: 50%; width: var(--tocco); height: var(--tocco); transform: translate(-50%, -50%); }
+
+/* 8. Icone sotto "Parla": solo icone, stessi angoli; nei primi giorni con il nome sotto */
+.ai-barra .ai-ic-row-btn { height: var(--tocco); border-radius: var(--raggio); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ai-ic-row-btn .ic-nome { display: none; }
+.aiuto-icone .ai-barra .ai-ic-row-btn { height: 56px; flex-direction: column; gap: 4px; }
+.aiuto-icone .ai-ic-row-btn .ic-nome { display: block; font-size: var(--t-xs); font-weight: 700; line-height: 1; }
+/* tenendo il dito sopra: il nome compare in una nuvoletta, senza aprire niente */
+.ai-ic-row-btn.mostra-nome .ic-nome { display: block; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border-radius: 10px; background: var(--testo); color: var(--sfondo); font-size: var(--t-s); font-weight: 800; line-height: 1.1; white-space: nowrap; pointer-events: none; z-index: 5; }
+/* 10. Un colore, un significato: avvisi gialli (ti devono), rossi solo se in ritardo; note col colore dell'app */
+#av-btn { --ic-colore: var(--ambra); }
+#av-btn.urgenti { --ic-colore: var(--rosso); }
+#nr-btn { --ic-colore: var(--foglia); }
+.ai-barra .ai-ic-row-btn.ci-sono .ai-badge { color: var(--sfondo); }
+
+/* 4. Icone solo a linea: menu "Cosa vuoi aggiungere?" */
+.scegli-voce .scegli-ic { width: 24px; height: 24px; flex: none; color: var(--testo); }
+.scegli-voce .scegli-ic svg { width: 24px; height: 24px; display: block; }
+
+/* 5. Chiudere un foglio: X in alto a destra (la freccia "indietro" resta a sinistra) */
+.f-testa .chiudi:not(#l-chiudi):not(#s-chiudi) { margin-left: 0; }
+
+/* ===== VOCABOLARIO (02/12) — Clienti ===== */
+/* 1. Campi e ricerca con gli stessi angoli dei bottoni */
+/* 2. Messaggio e Chiama: bottoni secondari scuri, icona arancione; area da toccare 48 px */
+.sollecito a, .s-sollecito a { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 12px; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--sfondo); color: var(--testo); font-size: var(--t-m); font-weight: 700; }
+.sollecito a::after, .s-sollecito a::after { content: ''; position: absolute; inset: -4px 0; }
+.sollecito a svg, .s-sollecito a svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--foglia); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.sollecito a:active, .s-sollecito a:active { transform: scale(.96); }
+/* 10. il rosso dice "in ritardo": su Chiama resta solo l'icona rossa */
+#vista-clienti .sollecito { gap: 8px; padding-top: 4px; }
+/* 3. Pagato: lo stesso cerchio di "Fatto" (vuoto arancione, pieno quando pagato), senza scritta, 48 px da toccare */
+#vista-clienti .cliente .spunta { width: var(--tocco); height: var(--tocco); color: var(--foglia); }
+#vista-clienti .cliente .spunta small { display: none; }
+#vista-clienti .cliente.fatto .spunta { color: var(--sul-foglia); }
+
+/* ===== VOCABOLARIO (02/12) — Conti =====
+   7. Riquadri scuri con una lineetta colorata a sinistra; numeri chiari.
+   10. Colori: verde = entrati, giallo = da incassare, grigio = spese (il rosso è solo per i ritardi), arancio = guadagno. */
+/* 1-2. Angoli uguali per scelta Mese/Anno e frecce; 11. frecce da 48 px */
+#vista-conti .k-periodo .segmenti { border-radius: var(--raggio); }
+#vista-conti .k-periodo .segmenti button { border-radius: calc(var(--raggio) - 4px); min-height: 40px; }
+#vista-conti .freccia { width: var(--tocco); height: var(--tocco); border-radius: var(--raggio); }
+/* 10. "Ti devono" in alto: giallo come in Clienti */
+#vista-conti #k-sotto { color: var(--ambra); }
+
+/* ===== VOCABOLARIO (02/12) — Preventivi (e il bottone principale "Salva" ovunque) ===== */
+/* 1. Bottone principale: rettangolo arrotondato, senza alone */
+.salva, .prev-stampa { border-radius: var(--raggio); box-shadow: none; }
+/* 2. Bottoni secondari: scuri, bordo sottile, testo chiaro (niente verde WhatsApp né rosso) */
+.prev-card-btn button, .prev-wa, .prev-annulla, .prev-hint-pill, .prev-mic-btn, .prev-aggiungi {
+  background: var(--sfondo); border: 1px solid var(--linea) !important; color: var(--testo); border-radius: var(--raggio); font-weight: 700;
+}
+.prev-card-btn button { height: 44px; position: relative; }
+.prev-card-btn button::after { content: ''; position: absolute; inset: -2px 0; }
+.prev-wa, .prev-annulla { height: var(--tocco); padding: 0 12px; font-size: var(--t-m); }
+.prev-hint-pill { min-height: 40px; padding: 0 12px; font-size: var(--t-m); }
+.prev-mic-btn { flex: 0 0 var(--tocco); min-height: var(--tocco); color: var(--foglia); }
+.prev-aggiungi { min-height: var(--tocco); color: var(--testo); }
+.prev-card-btn .prev-elimina { color: var(--testo-2); }
+/* 11. la X che toglie una voce: disegno piccolo e grigio, area da toccare 48 px */
+.prev-voce-togli { position: relative; background: var(--carta); color: var(--testo-2); }
+.prev-voce-togli::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--tocco); height: var(--tocco); transform: translate(-50%, -50%); }
+.prev-torna { min-height: var(--tocco); padding: 0; }
+/* 10. Bozza: grigio tratteggiato (il giallo vuol dire "ti devono soldi") */
+.prev-card--bozza { border-color: var(--testo-2); }
+.prev-bozza-badge { background: none; color: var(--testo-2); border-color: var(--linea); border-radius: 99px; }
+.prev-doc-warn { display: flex; gap: 8px; align-items: flex-start; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--raggio); color: var(--testo); }
+.prev-doc-warn svg { width: 18px; height: 18px; flex: none; margin-top: 1px; fill: none; stroke: var(--ambra); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ===== VOCABOLARIO (02/12) — Fogli (Nuovo lavoro, Spesa, Nota, Pagamento, Avvisi, Inbox…) ===== */
+/* 4. Icone a linea dentro testi e bottoni (al posto delle emoji) */
+.ic-linea { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: -4px; margin-right: 4px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.inbox-tipo-btn, .ripeti-data-btn, .inbox-btn-pianifica, .inbox-btn-ok { display: inline-flex; align-items: center; justify-content: center; }
+.inbox-card-avviso .ic-linea { stroke: var(--ambra); }
+/* 1-2. Angoli uguali: scelte a due (Dell'attività / Di un cliente), chip, campi */
+.inbox-tipo-btn { height: 44px; border-radius: var(--raggio); }
+.f-piede-indietro .secondario, .imp-r .salva, .imp-r .secondario { border-radius: var(--raggio); }
+.secondario { border-radius: var(--raggio); }
+/* Inbox: Conferma = principale, Pianifica/Scarta = secondari, tutti alti 48 */
+.inbox-btn-ok, .inbox-btn-no, .inbox-btn-sospeso, .inbox-btn-pianifica { height: var(--tocco); border-radius: var(--raggio); font-size: var(--t-m); }
+.inbox-btn-pianifica { border: 1px solid var(--linea); background: var(--sfondo); color: var(--testo); }
+.inbox-btn-pianifica .ic-linea { stroke: var(--foglia); }
+.ripeti-data-btn { border: 1px solid var(--linea); background: var(--sfondo); color: var(--testo); border-radius: var(--raggio); min-height: var(--tocco); }
+.ripeti-data-btn .ic-linea { stroke: var(--foglia); }
+/* 11. X piccole (togli una voce, una nota…): area da toccare 48 */
+.togli, .stella { width: 44px; height: var(--tocco); border-radius: var(--raggio); }
+.costo-testa .togli { width: 40px; height: 40px; }
+/* 10. Il giallo resta per i soldi e le cose da controllare: scelte, prezzo e note diventano arancio/neutri */
+.prev-iva-btn.attivo, .rot-tastiera.attivo { border-color: var(--foglia); background: var(--foglia-chiara); color: var(--foglia); }
+.drum-prezzo-contenitore::after { border-color: var(--foglia); background: var(--foglia-chiara); }
+.drum-prezzo-contenitore .drum-spec svg, .drum-prezzo-contenitore .drum-spec small { color: var(--foglia); }
+.prezzo-edit-panel { border-color: var(--linea); }
+.prezzo-edit-panel span { color: var(--testo); }
+.inbox-card[data-cat="nota"] { border-left-color: var(--foglia); }
+.mic-box-cat.cat-nota { background: var(--foglia-chiara); color: var(--foglia); }
+.etichetta.piu-giorni { background: var(--sfondo); color: var(--testo-2); }
+/* 2. Microfono accanto a Salva: secondario scuro con icona arancione */
+.f-piede .microfono, .microfono { border: 1px solid var(--linea); background: var(--carta); color: var(--foglia); border-radius: var(--raggio); }
+/* la barra di scorrimento grigia del computer dentro i fogli stonava */
+.foglio .f-corpo { scrollbar-width: none; }
+.foglio .f-corpo::-webkit-scrollbar { display: none; }
+
+/* ===== CRONOMETRO SULLA CARTA (02/12) =====
+   ▶ fermo / ⏸ acceso: bottone secondario scuro con icona arancione (vocabolario 2); acceso = bordo arancione.
+   Sotto il nome il tempo che scorre. Il cerchio "Fatto" ferma anche il tempo. */
+.ca-play { position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; padding: 0; border-radius: var(--raggio); border: 1px solid var(--linea); background: var(--sfondo); color: var(--foglia); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .12s ease-out, background .2s, border-color .2s; }
+.ca-play::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--tocco); height: var(--tocco); transform: translate(-50%, -50%); }
+.ca-play svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ca-play:not(.acceso) svg { fill: currentColor; stroke-width: 1.5; }
+.ca-play.acceso { border-color: var(--foglia); background: var(--foglia-chiara); }
+.ca-play:active { transform: scale(.92); }
+.crono-riga { display: block; margin-top: 4px; font-size: var(--t-s); font-weight: 700; color: var(--testo-2); }
+.crono-riga b { font-variant-numeric: tabular-nums; font-size: var(--t-m); color: var(--testo); }
+.crono-riga.acceso b { color: var(--foglia); }
+/* pallino sul tasto "Calendario" quando un lavoro ha il tempo che scorre */
+.barra button.crono-acceso { position: relative; }
+.barra button.crono-acceso::before { content: ''; position: absolute; top: 8px; left: calc(50% + 10px); width: 8px; height: 8px; border-radius: 50%; background: var(--foglia); box-shadow: 0 0 0 2px var(--carta); }

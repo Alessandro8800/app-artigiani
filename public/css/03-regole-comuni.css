@@ -1,0 +1,442 @@
+/* 03-regole-comuni: Famiglie di tasti, carta del lavoro, angoli, testi, al tocco, proporzioni (2-3/12).
+   L'ordine dei file conta (vince la regola scritta più in basso): non cambiarlo, vedi index.html. */
+/* ===== FAMIGLIE DI BOTTONI (02/12) — regole 12-17 di design/VOCABOLARIO.md =====
+   Ogni bottone dell'app appartiene a una sola famiglia. Questo blocco viene per ultimo e vince sugli altri.
+   Il fondo dei bottoni scuri è --fondo-tasto: --carta sulle schermate e nei fogli, --sfondo dentro i riquadri. */
+:root { --fondo-tasto: var(--carta); }
+.imp-r, .inbox-card, .prev-card, #agenda .card, .gp-card, .casella-ai { --fondo-tasto: var(--sfondo); }
+
+/* 12. PRINCIPALE — arancione pieno, alto 52, angoli 14, scritta 17 grassetto */
+.salva, .prev-stampa, .inbox-btn-ok, #ripr-conferma-btn, .prev-bar-btn.tasto-parla {
+  height: 52px; min-height: 52px; border: 0; border-radius: var(--raggio); box-shadow: none;
+  background: var(--foglia); color: var(--sul-foglia); font-size: var(--t-l); font-weight: 800;
+  display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px;
+}
+.salva .ic-linea { stroke: currentColor; }
+
+/* 13. SECONDARIO — scuro con bordo, alto 48, angoli 14, scritta 15, icona arancione */
+.secondario, .prev-wa, .prev-annulla, .prev-aggiungi, .prev-modifica, .prev-hint-pill, .nr-open-btn, .gp-azioni button, .gp-azioni .gp-ripr, .gp-sposta-btn, .l-btn-ripr, .inbox-btn-no, .inbox-btn-sospeso, .inbox-btn-pianifica, .agenda-espandi, .q-aggiungi-data, .ripeti-data-btn, .st-btn, .storico-reattiva, .prev-card-btn button {
+  height: auto; min-height: var(--tocco); border: 1px solid var(--linea) !important; border-radius: var(--raggio); box-shadow: none;
+  background: var(--fondo-tasto); color: var(--testo); font-size: var(--t-m); font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px;
+}
+.secondario svg, .prev-wa svg, .prev-annulla svg, .prev-aggiungi svg, .nr-open-btn svg, .gp-azioni button svg, .l-btn-ripr svg,
+.inbox-btn-pianifica .ic-linea, .ripeti-data-btn .ic-linea, .q-aggiungi-data svg, .agenda-espandi svg { color: var(--foglia); stroke: var(--foglia); }
+.agenda-espandi, .q-aggiungi-data, .prev-wa { display: flex; width: 100%; }
+/* i bottoni scuri sotto "Parla": stesso fondo e bordo dei secondari (forma e misura restano quelle della regola 8) */
+.ai-barra .ai-ic-row-btn { background: var(--fondo-tasto); border: 1px solid var(--linea); }
+.ai-barra .ai-ic-row-btn.urgenti { border-color: var(--linea); }
+
+/* 14. BARRA DI SCELTA — 2-3 voci fisse: barra scura divisa in pezzi, quello scelto arancione pieno */
+.segmenti, #k-tipo, .inbox-tipo-row {
+  display: flex; gap: 4px; padding: 4px; background: var(--fondo-tasto); border: 1px solid var(--linea); border-radius: var(--raggio);
+}
+#k-tipo { display: inline-flex; }
+.segmenti > button, #k-tipo > button, .inbox-tipo-row > .inbox-tipo-btn {
+  flex: 1; min-width: 0; height: auto; min-height: 44px; padding: 4px 8px; border: 0 !important; border-radius: 10px; box-shadow: none;
+  background: none; color: var(--testo-2); font-size: var(--t-m); font-weight: 700; line-height: 1.15; text-align: center;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  -webkit-appearance: none; appearance: none;
+}
+.segmenti > button.attivo, #k-tipo > button.attivo, .inbox-tipo-row > .inbox-tipo-btn.attivo { background: var(--foglia); color: var(--sul-foglia); }
+.inbox-tipo-row > .inbox-tipo-btn .ic-linea { stroke: currentColor; }
+/* Mattina / Qualsiasi / Pomeriggio: il pezzo scelto scorre sotto le scritte */
+
+/* 15. BOTTONE CON SOLA ICONA — quadrato 48, angoli 14, scuro con bordo.
+   Icona bianca = normale, arancione = l'azione da fare, rossa = elimina; pieno arancione = invia */
+.chiudi, .cal-top-ic, .freccia, #vista-calendario .freccia, #vista-conti .freccia, .tasto-cambia, .ai-scrivi-btn, .microfono, .prev-mic-btn, .tel-piu, .et-mod-btn, .s-ic, .inbox-ic, .mic-box-chiudi-btn, .inbox-card-edit-btn, .banner-x, .rot-tastiera, .togli, .stella, .nr-nota-del, .prev-voce-togli, .q-rimuovi, .tasto-ai, .contatore button, .contatore-mini button:not(.num) {
+  width: var(--tocco); height: var(--tocco); min-width: var(--tocco); min-height: var(--tocco); flex: none; padding: 0;
+  display: grid; place-items: center; border: 1px solid var(--linea) !important; border-radius: var(--raggio); box-shadow: none;
+  background: var(--fondo-tasto); color: var(--testo); opacity: 1; font-size: var(--t-xl); font-weight: 700; line-height: 1;
+}
+/* accanto a un bottone principale il quadrato è alto come lui (52) */
+.casella-ai .tasto-cambia, .ai-barra .ai-scrivi-btn, .f-piede .microfono, .prev-bar .prev-mic-btn { width: 52px; height: 52px; min-height: 52px; flex: 0 0 52px; }
+.tasto-cambia, .ai-scrivi-btn, .microfono, .prev-mic-btn, .tel-piu, .s-ic.verde, .rot-tastiera { color: var(--foglia); }
+.s-ic { color: var(--testo); }
+.s-ic.rosso, .togli, .nr-nota-del, .prev-voce-togli, .q-rimuovi { color: var(--rosso); }
+.tasto-ai { background: var(--foglia); border-color: var(--foglia) !important; color: var(--sul-foglia); }
+.rot-tastiera.attivo { background: var(--foglia-chiara); border-color: var(--foglia) !important; }
+.stella.attiva, .stella.on { color: var(--foglia); }
+/* − / +: due quadrati con il numero in mezzo, senza il fondo grigio attorno */
+.contatore div { background: none; padding: 0; gap: 8px; }
+.f-testa .chiudi:not(#l-chiudi):not(#s-chiudi) { order: 9; margin-right: 0; }
+
+/* 16. SCRITTA CHE SI TOCCA — arancione 15 grassetto, con freccia, alta 48, sempre in un angolo */
+.imp-torna-btn, .prev-torna, .gp-azioni .gp-torna, .nn-tutti, .inbox-vedi-btn, .prev-salta {
+  min-height: var(--tocco); height: auto; padding: 0; margin: 0; border: 0 !important; border-radius: 0; box-shadow: none;
+  background: none !important; color: var(--foglia) !important; font-size: var(--t-m); font-weight: 800; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 4px; flex: none; width: auto;
+}
+.inbox-vedi-btn, .nn-tutti { align-self: center; }
+
+/* 17. ELIMINA — come il secondario, scritta e icona rosse; solo in fondo ai fogli; dopo compare "Annulla" o una conferma */
+.pericolo, .l-btn-annulla, .prev-elimina, .prev-card-btn .prev-elimina, .k-ric-elimina {
+  height: auto; min-height: var(--tocco); border: 1px solid var(--linea) !important; border-radius: var(--raggio); box-shadow: none;
+  background: var(--fondo-tasto); color: var(--rosso); font-size: var(--t-m); font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px;
+}
+.pericolo svg, .l-btn-annulla svg, .prev-elimina svg, .k-ric-elimina svg { color: var(--rosso); stroke: var(--rosso); }
+/* il secondo tocco ("Sì, cancella tutto") è pieno rosso */
+.pericolo.conferma { background: var(--rosso); border-color: var(--rosso) !important; color: var(--sfondo); }
+/* Elimina in fondo ai fogli (scheda cliente, dettaglio lavoro): tutta larghezza, staccato dal resto */
+.s-elimina, .in-fondo { width: 100%; margin: 24px 0 12px; }
+.s-elimina { display: flex; }
+.s-elimina small { font-weight: 600; color: var(--testo-2); }
+.in-fondo .l-btn-annulla { display: flex; width: 100%; }
+#scheda .s-ic.verde { background: var(--fondo-tasto); border-color: var(--linea) !important; }
+/* Giorni della nota (Oggi, Domani, Dopodomani, Altro giorno): sono suggerimenti, quindi pillole come i chip */
+.nn-giorni button { height: auto; min-height: 44px; border-radius: 99px; border: 1px solid var(--linea); background: var(--fondo-tasto); display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.nn-giorni button.attivo { background: var(--foglia); border-color: var(--foglia); color: var(--sul-foglia); }
+/* Pannello del giorno: Nuovo lavoro e Nota affiancati, Riprogramma sotto a tutta larghezza */
+.gp-azioni .gp-ripr, .gp-azioni .gp-torna { grid-column: 1 / -1; }
+.gp-azioni button { padding: 0 8px; white-space: nowrap; }
+/* Note rapide: il microfono accanto ad "Aggiungi" è alto come lui */
+/* Ultimi scarti trovati col conteggio: alcune regole più vecchie (legate a una schermata) vincevano ancora */
+.chiudi, .cal-top-ic, .s-ic, .et-mod-btn, .freccia, .tasto-cambia, .ai-scrivi-btn, .microfono, .togli, .stella { border-radius: var(--raggio) !important; }
+.salva, .prev-stampa, .inbox-btn-ok, #ripr-conferma-btn { font-size: var(--t-l) !important; }
+.secondario, .prev-wa, .prev-annulla, .prev-aggiungi, .prev-hint-pill, .nr-open-btn, .l-btn-ripr, .gp-azioni button, .pericolo, .l-btn-annulla { font-size: var(--t-m) !important; }
+/* risposte del preventivo e caselle dei giorni: stessi angoli e bordo di tutto il resto */
+.q-giorno, .q-cal-btn { border-radius: var(--raggio); }
+
+/* ===== CARTA DEL LAVORO (03/12, versione B di prove/carta-lavoro-2.html) =====
+   "OGGI" in una striscia più scura; ogni lavoro è una carta con la lineetta del colore del cliente a sinistra;
+   sopra chi e prezzo, poi ora e lavoro, poi indirizzo; sotto un rettangolo diviso in tre: Vai, tempo, Fatto. */
+#agenda .pan-card { overflow: hidden; border-width: 1px; }
+#agenda .pan-titolo { display: flex; }
+#agenda .pan-titolo small { font-size: var(--t-s); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--testo-2); white-space: nowrap; }
+#agenda .pan-card > .av-voce, #agenda .pan-card > .pan-vuoto { margin: 12px 12px 0; }
+#agenda .lista { display: flex; flex-direction: column; }
+#agenda .lavoro { position: relative; display: flex; flex-direction: column; gap: 0; }
+#agenda .lavoro.colorato { border-left: 1px solid var(--linea); padding-left: 16px; }
+#agenda .lavoro.colorato::before { content: ''; position: absolute; background: var(--c); }
+#agenda .lavoro.colorato .nome::before { content: none; }
+#agenda .lavoro .testo { display: flex; flex-direction: column; gap: 4px; padding: 0; width: 100%; }
+#agenda .lavoro .nome-riga { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#agenda .lavoro .nome { font-size: var(--t-l); white-space: normal; -webkit-box-orient: vertical; line-height: 1.25; min-width: 0; }
+#agenda .lavoro .nome-riga .prezzo { color: var(--testo); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#agenda .lavoro .cosa, #agenda .lavoro .dove { display: flex; align-items: flex-start; gap: 4px; font-size: var(--t-m); font-weight: 600; color: var(--testo-2); line-height: 1.3; }
+#agenda .lavoro .cosa svg, #agenda .lavoro .dove svg { width: 14px; height: 14px; flex: none; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#agenda .lavoro .cosa > span, #agenda .lavoro .dove > span, #agenda .lavoro .cosa { overflow-wrap: anywhere; }
+#agenda .lavoro .crono-riga { margin-top: 4px; font-size: var(--t-s); }
+/* i tre tasti: un rettangolo diviso in tre, alto 48 */
+#agenda .card-azioni { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 12px; padding: 0; overflow: hidden; }
+#agenda .card-azioni > * { width: auto; border: 0 !important; border-radius: 0 !important; background: none; align-items: center; justify-content: center; font-size: var(--t-m); }
+#agenda .card-azioni > *::after { content: none; }
+#agenda .card-azioni svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--foglia); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#agenda .ca-play b { font-variant-numeric: tabular-nums; font-weight: 800; }
+#agenda .ca-maps.spento { color: var(--testo-2); opacity: .45; }
+#agenda .ca-maps.spento svg { stroke: var(--testo-2); }
+/* Fatto (9/12, come "Pagato" in Clienti): cerchio arancione con la spunta dentro, appena accennata.
+   Toccandolo: il cerchio salta e si riempie, la spunta si disegna in chiaro, un'onda di luce esce dal cerchio. */
+#agenda .ca-fatto .cf-segno { width: 24px; height: 24px; flex: none; overflow: visible; border-radius: 50%; }
+#agenda .ca-fatto .cf-anello { fill: transparent; stroke: var(--foglia); stroke-width: 2; transition: fill .25s .1s ease-out; }
+#agenda .ca-fatto .cf-spunta { fill: none; stroke: var(--foglia); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .45; stroke-dasharray: 100; }
+#agenda .lavoro.fatto .ca-fatto { color: var(--foglia); background: none; animation: none; }
+#agenda .lavoro.fatto .ca-fatto .cf-segno { animation: cf-salta .45s cubic-bezier(.3, 1.6, .5, 1), cf-onda .6s .15s ease-out; }
+#agenda .lavoro.fatto .ca-fatto .cf-anello { fill: var(--foglia); }
+#agenda .lavoro.fatto .ca-fatto .cf-spunta { stroke: var(--sul-foglia); opacity: 1; animation: cf-disegna .3s .2s ease-out both; }
+@keyframes cf-salta { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@keyframes cf-onda { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--foglia) 60%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
+@keyframes cf-disegna { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+#agenda .lavoro { align-items: stretch; }
+#agenda .card-azioni { width: 100%; align-self: stretch; }
+#agenda .card-azioni > * { margin: 0; padding: 0 4px; box-shadow: none !important; display: flex; gap: 8px; text-decoration: none; grid-column: auto; grid-row: auto; z-index: auto; flex-direction: row; }
+
+/* ===== ANGOLI (03/12) — regola 18 di design/VOCABOLARIO.md, scelta B di prove/angoli.html =====
+   Una scala sola: 0 · 3 · 6 (etichette) · 10 (bottoni, campi, chip) · 12 (carte dentro un riquadro) · 16 (riquadri) · 20 (fogli).
+   Tondo pieno solo per stati, iniziali, numeretti, interruttori, pallini. Questo blocco è l'ultima parola sugli angoli. */
+
+/* 16 — riquadri della schermata (e la barra in basso) */
+.calendario, .ai-barra, .vetro, .pan-card, #agenda .pan-card, .c-riepilogo, .larga, .riepilogo, .l-tendina, .lista, .prev-domanda, .barra { border-radius: var(--r-box) !important; }
+/* 12 — carte dentro un riquadro */
+.ai-barra-top, .prev-bar-inner, .casella-ai, #agenda .lavoro, .av-voce, .inbox-cerca-risultati, .vuoto, .inbox-card, .prev-card, .gp-card { border-radius: var(--r-carta) !important; }
+/* 20 — fogli che salgono dal basso (solo in alto) e finestre al centro */
+.foglio { border-radius: var(--r-foglio) var(--r-foglio) 0 0 !important; }
+/* 10 — chip (non più pillole), campi da scrivere, giorni del calendario, ricerca */
+.chip, .foglio .chip, .nn-giorni button, .sem-chip, .prev-iva-btn, .rubrica-cerca, .cerca, .g, input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select { border-radius: var(--raggio) !important; }
+/* 6 — etichette piccole */
+.etichetta, .ritardo, .prev-bozza-badge, .piu-giorni { border-radius: var(--r-tag) !important; }
+/* 3 — barrette dei grafici e tracce */
+/* tondo pieno: restano così (stati, iniziali, numeretti, interruttori, pallini) */
+.ai-badge, .badge, .cerchietto, .iniziali, .av-pallino, .punto, .interruttore, .colori > button, .prev-info-btn { border-radius: 99px; }
+.spunta, .ca-fatto, .accenti i { border-radius: 50%; }   /* nella carta del lavoro Fatto è un pezzo della barra: lì vince la regola con !important */
+/* ultimi pezzi fuori scala trovati col conteggio */
+.cal-testa, .scegli-voce, .l-cliente { border-radius: var(--r-carta) !important; }
+
+/* ===== SALVARE (03/12) — cose nuove: tasto Salva sempre visibile; modifiche: si salvano da sole ===== */
+/* "Salvato": compare per un attimo nella testa del foglio quando una modifica si salva da sola */
+.salvato-spia { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; margin-right: 8px; order: 8; font-size: var(--t-s); font-weight: 800; color: var(--foglia); opacity: 0; transform: translateY(2px); transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; }
+.salvato-spia .ic-linea { width: 15px; height: 15px; margin: 0; stroke-width: 2.4; }
+.salvato-spia.vista { opacity: 1; transform: none; }
+.testata { display: flex; align-items: center; gap: 8px; }
+.testata .salvato-spia { margin-right: 0; }
+.k-ric-form-azioni .salvato-spia { align-self: center; }
+/* Spesa di Conti: la finestra scorre, e la riga con Salva (o Elimina) resta sempre in fondo, visibile */
+#spesa-pop .pal-box { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 0; }
+#spesa-pop .q-pop-testa { margin-bottom: 0; }
+#spesa-pop .sp-piede { position: sticky; bottom: 0; z-index: 2; margin: 4px -16px 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--carta); border-top: 1px solid var(--linea); }
+#spesa-pop .sp-piede > * { flex: 1; }
+
+/* ===== TESTI (03/12) — una scala sola di grandezze, in misure relative ===== */
+/* Ogni testo dell'app usa uno di questi 8 gradini. Sono in rem: "Grandezza del testo" (Impostazioni)
+   cambia la base della pagina (90% / 100% / 112%) e tutti i testi seguono insieme. */
+:root { --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif; --barra: 68px; --tocco: 48px; --raggio: 10px; --r-tag: 6px; --r-carta: 12px; --r-box: 16px; --r-foglio: 20px;
+  --t-xs: 0.6875rem;   /* 11 — etichette minime: giorni della settimana, "da 55 giorni" */
+  --t-s: 0.8125rem;    /* 13 — sottotesti, spiegazioni, date */
+  --t-m: 0.9375rem;    /* 15 — testo normale, tasti secondari */
+  --t-l: 1.0625rem;    /* 17 — nomi nelle righe, tasto principale, campi da scrivere */
+  --t-xl: 1.25rem;     /* 20 — titoli delle sezioni */
+  --t-2xl: 1.5rem;     /* 24 — titoli delle schermate e dei fogli */
+  --t-3xl: 1.875rem;   /* 30 — cifre importanti */
+  --t-4xl: 2.5rem;     /* 40 — la cifra grande di Conti */
+}
+/* Le cifre in colonna restano allineate (ogni numero ha la stessa larghezza) */
+body { font-variant-numeric: tabular-nums; }
+
+/* ===== PULIZIA (03/12) ===== */
+/* Le schermate entrano scivolando da destra: per un attimo erano più larghe del telefono
+   e la pagina si poteva spostare di lato (e restava spostata). Ora il bordo taglia. */
+html, body { overflow-x: clip; }
+/* Nome nella scheda cliente: va a capo su due righe invece di essere tagliato */
+#s-nome {
+  white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere; line-height: 1.2;
+}
+/* Calendario a settimane: le 7 colonne sempre uguali. Prima un nome lungo ("Condominio") allargava
+   la sua colonna e numeri e nomi uscivano sfalsati. Ora il nome troppo lungo finisce con "…". */
+.sett-riga { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.griglia-sett .sett-g, .griglia-sett .sett-g.scelto, .griglia-sett .sett-g.oggi { min-width: 0; padding: 4px 2px; gap: 2px; justify-content: flex-start; align-items: stretch; height: auto; }   /* "scelto" del mese aggiungeva spazi e centrava */
+.griglia-sett .sett-blocco { min-width: 0; width: 100%; box-sizing: border-box; text-overflow: ellipsis; text-align: center; padding: 2px 4px; }
+.griglia-sett .sett-nomi .nome-g { padding-block: 0 2px; }
+/* Conti, "Lavori più frequenti / più redditizi": la colonna della cifra ha la stessa larghezza in ogni riga,
+   così le barre partono e finiscono tutte alla stessa altezza e si confrontano a occhio */
+/* Scheda cliente: indirizzo e telefono su due righe (prima il numero si spezzava a metà: "011 / 3344556") */
+/* Clienti: "6 lavori da pagare" su una riga sola */
+#vista-clienti .cliente .info { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Dettaglio lavoro: accanto a "Note" le prime parole della nota (prima c'era solo un puntino) */
+
+/* ===== AL TOCCO (03/12) — ogni tasto risponde quando lo premi ===== */
+/* Tasti, icone, scelte: si abbassano un poco (come un tasto vero). Il disegno torna a posto in 0,1 secondi. */
+button, summary, a.ca-maps { transition: transform .1s ease-out, background-color .12s, filter .12s; }
+button:not(:disabled):active, a.ca-maps:active { transform: scale(.96); }
+/* Tasti larghi: si abbassano meno, altrimenti sembrano rimbalzare */
+.salva:not(:disabled):active, .secondario:not(:disabled):active, .pericolo:not(:disabled):active, .tasto-parla:active,
+.card-azioni > *:active, .segmenti > button:active, .scegli-voce:active { transform: scale(.98); }
+/* Il principale (arancione) e la carta del lavoro diventano anche un filo più scuri */
+.salva:not(:disabled):active, .tasto-parla:active, .card-azioni > *:active { filter: brightness(.9); }
+/* Righe degli elenchi (lavori, clienti, impostazioni, scheda): non si rimpiccioliscono, si scuriscono */
+#agenda .lavoro .testo:active, #vista-clienti .apri:active, summary:active, .gp-card-btn:active, .av-voce:active {
+  transform: none; background-color: color-mix(in srgb, var(--testo) 7%, transparent);
+}
+/* Chi ha chiesto meno movimento al telefono: solo il cambio di colore */
+@media (prefers-reduced-motion: reduce) {
+  button:active, a.ca-maps:active { transform: none !important; }
+}
+
+/* ===== RIGHE DEI CLIENTI (03/12, versione A di prove/clienti-righe.html) ===== */
+/* Una riga sola: iniziali, nome, "da 180 giorni · 6 lavori", cifra, cerchio Pagato.
+   Messaggio e Chiama stanno nella scheda del cliente (si apre toccando la riga). */
+#vista-clienti .cliente { flex-wrap: nowrap; min-height: 64px; padding: 8px 4px 8px 12px; }
+#vista-clienti .cliente .apri { grid-template-columns: minmax(0, 1fr) auto; row-gap: 1px; }
+#vista-clienti .cliente .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#vista-clienti .cliente .info { font-size: var(--t-s); }
+#vista-clienti .cliente .soldi strong { font-size: var(--t-l); font-weight: 800; }
+
+/* ===== AVVISI E TASTI SOTTO PARLA (03/12, versione B di prove/vuoti-avvisi.html) ===== */
+/* Gli avvisi sono una riga con le parole ("12 clienti in ritardo · 17 da segnare"), solo quando c'è qualcosa.
+   Gialla se si può aspettare, rossa se è urgente (regola 10). */
+.av-riga { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tocco); margin-top: 8px; padding: 0 12px 0 12px;
+  border-radius: var(--raggio); border: 1px solid color-mix(in srgb, var(--ambra) 40%, var(--linea)); background: color-mix(in srgb, var(--ambra) 9%, var(--carta));
+  color: var(--testo); font-weight: 700; font-size: var(--t-m); text-align: left; }
+.av-riga[hidden] { display: none; }
+.av-riga > svg:first-child { width: 20px; height: 20px; flex: none; color: var(--ambra); }
+.av-riga.urgenti { border-color: color-mix(in srgb, var(--rosso) 40%, var(--linea)); background: color-mix(in srgb, var(--rosso) 9%, var(--carta)); }
+.av-riga.urgenti > svg:first-child { color: var(--rosso); }
+.av-testo { flex: 1; min-width: 0; padding-block: 8px; line-height: 1.25; }   /* va a capo invece di tagliarsi: la frase va letta intera */
+.av-va { width: 18px; height: 18px; flex: none; color: var(--testo-2); }
+/* Sotto restano 3 tasti, sempre col nome; il numero è scritto accanto al nome, non in una bolla nell'angolo */
+.ai-barra .tre-tasti .ai-ic-row-btn, .aiuto-icone .ai-barra .tre-tasti .ai-ic-row-btn { height: var(--tocco); flex-direction: row; gap: 8px; color: var(--testo); }
+.tre-tasti .ai-ic-row-btn .ic-nome, .aiuto-icone .tre-tasti .ai-ic-row-btn .ic-nome { display: inline; position: static; transform: none; padding: 0; background: none; font-size: var(--t-s); font-weight: 700; line-height: 1; color: var(--testo); }
+.ai-barra .tre-tasti .ai-badge, .ai-barra .tre-tasti .ai-ic-row-btn.ci-sono .ai-badge { position: static; min-width: 0; height: auto; padding: 0; border-radius: 0; background: none; color: var(--foglia); font-size: var(--t-s); font-weight: 800; }
+/* Schermate vuote (3/12, versione B): titolo corto + una frase d'esempio da dire, in un riquadro tratteggiato.
+   Toccando la frase parte il microfono. */
+.vuoto-dire { display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 4px; }
+.vuoto-dire > b { font-size: var(--t-m); font-weight: 800; }
+.esempio-dire { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tocco); padding: 8px 12px; text-align: left;
+  border: 1.5px dashed color-mix(in srgb, var(--testo-2) 40%, transparent); border-radius: var(--r-carta); background: none; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; }
+.esempio-dire .ic-linea { width: 20px; height: 20px; flex: none; color: var(--foglia); }
+.esempio-dire q { color: var(--testo); font-weight: 700; quotes: "«" "»"; }
+.prev-vuoto { padding: 24px 0 0; }
+/* La sagoma grigia mentre l'assistente ci pensa: tre righe che luccicano piano, come una carta che si sta preparando */
+.ai-sagoma { position: relative; overflow: hidden; margin-top: 8px; padding: 8px 12px; border-radius: var(--r-carta); background: var(--carta-2, var(--sfondo)); border: 1px solid var(--linea); }
+.ai-sagoma[hidden] { display: none; }
+.ai-sagoma i { display: block; height: 11px; margin: 4px 0; border-radius: 4px; background: var(--linea); }
+.ai-sagoma i:nth-child(1) { width: 45%; } .ai-sagoma i:nth-child(2) { width: 70%; } .ai-sagoma i:nth-child(3) { width: 30%; }
+.ai-sagoma::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--testo) 7%, transparent) 50%, transparent 70%); animation: sagoma-luce 1.2s linear infinite; }
+@keyframes sagoma-luce { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .ai-sagoma::after { animation: none; } }
+
+/* ===== CALENDARIO (03/12, versione A di prove/calendario.html) — pallini in ordine ===== */
+/* Il numero sta in un tondo da 30: oggi è il tondo pieno del colore dell'app (come i calendari del telefono) */
+.griglia .g .num { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 99px; font-weight: 700; font-size: var(--t-l); line-height: 1; margin-top: -8px; }
+.griglia .g.oggi, #vista-calendario .griglia .g.oggi { box-shadow: none; color: inherit; background: none; }
+.griglia .g.oggi .num { background: var(--foglia); color: var(--sul-foglia); font-weight: 800; }
+.griglia .g.oggi.scelto { box-shadow: inset 0 0 0 1px var(--foglia); }
+/* Giorni in cui non lavori (Profilo › Giorni in cui lavoro): numero grigio. I passati più chiari. */
+.griglia .g.riposo .num { color: var(--testo-2); }
+.griglia .g.passato .num { color: color-mix(in srgb, var(--testo) var(--passato), transparent); }   /* (12/12) era 40%: troppo spento (controllo leggibilità) */
+/* Al massimo 3 pallini in fila, poi "+". Promemoria = cerchietto giallo vuoto. Pagamento in ritardo = rosso. */
+.griglia .g .pallini { flex-wrap: nowrap; width: auto; gap: 4px; align-items: center; bottom: 7px; }
+.griglia .g .pallini i { width: 5px; height: 5px; }
+.griglia .g .pallini i.nota { background: none; box-shadow: inset 0 0 0 1.5px var(--ambra); }
+.griglia .g .piu-n { line-height: 5px; font-style: normal; }
+
+/* ===== BARRA IN BASSO (03/12, versione C di prove/barra-2.html e prove/home-c.html) ===== */
+/* Piatta, attaccata al fondo, larga tutto lo schermo. 5 posti: al centro Parla, arancione e rialzato.
+   La scheda attiva ha la lineetta arancione sul bordo (lo stesso segno delle carte e di Conti). */
+.barra { left: 0 !important; right: 0 !important; bottom: 0 !important; max-width: none; padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+  border: 0 !important; border-top: 1px solid var(--linea) !important; border-radius: 0 !important; box-shadow: none !important; background: var(--carta); align-items: stretch; }
+.barra button[data-vista] { flex: 1; min-width: 0; height: 64px; border-radius: 0; font-size: var(--t-xs); font-weight: 700; }
+.barra button[data-vista].attiva { color: var(--foglia); font-weight: 800; }
+.barra button[data-vista].attiva::after { content: ''; position: absolute; top: -1px; left: 50%; width: 32px; height: 3px; margin-left: -16px; border-radius: 0 0 3px 3px; background: var(--foglia); }
+.barra button[data-vista].attiva svg { transform: none; }
+/* Parla: un quadrato arancione da 52 che sporge sopra la barra, con il nome sotto */
+.barra .barra-parla { flex: 1.15; min-width: 0; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding: 0 0 9px;
+  border: 0; background: none; color: var(--testo); font-size: var(--t-xs); font-weight: 800; }
+.barra .barra-parla svg { box-sizing: content-box; background: var(--foglia); color: var(--sul-foglia); border: 4px solid var(--sfondo); }
+.barra .barra-parla:active svg { filter: brightness(.9); }
+.barra .barra-parla.ascolta svg { box-shadow: 0 0 0 6px color-mix(in srgb, var(--foglia) 30%, transparent); }
+@keyframes parla-ascolta { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--foglia) 12%, transparent); } }
+/* La barra non copre più il contenuto: basta lo spazio della sua altezza */
+.app { padding-bottom: calc(64px + 16px + env(safe-area-inset-bottom, 0px)) !important; }
+.avviso { bottom: calc(64px + 16px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* Home: senza Parla, sotto il calendario non serve più il riquadro attorno a avvisi e tasti */
+.ai-barra { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; margin-top: 8px !important; gap: 8px !important; }
+.ai-barra .av-riga, .ai-barra .ai-sagoma { margin-top: 0; }
+/* La casella per scrivere compare solo se scegli "Scrivi invece di parlare" */
+.ai-barra-top.casella-ai:not(.modo-testo) { display: none; }
+/* Preventivi: niente Parla grande, al suo posto "Scrivi il preventivo" (per parlare c'è Parla in basso) */
+#prev-bar-mic { display: none !important; }
+#prev-bar .casella-ai:not(.modo-testo) #prev-bar-scrivi { flex: 1; width: auto; gap: 8px; font-weight: 700; font-size: var(--t-m); color: var(--testo); }
+#prev-bar .casella-ai:not(.modo-testo) #prev-bar-scrivi svg { color: var(--foglia); }
+#prev-bar .casella-ai.modo-testo .scrivi-nome { display: none; }
+#prev-bar-scrivi .scrivi-nome { order: 2; }
+/* Riquadro di ascolto: "Scrivi invece di parlare" */
+.mic-box-scrivi { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; }
+.mic-box-scrivi svg { width: 20px; height: 20px; color: var(--foglia); }
+/* Tenere premuto Parla apre la casella per scrivere: niente selezione del testo né menu del telefono */
+.mic-box-scrivi[hidden] { display: none; }
+.mic-box-scrivi span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
+.mic-box-scrivi small { font-size: var(--t-xs); font-weight: 600; color: var(--testo-2); }
+
+/* ===== TASTO PARLA (03/12, versione B di prove/tasto-parla.html) ===== */
+/* Un tondo da 64 che sporge sopra la barra: è l'unica eccezione voluta alla regola degli angoli (18),
+   perché è l'unica azione principale dell'app. Microfono nuovo: capsula piena, si legge meglio al sole. */
+.barra .barra-parla { white-space: nowrap; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; padding-bottom: 8px; }
+.barra .barra-parla svg { width: 30px; height: 30px; padding: 17px; margin-top: -38px; border-radius: 99px; stroke-width: 2.4;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--foglia) 35%, transparent); }
+/* Mentre ascolta: il tondo "respira" piano e due onde arancioni si allargano e svaniscono, una dentro l'altra */
+.barra .barra-parla.ascolta svg { animation: parla-respira 1.2s ease-in-out infinite, parla-onde 1.2s ease-out infinite; }
+@keyframes parla-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes parla-onde {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--foglia) 50%, transparent), 0 0 0 0 color-mix(in srgb, var(--foglia) 30%, transparent); }
+  70%  { box-shadow: 0 0 0 12px color-mix(in srgb, var(--foglia) 0%, transparent), 0 0 0 24px color-mix(in srgb, var(--foglia) 0%, transparent); }
+  100% { box-shadow: 0 0 0 12px transparent, 0 0 0 24px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .barra .barra-parla.ascolta svg { animation: none; box-shadow: 0 0 0 7px color-mix(in srgb, var(--foglia) 28%, transparent); }
+}
+/* Mentre ascolta, il riquadro sale SOPRA la barra: così si vede il tondo di Parla con le onde (come in prove/home-c.html) */
+body:has(#mic-box:not([hidden])) .barra { z-index: 26; }
+#mic-box .mic-box { margin-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); padding-bottom: 52px;   /* il tondo di Parla sporge di 42 */ border-radius: var(--r-foglio) var(--r-foglio) 0 0; }
+/* Le onde della voce nel riquadro: arancioni (il rosso è solo per ritardi ed eliminazioni, regola 10) */
+
+/* ===== RIQUADRO DI ASCOLTO (03/12) ===== */
+/* Niente più onde in alto a sinistra: in alto c'è cosa sta succedendo ("Ti ascolto", "Fatto, ci penso io"), a destra la X.
+   L'animazione della voce è già sul tondo di Parla, sotto. */
+.mic-box-testa { margin-bottom: 8px; }
+.mic-box-stato { font-family: var(--font-titoli); font-size: var(--t-xl); font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+.mic-box-stato::before { content: ''; width: 8px; height: 8px; border-radius: 99px; background: var(--foglia); animation: stato-batte 1.2s ease-in-out infinite; }
+@keyframes stato-batte { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .mic-box-stato::before { animation: none; } }
+.mic-box-chiudi-btn { width: var(--tocco); height: var(--tocco); }
+.mic-box-chiudi-btn svg { width: 20px; height: 20px; }
+.mic-box-testo { font-size: var(--t-xl); font-weight: 700; line-height: 1.35; min-height: 56px; }
+.mic-box-testo em { color: var(--testo-2); font-weight: 600; }
+#mic-box-cat-wrap { margin-top: 8px; }
+.mic-box-cat { border-radius: var(--r-tag); padding: 4px 8px; font-size: var(--t-s); }
+/* La barra del silenzio (9/12): ha sempre il suo posto, così il riquadro non salta su e giù mentre parli.
+   Mentre parli: lineetta grigia e scritta calma. Quando la frase è finita: si riempie di arancione; piena = salvo.
+   Se riprendi a parlare torna vuota con calma (niente scatti). Anche l'etichetta della categoria tiene il suo posto. */
+.mic-box-silenzio { margin-top: 12px; }
+.mic-box-silenzio-traccia { height: 4px; border-radius: 3px; background: var(--linea); overflow: hidden; }
+.mic-box-silenzio-traccia i { display: block; height: 100%; background: var(--foglia); transform-origin: left; transform: scaleX(0); }
+.mic-box-silenzio-scritte { display: grid; margin: 4px 0 0; font-size: var(--t-s); color: var(--testo-2); }
+.mic-box-silenzio-scritte > span { grid-area: 1 / 1; transition: opacity .2s; }
+.mic-box-silenzio .sil-attiva { opacity: 0; }
+.mic-box-silenzio.attivo .sil-attiva { opacity: 1; }
+.mic-box-silenzio.attivo .sil-calma { opacity: 0; }
+.mic-box-silenzio b { color: var(--testo); }
+#mic-box-cat-wrap[hidden] { display: block; visibility: hidden; }
+
+/* ===== TASTI CON ICONA IN ALTO (03/12) — tutti uguali, famiglia 15 ===== */
+/* Calendario (Profilo, Impostazioni), Clienti (Rubrica, Nuovo cliente), scheda cliente (Indietro, +, Modifica):
+   quadrato 48, fondo scuro con bordo sottile, icona 22 con linea da 2. Bianca; arancione solo per "nuovo". */
+.cal-top-ic, #scheda .s-ic, #scheda #s-chiudi {
+  width: var(--tocco); height: var(--tocco); display: grid; place-items: center; padding: 0;
+  border-radius: var(--raggio) !important; background: var(--fondo-tasto) !important; border: 1px solid var(--linea) !important; color: var(--testo) !important;
+}
+.cal-top-ic svg, #scheda .s-ic svg, #scheda #s-chiudi svg { width: 22px !important; height: 22px !important; }
+.cal-top-ic svg, .cal-top-ic svg *, #scheda .s-ic svg, #scheda .s-ic svg *, #scheda #s-chiudi svg, #scheda #s-chiudi svg * { stroke-width: 2 !important; }
+.cal-top-ic.azione, #scheda .s-ic.verde { color: var(--foglia) !important; }
+.cal-top-icone { display: flex; gap: 8px; }
+
+/* ===== CONTI: MESE / ANNO IN ALTO A DESTRA (03/12) ===== */
+/* Accanto al titolo, più basso e più largo. Alto 36 ma l'area da toccare resta 48 (regola 11, guanti). */
+#vista-conti .testata h1 { flex: 1; }
+#vista-conti .testata #k-tipo { margin: 0; align-self: center; height: 36px; padding: 4px; gap: 2px; border-radius: var(--raggio) !important; border: 1px solid var(--linea); background: var(--carta); }
+#vista-conti .testata #k-tipo > button { position: relative; min-height: 0; height: 28px; padding: 0 16px; border-radius: 7px !important; font-size: var(--t-s); font-weight: 800; }
+#vista-conti .testata #k-tipo > button::after { content: ''; position: absolute; inset: -10px 0; }   /* area da toccare alta 48 */
+/* Conti: frecce del periodo in proporzione con la scritta. Quadrati da 36 (come Mese/Anno) con freccia da 18;
+   il mese un po' più grande. L'area da toccare delle frecce resta 48. */
+#vista-conti .k-nav { min-height: 44px; }
+#vista-conti .k-nav .freccia { position: relative; width: 36px; height: 36px; min-width: 0; min-height: 0; padding: 0; border-radius: var(--raggio) !important; }
+#vista-conti .k-nav .freccia::after { content: ''; position: absolute; inset: -6px; }
+#vista-conti .k-nav .freccia svg { width: 18px; height: 18px; }
+#vista-conti .k-nav .freccia svg path { stroke-width: 2.4; }
+#vista-conti .k-nav .freccia:disabled { opacity: .35; }
+
+/* ===== PROPORZIONI 1 (03/12): pesi, titoli e cifre per ruolo ===== */
+/* Tre pesi soli: 600 testo, 700 titoli e tasti, 800 grassetto e cifre.
+   Il grassetto del browser era "un gradino in più" del testo intorno: su 800 diventava 900. Ora è sempre 800. */
+b, strong { font-weight: 800; }
+/* <small> senza misura veniva 12,5: ora è il gradino 13 */
+small { font-size: var(--t-s); }
+/* Titoli per ruolo: schermata 24 · foglio 24 · SEZIONE 20 · etichetta piccola 13 maiuscola.
+   "Da sollecitare", "In regola", "Tutto pagato" in Clienti erano 24 (come il titolo della schermata): ora 20 come in Conti. */
+#vista-clienti h2:not(.s-testa-nome) { font-size: var(--t-xl); font-weight: 700; }
+/* Cifre per ruolo, sempre grassetto 800: piccole 15 · nelle righe 17 · nei riquadri 24 · la cifra grande 40 */
+.riepilogo strong { font-weight: 800; }
+/* Ultimi testi fuori scala: le etichette dei mesi del grafico (9) e il "+" dei pallini (10) vanno al gradino 11 */
+.griglia .g .piu-n { font-size: var(--t-xs) !important; }
+
+/* ===== PROPORZIONI 2 (03/12): altezze di tasti, campi e chip ===== */
+/* Scala: 36 tasti piccoli in testa (Mese/Anno, frecce di Conti) · 44 chip e pezzi delle barre di scelta ·
+   48 tasti, campi da scrivere, tasti con icona, righe a una linea · 52 tasto principale · 56/64 righe degli elenchi.
+   Prima c'erano 30 altezze diverse. */
+.chip { min-height: 44px !important; height: 44px !important; box-sizing: border-box; display: inline-flex; align-items: center; padding-block: 0 !important; }
+.q-tasto { min-height: 48px; height: 48px; box-sizing: border-box; }
+#foglio summary { min-height: 48px; box-sizing: border-box; display: flex; align-items: center; }
+#lavoro summary, .l-tendina > summary { min-height: 56px; box-sizing: border-box; display: flex; align-items: center; }
+.nn-cli, .gp-card-btn { min-height: 48px; box-sizing: border-box; }
+/* Campi da scrivere: 48 esatti (prima 43, 49, 52) */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.rot-scrivi):not(.prev-voce-imp):not(.inbox-stepper input),
+select { height: 48px; min-height: 48px; box-sizing: border-box; }
+#vista-clienti .cerca input, .cerca input { height: 48px; min-height: 48px; }
+
+/* ===== PROPORZIONI 3 (03/12): spazi sulla scala 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 =====
+   Tutti i margini, padding e distanze del foglio di stile (e quelli scritti nel codice) sono stati portati al gradino più vicino;
+   a metà strada il più piccolo (6→4, 10→8, 14→12, 18→16, 28→24). Restano: 0–2 px, oltre 48, miniature, barra in basso,
+   il tondino "i" e la barra rossa provvisoria. Da 18 valori diversi a 12 (di cui 1–2 px per i dettagli fini). */
+.ai-barra .tre-tasti .ai-ic-row-btn { padding-inline: 8px; }

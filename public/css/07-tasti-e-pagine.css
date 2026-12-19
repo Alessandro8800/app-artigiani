@@ -1,0 +1,379 @@
+/* 07-tasti-e-pagine: Tasti uguali, pagine vecchie coi pezzi, calendario, avvisi, Profilo e attività (18/12).
+   L'ordine dei file conta (vince la regola scritta più in basso): non cambiarlo, vedi index.html. */
+/* ===== TASTI UGUALI (18/12, prova prove/tasti approvata; regola 26 di design/VOCABOLARIO.md) =====
+   Solo 5 tipi: Pieno (uno per pagina), Scritto (parola arancione), Elimina (rosso, cestino, al centro),
+   Scelta (barra o chip, scelta col contorno), Solo icona (senza cornice). Questo blocco sta in fondo e vince sugli altri. */
+
+/* 1. Pieno spento: grigio, non arancione sbiadito (sembrava acceso). #f-salva no: lì "spento" è la spunta che si disegna */
+:is(.salva, #nn-salva, #np-salva, .p-tasto.pieno):disabled:not(#f-salva) { opacity: 1 !important; background: color-mix(in srgb, var(--testo) 10%, var(--carta)) !important; color: var(--testo-2) !important; border-color: transparent !important; box-shadow: none !important; }
+
+/* 2. Scritto: i vecchi tasti "secondari" a scatola diventano una parola arancione */
+.secondario { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px !important; padding: 0 8px; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--foglia) !important; font-weight: 600 !important; font-size: var(--t-m) !important; }
+.secondario svg { color: var(--foglia) !important; stroke: currentColor; width: 20px; height: 20px; }
+/* Pannello del giorno: Nuovo lavoro e Nuova nota su una riga, Sposta al centro sotto */
+.gp-azioni { display: grid !important; grid-template-columns: 1fr 1fr; gap: 0 !important; }
+.gp-azioni button { justify-content: center; min-height: 44px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--foglia) !important; font-weight: 600 !important; }
+.gp-azioni button svg { color: var(--foglia) !important; }
+.gp-azioni .gp-ripr { grid-column: 1 / -1; justify-self: center; }
+#gp-azioni .gp-ripr, #gp-azioni button { background: none !important; border: 0 !important; box-shadow: none !important; outline: 0; }
+.gp-azioni .gp-torna { grid-column: 1 / -1; justify-self: start; }
+/* Report: Apri e Chiama scritti, non pillole */
+.rp-cl-tasto { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 4px !important; min-height: 44px; display: inline-flex; align-items: center; color: var(--foglia) !important; font-weight: 600; }
+
+/* 3. Elimina: rosso, senza riquadro, al centro (il cestino è nella scritta) */
+.pericolo:not(.conferma), .p-tasto.elimina { display: flex !important; align-items: center; justify-content: center; gap: 6px; width: auto !important; min-height: 44px !important; margin-left: auto !important; margin-right: auto !important; padding: 0 8px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--rosso) !important; font-weight: 600 !important; font-size: var(--t-m) !important; }
+.pericolo small, .p-tasto.elimina small { color: var(--testo-2); font-weight: 400; font-size: var(--t-s); }
+.pericolo svg, .p-tasto.elimina svg { width: 20px; height: 20px; color: var(--rosso) !important; }
+
+/* 4. Scelta: Altro giorno e Più giorni restano caselle come la barra dei 3 giorni, con la scritta dritta al centro */
+.q-cal-btn { display: flex !important; align-items: center; justify-content: center !important; gap: 8px; text-align: center; }
+
+/* 5. Solo icona: la ✕ senza quadrato, dappertutto */
+.chiudi:not(.p-torna) { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 50% !important; color: var(--testo-2) !important; }
+
+/* ===== PAGINE VECCHIE COI PEZZI 1 (18/12, prova prove/vecchie-1 approvata) ===== */
+/* Pannello del giorno: gruppi col numero, promemoria a riga con la spunta di Fatto, freccia sui lavori */
+.gp-gruppo { display: flex; justify-content: space-between; font-size: var(--t-s); color: var(--testo-2); margin: 16px 0 2px; }
+.gp-gruppo:first-child { margin-top: 4px; }
+#gp-corpo .memo-carta { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; }
+#gp-corpo .memo-apri { padding: 8px 0; gap: 12px; }
+#gp-corpo .memo-ic { display: none; }
+#gp-corpo .memo-tx b { font-weight: 500; }
+#gp-corpo .memo-tx small { font-weight: 400; }
+#gp-corpo .memo-ok .cf-anello, #gp-corpo .memo-ok .cf-spunta { stroke: var(--foglia); }
+#gp-corpo .memo-carta.fatto .memo-ok .cf-anello { fill: var(--foglia); }
+#gp-corpo .memo-carta.fatto .memo-ok .cf-spunta { stroke: var(--sul-foglia); }
+#gp-corpo .gp-card { cursor: pointer; border-top: 0 !important; border-bottom: 1px solid var(--linea); border-radius: 0 !important; }
+.gp-freccia { flex: none; display: flex; align-items: center; color: var(--testo-2); }
+.gp-freccia svg { width: 20px; height: 20px; }
+/* Nuovo lavoro e Spesa: "Altri N" al posto di "···", col bordo tratteggiato; "Scegli l'ora" con l'orologio */
+.chip.chip-espandi { display: inline-flex; align-items: center; gap: 6px; border-style: dashed !important; color: var(--testo-2) !important; font-size: var(--t-m) !important; letter-spacing: 0 !important; background: none !important; }
+.chip.chip-espandi.aperto { color: var(--foglia) !important; border-style: solid !important; }
+.chip.chip-espandi svg, #f-ora label.chip svg, #l-ora label.chip svg { width: 18px; height: 18px; flex: none; }
+#f-ora label.chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+/* Conferme vuote: la spunta di Fatto piena e una frase, come gli Avvisi vuoti */
+.av-vuoto.cf-vuoto { display: flex; align-items: center; gap: 12px; padding: 16px 0 !important; text-align: left; color: var(--testo); font-size: var(--t-l); }
+.av-vuoto.cf-vuoto .cf-segno { width: 32px; height: 32px; flex: none; }
+.av-vuoto.cf-vuoto .cf-anello { fill: var(--foglia); stroke: var(--foglia); }
+.av-vuoto.cf-vuoto .cf-spunta { stroke: var(--sul-foglia); opacity: 1; }
+.av-vuoto.cf-vuoto small { display: block; color: var(--testo-2); font-size: var(--t-s); margin-top: 2px; }
+
+/* ===== PAGINE VECCHIE COI PEZZI 2: il Report avanzato (18/12, prova prove/vecchie-2 approvata) ===== */
+/* Un solo colore: arancione = adesso / i tuoi, grigio = prima / il resto, rosso solo per i soldi fermi da più di 2 mesi */
+#report-pop { --rp-grigio: color-mix(in srgb, var(--testo) 22%, var(--sfondo)); }
+#report-pop .rp-cima h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#report-pop #rp-tipo { margin: 8px 0 4px; }
+#report-pop #rp-tipo button { min-height: 44px !important; font-size: var(--t-m) !important; }
+#report-pop .rp-sez { margin-top: 0 !important; padding: 20px 0 18px !important; border-bottom: 1px solid var(--linea) !important; }
+#report-pop .rp-sez:last-child { border-bottom: 0 !important; }
+#report-pop .rp-titolo { margin: 0 0 6px; font-family: var(--font-titoli); font-size: var(--t-l); font-weight: 700; color: var(--testo); }
+#report-pop .rp-verdetto { font-size: var(--t-l); font-weight: 500; line-height: 1.4; margin: 0 0 12px; }
+#report-pop .rp-verdetto b { font-family: inherit; font-size: inherit; font-weight: 700; }
+#report-pop .rp-piano { font-size: var(--t-m); margin: 8px 0 0; }
+#report-pop .rp-piano b { color: inherit; font-weight: 600; }
+#report-pop .rp-consiglio { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0 !important; padding: 0 !important; border: 0 !important; background: none !important; border-radius: 0 !important; color: var(--testo-2); font-size: var(--t-m); line-height: 1.45; }
+#report-pop .rp-consiglio .ic { width: 20px; height: 20px; flex: none; color: var(--foglia); margin-top: 1px; }
+#report-pop .rp-consiglio b { color: var(--testo); }
+#report-pop .rp-ok { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: var(--testo) !important; font-size: var(--t-l); font-weight: 500; }
+#report-pop .rp-ok .cf-segno { width: 28px; height: 28px; flex: none; }
+#report-pop .rp-ok .cf-anello { fill: var(--foglia); stroke: var(--foglia); }
+#report-pop .rp-ok .cf-spunta { stroke: var(--sul-foglia); opacity: 1; }
+#report-pop .rp-legenda { font-size: var(--t-s); font-weight: 400; margin: 6px 0 0; }
+#report-pop .rp-legenda i { background: var(--foglia); }
+#report-pop .rp-legenda i.prima { background: var(--rp-grigio); }
+#report-pop .rp-legenda i.attesa { background: none; border: 1.5px dashed var(--testo-2); }
+#report-pop .rp-legenda i.soglia { width: 3px; background: var(--testo); }
+/* barre */
+#report-pop .rp-hb, #report-pop .rp-doppia { font-size: var(--t-m); margin: 0; min-height: 36px; }
+#report-pop .rp-tr { height: 10px; background: none; }
+#report-pop .rp-tr i { background: var(--foglia); }
+#report-pop .rp-tr i.prima { background: var(--rp-grigio); }
+#report-pop .rp-soglia { background: var(--testo); }
+#report-pop .rp-mini i.ora { background: var(--foglia); height: 8px; }
+#report-pop .rp-mini i.prima { background: var(--rp-grigio); height: 5px; }
+#report-pop .rp-cento { height: 40px; border-radius: 10px; margin: 0 0 4px; }
+#report-pop .rp-cento-tuoi { background: var(--foglia); color: var(--sul-foglia); }
+#report-pop .rp-cento-via { display: flex; align-items: center; justify-content: center; min-width: 46px; background: var(--rp-grigio); color: var(--testo); border-left: 2px solid var(--sfondo); }
+#report-pop .rp-pila { height: 32px; }
+#report-pop .rp-pila i.ora { background: var(--foglia); color: var(--sul-foglia); }
+#report-pop .rp-pila i.prima { background: var(--rp-grigio); color: var(--testo); }
+#report-pop .rp-pila i.attesa { background: none; color: var(--testo-2); box-shadow: inset 0 0 0 1.5px var(--testo-2); border-radius: 0 8px 8px 0; outline: 0; border: 0; }
+/* Da tenere d'occhio: tre righe */
+#report-pop .rp-fascia { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: var(--t-m); margin: 0 0 10px; }
+#report-pop .rp-fascia b { font-variant-numeric: tabular-nums; }
+#report-pop .rp-fascia .rp-tr { grid-column: 1 / -1; height: 8px; }
+#report-pop .rp-fascia.rosso b { color: var(--rosso); }
+#report-pop .rp-fascia.rosso .rp-tr i { background: var(--rosso); }
+/* clienti a righe come nella lista Clienti: nome bianco, cifra grigia */
+#report-pop .rp-ritardi { margin-top: 4px; }
+#report-pop .rp-cl { min-height: 60px; padding: 4px 0; }
+#report-pop .rp-cl:last-child, #report-pop .rp-clienti .rp-riga:last-of-type { border-bottom: 0 !important; }
+#report-pop .rp-cl-nome { font-weight: 500; font-size: var(--t-l); }
+#report-pop .rp-cl-nome small { color: var(--testo-2); font-weight: 400; font-size: var(--t-m); }
+#report-pop .rp-riga { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 6px 0; background: none; border: 0; border-bottom: 1px solid var(--linea); color: var(--testo); font: inherit; font-size: var(--t-l); text-align: left; cursor: pointer; }
+#report-pop .rp-riga-tx { flex: 1; min-width: 0; }
+#report-pop .rp-riga small { display: block; color: var(--testo-2); font-size: var(--t-m); }
+#report-pop .rp-riga svg { width: 20px; height: 20px; flex: none; color: var(--testo-2); }
+/* i mesi: barre alte quanto hai guadagnato, i vuoti tratteggiati con la lettera rossa */
+#report-pop .rp-anno { height: 96px; gap: 5px; margin: 4px 0 0; }
+#report-pop .rp-anno div, #report-pop .rp-anno div.vuoto { justify-content: flex-end; border: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; min-height: 0 !important; height: 100% !important; }
+#report-pop .rp-anno i { flex: none; background: var(--foglia); border-radius: 4px 4px 2px 2px; }
+#report-pop .rp-anno .vuoto i { height: 6px !important; min-height: 6px; background: none; border: 1.5px dashed var(--testo-2); }
+#report-pop .rp-anno span { font-weight: 500; font-size: var(--t-s); }
+#report-pop .rp-anno .vuoto span { color: var(--rosso); font-weight: 700; }
+
+/* ===== PAGINE VECCHIE COI PEZZI 3: Guida e manuale (18/12, prova prove/vecchie-3 approvata) ===== */
+/* Indice: la spunta di Fatto (grigia da leggere, piena quando letto, arancione la prossima), gruppi in minuscolo, freccia */
+#manuale .mn-gruppo { font-size: var(--t-s); font-weight: 400; letter-spacing: 0; text-transform: none; opacity: 1; margin: 20px 0 4px; }
+#manuale .mn-riga { gap: 14px; min-height: 52px; font-size: var(--t-l); font-weight: 500; color: var(--testo); }
+#manuale .mn-riga > svg:last-child { width: 20px; height: 20px; flex: none; margin-left: auto; color: var(--testo-2); }
+#manuale .mn-riga .mn-tx { flex: 1; min-width: 0; }
+#manuale .mn-riga .mn-tx small { display: block; font-size: var(--t-s); color: var(--testo-2); font-weight: 400; }
+#manuale .mn-riga.prossimo { color: var(--testo); font-weight: 500; }
+#manuale .mn-riga.prossimo .mn-tx small { color: var(--foglia); }
+#manuale .mn-segno { width: 26px; height: 26px; flex: none; }
+#manuale .mn-segno .cf-anello { fill: none; stroke: var(--testo-3, var(--testo-2)); stroke-width: 1.6; }
+#manuale .mn-segno .cf-spunta { fill: none; stroke: var(--testo-3, var(--testo-2)); stroke-width: 2; opacity: 1; stroke-dashoffset: 0; animation: none; }
+#manuale .mn-segno.prossimo .cf-anello, #manuale .mn-segno.prossimo .cf-spunta { stroke: var(--foglia); }
+#manuale .mn-segno.letto .cf-anello { fill: var(--foglia); stroke: var(--foglia); }
+#manuale .mn-segno.letto .cf-spunta { stroke: var(--sul-foglia); }
+/* Articolo: tabella senza maiuscolo, note con l'icona e senza riquadro, link senza sottolineatura */
+#manuale .mn-tab th { font-size: var(--t-s); letter-spacing: 0; text-transform: none; font-weight: 400; }
+#manuale .mn-tab td:first-child { font-weight: 600; }
+#manuale .mn-box { gap: 10px; padding: 0; border: 0 !important; font-size: var(--t-m); }
+#manuale .mn-box .ic { width: 20px; height: 20px; flex: none; margin-top: 1px; color: var(--foglia); }
+#manuale .mn-box.att .ic { color: var(--rosso); }
+#manuale .mn-link { text-decoration: none !important; font-weight: 600; color: var(--foglia); }
+#manuale .mn-vedi-righe { margin-bottom: 4px; }
+/* Ti è servito? con Sì e No scritti */
+#manuale .mn-utile { font-size: var(--t-m); }
+#manuale .mn-pollici button { width: auto; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 10px; color: var(--foglia); font: inherit; font-weight: 600; background: none; }
+#manuale .mn-pollici button.on { background: var(--p-fondo-si, var(--foglia-chiara)); box-shadow: inset 0 0 0 1px var(--foglia); }
+/* Il fumetto della visita coi colori dell'app: Avanti Pieno, Salta scritto */
+.guida-fumetto { background: var(--carta); color: var(--testo); border: 1px solid var(--linea); }
+.guida-fumetto h4, .guida-fumetto b { color: var(--testo); }
+.guida-fumetto p, .gf-righe li { color: var(--testo); }
+.gf-nota, .gf-conta { color: var(--testo-2) !important; }
+.gf-frase { background: var(--sfondo); color: var(--testo) !important; }
+.gf-barra i { background: color-mix(in srgb, var(--testo) 18%, transparent); }
+.gf-x, .gf-salta, .gf-indietro { background: none !important; color: var(--foglia) !important; font-weight: 600; padding: 8px 2px; }
+.gf-avanti { background: var(--foglia); color: var(--sul-foglia); font-weight: 700; min-height: 48px; padding: 0 24px; }
+.guida-fumetto.su::after { border-bottom-color: var(--carta); }
+.guida-fumetto.giu::after { border-top-color: var(--carta); }
+/* Raccontami di te: campi a riga, niente quadratino con l'icona (resta la spunta grande della fine), "· serve" */
+#guida-te .gt-icona:not(.grande) { display: none; }
+#guida-te .gt-indietro { border: 0; background: none; color: var(--foglia); }
+#guida-te .gt-salta { color: var(--foglia); font-weight: 600; }
+#guida-te .campo > span { font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#guida-te .campo em { font-style: normal; color: var(--foglia); }
+#guida-te .campo .imp-input { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; padding: 8px 0 10px !important; font-size: var(--t-l); box-shadow: none !important; }
+#guida-te .campo .imp-input:focus { border-bottom-color: var(--foglia) !important; outline: 0; }
+
+/* ============ PAGINE VECCHIE COI PEZZI 4: le finestre meno usate (prova prove/vecchie-4) ============ */
+/* Pausa delle notifiche: righe con la spunta di Fatto, il giorno a mano è la quarta riga */
+.nt-pausa-scelte { display: block; gap: 0; }
+.nt-scelta { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: none; color: var(--testo); font: inherit; font-size: var(--t-m); text-align: left; }
+.nt-scelta > span { flex: 1; } .nt-scelta small { display: block; color: var(--testo-2); font-size: var(--t-s); font-weight: 400; }
+.nt-scelta > svg:not(.cf-segno) { width: 22px; height: 22px; flex: none; color: var(--testo-2); }
+.nt-scelta .cf-segno { width: 26px; height: 26px; flex: none; overflow: visible; }
+.nt-scelta .cf-anello, .q-ck-riga .cf-anello { fill: transparent; stroke: var(--testo-3, var(--testo-2)); stroke-width: 1.6; }
+.nt-scelta .cf-spunta, .q-ck-riga .cf-spunta { fill: none; stroke: var(--testo-3, var(--testo-2)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.nt-scelta .si .cf-anello, .q-ck-riga .si .cf-anello { fill: var(--foglia); stroke: var(--foglia); }
+.nt-scelta .si .cf-spunta, .q-ck-riga .si .cf-spunta { stroke: var(--sul-foglia); }
+.nt-scelta-giorno { position: relative; cursor: pointer; }
+.nt-scelta-giorno #nt-fino { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; border: 0; padding: 0; cursor: pointer; }
+
+/* Prima di tutto: campi a riga con "· serve", niente "!" rossi, IVA a barra di Scelta */
+#prev-form .q-ck-lista { background: none; border: 0; border-radius: 0; padding: 0; }
+#prev-form .q-ck-riga { min-height: 56px; }
+#prev-form .q-ck-riga.manca { border-bottom: 0; padding: 8px 0 4px; }
+#prev-form .q-ck-riga .cf-segno { width: 26px; height: 26px; flex: none; }
+#prev-form .q-et { display: block; font-size: var(--t-s); font-weight: 400; color: var(--testo-2); }
+#prev-form .q-et em { font-style: normal; color: var(--foglia); }
+#prev-form .q-ck-riga.ok .q-et em { display: none; }
+#prev-form .q-ck-campo { gap: 2px; }
+#prev-form .q-ck-campo .imp-input { background: none !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; padding: 6px 0 10px !important; height: auto; font-size: var(--t-l); box-shadow: none !important; }
+#prev-form .q-ck-campo .imp-input:focus { border-bottom-color: var(--foglia) !important; outline: 0; }
+#prev-form .q-ck-campo > small { font-weight: 400; margin-top: 4px; }
+#prev-form .q-iva.segmenti { display: flex; flex-wrap: nowrap; gap: 0; margin-top: 8px; }
+#prev-form .q-iva.segmenti > button { flex: 1; }
+
+/* Tasse e INPS: la data a sinistra senza quadratino, mese in minuscolo; "Rendi la stima precisa" scritto */
+#tasse-pop .tp-data { width: 46px; height: auto; border: 0 !important; border-radius: 0; background: none; color: var(--testo) !important; }
+#tasse-pop .tp-data b { font-size: 1.25rem; } #tasse-pop .tp-data small { font-size: var(--t-s); font-weight: 400; text-transform: lowercase; }
+#tasse-pop .tp-scad.prossima .tp-data b { color: var(--foglia); }
+#tasse-pop .tp-scad.prossima::before { display: none; }
+#tasse-pop .kc-report.tp-scritto { justify-content: center; gap: 6px; min-height: 48px; border: 0 !important; color: var(--foglia) !important; font-weight: 600; }
+#tasse-pop .kc-report.tp-scritto svg { width: 18px; height: 18px; }
+
+/* Storico vuoto: icona e due righe, come gli altri vuoti */
+.vuoto.st-vuoto { display: flex; align-items: center; gap: 12px; padding: 14px 2px; border: 0 !important; background: none !important; text-align: left; color: var(--testo); }
+.vuoto.st-vuoto > svg { width: 24px; height: 24px; flex: none; color: var(--testo-2); }
+.vuoto.st-vuoto b { display: block; font-weight: 600; } .vuoto.st-vuoto small { display: block; color: var(--testo-2); font-size: var(--t-s); }
+
+/* Attiva l'assistente: il codice in un campo a riga, Incolla scritto */
+.chiave-riga { align-items: center; border-bottom: 1px solid var(--linea); }
+.chiave-riga:focus-within { border-bottom-color: var(--foglia); }
+.chiave-riga #chiave-input { border: 0 !important; border-radius: 0; background: none; padding: 0; }
+.chiave-riga #chiave-incolla { border: 0 !important; background: none !important; color: var(--foglia); font-weight: 600; min-height: 44px; box-shadow: none; }
+
+/* Rubrica: il pallino si vede solo per i clienti che hanno un colore; lo spazio resta, così i nomi stanno in fila */
+#rubrica .cl-pallino:not([style]) { background: none; }
+
+/* ===== CALENDARIO DELLA HOME CON LA CORNICE (prova prove/calendario-cornice, la 7, approvata il 18/12) =====
+   Riga grigia leggera tutto attorno; sopra, la cornice nel colore dell'app che parte dal centro in alto,
+   scende lungo i lati e si spegne; in cima la linea luminosa che sfuma ai lati e una luce leggera. */
+#vista-calendario .calendario { position: relative; padding: 10px 8px 6px !important; border: 1px solid var(--linea) !important; border-radius: 20px !important; }
+#vista-calendario .calendario::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; border: 1.5px solid var(--foglia);
+  -webkit-mask: radial-gradient(ellipse 95% 115% at 50% 0%, #000 40%, rgba(0,0,0,.45) 72%, transparent 100%);
+          mask: radial-gradient(ellipse 95% 115% at 50% 0%, #000 40%, rgba(0,0,0,.45) 72%, transparent 100%); }
+#vista-calendario .calendario::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 80px; pointer-events: none; border-radius: 20px 20px 0 0;
+  background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 75%); }
+:root[data-theme="light"] #vista-calendario .calendario::before { border-width: 1px; }
+:root[data-theme="light"] #vista-calendario .calendario::after { background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 75%); }
+
+/* ===== AVVISI, CONFERME, NOTE E NUOVO QUANDO C'È QUALCOSA (prova prove/avvisi-tasti, la B, approvata il 18/12) =====
+   Lo stesso segno della cornice del calendario: la linea luminosa che sfuma ai lati con una luce leggera sotto. */
+/* La riga Avvisi scende piano quando compare; il triangolo è arancione */
+.ai-barra .av-riga:not([hidden]) { animation: av-scende .35s ease-out; }
+.ai-barra .av-riga > svg:first-child { color: var(--foglia) !important; }
+/* Cosa importante: una carta con la linea luminosa in alto, il triangolo in un cerchio pieno che pulsa una volta */
+.ai-barra .av-riga.urgenti { position: relative; border: 1px solid var(--linea) !important; border-radius: 14px !important; padding: 0 12px !important; margin-bottom: 14px !important;
+  background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 120% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 75%) !important; }
+:root[data-theme="light"] .ai-barra .av-riga.urgenti { background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 120% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 75%) !important; }
+.ai-barra .av-riga.urgenti > svg:first-child { box-sizing: content-box; padding: 6px; border-radius: 99px; background: var(--foglia); color: var(--sul-foglia) !important; animation: av-pulsa 1.2s ease-out 1; }
+.ai-barra .av-riga.urgenti .av-testo { font-weight: 700; color: var(--testo); }
+.ai-barra .av-riga.urgenti .av-va { color: var(--foglia); }
+/* Conferme e Note con qualcosa dentro: arancioni, con la piccola luce sopra */
+.ai-barra .tre-tasti .ai-ic-row-btn.ci-sono, .ai-barra .tre-tasti .ai-ic-row-btn.ci-sono svg { color: var(--foglia) !important; }
+.ai-barra .tre-tasti .ai-ic-row-btn.ci-sono::after { content: ""; position: absolute; left: 25%; right: 25%; top: 0; height: 40px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 10%, var(--foglia) 50%, transparent 90%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 50% 70% at 50% 0%, color-mix(in srgb, var(--foglia) 22%, transparent), transparent 80%); }
+:root[data-theme="light"] .ai-barra .tre-tasti .ai-ic-row-btn.ci-sono::after { background: linear-gradient(90deg, transparent 10%, var(--foglia) 50%, transparent 90%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 50% 70% at 50% 0%, color-mix(in srgb, var(--foglia) 12%, transparent), transparent 80%); }
+/* Il pallino col numero: tondo (allungato solo da 10 in su), sull'angolo dell'icona, staccato da un bordino del colore di fondo */
+.ai-barra .tre-tasti .ai-badge:not([hidden]) { box-sizing: border-box; right: auto !important; top: 7px !important; left: calc(50% + 4px) !important; width: auto !important; min-width: 18px !important; height: 18px !important; padding: 0 5px !important;
+  border-radius: 99px !important; display: grid !important; place-items: center; line-height: 1; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--sfondo); }
+@keyframes av-scende { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes av-pulsa { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--foglia) 60%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+@media (prefers-reduced-motion: reduce) { .ai-barra .av-riga, .ai-barra .av-riga > svg:first-child { animation: none !important; } }
+
+/* ===== (18/12) Nuova nota: titolo della finestra al centro, campo Titolo in cima come quando cambi una nota ===== */
+#nn-pop .chiave-testa strong { flex: 1; text-align: center; padding-left: 44px; }
+#nn-pop #nn-titolo { margin-top: 4px; font-size: var(--t-l) !important; font-weight: 700; }
+#nn-pop #nn-titolo[hidden] { display: none; }
+
+/* (18/12) Calendario e barra della Home non hanno più lo sfondo vetro: tolto anche l'effetto dietro,
+   che nel tema chiaro faceva una fascia più chiara dietro Avvisi, Conferme, Note e Nuovo */
+#vista-calendario .calendario, #vista-calendario .ai-barra.vetro { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* (18/12) Note rapide: "+ Nuova nota" al centro */
+#note-rapide .nr-open-btn { justify-content: center !important; }
+
+/* (18/12) La spunta di Fatto è sempre una linea, mai riempita: senza questa regola, dove non c'era uno stile suo
+   (per esempio "Tutto confermato" nelle Conferme) il segno usciva pieno, come una freccia. Peso zero: vince ogni regola più precisa. */
+:where(.cf-segno) :where(.cf-spunta) { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ===== RIGA DEL GIORNO SOTTO I TASTI (prova prove/riga-domani, la A2, approvata il 18/12) =====
+   Linea sotto i tasti, il giorno grande al centro, il meteo centrato sotto, linea sotto: poi i lavori. */
+#agenda .pan-card { margin-top: 0 !important; }
+#agenda .pan-titolo { flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 2px !important;
+  padding: 8px 0 10px !important; background: none !important; border-bottom: 1px solid var(--linea) !important; }
+#agenda .pan-titolo > span:first-child { font-family: var(--font-titoli); font-size: var(--t-xl); font-weight: 700; letter-spacing: -.01em; color: var(--testo); text-align: center; max-width: 100%; }
+#agenda .pan-titolo > .meteo-bt { margin: 0 !important; }
+
+/* ===== PROFILO A TENDINE (18/12, prova prove/profilo-nuovo approvata) =====
+   Ogni riga del Profilo si apre sotto di sé (una alla volta): nome in grassetto, valore e freccia nel colore dell'app. */
+.pr-spiega { margin: 2px 0 4px; font-size: var(--t-s); color: var(--testo-3); line-height: 1.35; }
+.pr-voce { border-bottom: 1px solid var(--linea); }
+.pr-voce > .pr-riga { border-bottom: 0; }
+.pr-gruppo .pr-voce:last-child { border-bottom: 0; }
+.pr-voce .pr-frecc { transition: transform .2s; }
+.pr-voce.aperta > .pr-riga .pr-nome { font-weight: 700; }
+.pr-voce.aperta > .pr-riga .pr-valore { color: var(--foglia); }
+.pr-voce.aperta > .pr-riga .pr-frecc { transform: rotate(90deg); color: var(--foglia); }
+.pr-tendina.imp-corpo { padding: 0 0 20px; }
+/* I nomi lunghi ("Da quanto hai la partita IVA") vanno a capo invece di tagliare il valore */
+#profilo-gruppi .pr-voce .pr-nome { flex: 1; min-width: 0; max-width: none; white-space: normal; }   /* (18/12) qui un nome lungo va a capo, invece di finire sopra il valore */
+.pr-voce .pr-valore { flex: none; max-width: 52%; }
+/* (18/12, chiesto dal titolare) La tendina aperta ha il segno dell'app: la linea che sfuma ai lati e la luce sotto,
+   per dire "stai lavorando qui". La riga sopra non ha più la sua linea grigia. */
+.pr-voce { position: relative; }
+.pr-voce.aperta::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 56px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 80%); }
+:root[data-theme="light"] .pr-voce.aperta::before { background: linear-gradient(90deg, transparent 4%, var(--foglia) 50%, transparent 96%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 80%); }
+.pr-voce.aperta { border-bottom-color: color-mix(in srgb, var(--foglia) 35%, var(--linea)); }
+/* Col Sì al forfettario: il coefficiente e la nota sull'IVA in piccolo, sotto la barra */
+.kf-piccolo { margin-top: 4px; }
+.kf-piccolo .p-numero { min-height: 40px; }
+.kf-piccolo .p-numero .nome { font-size: var(--t-s); color: var(--testo-2); }
+.kf-piccolo .p-numero output { font-size: var(--t-m); }
+.kf-piccolo .p-numero button { width: 38px; height: 38px; font-size: 20px; }
+.kf-piccolo p { margin: 2px 0 0; font-size: var(--t-xs, 12px); line-height: 1.4; color: var(--testo-3); }
+/* (18/12) Tipi di spesa: il tastino "Una volta / Al mese / All'anno" accanto al nome */
+.p-parola .p-modo { flex: none; min-height: 32px; padding: 0 10px; border: 1px solid var(--linea); border-radius: 99px; background: none;
+  color: var(--testo-2); font-size: var(--t-s); font-weight: 600; white-space: nowrap; position: relative; }
+.p-parola .p-modo::after { content: ''; position: absolute; inset: -6px -2px; }
+.p-parola .p-modo.on { border-color: var(--foglia); color: var(--foglia); background: var(--p-fondo-si); }
+/* (18/12) Chi lavora con te: la persona aperta dentro la tendina, in una scheda leggera sotto il suo nome */
+.pers-scheda { margin: 4px -12px 8px; padding: 0 12px 12px; border-radius: 16px; background: var(--carta);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foglia) 30%, var(--linea)); }
+.pers-scheda > .p-riga .nome { font-weight: 700; }
+.pers-scheda > .p-riga svg { transform: rotate(90deg); color: var(--foglia); }
+.pers-piede { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; font-size: var(--t-s); color: var(--testo-3); }
+.pers-piede .p-link { color: var(--rosso, #e5484d); }
+/* (18/12) Anche l'ultima riga di un gruppo (es. Cronometro), da aperta, ha la linea sotto come le altre */
+.pr-gruppo .pr-voce.aperta:last-child { border-bottom: 1px solid color-mix(in srgb, var(--foglia) 35%, var(--linea)); }
+
+/* ===== LA TUA ATTIVITÀ: CARTA E LOGO (18/12, prova prove/attivita-logo, la A approvata) =====
+   La carta in cima al Profilo ha il segno dell'app: la linea che sfuma ai lati in alto e la luce sotto. */
+.pr-attivita { position: relative; overflow: hidden; border: 1px solid var(--linea); }
+.pr-attivita::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 0%, color-mix(in srgb, var(--foglia) 22%, transparent), transparent 75%); }
+:root[data-theme="light"] .pr-attivita::after { background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) top / 100% 1.5px no-repeat,
+    radial-gradient(ellipse 70% 90% at 50% 0%, color-mix(in srgb, var(--foglia) 12%, transparent), transparent 75%); }
+/* Il logo al posto dell'omino: su fondo bianco (come sul foglio), angoli arrotondati invece del tondo, per non tagliarlo */
+.pr-iniziali.pr-logo { border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--linea); overflow: hidden; }
+.pr-iniziali.pr-logo img { width: 100%; height: 100%; object-fit: contain; }
+/* In cima a La tua attività */
+.logo-box { display: flex; padding: 4px 0 18px; margin-bottom: 4px; border-bottom: 1px solid var(--linea); }
+.logo-box small { color: var(--testo-3); font-size: var(--t-s); }
+.logo-grande { width: 112px; height: 112px; border-radius: 24px; display: grid; place-items: center; overflow: hidden; padding: 0; border: 0; }
+.logo-grande.largo { width: 168px; }
+.logo-grande.vuoto { background: var(--carta); border: 1.5px dashed color-mix(in srgb, var(--foglia) 60%, var(--linea)); color: var(--foglia); }
+.logo-grande.vuoto svg { width: 34px; height: 34px; }
+.logo-grande.pieno { background: #fff; box-shadow: 0 0 0 1px var(--linea); }
+.logo-grande img { width: 100%; height: 100%; object-fit: contain; }
+.logo-tasti { display: flex; justify-content: center; }
+.logo-tasti #logo-togli { color: var(--rosso, #e5484d); }
+/* L'editor: a tutto schermo, sempre scuro come la fotocamera */
+.logo-ed { position: fixed; inset: 0; z-index: 9000; background: #000; color: #fff; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.logo-ed[hidden] { display: none; }
+.logo-ed .testa { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 4px; }
+.logo-ed .testa b { font-family: var(--font-titoli); font-size: var(--t-l); }
+.logo-ed .testa button { background: none; border: 0; color: #ccc; font-size: var(--t-m); font-weight: 600; min-height: 48px; padding: 0 8px; }
+.logo-ed .area { position: relative; flex: 1; overflow: hidden; touch-action: none; display: grid; place-items: center; }
+.logo-ed canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.logo-ed .cornice { position: absolute; width: min(72vw, 300px); aspect-ratio: 1; border-radius: 4px; box-shadow: 0 0 0 4000px rgba(0, 0, 0, .62); outline: 2px solid #fff; pointer-events: none; }
+.logo-ed .cornice.largo { width: min(86vw, 360px); aspect-ratio: 16 / 9; }
+.logo-ed .giu { padding: 10px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+.logo-ed .aiuto { margin: 0; text-align: center; color: #888; font-size: var(--t-s); }
+.logo-ed .zoom { display: flex; align-items: center; gap: 12px; color: #aaa; font-size: 22px; }
+.logo-ed .zoom input { flex: 1; accent-color: var(--foglia); }
+.logo-ed .strum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.logo-ed .strum button { min-height: 56px; border-radius: 12px; border: 0; background: #1c1c1c; color: #eee; font-size: var(--t-s); font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.logo-ed .strum svg { width: 20px; height: 20px; }
+.logo-ed .strum button.si { color: var(--foglia); box-shadow: inset 0 0 0 1px var(--foglia); background: color-mix(in srgb, var(--foglia) 16%, #111); }
+.logo-ed .usa { min-height: 56px; border-radius: 14px; border: 0; background: var(--foglia); color: #1b120e; font-size: var(--t-l); font-weight: 800; }
+/* Sul preventivo: il logo a sinistra dei tuoi dati */
+.prev-doc-header.con-logo { display: flex; align-items: center; gap: 16px; }
+.prev-doc-logo { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.prev-doc-logo.largo { width: 120px; height: 68px; }
+.prev-doc-testa { min-width: 0; }
+/* (18/12, chiesto dal titolare) Il logo a sinistra, a destra Cambia, Sistema, Togli uno sotto l'altro */
+.logo-box { flex-direction: row; align-items: center; justify-content: flex-start; gap: 20px; }
+.logo-tasti { flex-direction: column; align-items: flex-start; gap: 0; }
+.logo-tasti .p-link { min-height: 36px; }
+.logo-tasti small { color: var(--testo-3); font-size: var(--t-s); }
