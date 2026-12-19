@@ -319,3 +319,6 @@
 .ore-conto { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-bottom: 1px solid var(--linea); }
 .ore-conto .ore-riga { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; border-bottom: 0; }
 .ore-conto .ore-riga b { font-size: var(--t-xl); }
+/* (19/12 sera, il titolare) la cifra accanto alla scritta, non sotto: più compatto */
+.ore-conto .ore-riga { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; min-height: 48px; }
+.ore-conto .ore-riga b { font-size: var(--t-l); }
