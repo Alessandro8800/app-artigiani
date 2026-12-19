@@ -355,7 +355,9 @@ const PLURALI_TIPO = { Privato: 'Privati', Condominio: 'Condomini', Azienda: 'Az
 const TIPI_SPESA = ['Carburante', 'Attrezzi nuovi', 'Manutenzione mezzi', 'Assicurazione', 'Telefono', 'Commercialista', 'Altro'];
 const SPESE_STELLE = [];
 const speseprincipali = () => { const s = SPESE_STELLE.filter(n => TIPI_SPESA.includes(n)).slice(0, 3); return s.length ? s : TIPI_SPESA.slice(0, 3); };
-// (19/12 sera, il titolare) tolti i Costi rapidi: le spese dei lavori non hanno categorie (COSTI_RAPIDI resta solo nei dati salvati)
+// (19/12 sera, il titolare) tolti i Costi rapidi dal Profilo: le spese dei lavori non hanno categorie.
+// In Spesa › Di un lavoro restano i tasti rapidi sotto Cos'è, solo per scrivere prima.
+const COSTI_LAVORO = ['Terra', 'Piante', 'Concime', 'Noleggio', 'Carburante', 'Smaltimento'];
 // (19/12 sera, il titolare) Le spese dell'attività nuove sono sempre di una volta: si ripetono solo i costi fissi.
 // Le spese di prima "ogni mese", "ogni anno" o "divisa in mesi" si contano ancora come allora.
 const MODI_SPESA = { una: 'Una volta', mese: 'Ogni mese', anno: 'Ogni anno', divisa: 'Divisa in mesi' };
@@ -466,12 +468,13 @@ function disegnaSpesa() {
     corpo = `<div class="campo"><span>Per quale lavoro?</span>
         ${L.length ? `<div class="sp-lavori">${vis.map(riga).join('')}</div>${L.length > 5 ? `<button type="button" class="esp-tasto" id="sp-lav-altri">${_spLavoriTutti ? 'Mostra meno' : 'Mostra altri ' + (L.length - 5)}</button>` : ''}` : '<small class="nota-campo">Non ci sono lavori nell’ultimo mese.</small>'}</div>
       <label class="campo"><span>Cos’è</span><input id="sp-cosa-lav" value="${sicuro(b.cosa || '')}" placeholder="Es. terra, noleggio, smaltimento" autocapitalize="sentences" autocomplete="off"></label>
+      <div class="chips piccoli sp-rapidi" id="sp-rapidi">${COSTI_LAVORO.map(t => `<button type="button" class="chip${t === b.cosa ? ' attivo' : ''}" data-cosa="${sicuro(t)}">${sicuro(t)}</button>`).join('')}</div>
       <div class="campo">${htmlRotella({ idValore: 'sp-importo', etichetta: 'Quanto', valore: b.importo, riempi: true, grande: true, sugg: 'conti' })}</div>`;
   } else {
     const cats = TIPI_SPESA.includes(b.tipo) || !b.tipo ? TIPI_SPESA : [...TIPI_SPESA, b.tipo];   // una spesa vecchia col nome scritto a mano resta scelta
     corpo = `<div class="campo"><span>Categoria</span><div class="chips piccoli" id="sp-tipi">${cats.map(t => `<button type="button" class="chip${t === b.tipo ? ' attivo' : ''}" data-t="${sicuro(t)}">${sicuro(t)}</button>`).join('')}</div></div>
+      <label class="campo"><span>Nome</span><input id="sp-nota" value="${sicuro(b.nota || '')}" placeholder="Es. tosaerba nuovo" autocapitalize="sentences" autocomplete="off"></label>
       <div class="campo">${htmlRotella({ idValore: 'sp-importo', etichetta: 'Quanto', valore: b.importo, riempi: true, grande: true, sugg: 'conti' })}</div>
-      <label class="campo"><span>Nota <small>· facoltativa</small></span><input id="sp-nota" value="${sicuro(b.nota || '')}" placeholder="Es. tosaerba nuovo"></label>
       <label class="campo"><span>Giorno</span><input id="sp-data" type="date" value="${b.data}"></label>
       ${b.modo && b.modo !== 'una' ? `<small class="nota-campo">Questa spesa è di prima e si conta ${b.modo === 'divisa' ? `divisa in ${b.mesi} mesi` : b.modo === 'mese' ? 'ogni mese' : 'ogni anno'}. Le spese che si ripetono adesso vanno nei Costi fissi.</small>` : ''}`;
   }
@@ -493,6 +496,11 @@ function disegnaSpesa() {
     $('sp-corpo').querySelectorAll('[data-lav]').forEach(x => { x.onclick = () => { leggi(); spesaAggiorna(b, { lavoroId: +x.dataset.lav }); disegnaSpesa(); }; });
     if ($('sp-lav-altri')) $('sp-lav-altri').onclick = () => { leggi(); _spLavoriTutti = !_spLavoriTutti; disegnaSpesa(); };
     $('sp-cosa-lav').onchange = leggi;
+    // (19/12 sera, il titolare) i tasti rapidi scrivono Cos'è con un tocco
+    $('sp-rapidi').querySelectorAll('[data-cosa]').forEach(x => { x.onclick = () => {
+      $('sp-cosa-lav').value = x.dataset.cosa; leggi();
+      $('sp-rapidi').querySelectorAll('.chip').forEach(c => c.classList.toggle('attivo', c === x));
+    }; });
   } else {
     $('sp-nota').onchange = leggi; $('sp-data').onchange = leggi;
     $('sp-tipi').querySelectorAll('.chip[data-t]').forEach(x => { x.onclick = () => { spesaAggiorna(b, { tipo: x.dataset.t }); leggi(); disegnaSpesa(); }; });

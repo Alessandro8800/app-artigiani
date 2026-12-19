@@ -360,3 +360,6 @@
 .ks-cat-su b { white-space: nowrap; }
 .ks-mini { display: block; height: 6px; border-radius: 3px; background: var(--linea); overflow: hidden; }
 .ks-mini i { display: block; height: 100%; border-radius: 3px; background: color-mix(in srgb, var(--foglia) 45%, var(--carta)); }
+
+/* (19/12 sera) Spesa › Di un lavoro: i tasti rapidi stanno subito sotto Cos'è */
+#spesa-pop .sp-rapidi { margin: -6px 0 18px; }
