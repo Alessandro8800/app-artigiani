@@ -60,10 +60,10 @@ function htmlConChi(l) {
   return `<div class="campo" id="l-conchi"><span>Con chi?</span>
     <div class="chips piccoli conchi-chips"><button type="button" class="chip${chi.length ? '' : ' attivo'}" data-conchi="" aria-pressed="${!chi.length}">Solo io</button>${ordine.map(d =>
       `<button type="button" class="chip${c(d.nome) ? ' attivo' : ''}${eDipendente(d) ? ' dip' : ''}" data-conchi="${sicuro(d.nome)}" aria-pressed="${c(d.nome)}"${eDipendente(d) ? ' title="Dipendente"' : ''}>${sicuro(d.nome)}</button>`).join('')}</div>
-    ${ol != null ? `<div class="ore-conto">
+    ${o != null ? `<div class="ore-conto">
       <div class="ore-riga"><span>Durata del lavoro<small>${daDove}</small></span><b>${fmtDurata(o)}</b></div>
-      <div class="ore-riga tutti"><span>Ore di tutti<small>${chi.length + 1} persone</small></span><b>${fmtDurata(ol)}</b></div>
-    </div>` : ''}
+      ${ol != null ? `<div class="ore-riga tutti"><span>Ore di tutti<small>${chi.length + 1} persone</small></span><b>${fmtDurata(ol)}</b></div>` : ''}
+    </div>` : ''}   <!-- (19/12 sera, il titolare) con Solo io si vede lo stesso la Durata del lavoro -->
   </div>`;
 }
 function collegaConChi(l) {
