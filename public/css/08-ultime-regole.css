@@ -594,4 +594,4 @@
 .rq-mesi span { flex: 1; text-align: center; }
 
 /* (20/12, il titolare) Il nome del giorno sopra i lavori ("Oggi", "Domani", anche col meteo): la metà di prima */
-#agenda .pan-titolo > span:first-child { font-size: calc(var(--t-xl) / 2); }
+#agenda .pan-titolo > span:first-child { font-size: var(--t-s); }   /* (20/12) grande come la scritta del meteo ("Pioggia 70%") */
