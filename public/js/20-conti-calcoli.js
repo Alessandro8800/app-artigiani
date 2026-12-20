@@ -188,3 +188,184 @@ function numeriReport(da, a) {
     tipiSpesa, totSpese: Math.round(totSpese), ricavi: Math.round(ricavi), salita, fasce: fasce.map(Math.round), inRitardo, mesi, vuoti, mediaMese: Math.round(mediaMese), daParte,
     primo: primo ? { nome: primo[0], quota: quotaPrimo } : null };
 }
+
+// ======== IL REPORT AVANZATO NUOVO (20/12, prova prove/report-nuovo approvata dal titolare) ========
+// Un percorso: la risposta in cima (com'è andata e al massimo 2 cose da fare), poi 5 tappe e "Il tuo anno".
+// Tutto senza AI: le frasi le scelgono le regole qui sotto, e compaiono solo se ci sono abbastanza dati.
+
+// Il giorno in cui si è cominciato a usare l'app (la prima cosa segnata): "Il tuo anno" si apre un anno dopo
+function inizioUso() {
+  if (!GUIDA.dal) {
+    const date = [...lavori.filter(l => !l.iniziale && !l.memo).map(l => l.data), ...spese.map(s => s.data), ...pagamenti.map(p => p.data)].filter(Boolean).sort();
+    GUIDA.dal = date[0] && date[0] < tra(0) ? date[0] : tra(0);
+  }
+  return GUIDA.dal;
+}
+const unAnnoDopo = d => { const x = daIso(d); return iso(new Date(x.getFullYear() + 1, x.getMonth(), x.getDate())); };
+const annoAperto = () => unAnnoDopo(inizioUso()) <= tra(0);
+
+// "del 44%", "dell'80%", "dell'11%"
+const delPerc = n => (/^(8|11$|11[0-9]$)/.test(String(n)) ? "dell'" : "del ") + n + "%";
+// Raggruppa e somma: [{nome, v}] → {nome: totale}
+const sommaPer = (arr, k) => { const m = {}; for (const x of arr) { const n = k(x); if (n) m[n] = (m[n] || 0) + x.v; } return m; };
+// Le due voci più alte di ogni gruppo di spese, col mese prima
+function dueVoci(ora, prima) {
+  return Object.entries(ora).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([nome, v]) => ({ nome, ora: arrotonda(v), prima: arrotonda(prima[nome] || 0) }));
+}
+const variazione = x => !x.prima ? (x.ora ? 'nuova' : '') : Math.abs(x.ora - x.prima) < 1 ? 'uguale' : (x.ora > x.prima ? '+' : '−') + Math.round(Math.abs(x.ora - x.prima) / x.prima * 100) + '%';
+// Quanto costano in un mese i costi fissi (un costo ogni 3 mesi vale un terzo)
+const fissiAlMese = () => arrotonda(speseRicorrenti.reduce((t, r) => t + (+r.importo || 0) / (mesiRic(r) || 1), 0));
+
+// Soldi fermi: per fascia (quanti clienti e quanti euro) e i 3 che fanno aspettare di più (euro × giorni)
+function soldiFermi() {
+  const fasce = [{ t: 'Fino a 1 mese', fino: 30 }, { t: 'Da 1 a 2 mesi', fino: 60 }, { t: 'Da 2 a 6 mesi', fino: 182 }, { t: 'Più di 6 mesi', fino: Infinity }].map(f => ({ ...f, euro: 0, clienti: new Set() }));
+  const peso = [];
+  for (const c of clientiConosciuti()) {
+    const k = conto(c.nome); if (!(k.dovuto > 0)) continue;
+    let p = 0;
+    for (const l of k.daPagare || []) {
+      const g = Math.max(0, Math.round((OGGI - daIso(l.data)) / 86400000)), r = l.resta != null ? l.resta : l.prezzo || 0;
+      const f = fasce.find(f => g <= f.fino); f.euro += r; f.clienti.add(c.nome); p += r * Math.max(1, g);
+    }
+    peso.push({ nome: c.nome, dovuto: arrotonda(k.dovuto), giorni: k.giorni || 0, peso: p });
+  }
+  const out = fasce.map(f => ({ t: f.t, euro: arrotonda(f.euro), clienti: f.clienti.size }));
+  return { fasce: out, oltre2: arrotonda(out[2].euro + out[3].euro), tot: arrotonda(out.reduce((t, f) => t + f.euro, 0)), peggiori: peso.filter(x => x.giorni > 0).sort((a, b) => b.peso - a.peso).slice(0, 3) };
+}
+const prevInAttesaVecchi = () => preventivi.filter(p => p.stato === 'inviato' && !p.esito && (p.inviatoIl || p.data || '') < tra(-14)).length;
+
+// Il mese: tutti i numeri del Report
+function reportMese(sposta) {
+  const P = periodo('mese', sposta), aperto = P.da <= tra(0) && tra(0) <= P.a;
+  const da = P.da, a = aperto ? tra(0) : P.a, Q = periodo('mese', sposta - 1);
+  const k = contiDi(da, a), S = speseInTre(da, a), SP = speseInTre(Q.da, Q.a);
+  const R = numeriReport(da, a);
+  // un tuo mese normale: la media dei mesi con lavori nei 12 prima di questo
+  const prec = Array.from({ length: 12 }, (_, i) => periodo('mese', sposta - 12 + i)).map(p => contiDi(p.da, p.a)).filter(x => x.fatti.length);
+  const media = prec.length >= 3 ? arrotonda(prec.reduce((t, x) => t + x.utile, 0) / prec.length) : null;
+  // a metà mese si confronta con quello che fai di solito fino a questo giorno
+  const parte = aperto ? daIso(a).getDate() / daIso(P.a).getDate() : 1;
+  const atteso = media != null ? arrotonda(media * parte) : null;
+  // tasse (stima, sulla percentuale dell'anno) solo se il regime è scelto
+  const T = fiscoAttivo().regime ? tasseAnno(daIso(da).getFullYear()) : null;
+  const percTasse = T && T.perc != null ? T.perc : null;
+  const tasse = percTasse != null ? arrotonda(k.ricavi * percTasse / 100) : 0;
+  // le spese in tre, con le due voci più alte di ognuna e il mese prima
+  const perLav = x => x.nome, perSp = x => x.sp.tipo || 'Altro';
+  const gruppi = [
+    { k: 'lavori', t: 'Spese dei lavori', tot: S.totLav, voci: dueVoci(sommaPer(S.lav, perLav), sommaPer(SP.lav, perLav)) },
+    { k: 'attivita', t: 'Spese dell’attività', tot: S.totAtt, voci: dueVoci(sommaPer(S.att, perSp), sommaPer(SP.att, perSp)) },
+    { k: 'fissi', t: 'Costi fissi', tot: S.totFis, voci: dueVoci(sommaPer(S.fis, perSp), sommaPer(SP.fis, perSp)) },
+  ];
+  const salite = gruppi.flatMap(g => g.voci).filter(x => x.prima > 0 && x.ora >= x.prima * 1.3 && x.ora - x.prima >= 50).sort((x, y) => (y.ora - y.prima) - (x.ora - x.prima));
+  // per coprire i costi fissi: quanti lavori del tipo che fai più spesso (ultimi 12 mesi, almeno 3 volte)
+  const f12 = fattiTra(tra(-365), tra(0)), perTipo = {};
+  for (const l of f12) { const n = nomeLavoro(l); if (n) (perTipo[n] = perTipo[n] || []).push(l.prezzo); }
+  const piuFatto = Object.entries(perTipo).filter(([, p]) => p.length >= 3).sort((a, b) => b[1].length - a[1].length)[0];
+  const fissiMese = fissiAlMese();
+  const copri = piuFatto && fissiMese > 0 ? { lavoro: piuFatto[0], n: Math.ceil(fissiMese / (piuFatto[1].reduce((t, x) => t + x, 0) / piuFatto[1].length)) } : null;
+  return { P, Q, aperto, da, a, k, S, R, media, atteso, percTasse, tasse, gruppi, salite, copri, fissiMese, fermi: soldiFermi(), prevVecchi: prevInAttesaVecchi(), tetto: T && T.inc ? avvisoTetto(T.inc) : '' };
+}
+
+// La risposta in cima: com'è andata e al massimo 2 cose da fare, scelte in quest'ordine
+function guidaReport(M) {
+  const u = M.k.utile, nome = meseLungo(M.P.inizio);
+  let verdetto = null, tono = '';
+  if (!M.k.fatti.length) verdetto = M.aperto ? 'Ancora nessun lavoro fatto' : 'Nessun lavoro fatto';
+  else if (u < 0) { verdetto = M.aperto ? 'Per ora sei in perdita' : 'Mese in perdita'; tono = 'male'; }
+  else if (M.atteso != null) {
+    const d = u - M.atteso;
+    if (d >= 0) { verdetto = M.aperto ? 'Stai andando bene' : 'È andato bene'; tono = 'bene'; }
+    else if (d >= -0.25 * Math.abs(M.atteso)) verdetto = M.aperto ? 'Sei nella media' : 'Nella media';
+    else { verdetto = M.aperto ? 'Sotto il solito' : 'Sotto il solito'; tono = 'occhio'; }
+  }
+  let sotto = '';
+  if (M.k.fatti.length) {
+    sotto = `Hai guadagnato <b>${euro(u)}</b>`;
+    if (M.atteso != null && u >= 0) { const d = Math.round(u - M.atteso); sotto += Math.abs(d) < 1 ? ', come un tuo mese normale' : `: ${euro(Math.abs(d))} ${d > 0 ? 'più' : 'meno'} ${M.aperto ? 'del solito a questo punto del mese' : 'di un tuo mese normale'}`; }
+    sotto += '.';
+  }
+  const fai = [], R = M.R, L = R.lavoriOra.filter(x => x.n >= 3), C = R.clientiOra;
+  const sottoTariffa = x => R.tariffa ? x.ora < R.tariffa : L.length >= 2 && x.ora < L[0].ora / 2;
+  if (M.fermi.oltre2 > 0) fai.push({ t: `<b>Incassa ${euro(M.fermi.oltre2)}</b>: sono fermi da più di 2 mesi.`, vai: 'occhio' });
+  if (u < 0 && M.k.fatti.length) fai.push({ t: `Le spese superano i lavori di <b>${euro(-u)}</b>: guarda dove spendi.`, vai: 'spendi' });
+  const lavBasso = L.filter(sottoTariffa).pop();
+  if (lavBasso) fai.push({ t: `Alza il prezzo di <b>${sicuro(lavBasso.nome.toLowerCase())}</b>: ti rende ${euro(lavBasso.ora)} all’ora${R.tariffa ? `, sotto i tuoi ${euro(R.tariffa)}` : ''}.` });
+  const cliBasso = C.filter(x => R.tariffa ? x.ora < R.tariffa : C.length >= 2 && x.ora < C[0].ora / 2).pop();
+  if (cliBasso) fai.push({ t: `Da <b>${sicuro(cliBasso.nome)}</b> lavori a ${euro(cliBasso.ora)} all’ora: rivedi prezzo o tempi.` });
+  if (M.salite[0]) { const s = M.salite[0]; fai.push({ t: `<b>${sicuro(maiuscola(s.nome.toLowerCase()))}</b> è salito ${delPerc(Math.round((s.ora - s.prima) / s.prima * 100))} rispetto a ${meseLungo(M.Q.inizio)}.`, vai: 'spendi' }); }
+  if (M.prevVecchi) fai.push({ t: `${M.prevVecchi === 1 ? 'Un preventivo aspetta' : `<b>${M.prevVecchi} preventivi</b> aspettano`} risposta da più di 2 settimane: richiama.` });
+  if (M.tetto) fai.push({ t: sicuro(M.tetto) });
+  if (L.length >= 2 && L[0].ora >= L[L.length - 1].ora * 1.3) fai.push({ t: `Proponi più <b>${sicuro(L[0].nome.toLowerCase())}</b>: ti rende ${euro(L[0].ora)} all’ora, ${sicuro(L[L.length - 1].nome.toLowerCase())} ${euro(L[L.length - 1].ora)}.` });
+  if (M.k.fatti.length >= 3 && quotaOreVere(M.k.fatti) < 0.5) fai.push({ t: 'Segna le ore sui lavori (tocca <b>Inizia</b>): i consigli diventano più precisi.' });
+  return { quando: M.aperto ? `${maiuscola(nome)}, fino a oggi` : maiuscola(M.P.nome), verdetto, tono, sotto, fai: fai.slice(0, 2) };
+}
+
+// Di ogni 100 € che fai: spese dei lavori, dell'attività, costi fissi, tasse e quanto resta a te
+function centoEuro(M) {
+  const r = M.k.ricavi; if (!(r > 0)) return null;
+  const parti = [['lavori', M.S.totLav], ['attivita', M.S.totAtt], ['fissi', M.S.totFis], ['tasse', M.tasse]];
+  const spese = parti.reduce((t, [, v]) => t + v, 0), te = arrotonda(r - spese);
+  const su100 = parti.map(([k, v]) => [k, Math.round(v / r * 100)]);
+  const teSu100 = 100 - su100.reduce((t, [, v]) => t + v, 0);
+  return { ricavi: r, parti: parti.map(([k, v], i) => ({ k, euro: arrotonda(v), su100: su100[i][1] })), te, teSu100 };
+}
+
+// Il tuo anno (l'anno vero): numeri, record, curiosità e mese per mese
+function reportAnno(anno) {
+  const da = `${anno}-01-01`, fine = `${anno}-12-31`, a = fine < tra(0) ? fine : tra(0);
+  const k = contiDi(da, a), F = k.fatti, conPrezzo = F.filter(l => +l.prezzo > 0);
+  // lo stesso periodo dell'anno prima, per il confronto
+  const daP = `${anno - 1}${da.slice(4)}`, aP = `${anno - 1}${a.slice(4)}`, kP = contiDi(daP, aP);
+  const confronto = kP.fatti.length >= 10;
+  const clientiAnno = new Set(F.map(l => l.nome).filter(Boolean));
+  const primoLavoro = {}; for (const l of lavori) if (l.fatto && !l.iniziale && !l.memo && l.nome && (!primoLavoro[l.nome] || l.data < primoLavoro[l.nome])) primoLavoro[l.nome] = l.data;
+  const nuovi = [...clientiAnno].filter(n => primoLavoro[n] >= da).length;
+  const giorni = new Set(F.map(l => l.data)).size;
+  const T = fiscoAttivo().regime ? tasseAnno(anno) : null;
+  const perTe = arrotonda(k.utile - (T ? T.tot : 0)), perTeP = arrotonda(kP.utile - (T && kP.ricavi ? kP.ricavi * (T.perc || 0) / 100 : 0));
+  // mese per mese
+  const mesi = Array.from({ length: 12 }, (_, i) => {
+    const p = { da: iso(new Date(anno, i, 1)), a: iso(new Date(anno, i + 1, 0)) }, futuro = p.da > tra(0);
+    const x = futuro ? null : contiDi(p.da, p.a < tra(0) ? p.a : tra(0));
+    return { i, futuro, utile: x ? x.utile : 0, lavori: x ? x.fatti.length : 0, chiuso: p.a < tra(0) };
+  });
+  const pieni = mesi.filter(m => m.lavori), media = pieni.length ? arrotonda(pieni.reduce((t, m) => t + m.utile, 0) / pieni.length) : 0;
+  const migliore = pieni.slice().sort((x, y) => y.utile - x.utile)[0] || null;
+  const deboli = media > 0 ? mesi.filter(m => m.chiuso && m.utile < media / 2) : [];
+  const daParte = deboli.length ? Math.round(deboli.reduce((t, m) => t + (media - m.utile), 0) / 50) * 50 : 0;
+  // i record
+  const perGiorno = {}; for (const l of conPrezzo) perGiorno[l.data] = (perGiorno[l.data] || 0) + l.prezzo;
+  const giornoTop = Object.entries(perGiorno).sort((x, y) => y[1] - x[1])[0];
+  const perCli = {}, quanti = {}; for (const l of conPrezzo) { perCli[l.nome] = (perCli[l.nome] || 0) + l.prezzo; } for (const l of F) if (l.nome) quanti[l.nome] = (quanti[l.nome] || 0) + 1;
+  const cliTop = Object.entries(perCli).sort((x, y) => y[1] - x[1])[0];
+  const cliFedele = Object.entries(quanti).sort((x, y) => y[1] - x[1])[0];
+  const cliOra = euroOraPer(conPrezzo, l => l.nome, x => x.ore >= 4)[0] || null;
+  const tipi = {}; for (const l of F) { const n = nomeLavoro(l); if (n) tipi[n] = (tipi[n] || 0) + 1; }
+  const tipoTop = Object.entries(tipi).sort((x, y) => y[1] - x[1])[0];
+  const lavTop = conPrezzo.slice().sort((x, y) => y.prezzo - x.prezzo)[0] || null;
+  const spTop = spese.filter(s => s.data >= da && s.data <= a && +s.importo > 0).sort((x, y) => y.importo - x.importo)[0] || null;
+  // le curiosità
+  const pagIl = giorniDiPagamento(), attese = F.filter(l => pagIl[l.id]).map(l => Math.max(0, Math.round((daIso(pagIl[l.id]) - daIso(l.data)) / 86400000)));
+  const attesaMedia = attese.length >= 5 ? Math.round(attese.reduce((t, g) => t + g, 0) / attese.length) : null;
+  const entro30 = attese.length >= 5 ? Math.round(attese.filter(g => g <= 30).length / attese.length * 10) : null;
+  const perSett = [0, 0, 0, 0, 0, 0, 0]; for (const l of F) perSett[(daIso(l.data).getDay() + 6) % 7]++;
+  const giornoSett = F.length >= 10 ? NOMI_GIORNI[perSett.indexOf(Math.max(...perSett))] : null;
+  const prevAnno = preventivi.filter(p => p.esito && (p.inviatoIl || p.data || '') >= da && (p.inviatoIl || p.data || '') <= a);
+  const prevSi = prevAnno.filter(p => p.esito === 'accettato').length;
+  return {
+    anno, aperto: a < fine, confronto, annoPrima: anno - 1,
+    numeri: { lavori: F.length, lavoriP: kP.fatti.length, clienti: clientiAnno.size, nuovi, ore: Math.round(k.ore), giornate: Math.round(k.ore / 8), giorni, ricavi: k.ricavi, ricaviP: kP.ricavi, perTe, perTeP, tasse: !!T },
+    record: {
+      mese: migliore && migliore.utile > 0 ? { i: migliore.i, euro: migliore.utile } : null,
+      giorno: giornoTop ? { data: giornoTop[0], euro: arrotonda(giornoTop[1]) } : null,
+      cliente: cliTop ? { nome: cliTop[0], euro: arrotonda(cliTop[1]) } : null,
+      clienteOra: cliOra, fedele: cliFedele && cliFedele[1] >= 3 ? { nome: cliFedele[0], n: cliFedele[1] } : null,
+      tipo: tipoTop && tipoTop[1] >= 3 ? { nome: tipoTop[0], n: tipoTop[1] } : null,
+      lavoro: lavTop ? { euro: arrotonda(lavTop.prezzo), cosa: nomeLavoro(lavTop), nome: lavTop.nome } : null,
+      spesa: spTop ? { euro: arrotonda(spTop.importo), nome: spTop.nota || spTop.tipo || 'Spesa' } : null,
+    },
+    curiosita: { media: conPrezzo.length >= 5 ? Math.round(conPrezzo.reduce((t, l) => t + l.prezzo, 0) / conPrezzo.length) : null, attesaMedia, entro30, giornoSett, prev: prevAnno.length >= 3 ? { si: prevSi, tot: prevAnno.length } : null },
+    mesi, media, deboli: deboli.map(m => m.i), daParte,
+  };
+}

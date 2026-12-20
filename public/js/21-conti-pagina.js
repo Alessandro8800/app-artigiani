@@ -363,7 +363,6 @@ function agganciaSpese() {
 }
 
 // ======== IL REPORT AVANZATO ========
-let _rpTipo = 'mese';
 function apriReport() {
   let pop = $('report-pop');
   if (!pop) {
@@ -376,164 +375,180 @@ function apriReport() {
 }
 function chiudiReport() { const pop = $('report-pop'); if (pop) pop.hidden = true; document.body.classList.remove('rp-aperto'); }
 
-// (18/12, prova prove/vecchie-2) Il Report coi pezzi: ogni parte ha un titolo, una frase grande con la risposta,
-// il disegno e il consiglio con la "i". Un solo colore: arancione = adesso / i tuoi soldi, grigio = prima / il resto;
-// rosso solo per i soldi fermi da più di 2 mesi.
-const rpTesta = titolo => `<h4 class="rp-titolo">${titolo}</h4>`;
-const rpSez = h => `<section class="rp-sez">${h}</section>`;
-const rpTuttoOk = testo => `<p class="rp-ok">${CF_SEGNO}<span>${testo}</span></p>`;
-const rpConsiglio = testo => `<p class="rp-consiglio">${icona('info')}<span>${testo}</span></p>`;
 const elencoNomi = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
-const daQuanto = g => g < 60 ? `da ${g} giorni` : `da ${Math.round(g / 30)} mesi`;
-const rpLegenda = voci => `<div class="rp-legenda">${voci.map(([cl, t]) => `<span><i class="${cl}"></i>${t}</span>`).join('')}</div>`;
+// (20/12, prova prove/report-nuovo approvata) Il Report è un percorso: la risposta in cima, poi le tappe.
+// Ogni tappa: titolo, bollino (Va bene / Da guardare / Da sistemare), una frase; grafici e numeri chiusi sotto "Vedi i numeri".
+const _rqAperti = new Set();   // quali "Vedi i numeri" sono aperti (restano aperti ridisegnando)
+let _rqAnno = null;            // l'anno guardato in "Il tuo anno"
+const BOLLI = { ok: 'Va bene', occhio: 'Da guardare', male: 'Da sistemare' };
+const rqTappa = (id, n, titolo, bollo, frase, numeri) => `<section class="rq-tappa" id="rq-${id}">
+  <div class="rq-tappa-su">${n ? `<span class="rq-num">${n}</span>` : ''}<h4>${titolo}</h4>${bollo ? `<span class="rq-bollo ${bollo}">${BOLLI[bollo]}</span>` : ''}</div>
+  ${frase ? `<p class="rq-frase">${frase}</p>` : ''}
+  ${numeri ? `<button type="button" class="rq-apri" data-rq="${id}" aria-expanded="${_rqAperti.has(id)}">${_rqAperti.has(id) ? 'Nascondi i numeri' : 'Vedi i numeri'}${FRECCIA_RIGA}</button><div class="rq-numeri"${_rqAperti.has(id) ? '' : ' hidden'}>${numeri}</div>` : ''}
+</section>`;
+const rqNota = t => `<p class="rq-nota">${t}</p>`;
+const rqBarra = (nome, sotto, v, max, cl, soglia) => `<div class="rq-barra"><span>${sicuro(nome)}${sotto ? `<small>${sotto}</small>` : ''}</span><span class="rq-tr"><i class="${cl || ''}" style="width:${Math.max(3, Math.round(v / max * 100))}%"></i>${soglia ? `<span class="rq-soglia" style="left:${Math.min(100, Math.round(soglia / max * 100))}%"></span>` : ''}</span><b>${euro(v)}</b></div>`;
+const COL_SPESE = { lavori: 'var(--rq-g1)', attivita: 'var(--rq-g2)', fissi: 'var(--rq-g3)', tasse: 'var(--rosso)' };
 
-function rpPuntare(R, quando) {
-  let h = rpTesta('Su cosa puntare');
-  // I tipi di lavoro, in euro all'ora: arancione quelli che rendono, grigio quelli che rendono poco
-  const L = R.lavoriOra.slice(0, 7);
+function rqGuida(G) {
+  return `<div class="rq-guida">
+    <p class="rq-quando">${G.quando}</p>
+    ${G.verdetto ? `<p class="rq-verdetto ${G.tono}">${G.verdetto}</p>` : ''}
+    ${G.sotto ? `<p class="rq-sotto">${G.sotto}</p>` : ''}
+    ${G.fai.length ? `<ul class="rq-fai">${G.fai.map((f, i) => `<li><i class="rq-n">${i + 1}</i><span>${f.t}</span>${f.vai ? `<button type="button" class="rq-vai" data-vai="${f.vai}">Vedi ›</button>` : ''}</li>`).join('')}</ul>` : ''}
+  </div>`;
+}
+
+function rqCento(M) {
+  const C = centoEuro(M);
+  if (!C) return rqTappa('cento', 1, 'Di ogni 100 € che fai', '', 'Quando fai dei lavori, qui vedi quanto resta a te.', '');
+  const bollo = C.teSu100 >= 50 ? 'ok' : C.teSu100 >= 30 ? 'occhio' : 'male';
+  const nomi = { lavori: 'Spese dei lavori', attivita: 'Spese dell’attività', fissi: 'Costi fissi', tasse: 'Tasse (circa)' };
+  const parti = C.parti.filter(p => p.euro > 0 && (p.k !== 'tasse' || M.percTasse != null));
+  const frase = C.te >= 0 ? `<b>${Math.max(0, C.teSu100)} €</b> restano a te.` : `Le spese superano i lavori: <b>${euro(-C.te)}</b> in meno.`;
+  const pezzi = parti.filter(p => p.su100 > 0).map(p => `<i style="width:${p.su100}%;background:${COL_SPESE[p.k]}">${p.su100 >= 6 ? p.su100 : ''}</i>`).join('')
+    + (C.teSu100 > 0 ? `<i class="te" style="width:${C.teSu100}%">${C.teSu100 >= 18 ? C.teSu100 + ' € a te' : C.teSu100}</i>` : '');
+  const barra = `<div class="rq-cento" role="img" aria-label="Di ogni 100 euro: ${parti.map(p => p.su100 + ' ' + nomi[p.k]).join(', ')}, ${Math.max(0, C.teSu100)} a te">${pezzi}</div>`;
+  const num = `<div class="rq-leg">${parti.map(p => `<i class="rq-p" style="background:${COL_SPESE[p.k]}"></i><span>${nomi[p.k]}</span><b>${euro(p.euro)}</b><small>${p.su100} su 100</small>`).join('')}
+    <i class="rq-p te"></i><span><b>A te</b></span><b>${euro(C.te)}</b><small>${C.teSu100} su 100</small></div>`
+    + rqNota(`Su ${euro(C.ricavi)} di lavori fatti.${M.percTasse == null ? ' Le tasse non ci sono: scegli il regime in Profilo › La tua attività.' : ''}`);
+  return rqTappa('cento', 1, 'Di ogni 100 € che fai', bollo, frase + barra, num);
+}
+
+function rqGuadagni(M) {
+  const R = M.R, L = R.lavoriOra, C = R.clientiOra;
+  if (L.length < 2 && !C.length) return rqTappa('guadagni', 2, 'Dove guadagni', '', R.fatti.length ? 'Per confrontare i lavori servono almeno 2 lavori dello stesso tipo con le ore (tocca <b>Inizia</b> sul lavoro).' : 'Nessun lavoro fatto in questo mese.', '');
+  let frase = '', bollo = '';
   if (L.length >= 2) {
-    const top = L[0], ult = L[L.length - 1], max = Math.max(...L.map(x => x.ora), R.tariffa || 0, 1);
-    const basso = x => R.tariffa ? x.ora < R.tariffa : x.ora < top.ora / 2;
-    h += `<p class="rp-verdetto"><b>${sicuro(top.nome)}</b> ti rende <b>${euro(top.ora)}</b> ogni ora. <b>${sicuro(ult.nome)}</b> solo <b>${euro(ult.ora)}</b>.</p>`;
-    h += L.map(x => `<div class="rp-hb"><span>${sicuro(x.nome)}</span><div class="rp-tr"><i class="${basso(x) ? 'prima' : ''}" style="width:${Math.max(3, Math.round(x.ora / max * 100))}%"></i>${R.tariffa ? `<span class="rp-soglia" style="left:${Math.round(R.tariffa / max * 100)}%"></span>` : ''}</div><b>${euro(x.ora)}/h</b></div>`).join('');
-    h += rpLegenda([['ora', 'rendono di più'], ['prima', 'rendono poco']].concat(R.tariffa ? [['soglia', `la tua tariffa (${euro(R.tariffa)}/ora)`]] : []));
-    const bassi = L.filter(basso).map(x => x.nome.toLowerCase());
-    h += rpConsiglio(`Cerca più lavori di <b>${sicuro(elencoNomi(L.slice(0, 2).map(x => x.nome.toLowerCase())))}</b>.${bassi.length ? ` Per ${sicuro(elencoNomi(bassi.slice(-2)))}, al prossimo preventivo prova ad alzare il prezzo.` : ''}`);
-  } else {
-    h += `<p class="rp-piano">Per confrontare i lavori servono almeno 2 lavori dello stesso tipo ${quando}.</p>`;
-  }
-  if (R.circa && R.fatti.length) h += '<p class="rp-piano">Molti lavori non hanno le ore, quindi gli euro all\'ora valgono solo per quelli che le hanno. Sul lavoro tocca <b>Inizia</b>, o metti quanto ci hai messo.</p>';
-  let tutto = rpSez(h);
-
-  // I clienti migliori: guadagno per ogni ora, a righe come nella lista Clienti
-  const C = R.clientiOra;
-  if (C.length) {
-    const pari = C.filter(x => x.ora === C[0].ora).slice(0, 2).map(x => x.nome);
-    let c = rpTesta('I clienti migliori');
-    c += `<p class="rp-verdetto">Con <b>${sicuro(elencoNomi(pari))}</b> hai guadagnato <b>${euro(C[0].ora)}</b> ogni ora.</p>`;
-    c += '<div class="rp-clienti">' + elencoEspandibile('rp-clienti', C.map(x => `<button type="button" class="rp-riga" data-n="${sicuro(x.nome)}"><span class="rp-riga-tx">${sicuro(x.nome)}<small>${euro(x.ora)} ogni ora · ${euro(x.euro)} in ${fmtDurata(x.ore)}</small></span>${iconaLinea('avanti')}</button>`)) + '</div>';
-    if (R.poco.length) c += rpConsiglio(`Rendono poco: ${R.poco.map(x => `<b>${sicuro(x.nome)}</b>, ${euro(x.ora)} ogni ora`).join(' e ')}. Al prossimo lavoro rivedi il prezzo o i tempi.`);
-    c += '<p class="rp-piano">Migliori = quelli che ti fanno guadagnare di più per ogni ora, non solo di più in tutto. Conta chi ha almeno 2 ore di lavoro.</p>';
-    tutto += rpSez(c);
-  }
-
-  // I preventivi: quanti diventano lavori (arancione sì, grigio no, tratteggiato in attesa)
-  const P = R.prev;
-  if (P.tot) {
-    const w = n => Math.round(n / P.tot * 100);
-    let p = rpTesta('I preventivi');
-    p += `<p class="rp-verdetto">Su <b>${P.tot}</b> ${P.tot === 1 ? 'mandato' : 'mandati'}, <b>${P.si}</b> ${P.si === 1 ? 'è diventato un lavoro' : 'sono diventati lavori'}.</p>`;
-    p += `<div class="rp-pila">${P.si ? `<i class="ora" style="width:${w(P.si)}%">${P.si} sì</i>` : ''}${P.no ? `<i class="prima" style="width:${w(P.no)}%">${P.no} no</i>` : ''}${P.attesa ? `<i class="attesa" style="width:${w(P.attesa)}%">${P.attesa}</i>` : ''}</div>`;
-    p += rpLegenda([['ora', 'accettati'], ['prima', 'rifiutati'], ['attesa', 'in attesa']]);
-    const cons = [];
-    if (P.vecchi) cons.push(`${P.vecchi === 1 ? 'Un preventivo in attesa è stato mandato' : P.vecchi + ' in attesa sono stati mandati'} più di 2 settimane fa: <b>richiama</b>.`);
-    if (P.no > P.si && P.no >= 2) cons.push('Dicono spesso di no: forse il prezzo è alto per quel lavoro.');
-    if (!P.si && !P.no) cons.push('Quando un cliente risponde, sul preventivo tocca <b>Accettato</b> o <b>Rifiutato</b>.');
-    if (cons.length) p += rpConsiglio(cons.join(' '));
-    tutto += rpSez(p);
-  }
-  return tutto;
+    const top = L[0], ult = L[L.length - 1], r = ult.ora > 0 ? top.ora / ult.ora : 9;
+    frase = r >= 1.8 ? `<b>${sicuro(top.nome)}</b> rende il doppio di <b>${sicuro(ult.nome.toLowerCase())}</b>.` : r >= 1.3 ? `<b>${sicuro(top.nome)}</b> rende più di <b>${sicuro(ult.nome.toLowerCase())}</b>.` : 'I tuoi lavori rendono più o meno uguale all’ora.';
+  } else frase = `Il cliente che rende di più è <b>${sicuro(C[0].nome)}</b>: ${euro(C[0].ora)} all’ora.`;
+  const sotto = R.tariffa ? [...L, ...C].some(x => x.ora < R.tariffa) : false;
+  bollo = sotto ? 'occhio' : 'ok';
+  const max = Math.max(1, R.tariffa || 0, ...L.map(x => x.ora), ...C.map(x => x.ora)) * 1.1;
+  const cl = x => R.tariffa ? (x.ora >= R.tariffa * 1.2 ? 'su' : x.ora < R.tariffa ? 'giu' : '') : '';
+  let num = '';
+  if (L.length >= 2) num += rqNota('Quanto ti rende un’ora di lavoro') + L.slice(0, 6).map(x => rqBarra(x.nome, `${x.n} lavori · ${fmtDurata(x.ore)}`, x.ora, max, cl(x), R.tariffa)).join('');
+  if (C.length) num += rqNota('I clienti, all’ora') + [...C.slice(0, 3), ...C.slice(3).slice(-2)].map(x => rqBarra(x.nome, '', x.ora, max, cl(x), R.tariffa)).join('');
+  num += rqNota(`${R.tariffa ? `<span class="rq-lin"></span>la tua tariffa: ${euro(R.tariffa)} all’ora · ` : ''}contati solo i lavori con le ore (${R.fatti.filter(l => oreDelLavoro(l) != null).length} su ${R.fatti.length})`);
+  return rqTappa('guadagni', 2, 'Dove guadagni', bollo, frase, num);
 }
 
-// (12/12, idea del titolare) Di ogni 100 € che incassi, quanti sono tuoi e quanti vanno in tasse (quest'anno)
-// (19/12 sera) Solo le tasse: INPS e INAIL non si contano più
-function rpCento() {
-  const s = tasseAnno(OGGI.getFullYear());
-  if (!(s.inc > 0) || s.perc == null) return '';
-  const t = Math.min(100, Math.max(0, s.perc)), tuoi = 100 - t;
-  const dettaglio = s.percIva > 0 ? `I ${t} € sono ${s.percTasse} € di tasse e ${s.percIva} € di IVA, che non è tua.` : `I ${t} € sono tasse.`;
-  return rpSez(rpTesta('Di ogni 100 € che incassi')
-    + `<p class="rp-verdetto"><b>${tuoi} €</b> restano a te.</p>`
-    + `<div class="rp-cento" role="img" aria-label="${tuoi} euro tuoi, ${t} di tasse">${tuoi > 0 ? `<div class="rp-cento-tuoi" style="width:${tuoi}%">${tuoi} € tuoi</div>` : ''}${t > 0 ? `<div class="rp-cento-via" style="width:${t}%">${t} €</div>` : ''}</div>`
-    + `<p class="rp-piano">${dettaglio} Contributi e assicurazioni, se li segni tra le spese, sono già tolti dal guadagno.</p>`
-    + rpConsiglio(`Quando ti pagano, metti subito da parte <b>${t} € ogni 100 €</b> per le tasse.`));
-}
-// (20/12, il titolare) La barra delle tre parti (lavori, attività, costi fissi) sta qui, non più nei Conti
-function rpTre(da, a) {
-  const S = speseInTre(da, a); if (!S.tutte) return '';
-  const pc = v => Math.max(v > 0 ? 2 : 0, Math.round(v / S.tutte * 100));
-  const parti = [['lavori', 'Spese dei lavori', S.totLav], ['attivita', 'Spese dell’attività', S.totAtt], ['fissi', 'Costi fissi', S.totFis]];
-  return `<div class="rp-tre"><div class="ks-barra" role="img" aria-label="${parti.map(([, n, t]) => n + ' ' + euro(t)).join(', ')}">${parti.filter(([, , t]) => t > 0).map(([k, , t]) => `<i class="ks-${k}" style="width:${pc(t)}%"></i>`).join('')}</div>
-    ${parti.map(([k, n, t]) => `<div class="rp-tre-riga ks-nome-${k}"><i class="ks-pallino ks-${k}"></i><span>${n}</span><b>${euro(t)}</b></div>`).join('')}</div>`;
-}
-function rpSoldi(R, nomeOra, nomePrima, da, a) {
-  let h = rpTesta('Dove vanno i soldi');
-  const T = R.tipiSpesa.filter(x => x.ora || x.prima).slice(0, 5);
-  if (!R.totSpese) return rpSez(h + rpTuttoOk(`Nessuna spesa segnata ${nomeOra === 'questo periodo' ? 'in questo periodo' : 'a ' + nomeOra}.`));
-  const s = R.salita;
-  // Prima la risposta (va bene o no), poi il dettaglio
-  if (R.ricavi) {
-    const perc = Math.round(R.totSpese / R.ricavi * 100);
-    h += `<p class="rp-verdetto">Le spese sono il <b>${perc}%</b> di quello che hai fatto: <b>${perc <= 20 ? 'va bene' : perc <= 35 ? 'tienile d\'occhio' : 'sono tante'}</b>.</p>`;
-  } else h += `<p class="rp-verdetto">La spesa più grande è <b>${sicuro(T[0].tipo.toLowerCase())}</b>: ${euro(T[0].ora)}.</p>`;
-  h += rpTre(da, a);
-  const max = Math.max(1, ...T.flatMap(x => [x.ora, x.prima]));
-  h += T.map(x => `<div class="rp-doppia"><span>${sicuro(x.tipo)}</span><span class="rp-mini"><i class="ora" style="width:${Math.round(x.ora / max * 100)}%"></i><i class="prima" style="width:${Math.round(x.prima / max * 100)}%"></i></span><b>${euro(x.ora)}</b></div>`).join('');
-  h += rpLegenda([['ora', nomeOra === 'questo periodo' ? 'ultimi 12 mesi' : nomeOra], ['prima', nomePrima]]);
-  const cons = [];
-  if (s) cons.push(`<b>${sicuro(maiuscola(s.tipo.toLowerCase()))}</b> è salito: ${euro(s.ora)}, prima ${s.prima ? euro(s.prima) : 'niente'}.`);
-  if (R.ricavi && R.totSpese / R.ricavi > 0.35) cons.push('Guarda dove puoi risparmiare.');
-  if (s && /carbur|gasol|benzin/i.test(s.tipo)) cons.push('Controlla il gasolio: forse giri tanto tra un cliente e l\'altro.');
-  if (cons.length) h += rpConsiglio(cons.join(' '));
-  return rpSez(h);
+function rqSpendi(M) {
+  const tot = M.S.tutte, r = M.k.ricavi;
+  if (!tot) return rqTappa('spendi', 3, 'Dove spendi', 'ok', 'Nessuna spesa segnata in questo mese.', '');
+  const s = M.salite[0], perc = r ? Math.round(tot / r * 100) : null;
+  const frase = s ? `<b>${sicuro(maiuscola(s.nome.toLowerCase()))}</b> è salito ${delPerc(Math.round((s.ora - s.prima) / s.prima * 100))} rispetto a ${meseLungo(M.Q.inizio)}.`
+    : perc != null ? `Le spese sono il <b>${perc}%</b> di quello che hai fatto.` : `Hai speso <b>${euro(tot)}</b>.`;
+  const bollo = perc == null ? 'occhio' : perc > 50 ? 'male' : s || perc > 35 ? 'occhio' : 'ok';
+  const max = Math.max(1, ...M.gruppi.flatMap(g => g.voci.flatMap(v => [v.ora, v.prima])));
+  const num = `<div class="rq-legenda"><span><i style="background:var(--rq-g1)"></i>${meseLungo(M.P.inizio)}</span><span><i style="background:var(--rq-g3)"></i>${meseLungo(M.Q.inizio)}</span></div>`
+    + M.gruppi.filter(g => g.tot || g.voci.length).map(g => `<div class="rq-gruppo"><h6><i class="rq-p" style="background:${COL_SPESE[g.k]}"></i>${g.t}<b>${euro(g.tot)}</b></h6>`
+      + g.voci.map(v => { const vz = variazione(v); return `<div class="rq-doppia"><span>${sicuro(v.nome)}</span><span class="rq-tt"><i class="ora" style="width:${Math.round(v.ora / max * 100)}%"></i><i class="prima" style="width:${Math.round(v.prima / max * 100)}%"></i></span><b>${euro(v.ora)}${vz ? `<small class="${vz.startsWith('+') ? 'su' : ''}">${vz}</small>` : ''}</b></div>`; }).join('')
+      + (g.k === 'fissi' && M.copri ? rqNota(`Per coprire i costi fissi (${euro(M.fissiMese)} al mese) ti servono circa <b>${M.copri.n} ${sicuro(M.copri.lavoro.toLowerCase())}</b>.`) : '')
+      + '</div>').join('');
+  return rqTappa('spendi', 3, 'Dove spendi', bollo, frase, num);
 }
 
-function rpOcchio(R) {
-  let h = rpTesta('Da tenere d\'occhio');
-  const [f1, f2, f3] = R.fasce, tot = f1 + f2 + f3;
-  if (!tot) h += rpTuttoOk('Tutto a posto: nessuno ti deve soldi.');
-  else {
-    h += f3 ? `<p class="rp-verdetto"><b>${euro(f3)}</b> sono fermi da più di 2 mesi${f3 / tot >= 0.4 ? ': quasi metà di quello che devi incassare' : ''}.</p>`
-      : rpTuttoOk('Tutto a posto: nessun soldo fermo da più di 2 mesi.');
-    // Tre righe al posto di una barra a tre colori: quanto e da quanto
-    const mx = Math.max(f1, f2, f3, 1);
-    const fascia = (t, n, rosso) => `<div class="rp-fascia${rosso ? ' rosso' : ''}"><span>${t}</span><b>${euro(n)}</b><span class="rp-tr"><i style="width:${n ? Math.max(2, Math.round(n / mx * 100)) : 0}%"></i></span></div>`;
-    h += fascia('fino a 1 mese', f1) + fascia('1-2 mesi', f2) + fascia('più di 2 mesi', f3, f3 > 0);
-    if (R.inRitardo.length) h += '<div class="rp-ritardi">' + R.inRitardo.slice(0, 3).map(({ c, k }) => {
-      const tel = primoTel(datiCliente(c.nome).tel);
-      return `<div class="rp-cl"><button type="button" class="rp-cl-nome" data-n="${sicuro(c.nome)}">${sicuro(c.nome)}<small>${euro(arrotonda(k.dovuto))} · ${daQuanto(k.giorni)}</small></button>${tel ? `<a class="rp-cl-tasto" href="tel:${cifreTel(tel)}">${icona('telefono')}Chiama</a>` : `<button type="button" class="rp-cl-tasto" data-n="${sicuro(c.nome)}">Apri</button>`}</div>`;
-    }).join('') + '</div>';
+function rqPuntare(M) {
+  const R = M.R, L = R.lavoriOra.filter(x => x.n >= 3), C = R.clientiOra, t = R.tariffa;
+  const piu = [], meno = [];
+  if (L.length >= 2 && (!t || L[0].ora >= t)) piu.push(`<b>${sicuro(L[0].nome)}</b><small>${euro(L[0].ora)} all’ora${t ? `, ${euro(L[0].ora - t)} sopra la tua tariffa` : ''}</small>`);
+  if (C.length >= 2 && (!t || C[0].ora >= t)) piu.push(`<b>${sicuro(C[0].nome)}</b><small>${euro(C[0].ora)} all’ora: chiedi se hanno altri lavori</small>`);
+  const lb = L.length >= 2 ? L[L.length - 1] : null, cb = C.length >= 2 ? C[C.length - 1] : null;
+  if (lb && (t ? lb.ora < t : lb.ora < L[0].ora / 1.5)) meno.push(`<b>${sicuro(lb.nome)}</b><small>${euro(lb.ora)} all’ora${t ? `, ${euro(t - lb.ora)} sotto la tua tariffa` : ''}</small>`);
+  if (cb && (t ? cb.ora < t : cb.ora < C[0].ora / 1.5)) meno.push(`<b>${sicuro(cb.nome)}</b><small>${euro(cb.ora)} all’ora: la prossima volta chiedi di più</small>`);
+  if (!piu.length && !meno.length) return rqTappa('puntare', 4, 'Su cosa puntare', '', 'Servono più lavori con le ore (almeno 3 dello stesso tipo) per dirti su cosa puntare.', '');
+  const lista = (cl, ic, tit, voci) => voci.length ? `<div class="rq-${cl}"><h5><svg class="ic-linea" viewBox="0 0 24 24" aria-hidden="true"><path d="${ic === 'su' ? 'M12 19V5M5 12l7-7 7 7' : 'M12 5v14M5 12l7 7 7-7'}"/></svg>${tit}</h5>${voci.map(v => `<p>${v}</p>`).join('')}</div>` : '';
+  return rqTappa('puntare', 4, 'Su cosa puntare', '', `<div class="rq-liste">${lista('piu', 'su', 'Fanne di più', piu)}${lista('meno', 'giu', 'Alza il prezzo o rivedi i tempi', meno)}</div>`, '');
+}
+
+function rqOcchio(M) {
+  const F = M.fermi;
+  const frase = F.oltre2 > 0 ? `<b>${euro(F.oltre2)}</b> fermi da più di 2 mesi.` : F.tot > 0 ? `Ti devono <b>${euro(F.tot)}</b>, nessun soldo fermo da più di 2 mesi.` : 'Nessuno ti deve soldi.';
+  const bollo = F.oltre2 > 0 ? 'male' : F.fasce[1].euro > 0 || M.prevVecchi ? 'occhio' : 'ok';
+  if (!F.tot && !M.prevVecchi) return rqTappa('occhio', 5, 'Da tenere d’occhio', bollo, frase, '');
+  const col = ['var(--rq-g2)', 'var(--oro, #e3b341)', 'var(--rosso)', 'color-mix(in srgb, var(--rosso) 55%, #000)'];
+  let num = F.tot ? `<div class="rq-fasce">${F.fasce.map((f, i) => i === 3 && !f.euro ? '' : `<i class="rq-p" style="background:${col[i]}"></i><span>${f.t}</span><small>${f.clienti === 1 ? '1 cliente' : f.clienti + ' clienti'}</small><b>${euro(f.euro)}</b>`).join('')}</div>` : '';
+  if (F.peggiori.length) num += `<div class="rq-peggiori"><h6>${F.peggiori.length === 1 ? 'Chi ti fa aspettare di più' : `I ${F.peggiori.length} clienti che ti fanno aspettare di più`}</h6>${rqNota('Conta quanto ti devono e da quanto: 100 € fermi da 90 giorni pesano come 300 € da 30.')}`
+    + F.peggiori.map((x, i) => { const tel = primoTel(datiCliente(x.nome).tel); return `<div class="rq-pegg"><i class="rq-n">${i + 1}</i><button type="button" class="rq-pegg-nome" data-n="${sicuro(x.nome)}">${sicuro(x.nome)}<small>${euro(x.dovuto)} da ${x.giorni} giorni</small></button>${tel ? `<a class="rq-pegg-tasto" href="tel:${cifreTel(tel)}">Chiama</a>` : `<button type="button" class="rq-pegg-tasto" data-n="${sicuro(x.nome)}">Apri</button>`}</div>`; }).join('') + '</div>';
+  if (M.prevVecchi) num += rqNota(`E <b>${M.prevVecchi === 1 ? 'un preventivo aspetta' : M.prevVecchi + ' preventivi aspettano'}</b> risposta da più di 2 settimane: richiama.`);
+  return rqTappa('occhio', 5, 'Da tenere d’occhio', bollo, frase, num);
+}
+
+function rqAnno() {
+  if (!annoAperto()) {
+    const dal = inizioUso(), giorni = Math.max(0, Math.round((OGGI - daIso(dal)) / 86400000)), apre = daIso(unAnnoDopo(dal));
+    return rqTappa('anno', 6, 'Il tuo anno', '', `<div class="rq-chiuso"><div class="rq-dietro" aria-hidden="true">${[30, 42, 60, 78, 90, 85, 70, 55, 74, 66, 40, 25].map(h => `<i style="height:${h}%"></i>`).join('')}</div>
+      <div class="rq-sopra"><b>Si apre dopo un anno di app</b><small>${giorni === 0 ? 'Hai cominciato oggi' : giorni === 1 ? 'Usi l’app da 1 giorno' : 'Usi l’app da ' + giorni + ' giorni'} · si apre il ${apre.getDate()} ${meseLungo(apre)} ${apre.getFullYear()}</small><span class="rq-barretta"><i style="width:${Math.min(100, Math.round(giorni / 365 * 100))}%"></i></span></div></div>`, '');
   }
-  if (R.primo && R.primo.quota >= 15) h += rpConsiglio(`<b>${sicuro(R.primo.nome)}</b> da solo vale il <b>${R.primo.quota}%</b> del tuo lavoro: tienilo stretto, ma non dipendere solo da lui.`);
-  let tutto = rpSez(h);
-  // I mesi senza lavoro: una parte sua. Barre alte quanto hai guadagnato, i mesi vuoti tratteggiati con la lettera rossa
-  if (R.vuoti.length) {
-    const nomi = R.vuoti.map(m => meseLungo(m.p.inizio));
-    let m = rpTesta('I mesi senza lavoro');
-    m += `<p class="rp-verdetto">${R.vuoti.length === 1 ? `A <b>${nomi[0]}</b> non hai lavorato` : `<b>${R.vuoti.length} mesi</b> senza lavori: ${elencoNomi(nomi)}`}.</p>`;
-    const max = Math.max(1, ...R.mesi.map(x => x.k.utile));
-    m += '<div class="rp-anno">' + R.mesi.map(x => {
-      const vuoto = !x.k.fatti.length && x.p.a < tra(0);
-      return `<div class="${vuoto ? 'vuoto' : ''}"><i style="height:${vuoto ? 6 : Math.max(3, Math.round(Math.max(0, x.k.utile) / max * 100))}%"></i><span>${meseLungo(x.p.inizio).charAt(0).toUpperCase()}</span></div>`;
-    }).join('') + '</div>';
-    // (18/12) solo se i mesi di lavoro sono in guadagno: prima diceva "metti da parte -4.300 € al mese"
-    if (R.daParte > 0 && R.mediaMese > 0) m += rpConsiglio(`Un tuo mese normale vale circa <b>${euro(R.mediaMese)}</b>. Nei mesi in cui lavori metti da parte circa <b>${euro(R.daParte)} al mese</b>, per avere lo stesso anche nei mesi senza lavoro.`);
-    tutto += rpSez(m);
-  }
-  return tutto;
+  const primo = daIso(inizioUso()).getFullYear(), ultimo = OGGI.getFullYear();
+  if (_rqAnno == null || _rqAnno > ultimo || _rqAnno < primo) _rqAnno = ultimo;
+  const A = reportAnno(_rqAnno), N = A.numeri, Rc = A.record, Cu = A.curiosita, vP = A.annoPrima;
+  const cf = (ora, prima, piu) => A.confronto && prima ? (() => { const d = ora - prima; return `<em class="${d >= 0 ? 'su' : 'giu'}">${d >= 0 ? '+' : '−'}${piu === '%' ? Math.round(Math.abs(d) / Math.abs(prima) * 100) + '%' : Math.abs(d)} sul ${vP}</em>`; })() : '';
+  const riq = (grande, sotto, extra = '', cl = '') => `<div class="rq-riq ${cl}"><b class="${/^[0-9.,−\-+ €h]+$/.test(String(grande)) ? '' : 'testo'}">${grande}</b><span>${sotto}</span>${extra}</div>`;
+  const nomeM = i => maiuscola(new Date(A.anno, i, 1).toLocaleDateString('it-IT', { month: 'long' }));
+  const numeri = [
+    riq(N.lavori, 'lavori fatti', cf(N.lavori, N.lavoriP)),
+    riq(N.clienti, N.nuovi ? `clienti, di cui ${N.nuovi} nuov${N.nuovi === 1 ? 'o' : 'i'}` : 'clienti'),
+    N.ore ? riq(N.ore + ' h', `di lavoro, cioè ${N.giornate} giornate da 8 ore`) : '',
+    riq(N.giorni, 'giorni lavorati'),
+    riq(euro(N.ricavi), 'di lavori fatti', cf(N.ricavi, N.ricaviP, '%')),
+    riq(euro(N.perTe), N.tasse ? 'rimasti a te, dopo spese e tasse' : 'guadagnati, dopo le spese', cf(N.perTe, N.perTeP, '%')),
+  ].join('');
+  const record = [
+    Rc.mese ? riq(nomeM(Rc.mese.i), `il mese migliore: ${euro(Rc.mese.euro)} di guadagno`, '', 'oro') : '',
+    Rc.giorno ? riq(`${daIso(Rc.giorno.data).getDate()} ${meseLungo(daIso(Rc.giorno.data))}`, `il giorno che hai fatto di più: ${euro(Rc.giorno.euro)}`, '', 'oro') : '',
+    Rc.cliente ? riq(sicuro(Rc.cliente.nome), `il cliente che ti ha dato di più: ${euro(Rc.cliente.euro)}`) : '',
+    Rc.clienteOra ? riq(sicuro(Rc.clienteOra.nome), `il cliente che rende di più all’ora: ${euro(Rc.clienteOra.ora)}`) : '',
+    Rc.fedele ? riq(sicuro(Rc.fedele.nome), `il cliente più fedele: ${Rc.fedele.n} lavori`) : '',
+    Rc.tipo ? riq(sicuro(Rc.tipo.nome), `il lavoro fatto più volte: ${Rc.tipo.n}`) : '',
+    Rc.lavoro ? riq(euro(Rc.lavoro.euro), `il lavoro più pagato: ${sicuro([Rc.lavoro.cosa.toLowerCase(), Rc.lavoro.nome].filter(Boolean).join(', '))}`) : '',
+    Rc.spesa ? riq(euro(Rc.spesa.euro), `la spesa più alta: ${sicuro(Rc.spesa.nome.toLowerCase())}`) : '',
+  ].join('');
+  const curiosita = [
+    Cu.media != null ? riq(euro(Cu.media), 'vale in media un tuo lavoro') : '',
+    Cu.attesaMedia != null ? riq(`${Cu.attesaMedia} giorni`, 'in media per essere pagato') : '',
+    Cu.entro30 != null ? riq(`${Cu.entro30} su 10`, 'lavori pagati entro un mese') : '',
+    Cu.giornoSett ? riq(Cu.giornoSett, 'il giorno in cui lavori di più') : '',
+    Cu.prev ? riq(`${Cu.prev.si} su ${Cu.prev.tot}`, 'preventivi accettati') : '',
+  ].join('');
+  const max = Math.max(1, ...A.mesi.map(m => m.utile));
+  const grafico = `<div class="rq-colonne">${A.mesi.map(m => `<div class="${A.deboli.includes(m.i) ? 'debole' : ''}${m.futuro ? ' futuro' : ''}"><span>${m.futuro || !m.lavori ? '' : (Math.abs(m.utile) >= 1000 ? (m.utile / 1000).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + 'k' : Math.round(m.utile))}</span><i style="height:${m.futuro ? 0 : Math.max(2, Math.round(Math.max(0, m.utile) / max * 100))}%"></i></div>`).join('')}
+    ${A.media > 0 ? `<span class="rq-media" style="bottom:${Math.round(A.media / max * 100)}%"></span>` : ''}</div>
+    <div class="rq-mesi">${'GFMAMGLASOND'.split('').map(c => `<span>${c}</span>`).join('')}</div>`
+    + (A.media > 0 ? rqNota(`<span class="rq-lin"></span>un tuo mese normale: ${euro(A.media)} di guadagno`) : '')
+    + (A.daParte > 0 ? rqNota(`${A.deboli.length === 1 ? 'Mese debole' : 'Mesi deboli'}: <b>${sicuro(maiuscola(elencoNomi(A.deboli.map(i => nomeM(i).toLowerCase()))))}</b>. Metti da parte circa <b>${euro(A.daParte)}</b> prima, per arrivarci tranquillo.`) : '');
+  const frecce = `<div class="rq-anno-cima"><button type="button" data-rqanno="-1" aria-label="Anno prima"${_rqAnno <= primo ? ' disabled' : ''}>‹</button>${A.anno}<button type="button" data-rqanno="1" aria-label="Anno dopo"${_rqAnno >= ultimo ? ' disabled' : ''}>›</button></div>`;
+  const frase = `${A.aperto ? 'Fino a oggi: ' : ''}${N.tasse ? 'ti sono rimasti' : 'hai guadagnato'} <b>${euro(N.perTe)}</b>${A.confronto && N.perTeP ? `, ${N.perTe >= N.perTeP ? '+' : '−'}${Math.round(Math.abs(N.perTe - N.perTeP) / Math.abs(N.perTeP) * 100)}% sul ${vP}` : ''}.`;
+  return rqTappa('anno', 6, 'Il tuo anno', '', frecce + `<p class="rq-frase rq-centro">${frase}</p>`
+    + `<p class="rq-gruppo-anno">L’anno in numeri</p><div class="rq-riquadri">${numeri}</div>`
+    + (record ? `<p class="rq-gruppo-anno">I record</p><div class="rq-riquadri">${record}</div>` : '')
+    + (curiosita ? `<p class="rq-gruppo-anno">Le curiosità</p><div class="rq-riquadri">${curiosita}</div>` : '')
+    + `<p class="rq-gruppo-anno">Mese per mese</p>${grafico}`, '');
 }
 
 function disegnaReport() {
   const pop = $('report-pop'); if (!pop) return;
-  // Mese: il mese che guardi nella pagina Conti (se guardi un anno, il mese in corso). 12 mesi: fino a oggi.
-  const mese = periodo('mese', kTipo === 'mese' ? kSpost : 0);
-  const da = _rpTipo === 'mese' ? mese.da : tra(-364), a = _rpTipo === 'mese' ? (mese.a < tra(0) ? mese.a : tra(0)) : tra(0);
-  const R = numeriReport(da, a);
-  const nomeOra = _rpTipo === 'mese' ? meseLungo(mese.inizio) : 'questo periodo';
-  const nomePrima = _rpTipo === 'mese' ? meseLungo(periodo('mese', spostDi(mese.inizio) - 1).inizio) : 'i 12 mesi prima';
-  const quando = _rpTipo === 'mese' ? `di ${nomeOra}` : 'degli ultimi 12 mesi';
-  const questo = mese.da <= tra(0) && tra(0) <= mese.a;
+  // Il mese è quello che guardi nella pagina Conti (se guardi un anno, il mese in corso)
+  const M = reportMese(kTipo === 'mese' ? kSpost : 0);
   pop.innerHTML = `<div class="rp-dentro">
     <div class="rp-cima"><button type="button" class="freccia" id="rp-chiudi" aria-label="Indietro">${iconaLinea('indietro')}</button><h3>Report avanzato</h3></div>
-    <div class="segmenti" id="rp-tipo" role="radiogroup" aria-label="Periodo"></div>
-    ${R.fatti.length ? rpPuntare(R, quando) : rpSez(rpTesta('Su cosa puntare') + `<p class="rp-piano">Nessun lavoro fatto ${quando}: qui vedrai quali lavori e quali clienti ti rendono di più.</p>`)}
-    ${rpCento()}
-    ${rpSoldi(R, nomeOra, nomePrima, da, a)}
-    ${rpOcchio(R)}
+    ${rqGuida(guidaReport(M))}
+    ${rqCento(M)}${rqGuadagni(M)}${rqSpendi(M)}${rqPuntare(M)}${rqOcchio(M)}${rqAnno()}
   </div>`;
-  segmenti($('rp-tipo'), { mese: questo ? 'Questo mese' : maiuscola(mese.nome), anno: 'Ultimi 12 mesi' }, _rpTipo, t => { _rpTipo = t; disegnaReport(); });
   $('rp-chiudi').onclick = chiudiReport;
   pop.querySelectorAll('[data-n]').forEach(b => { if (b.tagName === 'BUTTON') b.onclick = () => { chiudiReport(); apriScheda(b.dataset.n); }; });
+  pop.querySelectorAll('[data-rq]').forEach(b => b.onclick = () => {
+    const id = b.dataset.rq, si = !_rqAperti.has(id); si ? _rqAperti.add(id) : _rqAperti.delete(id);
+    b.setAttribute('aria-expanded', si); b.firstChild.textContent = si ? 'Nascondi i numeri' : 'Vedi i numeri'; b.nextElementSibling.hidden = !si;
+  });
+  pop.querySelectorAll('[data-vai]').forEach(b => b.onclick = () => {
+    const id = b.dataset.vai, t = $('rq-' + id); if (!t) return;
+    if (!_rqAperti.has(id)) t.querySelector('.rq-apri')?.click();
+    t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  pop.querySelectorAll('[data-rqanno]').forEach(b => b.onclick = () => { _rqAnno += +b.dataset.rqanno; const y = pop.scrollTop; disegnaReport(); pop.scrollTop = y; });
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('report-pop') && !$('report-pop').hidden) chiudiReport(); });
 

@@ -593,45 +593,45 @@ body.rp-aperto { overflow: hidden; }
 .rp-cima { display: flex; align-items: center; gap: 8px; }
 .rp-cima h3 { flex: 1; margin: 0; font-family: var(--font-titoli); font-size: 1.375rem; }
 .rp-cima .ic-linea { width: 22px; height: 22px; }
-.rp-sez { background: var(--carta); border: 1px solid var(--linea); border-radius: 18px; padding: 14px 12px; margin-top: 12px; }
-.rp-verdetto { font-size: var(--t-m); font-weight: 700; line-height: 1.45; margin: 0 0 10px; }
-.rp-verdetto b { font-family: var(--font-titoli); font-size: var(--t-l); }
-.rp-piano { font-size: var(--t-s); color: var(--testo-2); margin: 8px 2px; }
-.rp-piano b { color: var(--testo); }
-.rp-ok { display: flex; align-items: center; gap: 8px; margin: 4px 2px 10px; font-weight: 700; color: var(--foglia); font-size: var(--t-m); }
-.rp-ok .ic-linea { width: 18px; height: 18px; flex: none; }
-.rp-hb { display: grid; grid-template-columns: minmax(0, 7.5em) 1fr auto; align-items: center; gap: 8px; font-size: var(--t-s); margin: 8px 0; }
-.rp-hb > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rp-hb b { text-align: right; font-variant-numeric: tabular-nums; min-width: 3.2em; }
-.rp-tr { display: block; height: 14px; background: color-mix(in srgb, var(--testo) 9%, transparent); border-radius: 4px; position: relative; }
-.rp-tr i { display: block; height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--testo) 32%, transparent); }
-.rp-tr i.top { background: var(--verde); }
-.rp-soglia { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ambra); }
-.rp-legenda { display: flex; gap: 12px; flex-wrap: wrap; font-size: var(--t-xs); color: var(--testo-2); margin-top: 8px; font-weight: 700; }
-.rp-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
-.rp-legenda i.grigio { background: color-mix(in srgb, var(--testo) 32%, transparent); }
-.rp-consiglio { margin-top: 10px; background: color-mix(in srgb, var(--testo) 5%, var(--carta)); border-radius: 12px; padding: 10px 12px; font-size: var(--t-s); line-height: 1.5; }
-.rp-pila { display: flex; height: 28px; border-radius: 8px; overflow: hidden; margin: 6px 0 4px; }
-.rp-pila i { display: grid; place-items: center; font-style: normal; font-size: var(--t-xs); font-weight: 800; color: #0b0b0b; white-space: nowrap; overflow: hidden; min-width: 0; }
-.rp-pila i.grigio { background: color-mix(in srgb, var(--testo) 30%, var(--carta)); color: var(--testo); }
-.rp-doppia { display: grid; grid-template-columns: minmax(0, 7em) 1fr auto; gap: 8px; align-items: center; font-size: var(--t-s); margin: 9px 0; }
-.rp-doppia > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rp-doppia b { text-align: right; min-width: 3.2em; font-variant-numeric: tabular-nums; }
-.rp-mini { display: flex; flex-direction: column; gap: 3px; }
-.rp-mini i { display: block; height: 8px; border-radius: 3px; min-width: 2px; }
-.rp-mini i.ora { background: var(--ambra); }
-.rp-mini i.prima { background: color-mix(in srgb, var(--testo) 30%, transparent); }
-.rp-ritardi { margin-top: 10px; }
-.rp-cl { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-top: 1px solid var(--linea); }
-.rp-cl-nome { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--testo); cursor: pointer; }
-.rp-cl-nome small { display: block; color: var(--rosso); font-weight: 700; font-size: var(--t-s); }
-.rp-cl-tasto { gap: 6px; font: inherit; font-size: var(--t-s); border-radius: 99px; text-decoration: none; cursor: pointer; }
-.rp-cl-tasto svg { width: 16px; height: 16px; }
-.rp-anno { display: flex; align-items: flex-end; gap: 4px; height: 64px; margin-top: 8px; }
-.rp-anno div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; justify-content: flex-end; }
-.rp-anno i { width: 100%; border-radius: 4px 4px 1px 1px; background: color-mix(in srgb, var(--testo) 28%, transparent); min-height: 3px; }
-.rp-anno .vuoto i { background: var(--rosso-chiaro); border: 1px dashed var(--rosso); }
-.rp-anno span { font-size: var(--t-s); color: var(--testo-2); font-weight: 700; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .prev-esito { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; font-size: var(--t-s); font-weight: 700; color: var(--testo-2); }
 .prev-esito span { flex: 1 1 100%; }
@@ -811,9 +811,9 @@ label.chip { position: relative; }
 .kc-tasse-link { padding: 10px 12px 12px; text-align: left; font-size: var(--t-s); }
 
 /* (12/12) Report: di ogni 100 € che incassi */
-.rp-cento { display: flex; height: 46px; border-radius: 12px; overflow: hidden; margin: 10px 0 8px; font-weight: 800; font-size: var(--t-s); }
-.rp-cento > div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
-.rp-cento-tuoi { background: color-mix(in srgb, var(--verde) 22%, var(--carta)); color: var(--verde); }
+
+
+
 .kc-tasse-tx small.kc-tasse-due { color: var(--testo); font-weight: 700; }
 
 /* (12/12) Copia su WhatsApp guidata: i passi numerati (mostraPassi in 10c) */

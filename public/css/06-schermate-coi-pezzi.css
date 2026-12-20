@@ -576,11 +576,11 @@ a.p-tasto { text-decoration: none; }
 #report-pop .rp-cima { background: none !important; border: 0 !important; box-shadow: none !important; }
 #report-pop .rp-cima .freccia { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--foglia) !important; border-radius: 50% !important; }
 #report-pop .rp-cima h3 { font-family: var(--font-titoli); font-size: var(--t-2xl); font-weight: 700; }
-#report-pop .rp-sez { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
+
 #report-pop .kc-report { display: flex; align-items: center; width: 100%; min-height: 60px; margin-top: 16px; padding: 0; border: 0 !important; border-top: 1px solid var(--linea) !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; color: var(--testo) !important; font-size: var(--t-l); font-weight: 500; }
-#report-pop .rp-consiglio { margin-top: 14px; border-left: 2px solid var(--foglia) !important; font-weight: 400; }
-#report-pop .rp-ok { background: none; border: 0; padding: 0; }
-#report-pop .rp-cl { border: 0 !important; border-bottom: 1px solid var(--linea) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+
+
+
 /* La spesa: titolo, campi a linea, un solo Salva */
 #spesa-pop .chiudi { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--testo-2) !important; border-radius: 50% !important; }
 #spesa-pop .pal-titolo { font-family: var(--font-titoli); font-size: var(--t-2xl); font-weight: 700; }
