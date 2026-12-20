@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova · Report avanzato nuovo</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root[data-theme="dark"]  { --foglia: hsl(20 100% 62%); --carta: #171717; --sfondo: #0b0b0b; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --verde: #4ade80; --rosso: #f08a7e; --oro: #f5c451; }
+  :root[data-theme="light"] { --foglia: hsl(20 100% 39%); --carta: #ffffff; --sfondo: #f3f6f2; --testo: #18231b; --testo-2: #5b675e; --linea: #dfe6de; --verde: #15803d; --rosso: #b42318; --oro: #a8770a; }
+  :root { --g1: var(--testo); --g2: color-mix(in srgb, var(--testo) 55%, var(--carta)); --g3: color-mix(in srgb, var(--testo) 30%, var(--carta)); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo); font-family: Manrope, "Segoe UI", system-ui, sans-serif; line-height: 1.4; }
+  button { font: inherit; color: inherit; }
+  header { max-width: 1180px; margin: 0 auto; padding: 24px 20px 4px; }
+  h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  header p { margin: 0 0 14px; color: var(--testo-2); max-width: 780px; }
+  .tema { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); }
+  .tema button { border: 0; background: none; color: var(--testo-2); font-weight: 600; padding: 8px 16px; border-radius: 10px; cursor: pointer; }
+  .tema button.si { background: color-mix(in srgb, var(--foglia) 16%, var(--carta)); color: var(--foglia); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foglia) 45%, var(--carta)); }
+  .colonne { max-width: 1180px; margin: 0 auto; padding: 16px 20px 30px; display: flex; gap: 36px; align-items: flex-start; flex-wrap: wrap; }
+  .col h2 { font-size: 1.1rem; margin: 0 0 4px; }
+  .col > p { margin: 0 0 12px; color: var(--testo-2); font-size: .9rem; max-width: 375px; }
+  .col.oggi img { width: 300px; border-radius: 24px; border: 1px solid var(--linea); display: block; }
+  .telefono { width: 375px; border-radius: 30px; border: 1px solid var(--linea); background: var(--sfondo); padding: 16px 14px 26px; }
+  .spiega { max-width: 1180px; margin: 0 auto; padding: 0 20px 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+  .spiega section { background: var(--carta); border: 1px solid var(--linea); border-radius: 18px; padding: 16px 18px; }
+  .spiega h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  .spiega ol, .spiega ul { margin: 0; padding-left: 20px; }
+  .spiega li { margin: 6px 0; font-size: .92rem; }
+  .spiega p { font-size: .92rem; margin: 8px 0; }
+  .spiega small { color: var(--testo-2); }
+
+  /* ---------- il Report, come nell'app ---------- */
+  .rp-cima { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; }
+  .rp-cima svg { width: 24px; height: 24px; }
+  .rp-cima h3 { margin: 0; font-size: 1.3rem; background: linear-gradient(100deg, var(--foglia), var(--oro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .segmenti { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); margin-bottom: 14px; }
+  .segmenti button { flex: 1; border: 0; background: none; padding: 9px 4px; border-radius: 9px; color: var(--testo-2); font-weight: 600; cursor: pointer; }
+  .segmenti button.si { background: color-mix(in srgb, var(--foglia) 16%, var(--carta)); color: var(--foglia); }
+  svg.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* la carta guida in cima */
+  .guida { position: relative; background: var(--carta); border-radius: 20px; padding: 16px 16px 14px; margin-bottom: 14px; }
+  .guida::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--foglia), transparent); box-shadow: 0 6px 18px color-mix(in srgb, var(--foglia) 55%, transparent); }
+  .guida .quando { font-size: .82rem; color: var(--testo-2); margin: 0 0 4px; }
+  .guida .verdetto { font-size: 1.55rem; font-weight: 800; margin: 0; }
+  .guida .verdetto.bene { color: var(--verde); }
+  .guida .sotto { margin: 4px 0 12px; font-size: .98rem; }
+  .guida .sotto b { font-weight: 800; }
+  .fai { list-style: none; padding: 0; margin: 0; }
+  .fai li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--linea); font-size: .95rem; }
+  .fai .n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 800; background: color-mix(in srgb, var(--foglia) 18%, var(--carta)); color: var(--foglia); }
+  .fai span { flex: 1; }
+  .fai a { color: var(--foglia); font-weight: 700; white-space: nowrap; text-decoration: none; align-self: center; }
+  .fai li:has(a) span { font-size: .92rem; }
+
+  /* resoconto AI */
+  .ai { border: 1px dashed color-mix(in srgb, var(--oro) 55%, var(--linea)); border-radius: 18px; padding: 14px 14px 12px; margin-bottom: 18px; }
+  .ai-testa { display: flex; align-items: center; gap: 8px; font-weight: 800; margin-bottom: 6px; }
+  .ai-testa svg { color: var(--oro); }
+  .ai-testa small { margin-left: auto; font-weight: 600; color: var(--testo-2); font-size: .78rem; }
+  .ai p { margin: 6px 0; font-size: .95rem; }
+  .ai .chiedi { width: 100%; margin-top: 6px; border: 0; border-radius: 12px; padding: 12px; font-weight: 800; background: var(--foglia); color: #fff; cursor: pointer; }
+  .ai .poi { font-size: .8rem; color: var(--testo-2); margin: 8px 0 0; }
+  .ai .scritto { font-size: .8rem; color: var(--testo-2); }
+  .ai .pensa { display: flex; gap: 6px; align-items: center; color: var(--testo-2); font-size: .9rem; padding: 10px 0; }
+  .ai .pensa i { width: 7px; height: 7px; border-radius: 50%; background: var(--oro); animation: pun 1s infinite; }
+  .ai .pensa i:nth-child(2) { animation-delay: .15s; } .ai .pensa i:nth-child(3) { animation-delay: .3s; }
+  @keyframes pun { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
+
+  /* le tappe del percorso */
+  .tappa { padding: 14px 2px 12px; border-top: 1px solid var(--linea); }
+  .tappa-su { display: flex; align-items: baseline; gap: 8px; }
+  .tappa-su .num { font-size: .78rem; font-weight: 800; color: var(--testo-2); }
+  .tappa-su h4 { margin: 0; font-size: 1.12rem; flex: 1; }
+  .bollo { font-size: .76rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+  .bollo.ok { color: var(--verde); background: color-mix(in srgb, var(--verde) 14%, transparent); }
+  .bollo.occhio { color: var(--oro); background: color-mix(in srgb, var(--oro) 16%, transparent); }
+  .bollo.male { color: var(--rosso); background: color-mix(in srgb, var(--rosso) 14%, transparent); }
+  .tappa .frase { margin: 6px 0 4px; font-size: 1rem; }
+  .apri { border: 0; background: none; padding: 6px 0 0; color: var(--foglia); font-weight: 700; font-size: .9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .apri svg { width: 16px; height: 16px; transition: transform .2s; }
+  .apri[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .numeri { display: none; padding-top: 10px; }
+  .numeri.aperto { display: block; }
+
+  /* grafici */
+  .cento { display: flex; height: 34px; border-radius: 10px; overflow: hidden; gap: 2px; margin: 8px 0 6px; }
+  .cento i { display: grid; place-items: center; font-style: normal; font-size: .78rem; font-weight: 800; color: var(--sfondo); }
+  .cento .te { background: var(--verde); }
+  .leg { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 6px 8px; align-items: center; font-size: .88rem; margin-top: 8px; }
+  .leg b { text-align: right; }
+  .leg small { text-align: right; color: var(--testo-2); min-width: 58px; }
+  .leg .p { width: 11px; height: 11px; border-radius: 50%; }
+  .riga-b { display: grid; grid-template-columns: 104px 1fr 62px; gap: 8px; align-items: center; margin: 9px 0; font-size: .9rem; }
+  .riga-b .t { position: relative; height: 12px; border-radius: 6px; background: var(--linea); }
+  .riga-b .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--g2); }
+  .riga-b .t i.top { background: var(--verde); }
+  .riga-b .t i.giu { background: var(--rosso); }
+  .riga-b b { text-align: right; }
+  .riga-b small { display: block; color: var(--testo-2); font-size: .74rem; }
+  .tariffa { position: absolute; top: -5px; bottom: -5px; width: 0; border-left: 2px dashed var(--foglia); }
+  .nota-g { font-size: .8rem; color: var(--testo-2); margin: 4px 0 0; }
+  .nota-g .lin { display: inline-block; width: 14px; border-top: 2px dashed var(--foglia); vertical-align: middle; margin-right: 4px; }
+  .doppia { display: grid; grid-template-columns: 96px 1fr 70px; gap: 8px; align-items: center; margin: 10px 0; font-size: .9rem; }
+  .doppia .tt { display: grid; gap: 3px; }
+  .doppia .tt i { display: block; height: 8px; border-radius: 4px; }
+  .doppia .tt .ora { background: var(--g1); }
+  .doppia .tt .prima { background: var(--g3); }
+  .doppia b { text-align: right; }
+  .doppia small { display: block; text-align: right; font-size: .74rem; }
+  .su { color: var(--rosso); font-weight: 800; }
+  .legenda-mini { display: flex; gap: 14px; font-size: .78rem; color: var(--testo-2); }
+  .legenda-mini i { display: inline-block; width: 10px; height: 8px; border-radius: 3px; margin-right: 4px; }
+  .lista2 { display: grid; gap: 10px; margin-top: 8px; }
+  .lista2 > div { border-radius: 14px; padding: 10px 12px; background: var(--carta); }
+  .lista2 h5 { margin: 0 0 4px; font-size: .9rem; display: flex; gap: 6px; align-items: center; }
+  .lista2 .piu h5 { color: var(--verde); } .lista2 .meno h5 { color: var(--rosso); }
+  .lista2 p { margin: 4px 0; font-size: .92rem; }
+  .lista2 p small { color: var(--testo-2); display: block; }
+  .fermi { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: .92rem; margin-top: 6px; }
+  .fermi span small { color: var(--testo-2); }
+  .fermi a { color: var(--foglia); font-weight: 700; text-decoration: none; }
+
+  /* il tuo anno: chiuso */
+  .chiuso { position: relative; border-radius: 16px; overflow: hidden; margin-top: 8px; }
+  .chiuso .dietro { display: flex; align-items: flex-end; gap: 4px; height: 92px; padding: 10px; filter: blur(5px); opacity: .5; }
+  .chiuso .dietro i { flex: 1; background: var(--g2); border-radius: 4px 4px 0 0; }
+  .chiuso .sopra { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 2px; padding: 10px; }
+  .chiuso .sopra b { font-size: 1rem; }
+  .chiuso .sopra small { color: var(--testo-2); font-size: .85rem; }
+  .barretta { height: 6px; width: 170px; margin: 6px auto 0; border-radius: 3px; background: var(--linea); overflow: hidden; }
+  .barretta i { display: block; height: 100%; width: 4%; background: var(--foglia); border-radius: 3px; }
+  .anno { display: none; }
+  .anno.aperto { display: block; }
+  .colonne12 { position: relative; display: flex; align-items: flex-end; gap: 5px; height: 130px; margin: 14px 0 4px; border-bottom: 1px solid var(--linea); }
+  .colonne12 div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .colonne12 i { width: 100%; border-radius: 4px 4px 0 0; background: var(--g2); }
+  .colonne12 i.morto { background: var(--g3); }
+  .colonne12 span { font-size: .62rem; color: var(--testo-2); margin-bottom: 2px; }
+  .mesi12 { display: flex; gap: 5px; font-size: .72rem; color: var(--testo-2); }
+  .mesi12 span { flex: 1; text-align: center; }
+  .media { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--foglia); }
+  .media em { position: absolute; left: 0; top: 3px; padding: 0 4px; border-radius: 4px; background: var(--sfondo); font-style: normal; font-size: .72rem; color: var(--foglia); font-weight: 700; }
+  .vedi-aperto { border: 0; background: none; color: var(--testo-2); font-size: .8rem; text-decoration: underline; cursor: pointer; padding: 6px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Report avanzato · la proposta</h1>
+  <p>A sinistra com’è oggi, a destra la proposta: <b>un percorso dall’alto in basso</b>. Prima la risposta (“come sto andando, cosa faccio”), poi da dove vengono i soldi, dove vanno, su cosa puntare. Ogni tappa ha <b>una frase sola</b>; i grafici e i numeri ci sono tutti, ma chiusi sotto “Vedi i numeri”. Prova a toccare.</p>
+  <div class="tema" role="group" aria-label="Tema"><button type="button" data-t="dark" class="si">Scuro</button><button type="button" data-t="light">Chiaro</button></div>
+</header>
+
+<div class="colonne">
+  <div class="col oggi">
+    <h2>Oggi</h2>
+    <p>Coi dati di prova di dicembre. Tante parti, poca risposta. In fondo c’è anche una frase che non ha senso (“metti da parte circa 14.100 € al mese”).</p>
+    <img src="oggi.png" alt="Il Report avanzato com'è oggi">
+  </div>
+
+  <div class="col">
+    <h2>Proposta</h2>
+    <p>Dati di esempio: dicembre fin qui, 3.200 € di lavori.</p>
+    <div class="telefono">
+      <div class="rp-cima"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><h3>Report avanzato</h3></div>
+      <div class="segmenti"><button type="button" class="si">Questo mese</button><button type="button">Ultimi 12 mesi</button></div>
+
+      <!-- 0 · la risposta -->
+      <div class="guida">
+        <p class="quando">Dicembre, fino a oggi</p>
+        <p class="verdetto bene">Stai andando bene</p>
+        <p class="sotto">Ti restano <b>1.770 €</b>: 320 € più di un tuo mese normale.</p>
+        <ul class="fai">
+          <li><i class="n">1</i><span><b>Incassa 640 €</b>: sono fermi da più di 2 mesi.</span><a href="#">Vedi chi ›</a></li>
+          <li><i class="n">2</i><span>Proponi più <b>potature</b>: ti rendono 46 € all’ora, il taglio prato 24 €.</span></li>
+        </ul>
+      </div>
+
+      <!-- resoconto AI, una volta al mese -->
+      <div class="ai" id="ai">
+        <div class="ai-testa"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Il resoconto di novembre<small>1 al mese</small></div>
+        <div id="ai-corpo"></div>
+      </div>
+
+      <!-- 1 · di ogni 100 € -->
+      <div class="tappa">
+        <div class="tappa-su"><span class="num">1</span><h4>Di ogni 100 € che fai</h4><span class="bollo ok">Va bene</span></div>
+        <p class="frase"><b>55 €</b> restano a te.</p>
+        <div class="cento" role="img" aria-label="Di ogni 100 euro: 8 spese dei lavori, 13 spese dell'attività, 14 costi fissi, 10 tasse, 55 a te">
+          <i style="width:8%;background:var(--g1)">8</i><i style="width:13%;background:var(--g2)">13</i><i style="width:14%;background:var(--g3)">14</i><i style="width:10%;background:var(--rosso)">10</i><i class="te" style="width:55%">55 € a te</i>
+        </div>
+        <button type="button" class="apri" aria-expanded="false">Vedi i numeri <svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="numeri">
+          <div class="leg">
+            <i class="p" style="background:var(--g1)"></i><span>Spese dei lavori</span><b>260 €</b><small>8 su 100</small>
+            <i class="p" style="background:var(--g2)"></i><span>Spese dell’attività</span><b>400 €</b><small>13 su 100</small>
+            <i class="p" style="background:var(--g3)"></i><span>Costi fissi</span><b>450 €</b><small>14 su 100</small>
+            <i class="p" style="background:var(--rosso)"></i><span>Tasse (circa)</span><b>320 €</b><small>10 su 100</small>
+            <i class="p" style="background:var(--verde)"></i><span><b>A te</b></span><b>1.770 €</b><small>55 su 100</small>
+          </div>
+          <p class="nota-g">Su 3.200 € di lavori fatti a dicembre.</p>
+        </div>
+      </div>
+
+      <!-- 2 · dove guadagni -->
+      <div class="tappa">
+        <div class="tappa-su"><span class="num">2</span><h4>Dove guadagni</h4><span class="bollo occhio">Da guardare</span></div>
+        <p class="frase">Le <b>potature</b> rendono il doppio del <b>taglio prato</b>.</p>
+        <button type="button" class="apri" aria-expanded="false">Vedi i numeri <svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="numeri">
+          <p class="nota-g" style="margin:0 0 2px">Quanto ti rende un’ora di lavoro</p>
+          <div class="riga-b"><span>Potature<small>6 lavori · 18 h</small></span><span class="t"><i class="top" style="width:88%"></i><span class="tariffa" style="left:58%"></span></span><b>46 €</b></div>
+          <div class="riga-b"><span>Siepi<small>5 lavori · 11 h</small></span><span class="t"><i style="width:73%"></i><span class="tariffa" style="left:58%"></span></span><b>38 €</b></div>
+          <div class="riga-b"><span>Taglio prato<small>14 lavori · 29 h</small></span><span class="t"><i style="width:46%"></i><span class="tariffa" style="left:58%"></span></span><b>24 €</b></div>
+          <div class="riga-b"><span>Pulizia giardino<small>4 lavori · 9 h</small></span><span class="t"><i class="giu" style="width:36%"></i><span class="tariffa" style="left:58%"></span></span><b>19 €</b></div>
+          <p class="nota-g"><span class="lin"></span>la tua tariffa: 30 € all’ora · contati solo i lavori con le ore (29 su 34)</p>
+          <p class="nota-g" style="margin-top:14px;margin-bottom:2px">I clienti, all’ora</p>
+          <div class="riga-b"><span>Hotel Belvedere</span><span class="t"><i class="top" style="width:100%"></i><span class="tariffa" style="left:58%"></span></span><b>52 €</b></div>
+          <div class="riga-b"><span>Ditta Neri</span><span class="t"><i style="width:79%"></i><span class="tariffa" style="left:58%"></span></span><b>41 €</b></div>
+          <div class="riga-b"><span>Bianchi</span><span class="t"><i class="giu" style="width:35%"></i><span class="tariffa" style="left:58%"></span></span><b>18 €</b></div>
+          <div class="riga-b"><span>Cond. Aurora</span><span class="t"><i class="giu" style="width:31%"></i><span class="tariffa" style="left:58%"></span></span><b>16 €</b></div>
+        </div>
+      </div>
+
+      <!-- 3 · dove spendi -->
+      <div class="tappa">
+        <div class="tappa-su"><span class="num">3</span><h4>Dove spendi</h4><span class="bollo occhio">Da guardare</span></div>
+        <p class="frase">Il <b>carburante</b> è salito del 44% rispetto a novembre.</p>
+        <button type="button" class="apri" aria-expanded="false">Vedi i numeri <svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="numeri">
+          <div class="legenda-mini"><span><i style="background:var(--g1)"></i>dicembre</span><span><i style="background:var(--g3)"></i>novembre</span></div>
+          <div class="doppia"><span>Carburante</span><span class="tt"><i class="ora" style="width:100%"></i><i class="prima" style="width:69%"></i></span><b>180 €<small class="su">+44%</small></b></div>
+          <div class="doppia"><span>Noleggio</span><span class="tt"><i class="ora" style="width:67%"></i><i class="prima" style="width:67%"></i></span><b>120 €<small style="color:var(--testo-2)">uguale</small></b></div>
+          <div class="doppia"><span>Attrezzi</span><span class="tt"><i class="ora" style="width:56%"></i><i class="prima" style="width:0"></i></span><b>100 €<small style="color:var(--testo-2)">nuova</small></b></div>
+          <p class="nota-g">I costi fissi sono <b>450 € al mese</b>: per coprirli ti servono circa <b>9 tagli prato</b>.</p>
+          <p class="nota-g">Sui lavori, i materiali sono <b>8 € ogni 100 €</b> (260 € su 3.200 €).</p>
+        </div>
+      </div>
+
+      <!-- 4 · su cosa puntare -->
+      <div class="tappa">
+        <div class="tappa-su"><span class="num">4</span><h4>Su cosa puntare</h4></div>
+        <div class="lista2">
+          <div class="piu"><h5><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Fanne di più</h5>
+            <p><b>Potature</b><small>46 € all’ora, 16 sopra la tua tariffa</small></p>
+            <p><b>Hotel Belvedere</b><small>52 € all’ora: chiedi se hanno altri lavori</small></p></div>
+          <div class="meno"><h5><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Alza il prezzo o rivedi i tempi</h5>
+            <p><b>Pulizia giardino</b><small>19 € all’ora, 11 sotto la tua tariffa</small></p>
+            <p><b>Condominio Aurora</b><small>16 € all’ora: la prossima volta chiedi almeno 30% in più</small></p></div>
+        </div>
+      </div>
+
+      <!-- 5 · da tenere d'occhio -->
+      <div class="tappa">
+        <div class="tappa-su"><span class="num">5</span><h4>Da tenere d’occhio</h4><span class="bollo male">Da sistemare</span></div>
+        <p class="frase"><b>640 €</b> fermi da più di 2 mesi.</p>
+        <button type="button" class="apri" aria-expanded="false">Vedi i numeri <svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="numeri">
+          <div class="leg" style="grid-template-columns:14px 1fr auto">
+            <i class="p" style="background:var(--g2)"></i><span>Fino a 1 mese</span><b>480 €</b>
+            <i class="p" style="background:var(--oro)"></i><span>Da 1 a 2 mesi</span><b>160 €</b>
+            <i class="p" style="background:var(--rosso)"></i><span>Più di 2 mesi</span><b>640 €</b>
+          </div>
+          <div class="fermi">
+            <span>Bianchi <small>· 380 € da 74 giorni</small></span><a href="#">Chiama</a>
+            <span>Gialli <small>· 260 € da 66 giorni</small></span><a href="#">Apri</a>
+          </div>
+          <p class="nota-g" style="margin-top:12px">E <b>3 preventivi</b> aspettano risposta da più di 2 settimane: richiama.</p>
+        </div>
+      </div>
+
+      <!-- 6 · il tuo anno -->
+      <div class="tappa">
+        <div class="tappa-su"><span class="num">6</span><h4>Il tuo anno</h4></div>
+        <div class="chiuso" id="anno-chiuso">
+          <div class="dietro"><i style="height:30%"></i><i style="height:42%"></i><i style="height:60%"></i><i style="height:78%"></i><i style="height:90%"></i><i style="height:85%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:74%"></i><i style="height:66%"></i><i style="height:40%"></i><i style="height:25%"></i></div>
+          <div class="sopra"><b>Si apre dopo un anno di app</b><small>Usi l’app da 13 giorni · il 7 dicembre 2027</small><span class="barretta"><i></i></span></div>
+        </div>
+        <button type="button" class="vedi-aperto" id="vedi-anno">(solo nella prova) com’è quando si apre</button>
+        <div class="anno" id="anno">
+          <p class="frase">Un tuo mese normale vale <b>1.450 €</b>. <b>Gennaio e febbraio</b> lavori poco: metti da parte <b>800 €</b> prima.</p>
+          <div class="colonne12">
+            <div><span>310</span><i class="morto" style="height:16%"></i></div><div><span>420</span><i class="morto" style="height:21%"></i></div><div><span>1.180</span><i style="height:59%"></i></div><div><span>1.640</span><i style="height:82%"></i></div><div><span>1.980</span><i style="height:99%"></i></div><div><span>1.900</span><i style="height:95%"></i></div><div><span>1.720</span><i style="height:86%"></i></div><div><span>1.150</span><i style="height:57%"></i></div><div><span>1.760</span><i style="height:88%"></i></div><div><span>1.620</span><i style="height:81%"></i></div><div><span>1.620</span><i style="height:81%"></i></div><div><span>1.770</span><i style="height:88%;background:var(--g1)"></i></div>
+            <span class="media" style="bottom:72%"><em>media 1.450 €</em></span>
+          </div>
+          <div class="mesi12"><span>G</span><span>F</span><span>M</span><span>A</span><span>M</span><span>G</span><span>L</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+          <button type="button" class="apri" aria-expanded="false">Vedi i numeri <svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+          <div class="numeri">
+            <div class="leg" style="grid-template-columns:1fr auto auto">
+              <span>Lavori fatti nell’anno</span><b>38.400 €</b><small></small>
+              <span>Spese e costi fissi</span><b>13.300 €</b><small></small>
+              <span>Tasse (circa)</span><b>3.840 €</b><small></small>
+              <span><b>A te</b></span><b>17.260 €</b><small></small>
+              <span>Mese migliore</span><b>maggio</b><small>1.980 €</small>
+              <span>Lavoro più fatto</span><b>taglio prato</b><small>168 volte</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="spiega">
+  <section>
+    <h3>La frase in cima, senza AI</h3>
+    <p>L’app guarda i numeri e sceglie <b>le 2 cose più urgenti</b> da questo elenco, in quest’ordine. Gratis, funziona senza internet, dice sempre la verità sui numeri.</p>
+    <ol>
+      <li><b>Soldi fermi</b> da più di 2 mesi → “Prima di tutto incassa”</li>
+      <li><b>Mese in perdita</b> (spese più dei lavori) → “Le spese superano i lavori: …”</li>
+      <li>Un <b>lavoro</b> che rende sotto la tua tariffa → “Alza il prezzo di …”</li>
+      <li>Un <b>cliente</b> che rende poco all’ora → “Da … lavori a 16 € all’ora”</li>
+      <li>Una <b>spesa salita</b> più del 30% (e di almeno 50 €) → “Il carburante è salito…”</li>
+      <li><b>Preventivi</b> senza risposta da più di 2 settimane → “Richiama”</li>
+      <li>Vicino agli <b>85.000 €</b> del forfettario</li>
+      <li>Un lavoro che rende <b>molto più</b> degli altri → “Proponi più …”</li>
+      <li>Sopra o sotto <b>un tuo mese normale</b></li>
+      <li><b>Pochi dati</b> → “Segna le ore sui lavori: i consigli diventano più precisi”</li>
+    </ol>
+    <p><small>Regola di prudenza: niente consiglio su un lavoro fatto meno di 3 volte o su un cliente con meno di 2 ore segnate. Meglio una frase in meno che una sbagliata.</small></p>
+  </section>
+  <section>
+    <h3>Il resoconto con l’AI, una volta al mese</h3>
+    <ul>
+      <li>Si chiede <b>solo quando il mese è chiuso</b>: dal 1° dicembre puoi chiedere quello di novembre. <b>Una sola volta</b>, poi resta scritto lì.</li>
+      <li>L’assistente riceve <b>solo i numeri del mese già calcolati dall’app</b> (totali, lavori, euro all’ora, spese per categoria, soldi fermi), non tutto l’archivio.</li>
+      <li>Risponde in <b>massimo 4 frasi</b>: com’è andato, cosa ha funzionato, cosa cambiare.</li>
+      <li>Serve il codice dell’assistente, come per Parla. Senza, la riga non compare.</li>
+    </ul>
+    <p><b>Quanto costa:</b> col modello piccolo (Haiku 5.5) <b>meno di 1 centesimo</b> a resoconto; col modello medio (Sonnet 5.5) circa <b>1-2 centesimi</b>. Dodici resoconti l’anno costano meno di 25 centesimi.</p>
+    <p><small>Conto: circa 3.000 parole-pezzo in entrata e 300 in uscita, ai prezzi di oggi di Anthropic (Haiku 5.5: 0,10 $ e 0,50 $ per milione; Sonnet 5.5: 2 $ e 10 $ per milione).</small></p>
+  </section>
+  <section>
+    <h3>Cosa cambia rispetto a oggi</h3>
+    <ul>
+      <li>In cima la <b>risposta</b>, non più “Su cosa puntare” vuoto.</li>
+      <li>Ogni tappa ha <b>una frase</b> e un bollino (Va bene / Da guardare / Da sistemare).</li>
+      <li>I grafici sono di più e più chiari, ma <b>chiusi</b> sotto “Vedi i numeri”.</li>
+      <li>“Di ogni 100 €” mette insieme le 3 spese, le tasse e quello che resta a te: prende il posto della barra a tre colori.</li>
+      <li>“I mesi senza lavoro” entra nel <b>Tuo anno</b>, che si apre solo dopo 12 mesi di app: prima i conti sull’anno non hanno senso.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+  // tema
+  document.querySelectorAll('.tema button').forEach(b => b.onclick = () => {
+    document.documentElement.dataset.theme = b.dataset.t;
+    document.querySelectorAll('.tema button').forEach(x => x.classList.toggle('si', x === b));
+  });
+  // Vedi i numeri
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.apri'); if (!b) return;
+    const n = b.nextElementSibling, si = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', si); n.classList.toggle('aperto', si);
+    b.firstChild.textContent = si ? 'Nascondi i numeri ' : 'Vedi i numeri ';
+  });
+  // il tuo anno (solo nella prova)
+  document.getElementById('vedi-anno').onclick = e => {
+    const a = document.getElementById('anno'), c = document.getElementById('anno-chiuso'), si = !a.classList.contains('aperto');
+    a.classList.toggle('aperto', si); c.style.display = si ? 'none' : '';
+    e.target.textContent = si ? '(solo nella prova) torna a chiuso' : '(solo nella prova) com’è quando si apre';
+  };
+  // resoconto AI
+  const corpo = document.getElementById('ai-corpo');
+  const prima = () => { corpo.innerHTML = `<p>Novembre è chiuso: puoi chiedere all’assistente un resoconto in poche frasi.</p>
+    <button type="button" class="chiedi" id="chiedi">Scrivi il resoconto di novembre</button>
+    <p class="poi">Si può chiedere una sola volta. Quello di dicembre, dal 1° gennaio.</p>`;
+    document.getElementById('chiedi').onclick = pensa; };
+  const pensa = () => { corpo.innerHTML = '<div class="pensa"><i></i><i></i><i></i> Sto guardando i numeri di novembre…</div>'; setTimeout(dopo, 1400); };
+  const dopo = () => { corpo.innerHTML = `<p>Novembre è andato meglio di ottobre: ti sono rimasti <b>1.620 €</b>, 180 € in più.</p>
+    <p>Le <b>potature</b> sono il lavoro che ti rende di più; al <b>Condominio Aurora</b> invece lavori a 16 € all’ora: per la prossima stagione alza il prezzo.</p>
+    <p>Il gasolio è salito: prova a mettere vicini i clienti della stessa zona.</p>
+    <p class="scritto">Scritto il 1° dicembre · quello di dicembre si chiede dal 1° gennaio</p>
+    <button type="button" class="vedi-aperto" id="ai-di-nuovo">(solo nella prova) torna a prima</button>`;
+    document.getElementById('ai-di-nuovo').onclick = prima; };
+  prima();
+</script>
+</body>
+</html>
