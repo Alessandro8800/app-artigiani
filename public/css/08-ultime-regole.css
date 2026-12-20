@@ -440,3 +440,33 @@
 #k-spese .ks-barra .ks-lavori, #k-spese .ks-pallino.ks-lavori { background: var(--testo); }
 #k-spese .ks-barra .ks-attivita, #k-spese .ks-pallino.ks-attivita, #k-spese .ks-mini-att i { background: color-mix(in srgb, var(--testo) 55%, var(--carta)); }
 #k-spese .ks-barra .ks-fissi, #k-spese .ks-pallino.ks-fissi, #k-spese .ks-mini-fis i { background: color-mix(in srgb, var(--testo) 28%, var(--carta)); }
+
+/* (20/12, il titolare) Conti › Spese: "Spese di dicembre" in arancio (la cifra resta del colore del testo);
+   i nomi delle tre parti dello stesso colore del loro pallino; il grigio dei costi fissi un po' più chiaro, per leggerlo */
+#k-spese .ks-testa { color: var(--foglia); }
+#k-spese .ks-testa b { color: var(--testo); }
+#k-spese .pr-nome:has(.ks-lavori), .rp-tre .ks-nome-lavori span { color: var(--testo); }
+#k-spese .pr-nome:has(.ks-attivita), .rp-tre .ks-nome-attivita span { color: color-mix(in srgb, var(--testo) 55%, var(--carta)); }
+#k-spese .pr-nome:has(.ks-fissi), .rp-tre .ks-nome-fissi span { color: color-mix(in srgb, var(--testo) 42%, var(--carta)); }
+#k-spese .ks-barra .ks-fissi, #k-spese .ks-pallino.ks-fissi, #k-spese .ks-mini-fis i { background: color-mix(in srgb, var(--testo) 42%, var(--carta)); }
+/* la barra delle tre parti, ora nel Report avanzato (Dove vanno i soldi) */
+.rp-tre { margin: 10px 0 14px; }
+.rp-tre .ks-barra { margin: 0 0 10px; background: var(--linea); }
+.rp-tre .ks-lavori { background: var(--testo); }
+.rp-tre .ks-attivita { background: color-mix(in srgb, var(--testo) 55%, var(--carta)); }
+.rp-tre .ks-fissi { background: color-mix(in srgb, var(--testo) 42%, var(--carta)); }
+.rp-tre-riga { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: var(--t-s); }
+.rp-tre-riga span { flex: 1; }
+.rp-tre-riga .ks-pallino { display: inline-block; width: 10px; height: 10px; }
+/* "Report avanzato": scritta che sfuma dall'arancio all'oro, con un riflesso lento che passa sopra */
+:root { --rp-oro: #f5c451; }
+:root[data-theme="light"] { --rp-oro: #a8770a; }
+.kc-report-riga .pr-nome, .kc-rc-sopra b {
+  background: linear-gradient(100deg, var(--foglia) 0%, var(--rp-oro) 45%, #fff3c4 50%, var(--rp-oro) 55%, var(--foglia) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  font-weight: 800; animation: rp-riflesso 6s ease-in-out infinite;
+}
+:root[data-theme="light"] .kc-report-riga .pr-nome, :root[data-theme="light"] .kc-rc-sopra b { background-image: linear-gradient(100deg, var(--foglia) 0%, var(--rp-oro) 45%, #e8b830 50%, var(--rp-oro) 55%, var(--foglia) 100%); }
+@keyframes rp-riflesso { 0%, 60% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .kc-report-riga .pr-nome, .kc-rc-sopra b { animation: none; background-position: 50% 0; } }
+#vista-conti .kc-report-riga .pr-nome { flex: 0 1 auto; margin-right: auto; }

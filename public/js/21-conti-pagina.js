@@ -223,7 +223,6 @@ function htmlSpese(p) {
     ${tendinaConti('lavori', nome('lavori', 'Spese dei lavori'), S.lav.length ? `${euro(S.totLav)} · ${S.lav.length}` : 'nessuna', dentroLav)}
     ${tendinaConti('attivita', nome('attivita', 'Spese dell’attività'), S.att.length ? `${euro(S.totAtt)} · ${S.att.length}` : 'nessuna', dentroAtt)}
     ${tendinaConti('fissi', nome('fissi', 'Costi fissi'), S.fis.length ? `${euro(S.totFis)} · ${S.fis.length}` : nFissi ? `0 € · ${nFissi === 1 ? '1 costo' : nFissi + ' costi'}` : 'nessuno', dentroFis)}
-    <div class="ks-barra" role="img" aria-label="Lavori ${euro(S.totLav)}, attività ${euro(S.totAtt)}, costi fissi ${euro(S.totFis)}">${S.tutte > 0 ? [['lavori', S.totLav], ['attivita', S.totAtt], ['fissi', S.totFis]].filter(([, t]) => t > 0).map(([k, t]) => `<i class="ks-${k}" style="width:${pc(t)}%"></i>`).join('') : ''}</div>
   </div>`;
 }
 
@@ -449,7 +448,15 @@ function rpCento() {
     + `<p class="rp-piano">${dettaglio} Contributi e assicurazioni, se li segni tra le spese, sono già tolti dal guadagno.</p>`
     + rpConsiglio(`Quando ti pagano, metti subito da parte <b>${t} € ogni 100 €</b> per le tasse.`));
 }
-function rpSoldi(R, nomeOra, nomePrima) {
+// (20/12, il titolare) La barra delle tre parti (lavori, attività, costi fissi) sta qui, non più nei Conti
+function rpTre(da, a) {
+  const S = speseInTre(da, a); if (!S.tutte) return '';
+  const pc = v => Math.max(v > 0 ? 2 : 0, Math.round(v / S.tutte * 100));
+  const parti = [['lavori', 'Spese dei lavori', S.totLav], ['attivita', 'Spese dell’attività', S.totAtt], ['fissi', 'Costi fissi', S.totFis]];
+  return `<div class="rp-tre"><div class="ks-barra" role="img" aria-label="${parti.map(([, n, t]) => n + ' ' + euro(t)).join(', ')}">${parti.filter(([, , t]) => t > 0).map(([k, , t]) => `<i class="ks-${k}" style="width:${pc(t)}%"></i>`).join('')}</div>
+    ${parti.map(([k, n, t]) => `<div class="rp-tre-riga ks-nome-${k}"><i class="ks-pallino ks-${k}"></i><span>${n}</span><b>${euro(t)}</b></div>`).join('')}</div>`;
+}
+function rpSoldi(R, nomeOra, nomePrima, da, a) {
   let h = rpTesta('Dove vanno i soldi');
   const T = R.tipiSpesa.filter(x => x.ora || x.prima).slice(0, 5);
   if (!R.totSpese) return rpSez(h + rpTuttoOk(`Nessuna spesa segnata ${nomeOra === 'questo periodo' ? 'in questo periodo' : 'a ' + nomeOra}.`));
@@ -459,6 +466,7 @@ function rpSoldi(R, nomeOra, nomePrima) {
     const perc = Math.round(R.totSpese / R.ricavi * 100);
     h += `<p class="rp-verdetto">Le spese sono il <b>${perc}%</b> di quello che hai fatto: <b>${perc <= 20 ? 'va bene' : perc <= 35 ? 'tienile d\'occhio' : 'sono tante'}</b>.</p>`;
   } else h += `<p class="rp-verdetto">La spesa più grande è <b>${sicuro(T[0].tipo.toLowerCase())}</b>: ${euro(T[0].ora)}.</p>`;
+  h += rpTre(da, a);
   const max = Math.max(1, ...T.flatMap(x => [x.ora, x.prima]));
   h += T.map(x => `<div class="rp-doppia"><span>${sicuro(x.tipo)}</span><span class="rp-mini"><i class="ora" style="width:${Math.round(x.ora / max * 100)}%"></i><i class="prima" style="width:${Math.round(x.prima / max * 100)}%"></i></span><b>${euro(x.ora)}</b></div>`).join('');
   h += rpLegenda([['ora', nomeOra === 'questo periodo' ? 'ultimi 12 mesi' : nomeOra], ['prima', nomePrima]]);
@@ -520,7 +528,7 @@ function disegnaReport() {
     <div class="segmenti" id="rp-tipo" role="radiogroup" aria-label="Periodo"></div>
     ${R.fatti.length ? rpPuntare(R, quando) : rpSez(rpTesta('Su cosa puntare') + `<p class="rp-piano">Nessun lavoro fatto ${quando}: qui vedrai quali lavori e quali clienti ti rendono di più.</p>`)}
     ${rpCento()}
-    ${rpSoldi(R, nomeOra, nomePrima)}
+    ${rpSoldi(R, nomeOra, nomePrima, da, a)}
     ${rpOcchio(R)}
   </div>`;
   segmenti($('rp-tipo'), { mese: questo ? 'Questo mese' : maiuscola(mese.nome), anno: 'Ultimi 12 mesi' }, _rpTipo, t => { _rpTipo = t; disegnaReport(); });
