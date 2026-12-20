@@ -1,4 +1,4 @@
-# Mappa del codice — app-artigiani (11/12/2026)
+# Mappa del codice — app-artigiani (v2, 20/12/2026)
 
 Dove sta ogni cosa. Non ci sono numeri di riga (cambiano sempre): per trovare una funzione, cercala per nome.
 Aggiornare questa mappa quando si aggiunge un file o si sposta un pezzo grande.
@@ -17,7 +17,6 @@ Aggiornare questa mappa quando si aggiunge un file o si sposta un pezzo grande.
 ## Gli script, nell'ordine in cui si caricano
 
 L'ordine conta: una funzione definita in un file dopo sostituirebbe quella con lo stesso nome definita prima.
-(11/12) I file troppo pieni sono stati divisi nello stesso ordine (03 → 03, 03b, 03c, 03d…): il comportamento non è cambiato.
 Ogni file deve stare in piedi da solo (una funzione non può cominciare in un file e finire nel successivo): lo controlla `tests/file-separati.test.js`.
 
 | File | Cosa contiene |
@@ -29,8 +28,8 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `logica/01-soldi-e-conti.js` | Calcoli puri: quanto deve un cliente (`conto`), costi, guadagno, conti del periodo (`contiDi`) |
 | `dati/01-lavori.js`, `dati/02-pagamenti-e-spese.js` | Aggiungere, togliere e cambiare lavori, pagamenti e spese |
 | `logica/02-lavori.js` | Lavori per id, lavori rimasti indietro |
-| `01-base-conti-e-clienti.js` | Date, euro, clienti conosciuti, elenchi "3 + Mostra altri" (`elencoEspandibile`), la spunta di Fatto `CF_SEGNO` (17/12; lo stile delle finestre piccole è nel blocco "FINESTRE PICCOLE COI PEZZI" in fondo a `stili.css`) |
-| `01b-pezzi.js` | **I pezzi fissi** delle pagine rifatte (17/12, vetrina `prove/pezzi/`; dalla sera anche `pTasti`, `pSpunte`, `pRigaDue`, `pParola`/`pNuovaParola`/`pAggiungi`, `pMini`): `pTesta`, `pGruppo`/`pRiga`, `pRiquadro`, `pDomanda` (con la "i"), `pScelte`, `pNumero`, `pCampo`, `pAltro`, `pMessaggio`/`pTestoMessaggio`, `pNota`, `pTasto`/`pLink`; i tocchi con `pAttiva`. Stili: blocco "PEZZI (17/12)" in fondo a `stili.css` |
+| `01-base-conti-e-clienti.js` | Date, euro, clienti conosciuti, elenchi "3 + Mostra altri" (`elencoEspandibile`), la spunta di Fatto `CF_SEGNO` |
+| `01b-pezzi.js` | **I pezzi fissi** delle pagine (vetrina `prove/pezzi/`): `pTesta`, `pGruppo`/`pRiga`, `pRiquadro`, `pDomanda`, `pScelte`, `pTasti`, `pSpunte`, `pNumero`, `pCampo`, `pParola`/`pNuovaParola`, `pMessaggio`, `pNota`, `pTasto`/`pLink`, `pMini`; i tocchi con `pAttiva` |
 | `02-calendario-e-home.js` | **Avvisi** (`calcolaAvvisi`), calendario (tutte le viste), carte dei lavori e dei promemoria, `segnaFatto`, `tutto` (ridisegna), `$` |
 | `03-foglio-lavoro.js` | Foglio Nuovo/Modifica lavoro: cliente, tipo, colore, ripetizioni, ora, durata (`apriFoglio`) |
 | `03b-rotelle-durate-e-giorni.js` | Rotelle delle cifre (prezzi, importi: `creaRotella`), durate, giorni consigliati, lavori di più giorni, sposta un lavoro (`apriCalSposta`) |
@@ -41,8 +40,8 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `05b-note-rapide.js` | Note rapide |
 | `05c-chiamate-assistente.js` | **Codice o chiave e chiamate all'assistente** (`chiamaClaude`; con il codice passa dal server, `serverAssistente`), limiti e conteggi |
 | `06-assistente-ai.js` | Cosa capisce l'assistente dalle frasi (istruzioni, `categorizzaVoceAI`), microfono, tasto Parla |
-| `07-clienti.js` | Pagina Clienti (`disegnaClienti`, ordine in un foglio `apriMenuOrdine`), rubrica, solleciti, scheda cliente (`apriScheda`/`disegnaScheda`), pagamento da cambiare (`apriPagamento`). Stili nel blocco "CLIENTI COI PEZZI" in fondo a `stili.css` |
-| `08-lavori-e-conti.js` | Dettaglio di un lavoro (`apriLavoro`: dal 17/12 righe che aprono una pagina sua, `chiudiPaginaLavoro`; nel fatto la Durata `htmlDurataFatto`), costi fissi, stima dei costi (`quotaCosti`) |
+| `07-clienti.js` | Pagina Clienti (`disegnaClienti`), rubrica, solleciti (`passoSollecito`), scheda cliente (`apriScheda`/`disegnaScheda`), pagamento da cambiare (`apriPagamento`), `linkWhatsApp`, `ilGiorno` |
+| `08-lavori-e-conti.js` | Scheda di un lavoro (`apriLavoro`: tendine Orario, Con chi?, Prezzo, Costi, Cosa c'è da fare, Note), Spesa in tre (`apriSpesa`: di un lavoro, dell'attività, costo fisso), costi fissi (`mesiRic`, `scadenzaDopo`) |
 | `09-meteo-e-zona.js` | Meteo (riga del tempo nel titolo del giorno + striscia di 6 giorni, `tempoDelGiorno`), zona di lavoro (`fetchConTempo`) |
 | `09b-per-iniziare.js` | **Per iniziare** in due passi (clienti, poi "Da incassare": `apriInizio`), dati al sicuro, lavori rimasti indietro |
 | `09c-cronometro.js` | **Cronometro** e ore dette a voce (`segnaOreDette`) |
@@ -54,17 +53,18 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `10d-indirizzi-e-date.js` | Indirizzi suggeriti (OpenStreetMap), date dette a parole (`parsaDataOra`) |
 | `10e-aspetto-e-vibrazione.js` | Tema e colore ricordati, vibrazione, colore della barra del telefono |
 | `11-gesti-e-animazioni.js` | Gesti col dito, animazioni |
-| `11b-preventivi.js` | **Preventivi** (`generaPreventivo`, PDF, WhatsApp) (lo stile dal 17/12: blocco "PREVENTIVI COI PEZZI" in fondo a `stili.css`; il menu tenendo premuta la riga è in `19-menu-rapido.js`) |
+| `11b-preventivi.js` | **Preventivi** (`generaPreventivo`, PDF, Stampa, WhatsApp; bollo del forfettario, IVA dell'ordinario); il menu tenendo premuta la riga è in `19-menu-rapido.js` |
 | `11c-tastiera-e-versione.js` | Foglio sopra la tastiera, versione e Aggiorna app |
 | `12-questionario-prezzi.js` | Le domande sui prezzi per i preventivi (anche cosa fa alzare il prezzo, `Q_SCOMODO`) e le istruzioni per l'assistente che li fa (`promptPreventivo`, con le correzioni `prevCorrezioni`) |
 | `13-notifiche.js` | Notifiche: la giornata in fila (mattina, Si parte, promemoria, sera, mese, tempo dimenticato), pausa ferie, sveglie del server |
 | `14-guida.js` | Guida della prima volta (`avviaGuida`) |
 | `15-manuale.js` + `16/17/18-manuale-*.js` | Guida (`apriManuale`): percorso "Le 10 cose da sapere" (`DIECI_COSE`), argomenti (`ARGOMENTI_MANUALE`), disegnini, gesti per tornare indietro (15); i testi dei 19 capitoli in 16-18 |
 | `19-menu-rapido.js` | Menu che compare tenendo premuto (dal 17/12 l'unico anche per la carta del lavoro: in cima Segna come fatto e Sposta) |
-| `20-conti-calcoli.js` | Tasse e INPS (`stimaTasse`), report |
-| `21-conti-pagina.js` | Pagina Conti, Report, Profilo › Tasse e contributi (lo stile dal 17/12: blocco "CONTI COI PEZZI" in fondo a `stili.css`) |
+| `20-conti-calcoli.js` | Tasse dal solo regime (forfettario 5/15%, ordinario a scaglioni, tetto 85.000 €) e i calcoli del **Report**: `reportMese`, `guidaReport`, `soldiFermi`, `reportAnno`, `inizioUso`, `annoAperto` |
+| `21-conti-pagina.js` | Pagina Conti (spese in tre tendine con le categorie), apertura del Report (`reportAperto`: 20 lavori e un mese), disegno del Report (`disegnaReport`, le tappe `rq*`) |
 | `22-segnala.js` | Segnala un problema, controllo dei dati |
 | `23-attrezzi.js` | Nuovo assistente ad attrezzi (`ATTREZZI`, `assistenteConAttrezzi`, `contestoPerAI`, frasi a metà): fa subito con Annulla, se mancano dati "Da confermare"; acceso anche sul telefono (spegnerlo: localStorage assistenteNuovo = 0) |
+| `24-misure.js` | Misure per migliorare (tocchi, primi passi, versione, errori) mandate al server solo se il fratello dice sì ("Aiutami a migliorare l'assistente") |
 | `25-piano-mese.js` | (20/12) Il piano del mese nel Report avanzato: lo fa l’assistente (Sonnet) una volta al mese, dal mese chiuso; Entra/Esce/Resta li calcola l’app; si salva in `datiAttivita.piani` |
 
 ## Fuori dall'app

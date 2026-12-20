@@ -12,6 +12,7 @@ Documenti vecchi, tenuti per la storia del progetto. **Non descrivono l'app di o
 | `BUGS.md` | Controllo dei difetti del 20/11 sul vecchio `index.html` | No: numeri di riga non più validi |
 | `TEST-REPORT.md`, `TEST-TELEFONO.md` | Prove del 2/12 | No |
 | `GUIDA.md` | Come pubblicare e installare l'app (18/11) | In parte: la pubblicazione oggi è `git push` su `main` |
+| `HANDOFF-v1.md` | L'HANDOFF completo fino al 20/12 (fine della v1): decisioni, server, tasse vecchie, notifiche, nome | Per cercare il perché di una scelta |
 | `HANDOFF-storia.md` | Il diario dei lavori dal 2 al 7/12, tolto dall'HANDOFF per accorciarlo | Per capire perché una cosa è fatta così |
 | `MAPPA-vecchia.md` | Mappa con i numeri di riga del vecchio `index.html` unico | No |
 | `resoconti-simulazioni/` | Le 6 prove con l'utente finto del 4/12 | No |
