@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova · colori delle spese nei Conti</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  /* I colori veri dell'app (tema scuro e chiaro) */
+  :root[data-theme="dark"]  { --foglia: hsl(20 100% 62%); --carta: #171717; --sfondo: #0b0b0b; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; }
+  :root[data-theme="light"] { --foglia: hsl(20 100% 39%); --carta: #ffffff; --sfondo: #f3f6f2; --testo: #18231b; --testo-2: #5b675e; --linea: #dfe6de; }
+  /* Le strade: tre colori per Lavori, Attività, Costi fissi */
+  :root[data-theme="dark"] {
+    --oggi-1: var(--foglia); --oggi-2: color-mix(in srgb, var(--foglia) 45%, var(--carta)); --oggi-3: var(--testo-2);
+    --a-1: #f5f5f5; --a-2: #8f8f8f; --a-3: #4d4d4d;
+    --b-1: #4ade80; --b-2: #60a5fa; --b-3: #8f8f8f;
+    --c-1: var(--foglia); --c-2: #a8a8a8; --c-3: #555555;
+    --d-1: #facc15; --d-2: #f87171; --d-3: #60a5fa;
+  }
+  :root[data-theme="light"] {
+    --oggi-1: var(--foglia); --oggi-2: color-mix(in srgb, var(--foglia) 45%, var(--carta)); --oggi-3: var(--testo-2);
+    --a-1: #18231b; --a-2: #7d867f; --a-3: #c2c8c3;
+    --b-1: #16a34a; --b-2: #2563eb; --b-3: #8a938c;
+    --c-1: var(--foglia); --c-2: #7d867f; --c-3: #c2c8c3;
+    --d-1: #d4a106; --d-2: #dc2626; --d-3: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo); font-family: Manrope, "Segoe UI", system-ui, sans-serif; }
+  header { max-width: 1240px; margin: 0 auto; padding: 24px 20px 8px; }
+  h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  header p { margin: 0 0 14px; color: var(--testo-2); max-width: 760px; line-height: 1.45; }
+  .tema { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); }
+  .tema button { border: 0; background: none; color: var(--testo-2); font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 10px; cursor: pointer; }
+  .tema button.si { background: color-mix(in srgb, var(--foglia) 16%, var(--carta)); color: var(--foglia); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foglia) 45%, var(--carta)); }
+  main { max-width: 1240px; margin: 0 auto; padding: 12px 20px 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 22px; }
+  .strada h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  .strada .perche { margin: 0 0 10px; font-size: .9rem; color: var(--testo-2); line-height: 1.4; min-height: 3.8em; }
+  .strada.oggi h2::after { content: ' · com’è oggi'; color: var(--testo-2); font-weight: 500; }
+  .telefono { width: 330px; max-width: 100%; border-radius: 28px; border: 1px solid var(--linea); background: var(--sfondo); padding: 18px 18px 22px; }
+  /* la sezione Spese, come nell'app */
+  .testa { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; margin: 0 0 4px; }
+  .riga { display: flex; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--linea); font-size: 1.05rem; }
+  .riga .nome { flex: 1; }
+  .riga .val { color: var(--testo-2); font-size: .95rem; }
+  .riga.aperta .nome { font-weight: 700; }
+  .riga.aperta .val { color: var(--foglia); }
+  .riga svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--testo-2); }
+  .riga.aperta svg { transform: rotate(90deg); color: var(--foglia); }
+  .riga.aperta { border-bottom: 0; position: relative; }
+  .riga.aperta::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, var(--foglia), transparent); box-shadow: 0 4px 14px color-mix(in srgb, var(--foglia) 50%, transparent); }
+  .pallino { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .dentro { padding: 2px 0 6px; border-bottom: 1px solid var(--linea); }
+  .cat { padding: 11px 0; border-bottom: 1px solid var(--linea); }
+  .cat:last-of-type { border-bottom: 0; }
+  .cat-su { display: flex; align-items: center; gap: 10px; font-size: 1rem; margin-bottom: 7px; }
+  .cat-su span { flex: 1; }
+  .mini { height: 6px; border-radius: 3px; background: var(--linea); overflow: hidden; }
+  .mini i { display: block; height: 100%; border-radius: 3px; }
+  .agg { display: block; padding: 12px 0 4px; color: var(--foglia); font-weight: 600; font-size: .95rem; }
+  .barra { display: flex; gap: 3px; height: 14px; margin: 18px 0 8px; border-radius: 7px; overflow: hidden; background: var(--linea); }
+  .barra i { display: block; }
+  .legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; color: var(--testo-2); }
+  .legenda b { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+  .nota { max-width: 1240px; margin: 0 auto; padding: 0 20px 40px; color: var(--testo-2); font-size: .9rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Colori delle spese nei Conti</h1>
+  <p>La stessa sezione “Spese di dicembre” con <b>Spese dell’attività</b> aperta, in cinque modi. Guarda se capisci subito quale pezzo della barra è quale spesa, e se l’arancio (che vuol dire “aperto / tocca qui”) si confonde con i colori delle spese.</p>
+  <div class="tema" role="group" aria-label="Tema"><button type="button" data-t="dark" class="si">Scuro</button><button type="button" data-t="light">Chiaro</button></div>
+</header>
+<main id="strade"></main>
+<p class="nota">Cifre di esempio: lavori 275 €, attività 400 € (Noleggio 320 €, Carburante 80 €), costi fissi 90 €. Nessuna modifica all’app: è solo una prova.</p>
+<script>
+  const FRECCIA = '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+  const STRADE = [
+    { k: 'oggi', t: 'Oggi', p: 'Lavori arancio, attività marrone, costi fissi grigio. L’arancio vuol dire due cose: “aperto” e “lavori”.', cls: 'oggi' },
+    { k: 'a', t: 'A · Grigi', p: 'Lavori bianco, attività grigio, costi fissi grigio scuro. L’arancio resta solo per quello che è aperto o si tocca. Pochi colori, calmo.' },
+    { k: 'b', t: 'B · Verde, azzurro, grigio', p: 'Due colori nuovi per lavori e attività, i costi fissi in grigio. La barra si legge al volo; il verde può far pensare a “guadagno”.' },
+    { k: 'c', t: 'C · Solo via il marrone', p: 'Il cambio più piccolo: l’attività diventa grigia. L’arancio però vuol dire ancora sia “aperto” sia “lavori”.' },
+    { k: 'd', t: 'D · Giallo, rosso, blu', p: 'Tre colori che nell’app non ci sono. Si distinguono benissimo, ma il rosso nell’app vuol dire “in ritardo / perdita / elimina”.' },
+  ];
+  const tot = { l: 275, a: 400, f: 90 }, tutto = tot.l + tot.a + tot.f;
+  const pc = v => (v / tutto * 100).toFixed(1) + '%';
+  document.getElementById('strade').innerHTML = STRADE.map(s => {
+    const c = n => `var(--${s.k}-${n})`;
+    return `<section class="strada ${s.cls || ''}"><h2>${s.t}</h2><p class="perche">${s.p}</p>
+      <div class="telefono">
+        <p class="testa"><span>Spese di dicembre</span><span>765 €</span></p>
+        <div class="riga"><i class="pallino" style="background:${c(1)}"></i><span class="nome">Spese dei lavori</span><span class="val">275 € · 4</span>${FRECCIA}</div>
+        <div class="riga aperta"><i class="pallino" style="background:${c(2)}"></i><span class="nome">Spese dell’attività</span><span class="val">400 € · 3</span>${FRECCIA}</div>
+        <div class="dentro">
+          <div class="cat"><div class="cat-su"><span>Noleggio</span><b>320 €</b></div><div class="mini"><i style="width:100%;background:${c(2)}"></i></div></div>
+          <div class="cat"><div class="cat-su"><span>Carburante</span><b>80 €</b></div><div class="mini"><i style="width:25%;background:${c(2)}"></i></div></div>
+          <span class="agg">+ Aggiungi una spesa dell’attività</span>
+        </div>
+        <div class="riga"><i class="pallino" style="background:${c(3)}"></i><span class="nome">Costi fissi</span><span class="val">90 € · 1</span>${FRECCIA}</div>
+        <div class="barra"><i style="width:${pc(tot.l)};background:${c(1)}"></i><i style="width:${pc(tot.a)};background:${c(2)}"></i><i style="width:${pc(tot.f)};background:${c(3)}"></i></div>
+      </div></section>`;
+  }).join('');
+  document.querySelectorAll('.tema button').forEach(b => b.onclick = () => {
+    document.documentElement.dataset.theme = b.dataset.t;
+    document.querySelectorAll('.tema button').forEach(x => x.classList.toggle('si', x === b));
+  });
+</script>
+</body>
+</html>
