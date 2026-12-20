@@ -328,13 +328,13 @@ function riempiGrigliaSettimane(g) {
       const s = iso(new Date(a, m, n));
       const lavs = (mp[s]?.lavori || []);
       col.className = 'sett-g' + (s === tra(0) ? ' oggi' : '') + (s === scelto ? ' scelto' : '');
-      col.innerHTML = `<span>${n}</span>${lavs.slice(0, 3).map(v => {
+      col.innerHTML = `<span>${n}</span>${lavs.slice(0, 2).map(v => {
         const c = prendiExtra(v.l.nome).colore;
         const std = v.l.memo ? '#d97706' : '#3b82f6';
         const bg = `${c || std}40`;
         const fg = c || std;
         return `<div class="sett-blocco" style="background:${bg};color:${fg}">${sicuro(v.l.nome.split(' ')[0])}</div>`;
-      }).join('')}${lavs.length > 3 ? `<div class="sett-piu">+${lavs.length - 3}</div>` : ''}`;   // (18/12) come nel mese: si vede che ce ne sono altri
+      }).join('')}${lavs.length > 2 ? `<div class="sett-piu">+${lavs.length - 2}</div>` : ''}`;   // (20/12) al massimo 2 nomi, poi +N   // (18/12) come nel mese: si vede che ce ne sono altri
       col.onclick = () => apriGiornoPanel(s);
       riga.appendChild(col);
     }
@@ -342,35 +342,53 @@ function riempiGrigliaSettimane(g) {
   }
 }
 
-let agendaMeseIntero = false;   // false = una settimana alla volta, true = tutto il mese
+let agendaMeseIntero = false;   // false = una finestra che scorre col dito, true = tutto il mese in pagina
+const _agAperti = new Set();   // (20/12) i giorni dell'Agenda con tutti i lavori in vista
+// (20/12, il titolare) Agenda: i giorni scorrono su e giù col dito in una finestra alta circa 7 giorni,
+// oggi sta al centro (3 giorni prima, 3 dopo); in ogni giorno 2 lavori, poi "+N altri" per vederli tutti.
 function riempiAgenda(g) {
   const sel = Array.isArray(scelto) ? scelto[0] : scelto;
   const mp = mappaGiorni();
-  let giorni;
-  if (agendaMeseIntero) {
-    const a = meseVisto.getFullYear(), m = meseVisto.getMonth();
-    giorni = Array.from({ length: new Date(a, m + 1, 0).getDate() }, (_, i) => iso(new Date(a, m, i + 1)));
-  } else {
-    // (18/12, collaudo) Parte dalla settimana di oggi quando guardi il mese di oggi (prima: dall'ultimo giorno toccato)
-    const oggiNelMese = tra(0).slice(0, 7) === iso(meseVisto).slice(0, 7);
-    const lun = daIso(oggiNelMese ? tra(0) : (sel && sel.slice(0, 7) === iso(meseVisto).slice(0, 7) ? sel : iso(meseVisto)));
-    lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7));
-    giorni = Array.from({ length: 7 }, (_, i) => { const x = new Date(lun); x.setDate(lun.getDate() + i); return iso(x); });
-  }
-  g.className = 'agenda-lista';
-  g.innerHTML = giorni.map(s => {
+  const a = meseVisto.getFullYear(), m = meseVisto.getMonth();
+  const giorni = [];
+  // il mese guardato, con una settimana prima e una dopo: scorrendo si passa al mese vicino senza salti
+  for (let d = new Date(a, m, agendaMeseIntero ? 1 : -6); d <= new Date(a, m + 1, agendaMeseIntero ? 0 : 7); d.setDate(d.getDate() + 1)) giorni.push(iso(d));
+  g.className = 'agenda-lista' + (agendaMeseIntero ? ' intero' : '');
+  const riga = v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="agenda-lavoro" style="border-color:${c}">${sicuro(v.l.nome)}${v.l.cosa ? ' · ' + sicuro(v.l.cosa) : ''}</div>`; };
+  const righe = giorni.map(s => {
     const lavs = (mp[s]?.lavori || []);
     const dt = daIso(s);
     const gg = NOMI_GIORNI[(dt.getDay() + 6) % 7].slice(0, 3);
+    const tutti = _agAperti.has(s) || lavs.length <= 2;
     const lavoriHtml = lavs.length > 0
-      ? lavs.map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="agenda-lavoro" style="border-color:${c}">${sicuro(v.l.nome)}${v.l.cosa ? ' · ' + sicuro(v.l.cosa) : ''}</div>`; }).join('')
+      ? (tutti ? lavs : lavs.slice(0, 2)).map(riga).join('')
+        + (lavs.length > 2 ? `<button type="button" class="agenda-altri" data-ag="${s}" aria-expanded="${tutti}">${tutti ? 'Mostra meno' : '+' + (lavs.length - 2) + (lavs.length - 2 === 1 ? ' altro' : ' altri')}${FRECCIA_RIGA}</button>` : '')
       : '<div class="agenda-vuoto">Nessun lavoro</div>';
-    return `<div class="agenda-riga${s === tra(0) ? ' oggi' : ''}${s === sel ? ' scelto' : ''}" data-s="${s}"><div class="agenda-data"><small>${gg}</small><b>${dt.getDate()}</b></div><div class="agenda-lavori">${lavoriHtml}</div></div>`;
-  }).join('') + `<button type="button" class="agenda-espandi" id="agenda-espandi">${agendaMeseIntero ? 'Torna alla settimana' : 'Mostra il mese intero'}</button>`;
+    const fuori = dt.getMonth() !== m;
+    return `<div class="agenda-riga${s === tra(0) ? ' oggi' : ''}${s === sel ? ' scelto' : ''}${fuori ? ' fuori' : ''}" data-s="${s}"><div class="agenda-data"><small>${gg}</small><b>${dt.getDate()}</b></div><div class="agenda-lavori">${lavoriHtml}</div></div>`;
+  }).join('');
+  g.innerHTML = `<div class="agenda-scorri" id="agenda-scorri">${righe}</div><button type="button" class="agenda-espandi" id="agenda-espandi" aria-expanded="${agendaMeseIntero}">${agendaMeseIntero ? 'Mostra meno' : 'Mostra il mese intero'}${FRECCIA_RIGA}</button>`;
   g.querySelectorAll('.agenda-riga').forEach(r => { r.onclick = () => apriGiornoPanel(r.dataset.s); });
+  g.querySelectorAll('.agenda-altri').forEach(bt => { bt.onclick = e => {
+    e.stopPropagation();
+    const box = g.querySelector('#agenda-scorri'), su = box.scrollTop;
+    _agAperti.has(bt.dataset.ag) ? _agAperti.delete(bt.dataset.ag) : _agAperti.add(bt.dataset.ag);
+    riempiAgenda(g); const nb = g.querySelector('#agenda-scorri'); if (nb) nb.scrollTop = su;
+  }; });
   g.querySelector('#agenda-espandi').onclick = () => { agendaMeseIntero = !agendaMeseIntero; disegnaCalendario(); };
-  // col mese intero, si arriva subito a oggi (prima bisognava scorrere dal giorno 1)
-  if (agendaMeseIntero) { const o = g.querySelector('.agenda-riga.oggi'); if (o) setTimeout(() => o.scrollIntoView({ block: 'center' }), 60); }
+  // oggi al centro della finestra (o, in un altro mese, il giorno 1 in cima)
+  const box = g.querySelector('#agenda-scorri');
+  const centra = () => {
+    if (agendaMeseIntero) return;
+    const righe = [...box.querySelectorAll('.agenda-riga')];
+    const o = box.querySelector('.agenda-riga.oggi') || box.querySelector(`[data-s="${iso(new Date(a, m, 1))}"]`);
+    if (!o || !o.offsetHeight) return;
+    // la finestra è alta 7 giorni: oggi, i 3 prima e i 3 dopo
+    const i = righe.indexOf(o), vicini = righe.slice(Math.max(0, i - 3), i + 4);
+    box.style.maxHeight = (vicini.reduce((t, r) => t + r.offsetHeight + 4, 0) + 6) + 'px';
+    box.scrollTop = o.classList.contains('oggi') ? o.offsetTop - (box.clientHeight - o.offsetHeight) / 2 : o.offsetTop;
+  };
+  centra(); requestAnimationFrame(centra);
 }
 
 function riempiRotella(g) {
@@ -425,6 +443,7 @@ function riempiRotella(g) {
     });
   }
 
+  let _rotTutti = null;   // (20/12) il giorno della Rotella con tutti i lavori in vista
   function _rotAggiorna() {
     // Il mese e l'anno in alto seguono il giorno al centro, mentre si scorre
     if (templateCalendario === 'rotella') {
@@ -438,8 +457,10 @@ function riempiRotella(g) {
     const titolo = `${NOMI_GIORNI[(dt.getDay() + 6) % 7]} ${dt.getDate()} ${new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(dt)}`;   // (18/12) "18 dicembre", come in cima
     agDiv.innerHTML = `<div style="font-size:var(--t-s);color:var(--testo-2);padding:0 2px 4px">${titolo}</div>` +
       (lavs.length > 0
-        ? lavs.map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="rot-av" onclick="apriGiornoPanel('${scelto}')"><div class="rot-av-testo" style="border-color:${c}"><b>${sicuro(v.l.nome)}</b>${v.l.cosa ? `<small>${sicuro(v.l.cosa)}</small>` : ''}</div></div>`; }).join('')
+        ? (_rotTutti === scelto || lavs.length <= 2 ? lavs : lavs.slice(0, 2)).map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="rot-av" onclick="apriGiornoPanel('${scelto}')"><div class="rot-av-testo" style="border-color:${c}"><b>${sicuro(v.l.nome)}</b>${v.l.cosa ? `<small>${sicuro(v.l.cosa)}</small>` : ''}</div></div>`; }).join('')
+          + (lavs.length > 2 ? `<button type="button" class="agenda-altri rot-altri" aria-expanded="${_rotTutti === scelto}">${_rotTutti === scelto ? 'Mostra meno' : 'Mostra altri ' + (lavs.length - 2)}${FRECCIA_RIGA}</button>` : '')
         : '<div class="rot-vuoto">Nessun lavoro</div>');
+    const ba = agDiv.querySelector('.rot-altri'); if (ba) ba.onclick = () => { _rotTutti = _rotTutti === scelto ? null : scelto; _rotAggiorna(); };
     _rotScala();
   }
 

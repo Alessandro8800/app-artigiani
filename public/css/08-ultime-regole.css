@@ -599,3 +599,19 @@
 #agenda .pan-titolo { flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 6px 2px 7px !important; }
 #agenda .pan-titolo > span:first-child { text-align: left; }
 #agenda .pan-titolo > .meteo-bt { margin-left: auto !important; }
+
+/* (20/12, il titolare) Agenda: i giorni scorrono su e giù dentro una finestra alta circa 7 giorni, oggi al centro */
+.agenda-lista { display: block !important; }
+.agenda-scorri { display: flex; flex-direction: column; gap: 4px; max-height: 430px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; position: relative;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%); }
+.agenda-scorri::-webkit-scrollbar { display: none; }
+.agenda-lista.intero .agenda-scorri { max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.agenda-riga { min-height: 52px; flex: none; }
+.agenda-riga.fuori .agenda-data { opacity: .5; }
+/* "+2 altri" e "Mostra il mese intero": scritte arancio con la freccia, come "Vedi i numeri" */
+.agenda-altri, .agenda-espandi { display: inline-flex !important; align-items: center; gap: 4px; width: auto !important; height: auto !important; min-height: 32px; margin: 0 !important; padding: 2px 0 !important;
+  border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: var(--foglia) !important; font: inherit; font-size: var(--t-s); font-weight: 700; cursor: pointer; align-self: flex-start; }
+.agenda-espandi { display: flex !important; margin: 10px auto 2px !important; justify-content: center; min-height: 40px; }
+.agenda-altri .pr-freccia, .agenda-espandi .pr-freccia, .agenda-altri svg, .agenda-espandi svg { width: 16px; height: 16px; stroke: var(--foglia); transform: rotate(90deg); transition: transform .2s; }
+.agenda-altri[aria-expanded="true"] svg, .agenda-espandi[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.rot-altri { align-self: center; margin-top: 4px !important; }
