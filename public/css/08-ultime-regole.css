@@ -595,3 +595,7 @@
 
 /* (20/12, il titolare) Il nome del giorno sopra i lavori ("Oggi", "Domani", anche col meteo): la metà di prima */
 #agenda .pan-titolo > span:first-child { font-size: var(--t-s); }   /* (20/12) grande come la scritta del meteo ("Pioggia 70%") */
+/* (20/12, il titolare) La riga del giorno più bassa: il nome a sinistra, il meteo a destra, sulla stessa riga */
+#agenda .pan-titolo { flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 6px 2px 7px !important; }
+#agenda .pan-titolo > span:first-child { text-align: left; }
+#agenda .pan-titolo > .meteo-bt { margin-left: auto !important; }
