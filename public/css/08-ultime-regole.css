@@ -434,3 +434,9 @@
 #k-spese .ks-indietro svg { width: 22px; height: 22px; }
 #k-spese .ks-cat-dentro { padding-left: 0; border-left: 0; margin-left: 0; }
 #k-spese .ks-cat.aperta .ks-indietro svg { transform: none; }
+
+/* (20/12, il titolare, strada A di prove/spese-colori) Le tre parti delle spese in grigi: l'arancio resta solo per ciò che è aperto o si tocca.
+   Lavori = colore del testo, attività = grigio, costi fissi = grigio scuro (nel tema chiaro: nero, grigio, grigio chiaro) */
+#k-spese .ks-barra .ks-lavori, #k-spese .ks-pallino.ks-lavori { background: var(--testo); }
+#k-spese .ks-barra .ks-attivita, #k-spese .ks-pallino.ks-attivita, #k-spese .ks-mini-att i { background: color-mix(in srgb, var(--testo) 55%, var(--carta)); }
+#k-spese .ks-barra .ks-fissi, #k-spese .ks-pallino.ks-fissi, #k-spese .ks-mini-fis i { background: color-mix(in srgb, var(--testo) 28%, var(--carta)); }
