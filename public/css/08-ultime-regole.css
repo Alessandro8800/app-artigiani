@@ -615,3 +615,8 @@
 .agenda-altri .pr-freccia, .agenda-espandi .pr-freccia, .agenda-altri svg, .agenda-espandi svg { width: 16px; height: 16px; stroke: var(--foglia); transform: rotate(90deg); transition: transform .2s; }
 .agenda-altri[aria-expanded="true"] svg, .agenda-espandi[aria-expanded="true"] svg { transform: rotate(-90deg); }
 .rot-altri { align-self: center; margin-top: 4px !important; }
+
+/* (20/12, il titolare) Calendario (Profilo, Impostazioni) e Clienti (Rubrica, Nuovo cliente): le due icone in alto più vicine.
+   L'area da toccare resta di 44 px: i due tasti si toccano, e l'icona sta al centro di ognuno. */
+#vista-calendario .cal-top-icone, #vista-clienti .cal-top-icone { gap: 0 !important; margin-right: -8px !important; }
+#vista-calendario .cal-top-icone .cal-top-ic, #vista-clienti .cal-top-icone .cal-top-ic { min-width: 40px !important; width: 40px !important; padding: 0 !important; }
