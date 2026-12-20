@@ -421,3 +421,16 @@
 
 /* (19/12 sera) Spesa: la barra in cima ha 3 scelte (Di un lavoro, Dell'attività, Costo fisso); Quando si paga a barra */
 #spesa-pop .sp-per button, #spesa-pop .sp-ogni button { font-size: var(--t-s); padding: 6px 2px; }
+
+/* (20/12, il titolare) Conti: la categoria aperta resta grande come le altre; la freccia gira e sotto ci sono le sue spese */
+#k-spese .ks-cat svg { transition: transform .2s; }
+#k-spese .ks-cat.aperta svg { transform: rotate(90deg); color: var(--foglia); }
+#k-spese .ks-cat.aperta .ks-cat-su > span { font-weight: 700; }
+#k-spese .ks-cat.aperta .ks-cat-su b { color: var(--foglia); }
+#k-spese .ks-cat-voce.aperta .ks-cat { border-bottom: 0; }
+#k-spese .ks-cat-dentro { padding: 0 0 8px 14px; border-left: 2px solid var(--linea); margin-left: 2px; border-bottom: 1px solid var(--linea); }
+#k-spese .ks-cat-dentro .ks-tit-pagati { margin-top: 12px; }
+#k-spese .ks-indietro { display: inline-flex; font-style: normal; color: var(--foglia); margin-right: -2px; }
+#k-spese .ks-indietro svg { width: 22px; height: 22px; }
+#k-spese .ks-cat-dentro { padding-left: 0; border-left: 0; margin-left: 0; }
+#k-spese .ks-cat.aperta .ks-indietro svg { transform: none; }

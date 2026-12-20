@@ -173,9 +173,14 @@ function speseInTre(da, a) {
   return { lav, att, fis, totLav: tot(lav), totAtt: tot(att), totFis: tot(fis), tutte: tot(lav) + tot(att) + tot(fis), n: lav.length + att.length + fis.length };
 }
 // Le categorie col loro totale e una barretta, dalla più cara
-function htmlCategorie(perCat, pref) {
+// (20/12, il titolare) La categoria aperta resta grande, con la freccia indietro sulla stessa riga; le altre spariscono e sotto ci sono le sue spese
+function htmlCategorie(perCat, pref, dettaglio) {
   const el = Object.entries(perCat).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...el.map(x => x[1]));
-  return el.map(([c, t]) => `<button type="button" class="ks-cat" data-ksv="${pref}:${sicuro(c)}"><span class="ks-cat-su"><span>${sicuro(c)}</span><b>${euro(arrotonda(t))}</b>${FRECCIA_RIGA}</span><span class="ks-mini ks-mini-${pref}"><i style="width:${t > 0 ? Math.max(3, Math.round(t / max * 100)) : 0}%"></i></span></button>`).join('');
+  const apertaQui = el.some(([c]) => kSpeseVista === `${pref}:${c}`);
+  return el.filter(([c]) => !apertaQui || kSpeseVista === `${pref}:${c}`).map(([c, t]) => {
+    const aperta = kSpeseVista === `${pref}:${c}`;
+    return `<div class="ks-cat-voce${aperta ? ' aperta' : ''}"><button type="button" class="ks-cat${aperta ? ' aperta' : ''}" data-ksv="${pref}:${sicuro(c)}" aria-expanded="${aperta}"${aperta ? ' aria-label="Torna alle categorie"' : ''}><span class="ks-cat-su">${aperta ? `<i class="ks-indietro">${iconaLinea('indietro')}</i>` : ''}<span>${sicuro(c)}</span><b>${euro(arrotonda(t))}</b>${aperta ? '' : FRECCIA_RIGA}</span><span class="ks-mini ks-mini-${pref}"><i style="width:${t > 0 ? Math.max(3, Math.round(t / max * 100)) : 0}%"></i></span></button>${aperta ? `<div class="ks-cat-dentro">${dettaglio(c)}</div>` : ''}</div>`;
+  }).join('');
 }
 function htmlSpese(p) {
   // (19/12) Fino a oggi, come la casella "Spese" in alto: le cifre sono sempre uguali
@@ -183,7 +188,6 @@ function htmlSpese(p) {
   const quando = kTipo === 'mese' ? 'questo mese' : 'quest’anno';
   const riga = ({ sp, v }) => `<button type="button" class="kc-sp-riga" data-s="${sp.id}"><span>${sicuro(sp.nota || sp.tipo)}<small>${descriviSpesa(sp)}</small></span><b>${euro(v)}</b></button>`;
   const rigaLav = ({ l, nome, v }) => `<button type="button" class="kc-sp-riga" data-lav="${l.id}"><span>${sicuro(maiuscola(nome))}<small>${sicuro(l.nome)} · ${dataBreve(l.data)}</small></span><b>${euro(v)}</b></button>`;
-  const torna = (testo) => `<button type="button" class="ks-torna" data-ksv="">${iconaLinea('indietro')}${testo}</button>`;
   const vuoto = t => `<p class="kc-vuoto">${t}</p>`;
   const nome = (k, t) => `<i class="ks-pallino ks-${k}"></i>${t}`;
   // 1. Spese dei lavori
@@ -191,27 +195,23 @@ function htmlSpese(p) {
     + '<button type="button" class="kc-agg" id="k-nuova-spesa-lav">+ Aggiungi una spesa di un lavoro</button>';
   // 2. Spese dell'attività
   let dentroAtt;
-  if (vista.startsWith('att:')) {
-    const cat = vista.slice(4), q = S.att.filter(x => x.sp.tipo === cat);
-    dentroAtt = torna('Tutte le categorie') + `<p class="ks-tit">${sicuro(cat)} · ${euro(arrotonda(q.reduce((t, x) => t + x.v, 0)))}</p>` + (q.length ? elencoEspandibile('ks-cat', q.map(riga), { visibili: 3 }) : vuoto('Nessuna.'));
-  } else {
+  {
     const per = {}; S.att.forEach(x => { per[x.sp.tipo] = (per[x.sp.tipo] || 0) + x.v; });
-    dentroAtt = S.att.length ? htmlCategorie(per, 'att') : vuoto(`Nessuna spesa dell’attività ${quando}.`);
+    const dettaglio = cat => { const q = S.att.filter(x => x.sp.tipo === cat); return q.length ? elencoEspandibile('ks-cat', q.map(riga), { visibili: 3 }) : vuoto('Nessuna.'); };
+    dentroAtt = S.att.length ? htmlCategorie(per, 'att', dettaglio) : vuoto(`Nessuna spesa dell’attività ${quando}.`);
   }
   dentroAtt += '<button type="button" class="kc-agg" id="k-nuova-spesa">+ Aggiungi una spesa dell’attività</button>';
   // 3. Costi fissi: le categorie col pagato del periodo; dentro, i costi fissi di quella categoria e i pagamenti
   const freq = r => testoOgni(mesiRic(r));
   const catDi = r => r.categoria || 'Altro';
   let dentroFis;
-  if (vista.startsWith('fis:')) {
-    const cat = vista.slice(4), def = speseRicorrenti.filter(r => catDi(r) === cat), q = S.fis.filter(x => x.sp.tipo === cat);
-    dentroFis = torna('Tutte le categorie') + `<p class="ks-tit">${sicuro(cat)} · pagati ${euro(arrotonda(q.reduce((t, x) => t + x.v, 0)))}</p>`
-      + def.map(r => `<button type="button" class="kc-sp-riga" data-rid="${sicuro(r.id)}"><span>${sicuro(r.nome)}<small>${freq(r)} · prossima ${dataBreve(r.prossima)}</small></span><b>${euro(r.importo)}</b></button>`).join('')
+  {
+    const dettaglio = cat => { const def = speseRicorrenti.filter(r => catDi(r) === cat), q = S.fis.filter(x => x.sp.tipo === cat);
+    return def.map(r => `<button type="button" class="kc-sp-riga" data-rid="${sicuro(r.id)}"><span>${sicuro(r.nome)}<small>${freq(r)} · prossima ${dataBreve(r.prossima)}</small></span><b>${euro(r.importo)}</b></button>`).join('')
       + (q.length ? `<p class="ks-tit ks-tit-pagati">Pagati ${quando}</p>` + elencoEspandibile('ks-fis', q.map(riga), { visibili: 3 }) : '')
-      + (!def.length && !q.length ? vuoto('Nessuno.') : '');
-  } else {
+      + (!def.length && !q.length ? vuoto('Nessuno.') : ''); };
     const per = {}; speseRicorrenti.forEach(r => { per[catDi(r)] = per[catDi(r)] || 0; }); S.fis.forEach(x => { per[x.sp.tipo] = (per[x.sp.tipo] || 0) + x.v; });
-    dentroFis = Object.keys(per).length ? htmlCategorie(per, 'fis')
+    dentroFis = Object.keys(per).length ? htmlCategorie(per, 'fis', dettaglio)
       : vuoto('Quelli che tornano sempre uguali: assicurazione, telefono, abbonamenti. Li segni una volta, l’app li conta da sola e ti avvisa alla scadenza.');
   }
   dentroFis += _formRicorrente ? '' : '<button type="button" class="kc-agg" id="k-nuova-ricorrente">+ Aggiungi un costo fisso</button>';
@@ -300,7 +300,7 @@ function agganciaSpese() {
   }; });
   corpo.querySelectorAll('.kc-sp-riga[data-s]').forEach(b => { b.onclick = () => apriSpesa(spese.find(x => x.id === +b.dataset.s)); });
   corpo.querySelectorAll('.kc-sp-riga[data-lav]').forEach(b => { b.onclick = () => apriLavoro(+b.dataset.lav); });
-  corpo.querySelectorAll('[data-ksv]').forEach(b => { b.onclick = () => { kSpeseVista = b.dataset.ksv || null; disegnaConti(); $('k-corpo').querySelector(`[data-kt="${contiAperta}"]`)?.scrollIntoView({ block: 'start' }); }; });
+  corpo.querySelectorAll('[data-ksv]').forEach(b => { b.onclick = () => { const v = b.dataset.ksv || null; kSpeseVista = kSpeseVista === v ? null : v; disegnaConti(); (v && kSpeseVista ? $('k-corpo').querySelector(`[data-ksv="${CSS.escape(v)}"]`) : $('k-corpo').querySelector(`[data-kt="${contiAperta}"]`))?.scrollIntoView({ block: 'start' }); }; });
   if ($('k-nuova-spesa-lav')) $('k-nuova-spesa-lav').onclick = () => { apriSpesa(null); spesaAggiorna(spesaBozza, { per: 'lavoro' }); disegnaSpesa(); };
   if ($('k-nuova-spesa')) $('k-nuova-spesa').onclick = () => apriSpesa(null);
   if ($('k-nuova-ricorrente')) $('k-nuova-ricorrente').onclick = () => {
