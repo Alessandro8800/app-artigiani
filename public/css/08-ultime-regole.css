@@ -592,3 +592,6 @@
 .rq-media em { position: absolute; left: 0; top: 3px; padding: 0 4px; border-radius: 4px; background: var(--sfondo); font-style: normal; font-size: .72rem; color: var(--foglia); font-weight: 700; }
 .rq-mesi { display: flex; gap: 5px; font-size: .72rem; color: var(--testo-2); }
 .rq-mesi span { flex: 1; text-align: center; }
+
+/* (20/12, il titolare) Il nome del giorno sopra i lavori ("Oggi", "Domani", anche col meteo): la metà di prima */
+#agenda .pan-titolo > span:first-child { font-size: calc(var(--t-xl) / 2); }
