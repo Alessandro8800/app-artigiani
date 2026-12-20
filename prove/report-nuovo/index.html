@@ -41,8 +41,13 @@
   svg.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
   /* la carta guida in cima */
-  .guida { position: relative; background: var(--carta); border-radius: 20px; padding: 16px 16px 14px; margin-bottom: 14px; }
-  .guida::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--foglia), transparent); box-shadow: 0 6px 18px color-mix(in srgb, var(--foglia) 55%, transparent); }
+  .guida { position: relative; background: var(--carta); border: 1px solid var(--linea); border-radius: 18px; padding: 16px 16px 18px; margin-bottom: 14px; overflow: hidden; }
+  .guida::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+      radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 20%, transparent), transparent 75%); }
+  :root[data-theme="light"] .guida::after { background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat,
+      radial-gradient(ellipse 70% 90% at 50% 100%, color-mix(in srgb, var(--foglia) 10%, transparent), transparent 75%); }
+  .guida > * { position: relative; z-index: 1; }
   .guida .quando { font-size: .82rem; color: var(--testo-2); margin: 0 0 4px; }
   .guida .verdetto { font-size: 1.55rem; font-weight: 800; margin: 0; }
   .guida .verdetto.bene { color: var(--verde); }
@@ -123,6 +128,39 @@
   .fermi span small { color: var(--testo-2); }
   .fermi a { color: var(--foglia); font-weight: 700; text-decoration: none; }
 
+  /* dove spendi: tre gruppi */
+  .gruppo-sp { margin: 12px 0 4px; }
+  .gruppo-sp h6 { margin: 0 0 2px; font-size: .86rem; display: flex; align-items: center; gap: 7px; }
+  .gruppo-sp h6 .p { width: 10px; height: 10px; border-radius: 50%; }
+  .gruppo-sp h6 b { margin-left: auto; }
+  /* da tenere d'occhio */
+  .fasce { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 7px 10px; align-items: center; font-size: .9rem; margin-top: 4px; }
+  .fasce small { color: var(--testo-2); text-align: right; }
+  .fasce b { text-align: right; min-width: 56px; }
+  .fasce .p { width: 11px; height: 11px; border-radius: 50%; }
+  .peggiori { margin-top: 14px; }
+  .peggiori h6 { margin: 0 0 2px; font-size: .9rem; }
+  .peggiori .spiega-p { font-size: .78rem; color: var(--testo-2); margin: 0 0 6px; }
+  .pegg { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--linea); font-size: .92rem; }
+  .pegg .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 800; background: color-mix(in srgb, var(--rosso) 16%, transparent); color: var(--rosso); }
+  .pegg small { display: block; color: var(--testo-2); font-size: .8rem; }
+  .pegg a { color: var(--foglia); font-weight: 700; text-decoration: none; }
+  /* il tuo anno: riassunto */
+  .anno-cima { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 6px 0 2px; font-size: 1.25rem; font-weight: 800; }
+  .anno-cima span { color: var(--testo-2); font-weight: 600; font-size: 1.2rem; }
+  .anno-cima span.no { opacity: .3; }
+  .gruppo-anno { margin: 16px 0 6px; font-size: .8rem; font-weight: 800; letter-spacing: .04em; color: var(--testo-2); }
+  .riquadri { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .riq { background: var(--carta); border: 1px solid var(--linea); border-radius: 14px; padding: 10px 11px; min-height: 76px; }
+  .riq.largo { grid-column: span 2; }
+  .riq b { display: block; font-size: 1.35rem; font-weight: 800; line-height: 1.15; }
+  .riq b.testo { font-size: 1.05rem; }
+  .riq span { display: block; font-size: .8rem; color: var(--testo-2); margin-top: 2px; }
+  .riq em { font-style: normal; font-size: .74rem; font-weight: 800; }
+  .riq em.su { color: var(--verde); } .riq em.giu { color: var(--rosso); }
+  .riq.oro { border-color: color-mix(in srgb, var(--oro) 45%, var(--linea)); }
+  .riq.oro b { color: var(--oro); }
+
   /* il tuo anno: chiuso */
   .chiuso { position: relative; border-radius: 16px; overflow: hidden; margin-top: 8px; }
   .chiuso .dietro { display: flex; align-items: flex-end; gap: 4px; height: 92px; padding: 10px; filter: blur(5px); opacity: .5; }
@@ -162,10 +200,9 @@
 
   <div class="col">
     <h2>Proposta</h2>
-    <p>Dati di esempio: dicembre fin qui, 3.200 € di lavori.</p>
+    <p>Dati di esempio: dicembre fin qui, 3.200 € di lavori. Il Tuo anno mostra un anno intero d’esempio.</p>
     <div class="telefono">
       <div class="rp-cima"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><h3>Report avanzato</h3></div>
-      <div class="segmenti"><button type="button" class="si">Questo mese</button><button type="button">Ultimi 12 mesi</button></div>
 
       <!-- 0 · la risposta -->
       <div class="guida">
@@ -231,11 +268,16 @@
         <button type="button" class="apri" aria-expanded="false">Vedi i numeri <svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
         <div class="numeri">
           <div class="legenda-mini"><span><i style="background:var(--g1)"></i>dicembre</span><span><i style="background:var(--g3)"></i>novembre</span></div>
-          <div class="doppia"><span>Carburante</span><span class="tt"><i class="ora" style="width:100%"></i><i class="prima" style="width:69%"></i></span><b>180 €<small class="su">+44%</small></b></div>
-          <div class="doppia"><span>Noleggio</span><span class="tt"><i class="ora" style="width:67%"></i><i class="prima" style="width:67%"></i></span><b>120 €<small style="color:var(--testo-2)">uguale</small></b></div>
-          <div class="doppia"><span>Attrezzi</span><span class="tt"><i class="ora" style="width:56%"></i><i class="prima" style="width:0"></i></span><b>100 €<small style="color:var(--testo-2)">nuova</small></b></div>
-          <p class="nota-g">I costi fissi sono <b>450 € al mese</b>: per coprirli ti servono circa <b>9 tagli prato</b>.</p>
-          <p class="nota-g">Sui lavori, i materiali sono <b>8 € ogni 100 €</b> (260 € su 3.200 €).</p>
+          <div class="gruppo-sp"><h6><i class="p" style="background:var(--g1)"></i>Spese dei lavori <b>260 €</b></h6>
+            <div class="doppia"><span>Piante</span><span class="tt"><i class="ora" style="width:78%"></i><i class="prima" style="width:62%"></i></span><b>140 €<small class="su">+27%</small></b></div>
+            <div class="doppia"><span>Terra</span><span class="tt"><i class="ora" style="width:44%"></i><i class="prima" style="width:50%"></i></span><b>80 €<small style="color:var(--testo-2)">−11%</small></b></div></div>
+          <div class="gruppo-sp"><h6><i class="p" style="background:var(--g2)"></i>Spese dell’attività <b>400 €</b></h6>
+            <div class="doppia"><span>Carburante</span><span class="tt"><i class="ora" style="width:100%"></i><i class="prima" style="width:69%"></i></span><b>180 €<small class="su">+44%</small></b></div>
+            <div class="doppia"><span>Noleggio</span><span class="tt"><i class="ora" style="width:67%"></i><i class="prima" style="width:67%"></i></span><b>120 €<small style="color:var(--testo-2)">uguale</small></b></div></div>
+          <div class="gruppo-sp"><h6><i class="p" style="background:var(--g3)"></i>Costi fissi <b>450 €</b></h6>
+            <div class="doppia"><span>Mezzi</span><span class="tt"><i class="ora" style="width:100%"></i><i class="prima" style="width:100%"></i></span><b>220 €<small style="color:var(--testo-2)">uguale</small></b></div>
+            <div class="doppia"><span>Personale</span><span class="tt"><i class="ora" style="width:68%"></i><i class="prima" style="width:68%"></i></span><b>150 €<small style="color:var(--testo-2)">uguale</small></b></div>
+            <p class="nota-g">Per coprire i costi fissi ti servono circa <b>9 tagli prato</b> al mese.</p></div>
         </div>
       </div>
 
@@ -258,14 +300,17 @@
         <p class="frase"><b>640 €</b> fermi da più di 2 mesi.</p>
         <button type="button" class="apri" aria-expanded="false">Vedi i numeri <svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
         <div class="numeri">
-          <div class="leg" style="grid-template-columns:14px 1fr auto">
-            <i class="p" style="background:var(--g2)"></i><span>Fino a 1 mese</span><b>480 €</b>
-            <i class="p" style="background:var(--oro)"></i><span>Da 1 a 2 mesi</span><b>160 €</b>
-            <i class="p" style="background:var(--rosso)"></i><span>Più di 2 mesi</span><b>640 €</b>
+          <div class="fasce">
+            <i class="p" style="background:var(--g2)"></i><span>Fino a 1 mese</span><small>3 clienti</small><b>480 €</b>
+            <i class="p" style="background:var(--oro)"></i><span>Da 1 a 2 mesi</span><small>1 cliente</small><b>160 €</b>
+            <i class="p" style="background:var(--rosso)"></i><span>Da 2 a 6 mesi</span><small>2 clienti</small><b>520 €</b>
+            <i class="p" style="background:color-mix(in srgb, var(--rosso) 55%, #000)"></i><span>Più di 6 mesi</span><small>1 cliente</small><b>120 €</b>
           </div>
-          <div class="fermi">
-            <span>Bianchi <small>· 380 € da 74 giorni</small></span><a href="#">Chiama</a>
-            <span>Gialli <small>· 260 € da 66 giorni</small></span><a href="#">Apri</a>
+          <div class="peggiori"><h6>I 3 clienti che ti fanno aspettare di più</h6>
+            <p class="spiega-p">Conta quanto ti devono e da quanto: 100 € fermi da 90 giorni pesano come 300 € da 30.</p>
+            <div class="pegg"><i class="n">1</i><span>Bianchi<small>380 € da 74 giorni</small></span><a href="#">Chiama</a></div>
+            <div class="pegg"><i class="n">2</i><span>Ferri<small>120 € da 210 giorni</small></span><a href="#">Chiama</a></div>
+            <div class="pegg"><i class="n">3</i><span>Gialli<small>140 € da 66 giorni</small></span><a href="#">Apri</a></div>
           </div>
           <p class="nota-g" style="margin-top:12px">E <b>3 preventivi</b> aspettano risposta da più di 2 settimane: richiama.</p>
         </div>
@@ -280,23 +325,47 @@
         </div>
         <button type="button" class="vedi-aperto" id="vedi-anno">(solo nella prova) com’è quando si apre</button>
         <div class="anno" id="anno">
-          <p class="frase">Un tuo mese normale vale <b>1.450 €</b>. <b>Gennaio e febbraio</b> lavori poco: metti da parte <b>800 €</b> prima.</p>
+          <div class="anno-cima"><span>‹</span>2028<span class="no">›</span></div>
+          <p class="frase" style="text-align:center;margin-top:0">Un anno da <b>17.260 €</b> per te: <b>+12%</b> sul 2027.</p>
+
+          <p class="gruppo-anno">L’ANNO IN NUMERI</p>
+          <div class="riquadri">
+            <div class="riq"><b>412</b><span>lavori fatti</span><em class="su">+38 sul 2027</em></div>
+            <div class="riq"><b>46</b><span>clienti, di cui 9 nuovi</span></div>
+            <div class="riq"><b>980 h</b><span>di lavoro, cioè 122 giornate da 8 ore</span></div>
+            <div class="riq"><b>187</b><span>giorni lavorati</span></div>
+            <div class="riq"><b>38.400 €</b><span>di lavori fatti</span><em class="su">+9%</em></div>
+            <div class="riq"><b>17.260 €</b><span>rimasti a te</span><em class="su">+12%</em></div>
+          </div>
+
+          <p class="gruppo-anno">I RECORD</p>
+          <div class="riquadri">
+            <div class="riq oro"><b class="testo">Maggio</b><span>il mese migliore: 1.980 € per te</span></div>
+            <div class="riq oro"><b class="testo">14 giugno</b><span>il giorno con più incassi: 860 €</span></div>
+            <div class="riq"><b class="testo">Hotel Belvedere</b><span>il cliente che ti ha dato di più: 4.920 €</span></div>
+            <div class="riq"><b class="testo">Villa Rosa</b><span>il cliente che rende di più all’ora: 58 €</span></div>
+            <div class="riq"><b class="testo">Rossi Mario</b><span>il cliente più fedele: 31 lavori</span></div>
+            <div class="riq"><b class="testo">Taglio prato</b><span>il lavoro fatto più volte: 168</span></div>
+            <div class="riq"><b>1.400 €</b><span>il lavoro più pagato: potatura grande, Hotel Belvedere</span></div>
+            <div class="riq"><b>1.200 €</b><span>la spesa più alta: tosaerba nuovo</span></div>
+          </div>
+
+          <p class="gruppo-anno">LE CURIOSITÀ</p>
+          <div class="riquadri">
+            <div class="riq"><b>93 €</b><span>vale in media un tuo lavoro</span></div>
+            <div class="riq"><b>17 giorni</b><span>in media per essere pagato</span><em class="su">4 giorni prima del 2027</em></div>
+            <div class="riq"><b>8 su 10</b><span>clienti pagano senza sollecito</span></div>
+            <div class="riq"><b class="testo">Martedì</b><span>il giorno in cui lavori di più</span></div>
+            <div class="riq largo"><b>7 su 10</b><span>preventivi accettati</span><em class="su">+2 sul 2027</em></div>
+          </div>
+
+          <p class="gruppo-anno">MESE PER MESE</p>
           <div class="colonne12">
             <div><span>310</span><i class="morto" style="height:16%"></i></div><div><span>420</span><i class="morto" style="height:21%"></i></div><div><span>1.180</span><i style="height:59%"></i></div><div><span>1.640</span><i style="height:82%"></i></div><div><span>1.980</span><i style="height:99%"></i></div><div><span>1.900</span><i style="height:95%"></i></div><div><span>1.720</span><i style="height:86%"></i></div><div><span>1.150</span><i style="height:57%"></i></div><div><span>1.760</span><i style="height:88%"></i></div><div><span>1.620</span><i style="height:81%"></i></div><div><span>1.620</span><i style="height:81%"></i></div><div><span>1.770</span><i style="height:88%;background:var(--g1)"></i></div>
             <span class="media" style="bottom:72%"><em>media 1.450 €</em></span>
           </div>
           <div class="mesi12"><span>G</span><span>F</span><span>M</span><span>A</span><span>M</span><span>G</span><span>L</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
-          <button type="button" class="apri" aria-expanded="false">Vedi i numeri <svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-          <div class="numeri">
-            <div class="leg" style="grid-template-columns:1fr auto auto">
-              <span>Lavori fatti nell’anno</span><b>38.400 €</b><small></small>
-              <span>Spese e costi fissi</span><b>13.300 €</b><small></small>
-              <span>Tasse (circa)</span><b>3.840 €</b><small></small>
-              <span><b>A te</b></span><b>17.260 €</b><small></small>
-              <span>Mese migliore</span><b>maggio</b><small>1.980 €</small>
-              <span>Lavoro più fatto</span><b>taglio prato</b><small>168 volte</small>
-            </div>
-          </div>
+          <p class="nota-g" style="margin-top:8px"><b>Gennaio e febbraio</b> lavori poco: a dicembre metti da parte <b>800 €</b> per arrivarci tranquillo.</p>
         </div>
       </div>
     </div>
@@ -339,7 +408,9 @@
       <li>Ogni tappa ha <b>una frase</b> e un bollino (Va bene / Da guardare / Da sistemare).</li>
       <li>I grafici sono di più e più chiari, ma <b>chiusi</b> sotto “Vedi i numeri”.</li>
       <li>“Di ogni 100 €” mette insieme le 3 spese, le tasse e quello che resta a te: prende il posto della barra a tre colori.</li>
-      <li>“I mesi senza lavoro” entra nel <b>Tuo anno</b>, che si apre solo dopo 12 mesi di app: prima i conti sull’anno non hanno senso.</li>
+      <li>In cima solo il <b>nome del mese</b>: è quello che guardi nei Conti. Via “Ultimi 12 mesi”.</li>
+      <li>“I mesi senza lavoro” entra nel <b>Tuo anno</b>, che si apre solo dopo 12 mesi di app. È l’<b>anno vero</b> (2027, 2028…), con le frecce per gli anni passati e, dal secondo anno, il confronto con l’anno prima. Se l’anno è in corso, il confronto è sugli stessi mesi.</li>
+      <li>Nel Tuo anno un record o una curiosità compare solo con abbastanza dati (per esempio “dopo quanti giorni ti pagano” con almeno 5 pagamenti).</li>
     </ul>
   </section>
 </div>
