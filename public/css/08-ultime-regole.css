@@ -620,3 +620,62 @@
    L'area da toccare resta di 44 px: i due tasti si toccano, e l'icona sta al centro di ognuno. */
 #vista-calendario .cal-top-icone, #vista-clienti .cal-top-icone { gap: 0 !important; margin-right: -8px !important; }
 #vista-calendario .cal-top-icone .cal-top-ic, #vista-clienti .cal-top-icone .cal-top-ic { min-width: 40px !important; width: 40px !important; padding: 0 !important; }
+
+/* ===== IL PIANO DEL MESE (20/12, prova prove/piano-mese approvata) ===== */
+.rq-piano { position: relative; background: var(--carta); border: 1px solid color-mix(in srgb, var(--rq-oro) 40%, var(--linea)); border-radius: 18px; padding: 14px 16px; margin-bottom: 8px; overflow: hidden; }
+.rq-piano::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 60% at 100% 0%, color-mix(in srgb, var(--rq-oro) 12%, transparent), transparent 70%); }
+.rq-piano > * { position: relative; }
+.rq-piano-testa { display: flex; align-items: center; gap: 8px; }
+.rq-piano-testa h4 { margin: 0; font-size: var(--t-l); font-family: var(--font-titoli); }
+.rq-stella { width: 22px; height: 22px; color: var(--rq-oro); flex: none; }
+.rq-piano-frase { margin: 8px 0 0; font-size: var(--t-m); }
+.rq-piano-frase.grigia { color: var(--testo-2); font-size: var(--t-s); }
+.rq-piano-tasto { width: 100%; margin-top: 12px; border: 0; border-radius: 14px; min-height: 52px; font: inherit; font-weight: 800; font-size: var(--t-m); background: var(--foglia); color: var(--sul-foglia); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.rq-piano-tasto .rq-stella { color: var(--sul-foglia); width: 20px; height: 20px; }
+.rq-piano-sotto { margin: 10px 0 0; text-align: center; font-size: var(--t-xs); color: var(--testo-2); }
+.rq-piano .rq-barretta { width: auto; margin: 10px 0 0; }
+.rq-piano .rq-barretta i { background: var(--rq-oro); }
+.rq-pensa { display: flex; gap: 6px; align-items: center; justify-content: center; color: var(--testo-2); font-size: var(--t-s); padding: 18px 0 8px; }
+.rq-pensa i { width: 7px; height: 7px; border-radius: 50%; background: var(--rq-oro); animation: rq-pun 1s infinite; }
+.rq-pensa i:nth-child(2) { animation-delay: .15s; } .rq-pensa i:nth-child(3) { animation-delay: .3s; }
+@keyframes rq-pun { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.rq-ieri { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--testo) 5%, var(--carta)); font-size: var(--t-s); }
+.rq-ieri span { display: flex; gap: 4px; }
+.rq-ieri i { width: 10px; height: 10px; border-radius: 50%; background: var(--linea); }
+.rq-ieri i.si { background: var(--foglia); }
+.rq-piano-titolo { margin: 8px 0 0; font-size: var(--t-xl); font-weight: 800; line-height: 1.3; font-family: var(--font-titoli); }
+.rq-conti3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+.rq-conti3 > div { border-radius: 12px; background: color-mix(in srgb, var(--testo) 5%, var(--carta)); padding: 8px 10px; min-width: 0; }
+.rq-conti3 small { display: block; font-size: .74rem; color: var(--testo-2); font-weight: 700; }
+.rq-conti3 b { font-size: 1.05rem; white-space: nowrap; }
+.rq-conti3 .resta b { color: var(--verde); } .rq-conti3 .resta.meno b { color: var(--rosso); }
+.rq-conti3 em { display: block; font-style: normal; font-size: .7rem; color: var(--testo-2); line-height: 1.25; margin-top: 2px; }
+.rq-piano-parte { margin-top: 14px; }
+.rq-piano-parte h5 { margin: 0 0 6px; font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--testo-2); }
+.rq-come { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.rq-come li { padding-left: 10px; border-left: 3px solid var(--linea); font-size: var(--t-s); }
+.rq-come li small { display: block; font-size: .74rem; font-weight: 800; }
+.rq-come .bene { border-color: var(--verde); } .rq-come .bene small { color: var(--verde); }
+.rq-come .consiglio { border-color: var(--foglia); } .rq-come .consiglio small { color: var(--foglia); }
+.rq-come .occhio { border-color: var(--rq-oro); } .rq-come .occhio small { color: var(--rq-oro); }
+.rq-fai3 { list-style: none; padding: 0; margin: 0; }
+.rq-fai3 > li { display: grid; grid-template-columns: 30px 1fr; gap: 4px 8px; padding: 10px 0; border-top: 1px solid var(--linea); }
+.rq-fai3 > li:first-child { border-top: 0; padding-top: 2px; }
+.rq-spunta { width: 44px; height: 44px; margin: -8px; border: 0; padding: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.rq-spunta .cf-segno { width: 26px; height: 26px; overflow: visible; }
+.rq-spunta .cf-anello { fill: transparent; stroke: var(--foglia); stroke-width: 2; transition: fill .25s ease-out; }
+.rq-spunta .cf-spunta { fill: none; stroke: var(--foglia); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
+.rq-fai3 .fatta .cf-anello { fill: var(--foglia); }
+.rq-fai3 .fatta .cf-spunta { stroke: var(--sul-foglia); opacity: 1; }
+.rq-fai-testo { font-size: var(--t-s); align-self: center; }
+.rq-fai3 .fatta .rq-fai-testo { color: var(--testo-2); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--testo-2) 60%, transparent); }
+.rq-fai-azione, .rq-fai-msg { grid-column: 2; }
+.rq-fai-azione { display: flex; gap: 16px; }
+.rq-fai-wa, .rq-fai-vedi { border: 0; background: none; padding: 6px 0; min-height: 36px; font: inherit; font-size: var(--t-s); font-weight: 800; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.rq-fai-wa { color: var(--verde); } .rq-fai-vedi { color: var(--foglia); }
+.rq-fai-wa .ic-linea { width: 17px; height: 17px; }
+.rq-fai-msg { margin-top: 2px; font-size: var(--t-s); padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--verde) 10%, var(--carta)); white-space: pre-wrap; }
+.rq-fai-msg textarea { width: 100%; font: inherit; color: var(--testo); background: none; border: 0; border-bottom: 1.5px solid var(--foglia); resize: vertical; padding: 4px 0; }
+.rq-fai-tasti { display: flex; gap: 16px; margin-top: 4px; white-space: normal; }
+.rq-sapevi { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border-left: 3px solid var(--rq-oro); background: color-mix(in srgb, var(--rq-oro) 8%, var(--carta)); font-size: var(--t-s); }
+.rq-sapevi > b:first-child { display: block; font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; color: var(--rq-oro); margin-bottom: 2px; }

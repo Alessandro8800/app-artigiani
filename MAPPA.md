@@ -65,6 +65,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `21-conti-pagina.js` | Pagina Conti, Report, Profilo › Tasse e contributi (lo stile dal 17/12: blocco "CONTI COI PEZZI" in fondo a `stili.css`) |
 | `22-segnala.js` | Segnala un problema, controllo dei dati |
 | `23-attrezzi.js` | Nuovo assistente ad attrezzi (`ATTREZZI`, `assistenteConAttrezzi`, `contestoPerAI`, frasi a metà): fa subito con Annulla, se mancano dati "Da confermare"; acceso anche sul telefono (spegnerlo: localStorage assistenteNuovo = 0) |
+| `25-piano-mese.js` | (20/12) Il piano del mese nel Report avanzato: lo fa l’assistente (Sonnet) una volta al mese, dal mese chiuso; Entra/Esce/Resta li calcola l’app; si salva in `datiAttivita.piani` |
 
 ## Fuori dall'app
 

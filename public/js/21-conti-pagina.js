@@ -535,6 +535,7 @@ function disegnaReport() {
   pop.innerHTML = `<div class="rp-dentro">
     <div class="rp-cima"><button type="button" class="freccia" id="rp-chiudi" aria-label="Indietro">${iconaLinea('indietro')}</button><h3>Report avanzato</h3></div>
     ${rqGuida(guidaReport(M))}
+    ${typeof rqPiano === 'function' ? rqPiano(M) : ''}
     ${rqCento(M)}${rqGuadagni(M)}${rqSpendi(M)}${rqPuntare(M)}${rqOcchio(M)}${rqAnno()}
   </div>`;
   $('rp-chiudi').onclick = chiudiReport;
@@ -548,6 +549,7 @@ function disegnaReport() {
     if (!_rqAperti.has(id)) t.querySelector('.rq-apri')?.click();
     t.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+  if (typeof collegaPiano === 'function') collegaPiano(pop, M);
   pop.querySelectorAll('[data-rqanno]').forEach(b => b.onclick = () => { _rqAnno += +b.dataset.rqanno; const y = pop.scrollTop; disegnaReport(); pop.scrollTop = y; });
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('report-pop') && !$('report-pop').hidden) chiudiReport(); });

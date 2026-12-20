@@ -190,7 +190,7 @@ function apriRaccontami() {
   disegnaRaccontami();
 }
 function chiudiRaccontami() { const el = $('guida-te'); if (el) el.hidden = true; document.body.classList.remove('bloccato'); }
-const VISTE_GUIDA = { mensile: ['Mese', '<i></i>'.repeat(3) + '<i class="o"></i>' + '<i></i>'.repeat(6), 'gm-mese'], 'per-settimane': ['Settimane', '<i></i><i></i><i></i>', 'gm-sett'], rotella: ['Rotella', '<i></i><i></i><i class="o"></i><i></i><i></i>', 'gm-rot'], agenda: ['Agenda', '<i></i><i></i><i></i><i></i>', 'gm-ag'] };
+const VISTE_GUIDA = { mensile: ['Mese', '<i></i>'.repeat(3) + '<i class="o"></i>' + '<i></i>'.repeat(6), 'gm-mese'], 'per-settimane': ['Con i nomi', '<i></i><i></i><i></i>', 'gm-sett'], rotella: ['Rotella', '<i></i><i></i><i class="o"></i><i></i><i></i>', 'gm-rot'], agenda: ['Agenda', '<i></i><i></i><i></i><i></i>', 'gm-ag'] };
 const ICONE_TE = [
   '<path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/>',
   '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/>',
