@@ -99,3 +99,19 @@ describe('Il tuo anno', () => {
     expect(A.confronto).toBe(false);   // l'anno prima ha troppi pochi lavori
   });
 });
+
+describe('Quando si apre il Report', () => {
+  const fatti = (n, g) => run(`for (let i = 0; i < ${n}; i++) lavori.push({ id: 800 + i, fatto: true, nome: 'Rossi', cosa: 'Taglio', prezzo: 50, data: tra(-${g}) });`);
+  it('dopo 20 lavori fatti e un mese di app', () => {
+    fatti(19, 40);
+    expect(run('reportAperto()')).toBe(false);
+    fatti(1, 40);
+    expect(run('reportAperto()')).toBe(true);
+  });
+  it('20 lavori in due settimane: si aspetta il mese, e si dice quando', () => {
+    fatti(20, 14);
+    expect(run('reportAperto()')).toBe(false);
+    expect(run('reportDal()')).toBe(run('tra(16)'));
+    expect(run('htmlTastoReport()')).toMatch(/Si apre il/);
+  });
+});

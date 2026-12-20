@@ -230,14 +230,18 @@ function htmlSpese(p) {
 // (12/12, scelta del titolare) Il report avanzato si apre dopo 10 lavori fatti con il prezzo: con meno
 // i confronti ("il lavoro che rende di più all'ora") sono un caso, non un dato. Prima: un riquadro sfocato
 // con quanto manca, che non si tocca. A 10 diventa il tasto normale, senza avvisi.
-const REPORT_DOPO = 10;
+// (20/12, il titolare) Ora dopo 20 lavori fatti E un mese di app: con 10 lavori (una settimana) il Report diceva quasi solo
+// "servono più lavori". Così arriva con un mese intero da raccontare, insieme al primo piano del mese.
+const REPORT_DOPO = 20, REPORT_GIORNI = 30;
 function lavoriPerReport() { return lavori.filter(l => l.fatto && !l.iniziale && !l.memo && l.prezzo != null).length; }
+const reportDal = () => { const d = daIso(inizioUso()); d.setDate(d.getDate() + REPORT_GIORNI); return iso(d); };
+const reportAperto = () => lavoriPerReport() >= REPORT_DOPO && reportDal() <= tra(0);
 function htmlTastoReport() {
-  const n = lavoriPerReport();
-  if (n >= REPORT_DOPO) return `<button type="button" class="pr-riga kc-report-riga" id="kc-report"><span class="pr-nome">Report avanzato</span><span class="pr-valore"></span>${FRECCIA_FUORI}</button>`;
-  const manca = REPORT_DOPO - n;
+  if (reportAperto()) return `<button type="button" class="pr-riga kc-report-riga" id="kc-report"><span class="pr-nome">Report avanzato</span><span class="pr-valore"></span>${FRECCIA_FUORI}</button>`;
+  const manca = REPORT_DOPO - lavoriPerReport();
+  const riga = manca > 0 ? (manca === 1 ? 'Ne manca 1' : 'Ne mancano ' + manca) : 'Si apre il ' + fmtGiornoLungo.format(daIso(reportDal()));
   return `<div class="kc-report-chiuso" role="note"><div class="kc-rc-sotto" aria-hidden="true"><i style="width:70%"></i><i style="width:90%"></i><i style="width:55%"></i><i style="width:80%"></i></div>
-    <div class="kc-rc-sopra"><b>Report avanzato</b><small>Si apre dopo ${REPORT_DOPO} lavori fatti</small><small>${manca === 1 ? 'Ne manca 1' : 'Ne mancano ' + manca}</small></div></div>`;
+    <div class="kc-rc-sopra"><b>Report avanzato</b><small>Si apre dopo ${REPORT_DOPO} lavori fatti e un mese di app</small><small>${riga}</small></div></div>`;
 }
 function disegnaConti() {
   allineaStipendi();   // (16/12) lo stipendio dei dipendenti tra i costi fissi
