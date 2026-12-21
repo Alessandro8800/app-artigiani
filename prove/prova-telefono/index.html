@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova sul telefono vero</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #171717; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --acc: #ff7a1a; --verde: #4ade80; --rosso: #f08a7e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo); font: 17px/1.45 'Manrope', 'Segoe UI', system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font: 800 34px/1.1 'Bricolage Grotesque', 'Segoe UI', sans-serif; margin: 0 0 8px; letter-spacing: -.02em; }
+  h2 { font: 700 22px/1.2 'Bricolage Grotesque', 'Segoe UI', sans-serif; margin: 40px 0 4px; }
+  p { margin: 6px 0; color: var(--testo-2); }
+  .avviso { border: 1px solid var(--linea); border-left: 3px solid var(--acc); border-radius: 12px; padding: 14px 16px; margin: 18px 0; background: var(--carta); }
+  .avviso b { color: var(--testo); }
+  ol { list-style: none; margin: 12px 0 0; padding: 0; counter-reset: n; }
+  li { counter-increment: n; border-top: 1px solid var(--linea); padding: 14px 0; display: grid; grid-template-columns: 30px 1fr; gap: 4px 10px; }
+  li::before { content: counter(n); color: var(--testo-2); font-weight: 700; font-variant-numeric: tabular-nums; padding-top: 1px; }
+  li > div { grid-column: 2; }
+  .cosa { color: var(--testo); font-weight: 700; }
+  .dire { display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 6px; background: #241a12; color: #ffb37a; font-weight: 600; }
+  .scelte { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .scelte button { min-height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--linea); background: none; color: var(--testo); font: inherit; font-weight: 700; cursor: pointer; }
+  .scelte button[aria-pressed="true"].si { background: var(--verde); border-color: var(--verde); color: #06210f; }
+  .scelte button[aria-pressed="true"].no { background: var(--rosso); border-color: var(--rosso); color: #2a0b07; }
+  input[type=text] { flex: 1; min-width: 200px; min-height: 48px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--linea); background: var(--carta); color: var(--testo); font: inherit; }
+  .fine { position: sticky; bottom: 0; margin-top: 36px; padding: 14px 0; background: linear-gradient(transparent, var(--sfondo) 30%); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .fine button { min-height: 52px; padding: 0 22px; border-radius: 10px; border: 0; background: var(--acc); color: #1a0d02; font: inherit; font-weight: 800; cursor: pointer; }
+  .fine span { color: var(--testo-2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Prova sul telefono vero</h1>
+  <p>Quindici minuti, col telefono in mano. Per ogni riga tocca <b>Va</b> o <b>Non va</b>. Se non va, scrivi due parole. Alla fine tocca <b>Copia il risultato</b> e incollalo nella chat.</p>
+  <div class="avviso"><b>Prima di cominciare.</b> Sul telefono c'è la versione pubblicata, che è più vecchia del lavoro degli ultimi giorni. Le righe segnate <b>nuovo</b> si possono provare solo dopo aver pubblicato. Le altre si provano subito.</div>
+
+  <h2>Android · le basi</h2>
+  <p>Con l'app aperta dall'icona nella schermata Home.</p>
+  <ol data-gruppo="Android, le basi">
+    <li><div><span class="cosa">Parla ti sente</span><br>All'aperto, col telefono a mezzo braccio.<br><span class="dire">«Domani alle 9 taglio prato da Rossi, 80 euro»</span></div></li>
+    <li><div><span class="cosa">Capisce un cognome difficile</span><br>Usa un cliente vero con un nome non comune.</div></li>
+    <li><div><span class="cosa">Capisce le cifre</span><br><span class="dire">«Rossi mi ha pagato 235 euro»</span></div></li>
+    <li><div><span class="cosa">Funziona col rumore</span><br>Col motore del furgone acceso, o un attrezzo vicino.</div></li>
+    <li><div><span class="cosa">I tasti si prendono bene</span><br>Fatto, Vai, Inizia, le scelte nei fogli. Prova anche coi guanti.</div></li>
+    <li><div><span class="cosa">Si legge al sole</span><br>Tema scuro e tema chiaro (Impostazioni › Tema).</div></li>
+    <li><div><span class="cosa">È veloce</span><br>Passa tra Calendario, Clienti, Conti. Apri e chiudi un lavoro. Si blocca o va a scatti?</div></li>
+    <li><div><span class="cosa">La notifica arriva</span><br>Impostazioni › Notifiche › Mandami una prova.</div></li>
+    <li><div><span class="cosa">La copia dei dati parte</span><br>Impostazioni › Copia dei dati › Manda la copia a me su WhatsApp.</div></li>
+  </ol>
+
+  <h2>Android · le cose nuove</h2>
+  <p>Solo dopo aver pubblicato.</p>
+  <ol data-gruppo="Android, le cose nuove">
+    <li><div><span class="cosa">La risposta a voce si capisce</span> · nuovo<br>Com'è la voce? Troppo veloce, troppo bassa?<br><span class="dire">«Quanto mi deve Rossi?»</span></div></li>
+    <li><div><span class="cosa">Dopo una risposta a voce, Parla riparte</span> · nuovo<br>Tocca Parla subito dopo la risposta e di' un'altra frase.</div></li>
+    <li><div><span class="cosa">Ricorda la frase prima</span> · nuovo<br><span class="dire">«Sposta Rossi a giovedì»</span> poi <span class="dire">«anzi venerdì»</span></div></li>
+    <li><div><span class="cosa">Chiama e Portami da</span> · nuovo<br>In basso deve comparire il tasto. Toccandolo parte la chiamata o il navigatore?<br><span class="dire">«Chiama Rossi»</span> <span class="dire">«Portami da Rossi»</span></div></li>
+    <li><div><span class="cosa">Lavoro già fatto</span> · nuovo<br><span class="dire">«Ieri ho fatto tre ore di potatura da Rossi»</span></div></li>
+    <li><div><span class="cosa">"Cosa posso dire?" si legge bene</span> · nuovo<br>Tocca Parla, poi la scritta sotto l'esempio.</div></li>
+  </ol>
+
+  <h2>iPhone · cinque minuti</h2>
+  <p>Col telefono di un amico. Apri l'indirizzo dell'app con Safari.</p>
+  <ol data-gruppo="iPhone">
+    <li><div><span class="cosa">L'app si apre e si vede bene</span></div></li>
+    <li><div><span class="cosa">Si mette nella schermata Home</span><br>Tasto Condividi › Aggiungi alla schermata Home.</div></li>
+    <li><div><span class="cosa">Parla ti sente, aperta dall'icona</span><br>È la riga più importante di tutta la pagina.<br><span class="dire">«Domani alle 9 taglio prato da Rossi, 80 euro»</span></div></li>
+    <li><div><span class="cosa">Parla ti sente, aperta da Safari</span><br>Se dall'icona non va, prova da Safari senza metterla in Home.</div></li>
+    <li><div><span class="cosa">Scrivere al posto di parlare funziona</span><br>Tieni premuto Parla mezzo secondo e scrivi la frase.</div></li>
+  </ol>
+
+  <div class="fine"><button type="button" id="copia">Copia il risultato</button><span id="stato"></span></div>
+</main>
+<script>
+  const K = 'prova-telefono-v1';
+  let dati = {}; try { dati = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) {}
+  const righe = [...document.querySelectorAll('ol li')];
+  righe.forEach((li, i) => {
+    const d = dati[i] || {};
+    const box = document.createElement('div'); box.className = 'scelte';
+    box.innerHTML = '<button type="button" class="si">Va</button><button type="button" class="no">Non va</button><input type="text" placeholder="Due parole, se serve" aria-label="Note">';
+    li.querySelector('div').appendChild(box);
+    const [si, no] = box.querySelectorAll('button'), nota = box.querySelector('input');
+    const mostra = () => { si.setAttribute('aria-pressed', d.e === 'si'); no.setAttribute('aria-pressed', d.e === 'no'); };
+    const salva = () => { dati[i] = d; localStorage.setItem(K, JSON.stringify(dati)); conta(); };
+    si.onclick = () => { d.e = d.e === 'si' ? '' : 'si'; mostra(); salva(); };
+    no.onclick = () => { d.e = d.e === 'no' ? '' : 'no'; mostra(); salva(); };
+    nota.value = d.n || ''; nota.oninput = () => { d.n = nota.value; salva(); };
+    mostra();
+  });
+  function conta() { const n = righe.filter((_, i) => (dati[i] || {}).e).length; document.getElementById('stato').textContent = n + ' su ' + righe.length + ' provate'; }
+  conta();
+  document.getElementById('copia').onclick = async () => {
+    let t = 'Prova sul telefono\n';
+    document.querySelectorAll('ol').forEach(ol => {
+      t += '\n' + ol.dataset.gruppo + '\n';
+      [...ol.children].forEach(li => { const i = righe.indexOf(li), d = dati[i] || {};
+        t += '- ' + li.querySelector('.cosa').textContent + ': ' + (d.e === 'si' ? 'va' : d.e === 'no' ? 'NON VA' : 'non provato') + (d.n ? ' (' + d.n + ')' : '') + '\n'; });
+    });
+    try { await navigator.clipboard.writeText(t); document.getElementById('stato').textContent = 'Copiato: incollalo nella chat'; }
+    catch (e) { document.getElementById('stato').textContent = 'Non riesco a copiare: seleziona la pagina a mano'; }
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dimmelo · l'agenda del giardiniere che si usa parlando</title>
+<meta name="description" content="Dici cosa hai fatto, e Dimmelo lo segna: lavori, pagamenti, spese, chi ti deve soldi. Per giardinieri che lavorano da soli.">
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --sfondo: #0b0b0b; --carta: #151515; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --acc: #ff7a1a; --acc-scuro: #1a0d02; --verde: #4ade80; --ambra: #ffc53d;
+    --titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --testi: 'Manrope', 'Segoe UI', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo); font: 18px/1.5 var(--testi); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .dentro { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* il segno dell'app: una linea luminosa che sfuma ai lati, con una luce leggera sotto */
+  .linea { height: 1px; border: 0; margin: 0; background: linear-gradient(90deg, transparent, var(--acc) 50%, transparent); position: relative; }
+  .linea::after { content: ''; position: absolute; left: 20%; right: 20%; top: 0; height: 90px; background: radial-gradient(ellipse at top, rgba(255, 122, 26, .16), transparent 70%); pointer-events: none; }
+
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .marchio { font: 800 22px/1 var(--titoli); letter-spacing: -.02em; text-decoration: none; }
+  .marchio i { font-style: normal; color: var(--acc); }
+  .tasto { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; border-radius: 10px; background: var(--acc); color: var(--acc-scuro); font-weight: 800; text-decoration: none; }
+  .tasto.piccolo { min-height: 48px; padding: 0 18px; background: none; color: var(--testo); border: 1px solid var(--linea); }
+  .tasto:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+
+  .inizio { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; padding: 56px 0 72px; }
+  h1 { font: 800 clamp(44px, 7vw, 84px)/.98 var(--titoli); letter-spacing: -.035em; margin: 0 0 22px; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--acc); }
+  .sotto { font-size: 20px; color: var(--testo-2); max-width: 30em; margin: 0 0 30px; }
+  .azioni { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .nota { color: var(--testo-2); font-size: 15px; margin-top: 14px; }
+
+  /* il telefono: la frase detta, poi l'avviso con quello che l'app ha fatto */
+  .telefono { justify-self: center; width: min(320px, 100%); aspect-ratio: 9 / 17; border: 1px solid var(--linea); border-radius: 36px; background: var(--carta); padding: 22px 18px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .telefono::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent, var(--acc), transparent); }
+  .t-giorno { font: 700 20px/1.2 var(--titoli); }
+  .t-vuoto { margin-top: 14px; border-top: 1px solid var(--linea); padding-top: 14px; color: var(--testo-2); font-size: 15px; flex: 1; }
+  .t-carta { border: 1px solid var(--linea); border-left: 3px solid var(--colore, var(--acc)); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; color: var(--testo); opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; }
+  .t-carta.c-e { opacity: 1; transform: none; }
+  .t-carta b { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; }
+  .t-carta span { color: var(--testo-2); font-size: 14px; }
+  .t-ascolto { border: 1px solid var(--linea); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; min-height: 86px; }
+  .t-ascolto small { display: block; color: var(--acc); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+  .t-frase { font-weight: 600; font-size: 16px; line-height: 1.35; }
+  .t-frase::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--acc); animation: batte 1s steps(2) infinite; }
+  @keyframes batte { 50% { opacity: 0; } }
+  .t-parla { align-self: center; width: 64px; height: 64px; border-radius: 50%; background: var(--acc); display: grid; place-items: center; }
+  .t-parla svg { width: 28px; height: 28px; stroke: var(--acc-scuro); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  section { padding: 76px 0; }
+  h2 { font: 800 clamp(30px, 4.2vw, 46px)/1.05 var(--titoli); letter-spacing: -.025em; margin: 0 0 14px; text-wrap: balance; }
+  .intro { color: var(--testo-2); max-width: 34em; margin: 0 0 36px; }
+
+  /* tu dici → lei fa */
+  .scambi { border-top: 1px solid var(--linea); }
+  .scambio { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 22px 0; border-bottom: 1px solid var(--linea); align-items: baseline; }
+  .scambio q { quotes: '«' '»'; font: 600 clamp(20px, 2.4vw, 26px)/1.25 var(--titoli); letter-spacing: -.01em; }
+  .scambio p { margin: 0; color: var(--testo-2); }
+  .scambio p b { color: var(--testo); }
+
+  .tre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .tre h3 { font: 700 22px/1.2 var(--titoli); margin: 0 0 8px; }
+  .tre p { margin: 0; color: var(--testo-2); }
+  .tre .n { display: block; font: 800 15px/1 var(--titoli); color: var(--acc); margin-bottom: 14px; letter-spacing: .06em; }
+
+  .domande { max-width: 760px; }
+  details { border-bottom: 1px solid var(--linea); }
+  summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 700; min-height: 48px; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; color: var(--acc); font-weight: 800; }
+  details[open] summary::after { content: '–'; }
+  details p { margin: 0 0 18px; color: var(--testo-2); max-width: 36em; }
+
+  .chiusa { text-align: center; padding: 90px 0 70px; }
+  .chiusa h2 { margin-bottom: 26px; }
+  footer { border-top: 1px solid var(--linea); padding: 26px 0 40px; color: var(--testo-2); font-size: 15px; display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
+
+  @media (max-width: 820px) {
+    .inizio { grid-template-columns: 1fr; padding-top: 28px; gap: 40px; }
+    .scambio { grid-template-columns: 1fr; gap: 6px; }
+    .tre { grid-template-columns: 1fr; }
+    section { padding: 56px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .t-carta { transition: none; } .t-frase::after { animation: none; } }
+</style>
+</head>
+<body>
+<div class="dentro">
+  <header>
+    <a class="marchio" href="#">Dimmelo<i>.</i></a>
+    <a class="tasto piccolo" href="/">Provala</a>
+  </header>
+</div>
+<hr class="linea">
+
+<main>
+  <div class="dentro inizio">
+    <div>
+      <h1>Dillo.<br><em>È già segnato.</em></h1>
+      <p class="sotto">L'agenda del giardiniere che lavora da solo. Dici cosa hai fatto, chi ti ha pagato, cosa hai speso. Dimmelo lo mette al suo posto, mentre risali sul furgone.</p>
+      <div class="azioni">
+        <a class="tasto" href="/">Provala sul telefono</a>
+        <a class="tasto piccolo" href="#come">Guarda come funziona</a>
+      </div>
+      <p class="nota">Per Android. Gratis durante la prova. Per parlare serve un codice: te lo diamo noi.</p>
+    </div>
+
+    <div class="telefono" aria-label="Esempio: una frase detta e quello che l'app segna">
+      <div class="t-giorno">Giovedì 14</div>
+      <div class="t-vuoto" id="t-carte"></div>
+      <div class="t-ascolto"><small>Ti ascolto</small><div class="t-frase" id="t-frase"></div></div>
+      <div class="t-parla" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+    </div>
+  </div>
+
+  <section id="come">
+    <div class="dentro">
+      <h2>Tu parli come parli a un collega.</h2>
+      <p class="intro">Niente caselle da riempire con le mani sporche. Una frase, e ogni cosa finisce dove deve stare. Se ha capito male, tocchi Annulla.</p>
+      <div class="scambi">
+        <div class="scambio"><q>Domani alle 9 taglio prato da Rossi, 80 euro</q><p>Nel calendario di domani c'è <b>Rossi, ore 9, taglio prato, 80 €</b>.</p></div>
+        <div class="scambio"><q>Ieri ho fatto tre ore di potatura dalla Bianchi</q><p>Il lavoro di ieri è <b>segnato fatto</b>, con le sue tre ore. Da adesso la Bianchi te lo deve.</p></div>
+        <div class="scambio"><q>Moretti mi ha pagato 200 euro</q><p>Il conto di Moretti <b>scende di 200 €</b>. Se ti deve ancora qualcosa, lo vedi.</p></div>
+        <div class="scambio"><q>Ho speso 50 euro di benzina</q><p>Finisce nelle spese, in <b>Carburante</b>. A fine mese sai quanto ti è rimasto davvero.</p></div>
+        <div class="scambio"><q>Quanto mi deve Rossi?</q><p>Te lo dice <b>a voce</b>, senza che guardi lo schermo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="dentro">
+      <h2>Il lavoro lo sai fare. Qui ci sono le tre cose che scappano.</h2>
+      <p class="intro">Sono quelle che il foglio di carta non ti ricorda.</p>
+      <div class="tre">
+        <div><span class="n">01</span><h3>Chi ti deve soldi</h3><p>Ogni lavoro fatto diventa un conto aperto. Vedi chi è in ritardo e da quanti giorni, col messaggio per WhatsApp già scritto.</p></div>
+        <div><span class="n">02</span><h3>Quanto guadagni davvero</h3><p>Lavori meno spese, mese per mese. E una stima di quanto mettere da parte per le tasse.</p></div>
+        <div><span class="n">03</span><h3>I preventivi</h3><p>Descrivi il lavoro a voce. Dimmelo scrive le voci coi tuoi prezzi e ti dà il foglio da mandare al cliente.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="linea">
+
+  <section>
+    <div class="dentro domande">
+      <h2>Le domande che faresti.</h2>
+      <details><summary>Dove stanno i miei dati?</summary><p>Sul tuo telefono. Clienti, lavori e soldi non vanno su nessun archivio nostro. Per capire una frase, quella frase (coi nomi dei clienti, per riconoscerli) passa dall'assistente e non viene salvata.</p></details>
+      <details><summary>Quanto costa?</summary><p>Durante la prova è gratis. Quando ci sarà un prezzo lo saprai prima, e i dati che hai messo restano tuoi.</p></details>
+      <details><summary>Funziona senza campo?</summary><p>Calendario, clienti e conti sì. Per capire quello che dici serve internet: senza campo la frase resta come nota e la sistemi dopo.</p></details>
+      <details><summary>E se ho l'iPhone?</summary><p>Per ora è pensata e provata per Android.</p></details>
+      <details><summary>Devo saper usare il computer?</summary><p>No. Se sai mandare un vocale, sai usare Dimmelo.</p></details>
+    </div>
+  </section>
+
+  <div class="dentro chiusa">
+    <h2>Provala col prossimo lavoro.</h2>
+    <a class="tasto" href="/">Provala sul telefono</a>
+    <p class="nota">Si apre dal telefono e si mette nella schermata Home, come le altre app.</p>
+  </div>
+</main>
+
+<div class="dentro">
+  <footer><span>Dimmelo · fatta per i giardinieri</span><span><a href="#">Privacy</a> · <a href="#">Scrivici</a></span></footer>
+</div>
+
+<script>
+  // Il telefono mostra tre frasi, una dopo l'altra: si scrivono come se le stessi dicendo, poi compare la carta.
+  const ESEMPI = [
+    { frase: 'Domani alle 9 taglio prato da Rossi, 80 euro', nome: 'Rossi Mario', cifra: '80 €', riga: '9:00 · Taglio prato', colore: '#ff7a1a' },
+    { frase: 'Moretti mi ha pagato 200 euro', nome: 'Moretti', cifra: '+200 €', riga: 'Pagamento ricevuto', colore: '#4ade80' },
+    { frase: 'Ricordami venerdì di chiamare il vivaio', nome: 'Chiamare il vivaio', cifra: '', riga: 'Promemoria · venerdì', colore: '#ffc53d' },
+  ];
+  const fermo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const elFrase = document.getElementById('t-frase'), elCarte = document.getElementById('t-carte');
+  const aspetta = ms => new Promise(r => setTimeout(r, ms));
+  function carta(e) {
+    const d = document.createElement('div'); d.className = 't-carta'; d.style.setProperty('--colore', e.colore);
+    d.innerHTML = '<b><span style="color:inherit;font-size:inherit"></span><i style="font-style:normal"></i></b><span></span>';
+    d.querySelector('b span').textContent = e.nome; d.querySelector('b i').textContent = e.cifra; d.lastChild.textContent = e.riga;
+    elCarte.appendChild(d); requestAnimationFrame(() => d.classList.add('c-e'));
+  }
+  async function giro() {
+    if (fermo) { elFrase.textContent = ESEMPI[0].frase; ESEMPI.forEach(carta); return; }
+    for (;;) {
+      elCarte.textContent = '';
+      for (const e of ESEMPI) {
+        elFrase.textContent = '';
+        for (const parola of e.frase.split(' ')) { elFrase.textContent += (elFrase.textContent ? ' ' : '') + parola; await aspetta(170); }
+        await aspetta(600); carta(e); await aspetta(1900);
+      }
+      await aspetta(1600);
+    }
+  }
+  giro();
+</script>
+</body>
+</html>
