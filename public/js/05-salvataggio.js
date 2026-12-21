@@ -173,9 +173,10 @@ async function ricominciaDaZero() {
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
   try {
-    const chiave = localStorage.getItem('anthropic_key');
+    // (21/12) Resta anche il codice dell'assistente: l'app e la guida lo promettono ("Il codice dell'assistente resta")
+    const tieni = ['anthropic_key', 'assistente-codice'].map(k => [k, localStorage.getItem(k)]);
     localStorage.clear(); sessionStorage.clear();
-    if (chiave) localStorage.setItem('anthropic_key', chiave);
+    for (const [k, v] of tieni) if (v) localStorage.setItem(k, v);
   } catch (e) {}
   location.reload();
 }

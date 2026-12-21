@@ -107,6 +107,15 @@ Quando un blocco è finito, toglilo da qui.
 - **Peso: non toccato.** Il PDF si carica già solo quando serve; resta nella memoria dell'app perché funzioni senza internet.
   Codice non compresso e stili a strati restano come sono.
 
+**Guida aggiornata il 21/12 sera** (richiesta del titolare: "aggiornata", scritta per chi scarica l'app e parte da zero).
+Tre revisori hanno confrontato le 100 pagine col codice; corretti circa 190 punti in `16/17/18-manuale-*.js`, `14-guida.js`,
+`09b-per-iniziare.js`. Pagina nuova `pb-dati` (non riesce a leggere / striscia rossa). Rifatti: foglio del giorno, notifiche (6 tappe,
+pausa "In ferie"), regime/IVA/bollo, scheda cliente, spese. Difetti dell'app trovati e corretti: "Ricomincia da zero" cancellava il codice
+dell'assistente (ora resta, come promesso); "Parla risponde a voce" era finita nel gruppo Aiuto (ora in Avvisi); la notifica di inizio mese
+contava tra i "senza risposta" anche i preventivi già decisi. **Resta nella guida:** chi scarica l'app da solo non sa a chi chiedere il
+codice dell'assistente ("te lo dà chi ti ha dato l'app") e "Per ora l'app è in prova": dipendono dal punto 5 (iscrizione vera).
+Non verificati a schermo: colori dei puntini senza colore scelto, testi dell'orario ("Scegli l'ora", "Nessuna ora"), "Importa da file contatti".
+
 **4. Decisioni del titolare** (report 5; servono prima del punto 5): nome (uno solo: oggi "Lavori e Pagamenti", "Annotalo", "Dettalo"; al titolare "Annotalo" non convince,
 delle proposte salva solo **"Dimmelo"**: dimmelo.com è preso dal 2019, dimmelo.app risulta libero, .it e marchi da controllare a mano),
 dominio e spostamento dell'app (facile solo finché l'utente è uno), per chi è (giardinieri o tutti), prezzo e cosa dà l'abbonamento,

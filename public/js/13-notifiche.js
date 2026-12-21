@@ -138,7 +138,7 @@ function notificaMese(g) {
   }
   if (d.preventivi) {
     const limite = giornoDopo(g, -GIORNI_PREVENTIVO_SENZA_RISPOSTA);
-    const n = preventivi.filter(p => p.stato === 'inviato' && (p.inviatoIl || p.data || '') <= limite).length;
+    const n = preventivi.filter(p => p.stato === 'inviato' && !p.esito && (p.inviatoIl || p.data || '') <= limite).length;
     if (n) extra.push(`${n} ${n === 1 ? 'preventivo' : 'preventivi'} senza risposta`);
   }
   if (extra.length) righe.push(extra.join(' · ') + '.');

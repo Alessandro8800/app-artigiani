@@ -41,7 +41,7 @@ function senzaRubricaHtml() {
   if (!/Android/i.test(navigator.userAgent)) return '<small class="nota-campo">Su questo telefono la rubrica non si apre: scrivi i clienti qui sotto.</small>';
   const ciSonoDati = lavori.length > 0 || clientiConosciuti().length > 0;
   return `<div class="in-chrome"><p class="imp-testo"><b>Qui la rubrica non si apre.</b> Con Chrome sì.
-    ${ciSonoDati ? 'I dati non passano da soli: prima salva una copia (Impostazioni › Copia dei dati), poi in Chrome tocca Ripristina.' : ''}</p>
+    ${ciSonoDati ? 'I dati non passano da soli: prima salva una copia (Impostazioni › Copia dei dati), poi in Chrome apri Impostazioni › Copia dei dati e tocca Rimetti i dati da una copia.' : ''}</p>
     <a class="secondario" href="${linkChrome()}">Apri con Chrome</a></div>`;
 }
 // ---- Contatti da un file .vcf (13/12): la strada che non usa la finestra della rubrica ----
@@ -136,11 +136,11 @@ function disegnaInizio() {
   const altri = clientiConosciuti().map(c => c.nome).filter(n => !presiRubrica.includes(n)).sort((a, b) => a.localeCompare(b, 'it'));
   const elenco = [...presiRubrica, ...altri];
   $('in-corpo').innerHTML = `
-    <div class="in-passo"><p class="imp-testo">Accendi chi ha <b>pagamenti da ricevere</b> da prima di usare l'app. "Da quanto" serve a capire chi è in ritardo. Nessuno? Tocca Salva.</p></div>
+    <div class="in-passo"><p class="imp-testo">Accendi chi ha <b>pagamenti da ricevere</b> da prima di usare l'app. Scrivi quanto e scegli da quanto tempo: serve a capire chi è in ritardo. Nessuno? Tocca Salva.</p></div>
     ${elenco.length ? `<div class="in-incassi">${elenco.map((n, i) => {
       const d = daIncassare[n];
       return `<div class="in-incasso${d ? ' aperto' : ''}">
-        <div class="in-incasso-testa"><b>${sicuro(n)}</b><button type="button" class="interruttore${d ? ' acceso' : ''}" data-i="${i}" role="switch" aria-checked="${!!d}" aria-label="${sicuro(n)}: da incassare"><i></i></button></div>
+        <div class="in-incasso-testa"><b>${sicuro(n)}</b><button type="button" class="interruttore${d ? ' acceso' : ''}" data-i="${i}" role="switch" aria-checked="${!!d}" aria-label="${sicuro(n)}: ti deve soldi"><i></i></button></div>
         ${d ? `<div class="in-riga"><span class="in-quanto">Quanto</span><span class="con-euro"><input data-i="${i}" value="${sicuro(d.importo)}" inputmode="decimal" placeholder="0" aria-label="Quanto deve ancora pagare ${sicuro(n)}"></span></div>
           <div class="segmenti">${Object.entries(DA_QUANDO).map(([k, [nn]]) => `<button type="button" data-i="${i}" data-da="${k}" class="${d.da === k ? 'attivo' : ''}">${nn}</button>`).join('')}</div>` : ''}
       </div>`; }).join('')}</div>`

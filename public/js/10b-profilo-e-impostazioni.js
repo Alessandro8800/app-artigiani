@@ -166,7 +166,7 @@ const GRUPPI_NEL_PROFILO = ['Il lavoro', 'Personalizza'];
 // nascosta() = la riga non c'è (es. app già installata). La versione dell'app è una scritta piccola in fondo.
 const GRUPPI_IMPOSTAZIONI = [
   ['Come appare', ['tema', 'accento', 'testo', 'calendario-vista']],
-  ['Avvisi', ['notifiche', 'meteo', 'vibrazione']],
+  ['Avvisi', ['notifiche', 'meteo', 'vibrazione', 'voce-risposte']],
   ['I tuoi dati', ['copia', 'chiave-ai', 'inizio', 'cancella']],
   ['Aiuto', ['manuale', 'tutorial', 'home', 'contatti', 'privacy']],
 ];

@@ -112,7 +112,7 @@ const PASSI_GUIDA = [
     numeri: '.barra button[data-vista]', titolo: 'Le tue pagine', testo: `<ul class="gf-righe">
       ${riga(1, 'Calendario', 'i tuoi lavori')}${riga(2, 'Clienti', 'chi ti deve soldi')}${riga(3, 'Conti', 'quanto guadagni')}${riga(4, 'Preventivi', 'fatti a voce')}</ul>` },
   // il passo 3 è in due tempi (il calendario, poi la carta del lavoro): insieme non stanno nello schermo
-  { luci: ['#vista-calendario .calendario'], titolo: 'Il calendario', testo: '<p>Il cuore dell\'app. Il <b>puntino</b> vuol dire che quel giorno hai lavori: tocca il giorno per vederli.</p>' },
+  { luci: ['#vista-calendario .calendario'], titolo: 'Il calendario', testo: '<p>Il cuore dell\'app. Quando un giorno ha dei lavori compare un <b>puntino</b>: tocca il giorno per vederli. In alto a destra: l\'<b>omino</b> (tu e il tuo lavoro) e l\'<b>ingranaggio</b> (le impostazioni e questa guida).</p>' },
   { n: 3, luci: ['#agenda .guida-esempio'], titolo: 'Ogni lavoro', prima: () => mettiEsempio(), testo: `<ul class="gf-righe">
       ${riga('➜', 'Vai', 'ti porta lì')}${riga('▶', 'Inizia', 'conta le ore')}${riga('✓', 'Fatto', 'lavoro finito, da farsi pagare')}</ul>` },
   { n: 4, luci: ['#av-btn', '#vista-calendario .ai-ic-row'], titolo: 'Da sistemare', prima: () => mostraAvvisoFinto(), avanti: 'Ho capito', testo: `<ul class="gf-righe">
@@ -190,7 +190,7 @@ function apriRaccontami() {
   disegnaRaccontami();
 }
 function chiudiRaccontami() { const el = $('guida-te'); if (el) el.hidden = true; document.body.classList.remove('bloccato'); }
-const VISTE_GUIDA = { mensile: ['Mese', '<i></i>'.repeat(3) + '<i class="o"></i>' + '<i></i>'.repeat(6), 'gm-mese'], 'per-settimane': ['Con i nomi', '<i></i><i></i><i></i>', 'gm-sett'], rotella: ['Rotella', '<i></i><i></i><i class="o"></i><i></i><i></i>', 'gm-rot'], agenda: ['Agenda', '<i></i><i></i><i></i><i></i>', 'gm-ag'] };
+const VISTE_GUIDA = { mensile: ['Mensile', '<i></i>'.repeat(3) + '<i class="o"></i>' + '<i></i>'.repeat(6), 'gm-mese'], 'per-settimane': ['Con i nomi', '<i></i><i></i><i></i>', 'gm-sett'], rotella: ['Rotella', '<i></i><i></i><i class="o"></i><i></i><i></i>', 'gm-rot'], agenda: ['Agenda', '<i></i><i></i><i></i><i></i>', 'gm-ag'] };
 const ICONE_TE = [
   '<path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/>',
   '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/>',
@@ -239,7 +239,7 @@ function disegnaRaccontami() {
       <p class="gt-esempio">${esempioSoglie()}</p>`;
   } else if (_teFoglio === 3) {
     corpo = `<h2 class="gt-tit">Il tuo stile</h2>
-      <p class="gt-spiega">Lo cambi quando vuoi dalle Impostazioni.</p>
+      <p class="gt-spiega">Lo cambi quando vuoi dalle Impostazioni (l'ingranaggio in alto).</p>
       <div class="gt-sotto">Il calendario</div>
       <div class="gt-viste">${Object.entries(VISTE_GUIDA).map(([k, [n, m, c]]) => `<button type="button" class="gt-vista${templateCalendario === k ? ' si' : ''}" data-v="${k}" aria-pressed="${templateCalendario === k}"><span class="gt-mini ${c}">${m}</span>${n}</button>`).join('')}</div>
       <div class="gt-sotto">Il colore</div>
@@ -249,7 +249,7 @@ function disegnaRaccontami() {
       <h2 class="gt-tit">Tutto pronto!</h2>
       <p class="gt-spiega">Da dove vuoi cominciare? Puoi fare tutte e due le cose.</p>
       <button type="button" class="gt-scelta prima" id="gt-mic"><span class="gt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['microfono']}</svg></span><span><b>Prova il microfono</b><small>Ti do una frase da dire</small></span></button>
-      <button type="button" class="gt-scelta" id="gt-clienti"><span class="gt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['persone']}</svg></span><span><b>Metti i tuoi clienti</b><small>Dalla rubrica, e i pagamenti da ricevere</small></span></button>
+      <button type="button" class="gt-scelta" id="gt-clienti"><span class="gt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['persone']}</svg></span><span><b>Metti i tuoi clienti</b><small>Dalla rubrica, e chi ti deve già dei soldi</small></span></button>
       ${appInstallata() ? '' : `<button type="button" class="gt-home dopo" id="gt-home"><span class="gt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['cellulare']}</svg></span><span><b>Mettila nella schermata Home</b><small>Si apre come un'app, e le notifiche arrivano</small></span><em>Aggiungi</em></button>`}</div>`;
   }
   const piede = finale ? '<button type="button" class="gt-dopo" id="gt-tardi">Più tardi</button>'
@@ -315,7 +315,7 @@ function collegaPaeseGuida() {
         if (!r.length) return mostra('<p class="imp-testo">Non trovo questo paese. Scrivilo per intero (es. Conegliano) e controlla come è scritto.</p>');
         mostra(r.map((z, i) => `<button type="button" data-i="${i}"><strong>${sicuro(z.nome)}</strong><small>${sicuro(z.dettaglio)}</small></button>`).join(''));
         box.querySelectorAll('button').forEach(b => { b.onclick = () => { _teScelta = trovati[+b.dataset.i]; vibra(); disegnaRaccontami(); }; });
-      } catch (e) { if (mio === giro) mostra('<p class="imp-testo">Serve internet per cercare il paese: puoi farlo dopo da Impostazioni.</p>'); }
+      } catch (e) { if (mio === giro) mostra('<p class="imp-testo">Serve internet per cercare il paese: puoi farlo dopo dal Profilo (l\'omino in alto), La tua zona.</p>'); }
     }, 300);
   };
   inp.onkeydown = e => { if (e.key === 'Enter' && trovati.length) { _teScelta = trovati[0]; disegnaRaccontami(); } };
@@ -381,7 +381,7 @@ function provaMicrofono() {
       // inbox chiusa dopo averla aperta: fine della prova
       fermaGiro(); GUIDA.microfono = true; dbSalva();
       const nuovo = lavori.filter(l => !l.memo).length > lavori0;
-      const testo = nuovo ? '<p>Il lavoro è nel calendario. Quando l\'hai finito tocca <b>Fatto</b> sulla sua carta: il cliente ti dovrà i soldi.</p>'
+      const testo = nuovo ? '<p>Il lavoro è nel calendario, a lunedì: tocca quel giorno per vederlo. Quando l\'hai finito tocca <b>Fatto</b> sulla sua carta: da lì il cliente ti deve i soldi.</p>'
         : '<p>Quello che confermi va al posto giusto: lavori nel calendario, pagamenti nei clienti, spese nei conti.</p>';
       // poi le frasi che può dire; se c'è solo il cliente appena detto, propongo la rubrica
       const dopo = clientiConosciuti().length <= 1 ? () => propostaGuida('Ora i tuoi clienti?', '<p>Prendili dalla rubrica, e segna i pagamenti da ricevere.</p>', 'Metti i clienti', clientiDallaGuida) : null;

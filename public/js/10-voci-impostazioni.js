@@ -559,7 +559,7 @@ const GRUPPI_IMP = [
         { id: 'primo', tit: '1° messaggio', quando: `dopo ${soglie.arancio} giorni`, k: 'arancio', giorni: soglie.arancio },
         { id: 'secondo', tit: '2° messaggio', quando: `dopo ${sogliaSecondo()} giorni`, k: 'secondo', giorni: sogliaSecondo(), nota: 'Parte solo se il 1° è partito.' },
         { id: 'chiama', tit: 'Telefona', quando: `dopo ${soglie.rosso} giorni`, k: 'rosso', giorni: soglie.rosso, colore: 'rosso',
-          descr: 'Sulla carta del cliente compare "Chiama". Se dopo la telefonata non paga, arriva l’ultimo avviso.' },
+          descr: 'Negli avvisi compare "Chiama"; nella scheda del cliente si illumina la cornetta. Se dopo la telefonata non paga, arriva l’ultimo avviso.' },
         { id: 'ultimo', tit: 'Ultimo avviso', quando: 'dopo Chiama', colore: 'grigio', nota: `Parte ${GIORNI_DOPO_CHIAMATA} giorni di lavoro dopo la telefonata, se non ha ancora pagato.` },
       ];
       const messaggio = p => {
