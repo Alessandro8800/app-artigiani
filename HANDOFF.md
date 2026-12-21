@@ -91,9 +91,8 @@ Quando un blocco è finito, toglilo da qui.
   ripartono come all'inizio; lavori, pagamenti e spese con data o cifra rovinata si sistemano all'apertura (`riparaDati`, `05`);
   la riga di prima resta nel database con la chiave `rotto-…`. I preventivi tengono il loro regime (`p.regime`, `regimeDi`):
   bollo e IVA non cambiano più col Profilo. La maiuscola del nome di un cliente si può correggere.
-- **Due clienti con lo stesso nome: NON fatto.** Il cliente è ancora il suo nome: l'app continua a rifiutare il doppione, ora con
-  un consiglio ("aggiungi qualcosa per distinguerlo"). Farlo davvero vuol dire dare un numero a ogni cliente: è un lavoro grosso,
-  da decidere col titolare.
+- **Due clienti con lo stesso nome: deciso di NO (titolare, 21/12).** Con due "Mario Rossi" Parla non saprebbe quale scegliere.
+  L'app rifiuta il doppione e consiglia di aggiungere qualcosa per distinguerlo (es. la via). Resta così: non riproporlo.
 - **Grafica.** Tocco a 48 (regole in fondo a `08-ultime-regole.css`; misurato a 375 di larghezza su Calendario, Clienti, Conti,
   Preventivi, Impostazioni, lavoro, nuovo lavoro, scheda cliente, giorno). Resta sotto 48 solo l'interruttore dei pezzi (50×30).
   Grigio chiaro del tema chiaro (`--p-3`) più scuro. Parole: "Ti devono", niente "browser", "AI", "demo", "tutorial" a schermo.
