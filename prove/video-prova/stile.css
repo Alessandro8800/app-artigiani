@@ -7,10 +7,13 @@ body { margin: 0; background: #060907; color: var(--chiaro); font-family: var(--
 .palco > * { position: absolute; margin: 0; }
 .scritta { left: 24px; right: 24px; text-align: center; font: 800 38px/1.02 var(--titoli); letter-spacing: -.03em; z-index: 5; }
 .scritta b { display: inline-block; font-weight: inherit; opacity: 0; white-space: pre; }
-.telefono { width: 250px; height: 513.4px; border-radius: 34px; background: linear-gradient(145deg, #6a756e, #1b211d 28%, #0a0d0b 72%, #515b54); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), 0 12px 20px rgba(0, 0, 0, .24), 0 34px 54px -14px rgba(0, 0, 0, .5), 0 70px 90px -34px rgba(0, 0, 0, .45); }
-.telefono .vetro { position: absolute; inset: 5px; border-radius: 29px; overflow: hidden; background: #0b0b0b; }
-.telefono .vetro i { position: absolute; inset: -5px; background-size: 250px 513.4px; }
-.telefono::after { content: ''; position: absolute; top: 13px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #000; }
+.telefono { width: 250px; height: 533px; border-radius: 40px; background: #040404; box-shadow: 0 0 0 1px #1d1f1e, 0 0 0 2.5px #9aa19d, 0 0 0 3.5px #2c302e, 0 14px 22px rgba(0, 0, 0, .28), 0 36px 56px -14px rgba(0, 0, 0, .5), 0 74px 94px -34px rgba(0, 0, 0, .45); }
+.telefono .vetro { position: absolute; inset: 7px; border-radius: 33px; overflow: hidden; background: #0b0b0b; }
+.telefono .vetro::before { content: '8:02'; position: absolute; left: 22px; top: 8px; font: 700 10.5px/1 var(--testi); color: #f2f2f2; z-index: 2; }
+.telefono .vetro::after { content: ''; position: absolute; right: 20px; top: 8px; width: 19px; height: 9px; border: 1px solid rgba(242, 242, 242, .7); border-radius: 3px; background: linear-gradient(#f2f2f2, #f2f2f2) 1.5px 1.5px / 11px 4px no-repeat; z-index: 2; }
+.telefono .vetro i { position: absolute; left: 0; top: 24px; width: 236px; height: 484.7px; background-size: 236px 484.7px; background-repeat: no-repeat; }
+.telefono::after { content: ''; position: absolute; top: 14px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #000; box-shadow: 0 0 0 1px #1c1c1c; z-index: 3; }
+.telefono::before { content: ''; position: absolute; bottom: 11px; left: 50%; width: 78px; height: 3px; margin-left: -39px; border-radius: 2px; background: rgba(255, 255, 255, .5); z-index: 3; }
 .ritaglio { background-repeat: no-repeat; background-color: #0b0b0b; opacity: 0; }
 .ombra { box-shadow: 0 2px 3px rgba(0, 0, 0, .35), 0 16px 26px rgba(0, 0, 0, .38), 0 40px 56px -16px rgba(0, 0, 0, .6); }
 /* il cartello finale, uguale per tutti */
@@ -19,6 +22,7 @@ body { margin: 0; background: #060907; color: var(--chiaro); font-family: var(--
 .fine > * { position: relative; margin: 0; opacity: 0; }
 .fine h1 { font: 800 58px/1 var(--titoli); letter-spacing: -.035em; color: var(--chiaro); display: flex; align-items: center; gap: 10px; }
 .fine h1 svg { width: 40px; height: 40px; }
+.fine em { font: 800 12.5px/1 var(--testi); font-style: normal; letter-spacing: .17em; text-transform: uppercase; color: var(--chiaro); margin-top: -4px; }
 .fine p { font: 600 20px/1.25 var(--titoli); color: var(--germoglio); letter-spacing: -.01em; }
 .fine span { margin-top: 12px; padding: 13px 22px; border-radius: 10px; background: var(--germoglio); color: #0c1f13; font: 800 17px/1 var(--testi); }
 .comandi { position: fixed; left: 0; right: 0; bottom: 12px; display: flex; gap: 10px; justify-content: center; align-items: center; font-size: 13px; color: #a9bba9; z-index: 50; }

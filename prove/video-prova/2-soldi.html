@@ -7,10 +7,11 @@
 <style>
   /* Stile: nero, lettere enormi, una cifra sola. Niente telefono: solo i pezzi veri dell'app. */
   .palco { background: #070707; }
-  #h1 { top: 210px; font-size: 52px; line-height: .98; }
-  #etichetta { left: 0; right: 0; top: 196px; text-align: center; font: 700 15px/1 var(--testi); letter-spacing: .2em; text-transform: uppercase; color: #9a9a9a; }
+  #h1 { top: 150px; font-size: 50px; line-height: .98; }
+  #h1 b.v { color: #7fd49a; }
+  #etichetta { left: 0; right: 0; top: 196px; text-align: center; font: 700 15px/1 var(--testi); letter-spacing: .16em; text-transform: uppercase; color: #c9c9c9; }
   #cifra { left: 0; right: 0; top: 222px; text-align: center; font: 800 76px/1 var(--titoli); letter-spacing: -.045em; color: #ffc53d; font-variant-numeric: tabular-nums; transform-origin: 50% 50%; }
-  #sotto { top: 318px; font-size: 26px; color: #f5f5f5; }
+  #sotto { top: 318px; font-size: 27px; line-height: 1.12; color: #f5f5f5; }
   #h3 { top: 548px; font-size: 27px; line-height: 1.08; }
   #h3 b.r { color: #f08a7e; }
   .ritaglio { border: 1px solid #262626; }
@@ -18,33 +19,34 @@
 </head>
 <body>
 <div class="palco" id="palco">
-  <p class="scritta" id="h1">Quanto ti devono, adesso?</p>
-  <div id="etichetta">Ti devono</div>
+  <p class="scritta" id="h1">Giardiniere: quanto ti devono i clienti, adesso?</p>
+  <div id="etichetta">I tuoi clienti ti devono</div>
   <div id="cifra">0 €</div>
-  <p class="scritta" id="sotto">Sono soldi tuoi.</p>
+  <p class="scritta" id="sotto">Prati tagliati. Siepi potate. Mai pagati.</p>
   <p class="scritta" id="h3">198 giorni. Il sollecito è già scritto.</p>
 </div>
 <script src="motore.js"></script>
 <script>
-  scritta('h1', .15, 1.9, .14);
+  tema('viola');
+  scritta('h1', .15, 2.3, .12).querySelector('b').classList.add('v');
 
   // 2.1–4.6: la cifra sale. Poi si fa piccola e va in alto.
   const GRANDE = 'translateY(0) scale(1)', ALTA = 'translateY(-168px) scale(.56)';
-  an(el('cifra'), [[2.0, { opacity: 0, transform: 'translateY(30px) scale(.8)' }], [2.4, { opacity: 1, transform: GRANDE }], [4.1, { opacity: 1, transform: GRANDE }, SCATTO], [4.3, { opacity: 1, transform: 'translateY(0) scale(1.12)' }], [4.6, { opacity: 1, transform: GRANDE }], [5.0, { opacity: 1, transform: GRANDE }, DENTRO], [5.7, { opacity: 1, transform: ALTA }], [12.4, { opacity: 1, transform: ALTA }], [12.8, { opacity: 0, transform: ALTA }]]);
-  conta('cifra', 2.2, 4.1, 0, 11778);
-  an(el('etichetta'), [[2.0, { opacity: 0, transform: 'translateY(0)' }], [2.4, { opacity: 1, transform: 'translateY(0)' }], [5.0, { opacity: 1, transform: 'translateY(0)' }, DENTRO], [5.7, { opacity: 1, transform: 'translateY(-150px)' }], [12.4, { opacity: 1, transform: 'translateY(-150px)' }], [12.8, { opacity: 0, transform: 'translateY(-150px)' }]]);
-  scritta('sotto', 4.3, 5.0, .12);
+  an(el('cifra'), [[2.6, { opacity: 0, transform: 'translateY(30px) scale(.8)' }], [2.95, { opacity: 1, transform: GRANDE }], [4.1, { opacity: 1, transform: GRANDE }, SCATTO], [4.3, { opacity: 1, transform: 'translateY(0) scale(1.12)' }], [4.6, { opacity: 1, transform: GRANDE }], [5.5, { opacity: 1, transform: GRANDE }, DENTRO], [6.1, { opacity: 1, transform: ALTA }], [12.4, { opacity: 1, transform: ALTA }], [12.8, { opacity: 0, transform: ALTA }]]);
+  conta('cifra', 2.75, 4.1, 0, 11778);
+  an(el('etichetta'), [[2.6, { opacity: 0, transform: 'translateY(0)' }], [2.95, { opacity: 1, transform: 'translateY(0)' }], [5.5, { opacity: 1, transform: 'translateY(0)' }, DENTRO], [6.1, { opacity: 1, transform: 'translateY(-150px)' }], [12.4, { opacity: 1, transform: 'translateY(-150px)' }], [12.8, { opacity: 0, transform: 'translateY(-150px)' }]]);
+  scritta('sotto', 4.35, 5.4, .09);
 
   // 5.6–9.4: i clienti in ritardo entrano uno a uno, ritagliati dalla pagina Clienti vera
   const righe = [333, 399, 466, 532, 597, 662].map((y, i) => ritaglio({ foto: 'clienti', x: 12, y, w: 386, h: 66, largo: 328, sx: 16, su: 142 + i * 64, raggio: 10 }));
   righe.forEach((r, i) => {
-    const t = 5.7 + i * .42, fermo = { opacity: 1, transform: 'translateX(0) rotate(0deg) scale(1)', filter: 'brightness(1)' };
+    const t = 6.05 + i * .38, fermo = { opacity: 1, transform: 'translateX(0) rotate(0deg) scale(1)', filter: 'brightness(1)' };
     const dopo = i === 0 ? { opacity: 1, transform: 'translateX(0) rotate(0deg) scale(1.07)', filter: 'brightness(1.15)' } : { opacity: 1, transform: 'translateX(0) rotate(0deg) scale(.97)', filter: 'brightness(.35)' };
-    an(r, [[t, { opacity: 0, transform: `translateX(${i % 2 ? -380 : 380}px) rotate(${i % 2 ? -6 : 6}deg) scale(1)`, filter: 'brightness(1)' }, SCATTO], [t + .5, fermo], [9.4, fermo], [9.9, dopo], [12.4, dopo], [12.8, { ...dopo, opacity: 0 }]]);
+    an(r, [[t, { opacity: 0, transform: `translateX(${i % 2 ? -380 : 380}px) rotate(${i % 2 ? -6 : 6}deg) scale(1)`, filter: 'brightness(1)' }, SCATTO], [t + .5, fermo], [9.6, fermo], [10.0, dopo], [12.4, dopo], [12.8, { ...dopo, opacity: 0 }]]);
   });
 
   // 9.6–12.4: resta acceso il primo, il più vecchio
-  const h3 = scritta('h3', 9.9, 12.4, .13); h3.querySelectorAll('b').forEach((b, i) => { if (i < 2) b.classList.add('r'); });
+  const h3 = scritta('h3', 10.0, 12.4, .13); h3.querySelectorAll('b').forEach((b, i) => { if (i < 2) b.classList.add('r'); });
 
   finale('Lui se lo ricorda. Anche quando tu no.');
   parti('3-vocale.html');

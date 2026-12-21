@@ -1,7 +1,9 @@
 // Rifà le schermate dell'app in alta definizione (3 volte i punti), per la pagina di presentazione e per i video.
-// Serve `npm run dev` acceso. Uso: node prove/video-prova/foto.mjs
+// Serve `npm run dev` acceso. Uso: node prove/video-prova/foto.mjs [colore] [cartella]
+// colore: verde (di base), arancio, blu, viola, grafite. Senza cartella va nella pagina di presentazione.
 import { chromium } from 'playwright';
-const BASE = 'http://127.0.0.9:5174/', DOVE = 'prove/pagina-presentazione/img/';
+const BASE = 'http://127.0.0.9:5174/', COLORE = process.argv[2] || 'verde', DOVE = process.argv[3] || 'prove/pagina-presentazione/img/';
+import('fs').then(fs => fs.mkdirSync(DOVE, { recursive: true }));
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 410, height: 842 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'it-IT', timezoneId: 'Europe/Rome' });
 const p = await ctx.newPage();
@@ -13,7 +15,7 @@ const avviso = async (testo, tasto) => { await p.evaluate(([testo, tasto]) => av
 
 await apri();
 // il verde dell'app (uno dei colori che si scelgono in Impostazioni): sta meglio nella pagina, che e' verde
-await p.evaluate(async () => { localStorage.setItem('aspetto', JSON.stringify({ tema: 'dark', accento: 'verde', accentoMio: null, testo: 'normale', vibrazione: true })); await caricaDatiDemo(); });
+await p.evaluate(async accento => { localStorage.setItem('aspetto', JSON.stringify({ tema: 'dark', accento, accentoMio: null, testo: 'normale', vibrazione: true })); await caricaDatiDemo(); }, COLORE);
 await apri();
 await foto('calendario');
 await mic('Domani alle 9 taglio prato da Rossi, 80 euro'); await p.waitForTimeout(500); await foto('ascolto'); await mic('');

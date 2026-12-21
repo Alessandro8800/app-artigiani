@@ -6,11 +6,12 @@
 <link rel="stylesheet" href="/fonts/caratteri.css"><link rel="stylesheet" href="stile.css">
 <style>
   /* Stile: cinema. Buio, un telefono che gira nello spazio, una luce che passa, i pezzi che si staccano. */
-  .palco { background: radial-gradient(120% 80% at 50% 40%, #173524 0%, #0a140e 60%, #050806 100%); perspective: 1000px; }
-  #luce { left: -200px; top: -100px; width: 180px; height: 900px; background: linear-gradient(90deg, transparent, rgba(190, 255, 215, .12), transparent); rotate: 18deg; z-index: 6; pointer-events: none; }
-  #h1 { top: 200px; font-size: 44px; line-height: 1; }
-  #h1b { top: 340px; font-size: 64px; color: var(--germoglio); }
-  #tel { left: 55px; top: 70px; transform-style: preserve-3d; }
+  .palco { background: radial-gradient(120% 80% at 50% 40%, #16304a 0%, #0a121c 60%, #04070b 100%); perspective: 1000px; }
+  #luce { left: -200px; top: -100px; width: 180px; height: 900px; background: linear-gradient(90deg, transparent, rgba(190, 225, 255, .13), transparent); rotate: 18deg; z-index: 6; pointer-events: none; }
+  #h1 { top: 130px; font-size: 44px; line-height: 1; }
+  #h1 b.v { color: #8fc0f0; }
+  #h1b { top: 372px; font-size: 64px; color: #8fc0f0; }
+  #tel { left: 55px; top: 56px; transform-style: preserve-3d; }
   .didascalia { left: 24px; right: 24px; text-align: left; font-size: 23px; line-height: 1.1; z-index: 8; }
   #d1 { top: 50px; } #d2 { top: 288px; } #d3 { top: 424px; }
   .ritaglio { z-index: 7; border: 1px solid #262b28; }
@@ -19,35 +20,38 @@
 <body>
 <div class="palco" id="palco">
   <div id="luce"></div>
-  <p class="scritta" id="h1">A novembre quanto hai guadagnato?</p>
+  <p class="scritta" id="h1">Fai il giardiniere. A novembre quanto hai guadagnato?</p>
   <p class="scritta" id="h1b">Davvero.</p>
-  <div class="telefono" id="tel"><div class="vetro"><i style="background-image:url(../pagina-presentazione/img/conti.jpg)"></i></div></div>
+  <div class="telefono" id="tel"><div class="vetro"><i data-foto="conti"></i></div></div>
   <p class="scritta didascalia" id="d1">Tolte le spese.</p>
   <p class="scritta didascalia" id="d2">Chi ti deve. E le spese.</p>
   <p class="scritta didascalia" id="d3">Mese per mese.</p>
 </div>
 <script src="motore.js"></script>
 <script>
-  scritta('h1', .15, 2.3, .14);
-  scritta('h1b', 1.5, 2.3, .1);
+  tema('blu');
+  [...scritta('h1', .15, 2.4, .12).querySelectorAll('b')].slice(0, 3).forEach(b => b.classList.add('v'));
+  scritta('h1b', 1.75, 2.4, .1);
+  foglie({ n: 7, da: 2.2, a: 12.9, opaco: .35, sfoca: 1 });
+  foglie({ n: 3, da: 3, a: 12.9, z: 9, sfoca: 5, opaco: .28 });
   an(el('luce'), [[2.4, { transform: 'translateX(0)' }, DRITTO], [5.4, { transform: 'translateX(760px)' }], [8.6, { transform: 'translateX(760px)' }, DRITTO], [11.6, { transform: 'translateX(0)' }]]);
 
   // 2.4–6: il telefono arriva di lato, gira piano, poi ci si avvicina
   const st = (x, y, z, ry, rx, s, lum = 1, sf = 0) => ({ transform: `translate3d(${x}px, ${y}px, ${z}px) rotateY(${ry}deg) rotateX(${rx}deg) scale(${s})`, filter: `brightness(${lum}) blur(${sf}px)`, opacity: 1 });
   an(el('tel'), [
     [2.3, { ...st(320, 60, -300, -70, 14, .8), opacity: 0 }], [3.6, st(0, 0, 0, -24, 8, 1), DRITTO], [5.0, st(0, 0, 0, -8, 3, 1), DENTRO],
-    [5.9, st(0, 120, 0, 0, 0, 1.5)], [6.5, st(0, 120, 0, 0, 0, 1.5)], [7.2, st(0, 20, 0, 6, 0, .96, .3, 3)], [12.4, st(0, 20, 0, -6, 0, .96, .3, 3), DRITTO], [12.8, { ...st(0, 20, 0, -6, 0, .9, .3, 3), opacity: 0 }],
+    [5.9, st(0, 110, 0, 0, 0, 1.4)], [6.5, st(0, 110, 0, 0, 0, 1.4)], [7.2, st(0, 20, 0, 6, 0, .96, .3, 3)], [12.4, st(0, 20, 0, -6, 0, .96, .3, 3), DRITTO], [12.8, { ...st(0, 20, 0, -6, 0, .9, .3, 3), opacity: 0 }],
   ]);
 
   // 6.4–12.4: tre pezzi si staccano dallo schermo e vengono avanti, uno sotto l'altro
-  const F = 513.4 / 842, dal = y => 70 + y * F;                    // dove sta quel pezzo sul telefono, in punti del palco
+  const F = 236 / 410, dal = y => 56 + 31 + y * F;                    // dove sta quel pezzo sul telefono, in punti del palco
   const stacca = (r, quando, daY, aY, largoTel) => { const s0 = largoTel / parseFloat(r.style.width); an(r, [[quando - .05, { opacity: 0, transform: `translate(0, ${daY - aY}px) scale(${s0})` }], [quando, { opacity: 1, transform: `translate(0, ${daY - aY}px) scale(${s0})` }], [quando + .8, { opacity: 1, transform: 'translate(0, 0) scale(1)' }], [12.4, { opacity: 1, transform: 'translate(0, -6px) scale(1)' }, DRITTO], [12.8, { opacity: 0, transform: 'translate(0, -20px) scale(1)' }]]); };
   const guadagno = ritaglio({ foto: 'conti', x: 20, y: 110, w: 370, h: 131, largo: 316, sx: 22, su: 88, raggio: 16 });
   const spese = ritaglio({ foto: 'conti', x: 14, y: 255, w: 382, h: 84, largo: 316, sx: 22, su: 322, raggio: 12 });
   const mesi = ritaglio({ foto: 'conti', x: 12, y: 482, w: 386, h: 168, largo: 316, sx: 22, su: 458, raggio: 12 });
-  stacca(guadagno, 6.5, 160, 88, 225);
-  stacca(spese, 8.3, dal(255) + 20, 322, 233);
-  stacca(mesi, 9.9, dal(482) + 20, 458, 235);
+  stacca(guadagno, 6.5, 172, 88, 298);
+  stacca(spese, 8.3, dal(255) + 20, 322, 211);
+  stacca(mesi, 9.9, dal(482) + 20, 458, 213);
   scritta('d1', 7.0, 12.4, .12);
   scritta('d2', 8.8, 12.4, .09);
   scritta('d3', 10.4, 12.4, .12);

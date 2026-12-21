@@ -11,7 +11,8 @@
   #testa i { width: 36px; height: 36px; border-radius: 50%; background: var(--germoglio); display: grid; place-items: center; }
   #testa svg { width: 20px; height: 20px; }
   #testa small { display: block; font: 600 12px/1 var(--testi); color: var(--germoglio); margin-top: 4px; letter-spacing: 0; }
-  #h1 { top: 196px; font-size: 46px; line-height: 1; z-index: 6; }
+  #h1 { top: 150px; font-size: 46px; line-height: 1; z-index: 6; }
+  #h1 b.v { color: var(--germoglio); }
   #velo { inset: 0; background: #0e1a13; z-index: 4; }
   .tuo { right: 16px; top: 86px; width: 258px; background: #2d6a3e; border-radius: 18px 18px 4px 18px; padding: 12px 14px; transform-origin: 100% 100%; }
   .onde { display: flex; align-items: center; gap: 3px; height: 30px; }
@@ -39,9 +40,9 @@
 </head>
 <body>
 <div class="palco" id="palco">
-  <div id="testa"><i><svg viewBox="0 0 24 24" fill="none" stroke="#0c1f13" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M12 9c0-4 3-6 7-6 0 4-3 6-7 6ZM12 14c0-3-2-5-6-5 0 3 2 5 6 5Z"/></svg></i><div>Dimmelo<small>ti ascolta</small></div></div>
+  <div id="testa"><i><svg viewBox="0 0 24 24" fill="none" stroke="#0c1f13" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M12 9c0-4 3-6 7-6 0 4-3 6-7 6ZM12 14c0-3-2-5-6-5 0 3 2 5 6 5Z"/></svg></i><div>Dimmelo<small>per giardinieri · ti ascolta</small></div></div>
   <div id="velo"></div>
-  <p class="scritta" id="h1">Il preventivo l'ho fatto dal furgone.</p>
+  <p class="scritta" id="h1">Faccio il giardiniere. Il preventivo l'ho fatto dal furgone.</p>
 
   <div class="tuo" id="tuo"><div class="onde" id="onde"><u></u></div><p id="detto">«Preventivo per Bianchi: venti metri di siepe e il prato»</p></div>
   <div id="punti"><i></i><i></i><i></i></div>
@@ -60,8 +61,8 @@
 <script src="motore.js"></script>
 <script>
   // 0–2.4: l'aggancio, a tutto schermo
-  scritta('h1', .15, 2.1, .13);
-  an(el('velo'), [[0, { opacity: 1 }], [2.2, { opacity: 1 }], [2.7, { opacity: 0 }]]);
+  [...scritta('h1', .15, 2.3, .12).querySelectorAll('b')].slice(0, 3).forEach(b => b.classList.add('v'));
+  an(el('velo'), [[0, { opacity: 1 }], [2.45, { opacity: 1 }], [2.85, { opacity: 0 }]]);
 
   // 2.6–5.8: il vocale. Le onde si muovono, sotto compare quello che hai detto.
   const onde = el('onde'), alte = [8, 16, 24, 12, 20, 28, 14, 22, 10, 18, 26, 12, 20, 8, 16, 24, 14, 10, 18, 8];

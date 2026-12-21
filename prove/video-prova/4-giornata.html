@@ -14,17 +14,20 @@
   .scuro { color: #1a2a1f; } .luce { color: #eef3e6; }
   #spesa { left: 22px; top: 400px; width: 316px; background: #1b1b1b; border: 1px solid #2f2f2f; border-radius: 14px; padding: 16px 18px; display: flex; justify-content: space-between; font: 700 17px/1.2 var(--testi); color: #f5f5f5; opacity: 0; }
   #spesa b { color: var(--germoglio); }
+  #chi { left: 26px; top: 20px; font: 800 12.5px/1 var(--testi); letter-spacing: .16em; text-transform: uppercase; z-index: 6; }
   #ultimo { top: 330px; font-size: 26px; text-align: left; color: var(--germoglio); }
 </style>
 </head>
 <body>
 <div class="palco" id="palco">
   <div id="sole"></div>
+  <div id="chi">La giornata di un giardiniere</div>
   <div id="spesa" class="ombra"><span>Spesa: Carburante · benzina 50 €</span><b>Annulla</b></div>
   <p class="scritta detto luce" id="ultimo">Il quaderno resta chiuso.</p>
 </div>
 <script src="motore.js"></script>
 <script>
+  tema('arancio');
   // cinque momenti da 2,55 secondi, a taglio secco
   const MOMENTI = [
     { ora: '7:10', dove: 'In furgone', detto: '«Portami da Rossi»', tono: 'scuro', cielo: '#e39a55' },
@@ -56,6 +59,10 @@
   pezzo(ritaglio({ foto: 'pagato', x: 12, y: 466, w: 386, h: 66, largo: 330, sx: 15, su: 390, raggio: 12 }), 2, -8);
   pezzo(el('spesa'), 3, 7);
   scritta('ultimo', T0 + 4 * LUNGO + 1.0, 12.75, .14);
+
+  an(el('chi'), [[0, { color: '#1a2a1f' }, 'steps(1, end)'], [T0 + 3 * LUNGO, { color: '#eef3e6' }, 'steps(1, end)']]);
+  // il prato in controluce, sotto il cielo che cambia: a sera è tagliato
+  erba({ alta: 66, n: 72, z: 4, taglia: T0 + 4 * LUNGO - .75, colore: ['#12301f', '#1a3f29', '#0e2618'] });
 
   finale('La giornata si segna da sola.');
   parti('5-conti.html');
