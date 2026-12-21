@@ -85,9 +85,24 @@ Quando un blocco è finito, toglilo da qui.
 - Resta per il punto 3: oggi un solo dato rovinato ferma tutta l'app (è la scelta sicura); "un lavoro rovinato non blocca tutto" è lì.
 - Non provato sul telefono vero (memoria piena davvero).
 
-**3. Cose da fare presto** (report 2). Modifiche del lavoro salvate subito, un lavoro rovinato non blocca tutto, due clienti con lo
-stesso nome, preventivi vecchi che non cambiano totale, tocco a 48, grigio del tema chiaro, parole vietate, Conti senza "—",
-velocità con tanti dati, peso dell'app.
+**3. Cose da fare presto: fatto il 21/12 in tre blocchi** (report 2; test, build e `npm run percorsi` passano).
+- **Difetti.** La scheda del lavoro salva a ogni modifica, cosa e note anche mentre scrivi, e quando l'app va in secondo piano
+  (in fondo alla parte "scheda" di `08`). Un dato rovinato non blocca tutto: le parti leggere (impostazioni, Conferme, cronometro…)
+  ripartono come all'inizio; lavori, pagamenti e spese con data o cifra rovinata si sistemano all'apertura (`riparaDati`, `05`);
+  la riga di prima resta nel database con la chiave `rotto-…`. I preventivi tengono il loro regime (`p.regime`, `regimeDi`):
+  bollo e IVA non cambiano più col Profilo. La maiuscola del nome di un cliente si può correggere.
+- **Due clienti con lo stesso nome: NON fatto.** Il cliente è ancora il suo nome: l'app continua a rifiutare il doppione, ora con
+  un consiglio ("aggiungi qualcosa per distinguerlo"). Farlo davvero vuol dire dare un numero a ogni cliente: è un lavoro grosso,
+  da decidere col titolare.
+- **Grafica.** Tocco a 48 (regole in fondo a `08-ultime-regole.css`; misurato a 375 di larghezza su Calendario, Clienti, Conti,
+  Preventivi, Impostazioni, lavoro, nuovo lavoro, scheda cliente, giorno). Resta sotto 48 solo l'interruttore dei pezzi (50×30).
+  Grigio chiaro del tema chiaro (`--p-3`) più scuro. Parole: "Ti devono", niente "browser", "AI", "demo", "tutorial" a schermo.
+  Conti: via le caselle col trattino e lo zero sopra i mesi vuoti.
+- **Velocità.** Il database scrive solo le righe cambiate (`scritto` in `00-archivio`): toccare una nota scrive 1 riga, prima 21 due volte.
+  Ridisegnare tutto (`tutto()`) misurato sul computer: 14 ms con 264 lavori, 81 ms con 2.100. Su un telefono lento può arrivare a
+  qualche decimo di secondo: da misurare sul telefono vero prima di rifare il ridisegno a pezzi.
+- **Peso: non toccato.** Il PDF si carica già solo quando serve; resta nella memoria dell'app perché funzioni senza internet.
+  Codice non compresso e stili a strati restano come sono.
 
 **4. Decisioni del titolare** (report 5; servono prima del punto 5): nome (uno solo: oggi "Lavori e Pagamenti", "Annotalo", "Dettalo"),
 dominio e spostamento dell'app (facile solo finché l'utente è uno), per chi è (giardinieri o tutti), prezzo e cosa dà l'abbonamento,
@@ -165,7 +180,7 @@ Qui serve il consulente (marchi e privacy).
 
 - **Mai su `localhost`** (è la scheda del titolare). Server di prova: `http://127.0.0.9:5174/` (altro: 127.0.0.5:5173).
   Ogni indirizzo ha i suoi dati. `127.0.0.2` = app vuota. Data finta: `?oggi=AAAA-MM-GG&ora=HH:MM`.
-- Prima di salvare con git: `npx vitest run` (616 test al 21/12) e `npm run build`.
+- Prima di salvare con git: `npx vitest run` (624 test al 21/12) e `npm run build`.
 - Prima del push anche: `npm run percorsi` (10 passi). Con `GIRO_URL=http://127.0.0.9:5174/`:
   `npm run foto` (confronta con `prove/giro/foto-giuste/`; se il cambio è voluto, copiare da `foto-nuove`), `npm run giro` (robot dei tasti, ~25 min),
   `npm run gatto`, `npm run dati`, `npm run telefono`.
