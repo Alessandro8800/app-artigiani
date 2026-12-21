@@ -50,17 +50,20 @@ const ivaBase = src => Math.max(0, ...ivaArray(src));
 // (19/12 sera, il titolare) Nel forfettario niente IVA, ma sopra 77,47 € c'è il bollo da 2 € (DPR 642/1972):
 // lo si scrive già nel preventivo, così il cliente non ha sorprese in fattura
 const BOLLO = 2, BOLLO_SOPRA = 77.47;
-function bolloDi(voci, ivaSrc) {
-  const regime = typeof fiscoAttivo === 'function' ? fiscoAttivo().regime : '';
+// (21/12, cose da fare presto) Un preventivo già fatto tiene il SUO regime (p.regime): prima, cambiando regime nel Profilo,
+// un foglio già dato al cliente cambiava totale (bollo e IVA ricalcolati con le regole di oggi).
+const regimeDi = regime => regime !== undefined ? regime : (typeof fiscoAttivo === 'function' ? fiscoAttivo().regime : '');
+function bolloDi(voci, ivaSrc, regimeSuo) {
+  const regime = regimeDi(regimeSuo);
   if (regime !== 'forfettario') return 0;
   return prevTotale(voci) > BOLLO_SOPRA ? BOLLO : 0;
 }
 // Calcola imponibile e IVA per aliquota: [{perc, imponibile, iva}]
-function ivaBreakdown(voci, ivaSrc) {
+function ivaBreakdown(voci, ivaSrc, regimeSuo) {
   const att = ivaArray(ivaSrc);
   const def = ivaBase(ivaSrc);
   if (!def) return []; // forfettario
-  if (typeof fiscoAttivo === 'function' && fiscoAttivo().regime === 'forfettario') return [];   // (19/12 sera) nel forfettario mai IVA
+  if (regimeDi(regimeSuo) === 'forfettario') return [];   // (19/12 sera) nel forfettario mai IVA
   const gruppi = {};
   voci.forEach(v => {
     const p = v.iva !== undefined ? +v.iva : def;
@@ -201,6 +204,7 @@ function salvaPrevBozza(stato = 'bozza', mostraAvviso = true) {
     note: _prevBozzaNote,
     totale: prevTotale(_prevBozzaVoci),
     iva: datiAttivita.iva, stato,
+    regime: fiscoAttivo().regime || '',   // (21/12) il regime del giorno in cui lo fai: resta suo
   };
   if (_prevEditId !== null) {
     const idx = preventivi.findIndex(x => x.id === _prevEditId);
@@ -318,9 +322,9 @@ function eliminaPrev(id) {
 function condividiPrevWhatsApp(id) {
   const p = preventivi.find(x => x.id === id); if (!p) return;
   if (!p.clienteNome) { avvisa('Aggiungi il nome del cliente prima di inviare'); return; }
-  const bd = ivaBreakdown(p.voci, p.iva);
+  const bd = ivaBreakdown(p.voci, p.iva, p.regime);
   const ivaWa = bd.reduce((s,r) => s + r.iva, 0);
-  const bolloWa = bolloDi(p.voci, p.iva);
+  const bolloWa = bolloDi(p.voci, p.iva, p.regime);
   const totale = p.totale + ivaWa + bolloWa;
   const righe = [
     datiAttivita.nome ? `*${datiAttivita.nome}*` : '',
@@ -403,7 +407,7 @@ async function cambiaVociAVoce(btn, testo) {
 const CF_PREV = '<svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg>';
 const IC_PV = { scarica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true">' + ICONE['scarica'] + '</svg>', matita: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic-linea" aria-hidden="true">' + ICONE['modifica'] + '</svg>' };
 let _prevDecisiAperti = false, _prevSpuntaOra = '';
-const totPrev = p => p.totale + ivaBreakdown(p.voci, p.iva).reduce((s, r) => s + r.iva, 0) + bolloDi(p.voci, p.iva);
+const totPrev = p => p.totale + ivaBreakdown(p.voci, p.iva, p.regime).reduce((s, r) => s + r.iva, 0) + bolloDi(p.voci, p.iva, p.regime);
 function apriPrevIntero(id) { _prevCompletoId = id; _prevVista = 'completo'; disegnaPreventivi(); window.scrollTo(0, 0); }
 // Tenendo premuto la riga: lo stesso menu della carta della home (19-menu-rapido.js)
 function apriMenuPrev(id) {
@@ -451,12 +455,12 @@ function disegnaPreventivi() {
   if (_prevVista === 'completo') {
     const p = preventivi.find(x => x.id === _prevCompletoId);
     if (!p) { _prevVista = 'lista'; disegnaPreventivi(); return; }
-    const bd = ivaBreakdown(p.voci, p.iva);
+    const bd = ivaBreakdown(p.voci, p.iva, p.regime);
     const ivaImporto = bd.reduce((s,r) => s + r.iva, 0);
-    const bolloDoc = bolloDi(p.voci, p.iva);
+    const bolloDoc = bolloDi(p.voci, p.iva, p.regime);
     const totaleFinale = p.totale + ivaImporto + bolloDoc;
     // (19/12) il testo del forfettario solo se il regime nel Profilo è davvero Forfettario: con 'Non lo so' un preventivo vecchio lo stampava lo stesso
-    const regime = typeof fiscoAttivo === 'function' ? fiscoAttivo().regime : '';
+    const regime = regimeDi(p.regime);
     const forfettario = !ivaArray(p.iva).some(r => r > 0) && regime === 'forfettario';
     const regimeIgnoto = !ivaArray(p.iva).some(r => r > 0) && regime !== 'forfettario' && regime !== 'ordinario';
     const datiOk = datiAttivita.nome && datiAttivita.piva;
@@ -646,7 +650,12 @@ function segnaEsitoPrev(id, esito) {
   }).catch(() => {});
   if (aggiornaCondominiSemestrali() | aggiornaTipoAzienda()) await dbSalva();   // | e non ||: tutti e due gli aggiornamenti devono girare
   ARCHIVIO.segnaPronto();
+  // (21/12) i preventivi già fatti tengono il regime che avevano (vedi regimeDi): quelli di prima del 21/12 prendono quello di adesso
+  // (fiscoAttivo sta in 20, che si carica dopo: si aspetta che la pagina sia tutta caricata)
+  { const fissa = () => { if (typeof fiscoAttivo !== 'function') return; const reg = fiscoAttivo().regime || ''; let cambiati = 0; for (const p of preventivi) if (p && p.regime === undefined) { p.regime = reg; cambiati++; } if (cambiati) dbSalva(); };
+    if (document.readyState === 'complete') fissa(); else addEventListener('load', fissa); }
   tutto();
+  if (letto && letto.sistemati && letto.sistemati.length) { dbSalva(); setTimeout(() => avvisa('Alcuni dati erano rovinati: li ho sistemati. Quelli di prima sono da parte.'), 1500); }
   // Auto-resize textarea barra preventivi
   const barTxt = $('prev-bar-txt');
   if (barTxt) barTxt.addEventListener('input', () => { barTxt.style.height = 'auto'; barTxt.style.height = barTxt.scrollHeight + 'px'; });

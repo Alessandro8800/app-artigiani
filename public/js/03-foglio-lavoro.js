@@ -100,7 +100,7 @@ function apriNuovoCliente() {
 function salvaNuovoCliente() {
   const nome = maiuscola($('f-nome').value.trim().replace(/\s+/g, ' '));
   const doppio = nome && clientiConosciuti().some(x => normalizza(x.nome) === normalizza(nome));
-  const errore = !nome ? 'Scrivi il nome del cliente' : doppio ? 'Hai già un cliente con questo nome' : '';
+  const errore = !nome ? 'Scrivi il nome del cliente' : doppio ? 'Hai già un cliente con questo nome: aggiungi qualcosa per distinguerlo (es. la via)' : '';
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
   if (errore) return;
   salvando = true;

@@ -9,32 +9,44 @@ let cronometro = null;
 // (vedi l'avvio in fondo a 11b): prima partiva vuota e il vuoto prendeva il posto dei dati veri.
 async function dbCarica() {
   if (!ARCHIVIO.aperto()) return { ok: true, senzaArchivio: true };
+  // (21/12, cose da fare presto) Le parti "leggere" (impostazioni, Conferme, cronometro…) se sono rovinate non fermano l'app:
+  // ripartono come all'inizio e la riga rovinata resta da parte (chiave "rotto-…"), così non si perde.
+  // Lavori, pagamenti, clienti, spese, preventivi e note invece fermano tutto (vedi datiNonLetti): lì non si rischia.
+  const CHIAVI = ['lavori','pagamenti','extra','noteRapide','_nrId','prevDati','inizioChiuso','inbox','storico','spese','daSistemare','zona','cronometro','lavoriStelle','speseStelle','speseRicorrenti','datiAttivita','preventivi','prevContatore','sollecito', 'impostazioniLavoro'];
+  const rotti = [];
   try {
-    const r = await ARCHIVIO.leggi(['lavori','pagamenti','extra','noteRapide','_nrId','prevDati','inizioChiuso','inbox','storico','spese','daSistemare','zona','cronometro','lavoriStelle','speseStelle','speseRicorrenti','datiAttivita','preventivi','prevContatore','sollecito', 'impostazioniLavoro']);
-    if (r[12] && r[12].valore) cronometro = JSON.parse(r[12].valore);
+    const leggero = (i, f) => { try { f(); } catch (e) { console.warn('DB carica, parte rovinata:', CHIAVI[i], e); rotti.push({ chiave: 'rotto-' + CHIAVI[i], valore: r[i] && r[i].valore }); } };
+    const fine = () => {
+      const rip = riparaDati();
+      for (const [nome, i] of [['lavori', 0], ['pagamenti', 1], ['spese', 9], ['fissi', 15]]) if (rip[nome] && r[i]) rotti.push({ chiave: 'rotto-' + CHIAVI[i], valore: r[i].valore });
+      if (rotti.length) ARCHIVIO.scrivi(rotti);
+      return { ok: true, sistemati: rotti.map(x => x.chiave.slice(6)) };
+    };
+    const r = await ARCHIVIO.leggi(CHIAVI);
+    leggero(12, () => { if (r[12] && r[12].valore) cronometro = JSON.parse(r[12].valore); });
     if (r[6]) inizioChiuso = !!r[6].valore;
-    if (r[11] && r[11].valore) { const z = JSON.parse(r[11].valore); zonaMeteo = { nome: z.nome, lat: +z.lat, lon: +z.lon, dettaglio: z.dettaglio || '' }; zonaScelta = true; }
-    if (r[13] && r[13].valore) LAVORI_STELLE.splice(0, Infinity, ...JSON.parse(r[13].valore));
-    if (r[14] && r[14].valore) SPESE_STELLE.splice(0, Infinity, ...JSON.parse(r[14].valore));
+    leggero(11, () => { if (r[11] && r[11].valore) { const z = JSON.parse(r[11].valore); zonaMeteo = { nome: z.nome, lat: +z.lat, lon: +z.lon, dettaglio: z.dettaglio || '' }; zonaScelta = true; } });
+    leggero(13, () => { if (r[13] && r[13].valore) LAVORI_STELLE.splice(0, Infinity, ...JSON.parse(r[13].valore)); });
+    leggero(14, () => { if (r[14] && r[14].valore) SPESE_STELLE.splice(0, Infinity, ...JSON.parse(r[14].valore)); });
     if (r[15] && r[15].valore) speseRicorrenti.splice(0, Infinity, ...JSON.parse(r[15].valore));
     if (r[16] && r[16].valore) Object.assign(datiAttivita, JSON.parse(r[16].valore));
     if (!Array.isArray(datiAttivita.iva)) datiAttivita.iva = [+(datiAttivita.iva) || 0]; // migrazione da stringa a array
     if (typeof datiAttivita.tasse === 'number') tasse = datiAttivita.tasse;   // (24/11) le tasse ora si salvano con i dati dell'attività
-    if (r[19] && r[19].valore) {
+    leggero(19, () => { if (r[19] && r[19].valore) {
       const s = JSON.parse(r[19].valore);
       if (s.firma !== undefined) firma = s.firma;
       caricaMessaggi(s);
-    }
+    } });
     if (!firma && datiAttivita.nome) firma = datiAttivita.nome;   // pre-compila firma dal nome se non è mai stata impostata
     if (r[17] && r[17].valore) preventivi.splice(0, Infinity, ...JSON.parse(r[17].valore));
     if (r[18] && r[18].valore) _prevContatore = r[18].valore;
     // Inbox da confermare, storico, spese e note da sistemare: restano anche chiudendo l'app
-    if (r[7]) { const ib = JSON.parse(r[7].valore); for (const k of Object.keys(INBOX_ESEMPI)) INBOX_ESEMPI[k].voci.splice(0, Infinity, ...(ib[k] || [])); }
-    if (r[8]) { const st = JSON.parse(r[8].valore); for (const k of Object.keys(STORICO_ESEMPI)) STORICO_ESEMPI[k].splice(0, Infinity, ...(st[k] || [])); }
+    leggero(7, () => { if (r[7]) { const ib = JSON.parse(r[7].valore); for (const k of Object.keys(INBOX_ESEMPI)) INBOX_ESEMPI[k].voci.splice(0, Infinity, ...(ib[k] || [])); } });
+    leggero(8, () => { if (r[8]) { const st = JSON.parse(r[8].valore); for (const k of Object.keys(STORICO_ESEMPI)) STORICO_ESEMPI[k].splice(0, Infinity, ...(st[k] || [])); } });
     if (r[9]) speseSostituisci(JSON.parse(r[9].valore));   // (19/12) sistema anche le spese vecchie di "Pagata" (numero e nota)
-    if (r[10]) daSistemare.splice(0, Infinity, ...JSON.parse(r[10].valore));
+    leggero(10, () => { if (r[10]) daSistemare.splice(0, Infinity, ...JSON.parse(r[10].valore)); });
     // Durate, ore della giornata, costi rapidi e costo all'ora (impostati in Impostazioni)
-    if (r[20] && r[20].valore) {
+    leggero(20, () => { if (r[20] && r[20].valore) {
       const s = JSON.parse(r[20].valore);
       if (Array.isArray(s.DURATE)) DURATE.splice(0, Infinity, ...s.DURATE);
       if (typeof s.durataSolita === 'number') durataSolita = s.durataSolita;
@@ -60,8 +72,8 @@ async function dbCarica() {
       if (typeof s.meteoGelo === 'boolean') meteoGelo = s.meteoGelo;
       if (typeof s.meteoVento === 'boolean') meteoVento = s.meteoVento;
       if (s.notifiche) { if (typeof caricaNotifiche === 'function') caricaNotifiche(s.notifiche); else window._notificheSalvate = s.notifiche; }
-    }
-    if (!r[0]) return { ok: true }; // prima volta: array già vuoti, niente da caricare
+    } });
+    if (!r[0]) return fine(); // prima volta: array già vuoti, niente da caricare
     if (r[0]) lavori.splice(0, Infinity, ...JSON.parse(r[0].valore));
     lavori.forEach(fineDaDurata);   // (16/12) la Fine dei lavori salvati con la durata
     if (r[1]) pagamenti.splice(0, Infinity, ...JSON.parse(r[1].valore));
@@ -73,8 +85,47 @@ async function dbCarica() {
     // (9/12) Le vecchie "note da sistemare" (r[10], lette sopra) non si vedevano più da nessuna parte: passano nelle Note
     for (const n of daSistemare.splice(0)) noteRapide.push({ id: ++_nrId, titolo: generaTitoloAuto(n.testo), testo: n.testo, fatta: false });
     if (r[5] && r[5].valore != null) prevDati = r[5].valore;
-    return { ok: true };
+    return fine();
   } catch (e) { console.warn('DB carica:', e); return { ok: false, errore: e }; }
+}
+
+// (21/12, cose da fare presto) Un lavoro, un pagamento o una spesa rovinati (senza data, cifra che non è un numero, numero doppio)
+// potevano bloccare tutte le schermate. Qui si sistemano all'apertura; dice quanti ne ha toccati per ogni lista.
+const _DATA_BUONA = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T12:00:00'));
+const _CIFRA_BUONA = v => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 1e6;
+function riparaDati() {
+  const fatti = { lavori: 0, pagamenti: 0, spese: 0, fissi: 0 }, oggi = tra(0);
+  // lavori: via quelli che non sono un lavoro; data, cliente, prezzo e numero sempre a posto
+  const buoni = lavori.filter(l => l && typeof l === 'object' && !Array.isArray(l));
+  fatti.lavori += lavori.length - buoni.length;
+  const visti = new Set(); let massimo = buoni.reduce((m, l) => Math.max(m, +l.id || 0), 0);
+  for (const l of buoni) {
+    let toccato = false;
+    if (Array.isArray(l.date)) { const d = l.date.filter(_DATA_BUONA); if (d.length !== l.date.length) { toccato = true; if (d.length > 1) l.date = d; else delete l.date; if (d.length && !_DATA_BUONA(l.data)) l.data = d[0]; } }
+    if (!_DATA_BUONA(l.data)) { l.data = oggi; toccato = true; }
+    if (!String(l.nome || '').trim()) { l.nome = 'Senza nome'; toccato = true; }
+    if (typeof l.cosa !== 'string') { l.cosa = l.cosa == null ? '' : String(l.cosa); toccato = true; }
+    if (l.prezzo != null && l.prezzo !== '' && !_CIFRA_BUONA(+l.prezzo)) { l.prezzo = null; toccato = true; }
+    if (l.id == null || visti.has(l.id)) { l.id = ++massimo; toccato = true; }
+    visti.add(l.id);
+    if (toccato) fatti.lavori++;
+  }
+  if (fatti.lavori) lavori.splice(0, Infinity, ...buoni);
+  // pagamenti: una cifra che non è un numero non si può contare; la data rovinata diventa oggi
+  const pag = pagamenti.filter(p => p && typeof p === 'object' && _CIFRA_BUONA(p.importo) && p.importo > 0);
+  fatti.pagamenti += pagamenti.length - pag.length;
+  for (const p of pag) if (!_DATA_BUONA(p.data)) { p.data = oggi; fatti.pagamenti++; }
+  if (fatti.pagamenti) pagamenti.splice(0, Infinity, ...pag);
+  // spese e costi fissi
+  const sp = spese.filter(s => s && typeof s === 'object' && _CIFRA_BUONA(s.importo));
+  fatti.spese += spese.length - sp.length;
+  for (const s of sp) if (!_DATA_BUONA(s.data)) { s.data = oggi; fatti.spese++; }
+  if (fatti.spese) spese.splice(0, Infinity, ...sp);
+  const fi = speseRicorrenti.filter(x => x && typeof x === 'object' && _CIFRA_BUONA(x.importo));
+  fatti.fissi += speseRicorrenti.length - fi.length;
+  for (const x of fi) if (!_DATA_BUONA(x.prossima)) { x.prossima = oggi; fatti.fissi++; }
+  if (fatti.fissi) speseRicorrenti.splice(0, Infinity, ...fi);
+  return fatti;
 }
 
 // (21/12) I dati ci sono ma non si leggono: l'app resta ferma (niente salvataggi, così non li rovina) e lo dice.

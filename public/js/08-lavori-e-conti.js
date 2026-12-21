@@ -328,6 +328,27 @@ function disegnaLavoro() {
   if ($('l-stato')) $('l-stato').onclick = () => { lavoroSegnaFatto(l, !l.fatto); disegnaLavoro(); }; // (12/12) niente avviso: il tasto cambia già
   if ($('l-note')) $('l-note').onchange = e => { lavoroAggiorna(l, { note: e.target.value.trim() }); };
 }
+// (21/12, cose da fare presto) Nella scheda del lavoro ogni modifica si salva SUBITO. Prima cosa, note, ore dai suggerimenti e
+// Fatto si salvavano solo chiudendo la scheda: se Android chiudeva l'app prima, si perdevano.
+// Cosa e Note si salvano anche mentre scrivi (come già il prezzo).
+(() => {
+  const z = $('lavoro'); if (!z || !z.addEventListener) return;
+  const salva = () => setTimeout(() => { if (lavoroAperto) dbSalva(); }, 0);
+  z.addEventListener('change', salva);
+  z.addEventListener('click', salva);
+  let attesa = 0;
+  z.addEventListener('input', e => {
+    const id = e.target && e.target.id; if (id !== 'l-note' && id !== 'l-cosa') return;
+    clearTimeout(attesa);
+    attesa = setTimeout(() => {
+      const l = lavoroAperto, v = e.target.value.trim(); if (!l || (id === 'l-cosa' && !v)) return;
+      lavoroAggiorna(l, id === 'l-note' ? { note: v } : { cosa: v }); dbSalva();
+    }, 400);
+  });
+})();
+// L'app va in secondo piano (o Android sta per chiuderla): si salva quello che c'è
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') dbSalva(); });
+
 // (17/12 sera) Dalla pagina di una riga (Orario, Prezzo…) la freccia torna al lavoro, non al calendario
 function chiudiPaginaLavoro() {
   const d = $('l-corpo')?.querySelector('details.l-tendina[open]');

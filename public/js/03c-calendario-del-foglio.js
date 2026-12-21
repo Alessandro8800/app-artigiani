@@ -230,8 +230,9 @@ $('foglio').addEventListener('click', e => { if (modoFoglio === 'modifica' && e.
 function salvaModifica(chiudi = true) {
   _ritornaInboxKey = null;
   const vecchio = nomeInModifica, nuovo = $('f-nome').value.trim();
-  const doppio = nuovo !== vecchio && clientiConosciuti().some(x => normalizza(x.nome) === normalizza(nuovo));
-  const errore = !nuovo ? 'Scrivi il nome del cliente' : doppio ? 'Hai già un cliente con questo nome' : '';
+  // (21/12) il cliente stesso non conta: prima non si poteva correggere una maiuscola ("mario rossi" → "Mario Rossi")
+  const doppio = nuovo !== vecchio && clientiConosciuti().some(x => x.nome !== vecchio && normalizza(x.nome) === normalizza(nuovo));
+  const errore = !nuovo ? 'Scrivi il nome del cliente' : doppio ? 'Hai già un cliente con questo nome: aggiungi qualcosa per distinguerlo (es. la via)' : '';
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
   if (errore) return false;
   const e = prendiExtra(vecchio);
