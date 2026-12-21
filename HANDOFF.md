@@ -201,3 +201,13 @@ Qui serve il consulente (marchi e privacy).
 - Frasi all'assistente senza spendere: `await import('/prove/aiuti.js')`, poi `dici('…')`.
 - Il Piano del mese con l'assistente vero si prova solo con un codice o una chiave nella scheda di prova: chiederli al titolare, mai prenderli da localhost.
 - Non salvare con git: `PUBBLICA-CONTATTI.bat`, `prove/foto-solleciti/`, `prove/revisione-occhi-nuovi/`, `prove/collaudo-esempi/`, `*.png` sparsi nella cartella principale.
+
+## Idee di funzioni (21/12 sera, NON decise: si scelgono dopo il mese coi dieci giardinieri)
+
+- Foto del lavoro (prima e dopo), attaccate al lavoro e mandabili al cliente.
+- Richiamo di stagione: "un anno fa hai potato da Rossi: lo risenti?".
+- Conto di fine lavoro da mandare su WhatsApp (non fattura).
+- Messaggio al cliente "arrivo domani alle 9".
+- Pioggia: proporre di spostare i lavori di domani.
+
+Pagina di presentazione: prove/pagina-presentazione (tono da collega, scopo: un tocco su Provala). Mancano nome, numero WhatsApp, email, foto vera.

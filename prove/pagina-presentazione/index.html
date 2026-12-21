@@ -29,22 +29,29 @@
   .tasto.bordo { background: none; color: inherit; border: 1.5px solid currentColor; min-height: 48px; padding: 0 18px; }
   .tasto.bordo:hover { box-shadow: none; }
 
-  .inizio { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: end; padding-top: 44px; }
+  .inizio { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; padding-top: 44px; padding-bottom: 76px; }
   .inizio > div:first-child { align-self: center; }
   h1 { font-size: clamp(46px, 7.4vw, 96px); line-height: .94; font-weight: 800; }
   h1 span { display: inline-block; opacity: 0; transform: translateY(.5em) rotate(2deg); animation: sale .7s cubic-bezier(.2, .8, .2, 1) forwards; }
   h1 .verde { color: var(--germoglio); }
   @keyframes sale { to { opacity: 1; transform: none; } }
-  .sotto { font-size: 21px; max-width: 26em; margin: 26px 0 30px; color: #cfdccc; }
-  .piccolo { font-size: 15px; color: #a9bba9; margin: 14px 0 54px; }
+  .sotto { font-size: 22px; max-width: 26em; margin: 26px 0 30px; color: #cfdccc; }
+  .piccolo { font-size: 15px; color: #a9bba9; margin: 14px 0 0; }
 
   /* la frase che stai dicendo, sopra il telefono */
-  .detto { font: 600 19px/1.3 var(--titoli); color: var(--germoglio); min-height: 4.6em; margin-bottom: 10px; }
+  .detto { font: 600 19px/1.3 var(--titoli); color: var(--germoglio); min-height: 4.9em; margin-bottom: 10px; }
   .detto small { display: block; font: 700 12px/1 var(--testi); letter-spacing: .14em; text-transform: uppercase; color: #a9bba9; margin-bottom: 8px; }
   .detto b { font-weight: 600; opacity: 0; transition: opacity .25s; }
   .detto b.c-e { opacity: 1; }
 
-  .telefono { width: min(300px, 78vw); aspect-ratio: 410 / 842; border-radius: 34px 34px 0 0; border: 8px solid #060d08; border-bottom: 0; background: #060d08; overflow: hidden; position: relative; box-shadow: 0 -20px 80px rgba(127, 212, 154, .16); }
+  /* il telefono di oggi: bordo sottile, angoli larghi, il puntino della fotocamera */
+  .mostra { justify-self: center; width: min(262px, 72vw); }
+  .telefono { width: 100%; aspect-ratio: 410 / 842; border-radius: 13% / 6.4%; padding: 2.2%; background: linear-gradient(145deg, #6a756e, #1b211d 28%, #0a0d0b 72%, #515b54); position: relative; box-shadow: 0 30px 70px rgba(0, 0, 0, .45), 0 0 90px rgba(127, 212, 154, .13); }
+  .telefono .vetro { position: absolute; inset: 2.2%; border-radius: 11.5% / 5.6%; overflow: hidden; background: #0b0b0b; }
+  .telefono::after { content: ''; position: absolute; top: 2.6%; left: 50%; width: 3.2%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: #000; box-shadow: 0 0 0 1.5px #20262200; z-index: 2; }
+  .scene { display: flex; gap: 8px; margin-top: 18px; justify-content: center; flex-wrap: wrap; }
+  .scene button { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid rgba(238, 243, 230, .28); background: none; color: #cfdccc; font: 700 14px/1 var(--testi); cursor: pointer; transition: background .2s, color .2s; }
+  .scene button[aria-pressed="true"] { background: var(--germoglio); border-color: var(--germoglio); color: #0c1f13; }
   .telefono img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity .7s; }
   .telefono img.c-e { opacity: 1; }
 
@@ -54,8 +61,18 @@
   h2 { font-size: clamp(34px, 4.8vw, 58px); line-height: 1; font-weight: 800; }
   .intro { max-width: 32em; color: var(--grigio); margin: 18px 0 0; font-size: 20px; }
 
-  .giornata { margin-top: 56px; position: relative; }
-  .giornata::before { content: ''; position: absolute; left: 76px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--terra), var(--foglia) 60%, var(--bosco)); }
+  /* la giornata: la linea si riempie mentre scorri, il sole scende e diventa luna */
+  .giorno-e-cielo { display: grid; grid-template-columns: 1fr 300px; gap: 40px; margin-top: 56px; }
+  .giornata { position: relative; }
+  .giornata::before { content: ''; position: absolute; left: 76px; top: 8px; bottom: 8px; width: 2px; background: var(--carta-2); }
+  .fatta { position: absolute; left: 76px; top: 8px; width: 2px; height: 0; background: linear-gradient(var(--terra), var(--foglia)); }
+  .astro { position: absolute; left: 77px; top: 8px; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: var(--carta); z-index: 1; }
+  .astro svg { position: absolute; inset: 6px; width: 24px; height: 24px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .5s; }
+  .astro .sole { stroke: var(--terra); } .astro .luna { stroke: var(--foglia); opacity: 0; }
+  .sera-ora .astro .sole { opacity: 0; } .sera-ora .astro .luna { opacity: 1; }
+  .cielo { position: sticky; top: 18vh; height: 420px; align-self: start; pointer-events: none; }
+  .disco { position: absolute; left: calc(20px + var(--p, 0) * 60px); top: calc(var(--p, 0) * 190px); width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(circle at 38% 36%, #f3cf7a, #e0a24e); opacity: .26; transition: background 1.2s, box-shadow 1.2s, opacity 1.2s; }
+  .sera-ora + .cielo .disco { background: transparent; box-shadow: inset -46px 18px 0 0 #8fa694; opacity: .34; }
   .ora { display: grid; grid-template-columns: 76px 1fr; gap: 0 34px; padding: 22px 0; position: relative; }
   .ora time { font: 800 20px/1.4 var(--titoli); color: var(--grigio); font-variant-numeric: tabular-nums; }
   .ora::before { content: ''; position: absolute; left: 70px; top: 30px; width: 14px; height: 14px; border-radius: 50%; background: var(--carta); border: 3px solid var(--foglia); }
@@ -69,8 +86,10 @@
 
   /* ---------- chi ti deve soldi ---------- */
   .soldi { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; align-items: center; }
-  .schermo { width: min(320px, 80vw); aspect-ratio: 410 / 690; border-radius: 26px; overflow: hidden; border: 8px solid #060d08; justify-self: center; rotate: -3deg; box-shadow: 0 30px 60px rgba(19, 41, 27, .28); }
-  .schermo img { width: 100%; display: block; }
+  .coppia { display: flex; justify-content: center; padding-bottom: 50px; }
+  .coppia .telefono { width: min(225px, 43vw); box-shadow: 0 26px 50px rgba(19, 41, 27, .3); }
+  .coppia .telefono + .telefono { margin-left: -34px; translate: 0 50px; }
+  .coppia img { opacity: 1; }
   .soldi h2 em { font-style: normal; color: var(--terra); }
   .soldi ul { list-style: none; padding: 0; margin: 28px 0 0; }
   .soldi li { padding: 14px 0 14px 34px; border-top: 1px solid var(--carta-2); position: relative; }
@@ -91,6 +110,16 @@
   .patti h3 { font-size: 22px; font-weight: 700; margin-bottom: 6px; letter-spacing: -.02em; }
   .patti p { margin: 0; color: var(--grigio); }
 
+  /* ---------- le domande ---------- */
+  .domande { max-width: 780px; }
+  details { border-top: 2px solid var(--inchiostro); }
+  details:last-child { border-bottom: 2px solid var(--inchiostro); }
+  summary { cursor: pointer; list-style: none; min-height: 64px; padding: 18px 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; font: 700 21px/1.25 var(--titoli); letter-spacing: -.02em; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; flex: none; width: 12px; height: 12px; border-right: 3px solid var(--foglia); border-bottom: 3px solid var(--foglia); rotate: 45deg; transition: rotate .25s; margin-right: 6px; }
+  details[open] summary::after { rotate: -135deg; }
+  details p { margin: 0 0 22px; color: var(--grigio); max-width: 34em; }
+
   /* ---------- contatti ---------- */
   .fine { text-align: center; padding-top: 110px; padding-bottom: 40px; }
   .fine h2 { font-size: clamp(40px, 6.4vw, 84px); }
@@ -103,7 +132,7 @@
     .inizio, .soldi, .storia .dentro { grid-template-columns: 1fr; }
     .inizio { gap: 20px; } .piccolo { margin-bottom: 26px; }
     .detto { min-height: 5.6em; }
-    .telefono { margin: 0 auto; }
+    .mostra { margin: 0 auto; } .giorno-e-cielo { grid-template-columns: 1fr; } .cielo { display: none; } .fatta { left: 58px; } .astro { left: 59px; }
     .patti { grid-template-columns: 1fr; }
     .giornata::before { left: 58px; } .ora { grid-template-columns: 58px 1fr; gap: 0 26px; } .ora::before { left: 52px; } .ora time { font-size: 17px; }
     section { padding-top: 64px; padding-bottom: 64px; }
@@ -122,17 +151,14 @@
   <div class="dentro inizio">
     <div>
       <h1><span style="animation-delay:.05s">Hai</span> <span style="animation-delay:.12s">le</span> <span style="animation-delay:.19s">mani</span> <span style="animation-delay:.26s">nella</span> <span style="animation-delay:.33s">terra.</span><br><span class="verde" style="animation-delay:.6s">Usa</span> <span class="verde" style="animation-delay:.68s">la</span> <span class="verde" style="animation-delay:.76s">voce.</span></h1>
-      <p class="sotto">Dimmelo è l'agenda del giardiniere che non si scrive: si dice. Il lavoro di domani, i contanti della signora, la benzina. Lo dici mentre chiudi il portellone.</p>
+      <p class="sotto">L'agenda del giardiniere che non si scrive. Si dice.</p>
       <a class="tasto" href="/">Provala sul tuo telefono</a>
       <p class="piccolo">Per Android. Gratis finché è in prova. Per parlare serve un codice: te lo diamo noi.</p>
     </div>
-    <div>
+    <div class="mostra">
       <div class="detto"><small id="d-chi">Tu dici</small><span id="d-frase"></span></div>
-      <div class="telefono" role="img" aria-label="L'app vera: ascolta la frase e mette il lavoro nel calendario">
-        <img src="img/calendario.jpg" alt="" class="c-e" data-passo="0">
-        <img src="img/ascolto.jpg" alt="" data-passo="1">
-        <img src="img/fatto.jpg" alt="" data-passo="2">
-      </div>
+      <div class="telefono" role="img" aria-label="L'app vera: ascolta la frase e la mette al suo posto"><div class="vetro" id="vetro"><img src="img/calendario.jpg" alt="" class="c-e" data-foto="calendario"></div></div>
+      <div class="scene" id="scene"></div>
     </div>
   </div>
 </div>
@@ -144,7 +170,10 @@
       <h2>Cinque frasi. La giornata è già in ordine.</h2>
       <p class="intro">Niente da ricopiare la sera. Ogni cosa la dici quando succede, e finisce al suo posto.</p>
 
-      <div class="giornata">
+      <div class="giorno-e-cielo">
+      <div class="giornata" id="giornata">
+        <i class="fatta" id="fatta"></i>
+        <i class="astro" id="astro"><svg class="sole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="luna" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500Z"/></svg></i>
         <div class="ora compare"><time>7:10</time><div><p class="dove">In furgone, col caffè</p><q>Cosa ho oggi?</q><p class="fa">Te lo dice <b>a voce</b>: i lavori di oggi, uno dopo l'altro. Non hai nemmeno guardato lo schermo.</p></div></div>
         <div class="ora compare"><time>8:00</time><div><p class="dove">Davanti al cancello</p><q>Inizio dalla Bianchi</q><p class="fa">Parte il <b>cronometro</b>. A fine mese sai quanto ti rende davvero un'ora di lavoro.</p></div></div>
         <div class="ora compare"><time>11:40</time><div><p class="dove">La signora esce col portafoglio</p><q>La Bianchi mi ha pagato 120 in contanti</q><p class="fa">Il suo conto <b>scende di 120 €</b>. I contanti non restano più solo nella tua memoria.</p></div></div>
@@ -152,20 +181,25 @@
         <div class="ora compare"><time>17:30</time><div><p class="dove">Guardi il cielo</p><q>Domani piove, sposta Villa Verdi a lunedì</q><p class="fa">Il lavoro <b>passa a lunedì</b>. Se ha capito male, c'è Annulla.</p></div></div>
         <div class="ora sera compare"><time>20:00</time><div><p class="dove">A casa</p><q>Niente.</q><p class="fa">Il quaderno resta chiuso. È già tutto segnato.</p></div></div>
       </div>
+      <div class="cielo" aria-hidden="true"><div class="disco"></div></div>
+      </div>
     </div>
   </section>
 
   <section style="padding-top:20px">
     <div class="dentro soldi">
-      <div class="schermo compare"><img src="img/clienti.jpg" alt="La pagina Clienti dell'app: in alto quanto ti devono in tutto, sotto ogni cliente con i giorni di ritardo" loading="lazy"></div>
+      <div class="coppia compare">
+        <div class="telefono"><div class="vetro"><img src="img/clienti.jpg" alt="La pagina Clienti dell'app: quanto ti devono in tutto, e ogni cliente coi giorni di ritardo" loading="lazy"></div></div>
+        <div class="telefono"><div class="vetro"><img src="img/conti.jpg" alt="La pagina Conti dell'app: quanto hai guadagnato nel mese, le spese, i mesi a confronto, le tasse da mettere da parte" loading="lazy"></div></div>
+      </div>
       <div class="compare">
         <p class="occhiello">La cosa che il foglio non fa</p>
         <h2>Il lavoro l'hai fatto a marzo. <em>I soldi?</em></h2>
-        <p class="intro">Il foglio di carta non ti viene a dire chi non ha pagato. Dimmelo sì.</p>
+        <p class="intro">Il foglio non ti viene a dire chi non ha pagato. Né quanto ti è rimasto in tasca.</p>
         <ul>
-          <li>Ogni lavoro segnato fatto diventa un conto aperto, finché non entra il pagamento.</li>
-          <li>Vedi chi è in ritardo e da quanti giorni, dal più vecchio.</li>
-          <li>Il messaggio per WhatsApp è già scritto, educato. Tu tocchi e parte.</li>
+          <li><b>Chi ti deve soldi</b>, e da quanti giorni. Il sollecito per WhatsApp è già scritto: tocchi e parte.</li>
+          <li><b>Quanto hai guadagnato davvero</b> questo mese, tolte le spese. E quanto mettere da parte per le tasse.</li>
+          <li><b>Il preventivo lo detti.</b> Esce il foglio coi tuoi dati e i tuoi prezzi, pronto da mandare al cliente.</li>
         </ul>
       </div>
     </div>
@@ -199,6 +233,19 @@
       </div>
     </div>
   </section>
+
+  <section style="padding-top:0">
+    <div class="dentro domande">
+      <p class="occhiello">Prima che tu lo chieda</p>
+      <h2 style="margin-bottom:34px">Le domande di chi l'ha vista.</h2>
+      <details class="compare"><summary>Quanto costa?</summary><p>Adesso niente: è in prova, e chi la prova ora ci aiuta a farla meglio. Più avanti ci sarà un abbonamento. Il prezzo lo saprai prima, e i dati che hai messo restano tuoi comunque.</p></details>
+      <details class="compare"><summary>E se sbaglia a capire?</summary><p>Ti fa sempre vedere cosa ha segnato, con il tasto Annulla. Prima di cancellare qualcosa te lo chiede. E tutto quello che dici a voce lo puoi fare anche coi tasti.</p></details>
+      <details class="compare"><summary>Funziona dove non c'è campo?</summary><p>Calendario, clienti e conti sì, sempre. Per capire la voce serve internet: senza campo la frase resta come nota e la sistemi dopo.</p></details>
+      <details class="compare"><summary>Se cambio telefono perdo tutto?</summary><p>No, se fai la copia. Si fa dalle Impostazioni, con un tocco: te la mandi su WhatsApp e sul telefono nuovo la rimetti. La copia automatica è la prossima cosa che facciamo.</p></details>
+      <details class="compare"><summary>Ho l'iPhone.</summary><p>Per ora è fatta e provata su Android. Scrivici: ti avvisiamo quando c'è.</p></details>
+      <details class="compare"><summary>Non sono bravo coi telefoni.</summary><p>Se sai mandare un vocale, la sai usare.</p></details>
+    </div>
+  </section>
 </main>
 
 <div class="prato">
@@ -219,23 +266,49 @@
   const fermo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const aspetta = ms => new Promise(r => setTimeout(r, ms));
 
-  // Il telefono: le tre schermate vere, in fila. Sopra, la frase si dice una parola alla volta.
-  const FRASE = '«Domani alle 9 taglio prato da Rossi, 80 euro»';
-  const foto = [...document.querySelectorAll('.telefono img')], elFrase = document.getElementById('d-frase'), elChi = document.getElementById('d-chi');
-  const mostra = n => foto.forEach(f => f.classList.toggle('c-e', +f.dataset.passo === n));
-  async function scrivi(testo, passo) {
+  // Il telefono: schermate vere dell'app. Ogni scena è una frase detta e quello che l'app fa.
+  const SCENE = [
+    { nome: 'Un lavoro', frase: '«Domani alle 9 taglio prato da Rossi, 80 euro»', fa: 'Rossi, domani alle 9, taglio prato, 80 €. Segnato.', foto: ['calendario', 'ascolto', 'fatto'] },
+    { nome: 'Un pagamento', frase: '«Rossi mi ha pagato 200 euro»', fa: 'Rossi ti doveva 1.070 €. Adesso 870.', foto: ['clienti', 'ascolto-pagato', 'pagato'] },
+    { nome: 'Un preventivo', frase: '«Preventivo per Bianchi: 20 metri di siepe e il prato»', fa: 'Due voci, coi tuoi prezzi: 247 €. Controlli e mandi.', foto: ['preventivi', 'preventivi', 'preventivo'] },
+  ];
+  const vetro = document.getElementById('vetro'), elFrase = document.getElementById('d-frase'), elChi = document.getElementById('d-chi'), elScene = document.getElementById('scene');
+  for (const n of new Set(SCENE.flatMap(s => s.foto))) if (!vetro.querySelector('[data-foto="' + n + '"]')) { const i = new Image(); i.src = 'img/' + n + '.jpg'; i.alt = ''; i.dataset.foto = n; vetro.appendChild(i); }
+  const mostra = n => vetro.querySelectorAll('img').forEach(f => f.classList.toggle('c-e', f.dataset.foto === n));
+  let turno = 0;
+  const pausa = async (ms, mio) => { await aspetta(ms); if (mio !== turno) throw 0; };
+  async function scrivi(testo, passo, mio) {
     elFrase.textContent = '';
-    for (const p of testo.split(' ')) { const b = document.createElement('b'); b.textContent = p + ' '; elFrase.appendChild(b); requestAnimationFrame(() => b.classList.add('c-e')); await aspetta(passo); }
+    for (const p of testo.split(' ')) { const b = document.createElement('b'); b.textContent = p + ' '; elFrase.appendChild(b); requestAnimationFrame(() => b.classList.add('c-e')); await pausa(passo, mio); }
   }
-  async function giro() {
-    if (fermo) { elFrase.textContent = FRASE; mostra(2); return; }
-    for (;;) {
-      mostra(0); elChi.textContent = 'Tocchi Parla'; elFrase.textContent = ''; await aspetta(1600);
-      mostra(1); elChi.textContent = 'Tu dici'; await scrivi(FRASE, 210); await aspetta(1100);
-      mostra(2); elChi.textContent = 'Dimmelo fa'; await scrivi('Rossi, domani alle 9, taglio prato, 80 €. Segnato.', 120); await aspetta(3400);
-    }
+  const bottoni = SCENE.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.nome; b.onclick = () => giro(i); elScene.appendChild(b); return b; });
+  async function giro(da = 0) {
+    const mio = ++turno;
+    try {
+      for (let i = da; ; i = (i + 1) % SCENE.length) {
+        const s = SCENE[i];
+        bottoni.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+        if (fermo) { elChi.textContent = 'Tu dici'; elFrase.textContent = s.frase; mostra(s.foto[2]); return; }
+        mostra(s.foto[0]); elChi.textContent = 'Tocchi Parla'; elFrase.textContent = ''; await pausa(1300, mio);
+        mostra(s.foto[1]); elChi.textContent = 'Tu dici'; await scrivi(s.frase, 200, mio); await pausa(1000, mio);
+        mostra(s.foto[2]); elChi.textContent = 'Dimmelo fa'; await scrivi(s.fa, 110, mio); await pausa(3600, mio);
+      }
+    } catch (e) { if (e !== 0) throw e; }
   }
   giro();
+
+  // La giornata: la linea si riempie con lo scorrere, il sole scende e a sera diventa luna
+  const giornata = document.getElementById('giornata'), fatta = document.getElementById('fatta'), astro = document.getElementById('astro'), cielo = document.querySelector('.cielo');
+  let inAttesa = false;
+  function segnaGiornata() {
+    inAttesa = false;
+    const r = giornata.getBoundingClientRect(), lungo = r.height - 16;
+    const p = Math.max(0, Math.min(1, (innerHeight * .55 - r.top) / r.height));
+    fatta.style.height = p * lungo + 'px'; astro.style.top = 8 + p * lungo + 'px';
+    giornata.classList.toggle('sera-ora', p > .8); cielo.style.setProperty('--p', p.toFixed(3));
+  }
+  addEventListener('scroll', () => { if (!inAttesa) { inAttesa = true; requestAnimationFrame(segnaGiornata); } }, { passive: true });
+  addEventListener('resize', segnaGiornata); segnaGiornata();
 
   // Le cose compaiono quando ci arrivi scorrendo
   const tutti = document.querySelectorAll('.compare');
