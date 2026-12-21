@@ -77,7 +77,7 @@ export async function gara({ solo, vecchio = true, modi = { nuovo: null } } = {}
       const riga = { frase, atteso: !!atteso };
       if (vecchio) try {
         const t0 = performance.now();
-        const ris = fraseVuota(frase) ? { operations: [] } : await categorizzaVoceAI(frase);
+        const ris = fraseVuota(frase) ? { operations: [] } : (typeof categorizzaVoceAI === 'function' ? await categorizzaVoceAI(frase) : { operations: [] });   // (21/12) il vecchio non c'è più
         riga.vecchio = { ops: ris.operations || [], secondi: +((performance.now() - t0) / 1000).toFixed(1), ...misura() };
         if (atteso) riga.vecchio.errore = controlla(frase, riga.vecchio.ops, atteso);
       } catch (e) { riga.vecchio = { rotto: String(e), ...misura() }; }

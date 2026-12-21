@@ -97,6 +97,28 @@ describe('assistente', () => {
     env.DB._db.exec(`INSERT INTO uso (codice, giorno, costo_usd) VALUES ('GUFO17', '${oggi()}', 40)`);
     expect((await (await parla()).json()).motivo).toBe('tetto');
   });
+  it('tetto in euro per persona: si ferma solo lui, gli altri parlano', async () => {
+    await chiedi('/attiva', { corpo: { codice: 'GUFO17', dispositivo: 'tel-2' } });
+    env.DB._db.exec(`INSERT INTO uso (codice, giorno, costo_usd) VALUES ('PANDA42', '${oggi()}', 4)`);
+    const r = await parla();
+    expect(r.status).toBe(429);
+    expect((await r.json()).motivo).toBe('tetto_persona');
+    expect(chiamate.length).toBe(0);
+    expect((await parla('frase', {}, 'GUFO17', 'tel-2')).status).toBe(200);
+  });
+  it('passano solo i campi che usa l\'app; una richiesta enorme o senza messaggi no', async () => {
+    await parla('frase', { system: [{ type: 'text', text: 'regole', cache_control: { type: 'ephemeral' } }], metadata: { user_id: 'x' }, stream: true });
+    expect(chiamate[0].corpo.system[0].cache_control).toEqual({ type: 'ephemeral' });
+    expect('metadata' in chiamate[0].corpo || 'stream' in chiamate[0].corpo).toBe(false);
+    const grande = await parla('frase', { system: 'x'.repeat(200001) });
+    expect(grande.status).toBe(413);
+    expect((await parla('frase', { messages: 'no' })).status).toBe(400);
+    expect(chiamate.length).toBe(1);
+  });
+  it('la parte tenuta in memoria costa meno quando si rilegge', () => {
+    const pieno = costoDollari({ input_tokens: 5000, output_tokens: 0 }, 'claude-haiku-5-5');
+    expect(costoDollari({ input_tokens: 1000, cache_read_input_tokens: 4000, output_tokens: 0 }, 'claude-haiku-5-5')).toBeCloseTo(pieno * 0.28);
+  });
   it('errore di Anthropic: passa l\'errore e lo conta', async () => {
     globalThis.fetch = vi.fn(async () => new Response('{"type":"error","error":{"message":"credit balance"}}', { status: 400 }));
     expect((await parla()).status).toBe(400);

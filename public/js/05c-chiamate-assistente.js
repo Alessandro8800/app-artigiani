@@ -108,7 +108,7 @@ async function salvaCodiceAssistente(scritto) {
 // (10/12) I no del server dell'assistente, detti chiari
 const MOTIVI_SERVER = { codice_sbagliato: 'il codice non è valido', altro_telefono: 'il codice è stato attivato su un altro telefono',
   spento: 'l’assistente è stato spento da chi ti ha dato l’app', limite_giorno: 'per oggi basta assistente: domani si riparte',
-  limite_preventivi: 'i preventivi di questo mese sono finiti', tetto: 'l’assistente di questo mese è finito', troppi_tentativi: 'troppi codici sbagliati, riprova tra un’ora' };
+  limite_preventivi: 'i preventivi di questo mese sono finiti', tetto: 'l’assistente di questo mese è finito', tetto_persona: 'hai finito l’assistente di questo mese', troppi_tentativi: 'troppi codici sbagliati, riprova tra un’ora' };
 function motivoErroreAI(e) {
   if (e && e.motivo && MOTIVI_SERVER[e.motivo]) return MOTIVI_SERVER[e.motivo];
   if (e && e.name === 'AbortError') return 'ci ha messo troppo';
@@ -137,12 +137,14 @@ function usoAI() {
 }
 function contaUsoAI(usage, modello = MODELLO_AI) {
   const u = usoAI();
-  const ent = ((usage && +usage.input_tokens) || 0) + ((usage && +usage.cache_creation_input_tokens) || 0) + ((usage && +usage.cache_read_input_tokens) || 0);
+  const nuova = (usage && +usage.input_tokens) || 0, scritta = (usage && +usage.cache_creation_input_tokens) || 0, letta = (usage && +usage.cache_read_input_tokens) || 0;
+  const ent = nuova + scritta + letta;
   const usc = (usage && +usage.output_tokens) || 0;
-  u.richieste++; u.entrata += ent; u.uscita += usc;
+  u.richieste++; u.entrata += ent; u.uscita += usc; u.risparmiata = (u.risparmiata || 0) + letta;
   // (7/12) quanto è costato nel mese, in dollari (per i limiti di spesa e per sapere se l'app ci sta dentro)
   const [pe, pu] = PREZZI_AI[modello] || PREZZI_AI[MODELLO_AI];
-  u.dollari = Math.round(((u.dollari || 0) + (ent * pe + usc * pu) / 1e6) * 1e5) / 1e5;
+  // (21/12) come il server: la parte tenuta in memoria costa 1,25× quando si scrive e 0,1× quando si rilegge
+  u.dollari = Math.round(((u.dollari || 0) + ((nuova + scritta * 1.25 + letta * 0.1) * pe + usc * pu) / 1e6) * 1e5) / 1e5;
   try { localStorage.setItem(USO_AI_CHIAVE, JSON.stringify(u)); } catch (e) { /* niente */ }
 }
 let _creditoAvvisato = false;
@@ -151,7 +153,7 @@ function problemaAI(err) {
   if (err.motivo) {   // (10/12) un no del server: il codice si toglie solo se non vale più su questo telefono
     if (err.motivo === 'codice_sbagliato' || err.motivo === 'altro_telefono') togliCodice();
     if (typeof registraErrore === 'function') registraErrore({ messaggio: `Assistente: ${motivoErroreAI(err)}`, tipo: 'ai' });
-    if (_limiteAvvisato !== err.motivo && /^(limite_giorno|limite_preventivi|tetto|spento|altro_telefono)$/.test(err.motivo)) {
+    if (_limiteAvvisato !== err.motivo && /^(limite_giorno|limite_preventivi|tetto|tetto_persona|spento|altro_telefono)$/.test(err.motivo)) {
       _limiteAvvisato = err.motivo;
       const t = motivoErroreAI(err);
       setTimeout(() => avvisa(t.charAt(0).toUpperCase() + t.slice(1) + '. I tasti funzionano come sempre.'), 400);
@@ -182,7 +184,9 @@ async function chiamaClaudeMessaggi({ system, messages, tools, max_tokens = 1200
   const corpo = { model: modello, max_tokens, system, messages };
   if (thinking) corpo.thinking = thinking;   // { type: 'disabled' } = risponde senza ragionare prima (più veloce)
   if (effort) corpo.output_config = { effort };   // 'low' = ragiona poco
-  if (tools && tools.length) { corpo.tools = tools; corpo.cache_control = { type: 'ephemeral' }; }
+  // (21/12) Il segno della memoria (cache) non sta più in fondo alla richiesta: lì cambia a ogni frase, quindi si pagava
+  // il 25% in più senza risparmiare mai. Ora lo mette chi chiama, alla fine della parte fissa (vedi sistemaAttrezzi in 23).
+  if (tools && tools.length) corpo.tools = tools;
   let resp;
   try {
     // (10/12) Con il codice la richiesta va al piccolo server, che ha la chiave; altrimenti dritta ad Anthropic con la chiave

@@ -1,36 +1,8 @@
-// Parte 06 di 11: assistente ai
-// Qui dentro: Assistente che capisce frasi e voce, e propone le cose da confermare.
+// Parte 06: il microfono, la casella Scrivi e le Conferme (le carte da confermare).
+// (21/12) L'assistente vecchio, quello che smistava la frase in caselle, è stato tolto: le frasi le capisce solo
+// l'assistente con gli attrezzi (23-attrezzi.js). Qui resta quello che serve ancora a tutti: il microfono, i controlli
+// sulle operazioni (validaOperazione), le Conferme (aggiungiVoceInbox), il cronometro e il preventivo detti a voce.
 
-// ======== ASSISTENTE AI (chiave, comandi) ========
-function contestoAI() {
-  try {
-    const oggi = tra(0);
-    // Sempre giorno + data per esteso ("giovedì 26 novembre"), mai "oggi"/"domani": l'AI deve poter abbinare "quello di giovedì"
-    const giornoEsteso = s => new Date(s + 'T12:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
-    const clienti = nomiClienti().slice(0, 60);
-    const prossimi = lavori.filter(l => !l.fatto && !l.memo && l.data >= oggi)
-      .sort((a, b) => a.data.localeCompare(b.data)).slice(0, 10)
-      .map(l => `- ${giornoEsteso(l.data)}: ${l.nome}${l.cosa ? ' — ' + l.cosa : ''}`);
-    if (!clienti.length && !prossimi.length) return '';
-    return `
-
-CONTESTO (dati del giardiniere: servono solo a riconoscere i nomi)
-Oggi: ${giornoEsteso(oggi)}
-Clienti: ${clienti.join(', ') || 'nessuno'}
-Lavori in agenda:
-${prossimi.join('\n') || 'nessuno'}
-
-REGOLE PER IL CONTESTO
-- Se il nome detto corrisponde chiaramente a UN SOLO cliente della lista (anche solo il cognome, o con piccoli errori di dettatura: "Rossi" → "Mario Rossi", "condominio girasole" → "Condominio Girasoli"), scrivi il nome ESATTO della lista.
-- Se corrisponde a più clienti (dice "Rossi" e ci sono "Mario Rossi" e "Anna Rossi"), lascia il nome come detto.
-- "Sposta il lavoro di giovedì" senza nome: se in agenda quel giorno c'è UN SOLO lavoro, metti quel cliente come nome; altrimenti nome null.
-- Un nome che non è nella lista va bene lo stesso (cliente nuovo): non inventare corrispondenze.
-- La "data" resta sempre come detta a voce (non scrivere date prese dall'agenda).`;
-  } catch (e) { return ''; } // fuori dall'app (es. test da computer) senza dati: niente contesto
-}
-
-// Schema: {"operations":[{tipo, nome, lavoro, data, importo, testo, missing_fields}]}
-// Una frase può contenere più operazioni → una card per ognuna (Step 2 in HANDOFF.md).
 // Mentre l'assistente ci pensa, sotto Parla compare la sagoma grigia del lavoro che sta preparando (3/12, versione B).
 // Il contatore serve se si parla due volte di fila: la sagoma sparisce solo quando hanno finito tutte e due.
 let _sagomaN = 0;
@@ -52,131 +24,6 @@ function sagomaAI(d) {
     _sagomaT.nascondi = setTimeout(() => { if (!_sagomaN) { e.hidden = true; const l = e.querySelector('.ai-sagoma-lento'); if (l) l.textContent = ''; } }, resta);
   }
 }
-async function categorizzaVoceAI(testo) {
-  sagomaAI(1);
-  try {
-    const ris = await _categorizzaVoceAI(testo);
-    if (ris && !ris._fallback && !ris._chiaveErrata) contaVoceCapita();   // per far sparire gli esempi "Prova a dire"
-    return ris;
-  } finally { sagomaAI(-1); }
-}
-async function _categorizzaVoceAI(testo) {
-  const chi = datiAttivita.descrizione ? `artigiano italiano. Lavoro: ${datiAttivita.descrizione}` : 'artigiano italiano';
-  const system = `Sei l'assistente vocale di un ${chi}.
-Trasformi il suo messaggio in dati. Rispondi SOLO con JSON valido, niente altro.
-
-Una frase può contenere PIÙ operazioni: creane una per ognuna, nell'ordine in cui sono dette.
-
-FORMATO
-{"operations":[{"tipo":"...","nome":null,"lavoro":null,"data":null,"importo":null,"testo":null,"sottotipo":null,"missing_fields":[]}]}
-
-TIPI
-- "cliente": un lavoro da fare per qualcuno (cliente nuovo o già noto). Obbligatori: nome, lavoro.
-- "riprogramma": spostare, rimandare, anticipare o annullare un lavoro già in agenda. Obbligatorio: nome. "data" = la NUOVA data.
-- "pagamento": QUALSIASI cosa che riguarda soldi dati o dovuti da un cliente (pagato, mi ha dato, mi deve, acconto, saldo, bonifico). Obbligatorio: nome.
-- "costo": una spesa fatta DAL giardiniere (materiali, benzina, attrezzi, noleggio). Obbligatorio: importo oppure testo. "nome" = cliente per cui ha speso, se detto.
-- "nota": promemoria, appunti, cose da fare, informazioni su un cliente. Obbligatorio: testo.
-- "preventivo": SOLO quando chiede a te di farlo adesso, con un verbo come "fammi", "fai", "prepara", "crea", "scrivi" il preventivo, E descrive il lavoro ("fammi il preventivo per Rossi: abbattimento di un albero di 12 metri vicino alla casa"). "nome" = il cliente, "testo" = tutta la descrizione del lavoro con misure e dettagli, come detta. Obbligatorio: testo.
-  Se invece racconta che un cliente VUOLE o CHIEDE un preventivo, o chiede di ricordarglielo ("la Pinzan vuole un preventivo per piantare 10 lavande", "ricordami di fare il preventivo a Rossi", "devo passare da Bianchi per un preventivo"), è una "nota" (promemoria), anche se dice di che lavoro si tratta: testo "Fare il preventivo a <nome>: <quel che dice del lavoro>", data quella detta oppure "oggi". Una richiesta di preventivo non è MAI "cliente".
-- "tempo": sta iniziando, mettendo in pausa, riprendendo, staccando o finendo un lavoro ADESSO ("inizio da Rossi", "comincio la siepe dai Verdi", "pausa pranzo", "riprendo", "ricomincio", "si riparte", "si ricomincia, forza al lavoro", "torno al lavoro", "stacco per oggi", "ho finito da Rossi"). Campo in più "azione": "inizio" | "pausa" | "riprendo" | "stacco" (smette per oggi ma il lavoro continua un altro giorno) | "fine" (lavoro finito). "nome" se detto, "lavoro" se detto. Se parla di un giorno futuro ("domani inizio da Rossi") NON è tempo: è "cliente".
-  È "tempo" anche quando dice QUANTE ORE ha lavorato oggi ("ho lavorato 8 ore da Rossi", "da Rossi 6 ore e mezza, domani continuo"): metti il campo "ore" (numero) e come azione "fine" se dice che ha finito, "stacco" se dice che continua un altro giorno, "ore" se non lo dice.
-  Vale anche per un giorno PASSATO ("ieri ho fatto 8 ore da Rossi", "l'altro ieri dai Verdi 5 ore"): è "tempo" con le ore, e in "data" metti "ieri", "l'altro ieri" o il giorno della settimana detto ("lunedì ho fatto 8 ore" → "lunedì"). In "data" va solo il giorno in cui HA LAVORATO, mai quello in cui continuerà ("8 ore da Rossi, continuo lunedì" → data null).
-
-CAMPI
-- nome: nome del cliente come detto ("Villa Verdi", "Rossi"), o null.
-- lavoro: cosa fare ("taglio prato", "potatura"), o null. Per "costo" e "pagamento": il lavoro a cui si riferisce, se lo dice ("concime per l'impianto di irrigazione di Villa Verdi" → "impianto irrigazione"; "acconto per la potatura" → "potatura"), altrimenti null.
-- data: il giorno in parole come detto ("domani", "giovedì", "25 novembre"), o null. Non calcolare date. Le date con il mese scrivile sempre "numero mese" senza "di" ("22 novembre", non "22 di novembre").
-- importo: numero in euro senza simbolo (150), o null. Per "cliente" è il prezzo del lavoro.
-- testo: per "nota" il testo della nota; per "costo" cosa è stato comprato; per gli altri tipi eventuali dettagli in più detti (telefono, cancello…), altrimenti null.
-- sottotipo: solo per "nota". "lavoro" se l'utente dice "nota lavoro" oppure cita un cliente senza specificare (info per quel lavoro specifico: cosa portare, cosa fare); "cliente" se dice "nota cliente" (info permanente del cliente: cancello, cane, codice, orari); null se è una nota generica senza destinatario.
-Solo per "cliente", aggiungi anche questi campi se detti (altrimenti null):
-- indirizzo: via e paese ("via Mazzini 7 Conegliano").
-- ora: l'ora precisa in formato "HH:MM" se la dice ("alle 9" → "09:00", "alle 9 e mezza" → "09:30", "alle 3 del pomeriggio" → "15:00"); se dice solo "mattina" o "pomeriggio" senza un'ora, null.
-- ore: quanto dura il lavoro, in ore come numero (3, 1.5), o null.
-Solo per "tempo", aggiungi anche:
-- ore: le ore lavorate dette ("8 ore" → 8, "6 ore e mezza" → 6.5, "un'ora e un quarto" → 1.25), o null se non le dice.
-Solo per "pagamento", aggiungi anche:
-- parte: se dice una PARTE di quanto deve senza la cifra ("metà", "un terzo", "un quarto", "il 30%"), la frazione come numero (0.5, 0.33, 0.25, 0.3); se dice la cifra o non dice niente, null. Non calcolare tu l'importo.
-- missing_fields: elenco dei campi OBBLIGATORI che mancano, es. ["nome"]. Vuoto [] se c'è tutto.
-
-REGOLE
-1. Non inventare MAI nomi, date o importi. Se un dato non è detto chiaramente → null e mettilo in missing_fields se obbligatorio.
-2. Nel dubbio sul tipo → "nota" con il testo della frase. Meglio una nota che un dato sbagliato.
-3. "Rossi ha pagato" = pagamento (soldi che ricevo). "50 euro di terra per Rossi" = costo (soldi che spendo io).
-4. Se non capisci niente → {"operations":[{"tipo":"nota","nome":null,"lavoro":null,"data":null,"importo":null,"testo":"<frase originale>","missing_fields":[]}]}
-
-ESEMPI
-"domani da Mario taglio siepe, Rossi mi ha pagato 200, venerdì devo comprare i guanti"
-→ {"operations":[{"tipo":"cliente","nome":"Mario","lavoro":"taglio siepe","data":"domani","importo":null,"testo":null,"missing_fields":[]},{"tipo":"pagamento","nome":"Rossi","lavoro":null,"data":null,"importo":200,"testo":null,"missing_fields":[]},{"tipo":"nota","nome":null,"lavoro":null,"data":"venerdì","importo":null,"testo":"comprare i guanti","missing_fields":[]}]}
-
-"Taglio prato Giovanni Rossi via Mazzini 7 Conegliano giovedì alle 9, 70 euro, ci vogliono due ore"
-→ {"operations":[{"tipo":"cliente","nome":"Giovanni Rossi","lavoro":"taglio prato","data":"giovedì","importo":70,"testo":null,"indirizzo":"via Mazzini 7 Conegliano","ora":"mattina","ore":2,"missing_fields":[]}]}
-
-"sposta Verdi a giovedì e ho fatto 40 euro di benzina"
-→ {"operations":[{"tipo":"riprogramma","nome":"Verdi","lavoro":null,"data":"giovedì","importo":null,"testo":null,"missing_fields":[]},{"tipo":"costo","nome":null,"lavoro":null,"data":null,"importo":40,"testo":"benzina","missing_fields":[]}]}
-
-"Villa Verdi mi deve ancora 150 euro"
-→ {"operations":[{"tipo":"pagamento","nome":"Villa Verdi","lavoro":null,"data":null,"importo":150,"testo":"ancora da ricevere","missing_fields":[]}]}
-
-"ha pagato in contanti"
-→ {"operations":[{"tipo":"pagamento","nome":null,"lavoro":null,"data":null,"importo":null,"testo":"in contanti","parte":null,"missing_fields":["nome"]}]}
-
-"Mario ha pagato metà in contanti"
-→ {"operations":[{"tipo":"pagamento","nome":"Mario","lavoro":null,"data":null,"importo":null,"testo":"metà, in contanti","parte":0.5,"missing_fields":[]}]}
-
-"mi ha chiamato un nuovo cliente, vuole un preventivo"
-→ {"operations":[{"tipo":"cliente","nome":null,"lavoro":"preventivo","data":null,"importo":null,"testo":null,"missing_fields":["nome"]}]}
-
-"Villa Verdi: cancello verde, codice 1847"
-→ {"operations":[{"tipo":"nota","sottotipo":"lavoro","nome":"Villa Verdi","lavoro":null,"data":null,"importo":null,"testo":"cancello verde, codice 1847","missing_fields":[]}]}
-
-"nota lavoro Mario Rossi: portare il decespugliatore"
-→ {"operations":[{"tipo":"nota","sottotipo":"lavoro","nome":"Mario Rossi","lavoro":null,"data":null,"importo":null,"testo":"portare il decespugliatore","missing_fields":[]}]}
-
-"nota cliente Villa Verdi: cancello verde codice 1847"
-→ {"operations":[{"tipo":"nota","sottotipo":"cliente","nome":"Villa Verdi","lavoro":null,"data":null,"importo":null,"testo":"cancello verde codice 1847","missing_fields":[]}]}
-
-"inizio adesso il taglio prato da Rossi"
-→ {"operations":[{"tipo":"tempo","azione":"inizio","nome":"Rossi","lavoro":"taglio prato","data":null,"importo":null,"testo":null,"missing_fields":[]}]}
-
-"pausa pranzo"
-→ {"operations":[{"tipo":"tempo","azione":"pausa","nome":null,"lavoro":null,"data":null,"importo":null,"testo":null,"missing_fields":[]}]}
-
-"ho finito da Rossi, mi ha pagato 80 euro"
-→ {"operations":[{"tipo":"tempo","azione":"fine","nome":"Rossi","lavoro":null,"data":null,"importo":null,"testo":null,"missing_fields":[]},{"tipo":"pagamento","nome":"Rossi","lavoro":null,"data":null,"importo":80,"testo":null,"parte":null,"missing_fields":[]}]}
-
-"ho lavorato 8 ore da Rossi, ho finito"
-→ {"operations":[{"tipo":"tempo","azione":"fine","ore":8,"nome":"Rossi","lavoro":null,"data":null,"importo":null,"testo":null,"missing_fields":[]}]}
-
-"oggi dai Verdi 6 ore e mezza, domani continuo"
-→ {"operations":[{"tipo":"tempo","azione":"stacco","ore":6.5,"nome":"Verdi","lavoro":null,"data":null,"importo":null,"testo":null,"missing_fields":[]}]}
-
-"quella cosa lì poi vediamo"
-→ {"operations":[{"tipo":"nota","nome":null,"lavoro":null,"data":null,"importo":null,"testo":"quella cosa lì poi vediamo","missing_fields":[]}]}` + (typeof contestoAI === 'function' ? contestoAI() : '');
-
-  // Se la risposta non è leggibile, la frase diventa una nota: non si perde mai.
-  const notaGrezza = { operations: [{ tipo: 'nota', nome: null, lavoro: null, data: null, importo: null, testo, missing_fields: [] }], _fallback: true, _motivo: 'risposta AI incompleta' };
-
-  // Tempo massimo 30 secondi (rete del telefono lenta): oltre, la chiamata si interrompe e scatta il fallback "nota"
-  const raw = await chiamaClaude({ system, testo, max_tokens: 2000, attesa: 30000, tipo: 'frase' });   // (7/12) 2000: spazio anche per il "ragionamento"
-  try {
-    let ops = [];
-    try {
-      const match = raw.match(/\{[\s\S]*\}/);
-      const dati = JSON.parse(match ? match[0] : raw);
-      ops = Array.isArray(dati && dati.operations) ? dati.operations.filter(o => o && typeof o === 'object' && o.tipo) : [];
-    } catch (_) {
-      // Risposta tagliata a metà: recupero le operazioni complete ({"tipo":...}) invece di buttare tutto
-      for (const m of raw.match(/\{"tipo"[^{}]*\}/g) || []) { try { ops.push(JSON.parse(m)); } catch (_) {} }
-    }
-    if (!ops.length) return notaGrezza;
-    ops.forEach(o => { if (!Array.isArray(o.missing_fields)) o.missing_fields = []; });
-    return { operations: ops };
-  } catch (e) {
-    return notaGrezza;
-  }
-}
-
 // ---- Microfono globale AI: riconoscimento vocale con categorizzazione ----
 const CATEGORIE_VOCALI = {
   paga: [
@@ -789,6 +636,7 @@ const SVG_MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 // (13/12) opz (per i Preventivi, scelta A di prove/ascolto-preventivi.html): lo stesso riquadro "Ti ascolto",
 //   ma la frase va a opz.alFinale invece che all'assistente. { bottone, tornaCome, esempio, alFinale }
 function avviaMicrofono(sorgente, opz = null) {
+  if (typeof fermaVoce === 'function') fermaVoce();   // (21/12) se stava rispondendo a voce, smette e ascolta
   if (_micRiconosc) { if (_micFerma) _micFerma(); return; }   // mentre ascolta, toccare Parla = ho finito, salva
   const btn = $(opz ? opz.bottone : _MIC_BOTTONI[sorgente]);
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -811,6 +659,10 @@ function avviaMicrofono(sorgente, opz = null) {
                     : sorgente === 'clienti' ? 'cliente' : null;
   $('mic-box-testo').innerHTML = `<em>${opz && opz.esempio ? sicuro(opz.esempio) : 'Di\' cosa c\'è da fare. Per esempio: «Domani da Rossi, taglio erba, 80 euro»'}</em>`;
   $('mic-box-stato').textContent = 'Ti ascolto';
+  // (21/12) Da Parla: l'esempio che cambia e "Cosa posso dire?" (23-attrezzi.js). Nelle altre parti resta il loro esempio.
+  const daParla = !opz && sorgente === 'globale';
+  if ($('mic-box-parole')) $('mic-box-parole').hidden = !daParla;
+  if (daParla && typeof avviaEsempiParla === 'function') avviaEsempiParla();
   if (catIniziale) {
     const info = CAT_INFO[catIniziale] || CAT_INFO.nota;
     catEl.textContent = info.nome;
@@ -926,16 +778,7 @@ function avviaMicrofono(sorgente, opz = null) {
     // Chiude subito dopo un breve istante — l'AI lavora in background (sotto Parla compare la sagoma)
     setTimeout(chiudiMicBox, 450);
     if (fraseRicordami(finale)) return;   // (13/12) "ricordami…" va sempre nelle Note
-    if (assistenteNuovoAcceso()) { frasePerAssistenteNuovo(finale); return; }   // (7/12) prova dell'assistente con gli attrezzi (23)
-    categorizzaVoceAI(finale).then(ris => {
-      aggiungiVoceInbox(finale, ris);
-      if (ris && ris._chiaveErrata) apriChiaveAI(sorgente, serverAssistente() ? 'L’assistente non è più attivo su questo telefono. Rimetti il codice.' : 'La chiave salvata non funziona. Incollane una nuova.');
-    }).catch(e => {
-      const motivo = motivoErroreAI(e);
-      const chiaveErrata = e && !e.motivo && (e.stato === 401 || e.stato === 403);   // (10/12) i no del server li gestisce problemaAI
-      if (chiaveErrata) { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch(_){} }
-      aggiungiVoceInbox(finale, { operations: [{ tipo: 'nota', testo: finale }], _fallback: true, _motivo: motivo, _chiaveErrata: chiaveErrata });
-    });
+    frasePerAssistenteNuovo(finale);   // (21/12) una strada sola: l'assistente con gli attrezzi (23)
   };
   sr.start();
 }
@@ -996,8 +839,7 @@ function inviaTestoAI() {
   vibra();
   // AI in background, niente riquadro
   if (fraseRicordami(testo)) return;   // (13/12) "ricordami…" va sempre nelle Note
-  if (assistenteNuovoAcceso()) { frasePerAssistenteNuovo(testo); return; }   // (7/12) prova dell'assistente con gli attrezzi (23)
-  categorizzaVoceAI(testo).then(ris => aggiungiVoceInbox(testo, ris)).catch(() => aggiungiVoceInbox(testo, { operations: [{ tipo: 'nota', testo }], _fallback: true }));
+  frasePerAssistenteNuovo(testo);   // (21/12) una strada sola: l'assistente con gli attrezzi (23)
 }
 $('mic-box-chiudi').onclick = chiudiMicBox;
 // (18/12, collaudo) La casella "Scrivi un messaggio…" si chiude da sola se la lasci vuota (prima restava lì per sempre)

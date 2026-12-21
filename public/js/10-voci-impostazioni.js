@@ -654,6 +654,9 @@ const GRUPPI_IMP = [
     // (17/12 sera) Si accende e si spegne direttamente sulla riga dell'elenco: niente pagina
     { id: 'vibrazione', nome: 'Vibrazione', sotto: 'Quando segni Fatto, un pagamento o elimini', interr: () => vibrazioneAttiva,
       cambia: () => { vibrazioneAttiva = !vibrazioneAttiva; ricordaAspetto(); if (vibrazioneAttiva) vibra(); disegnaImpostazioni(); } },
+    // (21/12) scelta B di prove/parla-voce: a voce solo le risposte alle domande
+    { id: 'voce-risposte', nome: 'Parla risponde a voce', sotto: 'Alle domande, come «Quanto mi deve Rossi?»', interr: () => voceRisposte,
+      cambia: () => { voceRisposte = !voceRisposte; ricordaAspetto(); if (!voceRisposte) fermaVoce(); disegnaImpostazioni(); } },
   ]],
   ['I tuoi dati', [
     // (10/12) Con il piccolo server si mette il CODICE (es. PANDA42); senza server, la chiave come prima.

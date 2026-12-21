@@ -13,7 +13,7 @@ export async function registraVoci() {
   const { frasi } = await leggiJson('/tests/voci.json');
   const fuori = {};
   for (const { frase } of frasi) {
-    try { fuori[frase] = await categorizzaVoceAI(frase); } catch (e) { fuori[frase] = { errore: String(e) }; }
+    fuori[frase] = { errore: 'l\'assistente vecchio è stato tolto il 21/12: le risposte registrate restano quelle di tests/voci-registrate.json' };
   }
   return JSON.stringify({ registrate: new Date().toISOString().slice(0, 10), oggi: tra(0), risposte: fuori }, null, 1);
 }
@@ -23,7 +23,8 @@ let REG = null;
 async function dici(frase) {
   REG ||= (await leggiJson('/tests/voci-registrate.json'))?.risposte || {};
   if (fraseVuota(frase)) { aggiungiVoceInbox(frase, null); return 'vuota'; }
-  const ris = REG[frase] || await categorizzaVoceAI(frase);   // registrata: niente costo; nuova: assistente vero
+  const ris = REG[frase];   // solo frasi registrate (niente costo); l'assistente vecchio è stato tolto il 21/12
+  if (!ris) return 'frase non registrata: ' + frase;
   aggiungiVoceInbox(frase, JSON.parse(JSON.stringify(ris)));
   await aspetta(200);
   return REG[frase] ? 'registrata' : 'assistente vero';

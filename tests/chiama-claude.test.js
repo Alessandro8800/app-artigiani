@@ -18,6 +18,15 @@ describe('chiamaClaude', () => {
     await run(`chiamaClaude({ system: 's', testo: 't' })`);
     expect(run('usoAI()')).toMatchObject({ richieste: 2, entrata: 1800, uscita: 80 });
   });
+  it('la spesa conta la memoria come il server: 1,25× quando si scrive, 0,1× quando si rilegge', async () => {
+    rispondi(200, { content: [], usage: { input_tokens: 1000, cache_creation_input_tokens: 4000, cache_read_input_tokens: 0, output_tokens: 0 } });
+    await run(`chiamaClaude({ system: 's', testo: 't' })`);
+    expect(run('usoAI().dollari')).toBeCloseTo(0.0006, 5);
+    rispondi(200, { content: [], usage: { input_tokens: 1000, cache_read_input_tokens: 4000, output_tokens: 0 } });
+    await run(`chiamaClaude({ system: 's', testo: 't' })`);
+    expect(run('usoAI().dollari')).toBeCloseTo(0.00074, 5);
+    expect(run('usoAI().risparmiata')).toBe(4000);
+  });
   it('il contatore riparte ogni mese', () => {
     run(`localStorage.setItem('uso-ai', JSON.stringify({ mese: '2000-01', richieste: 99, entrata: 1, uscita: 1 }))`);
     expect(run('usoAI().richieste')).toBe(0);

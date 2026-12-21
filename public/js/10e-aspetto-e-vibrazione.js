@@ -3,7 +3,7 @@
 
 // Estrae un indirizzo da testo libero (note vocali) — usata dall'AI quando elabora nuovi clienti
 // Tema, colore e grandezza del testo scelti nelle Impostazioni: ora si ricordano (prima si perdevano a ogni apertura)
-function ricordaAspetto() { try { localStorage.setItem('aspetto', JSON.stringify({ tema, accento, accentoMio, testo, vibrazione: vibrazioneAttiva })); } catch (e) {} }
+function ricordaAspetto() { try { localStorage.setItem('aspetto', JSON.stringify({ tema, accento, accentoMio, testo, vibrazione: vibrazioneAttiva, voce: voceRisposte })); } catch (e) {} }
 // (7/12) Colore "Altro": dal colore della tavolozza ("hsl(h, s%, l%)" o un grigio "#rrggbb") teniamo tinta, vivacità
 // e luce, ma la luce resta tra 28 e 45: le scritte bianche sui tasti si leggono sempre (nel tema scuro la decide l'app)
 function accentoDaColore(c) {
@@ -26,6 +26,7 @@ function vibraElimina() { vibra(40); }
 try {
   const a = JSON.parse(localStorage.getItem('aspetto') || '{}');
   if (typeof a.vibrazione === 'boolean') vibrazioneAttiva = a.vibrazione;
+  if (typeof a.voce === 'boolean') voceRisposte = a.voce;
   if (Array.isArray(a.accentoMio) && a.accentoMio.length === 3) accentoMio = a.accentoMio;
   if (ACCENTI[a.accento] || (a.accento === 'mio' && accentoMio)) accento = a.accento;
   // (7/12) Terracotta e Ottanio tolti: chi li aveva li ritrova come colore "Altro", identici

@@ -679,3 +679,13 @@
 .rq-fai-tasti { display: flex; gap: 16px; margin-top: 4px; white-space: normal; }
 .rq-sapevi { margin-top: 12px; padding: 10px 12px; border-radius: 12px; border-left: 3px solid var(--rq-oro); background: color-mix(in srgb, var(--rq-oro) 8%, var(--carta)); font-size: var(--t-s); }
 .rq-sapevi > b:first-child { display: block; font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; color: var(--rq-oro); margin-bottom: 2px; }
+
+/* (21/12) Parla: "Cosa posso dire?" nel riquadro di ascolto e l'elenco delle parole (prove/parla-voce, scelte D ed E) */
+.mic-box-testo em b, .parole-riga b { color: var(--foglia); font-weight: 800; }
+.mic-box-parole { align-self: center; min-height: 48px; padding: 0 14px; border: 0; background: none; color: var(--foglia); font: inherit; font-weight: 700; }
+.mic-box-parole[hidden] { display: none; }
+.prev-info-box.parole-box { max-height: 86vh; overflow-y: auto; gap: 8px; }
+.parole-gruppo { display: flex; flex-direction: column; margin-top: 8px; }
+.parole-nome { font-size: var(--t-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--testo-2); }
+.prev-info-box.parole-box button.parole-riga { display: flex; align-items: center; justify-content: space-between; align-self: stretch; gap: 10px; min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: none; color: var(--testo); font: inherit; font-size: var(--t-m); font-weight: 600; text-align: left; }
+.parole-riga small { color: var(--testo-2); font-size: var(--t-xs); white-space: nowrap; }

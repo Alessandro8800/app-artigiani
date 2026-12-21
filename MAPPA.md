@@ -39,7 +39,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `05-salvataggio.js` | Caricare e salvare i dati (`dbSalva`), la scritta "Salvato" (`segnaSalvato`) |
 | `05b-note-rapide.js` | Note rapide |
 | `05c-chiamate-assistente.js` | **Codice o chiave e chiamate all'assistente** (`chiamaClaude`; con il codice passa dal server, `serverAssistente`), limiti e conteggi |
-| `06-assistente-ai.js` | Cosa capisce l'assistente dalle frasi (istruzioni, `categorizzaVoceAI`), microfono, tasto Parla |
+| `06-assistente-ai.js` | Microfono, tasto Parla, casella Scrivi, controlli sulle operazioni (`validaOperazione`), Conferme (`aggiungiVoceInbox`), cronometro e preventivo a voce. (21/12) L'assistente vecchio è stato tolto: le frasi le capisce solo `23-attrezzi.js` |
 | `07-clienti.js` | Pagina Clienti (`disegnaClienti`), rubrica, solleciti (`passoSollecito`), scheda cliente (`apriScheda`/`disegnaScheda`), pagamento da cambiare (`apriPagamento`), `linkWhatsApp`, `ilGiorno` |
 | `08-lavori-e-conti.js` | Scheda di un lavoro (`apriLavoro`: tendine Orario, Con chi?, Prezzo, Costi, Cosa c'è da fare, Note), Spesa in tre (`apriSpesa`: di un lavoro, dell'attività, costo fisso), costi fissi (`mesiRic`, `scadenzaDopo`) |
 | `09-meteo-e-zona.js` | Meteo (riga del tempo nel titolo del giorno + striscia di 6 giorni, `tempoDelGiorno`), zona di lavoro (`fetchConTempo`) |
@@ -63,7 +63,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `20-conti-calcoli.js` | Tasse dal solo regime (forfettario 5/15%, ordinario a scaglioni, tetto 85.000 €) e i calcoli del **Report**: `reportMese`, `guidaReport`, `soldiFermi`, `reportAnno`, `inizioUso`, `annoAperto` |
 | `21-conti-pagina.js` | Pagina Conti (spese in tre tendine con le categorie), apertura del Report (`reportAperto`: 20 lavori e un mese), disegno del Report (`disegnaReport`, le tappe `rq*`) |
 | `22-segnala.js` | Segnala un problema, controllo dei dati |
-| `23-attrezzi.js` | Nuovo assistente ad attrezzi (`ATTREZZI`, `assistenteConAttrezzi`, `contestoPerAI`, frasi a metà): fa subito con Annulla, se mancano dati "Da confermare"; acceso anche sul telefono (spegnerlo: localStorage assistenteNuovo = 0) |
+| `23-attrezzi.js` | Nuovo assistente ad attrezzi (`ATTREZZI`, `assistenteConAttrezzi`, `contestoPerAI`, frasi a metà): fa subito con Annulla, se mancano dati "Da confermare"; acceso anche sul telefono (spegnerlo: localStorage assistenteNuovo = 0); (21/12) regole fisse e dati separati per pagare meno (`REGOLE_ATTREZZI`, `sistemaAttrezzi`), risposta a voce (`mostraRispostaAI`, `perVoce`), parole da dire (`PAROLE_PARLA`, `apriParoleParla`) |
 | `24-misure.js` | Misure per migliorare (tocchi, primi passi, versione, errori) mandate al server solo se il fratello dice sì ("Aiutami a migliorare l'assistente") |
 | `25-piano-mese.js` | (20/12) Il piano del mese nel Report avanzato: lo fa l’assistente (Sonnet) una volta al mese, dal mese chiuso; Entra/Esce/Resta li calcola l’app; si salva in `datiAttivita.piani` |
 

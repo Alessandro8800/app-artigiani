@@ -26,8 +26,76 @@ e `archivio/HANDOFF-storia.md`. Questo file tiene **solo quello che serve oggi**
    - il Piano conta come **1 dei 10 preventivi al mese** sul server (il server conta così ogni chiamata Sonnet); per separarlo va cambiato
      `server/src/index.js` e pubblicato il server (`cd server; npx wrangler deploy`, lo fa il titolare);
    - chi aveva il Report aperto con la soglia vecchia (10 lavori) lo rivede chiuso fino a 20 lavori e un mese di app.
-5. Più avanti, prima di darla ad altri: informativa privacy (Impostazioni › Privacy dice "presto disponibili"), nome dell'app
-   (tenuto "Annotalo", niente rinomina finché il titolare non lo chiede), Play Store, copia automatica online, consulente marchi/privacy.
+
+## Il piano verso il Play Store (deciso il 21/12/2026)
+
+Scelta del titolare: **prima l'app finita, poi lo store.** Si parte dall'assistente. I dettagli di ogni punto sono in
+`REPORT-2026-12-21.md` (il numero tra parentesi è la sezione). Un blocco alla volta: prova in `prove/`, scelta, codice.
+Quando un blocco è finito, toglilo da qui.
+
+**1. Assistente** (report 8)
+- **1a. Costi: fatto il 21/12** (non ancora pubblicato). Prezzi controllati sul sito Anthropic: giusti (Haiku 0,10 / 0,50 $,
+  Sonnet 2 / 10 $ per milione). Una frase costa circa un decimo di centesimo, un preventivo fino a 6 centesimi.
+  Le istruzioni sono in due pezzi (`sistemaAttrezzi` in `23`): regole fisse uguali per tutti, col segno della memoria, poi quello che
+  cambia. **Non mettere mai niente di variabile in `REGOLE_ATTREZZI`** (un test lo controlla). Sul server: tetto per persona
+  (`TETTO_PERSONA_EURO`, 3 € al mese), passano solo i campi dell'app, richieste sotto 200.000 caratteri. Resta:
+  - **pubblicare il server** (`cd server; npx wrangler deploy`, lo fa il titolare): finché non lo fa, tetto per persona e filtri non valgono;
+  - guardare nella paginetta, dopo qualche giorno, se il costo per frase è sceso (la memoria dura 5 minuti: aiuta con frasi vicine
+    e, più avanti, con tante persone);
+  - il server ancora non sa se la richiesta viene davvero dall'app: per esserne sicuri le regole devono stare sul server (punto 5).
+- **1b. Parla, le cose nuove a voce: fatto il 21/12** (scelte dal titolare: solo quelle utili da dire, non tutto). In `23-attrezzi.js`:
+  lavoro già fatto (`nuovo_lavoro` con `fatto`), più giorni (`giorni`), Con chi? (`con`, anche in `cambia_lavoro`; `mettiConChi`),
+  pagamento col giorno passato (`data`), categoria della spesa e costo fisso ogni 1–12 mesi (`costo`), `costo_fisso_pagato`,
+  `nuovo_cliente`, `apri_contatto` (Chiama / Portami lì: mostra il tasto nell'avviso, serve un tocco), `preventivo_risposta`,
+  le domande `giorni_liberi`, `tasse_anno`, `spese_periodo`, e la memoria della frase prima (`_giroPrima`, 5 minuti, Annulla la svuota).
+  - **Restano a mano** (scelta del titolare): lavoro che si ripete (va in Conferme), cambiare o togliere pagamenti e spese, mandare
+    il sollecito, aprire una schermata, rinominare / cambiare tipo / eliminare un cliente, impostazioni, spunte di "Cosa c'è da fare".
+  - **Provato con l'assistente vero il 21/12** (scheda 127.0.0.9, 27 frasi): tutte capite; un solo errore, corretto (i giorni detti per
+    nome ora restano in fila). La memoria delle istruzioni funziona: 7.463 token riletti a un decimo, circa 1.750 nuovi a frase.
+    Una frase costa circa 0,03 centesimi con la memoria calda, 0,1 a freddo. Nella scheda 127.0.0.9 è rimasto attivo un codice di prova.
+    Piccolo spreco: Haiku scrive una riga di spiegazione prima dell'attrezzo anche se le regole dicono di no (pochi token).
+  - Una funzione nuova a mano si aggiunge a voce solo se serve; ogni attrezzo nuovo ha la sua frase in `PAROLE_PARLA` (c'è un test).
+- **1c. Assistente vecchio tolto il 21/12.** Via da `06` la vecchia chiamata (istruzioni, contesto, lettura della risposta: 163 righe)
+  e l'interruttore `assistenteNuovo`. Le frasi passano solo da `frasePerAssistenteNuovo` (23). In `06` resta quello che serve a tutti:
+  microfono, casella Scrivi, `validaOperazione`, le Conferme (`aggiungiVoceInbox`), cronometro e preventivo a voce.
+  `prove/copione.js` ora usa solo le frasi registrate; `prove/gara.js` non ha più il concorrente vecchio.
+  **Le 3 settimane di calendario restano così** (deciso col titolare il 21/12): per un giorno più lontano l'assistente guarda da solo
+  con un giro in più; allargare farebbe pagare di più ogni frase. **Resta da fare:** riscrivere le regole perché
+  Haiku non scriva la riga di spiegazione prima dell'attrezzo. `contaVoceCapita` (02) non la chiama più nessuno: da togliere o riusare.
+- **Voce e parole da dire: fatto il 21/12** (prova `prove/parla-voce/`, scelte B + D + E). Tutto in fondo a `23-attrezzi.js`:
+  `mostraRispostaAI` (avviso in basso + voce del telefono, solo per le risposte alle domande; interruttore "Parla risponde a voce"
+  in Impostazioni, salvato in `aspetto.voce`), `PAROLE_PARLA` (le frasi: l'esempio che cambia nel riquadro di ascolto e
+  "Cosa posso dire?"; toccando una frase finisce nella casella Scrivi). **Ogni attrezzo nuovo aggiunge la sua frase a `PAROLE_PARLA`.**
+  Da provare sul telefono vero: com'è la voce di Android, e se il microfono riparte bene dopo una risposta a voce.
+- **Salvato con git il 21/12 (blocco assistente), non pubblicato:** il push si fa a lavoro finito, quando lo dice il titolare.
+- **1d. Le parole da dire** (chiesta dal titolare il 21/12): una guida corta con le parole che non fanno sbagliare l'assistente
+  (es. "ricordami", "sposta", "cancella", "fammi il preventivo"). Prima la prova in `prove/`. Insieme, l'assistente deve capire
+  anche i modi vicini ("ricorda" come "ricordami"): la guida aiuta, non deve essere obbligatoria.
+
+**Deciso il 21/12: l'app è solo per i giardinieri.** Niente scelta del mestiere; "giardiniere" nelle istruzioni resta.
+
+**2. Dati al sicuro** (report 1, punti 1-3 e 5). Piccolo, ed è l'unico punto che oggi può far perdere il lavoro del fratello:
+caricamento che non sovrascrive i dati buoni, avviso se il telefono non salva, ripristino con controllo e copia di prima, via `reset.html`.
+
+**3. Cose da fare presto** (report 2). Modifiche del lavoro salvate subito, un lavoro rovinato non blocca tutto, due clienti con lo
+stesso nome, preventivi vecchi che non cambiano totale, tocco a 48, grigio del tema chiaro, parole vietate, Conti senza "—",
+velocità con tanti dati, peso dell'app.
+
+**4. Decisioni del titolare** (report 5; servono prima del punto 5): nome (uno solo: oggi "Lavori e Pagamenti", "Annotalo", "Dettalo"),
+dominio e spostamento dell'app (facile solo finché l'utente è uno), per chi è (giardinieri o tutti), prezzo e cosa dà l'abbonamento,
+account Google personale o azienda.
+
+**5. Server per sconosciuti e abbonamento** (report 1 punti 6-9, report 9). Iscrizione vera al posto dei codici, via la chiave
+incollata, dati che scadono. Abbonamento: il Play Store li fa; consiglio partire col suo sistema, Stripe dopo.
+
+**6. Copia automatica online** (report 1 punto 4).
+
+**7. Privacy e scheda dello store** (report 1 punti 10-12, report 4). Informativa, consensi, cancellare i propri dati, testi e foto.
+Qui serve il consulente (marchi e privacy).
+
+**8. Guscio Android e prova chiusa** con 12 persone per 14 giorni (report 4).
+
+**9. Pubblicità.** Dopo: i 12 tester sono il primo passo.
 
 ## Com'è l'app oggi (in breve)
 
@@ -89,7 +157,7 @@ e `archivio/HANDOFF-storia.md`. Questo file tiene **solo quello che serve oggi**
 
 - **Mai su `localhost`** (è la scheda del titolare). Server di prova: `http://127.0.0.9:5174/` (altro: 127.0.0.5:5173).
   Ogni indirizzo ha i suoi dati. `127.0.0.2` = app vuota. Data finta: `?oggi=AAAA-MM-GG&ora=HH:MM`.
-- Prima di salvare con git: `npx vitest run` (584 test al 20/12) e `npm run build`.
+- Prima di salvare con git: `npx vitest run` (607 test al 21/12) e `npm run build`.
 - Prima del push anche: `npm run percorsi` (10 passi). Con `GIRO_URL=http://127.0.0.9:5174/`:
   `npm run foto` (confronta con `prove/giro/foto-giuste/`; se il cambio è voluto, copiare da `foto-nuove`), `npm run giro` (robot dei tasti, ~25 min),
   `npm run gatto`, `npm run dati`, `npm run telefono`.

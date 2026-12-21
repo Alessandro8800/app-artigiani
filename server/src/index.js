@@ -2,7 +2,7 @@
 // Scelte del titolare in prove/server-assistente.html e prove/statistiche-assistente.html:
 //  - la chiave Anthropic sta QUI (segreto ANTHROPIC_KEY), mai nei telefoni né nel codice;
 //  - ogni persona ha un CODICE (es. PANDA42) che scrive una volta in Impostazioni;
-//  - tetto di frasi al giorno e preventivi al mese per persona + tetto in euro al mese per tutti;
+//  - tetto di frasi al giorno, preventivi al mese ed euro al mese per persona + tetto in euro al mese per tutti;
 //  - conta (mai frasi, nomi o cifre): frasi, preventivi, cosa chiede, Annulla, Da confermare, tempi, errori, costo.
 // La paginetta del titolare (pubblico/index.html) legge i conteggi da /pannello/api con la sua password.
 //
@@ -28,6 +28,9 @@
 export const PREZZI = { 'claude-haiku-5-5': [0.10, 0.50], 'claude-sonnet-5-5': [2, 10] };
 const MODELLO_PREVENTIVI = 'claude-sonnet-5-5';
 const MAX_TOKENS = 8000;
+// (21/12) Passano solo i campi che usa l'app, e una richiesta non può essere enorme (Haiku sopra 100.000 token costa 5 volte)
+const CAMPI_RICHIESTA = ['model', 'max_tokens', 'system', 'messages', 'tools', 'thinking', 'output_config', 'cache_control'];
+const MAX_CARATTERI = 200000;
 
 // Parole per i codici: animali e dolci (si dettano al telefono senza sbagliare, niente accenti)
 export const PAROLE = ['PANDA', 'GUFO', 'POLPO', 'KOALA', 'PINGUINO', 'LAMA', 'CANGURO', 'TUCANO', 'RICCIO', 'CRICETO',
@@ -41,6 +44,7 @@ const limiti = env => ({
   chiamateGiorno: numero(env.CHIAMATE_GIORNO, 600),   // giri con l'AI: tetto di sicurezza (una frase ne fa 1-2)
   preventiviMese: numero(env.PREVENTIVI_MESE, 10),
   tettoMeseEuro: numero(env.TETTO_MESE_EURO, 30),     // per tutti insieme
+  tettoPersonaEuro: numero(env.TETTO_PERSONA_EURO, 3),   // (21/12) per ognuno, al mese: uno che esagera non ferma gli altri
   euroPerDollaro: numero(env.EURO_PER_DOLLARO, 0.86),
   tentativiOra: numero(env.TENTATIVI_ORA, 10),
 });
@@ -167,7 +171,13 @@ async function messaggi(request, env) {
   if (c.errore) return c.errore;
 
   let corpo;
-  try { corpo = await request.json(); } catch (e) { return no(400, 'corpo', 'Richiesta non leggibile'); }
+  try {
+    const testo = await request.text();
+    if (testo.length > MAX_CARATTERI) return no(413, 'troppo_grande', 'Richiesta troppo grande');
+    const letto = JSON.parse(testo);
+    if (!letto || typeof letto !== 'object' || !Array.isArray(letto.messages)) return no(400, 'corpo', 'Richiesta non leggibile');
+    corpo = Object.fromEntries(CAMPI_RICHIESTA.filter(k => k in letto).map(k => [k, letto[k]]));
+  } catch (e) { return no(400, 'corpo', 'Richiesta non leggibile'); }
   const modello = corpo.model in PREZZI ? corpo.model : 'claude-haiku-5-5';
   corpo.model = modello;
   corpo.max_tokens = Math.min(numero(corpo.max_tokens, 1200), MAX_TOKENS);
@@ -188,6 +198,8 @@ async function messaggi(request, env) {
     const p = await db.prepare('SELECT COALESCE(SUM(preventivi), 0) AS n FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
     if (p.n >= preventiviMese) return no(429, 'limite_preventivi', 'Preventivi del mese finiti');
   }
+  const suo = await db.prepare('SELECT COALESCE(SUM(costo_usd), 0) AS usd FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
+  if (suo.usd * L.euroPerDollaro >= L.tettoPersonaEuro) return no(429, 'tetto_persona', 'Assistente del mese finito');
   const tutti = await db.prepare('SELECT COALESCE(SUM(costo_usd), 0) AS usd FROM uso WHERE giorno >= ?').bind(mese).first();
   if (tutti.usd * L.euroPerDollaro >= L.tettoMeseEuro) return no(429, 'tetto', 'Assistente del mese finito per tutti');
 

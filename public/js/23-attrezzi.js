@@ -2,8 +2,7 @@
 // Invece di smistare la frase in 7 caselle, l'assistente riceve gli ATTREZZI dell'app (gli stessi dei tasti) e sceglie
 // quali usare: può guardare prima di agire, fare più cose con una frase, e chiedere quando non è sicuro.
 //
-// Acceso dappertutto, anche sul telefono (deciso dal titolare il 7/12/2026).
-// Interruttore d'emergenza: localStorage 'assistenteNuovo' = '0' torna all'assistente di prima (06), che resta nel codice.
+// È l'unico assistente (21/12/2026): quello di prima, che smistava la frase in caselle, è stato tolto.
 //
 // Ogni attrezzo: { nome, descrizione, campi (schema JSON), fai(input, giro) }.
 //  - fai restituisce quello che l'AI legge (oggetto semplice); per errori { errore: '...' }.
@@ -11,16 +10,15 @@
 //    come tornare indietro (il tasto Annulla dell'avviso) e a giro.fatte l'operazione fatta (per la gara e i test).
 //  - Se manca un dato importante (chi, cosa, quando, la cifra) o la cosa è strana, NON indovinano: va in "Da confermare"
 //    (vaInConferma), con scritto cosa manca. Il prezzo di un lavoro non è importante: c'è già "Metti prezzo".
-//  - Cronometro e preventivo passano dal canale di prima (giro.comePrima): fanno già subito quello che devono.
+//  - Cronometro e preventivo passano dalle Conferme (giro.comePrima → aggiungiVoceInbox in 06): lì fanno già subito quello che devono.
 //  - Cancellare: chiede SEMPRE prima.
 // Regola per il futuro: ogni funzione nuova fatta a mano va aggiunta anche qui, così la voce la sa fare subito.
 
-const assistenteNuovoAcceso = () => { try { return localStorage.getItem('assistenteNuovo') !== '0'; } catch (e) { return true; } };
 const GIRI_MASSIMI = 6;   // quante volte l'AI può usare attrezzi per una frase sola, poi si ferma (anche tetto di spesa per frase)
 // Velocità (gara del 7/12): l'AI riceve subito clienti, lavori vicini e chi deve soldi (contestoPerAI), così di solito basta
 // UNA chiamata. Dopo attrezzi che FANNO qualcosa il giro finisce lì: l'avviso lo scrive l'app, senza richiamare l'AI.
 // Solo dopo questi serve un altro giro (l'AI deve leggere il risultato):
-const SERVE_ALTRO_GIRO = new Set(['cerca_cliente', 'lavori_del_giorno', 'lavori_del_cliente', 'soldi_cliente', 'conti_periodo', 'chiedi_quale']);
+const SERVE_ALTRO_GIRO = new Set(['cerca_cliente', 'lavori_del_giorno', 'lavori_del_cliente', 'soldi_cliente', 'conti_periodo', 'chiedi_quale', 'giorni_liberi', 'tasse_anno', 'spese_periodo']);
 const GIORNI_CONTESTO = [-7, 14];   // lavori da una settimana fa a due settimane avanti
 // Quanto ragiona Haiku prima di rispondere: spento (gara 3: più veloce e preciso del ragionamento "leggero")
 let MODO_AI_ATTREZZI = { thinking: { type: 'disabled' } };
@@ -69,6 +67,23 @@ function aggiungiRiga(ogg, campo, riga) {
 function lavoroDiCuiParla(nome, parole) {
   const suoi = lavori.filter(l => !l.memo && l.nome === nome).sort((a, b) => Math.abs(daIso(a.data) - OGGI) - Math.abs(daIso(b.data) - OGGI));
   return lavoroDetto(suoi.map(l => ({ id: String(l.id), l })), parole)?.l || null;   // stessa scelta delle Conferme (03)
+}
+
+// (21/12) "con Marco": le persone dette, cercate in Profilo › Chi lavora con te, messe come fa il tasto Con chi?
+// (il dipendente in conChi, il collaboratore nei Costi con il suo € all'ora). Chi c'è già resta. Dice chi non ha trovato.
+function mettiConChi(l, nomi) {
+  const esito = { messi: [], sconosciuti: [] };
+  for (const detto of (Array.isArray(nomi) ? nomi : [])) {
+    const n = normalizza(detto || ''); if (!n) continue;
+    const d = DIPENDENTI.find(x => normalizza(x.nome) === n) || DIPENDENTI.find(x => paroleTutte(x.nome).some(p => p.length >= 3 && paroleTutte(detto).includes(p)));
+    if (!d) { esito.sconosciuti.push(detto); continue; }
+    if (conChiDi(l).some(x => normalizza(x) === normalizza(d.nome))) continue;
+    if (!l.costi) lavoroAggiorna(l, { costi: { generale: null, voci: [] } });
+    lavoroAggiorna(l, { conChi: scegliConChi(l, l.costi.voci, d.nome) });
+    if (typeof allineaPersonale === 'function') allineaPersonale(l);
+    esito.messi.push(d.nome);
+  }
+  return esito;
 }
 
 const ATTREZZI = [
@@ -122,31 +137,54 @@ const ATTREZZI = [
       data: { type: 'string', description: 'il giorno come detto ("domani", "giovedì", "il 20")' },
       importo: { type: 'number', description: 'prezzo in euro, se detto' }, ora: { type: 'string', description: '"HH:MM" se detta' }, ore: { type: 'number', description: 'quanto dura, in ore' },
       ripeti: { type: 'string', enum: ['sett', '2sett', 'mese'], description: 'se si ripete: ogni settimana, ogni due settimane, ogni mese' },
-      indirizzo: { type: 'string' }, testo: { type: 'string', description: 'altri dettagli detti (telefono, cancello…)' } }, obbligatori: ['lavoro'],
+      indirizzo: { type: 'string' }, testo: { type: 'string', description: 'altri dettagli detti (telefono, cancello…)' },
+      fatto: { type: 'boolean', description: 'true se dice che l\'ha GIÀ fatto ("ieri ho fatto la siepe da Rossi", "oggi 3 ore da Bianchi") e quel lavoro non è nella lista' },
+      giorni: { type: 'array', items: { type: 'string' }, description: 'solo se il lavoro dura più giorni: tutti i giorni come detti ("lunedì", "martedì", "mercoledì")' },
+      con: { type: 'array', items: { type: 'string' }, description: 'chi lavora con lui quel giorno, dalla lista CHI LAVORA CON LUI ("con Marco")' } }, obbligatori: ['lavoro'],
     fai: (inp, giro) => {
       const op = { tipo: 'cliente', ...inp };
       const o = validaOperazione(op, giro.frase);
       if (inp.ripeti) o.ripeti = inp.ripeti;
-      const data = o.data ? parseDataRelativa(o.data) : null;
+      // (21/12) più giorni: tutti i giorni detti, in ordine; il primo è il giorno del lavoro
+      // (prova vera del 21/12: detto di lunedì "lunedì martedì e mercoledì" dava martedì, mercoledì e il lunedì dopo)
+      // I giorni vanno in fila come detti: ognuno viene dopo quello prima (se serve, una settimana più avanti)
+      const piuGiorni = [];
+      for (const g of (Array.isArray(inp.giorni) ? inp.giorni : [])) {
+        let d = giornoDaParole(g, false); if (!d) continue;
+        const ultimo = piuGiorni[piuGiorni.length - 1];
+        for (let n = 0; ultimo && d <= ultimo && n < 8 && !/^\d{4}-\d{2}-\d{2}$/.test(String(g).trim()); n++) { const x = daIso(d); x.setDate(x.getDate() + 7); d = iso(x); }
+        if (!piuGiorni.includes(d)) piuGiorni.push(d);
+      }
+      piuGiorni.sort();
+      // (21/12) già fatto: il giorno detto è quello PASSATO ("lunedì" = lunedì scorso); senza giorno è oggi
+      const giaFatto = inp.fatto === true;
+      const data = piuGiorni.length > 1 ? piuGiorni[0]
+        : giaFatto ? (giornoPassatoDetto(inp.data, '') || (inp.data && !/\boggi\b|stamattina|stamani|stasera/i.test(inp.data) ? parseDataRelativa(inp.data) : tra(0)))
+        : o.data ? parseDataRelativa(o.data) : null;
       const manca = [!o.nome && 'il cliente', !o.lavoro && 'il lavoro', !data && 'il giorno'].filter(Boolean);
       if (manca.length) return vaInConferma(giro, op, `manca ${manca.join(' e ')}`);
       if (o.ripeti) return vaInConferma(giro, op, 'si ripete: scegli fino a quando');
-      if (data < tra(0)) return vaInConferma(giro, op, `${giornoBreve(data)} è già passato`);
+      if (giaFatto && data > tra(0)) return vaInConferma(giro, op, `${giornoBreve(data)} deve ancora venire`);
+      if (!giaFatto && data < tra(0)) return vaInConferma(giro, op, `${giornoBreve(data)} è già passato`);
       const cli = trovaCliente(o.nome), nome = cli ? cli.nome : o.nome;
       const nuovo = { id: nuovoIdLavoro(), nome, data, fatto: false, prezzo: o.importo || 0, dove: o.indirizzo || (cli && cli.dove) || '',
         tipo: (cli && cli.tipo) || tipoDaNome(nome) || TIPI[0], durata: o.ore > 0 ? Math.round(o.ore * 2) / 2 : durataSolita, ora: o.ora || '',
         cosa: cosaComeLavoriComuni(o.lavoro) };
+      if (piuGiorni.length > 1) { nuovo.date = piuGiorni; if (!(o.ore > 0)) nuovo.durata = oreGiornata * piuGiorni.length; }
       lavoroAggiungi(nuovo);
+      if (giaFatto) lavoroSegnaFatto(nuovo, true);
+      const conChi = mettiConChi(nuovo, inp.con);
       if (typeof forseChiediNotifiche === 'function') forseChiediNotifiche(nuovo);   // primo lavoro per domani: "Te lo ricordo domattina?"
       const toglieNota = o.testo ? aggiungiRiga(prendiExtra(nome), 'note', o.testo) : null;
-      giro.fatti.push(`${nome}: ${(nuovo.cosa || 'lavoro').toLowerCase()} ${giornoBreve(data)}${nuovo.ora ? ' alle ' + nuovo.ora.replace(/^0/, '') : ''}${o.importo ? ' · ' + euro(o.importo) : ''}${cli ? '' : ' (cliente nuovo)'}`);
+      giro.fatti.push(`${nome}: ${(nuovo.cosa || 'lavoro').toLowerCase()} ${giornoBreve(data)}${piuGiorni.length > 1 ? ` (${piuGiorni.length} giorni)` : ''}${nuovo.ora ? ' alle ' + nuovo.ora.replace(/^0/, '') : ''}${o.importo ? ' · ' + euro(o.importo) : ''}${giaFatto ? ' · fatto' : ''}${conChi.messi.length ? ' · con ' + conChi.messi.join(', ') : ''}${conChi.sconosciuti.length ? ` · non trovo ${conChi.sconosciuti.join(', ')} in Chi lavora con te` : ''}${cli ? '' : ' (cliente nuovo)'}`);
       giro.fatte.push(op);
       giro.annulla.push(() => { lavoroRimuovi(nuovo); if (toglieNota) toglieNota(); });
       return { ok: true, id: nuovo.id, giorno: data };
     } },
   { nome: 'pagamento', descrizione: 'Soldi ricevuti da un cliente (pagato, acconto, saldo). Se la cifra detta è strana ("meno 30") non metterla in importo: scrivila in testo.',
     campi: { nome: { type: 'string' }, importo: { type: 'number', description: 'euro ricevuti' }, parte: { type: 'number', description: 'frazione se dice "metà", "un terzo" senza cifra' },
-      lavoro: { type: 'string', description: 'per quale lavoro, se detto' }, testo: { type: 'string', description: 'solo dettagli come "acconto", "in contanti"' } }, obbligatori: ['nome'],
+      lavoro: { type: 'string', description: 'per quale lavoro, se detto' }, testo: { type: 'string', description: 'solo dettagli come "acconto", "in contanti"' },
+      data: { type: 'string', description: 'solo se dice che ha pagato un giorno PASSATO: "ieri", "l\'altro ieri", "lunedì"' } }, obbligatori: ['nome'],
     fai: (inp, giro) => {
       const op = { tipo: 'pagamento', ...inp };
       const o = validaOperazione(op, giro.frase);
@@ -164,38 +202,49 @@ const ATTREZZI = [
       if (!(importo > 0)) return vaInConferma(giro, op, 'manca la cifra');
       const limite = lav && !lav.fatto ? (lav.prezzo || importo) : dov;
       if (importo > Math.max(limite * 1.5, limite + 50)) return vaInConferma(giro, op, `ti deve ${euro(limite)}, non ${euro(importo)}`);
+      const quanti = pagamenti.length;
       const togli = registraPagamento(cli.nome, importo, lav ? lav.id : null, o.testo && o.testo.length < 40 ? o.testo : '');
-      giro.fatti.push(`${cli.nome}: ${euro(importo)} ${lav && !lav.fatto ? 'di acconto' : 'pagati'}`);
+      // (21/12) "mi ha pagato ieri": il pagamento prende il giorno detto (solo passato), non oggi
+      const quando = inp.data ? giornoPassatoDetto(inp.data, '') : null;
+      if (quando && pagamenti.length > quanti) { pagamenti[pagamenti.length - 1].data = quando; dbSalva(); }
+      giro.fatti.push(`${cli.nome}: ${euro(importo)} ${lav && !lav.fatto ? 'di acconto' : 'pagati'}${quando ? ' ' + giornoBreve(quando) : ''}`);
       giro.fatte.push(op);
       giro.annulla.push(togli);
       return { ok: true, pagato: importo, deve_ancora: conto(cli.nome).dovuto };
     } },
   { nome: 'costo', descrizione: 'Una spesa fatta da lui (materiali, gasolio, attrezzi, noleggio, assicurazione), per un cliente o generale. Se si ripete ("ogni mese") diventa un costo fisso.',
     campi: { importo: { type: 'number' }, testo: { type: 'string', description: 'cosa ha comprato' }, nome: { type: 'string', description: 'cliente, se detto' },
-      lavoro: { type: 'string', description: 'per quale lavoro del cliente, se detto' } }, obbligatori: [],
+      lavoro: { type: 'string', description: 'per quale lavoro del cliente, se detto' },
+      categoria: { type: 'string', description: 'la categoria giusta, scelta dalla lista CATEGORIE (quella delle spese generali, dei costi dei lavori o dei costi fissi secondo il caso). Se nessuna va bene, lascia vuoto.' },
+      ogni_mesi: { type: 'number', description: 'solo per un costo fisso: ogni quanti mesi si paga, da 1 a 12 ("ogni due mesi" = 2)' } }, obbligatori: [],
     fai: (inp, giro) => {
       const op = { tipo: 'costo', ...inp };
+      const catIn = lista => lista.find(c => normalizza(c) === normalizza(inp.categoria || ''));
+      const mesi = Math.round(inp.ogni_mesi) >= 1 && Math.round(inp.ogni_mesi) <= 12 ? Math.round(inp.ogni_mesi) : 0;
       const o = validaOperazione(op, giro.frase);
       if (!o.importo) return vaInConferma(giro, op, 'manca quanto hai speso');
       const desc = (o.testo || o.lavoro || 'Spesa').replace(/[,;]?\s*\(?(ogni|al|all')\s*(mese|anno|tre mesi|3 mesi|trimestre)\)?/gi, '').replace(/\s*\(?(mensile|annuale|trimestrale)\)?/gi, '').trim() || 'Spesa';
       const cli = o.nome ? trovaCliente(o.nome) : null;
-      if (o.frequenza && !o.nome) {
-        nuovaRicorrente({ nome: maiuscola(desc), importo: o.importo, frequenza: o.frequenza, prossima: tra(0), categoria: 'Altro' });
+      if ((o.frequenza || mesi) && !o.nome) {
+        const n = mesi || { mensile: 1, trimestrale: 3, annuale: 12 }[o.frequenza] || 1;
+        nuovaRicorrente({ nome: maiuscola(desc), importo: o.importo, frequenza: freqDaMesi(n), ogniMesi: n, prossima: tra(0), categoria: catIn(categorieFissi()) || 'Altro' });
         const r = speseRicorrenti[speseRicorrenti.length - 1];
-        giro.fatti.push(`Costo fisso: ${maiuscola(desc)} ${euro(o.importo)} ${{ mensile: 'ogni mese', trimestrale: 'ogni 3 mesi', annuale: 'ogni anno' }[o.frequenza]}`);
+        giro.fatti.push(`Costo fisso: ${maiuscola(desc)} ${euro(o.importo)} ${testoOgni(n)}`);
         giro.annulla.push(() => { const i = speseRicorrenti.indexOf(r); if (i >= 0) speseRicorrenti.splice(i, 1); dbSalva(); });
       } else if (cli && (o.lavoro ? lavoroDiCuiParla(cli.nome, o.lavoro) : lavoroPerCosto(cli.nome))) {
         const lav = o.lavoro ? lavoroDiCuiParla(cli.nome, o.lavoro) : lavoroPerCosto(cli.nome);
         const nuoviCosti = !lav.costi;
         if (nuoviCosti) lavoroAggiorna(lav, { costi: { generale: null, voci: [] } });
-        const voce = { tipo: maiuscola(desc), importo: o.importo };
+        const voce = { tipo: catIn(costiNomi()) || maiuscola(desc), importo: o.importo };
         lav.costi.voci.push(voce);
         giro.fatti.push(`${maiuscola(desc)} ${euro(o.importo)} nei costi di ${lav.nome} (${giornoBreve(lav.data)})`);
         giro.annulla.push(() => { if (nuoviCosti) lavoroTogliCampo(lav, 'costi'); else { const i = lav.costi.voci.indexOf(voce); if (i >= 0) lav.costi.voci.splice(i, 1); } });
       } else {
-        const s = { id: Math.max(0, ...spese.map(x => x.id)) + 1, tipo: desc, nota: o.nome ? 'per ' + (cli ? cli.nome : o.nome) : '', importo: o.importo, data: tra(0), modo: 'una' };
+        // (21/12) con la categoria: va nella sua categoria e quello che ha detto resta come nome (prima la frase diventava una categoria nuova)
+        const cat = catIn(TIPI_SPESA), perChi = o.nome ? 'per ' + (cli ? cli.nome : o.nome) : '';
+        const s = { id: Math.max(0, ...spese.map(x => x.id)) + 1, tipo: cat || desc, nota: cat && normalizza(cat) !== normalizza(desc) ? [maiuscola(desc), perChi].filter(Boolean).join(' · ') : perChi, importo: o.importo, data: tra(0), modo: 'una' };
         spesaAggiungi(s);
-        giro.fatti.push(`Spesa: ${desc} ${euro(o.importo)}`);
+        giro.fatti.push(`Spesa: ${cat && normalizza(cat) !== normalizza(desc) ? cat + ' · ' : ''}${desc} ${euro(o.importo)}`);
         giro.annulla.push(() => spesaRimuovi(s));
       }
       giro.fatte.push(op);
@@ -295,7 +344,8 @@ const ATTREZZI = [
   { nome: 'cambia_lavoro', descrizione: 'Cambia prezzo, durata, ora di inizio o di fine ("dalle 13 alle 17") o cosa c\'è da fare di un lavoro. Metti solo i campi detti.',
     campi: { id_lavoro: { type: 'string' }, prezzo: { type: 'number', description: 'euro' }, durata_ore: { type: 'number' },
       ora: { type: 'string', description: 'ora di inizio "HH:MM", oppure "" per togliere l\'ora' },
-      ora_fine: { type: 'string', description: 'ora di fine "HH:MM" ("dalle 13 alle 17" → ora "13:00", ora_fine "17:00"): la durata la calcola l\'app' }, cosa: { type: 'string' } }, obbligatori: ['id_lavoro'],
+      ora_fine: { type: 'string', description: 'ora di fine "HH:MM" ("dalle 13 alle 17" → ora "13:00", ora_fine "17:00"): la durata la calcola l\'app' }, cosa: { type: 'string' },
+      con: { type: 'array', items: { type: 'string' }, description: 'chi lavora con lui a questo lavoro, dalla lista CHI LAVORA CON LUI ("domani da Rossi viene anche Marco")' } }, obbligatori: ['id_lavoro'],
     fai: (inp, giro) => {
       const l = lavoroDaIdAI(inp.id_lavoro), campi = {}, detto = [];
       if (inp.prezzo != null && inp.prezzo >= 0) { campi.prezzo = arrotonda(inp.prezzo); detto.push(euro(campi.prezzo)); }
@@ -311,12 +361,20 @@ const ATTREZZI = [
         }
       }
       if (inp.cosa) { campi.cosa = maiuscola(inp.cosa.trim()); detto.push(campi.cosa); }
-      if (!detto.length) return { errore: 'niente da cambiare' };
+      const primaChi = Array.isArray(inp.con) && inp.con.length ? { conChi: l.conChi, costi: l.costi ? JSON.parse(JSON.stringify(l.costi)) : undefined } : null;
+      if (!detto.length && !primaChi) return { errore: 'niente da cambiare' };
       const prima = Object.fromEntries(Object.keys(campi).map(k => [k, l[k]]));
       lavoroAggiorna(l, campi);
+      if (primaChi) {
+        const c = mettiConChi(l, inp.con);
+        if (c.messi.length) detto.push('con ' + c.messi.join(', '));
+        if (c.sconosciuti.length) { if (!detto.length) return { errore: `non trovo ${c.sconosciuti.join(', ')} in CHI LAVORA CON LUI` }; detto.push(`non trovo ${c.sconosciuti.join(', ')} in Chi lavora con te`); }
+        if (!detto.length) return { ok: true, nota: 'c\'era già' };
+        prima.conChi = primaChi.conChi; prima.costi = primaChi.costi;
+      }
       giro.fatti.push(`${l.nome}: ${detto.join(', ')}`);
       giro.fatte.push({ tipo: 'cambia', id: l.id, ...campi });
-      giro.annulla.push(() => lavoroAggiorna(l, prima));
+      giro.annulla.push(() => { for (const k of ['conChi', 'costi']) if (k in prima && prima[k] === undefined) { lavoroTogliCampo(l, k); delete prima[k]; } lavoroAggiorna(l, prima); });
       return { ok: true };
     } },
   { nome: 'sposta_lavoro', descrizione: 'Sposta un lavoro a un altro giorno. Serve l\'id del lavoro.',
@@ -351,6 +409,104 @@ const ATTREZZI = [
       giro.fatte.push({ tipo: 'cancella', id: l.id });
       giro.annulla.push(() => lavoroReinserisci(l, idx));
       return { ok: true };
+    } },
+
+  // ---------- (21/12) Le cose nuove scelte dal titolare: solo quelle utili da dire a voce ----------
+  { nome: 'costo_fisso_pagato', descrizione: 'Ha pagato un costo fisso che c\'è nella lista COSTI FISSI ("ho pagato l\'assicurazione", "pagata la rata del furgone"). Come il tasto Pagata: la segna tra le spese e sposta la prossima scadenza.',
+    campi: { nome: { type: 'string', description: 'il nome esatto del costo fisso nella lista' } }, obbligatori: ['nome'],
+    fai: ({ nome }, giro) => {
+      const n = normalizza(nome || ''), parole = paroleTutte(nome || '').filter(p => p.length >= 3);
+      let trovati = speseRicorrenti.filter(r => normalizza(r.nome) === n);
+      if (!trovati.length) trovati = speseRicorrenti.filter(r => parole.some(p => normalizza(r.nome + ' ' + (r.categoria || '')).includes(p)));
+      if (!trovati.length) return { errore: `nessun costo fisso "${nome}". Se è una spesa di oggi usa costo.` };
+      if (trovati.length > 1) return { errore: `più costi fissi possibili: ${trovati.map(r => r.nome).join(', ')}. Chiedi quale con chiedi_quale.` };
+      const r = trovati[0], prima = r.prossima;
+      const s = { id: nuovoIdSpesa(), tipo: r.categoria || 'Altro', importo: r.importo, data: r.prossima, modo: 'una', nota: r.nome, fisso: r.id };
+      spesaAggiungi(s);
+      avanzaRicorrente(r.id);
+      giro.fatti.push(`${r.nome}: pagata (${euro(r.importo)}), la prossima ${ilGiorno(r.prossima)}`);
+      giro.fatte.push({ tipo: 'fisso_pagato', id: r.id });
+      giro.annulla.push(() => { spesaRimuovi(s); r.prossima = prima; dbSalva(); });
+      return { ok: true, prossima: r.prossima };
+    } },
+  { nome: 'nuovo_cliente', descrizione: 'Aggiunge un cliente nuovo SENZA un lavoro ("nuovo cliente Mario Verdi, telefono 333…"). Se c\'è anche un lavoro da fare usa nuovo_lavoro, che crea già il cliente.',
+    campi: { nome: { type: 'string', description: 'nome e cognome come detti' }, telefono: { type: 'string', description: 'solo cifre' }, indirizzo: { type: 'string' },
+      tipo: { type: 'string', enum: ['Privato', 'Condominio', 'Azienda'] } }, obbligatori: ['nome'],
+    fai: (inp, giro) => {
+      const nome = String(inp.nome || '').trim().split(/\s+/).map(maiuscola).join(' ');
+      if (nome.length < 2) return { errore: 'manca il nome' };
+      if (clientiConosciuti().some(c => normalizza(c.nome) === normalizza(nome))) return { errore: `${nome} c'è già: per cambiare telefono o indirizzo usa cambia_cliente` };
+      const cifre = String(inp.telefono || '').replace(/[^\d+]/g, '');
+      if (cifre && cifre.replace(/\D/g, '').length < 6) return { errore: `il numero "${inp.telefono}" è troppo corto: chiedi di ripeterlo` };
+      const cera = extra[nome];
+      Object.assign(prendiExtra(nome), { registrato: true, tel: cifre, dove: inp.indirizzo ? maiuscola(String(inp.indirizzo).trim()) : '', tipo: TIPI.includes(inp.tipo) ? inp.tipo : (tipoDaNome(nome) || TIPI[0]) });
+      giro.fatti.push(`Cliente nuovo: ${nome}${cifre ? ' · ' + cifre : ''}`);
+      giro.fatte.push({ tipo: 'cliente_nuovo', nome });
+      giro.annulla.push(() => { if (cera) extra[nome] = cera; else delete extra[nome]; });
+      return { ok: true };
+    } },
+  { nome: 'apri_contatto', descrizione: 'Telefonare a un cliente ("chiama Rossi") o farsi portare da lui con il navigatore ("portami da Rossi", "la strada per Rossi"). L\'app mostra il tasto: non scrivere niente.',
+    campi: { nome: { type: 'string', description: 'il nome esatto del cliente' }, azione: { type: 'string', enum: ['chiama', 'portami'] } }, obbligatori: ['nome', 'azione'],
+    fai: ({ nome, azione }, giro) => {
+      const c = trovaCliente(nome); if (!c) return { errore: `cliente "${nome}" non trovato: usa cerca_cliente` };
+      const d = datiCliente(c.nome) || {};
+      if (azione === 'chiama') {
+        const tel = cifreTel(d.tel || '');
+        if (!tel) return { errore: `${c.nome} non ha un telefono segnato. Dillo in una frase.` };
+        giro.apri = { testo: `${c.nome} · ${primoTel(d.tel)}`, etichetta: 'Chiama', link: 'tel:' + tel };
+      } else {
+        const dove = d.dove || (lavori.find(l => l.nome === c.nome && l.dove) || {}).dove || '';
+        if (!dove) return { errore: `${c.nome} non ha un indirizzo segnato. Dillo in una frase.` };
+        giro.apri = { testo: `${c.nome} · ${dove}`, etichetta: 'Portami lì', link: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(indirizzoCompleto(dove))}&travelmode=driving` };
+      }
+      giro.fatte.push({ tipo: azione, nome: c.nome });
+      return { ok: true };
+    } },
+  { nome: 'preventivo_risposta', descrizione: 'Il cliente ha risposto a un preventivo della lista PREVENTIVI IN ATTESA: accettato o rifiutato. Se dice anche quando si fa il lavoro ("ha accettato, si fa martedì"), metti il giorno: diventa un lavoro in calendario.',
+    campi: { nome: { type: 'string', description: 'il nome esatto del cliente' }, esito: { type: 'string', enum: ['accettato', 'rifiutato'] },
+      data: { type: 'string', description: 'il giorno del lavoro come detto, solo se accettato e lo dice' } }, obbligatori: ['nome', 'esito'],
+    fai: ({ nome, esito, data }, giro) => {
+      const n = normalizza(nome || ''), noto = trovaCliente(nome);
+      const suoi = preventivi.filter(p => normalizza(p.clienteNome || '') === n || (noto && p.clienteNome === noto.nome));
+      const p = suoi.filter(x => !x.esito).sort((a, b) => String(b.data).localeCompare(String(a.data)))[0];
+      if (!p) return { errore: suoi.length ? `i preventivi di ${nome} hanno già una risposta` : `nessun preventivo per "${nome}"` };
+      const prima = { esito: p.esito, esitoIl: p.esitoIl, stato: p.stato };
+      Object.assign(p, { esito, esitoIl: tra(0), stato: 'inviato' });
+      let nuovo = null;
+      const giorno = esito === 'accettato' && data ? parseDataRelativa(data) : null;
+      if (giorno && giorno >= tra(0)) {
+        const cli = trovaCliente(p.clienteNome), nomeCli = cli ? cli.nome : p.clienteNome;
+        const cosa = ((p.voci || []).find(v => v.descrizione) || {}).descrizione || 'Lavoro del preventivo';
+        nuovo = { id: nuovoIdLavoro(), nome: nomeCli, data: giorno, fatto: false, prezzo: arrotonda(p.totale || 0), dove: p.clienteIndirizzo || (cli && cli.dove) || '',
+          tipo: (cli && cli.tipo) || tipoDaNome(nomeCli) || TIPI[0], durata: durataSolita, ora: '', cosa: maiuscola(String(cosa).slice(0, 60)) };
+        lavoroAggiungi(nuovo);
+      }
+      giro.fatti.push(`Preventivo di ${p.clienteNome}: ${esito}${nuovo ? ` · lavoro ${giornoBreve(nuovo.data)}` : ''}`);
+      giro.fatte.push({ tipo: 'preventivo_' + esito, id: p.id });
+      giro.annulla.push(() => { for (const k of ['esito', 'esitoIl', 'stato']) { if (prima[k] === undefined) delete p[k]; else p[k] = prima[k]; } if (nuovo) lavoroRimuovi(nuovo); });
+      return { ok: true, lavoro_creato: nuovo ? nuovo.id : undefined };
+    } },
+  { nome: 'giorni_liberi', descrizione: 'Quando è libero nei prossimi giorni ("quando sono libero?", "ho posto questa settimana?"): per ogni giorno le ore già prese e quelle libere.',
+    campi: { giorni: { type: 'number', description: 'quanti giorni guardare da oggi (7 se non lo dice, al massimo 30)' } }, obbligatori: [],
+    fai: ({ giorni }) => {
+      const n = Math.max(1, Math.min(30, Math.round(giorni) || 7)), prese = {};
+      for (const l of lavori) { if (l.memo || l.fatto) continue; let gg; try { gg = giorniDel(l); } catch (e) { gg = [[l.data, l.durata || 0]]; } for (const [g, o] of gg) prese[g] = (prese[g] || 0) + (+o || 0); }
+      return { ore_di_una_giornata: oreGiornata, giorni: Array.from({ length: n }, (x, i) => tra(i)).map(g => ({ giorno: giornoBreve(g), data: g,
+        ore_prese: Math.round((prese[g] || 0) * 10) / 10, ore_libere: Math.max(0, Math.round((oreGiornata - (prese[g] || 0)) * 10) / 10),
+        ...(typeof lavorativo === 'function' && !lavorativo(daIso(g)) ? { non_lavora: true } : {}) })) };
+    } },
+  { nome: 'tasse_anno', descrizione: 'Quante tasse mettere da parte quest\'anno, calcolate sui soldi incassati ("quante tasse devo mettere da parte?").',
+    campi: {}, obbligatori: [],
+    fai: () => { const t = tasseAnno(new Date().getFullYear()); return { incassato_nell_anno: arrotonda(t.inc), da_mettere_da_parte: arrotonda(t.tot), percentuale: t.perc }; } },
+  { nome: 'spese_periodo', descrizione: 'Quanto ha speso in un periodo, diviso per categoria ("quanto ho speso di benzina questo mese?", "quanto spendo di materiali?").',
+    campi: { da: { type: 'string', description: 'primo giorno AAAA-MM-GG' }, a: { type: 'string', description: 'ultimo giorno AAAA-MM-GG' } }, obbligatori: ['da', 'a'],
+    fai: ({ da, a }) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(da || '') || !/^\d{4}-\d{2}-\d{2}$/.test(a || '')) return { errore: 'date come AAAA-MM-GG' };
+      const att = {}, lav = {}, piu = (o, k, v) => { if (v > 0) o[k] = arrotonda((o[k] || 0) + v); };
+      for (const s of spese) if ((s.modo || 'una') === 'una' && s.data >= da && s.data <= a) piu(att, s.fisso ? `${s.nota || s.tipo} (costo fisso)` : s.tipo || 'Altro', +s.importo || 0);
+      for (const l of lavori) if (!l.memo && l.data >= da && l.data <= a) for (const v of ((l.costi && l.costi.voci) || [])) piu(lav, v.tipo || 'Altro', +v.importo || 0);
+      const tot = o => arrotonda(Object.values(o).reduce((t, x) => t + x, 0));
+      return { da, a, spese_dell_attivita: att, costi_dei_lavori: lav, totale: arrotonda(tot(att) + tot(lav)), nota: 'i costi del personale a ore non sono qui' };
     } },
 
   // ---------- QUANDO NON È SICURO: chiede ----------
@@ -391,15 +547,34 @@ function contestoPerAI(frase = '') {
       l.prezzo ? euro(l.prezzo) : '', l.durata ? l.durata + ' h' : '', l.fatto ? 'fatto' : ''].filter(Boolean).join(' | '));
   const debiti = tutti.map(c => [c.nome, conto(c.nome).dovuto]).filter(([, d]) => d > 0).sort((x, y) => y[1] - x[1]).slice(0, 60)
     .map(([n, d]) => `${n} ${euro(d)}`).join('; ');
+  // (21/12) Le liste per le cose nuove: corte, e solo se ci sono
+  const persone = DIPENDENTI.map(d => d.nome).filter(Boolean).slice(0, 20).join('; ');
+  const fissi = speseRicorrenti.slice(0, 30).map(r => `${r.nome} ${euro(r.importo)} (scade ${r.prossima})`).join('; ');
+  const inAttesa = preventivi.filter(p => !p.esito && p.clienteNome).slice(-15).map(p => `${p.clienteNome} ${euro(p.totale || 0)}`).join('; ');
   return `CLIENTI: ${clienti || 'nessuno'}
-CHI TI DEVE SOLDI: ${debiti || 'nessuno'}
+CHI TI DEVE SOLDI: ${debiti || 'nessuno'}${persone ? '\nCHI LAVORA CON LUI: ' + persone : ''}${fissi ? '\nCOSTI FISSI: ' + fissi : ''}${inAttesa ? '\nPREVENTIVI IN ATTESA: ' + inAttesa : ''}
+CATEGORIE: spese generali: ${TIPI_SPESA.join(', ')} · costi dei lavori: ${costiNomi().join(', ')} · costi fissi: ${categorieFissi().join(', ')}
 LAVORI dal ${da} al ${a}:
-${vicini.join('\n') || 'nessuno'}`;
+${vicini.join('\n') || 'nessuno'}${primaPerAI()}`;
+}
+// (21/12) La memoria della frase prima: per 5 minuti l'assistente sa cosa ha appena detto e cosa è stato fatto, così
+// "anzi venerdì", "no, 90 euro", "spostalo" hanno un senso. Sta nella parte che cambia (non tocca il risparmio). Annulla la svuota.
+const MEMORIA_MS = 5 * 60000;
+let _giroPrima = null;
+const corto = (x, n = 260) => { const s = typeof x === 'string' ? x : JSON.stringify(x); return s.length > n ? s.slice(0, n) + '…' : s; };
+function primaPerAI() {
+  const p = _giroPrima;
+  if (!p || Date.now() - p.quando > MEMORIA_MS) return '';
+  const min = Math.round((Date.now() - p.quando) / 60000);
+  return `\nPRIMA (${min < 1 ? 'un attimo' : min === 1 ? '1 minuto' : min + ' minuti'} fa) ha detto: «${corto(p.frase, 200)}»`
+    + (p.usi.length ? '\nTu hai fatto: ' + p.usi.map(u => `${u.nome} ${corto(u.input)} → ${corto(u.esito)}`).join(' ; ') : '')
+    + (p.risposta ? `\nTu hai risposto: «${corto(p.risposta, 200)}»` : '');
 }
 
-function istruzioniAttrezzi(frase = '') {
-  const chi = datiAttivita.descrizione ? `un artigiano italiano (${datiAttivita.descrizione})` : 'un artigiano italiano';
-  return `Sei l'assistente dell'app di ${chi}. Lui ti parla mentre lavora: frasi corte, a volte dettate male.
+// (21/12) Le istruzioni sono in due pezzi. REGOLE_ATTREZZI è uguale per tutti e non cambia mai: insieme all'elenco degli
+// attrezzi resta "in memoria" dal servizio (cache) e costa un decimo. Quello che cambia (attività, data, clienti, lavori)
+// viene DOPO: se stesse prima, o in mezzo, la memoria non servirebbe mai. Non mettere niente di variabile nelle regole.
+const REGOLE_ATTREZZI = `Sei l'assistente dell'app di un artigiano italiano. Lui ti parla mentre lavora: frasi corte, a volte dettate male.
 Fai quello che chiede usando gli attrezzi: le cose le fai SUBITO (lui ha il tasto Annulla). Regole:
 - Qui sotto hai già i clienti, chi deve soldi e i lavori vicini con il loro id: usali direttamente, senza cercarli. Usa gli attrezzi per guardare solo se ti serve altro. Non inventare id, nomi, date o importi.
 - Usa per i clienti il nome esatto della lista. Se il nome detto non è nella lista, scrivilo come detto (è un cliente nuovo).
@@ -409,18 +584,29 @@ Fai quello che chiede usando gli attrezzi: le cose le fai SUBITO (lui ha il tast
 - Un lavoro detto ("domani da Ferrari potatura") è sempre un lavoro NUOVO (nuovo_lavoro), anche se ce n'è uno simile in lista: lui controlla. Sposta un lavoro solo se dice sposta, rimanda, anticipa. Cancella solo se dice cancella, togli, elimina.
 - Un promemoria o una nota detti si creano sempre, anche se ce n'è uno simile. "Il cliente vuole un preventivo" è una nota.
 - Indirizzo o telefono di un cliente sbagliato, cambiato o nuovo: cambia_cliente, non una nota.
-- Non scrivere ragionamenti né spiegazioni: chiama subito gli attrezzi. Quando fai qualcosa non scrivere niente: l'avviso lo fa l'app. Scrivi solo per rispondere a una domanda: UNA frase corta in italiano, con le cifre in euro, niente elenchi né formattazione.
-Oggi è ${giornoBreve(tra(0))} (${tra(0)}).
+- Un lavoro che dice di aver GIÀ fatto ("ieri ho fatto la siepe da Rossi"): se è nella lista LAVORI usa segna_fatto; se non c'è, nuovo_lavoro con fatto true e il giorno come detto.
+- "Mi ha pagato ieri": pagamento con data. "Ho pagato l'assicurazione" (una cosa della lista COSTI FISSI): costo_fisso_pagato, non costo.
+- Per una spesa metti sempre la categoria, scelta dalla lista CATEGORIE giusta; in testo scrivi cosa ha comprato.
+- Se c'è la riga PRIMA e la frase di adesso la continua o la corregge ("anzi venerdì", "no, 90 euro", "spostalo a lunedì", "e anche…"), parla di quella cosa: usa gli id che vedi lì e correggi quello che hai fatto, senza creare un doppione. Se la frase è una cosa nuova, ignora PRIMA.
+- Non scrivere ragionamenti né spiegazioni: chiama subito gli attrezzi. Quando fai qualcosa non scrivere niente: l'avviso lo fa l'app. Scrivi solo per rispondere a una domanda: UNA frase corta in italiano, con le cifre in euro, niente elenchi né formattazione.`;
+function datiPerAttrezzi(frase = '') {
+  return `${datiAttivita.descrizione ? `La sua attività: ${datiAttivita.descrizione}.\n` : ''}Oggi è ${giornoBreve(tra(0))} (${tra(0)}).
 
 ${contestoPerAI(frase)}`;
 }
+const istruzioniAttrezzi = (frase = '') => REGOLE_ATTREZZI + '\n' + datiPerAttrezzi(frase);   // tutto insieme, per i test e le prove
+// Come le vede il servizio: due blocchi, il segno della memoria alla fine del primo (copre attrezzi + regole)
+const sistemaAttrezzi = (frase = '') => [
+  { type: 'text', text: REGOLE_ATTREZZI, cache_control: { type: 'ephemeral' } },
+  { type: 'text', text: datiPerAttrezzi(frase) },
+];
 
 // Il giro completo per una frase: chiede, esegue gli attrezzi, richiede, finché l'AI ha finito (al massimo GIRI_MASSIMI volte).
 // Restituisce { risposta, fatti, annulla, fatte, comePrima, inConferma } (serve anche ai test e alla gara).
 async function assistenteConAttrezzi(testo) {
-  const giro = { frase: testo, fatti: [], annulla: [], fatte: [], comePrima: [], inConferma: [] };
+  const giro = { frase: testo, fatti: [], annulla: [], fatte: [], comePrima: [], inConferma: [], usi: [], apri: null };
   const messages = [{ role: 'user', content: testo }];
-  const system = istruzioniAttrezzi(testo);   // una volta sola: uguale in tutti i giri
+  const system = sistemaAttrezzi(testo);   // una volta sola: uguale in tutti i giri
   let risposta = '', errori = 0;
   sagomaAI(1);
   try {
@@ -438,6 +624,7 @@ async function assistenteConAttrezzi(testo) {
         try { esito = a ? await a.fai(u.input || {}, giro) : { errore: `attrezzo ${u.name} sconosciuto` }; }
         catch (e) { esito = { errore: e.message || String(e) }; }
         if (esito && esito.errore) { errore = true; errori++; }
+        else if (!SERVE_ALTRO_GIRO.has(u.name) || u.name === 'chiedi_quale') giro.usi.push({ nome: u.name, input: u.input || {}, esito: esito ?? { ok: true } });
         risultati.push({ type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(esito ?? { ok: true }), ...(errore ? { is_error: true } : {}) });
       }
       messages.push({ role: 'user', content: risultati });   // tutti i risultati insieme, in un solo messaggio
@@ -446,6 +633,7 @@ async function assistenteConAttrezzi(testo) {
       errori = 0;
     }
   } finally { sagomaAI(-1); }
+  _giroPrima = { quando: Date.now(), frase: testo, usi: giro.usi.slice(0, 6), risposta: giro.fatti.length ? '' : risposta };
   return { risposta, ...giro };
 }
 
@@ -487,25 +675,120 @@ async function frasePerAssistenteNuovo(testo) {
   finally { if (typeof _daVoce === 'number') _daVoce = Math.max(0, _daVoce - 1); }
   segnaFraseInCorso(testo, false);
   const capito = typeof capitoDiGiro === 'function' ? capitoDiGiro(g) : '';
-  esito(g.comePrima.length ? 'da_confermare' : g.fatti.length ? 'fatta' : g.risposta ? 'risposta' : 'non_capita', capito);
+  esito(g.comePrima.length ? 'da_confermare' : g.fatti.length || g.apri ? 'fatta' : g.risposta ? 'risposta' : 'non_capita', capito);
   if (g.fatti.length) { tutto(); ridisegnaApertiDopoVoce(); }
   if (g.comePrima.length) aggiungiVoceInbox(testo, { operations: g.comePrima, _fraseId: fraseId });   // il suo avviso ("1 voce da confermare")
   if (g.inConferma.length) contaAssistente({ conferme: g.inConferma.length });   // (10/12) per la paginetta del titolare (solo il numero)
   if (g.fatti.length) {
-    const annullaTutto = () => { [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } }); tutto(); ridisegnaApertiDopoVoce(); contaAssistente({ annullate: 1 }); esito('annullata', capito); };
+    const annullaTutto = () => { [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } }); tutto(); ridisegnaApertiDopoVoce(); contaAssistente({ annullate: 1 }); esito('annullata', capito); _giroPrima = null; };
     const conferma = g.inConferma.length ? ` · da confermare: ${g.inConferma.join(', ')}` : '';
     avvisa(g.fatti.join(' · ') + conferma, { etichetta: 'Annulla', fai: annullaTutto });
+  } else if (g.apri) {
+    // (21/12) "chiama Rossi", "portami da Rossi": il tasto in basso. Dopo una frase detta il telefono non lascia partire
+    // da soli una chiamata o il navigatore: serve un tocco.
+    const a = g.apri;
+    avvisa(a.testo, { etichetta: a.etichetta, fai: () => { if (a.link.startsWith('tel:')) location.href = a.link; else window.open(a.link, '_blank', 'noopener'); } });
   } else if (g.inConferma.length) {
     avvisa(`Da confermare: ${g.inConferma.join(', ')}`);
   } else if (!g.comePrima.length) {
     mostraRispostaAI(g.risposta || 'Non ho capito: riprova con altre parole.');
   }
 }
-// La risposta a una domanda ("quanto mi deve Rossi?"): una finestrella con OK
+// (21/12, scelta B di prove/parla-voce) La risposta a una domanda ("quanto mi deve Rossi?"): l'avviso in basso, e la voce
+// del telefono che la dice (gratis, anche senza internet). L'avviso resta finché la voce ha finito, poi se ne va da solo:
+// niente Ok da toccare. Le cose FATTE non si dicono a voce (restano l'avviso con Annulla). Si spegne in Impostazioni.
+// Per la voce le cifre si dicono per esteso: "1.250,50 €" → "1250 euro e 50"
+const perVoce = t => String(t).replace(/(\d)\.(?=\d{3})/g, '$1').replace(/(\d+)(?:,(\d+))? ?€/g, (m, a, b) => a + ' euro' + (b && +b ? ' e ' + b : '')).replace(/[«»]/g, '');
+let _voceFine = 0;
+function fermaVoce() { clearTimeout(_voceFine); try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch (e) { /* niente */ } }
 function mostraRispostaAI(testo) {
+  avvisa(testo);
+  if (!voceRisposte || typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return;
+  try {
+    fermaVoce();
+    const u = new SpeechSynthesisUtterance(perVoce(testo));
+    u.lang = 'it-IT';
+    const voce = speechSynthesis.getVoices().find(v => /^it/i.test(v.lang));
+    if (voce) u.voice = voce;
+    // L'avviso aspetta la voce: via il suo tempo, lo chiude la fine della frase (o 15 secondi, se la voce si blocca)
+    const a = document.getElementById('avviso'), mio = testo;
+    const chiudi = () => { clearTimeout(_voceFine); if (a && document.getElementById('avviso-testo').textContent === mio) a.hidden = true; };
+    u.onstart = () => { clearTimeout(timer); _avvisoDal = 0; _voceFine = setTimeout(chiudi, 15000); };
+    u.onend = () => { clearTimeout(_voceFine); _voceFine = setTimeout(chiudi, 1200); };
+    speechSynthesis.speak(u);
+  } catch (e) { /* senza voce resta l'avviso */ }
+}
+
+// (21/12, scelte D ed E di prove/parla-voce) Le parole da dire: poche frasi che non fanno sbagliare l'assistente.
+// La parola che conta è tra ** **. Qui stanno SOLO le cose che Parla sa fare: quando arriva un attrezzo nuovo
+// (lavoro già fatto, con chi, chiama, portami da, cliente nuovo, costo fisso pagato, quando sono libero) si aggiunge la sua frase.
+const PAROLE_PARLA = [
+  ['Lavori', [
+    ['**Domani** da Rossi taglio prato, 80 euro', 'lavoro nuovo'],
+    ['**Ieri ho fatto** 3 ore da Bianchi', 'lavoro già fatto'],
+    ['**Sposta** Rossi a venerdì', 'cambia giorno'],
+    ['Domani da Rossi **con** Marco', 'con chi lavori'],
+    ['Rossi **è fatto**', 'segna Fatto'],
+    ['**Inizio** da Rossi', 'parte il tempo'],
+    ['**Ho finito** da Rossi', 'ferma il tempo'],
+    ['**Cancella** il lavoro di Verdi', 'chiede prima'],
+  ]],
+  ['Soldi', [
+    ['Rossi **mi ha pagato** 200 euro', 'pagamento'],
+    ['Rossi **mi ha pagato ieri** 200 euro', 'col giorno giusto'],
+    ['**Ho speso** 50 euro di benzina', 'spesa'],
+    ['**Ho pagato** l’assicurazione', 'costo fisso'],
+  ]],
+  ['Per non dimenticare', [
+    ['**Ricordami** di chiamare il vivaio', 'promemoria'],
+    ['**Nota**: la Bianchi vuole le rose', 'nota'],
+  ]],
+  ['Clienti', [
+    ['**Chiama** Rossi', 'telefona'],
+    ['**Portami da** Rossi', 'la strada'],
+    ['**Nuovo cliente** Mario Verdi', 'lo aggiunge'],
+    ['Rossi **ha accettato** il preventivo', 'segna la risposta'],
+  ]],
+  ['Domande', [
+    ['**Quando sono libero?**', ''],
+    ['**Quante tasse** devo mettere da parte?', ''],
+    ['**Quanto mi deve** Rossi?', ''],
+    ['**Quanto ho incassato** questo mese?', ''],
+    ['**Fammi il preventivo** per la siepe di Verdi', ''],
+  ]],
+];
+const parolaForte = t => sicuro(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const parolaLiscia = t => t.replace(/\*\*/g, '');
+// E: l'esempio sotto "Ti ascolto" cambia ogni pochi secondi, finché non dici qualcosa
+let _esempioN = Math.floor(Math.random() * 100), _esempioTimer = 0;
+function esempioParla() { const tutte = PAROLE_PARLA.flatMap(g => g[1]); return `<em>Per esempio: «${parolaForte(tutte[_esempioN++ % tutte.length][0])}»</em>`; }
+function avviaEsempiParla() {
+  clearInterval(_esempioTimer);
+  const el = $('mic-box-testo'); if (!el) return;
+  let ultimo = esempioParla(); el.innerHTML = ultimo; ultimo = el.innerHTML;
+  _esempioTimer = setInterval(() => {
+    if ($('mic-box').hidden || el.innerHTML !== ultimo) return clearInterval(_esempioTimer);   // ha parlato, o c'è un altro messaggio
+    el.innerHTML = esempioParla(); ultimo = el.innerHTML;
+  }, 3500);
+}
+// D: "Cosa posso dire?" apre l'elenco; toccando una frase la trovi scritta, pronta da cambiare e mandare
+function apriParoleParla() {
+  chiudiMicBox();
   const pop = document.createElement('div');
   pop.className = 'prev-info-pop';
-  pop.innerHTML = `<div class="prev-info-box"><p class="risposta-ai">${sicuro(testo)}</p><button type="button" class="salva">Ok</button></div>`;
-  pop.onclick = e => { if (e.target === pop || e.target.closest('button')) pop.remove(); };
+  pop.innerHTML = `<div class="prev-info-box parole-box"><h4>Cosa posso dire?</h4><p>Tocca una frase: la trovi scritta, da cambiare e mandare.</p>
+    ${PAROLE_PARLA.map(([nome, frasi], g) => `<div class="parole-gruppo"><span class="parole-nome">${sicuro(nome)}</span>${frasi.map(([t, fa], i) =>
+      `<button type="button" class="parole-riga" data-g="${g}" data-i="${i}"><span>${parolaForte(t)}</span>${fa ? `<small>${sicuro(fa)}</small>` : ''}</button>`).join('')}</div>`).join('')}
+    <button type="button" class="secondario" data-chiudi>Chiudi</button></div>`;
+  pop.onclick = e => {
+    const r = e.target.closest('.parole-riga');
+    if (r) {
+      pop.remove();
+      if (typeof apriScrivi === 'function') apriScrivi();
+      const inp = $('ai-testo-input');
+      if (inp) { inp.value = parolaLiscia(PAROLE_PARLA[+r.dataset.g][1][+r.dataset.i][0]); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); }
+    } else if (e.target === pop || e.target.closest('[data-chiudi]')) pop.remove();
+  };
   document.body.appendChild(pop);
 }
+{ const b = $('mic-box-parole'); if (b) b.onclick = apriParoleParla; }
