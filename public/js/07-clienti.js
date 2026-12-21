@@ -151,7 +151,7 @@ function disegnaClienti() {
   const gruppo = (titolo, destra, dentro) => `<div class="cl-gr"><div class="cl-gr-tit"><h2>${titolo}</h2>${destra}</div>${dentro}</div>`;
   $('c-elenco').innerHTML =
     (sollecitare.length ? gruppo('Da sollecitare', tastoFiltri, sollecitare.map(rigaDeve).join('')) : '')   // (13/12) un elenco solo, nell'ordine scelto
-    + (inRegola.length ? gruppo('Da incassare', sollecitare.length ? `<span>${inRegola.length}</span>` : tastoFiltri, inRegola.map(rigaDeve).join('')) : '')
+    + (inRegola.length ? gruppo('Ti devono', sollecitare.length ? `<span>${inRegola.length}</span>` : tastoFiltri, inRegola.map(rigaDeve).join('')) : '')
     + (pagati.length ? gruppo('Tutto pagato', `<span>${pagati.length}</span>`, perTipo(pagati, rigaSaldato)) : '')
     + (altri.length ? gruppo('Altri clienti', `<span>${altri.length}</span>`, perTipo(altri, rigaSaldato)) : '')
     + (!d.length && !r.length ? `<p class="cl-vuoto">${$('c-cerca').value.trim()

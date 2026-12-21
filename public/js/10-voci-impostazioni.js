@@ -725,7 +725,7 @@ const GRUPPI_IMP = [
   ['Aiuto', [
     // (17/12 sera) Le tre cose di "Come si usa" sono righe che fanno subito la cosa
     { id: 'manuale', nome: 'Guida completa', valore: () => '', azione: () => apriManuale() },   // (5/12) il manuale
-    { id: 'tutorial', nome: 'Rivedi il tutorial', valore: () => '', azione: () => { rigaAperta = null; tornaAlCalendario(); setTimeout(avviaGuida, 250); } },
+    { id: 'tutorial', nome: 'Rivedi la guida iniziale', valore: () => '', azione: () => { rigaAperta = null; tornaAlCalendario(); setTimeout(avviaGuida, 250); } },
     { id: 'home', nome: 'Metti l’app nella schermata Home', valore: () => '', nascosta: () => appInstallata(), azione: () => mettiInHome() },
     // (7/12) Segnala un problema: il corpo è in 22-segnala.js
     { id: 'contatti', nome: 'Segnala un problema', valore: () => { const n = leggiRegistro().filter(x => x.tipo !== 'rete').length; return n ? (n === 1 ? '1 errore annotato' : n + ' errori annotati') : ''; }, corpo: el => disegnaSegnala(el) },

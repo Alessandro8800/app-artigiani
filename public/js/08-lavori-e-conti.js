@@ -109,7 +109,7 @@ function disegnaLavoro() {
     const pgInfo = s
       ? (gg <= 0 ? 'pagato subito' : gg === 1 ? 'pagato dopo 1 giorno' : `pagato dopo ${gg} giorni`)
       : ricevutiParz > 0 ? `${euro(ricevutiParz)} ricevuti · restano ${euro(parziale.resta)}`
-      : 'da incassare';
+      : 'ancora da pagare';
     const vociR = l.costi?.voci || [];
     // (19/12, prova prove/lavoro-nuovo) In cima la carta con la linea che sfuma: il prezzo (o il guadagno, se ci sono costi) e se è pagato
     const conCosti = costi != null && l.prezzo != null;

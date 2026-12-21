@@ -222,7 +222,7 @@ async function mostraNotifica(n) {
 
 // "Mandami una prova": la prima notifica vera che c'è da mandare (oggi, stasera, domani); se non c'è niente, un esempio
 async function provaNotifica() {
-  if (!('Notification' in window)) { avvisa(notificheSuIphone() ? "Su iPhone: prima aggiungi l'app alla schermata Home" : 'Questo telefono non riceve notifiche dal browser'); return; }
+  if (!('Notification' in window)) { avvisa(notificheSuIphone() ? "Su iPhone: prima aggiungi l'app alla schermata Home" : 'Questo telefono non riceve le notifiche'); return; }
   if (Notification.permission === 'default') await Notification.requestPermission();
   if (Notification.permission !== 'granted') { disegnaImpostazioni(); avvisa('Le notifiche sono bloccate: vedi le istruzioni in alto'); return; }
   const oggi = tra(0), domani = tra(1);
@@ -383,7 +383,7 @@ function giorniBrevi(g) {
 function statoPermessoNotifiche() {
   if (!('Notification' in window)) return notificheSuIphone()
     ? `<div class="nt-stato male">${iconaLinea('avviso')}<span><b>Su iPhone serve un passo in più</b><small>Apri l'app da Safari, tocca Condividi → "Aggiungi alla schermata Home", poi apri l'app dall'icona.</small></span></div>`
-    : `<div class="nt-stato male">${iconaLinea('avviso')}<span><b>Qui le notifiche non arrivano</b><small>Questo browser non le permette.</small></span></div>`;
+    : `<div class="nt-stato male">${iconaLinea('avviso')}<span><b>Qui le notifiche non arrivano</b><small>Questo telefono non le permette.</small></span></div>`;
   if (Notification.permission === 'denied') return `<div class="nt-stato male">${iconaLinea('avviso')}<span><b>Il telefono blocca le notifiche</b><small>Impostazioni del telefono → App → Lavori e Pagamenti (o Chrome) → Notifiche → Consenti.</small></span></div>`;
   if (Notification.permission === 'default') return `<div class="nt-stato">${iconaLinea('avviso')}<span><b>Notifiche da attivare</b><small>Tocca "Mandami una prova": il telefono ti chiede il permesso.</small></span></div>`;
   return sveglieAttive()

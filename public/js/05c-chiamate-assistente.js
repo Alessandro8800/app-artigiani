@@ -116,7 +116,7 @@ function motivoErroreAI(e) {
   if (s === 401 || s === 403) return 'la chiave non è valida';
   if (s === 400 && /credit|balance/i.test(e.dettaglio || '')) return 'credito Anthropic finito';
   if (s === 429) return 'troppe richieste, riprova tra poco';
-  if (s >= 500) return 'il servizio AI ha un problema';
+  if (s >= 500) return 'l’assistente ha un problema';
   if (s) return 'errore ' + s;
   return 'niente internet';
 }

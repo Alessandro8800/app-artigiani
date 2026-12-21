@@ -91,13 +91,14 @@ function infoOgniOra(k) {
   return t;
 }
 function htmlFatti(k) {
+  // (21/12) Una casella senza valore non si mostra (prima c'era "—")
   // (16/12) Niente più ore finte: i lavori senza ore non contano nell'euro all'ora, e si dice quanti sono
   const c = '', senza = k.senzaOre || 0;
   const allOra = k.oreFatti ? Math.round(k.utileConOre / k.oreFatti) : null;
   return `<div class="kc-fatti">
     <span><b>${k.fatti.length}</b>${k.fatti.length === 1 ? 'lavoro fatto' : 'lavori fatti'}</span>
-    <span>${c}<b>${k.ore ? fmtDurata(k.ore) : '—'}</b>di lavoro</span>
-    <span>${c}<b>${allOra != null && k.fatti.length ? euro(allOra) : '—'}</b>ogni ora${allOra != null && k.fatti.length ? ' ' + tastoInfo('Ogni ora', infoOgniOra(k)) : ''}</span>
+    ${k.ore ? `<span>${c}<b>${fmtDurata(k.ore)}</b>di lavoro</span>` : ''}
+    ${allOra != null && k.fatti.length ? `<span>${c}<b>${euro(allOra)}</b>ogni ora ${tastoInfo('Ogni ora', infoOgniOra(k))}</span>` : ''}
   </div>${senza ? `<p class="kc-nota-ore">${senza === 1 ? '1 lavoro senza ore non conta' : senza + ' lavori senza ore non contano'} nell'euro all'ora</p>` : ''}`;
 }
 
@@ -111,7 +112,7 @@ function htmlGrafico(p) {
   const barre = mesi.map((m, i) => {
     const sp = spostDi(m.inizio), scelto = kTipo === 'mese' && sp === kSpost, corso = sp === 0, futuro = val[i] == null;
     const h = futuro ? 0 : Math.max(val[i] > 0 ? 4 : 2, Math.round(Math.max(0, val[i]) / max * 100));
-    return `<button type="button" class="kc-colonna${scelto ? ' si' : ''}${corso ? ' in-corso' : ''}" data-sp="${sp}"${futuro ? ' disabled' : ''} aria-label="${maiuscola(meseLungo(m.inizio))}: ${futuro ? 'non ancora' : euro(arrotonda(val[i]))}"><i style="height:${h}%"${futuro ? '' : ` data-v="${fmtNumero.format(Math.round(val[i]))}"`}></i><span>${maiuscola(fmtMeseCortoK.format(m.inizio)).replace('.', '')}</span></button>`;
+    return `<button type="button" class="kc-colonna${scelto ? ' si' : ''}${corso ? ' in-corso' : ''}" data-sp="${sp}"${futuro ? ' disabled' : ''} aria-label="${maiuscola(meseLungo(m.inizio))}: ${futuro ? 'non ancora' : euro(arrotonda(val[i]))}"><i style="height:${h}%"${futuro || !Math.round(val[i]) ? '' : ` data-v="${fmtNumero.format(Math.round(val[i]))}"`}></i><span>${maiuscola(fmtMeseCortoK.format(m.inizio)).replace('.', '')}</span></button>`;
   }).join('');
   return `<div class="kc-carta kc-grafico"><small>Guadagno, mese per mese</small><div class="kc-barre${kTipo === 'anno' ? ' dodici' : ''}">${barre}</div></div>`;
 }
@@ -268,7 +269,7 @@ function disegnaConti() {
   $('k-corpo').innerHTML = `
     ${htmlEroe(p, k)}
     <div class="kc-due">
-      <button type="button" class="kc-carta" id="kc-incassare"><small>Da incassare</small><span class="kc-num">${euro(totDevono)}</span><span class="kc-vai">${devono.length ? (devono.length === 1 ? '1 cliente' : devono.length + ' clienti') + ' ›' : 'Nessuno ›'}</span></button>
+      <button type="button" class="kc-carta" id="kc-incassare"><small>Ti devono</small><span class="kc-num">${euro(totDevono)}</span><span class="kc-vai">${devono.length ? (devono.length === 1 ? '1 cliente' : devono.length + ' clienti') + ' ›' : 'Nessuno ›'}</span></button>
       <button type="button" class="kc-carta" id="kc-spese-vai"><small>Spese</small><span class="kc-num">${euro(arrotonda(k.speseAtt + k.costi))}</span><span class="kc-vai">Vedi ›</span></button>
     </div>
     ${htmlFatti(k)}

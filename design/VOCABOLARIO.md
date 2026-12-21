@@ -33,7 +33,7 @@ vince la regola scritta più in basso, quindi l'ordine dei file non si cambia. Q
 - Blu = lavori da fare nel calendario (o il colore scelto per quel cliente).
 - Grigio = fatto / passato / niente da fare.
 
-**11. Tutto quello che si tocca è grande almeno 48 px** (`--tocco`), pensando ai guanti.
+**11. Tutto quello che si tocca è grande almeno 48 px** (`--tocco`), pensando ai guanti. (21/12) Vale anche dove più sotto c'è scritto 44: le scelte (chip), Elimina e i tasti del giorno sono a 48; i tasti piccoli per disegno (icone in alto, colori, scritte da toccare, X) restano uguali a vedersi ma la zona che sente il dito è 48 (regole in fondo a `08-ultime-regole.css`).
 Il disegno può essere più piccolo (es. il cerchio di "Fatto"), ma l'area che si tocca no.
 Le azioni che toccano i soldi ("Pagato") **e quelle che cancellano** ("Elimina") mostrano subito **"Annulla"** per qualche secondo.
 

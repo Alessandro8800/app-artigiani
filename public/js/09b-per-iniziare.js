@@ -2,7 +2,7 @@
 
 // ======== Per iniziare: clienti dalla rubrica, poi chi deve ancora pagare ========
 // (9/12, proposta A di prove/per-iniziare.html) Prima si prendono i clienti (rubrica o scritti), poi tra loro si sceglie
-// chi ha pagamenti da incassare e da quanto. Il nome non si riscrive: niente clienti doppi ("Mario" e "Mario Rossi").
+// chi ha pagamenti da ricevere e da quanto. Il nome non si riscrive: niente clienti doppi ("Mario" e "Mario Rossi").
 // Senza questo il primo giorno l'app è vuota: oggi gli devono già circa 8.000 €.
 const DA_QUANDO = { poco: ['Da poco', 15], mesi: ['1–3 mesi', 60], tanto: ['Più di 3 mesi', 120] };
 let _inPasso = 1;
@@ -40,7 +40,7 @@ function senzaRubricaHtml() {
   if (SUL_COMPUTER) return '<small class="nota-campo">Qui nella prova la rubrica non c\'è: sul telefono Android si apre quella vera.</small>';
   if (!/Android/i.test(navigator.userAgent)) return '<small class="nota-campo">Su questo telefono la rubrica non si apre: scrivi i clienti qui sotto.</small>';
   const ciSonoDati = lavori.length > 0 || clientiConosciuti().length > 0;
-  return `<div class="in-chrome"><p class="imp-testo"><b>Con questo browser la rubrica non si apre.</b> Con Chrome sì.
+  return `<div class="in-chrome"><p class="imp-testo"><b>Qui la rubrica non si apre.</b> Con Chrome sì.
     ${ciSonoDati ? 'I dati non passano da soli: prima salva una copia (Impostazioni › Copia dei dati), poi in Chrome tocca Ripristina.' : ''}</p>
     <a class="secondario" href="${linkChrome()}">Apri con Chrome</a></div>`;
 }
@@ -136,7 +136,7 @@ function disegnaInizio() {
   const altri = clientiConosciuti().map(c => c.nome).filter(n => !presiRubrica.includes(n)).sort((a, b) => a.localeCompare(b, 'it'));
   const elenco = [...presiRubrica, ...altri];
   $('in-corpo').innerHTML = `
-    <div class="in-passo"><p class="imp-testo">Accendi chi ha <b>pagamenti da incassare</b> da prima di usare l'app. "Da quanto" serve a capire chi è in ritardo. Nessuno? Tocca Salva.</p></div>
+    <div class="in-passo"><p class="imp-testo">Accendi chi ha <b>pagamenti da ricevere</b> da prima di usare l'app. "Da quanto" serve a capire chi è in ritardo. Nessuno? Tocca Salva.</p></div>
     ${elenco.length ? `<div class="in-incassi">${elenco.map((n, i) => {
       const d = daIncassare[n];
       return `<div class="in-incasso${d ? ' aperto' : ''}">
@@ -225,7 +225,7 @@ $('in-salva').onclick = () => {
   if (_inPasso === 1) { _inPasso = 2; disegnaInizio(); $('in-corpo').scrollTop = 0; return; }
   const n = salvaIncassiInizio();
   chiudiInizio();
-  avvisa(n ? (n === 1 ? '1 pagamento da incassare segnato: lo trovi in Clienti' : `${n} pagamenti da incassare segnati: li trovi in Clienti`) : 'Clienti salvati');
+  avvisa(n ? (n === 1 ? '1 pagamento da ricevere segnato: lo trovi in Clienti' : `${n} pagamenti da ricevere segnati: li trovi in Clienti`) : 'Clienti salvati');
 };
 
 // ======== Dati al sicuro: chiedo al telefono di non cancellarli, e ricordo la copia ========

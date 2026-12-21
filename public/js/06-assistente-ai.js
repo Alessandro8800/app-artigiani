@@ -449,7 +449,7 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
     // Con un giorno → card da confermare, che diventa un promemoria nel calendario.
     if (o.tipo === 'nota' && !o.nome && !(o.data && parseDataRelativa(o.data))) {
       // Nota di emergenza (AI non ha risposto bene): il titolo dice il motivo, per capire cosa è successo
-      const titolo = risultato._fallback ? `Da controllare (${risultato._motivo || 'AI non raggiungibile'})` : generaTitoloAuto(o.testo);
+      const titolo = risultato._fallback ? `Da controllare (${risultato._motivo || 'assistente non raggiungibile'})` : generaTitoloAuto(o.testo);
       noteRapide.unshift({ id: ++_nrId, titolo, testo: o.testo, fatta: false, data: null });
       note++;
       continue;
@@ -754,7 +754,7 @@ function avviaMicrofono(sorgente, opz = null) {
     clearTimeout(tPausa); clearTimeout(tBarra);
     if (e.error === 'not-allowed') {
       $('mic-box-stato').textContent = 'Microfono bloccato';
-      $('mic-box-testo').innerHTML = '<em>Dai il permesso al microfono: Impostazioni del browser › Autorizzazioni › Microfono.</em>';
+      $('mic-box-testo').innerHTML = '<em>Il microfono è bloccato. Dagli il permesso dalle impostazioni del telefono: App › questa app › Autorizzazioni › Microfono.</em>';
       setTimeout(chiudiMicBox, 4000);
     } else chiudiMicBox();
   };

@@ -249,7 +249,7 @@ function disegnaRaccontami() {
       <h2 class="gt-tit">Tutto pronto!</h2>
       <p class="gt-spiega">Da dove vuoi cominciare? Puoi fare tutte e due le cose.</p>
       <button type="button" class="gt-scelta prima" id="gt-mic"><span class="gt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['microfono']}</svg></span><span><b>Prova il microfono</b><small>Ti do una frase da dire</small></span></button>
-      <button type="button" class="gt-scelta" id="gt-clienti"><span class="gt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['persone']}</svg></span><span><b>Metti i tuoi clienti</b><small>Dalla rubrica, e i pagamenti da incassare</small></span></button>
+      <button type="button" class="gt-scelta" id="gt-clienti"><span class="gt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['persone']}</svg></span><span><b>Metti i tuoi clienti</b><small>Dalla rubrica, e i pagamenti da ricevere</small></span></button>
       ${appInstallata() ? '' : `<button type="button" class="gt-home dopo" id="gt-home"><span class="gt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['cellulare']}</svg></span><span><b>Mettila nella schermata Home</b><small>Si apre come un'app, e le notifiche arrivano</small></span><em>Aggiungi</em></button>`}</div>`;
   }
   const piede = finale ? '<button type="button" class="gt-dopo" id="gt-tardi">Più tardi</button>'
@@ -384,7 +384,7 @@ function provaMicrofono() {
       const testo = nuovo ? '<p>Il lavoro è nel calendario. Quando l\'hai finito tocca <b>Fatto</b> sulla sua carta: il cliente ti dovrà i soldi.</p>'
         : '<p>Quello che confermi va al posto giusto: lavori nel calendario, pagamenti nei clienti, spese nei conti.</p>';
       // poi le frasi che può dire; se c'è solo il cliente appena detto, propongo la rubrica
-      const dopo = clientiConosciuti().length <= 1 ? () => propostaGuida('Ora i tuoi clienti?', '<p>Prendili dalla rubrica, e segna i pagamenti da incassare.</p>', 'Metti i clienti', clientiDallaGuida) : null;
+      const dopo = clientiConosciuti().length <= 1 ? () => propostaGuida('Ora i tuoi clienti?', '<p>Prendili dalla rubrica, e segna i pagamenti da ricevere.</p>', 'Metti i clienti', clientiDallaGuida) : null;
       mostraLuce({ luci: [], html: fumetto({ titolo: 'Fatto!', testo, salta: false, avanti: 'Cosa posso dire?' }), azioni: { avanti: () => { nascondiLuce(); apriManuale('parla-frasi', dopo); } } });
   }
 }
@@ -441,7 +441,7 @@ async function mettiInHome() {
   if (!el) { el = document.createElement('div'); el.id = 'guida-home'; el.className = 'foglio-sfondo'; document.body.appendChild(el); }
   const passi = iphone
     ? ['Tocca <b>Condividi</b> in basso (il quadrato con la freccia in su)', 'Scorri e tocca <b>Aggiungi alla schermata Home</b>', 'Tocca <b>Aggiungi</b>: da lì apri sempre l\'app dall\'icona']
-    : ['Tocca i <b>tre puntini ⋮</b> del browser, in alto a destra', 'Tocca <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>)', 'Conferma: da lì apri sempre l\'app dall\'icona'];
+    : ['Tocca i <b>tre puntini ⋮</b> in alto a destra', 'Tocca <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>)', 'Conferma: da lì apri sempre l\'app dall\'icona'];
   el.innerHTML = `<div class="gn-carta" role="dialog" aria-modal="true" aria-labelledby="gh-tit">
     <span class="gn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['cellulare']}</svg></span>
     <b id="gh-tit">Metti l'app nella schermata Home</b>
@@ -461,7 +461,7 @@ function apriConChromePrima(poi) {
   el.innerHTML = `<div class="gn-carta" role="dialog" aria-modal="true" aria-labelledby="gc-tit">
     <span class="gn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['attenzione']}</svg></span>
     <b id="gc-tit">Apri l'app con Chrome</b>
-    <p>Con questo browser <b class="in-riga-b">la rubrica non si apre</b>. Con Chrome funziona tutto.</p>
+    <p>Qui <b class="in-riga-b">la rubrica non si apre</b>. Con Chrome funziona tutto.</p>
     <p>Fallo adesso: i lavori che metti qui restano qui, e in Chrome non li ritrovi.</p>
     <a class="salva gc-chrome" href="${linkChrome()}">Apri con Chrome</a>
     <button type="button" class="gt-dopo" id="gc-resto">Resto qui lo stesso</button></div>`;

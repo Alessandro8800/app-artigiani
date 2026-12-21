@@ -5,7 +5,7 @@
 function disegnaAvvisiHome() {
   // Primo accesso: visibile finché non c'è nessun cliente o finché l'utente non lo chiude con la X
   const vuota = (!clientiConosciuti().length && !inizioChiuso && GUIDA.vista)   // (5/12) prima c'è la guida
-    ? `<div class="banner"><span><strong>Inizia da qui</strong><small>Prendi i clienti dalla rubrica e segna i pagamenti da incassare.</small></span><button type="button" class="salva" id="b-inizio">Inizia</button><button type="button" class="banner-x" id="b-inizio-x" aria-label="Chiudi, lo ritrovi in Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">${ICONE['chiudi']}</svg></button></div>` : '';
+    ? `<div class="banner"><span><strong>Inizia da qui</strong><small>Prendi i clienti dalla rubrica e segna i pagamenti da ricevere.</small></span><button type="button" class="salva" id="b-inizio">Inizia</button><button type="button" class="banner-x" id="b-inizio-x" aria-label="Chiudi, lo ritrovi in Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">${ICONE['chiudi']}</svg></button></div>` : '';
   // (12/12, scelta A in prove/copia.html) Il promemoria della copia, in cima a Oggi: sparisce appena l'hai fatta
   // (18/12) con la X si rimanda di una settimana (la copia resta in Impostazioni › Copia dei dati)
   let copiaRimandata = ''; try { copiaRimandata = localStorage.getItem('copia-rimandata') || ''; } catch (e) {}
@@ -17,7 +17,7 @@ function disegnaAvvisiHome() {
   const nuovoTel = GUIDA.vista && !rimettiChiuso && !ultimaCopia && !lavori.some(l => !l.iniziale && !l.memo)
     ? `<div class="banner"><span><strong>Hai già usato l’app su un altro telefono?</strong><small>Rimetti i tuoi dati dalla copia che hai su WhatsApp.</small></span><button type="button" class="salva" id="b-rimetti">Come fare</button><button type="button" class="banner-x" id="b-rimetti-x" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">${ICONE['chiudi']}</svg></button></div>` : '';
   const demoHtml = false   // (5/12) "Carica demo" tolto dalla home: c'è la guida (resta in Impostazioni › Copia dei dati)
-    ? `<div class="banner"><span><strong>Nessun dato</strong><small>Carica i dati demo per esplorare l'app con 264 lavori di esempio.</small></span><button type="button" class="salva" id="b-demo">Carica demo</button></div>`
+    ? `<div class="banner"><span><strong>Nessun dato</strong><small>Carica i dati di prova per esplorare l'app con 264 lavori di esempio.</small></span><button type="button" class="salva" id="b-demo">Carica i dati di prova</button></div>`
     : '';
   $('avvisi-home').innerHTML = htmlCronometro() + nuovoTel + copiaHtml + vuota + demoHtml;
   collegaCronometro();
