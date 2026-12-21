@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video 3 · Il vocale</title>
+<link rel="stylesheet" href="/fonts/caratteri.css"><link rel="stylesheet" href="stile.css">
+<style>
+  /* Stile: una chat. Tu mandi un vocale, lei risponde col preventivo. Niente schermate: tutto disegnato qui. */
+  .palco { background: #0e1a13; }
+  #testa { left: 0; right: 0; top: 0; height: 64px; background: #13291b; display: flex; align-items: center; gap: 10px; padding: 0 18px; font: 800 20px/1 var(--titoli); letter-spacing: -.02em; border-bottom: 1px solid rgba(238, 243, 230, .1); z-index: 3; }
+  #testa i { width: 36px; height: 36px; border-radius: 50%; background: var(--germoglio); display: grid; place-items: center; }
+  #testa svg { width: 20px; height: 20px; }
+  #testa small { display: block; font: 600 12px/1 var(--testi); color: var(--germoglio); margin-top: 4px; letter-spacing: 0; }
+  #h1 { top: 196px; font-size: 46px; line-height: 1; z-index: 6; }
+  #velo { inset: 0; background: #0e1a13; z-index: 4; }
+  .tuo { right: 16px; top: 86px; width: 258px; background: #2d6a3e; border-radius: 18px 18px 4px 18px; padding: 12px 14px; transform-origin: 100% 100%; }
+  .onde { display: flex; align-items: center; gap: 3px; height: 30px; }
+  .onde u { width: 30px; height: 30px; border-radius: 50%; background: #eef3e6; margin-right: 6px; flex: none; display: grid; place-items: center; }
+  .onde u::after { content: ''; border-left: 10px solid #2d6a3e; border-top: 6px solid transparent; border-bottom: 6px solid transparent; margin-left: 3px; }
+  .onde span { flex: 1; background: rgba(238, 243, 230, .85); border-radius: 2px; height: var(--a); }
+  .onde em { font: 600 12px/1 var(--testi); font-style: normal; color: #cfe8d5; margin-left: 6px; }
+  #detto { margin: 10px 0 0; font: 600 16px/1.3 var(--testi); color: #eef3e6; min-height: 42px; }
+  #detto b { display: inline-block; opacity: 0; white-space: pre; font-weight: inherit; }
+  #punti { left: 16px; top: 214px; background: #1d2b22; border-radius: 16px; padding: 14px 16px; display: flex; gap: 5px; }
+  #punti i { width: 8px; height: 8px; border-radius: 50%; background: #8fa694; }
+  #prev { left: 16px; top: 206px; width: 292px; background: #f3efe2; color: #1a2a1f; border-radius: 18px 18px 18px 4px; padding: 16px 16px 14px; transform-origin: 0 0; box-shadow: 0 18px 34px rgba(0, 0, 0, .4); }
+  #prev h2 { margin: 0 0 2px; font: 800 12px/1 var(--testi); letter-spacing: .16em; text-transform: uppercase; color: #b5541f; }
+  #prev h3 { margin: 0 0 12px; font: 800 22px/1.1 var(--titoli); letter-spacing: -.02em; }
+  .voce { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid #ddd5bd; font: 600 15px/1.25 var(--testi); opacity: 0; }
+  .voce b { font: 800 16px/1.2 var(--titoli); white-space: nowrap; }
+  #tot { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid #1a2a1f; padding-top: 10px; margin-top: 2px; font: 700 15px/1 var(--testi); opacity: 0; }
+  #tot b { font: 800 38px/1 var(--titoli); letter-spacing: -.03em; }
+  #manda { margin-top: 14px; height: 48px; border-radius: 10px; background: #13291b; color: #eef3e6; display: grid; place-items: center; font: 800 16px/1 var(--testi); opacity: 0; position: relative; }
+  #tocco { left: 136px; top: 488px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--germoglio); opacity: 0; z-index: 7; }
+  #mandato { right: 16px; top: 222px; background: #2d6a3e; border-radius: 18px 18px 4px 18px; padding: 12px 16px; font: 700 16px/1.25 var(--testi); opacity: 0; }
+  #mandato small { display: block; font: 600 12px/1 var(--testi); color: #cfe8d5; margin-top: 6px; }
+  #h2 { top: 372px; font-size: 36px; line-height: 1.04; }
+</style>
+</head>
+<body>
+<div class="palco" id="palco">
+  <div id="testa"><i><svg viewBox="0 0 24 24" fill="none" stroke="#0c1f13" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M12 9c0-4 3-6 7-6 0 4-3 6-7 6ZM12 14c0-3-2-5-6-5 0 3 2 5 6 5Z"/></svg></i><div>Dimmelo<small>ti ascolta</small></div></div>
+  <div id="velo"></div>
+  <p class="scritta" id="h1">Il preventivo l'ho fatto dal furgone.</p>
+
+  <div class="tuo" id="tuo"><div class="onde" id="onde"><u></u></div><p id="detto">«Preventivo per Bianchi: venti metri di siepe e il prato»</p></div>
+  <div id="punti"><i></i><i></i><i></i></div>
+  <div id="prev">
+    <h2>Preventivo</h2><h3>Bianchi Laura</h3>
+    <div class="voce">Potatura siepe 20 m, altezza 2 m<b>175 €</b></div>
+    <div class="voce">Taglio prato 300 m² con raccolta<b>70 €</b></div>
+    <div class="voce">Bollo<b>2 €</b></div>
+    <div id="tot">Totale<b>247 €</b></div>
+    <div id="manda">Manda su WhatsApp</div>
+  </div>
+  <div id="tocco"></div>
+  <div id="mandato">Preventivo mandato a Bianchi<small>adesso · consegnato</small></div>
+  <p class="scritta" id="h2">Coi tuoi prezzi. Senza scrivere.</p>
+</div>
+<script src="motore.js"></script>
+<script>
+  // 0–2.4: l'aggancio, a tutto schermo
+  scritta('h1', .15, 2.1, .13);
+  an(el('velo'), [[0, { opacity: 1 }], [2.2, { opacity: 1 }], [2.7, { opacity: 0 }]]);
+
+  // 2.6–5.8: il vocale. Le onde si muovono, sotto compare quello che hai detto.
+  const onde = el('onde'), alte = [8, 16, 24, 12, 20, 28, 14, 22, 10, 18, 26, 12, 20, 8, 16, 24, 14, 10, 18, 8];
+  alte.forEach((a, i) => { const s = document.createElement('span'); s.style.setProperty('--a', a + 'px'); onde.appendChild(s); an(s, [[2.8, { transform: 'scaleY(.25)' }, DRITTO], [2.9 + (i % 5) * .08, { transform: 'scaleY(1)' }, DRITTO], [3.3 + (i % 4) * .1, { transform: 'scaleY(.4)' }, DRITTO], [3.9 + (i % 3) * .12, { transform: 'scaleY(1.1)' }, DRITTO], [4.5 + (i % 5) * .07, { transform: 'scaleY(.5)' }, DRITTO], [5.1 + (i % 4) * .08, { transform: 'scaleY(1)' }, DRITTO], [5.7, { transform: 'scaleY(.6)' }]]); });
+  const em = document.createElement('em'); em.textContent = '0:06'; onde.appendChild(em);
+  const FUORI = { opacity: 0, transform: 'translateY(0)' };
+  an(el('tuo'), [[2.6, { opacity: 0, transform: 'scale(.6)' }, SCATTO], [3.0, { opacity: 1, transform: 'scale(1)' }], [12.5, { opacity: 1, transform: 'scale(1)' }], [12.9, { opacity: 0, transform: 'scale(1)' }]]);
+  const detto = el('detto'); detto.innerHTML = detto.textContent.split(' ').map(w => '<b>' + w + ' </b>').join('');
+  [...detto.children].forEach((b, i) => an(b, [[3.2 + i * .22, { opacity: 0 }], [3.4 + i * .22, { opacity: 1 }]]));
+
+  // 5.8–6.5: sta scrivendo
+  an(el('punti'), [[5.8, { opacity: 0 }], [6.0, { opacity: 1 }], [6.5, { opacity: 1 }], [6.6, { opacity: 0 }]]);
+  [...el('punti').children].forEach((p, i) => an(p, [[5.9 + i * .12, { transform: 'translateY(0)' }], [6.05 + i * .12, { transform: 'translateY(-6px)' }], [6.2 + i * .12, { transform: 'translateY(0)' }], [6.35 + i * .12, { transform: 'translateY(-6px)' }], [6.5 + i * .12, { transform: 'translateY(0)' }]]));
+
+  // 6.6–9.2: il preventivo si compone, una voce alla volta, e il totale arriva di scatto
+  const SU1 = { opacity: 1, transform: 'translate(0, 0) scale(1) rotate(0deg)' };
+  an(el('prev'), [[6.5, { opacity: 0, transform: 'translate(0, 0) scale(.7) rotate(0deg)' }, SCATTO], [6.9, SU1], [10.6, SU1, DENTRO], [11.2, { opacity: 0, transform: 'translate(150px, -200px) scale(.25) rotate(8deg)' }]]);
+  document.querySelectorAll('.voce').forEach((v, i) => an(v, [[7.0 + i * .45, { opacity: 0, transform: 'translateX(-14px)' }], [7.3 + i * .45, { opacity: 1, transform: 'none' }]]));
+  an(el('tot'), [[8.4, { opacity: 0, transform: 'scale(.8)' }, SCATTO], [8.8, { opacity: 1, transform: 'scale(1)' }]]);
+  an(el('manda'), [[9.2, { opacity: 0, transform: 'scale(1)' }], [9.5, { opacity: 1, transform: 'scale(1)' }], [10.15, { opacity: 1, transform: 'scale(1)' }], [10.3, { opacity: 1, transform: 'scale(.94)' }], [10.5, { opacity: 1, transform: 'scale(1)' }]]);
+  an(el('tocco'), [[10.1, { opacity: 0, transform: 'scale(.4)' }], [10.25, { opacity: 1, transform: 'scale(.7)' }], [10.7, { opacity: 0, transform: 'scale(1.7)' }]]);
+
+  // 11.1–12.5: è partito
+  an(el('mandato'), [[11.1, { opacity: 0, transform: 'translateY(14px) scale(.8)' }, SCATTO], [11.5, { opacity: 1, transform: 'none' }], [12.5, { opacity: 1, transform: 'none' }], [12.9, { opacity: 0, transform: 'none' }]]);
+  scritta('h2', 11.25, 12.65, .08);
+
+  finale('Se sai mandare un vocale, la sai usare.');
+  parti('4-giornata.html');
+</script>
+</body>
+</html>

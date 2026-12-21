@@ -1,132 +1,22 @@
 <!doctype html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prova di video · il pagamento a voce</title>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Video di prova</title>
 <link rel="stylesheet" href="/fonts/caratteri.css">
 <style>
-  :root { --bosco: #13291b; --germoglio: #7fd49a; --chiaro: #eef3e6; --titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --testi: 'Manrope', 'Segoe UI', system-ui, sans-serif; --foto: 250px 513.4px; }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body { margin: 0; background: #070d09; color: var(--chiaro); font-family: var(--testi); display: grid; place-items: center; overflow: hidden; }
-
-  /* il palco: 360 × 640, formato verticale da telefono. Si ingrandisce per riempire lo schermo. */
-  .palco { width: 360px; height: 640px; position: relative; overflow: hidden; background: var(--bosco); transform: scale(var(--zoom, 1)); perspective: 900px; }
-  .strisce { position: absolute; inset: -20% -40%; background: repeating-linear-gradient(100deg, rgba(127, 212, 154, .08) 0 70px, transparent 70px 140px); }
-
-  .scritta { position: absolute; left: 24px; right: 24px; text-align: center; font: 800 38px/1.02 var(--titoli); letter-spacing: -.03em; margin: 0; z-index: 3; text-shadow: 0 2px 18px rgba(0, 0, 0, .55); }
-  .scritta b { display: inline-block; font-weight: inherit; opacity: 0; white-space: pre; }
-  .scritta small { display: block; font: 700 11px/1 var(--testi); letter-spacing: .16em; text-transform: uppercase; color: #a9bba9; margin-bottom: 10px; opacity: 0; }
-  #s1 { top: 250px; }
-  #s2 { top: 30px; font-size: 25px; line-height: 1.12; color: var(--germoglio); }
-  #s3 { top: 44px; font-size: 30px; }
-  #s4 { top: 236px; font-size: 54px; }
-  #s5 { top: 318px; font: 600 19px/1.3 var(--titoli); color: var(--germoglio); letter-spacing: -.01em; }
-
-  .telefono { position: absolute; left: 55px; top: 96px; width: 250px; height: 513.4px; border-radius: 34px; background: linear-gradient(145deg, #6a756e, #1b211d 28%, #0a0d0b 72%, #515b54); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), 0 12px 20px rgba(0, 0, 0, .24), 0 34px 54px -14px rgba(0, 0, 0, .5), 0 70px 90px -34px rgba(0, 0, 0, .45); }
-  .vetro { position: absolute; inset: 5px; border-radius: 29px; overflow: hidden; background: #0b0b0b; }
-  .vetro i { position: absolute; inset: -5px; background-size: var(--foto); opacity: 0; }
-  .telefono::after { content: ''; position: absolute; top: 13px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #000; }
-
-  /* i pezzi che si staccano: ritagli veri della schermata, prima e dopo */
-  .pezzo { position: absolute; left: 55px; width: 250px; border-radius: 4px; overflow: hidden; opacity: 0; background: #0f0f0f; }
-  .pezzo i { position: absolute; inset: 0; background-size: var(--foto); }
-  .pezzo .dopo { opacity: 0; }
-  #riga { top: 379.9px; height: 40.3px; } #riga i { background-position: 0 -283.9px; }
-  #carta { left: 67.2px; width: 225.6px; top: 136.6px; height: 74.4px; } #carta i { background-position: -12.2px -40.6px; }
-  .meno { position: absolute; left: 0; right: 0; top: 372px; text-align: center; font: 800 34px/1 var(--titoli); color: var(--germoglio); opacity: 0; letter-spacing: -.02em; }
-
-  .comandi { position: fixed; left: 0; right: 0; bottom: 14px; display: flex; gap: 12px; justify-content: center; align-items: center; font-size: 14px; color: #a9bba9; }
-  .comandi button { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1.5px solid #3a4a3f; background: #0d1610; color: var(--chiaro); font: 700 14px var(--testi); cursor: pointer; }
-  body.pulito .comandi { display: none; }
-</style>
-</head>
-<body>
-<div class="palco" id="palco">
-  <div class="strisce" id="strisce"></div>
-
-  <p class="scritta" id="s1">Ti paga in contanti.</p>
-  <p class="scritta" id="s2"><small>Tu dici</small>«Rossi mi ha pagato 200 euro»</p>
-  <p class="scritta" id="s3">Il suo conto scende. Da solo.</p>
-
-  <div class="telefono" id="tel"><div class="vetro">
-    <i id="f-clienti" style="background-image:url(../pagina-presentazione/img/clienti.jpg)"></i>
-    <i id="f-ascolto" style="background-image:url(../pagina-presentazione/img/ascolto-pagato.jpg)"></i>
-    <i id="f-pagato" style="background-image:url(../pagina-presentazione/img/pagato.jpg)"></i>
-  </div></div>
-
-  <div class="pezzo" id="carta"><i style="background-image:url(../pagina-presentazione/img/clienti.jpg)"></i><i class="dopo" style="background-image:url(../pagina-presentazione/img/pagato.jpg)"></i></div>
-  <div class="pezzo" id="riga"><i style="background-image:url(../pagina-presentazione/img/clienti.jpg)"></i><i class="dopo" style="background-image:url(../pagina-presentazione/img/pagato.jpg)"></i></div>
-  <div class="meno" id="meno">−200 €</div>
-
-  <p class="scritta" id="s4">Dimmelo</p>
-  <p class="scritta" id="s5">Hai le mani nella terra. Usa la voce.</p>
-</div>
-
-<div class="comandi"><button type="button" id="capo">Da capo</button><button type="button" id="ferma">Ferma</button><span>Per registrarlo: tasto P nasconde questa riga</span></div>
-
-<script>
-  const DURA = 15, MORBIDO = 'cubic-bezier(.2, .8, .2, 1)', SCATTO = 'cubic-bezier(.3, 1.4, .5, 1)';
-  const el = id => document.getElementById(id);
-  // an(elemento, [[secondo, stile, curva]...]): un'animazione sola lunga 15 secondi, tutte in fila sullo stesso orologio
-  function an(e, passi) {
-    const k = passi.map(([t, stile, curva]) => ({ offset: t / DURA, easing: curva || MORBIDO, ...stile }));
-    if (k[0].offset > 0) k.unshift({ ...k[0], offset: 0 });
-    if (k[k.length - 1].offset < 1) k.push({ ...k[k.length - 1], offset: 1 });
-    return e.animate(k, { duration: DURA * 1000, iterations: Infinity, fill: 'both' });
-  }
-  const GIU = { opacity: 0, transform: 'translateY(16px)' }, SU = { opacity: 1, transform: 'none' }, VIA = { opacity: 0, transform: 'translateY(-12px)' };
-  // le scritte entrano una parola alla volta
-  function scritta(id, da, a, passo = .11) {
-    const p = el(id), etichetta = p.querySelector('small');
-    const parole = [...p.childNodes].filter(n => n.nodeType === 3).flatMap(n => { const s = n.textContent.split(' ').map((w, i, tutte) => { const b = document.createElement('b'); b.textContent = w + (i < tutte.length - 1 ? ' ' : ''); return b; }); n.replaceWith(...s); return s; });
-    parole.forEach((b, i) => an(b, [[da + i * passo, GIU], [da + i * passo + .4, SU], [a, SU], [a + .3, VIA]]));
-    if (etichetta) an(etichetta, [[da - .2, { opacity: 0 }], [da + .2, { opacity: 1 }], [a, { opacity: 1 }], [a + .3, { opacity: 0 }]]);
-  }
-
-  an(el('strisce'), [[0, { transform: 'translateX(0)' }, 'linear'], [15, { transform: 'translateX(-70px)' }]]);
-
-  scritta('s1', .3, 2.0, .16);
-  scritta('s2', 4.7, 6.5, .2);
-  scritta('s3', 8.9, 12.5, .12);
-  scritta('s4', 13.3, 14.7);
-  scritta('s5', 13.7, 14.7, .07);
-
-  // il telefono: sale, si avvicina al microfono, torna indietro, poi si spegne dietro ai pezzi
-  const SOTTO = 'translateY(640px) rotateX(24deg) scale(.9)', FERMO = 'translateY(0) rotateX(0deg) scale(1)', VICINO = 'translateY(-170px) rotateX(0deg) scale(1.5)', DIETRO = 'translateY(14px) rotateX(0deg) scale(.93)';
-  an(el('tel'), [
-    [2.1, { transform: SOTTO, filter: 'brightness(1) blur(0px)', opacity: 1 }], [3.4, { transform: FERMO, filter: 'brightness(1) blur(0px)', opacity: 1 }],
-    [4.0, { transform: FERMO, filter: 'brightness(1) blur(0px)', opacity: 1 }, 'cubic-bezier(.6, 0, .2, 1)'], [4.9, { transform: VICINO, filter: 'brightness(1) blur(0px)', opacity: 1 }],
-    [6.5, { transform: VICINO, filter: 'brightness(1) blur(0px)', opacity: 1 }, 'cubic-bezier(.6, 0, .2, 1)'], [7.4, { transform: FERMO, filter: 'brightness(1) blur(0px)', opacity: 1 }],
-    [8.1, { transform: FERMO, filter: 'brightness(1) blur(0px)', opacity: 1 }], [8.9, { transform: DIETRO, filter: 'brightness(.38) blur(2.5px)', opacity: 1 }],
-    [12.6, { transform: DIETRO, filter: 'brightness(.38) blur(2.5px)', opacity: 1 }], [13.2, { transform: 'translateY(-30px) rotateX(0deg) scale(.9)', filter: 'brightness(.38) blur(2.5px)', opacity: 0 }],
-  ]);
-  an(el('f-clienti'), [[0, { opacity: 1 }], [9.4, { opacity: 1 }], [9.7, { opacity: 0 }]]);
-  an(el('f-ascolto'), [[4.2, { opacity: 0 }], [4.6, { opacity: 1 }], [6.7, { opacity: 1 }], [7.1, { opacity: 0 }]]);
-  an(el('f-pagato'), [[9.4, { opacity: 0 }], [9.7, { opacity: 1 }]]);
-
-  // la riga di Rossi si stacca dal telefono, viene avanti e cambia: 1.070 → 870
-  const OMBRA0 = '0 0 0 rgba(0,0,0,0)', OMBRA = '0 2px 3px rgba(0,0,0,.35), 0 18px 30px rgba(0,0,0,.4), 0 44px 60px -16px rgba(0,0,0,.6)';
-  const riga0 = { opacity: 0, transform: 'translateY(0) scale(1)', boxShadow: OMBRA0, borderRadius: '2px' }, riga1 = { ...riga0, opacity: 1 }, rigaSu = { opacity: 1, transform: 'translateY(-56px) scale(1.3)', boxShadow: OMBRA, borderRadius: '9px' };
-  an(el('riga'), [[8.15, riga0], [8.2, riga1], [9.0, rigaSu], [9.5, rigaSu, SCATTO], [9.75, { ...rigaSu, transform: 'translateY(-56px) scale(1.42)' }], [10.1, rigaSu], [12.4, rigaSu], [12.9, { ...riga0, transform: 'translateY(-60px) scale(1.2)' }]]);
-  an(el('riga').querySelector('.dopo'), [[9.55, { opacity: 0 }], [9.7, { opacity: 1 }]]);
-  an(el('meno'), [[9.6, { opacity: 0, transform: 'translateY(30px) scale(.7)' }, SCATTO], [10.0, { opacity: 1, transform: 'translateY(64px) scale(1)' }], [12.3, { opacity: 1, transform: 'translateY(64px) scale(1)' }], [12.7, { opacity: 0, transform: 'translateY(50px) scale(1)' }]]);
-
-  // poi la carta in alto: quanto ti devono in tutto
-  const cartaSu = { opacity: 1, transform: 'translateY(6px) scale(1.24)', boxShadow: OMBRA, borderRadius: '12px' };
-  an(el('carta'), [[10.35, riga0], [10.4, riga1], [11.1, cartaSu], [11.5, cartaSu, SCATTO], [11.7, { ...cartaSu, transform: 'translateY(6px) scale(1.32)' }], [12.0, cartaSu], [12.4, cartaSu], [12.9, { ...riga0, transform: 'translateY(-14px) scale(1.14)' }]]);
-  an(el('carta').querySelector('.dopo'), [[11.5, { opacity: 0 }], [11.65, { opacity: 1 }]]);
-
-  // il palco riempie lo schermo
-  const adatta = () => el('palco').style.setProperty('--zoom', Math.min((innerHeight - 76) / 640, innerWidth / 360).toFixed(3));
-  addEventListener('resize', adatta); adatta();
-
-  const tutte = () => document.getAnimations();
-  el('capo').onclick = () => tutte().forEach(a => { a.currentTime = 0; a.play(); });
-  el('ferma').onclick = e => { const ferme = e.target.textContent === 'Riparti'; tutte().forEach(a => ferme ? a.play() : a.pause()); e.target.textContent = ferme ? 'Ferma' : 'Riparti'; };
-  addEventListener('keydown', e => { if (e.key.toLowerCase() === 'p') document.body.classList.toggle('pulito'); });
-  window.vaiA = s => tutte().forEach(a => { a.pause(); a.currentTime = s * 1000; });   // per controllare un fotogramma
-</script>
-</body>
-</html>
+  body { margin: 0; background: #13291b; color: #eef3e6; font: 18px/1.5 'Manrope', 'Segoe UI', sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 40px 24px 80px; }
+  h1 { font: 800 44px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -.03em; margin: 0 0 10px; }
+  p { color: #cfdccc; margin: 0 0 30px; }
+  a { display: block; padding: 20px 0; border-top: 1px solid rgba(238, 243, 230, .18); color: inherit; text-decoration: none; }
+  a b { display: block; font: 700 24px/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: -.02em; }
+  a span { color: #7fd49a; font-size: 15px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  a small { display: block; color: #cfdccc; font-size: 16px; margin-top: 4px; }
+</style></head><body><main>
+<h1>Cinque video di prova</h1>
+<p>Quindici secondi l'uno, verticali. Ognuno prova un aggancio e uno stile diverso. Girano da soli: guardali e segna quale ti ferma il pollice.</p>
+<a href="1-foglio.html"><span>1 · Il problema</span><b>Il foglio</b><small>Parte dal foglio a quadretti pieno di scarabocchi. Il foglio vola via, arriva la voce.</small></a>
+<a href="2-soldi.html"><span>2 · La cifra</span><b>11.778 €</b><small>Schermo nero e un numero che sale: quanto ti devono. Poi i clienti in ritardo, uno a uno.</small></a>
+<a href="3-vocale.html"><span>3 · La chat</span><b>Il vocale</b><small>Mandi un vocale, torna il preventivo pronto da girare al cliente.</small></a>
+<a href="4-giornata.html"><span>4 · Il ritmo</span><b>La giornata</b><small>Tagli veloci con l'ora grande. Il colore passa dall'alba alla notte.</small></a>
+<a href="5-conti.html"><span>5 · Il cinema</span><b>I conti</b><small>Telefono in 3D, zoom, pezzi che si staccano. «A novembre quanto hai guadagnato?»</small></a>
+<a href="pagamento.html"><span>La prima prova</span><b>Il pagamento a voce</b><small>Quella di prima, con le schermate nitide.</small></a>
+</main></body></html>

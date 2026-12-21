@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video 4 · La giornata</title>
+<link rel="stylesheet" href="/fonts/caratteri.css"><link rel="stylesheet" href="stile.css">
+<style>
+  /* Stile: tagli secchi, l'ora enorme, il colore del cielo che cambia dall'alba alla notte. */
+  .palco { background: #e39a55; }
+  #sole { left: 0; top: 0; width: 150px; height: 150px; border-radius: 50%; background: #fff3c9; }
+  .ora { left: 22px; top: 44px; font: 800 104px/.9 var(--titoli); letter-spacing: -.06em; font-variant-numeric: tabular-nums; opacity: 0; }
+  .dove { left: 26px; top: 152px; font: 700 15px/1 var(--testi); letter-spacing: .16em; text-transform: uppercase; opacity: 0; }
+  .detto { left: 24px; right: 24px; top: 190px; text-align: left; font-size: 37px; line-height: 1.02; }
+  .scuro { color: #1a2a1f; } .luce { color: #eef3e6; }
+  #spesa { left: 22px; top: 400px; width: 316px; background: #1b1b1b; border: 1px solid #2f2f2f; border-radius: 14px; padding: 16px 18px; display: flex; justify-content: space-between; font: 700 17px/1.2 var(--testi); color: #f5f5f5; opacity: 0; }
+  #spesa b { color: var(--germoglio); }
+  #ultimo { top: 330px; font-size: 26px; text-align: left; color: var(--germoglio); }
+</style>
+</head>
+<body>
+<div class="palco" id="palco">
+  <div id="sole"></div>
+  <div id="spesa" class="ombra"><span>Spesa: Carburante · benzina 50 €</span><b>Annulla</b></div>
+  <p class="scritta detto luce" id="ultimo">Il quaderno resta chiuso.</p>
+</div>
+<script src="motore.js"></script>
+<script>
+  // cinque momenti da 2,55 secondi, a taglio secco
+  const MOMENTI = [
+    { ora: '7:10', dove: 'In furgone', detto: '«Portami da Rossi»', tono: 'scuro', cielo: '#e39a55' },
+    { ora: '8:00', dove: 'Al cancello', detto: '«Inizio da Rossi»', tono: 'scuro', cielo: '#f3e7c4' },
+    { ora: '11:40', dove: 'Ti paga in contanti', detto: '«Rossi mi ha pagato 200»', tono: 'scuro', cielo: '#bfe3c7' },
+    { ora: '13:15', dove: 'Al distributore', detto: '«Cinquanta di benzina»', tono: 'luce', cielo: '#2d6a3e' },
+    { ora: '20:00', dove: 'A casa', detto: 'Niente.', tono: 'luce', cielo: '#0b1410' },
+  ];
+  const LUNGO = 2.55, T0 = .15;
+  // il cielo cambia colore di colpo a ogni taglio; il sole attraversa lo schermo e a sera diventa luna
+  an(palco(), MOMENTI.flatMap((m, i) => [[T0 + i * LUNGO, { backgroundColor: m.cielo }, 'steps(1, end)'], [T0 + (i + 1) * LUNGO - .01, { backgroundColor: m.cielo }, 'steps(1, end)']]));
+  const posti = [[200, 430], [250, 250], [262, -50], [-56, 486], [210, 70]];
+  an(el('sole'), MOMENTI.flatMap((m, i) => { const [x, y] = posti[i], luna = i === 4, st = (dx) => ({ transform: `translate(${x + dx}px, ${y - dx * .6}px) scale(${luna ? .62 : 1})`, backgroundColor: luna ? 'transparent' : (i === 0 ? '#ffd28a' : '#fff3c9'), boxShadow: luna ? 'inset -30px 12px 0 0 #dfe8d6' : '0 0 80px 30px rgba(255, 240, 190, .45)', opacity: i === 3 ? .5 : 1 }); return [[T0 + i * LUNGO, st(0), DRITTO], [T0 + (i + 1) * LUNGO - .01, st(26), 'steps(1, end)']]; }));
+
+  MOMENTI.forEach((m, i) => {
+    const da = T0 + i * LUNGO, a = da + LUNGO - .12;
+    const ora = document.createElement('div'); ora.className = 'ora ' + m.tono; ora.textContent = m.ora; palco().appendChild(ora);
+    an(ora, [[da, { opacity: 0, transform: 'translateY(60px)' }, SCATTO], [da + .28, { opacity: 1, transform: 'none' }], [a, { opacity: 1, transform: 'none' }], [a + .1, { opacity: 0, transform: 'translateY(-40px)' }]]);
+    const dove = document.createElement('div'); dove.className = 'dove ' + m.tono; dove.textContent = m.dove; palco().appendChild(dove);
+    an(dove, [[da + .15, { opacity: 0 }], [da + .4, { opacity: .8 }], [a, { opacity: .8 }], [a + .1, { opacity: 0 }]]);
+    const p = document.createElement('p'); p.className = 'scritta detto ' + m.tono; p.textContent = m.detto; palco().appendChild(p);
+    scritta(p, da + .3, a - .1, .1);
+  });
+
+  // i pezzi veri dell'app, uno per momento: entrano dal basso, storti, e si raddrizzano
+  const pezzo = (e, i, storto) => { const da = T0 + i * LUNGO + .75, a = T0 + (i + 1) * LUNGO - .12; an(e, [[da, { opacity: 0, transform: `translateY(260px) rotate(${storto}deg)` }, SCATTO], [da + .5, { opacity: 1, transform: `translateY(0) rotate(${storto / 5}deg)` }], [a, { opacity: 1, transform: `translateY(-8px) rotate(${storto / 5}deg)` }], [a + .1, { opacity: 0, transform: `translateY(-8px) rotate(${storto / 5}deg)` }]]); };
+  pezzo(ritaglio({ foto: 'portami', x: 16, y: 708, w: 378, h: 54, largo: 326, sx: 17, su: 400, raggio: 16 }), 0, -9);
+  pezzo(ritaglio({ foto: 'giornata', x: 14, y: 326, w: 382, h: 168, largo: 326, sx: 17, su: 340, raggio: 14 }), 1, 8);
+  pezzo(ritaglio({ foto: 'pagato', x: 12, y: 466, w: 386, h: 66, largo: 330, sx: 15, su: 390, raggio: 12 }), 2, -8);
+  pezzo(el('spesa'), 3, 7);
+  scritta('ultimo', T0 + 4 * LUNGO + 1.0, 12.75, .14);
+
+  finale('La giornata si segna da sola.');
+  parti('5-conti.html');
+</script>
+</body>
+</html>

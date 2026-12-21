@@ -1,0 +1,26 @@
+/* Stile comune dei video di prova: un palco verticale 360 × 640 che riempie lo schermo */
+:root { --bosco: #13291b; --germoglio: #7fd49a; --chiaro: #eef3e6; --carta: #f3efe2; --terra: #b5541f; --titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --testi: 'Manrope', 'Segoe UI', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: #060907; color: var(--chiaro); font-family: var(--testi); display: grid; place-items: center; overflow: hidden; }
+.palco { width: 360px; height: 640px; position: relative; overflow: hidden; background: var(--bosco); transform: scale(var(--zoom, 1)); perspective: 900px; }
+.palco > * { position: absolute; margin: 0; }
+.scritta { left: 24px; right: 24px; text-align: center; font: 800 38px/1.02 var(--titoli); letter-spacing: -.03em; z-index: 5; }
+.scritta b { display: inline-block; font-weight: inherit; opacity: 0; white-space: pre; }
+.telefono { width: 250px; height: 513.4px; border-radius: 34px; background: linear-gradient(145deg, #6a756e, #1b211d 28%, #0a0d0b 72%, #515b54); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), 0 12px 20px rgba(0, 0, 0, .24), 0 34px 54px -14px rgba(0, 0, 0, .5), 0 70px 90px -34px rgba(0, 0, 0, .45); }
+.telefono .vetro { position: absolute; inset: 5px; border-radius: 29px; overflow: hidden; background: #0b0b0b; }
+.telefono .vetro i { position: absolute; inset: -5px; background-size: 250px 513.4px; }
+.telefono::after { content: ''; position: absolute; top: 13px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #000; }
+.ritaglio { background-repeat: no-repeat; background-color: #0b0b0b; opacity: 0; }
+.ombra { box-shadow: 0 2px 3px rgba(0, 0, 0, .35), 0 16px 26px rgba(0, 0, 0, .38), 0 40px 56px -16px rgba(0, 0, 0, .6); }
+/* il cartello finale, uguale per tutti */
+.fine { inset: 0; background: var(--bosco); z-index: 20; opacity: 0; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; padding: 0 28px; }
+.fine::before { content: ''; position: absolute; inset: -20% -40%; background: repeating-linear-gradient(100deg, rgba(127, 212, 154, .08) 0 70px, transparent 70px 140px); }
+.fine > * { position: relative; margin: 0; opacity: 0; }
+.fine h1 { font: 800 58px/1 var(--titoli); letter-spacing: -.035em; color: var(--chiaro); display: flex; align-items: center; gap: 10px; }
+.fine h1 svg { width: 40px; height: 40px; }
+.fine p { font: 600 20px/1.25 var(--titoli); color: var(--germoglio); letter-spacing: -.01em; }
+.fine span { margin-top: 12px; padding: 13px 22px; border-radius: 10px; background: var(--germoglio); color: #0c1f13; font: 800 17px/1 var(--testi); }
+.comandi { position: fixed; left: 0; right: 0; bottom: 12px; display: flex; gap: 10px; justify-content: center; align-items: center; font-size: 13px; color: #a9bba9; z-index: 50; }
+.comandi button, .comandi a { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid #3a4a3f; background: #0d1610; color: var(--chiaro); font: 700 14px var(--testi); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+body.pulito .comandi { display: none; }
