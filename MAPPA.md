@@ -12,7 +12,7 @@ Aggiornare questa mappa quando si aggiunge un file o si sposta un pezzo grande.
   e i blocchi più in basso vincono: **non cambiare l'ordine** (lo controlla `tests/stili-divisi.test.js`). `stili.css` li richiama
   solo per le pagine di prova. Per trovare uno stile: cerca il nome della classe in `public/css/`. Regole grafiche: `design/VOCABOLARIO.md`.
 - `public/sw-notifiche.js` — cosa succede toccando una notifica, e la sveglia dal server (mostra le notifiche pronte in `prossime-notifiche.json`). Il resto del service worker lo crea `vite-plugin-pwa` (`vite.config.ts`).
-- `public/demo-dati.json` — i dati di prova (solo sul computer). `public/reset.html` — pagina per azzerare tutto.
+- `public/demo-dati.json` — i dati di prova (solo sul computer). (21/12) `public/reset.html` è stata tolta: chi apriva quel link cancellava tutto senza una domanda.
 
 ## Gli script, nell'ordine in cui si caricano
 

@@ -99,7 +99,7 @@ describe('assistente', () => {
   });
   it('tetto in euro per persona: si ferma solo lui, gli altri parlano', async () => {
     await chiedi('/attiva', { corpo: { codice: 'GUFO17', dispositivo: 'tel-2' } });
-    env.DB._db.exec(`INSERT INTO uso (codice, giorno, costo_usd) VALUES ('PANDA42', '${oggi()}', 4)`);
+    env.DB._db.exec(`INSERT INTO uso (codice, giorno, costo_usd) VALUES ('PANDA42', '${oggi()}', 6)`);
     const r = await parla();
     expect(r.status).toBe(429);
     expect((await r.json()).motivo).toBe('tetto_persona');

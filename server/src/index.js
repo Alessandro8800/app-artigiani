@@ -44,7 +44,7 @@ const limiti = env => ({
   chiamateGiorno: numero(env.CHIAMATE_GIORNO, 600),   // giri con l'AI: tetto di sicurezza (una frase ne fa 1-2)
   preventiviMese: numero(env.PREVENTIVI_MESE, 10),
   tettoMeseEuro: numero(env.TETTO_MESE_EURO, 30),     // per tutti insieme
-  tettoPersonaEuro: numero(env.TETTO_PERSONA_EURO, 3),   // (21/12) per ognuno, al mese: uno che esagera non ferma gli altri
+  tettoPersonaEuro: numero(env.TETTO_PERSONA_EURO, 5),   // (21/12) per ognuno, al mese: uno che esagera non ferma gli altri
   euroPerDollaro: numero(env.EURO_PER_DOLLARO, 0.86),
   tentativiOra: numero(env.TENTATIVI_ORA, 10),
 });

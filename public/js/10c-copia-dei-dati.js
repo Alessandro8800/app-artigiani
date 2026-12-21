@@ -170,16 +170,47 @@ const contaCopia = d => {
   const nomi = new Set([...(d.lavori || []).filter(l => l && !l.memo), ...(d.pagamenti || [])].map(x => x && x.nome).filter(Boolean));   // contati allo stesso modo nella copia e sul telefono
   return `${nomi.size} clienti, ${(d.lavori || []).filter(l => l && !l.memo).length} lavori, ${(d.pagamenti || []).length} pagamenti`;
 };
+// (21/12, dati al sicuro) Il giorno dei dati messi da parte all'ultimo ripristino ('' se non ce ne sono)
+let primaDelRipristino = '';
+// Controlla il file PRIMA di toccare i dati: restituisce cosa non va, o '' se è una copia buona
+const CHIAVI_A_LISTA = ['lavori', 'pagamenti', 'noteRapide', 'spese', 'speseRicorrenti', 'preventivi'];
+const CHIAVI_A_OGGETTO = ['extra', 'inbox', 'storico', 'datiAttivita', 'impostazioniLavoro', 'sollecito'];
+function controllaCopia(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.lavori) || !Array.isArray(d.pagamenti)) return 'non è una copia dei dati';
+  if (d.lavori.some(l => !l || typeof l !== 'object' || Array.isArray(l)) || d.pagamenti.some(p => !p || typeof p !== 'object')) return 'dentro ci sono righe rovinate';
+  if (d.archivio !== undefined) {
+    if (!Array.isArray(d.archivio)) return 'è rovinata';
+    for (const r of d.archivio) {
+      if (!r || typeof r.chiave !== 'string') return 'è rovinata';
+      const lista = CHIAVI_A_LISTA.includes(r.chiave), oggetto = CHIAVI_A_OGGETTO.includes(r.chiave);
+      if (!lista && !oggetto) continue;
+      if (r.valore === '' || r.valore == null) { if (r.chiave === 'lavori') return 'è rovinata'; continue; }
+      let v; try { v = JSON.parse(r.valore); } catch (e) { return `è rovinata (${r.chiave})`; }
+      if (lista ? !Array.isArray(v) : (!v || typeof v !== 'object')) return `è rovinata (${r.chiave})`;
+    }
+  }
+  return '';
+}
+async function tornaAPrimaDelRipristino() {
+  const ok = await chiediConferma({ titolo: 'Tornare a com’era prima?', testo: `Rimetto i dati che avevi il ${dataBreve(primaDelRipristino)}, prima di rimettere la copia. Quelli di adesso restano da parte: puoi tornare indietro.`, si: 'Sì, torna a prima' });
+  if (!ok) return;
+  if (!(await ARCHIVIO.tornaAPrima())) { avvisa('Non trovo più i dati di prima'); return; }
+  avvisa('Dati di prima rimessi. L’app si riapre…');
+  setTimeout(() => location.reload(), 1200);
+}
 $('i-ripristina').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) ripristinaDaFile(f); };
 // (10/12) Usata anche dalla copia arrivata con Condividi (WhatsApp → l'app): vedi leggiCopiaCondivisa
 async function ripristinaDaFile(f) {
   try {
     const d = JSON.parse(await f.text());
     if (!Array.isArray(d.lavori) || !Array.isArray(d.pagamenti)) throw new Error();
+    // (21/12) il file si controlla tutto prima: se è rovinato non si tocca niente
+    const guasto = controllaCopia(d);
+    if (guasto) { avvisa(`Questa copia ${guasto}: non ho cambiato niente`); return; }
     // (7/12) Prima di sostituire tutto, si chiede: si vede di che giorno è la copia e cosa c'è dentro
     const giorno = d.salvato && !isNaN(new Date(d.salvato)) ? new Date(d.salvato).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : 'senza data';
     const ok = await chiediConferma({ titolo: 'Rimettere questa copia?',
-      testo: `Copia del ${giorno}: ${contaCopia(d)}.\n\nPrende il posto di tutto quello che c'è adesso sul telefono (${contaCopia({ lavori, pagamenti })}). Non si può annullare.`,
+      testo: `Copia del ${giorno}: ${contaCopia(d)}.\n\nPrende il posto di tutto quello che c'è adesso sul telefono (${contaCopia({ lavori, pagamenti })}). Tengo da parte i dati di adesso per 30 giorni: se sbagli, torni indietro da Copia dei dati.`,
       si: 'Sì, rimetti i miei dati', pericolo: true });
     if (!ok) return;
     // Copia completa (versione 2): si rimette tutto com'era e l'app si riapre
@@ -189,6 +220,8 @@ async function ripristinaDaFile(f) {
       setTimeout(() => location.reload(), 1200);
       return;
     }
+    dbSalva(); await new Promise(r => setTimeout(r, 150)); await ARCHIVIO.tieniPrima();   // (21/12) copia vecchia, rimessa a pezzi: prima metto da parte i dati di adesso
+    primaDelRipristino = tra(0);
     lavori.splice(0, lavori.length, ...d.lavori);
     pagamentiSostituisci(d.pagamenti);
     Object.keys(extra).forEach(k => delete extra[k]); Object.assign(extra, d.extra || {});

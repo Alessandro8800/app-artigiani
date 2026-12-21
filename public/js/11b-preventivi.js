@@ -636,7 +636,14 @@ function segnaEsitoPrev(id, esito) {
 
 (async () => {
   await ARCHIVIO.apri();
-  await dbCarica();
+  const letto = await dbCarica();
+  // (21/12, dati al sicuro) Dati non letti: ci si ferma qui. Niente segnaPronto: così nessun salvataggio può coprire i dati veri.
+  if (letto && letto.ok === false) { const av = document.getElementById('apertura'); if (av) av.remove(); datiNonLetti(letto); return; }
+  if (letto && letto.senzaArchivio) strisciaNonSalva('Questo telefono non lascia salvare i dati: quello che scrivi si perde quando chiudi.', false);
+  ARCHIVIO.copiaDiPrima().then(c => {   // i dati messi da parte all'ultimo ripristino: restano 30 giorni
+    if (c && Date.now() - new Date(c.quando) > 30 * 86400000) return ARCHIVIO.buttaPrima();
+    primaDelRipristino = c ? String(c.quando).slice(0, 10) : '';
+  }).catch(() => {});
   if (aggiornaCondominiSemestrali() | aggiornaTipoAzienda()) await dbSalva();   // | e non ||: tutti e due gli aggiornamenti devono girare
   ARCHIVIO.segnaPronto();
   tutto();

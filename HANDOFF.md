@@ -38,7 +38,7 @@ Quando un blocco è finito, toglilo da qui.
   Sonnet 2 / 10 $ per milione). Una frase costa circa un decimo di centesimo, un preventivo fino a 6 centesimi.
   Le istruzioni sono in due pezzi (`sistemaAttrezzi` in `23`): regole fisse uguali per tutti, col segno della memoria, poi quello che
   cambia. **Non mettere mai niente di variabile in `REGOLE_ATTREZZI`** (un test lo controlla). Sul server: tetto per persona
-  (`TETTO_PERSONA_EURO`, 3 € al mese), passano solo i campi dell'app, richieste sotto 200.000 caratteri. Resta:
+  (`TETTO_PERSONA_EURO`, 5 € al mese, scelto dal titolare), passano solo i campi dell'app, richieste sotto 200.000 caratteri. Resta:
   - **pubblicare il server** (`cd server; npx wrangler deploy`, lo fa il titolare): finché non lo fa, tetto per persona e filtri non valgono;
   - guardare nella paginetta, dopo qualche giorno, se il costo per frase è sceso (la memoria dura 5 minuti: aiuta con frasi vicine
     e, più avanti, con tante persone);
@@ -74,8 +74,16 @@ Quando un blocco è finito, toglilo da qui.
 
 **Deciso il 21/12: l'app è solo per i giardinieri.** Niente scelta del mestiere; "giardiniere" nelle istruzioni resta.
 
-**2. Dati al sicuro** (report 1, punti 1-3 e 5). Piccolo, ed è l'unico punto che oggi può far perdere il lavoro del fratello:
-caricamento che non sovrascrive i dati buoni, avviso se il telefono non salva, ripristino con controllo e copia di prima, via `reset.html`.
+**2. Dati al sicuro: fatto il 21/12** (report 1, punti 1-3 e 5; provato nella scheda 127.0.0.9 rovinando apposta un dato).
+- **Caricamento:** `dbCarica` dice com'è andata. Se i dati non si leggono l'avvio (in fondo a `11b`) si ferma prima di
+  `segnaPronto`: niente salvataggi, finestra "Non riesco a leggere i tuoi dati" con Riprova e Salva una copia (`datiNonLetti`, `05`).
+  Un database aperto a metà ora conta come chiuso (`00-archivio`).
+- **Se il telefono non salva:** striscia rossa in cima finché non torna a salvare (`ARCHIVIO.seNonSalva` → `strisciaNonSalva`).
+- **Ripristino:** `controllaCopia` guarda tutto il file prima di toccare i dati. I dati di adesso restano da parte 30 giorni
+  (riga `copiaDiPrima` nel database, fuori dalle copie): "Torna a com'era prima" in Impostazioni › Copia dei dati.
+- **`public/reset.html` tolta.**
+- Resta per il punto 3: oggi un solo dato rovinato ferma tutta l'app (è la scelta sicura); "un lavoro rovinato non blocca tutto" è lì.
+- Non provato sul telefono vero (memoria piena davvero).
 
 **3. Cose da fare presto** (report 2). Modifiche del lavoro salvate subito, un lavoro rovinato non blocca tutto, due clienti con lo
 stesso nome, preventivi vecchi che non cambiano totale, tocco a 48, grigio del tema chiaro, parole vietate, Conti senza "—",
@@ -157,7 +165,7 @@ Qui serve il consulente (marchi e privacy).
 
 - **Mai su `localhost`** (è la scheda del titolare). Server di prova: `http://127.0.0.9:5174/` (altro: 127.0.0.5:5173).
   Ogni indirizzo ha i suoi dati. `127.0.0.2` = app vuota. Data finta: `?oggi=AAAA-MM-GG&ora=HH:MM`.
-- Prima di salvare con git: `npx vitest run` (607 test al 21/12) e `npm run build`.
+- Prima di salvare con git: `npx vitest run` (616 test al 21/12) e `npm run build`.
 - Prima del push anche: `npm run percorsi` (10 passi). Con `GIRO_URL=http://127.0.0.9:5174/`:
   `npm run foto` (confronta con `prove/giro/foto-giuste/`; se il cambio è voluto, copiare da `foto-nuove`), `npm run giro` (robot dei tasti, ~25 min),
   `npm run gatto`, `npm run dati`, `npm run telefono`.

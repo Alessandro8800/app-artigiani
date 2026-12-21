@@ -696,10 +696,12 @@ const GRUPPI_IMP = [
         + (datiProtetti ? '<div class="p-riga"><span class="nome">Dati protetti</span><span class="valore">Sì</span></div>' : '')
         + pTasto('Manda la copia a me su WhatsApp', { icona: IC_WHATSAPP, attr: 'id="i-esporta" style="margin-top:24px"' })
         + pLink('Rimetti i dati da una copia', 'id="i-carica"')
+        + (primaDelRipristino ? '<br>' + pLink(`Torna a com’era prima (${dataBreve(primaDelRipristino)})`, 'id="i-prima"') : '')
         + (SUL_COMPUTER ? '<br>' + pLink('Carica dati di prova', 'id="i-demo"') : '')
         + pNota('I tuoi dati sono solo su questo telefono: se lo perdi o lo cambi, li riprendi da una copia. Una volta a settimana te lo ricordo io.') + '</div>';
       $('i-esporta').onclick = mandaCopia;
       $('i-carica').onclick = rimettiCopia;
+      if ($('i-prima')) $('i-prima').onclick = tornaAPrimaDelRipristino;
       if ($('i-demo')) $('i-demo').onclick = caricaDatiDemo;   // (7/12) solo sul computer: cancella i dati veri
     } },
     // (17/12 sera) Fa subito la cosa: la riga apre Per iniziare, senza una pagina con un tasto solo

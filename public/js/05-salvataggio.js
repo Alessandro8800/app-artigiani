@@ -5,8 +5,10 @@ let inizioChiuso = false; // l'utente ha chiuso con la X il banner "Inizia da qu
 // Cronometro del lavoro in corso (uno alla volta): { lavoroId, nome, cosa, inizio, pause:[{da,a}], ultimoAccesso, chiedi }
 let cronometro = null;
 
+// (21/12, dati al sicuro) Dice com'è andata: { ok: true } oppure { ok: false, errore }. Se non è andata bene l'app NON deve salvare
+// (vedi l'avvio in fondo a 11b): prima partiva vuota e il vuoto prendeva il posto dei dati veri.
 async function dbCarica() {
-  if (!ARCHIVIO.aperto()) return;
+  if (!ARCHIVIO.aperto()) return { ok: true, senzaArchivio: true };
   try {
     const r = await ARCHIVIO.leggi(['lavori','pagamenti','extra','noteRapide','_nrId','prevDati','inizioChiuso','inbox','storico','spese','daSistemare','zona','cronometro','lavoriStelle','speseStelle','speseRicorrenti','datiAttivita','preventivi','prevContatore','sollecito', 'impostazioniLavoro']);
     if (r[12] && r[12].valore) cronometro = JSON.parse(r[12].valore);
@@ -59,7 +61,7 @@ async function dbCarica() {
       if (typeof s.meteoVento === 'boolean') meteoVento = s.meteoVento;
       if (s.notifiche) { if (typeof caricaNotifiche === 'function') caricaNotifiche(s.notifiche); else window._notificheSalvate = s.notifiche; }
     }
-    if (!r[0]) return; // prima volta: array già vuoti, niente da caricare
+    if (!r[0]) return { ok: true }; // prima volta: array già vuoti, niente da caricare
     if (r[0]) lavori.splice(0, Infinity, ...JSON.parse(r[0].valore));
     lavori.forEach(fineDaDurata);   // (16/12) la Fine dei lavori salvati con la durata
     if (r[1]) pagamenti.splice(0, Infinity, ...JSON.parse(r[1].valore));
@@ -71,8 +73,47 @@ async function dbCarica() {
     // (9/12) Le vecchie "note da sistemare" (r[10], lette sopra) non si vedevano più da nessuna parte: passano nelle Note
     for (const n of daSistemare.splice(0)) noteRapide.push({ id: ++_nrId, titolo: generaTitoloAuto(n.testo), testo: n.testo, fatta: false });
     if (r[5] && r[5].valore != null) prevDati = r[5].valore;
-  } catch (e) { console.warn('DB carica:', e); }
+    return { ok: true };
+  } catch (e) { console.warn('DB carica:', e); return { ok: false, errore: e }; }
 }
+
+// (21/12) I dati ci sono ma non si leggono: l'app resta ferma (niente salvataggi, così non li rovina) e lo dice.
+// Da qui si può riprovare o portare via una copia di quello che c'è, così com'è.
+async function copiaGrezza() {
+  let righe = [];
+  try { righe = await ARCHIVIO.leggiTutto(); } catch (e) { /* niente */ }
+  const lista = k => { try { const v = JSON.parse((righe.find(r => r.chiave === k) || {}).valore); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  return { versione: 2, grezza: true, salvato: new Date().toISOString(), lavori: lista('lavori'), pagamenti: lista('pagamenti'), archivio: righe };
+}
+function datiNonLetti(esito) {
+  const pop = document.createElement('div');
+  pop.className = 'prev-info-pop blocco-dati'; pop.id = 'blocco-dati'; pop.setAttribute('role', 'alertdialog');
+  const dettaglio = esito && esito.errore ? String(esito.errore.message || esito.errore).slice(0, 140) : '';
+  pop.innerHTML = `<div class="prev-info-box"><h4>Non riesco a leggere i tuoi dati</h4>
+    <p>Non ho cancellato niente: i dati sono ancora su questo telefono. Per non rovinarli l’app resta ferma.</p>
+    <p>Prova a riaprirla. Se succede ancora, salva una copia e mandala a chi ti ha dato l’app.</p>
+    <button type="button" class="salva" id="blocco-riprova">Riprova</button><button type="button" class="secondario" id="blocco-copia">Salva una copia</button>
+    ${dettaglio ? `<small class="blocco-dettaglio">${sicuro(dettaglio)}</small>` : ''}</div>`;
+  document.body.appendChild(pop);
+  pop.querySelector('#blocco-riprova').onclick = () => location.reload();
+  pop.querySelector('#blocco-copia').onclick = async () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(await copiaGrezza())], { type: 'application/json' }));
+    a.download = `copia-lavori-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+}
+
+// (21/12) Il telefono non riesce a salvare (memoria piena, navigazione in incognito): una striscia in cima lo dice e resta
+// finché non torna a salvare. Prima l'app scriveva "Salvato" anche quando non era vero.
+function strisciaNonSalva(testo, riprova) {
+  let s = document.getElementById('non-salva');
+  if (!testo) { if (s) s.remove(); return; }
+  if (!s) { s = document.createElement('div'); s.id = 'non-salva'; s.className = 'non-salva'; s.setAttribute('role', 'alert'); document.body.appendChild(s); }
+  s.innerHTML = `<span>${sicuro(testo)}</span>${riprova ? '<button type="button">Riprova</button>' : ''}`;
+  const b = s.querySelector('button'); if (b) b.onclick = () => dbSalva();
+}
+ARCHIVIO.seNonSalva(e => strisciaNonSalva(e ? (/quota/i.test(String(e.name) + e.message) ? 'Il telefono è pieno: non riesco a salvare. Libera un po’ di spazio.' : 'Non riesco a salvare quello che scrivi.') : '', true));
 
 // "Ricomincia da zero": cancella il database del telefono, la memoria dell'app (cache e service worker)
 // e i dati del browser, poi ricarica. Resta solo la chiave dell'assistente vocale.
