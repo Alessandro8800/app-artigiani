@@ -62,6 +62,10 @@ Quando un blocco è finito, toglilo da qui.
   **Le 3 settimane di calendario restano così** (deciso col titolare il 21/12): per un giorno più lontano l'assistente guarda da solo
   con un giro in più; allargare farebbe pagare di più ogni frase. **Resta da fare:** riscrivere le regole perché
   Haiku non scriva la riga di spiegazione prima dell'attrezzo. `contaVoceCapita` (02) non la chiama più nessuno: da togliere o riusare.
+  **21/12 sera.** Riga inutile: aggiunta in cima alle regole "la risposta è SOLO la chiamata". Provato con 6 frasi vere: la scrive ancora
+  in 3 su 6 (ragiona sulle date). Costa circa 20 token a frase e non si vede: lasciata così, non insistere. `contaVoceCapita` ora la
+  chiama l'assistente nuovo (dopo 5 frasi capite l'esempio "Prova a dire" sparisce). Tolte `scartaLavoro` e `valoreRegime` (nessuno le
+  usava). Guida › "Cosa capisce: tutte le frasi": aggiunte le frasi nuove e "Le parole che contano"; da "Cosa posso dire?" c'è il rimando.
 - **Voce e parole da dire: fatto il 21/12** (prova `prove/parla-voce/`, scelte B + D + E). Tutto in fondo a `23-attrezzi.js`:
   `mostraRispostaAI` (avviso in basso + voce del telefono, solo per le risposte alle domande; interruttore "Parla risponde a voce"
   in Impostazioni, salvato in `aspetto.voce`), `PAROLE_PARLA` (le frasi: l'esempio che cambia nel riquadro di ascolto e
@@ -103,7 +107,8 @@ Quando un blocco è finito, toglilo da qui.
 - **Peso: non toccato.** Il PDF si carica già solo quando serve; resta nella memoria dell'app perché funzioni senza internet.
   Codice non compresso e stili a strati restano come sono.
 
-**4. Decisioni del titolare** (report 5; servono prima del punto 5): nome (uno solo: oggi "Lavori e Pagamenti", "Annotalo", "Dettalo"),
+**4. Decisioni del titolare** (report 5; servono prima del punto 5): nome (uno solo: oggi "Lavori e Pagamenti", "Annotalo", "Dettalo"; al titolare "Annotalo" non convince,
+delle proposte salva solo **"Dimmelo"**: dimmelo.com è preso dal 2019, dimmelo.app risulta libero, .it e marchi da controllare a mano),
 dominio e spostamento dell'app (facile solo finché l'utente è uno), per chi è (giardinieri o tutti), prezzo e cosa dà l'abbonamento,
 account Google personale o azienda.
 
@@ -179,7 +184,7 @@ Qui serve il consulente (marchi e privacy).
 
 - **Mai su `localhost`** (è la scheda del titolare). Server di prova: `http://127.0.0.9:5174/` (altro: 127.0.0.5:5173).
   Ogni indirizzo ha i suoi dati. `127.0.0.2` = app vuota. Data finta: `?oggi=AAAA-MM-GG&ora=HH:MM`.
-- Prima di salvare con git: `npx vitest run` (624 test al 21/12) e `npm run build`.
+- Prima di salvare con git: `npx vitest run` (623 test al 21/12) e `npm run build`.
 - Prima del push anche: `npm run percorsi` (10 passi). Con `GIRO_URL=http://127.0.0.9:5174/`:
   `npm run foto` (confronta con `prove/giro/foto-giuste/`; se il cambio è voluto, copiare da `foto-nuove`), `npm run giro` (robot dei tasti, ~25 min),
   `npm run gatto`, `npm run dati`, `npm run telefono`.

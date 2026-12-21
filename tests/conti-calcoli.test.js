@@ -153,13 +153,6 @@ describe('Il regime in La tua attività (19/12 sera)', () => {
     expect([S.totLav, S.totAtt, S.totFis, S.tutte, S.n]).toEqual([80, 60, 30, 170, 4]);
     expect(S.lav.map(x => x.nome)).toEqual(['Terra', 'Luca · collaboratore']);
   });
-  it('regime non scelto: Non scelto; forfettario col 5 o 15%', () => {
-    expect(run('valoreRegime()')).toBe('Non scelto');
-    fisco({ regime: 'forfettario', nuovo: true });
-    expect(run('valoreRegime()')).toBe('Forfettario · 5%');
-    fisco({ regime: 'ordinario' });
-    expect(run('valoreRegime()')).toBe('Ordinario');
-  });
   it('il regime comanda l’IVA dei preventivi', () => {
     run('datiAttivita.iva = [22]; datiAttivita.ivaScelta = false;');
     run(`salvaFisco(F => { F.regime = 'forfettario'; ivaDalRegime('forfettario'); })`);

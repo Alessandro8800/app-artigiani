@@ -30,22 +30,22 @@ describe('ricerca del lavoro per id', () => {
   });
 });
 
-describe('Scarta un lavoro', () => {
+describe('Togliere un lavoro', () => {
   it('toglie solo il lavoro scelto', () => {
     imposta([lav({ id: 1 }), lav({ id: 2 }), lav({ id: 3 })]);
-    run(`scartaLavoro(2)`);
+    run(`(l => l && lavoroRimuovi(l))(lavoroDaId(2))`);
     expect(idRimasti()).toEqual([1, 3]);
   });
 
   it('un id che non esiste non cambia nulla', () => {
     imposta([lav({ id: 1 }), lav({ id: 2 })]);
-    run(`scartaLavoro(99)`);
+    run(`(l => l && lavoroRimuovi(l))(lavoroDaId(99))`);
     expect(idRimasti()).toEqual([1, 2]);
   });
 
   it('dopo lo scarto, gli altri lavori restano trovabili per id', () => {
     imposta([lav({ id: 1, nome: 'A' }), lav({ id: 2, nome: 'B' }), lav({ id: 3, nome: 'C' })]);
-    run(`scartaLavoro(1)`);
+    run(`(l => l && lavoroRimuovi(l))(lavoroDaId(1))`);
     expect(run(`lavoroDaId(3).nome`)).toBe('C');
     expect(run(`lavoroDaId(2).nome`)).toBe('B');
   });
@@ -63,7 +63,7 @@ describe('modifiche e cancellazioni senza cambiare gli id', () => {
 
   it('un pagamento legato al lavoro 7 resta collegato al lavoro 7 dopo una cancellazione', () => {
     imposta([lav({ id: 6, nome: 'A', prezzo: 50, fatto: true }), lav({ id: 7, nome: 'A', prezzo: 80, fatto: true })]);
-    run(`pagamenti.push({ nome: 'A', importo: 80, data: '2026-03-20', lavoro: 7 }); scartaLavoro(6)`);
+    run(`pagamenti.push({ nome: 'A', importo: 80, data: '2026-03-20', lavoro: 7 }); (l => l && lavoroRimuovi(l))(lavoroDaId(6))`);
     expect(run(`conto('A').saldati.map(l => l.id)`)).toEqual([7]);
   });
 

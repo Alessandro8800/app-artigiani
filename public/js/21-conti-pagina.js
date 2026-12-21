@@ -566,11 +566,6 @@ function salvaFisco(cambia) {
   cambia(F);
   datiAttivita.fisco = F; dbSalva();
 }
-const valoreRegime = () => {
-  if (!fiscoImpostato()) return 'Non scelto';
-  const F = fiscoAttivo();
-  return F.regime === 'forfettario' ? `Forfettario · ${F.nuovo ? 5 : 15}%` : F.regime === 'ordinario' ? 'Ordinario' : 'Non scelto';
-};
 // Il regime comanda anche l'IVA dei preventivi: forfettario = senza IVA; passando all'ordinario, se era "Nessuna" diventa 22%
 function ivaDalRegime(regime) {
   if (regime === 'forfettario') { datiAttivita.iva = [0]; datiAttivita.ivaScelta = true; }

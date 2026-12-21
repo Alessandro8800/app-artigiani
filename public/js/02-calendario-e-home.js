@@ -593,14 +593,6 @@ function rigaCrono(l) {
   return '';
 }
 
-// Scarta un lavoro: sparisce dal calendario. Nell'avviso c'è "Annulla" per riportarlo.
-function scartaLavoro(id) {
-  const l = lavoroDaId(id);
-  if (!l) return;
-  lavoroRimuovi(l);
-  tutto();
-  avvisa(`${l.nome}: lavoro eliminato`, { etichetta: 'Annulla', fai: () => { lavoroAggiungi(l); tutto(); } });
-}
 
 // Calendario: in cima un giorno alla volta (di partenza il prossimo con lavori); si scorre a destra e sinistra
 let agendaGiornoScelto = null, agendaGiornoVisto = null;

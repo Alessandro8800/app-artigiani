@@ -575,7 +575,8 @@ function primaPerAI() {
 // attrezzi resta "in memoria" dal servizio (cache) e costa un decimo. Quello che cambia (attività, data, clienti, lavori)
 // viene DOPO: se stesse prima, o in mezzo, la memoria non servirebbe mai. Non mettere niente di variabile nelle regole.
 const REGOLE_ATTREZZI = `Sei l'assistente dell'app di un artigiano italiano. Lui ti parla mentre lavora: frasi corte, a volte dettate male.
-Fai quello che chiede usando gli attrezzi: le cose le fai SUBITO (lui ha il tasto Annulla). Regole:
+Fai quello che chiede usando gli attrezzi: le cose le fai SUBITO (lui ha il tasto Annulla).
+Quando chiami un attrezzo la tua risposta è SOLO la chiamata: zero parole prima e zero dopo (niente "Segno il lavoro", niente "Ecco"). Regole:
 - Qui sotto hai già i clienti, chi deve soldi e i lavori vicini con il loro id: usali direttamente, senza cercarli. Usa gli attrezzi per guardare solo se ti serve altro. Non inventare id, nomi, date o importi.
 - Usa per i clienti il nome esatto della lista. Se il nome detto non è nella lista, scrivilo come detto (è un cliente nuovo).
 - Se la frase può voler dire più cose e non lo capisci dai dati, usa chiedi_quale. Se a un lavoro nuovo manca il cliente, chiedi "Per quale cliente?" con chiedi_quale (i clienti più probabili, al massimo 5). Se manca un altro dato, usa lo stesso l'attrezzo senza quel dato: finisce in Da confermare.
@@ -676,7 +677,7 @@ async function frasePerAssistenteNuovo(testo) {
   segnaFraseInCorso(testo, false);
   const capito = typeof capitoDiGiro === 'function' ? capitoDiGiro(g) : '';
   esito(g.comePrima.length ? 'da_confermare' : g.fatti.length || g.apri ? 'fatta' : g.risposta ? 'risposta' : 'non_capita', capito);
-  if (g.fatti.length) { tutto(); ridisegnaApertiDopoVoce(); }
+  if (g.fatti.length) { tutto(); ridisegnaApertiDopoVoce(); if (typeof contaVoceCapita === 'function') contaVoceCapita(); }   // dopo 5 frasi capite l'esempio "Prova a dire" sparisce
   if (g.comePrima.length) aggiungiVoceInbox(testo, { operations: g.comePrima, _fraseId: fraseId });   // il suo avviso ("1 voce da confermare")
   if (g.inConferma.length) contaAssistente({ conferme: g.inConferma.length });   // (10/12) per la paginetta del titolare (solo il numero)
   if (g.fatti.length) {
@@ -779,6 +780,7 @@ function apriParoleParla() {
   pop.innerHTML = `<div class="prev-info-box parole-box"><h4>Cosa posso dire?</h4><p>Tocca una frase: la trovi scritta, da cambiare e mandare.</p>
     ${PAROLE_PARLA.map(([nome, frasi], g) => `<div class="parole-gruppo"><span class="parole-nome">${sicuro(nome)}</span>${frasi.map(([t, fa], i) =>
       `<button type="button" class="parole-riga" data-g="${g}" data-i="${i}"><span>${parolaForte(t)}</span>${fa ? `<small>${sicuro(fa)}</small>` : ''}</button>`).join('')}</div>`).join('')}
+    <button type="button" class="p-link" data-guida>Tutte le frasi, nella guida</button>
     <button type="button" class="secondario" data-chiudi>Chiudi</button></div>`;
   pop.onclick = e => {
     const r = e.target.closest('.parole-riga');
@@ -787,7 +789,8 @@ function apriParoleParla() {
       if (typeof apriScrivi === 'function') apriScrivi();
       const inp = $('ai-testo-input');
       if (inp) { inp.value = parolaLiscia(PAROLE_PARLA[+r.dataset.g][1][+r.dataset.i][0]); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); }
-    } else if (e.target === pop || e.target.closest('[data-chiudi]')) pop.remove();
+    } else if (e.target.closest('[data-guida]')) { pop.remove(); if (typeof apriManuale === 'function') apriManuale('parla-frasi'); }
+    else if (e.target === pop || e.target.closest('[data-chiudi]')) pop.remove();
   };
   document.body.appendChild(pop);
 }
