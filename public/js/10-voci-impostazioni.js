@@ -703,7 +703,7 @@ const GRUPPI_IMP = [
         + pLink('Rimetti i dati da una copia', 'id="i-carica"')
         + (primaDelRipristino ? '<br>' + pLink(`Torna a com’era prima (${dataBreve(primaDelRipristino)})`, 'id="i-prima"') : '')
         + (SUL_COMPUTER ? '<br>' + pLink('Carica dati di prova', 'id="i-demo"') : '')
-        + pNota('I tuoi dati sono solo su questo telefono: se lo perdi o lo cambi, li riprendi da una copia. Una volta a settimana te lo ricordo io.') + '</div>';
+        + pNota(dentro() ? 'I tuoi dati stanno su questo telefono, e online sale da sola una copia. Questa è una copia in più, che tieni tu.' : 'I tuoi dati sono solo su questo telefono: se lo perdi o lo cambi, li riprendi da una copia. Una volta a settimana te lo ricordo io.') + '</div>';
       $('i-esporta').onclick = mandaCopia;
       $('i-carica').onclick = rimettiCopia;
       if ($('i-prima')) $('i-prima').onclick = tornaAPrimaDelRipristino;
@@ -734,15 +734,20 @@ const GRUPPI_IMP = [
     { id: 'home', nome: 'Metti l’app nella schermata Home', valore: () => '', nascosta: () => appInstallata(), azione: () => mettiInHome() },
     // (7/12) Segnala un problema: il corpo è in 22-segnala.js
     { id: 'contatti', nome: 'Segnala un problema', valore: () => { const n = leggiRegistro().filter(x => x.tipo !== 'rete').length; return n ? (n === 1 ? '1 errore annotato' : n + ' errori annotati') : ''; }, corpo: el => disegnaSegnala(el) },
-    // (11/12) Detto com'è davvero, col piccolo server. (17/12 sera) In 4 righe: cosa, e in grigio dove va
+    // (11/12) Detto com'è davvero, col piccolo server. (17/12 sera) A righe: cosa, e in grigio dove va.
+    // (24/12 notte) Con l'account non è più "solo sul telefono": chi è entrato ha online la copia e i dati dell'account. Chi non è entrato no.
     { id: 'privacy', nome: 'Privacy', valore: () => '', corpo: el => {
       const riga = (nome, sotto) => pRigaDue({ nome, sotto, apre: false });
-      el.innerHTML = '<div class="p-pagina">' + pGruppo('', riga('Clienti, lavori e soldi', 'Solo su questo telefono. Niente account, niente pubblicità')
+      el.innerHTML = '<div class="p-pagina">' + pGruppo('', (dentro()
+            ? riga('Clienti, lavori e soldi', 'Stanno su questo telefono. Online sale una copia di sicurezza, legata al tuo account: serve a ritrovarli se cambi telefono. Niente pubblicità')
+              + riga('Il tuo account', 'Email e nome di Google. Dal Profilo: nome dell’attività, telefono e città. Che telefono usi e il tuo piano. Servono a riconoscerti e per l’abbonamento')
+            : riga('Clienti, lavori e soldi', 'Solo su questo telefono, finché non entri con Google. Niente pubblicità'))
           + riga('Le frasi a Parla e i preventivi', 'Passano da un piccolo server per essere capite dall’assistente (Claude). Non vengono salvate')
           + riga('I conteggi', 'Quante volte usi i tasti, i primi passi, la versione e gli errori dell’app. Mai nomi, cifre o testi')
           + riga('Le notifiche', 'Il server sa solo a che ora svegliare il telefono, non cosa c’è scritto'))
         + (typeof aiutaFrasi === 'function' && aiutaFrasi() ? pNota('Hai acceso "Mi aiuti a migliorare l’assistente": le tue frasi, con quello che ha capito, restano sul server 60 giorni e le leggiamo solo noi di Dimmelo.') : '')
         + pNota('Se usi "Segnala un problema", quello che scrivi arriva anche sul server.')
+        + (dentro() ? pNota('Vuoi togliere tutto quello che c’è online? Impostazioni › Assistente vocale › Elimina account e dati online. I dati sul telefono restano.') : '')
         + pLink('Cosa esce dal telefono, nel dettaglio', 'id="i-privacy-guida"')
         + pNota('Informativa completa e termini: presto disponibili.') + '</div>';
       $('i-privacy-guida').onclick = () => apriManuale('inizio-dati');
