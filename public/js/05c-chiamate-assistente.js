@@ -116,7 +116,7 @@ async function salvaCodiceAssistente(scritto) {
 const MOTIVI_SERVER = { codice_sbagliato: 'il codice non è valido', altro_telefono: 'il codice è stato attivato su un altro telefono',
   spento: 'l’assistente è stato spento da chi ti ha dato l’app', limite_giorno: 'per oggi basta assistente: domani si riparte',
   limite_preventivi: 'i preventivi di questo mese sono finiti', tetto: 'l’assistente di questo mese è finito', tetto_persona: 'hai finito l’assistente di questo mese',
-  prova_finita: 'la prova gratis è finita: per continuare a parlare all’app serve Dimmelo Pro', bloccato: 'il tuo account è stato fermato: scrivici', limite_mese: 'hai finito le frasi di questo mese', troppi_tentativi: 'troppi codici sbagliati, riprova tra un’ora' };
+  prova_finita: 'la prova gratis è finita: per continuare a parlare all’app serve Dimmelo Pro', bloccato: 'il tuo account è stato fermato: scrivici', limite_mese: 'hai finito le frasi di questo mese', preventivi_gratis: 'hai già fatto i preventivi gratis di questo mese', troppi_tentativi: 'troppi codici sbagliati, riprova tra un’ora' };
 function motivoErroreAI(e) {
   if (e && e.motivo && MOTIVI_SERVER[e.motivo]) return MOTIVI_SERVER[e.motivo];
   if (e && e.name === 'AbortError') return 'ci ha messo troppo';
@@ -160,6 +160,10 @@ let _limiteAvvisato = '';
 function problemaAI(err) {
   if (err.motivo) {   // (10/12) un no del server: il codice si toglie solo se non vale più su questo telefono
     if (err.motivo === 'codice_sbagliato' || err.motivo === 'altro_telefono') togliCodice();
+    // (24/12 sera) Prova finita o preventivi gratis finiti: niente avviso, sale il foglio con "Passa a Pro" (05e-piano.js)
+    if ((err.motivo === 'prova_finita' || err.motivo === 'preventivi_gratis') && typeof apriFoglioPiano === 'function') {
+      segnaProvaFinita(); apriFoglioPiano(err.motivo === 'prova_finita' ? 'parla' : 'preventivi'); return;
+    }
     if (typeof registraErrore === 'function') registraErrore({ messaggio: `Assistente: ${motivoErroreAI(err)}`, tipo: 'ai' });
     if (_limiteAvvisato !== err.motivo && /^(limite_giorno|limite_preventivi|tetto|tetto_persona|spento|altro_telefono|prova_finita|bloccato|limite_mese)$/.test(err.motivo)) {
       _limiteAvvisato = err.motivo;

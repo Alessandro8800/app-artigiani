@@ -49,6 +49,7 @@ async function entraConGoogle(credenziale) {
   avvisa(ACCOUNT.nome ? `Ciao ${ACCOUNT.nome}: sei dentro` : 'Sei dentro');
   if (typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
   if (typeof guardaCopiaOnline === 'function') guardaCopiaOnline();   // c'è già una copia online dei suoi dati?
+  if (typeof aggiornaPiano === 'function') aggiornaPiano(true);       // in prova, Pro o prova finita? Lo dice il server
 }
 
 function apriEntra(motivo) {

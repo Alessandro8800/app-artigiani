@@ -749,3 +749,35 @@
    Dicendogli "qui è chiaro" torna trasparente, e resta solo il tasto. Angoli tondi per sicurezza. */
 #entra-google, #entra-google iframe { color-scheme: light; }
 #entra-google > div { border-radius: 999px; overflow: hidden; background: transparent; }
+
+/* ===== I PIANI (24/12): il foglio "La prova gratis è finita" e la pagina "Passa a Pro" (05e-piano.js, prova prove/piani) ===== */
+/* Il foglio sale dal basso, con la linea luminosa che sfuma in cima. Un tasto pieno e "Non ora" scritto. */
+.piano-velo { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.piano-foglio { position: relative; width: 100%; max-width: 480px; padding: 26px 20px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--carta); border-radius: var(--r-foglio) var(--r-foglio) 0 0; display: flex; flex-direction: column; align-items: stretch; animation: sali .22s ease-out; }
+.piano-foglio::before, .pro-carta::after { content: ""; position: absolute; left: 0; right: 0; height: 40px; pointer-events: none; }
+.piano-foglio::before { top: 0; border-radius: var(--r-foglio) var(--r-foglio) 0 0;
+  background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--foglia) 16%, transparent), transparent 75%); }
+:root[data-theme="light"] .piano-foglio::before { background: linear-gradient(90deg, transparent 8%, var(--foglia) 50%, transparent 92%) top / 100% 1.5px no-repeat, radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--foglia) 9%, transparent), transparent 75%); }
+.piano-foglio h2 { margin: 0 0 8px; font-family: var(--font-titoli); font-size: var(--t-xl); font-weight: 700; letter-spacing: -.01em; color: var(--testo); }
+.piano-foglio p { margin: 0 0 20px; font-size: var(--t-m); line-height: 1.5; color: var(--testo-2); }
+.piano-foglio .p-link { align-self: center; justify-content: center; min-width: 120px; margin-top: 4px; }
+
+#pro-pagina { z-index: 3000; }
+.pro-dentro { min-height: 100%; max-width: 480px; margin: 0 auto; padding: calc(8px + env(safe-area-inset-top, 0px)) 20px calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; }
+.pro-dentro .p-torna { align-self: flex-start; }
+.pro-dentro .p-titolo { margin-bottom: 6px; }
+.pro-sotto { margin: 0 0 22px; font-size: var(--t-l); line-height: 1.4; color: var(--testo-2); }
+/* la carta del prezzo: l'unico riquadro della pagina, con la linea che sfuma e la luce sotto */
+.pro-carta { position: relative; padding: 18px 18px 12px; background: var(--carta); border: 1px solid var(--linea); border-radius: var(--r-box); }
+.pro-carta::after { bottom: -1px; height: 14px; border-radius: 0 0 var(--r-box) var(--r-box);
+  background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat; box-shadow: 0 9px 12px -10px color-mix(in srgb, var(--foglia) 80%, transparent); }
+.pro-prezzo { font-family: var(--font-titoli); font-size: var(--t-4xl); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--testo); }
+.pro-prezzo small { font-family: var(--font-testo); font-size: var(--t-m); font-weight: 600; letter-spacing: 0; color: var(--testo-2); }
+.pro-cosa { list-style: none; margin: 14px 0 0; padding: 0; }
+.pro-cosa li { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; font-size: var(--t-l); line-height: 1.35; color: var(--testo); }
+.pro-cosa li svg { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--foglia); }
+.pro-prova { margin: 16px 0 0; font-size: var(--t-s); color: var(--testo-2); }
+.pro-spazio { flex: 1; min-height: 28px; }
+.pro-dentro > .p-link { align-self: center; justify-content: center; margin-top: 6px; text-align: center; }
+.pro-dentro > .p-tasto.bordo { margin-top: 0; }
+.pro-piccolo { margin: 8px 0 0; font-size: var(--t-s); line-height: 1.45; text-align: center; color: var(--testo-2); }

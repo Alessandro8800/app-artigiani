@@ -39,6 +39,8 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `05-salvataggio.js` | Caricare e salvare i dati (`dbSalva`), la scritta "Salvato" (`segnaSalvato`) |
 | `05b-note-rapide.js` | Note rapide |
 | `05c-chiamate-assistente.js` | **Codice o chiave e chiamate all'assistente** (`chiamaClaude`; con il codice passa dal server, `serverAssistente`), limiti e conteggi |
+| `05d-account.js` | Entrare con Google (`apriEntra`, `entraConGoogle`), "Prima la provo", Esci |
+| `05e-piano.js` | (24/12) **I piani**: Prova gratis / Dimmelo Pro. Il piano in memoria (`pianoAdesso`, `aggiornaPiano`, `ricordaPiano`), i limiti del gratis (`fermaParla`, `fermaClienteNuovo`, `fermaPreventivoNuovo`, `fermaReport`), il foglio (`apriFoglioPiano`), la pagina "Passa a Pro" (`apriPaginaPro`) e **il punto unico del pagamento** (`vaiAPagare`: oggi WhatsApp, domani Stripe) |
 | `06-assistente-ai.js` | Microfono, tasto Parla, casella Scrivi, controlli sulle operazioni (`validaOperazione`), Conferme (`aggiungiVoceInbox`), cronometro e preventivo a voce. (21/12) L'assistente vecchio è stato tolto: le frasi le capisce solo `23-attrezzi.js` |
 | `07-clienti.js` | Pagina Clienti (`disegnaClienti`), rubrica, solleciti (`passoSollecito`), scheda cliente (`apriScheda`/`disegnaScheda`), pagamento da cambiare (`apriPagamento`), `linkWhatsApp`, `ilGiorno` |
 | `08-lavori-e-conti.js` | Scheda di un lavoro (`apriLavoro`: tendine Orario, Con chi?, Prezzo, Costi, Cosa c'è da fare, Note), Spesa in tre (`apriSpesa`: di un lavoro, dell'attività, costo fisso), costi fissi (`mesiRic`, `scadenzaDopo`) |

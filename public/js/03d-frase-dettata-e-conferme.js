@@ -738,6 +738,7 @@ function confermaCarta(card, item, cat) {
     const fino = chiedeFinoA(rip) ? (finoEl ? finoEl.dataset.scelto || '' : '') : '';
     if (chiedeFinoA(rip) && finoEl && !fino) { finoEl.classList.add('manca'); avvisa('Scegli fino a quando si ripete'); return; }
     const cli = trovaCliente(detto), nome = cli ? cli.nome : detto;   // (4/12) cliente già tuo: stesso nome, niente doppioni
+    if (!cli && fermaClienteNuovo(nome)) return;   // (24/12) piano gratis: massimo 20 clienti (la carta resta in Conferme)
     const dove = getCampo('Indirizzo') || (cli && cli.dove) || '';      // la via può mancare: si aggiunge dopo
     const prezzo = parseFloat(getCampo('Prezzo')) || 0;
     const cosa = cosaComeLavoriComuni(getCampo('Lavoro') || '');   // (4/12) con la maiuscola, come i Lavori più comuni

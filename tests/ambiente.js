@@ -78,5 +78,8 @@ export function avviaAmbiente() {
   ctx.window = ctx;
   vm.createContext(ctx);
   vm.runInContext(codice, ctx, { filename: 'app-artigiani/public/js (concatenati)' });
+  // (24/12) Nei test non si è entrati: varrebbero i limiti del gratis (20 clienti, 2 preventivi). Si parte da Pro;
+  // i test dei piani (tests/piano.test.js) scelgono loro il piano.
+  vm.runInContext("_pianoFinto = 'pro'", ctx);
 }
 

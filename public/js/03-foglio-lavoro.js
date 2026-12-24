@@ -103,6 +103,7 @@ function salvaNuovoCliente() {
   const errore = !nome ? 'Scrivi il nome del cliente' : doppio ? 'Hai già un cliente con questo nome: aggiungi qualcosa per distinguerlo (es. la via)' : '';
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
   if (errore) return;
+  if (fermaClienteNuovo(nome)) return;   // (24/12) piano gratis: massimo 20 clienti
   salvando = true;
   if (typeof contaTocco === 'function') contaTocco('cliente_nuovo');
   const dove = $('f-dove').value.trim();

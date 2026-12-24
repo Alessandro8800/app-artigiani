@@ -1,7 +1,7 @@
 // (24/12) Il pannello nuovo del titolare: le persone, i piani, i pagamenti, i numeri.
 // Tutte le strade stanno sotto /pannello/api/admin/… e passano dalla stessa password della paginetta di prima.
 // Regola che non si tocca: qui si vedono i NUMERI di una persona (quanti lavori, quanto usa l'app), mai i dati dei suoi clienti.
-import { preparaAccount, impostazioniAdmin, pianoDi, segnaStoria, piuGiorniIso, IMPOSTAZIONI_BASE, pulisciEmail, emailValida } from './account.js';
+import { preparaAccount, impostazioniAdmin, pianoDi, segnaStoria, piuGiorniIso, IMPOSTAZIONI_BASE, pulisciEmail, emailValida, GRATIS } from './account.js';
 
 const tutte = async (p) => (await p.all()).results;
 const giornoValido = g => /^\d{4}-\d{2}-\d{2}$/.test(g || '');
@@ -117,12 +117,12 @@ export async function admin(request, env, url, strada, { json, no, oggi, L }) {
     const da90 = piuGiorniIso(ogg, -89), da14 = piuGiorniIso(ogg, -13);
     const [utenti, copie, uso, tocchi, errori] = await Promise.all([
       tutte(db.prepare('SELECT * FROM utenti ORDER BY creato')),
-      tutte(db.prepare("SELECT utente FROM copie WHERE quale = 'ultima'")),
+      tutte(db.prepare("SELECT utente, clienti FROM copie WHERE quale = 'ultima'")),
       tutte(db.prepare("SELECT codice, giorno, frasi, annullate, conferme, errori, preventivi FROM uso WHERE codice LIKE 'u:%' AND giorno >= ?").bind(da90)),
       tutte(db.prepare("SELECT codice, giorno, evento, n FROM tocchi WHERE codice LIKE 'u:%' AND giorno >= ?").bind(da90)),
       tutte(db.prepare("SELECT messaggio, SUM(n) AS n, COUNT(DISTINCT codice) AS persone, MAX(giorno) AS ultimo FROM errori_app WHERE codice LIKE 'u:%' AND giorno >= ? GROUP BY messaggio ORDER BY persone DESC, n DESC LIMIT 15").bind(da30)),
     ]);
-    const tot = utenti.length, conCopia = new Set(copie.map(c => c.utente));
+    const tot = utenti.length, conCopia = new Set(copie.map(c => c.utente)), clientiDi = new Map(copie.map(c => [c.utente, c.clienti || 0]));
     const giorniDi = new Map();   // persona → i giorni in cui c'era
     const segna = (c, g) => { const id = idDi(c); if (!giorniDi.has(id)) giorniDi.set(id, new Set()); giorniDi.get(id).add(g); };
     for (const r of uso) if (r.frasi) segna(r.codice, r.giorno);
@@ -148,6 +148,9 @@ export async function admin(request, env, url, strada, { json, no, oggi, L }) {
       gruppo('non_installata', 'Usano l’app dal browser, non installata', 'Chi non la installa la dimentica: niente icona, niente notifiche.', u => u.piattaforma && !u.installata),
       gruppo('prova_attivi', 'Prova che finisce entro 7 giorni, e la usano', 'Sono quelli da far passare a Pro adesso.', u => { const p = pianoDi(u, ogg, imp.giorni_prova || 30); return p.tipo === 'prova' && p.giorni <= 7 && attivoDa(u, piuGiorniIso(ogg, -6)); }),
       gruppo('finita_attivi', 'Prova finita, ma aprono ancora l’app', 'La usano a mano senza Parla: sono vicini a pagare.', u => pianoDi(u, ogg, imp.giorni_prova || 30).tipo === 'finita' && attivoDa(u, piuGiorniIso(ogg, -6))),
+      // (24/12 sera) I 20 clienti li ferma il telefono; qui si vede chi è andato oltre lo stesso (la copia online non si rifiuta mai)
+      gruppo('gratis_oltre', `Gratis oltre i ${GRATIS.clienti} clienti`, 'Prova finita e più clienti di quanti il gratis ne permette: li avevano già, o il telefono non li ha fermati. Sono da far passare a Pro.',
+        u => pianoDi(u, ogg, imp.giorni_prova || 30).tipo === 'finita' && (clientiDi.get(u.id) || 0) > GRATIS.clienti),
     ];
 
     // Chi torna: per settimana di iscrizione, quanti c'erano nelle settimane dopo

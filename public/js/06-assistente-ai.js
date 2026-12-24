@@ -637,6 +637,7 @@ const SVG_MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 //   ma la frase va a opz.alFinale invece che all'assistente. { bottone, tornaCome, esempio, alFinale }
 function avviaMicrofono(sorgente, opz = null) {
   if (_micRiconosc) { if (_micFerma) _micFerma(); return; }   // mentre ascolta, toccare Parla = ho finito, salva
+  if (!opz && fermaParla()) return;   // (24/12) prova finita: il microfono è uguale a sempre, al tocco sale il foglio "Passa a Pro"
   const btn = $(opz ? opz.bottone : _MIC_BOTTONI[sorgente]);
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
@@ -832,6 +833,7 @@ function inviaTestoAI() {
   const inp = $('ai-testo-input'); if (!inp) return;
   const testo = inp.value.trim(); if (!testo) return;
   if (fraseVuota(testo)) { inp.value = ''; cambiaModoAI('home', false); avvisa('Non ho capito: scrivi cosa devo segnare, per esempio «domani taglio erba da Rossi, 50 euro»'); return; }
+  if (fermaParla()) return;   // (24/12) prova finita: anche scrivendo sale il foglio
   if (!assistenteAttivo()) { apriChiaveAI('globale'); return; }
   inp.value = '';
   cambiaModoAI('home', false);

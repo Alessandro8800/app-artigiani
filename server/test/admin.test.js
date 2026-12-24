@@ -95,6 +95,31 @@ describe('i piani', () => {
     expect((await r.json()).motivo).toBe('prova_finita');
     expect((await chiedi('/account/copia', { dati: 'x', lavori: 1, dispositivo: 'tel-1' }, g)).status).toBe(200);
   });
+  it('l\'app sa il suo piano, i prezzi del pannello e i limiti del gratis', async () => {
+    const g = await entra();
+    await pannello('impostazioni', { prezzo_mese: 12, prezzo_anno: 120 });
+    const io = await (await chiedi('/account/io', null, g, 'GET')).json();
+    expect(io.piano).toMatchObject({ tipo: 'prova', giorni: 30 });
+    expect(io.prezzi).toEqual({ mese: 12, anno: 120 });
+    expect(io.gratis).toEqual({ clienti: 20, preventivi_mese: 2 });
+    const pr = await (await chiedi('/account/profilo', { attivita: 'Giardini Marco' }, g)).json();
+    expect(pr.piano.tipo).toBe('prova');
+    expect(pr.prezzi.mese).toBe(12);
+  });
+  it('prova finita: passano 2 preventivi al mese, il terzo no; in prova nessun limite del gratis', async () => {
+    const g = await entra(), u = await primo();
+    env.PROVA = '1';   // risposta finta: nessuna chiamata vera
+    const preventivo = () => chiedi('/v1/messages', { model: 'claude-sonnet-5-5', messages: [{ role: 'user', content: 'siepe 20 metri' }] }, g, 'POST', { 'X-Dispositivo': 'tel-1', 'X-Tipo': 'preventivo' });
+    for (let i = 0; i < 3; i++) expect((await preventivo()).status).toBe(200);   // in prova: il tetto è quello di tutti (10)
+    sql('DELETE FROM uso');
+    await pannello('utente', { id: u.id, prova_fino: tra(-1) });
+    expect((await preventivo()).status).toBe(200);
+    expect((await preventivo()).status).toBe(200);
+    const r = await preventivo();
+    expect(r.status).toBe(403);
+    expect((await r.json()).motivo).toBe('preventivi_gratis');
+    expect((await (await parla(g)).json()).motivo).toBe('prova_finita');   // Parla resta fermo
+  });
   it('segnare un pagamento mette in Pro e allunga la scadenza; il secondo si somma', async () => {
     await entra(); const u = await primo();
     const a = await pannello('pagamento', { utente: u.id, importo: 10, mesi: 1, nota: 'contanti' });
@@ -184,5 +209,17 @@ describe('analisi', () => {
     expect(a.parla).toMatchObject({ frasi: 10, annullate: 2, persone: 1 });
     expect(a.telefoni[0]).toMatchObject({ n: 1 });
     expect(a.coorti.reduce((s, c) => s + c.iscritti, 0)).toBe(2);
+  });
+  it('gratis oltre i 20 clienti: solo chi ha la prova finita e la copia con più di 20 clienti; la copia sale lo stesso', async () => {
+    const g = await entra(), g2 = await entra('luca@esempio.it', 'tel-2'), g3 = await entra('anna@esempio.it', 'tel-3');
+    const tutti = (await pannello('utenti')).d.utenti, id = e => tutti.find(x => x.email === e).id;
+    await pannello('utente', { id: id('marco@esempio.it'), prova_fino: tra(-1) });   // finita, 25 clienti
+    await pannello('utente', { id: id('luca@esempio.it'), prova_fino: tra(-1) });    // finita, 20 clienti: nel limite
+    expect((await chiedi('/account/copia', { dati: 'x', lavori: 40, clienti: 25, dispositivo: 'tel-1' }, g)).status).toBe(200);
+    await chiedi('/account/copia', { dati: 'x', lavori: 40, clienti: 20, dispositivo: 'tel-2' }, g2);
+    await chiedi('/account/copia', { dati: 'x', lavori: 90, clienti: 60, dispositivo: 'tel-3' }, g3);   // in prova: nessun limite
+    const gr = (await pannello('analisi')).d.attrito.find(x => x.chiave === 'gratis_oltre');
+    expect(gr.titolo).toBe('Gratis oltre i 20 clienti');
+    expect(gr.persone.map(p => p.email)).toEqual(['marco@esempio.it']);
   });
 });

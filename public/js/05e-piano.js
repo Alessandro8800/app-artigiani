@@ -1,0 +1,227 @@
+// 05e-piano.js — (24/12) I piani nell'app: Prova gratis (a tempo) oppure Dimmelo Pro.
+// Scelte del titolare (HANDOFF, "Piani nell'app"; prova grafica in prove/piani/):
+//  - NESSUN avviso che la prova sta per finire. Il piano si vede solo in Impostazioni › Assistente vocale
+//    e quando tocchi Parla a prova finita (sale il foglio "La prova gratis è finita");
+//  - pagina "Passa a Pro": un prezzo, tre righe, un tasto; l'annuale in piccolo sotto;
+//  - finita la prova il gratis ha dei limiti: Parla fermo, 20 clienti, 2 preventivi al mese, niente Report avanzato.
+//    Chi usa l'app senza entrare ("Prima la provo") ha gli stessi limiti. In prova e in Pro: nessun limite.
+//  - mai cancellare o nascondere quello che c'è già: i limiti fermano solo le cose NUOVE.
+// Chi controlla cosa: Parla e i preventivi li ferma anche il server (non si aggira); clienti e Report li ferma il telefono,
+// perché i dati stanno qui. Il piano lo dice il server (GET /account/io, POST /account/profilo) e resta in memoria
+// sul telefono (localStorage "piano") per quando non c'è campo.
+
+const PIANO_CHIAVE = 'piano';
+const GRATIS_BASE = { clienti: 20, preventivi_mese: 2 };   // se il server non l'ha ancora detto
+const PREZZI_BASE = { mese: 10, anno: 99 };                // idem: i prezzi veri sono quelli scritti nel pannello
+const WHATSAPP_TITOLARE = '393455043446';                  // lo stesso numero della pagina di presentazione
+
+// ---------- Il piano in memoria ----------
+// { di (email), tipo: prova | pro | finita | bloccato, fino (AAAA-MM-GG o null), prezzi, gratis, visto }
+let _pianoSalvato;
+function pianoSalvato() {
+  if (_pianoSalvato === undefined) {
+    try { const p = JSON.parse(localStorage.getItem(PIANO_CHIAVE) || 'null'); _pianoSalvato = p && typeof p === 'object' ? p : null; } catch (e) { _pianoSalvato = null; }
+  }
+  return _pianoSalvato;
+}
+function scriviPiano(p) {
+  _pianoSalvato = p || null;
+  try { p ? localStorage.setItem(PIANO_CHIAVE, JSON.stringify(p)) : localStorage.removeItem(PIANO_CHIAVE); } catch (e) { /* niente */ }
+}
+// La risposta del server va in memoria. Dice se il piano è cambiato (per ridisegnare quello che si vede).
+function ricordaPiano(d) {
+  if (!d || !d.piano || !d.piano.tipo || !dentro()) return false;
+  const prima = pianoAdesso().tipo;
+  scriviPiano({ di: ACCOUNT.email, tipo: d.piano.tipo, fino: d.piano.fino || null, prezzi: d.prezzi || null, gratis: d.gratis || null, visto: tra(0) });
+  return pianoAdesso().tipo !== prima;
+}
+
+// Solo per le prove: i test mettono _pianoFinto; nella scheda di prova (127.0.0.x) vale localStorage "piano-finto"
+// (prova | pro | finita | bloccato | fuori). I robot delle prove (navigator.webdriver) girano senza limiti.
+let _pianoFinto = '';
+function pianoFinto() {
+  if (_pianoFinto) return _pianoFinto;
+  if (!/^127\.0\.0\.\d+$/.test(location.hostname)) return '';
+  try { const v = localStorage.getItem('piano-finto'); if (v) return v; } catch (e) { /* niente */ }
+  return navigator.webdriver ? 'pro' : '';
+}
+
+// Com'è messo adesso questo telefono: { tipo: pro | prova | finita | bloccato | fuori (non è entrato), fino, giorni }
+function pianoAdesso() {
+  const finto = pianoFinto();
+  if (finto) return { tipo: finto, fino: null, giorni: null };
+  if (ASSISTENTE_CODICE) return { tipo: 'pro', fino: null, giorni: null };   // chi ha un codice dell'assistente è sempre Pro
+  if (!dentro()) return { tipo: 'fuori', fino: null, giorni: null };
+  const p = pianoSalvato();
+  if (!p || p.di !== ACCOUNT.email) return { tipo: 'prova', fino: null, giorni: null };   // appena entrato: il server non ha ancora risposto
+  // Senza campo il conto dei giorni lo fa il telefono: una prova (o un Pro) con la data passata è finita
+  const oggi = tra(0), giorni = p.fino ? Math.round((daIso(p.fino) - daIso(oggi)) / 86400000) : null;
+  const scaduto = !!p.fino && p.fino < oggi && (p.tipo === 'prova' || p.tipo === 'pro');
+  return { tipo: scaduto ? 'finita' : p.tipo, fino: p.fino || null, giorni };
+}
+const pianoGratis = () => ['finita', 'fuori', 'bloccato'].includes(pianoAdesso().tipo);
+const _numeroBuono = (v, base) => (Number.isFinite(+v) && +v > 0 ? +v : base);
+function limitiGratis() {
+  const g = (pianoSalvato() || {}).gratis || {};
+  return { clienti: _numeroBuono(g.clienti, GRATIS_BASE.clienti), preventivi_mese: _numeroBuono(g.preventivi_mese, GRATIS_BASE.preventivi_mese) };
+}
+function prezziPiano() {
+  const p = (pianoSalvato() || {}).prezzi || {};
+  return { mese: _numeroBuono(p.mese, PREZZI_BASE.mese), anno: _numeroBuono(p.anno, PREZZI_BASE.anno) };
+}
+
+// Chiede il piano al server: all'apertura, quando si torna nell'app e appena entrati
+let _pianoSiChiede = false, _pianoChiestoAlle = 0;
+async function aggiornaPiano(subito = false) {
+  if (!dentro() || ASSISTENTE_CODICE || !serverAssistente() || navigator.onLine === false || _pianoSiChiede) return;
+  if (!subito && Date.now() - _pianoChiestoAlle < 10 * 60000) return;   // tornando nell'app, non più di una volta ogni 10 minuti
+  _pianoSiChiede = true; _pianoChiestoAlle = Date.now();
+  try {
+    const r = await fetch(serverAssistente() + '/account/io', { headers: { ...intestAccount() } });
+    if (r.ok && ricordaPiano(await r.json())) pianoCambiato();
+  } catch (e) { /* niente campo: vale quello in memoria */ }
+  finally { _pianoSiChiede = false; }
+}
+// Il piano è cambiato: si ridisegna solo quello che è aperto adesso
+function pianoCambiato() {
+  try {
+    if (!$('vista-impostazioni').hidden && typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
+    if (!$('vista-conti').hidden && typeof disegnaConti === 'function') disegnaConti();
+    const pop = $('pro-pagina'); if (pop && !pop.hidden) disegnaPaginaPro();
+  } catch (e) { /* niente */ }
+}
+// Il server ha detto di no perché la prova è finita, ma il telefono non lo sapeva ancora: adesso lo sa
+function segnaProvaFinita() {
+  const p = pianoSalvato();
+  if (!dentro() || pianoAdesso().tipo === 'finita') return;
+  scriviPiano({ ...(p && p.di === ACCOUNT.email ? p : { di: ACCOUNT.email, prezzi: null, gratis: null }), tipo: 'finita', fino: (p && p.fino && p.fino < tra(0)) ? p.fino : tra(-1), visto: tra(0) });
+  pianoCambiato();
+}
+
+// ---------- I limiti del gratis ----------
+// Un cliente NUOVO oltre il limite. Quelli che ci sono già non si toccano mai, anche se sono più del limite.
+function clienteNuovoFermo(nome) {
+  if (!pianoGratis()) return false;
+  const n = normalizza(String(nome || '')); if (!n) return false;
+  const tutti = clientiConosciuti();
+  return tutti.length >= limitiGratis().clienti && !tutti.some(c => normalizza(c.nome) === n);
+}
+// Come sopra, e apre anche il foglio che lo spiega: true = fermati, non salvare
+function fermaClienteNuovo(nome) { if (!clienteNuovoFermo(nome)) return false; apriFoglioPiano('clienti'); return true; }
+// Quanti preventivi ha fatto questo mese (li conta anche il server, che è quello che decide davvero)
+const preventiviDelMese = () => { const m = tra(0).slice(0, 7); return preventivi.filter(p => p && String(p.data || '').slice(0, 7) === m).length; };
+function fermaPreventivoNuovo() {
+  if (!pianoGratis() || preventiviDelMese() < limitiGratis().preventivi_mese) return false;
+  apriFoglioPiano('preventivi'); return true;
+}
+function fermaReport() { if (!pianoGratis()) return false; apriFoglioPiano('report'); return true; }
+// Parla a prova finita (scelta X): il microfono è quello di sempre, al tocco sale il foglio
+function fermaParla() { if (pianoAdesso().tipo !== 'finita') return false; apriFoglioPiano('parla'); return true; }
+
+// ---------- Le parole ----------
+const _giorniProva = g => g == null ? '' : g <= 0 ? 'finisce oggi' : g === 1 ? 'ti resta 1 giorno' : `ti restano ${g} giorni`;
+const _finoAl = fino => fino ? 'fino al ' + fmtGiornoLungo.format(daIso(fino)) : '';
+// La riga "Il tuo piano" delle Impostazioni
+function rigaPiano() {
+  const p = pianoAdesso(), unisci = (a, b) => b ? a + ' · ' + b : a;
+  if (p.tipo === 'pro') return unisci('Dimmelo Pro', _finoAl(p.fino));
+  if (p.tipo === 'prova') return unisci('Prova gratis', _giorniProva(p.giorni));
+  if (p.tipo === 'bloccato') return 'Account fermato · scrivici';
+  if (p.tipo === 'finita') return 'Prova finita · Parla è fermo';
+  return 'Gratis · entra per provare tutto';
+}
+const _prezzoMese = () => `${euro(prezziPiano().mese)} al mese`;
+// L'annuale, con quanti mesi si risparmiano (solo se è vero)
+function rigaAnnuale() {
+  const pr = prezziPiano(), mesi = Math.round(12 - pr.anno / pr.mese);
+  return `Oppure ${euro(pr.anno)} all’anno` + (mesi >= 2 ? `: ${mesi === 2 ? 'due' : mesi} mesi li offriamo noi` : mesi === 1 ? ': un mese lo offriamo noi' : '');
+}
+function testiFoglioPiano(quale) {
+  const L = limitiGratis(), fuori = pianoAdesso().tipo === 'fuori', pro = `serve Dimmelo Pro: ${_prezzoMese()}.`;
+  const entra = 'Entra con Google: provi tutto gratis, senza limiti.';
+  if (quale === 'clienti') return { titolo: `Hai già ${L.clienti} clienti`,
+    testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} puoi tenere fino a ${L.clienti} clienti. Quelli che hai restano tutti, con i loro lavori. ` + (fuori ? entra : 'Per aggiungerne altri ' + pro) };
+  if (quale === 'preventivi') return { titolo: `Hai già fatto ${L.preventivi_mese} preventivi questo mese`,
+    testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} ne fai ${L.preventivi_mese} al mese: il mese prossimo si riparte. ` + (fuori ? entra : 'Per farne quanti vuoi ' + pro) };
+  if (quale === 'report') return { titolo: 'Il Report avanzato è in Dimmelo Pro',
+    testo: 'I conti del mese restano qui come sempre. ' + (fuori ? entra : 'Per il Report e il piano del mese ' + pro) };
+  return { titolo: 'La prova gratis è finita',
+    testo: `Per parlare all’app ${pro} I tuoi lavori restano qui, e a mano funziona tutto come sempre.` };
+}
+
+// ---------- Il foglio che sale dal basso: spiega, "Passa a Pro" e "Non ora" ----------
+function chiudiFoglioPiano() { const v = $('piano-foglio'); if (v && v.remove) v.remove(); }
+function apriFoglioPiano(quale) {
+  chiudiFoglioPiano();
+  const t = testiFoglioPiano(quale), fuori = pianoAdesso().tipo === 'fuori';
+  const v = document.createElement('div');
+  v.id = 'piano-foglio'; v.className = 'piano-velo';
+  v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', t.titolo);
+  v.innerHTML = `<div class="piano-foglio"><h2>${sicuro(t.titolo)}</h2><p>${sicuro(t.testo)}</p>`
+    + pTasto(fuori ? 'Entra con Google' : 'Passa a Pro', { attr: 'data-piano-si="1"' }) + pLink('Non ora', 'id="piano-foglio-chiudi"') + '</div>';
+  v.onclick = e => {
+    const b = e.target.closest ? e.target : null; if (!b) return;
+    if (b === v || b.closest('#piano-foglio-chiudi')) return chiudiFoglioPiano();
+    if (b.closest('[data-piano-si]')) { chiudiFoglioPiano(); apriPaginaPro(); }
+  };
+  document.body.appendChild(v);
+  if (typeof contaTocco === 'function') contaTocco('piano_foglio_' + quale);
+}
+
+// ---------- La pagina "Passa a Pro" (variante A: un prezzo, tre righe, un tasto) ----------
+const PRO_DENTRO = ['Parla: lavori, pagamenti e spese a voce', 'Preventivi scritti da soli, quanti ne vuoi', 'Tutti i clienti che vuoi e il Report avanzato'];
+function disegnaPaginaPro() {
+  const pop = $('pro-pagina'); if (!pop) return;
+  const p = pianoAdesso(), pr = prezziPiano();
+  const testa = `<button type="button" class="p-torna" id="pro-chiudi" aria-label="Torna indietro">${P_ICONA.indietro}Indietro</button><h1 class="p-titolo">Dimmelo Pro</h1>`;
+  const scrivici = pTasto('Scrivici su WhatsApp', { tipo: 'bordo', icona: IC_WHATSAPP, attr: 'data-pro-scrivi="1"' });
+  let corpo;
+  if (p.tipo === 'pro') corpo = `<p class="pro-sotto">Sei in Dimmelo Pro${p.fino ? ' ' + _finoAl(p.fino) : ''}. Grazie.</p><div class="pro-spazio"></div>${scrivici}<p class="pro-piccolo">Per cambiare o fermare l’abbonamento, scrivici.</p>`;
+  else if (p.tipo === 'bloccato') corpo = `<p class="pro-sotto">Il tuo account è stato fermato. Scrivici e lo sistemiamo. I tuoi lavori restano qui.</p><div class="pro-spazio"></div>${scrivici}`;
+  else corpo = '<p class="pro-sotto">Parli, ed è segnato. Senza limiti.</p>'
+    + `<div class="pro-carta"><div class="pro-prezzo">${euro(pr.mese)} <small>al mese</small></div><ul class="pro-cosa">${PRO_DENTRO.map(t => `<li>${P_ICONA.spunta}<span>${t}</span></li>`).join('')}</ul></div>`
+    + (p.tipo === 'prova' && p.giorni != null ? `<p class="pro-prova">Sei in prova gratis: ${_giorniProva(p.giorni)}.</p>` : '')
+    + '<div class="pro-spazio"></div>' + pTasto('Passa a Pro', { attr: 'data-pro-paga="mese"' }) + pLink(rigaAnnuale(), 'data-pro-paga="anno"')
+    + '<p class="pro-piccolo">Disdici quando vuoi. I tuoi lavori restano sempre tuoi.</p>';
+  pop.innerHTML = `<div class="pro-dentro">${testa}${corpo}</div>`;
+  $('pro-chiudi').onclick = chiudiPaginaPro;
+}
+function apriPaginaPro() {
+  // Chi non è entrato non ha ancora un account a cui dare Pro: prima entra (e parte la prova)
+  if (pianoAdesso().tipo === 'fuori') return apriEntra('Entra e provi tutto gratis.');
+  let pop = $('pro-pagina');
+  if (!pop) {
+    pop = document.createElement('div'); pop.id = 'pro-pagina'; pop.className = 'rp-foglio';
+    pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Dimmelo Pro');
+    pop.onclick = e => {
+      const paga = e.target.closest && e.target.closest('[data-pro-paga]');
+      if (paga) return vaiAPagare(paga.dataset.proPaga);
+      if (e.target.closest && e.target.closest('[data-pro-scrivi]')) scriviAlTitolare(`Ciao, ti scrivo per il mio abbonamento a Dimmelo. La mia email nell’app è ${ACCOUNT && ACCOUNT.email || ''}.`);
+    };
+    document.body.appendChild(pop);
+  }
+  pop.hidden = false;
+  disegnaPaginaPro(); pop.scrollTop = 0;
+  if (typeof contaTocco === 'function') contaTocco('piano_pagina');
+  aggiornaPiano(true);   // se il titolare ha appena messo Pro dal pannello, qui si vede subito
+}
+function chiudiPaginaPro() { const pop = $('pro-pagina'); if (pop) pop.hidden = true; }
+const scriviAlTitolare = testo => window.open(`https://wa.me/${WHATSAPP_TITOLARE}?text=${encodeURIComponent(testo)}`, '_blank', 'noopener');
+
+// ===== IL PUNTO UNICO DEL PAGAMENTO =====
+// Oggi Stripe non c'è: il tasto apre WhatsApp verso il titolare con il messaggio pronto; lui incassa e mette Pro dal pannello.
+// Quando ci sarà Stripe si cambia SOLO questa funzione: chiedere al server l'indirizzo della pagina di pagamento
+// (per esempio POST /account/paga { ogni: 'mese' | 'anno' } col gettone → { url }) e aprirlo con location.href = url.
+// Al ritorno nell'app basta aggiornaPiano(true): il piano lo dice sempre il server, mai il telefono.
+function vaiAPagare(ogni = 'mese') {
+  const pr = prezziPiano(), cifra = ogni === 'anno' ? `${euro(pr.anno)} all’anno` : `${euro(pr.mese)} al mese`;
+  if (typeof contaTocco === 'function') contaTocco('piano_passa_' + (ogni === 'anno' ? 'anno' : 'mese'));
+  scriviAlTitolare(`Ciao, vorrei passare a Dimmelo Pro (${cifra}). La mia email nell’app è ${ACCOUNT && ACCOUNT.email || ''}.`);
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('[data-piano-apri]')) apriPaginaPro(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('piano-foglio')) chiudiFoglioPiano(); else chiudiPaginaPro(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aggiornaPiano(); });
+  setTimeout(() => aggiornaPiano(true), 2500);   // all'apertura
+}

@@ -14,8 +14,12 @@ function apriInizio() {
 }
 function chiudiInizio() { $('inizio').hidden = true; if ($('scheda').hidden) document.body.classList.remove('bloccato'); tutto(); }
 // Un cliente preso (dalla rubrica o scritto): se c'è già, anche scritto "rossi mario", si usa quello
+// (24/12) Piano gratis: oltre i 20 clienti i nuovi non entrano (null). Quanti ne ho lasciati fuori lo dice clientiLasciatiFuori.
+let _clientiFuori = 0;
+function clientiLasciatiFuori() { const n = _clientiFuori; _clientiFuori = 0; if (n) apriFoglioPiano('clienti'); return n; }
 function prendiClienteInizio(nomeR, tel) {
   const gia = trovaCliente(nomeR), nome = gia ? gia.nome : nomeR;
+  if (!gia && clienteNuovoFermo(nome)) { _clientiFuori++; return null; }
   const e = prendiExtra(nome); e.registrato = true;
   if (tel && !e.tel) e.tel = tel;
   if (!gia) { const t = tipoDaNome(nome); if (t) e.tipo = t; }
@@ -106,8 +110,9 @@ function importaContatti(testo) {
   const contatti = leggiContatti(testo);
   if ($('inizio').hidden) apriInizio(); else _inPasso = 1;
   let presi = 0, senzaNome = 0;
-  contatti.forEach(c => { if (!c.nome) { senzaNome++; return; } presi++; prendiClienteInizio(c.nome, c.tel); });
+  contatti.forEach(c => { if (!c.nome) { senzaNome++; return; } if (prendiClienteInizio(c.nome, c.tel)) presi++; });
   dbSalva(); disegnaInizio();
+  if (clientiLasciatiFuori() && !presi) return;
   avvisa(presi ? `${presi === 1 ? 'Preso 1 cliente' : `Presi ${presi} clienti`}${senzaNome ? ` (${senzaNome} senza nome saltati)` : ''}`
     : 'In questo file non ci sono contatti con un nome');
 }
@@ -157,7 +162,7 @@ function disegnaInizio() {
 function collegaPasso1(rubrica) {
   const aggiungi = () => {
     const t = $('in-nuovo').value.trim(); if (!t) return $('in-nuovo').focus();
-    prendiClienteInizio(maiuscoleParole(t)); dbSalva(); disegnaInizio();
+    prendiClienteInizio(maiuscoleParole(t)); dbSalva(); disegnaInizio(); clientiLasciatiFuori();
   };
   $('in-aggiungi').onclick = aggiungi;
   $('in-file').onclick = () => $('in-vcf').click();
@@ -189,9 +194,10 @@ function collegaPasso1(rubrica) {
       let presi = 0, senzaNome = 0;
       scelti.forEach(c => {
         const nomeR = String(c.name && c.name[0] || '').trim(); if (!nomeR) { senzaNome++; return; }
-        presi++; prendiClienteInizio(nomeR, c.tel && c.tel[0]);
+        if (prendiClienteInizio(nomeR, c.tel && c.tel[0])) presi++;
       });
       dbSalva(); disegnaInizio();
+      if (clientiLasciatiFuori() && !presi) return;
       avvisa(presi ? `${presi === 1 ? 'Preso 1 cliente' : `Presi ${presi} clienti`}${senzaNome ? ` (${senzaNome} senza nome saltati)` : ''}`
         : 'I contatti scelti non hanno un nome: aggiungilo nella rubrica e riprova');
     } catch (e) {

@@ -369,6 +369,7 @@ function agganciaSpese() {
 
 // ======== IL REPORT AVANZATO ========
 function apriReport() {
+  if (fermaReport()) return;   // (24/12) piano gratis: il tasto resta, ma apre il foglio "Passa a Pro"
   let pop = $('report-pop');
   if (!pop) {
     pop = document.createElement('div'); pop.id = 'report-pop'; pop.className = 'rp-foglio';

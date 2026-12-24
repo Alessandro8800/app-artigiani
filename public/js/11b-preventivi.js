@@ -95,6 +95,7 @@ async function avviaGeneraPreventivo(senzaDomande = false) {
   const txt = $('prev-bar-txt'); if (!txt) return;
   const desc = txt.value.trim();
   if (!desc) { avvisa('Descrivi prima il lavoro da fare'); return; }
+  if (fermaPreventivoNuovo()) return;   // (24/12) piano gratis: 2 preventivi al mese (li conta anche il server)
   if (prevServeProfilo(() => avviaGeneraPreventivo(senzaDomande))) return;   // senza i dati del Profilo niente preventivi
   // (4/12) Il cliente nominato nel testo scritto ("Preventivo per Pizzeria Da Gino: …") va da solo nel campo Cliente
   if (!_prevBozzaCliente) {
@@ -106,9 +107,11 @@ async function avviaGeneraPreventivo(senzaDomande = false) {
   $('prev-domanda')?.remove();
   const invia = $('prev-bar-invia');
   if (invia) { invia.disabled = true; invia.innerHTML = '<span class="mic-box-elabora"><span></span><span></span><span></span></span>'; }
-  const ris = await generaPreventivo(desc, senzaDomande === true);
+  // (24/12) col piano gratis niente domanda in mezzo: per il server ogni chiamata è un preventivo, e ne passano solo 2 al mese
+  const ris = await generaPreventivo(desc, senzaDomande === true || pianoGratis());
   if (invia) { invia.disabled = false; invia.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['su'] + '</svg>'; }
   if (!ris && !assistenteAttivo()) return;   // (19/12) senza il codice si apre solo la richiesta del codice, senza l'errore sopra
+  if (!ris && _ultimoErrorePrev && /^(prova_finita|preventivi_gratis)$/.test(_ultimoErrorePrev.motivo || '')) return;   // (24/12) c'è già il foglio "Passa a Pro"
   if (!ris) { avvisa(_ultimoErrorePrev && _ultimoErrorePrev.stato ? `Il preventivo non si è preparato: ${motivoErroreAI(_ultimoErrorePrev)}` : 'Il preventivo non si è preparato. Riprova tra poco.'); return; }
   if (ris.domanda) { mostraDomandaPrev(ris.domanda); return; }   // manca un dato importante (es. i m²): lo chiede invece di inventarlo
   txt.value = ''; txt.style.height = 'auto'; cambiaModoAI('prev', false);   // preventivo fatto: torna "Parla"
@@ -137,6 +140,7 @@ function avviaMicPrevBar() {
   const btn = $('prev-bar-mic'); if (!btn) return;
   if (_micRiconosc) { avviaMicrofono('prev'); return; }   // mentre ascolta, toccare di nuovo Parla = ho finito
   if (prevServeProfilo(() => avviaMicPrevBar())) return;
+  if (fermaPreventivoNuovo()) return;   // (24/12) piano gratis: 2 preventivi al mese
   if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { avvisa('Qui il microfono non funziona: scrivi invece di parlare.'); return; }
   // (13/12, scelta A) Lo stesso riquadro "Ti ascolto" del Calendario; la frase finisce nella casella, con la freccia per generare
   avviaMicrofono('prev', { bottone: 'prev-bar-mic', tornaCome: SVG_MIC + ' Parla', esempio: 'Di\' il lavoro da preventivare. Per esempio: «Preventivo per Rossi, potatura della siepe, 20 metri»',
@@ -378,6 +382,7 @@ function cercaClientePrev(input) {
 function avviaMicPrev() {
   const btn = $('prev-mic-btn'); if (!btn) return;
   if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { avvisa('Qui il microfono non funziona: scrivi invece di parlare.'); return; }
+  if (fermaParla()) return;   // (24/12) cambiare le voci a voce è Parla: a prova finita sale il foglio
   if (!assistenteAttivo()) { apriChiaveAI('prev'); return; }
   if (btn.classList.contains('elabora')) return;
   avviaMicrofono('prev-voci', { bottone: 'prev-mic-btn', tornaCome: SVG_MIC, esempio: 'Di\' cosa cambiare. Per esempio: «togli lo smaltimento» o «la potatura 300 euro»', alFinale: testo => cambiaVociAVoce(btn, testo) });

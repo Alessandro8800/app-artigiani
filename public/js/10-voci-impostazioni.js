@@ -677,11 +677,13 @@ const GRUPPI_IMP = [
     // (10/12) Con il piccolo server si mette il CODICE (es. PANDA42); senza server, la chiave come prima.
     // (17/12 sera) A righe: il codice, quante volte ha lavorato, "Mi aiuti a migliorare?" Sì/No; "Togli il codice" in fondo
     { id: 'chiave-ai', nome: 'Assistente vocale',
-      valore: () => conCodice() ? 'Attivo' : ANTHROPIC_KEY ? (serverAssistente() ? 'Chiave vecchia' : 'Attivo') : 'Da attivare',
+      valore: () => dentro() && !ASSISTENTE_CODICE && pianoAdesso().tipo === 'finita' ? 'Prova finita' : conCodice() ? 'Attivo' : ANTHROPIC_KEY ? (serverAssistente() ? 'Chiave vecchia' : 'Attivo') : 'Da attivare',
       done: () => assistenteAttivo(), corpo: el => {
       // (24/12) Chi è entrato con Google: chi sei, ed Esci. Niente codici.
       if (dentro() && !ASSISTENTE_CODICE) {
-        el.innerHTML = '<div class="p-pagina">' + pRiga({ nome: 'Sei entrato come', valore: sicuro(ACCOUNT.email || '') })
+        el.innerHTML = '<div class="p-pagina">' + pRiga({ nome: 'Sei entrato come', valore: sicuro(ACCOUNT.email || ''), apre: false })
+          // (24/12) Il piano si vede solo qui (nessun avviso): la riga apre la pagina "Passa a Pro" (05e-piano.js)
+          + pRigaDue({ nome: 'Il tuo piano', sotto: sicuro(rigaPiano()), attr: 'data-piano-apri="1"' })
           + `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${usoAI().richieste === 1 ? '1 volta' : usoAI().richieste + ' volte'}</span></div>`
           + `<div class="p-riga"><span class="nome">Copia online</span><span class="valore">${statoCopiaOnline().quando ? sicuro(quandoCopia(statoCopiaOnline().quando)) : 'Non ancora'}</span></div>`
           + pNota('I tuoi dati restano su questo telefono. Online sale da sola una copia: se cambi telefono, entri e li ritrovi.')
@@ -692,7 +694,7 @@ const GRUPPI_IMP = [
       const volte = `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${u.richieste === 1 ? '1 volta' : u.richieste + ' volte'}</span></div>`;
       const vecchia = server && ANTHROPIC_KEY ? pNota(conCodice() ? 'Sul telefono c’è ancora la chiave vecchia: con il codice non serve più.' : `Per ora l’assistente usa la chiave vecchia (…${sicuro(ANTHROPIC_KEY.slice(-4))}). Quando metti il codice, usa quello.`) + pLink('Togli la chiave vecchia', 'data-p-azione="vecchia"') : '';
       el.innerHTML = '<div class="p-pagina">' + (attivo
-        ? pRiga({ nome: server ? 'Il codice' : 'La chiave', valore: server ? sicuro(ASSISTENTE_CODICE) : '…' + sicuro(ANTHROPIC_KEY.slice(-4)), attr: 'data-p-azione="cambia"' }) + volte
+        ? pRiga({ nome: server ? 'Il codice' : 'La chiave', valore: server ? sicuro(ASSISTENTE_CODICE) : '…' + sicuro(ANTHROPIC_KEY.slice(-4)), attr: 'data-p-azione="cambia"' }) + (server ? pRiga({ nome: 'Il tuo piano', valore: sicuro(rigaPiano()), apre: false }) : '') + volte
           + (server && typeof aiutaFrasi === 'function' ? pDomanda('aiuta', 'Mi aiuti a migliorare l’assistente?', 'Le frasi che dici a Parla, con quello che ha capito, arrivano a chi ti ha dato l’app e restano 60 giorni. Servono a correggere dove sbaglia.')
             + pScelte('aiuta', [['si', 'Sì'], ['no', 'No']], aiutaFrasi() ? 'si' : 'no') : '')
           + vecchia + pTasto(server ? 'Togli il codice' : 'Togli la chiave', { tipo: 'elimina', attr: 'data-p-azione="togli"' })

@@ -174,7 +174,7 @@ async function mandaProfilo() {
     const segno = new Date().toISOString().slice(0, 10) + JSON.stringify(corpo);
     if (localStorage.getItem('profilo-mandato') === segno) return;
     const r = await fetch(serverAssistente() + '/account/profilo', { method: 'POST', headers: { 'Content-Type': 'application/json', ...intestAccount() }, body: JSON.stringify(corpo) });
-    if (r.ok) localStorage.setItem('profilo-mandato', segno);
+    if (r.ok) { localStorage.setItem('profilo-mandato', segno); if (typeof ricordaPiano === 'function' && ricordaPiano(await r.json().catch(() => null))) pianoCambiato(); }   // (24/12) la risposta dice anche il piano
   } catch (e) { /* riprova alla prossima apertura */ }
 }
 if (!navigator.webdriver) { setTimeout(mandaProfilo, 8000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mandaProfilo(); }); }

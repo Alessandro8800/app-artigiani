@@ -39,7 +39,7 @@ export const PAROLE = ['PANDA', 'GUFO', 'POLPO', 'KOALA', 'PINGUINO', 'LAMA', 'C
   'TIRAMISU', 'CANNOLO', 'ARANCINO', 'PANDORO', 'BOMBOLONE', 'MERINGA', 'POLPETTA', 'FRITTELLA', 'CIAMBELLA',
   'BISCOTTO', 'PIADINA', 'CROSTATA', 'SUPPLI', 'BIGNE', 'CASSATA', 'SFOGLIATELLA', 'PANETTONE', 'GELATO', 'BABA', 'STRUDEL'];
 
-import { account, utenteDi, preparaAccount, pianoDi, impostazioniAdmin } from './account.js';
+import { account, utenteDi, preparaAccount, pianoDi, impostazioniAdmin, GRATIS } from './account.js';
 import { admin } from './admin.js';
 const numero = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
 const limiti = env => ({
@@ -200,10 +200,14 @@ async function messaggi(request, env) {
   const giorno = oggi(), mese = giorno.slice(0, 7) + '-01';
   // (24/12) Chi è entrato con l'account ha un piano: Prova (gratis, a tempo) oppure Pro. Finita la prova, Parla si ferma
   // (l'app a mano e la copia online continuano). Il titolare allunga la prova o mette Pro dal pannello.
+  // (24/12 sera) Il gratis dopo la prova: Parla resta fermo, ma passano 2 preventivi al mese (GRATIS.preventivi_mese).
+  // Il conto si fa qui e non sul telefono, così non si aggira.
+  let gratis = false;
   if (c.utente) {
     const imp = await impostazioniAdmin(db), p = pianoDi(c.utente, giorno, imp.giorni_prova || 30);
     if (p.tipo === 'bloccato') return no(403, 'bloccato', 'Account fermato');
-    if (p.tipo === 'finita') return no(403, 'prova_finita', 'La prova è finita');
+    if (p.tipo === 'finita' && !preventivo) return no(403, 'prova_finita', 'La prova è finita');
+    gratis = p.tipo === 'finita';
     const tettoFrasi = c.utente.frasi_mese != null ? c.utente.frasi_mese : (p.tipo === 'pro' ? imp.frasi_mese_pro : imp.frasi_mese_prova);
     if (frase && tettoFrasi != null) {
       const f = await db.prepare('SELECT COALESCE(SUM(frasi), 0) AS n FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
@@ -219,6 +223,7 @@ async function messaggi(request, env) {
   if (usoOggi.chiamate >= chiamateGiorno) return no(429, 'limite_giorno', 'Frasi di oggi finite');
   if (preventivo) {
     const p = await db.prepare('SELECT COALESCE(SUM(preventivi), 0) AS n FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
+    if (gratis && p.n >= GRATIS.preventivi_mese) return no(403, 'preventivi_gratis', 'Preventivi gratis del mese finiti');
     if (p.n >= preventiviMese) return no(429, 'limite_preventivi', 'Preventivi del mese finiti');
   }
   const suo = await db.prepare('SELECT COALESCE(SUM(costo_usd), 0) AS usd FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();

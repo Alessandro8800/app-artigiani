@@ -178,6 +178,7 @@ function salva() {
     : chiedeFinoA(ripeti) && !ripetiFino ? 'Scegli fino a quando si ripete' : '';
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
   if (errore) return;
+  if (fermaClienteNuovo(nome)) return;   // (24/12) piano gratis: oltre i 20 clienti non ne nascono di nuovi (quelli che ci sono restano)
   salvando = true;
   buttaBozza();   // (12/12) salvato: la bozza non serve più
   const salvaBt = $('f-salva');

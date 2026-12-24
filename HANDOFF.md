@@ -297,17 +297,38 @@ Rifatto da zero su richiesta ("database professionale, tutti i dati, piani di ab
 - **Regola dei piani** (in `messaggi`, `server/src/index.js`): prova finita o bloccato → Parla risponde `prova_finita` / `bloccato`; l'app a mano e la copia online continuano. Chi si era iscritto prima: la prova conta 30 giorni dall'iscrizione. Limite di frasi al mese: per piano (Abbonamenti) o per persona (scheda).
 - **App**: `mandaProfilo()` in `public/js/24-misure.js`; messaggi nuovi in `05c-chiamate-assistente.js`.
 - **Per guardarlo senza toccare il server vero**: `node --experimental-sqlite server/test/prova-pannello.mjs` → `http://127.0.0.9:5180` (password `prova-prova`, 14 persone finte).
-- **Manca**: Stripe (i pagamenti si segnano a mano); nell'app non c'è ancora una schermata "passa a Pro" né l'avviso "ti restano N giorni di prova"; l'informativa privacy deve dire che salgono attività, telefono, città e i numeri d'uso.
+- **Manca**: Stripe (i pagamenti si segnano a mano); l'informativa privacy deve dire che salgono attività, telefono, città e i numeri d'uso.
 - **Non pubblicato**: serve `wrangler deploy` (server e pannello) e il push (app).
 - **Aggiunte dopo (24/12)**: dalla scheda si correggono nome, email, telefono, attività, città e "come ci ha conosciuto" (l’email è solo di contatto: l’accesso va con l’account Google; i campi corretti a mano restano fermi, colonna `fissi`); tasti Copia email / telefono; pagina **Analisi** (`admin/analisi`: percorso, gruppi con attrito, chi torna per settimana, funzioni usate, Parla, errori, telefoni, città).
 
-## Piani nell'app: deciso il 24/12, DA FARE (non ancora nel codice)
+## Piani nell'app: FATTO il 24/12 sera, NON pubblicato (né server né app)
 
-Prova in `prove/piani/index.html`. Scelte del titolare:
-- **Nessun avviso** sulla prova che finisce ("no non voglio avvertirlo"). Il piano si vede solo in Impostazioni › account e quando si tocca Parla a prova finita.
-- **Pagina "Passa a Pro": la A** (un prezzo, un tasto; annuale in una riga piccola). **Parla a prova finita: la X** (microfono normale, al tocco sale un foglio con "Passa a Pro" e "Non ora").
-- **Stripe, non Google Play**: l'app sta sul sito; il primo cliente vero pagherà già con Stripe.
-- **Finita la prova il gratis ha dei limiti** ("sennò nessuno paga"): Parla fermo, **massimo 20 clienti**, **2 preventivi al mese**, **niente Report avanzato** (`apriReport` / `htmlTastoReport` in `public/js/21-conti-pagina.js`).
-- Da sapere per farlo: i clienti non hanno una tabella loro, nascono dal nome scritto in un lavoro (`clientiConosciuti()`): il limite va messo su "lavoro per un cliente nuovo" e su "cliente nuovo" dalla rubrica. Mai cancellare o nascondere clienti che ci sono già. Il server dice il piano in `/account/io` e `/account/profilo` (`piano: { tipo, fino, giorni }`): l'app deve tenerlo in memoria per quando non c'è campo. Chi usa un codice (il primo utente) è sempre Pro.
-- Aperto: chi usa l'app senza entrare ("Prima la provo") che limiti ha.
-- **Deciso dopo (24/12)**: chi usa l'app senza entrare ha **gli stessi limiti del gratis**. Chi controlla cosa: Parla e i **2 preventivi al mese li ferma il server** (non aggirabili: per il gratis il tetto preventivi va messo in `messaggi`, `server/src/index.js`); i 20 clienti e il Report li ferma il telefono. In più **il server segnala**: piano finito e copia con più di 20 clienti → gruppo nuovo in Analisi ("Gratis oltre i 20 clienti"). La copia non si rifiuta mai. Il titolare lo sa e gli sta bene: i dati restano sul telefono.
+Prova grafica: `prove/piani/index.html`. Tutto sta in `public/js/05e-piano.js`; test in `tests/piano.test.js` e `server/test/admin.test.js`.
+
+**Scelte del titolare (non riaprire):**
+- **Nessun avviso** sulla prova che finisce. Il piano si vede solo in Impostazioni › Assistente vocale (riga "Il tuo piano") e toccando Parla a prova finita.
+- Pagina "Passa a Pro": **la A** (un prezzo, tre righe, un tasto; l'annuale in piccolo). Parla a prova finita: **la X** (microfono normale, al tocco sale il foglio con "Passa a Pro" e "Non ora").
+- **Stripe, non Google Play.**
+- **Il gratis dopo la prova ha dei limiti**: Parla fermo, **20 clienti**, **2 preventivi al mese**, **niente Report avanzato**. Chi usa l'app **senza entrare** ha gli stessi limiti. In prova e in Pro nessun limite. Chi ha un **codice** dell'assistente è sempre Pro.
+- **Mai cancellare o nascondere** quello che c'è già: i limiti fermano solo le cose nuove (chi ha 35 clienti li tiene tutti e può segnare lavori per loro).
+
+**Come funziona:**
+- Il piano lo dice il server in `GET /account/io` e `POST /account/profilo`: `piano { tipo, fino, giorni }`, `prezzi { mese, anno }` (dal pannello), `gratis { clienti, preventivi_mese }` (`GRATIS` in `server/src/account.js`). Il telefono lo tiene in `localStorage` `piano` e lo richiede all'apertura, tornando nell'app (al massimo ogni 10 minuti), appena entrati e aprendo la pagina Pro. Senza campo vale la memoria, e una prova con la data passata conta come finita.
+- `pianoAdesso()` → `pro | prova | finita | bloccato | fuori` (fuori = non entrato). `pianoGratis()` = finita, fuori o bloccato.
+- **Chi ferma cosa.** Server (`messaggi` in `server/src/index.js`, non si aggira): a prova finita le frasi rispondono `prova_finita`; i preventivi (chiamate Sonnet) passano fino a 2 al mese, poi `preventivi_gratis`. Telefono: i 20 clienti (`fermaClienteNuovo`: foglio Nuovo lavoro, Nuovo cliente, Conferme, rubrica e file contatti di Per iniziare, cronometro a voce, attrezzi `nuovo_lavoro` e `nuovo_cliente`), il Report (`fermaReport` in `apriReport`: il tasto resta e apre il foglio), e anche i preventivi (`fermaPreventivoNuovo`, conta quelli del mese) per non fare una chiamata a vuoto.
+- Col piano gratis il preventivo si fa **senza la domanda in mezzo** (`senzaDomande`): per il server ogni chiamata Sonnet è un preventivo, con la domanda se ne andrebbero due.
+- **Il server segnala**: in Analisi il gruppo "Gratis oltre i 20 clienti" (prova finita e copia online con più di 20 clienti). La copia online non si rifiuta mai.
+- **Pagamento: un punto solo**, `vaiAPagare(ogni)` in `05e-piano.js`. Oggi apre WhatsApp verso il titolare (345 504 3446, lo stesso della pagina di presentazione) con prezzo ed email già scritti; lui incassa e mette Pro dal pannello. Con Stripe si cambia solo quella funzione (il commento dice come).
+- Nel pannello si vedono anche i tocchi nuovi: `piano_foglio_parla / clienti / preventivi / report`, `piano_pagina`, `piano_passa_mese / anno` (quante persone arrivano al foglio e quante toccano "Passa a Pro").
+
+**Per provare** (scheda 127.0.0.x): `localStorage.setItem('piano-finto', 'finita')` (o `prova`, `pro`, `bloccato`, `fuori`) e ricarica; toglilo alla fine. I robot delle prove girano come Pro; nei test `tests/ambiente.js` parte da Pro e `tests/piano.test.js` sceglie il piano.
+Provato a schermo il 24/12 su 127.0.0.9 nei tre stati (prova, finita, Pro) e da non entrato, con le risposte del server vero fatto girare sul computer. **Non provato** col server pubblicato né sul telefono vero.
+
+**Diverso dalla prova grafica**: la terza riga della pagina Pro non è "I tuoi dati al sicuro, anche se cambi telefono" (la copia online resta anche gratis: sarebbe stato falso) ma "Tutti i clienti che vuoi e il Report avanzato". Se il titolare vuole altre parole: `PRO_DENTRO` in `05e-piano.js`.
+
+**Resta da fare:**
+- **Pubblicare**: prima il server (`cd server; npx wrangler deploy`), poi l'app (push). Li decide il titolare. Con l'app nuova e il server vecchio non si rompe niente: il piano resta "prova" finché il server non lo dice.
+- **Stripe** (pagina di pagamento e server che mette Pro da solo).
+- Chi ha ancora la **chiave Anthropic vecchia** sul telefono e non è entrato parla direttamente con Anthropic: il server non lo vede e Parla non si ferma. Per l'app conta come non entrato (limiti del gratis su clienti, preventivi e Report). Si chiude togliendo la chiave incollata (punto 5 del piano).
+- Il Piano del mese conta come un preventivo anche per il gratis, ma col gratis il Report è chiuso: non ci si arriva.
+- La guida parla ancora del "codice dell'assistente" come strada normale (pagina `inizio-chiave`): va riscritta quando entrare con Google è pubblicato. Pagina nuova: `inizio-piano`.

@@ -49,6 +49,12 @@ const TABELLE = [
 const COLONNE_UTENTI = ['attivita TEXT', 'telefono TEXT', 'citta TEXT', 'versione TEXT', 'piattaforma TEXT', 'installata INTEGER', 'passi TEXT',
   'visto TEXT', "stato TEXT NOT NULL DEFAULT 'attivo'", 'prova_fino TEXT', 'pro_fino TEXT', 'pro_dal TEXT', "note TEXT NOT NULL DEFAULT ''", 'frasi_mese INTEGER', 'origine TEXT', 'fissi TEXT'];
 export const IMPOSTAZIONI_BASE = { giorni_prova: 30, prezzo_mese: 10, prezzo_anno: 99, frasi_mese_prova: null, frasi_mese_pro: null };
+// (24/12) Finita la prova, il gratis ha dei limiti (scelta del titolare: "sennò nessuno paga"). I preventivi li ferma il server
+// (in messaggi, index.js); i clienti li ferma il telefono, perché i dati stanno lì: il server li dice all'app e segnala in Analisi.
+export const GRATIS = { clienti: 20, preventivi_mese: 2 };
+// Quello che l'app deve sapere del suo piano: com'è messa, i prezzi scritti nel pannello, i limiti del gratis
+export const pianoPerApp = (u, imp) => ({ piano: pianoDi(u, new Date().toISOString().slice(0, 10), imp.giorni_prova || 30),
+  prezzi: { mese: imp.prezzo_mese, anno: imp.prezzo_anno }, gratis: GRATIS });
 const COPIA_MAX = 1500000;   // caratteri: una riga del database ne regge 2 milioni
 const pronte = new WeakSet();
 export async function preparaAccount(db) {
@@ -176,7 +182,7 @@ export async function account(request, env, url, aiuti) {
     const u = await utenteDi(request, env);
     if (!u) return no(401, 'non_entrato', 'Devi entrare');
     await db.prepare('UPDATE sessioni SET ultimo_uso = ? WHERE impronta = ?').bind(adesso(), u.impronta).run();
-    return json({ ok: true, utente: { email: u.email, nome: u.nome, piano: u.piano } });
+    return json({ ok: true, utente: { email: u.email, nome: u.nome, piano: u.piano }, ...pianoPerApp(u, await impostazioniAdmin(db)) });
   }
   // GET /account/copia → c'è una copia online? Con ?solo=info non manda i dati, solo di quando è e quanto c'è dentro
   if (request.method === 'GET' && strada === 'copia') {
@@ -222,7 +228,7 @@ export async function account(request, env, url, aiuti) {
     const fissi = new Set(String(u.fissi || '').split(',')), tiene = (k, v) => fissi.has(k) ? (u[k] || '') : v;
     await db.prepare('UPDATE utenti SET attivita = ?, telefono = ?, citta = ?, versione = ?, piattaforma = ?, installata = ?, passi = ? WHERE id = ?')
       .bind(tiene('attivita', c(corpo.attivita, 80)), tiene('telefono', c(corpo.telefono, 30)), tiene('citta', c(corpo.citta, 80)), c(corpo.versione, 30), c(corpo.piattaforma, 60), corpo.installata ? 1 : 0, c(JSON.stringify(corpo.passi || {}), 600), u.id).run();
-    return json({ ok: true, piano: pianoDi(u, new Date().toISOString().slice(0, 10), (await impostazioniAdmin(db)).giorni_prova || 30) });
+    return json({ ok: true, ...pianoPerApp(u, await impostazioniAdmin(db)) });
   }
   // POST /account/elimina → via l'account e tutto quello che c'è online di questa persona (lo chiede la legge)
   if (strada === 'elimina') {

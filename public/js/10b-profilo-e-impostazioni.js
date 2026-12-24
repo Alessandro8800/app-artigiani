@@ -242,7 +242,7 @@ const PAROLE_CERCA = {
   tipispesa: 'carburante benzina attrezzi categorie', catfissi: 'assicurazione affitto rate abbonamenti',
   giornata: 'ore orario inizio fine durata', cronometro: 'arrotonda ore minuti tempo',
   notifiche: 'promemoria avvisi ferie pausa domattina', vibrazione: 'vibra',
-  'chiave-ai': 'parla codice microfono voce', copia: 'salva ripristina file drive telefono nuovo torna',
+  'chiave-ai': 'parla codice microfono voce piano pro prova gratis abbonamento prezzo pagare account google esci', copia: 'salva ripristina file drive telefono nuovo torna',
   inizio: 'esempio prova', cancella: 'elimina tutto azzera', manuale: 'aiuto istruzioni frasi', home: 'installa icona',
   contatti: 'errore scrivici', info: 'aggiorna aggiornamenti',
 };
