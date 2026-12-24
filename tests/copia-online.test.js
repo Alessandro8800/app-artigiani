@@ -72,3 +72,13 @@ describe('la copia che sale da sola', () => {
     expect(run('_mandate.length')).toBe(0);
   });
 });
+
+describe('la guida della prima volta aspetta il suo turno', () => {
+  it('aspetta mentre si guarda la copia online e dopo che i dati sono stati rimessi', () => {
+    run(`$('entra').hidden = true; _guardaInCorso = true`);
+    expect(run('guidaDeveAspettare()')).toBe(true);
+    run(`_guardaInCorso = false; _copiaRimessa = true`);
+    expect(run('guidaDeveAspettare()')).toBe(true);
+    run(`_copiaRimessa = false`);
+  });
+});

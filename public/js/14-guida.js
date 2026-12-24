@@ -474,7 +474,13 @@ const _apertaPerRipristino = (() => { try { return /[?&]ripristina\b/.test(locat
 (function aspettaGuida(n = 0) {
   if (!ARCHIVIO.pronto()) { if (n < 100) setTimeout(() => aspettaGuida(n + 1), 100); return; }
   if (!GUIDA.vista && !lavori.length && !clientiConosciuti().length && !new URLSearchParams(location.search).get('notifica') && !_apertaPerRipristino) {
-    const parti = () => { if (!GUIDA.vista) avviaGuida(); };   // (18/12) si ricontrolla: nel frattempo può essere stata saltata
+    // (24/12) Prima si entra, e si guarda se online ci sono già i suoi dati: la guida aspetta il suo turno.
+    // Se i dati vengono rimessi l'app si riapre piena, e la guida non parte.
+    const parti = () => {
+      if (GUIDA.vista || lavori.length) return;
+      if (typeof guidaDeveAspettare === 'function' && guidaDeveAspettare()) return setTimeout(parti, 500);
+      avviaGuida();
+    };   // (18/12) si ricontrolla: nel frattempo può essere stata saltata
     if (serveChrome()) apriConChromePrima(() => setTimeout(parti, 300));
     else setTimeout(parti, 600);
   }

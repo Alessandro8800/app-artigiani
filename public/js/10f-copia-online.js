@@ -80,6 +80,11 @@ async function mandaCopiaOnline({ forza = false } = {}) {
   finally { _copiaInCorso = false; }
 }
 
+// La guida della prima volta aspetta finché: c'è la schermata Entra, si sta guardando la copia online (o c'è la sua domanda
+// a schermo), o i dati sono appena stati rimessi e l'app sta per riaprirsi.
+let _copiaRimessa = false;
+const guidaDeveAspettare = () => { const e = $('entra'); return !!(e && !e.hidden) || _guardaInCorso || _copiaRimessa; };
+
 // Scarica la copia online e la mette al posto dei dati del telefono (che restano da parte). Poi l'app si riapre.
 async function rimettiCopiaOnline() {
   let d;
@@ -91,6 +96,7 @@ async function rimettiCopiaOnline() {
   } catch (e) { avvisa('Non riesco a scaricare la copia: riprova quando c’è campo'); return false; }
   const guasto = controllaCopia(d);
   if (guasto || !Array.isArray(d.archivio) || !d.archivio.some(r => r && r.chiave === 'lavori')) { avvisa(`La copia online ${guasto || 'non è completa'}: non ho cambiato niente`); return false; }
+  _copiaRimessa = true;
   await ARCHIVIO.sostituisciTutto(d.archivio.filter(r => r && typeof r.chiave === 'string'));
   // Da adesso questo telefono è quello buono: alla prossima copia prende il posto dell'altro
   scriviStatoCopia({ di: ACCOUNT.email, legata: true, impronta: '', quando: '', forza: true });
