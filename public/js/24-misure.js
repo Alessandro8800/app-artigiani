@@ -4,10 +4,10 @@
 //  - PRIMI PASSI e VERSIONE dell'app: sì/no calcolati dai dati del telefono.
 //  - ERRORI dell'app: il messaggio tecnico (dal registro, 00-registro-errori.js).
 //  - FRASI dette a Parla con com'è andata: SOLO con "Aiutami a migliorare l'assistente" acceso (Impostazioni › Assistente vocale).
-// Parte tutto solo con il codice dell'assistente (conCodice), verso il piccolo server (/misure). Si legge nella paginetta del titolare.
+// Parte tutto solo per chi è entrato (assistenteAttivo), verso il piccolo server (/misure). Si legge nel pannello del titolare.
 // Questo file si carica per ultimo: "avvolge" alcune funzioni degli altri file per contare senza toccarli.
 
-const MIS_TOCCHI = 'misure-tocchi', MIS_FRASI = 'misure-frasi', MIS_SCELTA = 'aiuta-frasi', MIS_SERVER = 'aiuta-frasi-server', MIS_PRIMA_FRASE = 'misure-prima-frase';
+const MIS_TOCCHI = 'misure-tocchi', MIS_FRASI = 'misure-frasi', MIS_SCELTA = 'aiuta-frasi', MIS_PRIMA_FRASE = 'misure-prima-frase';
 const MIS_GIORNI = 30, MIS_FRASI_MAX = 80;
 const _misLeggi = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
 const _misScrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* telefono pieno: pazienza */ } };
@@ -29,11 +29,8 @@ function contaTocco(evento) {
 }
 
 // ---- Frasi (solo con l'interruttore acceso) ----
-// Acceso o spento: lo sceglie lui; se non ha mai scelto, vale il sì che il titolare ha segnato nella paginetta
-function aiutaFrasi() {
-  const s = _misLeggi(MIS_SCELTA, null);
-  return s === null ? !!_misLeggi(MIS_SERVER, false) : !!s;
-}
+// Acceso o spento: lo sceglie lui. Se non ha mai scelto, è spento.
+function aiutaFrasi() { return !!_misLeggi(MIS_SCELTA, false); }
 function scegliAiutaFrasi(si) {
   _misScrivi(MIS_SCELTA, !!si);
   if (!si) _misScrivi(MIS_FRASI, []);   // spento: le frasi non ancora partite si buttano, non partono più
@@ -43,7 +40,7 @@ function nuovaFrase(testo) {
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   try {
     if (!localStorage.getItem(MIS_PRIMA_FRASE)) localStorage.setItem(MIS_PRIMA_FRASE, '1');
-    if (conCodice() && aiutaFrasi()) {
+    if (assistenteAttivo() && aiutaFrasi()) {
       const l = _misLeggi(MIS_FRASI, []);
       l.push({ id, quando: Date.now(), testo: String(testo || '').slice(0, 500), capito: '', esito: '', manda: true });
       _misScrivi(MIS_FRASI, l.slice(-MIS_FRASI_MAX));
@@ -69,7 +66,7 @@ const capitoDiGiro = g => [...(g.fatti || []), ...(g.inConferma || []).map(x => 
 function primiPassi() {
   const si = f => { try { return !!f(); } catch (e) { return false; } };
   return {
-    codice: si(() => conCodice()),
+    entrato: si(() => dentro()),
     clienti: si(() => clientiConosciuti().length > 0),
     lavoro: si(() => lavori.some(l => !l.memo && !l.iniziale)),
     frase: si(() => localStorage.getItem(MIS_PRIMA_FRASE)),
@@ -93,18 +90,16 @@ function programmaMisure(fra = 120000) {
 }
 async function inviaMisure(chiusura) {
   try {
-    if (_misInCorso || !conCodice() || navigator.onLine === false) return;
+    if (_misInCorso || !assistenteAttivo() || navigator.onLine === false) return;
     _misInCorso = true;
     const frasi = aiutaFrasi() ? _misLeggi(MIS_FRASI, []).filter(f => f.manda) : [];
     const errori = (typeof leggiRegistro === 'function' ? leggiRegistro() : []).map(x => ({ giorno: String(x.ultima || '').slice(0, 10), messaggio: (x.messaggio || '') + (x.dove ? ' @' + x.dove : '') + (x.vista ? ' in ' + String(x.vista).replace('vista-', '') : ''), n: x.volte || 1 }));
-    const corpo = { codice: ASSISTENTE_CODICE, dispositivo: dispositivoAssistente(), versione: versioneMisure(),
+    const corpo = { dispositivo: dispositivoAssistente(), versione: versioneMisure(),
       passi: primiPassi(), tocchi: _misLeggi(MIS_TOCCHI, {}), errori,
       frasi: frasi.map(({ id, quando, testo, capito, esito }) => ({ id, quando, testo, capito, esito })) };
     const r = await fetch(serverAssistente() + '/misure', { method: 'POST', headers: { 'Content-Type': 'application/json', ...intestAccount() }, body: JSON.stringify(corpo), keepalive: !!chiusura });
     if (!r.ok) return;
     _misUltima = Date.now();
-    const d = await r.json().catch(() => ({}));
-    if (typeof d.frasiOk === 'boolean') _misScrivi(MIS_SERVER, d.frasiOk);
     // Partite: non si rimandano (restano qualche giorno per seguire l'esito, poi si buttano)
     const mandate = new Set(frasi.map(f => f.id)), vecchie = Date.now() - 3 * 864e5;
     _misScrivi(MIS_FRASI, _misLeggi(MIS_FRASI, []).map(f => mandate.has(f.id) ? { ...f, manda: false } : f).filter(f => f.manda || f.quando > vecchie));
@@ -113,10 +108,10 @@ async function inviaMisure(chiusura) {
 
 // ---- "Segnala un problema" arriva anche nella paginetta (oltre a WhatsApp) ----
 async function segnalaAlServer(testo) {
-  if (!conCodice() || !String(testo || '').trim()) return false;
+  if (!assistenteAttivo() || !String(testo || '').trim()) return false;
   try {
     const r = await fetch(serverAssistente() + '/segnala', { method: 'POST', headers: { 'Content-Type': 'application/json', ...intestAccount() },
-      body: JSON.stringify({ codice: ASSISTENTE_CODICE, dispositivo: dispositivoAssistente(), testo, versione: versioneMisure() }) });
+      body: JSON.stringify({ dispositivo: dispositivoAssistente(), testo, versione: versioneMisure() }) });
     return r.ok;
   } catch (e) { return false; }
 }

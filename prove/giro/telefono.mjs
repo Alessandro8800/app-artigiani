@@ -195,7 +195,7 @@ if (!NUOVA) {
     ok(icone.length === 0, `senza internet nessuna immagine rotta ${icone.length ? '— ' + icone.join(', ') : ''}`);
     // Parla senza internet: scrivo una frase all'assistente
     const assistente = await p.evaluate(() => typeof assistenteAttivo === 'function' && assistenteAttivo());
-    await p.evaluate(() => { ASSISTENTE_CODICE = 'PROVA'; localStorage.setItem('server-assistente', 'http://assistente.finto'); });
+    await p.evaluate(() => { ACCOUNT = { gettone: 'PROVA', email: 'prova@assistente.finto' }; localStorage.setItem('server-assistente', 'http://assistente.finto'); });
     await p.evaluate(() => { const i = document.getElementById('ai-testo-input'); i.value = 'domani siepe da Neri 70 euro'; inviaTestoAI(); });
     await p.waitForTimeout(3000);
     const r = await p.evaluate(() => ({ avviso: document.querySelector('.avviso, #avviso, .toast')?.innerText || '', salvata: JSON.stringify({ noteRapide: typeof noteRapide !== 'undefined' ? noteRapide : [], inbox: typeof INBOX_ESEMPI !== 'undefined' ? INBOX_ESEMPI : {}, lavori }).includes('Neri'), chiave: !document.getElementById('chiave-pop')?.hidden }));

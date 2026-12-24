@@ -71,7 +71,7 @@ describe('entra con Google', () => {
 
 describe('Parla senza codice: basta essere entrati', () => {
   const parla = gettone => server.fetch(new Request('https://server.prova/v1/messages', { method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Codice': '', 'X-Dispositivo': 'tel-1', 'X-Tipo': 'frase', ...(gettone ? { Authorization: 'Bearer ' + gettone } : {}) },
+    headers: { 'Content-Type': 'application/json', 'X-Dispositivo': 'tel-1', 'X-Tipo': 'frase', ...(gettone ? { Authorization: 'Bearer ' + gettone } : {}) },
     body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'x' }] }) }), env);
   beforeEach(() => {
     env.ANTHROPIC_KEY = 'finta';

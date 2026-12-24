@@ -199,7 +199,7 @@ Qui serve il consulente (marchi e privacy).
   `npm run gatto`, `npm run dati`, `npm run telefono`.
 - **Cambi piccoli** (una scritta, un colore): test + la foto di quella schermata. Il giro completo solo prima del push.
 - Frasi all'assistente senza spendere: `await import('/prove/aiuti.js')`, poi `dici('…')`.
-- Il Piano del mese con l'assistente vero si prova solo con un codice o una chiave nella scheda di prova: chiederli al titolare, mai prenderli da localhost.
+- Il Piano del mese con l'assistente vero si prova solo da entrati (account Google) nella scheda di prova, o con un server finto come fa `prove/giro/percorsi.mjs`: mai prendere niente da localhost.
 - Non salvare con git: `PUBBLICA-CONTATTI.bat`, `prove/foto-solleciti/`, `prove/revisione-occhi-nuovi/`, `prove/collaudo-esempi/`, `*.png` sparsi nella cartella principale.
 
 ## Idee di funzioni (21/12 sera, NON decise: si scelgono dopo il mese coi dieci giardinieri)
@@ -309,7 +309,7 @@ Prova grafica: `prove/piani/index.html`. Tutto sta in `public/js/05e-piano.js`; 
 - **Nessun avviso** sulla prova che finisce. Il piano si vede solo in Impostazioni › Assistente vocale (riga "Il tuo piano") e toccando Parla a prova finita.
 - Pagina "Passa a Pro": **la A** (un prezzo, tre righe, un tasto; l'annuale in piccolo). Parla a prova finita: **la X** (microfono normale, al tocco sale il foglio con "Passa a Pro" e "Non ora").
 - **Stripe, non Google Play.**
-- **Il gratis dopo la prova ha dei limiti**: Parla fermo, **20 clienti**, **2 preventivi al mese**, **niente Report avanzato**. Chi usa l'app **senza entrare** ha gli stessi limiti. In prova e in Pro nessun limite. Chi ha un **codice** dell'assistente è sempre Pro.
+- **Il gratis dopo la prova ha dei limiti**: Parla fermo, **20 clienti**, **2 preventivi al mese**, **niente Report avanzato**. Chi usa l'app **senza entrare** ha gli stessi limiti. In prova e in Pro nessun limite. (I codici non ci sono più: vedi sotto.)
 - **Le parole dei preventivi (24/12 sera, il titolare)**: a schermo quello del gratis è la **"stima veloce"** (stima subito, senza la domanda su quello che manca), quello di Pro il **"preventivo completo"**. Stanno nella pagina Pro (`PRO_DENTRO`), nel foglio dei 2 al mese (`testiFoglioPiano`) e nella guida.
 - **Mai cancellare o nascondere** quello che c'è già: i limiti fermano solo le cose nuove (chi ha 35 clienti li tiene tutti e può segnare lavori per loro).
 
@@ -330,6 +330,24 @@ Provato a schermo il 24/12 su 127.0.0.9 nei tre stati (prova, finita, Pro) e da 
 **Resta da fare:**
 - **Pubblicare**: prima il server (`cd server; npx wrangler deploy`), poi l'app (push). Li decide il titolare. Con l'app nuova e il server vecchio non si rompe niente: il piano resta "prova" finché il server non lo dice.
 - **Stripe** (pagina di pagamento e server che mette Pro da solo).
-- Chi ha ancora la **chiave Anthropic vecchia** sul telefono e non è entrato parla direttamente con Anthropic: il server non lo vede e Parla non si ferma. Per l'app conta come non entrato (limiti del gratis su clienti, preventivi e Report). Si chiude togliendo la chiave incollata (punto 5 del piano).
 - Il Piano del mese conta come un preventivo anche per il gratis, ma col gratis il Report è chiuso: non ci si arriva.
-- La guida parla ancora del "codice dell'assistente" come strada normale (pagina `inizio-chiave`): va riscritta quando entrare con Google è pubblicato. Pagina nuova: `inizio-piano`.
+
+## Via i codici dell'assistente: FATTO il 24/12 notte, NON pubblicato
+
+**Scelta del titolare (non riaprire):** un modo solo per usare Parla, **entrare con Google**. Niente codici (PANDA42…), niente chiave Anthropic incollata sul telefono. L'assistente lo gestisce lui dal server e dal pannello. L'unico che aveva un codice è suo fratello: entrerà con Google.
+
+**Cosa è cambiato:**
+- **App** (`05c-chiamate-assistente.js`): spariti `ASSISTENTE_CODICE`, `ANTHROPIC_KEY`, `conCodice`, il riquadro "Attiva l'assistente" (`#chiave-pop`, `apriChiaveAI`) e la chiamata diretta ad Anthropic. `assistenteAttivo()` = entrato. Ogni chiamata va al nostro server con `Authorization: Bearer <gettone>`. All'avvio l'app toglie dal telefono `assistente-codice` e `anthropic_key`. Chi non è entrato e tocca Parla vede la schermata Entra.
+- **Impostazioni › Assistente vocale**: da non entrati solo "Entra con Google"; da entrati email, Il tuo piano, copia online, **"Mi aiuti a migliorare l'assistente?"** (prima c'era solo per chi aveva il codice; se non ha mai scelto è spento) ed Esci.
+- **Ricomincia da zero** ora esce anche dall'account (prima teneva il codice): rientrando l'app propone la copia online.
+- **Server** (`server/src/index.js`): via `/attiva`, `controllaCodice`, le parole dei codici e le strade del pannello `crea`, `cambia`, `persona`, `cancella`. Chi chiama lo dice `chiChiama` (solo il gettone; senza → 401 `non_entrato`). I limiti "suoi" per codice non ci sono più: restano i tetti di tutti e quelli del piano. Via anche il "sì del titolare" per le frasi (`frasiOk`).
+- **Pannello**: via la pagina Codici e `vecchia.html`. Il primo passo si chiama `entrato` (prima `codice`).
+- **Database**: `schema.sql` non crea più la tabella `codici`. **Nel database pubblicato la tabella resta dov'è, ferma: non l'ho cancellata** (lo decide il titolare). Nelle altre tabelle la colonna si chiama ancora `codice`: dentro c'è `u:<id utente>`. I conteggi vecchi fatti con un codice restano e nel pannello compaiono come "Codice di prima (…)".
+- **Prove automatiche**: `percorsi.mjs` e `telefono.mjs` usano un account finto su un server finto. Test: `tests/chiama-claude.test.js`, `server/test/server.test.js` riscritti senza codici.
+- **Guida**: la pagina `inizio-chiave` ora è "Entrare con Google" (l'id è rimasto per i rimandi).
+
+**Attenzione quando si pubblica:**
+- Appena il server nuovo è su, **il codice del fratello smette di funzionare**, anche con l'app vecchia. Ordine: server, poi app, poi lui tocca "Entra con Google" e il titolare lo mette **Pro dal pannello** (scheda dell'utente).
+- I suoi lavori restano sul telefono: non cambia niente. I conteggi vecchi del suo codice non passano al suo account nuovo.
+- È rimasta nel server, spenta e senza schermata, l'entrata con **email e codice a 6 cifre** (`/account/codice`, `/account/entra`): è un'altra cosa (non sono i codici dell'assistente) e la usano i test del server per far entrare le persone finte. Se il titolare vuole togliere anche quella, i test vanno spostati sull'entrata Google.
+- Non provato col server pubblicato né sul telefono vero.

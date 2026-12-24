@@ -52,7 +52,7 @@ function controlla(frase, ops, atteso) {
 // vecchio: false = salta il vecchio; modi: { nome: impostazione di MODO_AI_ATTREZZI } per provare più versioni del nuovo
 export async function gara({ solo, vecchio = true, modi = { nuovo: null } } = {}) {
   if (location.hostname !== '127.0.0.1') throw new Error('Solo su 127.0.0.1');
-  if (!ANTHROPIC_KEY) throw new Error('Manca la chiave: mettila in Impostazioni');
+  if (!assistenteAttivo()) throw new Error('Serve essere entrati con l’account (i codici e le chiavi non ci sono più)');
   const { frasi } = await leggiJson('/tests/voci.json');
   const elenco = [...frasi, ...NUOVE.map(frase => ({ frase, atteso: null }))].filter((_, i) => !solo || solo.includes(i));
 

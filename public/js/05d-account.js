@@ -1,5 +1,5 @@
 // (24/12) Entrare nell'app con Google. Scelte del titolare (HANDOFF, "Account: scelte fatte"):
-// si entra subito, nessun codice da dare a nessuno, "Prima la provo" resta. Un telefono per volta (lo decide il server).
+// si entra subito, "Prima la provo" resta. Un telefono per volta (lo decide il server).
 // Il tasto è quello di Google (lo disegna lui): il telefono riceve un foglio firmato e lo passa al nostro server,
 // che controlla la firma e risponde con il gettone. La targhetta qui sotto non è un segreto.
 const GOOGLE_CLIENT_ID = '1071157819086-d715grjbesa3ng5s8mfd2u93ikdl3hip.apps.googleusercontent.com';
@@ -86,8 +86,8 @@ if (typeof document !== 'undefined') {
     if (t.closest('[data-entra]')) apriEntra();
     else if (t.closest('[data-esci]')) esciAccount();
   });
-  // All'apertura: chi non è dentro, non ha un codice e non ha ancora scelto "Prima la provo" vede Entra.
+  // All'apertura: chi non è dentro e non ha ancora scelto "Prima la provo" vede Entra.
   // Non durante le prove automatiche (navigator.webdriver), che altrimenti si fermerebbero qui.
-  const mostra = () => { if (!dentro() && !ASSISTENTE_CODICE && !ANTHROPIC_KEY && serverAssistente() && !entraVista() && !navigator.webdriver) apriEntra(); };
+  const mostra = () => { if (!dentro() && serverAssistente() && !entraVista() && !navigator.webdriver) apriEntra(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mostra); else mostra();
 }

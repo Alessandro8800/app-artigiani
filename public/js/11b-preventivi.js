@@ -75,7 +75,7 @@ function ivaBreakdown(voci, ivaSrc, regimeSuo) {
 let _ultimoErrorePrev = null;
 async function generaPreventivo(descrizione, senzaDomande = false) {
   _ultimoErrorePrev = null;
-  if (!assistenteAttivo()) { apriChiaveAI('preventivi'); return null; }
+  if (!assistenteAttivo()) { apriEntra('Per i preventivi scritti da soli, entra.'); return null; }
   const system = promptPreventivo(senzaDomande);
   try {
     // (7/12) Sonnet: i prezzi devono essere giusti, qui conta più la testa che la velocità (costa ~20 volte Haiku, ma è raro)
@@ -110,7 +110,7 @@ async function avviaGeneraPreventivo(senzaDomande = false) {
   // (24/12) col piano gratis niente domanda in mezzo: per il server ogni chiamata è un preventivo, e ne passano solo 2 al mese
   const ris = await generaPreventivo(desc, senzaDomande === true || pianoGratis());
   if (invia) { invia.disabled = false; invia.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['su'] + '</svg>'; }
-  if (!ris && !assistenteAttivo()) return;   // (19/12) senza il codice si apre solo la richiesta del codice, senza l'errore sopra
+  if (!ris && !assistenteAttivo()) return;   // (19/12) chi non è entrato vede solo la schermata Entra, senza l'errore sopra
   if (!ris && _ultimoErrorePrev && /^(prova_finita|preventivi_gratis)$/.test(_ultimoErrorePrev.motivo || '')) return;   // (24/12) c'è già il foglio "Passa a Pro"
   if (!ris) { avvisa(_ultimoErrorePrev && _ultimoErrorePrev.stato ? `Il preventivo non si è preparato: ${motivoErroreAI(_ultimoErrorePrev)}` : 'Il preventivo non si è preparato. Riprova tra poco.'); return; }
   if (ris.domanda) { mostraDomandaPrev(ris.domanda); return; }   // manca un dato importante (es. i m²): lo chiede invece di inventarlo
@@ -383,7 +383,7 @@ function avviaMicPrev() {
   const btn = $('prev-mic-btn'); if (!btn) return;
   if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) { avvisa('Qui il microfono non funziona: scrivi invece di parlare.'); return; }
   if (fermaParla()) return;   // (24/12) cambiare le voci a voce è Parla: a prova finita sale il foglio
-  if (!assistenteAttivo()) { apriChiaveAI('prev'); return; }
+  if (!assistenteAttivo()) { apriEntra('Per parlare, entra.'); return; }
   if (btn.classList.contains('elabora')) return;
   avviaMicrofono('prev-voci', { bottone: 'prev-mic-btn', tornaCome: SVG_MIC, esempio: 'Di\' cosa cambiare. Per esempio: «togli lo smaltimento» o «la potatura 300 euro»', alFinale: testo => cambiaVociAVoce(btn, testo) });
 }

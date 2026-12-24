@@ -206,10 +206,6 @@
 .vuoto.st-vuoto b { display: block; font-weight: 600; } .vuoto.st-vuoto small { display: block; color: var(--testo-2); font-size: var(--t-s); }
 
 /* Attiva l'assistente: il codice in un campo a riga, Incolla scritto */
-.chiave-riga { align-items: center; border-bottom: 1px solid var(--linea); }
-.chiave-riga:focus-within { border-bottom-color: var(--foglia); }
-.chiave-riga #chiave-input { border: 0 !important; border-radius: 0; background: none; padding: 0; }
-.chiave-riga #chiave-incolla { border: 0 !important; background: none !important; color: var(--foglia); font-weight: 600; min-height: 44px; box-shadow: none; }
 
 /* Rubrica: il pallino si vede solo per i clienti che hanno un colore; lo spazio resta, così i nomi stanno in fila */
 #rubrica .cl-pallino:not([style]) { background: none; }

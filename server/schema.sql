@@ -1,24 +1,10 @@
 -- (10/12) Il piccolo server dell'assistente: le tabelle (Cloudflare D1, cioè SQLite).
 -- Niente nomi di clienti o cifre dei lavori. Le frasi dette solo di chi ha acceso "Aiutami a migliorare" (tabella frasi, 60 giorni).
 
--- I codici che il titolare dà alle persone
-CREATE TABLE IF NOT EXISTS codici (
-  codice TEXT PRIMARY KEY,          -- es. PANDA42 (sempre maiuscolo)
-  nome TEXT NOT NULL DEFAULT '',    -- chi lo usa, scritto dal titolare ("Mario idraulico")
-  stato TEXT NOT NULL DEFAULT 'libero',   -- libero | attivo | spento
-  dispositivo TEXT,                 -- il telefono su cui è attivo (un numero a caso fatto dall'app)
-  creato TEXT, attivato TEXT, ultimo_uso TEXT,
-  cambi_telefono INTEGER NOT NULL DEFAULT 0,
-  -- (16/12) La persona, non solo il codice: li scrive il titolare nella paginetta
-  mestiere TEXT NOT NULL DEFAULT '', telefono TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
-  frasi_giorno INTEGER, preventivi_mese INTEGER,   -- limiti suoi (vuoto = quelli di tutti)
-  frasi_ok INTEGER NOT NULL DEFAULT 0,             -- il titolare ha il suo sì: l'app parte con "Aiutami a migliorare" acceso
-  -- (16/12) Li manda l'app con i conteggi: versione, primi passi (JSON di sì/no), quando
-  versione TEXT, passi TEXT, misure_il TEXT
-);
--- Le stesse colonne per i database già creati: le aggiunge il server da solo (preparaTabelle in src/index.js)
+-- (24/12 notte) Niente più codici: la tabella "codici" non si crea più (nel database già pubblicato resta lì, ferma).
+-- Nelle tabelle qui sotto la colonna "codice" dice di chi è la riga: "u:<id dell'utente>" (tabella utenti, src/account.js).
 
--- Conteggi di ogni codice, giorno per giorno
+-- Conteggi di ogni persona, giorno per giorno
 CREATE TABLE IF NOT EXISTS uso (
   codice TEXT NOT NULL, giorno TEXT NOT NULL,
   frasi INTEGER NOT NULL DEFAULT 0,       -- frasi dette (o scritte) all'assistente

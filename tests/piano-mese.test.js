@@ -5,7 +5,7 @@ import { run, avviaAmbiente } from './ambiente.js';
 beforeAll(() => { avviaAmbiente(); });
 beforeEach(() => {
   run(`lavori.length = 0; pagamenti.length = 0; spese.length = 0; speseRicorrenti.length = 0; preventivi.length = 0;
-       delete datiAttivita.piani; ANTHROPIC_KEY = 'prova'; _pianoInCorso = false;`);
+       delete datiAttivita.piani; ACCOUNT = { gettone: 'g-1', email: 'marco@gmail.com', nome: 'Marco' }; _pianoInCorso = false;`);
 });
 const K = () => run('chiaveMese(tra(0))');
 const KP = () => run('meseSpostato(chiaveMese(tra(0)), -1)');
@@ -67,7 +67,7 @@ describe('Uno al mese', () => {
   });
   it('senza assistente niente piano e niente carta', async () => {
     fattiMeseScorso(4);
-    run(`ANTHROPIC_KEY = ''; ASSISTENTE_CODICE = ''; globalThis._chiamate = 0; chiamaClaude = async () => { _chiamate++; return ''; };`);
+    run(`ACCOUNT = null; globalThis._chiamate = 0; chiamaClaude = async () => { _chiamate++; return ''; };`);
     await run(`faiPiano(chiaveMese(tra(0)))`);
     expect(run('_chiamate')).toBe(0);
     expect(run(`rqPiano(reportMese(0))`)).toBe('');

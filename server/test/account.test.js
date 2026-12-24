@@ -116,9 +116,4 @@ describe('account con email e codice', () => {
     expect(c.codice_di_prova).toMatch(/^\d{6}$/);
     expect((await chiedi('/account/entra', { email: 'marco@esempio.it', codice: c.codice_di_prova })).status).toBe(200);
   });
-  it('il server dell\'assistente di prima funziona ancora', async () => {
-    env.DB._db.exec(`INSERT INTO codici (codice, nome, creato) VALUES ('PANDA42', 'Mario', '2026-12-01')`);
-    const r = await chiedi('/attiva', { codice: 'panda42', dispositivo: 'tel-1' });
-    expect(r.status).toBe(200);
-  });
 });

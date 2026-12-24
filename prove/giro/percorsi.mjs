@@ -11,10 +11,11 @@ const FOTO = path.resolve('prove/giro/percorsi-errore.png');
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'it-IT', timezoneId: 'Europe/Rome' });
 await ctx.route('**/*', r => { const u = new URL(r.request().url()); return (u.host === new URL(BASE).host || /fonts\.(googleapis|gstatic)\.com/.test(u.host)) ? r.continue() : r.abort(); });
-// L'assistente finto (per il preventivo): risponde sempre le stesse voci, non chiama il server vero e non costa niente
-await ctx.addInitScript(() => { try { localStorage.setItem('assistente-codice', 'PROVA'); localStorage.setItem('server-assistente', 'http://assistente.finto'); } catch (e) {} });
+// L'assistente finto (per il preventivo): risponde sempre le stesse voci, non chiama il server vero e non costa niente.
+// (24/12 notte) Niente più codici: il telefono di prova è "entrato" con un account finto, su un server finto.
+await ctx.addInitScript(() => { try { localStorage.setItem('account', JSON.stringify({ gettone: 'PROVA', email: 'prova@assistente.finto', nome: 'Prova' })); localStorage.setItem('server-assistente', 'http://assistente.finto'); } catch (e) {} });
 const VOCI_FINTE = { voci: [{ descrizione: 'Potatura siepe di lauro, 20 metri', importo: 240 }, { descrizione: 'Smaltimento del verde', importo: 60 }], note: '' };
-await ctx.route('http://assistente.finto/**', r => r.fulfill({ status: 200, contentType: 'application/json',
+await ctx.route('http://assistente.finto/**', r => new URL(r.request().url()).pathname !== '/v1/messages' ? r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }) : r.fulfill({ status: 200, contentType: 'application/json',
   body: JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(VOCI_FINTE) }], stop_reason: 'end_turn', usage: { input_tokens: 0, output_tokens: 0 } }) }));
 // (13/12) Giorno fisso (un lunedì): di domenica il nuovo lavoro va al giorno dopo e la prova si fermava
 await ctx.clock.install({ time: new Date('2026-12-14T09:00:00+01:00') });

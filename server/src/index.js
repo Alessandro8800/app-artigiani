@@ -1,26 +1,21 @@
 // (10/12/2026) Il piccolo server dell'assistente (Cloudflare Worker + database D1).
 // Scelte del titolare in prove/server-assistente.html e prove/statistiche-assistente.html:
 //  - la chiave Anthropic sta QUI (segreto ANTHROPIC_KEY), mai nei telefoni né nel codice;
-//  - ogni persona ha un CODICE (es. PANDA42) che scrive una volta in Impostazioni;
+//  - (24/12 notte) niente più codici: chi usa l'assistente è entrato con Google e si fa riconoscere dal gettone
+//    (Authorization: Bearer …). Nelle tabelle la colonna si chiama ancora "codice": dentro c'è "u:<id dell'utente>";
 //  - tetto di frasi al giorno, preventivi al mese ed euro al mese per persona + tetto in euro al mese per tutti;
 //  - conta (mai frasi, nomi o cifre): frasi, preventivi, cosa chiede, Annulla, Da confermare, tempi, errori, costo.
 // La paginetta del titolare (pubblico/index.html) legge i conteggi da /pannello/api con la sua password.
 //
 // Strade:
-//   POST /attiva          { codice, dispositivo }            → accende il codice su questo telefono
 //   POST /v1/messages     corpo come quello di Anthropic       → controlla, passa all'assistente, conta
-//        intestazioni: X-Codice, X-Dispositivo, X-Tipo (frase | giro | preventivo | altro)
-//   POST /conta           { codice, dispositivo, annullate, conferme }   → i tocchi su Annulla e le cose in "Da confermare"
-//   POST /misure          { codice, dispositivo, versione, passi, tocchi, errori, frasi }   → (16/12) per migliorare l'app
-//   POST /segnala         { codice, dispositivo, testo, versione }   → (16/12) "Segnala un problema"
+//        intestazioni: Authorization (il gettone), X-Dispositivo, X-Tipo (frase | giro | preventivo | altro)
+//   POST /conta           { annullate, conferme }              → i tocchi su Annulla e le cose in "Da confermare"
+//   POST /misure          { versione, passi, tocchi, errori, frasi }   → (16/12) per migliorare l'app
+//   POST /segnala         { testo, versione }                  → (16/12) "Segnala un problema"
 //   POST /sveglie         { endpoint, dispositivo, quando: [ms] }   → le ore in cui svegliare il telefono (notifiche)
 //   (ogni minuto, cron)   suonaSveglie: manda la sveglia vuota a chi deve suonare
 //   GET  /pannello/api/dati?da=AAAA-MM-GG                 → tutto per la paginetta (password)
-//   POST /pannello/api/crea   { quanti }                   → codici nuovi (vecchio: ora si parte dalla persona)
-//   POST /pannello/api/cambia { codice, nome?, stato? }    → cambia nome, spegni, riaccendi
-//   POST /pannello/api/persona { codice?, nome, mestiere, telefono, note, frasiGiorno, preventiviMese, frasiOk }
-//                                                          → (16/12) nuova persona (con il suo codice) o cambia i suoi dati
-//   POST /pannello/api/cancella { codice }                 → (16/12) toglie un codice mai usato
 //   POST /pannello/api/frase { codice, id, sistemata }     → (16/12) frase sbagliata segnata "sistemata"
 //   GET/POST /pannello/api/admin/…                         → (24/12) il pannello nuovo: persone, piani, pagamenti, numeri (src/admin.js)
 //   POST /pannello/api/segnalazione { id, stato }          → (16/12) segnalazione risolta (o di nuovo aperta)
@@ -33,12 +28,6 @@ const MAX_TOKENS = 8000;
 const CAMPI_RICHIESTA = ['model', 'max_tokens', 'system', 'messages', 'tools', 'thinking', 'output_config', 'cache_control'];
 const MAX_CARATTERI = 200000;
 
-// Parole per i codici: animali e dolci (si dettano al telefono senza sbagliare, niente accenti)
-export const PAROLE = ['PANDA', 'GUFO', 'POLPO', 'KOALA', 'PINGUINO', 'LAMA', 'CANGURO', 'TUCANO', 'RICCIO', 'CRICETO',
-  'BRADIPO', 'LONTRA', 'MARMOTTA', 'TRICHECO', 'PAPERA', 'GIRAFFA', 'ZEBRA', 'CAMALEONTE', 'FENICOTTERO', 'ORSETTO',
-  'TIRAMISU', 'CANNOLO', 'ARANCINO', 'PANDORO', 'BOMBOLONE', 'MERINGA', 'POLPETTA', 'FRITTELLA', 'CIAMBELLA',
-  'BISCOTTO', 'PIADINA', 'CROSTATA', 'SUPPLI', 'BIGNE', 'CASSATA', 'SFOGLIATELLA', 'PANETTONE', 'GELATO', 'BABA', 'STRUDEL'];
-
 import { account, utenteDi, preparaAccount, pianoDi, impostazioniAdmin, GRATIS } from './account.js';
 import { admin } from './admin.js';
 const numero = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
@@ -49,14 +38,12 @@ const limiti = env => ({
   tettoMeseEuro: numero(env.TETTO_MESE_EURO, 30),     // per tutti insieme
   tettoPersonaEuro: numero(env.TETTO_PERSONA_EURO, 5),   // (21/12) per ognuno, al mese: uno che esagera non ferma gli altri
   euroPerDollaro: numero(env.EURO_PER_DOLLARO, 0.86),
-  tentativiOra: numero(env.TENTATIVI_ORA, 10),
+  tentativiOra: numero(env.TENTATIVI_ORA, 10),   // tentativi sbagliati di entrare, per telefono
 });
 
 // Il giorno in Italia (AAAA-MM-GG), anche se il server sta altrove
 export const oggi = (d = new Date()) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
 const ora = () => new Date().toISOString();
-
-export const pulisciCodice = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 40);
 
 // Quanto costa una risposta, in dollari (la cache costa meno: lettura 0,1×, scrittura 1,25×)
 export function costoDollari(usage, modello) {
@@ -69,14 +56,14 @@ export function costoDollari(usage, modello) {
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Codice, X-Dispositivo, X-Tipo',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Codice, X-Dispositivo, X-Tipo',   // X-Codice: lo mandano ancora (vuoto) le app non aggiornate
   'Access-Control-Max-Age': '86400',
 };
 const json = (dati, stato = 200) => new Response(JSON.stringify(dati), { status: stato, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });
 // Un no detto chiaro: l'app legge "motivo" e mostra la frase giusta
 const no = (stato, motivo, messaggio) => json({ type: 'error', motivo, error: { type: motivo, message: messaggio } }, stato);
 
-// ---------- Tentativi sbagliati: chi tira a indovinare i codici viene fermato per un'ora ----------
+// ---------- Tentativi sbagliati: chi tira a indovinare viene fermato per un'ora (lo usa src/account.js) ----------
 async function impronta(request, env) {
   const ip = request.headers.get('CF-Connecting-IP') || 'locale';
   const dati = new TextEncoder().encode((env.SALE || 'dettalo') + ip);
@@ -92,42 +79,12 @@ async function segnaTentativo(db, chi) {
   await db.prepare('INSERT INTO tentativi (chi, ora, n) VALUES (?, ?, 1) ON CONFLICT (chi, ora) DO UPDATE SET n = n + 1').bind(chi, oraTonda()).run();
 }
 
-// ---------- Il codice: c'è, è acceso, è su questo telefono? ----------
-async function controllaCodice(request, env, codice, dispositivo) {
-  const db = env.DB;
-  // (24/12) Chi è entrato con l'account non ha un codice: lo riconosco dal gettone. I suoi conteggi stanno sotto "u:<id>".
-  if (!codice && request.headers.get('Authorization')) {
-    await preparaAccount(db);
-    const u = await utenteDi(request, env);
-    if (!u) return { errore: no(401, 'non_entrato', 'Devi entrare di nuovo') };
-    return { utente: u, riga: { codice: 'u:' + u.id, nome: u.nome || u.email, stato: 'attivo', dispositivo, frasi_giorno: null, preventivi_mese: null, frasi_ok: 0 } };
-  }
-  const chi = await impronta(request, env);
-  if (await troppiTentativi(db, chi, env)) return { errore: no(429, 'troppi_tentativi', 'Troppi codici sbagliati: riprova tra un\'ora') };
-  const riga = codice ? await db.prepare('SELECT * FROM codici WHERE codice = ?').bind(codice).first() : null;
-  if (!riga || riga.stato === 'libero') { await segnaTentativo(db, chi); return { errore: no(401, 'codice_sbagliato', 'Codice non valido') }; }
-  if (riga.stato === 'spento') return { errore: no(403, 'spento', 'Questo codice è stato spento') };
-  if (riga.dispositivo !== dispositivo) return { errore: no(401, 'altro_telefono', 'Il codice è stato attivato su un altro telefono') };
-  return { riga };
-}
-
-// ---------- POST /attiva ----------
-async function attiva(request, env) {
-  const db = env.DB;
-  const corpo = await request.json().catch(() => ({}));
-  const codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
-  if (!dispositivo) return no(400, 'senza_dispositivo', 'Manca il telefono');
-  const chi = await impronta(request, env);
-  if (await troppiTentativi(db, chi, env)) return no(429, 'troppi_tentativi', 'Troppi codici sbagliati: riprova tra un\'ora');
-  const riga = codice ? await db.prepare('SELECT * FROM codici WHERE codice = ?').bind(codice).first() : null;
-  if (!riga) { await segnaTentativo(db, chi); return no(401, 'codice_sbagliato', 'Codice non valido'); }
-  if (riga.stato === 'spento') return no(403, 'spento', 'Questo codice è stato spento');
-  if (riga.dispositivo === dispositivo) return json({ ok: true, nome: riga.nome || '' });
-  // Primo telefono, o un telefono nuovo: il vecchio smette di funzionare (e nella paginetta si vede)
-  const cambio = riga.stato === 'attivo' && riga.dispositivo ? 1 : 0;
-  await db.prepare(`UPDATE codici SET stato = 'attivo', dispositivo = ?, attivato = COALESCE(attivato, ?), cambi_telefono = cambi_telefono + ? WHERE codice = ?`)
-    .bind(dispositivo, ora(), cambio, codice).run();
-  return json({ ok: true, nome: riga.nome || '' });
+// ---------- Chi sta chiamando? Lo dice il gettone dell'account. I suoi conteggi stanno sotto "u:<id>". ----------
+async function chiChiama(request, env) {
+  await preparaAccount(env.DB);
+  const u = request.headers.get('Authorization') ? await utenteDi(request, env) : null;
+  if (!u) return { errore: no(401, 'non_entrato', 'Devi entrare di nuovo') };
+  return { utente: u, chi: 'u:' + u.id };
 }
 
 // ---------- Conteggi ----------
@@ -136,9 +93,6 @@ const CAMPI_USO = ['frasi', 'chiamate', 'preventivi', 'annullate', 'conferme', '
 // (16/12) Il database già pubblicato non ha le colonne e le tabelle nuove: le aggiunge il server da solo, una volta.
 // "ALTER TABLE ADD COLUMN" su una colonna che c'è già dà errore: va bene, vuol dire che è già a posto.
 const COLONNE_NUOVE = [
-  ['codici', "mestiere TEXT NOT NULL DEFAULT ''"], ['codici', "telefono TEXT NOT NULL DEFAULT ''"], ['codici', "note TEXT NOT NULL DEFAULT ''"],
-  ['codici', 'frasi_giorno INTEGER'], ['codici', 'preventivi_mese INTEGER'], ['codici', 'frasi_ok INTEGER NOT NULL DEFAULT 0'],
-  ['codici', 'versione TEXT'], ['codici', 'passi TEXT'], ['codici', 'misure_il TEXT'],
   ['uso', 'costo_prev_usd REAL NOT NULL DEFAULT 0'],
 ];
 const TABELLE_NUOVE = [
@@ -175,11 +129,9 @@ async function aggiungiAzioni(db, codice, giorno, nomi) {
 // ---------- POST /v1/messages: il cuore ----------
 async function messaggi(request, env) {
   const db = env.DB, L = limiti(env);
-  let codice = pulisciCodice(request.headers.get('X-Codice'));
-  const dispositivo = String(request.headers.get('X-Dispositivo') || '').slice(0, 64);
-  const c = await controllaCodice(request, env, codice, dispositivo);
-  if (c.riga) codice = c.riga.codice;
+  const c = await chiChiama(request, env);
   if (c.errore) return c.errore;
+  const codice = c.chi;
 
   let corpo;
   try {
@@ -198,12 +150,12 @@ async function messaggi(request, env) {
 
   // I tetti: oggi, questo mese per lui, questo mese per tutti
   const giorno = oggi(), mese = giorno.slice(0, 7) + '-01';
-  // (24/12) Chi è entrato con l'account ha un piano: Prova (gratis, a tempo) oppure Pro. Finita la prova, Parla si ferma
+  // (24/12) Ogni account ha un piano: Prova (gratis, a tempo) oppure Pro. Finita la prova, Parla si ferma
   // (l'app a mano e la copia online continuano). Il titolare allunga la prova o mette Pro dal pannello.
   // (24/12 sera) Il gratis dopo la prova: Parla resta fermo, ma passano 2 preventivi al mese (GRATIS.preventivi_mese).
   // Il conto si fa qui e non sul telefono, così non si aggira.
   let gratis = false;
-  if (c.utente) {
+  {
     const imp = await impostazioniAdmin(db), p = pianoDi(c.utente, giorno, imp.giorni_prova || 30);
     if (p.tipo === 'bloccato') return no(403, 'bloccato', 'Account fermato');
     if (p.tipo === 'finita' && !preventivo) return no(403, 'prova_finita', 'La prova è finita');
@@ -214,9 +166,8 @@ async function messaggi(request, env) {
       if (f.n >= tettoFrasi) return no(429, 'limite_mese', 'Frasi del mese finite');
     }
   }
-  // (16/12) Ognuno può avere i suoi limiti (scritti dal titolare); se non li ha, valgono quelli di tutti
-  const frasiGiorno = c.riga.frasi_giorno != null ? c.riga.frasi_giorno : L.frasiGiorno;
-  const preventiviMese = c.riga.preventivi_mese != null ? c.riga.preventivi_mese : L.preventiviMese;
+  // I tetti di sicurezza al giorno e al mese, uguali per tutti (quelli del piano sono qui sopra)
+  const frasiGiorno = L.frasiGiorno, preventiviMese = L.preventiviMese;
   const chiamateGiorno = Math.max(L.chiamateGiorno, frasiGiorno * 4);
   const usoOggi = await db.prepare('SELECT frasi, chiamate FROM uso WHERE codice = ? AND giorno = ?').bind(codice, giorno).first() || { frasi: 0, chiamate: 0 };
   if (frase && usoOggi.frasi >= frasiGiorno) return no(429, 'limite_giorno', 'Frasi di oggi finite');
@@ -242,7 +193,6 @@ async function messaggi(request, env) {
     return no(502, 'rete', 'Il servizio AI non risponde');
   }
   const ms = Date.now() - inizio;
-  await db.prepare('UPDATE codici SET ultimo_uso = ? WHERE codice = ?').bind(ora(), codice).run();
   if (!resp.ok) {
     await aggiungiUso(db, codice, giorno, { errori: 1, ms, chiamate: 1 });
     return new Response(risposta, { status: resp.status, headers: { 'Content-Type': 'application/json', ...CORS } });
@@ -280,10 +230,9 @@ async function chiamaAnthropic(env, corpo) {
 // ---------- POST /conta: Annulla e "Da confermare" (li sa solo il telefono) ----------
 async function conta(request, env) {
   const corpo = await request.json().catch(() => ({}));
-  let codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
-  const c = await controllaCodice(request, env, codice, dispositivo);
-  if (c.riga) codice = c.riga.codice;
+  const c = await chiChiama(request, env);
   if (c.errore) return c.errore;
+  const codice = c.chi;
   const n = v => Math.max(0, Math.min(20, Math.round(numero(v, 0))));
   await aggiungiUso(env.DB, codice, oggi(), { annullate: n(corpo.annullate), conferme: n(corpo.conferme) });
   return json({ ok: true });
@@ -300,15 +249,11 @@ const giornoValido = g => /^\d{4}-\d{2}-\d{2}$/.test(g || '');
 async function misure(request, env) {
   const db = env.DB;
   const corpo = await request.json().catch(() => ({}));
-  let codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
-  const c = await controllaCodice(request, env, codice, dispositivo);
-  if (c.riga) codice = c.riga.codice;
+  const c = await chiChiama(request, env);
   if (c.errore) return c.errore;
+  const codice = c.chi;
   const g = oggi(), daQui = piuGiorni(g, -30), lista = [];
-  // Versione e primi passi
-  const passi = corpo.passi && typeof corpo.passi === 'object' ? Object.fromEntries(Object.entries(corpo.passi).slice(0, 20).map(([k, v]) => [testoCorto(k, 30), !!v])) : null;
-  lista.push(db.prepare('UPDATE codici SET versione = ?, passi = COALESCE(?, passi), misure_il = ? WHERE codice = ?')
-    .bind(testoCorto(corpo.versione, 30) || null, passi ? JSON.stringify(passi) : null, ora(), codice));
+  // (versione e primi passi li manda già /account/profilo, sulla riga dell'utente)
   // Tocchi: { giorno: { evento: n } }, solo gli ultimi 30 giorni
   let quanti = 0;
   for (const [giorno, eventi] of Object.entries(corpo.tocchi && typeof corpo.tocchi === 'object' ? corpo.tocchi : {})) {
@@ -342,7 +287,7 @@ async function misure(request, env) {
   // Le frasi più vecchie di 60 giorni si cancellano da sole
   lista.push(db.prepare('DELETE FROM frasi WHERE giorno < ?').bind(piuGiorni(g, -GIORNI_FRASI)));
   await db.batch(lista);
-  return json({ ok: true, frasiOk: !!c.riga.frasi_ok });
+  return json({ ok: true });
 }
 export function piuGiorni(g, n) { const d = new Date(g + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 
@@ -350,10 +295,9 @@ export function piuGiorni(g, n) { const d = new Date(g + 'T12:00:00Z'); d.setUTC
 async function segnala(request, env) {
   const db = env.DB;
   const corpo = await request.json().catch(() => ({}));
-  let codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
-  const c = await controllaCodice(request, env, codice, dispositivo);
-  if (c.riga) codice = c.riga.codice;
+  const c = await chiChiama(request, env);
   if (c.errore) return c.errore;
+  const codice = c.chi;
   const testo = String(corpo.testo || '').trim().slice(0, 4000);
   if (!testo) return no(400, 'vuota', 'Scrivi cosa non va');
   const n = await db.prepare('SELECT COUNT(*) AS n FROM segnalazioni WHERE codice = ? AND quando >= ?').bind(codice, oggi() + 'T00:00:00').first();
@@ -371,13 +315,6 @@ function passwordGiusta(request, env) {
   for (let i = 0; i < vera.length; i++) diff |= vera.charCodeAt(i) ^ data.charCodeAt(i);
   return diff === 0;
 }
-export function codiceNuovo(esistenti, caso = Math.random) {
-  for (let i = 0; i < 1000; i++) {
-    const c = PAROLE[Math.floor(caso() * PAROLE.length)] + (10 + Math.floor(caso() * 90));
-    if (!esistenti.has(c)) return c;
-  }
-  throw new Error('niente codici liberi');
-}
 async function pannello(request, env, url) {
   if (!passwordGiusta(request, env)) {
     await new Promise(r => setTimeout(r, 400));   // chi prova password a caso va piano
@@ -388,9 +325,7 @@ async function pannello(request, env, url) {
   if (strada.startsWith('admin/')) return admin(request, env, url, strada.slice(6), { json, no, oggi, L });
   if (request.method === 'GET' && strada === 'dati') {
     const da = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('da') || '') ? url.searchParams.get('da') : oggi().slice(0, 7) + '-01';
-    const [codici, uso, azioni, frasi, tocchi, errori, segnalazioni] = await Promise.all([
-      db.prepare(`SELECT codice, nome, stato, creato, attivato, ultimo_uso, cambi_telefono, mestiere, telefono, note, frasi_giorno, preventivi_mese,
-        frasi_ok, versione, passi, misure_il FROM codici ORDER BY creato, codice`).all(),
+    const [uso, azioni, frasi, tocchi, errori, segnalazioni] = await Promise.all([
       db.prepare('SELECT * FROM uso WHERE giorno >= ? ORDER BY giorno').bind(da).all(),
       db.prepare('SELECT * FROM azioni WHERE giorno >= ?').bind(da).all(),
       db.prepare('SELECT * FROM frasi WHERE giorno >= ? ORDER BY quando DESC LIMIT 2000').bind(piuGiorni(oggi(), -GIORNI_FRASI)).all(),
@@ -402,71 +337,17 @@ async function pannello(request, env, url) {
     await preparaAccount(db);
     const iscritti = await db.prepare(`SELECT u.id, u.email, u.nome, u.creato, u.ultimo_accesso, u.piano, c.quando AS copia_quando, c.lavori AS copia_lavori, c.clienti AS copia_clienti
       FROM utenti u LEFT JOIN copie c ON c.utente = u.id AND c.quale = 'ultima' ORDER BY u.creato DESC LIMIT 2000`).all();
-    return json({ oggi: oggi(), da, limiti: L, iscritti: iscritti.results, codici: codici.results, uso: uso.results, azioni: azioni.results,
+    return json({ oggi: oggi(), da, limiti: L, iscritti: iscritti.results, uso: uso.results, azioni: azioni.results,
       frasi: frasi.results, tocchi: tocchi.results, errori: errori.results, segnalazioni: segnalazioni.results });
-  }
-  // (16/12) Si parte dalla persona: "+ Aggiungi una persona" crea il suo codice; poi si cambiano i suoi dati
-  if (request.method === 'POST' && strada === 'persona') {
-    const corpo = await request.json().catch(() => ({}));
-    const limite = v => v === '' || v == null ? null : Math.max(0, Math.min(10000, Math.round(numero(v, 0))));
-    let codice = pulisciCodice(corpo.codice);
-    if (!codice) {
-      const nome = testoCorto(corpo.nome, 60);
-      if (!nome) return no(400, 'senza_nome', 'Scrivi il nome');
-      const esistenti = new Set((await db.prepare('SELECT codice FROM codici').all()).results.map(r => r.codice));
-      codice = codiceNuovo(esistenti);
-      await db.prepare('INSERT INTO codici (codice, nome, creato) VALUES (?, ?, ?)').bind(codice, nome, ora()).run();
-    } else if (!(await db.prepare('SELECT codice FROM codici WHERE codice = ?').bind(codice).first())) return no(404, 'codice_sbagliato', 'Codice non trovato');
-    const campi = [];
-    if (typeof corpo.nome === 'string') campi.push(['nome', testoCorto(corpo.nome, 60)]);
-    if (typeof corpo.mestiere === 'string') campi.push(['mestiere', testoCorto(corpo.mestiere, 60)]);
-    if (typeof corpo.telefono === 'string') campi.push(['telefono', testoCorto(corpo.telefono, 30)]);
-    if (typeof corpo.note === 'string') campi.push(['note', String(corpo.note).trim().slice(0, 1000)]);
-    if ('frasiGiorno' in corpo) campi.push(['frasi_giorno', limite(corpo.frasiGiorno)]);
-    if ('preventiviMese' in corpo) campi.push(['preventivi_mese', limite(corpo.preventiviMese)]);
-    if ('frasiOk' in corpo) campi.push(['frasi_ok', corpo.frasiOk ? 1 : 0]);
-    if (campi.length) await db.prepare(`UPDATE codici SET ${campi.map(([k]) => k + ' = ?').join(', ')} WHERE codice = ?`).bind(...campi.map(x => x[1]), codice).run();
-    return json({ ok: true, codice });
-  }
-  // Un codice mai usato (nessun telefono) si può togliere
-  if (request.method === 'POST' && strada === 'cancella') {
-    const corpo = await request.json().catch(() => ({}));
-    const codice = pulisciCodice(corpo.codice);
-    const riga = await db.prepare('SELECT * FROM codici WHERE codice = ?').bind(codice).first();
-    if (!riga) return no(404, 'codice_sbagliato', 'Codice non trovato');
-    if (riga.dispositivo || riga.attivato) return no(409, 'usato', 'Questo codice è già stato usato: si può solo spegnere');
-    await db.prepare('DELETE FROM codici WHERE codice = ?').bind(codice).run();
-    return json({ ok: true });
   }
   if (request.method === 'POST' && strada === 'frase') {
     const corpo = await request.json().catch(() => ({}));
-    await db.prepare('UPDATE frasi SET sistemata = ? WHERE codice = ? AND id = ?').bind(corpo.sistemata ? 1 : 0, pulisciCodice(corpo.codice), testoCorto(corpo.id, 40)).run();
+    await db.prepare('UPDATE frasi SET sistemata = ? WHERE codice = ? AND id = ?').bind(corpo.sistemata ? 1 : 0, testoCorto(corpo.codice, 40), testoCorto(corpo.id, 40)).run();
     return json({ ok: true });
   }
   if (request.method === 'POST' && strada === 'segnalazione') {
     const corpo = await request.json().catch(() => ({}));
     await db.prepare('UPDATE segnalazioni SET stato = ? WHERE id = ?').bind(corpo.stato === 'risolta' ? 'risolta' : 'nuova', Math.round(numero(corpo.id, 0))).run();
-    return json({ ok: true });
-  }
-  if (request.method === 'POST' && strada === 'crea') {
-    const corpo = await request.json().catch(() => ({}));
-    const quanti = Math.max(1, Math.min(50, Math.round(numero(corpo.quanti, 10))));
-    const esistenti = new Set((await db.prepare('SELECT codice FROM codici').all()).results.map(r => r.codice));
-    const nuovi = [];
-    for (let i = 0; i < quanti; i++) { const c = codiceNuovo(esistenti); esistenti.add(c); nuovi.push(c); }
-    const quando = ora();
-    await db.batch(nuovi.map(c => db.prepare('INSERT INTO codici (codice, creato) VALUES (?, ?)').bind(c, quando)));
-    return json({ ok: true, nuovi });
-  }
-  if (request.method === 'POST' && strada === 'cambia') {
-    const corpo = await request.json().catch(() => ({}));
-    const codice = pulisciCodice(corpo.codice);
-    const riga = await db.prepare('SELECT * FROM codici WHERE codice = ?').bind(codice).first();
-    if (!riga) return no(404, 'codice_sbagliato', 'Codice non trovato');
-    if (typeof corpo.nome === 'string') await db.prepare('UPDATE codici SET nome = ? WHERE codice = ?').bind(corpo.nome.trim().slice(0, 60), codice).run();
-    if (corpo.stato === 'spento') await db.prepare(`UPDATE codici SET stato = 'spento' WHERE codice = ?`).bind(codice).run();
-    // Riaccendere: torna com'era (attivo se aveva già un telefono, altrimenti libero)
-    if (corpo.stato === 'acceso') await db.prepare(`UPDATE codici SET stato = CASE WHEN dispositivo IS NULL THEN 'libero' ELSE 'attivo' END WHERE codice = ?`).bind(codice).run();
     return json({ ok: true });
   }
   return no(404, 'strada', 'Strada sconosciuta');
@@ -541,13 +422,12 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
       if (env.DB && (request.method === 'POST' || url.pathname.startsWith('/pannello/api/'))) await preparaTabelle(env.DB);
-      if (request.method === 'POST' && url.pathname === '/attiva') return await attiva(request, env);
       if (request.method === 'POST' && url.pathname === '/misure') return await misure(request, env);
       if (request.method === 'POST' && url.pathname === '/segnala') return await segnala(request, env);
       if (request.method === 'POST' && url.pathname === '/v1/messages') return await messaggi(request, env);
       if (request.method === 'POST' && url.pathname === '/conta') return await conta(request, env);
       if (request.method === 'POST' && url.pathname === '/sveglie') return await sveglie(request, env);
-      // (24/12) Gli account: entrare con l'email e un codice (src/account.js)
+      // (24/12) Gli account: entrare con Google (src/account.js)
       if (env.DB && url.pathname.startsWith('/account/')) return await account(request, env, url, { json, no, impronta, troppiTentativi, segnaTentativo });
       if (url.pathname.startsWith('/pannello/api/')) return await pannello(request, env, url);
       if (env.ASSETS) return env.ASSETS.fetch(request);   // la paginetta (pubblico/index.html)

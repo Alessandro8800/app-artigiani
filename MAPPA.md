@@ -38,7 +38,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `04-nuove-spese-note-pagamenti.js` | Scelte del "Nuovo" (Costo di un lavoro → `apriSceltaCosto`), **Nuova nota** (una sola finestra: Solo nota / cliente / lavoro / giorno), Nuovo pagamento, storico. La spesa della ditta è la finestra dei Conti (`apriSpesa` in `08`) |
 | `05-salvataggio.js` | Caricare e salvare i dati (`dbSalva`), la scritta "Salvato" (`segnaSalvato`) |
 | `05b-note-rapide.js` | Note rapide |
-| `05c-chiamate-assistente.js` | **Codice o chiave e chiamate all'assistente** (`chiamaClaude`; con il codice passa dal server, `serverAssistente`), limiti e conteggi |
+| `05c-chiamate-assistente.js` | **Le chiamate all'assistente** (`chiamaClaude`: sempre dal nostro server `serverAssistente`, con il gettone dell'account), limiti e conteggi |
 | `05d-account.js` | Entrare con Google (`apriEntra`, `entraConGoogle`), "Prima la provo", Esci |
 | `05e-piano.js` | (24/12) **I piani**: Prova gratis / Dimmelo Pro. Il piano in memoria (`pianoAdesso`, `aggiornaPiano`, `ricordaPiano`), i limiti del gratis (`fermaParla`, `fermaClienteNuovo`, `fermaPreventivoNuovo`, `fermaReport`), il foglio (`apriFoglioPiano`), la pagina "Passa a Pro" (`apriPaginaPro`) e **il punto unico del pagamento** (`vaiAPagare`: oggi WhatsApp, domani Stripe) |
 | `06-assistente-ai.js` | Microfono, tasto Parla, casella Scrivi, controlli sulle operazioni (`validaOperazione`), Conferme (`aggiungiVoceInbox`), cronometro e preventivo a voce. (21/12) L'assistente vecchio è stato tolto: le frasi le capisce solo `23-attrezzi.js` |
@@ -88,7 +88,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
   ricarica; annota ogni errore con gli ultimi passi e controlla che i dati restino sani. Risultati in `prove/giro/risultati-gatto/`.
   `prove/giro/telefono.mjs` (12/12, `npm run telefono`) — **cose da telefono vero**: tasto indietro, app chiusa a metà (cronometro,
   pagamento); con `--nuova <build> --vecchia <build>` anche aggiornamento da una versione vecchia e app senza internet (Parla compreso).
-- `server/` — (10/12) il **piccolo server dell'assistente** (Cloudflare Worker + D1): `src/index.js` (codici, tetti, conteggi), `schema.sql`, `pubblico/index.html` (la paginetta del titolare con le statistiche), `test/`. Ha il suo `package.json` (wrangler).
+- `server/` — (10/12) il **piccolo server dell'assistente** (Cloudflare Worker + D1): `src/index.js` (tetti, conteggi; chi chiama lo dice il gettone dell'account), `schema.sql`, `pubblico/index.html` (la paginetta del titolare con le statistiche), `test/`. Ha il suo `package.json` (wrangler).
 - `scarica/index.html` — (10/12) la pagina per **installare l'app** (proposta C di `prove/pagina-installa.html`): capisce il telefono
   (Android con Chrome: tasto Installa; altro browser Android: "Apri con Chrome"; iPhone: i tre tocchi; computer: QR `public/qr-scarica.svg`).
   In `vite.config.ts` è tra le pagine costruite e fuori dal "fallback" del service worker.

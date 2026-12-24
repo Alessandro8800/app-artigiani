@@ -103,7 +103,7 @@ td.lungo { white-space: normal; min-width: 260px; max-width: 520px; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let PASSWORD = localStorage.getItem('pannello-password') || '';
-let P = null, U = null, D = null, A = null, MODIFICA = false;            // panoramica, utenti, dati dell'assistente (codici, costi, frasi…)
+let P = null, U = null, D = null, A = null, MODIFICA = false;            // panoramica, utenti, dati dell'assistente (costi, frasi…)
 let VISTA = location.hash.slice(1) || 'panoramica', APERTO = null, SCHEDA = null;
 const F = { gruppo: '', cerca: '', piano: '', ord: 'visto', verso: -1, periodo: 30, tutteFrasi: false, numeri: false };
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
@@ -122,7 +122,7 @@ const somma = (lista, k) => lista.reduce((s, r) => s + (+r[k] || 0), 0);
 const PIANI = { pro: 'Pro', prova: 'Prova', finita: 'Prova finita', bloccato: 'Bloccato' };
 const etPiano = p => `<span class="et ${esc(p.piano)}">${PIANI[p.piano] || esc(p.piano)}</span>`;
 const scadenza = p => p.piano === 'bloccato' ? '' : p.piano_fino == null ? 'senza scadenza' : p.piano === 'finita' ? `finita il ${data(p.piano_fino)}` : `fino al ${data(p.piano_fino)} (${p.piano_giorni} ${p.piano_giorni === 1 ? 'giorno' : 'giorni'})`;
-const PASSI = [['codice', 'Parla attivo'], ['clienti', 'Clienti in rubrica'], ['lavoro', 'Primo lavoro'], ['frase', 'Prima frase a Parla'], ['fatto', 'Primo lavoro fatto'], ['pagamento', 'Primo pagamento'], ['copia', 'Copia dei dati']];
+const PASSI = [['entrato', 'Entrato con Google'], ['clienti', 'Clienti in rubrica'], ['lavoro', 'Primo lavoro'], ['frase', 'Prima frase a Parla'], ['fatto', 'Primo lavoro fatto'], ['pagamento', 'Primo pagamento'], ['copia', 'Copia dei dati']];
 const EVENTI = { apertura: 'Apre l’app', fatto: 'Segna fatto', lavoro_nuovo: 'Nuovo lavoro', pagamento: 'Pagamento', spesa: 'Spesa', cronometro: 'Cronometro', preventivo: 'Preventivo', nota: 'Nota', cliente_nuovo: 'Nuovo cliente',
   'vista:conti': 'Schermata Conti', 'vista:clienti': 'Schermata Clienti', 'vista:preventivi': 'Schermata Preventivi', 'vista:calendario': 'Schermata Calendario', 'apre:conferme': 'Da confermare', 'apre:impostazioni': 'Impostazioni', guida: 'Guida', copia_dati: 'Copia dei dati' };
 const AZIONI = { nuovo_lavoro: 'Lavoro nuovo', pagamento: 'Pagamento', costo: 'Spesa', nota: 'Nota o promemoria', sposta_lavoro: 'Sposta un lavoro', segna_fatto: 'Segna fatto', cancella_lavoro: 'Cancella un lavoro', tempo: 'Cronometro', preventivo: 'Preventivo', cliente_nuovo: 'Cliente nuovo' };
@@ -369,7 +369,7 @@ function vAbbonamenti() {
 }
 
 // ---------- Assistente e costi ----------
-const nomeCodice = c => { if (String(c).startsWith('u:')) { const u = U.utenti.find(x => 'u:' + x.id === c); return u ? (u.nome || u.email) : 'Account eliminato'; } const k = D.codici.find(x => x.codice === c); return k ? (k.nome || 'Codice ' + c) : c; };
+const nomeCodice = c => { if (String(c).startsWith('u:')) { const u = U.utenti.find(x => 'u:' + x.id === c); return u ? (u.nome || u.email) : 'Account eliminato'; } return 'Codice di prima (' + c + ')'; };
 function vCosti() {
   const L = D.limiti, o = D.oggi, da = o.slice(0, 8) + '01', k = L.euroPerDollaro || 0.86, uso = D.uso.filter(r => r.giorno >= da);
   const tot = somma(uso, 'costo_usd') * k, prev = somma(uso, 'costo_prev_usd') * k, nF = somma(uso, 'frasi'), nP = somma(uso, 'preventivi');
@@ -400,31 +400,18 @@ function vQualita() {
     ${errori.length ? `<div class="tab-scorri"><table><thead><tr><th>Errore</th><th class="d">Volte</th><th class="d">Persone</th><th>Ultima volta</th></tr></thead><tbody>${errori.map(([m, x]) => `<tr><td class="lungo">${esc(m)}</td><td class="d">${n0(x.n)}</td><td class="d">${x.chi.size}</td><td>${data(x.ultimo)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessun errore.</div>'}`;
 }
 
-// ---------- Codici (il sistema di prima: chi usa l'app con un codice invece dell'account) ----------
-function vCodici() {
-  const stato = c => c.stato === 'spento' ? ['Spento', 'male'] : c.stato === 'attivo' ? ['Attivo', 'bene'] : ['Codice non ancora messo', 'attento'];
-  const da = D.oggi.slice(0, 8) + '01', k = D.limiti.euroPerDollaro || 0.86;
-  return `<div class="testa"><div><h1>Codici</h1><p class="sotto">Chi usa Parla con un codice, senza account. È il sistema di prima: i nuovi entrano con Google.</p></div></div>
-    <div class="carta"><div class="fila"><label class="campo" style="flex:1">Nome<input type="text" id="c-nome" placeholder="Es. Mario"></label><label class="campo">Telefono<input type="tel" id="c-tel"></label><button class="tasto pieno" data-fai="crea-codice" style="align-self:end">Crea persona e codice</button></div></div>
-    <h2>Persone col codice</h2>
-    ${D.codici.length ? `<div class="tab-scorri"><table><thead><tr><th>Nome</th><th>Codice</th><th>Stato</th><th>Ultimo uso</th><th class="d">Frasi nel mese</th><th class="d">Costo nel mese</th><th>Versione</th><th></th></tr></thead><tbody>${D.codici.map(c => { const s = stato(c), u = D.uso.filter(r => r.codice === c.codice && r.giorno >= da);
-      return `<tr><td><div class="chi"><b>${esc(c.nome || '—')}</b><small>${esc([c.mestiere, c.telefono].filter(Boolean).join(' · '))}</small></div></td><td><code>${esc(c.codice)}</code></td><td><span class="et ${s[1]}">${s[0]}</span></td><td>${esc(fa(c.ultimo_uso))}</td><td class="d">${n0(somma(u, 'frasi'))}</td><td class="d">${soldi(somma(u, 'costo_usd') * k)}</td><td>${esc(c.versione ? dataCorta(c.versione) : '—')}</td>
-        <td>${c.stato === 'spento' ? `<button class="tasto piccolo" data-codice="${esc(c.codice)}" data-a="acceso">Riaccendi</button>` : c.stato === 'attivo' ? `<button class="tasto piccolo rosso" data-codice="${esc(c.codice)}" data-a="spento">Spegni</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessun codice.</div>'}`;
-}
-
-// ---------- Disegno e tocchi ----------
-const VISTE = [['panoramica', 'Panoramica', vPanoramica], ['utenti', 'Utenti', vUtenti], ['analisi', 'Analisi', vAnalisi], ['abbonamenti', 'Abbonamenti', vAbbonamenti], ['costi', 'Assistente e costi', vCosti], ['qualita', 'Qualità', vQualita], ['codici', 'Codici', vCodici]];
+const VISTE = [['panoramica', 'Panoramica', vPanoramica], ['utenti', 'Utenti', vUtenti], ['analisi', 'Analisi', vAnalisi], ['abbonamenti', 'Abbonamenti', vAbbonamenti], ['costi', 'Assistente e costi', vCosti], ['qualita', 'Qualità', vQualita]];
 function disegna() {
   if (!VISTE.some(v => v[0] === VISTA)) VISTA = 'panoramica';
   const daGuardare = D.segnalazioni.filter(s => s.stato === 'nuova').length;
   $('radice').innerHTML = `<div class="app"><nav class="lato"><div class="marca">Dimmelo<small>Pannello</small></div>
     ${VISTE.map(([k, t]) => `<button data-vista="${k}" class="${VISTA === k ? 'qui' : ''}">${t}${k === 'qualita' && daGuardare ? `<span class="conto">${daGuardare}</span>` : k === 'utenti' ? `<span class="num">${U.utenti.length}</span>` : ''}</button>`).join('')}
-    <div class="fondo"><a href="/vecchia.html">La paginetta di prima</a><br><a href="#" data-fai="esci">Esci</a></div></nav>
+    <div class="fondo"><a href="#" data-fai="esci">Esci</a></div></nav>
     <main class="pagina">${VISTE.find(v => v[0] === VISTA)[2]()}</main></div>`;
 }
 const cambia = async (corpo, messaggio) => { await api('admin/utente', { id: APERTO, ...corpo }); avvisa(messaggio); await ricarica(true); };
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-copia],[data-gruppo],[data-vista],[data-fai],[data-apri],[data-ord],[data-piano],[data-periodo],[data-piano-a],[data-prova],[data-stato],[data-togli-pag],[data-segn],[data-frase],[data-codice]');
+  const t = e.target.closest('[data-copia],[data-gruppo],[data-vista],[data-fai],[data-apri],[data-ord],[data-piano],[data-periodo],[data-piano-a],[data-prova],[data-stato],[data-togli-pag],[data-segn],[data-frase]');
   if (!t) return;
   const d = t.dataset;
   try {
@@ -445,7 +432,6 @@ document.addEventListener('click', async e => {
     else if (d.togliPag) { if (!confirm('Togliere questo pagamento dall’elenco? La scadenza del Pro non cambia: sistemala a mano se serve.')) return; await api('admin/togli-pagamento', { id: +d.togliPag }); await ricarica(true); }
     else if (d.segn) { await api('segnalazione', { id: +d.segn, stato: d.a }); await ricarica(); }
     else if (d.frase) { await api('frase', { codice: d.c, id: d.frase, sistemata: d.s === '1' }); await ricarica(); }
-    else if (d.codice) { if (d.a === 'spento' && !confirm('Spegnere questo codice? Parla smette di funzionare per questa persona.')) return; await api('cambia', { codice: d.codice, stato: d.a }); await ricarica(); }
     else if (d.fai === 'chiudi') chiudiScheda();
     else if (d.fai === 'aggiorna') { await carica(); avvisa('Aggiornato'); }
     else if (d.fai === 'numeri') { F.numeri = !F.numeri; disegna(); }
@@ -458,7 +444,6 @@ document.addEventListener('click', async e => {
     else if (d.fai === 'esci-utente') { if (!confirm('Farlo uscire da tutti i telefoni? Dovrà rientrare con Google.')) return; await api('admin/esci', { id: APERTO }); avvisa('Fatto uscire'); await ricarica(true); }
     else if (d.fai === 'elimina-utente') { const p = SCHEDA.utente; if (prompt(`Eliminare per sempre l’account di ${p.email}, con la sua copia online?\nNon si torna indietro. Per confermare scrivi ELIMINA`) !== 'ELIMINA') return; await api('admin/elimina', { id: APERTO }); chiudiScheda(); avvisa('Account eliminato'); await carica(); }
     else if (d.fai === 'salva-imp') { const r = await api('admin/impostazioni', { giorni_prova: $('i-giorni').value, prezzo_mese: $('i-mese').value, prezzo_anno: $('i-anno').value, frasi_mese_prova: $('i-fprova').value, frasi_mese_pro: $('i-fpro').value }); avvisa('Regole salvate'); await carica(); }
-    else if (d.fai === 'crea-codice') { const nome = $('c-nome').value.trim(); if (!nome) return avvisa('Scrivi il nome'); await api('persona', { nome, telefono: $('c-tel').value.trim() }); avvisa('Persona e codice creati'); await ricarica(); }
   } catch (err) { if (!/^(password|errore)/.test(err.message)) { console.error(err); avvisa('Qualcosa non è andato'); } }
 });
 document.addEventListener('input', e => { if (e.target.id === 'cerca') { F.cerca = e.target.value; $('tab-utenti').innerHTML = tabellaUtenti(utentiFiltrati()); } });

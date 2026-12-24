@@ -50,7 +50,6 @@ function pianoFinto() {
 function pianoAdesso() {
   const finto = pianoFinto();
   if (finto) return { tipo: finto, fino: null, giorni: null };
-  if (ASSISTENTE_CODICE) return { tipo: 'pro', fino: null, giorni: null };   // chi ha un codice dell'assistente è sempre Pro
   if (!dentro()) return { tipo: 'fuori', fino: null, giorni: null };
   const p = pianoSalvato();
   if (!p || p.di !== ACCOUNT.email) return { tipo: 'prova', fino: null, giorni: null };   // appena entrato: il server non ha ancora risposto
@@ -73,7 +72,7 @@ function prezziPiano() {
 // Chiede il piano al server: all'apertura, quando si torna nell'app e appena entrati
 let _pianoSiChiede = false, _pianoChiestoAlle = 0;
 async function aggiornaPiano(subito = false) {
-  if (!dentro() || ASSISTENTE_CODICE || !serverAssistente() || navigator.onLine === false || _pianoSiChiede) return;
+  if (!dentro() || !serverAssistente() || navigator.onLine === false || _pianoSiChiede) return;
   if (!subito && Date.now() - _pianoChiestoAlle < 10 * 60000) return;   // tornando nell'app, non più di una volta ogni 10 minuti
   _pianoSiChiede = true; _pianoChiestoAlle = Date.now();
   try {

@@ -143,7 +143,7 @@ function datiNonLetti(esito) {
   const dettaglio = esito && esito.errore ? String(esito.errore.message || esito.errore).slice(0, 140) : '';
   pop.innerHTML = `<div class="prev-info-box"><h4>Non riesco a leggere i tuoi dati</h4>
     <p>Non ho cancellato niente: i dati sono ancora su questo telefono. Per non rovinarli l’app resta ferma.</p>
-    <p>Prova a riaprirla. Se succede ancora, salva una copia e mandala a chi ti ha dato l’app.</p>
+    <p>Prova a riaprirla. Se succede ancora, salva una copia e mandacela con Segnala un problema.</p>
     <button type="button" class="salva" id="blocco-riprova">Riprova</button><button type="button" class="secondario" id="blocco-copia">Salva una copia</button>
     ${dettaglio ? `<small class="blocco-dettaglio">${sicuro(dettaglio)}</small>` : ''}</div>`;
   document.body.appendChild(pop);
@@ -168,16 +168,13 @@ function strisciaNonSalva(testo, riprova) {
 ARCHIVIO.seNonSalva(e => strisciaNonSalva(e ? (/quota/i.test(String(e.name) + e.message) ? 'Il telefono è pieno: non riesco a salvare. Libera un po’ di spazio.' : 'Non riesco a salvare quello che scrivi.') : '', true));
 
 // "Ricomincia da zero": cancella il database del telefono, la memoria dell'app (cache e service worker)
-// e i dati del browser, poi ricarica. Resta solo la chiave dell'assistente vocale.
+// e i dati del browser, poi ricarica. Si esce anche dall'account: rientrando si ritrova la copia online.
 async function ricominciaDaZero() {
   try { await ARCHIVIO.cancellaTutto(); } catch (e) { console.warn('DB cancella:', e); } // da qui niente più salvataggi
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}
   try {
-    // (21/12) Resta anche il codice dell'assistente: l'app e la guida lo promettono ("Il codice dell'assistente resta")
-    const tieni = ['anthropic_key', 'assistente-codice'].map(k => [k, localStorage.getItem(k)]);
     localStorage.clear(); sessionStorage.clear();
-    for (const [k, v] of tieni) if (v) localStorage.setItem(k, v);
   } catch (e) {}
   location.reload();
 }

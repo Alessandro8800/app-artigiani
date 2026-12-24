@@ -5,7 +5,7 @@ import { run, avviaAmbiente } from './ambiente.js';
 
 beforeAll(avviaAmbiente);
 beforeEach(() => {
-  run(`_pianoFinto = ''; scriviPiano(null); ASSISTENTE_CODICE = ''; ANTHROPIC_KEY = ''; ACCOUNT = null;
+  run(`_pianoFinto = ''; scriviPiano(null); ACCOUNT = null;
     lavori.length = 0; pagamenti.length = 0; preventivi.length = 0; Object.keys(extra).forEach(k => delete extra[k]);
     var entra = () => { ACCOUNT = { gettone: 'g-1', email: 'marco@gmail.com', nome: 'Marco' }; };
     var server = (tipo, fino, altro) => ({ piano: { tipo, fino: fino || null }, prezzi: { mese: 10, anno: 99 }, gratis: { clienti: 20, preventivi_mese: 2 }, ...(altro || {}) });
@@ -17,11 +17,6 @@ describe('l\'app sa il suo piano', () => {
   it('chi non è entrato ("Prima la provo") è fuori: stessi limiti del gratis', () => {
     expect(piano()).toBe('fuori');
     expect(run('pianoGratis()')).toBe(true);
-  });
-  it('chi ha un codice dell\'assistente è sempre Pro', () => {
-    run(`ASSISTENTE_CODICE = 'PANDA42'`);
-    expect(piano()).toBe('pro');
-    expect(run('pianoGratis()')).toBe(false);
   });
   it('appena entrato, prima che il server risponda: prova', () => {
     run('entra()');

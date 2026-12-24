@@ -6,7 +6,7 @@ beforeAll(() => {
   avviaAmbiente();
   run(`var _mem = {}; localStorage.getItem = k => k in _mem ? _mem[k] : null; localStorage.setItem = (k, v) => { _mem[k] = String(v); }; localStorage.removeItem = k => { delete _mem[k]; };`);
 });
-beforeEach(() => { run(`for (const k in _mem) delete _mem[k]; ASSISTENTE_CODICE = 'PANDA42'; lavori.length = 0;`); });
+beforeEach(() => { run(`for (const k in _mem) delete _mem[k]; ACCOUNT = { gettone: 'g-1', email: 'marco@gmail.com', nome: 'Marco' }; lavori.length = 0;`); });
 const tocchiDiOggi = () => run(`JSON.parse(localStorage.getItem('misure-tocchi'))[tra(0)]`);
 
 describe('Tocchi', () => {
@@ -39,15 +39,16 @@ describe('Frasi', () => {
     run(`{ scegliAiutaFrasi(true); const id = nuovaFrase('la pinza mi ha dato 50'); esitoFrase(id, 'da_confermare', 'da confermare: pagamento'); esitoFrase(id, 'scartata'); }`);
     expect(frasi()[0]).toMatchObject({ testo: 'la pinza mi ha dato 50', capito: 'da confermare: pagamento', esito: 'scartata', manda: true });
   });
-  it('se non ha mai scelto, vale il sì del titolare; se spegne, si buttano', () => {
-    run(`localStorage.setItem('aiuta-frasi-server', 'true')`);
+  it('se non ha mai scelto è spento; se lo accende e poi lo spegne, le frasi si buttano', () => {
+    expect(run('aiutaFrasi()')).toBe(false);
+    run(`scegliAiutaFrasi(true)`);
     expect(run('aiutaFrasi()')).toBe(true);
     run(`nuovaFrase('una frase'); scegliAiutaFrasi(false)`);
     expect(run('aiutaFrasi()')).toBe(false);
     expect(frasi()).toEqual([]);
   });
-  it('senza codice dell\'assistente non si tiene niente', () => {
-    run(`ASSISTENTE_CODICE = ''; scegliAiutaFrasi(true); nuovaFrase('ciao')`);
+  it('chi non è entrato non tiene niente', () => {
+    run(`ACCOUNT = null; scegliAiutaFrasi(true); nuovaFrase('ciao')`);
     expect(frasi()).toEqual([]);
   });
 });
@@ -55,6 +56,6 @@ describe('Frasi', () => {
 describe('Primi passi', () => {
   it('solo sì e no, calcolati dai dati', () => {
     run(`lavoroAggiungi({ id: 1, nome: 'Rossi', data: tra(0), fatto: true })`);
-    expect(run('primiPassi()')).toMatchObject({ codice: true, lavoro: true, fatto: true, pagamento: false });
+    expect(run('primiPassi()')).toMatchObject({ entrato: true, lavoro: true, fatto: true, pagamento: false });
   });
 });

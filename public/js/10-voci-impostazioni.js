@@ -674,47 +674,26 @@ const GRUPPI_IMP = [
       cambia: () => { vibrazioneAttiva = !vibrazioneAttiva; ricordaAspetto(); if (vibrazioneAttiva) vibra(); disegnaImpostazioni(); } },
   ]],
   ['I tuoi dati', [
-    // (10/12) Con il piccolo server si mette il CODICE (es. PANDA42); senza server, la chiave come prima.
-    // (17/12 sera) A righe: il codice, quante volte ha lavorato, "Mi aiuti a migliorare?" Sì/No; "Togli il codice" in fondo
+    // (24/12 notte, il titolare) Niente più codici né chiavi: si entra con Google e basta. Qui: chi sei, il piano, Esci.
     { id: 'chiave-ai', nome: 'Assistente vocale',
-      valore: () => dentro() && !ASSISTENTE_CODICE && pianoAdesso().tipo === 'finita' ? 'Prova finita' : conCodice() ? 'Attivo' : ANTHROPIC_KEY ? (serverAssistente() ? 'Chiave vecchia' : 'Attivo') : 'Da attivare',
+      valore: () => !dentro() ? 'Da attivare' : pianoAdesso().tipo === 'finita' ? 'Prova finita' : 'Attivo',
       done: () => assistenteAttivo(), corpo: el => {
-      // (24/12) Chi è entrato con Google: chi sei, ed Esci. Niente codici.
-      if (dentro() && !ASSISTENTE_CODICE) {
-        el.innerHTML = '<div class="p-pagina">' + pRiga({ nome: 'Sei entrato come', valore: sicuro(ACCOUNT.email || ''), apre: false })
-          // (24/12) Il piano si vede solo qui (nessun avviso): la riga apre la pagina "Passa a Pro" (05e-piano.js)
-          + pRigaDue({ nome: 'Il tuo piano', sotto: sicuro(rigaPiano()), attr: 'data-piano-apri="1"' })
-          + `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${usoAI().richieste === 1 ? '1 volta' : usoAI().richieste + ' volte'}</span></div>`
-          + `<div class="p-riga"><span class="nome">Copia online</span><span class="valore">${statoCopiaOnline().quando ? sicuro(quandoCopia(statoCopiaOnline().quando)) : 'Non ancora'}</span></div>`
-          + pNota('I tuoi dati restano su questo telefono. Online sale da sola una copia: se cambi telefono, entri e li ritrovi.')
-          + pTasto('Esci', { attr: 'data-esci="1"' }) + pLink('Elimina account e dati online', 'data-elimina-account="1"') + '</div>';
+      if (!dentro()) {
+        el.innerHTML = '<div class="p-pagina">' + pTasto('Entra con Google', { attr: 'data-entra="1"' })
+          + pNota('Entrando si accende Parla e parte la prova gratis. È un tocco, nessuna password.') + '</div>';
         return;
       }
-      const u = usoAI(), server = serverAssistente(), attivo = server ? conCodice() : !!ANTHROPIC_KEY;
-      const volte = `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${u.richieste === 1 ? '1 volta' : u.richieste + ' volte'}</span></div>`;
-      const vecchia = server && ANTHROPIC_KEY ? pNota(conCodice() ? 'Sul telefono c’è ancora la chiave vecchia: con il codice non serve più.' : `Per ora l’assistente usa la chiave vecchia (…${sicuro(ANTHROPIC_KEY.slice(-4))}). Quando metti il codice, usa quello.`) + pLink('Togli la chiave vecchia', 'data-p-azione="vecchia"') : '';
-      el.innerHTML = '<div class="p-pagina">' + (attivo
-        ? pRiga({ nome: server ? 'Il codice' : 'La chiave', valore: server ? sicuro(ASSISTENTE_CODICE) : '…' + sicuro(ANTHROPIC_KEY.slice(-4)), attr: 'data-p-azione="cambia"' }) + (server ? pRiga({ nome: 'Il tuo piano', valore: sicuro(rigaPiano()), apre: false }) : '') + volte
-          + (server && typeof aiutaFrasi === 'function' ? pDomanda('aiuta', 'Mi aiuti a migliorare l’assistente?', 'Le frasi che dici a Parla, con quello che ha capito, arrivano a chi ti ha dato l’app e restano 60 giorni. Servono a correggere dove sbaglia.')
-            + pScelte('aiuta', [['si', 'Sì'], ['no', 'No']], aiutaFrasi() ? 'si' : 'no') : '')
-          + vecchia + pTasto(server ? 'Togli il codice' : 'Togli la chiave', { tipo: 'elimina', attr: 'data-p-azione="togli"' })
-        : (server ? pTasto('Entra con Google', { attr: 'data-entra="1"' }) + pLink('Ho un codice', 'data-p-azione="cambia"') : pTasto('Metti la chiave', { attr: 'data-p-azione="cambia"' }))
-          + pNota(server ? 'Il codice te lo dà chi ti ha dato l’app.' : 'Serve all’assistente vocale per capire quello che dici. Resta salvata solo su questo telefono.') + vecchia)
-        + '</div>';
-      pAttiva(el, {
-        cambia: () => apriChiaveAI('impostazioni'),
+      el.innerHTML = '<div class="p-pagina">' + pRiga({ nome: 'Sei entrato come', valore: sicuro(ACCOUNT.email || ''), apre: false })
+        // (24/12) Il piano si vede solo qui (nessun avviso): la riga apre la pagina "Passa a Pro" (05e-piano.js)
+        + pRigaDue({ nome: 'Il tuo piano', sotto: sicuro(rigaPiano()), attr: 'data-piano-apri="1"' })
+        + `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${usoAI().richieste === 1 ? '1 volta' : usoAI().richieste + ' volte'}</span></div>`
+        + `<div class="p-riga"><span class="nome">Copia online</span><span class="valore">${statoCopiaOnline().quando ? sicuro(quandoCopia(statoCopiaOnline().quando)) : 'Non ancora'}</span></div>`
+        + pNota('I tuoi dati restano su questo telefono. Online sale da sola una copia: se cambi telefono, entri e li ritrovi.')
         // (16/12) Le frasi per migliorare l'assistente si accendono e si spengono qui (24-misure.js)
-        scegli: (c, v) => { scegliAiutaFrasi(v === 'si'); disegnaImpostazioni(); },
-        vecchia: () => { ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch (e) {} avvisa('Chiave vecchia tolta'); disegnaImpostazioni(); },
-        togli: () => {
-          if (server) {
-            const c = ASSISTENTE_CODICE; togliCodice(); disegnaImpostazioni();
-            return avvisa('Codice tolto', { etichetta: 'Annulla', fai: () => { ASSISTENTE_CODICE = c; try { localStorage.setItem('assistente-codice', c); } catch (e) {} disegnaImpostazioni(); } });
-          }
-          const k = ANTHROPIC_KEY; ANTHROPIC_KEY = ''; try { localStorage.removeItem('anthropic_key'); } catch (e) {} disegnaImpostazioni();
-          avvisa('Chiave tolta', { etichetta: 'Annulla', fai: () => { ANTHROPIC_KEY = k; try { localStorage.setItem('anthropic_key', k); } catch (e) {} disegnaImpostazioni(); } });
-        },
-      });
+        + (typeof aiutaFrasi === 'function' ? pDomanda('aiuta', 'Mi aiuti a migliorare l’assistente?', 'Le frasi che dici a Parla, con quello che ha capito, arrivano a noi e restano 60 giorni. Servono a correggere dove sbaglia.')
+          + pScelte('aiuta', [['si', 'Sì'], ['no', 'No']], aiutaFrasi() ? 'si' : 'no') : '')
+        + pTasto('Esci', { attr: 'data-esci="1"' }) + pLink('Elimina account e dati online', 'data-elimina-account="1"') + '</div>';
+      pAttiva(el, { scegli: (c, v) => { scegliAiutaFrasi(v === 'si'); disegnaImpostazioni(); } });
     } },
     { id: 'copia', nome: 'Copia dei dati', valore: () => (ultimaCopia ? nomeGiorno(ultimaCopia) : 'Mai fatta') + (datiProtetti ? ' · protetti' : ''), done: () => !!ultimaCopia, corpo: el => {
       el.innerHTML = '<div class="p-pagina">'
@@ -734,7 +713,7 @@ const GRUPPI_IMP = [
     { id: 'inizio', nome: 'Per iniziare', valore: () => 'Rubrica e pagamenti', azione: () => apriInizio() },
     { id: 'cancella', nome: 'Ricomincia da zero', valore: () => '', corpo: el => {
       el.innerHTML = '<div class="p-pagina"><p class="p-testo">Toglie da questo telefono <b>tutto</b>: clienti (anche quelli presi dalla rubrica), lavori, pagamenti, spese, note, promemoria, notifiche da confermare e preventivi. L’app si riapre vuota, come la prima volta.</p>'
-        + '<p class="p-testo"><b>Non si può annullare.</b> Se vuoi tenere qualcosa, prima salva una copia. Il codice dell’assistente resta.</p>'
+        + '<p class="p-testo"><b>Non si può annullare.</b> Se vuoi tenere qualcosa, prima salva una copia. Esci anche dall’account: per Parla dovrai entrare di nuovo.</p>'
         + pLink('Salva prima una copia', 'data-p-azione="copia"')
         + pTasto('Cancella tutto', { tipo: 'elimina', attr: 'id="i-cancella"' }) + '</div>';
       let pronto = false, t;
@@ -762,7 +741,7 @@ const GRUPPI_IMP = [
           + riga('Le frasi a Parla e i preventivi', 'Passano da un piccolo server per essere capite dall’assistente (Claude). Non vengono salvate')
           + riga('I conteggi', 'Quante volte usi i tasti, i primi passi, la versione e gli errori dell’app. Mai nomi, cifre o testi')
           + riga('Le notifiche', 'Il server sa solo a che ora svegliare il telefono, non cosa c’è scritto'))
-        + (typeof aiutaFrasi === 'function' && aiutaFrasi() ? pNota('Hai acceso "Mi aiuti a migliorare l’assistente": le tue frasi, con quello che ha capito, restano sul server 60 giorni e le legge solo chi ti ha dato l’app.') : '')
+        + (typeof aiutaFrasi === 'function' && aiutaFrasi() ? pNota('Hai acceso "Mi aiuti a migliorare l’assistente": le tue frasi, con quello che ha capito, restano sul server 60 giorni e le leggiamo solo noi di Dimmelo.') : '')
         + pNota('Se usi "Segnala un problema", quello che scrivi arriva anche sul server.')
         + pLink('Cosa esce dal telefono, nel dettaglio', 'id="i-privacy-guida"')
         + pNota('Informativa completa e termini: presto disponibili.') + '</div>';

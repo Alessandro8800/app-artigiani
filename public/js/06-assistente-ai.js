@@ -649,7 +649,7 @@ function avviaMicrofono(sorgente, opz = null) {
   }
 
   // 0. Senza chiave: prima il popup della chiave, poi il microfono parte da solo
-  if (!opz && !assistenteAttivo()) { apriChiaveAI(sorgente); return; }   // i Preventivi controllano da soli
+  if (!opz && !assistenteAttivo()) { apriEntra('Per parlare, entra.'); return; }   // i Preventivi controllano da soli
 
   // 1. Resetta lo stato e apre il riquadro
   const catWrap = $('mic-box-cat-wrap');
@@ -834,7 +834,7 @@ function inviaTestoAI() {
   const testo = inp.value.trim(); if (!testo) return;
   if (fraseVuota(testo)) { inp.value = ''; cambiaModoAI('home', false); avvisa('Non ho capito: scrivi cosa devo segnare, per esempio «domani taglio erba da Rossi, 50 euro»'); return; }
   if (fermaParla()) return;   // (24/12) prova finita: anche scrivendo sale il foglio
-  if (!assistenteAttivo()) { apriChiaveAI('globale'); return; }
+  if (!assistenteAttivo()) { apriEntra('Per parlare, entra.'); return; }
   inp.value = '';
   cambiaModoAI('home', false);
   vibra();

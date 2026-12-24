@@ -295,7 +295,7 @@ Dentro le Conferme (`03d-frase-dettata-e-conferme.js`).
 - [ ] Usato anche per spostare la scadenza di un costo fisso (da Avvisi)
 
 ### 2.10 Attiva l'assistente
-`index.html` › `#chiave-pop`; apriChiaveAI in `05c-chiamate-assistente.js` *(prova: chiama-claude.test)*.
+**Tolto il 24/12 notte**: niente più codici né chiavi, si entra con Google (schermata Entra, `05d-account.js`).
 - [ ] Casella per il codice (es. PANDA42) oppure la chiave
 - [ ] Tasto Incolla
 - [ ] "Salva e parla" / Salva
@@ -734,7 +734,7 @@ id `copia`; `10c-copia-dei-dati.js` *(prova: copia.test)*.
 
 ### 4.11 Ricomincia da zero
 id `cancella`.
-- [x] Testo: cosa toglie; il codice dell'assistente resta
+- [x] Testo: cosa toglie; si esce anche dall'account (24/12: i codici non ci sono più)
 - [x] Tasto rosso: primo tocco "Tocca di nuovo per cancellare tutto" (4 secondi), secondo tocco "Cancello…"
 
 ### 4.12 Come si usa (17/12 sera: tre righe del gruppo Aiuto)

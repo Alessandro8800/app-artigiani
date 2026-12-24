@@ -1,20 +1,31 @@
-// Il piccolo server dell'assistente (10/12): codici, tetti, conteggi, paginetta. Niente internet, niente soldi.
+// Il piccolo server dell'assistente (10/12): tetti, conteggi, pannello. Niente internet, niente soldi.
+// (24/12 notte) Niente più codici: chi parla è entrato con l'account e si fa riconoscere dal gettone.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import server, { costoDollari, codiceNuovo, pulisciCodice, oggi } from '../src/index.js';
+import server, { costoDollari, oggi } from '../src/index.js';
 import { fintoD1 } from './finto-d1.js';
 
-let env, chiamate;
+let env, chiamate, mandate, marco, luca;
 const BASE = 'https://server.prova';
 const chiedi = (strada, { metodo = 'POST', corpo, intest = {} } = {}) =>
   server.fetch(new Request(BASE + strada, { method: metodo, headers: { 'Content-Type': 'application/json', ...intest }, body: corpo ? JSON.stringify(corpo) : undefined }), env);
-const parla = (tipo = 'frase', corpo = {}, codice = 'PANDA42', disp = 'tel-1') =>
-  chiedi('/v1/messages', { corpo: { model: 'claude-haiku-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'x' }], ...corpo }, intest: { 'X-Codice': codice, 'X-Dispositivo': disp, 'X-Tipo': tipo } });
+// Entra una persona (con l'email di prova) e restituisce { gettone, chi: "u:<id>" }
+const entra = async (email, dispositivo) => {
+  await chiedi('/account/codice', { corpo: { email } });
+  const d = await (await chiedi('/account/entra', { corpo: { email, codice: mandate.at(-1).codice, dispositivo } })).json();
+  return { gettone: d.gettone, chi: 'u:' + env.DB._db.prepare('SELECT id FROM utenti WHERE email = ?').get(email).id };
+};
+const conGettone = p => (p ? { Authorization: 'Bearer ' + p.gettone } : {});
+const parla = (tipo = 'frase', corpo = {}, chi = marco) =>
+  chiedi('/v1/messages', { corpo: { model: 'claude-haiku-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'x' }], ...corpo }, intest: { 'X-Dispositivo': 'tel', 'X-Tipo': tipo, ...conGettone(chi) } });
 const pannello = (strada, corpo) => chiedi('/pannello/api/' + strada, { metodo: corpo ? 'POST' : 'GET', corpo, intest: { Authorization: 'Bearer password-di-prova' } });
 const riga = sql => env.DB._db.prepare(sql).get();
 
-beforeEach(() => {
-  env = { DB: fintoD1(), ANTHROPIC_KEY: 'finta', PASSWORD_PANNELLO: 'password-di-prova', FRASI_GIORNO: '3', PREVENTIVI_MESE: '1', TETTO_MESE_EURO: '30' };
-  env.DB._db.exec(`INSERT INTO codici (codice, nome, creato) VALUES ('PANDA42', 'Mario', '2026-12-01'), ('GUFO17', '', '2026-12-01')`);
+beforeEach(async () => {
+  _rifaiTabelle(); mandate = [];
+  env = { DB: fintoD1(), SALE: 'sale-di-prova', ANTHROPIC_KEY: 'finta', PASSWORD_PANNELLO: 'password-di-prova', FRASI_GIORNO: '3', PREVENTIVI_MESE: '1', TETTO_MESE_EURO: '30',
+    MANDA_EMAIL: async (email, codice) => { mandate.push({ email, codice }); } };
+  marco = await entra('marco@esempio.it', 'tel-1');
+  luca = await entra('luca@esempio.it', 'tel-2');
   chiamate = [];
   globalThis.fetch = vi.fn(async (url, opz) => {
     chiamate.push({ url, opz, corpo: JSON.parse(opz.body) });
@@ -23,52 +34,29 @@ beforeEach(() => {
   });
 });
 
-describe('codici', () => {
-  it('si scrive come capita: spazi, minuscole, trattini', () => {
-    expect(pulisciCodice(' panda-42 ')).toBe('PANDA42');
-  });
-  it('attiva un codice libero sul telefono e poi lo riconosce', async () => {
-    const r = await chiedi('/attiva', { corpo: { codice: 'panda42', dispositivo: 'tel-1' } });
-    expect(r.status).toBe(200);
-    expect(await r.json()).toMatchObject({ ok: true, nome: 'Mario' });
-    expect(riga(`SELECT stato, dispositivo FROM codici WHERE codice='PANDA42'`)).toMatchObject({ stato: 'attivo', dispositivo: 'tel-1' });
+describe('chi può parlare', () => {
+  it('chi è entrato parla; senza gettone, o con uno inventato, no', async () => {
     expect((await parla()).status).toBe(200);
-  });
-  it('codice sbagliato: no, e dopo troppi tentativi blocca', async () => {
-    for (let i = 0; i < 10; i++) expect((await chiedi('/attiva', { corpo: { codice: 'NIENTE' + i, dispositivo: 't' } })).status).toBe(401);
-    const r = await chiedi('/attiva', { corpo: { codice: 'PANDA42', dispositivo: 't' } });
-    expect(r.status).toBe(429);
-  });
-  it('su un altro telefono: il primo si spegne e si conta il cambio', async () => {
-    await chiedi('/attiva', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1' } });
-    await chiedi('/attiva', { corpo: { codice: 'PANDA42', dispositivo: 'tel-2' } });
-    const r = await parla('frase', {}, 'PANDA42', 'tel-1');
+    const r = await parla('frase', {}, null);
     expect(r.status).toBe(401);
-    expect((await r.json()).motivo).toBe('altro_telefono');
-    expect(riga(`SELECT cambi_telefono FROM codici WHERE codice='PANDA42'`).cambi_telefono).toBe(1);
+    expect((await r.json()).motivo).toBe('non_entrato');
+    expect((await parla('frase', {}, { gettone: 'inventato' })).status).toBe(401);
+    expect(chiamate.length).toBe(1);
   });
-  it('spento: non parla più, riacceso sì', async () => {
-    await chiedi('/attiva', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1' } });
-    await pannello('cambia', { codice: 'PANDA42', stato: 'spento' });
-    expect((await (await parla()).json()).motivo).toBe('spento');
-    await pannello('cambia', { codice: 'PANDA42', stato: 'acceso' });
-    expect((await parla()).status).toBe(200);
-  });
-  it('codici nuovi: parola + due cifre, mai doppioni, niente attrezzi da giardino', () => {
-    const c = codiceNuovo(new Set());
-    expect(c).toMatch(/^[A-Z]+\d{2}$/);
-    expect(c).not.toMatch(/RASTRELLO|BADILE|FORBICE|CARRIOLA|LAMPIONE/);
-    let n = 0; expect(codiceNuovo(new Set(['PANDA10']), () => (n++ === 0 ? 0 : 0.5))).not.toBe('PANDA10');
+  it('i codici di prima non valgono più: né /attiva né X-Codice', async () => {
+    expect((await chiedi('/attiva', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1' } })).status).toBe(404);
+    const r = await chiedi('/v1/messages', { corpo: { messages: [{ role: 'user', content: 'x' }] }, intest: { 'X-Codice': 'PANDA42', 'X-Dispositivo': 'tel-1' } });
+    expect(r.status).toBe(401);
+    expect(chiamate.length).toBe(0);
   });
 });
 
 describe('assistente', () => {
-  beforeEach(async () => { await chiedi('/attiva', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1' } }); });
   it('passa la richiesta con la chiave del server e conta frasi, costo, cosa chiede', async () => {
     const r = await parla();
     expect(r.status).toBe(200);
     expect(chiamate[0].opz.headers['x-api-key']).toBe('finta');
-    const u = riga(`SELECT * FROM uso WHERE codice='PANDA42'`);
+    const u = riga(`SELECT * FROM uso WHERE codice='${marco.chi}'`);
     expect(u).toMatchObject({ frasi: 1, chiamate: 1, preventivi: 0, token_in: 1000, token_out: 100, giorno: oggi() });
     expect(u.costo_usd).toBeCloseTo(costoDollari({ input_tokens: 1000, output_tokens: 100 }, 'claude-haiku-5-5'));
     expect(env.DB._db.prepare(`SELECT azione, n FROM azioni ORDER BY azione`).all()).toEqual([{ azione: 'nuovo_lavoro', n: 1 }, { azione: 'pagamento', n: 1 }]);
@@ -94,17 +82,16 @@ describe('assistente', () => {
     expect(chiamate[0].corpo).toMatchObject({ model: 'claude-haiku-5-5', max_tokens: 8000 });
   });
   it('tetto in euro per tutti: quando è finito non parla nessuno', async () => {
-    env.DB._db.exec(`INSERT INTO uso (codice, giorno, costo_usd) VALUES ('GUFO17', '${oggi()}', 40)`);
+    env.DB._db.exec(`INSERT INTO uso (codice, giorno, costo_usd) VALUES ('${luca.chi}', '${oggi()}', 40)`);
     expect((await (await parla()).json()).motivo).toBe('tetto');
   });
   it('tetto in euro per persona: si ferma solo lui, gli altri parlano', async () => {
-    await chiedi('/attiva', { corpo: { codice: 'GUFO17', dispositivo: 'tel-2' } });
-    env.DB._db.exec(`INSERT INTO uso (codice, giorno, costo_usd) VALUES ('PANDA42', '${oggi()}', 6)`);
+    env.DB._db.exec(`INSERT INTO uso (codice, giorno, costo_usd) VALUES ('${marco.chi}', '${oggi()}', 6)`);
     const r = await parla();
     expect(r.status).toBe(429);
     expect((await r.json()).motivo).toBe('tetto_persona');
     expect(chiamate.length).toBe(0);
-    expect((await parla('frase', {}, 'GUFO17', 'tel-2')).status).toBe(200);
+    expect((await parla('frase', {}, luca)).status).toBe(200);
   });
   it('passano solo i campi che usa l\'app; una richiesta enorme o senza messaggi no', async () => {
     await parla('frase', { system: [{ type: 'text', text: 'regole', cache_control: { type: 'ephemeral' } }], metadata: { user_id: 'x' }, stream: true });
@@ -125,27 +112,24 @@ describe('assistente', () => {
     expect(riga(`SELECT errori FROM uso`).errori).toBe(1);
   });
   it('Annulla e Da confermare arrivano dal telefono', async () => {
-    await chiedi('/conta', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1', annullate: 1, conferme: 2 } });
+    await chiedi('/conta', { corpo: { annullate: 1, conferme: 2 }, intest: conGettone(marco) });
     expect(riga(`SELECT annullate, conferme FROM uso`)).toMatchObject({ annullate: 1, conferme: 2 });
   });
 });
 
-describe('paginetta', () => {
+describe('pannello', () => {
   it('senza password giusta non dice niente', async () => {
     const r = await chiedi('/pannello/api/dati', { metodo: 'GET', intest: { Authorization: 'Bearer sbagliata-123' } });
     expect(r.status).toBe(401);
   });
-  it('dà codici, uso e azioni; crea codici nuovi; cambia nome', async () => {
-    await chiedi('/attiva', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1' } });
+  it('dà iscritti, uso e azioni; di codici non ce n\'è più', async () => {
     await parla();
     const d = await (await pannello('dati')).json();
-    expect(d.codici.length).toBe(2);
-    expect(d.uso[0]).toMatchObject({ codice: 'PANDA42', frasi: 1 });
+    expect(d.iscritti.length).toBe(2);
+    expect('codici' in d).toBe(false);
+    expect(d.uso[0]).toMatchObject({ codice: marco.chi, frasi: 1 });
     expect(d.azioni.length).toBe(2);
-    const n = await (await pannello('crea', { quanti: 5 })).json();
-    expect(n.nuovi.length).toBe(5);
-    await pannello('cambia', { codice: 'GUFO17', nome: 'Luca idraulico' });
-    expect(riga(`SELECT nome FROM codici WHERE codice='GUFO17'`).nome).toBe('Luca idraulico');
+    for (const strada of ['crea', 'cambia', 'persona', 'cancella']) expect((await pannello(strada, { codice: 'PANDA42', nome: 'Mario' })).status).toBe(404);
   });
 });
 
@@ -204,70 +188,49 @@ describe('sveglie', () => {
   });
 });
 
-// (16/12) Persone, costi divisi, misure per migliorare l'app, segnalazioni
+// (16/12) Costi divisi, misure per migliorare l'app, segnalazioni
 import { preparaTabelle, _rifaiTabelle, piuGiorni } from '../src/index.js';
 import { DatabaseSync } from 'node:sqlite';
 describe('per migliorare l\'app', () => {
-  beforeEach(async () => { _rifaiTabelle(); await chiedi('/attiva', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1' } }); });
-  const manda = corpo => chiedi('/misure', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1', ...corpo } });
+  const manda = (corpo, chi = marco) => chiedi('/misure', { corpo, intest: conGettone(chi) });
 
   it('un database vecchio riceve da solo le colonne e le tabelle nuove', async () => {
     const vecchio = new DatabaseSync(':memory:');
-    vecchio.exec(`CREATE TABLE codici (codice TEXT PRIMARY KEY, nome TEXT NOT NULL DEFAULT '', stato TEXT NOT NULL DEFAULT 'libero', dispositivo TEXT, creato TEXT, attivato TEXT, ultimo_uso TEXT, cambi_telefono INTEGER NOT NULL DEFAULT 0);
-      CREATE TABLE uso (codice TEXT NOT NULL, giorno TEXT NOT NULL, frasi INTEGER NOT NULL DEFAULT 0, costo_usd REAL NOT NULL DEFAULT 0, PRIMARY KEY (codice, giorno));`);
+    vecchio.exec(`CREATE TABLE uso (codice TEXT NOT NULL, giorno TEXT NOT NULL, frasi INTEGER NOT NULL DEFAULT 0, costo_usd REAL NOT NULL DEFAULT 0, PRIMARY KEY (codice, giorno));`);
     const prep = (sql, v = []) => ({ bind: (...x) => prep(sql, x), run: async () => vecchio.prepare(sql).run(...v) });
     _rifaiTabelle();
     await preparaTabelle({ prepare: sql => prep(sql) });
-    const colonne = vecchio.prepare(`PRAGMA table_info(codici)`).all().map(c => c.name);
-    expect(colonne).toEqual(expect.arrayContaining(['mestiere', 'telefono', 'note', 'frasi_giorno', 'frasi_ok', 'versione', 'passi']));
     expect(vecchio.prepare(`PRAGMA table_info(uso)`).all().map(c => c.name)).toContain('costo_prev_usd');
     expect(vecchio.prepare(`SELECT name FROM sqlite_master WHERE type='table' ORDER BY name`).all().map(t => t.name)).toEqual(expect.arrayContaining(['frasi', 'tocchi', 'errori_app', 'segnalazioni']));
   });
   it('tocchi ed errori: il totale del giorno, rimandarlo non conta doppio', async () => {
     const g = oggi();
-    await manda({ versione: '16/12', passi: { codice: true, rubrica: true, copia: false }, tocchi: { [g]: { fatto: 3, 'guida:lav-ripeti': 1 } }, errori: [{ giorno: g, messaggio: 'x is undefined', n: 2 }] });
+    await manda({ versione: '16/12', tocchi: { [g]: { fatto: 3, 'guida:lav-ripeti': 1 } }, errori: [{ giorno: g, messaggio: 'x is undefined', n: 2 }] });
     await manda({ versione: '16/12', tocchi: { [g]: { fatto: 5 } }, errori: [{ giorno: g, messaggio: 'x is undefined', n: 3 }] });
     expect(riga(`SELECT n FROM tocchi WHERE evento='fatto'`).n).toBe(5);
     expect(riga(`SELECT n FROM tocchi WHERE evento='guida:lav-ripeti'`).n).toBe(1);
-    expect(riga(`SELECT n FROM errori_app`).n).toBe(3);
-    expect(riga(`SELECT versione, passi FROM codici WHERE codice='PANDA42'`)).toMatchObject({ versione: '16/12', passi: JSON.stringify({ codice: true, rubrica: true, copia: false }) });
+    expect(riga(`SELECT n, codice FROM errori_app`)).toMatchObject({ n: 3, codice: marco.chi });
   });
   it('frasi: si aggiornano per id, il "sistemata" resta, quelle vecchie spariscono', async () => {
     await manda({ frasi: [{ id: 'f1', quando: Date.now(), testo: 'fatto il verde dai Bortolin', capito: 'Nuovo lavoro: Bortolin', esito: 'fatta' }] });
-    await pannello('frase', { codice: 'PANDA42', id: 'f1', sistemata: true });
+    await pannello('frase', { codice: marco.chi, id: 'f1', sistemata: true });
     await manda({ frasi: [{ id: 'f1', quando: Date.now(), testo: 'fatto il verde dai Bortolin', capito: 'Nuovo lavoro: Bortolin', esito: 'annullata' }] });
     expect(riga(`SELECT esito, sistemata FROM frasi WHERE id='f1'`)).toMatchObject({ esito: 'annullata', sistemata: 1 });
-    env.DB._db.exec(`INSERT INTO frasi (codice, id, giorno, testo) VALUES ('PANDA42', 'vecchia', '${piuGiorni(oggi(), -61)}', 'x')`);
+    env.DB._db.exec(`INSERT INTO frasi (codice, id, giorno, testo) VALUES ('${marco.chi}', 'vecchia', '${piuGiorni(oggi(), -61)}', 'x')`);
     await manda({});
     expect(riga(`SELECT COUNT(*) n FROM frasi`).n).toBe(1);
   });
-  it('il telefono sa se il titolare ha il sì per le frasi', async () => {
-    expect((await (await manda({})).json()).frasiOk).toBe(false);
-    await pannello('persona', { codice: 'PANDA42', frasiOk: true });
-    expect((await (await manda({})).json()).frasiOk).toBe(true);
-  });
-  it('senza codice giusto non entra niente', async () => {
-    expect((await chiedi('/misure', { corpo: { codice: 'PANDA42', dispositivo: 'altro', tocchi: {} } })).status).toBe(401);
+  it('chi non è entrato non manda niente', async () => {
+    expect((await manda({ tocchi: {} }, null)).status).toBe(401);
+    expect((await chiedi('/misure', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1', tocchi: {} } })).status).toBe(401);
   });
   it('segnalazioni: arrivano, si chiudono', async () => {
-    await chiedi('/segnala', { corpo: { codice: 'PANDA42', dispositivo: 'tel-1', testo: 'Le ore di Martino non le trovo', versione: '16/12' } });
+    await chiedi('/segnala', { corpo: { testo: 'Le ore di Martino non le trovo', versione: '16/12' }, intest: conGettone(marco) });
     let d = await (await pannello('dati')).json();
-    expect(d.segnalazioni[0]).toMatchObject({ testo: 'Le ore di Martino non le trovo', stato: 'nuova', versione: '16/12' });
+    expect(d.segnalazioni[0]).toMatchObject({ testo: 'Le ore di Martino non le trovo', stato: 'nuova', versione: '16/12', codice: marco.chi });
     await pannello('segnalazione', { id: d.segnalazioni[0].id, stato: 'risolta' });
     d = await (await pannello('dati')).json();
     expect(d.segnalazioni[0].stato).toBe('risolta');
-  });
-  it('persone: nuova con il suo codice, dati e limiti suoi; un codice mai usato si cancella', async () => {
-    const r = await (await pannello('persona', { nome: 'Mario', mestiere: 'Idraulico', telefono: '333 1', frasiGiorno: 1 })).json();
-    expect(r.codice).toMatch(/^[A-Z]+\d{2}$/);
-    expect(riga(`SELECT nome, mestiere, telefono, frasi_giorno, stato FROM codici WHERE codice='${r.codice}'`)).toMatchObject({ nome: 'Mario', mestiere: 'Idraulico', telefono: '333 1', frasi_giorno: 1, stato: 'libero' });
-    // limiti suoi: una frase al giorno
-    await chiedi('/attiva', { corpo: { codice: r.codice, dispositivo: 'tel-m' } });
-    expect((await parla('frase', {}, r.codice, 'tel-m')).status).toBe(200);
-    expect((await parla('frase', {}, r.codice, 'tel-m')).status).toBe(429);
-    expect((await pannello('cancella', { codice: r.codice })).status).toBe(409);   // usato: solo spegnere
-    expect((await pannello('cancella', { codice: 'GUFO17' })).status).toBe(200);
-    expect(riga(`SELECT COUNT(*) n FROM codici WHERE codice='GUFO17'`).n).toBe(0);
   });
   it('il costo dei preventivi si tiene a parte', async () => {
     await parla('frase'); await parla('altro', { model: 'claude-sonnet-5-5' });

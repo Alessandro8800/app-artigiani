@@ -12,7 +12,7 @@ const TABELLE = [
     id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, nome TEXT NOT NULL DEFAULT '',
     creato TEXT, ultimo_accesso TEXT,
     google TEXT,                       -- l'identificativo di Google, quando ci sarà "Entra con Google"
-    codice TEXT,                       -- il vecchio codice dell'assistente, per chi ce l'aveva
+    codice TEXT,                       -- non si usa più (era il codice dell'assistente di prima)
     piano TEXT NOT NULL DEFAULT 'gratis'
   )`,
   `CREATE TABLE IF NOT EXISTS codici_email (

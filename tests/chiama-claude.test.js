@@ -7,7 +7,8 @@ beforeAll(() => {
   run(`AbortController = class { constructor() { this.signal = {}; } abort() {} };`);
   run(`var _mem = {}; localStorage.getItem = k => k in _mem ? _mem[k] : null; localStorage.setItem = (k, v) => { _mem[k] = String(v); }; localStorage.removeItem = k => { delete _mem[k]; };`);
 });
-beforeEach(() => { run(`_mem = {}; ANTHROPIC_KEY = 'sk-ant-prova-1234567890123456789012345'; _creditoAvvisato = false;`); });
+// (24/12 notte) Niente più chiavi né codici: l'assistente lavora per chi è entrato, e sempre passando dal nostro server
+beforeEach(() => { run(`_mem = { 'server-assistente': 'http://server.prova' }; ACCOUNT = { gettone: 'g-1', email: 'marco@gmail.com', nome: 'Marco' }; _creditoAvvisato = false; _limiteAvvisato = '';`); });
 // Risposta finta del servizio
 const rispondi = (stato, corpo) => run(`fetch = async () => ({ ok: ${stato < 300}, status: ${stato}, json: async () => (${JSON.stringify(corpo)}) })`);
 
@@ -31,49 +32,45 @@ describe('chiamaClaude', () => {
     run(`localStorage.setItem('uso-ai', JSON.stringify({ mese: '2000-01', richieste: 99, entrata: 1, uscita: 1 }))`);
     expect(run('usoAI().richieste')).toBe(0);
   });
-  it('chiave sbagliata: la toglie e lo annota nel registro', async () => {
-    rispondi(401, { error: { message: 'invalid x-api-key' } });
-    await expect(run(`chiamaClaude({ system: 's', testo: 't' })`)).rejects.toMatchObject({ stato: 401 });
-    expect(run('ANTHROPIC_KEY')).toBe('');
-    expect(run(`leggiRegistro().some(x => x.tipo === 'ai' && x.messaggio.includes('la chiave non è valida'))`)).toBe(true);
+  it('il server non mi riconosce più: si esce e si rientra', async () => {
+    run(`var _scaduto = 0; accountScaduto = () => { _scaduto++; ACCOUNT = null; }`);
+    rispondi(401, { motivo: 'non_entrato', error: { message: 'Devi entrare di nuovo' } });
+    await expect(run(`chiamaClaude({ system: 's', testo: 't' })`)).rejects.toMatchObject({ stato: 401, motivo: 'non_entrato' });
+    expect(run('_scaduto')).toBe(1);
+    expect(run('assistenteAttivo()')).toBe(false);
   });
   it('credito finito o limite di spesa: lo riconosce e avvisa una volta sola', async () => {
     rispondi(400, { error: { message: 'Your credit balance is too low to access the Anthropic API.' } });
     await expect(run(`chiamaClaude({ system: 's', testo: 't' })`)).rejects.toMatchObject({ stato: 400 });
     expect(run('_creditoAvvisato')).toBe(true);
-    expect(run(`motivoErroreAI({ stato: 400, dettaglio: 'Your credit balance is too low' })`)).toBe('credito Anthropic finito');
+    expect(run(`motivoErroreAI({ stato: 400, dettaglio: 'Your credit balance is too low' })`)).toBe('l’assistente ha finito il credito');
     expect(run(`errCredito({ stato: 400, dettaglio: 'You have reached your specified API usage limits.' })`)).toBe(true);
     expect(run(`errCredito({ stato: 400, dettaglio: 'messages: field required' })`)).toBe(false);
   });
-  it('senza chiave non chiama nemmeno', async () => {
-    run(`ANTHROPIC_KEY = ''; var _chiamato = false; fetch = async () => { _chiamato = true; }`);
+  it('chi non è entrato non chiama nemmeno', async () => {
+    run(`ACCOUNT = null; var _chiamato = false; fetch = async () => { _chiamato = true; }`);
     await expect(run(`chiamaClaude({ system: 's', testo: 't' })`)).rejects.toMatchObject({ stato: 401 });
     expect(run('_chiamato')).toBe(false);
   });
 });
 
-// (10/12) Con il codice la richiesta va al piccolo server (che ha la chiave), con codice, telefono e tipo
-describe('con il codice del server', () => {
-  beforeEach(() => { run(`ANTHROPIC_KEY = ''; _mem['server-assistente'] = 'http://server.prova'; ASSISTENTE_CODICE = 'PANDA42'; _limiteAvvisato = '';`); });
-  it('manda al server, senza chiave, e dice che tipo di richiesta è', async () => {
+// La richiesta va sempre al nostro server (che ha la chiave), con il gettone dell'account, il telefono e il tipo
+describe('sempre dal nostro server', () => {
+  it('manda al server con il gettone, senza chiavi né codici, e dice che tipo di richiesta è', async () => {
     run(`var _rich = null; fetch = async (url, o) => { _rich = { url, o }; return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: 'ok' }], usage: {} }) }; }`);
     expect(await run(`chiamaClaude({ system: 's', testo: 't', tipo: 'frase' })`)).toBe('ok');
     expect(run('_rich.url')).toBe('http://server.prova/v1/messages');
-    expect(run('_rich.o.headers')).toMatchObject({ 'X-Codice': 'PANDA42', 'X-Tipo': 'frase' });
-    expect(run(`'x-api-key' in _rich.o.headers`)).toBe(false);
+    expect(run('_rich.o.headers')).toMatchObject({ Authorization: 'Bearer g-1', 'X-Tipo': 'frase' });
+    expect(run(`'x-api-key' in _rich.o.headers || 'X-Codice' in _rich.o.headers`)).toBe(false);
     expect(run('assistenteAttivo()')).toBe(true);
   });
-  it('codice non più valido: lo toglie; frasi finite: lo tiene e lo dice chiaro', async () => {
+  it('frasi finite: resta dentro e lo dice chiaro', async () => {
     rispondi(429, { motivo: 'limite_giorno', error: { message: 'Frasi di oggi finite' } });
     await expect(run(`chiamaClaude({ system: 's', testo: 't' })`)).rejects.toMatchObject({ stato: 429, motivo: 'limite_giorno' });
-    expect(run('ASSISTENTE_CODICE')).toBe('PANDA42');
+    expect(run('assistenteAttivo()')).toBe(true);
     expect(run(`motivoErroreAI({ stato: 429, motivo: 'limite_giorno' })`)).toContain('domani si riparte');
-    rispondi(401, { motivo: 'altro_telefono', error: { message: 'altro telefono' } });
-    await expect(run(`chiamaClaude({ system: 's', testo: 't' })`)).rejects.toMatchObject({ motivo: 'altro_telefono' });
-    expect(run('ASSISTENTE_CODICE')).toBe('');
-    expect(run('assistenteAttivo()')).toBe(false);
   });
-  it('il codice si scrive come capita', () => {
-    expect(run(`pulisciCodiceAssistente(' panda 42 ')`)).toBe('PANDA42');
+  it('il codice e la chiave di prima non esistono più', () => {
+    expect(run(`typeof ASSISTENTE_CODICE + typeof ANTHROPIC_KEY + typeof apriChiaveAI`)).toBe('undefinedundefinedundefined');
   });
 });
