@@ -4,7 +4,7 @@ import { run, avviaAmbiente } from './ambiente.js';
 
 beforeAll(avviaAmbiente);
 beforeEach(() => {
-  run(`lavori.length = 0; pagamenti.length = 0; for (const k of Object.keys(extra)) delete extra[k]; contoDopoFatto = 'mai'; firma = 'Marco';
+  run(`lavori.length = 0; pagamenti.length = 0; for (const k of Object.keys(extra)) delete extra[k]; contoDopoFatto = 'mai'; firma = 'Marco'; caricaMessaggi(null);
     lavori.push({ id: 1, nome: 'Rossi Mario', data: tra(0), fatto: true, prezzo: 80, cosa: 'Taglio prato', durata: 2 });
     var _aperti = []; window.open = u => _aperti.push(u);`);
 });
@@ -18,6 +18,27 @@ describe('il conto di fine lavoro', () => {
     expect(t).toContain('ho finito il lavoro di taglio prato');
     expect(t).toContain('Il totale è 80');
     expect(t.endsWith('Grazie, Marco')).toBe(true);
+  });
+  it('il testo lo sceglie lui: le parole tra graffe le riempie l\'app', () => {
+    run(`messaggi.find(m => m.id === 'conto').testo = 'Ciao {nome}, finito {lavoro}: sono {importo}. {firma}'`);
+    const t = run('testoConto(lavoroDaId(1))');
+    expect(t).toMatch(/^Ciao Rossi Mario, finito il lavoro di taglio prato del .+: sono 80/);
+    expect(t.endsWith('Marco')).toBe(true);
+    expect(t).not.toContain('{');
+  });
+  it('il testo cambiato si salva e si ricarica; quelli dei solleciti non si toccano', () => {
+    run(`caricaMessaggi({ messaggi: [{ id: 'conto', testo: 'Finito {lavoro}. {importo}' }] })`);
+    expect(run(`messaggioDi('conto')`)).toBe('Finito {lavoro}. {importo}');
+    expect(run(`messaggioDi('primo')`)).toBe(run('MESSAGGI_DEFAULT[0].testo'));
+    run('caricaMessaggi({ messaggi: [{ id: "primo", testo: "x {nome}" }] })');   // dati salvati prima del 24/12: senza il conto
+    expect(run(`messaggioDi('conto')`)).toBe(run(`MESSAGGI_DEFAULT.find(m => m.id === 'conto').testo`));
+  });
+  it('senza firma né nome dell\'attività il messaggio finisce pulito', () => {
+    run(`firma = ''; datiAttivita.nome = ''`);
+    expect(run('testoConto(lavoroDaId(1))').endsWith('Grazie')).toBe(true);
+  });
+  it('l\'esempio in Impostazioni non lascia graffe', () => {
+    expect(run(`anteprimaConto(messaggioDi('conto'))`)).toMatch(/^Buongiorno, ho finito il lavoro di taglio siepe del .+\. Il totale è 120.+Grazie, Marco$/);
   });
   it('con un acconto dice quanto resta', () => {
     run(`pagamenti.push({ id: 9, nome: 'Rossi Mario', importo: 30, data: tra(0), lavoro: 1 })`);

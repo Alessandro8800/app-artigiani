@@ -32,7 +32,7 @@ function ridisegnaTenendo(radici, fai) {
 const GRUPPI_PROFILO = [
   ['Come lavori', '', ['giorni', 'giornata', 'zona', 'persone', 'cronometro']],
   // (19/12 sera, il titolare) tolto il gruppo Tasse e contributi: il regime sta in La tua attività, INPS e INAIL non ci sono più
-  ['Clienti e pagamenti', '', ['solleciti', 'tipi']],
+  ['Clienti e pagamenti', '', ['solleciti', 'conto-fatto', 'tipi']],
   ['Lavori e spese', 'Le parole che l’app ti propone. Con la stella ne tieni 5 subito a vista.', ['comuni', 'tipispesa', 'spesalavori', 'catfissi']],
 ];
 const TITOLI_PAGINA_PROFILO = { 'dati-attivita': 'La tua attività' };

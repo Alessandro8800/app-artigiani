@@ -226,6 +226,8 @@ const MESSAGGI_DEFAULT = [
   { id: 'primo', nome: '1° messaggio', testo: 'Buongiorno {nome}, sono {firma}. La contatto per {lavoro}: le ricordo che il saldo di {importo} risulta ancora da pagare. Se ha già provveduto, non tenga conto di questo messaggio. Resto a disposizione per qualsiasi chiarimento. Cordiali saluti.' },
   { id: 'secondo', nome: '2° messaggio', testo: 'Buongiorno {nome}, faccio seguito al mio messaggio del {inviato} per {lavoro}. Il saldo di {importo} non risulta ancora pagato: le chiedo cortesemente di provvedere entro {scadenza}. Se ci fosse qualche difficoltà mi contatti pure, troveremo una soluzione. Cordiali saluti, {firma}' },
   { id: 'ultimo', nome: 'Ultimo avviso', testo: 'Gentile {nome}, nonostante i precedenti solleciti, il pagamento di {importo} per {lavoro} risulta ancora in sospeso. La invito a saldarlo entro e non oltre {scadenza}. In mancanza, dovrò procedere con una richiesta formale di pagamento. Distinti saluti, {firma}' },
+  // (24/12) Il conto di fine lavoro: non è un sollecito, ma si scrive e si salva come loro (Impostazioni › Conto al cliente)
+  { id: 'conto', nome: 'Conto di fine lavoro', testo: 'Buongiorno, ho finito {lavoro}. Il totale è {importo}. Grazie, {firma}' },
 ];
 // I testi di base di prima (fino al 16/12): chi non li aveva cambiati prende quelli nuovi
 const MESSAGGI_VECCHI = ['Ciao {nome}, ti ricordo il pagamento di {importo} per {lavoro}. Grazie! {firma}', 'Gentile {nome}, il pagamento di {importo} per {lavoro} è ancora in sospeso. Ti chiedo di provvedere. {firma}'];
@@ -332,11 +334,14 @@ function restaDelLavoro(l) {
   const v = (conto(l.nome).daPagare || []).find(x => String(x.id) === String(l.id));
   return v ? (v.resta ?? v.prezzo ?? 0) : 0;   // non è tra quelli da pagare: già coperto da un acconto o da un pagamento
 }
+// Il testo lo sceglie lui (messaggioDi('conto')). {importo} è il prezzo del lavoro; se c'è già un acconto dice anche quanto resta.
 function testoConto(l) {
-  const resta = restaDelLavoro(l), f = firma || datiAttivita.nome || '';
-  const soldi = resta < l.prezzo ? `Il totale è ${euro(l.prezzo)}: tolto quello già pagato restano ${euro(resta)}.` : `Il totale è ${euro(l.prezzo)}.`;
-  return `Buongiorno, ho finito ${fraseLavori([l])}. ${soldi} Grazie${f ? ', ' + f : ''}`;
+  const resta = restaDelLavoro(l);
+  const importo = resta < l.prezzo ? `${euro(l.prezzo)} (tolto quello già pagato restano ${euro(resta)})` : euro(l.prezzo);
+  return riempiMessaggio(messaggioDi('conto'), { nome: l.nome, lavoro: fraseLavori([l]), importo, resta: euro(resta), firma: firma || datiAttivita.nome || '' });
 }
+// L'esempio dell'occhio in Impostazioni: come arriva a un cliente finto (Rossi, siepe, 120 €)
+const anteprimaConto = tpl => riempiMessaggio(tpl, { nome: 'Rossi', lavoro: `il lavoro di taglio siepe del ${_fmtGiornoMese.format(new Date(OGGI))}`, importo: euro(120), resta: euro(120), firma: firma || datiAttivita.nome || '' });
 function mandaConto(l) {
   const c = datiCliente(l.nome), t = testoConto(l);
   window.open(c && primoTel(c.tel) ? linkWhatsApp(c, t) : 'https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
