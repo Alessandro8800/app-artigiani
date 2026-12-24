@@ -103,9 +103,9 @@ td.lungo { white-space: normal; min-width: 260px; max-width: 520px; }
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let PASSWORD = localStorage.getItem('pannello-password') || '';
-let P = null, U = null, D = null;            // panoramica, utenti, dati dell'assistente (codici, costi, frasi…)
+let P = null, U = null, D = null, A = null, MODIFICA = false;            // panoramica, utenti, dati dell'assistente (codici, costi, frasi…)
 let VISTA = location.hash.slice(1) || 'panoramica', APERTO = null, SCHEDA = null;
-const F = { cerca: '', piano: '', ord: 'visto', verso: -1, periodo: 30, tutteFrasi: false, numeri: false };
+const F = { gruppo: '', cerca: '', piano: '', ord: 'visto', verso: -1, periodo: 30, tutteFrasi: false, numeri: false };
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 const oggi = () => (P && P.oggi) || (U && U.oggi) || new Date().toISOString().slice(0, 10);
 const giornoDi = iso => String(iso || '').slice(0, 10);
@@ -141,7 +141,7 @@ async function api(strada, corpo) {
 function avvisa(t) { const a = document.createElement('div'); a.className = 'avviso'; a.textContent = t; document.body.appendChild(a); setTimeout(() => a.remove(), 2600); }
 async function carica() {
   const seiMesi = new Date(); seiMesi.setMonth(seiMesi.getMonth() - 5, 1);
-  [P, U, D] = await Promise.all([api('admin/panoramica'), api('admin/utenti'), api('dati?da=' + seiMesi.toISOString().slice(0, 10))]);
+  [P, U, D, A] = await Promise.all([api('admin/panoramica'), api('admin/utenti'), api('dati?da=' + seiMesi.toISOString().slice(0, 10)), api('admin/analisi')]);
   disegna();
 }
 async function ricarica(tieniScheda) { await carica(); if (tieniScheda && APERTO) await apriScheda(APERTO); }
@@ -224,7 +224,7 @@ function tabellaUtenti(lista) {
   if (!lista.length) return `<div class="vuoto">${U.utenti.length ? 'Nessuno con questi filtri.' : 'Ancora nessun iscritto. Chi entra nell’app con Google compare qui da solo.'}</div>`;
   return `<table><thead><tr>${COLONNE.map(([k, t, d]) => `<th data-ord="${k}" class="${d ? 'd' : ''}">${t}${F.ord === k ? (F.verso > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr></thead><tbody>
     ${lista.map(p => `<tr class="tocca" data-apri="${esc(p.id)}">
-      <td><div class="chi"><b>${esc(p.nome || p.email)}</b><small>${esc([p.attivita, p.nome ? p.email : ''].filter(Boolean).join(' · '))}</small></div></td>
+      <td><div class="fila" style="flex-wrap:nowrap;justify-content:space-between"><div class="chi"><b>${esc(p.nome || p.email)}</b><small>${esc([p.attivita, p.nome ? p.email : ''].filter(Boolean).join(' · '))}</small></div><button class="tasto piccolo" data-copia="${esc(p.email)}" title="Copia l’email">Copia email</button></div></td>
       <td>${etPiano(p)}<div class="nota" style="margin:2px 0 0">${esc(scadenza(p))}</div></td>
       <td>${data(p.creato)}</td><td>${esc(fa(p.visto))}</td>
       <td class="d">${p.giorni30}</td><td class="d">${n0(p.frasi30)}</td><td class="d">${soldi(p.euro30)}</td>
@@ -234,7 +234,7 @@ function tabellaUtenti(lista) {
 
 // ---------- La scheda di una persona ----------
 async function apriScheda(id) { APERTO = id; SCHEDA = await api('admin/utente?id=' + encodeURIComponent(id)); disegnaScheda(); }
-function chiudiScheda() { APERTO = null; SCHEDA = null; const s = $('scheda-fuori'); if (s) s.remove(); }
+function chiudiScheda() { APERTO = null; SCHEDA = null; MODIFICA = false; const s = $('scheda-fuori'); if (s) s.remove(); }
 function disegnaScheda() {
   const S = SCHEDA, p = S.utente, imp = S.impostazioni;
   const giorni = []; for (let i = 59; i >= 0; i--) { const d = new Date(S.oggi + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - i); const g = d.toISOString().slice(0, 10);
@@ -244,16 +244,24 @@ function disegnaScheda() {
   fuori.innerHTML = `<div class="velo" data-fai="chiudi"></div><aside class="scheda" role="dialog" aria-label="Scheda della persona">
     <button class="tasto chiudi" data-fai="chiudi">Chiudi</button>
     <h1>${esc(p.nome || p.email)}</h1><p class="sotto">${esc(p.attivita || 'Attività non scritta nel Profilo')} · ${etPiano(p)} <span class="nota">${esc(scadenza(p))}</span></p>
-    <div class="fila" style="margin-top:12px"><a class="tasto" href="mailto:${esc(p.email)}">Scrivi un’email</a>${tel ? `<a class="tasto" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a><a class="tasto" href="tel:${esc(tel)}">Chiama</a>` : ''}</div>
+    <div class="fila" style="margin-top:12px"><button class="tasto" data-copia="${esc(p.email)}">Copia l’email</button><a class="tasto" href="mailto:${esc(p.email)}">Scrivi un’email</a>${tel ? `<button class="tasto" data-copia="${esc(p.telefono)}">Copia il telefono</button><a class="tasto" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a><a class="tasto" href="tel:${esc(tel)}">Chiama</a>` : ''}</div>
 
     <h2>Chi è</h2>
-    <div class="carta"><dl class="coppie">
-      <dt>Email</dt><dd>${esc(p.email)}${p.google ? ' · entra con Google' : ''}</dd><dt>Telefono</dt><dd>${esc(p.telefono || '—')}</dd><dt>Città</dt><dd>${esc(p.citta || '—')}</dd>
+    <div class="carta">${MODIFICA ? `<div class="griglia g3">
+        <label class="campo">Nome<input type="text" id="m-nome" value="${esc(p.nome)}"></label>
+        <label class="campo">Email (per scriverle)<input type="text" id="m-email" value="${esc(p.email)}"></label>
+        <label class="campo">Telefono<input type="tel" id="m-telefono" value="${esc(p.telefono)}"></label>
+        <label class="campo">Attività<input type="text" id="m-attivita" value="${esc(p.attivita)}"></label>
+        <label class="campo">Città<input type="text" id="m-citta" value="${esc(p.citta)}"></label>
+        <label class="campo">Come ci ha conosciuto<input type="text" id="m-origine" value="${esc(p.origine)}" placeholder="Es. passaparola, TikTok"></label>
+      </div><div class="fila" style="margin-top:12px"><button class="tasto pieno" data-fai="salva-dati">Salva</button><button class="tasto" data-fai="annulla-dati">Annulla</button></div>
+      <p class="nota">Cambiare l’email non le toglie l’accesso: l’app la riconosce dal suo account Google. Attività, telefono e città che correggi qui restano fermi, anche se lei li cambia nel Profilo dell’app.</p>` : `<dl class="coppie">
+      <dt>Email</dt><dd>${esc(p.email)}${p.google ? ' · entra con Google' : ''}</dd><dt>Telefono</dt><dd>${esc(p.telefono || '—')}</dd><dt>Città</dt><dd>${esc(p.citta || '—')}</dd><dt>Come ci ha conosciuto</dt><dd>${esc(p.origine || '—')}</dd>
       <dt>Iscritto</dt><dd>${data(p.creato)} (${giorniTra(p.creato, S.oggi)} giorni fa)</dd><dt>Visto l’ultima volta</dt><dd>${esc(fa(p.visto))}</dd>
       <dt>Telefono usato</dt><dd>${esc(p.piattaforma || '—')}${p.installata ? ' · app installata' : ' · non installata'}</dd><dt>Versione dell’app</dt><dd>${esc(p.versione || '—')}</dd>
       <dt>Copia online</dt><dd>${S.copia ? `${esc(fa(S.copia.quando))} · ${n0(S.copia.lavori)} lavori, ${n0(S.copia.clienti)} clienti · ${Math.round(S.copia.peso / 1024)} KB` : 'nessuna'}</dd>
       <dt>Telefoni collegati</dt><dd>${S.sessioni.length ? S.sessioni.map(s => `dal ${data(s.creata)}, usato ${esc(fa(s.ultimo_uso))}`).join('<br>') : 'nessuno: è uscito'}</dd>
-    </dl></div>
+    </dl><div class="fila" style="margin-top:12px"><button class="tasto" data-fai="modifica-dati">Modifica i dati</button></div>`}</div>
 
     <h2>Piano</h2>
     <div class="carta">
@@ -303,6 +311,39 @@ function disegnaScheda() {
     <div class="carta fila"><button class="tasto" data-fai="esci-utente">Fallo uscire dai telefoni</button><button class="tasto rosso" data-fai="elimina-utente">Elimina account e dati online</button>
       <p class="nota" style="flex-basis:100%">Farlo uscire non cancella niente: rientra con Google. Eliminare toglie l’account, la copia online e i suoi numeri, e non si torna indietro. I dati sul suo telefono restano.</p></div>
   </aside>`;
+}
+
+// ---------- Analisi: come sta andando con tutti ----------
+const righePersone = lista => lista.map(p => `<tr class="tocca" data-apri="${esc(p.id)}"><td><div class="chi"><b>${esc(p.nome)}</b><small>${esc(p.email)}</small></div></td><td>${etPiano(p)}</td><td>iscritto il ${data(p.creato)}</td><td>visto ${esc(fa(p.visto))}</td><td><button class="tasto piccolo" data-copia="${esc(p.email)}">Copia email</button></td></tr>`).join('');
+function vAnalisi() {
+  const tot = A.totale || 0, im = A.imbuto, pl = A.parla, sbagli = pl.annullate + pl.errori;
+  const lista = (titolo, righe, su) => `<div><h2>${titolo}</h2>${righe.length ? `<div class="tab-scorri"><table><tbody>${righe.map(r => `<tr><td>${esc(r.nome)}</td><td class="d">${r.n}</td><td class="d">${perc(r.n, su)}</td><td>${barra(r.n, righe[0].n)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Ancora niente.</div>'}</div>`;
+  return `<div class="testa"><div><h1>Analisi</h1><p class="sotto">Come sta andando con tutti: dove si fermano, chi torna, cosa usano, cosa non va. ${n0(tot)} iscritti, ${n0(A.attivi30)} attivi negli ultimi 30 giorni.</p></div></div>
+    <h2>Il percorso <span style="text-transform:none;letter-spacing:0">· quanti arrivano a ogni passo</span></h2>
+    <div class="tab-scorri"><table><thead><tr><th>Passo</th><th class="d">Persone</th><th class="d">Degli iscritti</th><th class="d">Persi dal passo prima</th><th style="width:34%"></th></tr></thead><tbody>
+      ${im.map((p, i) => { const prima = i ? im[i - 1].n : p.n, persi = i && i < 5 ? prima - p.n : null;
+        return `<tr><td>${esc(p.nome)}</td><td class="d">${n0(p.n)}</td><td class="d">${perc(p.n, tot)}</td><td class="d">${persi == null ? '—' : persi > 0 ? `${persi} (${perc(persi, prima)})` : '0'}</td><td>${barra(p.n, tot)}</td></tr>`; }).join('')}</tbody></table></div>
+    <p class="nota">Il passo dove se ne perdono di più è quello da sistemare per primo. Gli ultimi due (torna, diventa Pro) si leggono da soli, non in fila con gli altri.</p>
+
+    <h2>Dove c’è attrito <span style="text-transform:none;letter-spacing:0">· tocca un gruppo per vedere chi</span></h2>
+    <div class="griglia g3">${A.attrito.map(g => `<button class="dato" data-gruppo="${g.chiave}" style="text-align:left;${F.gruppo === g.chiave ? 'outline:2px solid var(--marca)' : ''}"><span>${esc(g.titolo)}</span><b>${n0(g.n)}</b><small>${esc(g.perche)}</small></button>`).join('')}</div>
+    ${(() => { const g = A.attrito.find(x => x.chiave === F.gruppo); return g ? `<h2>${esc(g.titolo)}</h2>${g.persone.length ? `<div class="fila" style="margin-bottom:10px"><button class="tasto" data-copia="${esc(g.persone.map(p => p.email).join(', '))}">Copia tutte le email</button></div><div class="tab-scorri"><table><tbody>${righePersone(g.persone)}</tbody></table></div>` : '<div class="carta vuoto">Nessuno. Bene.</div>'}` : ''; })()}
+
+    <h2>Chi torna <span style="text-transform:none;letter-spacing:0">· per settimana di iscrizione</span></h2>
+    ${A.coorti.length ? `<div class="tab-scorri"><table><thead><tr><th>Iscritti nella settimana del</th><th class="d">Quanti</th>${[1, 2, 3, 4].map(k => `<th class="d">Dopo ${k} sett.</th>`).join('')}</tr></thead><tbody>
+      ${A.coorti.slice().reverse().map(c => `<tr><td>${data(c.sett)}</td><td class="d">${c.iscritti}</td>${c.dopo.map(n => `<td class="d">${n == null ? '<span class="nota">presto</span>' : `${perc(n, c.iscritti)} <span class="nota">(${n})</span>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="nota">Si legge per riga: di quelli iscritti quella settimana, quanti hanno usato l’app una, due, tre, quattro settimane dopo. Se i numeri scendono in fretta, l’app non trattiene.</p>` : '<div class="carta vuoto">Servono almeno due settimane di iscritti.</div>'}
+
+    <div class="griglia g2"><div><h2>Cosa usano davvero <span style="text-transform:none;letter-spacing:0">· 30 giorni, su ${A.attivi30} attivi</span></h2>
+      ${A.funzioni.length ? `<div class="tab-scorri" style="max-height:420px"><table><thead><tr><th>Funzione</th><th class="d">Persone</th><th class="d">Degli attivi</th><th class="d">Volte</th><th></th></tr></thead><tbody>${A.funzioni.map(f => `<tr><td>${esc(EVENTI[f.evento] || f.evento)}</td><td class="d">${f.persone}</td><td class="d">${perc(f.persone, A.attivi30)}</td><td class="d">${n0(f.volte)}</td><td>${barra(f.persone, A.attivi30)}</td></tr>`).join('')}</tbody></table></div><p class="nota">Una funzione che usano in pochi o è nascosta, o non serve.</p>` : '<div class="carta vuoto">Ancora niente.</div>'}</div>
+      <div><h2>Come va Parla <span style="text-transform:none;letter-spacing:0">· 30 giorni</span></h2>
+      <div class="griglia g4">${dato('Frasi', n0(pl.frasi), `da ${pl.persone} persone`)}${dato('Andate male', perc(sbagli, pl.frasi), `${pl.annullate} annullate · ${pl.errori} errori`)}${dato('Da confermare', perc(pl.conferme, pl.frasi), `${pl.conferme} frasi`)}</div>
+      <p class="nota">“Andate male” sono le frasi che la persona ha annullato o che hanno dato errore. Le frasi vere, una per una, sono in Qualità.</p>
+      <h2>Errori che toccano più persone</h2>
+      ${A.errori.length ? `<div class="tab-scorri"><table><tbody>${A.errori.map(e => `<tr><td class="lungo">${esc(e.messaggio)}</td><td class="d">${e.persone} persone</td><td class="d">${n0(e.n)} volte</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessun errore.</div>'}</div></div>
+
+    <div class="griglia g3">${lista('Che telefono usano', A.telefoni, tot)}${lista('Di dove sono', A.citta, tot)}${lista('Come ci hanno conosciuto', A.origini, tot)}</div>
+    <div class="griglia g3">${lista('Che versione dell’app hanno', A.versioni.map(v => ({ ...v, nome: /^\d{4}/.test(v.nome) ? 'del ' + data(v.nome) : v.nome })), tot)}<div><h2>App installata</h2><div class="griglia">${dato('Installata sul telefono', perc(A.installata, tot), `${A.installata} su ${tot}`)}</div></div></div>`;
 }
 
 // ---------- Abbonamenti ----------
@@ -372,7 +413,7 @@ function vCodici() {
 }
 
 // ---------- Disegno e tocchi ----------
-const VISTE = [['panoramica', 'Panoramica', vPanoramica], ['utenti', 'Utenti', vUtenti], ['abbonamenti', 'Abbonamenti', vAbbonamenti], ['costi', 'Assistente e costi', vCosti], ['qualita', 'Qualità', vQualita], ['codici', 'Codici', vCodici]];
+const VISTE = [['panoramica', 'Panoramica', vPanoramica], ['utenti', 'Utenti', vUtenti], ['analisi', 'Analisi', vAnalisi], ['abbonamenti', 'Abbonamenti', vAbbonamenti], ['costi', 'Assistente e costi', vCosti], ['qualita', 'Qualità', vQualita], ['codici', 'Codici', vCodici]];
 function disegna() {
   if (!VISTE.some(v => v[0] === VISTA)) VISTA = 'panoramica';
   const daGuardare = D.segnalazioni.filter(s => s.stato === 'nuova').length;
@@ -383,11 +424,16 @@ function disegna() {
 }
 const cambia = async (corpo, messaggio) => { await api('admin/utente', { id: APERTO, ...corpo }); avvisa(messaggio); await ricarica(true); };
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-vista],[data-fai],[data-apri],[data-ord],[data-piano],[data-periodo],[data-piano-a],[data-prova],[data-stato],[data-togli-pag],[data-segn],[data-frase],[data-codice]');
+  const t = e.target.closest('[data-copia],[data-gruppo],[data-vista],[data-fai],[data-apri],[data-ord],[data-piano],[data-periodo],[data-piano-a],[data-prova],[data-stato],[data-togli-pag],[data-segn],[data-frase],[data-codice]');
   if (!t) return;
   const d = t.dataset;
   try {
-    if (d.vista) { VISTA = d.vista; location.hash = VISTA; disegna(); scrollTo(0, 0); }
+    if ('copia' in d) { e.stopPropagation(); try { await navigator.clipboard.writeText(d.copia); } catch (x) { const a = document.createElement('textarea'); a.value = d.copia; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } avvisa(d.copia.includes(', ') ? 'Email copiate' : 'Copiato: ' + d.copia); }
+    else if (d.gruppo) { F.gruppo = F.gruppo === d.gruppo ? '' : d.gruppo; disegna(); }
+    else if (d.fai === 'modifica-dati') { MODIFICA = true; disegnaScheda(); }
+    else if (d.fai === 'annulla-dati') { MODIFICA = false; disegnaScheda(); }
+    else if (d.fai === 'salva-dati') { const v = k => $('m-' + k).value; await api('admin/utente', { id: APERTO, nome: v('nome'), email: v('email'), telefono: v('telefono'), attivita: v('attivita'), citta: v('citta'), origine: v('origine') }); MODIFICA = false; avvisa('Dati salvati'); await ricarica(true); }
+    else if (d.vista) { VISTA = d.vista; location.hash = VISTA; disegna(); scrollTo(0, 0); }
     else if (d.apri) await apriScheda(d.apri);
     else if (d.ord) { if (F.ord === d.ord) F.verso *= -1; else { F.ord = d.ord; F.verso = d.ord === 'nome' || d.ord === 'citta' ? 1 : -1; } $('tab-utenti').innerHTML = tabellaUtenti(utentiFiltrati()); }
     else if ('piano' in d) { F.piano = d.piano; disegna(); }

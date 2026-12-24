@@ -47,7 +47,7 @@ const TABELLE = [
 ];
 // Le colonne in più della persona: il server le aggiunge da solo ai database già creati
 const COLONNE_UTENTI = ['attivita TEXT', 'telefono TEXT', 'citta TEXT', 'versione TEXT', 'piattaforma TEXT', 'installata INTEGER', 'passi TEXT',
-  'visto TEXT', "stato TEXT NOT NULL DEFAULT 'attivo'", 'prova_fino TEXT', 'pro_fino TEXT', 'pro_dal TEXT', "note TEXT NOT NULL DEFAULT ''", 'frasi_mese INTEGER', 'origine TEXT'];
+  'visto TEXT', "stato TEXT NOT NULL DEFAULT 'attivo'", 'prova_fino TEXT', 'pro_fino TEXT', 'pro_dal TEXT', "note TEXT NOT NULL DEFAULT ''", 'frasi_mese INTEGER', 'origine TEXT', 'fissi TEXT'];
 export const IMPOSTAZIONI_BASE = { giorni_prova: 30, prezzo_mese: 10, prezzo_anno: 99, frasi_mese_prova: null, frasi_mese_pro: null };
 const COPIA_MAX = 1500000;   // caratteri: una riga del database ne regge 2 milioni
 const pronte = new WeakSet();
@@ -218,8 +218,10 @@ export async function account(request, env, url, aiuti) {
     const u = await utenteDi(request, env);
     if (!u) return no(401, 'non_entrato', 'Devi entrare');
     const c = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+    // Quello che il titolare ha corretto a mano dal pannello non viene più coperto dal Profilo dell'app
+    const fissi = new Set(String(u.fissi || '').split(',')), tiene = (k, v) => fissi.has(k) ? (u[k] || '') : v;
     await db.prepare('UPDATE utenti SET attivita = ?, telefono = ?, citta = ?, versione = ?, piattaforma = ?, installata = ?, passi = ? WHERE id = ?')
-      .bind(c(corpo.attivita, 80), c(corpo.telefono, 30), c(corpo.citta, 80), c(corpo.versione, 30), c(corpo.piattaforma, 60), corpo.installata ? 1 : 0, c(JSON.stringify(corpo.passi || {}), 600), u.id).run();
+      .bind(tiene('attivita', c(corpo.attivita, 80)), tiene('telefono', c(corpo.telefono, 30)), tiene('citta', c(corpo.citta, 80)), c(corpo.versione, 30), c(corpo.piattaforma, 60), corpo.installata ? 1 : 0, c(JSON.stringify(corpo.passi || {}), 600), u.id).run();
     return json({ ok: true, piano: pianoDi(u, new Date().toISOString().slice(0, 10), (await impostazioniAdmin(db)).giorni_prova || 30) });
   }
   // POST /account/elimina → via l'account e tutto quello che c'è online di questa persona (lo chiede la legge)

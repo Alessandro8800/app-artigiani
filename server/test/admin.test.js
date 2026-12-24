@@ -147,3 +147,42 @@ describe('azioni pesanti', () => {
     expect(riga('SELECT COUNT(*) AS n FROM storia').n).toBe(0);
   });
 });
+
+describe('correggere i dati di una persona', () => {
+  it('nome, email, telefono, attività, città e da dove arriva', async () => {
+    await entra(); const u = await primo();
+    expect((await pannello('utente', { id: u.id, nome: 'Marco Z.', email: ' Marco.Nuova@Esempio.it ', telefono: '333 111', attivita: 'Verde Marco', citta: 'Padova', origine: 'TikTok' })).stato).toBe(200);
+    expect(await primo()).toMatchObject({ nome: 'Marco Z.', email: 'marco.nuova@esempio.it', telefono: '333 111', attivita: 'Verde Marco', citta: 'Padova', origine: 'TikTok' });
+  });
+  it('email non valida o già di un altro: no', async () => {
+    await entra(); await entra('luca@esempio.it', 'tel-2');
+    const u = (await pannello('utenti')).d.utenti.find(x => x.email === 'marco@esempio.it');
+    expect((await pannello('utente', { id: u.id, email: 'non-una-email' })).stato).toBe(400);
+    expect((await pannello('utente', { id: u.id, email: 'luca@esempio.it' })).stato).toBe(409);
+  });
+  it('quello che correggo a mano non viene coperto dal Profilo dell\'app; il resto sì', async () => {
+    const g = await entra(), u = await primo();
+    await pannello('utente', { id: u.id, telefono: '333 999' });
+    await chiedi('/account/profilo', { attivita: 'Giardini Marco', telefono: '000', citta: 'Treviso' }, g);
+    expect(await primo()).toMatchObject({ telefono: '333 999', attivita: 'Giardini Marco', citta: 'Treviso' });
+  });
+});
+
+describe('analisi', () => {
+  it('il percorso, i gruppi con attrito e chi torna', async () => {
+    const g = await entra(); await entra('luca@esempio.it', 'tel-2');
+    const marco = (await pannello('utenti')).d.utenti.find(x => x.email === 'marco@esempio.it');
+    await chiedi('/account/profilo', { piattaforma: 'Android · Chrome', installata: false, passi: { lavoro: true, frase: true } }, g);
+    sql("UPDATE utenti SET creato = ? WHERE id = ?", tra(-10) + 'T09:00:00.000Z', marco.id);
+    sql('INSERT INTO uso (codice, giorno, frasi, annullate) VALUES (?, ?, 10, 2)', 'u:' + marco.id, tra(-1));
+    const a = (await pannello('analisi')).d;
+    expect(a.totale).toBe(2);
+    expect(a.imbuto.map(p => p.n)).toEqual([2, 1, 1, 0, 0, 1, 0]);
+    const gruppo = k => a.attrito.find(x => x.chiave === k);
+    expect(gruppo('senza_copia').persone.map(p => p.email)).toEqual(['marco@esempio.it']);
+    expect(gruppo('non_installata').n).toBe(1);
+    expect(a.parla).toMatchObject({ frasi: 10, annullate: 2, persone: 1 });
+    expect(a.telefoni[0]).toMatchObject({ n: 1 });
+    expect(a.coorti.reduce((s, c) => s + c.iscritti, 0)).toBe(2);
+  });
+});

@@ -1,7 +1,7 @@
 // (24/12) Il pannello nuovo del titolare: le persone, i piani, i pagamenti, i numeri.
 // Tutte le strade stanno sotto /pannello/api/admin/… e passano dalla stessa password della paginetta di prima.
 // Regola che non si tocca: qui si vedono i NUMERI di una persona (quanti lavori, quanto usa l'app), mai i dati dei suoi clienti.
-import { preparaAccount, impostazioniAdmin, pianoDi, segnaStoria, piuGiorniIso, IMPOSTAZIONI_BASE } from './account.js';
+import { preparaAccount, impostazioniAdmin, pianoDi, segnaStoria, piuGiorniIso, IMPOSTAZIONI_BASE, pulisciEmail, emailValida } from './account.js';
 
 const tutte = async (p) => (await p.all()).results;
 const giornoValido = g => /^\d{4}-\d{2}-\d{2}$/.test(g || '');
@@ -112,6 +112,64 @@ export async function admin(request, env, url, strada, { json, no, oggi, L }) {
     });
   }
 
+  // ---------- GET admin/analisi → come sta andando con tutti: dove si fermano, chi torna, cosa non va ----------
+  if (request.method === 'GET' && strada === 'analisi') {
+    const da90 = piuGiorniIso(ogg, -89), da14 = piuGiorniIso(ogg, -13);
+    const [utenti, copie, uso, tocchi, errori] = await Promise.all([
+      tutte(db.prepare('SELECT * FROM utenti ORDER BY creato')),
+      tutte(db.prepare("SELECT utente FROM copie WHERE quale = 'ultima'")),
+      tutte(db.prepare("SELECT codice, giorno, frasi, annullate, conferme, errori, preventivi FROM uso WHERE codice LIKE 'u:%' AND giorno >= ?").bind(da90)),
+      tutte(db.prepare("SELECT codice, giorno, evento, n FROM tocchi WHERE codice LIKE 'u:%' AND giorno >= ?").bind(da90)),
+      tutte(db.prepare("SELECT messaggio, SUM(n) AS n, COUNT(DISTINCT codice) AS persone, MAX(giorno) AS ultimo FROM errori_app WHERE codice LIKE 'u:%' AND giorno >= ? GROUP BY messaggio ORDER BY persone DESC, n DESC LIMIT 15").bind(da30)),
+    ]);
+    const tot = utenti.length, conCopia = new Set(copie.map(c => c.utente));
+    const giorniDi = new Map();   // persona → i giorni in cui c'era
+    const segna = (c, g) => { const id = idDi(c); if (!giorniDi.has(id)) giorniDi.set(id, new Set()); giorniDi.get(id).add(g); };
+    for (const r of uso) if (r.frasi) segna(r.codice, r.giorno);
+    for (const r of tocchi) segna(r.codice, r.giorno);
+    const passiDi = u => { try { return JSON.parse(u.passi || '{}') || {}; } catch (e) { return {}; } };
+    const breve = u => ({ id: u.id, nome: u.nome || u.email, email: u.email, telefono: u.telefono || '', creato: u.creato, visto: u.visto || u.creato, piano: pianoDi(u, ogg, imp.giorni_prova || 30).tipo });
+
+    // L'imbuto: quanti arrivano a ogni passo. La differenza tra un passo e il successivo è dove si perdono.
+    const fatto = k => utenti.filter(u => passiDi(u)[k]).length;
+    const tornati = utenti.filter(u => { const dal = piuGiorniIso(String(u.creato).slice(0, 10), 7); return [...(giorniDi.get(u.id) || [])].some(g => g >= dal); }).length;
+    const imbuto = [['Si iscrive', tot], ['Crea il primo lavoro', fatto('lavoro')], ['Dice la prima frase a Parla', fatto('frase')], ['Segna un lavoro fatto', fatto('fatto')],
+      ['Segna un pagamento', fatto('pagamento')], ['Torna dopo la prima settimana', tornati], ['Diventa Pro', utenti.filter(u => pianoDi(u, ogg).tipo === 'pro').length]].map(([nome, n]) => ({ nome, n }));
+
+    // Dove c'è attrito: gruppi di persone da guardare (e magari da chiamare)
+    const giorniDa = u => Math.round((new Date(ogg + 'T12:00:00Z') - new Date(String(u.creato).slice(0, 10) + 'T12:00:00Z')) / 86400000);
+    const attivoDa = (u, g) => [...(giorniDi.get(u.id) || [])].some(x => x >= g);
+    const gruppo = (chiave, titolo, perche, f) => { const l = utenti.filter(f); return { chiave, titolo, perche, n: l.length, persone: l.slice(-40).reverse().map(breve) }; };
+    const attrito = [
+      gruppo('mai_lavoro', 'Iscritti da più di 2 giorni, nessun lavoro', 'Non hanno capito da dove si comincia, o hanno solo guardato.', u => giorniDa(u) > 2 && !passiDi(u).lavoro),
+      gruppo('mai_frase', 'Hanno dei lavori, ma non hanno mai parlato all’app', 'Parla è il motivo per pagare: se non lo provano, non pagano.', u => giorniDa(u) > 2 && passiDi(u).lavoro && !passiDi(u).frase),
+      gruppo('spariti', 'Usavano l’app, fermi da 14 giorni', 'Erano attivi e hanno smesso: vale la pena chiedere perché.', u => (giorniDi.get(u.id) || new Set()).size >= 3 && !attivoDa(u, da14)),
+      gruppo('senza_copia', 'Senza copia online', 'Se perdono il telefono perdono tutto.', u => giorniDa(u) > 1 && !conCopia.has(u.id)),
+      gruppo('non_installata', 'Usano l’app dal browser, non installata', 'Chi non la installa la dimentica: niente icona, niente notifiche.', u => u.piattaforma && !u.installata),
+      gruppo('prova_attivi', 'Prova che finisce entro 7 giorni, e la usano', 'Sono quelli da far passare a Pro adesso.', u => { const p = pianoDi(u, ogg, imp.giorni_prova || 30); return p.tipo === 'prova' && p.giorni <= 7 && attivoDa(u, piuGiorniIso(ogg, -6)); }),
+      gruppo('finita_attivi', 'Prova finita, ma aprono ancora l’app', 'La usano a mano senza Parla: sono vicini a pagare.', u => pianoDi(u, ogg, imp.giorni_prova || 30).tipo === 'finita' && attivoDa(u, piuGiorniIso(ogg, -6))),
+    ];
+
+    // Chi torna: per settimana di iscrizione, quanti c'erano nelle settimane dopo
+    const lunedi = g => { const d = new Date(g + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+    const perSett = new Map();
+    for (const u of utenti) { const s = lunedi(String(u.creato).slice(0, 10)); if (s >= lunedi(da90)) { if (!perSett.has(s)) perSett.set(s, []); perSett.get(s).push(u); } }
+    const coorti = [...perSett.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).slice(-10).map(([sett, lista]) => ({ sett, iscritti: lista.length,
+      dopo: [1, 2, 3, 4].map(k => { const dal = piuGiorniIso(sett, 7 * k), al = piuGiorniIso(sett, 7 * k + 6); return dal > ogg ? null : lista.filter(u => [...(giorniDi.get(u.id) || [])].some(g => g >= dal && g <= al)).length; }) }));
+
+    // Quante persone usano ogni funzione (30 giorni), e com'è messo Parla
+    const chiUsa = new Map(), volte = new Map();
+    for (const r of tocchi) if (r.giorno >= da30) { if (!chiUsa.has(r.evento)) chiUsa.set(r.evento, new Set()); chiUsa.get(r.evento).add(r.codice); volte.set(r.evento, (volte.get(r.evento) || 0) + (r.n || 0)); }
+    const attivi30 = utenti.filter(u => attivoDa(u, da30)).length;
+    const funzioni = [...chiUsa.entries()].map(([evento, s]) => ({ evento, persone: s.size, volte: volte.get(evento) })).sort((a, b) => b.persone - a.persone);
+    const u30 = uso.filter(r => r.giorno >= da30), s = k => u30.reduce((x, r) => x + (r[k] || 0), 0);
+    const conta = k => { const m = new Map(); for (const u of utenti) { const v = (typeof k === 'function' ? k(u) : u[k]) || 'Non si sa'; m.set(v, (m.get(v) || 0) + 1); } return [...m.entries()].map(([nome, n]) => ({ nome, n })).sort((a, b) => b.n - a.n).slice(0, 12); };
+    return json({ oggi: ogg, totale: tot, attivi30, imbuto, attrito, coorti, funzioni, errori,
+      parla: { frasi: s('frasi'), annullate: s('annullate'), conferme: s('conferme'), errori: s('errori'), persone: new Set(u30.filter(r => r.frasi).map(r => r.codice)).size },
+      telefoni: conta('piattaforma'), citta: conta('citta'), origini: conta('origine'), installata: utenti.filter(u => u.installata).length,
+      versioni: conta(u => String(u.versione || '').slice(0, 10)) });
+  }
+
   // ---------- GET admin/utente?id= → tutto di una persona ----------
   if (request.method === 'GET' && strada === 'utente') {
     const u = await trova(url.searchParams.get('id'));
@@ -154,6 +212,23 @@ export async function admin(request, env, url, strada, { json, no, oggi, L }) {
     }
     if (corpo.stato === 'attivo' || corpo.stato === 'bloccato') { metti('stato', corpo.stato); if (corpo.stato !== (u.stato || 'attivo')) fatti.push([corpo.stato === 'bloccato' ? 'bloccato' : 'sbloccato', '']); }
     if ('note' in corpo) metti('note', String(corpo.note || '').slice(0, 2000));
+    // (24/12) I dati della persona si correggono a mano. L'email è quella a cui scriverle: per entrare l'app la riconosce
+    // dall'account Google, quindi cambiarla qui non le toglie l'accesso. Attività, telefono e città corretti a mano restano fermi.
+    if ('email' in corpo) {
+      const email = pulisciEmail(corpo.email);
+      if (!emailValida(email)) return no(400, 'email', 'Email non valida');
+      if (email !== u.email) {
+        if (await db.prepare('SELECT id FROM utenti WHERE email = ? AND id <> ?').bind(email, u.id).first()) return no(409, 'email_usata', 'Questa email è già di un’altra persona');
+        metti('email', email); fatti.push(['nota', `Email cambiata dal pannello: ${u.email} → ${email}`]);
+      }
+    }
+    const pulito = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+    if ('nome' in corpo) metti('nome', pulito(corpo.nome, 60));
+    if ('origine' in corpo) metti('origine', pulito(corpo.origine, 60));
+    const fissi = new Set(String(u.fissi || '').split(',').filter(Boolean));
+    for (const [k, max] of [['attivita', 80], ['telefono', 30], ['citta', 80]]) if (k in corpo) { const v = pulito(corpo[k], max); if (v !== (u[k] || '')) { metti(k, v); fissi.add(k); } }
+    if (fissi.size !== String(u.fissi || '').split(',').filter(Boolean).length) metti('fissi', [...fissi].join(','));
+    if (!set.length && ['email', 'nome', 'origine', 'attivita', 'telefono', 'citta'].some(k => k in corpo)) return json({ ok: true });
     if ('frasi_mese' in corpo) metti('frasi_mese', corpo.frasi_mese === '' || corpo.frasi_mese == null ? null : Math.max(0, Math.round(+corpo.frasi_mese) || 0));
     if (!set.length) return no(400, 'niente', 'Niente da cambiare');
     await db.prepare(`UPDATE utenti SET ${set.join(', ')} WHERE id = ?`).bind(...val, u.id).run();
