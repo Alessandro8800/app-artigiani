@@ -29,3 +29,5 @@ TETTO_MESE_EURO = "30"
 TETTO_PERSONA_EURO = "5"
 EURO_PER_DOLLARO = "0.86"
 TENTATIVI_ORA = "10"
+# (24/12) "Entra con Google": la targhetta dell'app su Google. Non è un segreto (sta scritta anche nell'app).
+GOOGLE_CLIENT_ID = "1071157819086-d715grjbesa3ng5s8mfd2u93ikdl3hip.apps.googleusercontent.com"

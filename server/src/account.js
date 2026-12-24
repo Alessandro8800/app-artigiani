@@ -59,6 +59,48 @@ async function mandaCodice(env, email, codice) {
   return { manca: true };
 }
 
+// Un telefono per volta: entrando da qui, gli altri telefoni escono
+async function apriSessione(env, u, dispositivo, nuovo) {
+  const db = env.DB;
+  await db.prepare('DELETE FROM sessioni WHERE utente = ?').bind(u.id).run();
+  const gettone = gettoneNuovo();
+  await db.prepare('INSERT INTO sessioni (impronta, utente, dispositivo, creata, ultimo_uso) VALUES (?, ?, ?, ?, ?)')
+    .bind(await sha(env, gettone), u.id, String(dispositivo || '').slice(0, 80), adesso(), adesso()).run();
+  return { ok: true, gettone, nuovo, utente: { email: u.email, nome: u.nome, piano: u.piano } };
+}
+
+// ---------- Entra con Google (24/12): il telefono manda il "foglio" firmato da Google, il server controlla la firma ----------
+// Si controlla: la firma (con le chiavi pubbliche di Google), che il foglio sia per la NOSTRA app (GOOGLE_CLIENT_ID),
+// che venga da Google, che non sia scaduto e che l'email sia verificata.
+let chiaviGoogle = null, chiaviFino = 0;
+async function chiaviDiGoogle(daCapo) {
+  if (!daCapo && chiaviGoogle && Date.now() < chiaviFino) return chiaviGoogle;
+  const r = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+  if (!r.ok) throw new Error('chiavi di Google non raggiungibili');
+  chiaviGoogle = (await r.json()).keys || []; chiaviFino = Date.now() + 3600000;
+  return chiaviGoogle;
+}
+const daB64 = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const leggiPezzo = s => JSON.parse(new TextDecoder().decode(daB64(s)));
+// null = foglio non valido; lancia un errore se Google non risponde
+export async function leggiGoogle(env, credenziale) {
+  const pezzi = String(credenziale || '').split('.');
+  if (pezzi.length !== 3 || !env.GOOGLE_CLIENT_ID) return null;
+  let testa, dati, firma;
+  try { testa = leggiPezzo(pezzi[0]); dati = leggiPezzo(pezzi[1]); firma = daB64(pezzi[2]); } catch { return null; }
+  if (testa.alg !== 'RS256' || !testa.kid) return null;
+  let jwk = (await chiaviDiGoogle()).find(k => k.kid === testa.kid);
+  if (!jwk) jwk = (await chiaviDiGoogle(true)).find(k => k.kid === testa.kid);   // Google cambia le chiavi ogni tanto
+  if (!jwk) return null;
+  const chiave = await crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  if (!await crypto.subtle.verify('RSASSA-PKCS1-v1_5', chiave, firma, new TextEncoder().encode(pezzi[0] + '.' + pezzi[1]))) return null;
+  if (dati.aud !== env.GOOGLE_CLIENT_ID) return null;
+  if (dati.iss !== 'accounts.google.com' && dati.iss !== 'https://accounts.google.com') return null;
+  if (!(Number(dati.exp) * 1000 > Date.now())) return null;
+  if (!dati.sub || !dati.email || (dati.email_verified !== true && dati.email_verified !== 'true')) return null;
+  return dati;
+}
+
 // chi: l'utente della richiesta (dal gettone "Authorization: Bearer …"), o null
 export async function utenteDi(request, env) {
   const m = /^Bearer\s+(\S+)$/.exec(request.headers.get('Authorization') || '');
@@ -85,6 +127,25 @@ export async function account(request, env, url, aiuti) {
     const u = await utenteDi(request, env);
     if (u) await db.prepare('DELETE FROM sessioni WHERE impronta = ?').bind(u.impronta).run();
     return json({ ok: true });
+  }
+
+  // POST /account/google { credenziale, dispositivo } → il gettone. Nessun codice: Google ha già controllato chi sei.
+  if (strada === 'google') {
+    let g;
+    try { g = await leggiGoogle(env, corpo.credenziale); } catch { return no(503, 'google_non_risponde', 'Non riesco a parlare con Google: riprova tra poco'); }
+    if (!g) return no(401, 'google_non_valido', 'Non sono riuscito a riconoscerti con Google');
+    const posta = pulisciEmail(g.email), nome = String(g.given_name || g.name || '').slice(0, 60);
+    let u = await db.prepare('SELECT * FROM utenti WHERE google = ?').bind(String(g.sub)).first()
+      || await db.prepare('SELECT * FROM utenti WHERE email = ?').bind(posta).first();
+    const nuovo = !u;
+    if (nuovo) {
+      u = { id: crypto.randomUUID(), email: posta, nome, piano: 'gratis' };
+      await db.prepare('INSERT INTO utenti (id, email, nome, google, creato, ultimo_accesso) VALUES (?, ?, ?, ?, ?, ?)').bind(u.id, posta, nome, String(g.sub), adesso(), adesso()).run();
+    } else {
+      if (!u.nome) u.nome = nome;
+      await db.prepare('UPDATE utenti SET google = ?, nome = ?, ultimo_accesso = ? WHERE id = ?').bind(String(g.sub), u.nome, adesso(), u.id).run();
+    }
+    return json(await apriSessione(env, u, corpo.dispositivo, nuovo));
   }
 
   const email = pulisciEmail(corpo.email);
@@ -127,12 +188,7 @@ export async function account(request, env, url, aiuti) {
       u = { id: crypto.randomUUID(), email, nome: '', piano: 'gratis' };
       await db.prepare('INSERT INTO utenti (id, email, creato, ultimo_accesso) VALUES (?, ?, ?, ?)').bind(u.id, email, adesso(), adesso()).run();
     } else await db.prepare('UPDATE utenti SET ultimo_accesso = ? WHERE id = ?').bind(adesso(), u.id).run();
-    // Un telefono per volta: entrando da qui, gli altri telefoni escono
-    await db.prepare('DELETE FROM sessioni WHERE utente = ?').bind(u.id).run();
-    const gettone = gettoneNuovo();
-    await db.prepare('INSERT INTO sessioni (impronta, utente, dispositivo, creata, ultimo_uso) VALUES (?, ?, ?, ?, ?)')
-      .bind(await sha(env, gettone), u.id, String(corpo.dispositivo || '').slice(0, 80), adesso(), adesso()).run();
-    return json({ ok: true, gettone, nuovo, utente: { email: u.email, nome: u.nome, piano: u.piano } });
+    return json(await apriSessione(env, u, corpo.dispositivo, nuovo));
   }
   return no(404, 'strada', 'Strada sconosciuta');
 }
