@@ -549,6 +549,18 @@
   </div>
 </div>
 
+<!-- (24/12) Entra: la prima cosa che vede chi apre l'app senza account. Scelta del titolare: si entra subito, con Google; "Prima la provo" resta. -->
+<div id="entra" hidden>
+  <div class="entra-dentro">
+    <div class="entra-nome">Dimmelo</div>
+    <h1 class="entra-titolo">Dillo. È già segnato.</h1>
+    <p class="entra-sotto" id="entra-sotto">Entra con Google e puoi subito parlare all’app. Un tocco, nessuna password.</p>
+    <div id="entra-google"></div>
+    <p class="entra-errore" id="entra-errore" hidden></p>
+    <button type="button" class="entra-prova" id="entra-prova" onclick="primaLaProvo()">Prima la provo</button>
+    <p class="entra-nota">Senza entrare segni tutto a mano. Parla si accende quando entri.</p>
+  </div>
+</div>
 <div class="q-pop" id="chiave-pop" hidden>
   <div class="q-pop-box chiave-box" role="dialog" aria-modal="true" aria-labelledby="chiave-titolo">
     <div class="chiave-testa">
@@ -725,6 +737,7 @@
 <script src="./js/05-salvataggio.js"></script>
 <script src="./js/05b-note-rapide.js"></script>
 <script src="./js/05c-chiamate-assistente.js"></script>
+<script src="./js/05d-account.js"></script>
 <script src="./js/06-assistente-ai.js"></script>
 <script src="./js/07-clienti.js"></script>
 <script src="./js/08-lavori-e-conti.js"></script>

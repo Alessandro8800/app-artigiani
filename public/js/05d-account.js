@@ -1,0 +1,90 @@
+// (24/12) Entrare nell'app con Google. Scelte del titolare (HANDOFF, "Account: scelte fatte"):
+// si entra subito, nessun codice da dare a nessuno, "Prima la provo" resta. Un telefono per volta (lo decide il server).
+// Il tasto è quello di Google (lo disegna lui): il telefono riceve un foglio firmato e lo passa al nostro server,
+// che controlla la firma e risponde con il gettone. La targhetta qui sotto non è un segreto.
+const GOOGLE_CLIENT_ID = '1071157819086-d715grjbesa3ng5s8mfd2u93ikdl3hip.apps.googleusercontent.com';
+
+function salvaAccount(a) {
+  ACCOUNT = a;
+  try { a ? localStorage.setItem('account', JSON.stringify(a)) : localStorage.removeItem('account'); } catch (e) { /* niente */ }
+}
+const entraErrore = testo => { const e = $('entra-errore'); if (!e) return; e.textContent = testo || ''; e.hidden = !testo; };
+
+// Carica il tasto di Google (una volta sola) e lo disegna
+let _googleCarica = null;
+function caricaGoogle() {
+  if (window.google && google.accounts && google.accounts.id) return Promise.resolve();
+  if (_googleCarica) return _googleCarica;
+  _googleCarica = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = ok; s.onerror = () => { _googleCarica = null; no(new Error('google')); };
+    document.head.appendChild(s);
+  });
+  return _googleCarica;
+}
+async function disegnaTastoGoogle() {
+  const box = $('entra-google'); if (!box) return;
+  box.innerHTML = '';
+  try { await caricaGoogle(); } catch (e) { return entraErrore('Per entrare serve internet. Riprova quando c’è campo.'); }
+  if (!(window.google && google.accounts && google.accounts.id)) return;
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: r => entraConGoogle(r && r.credential), ux_mode: 'popup' });
+  google.accounts.id.renderButton(box, { type: 'standard', theme: 'filled_blue', size: 'large', shape: 'pill', text: 'continue_with', locale: 'it', width: Math.min(320, box.clientWidth || 300) });
+}
+
+// Il foglio di Google va al nostro server: se è buono, si è dentro
+async function entraConGoogle(credenziale) {
+  if (!credenziale) return entraErrore('Non sono riuscito a entrare. Riprova.');
+  entraErrore('');
+  let r, dati = {};
+  try {
+    r = await fetch(serverAssistente() + '/account/google', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credenziale, dispositivo: dispositivoAssistente() }) });
+    dati = await r.json().catch(() => ({}));
+  } catch (e) { r = null; }
+  if (!r) return entraErrore('Niente internet: riprova tra poco.');
+  if (!r.ok || !dati.gettone) return entraErrore(dati.motivo === 'google_non_risponde' ? 'Google non risponde: riprova tra poco.' : 'Non sono riuscito a entrare. Riprova.');
+  salvaAccount({ gettone: dati.gettone, email: dati.utente && dati.utente.email || '', nome: dati.utente && dati.utente.nome || '' });
+  chiudiEntra();
+  avvisa(ACCOUNT.nome ? `Ciao ${ACCOUNT.nome}: sei dentro` : 'Sei dentro');
+  if (typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
+}
+
+function apriEntra(motivo) {
+  const e = $('entra'); if (!e) return;
+  if (motivo) $('entra-sotto').textContent = motivo + ' Con Google è un tocco, nessuna password.';
+  $('entra-prova').textContent = entraVista() ? 'Non ora' : 'Prima la provo';
+  entraErrore('');
+  e.hidden = false;
+  disegnaTastoGoogle();
+}
+function chiudiEntra() { const e = $('entra'); if (e) e.hidden = true; }
+const entraVista = () => { try { return localStorage.getItem('entra-vista') === '1'; } catch (e) { return true; } };
+function primaLaProvo() {
+  try { localStorage.setItem('entra-vista', '1'); } catch (e) { /* niente */ }
+  chiudiEntra();
+}
+async function esciAccount() {
+  const g = ACCOUNT && ACCOUNT.gettone;
+  salvaAccount(null);
+  if (g) fetch(serverAssistente() + '/account/esci', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + g }, body: '{}' }).catch(() => {});
+  if (typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
+  avvisa('Sei uscito');
+}
+// Il server non riconosce più questo telefono (si è entrati da un altro): si rientra
+function accountScaduto() {
+  salvaAccount(null);
+  apriEntra('Sei entrato da un altro telefono: per parlare da qui, entra di nuovo.');
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('[data-entra]')) apriEntra();
+    else if (t.closest('[data-esci]')) esciAccount();
+  });
+  // All'apertura: chi non è dentro, non ha un codice e non ha ancora scelto "Prima la provo" vede Entra.
+  // Non durante le prove automatiche (navigator.webdriver), che altrimenti si fermerebbero qui.
+  const mostra = () => { if (!dentro() && !ASSISTENTE_CODICE && !ANTHROPIC_KEY && serverAssistente() && !entraVista() && !navigator.webdriver) apriEntra(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mostra); else mostra();
+}

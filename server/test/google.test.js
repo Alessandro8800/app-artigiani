@@ -68,3 +68,31 @@ describe('entra con Google', () => {
     expect((await chiedi('/account/google', { credenziale: await foglio() })).status).toBe(401);
   });
 });
+
+describe('Parla senza codice: basta essere entrati', () => {
+  const parla = gettone => server.fetch(new Request('https://server.prova/v1/messages', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Codice': '', 'X-Dispositivo': 'tel-1', 'X-Tipo': 'frase', ...(gettone ? { Authorization: 'Bearer ' + gettone } : {}) },
+    body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'x' }] }) }), env);
+  beforeEach(() => {
+    env.ANTHROPIC_KEY = 'finta';
+    globalThis.fetch = vi.fn(async url => String(url).includes('googleapis') ? new Response(JSON.stringify({ keys: [pubblica] }), { status: 200 })
+      : new Response(JSON.stringify({ content: [{ type: 'text', text: 'ok' }], stop_reason: 'end_turn', usage: { input_tokens: 1000, output_tokens: 100 } }), { status: 200 }));
+  });
+  it('chi è entrato con Google parla subito, e la sua spesa è contata a suo nome', async () => {
+    const e = await (await chiedi('/account/google', { credenziale: await foglio(), dispositivo: 'tel-1' })).json();
+    const r = await parla(e.gettone);
+    expect(r.status).toBe(200);
+    const uso = riga('SELECT codice, frasi, costo_usd FROM uso');
+    expect(uso.codice).toMatch(/^u:/);
+    expect(uso.frasi).toBe(1);
+    expect(uso.costo_usd).toBeGreaterThan(0);
+  });
+  it('gettone inventato o scaduto: no, e dice di entrare di nuovo', async () => {
+    const r = await parla('inventato');
+    expect(r.status).toBe(401);
+    expect((await r.json()).motivo).toBe('non_entrato');
+  });
+  it('senza gettone e senza codice: no', async () => {
+    expect((await parla()).status).toBe(401);
+  });
+});

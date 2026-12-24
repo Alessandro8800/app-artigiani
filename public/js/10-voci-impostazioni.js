@@ -679,6 +679,13 @@ const GRUPPI_IMP = [
     { id: 'chiave-ai', nome: 'Assistente vocale',
       valore: () => conCodice() ? 'Attivo' : ANTHROPIC_KEY ? (serverAssistente() ? 'Chiave vecchia' : 'Attivo') : 'Da attivare',
       done: () => assistenteAttivo(), corpo: el => {
+      // (24/12) Chi è entrato con Google: chi sei, ed Esci. Niente codici.
+      if (dentro() && !ASSISTENTE_CODICE) {
+        el.innerHTML = '<div class="p-pagina">' + pRiga({ nome: 'Sei entrato come', valore: sicuro(ACCOUNT.email || '') })
+          + `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${usoAI().richieste === 1 ? '1 volta' : usoAI().richieste + ' volte'}</span></div>`
+          + pTasto('Esci', { tipo: 'elimina', attr: 'data-esci="1"' }) + '</div>';
+        return;
+      }
       const u = usoAI(), server = serverAssistente(), attivo = server ? conCodice() : !!ANTHROPIC_KEY;
       const volte = `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${u.richieste === 1 ? '1 volta' : u.richieste + ' volte'}</span></div>`;
       const vecchia = server && ANTHROPIC_KEY ? pNota(conCodice() ? 'Sul telefono c’è ancora la chiave vecchia: con il codice non serve più.' : `Per ora l’assistente usa la chiave vecchia (…${sicuro(ANTHROPIC_KEY.slice(-4))}). Quando metti il codice, usa quello.`) + pLink('Togli la chiave vecchia', 'data-p-azione="vecchia"') : '';
@@ -687,7 +694,7 @@ const GRUPPI_IMP = [
           + (server && typeof aiutaFrasi === 'function' ? pDomanda('aiuta', 'Mi aiuti a migliorare l’assistente?', 'Le frasi che dici a Parla, con quello che ha capito, arrivano a chi ti ha dato l’app e restano 60 giorni. Servono a correggere dove sbaglia.')
             + pScelte('aiuta', [['si', 'Sì'], ['no', 'No']], aiutaFrasi() ? 'si' : 'no') : '')
           + vecchia + pTasto(server ? 'Togli il codice' : 'Togli la chiave', { tipo: 'elimina', attr: 'data-p-azione="togli"' })
-        : pTasto(server ? 'Metti il codice' : 'Metti la chiave', { attr: 'data-p-azione="cambia"' })
+        : (server ? pTasto('Entra con Google', { attr: 'data-entra="1"' }) + pLink('Ho un codice', 'data-p-azione="cambia"') : pTasto('Metti la chiave', { attr: 'data-p-azione="cambia"' }))
           + pNota(server ? 'Il codice te lo dà chi ti ha dato l’app.' : 'Serve all’assistente vocale per capire quello che dici. Resta salvata solo su questo telefono.') + vecchia)
         + '</div>';
       pAttiva(el, {

@@ -38,7 +38,7 @@ export const PAROLE = ['PANDA', 'GUFO', 'POLPO', 'KOALA', 'PINGUINO', 'LAMA', 'C
   'TIRAMISU', 'CANNOLO', 'ARANCINO', 'PANDORO', 'BOMBOLONE', 'MERINGA', 'POLPETTA', 'FRITTELLA', 'CIAMBELLA',
   'BISCOTTO', 'PIADINA', 'CROSTATA', 'SUPPLI', 'BIGNE', 'CASSATA', 'SFOGLIATELLA', 'PANETTONE', 'GELATO', 'BABA', 'STRUDEL'];
 
-import { account } from './account.js';
+import { account, utenteDi, preparaAccount } from './account.js';
 const numero = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
 const limiti = env => ({
   frasiGiorno: numero(env.FRASI_GIORNO, 150),
@@ -93,6 +93,13 @@ async function segnaTentativo(db, chi) {
 // ---------- Il codice: c'è, è acceso, è su questo telefono? ----------
 async function controllaCodice(request, env, codice, dispositivo) {
   const db = env.DB;
+  // (24/12) Chi è entrato con l'account non ha un codice: lo riconosco dal gettone. I suoi conteggi stanno sotto "u:<id>".
+  if (!codice && request.headers.get('Authorization')) {
+    await preparaAccount(db);
+    const u = await utenteDi(request, env);
+    if (!u) return { errore: no(401, 'non_entrato', 'Devi entrare di nuovo') };
+    return { utente: u, riga: { codice: 'u:' + u.id, nome: u.nome || u.email, stato: 'attivo', dispositivo, frasi_giorno: null, preventivi_mese: null, frasi_ok: 0 } };
+  }
   const chi = await impronta(request, env);
   if (await troppiTentativi(db, chi, env)) return { errore: no(429, 'troppi_tentativi', 'Troppi codici sbagliati: riprova tra un\'ora') };
   const riga = codice ? await db.prepare('SELECT * FROM codici WHERE codice = ?').bind(codice).first() : null;
@@ -166,9 +173,10 @@ async function aggiungiAzioni(db, codice, giorno, nomi) {
 // ---------- POST /v1/messages: il cuore ----------
 async function messaggi(request, env) {
   const db = env.DB, L = limiti(env);
-  const codice = pulisciCodice(request.headers.get('X-Codice'));
+  let codice = pulisciCodice(request.headers.get('X-Codice'));
   const dispositivo = String(request.headers.get('X-Dispositivo') || '').slice(0, 64);
   const c = await controllaCodice(request, env, codice, dispositivo);
+  if (c.riga) codice = c.riga.codice;
   if (c.errore) return c.errore;
 
   let corpo;
@@ -253,8 +261,9 @@ async function chiamaAnthropic(env, corpo) {
 // ---------- POST /conta: Annulla e "Da confermare" (li sa solo il telefono) ----------
 async function conta(request, env) {
   const corpo = await request.json().catch(() => ({}));
-  const codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
+  let codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
   const c = await controllaCodice(request, env, codice, dispositivo);
+  if (c.riga) codice = c.riga.codice;
   if (c.errore) return c.errore;
   const n = v => Math.max(0, Math.min(20, Math.round(numero(v, 0))));
   await aggiungiUso(env.DB, codice, oggi(), { annullate: n(corpo.annullate), conferme: n(corpo.conferme) });
@@ -272,8 +281,9 @@ const giornoValido = g => /^\d{4}-\d{2}-\d{2}$/.test(g || '');
 async function misure(request, env) {
   const db = env.DB;
   const corpo = await request.json().catch(() => ({}));
-  const codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
+  let codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
   const c = await controllaCodice(request, env, codice, dispositivo);
+  if (c.riga) codice = c.riga.codice;
   if (c.errore) return c.errore;
   const g = oggi(), daQui = piuGiorni(g, -30), lista = [];
   // Versione e primi passi
@@ -321,8 +331,9 @@ export function piuGiorni(g, n) { const d = new Date(g + 'T12:00:00Z'); d.setUTC
 async function segnala(request, env) {
   const db = env.DB;
   const corpo = await request.json().catch(() => ({}));
-  const codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
+  let codice = pulisciCodice(corpo.codice), dispositivo = String(corpo.dispositivo || '').slice(0, 64);
   const c = await controllaCodice(request, env, codice, dispositivo);
+  if (c.riga) codice = c.riga.codice;
   if (c.errore) return c.errore;
   const testo = String(corpo.testo || '').trim().slice(0, 4000);
   if (!testo) return no(400, 'vuota', 'Scrivi cosa non va');

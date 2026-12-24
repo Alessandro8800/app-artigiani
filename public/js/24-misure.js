@@ -100,7 +100,7 @@ async function inviaMisure(chiusura) {
     const corpo = { codice: ASSISTENTE_CODICE, dispositivo: dispositivoAssistente(), versione: versioneMisure(),
       passi: primiPassi(), tocchi: _misLeggi(MIS_TOCCHI, {}), errori,
       frasi: frasi.map(({ id, quando, testo, capito, esito }) => ({ id, quando, testo, capito, esito })) };
-    const r = await fetch(serverAssistente() + '/misure', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), keepalive: !!chiusura });
+    const r = await fetch(serverAssistente() + '/misure', { method: 'POST', headers: { 'Content-Type': 'application/json', ...intestAccount() }, body: JSON.stringify(corpo), keepalive: !!chiusura });
     if (!r.ok) return;
     _misUltima = Date.now();
     const d = await r.json().catch(() => ({}));
@@ -115,7 +115,7 @@ async function inviaMisure(chiusura) {
 async function segnalaAlServer(testo) {
   if (!conCodice() || !String(testo || '').trim()) return false;
   try {
-    const r = await fetch(serverAssistente() + '/segnala', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    const r = await fetch(serverAssistente() + '/segnala', { method: 'POST', headers: { 'Content-Type': 'application/json', ...intestAccount() },
       body: JSON.stringify({ codice: ASSISTENTE_CODICE, dispositivo: dispositivoAssistente(), testo, versione: versioneMisure() }) });
     return r.ok;
   } catch (e) { return false; }

@@ -269,3 +269,12 @@ Profilo › **Conto al cliente** (sotto "Chi deve pagare"): Mai (di base), Chied
 - **Manca chi spedisce le email**: senza, `/account/codice` risponde `email_non_pronta`. `EMAIL_FINTA="1"` solo per le prove sul computer (il codice torna nella risposta): MAI sul server vero. Il servizio lo sceglie il titolare.
 - **Mancano**: la schermata Entra nell'app (prova `prove/account`, idea A), la copia online, Parla col gettone al posto del codice, Google, la paginetta con gli utenti.
 - **Spostare il server sull'account Cloudflare del dominio** (oggi sta su un altro account): non fatto. Passi: `wrangler login` con l'account giusto, `wrangler d1 create`, mettere il nuovo `database_id` in `wrangler.toml`, rimettere i segreti (ANTHROPIC_KEY, PASSWORD_PANNELLO, VAPID_JWK, SALE), portare i dati del database (esporta e importa), pubblicare, poi cambiare `SERVER_ASSISTENTE_PUBBLICATO` nell'app. Va fatto insieme allo spostamento del primo utente su dimmelo.app. Il sito 3farm sullo stesso account non viene toccato: è un altro Worker.
+
+## Entra con Google (24/12): scritto, NON pubblicato, NON provato con Google vero
+
+- **Scelta del titolare**: nessun codice a nessun utente nuovo. Si entra SOLO con Google (un tocco), il server salva l'utente e Parla funziona. L'entrata con email e codice resta nel server ma spenta e senza schermata: non riproporla.
+- Google Cloud: progetto `Dimmelo` (organizzazione 3farminfo-org), client web con origine `https://dimmelo.app`. Il Client ID sta in `server/wrangler.toml` e in `public/js/05d-account.js` (non è un segreto; il client secret non serve e non va chiesto).
+- Server: `POST /account/google` (controlla la firma del foglio di Google); chi ha il gettone parla senza codice (`controllaCodice`: conteggi sotto `u:<id>`). Test in `server/test/google.test.js`.
+- App: schermata `#entra` all'apertura (non se c'è già un codice, non dopo "Prima la provo", non nelle prove automatiche), `05d-account.js`, Impostazioni › Assistente con "Sei entrato come" ed Esci. Parla senza account apre Entra. Chi ha un codice continua a usarlo ("Ho un codice" nelle Impostazioni).
+- **Si può provare solo su https://dimmelo.app**, dopo aver pubblicato server e app: Google accetta solo quell'indirizzo. Nella scheda di prova il tasto di Google non si carica.
+- Mancano: la paginetta con gli utenti, il limite gratis di frasi per utente (oggi valgono quelli di tutti), la copia online, Elimina account.

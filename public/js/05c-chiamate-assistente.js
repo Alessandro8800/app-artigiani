@@ -20,7 +20,12 @@ function dispositivoAssistente() {
     return d;
   } catch (e) { return 'senza-memoria'; }
 }
-const conCodice = () => !!(ASSISTENTE_CODICE && serverAssistente());
+// (24/12) L'account: chi è entrato con Google non ha un codice. Il server lo riconosce dal gettone (public/js/05d-account.js).
+let ACCOUNT = null;   // { gettone, email, nome }
+try { ACCOUNT = JSON.parse(localStorage.getItem('account') || 'null'); } catch (e) { /* niente */ }
+const dentro = () => !!(ACCOUNT && ACCOUNT.gettone);
+const intestAccount = () => dentro() && !ASSISTENTE_CODICE ? { Authorization: 'Bearer ' + ACCOUNT.gettone } : {};
+const conCodice = () => !!((ASSISTENTE_CODICE || dentro()) && serverAssistente());
 // L'assistente può lavorare: c'è il codice (con il server) o la chiave
 const assistenteAttivo = () => conCodice() || !!ANTHROPIC_KEY;
 function togliCodice() { ASSISTENTE_CODICE = ''; try { localStorage.removeItem('assistente-codice'); } catch (e) { /* niente */ } }
@@ -30,7 +35,7 @@ const pulisciCodiceAssistente = c => String(c || '').toUpperCase().replace(/[^A-
 function contaAssistente(campi) {
   if (!conCodice()) return;
   try {
-    fetch(serverAssistente() + '/conta', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    fetch(serverAssistente() + '/conta', { method: 'POST', headers: { 'Content-Type': 'application/json', ...intestAccount() },
       body: JSON.stringify({ codice: ASSISTENTE_CODICE, dispositivo: dispositivoAssistente(), ...campi }) }).catch(() => {});
   } catch (e) { /* niente */ }
 }
@@ -39,6 +44,8 @@ function contaAssistente(campi) {
 // Dopo "Salva e parla" il microfono riparte subito dalla stessa sorgente.
 let _chiaveSorgente = null;
 function apriChiaveAI(sorgente, motivo) {
+  // (24/12) Chi non ha né account né codice: si entra con Google. Il codice resta solo dalle Impostazioni (chi ce l'ha già).
+  if (sorgente !== 'impostazioni' && serverAssistente() && !assistenteAttivo() && typeof apriEntra === 'function') return apriEntra(motivo || 'Per parlare, entra.');
   _chiaveSorgente = sorgente || 'globale';
   // (10/12) Con il server: si scrive il codice (la chiave si può ancora incollare nella stessa casella)
   const codice = !!serverAssistente();
@@ -193,7 +200,7 @@ async function chiamaClaudeMessaggi({ system, messages, tools, max_tokens = 1200
     resp = codice
       ? await fetch(serverAssistente() + '/v1/messages', {
         signal: ctrl.signal, method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Codice': ASSISTENTE_CODICE, 'X-Dispositivo': dispositivoAssistente(), 'X-Tipo': tipo },
+        headers: { 'Content-Type': 'application/json', 'X-Codice': ASSISTENTE_CODICE, 'X-Dispositivo': dispositivoAssistente(), 'X-Tipo': tipo, ...intestAccount() },
         body: JSON.stringify(corpo) })
       : await fetch('https://api.anthropic.com/v1/messages', {
         signal: ctrl.signal, method: 'POST',
@@ -204,6 +211,8 @@ async function chiamaClaudeMessaggi({ system, messages, tools, max_tokens = 1200
   if (!resp.ok) {
     const err = new Error('API ' + resp.status); err.stato = resp.status;
     try { const j = await resp.json(); err.dettaglio = j?.error?.message || ''; if (codice && j?.motivo) err.motivo = j.motivo; } catch (_) { /* niente */ }
+    // (24/12) Il server non mi riconosce più (sono entrato da un altro telefono): si rientra
+    if (err.motivo === 'non_entrato' && typeof accountScaduto === 'function') { accountScaduto(); throw err; }
     problemaAI(err);
     throw err;
   }
