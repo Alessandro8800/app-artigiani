@@ -346,6 +346,16 @@ Provato a schermo il 24/12 su 127.0.0.9 nei tre stati (prova, finita, Pro) e da 
 - **Prove automatiche**: `percorsi.mjs` e `telefono.mjs` usano un account finto su un server finto. Test: `tests/chiama-claude.test.js`, `server/test/server.test.js` riscritti senza codici.
 - **Guida**: la pagina `inizio-chiave` ora è "Entrare con Google" (l'id è rimasto per i rimandi).
 
+**Confermato dal titolare il 24/12 notte:** "Mi aiuti a migliorare l'assistente?" resta per tutti quelli che entrano (parte spenta); "Ricomincia da zero" esce anche dall'account.
+
+**IL GIORNO COL FRATELLO (deciso il 24/12: si pubblica quando il titolare è insieme a lui, non prima).** Da fare in quest'ordine, con il suo telefono in mano:
+1. Sul suo telefono: salvare una copia dei dati (Impostazioni › Copia dei dati › Manda a me su WhatsApp). Per sicurezza.
+2. Pubblicare il server (`cd server; npx wrangler deploy`). Da qui il suo codice non funziona più.
+3. Pubblicare l'app (push). Sul suo telefono: aprire l'app e aspettare la versione nuova (Impostazioni, in fondo, "Cerca aggiornamenti").
+4. Lui tocca "Entra con Google" e sceglie il suo account.
+5. Il titolare apre il pannello › Utenti › la scheda del fratello › lo mette **Pro**.
+6. Prova insieme: una frase a Parla, un preventivo, la riga "Il tuo piano" che dice Dimmelo Pro.
+
 **Attenzione quando si pubblica:**
 - Appena il server nuovo è su, **il codice del fratello smette di funzionare**, anche con l'app vecchia. Ordine: server, poi app, poi lui tocca "Entra con Google" e il titolare lo mette **Pro dal pannello** (scheda dell'utente).
 - I suoi lavori restano sul telefono: non cambia niente. I conteggi vecchi del suo codice non passano al suo account nuovo.
