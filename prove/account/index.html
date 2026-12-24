@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova · Entrare in Dimmelo: Google, email e copia automatica</title>
+<style>
+  :root[data-theme="dark"]  { --foglia: hsl(145 55% 55%); --sul: #0b140e; --carta: #171717; --sfondo: #0b0b0b; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --rosso: #f87171; }
+  :root[data-theme="light"] { --foglia: hsl(145 60% 30%); --sul: #fff; --carta: #ffffff; --sfondo: #f3f6f2; --testo: #18231b; --testo-2: #5b675e; --linea: #dfe6de; --rosso: #b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo); font-family: Manrope, "Segoe UI", system-ui, sans-serif; line-height: 1.4; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  header, .parte { max-width: 1320px; margin: 0 auto; padding: 24px 20px 4px; }
+  h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  header p, .parte > p { margin: 0 0 14px; color: var(--testo-2); max-width: 820px; }
+  .parte h2 { margin: 22px 0 4px; font-size: 1.35rem; }
+  .tema { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); }
+  .tema button { border: 0; background: none; color: var(--testo-2); font-weight: 600; padding: 8px 16px; border-radius: 10px; }
+  .tema button.si { background: color-mix(in srgb, var(--foglia) 16%, var(--carta)); color: var(--foglia); }
+  .colonne { max-width: 1320px; margin: 0 auto; padding: 8px 20px 20px; display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .col { width: 375px; max-width: 100%; }
+  .col h3 { font-size: 1.1rem; margin: 0 0 4px; }
+  .col > p { margin: 0 0 12px; color: var(--testo-2); font-size: .9rem; min-height: 5.4em; }
+  .col .pro { margin: 12px 0 0; padding: 0; list-style: none; font-size: .88rem; color: var(--testo-2); }
+  .col .pro li { margin: 4px 0; padding-left: 20px; position: relative; }
+  .col .pro li::before { content: "+"; position: absolute; left: 2px; color: var(--foglia); font-weight: 800; }
+  .col .pro li.no::before { content: "−"; color: var(--rosso); }
+  .rifai { margin-top: 10px; background: none; border: 0; color: var(--foglia); font-weight: 700; min-height: 44px; padding: 0; }
+  .consiglio { display: inline-block; margin-left: 8px; font-size: .72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--foglia) 18%, transparent); color: var(--foglia); vertical-align: middle; }
+
+  .telefono { position: relative; width: 375px; max-width: 100%; height: 660px; border-radius: 30px; border: 1px solid var(--linea); background: var(--sfondo); overflow: hidden; }
+  .sch { position: absolute; inset: 0; padding: 22px 20px 20px; display: flex; flex-direction: column; animation: entra .28s ease-out; }
+  @keyframes entra { from { opacity: 0; transform: translateY(10px); } }
+  .sch h4 { font-size: 1.55rem; font-weight: 800; margin: 0 0 6px; letter-spacing: -.01em; }
+  .sch .sotto { color: var(--testo-2); margin: 0 0 18px; font-size: 1rem; }
+  .spazio { flex: 1; }
+  .marchio { font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; margin: 60px 0 4px; }
+  .marchio i { font-style: normal; color: var(--foglia); }
+  .tasto { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; border-radius: 14px; border: 0; font-weight: 800; font-size: 1.05rem; margin-top: 10px; }
+  .tasto.pieno { background: var(--foglia); color: var(--sul); }
+  .tasto.bordo { background: var(--carta); border: 1px solid var(--linea); font-weight: 700; }
+  .tasto.google { background: #fff; color: #1f1f1f; border: 1px solid #dadce0; }
+  .tasto.google b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .95rem; background: conic-gradient(#ea4335 0 25%, #4285f4 0 50%, #34a853 0 75%, #fbbc05 0); color: #fff; }
+  .link { background: none; border: 0; color: var(--foglia); font-weight: 700; min-height: 48px; padding: 0 6px; align-self: center; }
+  .piccolo { color: var(--testo-2); font-size: .8rem; text-align: center; margin: 12px 0 0; }
+  /* caselle a linea, come nell'app */
+  .campo { display: block; margin-top: 6px; }
+  .campo span { display: block; color: var(--testo-2); font-size: .85rem; }
+  .campo input { width: 100%; min-height: 52px; background: none; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0 0 14px 14px; color: var(--testo); font: inherit; font-size: 1.15rem; font-weight: 600; padding: 0 14px; outline: none; }
+  .campo input:focus { border-bottom: 2px solid var(--foglia); box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }
+  .codice input { letter-spacing: .45em; text-align: center; font-size: 1.6rem; }
+  /* l'app, in piccolo */
+  .testata { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .testata b { font-size: 1.5rem; font-weight: 800; }
+  .testata small { color: var(--testo-2); }
+  .lavoro { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 10px; }
+  .lavoro b { display: block; }
+  .lavoro small { color: var(--testo-2); }
+  .lavoro.nuovo { border-color: var(--foglia); }
+  .mic { width: 76px; height: 76px; border-radius: 50%; border: 0; background: var(--foglia); color: var(--sul); display: grid; place-items: center; align-self: center; box-shadow: 0 0 0 8px color-mix(in srgb, var(--foglia) 14%, transparent); }
+  .mic svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mic-scritta { text-align: center; font-weight: 700; margin: 8px 0 0; font-size: .9rem; }
+  /* la carta che propone, con la linea che sfuma */
+  .carta { position: relative; background: var(--carta); border: 1px solid var(--linea); border-radius: 18px; padding: 16px 16px 14px; margin-bottom: 12px; }
+  .carta::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 14px; pointer-events: none; border-radius: 0 0 18px 18px;
+    background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat;
+    box-shadow: 0 9px 12px -10px color-mix(in srgb, var(--foglia) 80%, transparent); }
+  .carta b { font-size: 1.1rem; }
+  .carta p { margin: 4px 0 4px; color: var(--testo-2); font-size: .92rem; }
+  .carta .riga { display: flex; gap: 8px; }
+  .carta .riga .tasto { min-height: 48px; font-size: .95rem; }
+  .riga-pr { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--linea); }
+  .riga-pr span:last-child { color: var(--testo-2); font-size: .92rem; text-align: right; }
+  .riga-pr.rossa span:first-child { color: var(--rosso); }
+  .gruppo { color: var(--testo-2); font-size: .8rem; margin: 18px 0 2px; }
+  .spunta { width: 64px; height: 64px; border-radius: 50%; background: color-mix(in srgb, var(--foglia) 18%, transparent); color: var(--foglia); display: grid; place-items: center; margin: 70px auto 16px; }
+  .spunta svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .centro { text-align: center; }
+  .barra-uso { height: 8px; border-radius: 999px; background: var(--linea); overflow: hidden; margin: 8px 0 4px; }
+  .barra-uso i { display: block; height: 100%; width: 62%; background: var(--foglia); border-radius: 999px; }
+  .spiega { max-width: 1320px; margin: 0 auto; padding: 10px 20px 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  .spiega section { background: var(--carta); border: 1px solid var(--linea); border-radius: 18px; padding: 16px 18px; }
+  .spiega h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  .spiega ul { margin: 0; padding-left: 20px; }
+  .spiega li { margin: 6px 0; font-size: .92rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Entrare in Dimmelo</h1>
+  <p>È una prova: niente è collegato davvero. Tocca i tasti dentro i telefoni per andare avanti, "Da capo" per rifare. Le scelte sono due: <b>quando</b> chiedo di entrare (parte 1) e <b>con cosa</b> si entra (parte 2). Sotto: cosa succede quando cambi telefono e cosa compare nel Profilo.</p>
+  <div class="tema"><button data-tema="dark" class="si">Scuro</button><button data-tema="light">Chiaro</button></div>
+</header>
+
+<div class="parte"><h2>1 · Quando chiedo di entrare</h2><p>Tre idee diverse. In tutte, senza entrare l'app funziona a mano come oggi: i dati stanno sul telefono.</p></div>
+<div class="colonne">
+  <div class="col"><h3>A · Entri subito</h3><p>La prima cosa che vedi è "Entra". Come quasi tutte le app. Chi non vuole, tocca "Prima la provo".</p><div class="telefono" data-flusso="A"></div><button class="rifai" data-rifai="A">Da capo</button>
+    <ul class="pro"><li>Tutti hanno subito copia online e Parla.</li><li class="no">Chiedi una cosa prima di aver dato qualcosa: qualcuno se ne va.</li></ul></div>
+  <div class="col"><h3>B · Entri quando tocchi Parla <span class="consiglio">la mia scelta</span></h3><p>L'app si apre subito, senza chiedere niente. La prima volta che tocchi Parla, ti chiede di entrare: è lì che serve, perché l'assistente gratis va contato per persona.</p><div class="telefono" data-flusso="B"></div><button class="rifai" data-rifai="B">Da capo</button>
+    <ul class="pro"><li>Vede l'app prima di dare l'email.</li><li>Il motivo è chiaro: "per parlare, entra".</li><li class="no">Chi non tocca mai Parla resta senza copia online (ma glielo ricordo, come nella C).</li></ul></div>
+  <div class="col"><h3>C · Entri quando hai qualcosa da perdere</h3><p>L'app si apre subito. Dopo i primi lavori segnati compare una carta: "Metti al sicuro i tuoi lavori". Parla, senza account, ha solo 10 frasi di prova.</p><div class="telefono" data-flusso="C"></div><button class="rifai" data-rifai="C">Da capo</button>
+    <ul class="pro"><li>La più gentile: chiede quando conviene a lui.</li><li class="no">Due regole da spiegare (10 frasi senza account, poi il limite vero).</li><li class="no">Più facile da aggirare per avere l'assistente gratis.</li></ul></div>
+</div>
+
+<div class="parte"><h2>2 · Con cosa si entra</h2><p>Google e email insieme. Niente password, in nessun caso.</p></div>
+<div class="colonne">
+  <div class="col"><h3>Con Google</h3><p>Un tocco, scegli l'account che hai già sul telefono. Su Android ce l'hanno tutti.</p><div class="telefono" data-flusso="G"></div><button class="rifai" data-rifai="G">Da capo</button></div>
+  <div class="col"><h3>Con l'email</h3><p>Scrivi l'email, ti arriva un codice di 6 cifre, lo scrivi. Per chi non vuole usare Google e per gli iPhone.</p><div class="telefono" data-flusso="E"></div><button class="rifai" data-rifai="E">Da capo</button></div>
+  <div class="col"><h3>Cambi telefono</h3><p>Installi Dimmelo sul telefono nuovo, entri, e ritrovi tutto. È il motivo per cui l'account esiste.</p><div class="telefono" data-flusso="T"></div><button class="rifai" data-rifai="T">Da capo</button></div>
+</div>
+
+<div class="parte"><h2>3 · Cosa compare nel Profilo</h2><p>Una voce nuova, "Account", in cima. Sostituisce "Assistente vocale" col codice.</p></div>
+<div class="colonne">
+  <div class="col"><h3>Account</h3><p>Chi sei, quando è salita l'ultima copia, quante frasi di Parla ti restano questo mese.</p><div class="telefono" data-flusso="P"></div></div>
+</div>
+
+<div class="spiega">
+  <section><h3>Cosa cambia per chi usa l'app</h3><ul>
+    <li><b>Il codice dell'assistente sparisce.</b> Entri, e Parla funziona.</li>
+    <li><b>La copia sale da sola</b>, quando c'è internet. I dati restano anche sul telefono: senza campo l'app funziona come oggi.</li>
+    <li><b>Gratis con un limite di frasi al mese.</b> Il numero (qui 100) è un esempio: lo decidiamo coi primi dieci.</li>
+  </ul></section>
+  <section><h3>Cosa serve per farlo</h3><ul>
+    <li><b>Da te:</b> registrare l'app nel sito di Google per sviluppatori (gratis), e un servizio per mandare le email col codice (gratis fino a un certo numero).</li>
+    <li><b>Da me:</b> allargare il server che c'è già: chi sei, la tua copia, il conto delle frasi.</li>
+    <li><b>Privacy:</b> con i dati online serve l'informativa vera. Prima di aprire agli sconosciuti.</li>
+  </ul></section>
+  <section><h3>Cosa non ho deciso</h3><ul>
+    <li>Un telefono solo per account, o più telefoni insieme? Più telefoni vuol dire unire le modifiche: è molto più lavoro. Io partirei con uno alla volta.</li>
+    <li>"Elimina il mio account e i miei dati": va fatto, lo chiede la legge. Sta nella pagina Account.</li>
+    <li>Tuo fratello: il suo codice diventa il suo account, senza perdere niente.</li>
+  </ul></section>
+</div>
+
+<script>
+const MIC = '<svg viewBox="0 0 24 24"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>';
+const SPUNTA = '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+const google = vai => `<button class="tasto google" data-vai="${vai}"><b>G</b>Continua con Google</button>`;
+const email = vai => `<button class="tasto bordo" data-vai="${vai}">Continua con l’email</button>`;
+const app = (extra = '', sotto = '') => `<div class="testata"><b>Oggi</b><small>giovedì 24 dicembre</small></div>${extra}
+  <div class="lavoro"><span><b>Rossi Mario</b><small>Taglio prato · 8:00</small></span><b>80 €</b></div>
+  <div class="lavoro"><span><b>Villa Verdi</b><small>Potatura siepe · 10:30</small></span><b>150 €</b></div>
+  <div class="spazio"></div>${sotto}`;
+const parla = vai => `<button class="mic" data-vai="${vai}" aria-label="Parla">${MIC}</button><p class="mic-scritta">Parla</p>`;
+const fatto = (titolo, sotto, vai, tasto = 'Vai all’app') => `<div class="spunta">${SPUNTA}</div><h4 class="centro">${titolo}</h4><p class="sotto centro">${sotto}</p><div class="spazio"></div><button class="tasto pieno" data-vai="${vai}">${tasto}</button>`;
+const entra = (titolo, sotto, g, e, salta = '') => `<h4>${titolo}</h4><p class="sotto">${sotto}</p><div class="spazio"></div>${google(g)}${email(e)}${salta}<p class="piccolo">Niente password. I tuoi dati restano tuoi.</p>`;
+const ascolto = `<div class="testata"><b>Ti ascolto</b><small></small></div><p class="sotto" style="font-size:1.25rem;font-weight:700;color:var(--testo)">«Domani da Rossi taglio siepe, 120 euro»</p><div class="spazio"></div>${parla('fine')}`;
+
+const FLUSSI = {
+  A: {
+    inizio: `<div class="marchio">Dimme<i>lo</i></div><p class="sotto">L’agenda a voce dei giardinieri.</p><div class="spazio"></div>${google('ok')}${email('ok')}<button class="link" data-vai="app">Prima la provo</button><p class="piccolo">Niente password. I tuoi dati restano tuoi.</p>`,
+    ok: fatto('Ciao Marco', 'Sei dentro. I tuoi lavori si salvano da soli, anche online.', 'app'),
+    app: app('', parla('ascolto')), ascolto, fine: app('<div class="lavoro nuovo"><span><b>Rossi Mario</b><small>Taglio siepe · domani</small></span><b>120 €</b></div>', parla('ascolto')),
+  },
+  B: {
+    inizio: app('', parla('chiedi')),
+    chiedi: entra('Per parlare, entra', 'Così Parla sa chi sei, e i tuoi lavori si salvano da soli anche online. Ci vuole un tocco.', 'ok', 'ok', '<button class="link" data-vai="inizio">Non adesso</button>'),
+    ok: fatto('Ciao Marco', 'Sei dentro. Adesso puoi parlare.', 'ascolto', 'Parla'),
+    ascolto, fine: app('<div class="lavoro nuovo"><span><b>Rossi Mario</b><small>Taglio siepe · domani</small></span><b>120 €</b></div>', parla('ascolto')),
+  },
+  C: {
+    inizio: app('', parla('ascolto0')),
+    ascolto0: `<div class="testata"><b>Ti ascolto</b><small>9 frasi di prova</small></div><p class="sotto" style="font-size:1.25rem;font-weight:700;color:var(--testo)">«Domani da Rossi taglio siepe, 120 euro»</p><div class="spazio"></div>${parla('carta')}`,
+    carta: app(`<div class="carta"><b>Metti al sicuro i tuoi lavori</b><p>Hai già 3 lavori segnati. Se perdi il telefono, li perdi. Entra e si salvano da soli.</p><div class="riga"><button class="tasto pieno" data-vai="chiedi">Entra</button><button class="tasto bordo" data-vai="dopo">Dopo</button></div></div><div class="lavoro nuovo"><span><b>Rossi Mario</b><small>Taglio siepe · domani</small></span><b>120 €</b></div>`, parla('carta')),
+    chiedi: entra('Metti al sicuro i tuoi lavori', 'Entra: la copia sale da sola, e Parla non ha più il limite di prova.', 'ok', 'ok'),
+    ok: fatto('Ciao Marco', 'Fatto. La prima copia è già salita.', 'dopo'),
+    dopo: app('<div class="lavoro nuovo"><span><b>Rossi Mario</b><small>Taglio siepe · domani</small></span><b>120 €</b></div>', parla('dopo')),
+  },
+  G: {
+    inizio: entra('Entra in Dimmelo', 'Un tocco e sei dentro.', 'scegli', 'scegli'),
+    scegli: `<h4>Scegli un account</h4><p class="sotto">per continuare su Dimmelo</p><button class="tasto bordo" data-vai="ok" style="justify-content:flex-start;padding:0 16px">marco.bianchi@gmail.com</button><button class="tasto bordo" data-vai="ok" style="justify-content:flex-start;padding:0 16px">giardini.bianchi@gmail.com</button><div class="spazio"></div><p class="piccolo">Questa finestra è di Google, non nostra: la vedi uguale in tutte le app.</p>`,
+    ok: fatto('Ciao Marco', 'Sei dentro.', 'inizio', 'Da capo'),
+  },
+  E: {
+    inizio: `<h4>Entra con l’email</h4><p class="sotto">Ti mandiamo un codice. Niente password da ricordare.</p><label class="campo"><span>La tua email</span><input type="email" value="marco@esempio.it" aria-label="La tua email"></label><div class="spazio"></div><button class="tasto pieno" data-vai="codice">Mandami il codice</button>`,
+    codice: `<h4>Scrivi il codice</h4><p class="sotto">L’abbiamo mandato a <b>marco@esempio.it</b>. Vale 10 minuti.</p><label class="campo codice"><span>Codice di 6 cifre</span><input inputmode="numeric" value="482 913" aria-label="Codice di 6 cifre"></label><button class="link" data-vai="codice">Non è arrivato? Rimandalo</button><div class="spazio"></div><button class="tasto pieno" data-vai="ok">Entra</button>`,
+    ok: fatto('Ciao Marco', 'Sei dentro.', 'inizio', 'Da capo'),
+  },
+  T: {
+    inizio: `<div class="marchio">Dimme<i>lo</i></div><p class="sotto">Telefono nuovo, appena installata.</p><div class="spazio"></div>${google('trovati')}${email('trovati')}`,
+    trovati: `<h4>Bentornato, Marco</h4><p class="sotto">Abbiamo trovato i tuoi dati.</p><div class="carta"><b>264 lavori · 31 clienti</b><p>Ultima copia: oggi alle 18:02, dal telefono vecchio.</p></div><div class="spazio"></div><button class="tasto pieno" data-vai="ok">Rimetti tutto qui</button><button class="link" data-vai="ok">Comincia da vuoto</button>`,
+    ok: fatto('Tutto al suo posto', 'Lavori, clienti, pagamenti e impostazioni sono di nuovo qui.', 'inizio', 'Da capo'),
+  },
+  P: {
+    inizio: `<div class="testata"><b>Account</b><small></small></div>
+      <div class="riga-pr"><span>Sei entrato come</span><span>marco.bianchi@gmail.com</span></div>
+      <div class="riga-pr"><span>Copia online</span><span>oggi alle 18:02 ✓</span></div>
+      <p class="gruppo">Parla, questo mese</p>
+      <div class="barra-uso"><i></i></div>
+      <div class="riga-pr" style="min-height:40px;border:0"><span>62 frasi su 100</span><span>si azzera il 1° gennaio</span></div>
+      <button class="tasto bordo">Passa a senza limite · 10 € al mese</button>
+      <div class="spazio"></div>
+      <div class="riga-pr"><span>Esci</span><span>i dati restano sul telefono</span></div>
+      <div class="riga-pr rossa" style="border:0"><span>Elimina account e dati online</span><span></span></div>`,
+  },
+};
+function mostra(f, s = 'inizio') {
+  const t = document.querySelector(`[data-flusso="${f}"]`);
+  t.innerHTML = `<div class="sch">${FLUSSI[f][s] || FLUSSI[f].inizio}</div>`;
+}
+Object.keys(FLUSSI).forEach(f => mostra(f));
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-vai]'), r = e.target.closest('[data-rifai]'), t = e.target.closest('[data-tema]');
+  if (v) mostra(v.closest('[data-flusso]').dataset.flusso, v.dataset.vai);
+  if (r) mostra(r.dataset.rifai);
+  if (t) { document.documentElement.dataset.theme = t.dataset.tema; document.querySelectorAll('[data-tema]').forEach(b => b.classList.toggle('si', b === t)); }
+});
+</script>
+</body>
+</html>
