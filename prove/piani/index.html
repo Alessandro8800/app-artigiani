@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova · I piani nell'app: Prova e Pro</title>
+<style>
+  :root[data-theme="dark"]  { --foglia: hsl(145 55% 55%); --sul: #0b140e; --carta: #171717; --sfondo: #0b0b0b; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --rosso: #f87171; }
+  :root[data-theme="light"] { --foglia: hsl(145 60% 30%); --sul: #fff; --carta: #ffffff; --sfondo: #f3f6f2; --testo: #18231b; --testo-2: #5b675e; --linea: #dfe6de; --rosso: #b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo); font-family: Manrope, "Segoe UI", system-ui, sans-serif; line-height: 1.4; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  header, .parte { max-width: 1320px; margin: 0 auto; padding: 24px 20px 4px; }
+  h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  header p, .parte > p { margin: 0 0 14px; color: var(--testo-2); max-width: 820px; }
+  .parte h2 { margin: 22px 0 4px; font-size: 1.35rem; }
+  .tema { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); }
+  .tema button { border: 0; background: none; color: var(--testo-2); font-weight: 600; padding: 8px 16px; border-radius: 10px; }
+  .tema button.si { background: color-mix(in srgb, var(--foglia) 16%, var(--carta)); color: var(--foglia); }
+  .colonne { max-width: 1320px; margin: 0 auto; padding: 8px 20px 20px; display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .col { width: 375px; max-width: 100%; }
+  .col h3 { font-size: 1.1rem; margin: 0 0 4px; }
+  .col > p { margin: 0 0 12px; color: var(--testo-2); font-size: .9rem; min-height: 5.4em; }
+  .col .pro { margin: 12px 0 0; padding: 0; list-style: none; font-size: .88rem; color: var(--testo-2); }
+  .col .pro li { margin: 4px 0; padding-left: 20px; position: relative; }
+  .col .pro li::before { content: "+"; position: absolute; left: 2px; color: var(--foglia); font-weight: 800; }
+  .col .pro li.no::before { content: "−"; color: var(--rosso); }
+  .rifai { margin-top: 10px; background: none; border: 0; color: var(--foglia); font-weight: 700; min-height: 44px; padding: 0; }
+  .consiglio { display: inline-block; margin-left: 8px; font-size: .72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--foglia) 18%, transparent); color: var(--foglia); vertical-align: middle; }
+
+  .telefono { position: relative; width: 375px; max-width: 100%; height: 660px; border-radius: 30px; border: 1px solid var(--linea); background: var(--sfondo); overflow: hidden; }
+  .sch { position: absolute; inset: 0; padding: 22px 20px 20px; display: flex; flex-direction: column; animation: entra .28s ease-out; }
+  @keyframes entra { from { opacity: 0; transform: translateY(10px); } }
+  .sch h4 { font-size: 1.55rem; font-weight: 800; margin: 0 0 6px; letter-spacing: -.01em; }
+  .sch .sotto { color: var(--testo-2); margin: 0 0 18px; font-size: 1rem; }
+  .spazio { flex: 1; }
+  .marchio { font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; margin: 60px 0 4px; }
+  .marchio i { font-style: normal; color: var(--foglia); }
+  .tasto { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; border-radius: 14px; border: 0; font-weight: 800; font-size: 1.05rem; margin-top: 10px; }
+  .tasto.pieno { background: var(--foglia); color: var(--sul); }
+  .tasto.bordo { background: var(--carta); border: 1px solid var(--linea); font-weight: 700; }
+  .tasto.google { background: #fff; color: #1f1f1f; border: 1px solid #dadce0; }
+  .tasto.google b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .95rem; background: conic-gradient(#ea4335 0 25%, #4285f4 0 50%, #34a853 0 75%, #fbbc05 0); color: #fff; }
+  .link { background: none; border: 0; color: var(--foglia); font-weight: 700; min-height: 48px; padding: 0 6px; align-self: center; }
+  .piccolo { color: var(--testo-2); font-size: .8rem; text-align: center; margin: 12px 0 0; }
+  /* caselle a linea, come nell'app */
+  .campo { display: block; margin-top: 6px; }
+  .campo span { display: block; color: var(--testo-2); font-size: .85rem; }
+  .campo input { width: 100%; min-height: 52px; background: none; border: 0; border-bottom: 1px solid var(--linea); border-radius: 0 0 14px 14px; color: var(--testo); font: inherit; font-size: 1.15rem; font-weight: 600; padding: 0 14px; outline: none; }
+  .campo input:focus { border-bottom: 2px solid var(--foglia); box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }
+  .codice input { letter-spacing: .45em; text-align: center; font-size: 1.6rem; }
+  /* l'app, in piccolo */
+  .testata { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .testata b { font-size: 1.5rem; font-weight: 800; }
+  .testata small { color: var(--testo-2); }
+  .lavoro { background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 10px; }
+  .lavoro b { display: block; }
+  .lavoro small { color: var(--testo-2); }
+  .lavoro.nuovo { border-color: var(--foglia); }
+  .mic { width: 76px; height: 76px; border-radius: 50%; border: 0; background: var(--foglia); color: var(--sul); display: grid; place-items: center; align-self: center; box-shadow: 0 0 0 8px color-mix(in srgb, var(--foglia) 14%, transparent); }
+  .mic svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mic-scritta { text-align: center; font-weight: 700; margin: 8px 0 0; font-size: .9rem; }
+  /* la carta che propone, con la linea che sfuma */
+  .carta { position: relative; background: var(--carta); border: 1px solid var(--linea); border-radius: 18px; padding: 16px 16px 14px; margin-bottom: 12px; }
+  .carta::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 14px; pointer-events: none; border-radius: 0 0 18px 18px;
+    background: linear-gradient(90deg, transparent 6%, var(--foglia) 50%, transparent 94%) bottom / 100% 1.5px no-repeat;
+    box-shadow: 0 9px 12px -10px color-mix(in srgb, var(--foglia) 80%, transparent); }
+  .carta b { font-size: 1.1rem; }
+  .carta p { margin: 4px 0 4px; color: var(--testo-2); font-size: .92rem; }
+  .carta .riga { display: flex; gap: 8px; }
+  .carta .riga .tasto { min-height: 48px; font-size: .95rem; }
+  .riga-pr { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--linea); }
+  .riga-pr span:last-child { color: var(--testo-2); font-size: .92rem; text-align: right; }
+  .riga-pr.rossa span:first-child { color: var(--rosso); }
+  .gruppo { color: var(--testo-2); font-size: .8rem; margin: 18px 0 2px; }
+  .spunta { width: 64px; height: 64px; border-radius: 50%; background: color-mix(in srgb, var(--foglia) 18%, transparent); color: var(--foglia); display: grid; place-items: center; margin: 70px auto 16px; }
+  .spunta svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .centro { text-align: center; }
+  .barra-uso { height: 8px; border-radius: 999px; background: var(--linea); overflow: hidden; margin: 8px 0 4px; }
+  .barra-uso i { display: block; height: 100%; width: 62%; background: var(--foglia); border-radius: 999px; }
+  .spiega { max-width: 1320px; margin: 0 auto; padding: 10px 20px 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  .spiega section { background: var(--carta); border: 1px solid var(--linea); border-radius: 18px; padding: 16px 18px; }
+  .spiega h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  .spiega ul { margin: 0; padding-left: 20px; }
+  .spiega li { margin: 6px 0; font-size: .92rem; }
+
+  .prezzo { font-size: 2.6rem; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 0; } .prezzo small { font-size: 1rem; font-weight: 600; color: var(--testo-2); }
+  .cosa { list-style: none; padding: 0; margin: 14px 0 0; } .cosa li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; font-size: 1rem; }
+  .cosa svg { flex: none; width: 22px; height: 22px; stroke: var(--foglia); fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
+  .cosa li.no { color: var(--testo-2); } .cosa li.no svg { stroke: var(--testo-2); }
+  .due { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .scelta { text-align: left; background: var(--carta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px 14px; min-height: 96px; }
+  .scelta.si { border-color: var(--foglia); box-shadow: 0 0 0 1px var(--foglia) inset; }
+  .scelta b { display: block; font-size: 1.35rem; } .scelta small { color: var(--testo-2); } .scelta em { font-style: normal; color: var(--foglia); font-weight: 700; font-size: .82rem; display: block; margin-top: 2px; }
+  .mic.fermo { background: var(--carta); color: var(--testo-2); box-shadow: none; border: 1px solid var(--linea); }
+  .velo { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; }
+  .foglio { background: var(--carta); border-radius: 22px 22px 0 0; padding: 20px 20px 18px; width: 100%; border-top: 1px solid var(--linea); }
+  .foglio h5 { margin: 0 0 6px; font-size: 1.25rem; } .foglio p { margin: 0 0 6px; color: var(--testo-2); }
+  .stati { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); margin-bottom: 12px; flex-wrap: wrap; }
+  .stati button { border: 0; background: none; color: var(--testo-2); font-weight: 600; padding: 8px 12px; border-radius: 10px; min-height: 44px; }
+  .stati button.si { background: color-mix(in srgb, var(--foglia) 16%, var(--carta)); color: var(--foglia); }
+</style>
+</head>
+<body>
+<header>
+  <h1>I piani nell'app: Prova e Pro</h1>
+  <p>Tre cose da scegliere. Niente è collegato davvero: i tasti dentro i telefoni fanno solo vedere il passaggio. Nessun avviso che disturba: il piano si vede solo dove lo vai a cercare, e quando tocchi Parla a prova finita. Il prezzo (10 € al mese, 99 € all'anno) è quello scritto nel pannello.</p>
+  <div class="tema"><button data-tema="dark" class="si">Scuro</button><button data-tema="light">Chiaro</button></div>
+</header>
+
+<section class="parte"><h2>1 · Dove si vede il piano</h2><p>Una riga in Impostazioni, dentro la voce dell'account. Cambia lo stato qui sotto per vedere i tre casi.</p></section>
+<div class="colonne"><div class="col">
+  <div class="stati" id="stati"><button data-stato="prova" class="si">In prova</button><button data-stato="finita">Prova finita</button><button data-stato="pro">Pro</button></div>
+  <div class="telefono"><div class="sch" id="imp"></div></div>
+</div></div>
+
+<section class="parte"><h2>2 · La pagina “Passa a Pro”</h2><p>Si apre dalla riga del piano e da Parla a prova finita. Tre idee diverse.</p></section>
+<div class="colonne">
+  <div class="col"><h3>A · Un prezzo, un tasto <span class="consiglio">La mia scelta</span></h3><p>Una cifra sola, tre righe su cosa c'è dentro, il tasto. Si capisce in tre secondi. L'annuale è una riga piccola sotto.</p>
+    <div class="telefono"><div class="sch"><h4>Dimmelo Pro</h4><p class="sotto">Parli, ed è segnato. Senza limiti.</p>
+      <div class="carta"><div class="prezzo">10 € <small>al mese</small></div>
+      <ul class="cosa"><li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Parla: lavori, pagamenti e spese a voce</li><li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Preventivi scritti da soli</li><li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>I tuoi dati al sicuro, anche se cambi telefono</li></ul></div>
+      <div class="spazio"></div><button class="tasto pieno">Passa a Pro</button><button class="link">Oppure 99 € all'anno: due mesi li offriamo noi</button><p class="piccolo">Disdici quando vuoi. I tuoi lavori restano sempre tuoi.</p></div></div>
+    <ul class="pro"><li>La più veloce da capire</li><li>Un tasto solo: nessuna scelta da fare</li><li class="no">L'annuale si nota meno</li></ul></div>
+  <div class="col"><h3>B · Mese o anno</h3><p>Due riquadri da scegliere, con l'anno già scelto. Spinge verso l'annuale, che porta più soldi subito.</p>
+    <div class="telefono"><div class="sch"><h4>Dimmelo Pro</h4><p class="sotto">Parli, ed è segnato. Senza limiti.</p>
+      <div class="due" id="due"><button class="scelta" data-p="mese"><small>Ogni mese</small><b>10 €</b><small>al mese</small></button><button class="scelta si" data-p="anno"><small>Ogni anno</small><b>99 €</b><small>8,25 € al mese</small><em>2 mesi gratis</em></button></div>
+      <ul class="cosa"><li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Parla, preventivi, copia online</li></ul>
+      <div class="spazio"></div><button class="tasto pieno" id="due-tasto">Passa a Pro · 99 € all'anno</button><p class="piccolo">Disdici quando vuoi. I tuoi lavori restano sempre tuoi.</p></div></div>
+    <ul class="pro"><li>Più persone scelgono l'anno</li><li class="no">Una scelta in più prima di pagare</li><li class="no">99 € in una volta possono spaventare</li></ul></div>
+  <div class="col"><h3>C · Con e senza</h3><p>Fa vedere cosa resta gratis e cosa c'è solo con Pro. Onesta: dice chiaro che l'agenda a mano resta.</p>
+    <div class="telefono"><div class="sch"><h4>Dimmelo Pro</h4><p class="sotto">10 € al mese.</p>
+      <p class="gruppo">RESTA SEMPRE GRATIS</p><ul class="cosa" style="margin-top:0"><li class="no"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Lavori, clienti e conti, a mano</li><li class="no"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>La copia dei tuoi dati</li></ul>
+      <p class="gruppo">SOLO CON PRO</p><ul class="cosa" style="margin-top:0"><li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Parla: tutto a voce</li><li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Preventivi scritti da soli</li></ul>
+      <div class="spazio"></div><button class="tasto pieno">Passa a Pro</button><p class="piccolo">Disdici quando vuoi.</p></div></div>
+    <ul class="pro"><li>Nessuno si sente in trappola</li><li class="no">Ricorda che si può restare gratis</li><li class="no">Più testo da leggere</li></ul></div>
+</div>
+
+<section class="parte"><h2>3 · Tocchi Parla a prova finita</h2><p>È l'unico momento in cui l'app parla del piano da sola. Tocca il microfono nei due telefoni.</p></section>
+<div class="colonne">
+  <div class="col"><h3>X · Si apre un foglio <span class="consiglio">La mia scelta</span></h3><p>Il microfono è uguale a sempre. Lo tocchi e sale un foglio: spiega e ha il tasto. “Non ora” lo chiude.</p>
+    <div class="telefono" id="tx"><div class="sch"><div class="testata"><b>Oggi</b><small>giovedì 24</small></div><div class="lavoro"><span><b>Rossi Marco</b><small>Taglio prato</small></span><b>80 €</b></div><div class="lavoro"><span><b>Villa Verdi</b><small>Potatura siepe</small></span><b>150 €</b></div><div class="spazio"></div><button class="mic" data-apri="x"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p class="mic-scritta">Parla</p></div></div>
+    <button class="rifai" data-rifai="x">Da capo</button>
+    <ul class="pro"><li>L'app sembra intera: niente pezzi spenti</li><li>Spiega nel momento giusto</li><li class="no">Chi non vuole pagare lo rivede ogni volta che tocca Parla</li></ul></div>
+  <div class="col"><h3>Y · Microfono spento</h3><p>Il microfono diventa grigio, con scritto sotto perché. Si capisce prima di toccare.</p>
+    <div class="telefono" id="ty"><div class="sch"><div class="testata"><b>Oggi</b><small>giovedì 24</small></div><div class="lavoro"><span><b>Rossi Marco</b><small>Taglio prato</small></span><b>80 €</b></div><div class="lavoro"><span><b>Villa Verdi</b><small>Potatura siepe</small></span><b>150 €</b></div><div class="spazio"></div><button class="mic fermo" data-apri="y"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><p class="mic-scritta" style="color:var(--testo-2)">Parla è in Dimmelo Pro</p></div></div>
+    <button class="rifai" data-rifai="y">Da capo</button>
+    <ul class="pro"><li>Niente sorprese: si vede subito</li><li class="no">L'app sembra rotta a metà, ogni giorno</li><li class="no">Un tasto grigio in mezzo alla schermata principale</li></ul></div>
+</div>
+<div style="height:60px"></div>
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => { document.documentElement.dataset.theme = b.dataset.tema; document.querySelectorAll('[data-tema]').forEach(x => x.classList.toggle('si', x === b)); });
+const PIANO = { prova: ['Prova gratis', 'ti restano 12 giorni', 'Passa a Pro'], finita: ['Prova finita', 'Parla è fermo', 'Passa a Pro'], pro: ['Dimmelo Pro', 'fino al 24 gennaio', 'Gestisci l’abbonamento'] };
+function disegnaImp(s) { const p = PIANO[s];
+  $('imp').innerHTML = '<h4>Account</h4><p class="sotto">marco@gmail.com</p>' +
+    '<div class="carta"><b>' + p[0] + '</b><p>' + (s === 'prova' ? 'Hai tutto, gratis, ancora per 12 giorni. Poi Parla si ferma; l’agenda a mano resta.' : s === 'finita' ? 'L’agenda a mano e la copia dei dati funzionano come sempre. Per parlare all’app serve Pro.' : 'Si rinnova da solo il 24 gennaio, 10 €. Grazie.') + '</p><div class="riga"><button class="tasto ' + (s === 'pro' ? 'bordo' : 'pieno') + '">' + p[2] + '</button></div></div>' +
+    '<div class="riga-pr"><span>Il tuo piano</span><span>' + p[0] + ' · ' + p[1] + '</span></div><div class="riga-pr"><span>Copia online</span><span>oggi alle 18:02</span></div><div class="riga-pr"><span>Esci</span><span></span></div>'; }
+document.querySelectorAll('[data-stato]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-stato]').forEach(x => x.classList.toggle('si', x === b)); disegnaImp(b.dataset.stato); });
+disegnaImp('prova');
+document.querySelectorAll('#due .scelta').forEach(b => b.onclick = () => { document.querySelectorAll('#due .scelta').forEach(x => x.classList.toggle('si', x === b)); $('due-tasto').textContent = b.dataset.p === 'anno' ? 'Passa a Pro · 99 € all’anno' : 'Passa a Pro · 10 € al mese'; });
+function foglio(dove) { const t = $('t' + dove), v = document.createElement('div'); v.className = 'velo'; v.innerHTML = '<div class="foglio"><h5>La prova gratis è finita</h5><p>Per parlare all’app serve Dimmelo Pro: 10 € al mese. I tuoi lavori restano qui, e a mano funziona tutto come sempre.</p><button class="tasto pieno">Passa a Pro</button><button class="link" style="display:block;margin:0 auto" data-chiudi>Non ora</button></div>'; t.appendChild(v); v.querySelector('[data-chiudi]').onclick = () => v.remove(); }
+document.querySelectorAll('[data-apri]').forEach(b => b.onclick = () => foglio(b.dataset.apri));
+document.querySelectorAll('[data-rifai]').forEach(b => b.onclick = () => { const v = $('t' + b.dataset.rifai).querySelector('.velo'); if (v) v.remove(); });
+</script>
+</body>
+</html>
