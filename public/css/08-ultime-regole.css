@@ -710,3 +710,9 @@
 .chip { min-width: 48px; }
 /* (21/12) Tema chiaro: il grigio più leggero (segnaposto, note piccole) era poco leggibile al sole (contrasto 3 su 4,5 che servono) */
 :root:not([data-theme="dark"]) { --p-3: color-mix(in srgb, var(--testo-2) 94%, var(--sfondo)); }
+
+/* (24/12) La lente in alto a destra di Profilo e Impostazioni: apre Cerca, che guarda in tutte e due */
+.vp-lente { min-width: 48px; min-height: 48px; margin-right: -12px; }
+.vp-lente.on { color: var(--foglia); }
+.vp-cerca { margin: 4px 0 8px; }
+.vp-ris-vuoto { color: var(--testo-2); font-size: var(--t-m); padding: 20px 0; }

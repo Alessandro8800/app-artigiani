@@ -127,6 +127,7 @@ function _nascondiTutti() {
 }
 
 function apriProfilo() {
+  chiudiCercaVoci();
   lasciaRigaProfilo();
   rigaApertaProfilo = null;
   _nascondiTutti();
@@ -136,6 +137,7 @@ function apriProfilo() {
 }
 
 function apriImpostazioni(tornare) {
+  chiudiCercaVoci();
   rigaAperta = null;
   _nascondiTutti();
   $('vista-impostazioni').hidden = false;
@@ -223,4 +225,73 @@ function _disegnaImpostazioni() {
   $('i-elenco').querySelectorAll('[data-p-interr]').forEach(b => { b.onclick = () => tutte.find(x => x.id === b.dataset.pInterr).cambia(); });
   $('i-aggiorna-piede').onclick = () => aggiornaApp();
   if (r) r.corpo($('ic-' + r.id));
+}
+
+// ======== CERCA NEL PROFILO E NELLE IMPOSTAZIONI (24/12) ========
+// La lente in alto a destra apre la casella. Cerca in tutte e due le schermate insieme: nel nome della voce, nel suo valore
+// e nelle parole che ci stanno dentro (PAROLE_CERCA). Toccando un risultato si apre quella voce, dovunque sia.
+const PAROLE_CERCA = {
+  'dati-attivita': 'nome attività ditta partita iva telefono indirizzo email logo regime forfettario ordinario iva bollo tasse preventivi iban',
+  tema: 'scuro chiaro notte giorno', accento: 'colore arancio foglia mare lavanda grafite verde blu viola',
+  testo: 'grande piccolo carattere scritte leggere', 'calendario-vista': 'mensile settimanale mese settimana',
+  meteo: 'pioggia tempo previsioni', zona: 'paese città comune navigatore vie meteo',
+  giorni: 'riposo sabato domenica festivi', persone: 'collaboratori dipendenti aiutante operaio stipendio costo ora paga',
+  tipi: 'privato condominio azienda colori', solleciti: 'solleciti messaggi firma ritardo giorni whatsapp telefonata ultimo avviso pagamento soldi',
+  'conto-fatto': 'conto fine lavoro fatto whatsapp messaggio testo totale manda mai sempre chiedo',
+  comuni: 'taglio prato siepe potatura parole stella', spesalavori: 'terra concime materiali costi',
+  tipispesa: 'carburante benzina attrezzi categorie', catfissi: 'assicurazione affitto rate abbonamenti',
+  giornata: 'ore orario inizio fine durata', cronometro: 'arrotonda ore minuti tempo',
+  notifiche: 'promemoria avvisi ferie pausa domattina', vibrazione: 'vibra',
+  'chiave-ai': 'parla codice microfono voce', copia: 'salva ripristina file drive telefono nuovo torna',
+  inizio: 'esempio prova', cancella: 'elimina tutto azzera', manuale: 'aiuto istruzioni frasi', home: 'installa icona',
+  contatti: 'errore scrivici', info: 'aggiorna aggiornamenti',
+};
+// Tutte le voci che si vedono, con dove stanno
+function vociCercabili() {
+  const prof = vociDelProfilo().filter(v => !(v.nascosta && v.nascosta())).map(v => ({ v, dove: 'Profilo', nome: v.id === 'dati-attivita' ? 'La tua attività' : NOMI_PROFILO[v.id] || v.nome }));
+  const imp = vociImpostazioni().flatMap(g => g[1]).map(v => ({ v, dove: 'Impostazioni', nome: v.nome }));
+  return [...prof, ...imp.filter(i => !prof.some(p => p.v.id === i.v.id))];
+}
+function cercaNelleVoci(testo) {
+  const parole = normalizza(testo || '').split(/\s+/).filter(Boolean);
+  if (!parole.length) return [];
+  const valore = v => { try { return v.valore ? String(v.valore() || '') : ''; } catch (e) { return ''; } };
+  return vociCercabili().map(x => {
+    const nome = normalizza(x.nome), resto = normalizza([x.v.nome, x.v.sotto || '', valore(x.v), PAROLE_CERCA[x.v.id] || '', x.dove].join(' '));
+    if (!parole.every(p => nome.includes(p) || resto.includes(p))) return null;
+    return { ...x, peso: parole.every(p => nome.includes(p)) ? 0 : 1 };   // prima quelle col nome giusto
+  }).filter(Boolean).sort((a, b) => a.peso - b.peso);
+}
+const _vp = x => ({ lente: $(x + '-lente'), cerca: $(x + '-cerca'), testo: $(x + '-cerca-testo'), ris: $(x + '-cerca-ris'),
+  liste: (x === 'profilo' ? ['profilo-elenco', 'profilo-gruppi'] : ['i-elenco']).map(id => $(id)) });
+function toccaLenteVoci(x) {
+  const e = _vp(x); if (!e.cerca) return;
+  if (!e.cerca.hidden) return chiudiCercaVoci();
+  e.cerca.hidden = false; e.lente.classList.add('on'); e.lente.setAttribute('aria-expanded', 'true');
+  e.testo.value = ''; e.testo.focus();
+}
+function chiudiCercaVoci() {
+  for (const x of ['profilo', 'imp']) {
+    const e = _vp(x); if (!e.cerca) continue;
+    e.cerca.hidden = true; e.testo.value = ''; e.ris.hidden = true; e.ris.innerHTML = '';
+    e.lente.classList.remove('on'); e.lente.setAttribute('aria-expanded', 'false');
+    e.liste.forEach(l => { if (l) l.hidden = false; });
+  }
+}
+function disegnaCercaVoci(x) {
+  const e = _vp(x), q = e.testo.value.trim(), trovate = cercaNelleVoci(q);
+  e.liste.forEach(l => { if (l) l.hidden = !!q; });
+  e.ris.hidden = !q;
+  e.ris.innerHTML = !q ? '' : !trovate.length ? `<p class="vp-ris-vuoto">Niente con «${sicuro(q)}». Prova con un’altra parola.</p>`
+    : `<div class="pr-gruppo">${trovate.map(t => `<div class="pr-voce"><button type="button" class="pr-riga" data-vp="${t.v.id}"><span class="pr-nome">${t.nome}</span><span class="pr-valore">${t.dove}</span>${FRECCIA_RIGA}</button></div>`).join('')}</div>`;
+  e.ris.querySelectorAll('[data-vp]').forEach(b => { b.onclick = () => apriVoceTrovata(b.dataset.vp); });
+}
+// Apre la voce dov'è. Le voci che fanno subito qualcosa (un tasto, un interruttore) non partono da sole: ti ci porto e basta.
+function apriVoceTrovata(id) {
+  const t = vociCercabili().find(x => x.v.id === id); if (!t) return;
+  if (t.dove === 'Profilo') { apriProfilo(); apriPaginaProfilo(id); return; }
+  apriImpostazioni();
+  if (t.v.corpo && !t.v.azione && !t.v.interr) return apriPaginaImp(id);
+  const r = document.querySelector(`#i-elenco [data-id="${id}"], #i-elenco [data-p-interr="${id}"]`);
+  if (r) r.scrollIntoView({ block: 'center' });
 }

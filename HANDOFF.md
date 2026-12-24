@@ -241,6 +241,8 @@ Profilo › **Conto al cliente** (sotto "Chi deve pagare"): Mai (di base), Chied
 - Niente tasto se non c'è da chiedere (senza prezzo o già pagato). Senza numero del cliente si apre WhatsApp e il contatto lo sceglie lui.
 - Il testo si cambia lì sotto, come i solleciti: è il messaggio `conto` in `MESSAGGI_DEFAULT` (graffe: {lavoro} {importo} {nome} {firma}), con occhio e "Testo di base". La voce va elencata in `GRUPPI` del Profilo (`10b`, riga "Clienti e pagamenti"), altrimenti non compare.
 - Provato il 24/12 nella scheda di prova: pagina, testo cambiato, Fatto, e due frasi vere all'assistente ("è fatto" → solo Annulla; "è fatto, manda il conto" → tasto).
+- (24/12 sera) La casella del testo è alta quanto il testo (vale anche per i solleciti). Guida: pagina `sol-conto`.
+- (24/12 sera) **Lente in alto a destra di Profilo e Impostazioni**: cerca in tutte e due insieme (`cercaNelleVoci`, in fondo a `10b`). Guarda nome, valore e le parole di `PAROLE_CERCA`: una voce nuova va aggiunta lì. Tasti e interruttori trovati non partono da soli.
 - Non fatto: il conto non parte dal cronometro ("ho finito") né dalla scheda del lavoro; non si ricorda se il conto è già stato mandato.
 - Test: `tests/conto-fine-lavoro.test.js`. Non provato sul telefono vero.
 - Ordine che resta: 1) nome e dominio (dimmelo.it è preso, dimmelo.app risulta libero), 2) account + copia online, 3) prova gratis + Stripe, 4) pagina online, 5) dieci giardinieri.

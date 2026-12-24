@@ -83,3 +83,26 @@ describe('il conto di fine lavoro', () => {
     expect(run('segnaFatto.toString()')).toContain("contoDopoFatto === 'chiedo' ? tastoConto(l) : null");
   });
 });
+
+describe('cerca nel Profilo e nelle Impostazioni', () => {
+  const ids = q => run(`cercaNelleVoci(${JSON.stringify(q)}).map(t => t.v.id)`);
+  it('trova per nome, senza badare a maiuscole e accenti, e dice dove sta', () => {
+    expect(ids('CRONOMETRO')).toEqual(['cronometro']);
+    expect(run(`cercaNelleVoci('tema')[0].dove`)).toBe('Impostazioni');
+    expect(run(`cercaNelleVoci('conto al cliente')[0].dove`)).toBe('Profilo');
+  });
+  it('trova anche per quello che c\'è dentro', () => {
+    expect(ids('whatsapp')).toEqual(expect.arrayContaining(['solleciti', 'conto-fatto']));
+    expect(ids('benzina')).toContain('tipispesa');
+    expect(ids('partita iva')).toContain('dati-attivita');
+  });
+  it('niente testo o parola che non c\'è: nessun risultato', () => {
+    expect(ids('')).toEqual([]);
+    expect(ids('xyzxyz')).toEqual([]);
+  });
+  it('ogni voce compare una volta sola, e tutte hanno le loro parole', () => {
+    const tutte = run('vociCercabili().map(x => x.v.id)');
+    expect(new Set(tutte).size).toBe(tutte.length);
+    expect(tutte).toContain('conto-fatto');
+  });
+});

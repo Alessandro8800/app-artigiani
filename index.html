@@ -174,7 +174,12 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="m15 18-6-6 6-6"/></svg>
       <span id="imp-torna-label">Indietro</span>
     </button>
-    <header class="testata"><h1>Impostazioni</h1></header>
+    <header class="testata"><h1>Impostazioni</h1><button type="button" class="cal-top-ic vp-lente" id="imp-lente" onclick="toccaLenteVoci('imp')" aria-label="Cerca" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button></header>
+    <label class="cerca vp-cerca" id="imp-cerca" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+      <input id="imp-cerca-testo" type="search" autocomplete="off" placeholder="Cerca nel Profilo e nelle Impostazioni" aria-label="Cerca nel Profilo e nelle Impostazioni" oninput="disegnaCercaVoci('imp')">
+    </label>
+    <div id="imp-cerca-ris" hidden></div>
     <div id="i-elenco"></div>
     </div>
     <div id="i-pagina" hidden></div>
@@ -191,7 +196,12 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="m15 18-6-6 6-6"/></svg>
         Indietro
       </button>
-      <header class="testata"><h1>Profilo</h1></header>
+      <header class="testata"><h1>Profilo</h1><button type="button" class="cal-top-ic vp-lente" id="profilo-lente" onclick="toccaLenteVoci('profilo')" aria-label="Cerca" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button></header>
+    <label class="cerca vp-cerca" id="profilo-cerca" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+      <input id="profilo-cerca-testo" type="search" autocomplete="off" placeholder="Cerca nel Profilo e nelle Impostazioni" aria-label="Cerca nel Profilo e nelle Impostazioni" oninput="disegnaCercaVoci('profilo')">
+    </label>
+    <div id="profilo-cerca-ris" hidden></div>
       <div id="profilo-elenco"></div>
       <div id="profilo-gruppi"></div>
     </div>
