@@ -727,3 +727,9 @@
 .pp-durata { margin: 2px 0 10px; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; }
 .pp-durata b { color: var(--foglia); font-size: var(--t-l); font-weight: 800; margin-left: 4px; }
 .pp-durata small { font-size: inherit; }
+
+/* (24/12) Nei costi la cifra finiva sotto il simbolo €: una regola più recente toglieva lo spazio a destra.
+   Vale dovunque c'è una casella con l'euro dentro una riga di costo (Nuovo lavoro, scheda del lavoro). */
+#foglio .campo .costo-voce .con-euro input, #lavoro .costo-voce .con-euro input, .costo-voce .con-euro input { padding-right: 30px !important; }
+#foglio .campo .costo-voce.riga-unica .con-euro input, .costo-voce.riga-unica .con-euro input { padding-left: 8px !important; }
+.costo-voce.riga-unica .con-euro { width: 124px; }   /* posto anche per 1.250,50 */
