@@ -745,3 +745,7 @@
 .entra-errore { margin: 0; color: var(--rosso, #e5484d); font-size: var(--t-m); font-weight: 700; }
 .entra-prova { min-height: 48px; padding: 0 20px; background: none; border: 0; color: var(--testo); font: inherit; font-size: var(--t-m); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .entra-nota { margin: 0; font-size: var(--t-s, 13px); color: var(--testo-2); }
+/* (24/12) Il tasto di Google sta in un riquadro suo: col tema scuro quel riquadro usciva bianco.
+   Dicendogli "qui è chiaro" torna trasparente, e resta solo il tasto. Angoli tondi per sicurezza. */
+#entra-google, #entra-google iframe { color-scheme: light; }
+#entra-google > div { border-radius: 999px; overflow: hidden; background: transparent; }
