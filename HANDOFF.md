@@ -334,6 +334,14 @@ Provato a schermo il 24/12 su 127.0.0.9 nei tre stati (prova, finita, Pro) e da 
 - **Stripe** (pagina di pagamento e server che mette Pro da solo).
 - Il Piano del mese conta come un preventivo anche per il gratis, ma col gratis il Report è chiuso: non ci si arriva.
 
+## REVISIONE GENERALE del 24/12 notte: leggere PRIMA di tutto il resto
+
+Sette controlli su tutta l'app (calcoli, dati, sei mesi simulati, server, schermate, resti, lancio). Il rapporto è in `documenti/revisione-24-12/RAPPORTO.md`, i dettagli con file e riga in `documenti/revisione-24-12/dettagli/`.
+- **Per il fratello è pronta, per gli sconosciuti non ancora**: circa 15 cose da chiudere (sezione A del rapporto).
+- **Attenzione: questo HANDOFF ha almeno 25 frasi vecchie** (codici, Play Store, Parla a voce): la tabella di cosa è vero è in `dettagli/6-resti.md`. Va riscritto.
+- **"Il giorno col fratello" qui sotto è incompleto**: lui ha l'app e i dati sull'indirizzo vecchio (github.io), Google funziona solo su dimmelo.app. Vedi A1 nel rapporto.
+- Niente è stato ancora corretto: si decide col titolare l'ordine.
+
 ## Voce "Abbonamento" nelle Impostazioni: FATTO il 25/12, NON pubblicato
 
 Il titolare: "tutto ciò che serve all'utente per gestirlo, anche se vuole togliere l'abbonamento".
