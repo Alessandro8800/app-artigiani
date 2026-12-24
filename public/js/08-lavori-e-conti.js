@@ -33,7 +33,7 @@ function apriLavoro(id, vai) {
   // (7/12) "Metti prezzo" dagli avvisi: la tendina del prezzo è già aperta (prima servivano altri 2 tocchi)
   if (vai === 'prezzo') { const d = $('l-tendina-prezzo'); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 80); } }
   // (16/12) "Metti le ore" dopo Fatto: Orario aperto, cursore sulle ore
-  if (vai === 'ore') { const d = $('l-tendina-orario'); if (d) { d.open = true; setTimeout(() => { $('l-ore-fatte')?.scrollIntoView({ block: 'center' }); $('l-orevere-h')?.focus(); }, 80); } }
+  if (vai === 'ore') { const d = $('l-tendina-durata') || $('l-tendina-orario'); if (d) { d.open = true; setTimeout(() => { $('l-ore-fatte')?.scrollIntoView({ block: 'center' }); $('l-orevere-h')?.focus(); }, 80); } }
 }
 function chiudiLavoro() {
   lavoroModo = 'modifica';
@@ -85,6 +85,14 @@ const numero = (chiave, valore, unita) => `<div class="contatore-mini"><button t
 const htmlFine = l => { const f = fineScelta(l); return f ? 'Fine ' + f.replace(/^0(?=\d:)/, '') : 'Fine…'; };
 function aggiornaFine(l) { const c = $('l-fine-chip'), i = $('l-fine'); if (!c || !i) return; c.firstChild.textContent = htmlFine(l); i.value = fineScelta(l) || oraPiuOre(l.ora, l.durata || 1) || ''; }   // (19/12) propone la fine con la durata vera, non sempre +1 ora
 // (17/12 sera) Nel lavoro fatto: se è durato più giorni si conta a giorni, sennò a ore; senza ore: + Metti le ore
+// (24/12) La durata in poche parole: "1 h", e se hai lavorato con qualcuno "1 h · 2 h di lavoro, con Nick".
+// Vale per la riga Durata in Modifica e per la finestra "Quanto ti deve?". Senza ore: ''.
+function durataInBreve(l, ore = oreDelLavoro(l)) {
+  if (giorniDelLavoro(l) > 1) return giorniDelLavoro(l) + ' giorni';
+  if (ore == null) return '';
+  const tutte = ore === oreDelLavoro(l) ? orePersone(l) : null, chi = conChiDi(l);
+  return fmtDurata(ore) + (tutte != null && tutte !== ore && chi.length ? ` · ${fmtDurata(tutte)} di lavoro, con ${sicuro(chi.join(', '))}` : '');
+}
 function htmlDurataFatto(l) {
   const g = giorniDelLavoro(l), o = oreDelLavoro(l);
   if (g > 1) return `<b>${g} giorni${l.prezzo ? ' · ' + euro(arrotonda(l.prezzo / g)) + ' al giorno' : ''}</b>`;
@@ -180,10 +188,17 @@ function disegnaLavoro() {
       <div class="tendina-corpo">
         <div class="campo"><span>${oraVera(l.ora) ? 'A che ora inizi e finisci' : 'A che ora inizi'}</span><div class="chips piccoli" id="l-ora">${htmlOraScelte(l.ora, 'l-ora-precisa')}${oraVera(l.ora) ? `<label class="chip${fineScelta(l) ? ' attivo' : ''} l-fine-chip" id="l-fine-chip">${htmlFine(l)}<input type="time" id="l-fine" value="${fineScelta(l) || oraPiuOre(l.ora, l.durata || 1) || ''}" aria-label="Ora di fine"></label>` : ''}</div></div>
         <!-- (16/12) Tolta "Durata prevista" (scelta del titolare): bastano inizio e fine; le ore vere le dà il cronometro o "Ore fatte" -->
-        ${l.fatto ? `<div class="campo" id="l-ore-fatte"><span>${oreDelLavoro(l) == null ? '<b class="ore-mancano">Quanto ci hai messo?</b>' : 'Ore fatte'}${l.oreVere == null && oreDaOrari(l) != null ? ` <small class="ore-previste">dagli orari ${fmtDurata(oreDaOrari(l))}</small>` : ''}</span>${htmlOreFatte(l)}</div>` : ''}
+        <!-- (24/12, il titolare) Le ore fatte hanno la loro tendina "Durata", qui sotto: prima erano nascoste dentro Orario -->
         <!-- (16/12, scelta del titolare) tolto "Segna come fatto" dall'Orario: lì non ha senso. Fatto: la spunta sulla carta o il menu (tieni premuto), che ha anche "Rimetti da fare" -->
       </div>
     </details>
+
+    ${l.fatto ? `<details class="l-tendina" id="l-tendina-durata">
+      <summary>Durata<small class="l-sum-dett">${durataInBreve(l) || 'Da mettere'}</small></summary>
+      <div class="tendina-corpo">
+        <div class="campo" id="l-ore-fatte"><span>${oreDelLavoro(l) == null ? '<b class="ore-mancano">Quanto ci hai messo?</b>' : 'Ore fatte'}${l.oreVere == null && oreDaOrari(l) != null ? ` <small class="ore-previste">dagli orari ${fmtDurata(oreDaOrari(l))}</small>` : ''}</span>${htmlOreFatte(l)}</div>
+      </div>
+    </details>` : ''}
 
     <!-- (19/12 sera, il titolare) Con chi? è una tendina a sé, sotto Orario: si cambia sempre, anche aprendo un lavoro già creato -->
     ${(h => h ? `<details class="l-tendina" id="l-tendina-conchi">

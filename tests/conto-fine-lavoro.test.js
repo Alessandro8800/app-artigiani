@@ -106,3 +106,15 @@ describe('cerca nel Profilo e nelle Impostazioni', () => {
     expect(tutte).toContain('conto-fatto');
   });
 });
+
+describe('la durata del lavoro in poche parole (24/12)', () => {
+  it('da solo: solo le ore; senza ore: niente', () => {
+    run(`lavori.length = 0; lavori.push({ id: 5, nome: 'Rossi Mario', data: tra(0), fatto: true, cosa: 'Potatura', oreVere: 1.5 }, { id: 6, nome: 'Rossi Mario', data: tra(0), fatto: false, cosa: 'Potatura' })`);
+    expect(run('durataInBreve(lavoroDaId(5))')).toBe(run('fmtDurata(1.5)'));
+    expect(run('durataInBreve(lavoroDaId(6))')).toBe('');
+  });
+  it('più giorni: i giorni', () => {
+    run(`lavori.length = 0; lavori.push({ id: 7, nome: 'Rossi Mario', data: tra(0), date: [tra(0), tra(1), tra(2)], fatto: true, cosa: 'Potatura', durata: 24 })`);
+    expect(run('durataInBreve(lavoroDaId(7))')).toBe('3 giorni');
+  });
+});

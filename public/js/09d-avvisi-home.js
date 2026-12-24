@@ -57,6 +57,10 @@ function chiediPrezzo(carta) {
   const l = lavoroDaId(carta.dataset.id);
   fattoInAttesa = carta;
   $('pp-chi').textContent = `${l.nome} · ${l.cosa || 'Lavoro'}. Senza prezzo non risulta da pagare.`;
+  // (24/12, il titolare) Quanto è durato: aiuta a decidere il prezzo. Col cronometro ancora acceso, le ore fino a adesso.
+  const c = cronometroDi(l), ore = c ? arrotondaOre((l.cronoOre || 0) + oreCronometro(c)) : oreDelLavoro(l), dur = durataInBreve(l, ore);
+  $('pp-durata').hidden = !dur;
+  $('pp-durata').innerHTML = dur ? `Durata <b>${dur.split(' · ')[0]}</b>${dur.includes(' · ') ? '<small> · ' + dur.split(' · ').slice(1).join(' · ') + '</small>' : ''}` : '';
   $('pp-importo').value = '';
   $('prezzo-pop').hidden = false;
   const r = creaRotella($('rot-pp')); r.reset(); r.disegna();

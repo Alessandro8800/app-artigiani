@@ -722,3 +722,8 @@
 .cerca.vp-cerca[hidden] { display: none; }
 .cerca.vp-cerca:focus-within { border-bottom: 2px solid var(--foglia) !important; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }
 .vp-ris-vuoto { color: var(--testo-2); font-size: var(--t-m); padding: 20px 0; }
+
+/* (24/12) La durata nella finestra "Quanto ti deve?": la cifra nel colore dell'app */
+.pp-durata { margin: 2px 0 10px; color: var(--testo-2); font-size: var(--t-m); font-weight: 600; }
+.pp-durata b { color: var(--foglia); font-size: var(--t-l); font-weight: 800; margin-left: 4px; }
+.pp-durata small { font-size: inherit; }
