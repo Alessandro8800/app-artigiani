@@ -229,3 +229,13 @@ App per giardinieri, web app installabile (niente Play Store), con account, dati
 - Prezzi (IVA inclusa, annuale): Solo 99 € (max 40 clienti), Base 185 €, Pro 384 € (5 collaboratori). C'è anche un piano officine.
 - Non ha la voce. Noi sì: è la nostra differenza. Noi non abbiamo: account e copia online, firma del cliente, conto di fine lavoro, km.
 - Cosa cambia nel piano: il **conto di fine lavoro su WhatsApp** sale in cima alle idee; account + copia online + prova gratis + Stripe sono la strada (non lo store).
+
+## Conto di fine lavoro: RIMANDATO (24/12, scelta del titolare)
+
+Non ora. Quando si farà, l'idea è questa:
+
+- Un interruttore in Impostazioni, **spento di base**: "Dopo Fatto, proponi il conto al cliente". Spento = non compare mai.
+- Acceso: dopo Fatto (a mano o a voce) l'avviso in basso ha il tasto "Manda il conto", che apre WhatsApp col messaggio già scritto. **L'invio lo fa sempre lui con un tocco**: un'app così non può mandare WhatsApp da sola (servirebbe WhatsApp Business a pagamento, con un server).
+- Il messaggio è un testo corto (cliente, lavoro, giorno, importo, firma dal Profilo), come i solleciti. È il "messaggio zero" della scaletta dei solleciti che c'è già.
+- Mandare il conto NON segna pagato: il lavoro resta in "Ti devono" come oggi.
+- Ordine aggiornato: 1) nome e dominio, 2) account + copia online, 3) prova gratis + Stripe, 4) pagina online, 5) dieci giardinieri.
