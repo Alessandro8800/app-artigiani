@@ -310,6 +310,7 @@ Prova grafica: `prove/piani/index.html`. Tutto sta in `public/js/05e-piano.js`; 
 - Pagina "Passa a Pro": **la A** (un prezzo, tre righe, un tasto; l'annuale in piccolo). Parla a prova finita: **la X** (microfono normale, al tocco sale il foglio con "Passa a Pro" e "Non ora").
 - **Stripe, non Google Play.**
 - **Il gratis dopo la prova ha dei limiti**: Parla fermo, **20 clienti**, **2 preventivi al mese**, **niente Report avanzato**. Chi usa l'app **senza entrare** ha gli stessi limiti. In prova e in Pro nessun limite. Chi ha un **codice** dell'assistente è sempre Pro.
+- **Le parole dei preventivi (24/12 sera, il titolare)**: a schermo quello del gratis è la **"stima veloce"** (stima subito, senza la domanda su quello che manca), quello di Pro il **"preventivo completo"**. Stanno nella pagina Pro (`PRO_DENTRO`), nel foglio dei 2 al mese (`testiFoglioPiano`) e nella guida.
 - **Mai cancellare o nascondere** quello che c'è già: i limiti fermano solo le cose nuove (chi ha 35 clienti li tiene tutti e può segnare lavori per loro).
 
 **Come funziona:**

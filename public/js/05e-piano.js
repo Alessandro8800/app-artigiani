@@ -108,6 +108,8 @@ function clienteNuovoFermo(nome) {
 }
 // Come sopra, e apre anche il foglio che lo spiega: true = fermati, non salvare
 function fermaClienteNuovo(nome) { if (!clienteNuovoFermo(nome)) return false; apriFoglioPiano('clienti'); return true; }
+// (24/12 sera, il titolare) A schermo il preventivo del gratis si chiama "stima veloce" (stima subito, senza la domanda
+// su quello che manca); quello di Pro "preventivo completo". È vero: vedi avviaGeneraPreventivo in 11b-preventivi.js.
 // Quanti preventivi ha fatto questo mese (li conta anche il server, che è quello che decide davvero)
 const preventiviDelMese = () => { const m = tra(0).slice(0, 7); return preventivi.filter(p => p && String(p.data || '').slice(0, 7) === m).length; };
 function fermaPreventivoNuovo() {
@@ -141,8 +143,8 @@ function testiFoglioPiano(quale) {
   const entra = 'Entra con Google: provi tutto gratis, senza limiti.';
   if (quale === 'clienti') return { titolo: `Hai già ${L.clienti} clienti`,
     testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} puoi tenere fino a ${L.clienti} clienti. Quelli che hai restano tutti, con i loro lavori. ` + (fuori ? entra : 'Per aggiungerne altri ' + pro) };
-  if (quale === 'preventivi') return { titolo: `Hai già fatto ${L.preventivi_mese} preventivi questo mese`,
-    testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} ne fai ${L.preventivi_mese} al mese: il mese prossimo si riparte. ` + (fuori ? entra : 'Per farne quanti vuoi ' + pro) };
+  if (quale === 'preventivi') return { titolo: `Hai già fatto le ${L.preventivi_mese} stime veloci del mese`,
+    testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} hai ${L.preventivi_mese} stime veloci al mese: il mese prossimo si riparte. ` + (fuori ? entra : `Con Dimmelo Pro il preventivo è completo, ti chiede quello che manca, e ne fai quanti vuoi: ${_prezzoMese()}.`) };
   if (quale === 'report') return { titolo: 'Il Report avanzato è in Dimmelo Pro',
     testo: 'I conti del mese restano qui come sempre. ' + (fuori ? entra : 'Per il Report e il piano del mese ' + pro) };
   return { titolo: 'La prova gratis è finita',
@@ -169,7 +171,7 @@ function apriFoglioPiano(quale) {
 }
 
 // ---------- La pagina "Passa a Pro" (variante A: un prezzo, tre righe, un tasto) ----------
-const PRO_DENTRO = ['Parla: lavori, pagamenti e spese a voce', 'Preventivi scritti da soli, quanti ne vuoi', 'Tutti i clienti che vuoi e il Report avanzato'];
+const PRO_DENTRO = ['Parla: lavori, pagamenti e spese a voce', 'Preventivi completi, quanti ne vuoi: ti chiede quello che manca', 'Tutti i clienti che vuoi e il Report avanzato'];
 function disegnaPaginaPro() {
   const pop = $('pro-pagina'); if (!pop) return;
   const p = pianoAdesso(), pr = prezziPiano();
