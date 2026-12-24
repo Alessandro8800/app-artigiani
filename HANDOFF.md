@@ -211,3 +211,12 @@ Qui serve il consulente (marchi e privacy).
 - Pioggia: proporre di spostare i lavori di domani.
 
 Pagina di presentazione: prove/pagina-presentazione (tono da collega, scopo: un tocco su Provala). Mancano nome, numero WhatsApp, email, foto vera.
+
+## Parla è passivo (24/12, scelta del primo utente: NON riaprire)
+
+Il fratello non vuole che l'assistente risponda: né a voce né a testo. Parla **segna e basta**.
+
+- Tolti: la voce del telefono, l'interruttore "Parla risponde a voce", gli attrezzi delle domande (`soldi_cliente`, `conti_periodo`, `giorni_liberi`, `tasse_anno`, `spese_periodo`), il gruppo "Domande" di "Cosa posso dire?" e le domande nella guida.
+- A una domanda l'app dice solo: "Parla segna le cose, non risponde alle domande" (testo fisso dell'app, `eDomanda` in `23-attrezzi.js`). Quello che scrive l'assistente non si mostra mai.
+- Restano: l'avviso con Annulla dopo una cosa fatta, i tasti Chiama / Portami lì, la domanda coi tasti "Per quale cliente?" quando serve per segnare, la memoria della frase prima.
+- Quanto sopra supera i punti del piano che parlano di "risponde a voce" e "più domande".

@@ -636,7 +636,6 @@ const SVG_MIC = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 // (13/12) opz (per i Preventivi, scelta A di prove/ascolto-preventivi.html): lo stesso riquadro "Ti ascolto",
 //   ma la frase va a opz.alFinale invece che all'assistente. { bottone, tornaCome, esempio, alFinale }
 function avviaMicrofono(sorgente, opz = null) {
-  if (typeof fermaVoce === 'function') fermaVoce();   // (21/12) se stava rispondendo a voce, smette e ascolta
   if (_micRiconosc) { if (_micFerma) _micFerma(); return; }   // mentre ascolta, toccare Parla = ho finito, salva
   const btn = $(opz ? opz.bottone : _MIC_BOTTONI[sorgente]);
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;

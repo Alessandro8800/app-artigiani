@@ -18,7 +18,7 @@ const GIRI_MASSIMI = 6;   // quante volte l'AI può usare attrezzi per una frase
 // Velocità (gara del 7/12): l'AI riceve subito clienti, lavori vicini e chi deve soldi (contestoPerAI), così di solito basta
 // UNA chiamata. Dopo attrezzi che FANNO qualcosa il giro finisce lì: l'avviso lo scrive l'app, senza richiamare l'AI.
 // Solo dopo questi serve un altro giro (l'AI deve leggere il risultato):
-const SERVE_ALTRO_GIRO = new Set(['cerca_cliente', 'lavori_del_giorno', 'lavori_del_cliente', 'soldi_cliente', 'conti_periodo', 'chiedi_quale', 'giorni_liberi', 'tasse_anno', 'spese_periodo']);
+const SERVE_ALTRO_GIRO = new Set(['cerca_cliente', 'lavori_del_giorno', 'lavori_del_cliente', 'chiedi_quale']);
 const GIORNI_CONTESTO = [-7, 14];   // lavori da una settimana fa a due settimane avanti
 // Quanto ragiona Haiku prima di rispondere: spento (gara 3: più veloce e preciso del ragionamento "leggero")
 let MODO_AI_ATTREZZI = { thinking: { type: 'disabled' } };
@@ -110,25 +110,6 @@ const ATTREZZI = [
       const oggi = tra(0);
       return { fatti_ultimi: suoi.filter(l => l.data < oggi || l.fatto).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 5).map(lavoroPerAI),
         prossimi: suoi.filter(l => l.data >= oggi && !l.fatto).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 5).map(lavoroPerAI) };
-    } },
-  { nome: 'soldi_cliente', descrizione: 'Quanto deve un cliente, per quali lavori, e i suoi ultimi pagamenti. Per "quanto mi deve Rossi?", "Rossi ha pagato?".',
-    campi: { nome: { type: 'string', description: 'il nome esatto del cliente' } }, obbligatori: ['nome'],
-    fai: ({ nome }) => {
-      const c = trovaCliente(nome); if (!c) return { errore: `cliente "${nome}" non trovato` };
-      const k = conto(c.nome);
-      return { cliente: c.nome, deve: k.dovuto, lavori_da_pagare: k.daPagare.map(l => ({ giorno: l.data, cosa: l.cosa || '', prezzo: l.prezzo, manca: l.resta })),
-        acconti_per_lavori_da_fare: Object.values(k.acconti || {}).reduce((t, x) => t + x, 0) || undefined,
-        ultimi_pagamenti: k.ricevuti.slice(-5).map(p => ({ giorno: p.data, importo: p.importo, nota: p.nota || undefined })) };
-    } },
-  { nome: 'conti_periodo', descrizione: 'I conti di un periodo: quanto ha lavorato (valore dei lavori fatti), incassato, speso, guadagnato, ore. Per "quanto ho fatto a novembre?", "quanto ho incassato questa settimana?".',
-    campi: { da: { type: 'string', description: 'primo giorno AAAA-MM-GG' }, a: { type: 'string', description: 'ultimo giorno AAAA-MM-GG' } }, obbligatori: ['da', 'a'],
-    fai: ({ da, a }) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(da || '') || !/^\d{4}-\d{2}-\d{2}$/.test(a || '')) return { errore: 'date come AAAA-MM-GG' };
-      const k = contiDi(da, a);
-      return { da, a, lavori_fatti: k.fatti.length, valore_lavori_fatti: k.ricavi, costi_dei_lavori: k.costi, spese_generali: k.speseAtt,
-        guadagno: k.utile, come_si_calcola_il_guadagno: 'valore_lavori_fatti - costi_dei_lavori - spese_generali',
-        soldi_incassati: k.incassato, nota_incassati: 'gli incassati sono i soldi ricevuti nel periodo, anche per lavori vecchi: non entrano nel guadagno',
-        ore: k.ore };
     } },
 
   // ---------- FARE: subito, con Annulla ----------
@@ -486,28 +467,6 @@ const ATTREZZI = [
       giro.annulla.push(() => { for (const k of ['esito', 'esitoIl', 'stato']) { if (prima[k] === undefined) delete p[k]; else p[k] = prima[k]; } if (nuovo) lavoroRimuovi(nuovo); });
       return { ok: true, lavoro_creato: nuovo ? nuovo.id : undefined };
     } },
-  { nome: 'giorni_liberi', descrizione: 'Quando è libero nei prossimi giorni ("quando sono libero?", "ho posto questa settimana?"): per ogni giorno le ore già prese e quelle libere.',
-    campi: { giorni: { type: 'number', description: 'quanti giorni guardare da oggi (7 se non lo dice, al massimo 30)' } }, obbligatori: [],
-    fai: ({ giorni }) => {
-      const n = Math.max(1, Math.min(30, Math.round(giorni) || 7)), prese = {};
-      for (const l of lavori) { if (l.memo || l.fatto) continue; let gg; try { gg = giorniDel(l); } catch (e) { gg = [[l.data, l.durata || 0]]; } for (const [g, o] of gg) prese[g] = (prese[g] || 0) + (+o || 0); }
-      return { ore_di_una_giornata: oreGiornata, giorni: Array.from({ length: n }, (x, i) => tra(i)).map(g => ({ giorno: giornoBreve(g), data: g,
-        ore_prese: Math.round((prese[g] || 0) * 10) / 10, ore_libere: Math.max(0, Math.round((oreGiornata - (prese[g] || 0)) * 10) / 10),
-        ...(typeof lavorativo === 'function' && !lavorativo(daIso(g)) ? { non_lavora: true } : {}) })) };
-    } },
-  { nome: 'tasse_anno', descrizione: 'Quante tasse mettere da parte quest\'anno, calcolate sui soldi incassati ("quante tasse devo mettere da parte?").',
-    campi: {}, obbligatori: [],
-    fai: () => { const t = tasseAnno(new Date().getFullYear()); return { incassato_nell_anno: arrotonda(t.inc), da_mettere_da_parte: arrotonda(t.tot), percentuale: t.perc }; } },
-  { nome: 'spese_periodo', descrizione: 'Quanto ha speso in un periodo, diviso per categoria ("quanto ho speso di benzina questo mese?", "quanto spendo di materiali?").',
-    campi: { da: { type: 'string', description: 'primo giorno AAAA-MM-GG' }, a: { type: 'string', description: 'ultimo giorno AAAA-MM-GG' } }, obbligatori: ['da', 'a'],
-    fai: ({ da, a }) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(da || '') || !/^\d{4}-\d{2}-\d{2}$/.test(a || '')) return { errore: 'date come AAAA-MM-GG' };
-      const att = {}, lav = {}, piu = (o, k, v) => { if (v > 0) o[k] = arrotonda((o[k] || 0) + v); };
-      for (const s of spese) if ((s.modo || 'una') === 'una' && s.data >= da && s.data <= a) piu(att, s.fisso ? `${s.nota || s.tipo} (costo fisso)` : s.tipo || 'Altro', +s.importo || 0);
-      for (const l of lavori) if (!l.memo && l.data >= da && l.data <= a) for (const v of ((l.costi && l.costi.voci) || [])) piu(lav, v.tipo || 'Altro', +v.importo || 0);
-      const tot = o => arrotonda(Object.values(o).reduce((t, x) => t + x, 0));
-      return { da, a, spese_dell_attivita: att, costi_dei_lavori: lav, totale: arrotonda(tot(att) + tot(lav)), nota: 'i costi del personale a ore non sono qui' };
-    } },
 
   // ---------- QUANDO NON È SICURO: chiede ----------
   { nome: 'chiedi_quale', descrizione: 'Chiedi a lui di scegliere quando la frase può voler dire più cose (due clienti con lo stesso cognome, più lavori quel giorno) o quando manca il cliente ("Per quale cliente?", con i clienti più probabili). Mostra dei tasti; restituisce il valore scelto, o null se non sceglie.',
@@ -581,7 +540,7 @@ Quando chiami un attrezzo la tua risposta è SOLO la chiamata: zero parole prima
 - Usa per i clienti il nome esatto della lista. Se il nome detto non è nella lista, scrivilo come detto (è un cliente nuovo).
 - Se la frase può voler dire più cose e non lo capisci dai dati, usa chiedi_quale. Se a un lavoro nuovo manca il cliente, chiedi "Per quale cliente?" con chiedi_quale (i clienti più probabili, al massimo 5). Se manca un altro dato, usa lo stesso l'attrezzo senza quel dato: finisce in Da confermare.
 - Una frase può chiedere più cose: falle tutte. Ma non aggiungere note che ripetono quello che hai già messo con un altro attrezzo.
-- I giorni scrivili come detti ("domani", "giovedì"); non calcolare date (tranne in conti_periodo).
+- I giorni scrivili come detti ("domani", "giovedì"); non calcolare date.
 - Un lavoro detto ("domani da Ferrari potatura") è sempre un lavoro NUOVO (nuovo_lavoro), anche se ce n'è uno simile in lista: lui controlla. Sposta un lavoro solo se dice sposta, rimanda, anticipa. Cancella solo se dice cancella, togli, elimina.
 - Un promemoria o una nota detti si creano sempre, anche se ce n'è uno simile. "Il cliente vuole un preventivo" è una nota.
 - Indirizzo o telefono di un cliente sbagliato, cambiato o nuovo: cambia_cliente, non una nota.
@@ -589,7 +548,8 @@ Quando chiami un attrezzo la tua risposta è SOLO la chiamata: zero parole prima
 - "Mi ha pagato ieri": pagamento con data. "Ho pagato l'assicurazione" (una cosa della lista COSTI FISSI): costo_fisso_pagato, non costo.
 - Per una spesa metti sempre la categoria, scelta dalla lista CATEGORIE giusta; in testo scrivi cosa ha comprato.
 - Se c'è la riga PRIMA e la frase di adesso la continua o la corregge ("anzi venerdì", "no, 90 euro", "spostalo a lunedì", "e anche…"), parla di quella cosa: usa gli id che vedi lì e correggi quello che hai fatto, senza creare un doppione. Se la frase è una cosa nuova, ignora PRIMA.
-- Non scrivere ragionamenti né spiegazioni: chiama subito gli attrezzi. Quando fai qualcosa non scrivere niente: l'avviso lo fa l'app. Scrivi solo per rispondere a una domanda: UNA frase corta in italiano, con le cifre in euro, niente elenchi né formattazione.`;
+- Non scrivere ragionamenti né spiegazioni: chiama subito gli attrezzi. Non scrivere MAI niente, nemmeno alla fine: l'avviso lo fa l'app.
+- Tu segni e basta, non rispondi. Se la frase è solo una domanda ("quanto mi deve Rossi?", "cosa ho domani?", "quando sono libero?") non chiamare nessun attrezzo e non scrivere niente: l'app gli dice dove guardare.`;
 function datiPerAttrezzi(frase = '') {
   return `${datiAttivita.descrizione ? `La sua attività: ${datiAttivita.descrizione}.\n` : ''}Oggi è ${giornoBreve(tra(0))} (${tra(0)}).
 
@@ -692,33 +652,12 @@ async function frasePerAssistenteNuovo(testo) {
   } else if (g.inConferma.length) {
     avvisa(`Da confermare: ${g.inConferma.join(', ')}`);
   } else if (!g.comePrima.length) {
-    mostraRispostaAI(g.risposta || 'Non ho capito: riprova con altre parole.');
+    // (24/12) Parla è passivo: segna e basta. Quello che l'assistente scrive non si mostra e non si dice a voce.
+    avvisa(eDomanda(testo) ? 'Parla segna le cose, non risponde alle domande' : 'Non ho capito: riprova con altre parole.');
   }
 }
-// (21/12, scelta B di prove/parla-voce) La risposta a una domanda ("quanto mi deve Rossi?"): l'avviso in basso, e la voce
-// del telefono che la dice (gratis, anche senza internet). L'avviso resta finché la voce ha finito, poi se ne va da solo:
-// niente Ok da toccare. Le cose FATTE non si dicono a voce (restano l'avviso con Annulla). Si spegne in Impostazioni.
-// Per la voce le cifre si dicono per esteso: "1.250,50 €" → "1250 euro e 50"
-const perVoce = t => String(t).replace(/(\d)\.(?=\d{3})/g, '$1').replace(/(\d+)(?:,(\d+))? ?€/g, (m, a, b) => a + ' euro' + (b && +b ? ' e ' + b : '')).replace(/[«»]/g, '');
-let _voceFine = 0;
-function fermaVoce() { clearTimeout(_voceFine); try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch (e) { /* niente */ } }
-function mostraRispostaAI(testo) {
-  avvisa(testo);
-  if (!voceRisposte || typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return;
-  try {
-    fermaVoce();
-    const u = new SpeechSynthesisUtterance(perVoce(testo));
-    u.lang = 'it-IT';
-    const voce = speechSynthesis.getVoices().find(v => /^it/i.test(v.lang));
-    if (voce) u.voice = voce;
-    // L'avviso aspetta la voce: via il suo tempo, lo chiude la fine della frase (o 15 secondi, se la voce si blocca)
-    const a = document.getElementById('avviso'), mio = testo;
-    const chiudi = () => { clearTimeout(_voceFine); if (a && document.getElementById('avviso-testo').textContent === mio) a.hidden = true; };
-    u.onstart = () => { clearTimeout(timer); _avvisoDal = 0; _voceFine = setTimeout(chiudi, 15000); };
-    u.onend = () => { clearTimeout(_voceFine); _voceFine = setTimeout(chiudi, 1200); };
-    speechSynthesis.speak(u);
-  } catch (e) { /* senza voce resta l'avviso */ }
-}
+// (24/12, scelta del primo utente) Parla NON risponde: né a voce né a testo. Segna e basta. A una domanda dice solo che non risponde.
+const eDomanda = t => /\?\s*$/.test(t) || /^\s*(quanto|quanti|quanta|quante|quando|chi|cosa|che cosa|dove|come mai|perch[eé])\b/i.test(t);
 
 // (21/12, scelte D ed E di prove/parla-voce) Le parole da dire: poche frasi che non fanno sbagliare l'assistente.
 // La parola che conta è tra ** **. Qui stanno SOLO le cose che Parla sa fare: quando arriva un attrezzo nuovo
@@ -750,12 +689,8 @@ const PAROLE_PARLA = [
     ['**Nuovo cliente** Mario Verdi', 'lo aggiunge'],
     ['Rossi **ha accettato** il preventivo', 'segna la risposta'],
   ]],
-  ['Domande', [
-    ['**Quando sono libero?**', ''],
-    ['**Quante tasse** devo mettere da parte?', ''],
-    ['**Quanto mi deve** Rossi?', ''],
-    ['**Quanto ho incassato** questo mese?', ''],
-    ['**Fammi il preventivo** per la siepe di Verdi', ''],
+  ['Preventivi', [
+    ['**Fammi il preventivo** per la siepe di Verdi', 'lo prepara'],
   ]],
 ];
 const parolaForte = t => sicuro(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');

@@ -11,7 +11,6 @@ let tema = 'dark', testo = 'normale', accento = 'arancio', ultimaCopia = '';
 let templateCalendario = 'mensile';
 let tornaAnno = false;   // true quando il mese è stato aperto dal calendario Anno
 let vibrazioneAttiva = true;
-let voceRisposte = true;   // (21/12) Parla risponde a voce alle domande (Impostazioni › Aspetto)
 const TEMPLATE_CAL = { mensile: 'Mensile', 'per-settimane': 'Con i nomi', rotella: 'Rotella', agenda: 'Agenda', anno: 'Anno · Report' };
 let rigaAperta = null;
 // Notifiche (4/12): quattro momenti, scelta A di Ale. Testi e invio in 13-notifiche.js.

@@ -192,13 +192,9 @@ describe('il giro con l\'AI finta', () => {
     expect(si.esito.fatti[0]).toContain('Cancellato');
   });
 
-  it('domande sui soldi: chi deve soldi è già nel contesto; soldi_cliente dà il dettaglio', () => {
+  it('chi deve soldi è già nel contesto (serve per i pagamenti)', () => {
     run(`lavoroDaId(2).fatto = true; lavoroDaId(2).prezzo = 80`);
     expect(run('contestoPerAI()')).toContain('CHI TI DEVE SOLDI: Verdi 80');
-    const r = run(`ATTREZZI.find(a => a.nome === 'soldi_cliente').fai({ nome: 'Verdi' })`);
-    expect(r.deve).toBe(80);
-    expect(r.lavori_da_pagare[0].cosa).toBe('Siepe');
-    expect(run(`SERVE_ALTRO_GIRO.has('soldi_cliente') && SERVE_ALTRO_GIRO.has('conti_periodo')`)).toBe(true);
   });
 
   it('spostare a "martedì 12" quando il 12 non è martedì: non indovina, fa chiedere', () => {
@@ -420,21 +416,25 @@ describe('indirizzi già usati', () => {
   });
 });
 
-// (21/12) Parla risponde a voce (scelta B) e le parole da dire (D ed E)
-describe('risposta a voce e parole da dire', () => {
-  it('le cifre si dicono per esteso', () => {
-    expect(run(`perVoce('Rossi ti deve 350 €, per due lavori.')`)).toBe('Rossi ti deve 350 euro, per due lavori.');
-    expect(run(`perVoce('Hai incassato 1.250,50 €')`)).toBe('Hai incassato 1250 euro e 50');
-    expect(run(`perVoce('«Verdi» 80,00 €')`)).toBe('Verdi 80 euro');
+// (24/12) Parla è passivo: non risponde, né a voce né a testo. Restano le parole da dire (D ed E).
+describe('Parla non risponde, e le parole da dire', () => {
+  it('non ci sono più attrezzi per rispondere, né la voce', () => {
+    const nomi = run('ATTREZZI.map(a => a.nome)');
+    for (const n of ['soldi_cliente', 'conti_periodo', 'giorni_liberi', 'tasse_anno', 'spese_periodo']) expect(nomi).not.toContain(n);
+    expect(run('typeof mostraRispostaAI + typeof fermaVoce + typeof voceRisposte')).toBe('undefinedundefinedundefined');
+    expect(run('REGOLE_ATTREZZI')).toContain('non rispondi');
+    expect(run('PAROLE_PARLA.map(g => g[0])')).not.toContain('Domande');
   });
-  it('la risposta è un avviso che se ne va da solo; a voce solo se è acceso', () => {
-    run(`var _dette = []; speechSynthesis = { cancel() {}, getVoices: () => [], speak: u => _dette.push(u.text) }; SpeechSynthesisUtterance = function (t) { this.text = t; };`);
-    run(`var _avvisi = []; var _avvisaVera = avvisa; avvisa = t => _avvisi.push(t); voceRisposte = true; mostraRispostaAI('Rossi ti deve 350 €')`);
-    expect(run('_avvisi')).toEqual(['Rossi ti deve 350 €']);
-    expect(run('_dette')).toEqual(['Rossi ti deve 350 euro']);
-    run(`voceRisposte = false; mostraRispostaAI('Niente')`);
-    expect(run('_dette.length')).toBe(1);
-    run('voceRisposte = true; avvisa = _avvisaVera');
+  it('a una domanda non mostra quello che scrive l\'assistente: dice solo che non risponde', async () => {
+    run(`var _avvisi = []; var _avvisaVera = avvisa; avvisa = t => _avvisi.push(t); var _dette = 0; speechSynthesis = { cancel() {}, getVoices: () => [], speak: () => _dette++ };
+      chiamaClaudeMessaggi = async () => (${JSON.stringify(fine('Rossi ti deve 350 €'))}); var _finito = false; frasePerAssistenteNuovo('quanto mi deve Rossi?').then(() => { _finito = true; });`);
+    for (let i = 0; i < 30 && !run('_finito'); i++) await new Promise(r => setTimeout(r, 0));
+    expect(run('_avvisi')).toEqual(['Parla segna le cose, non risponde alle domande']);
+    expect(run('_dette')).toBe(0);
+    run(`_avvisi = []; _finito = false; frasePerAssistenteNuovo('bla bla').then(() => { _finito = true; });`);
+    for (let i = 0; i < 30 && !run('_finito'); i++) await new Promise(r => setTimeout(r, 0));
+    expect(run('_avvisi')).toEqual(['Non ho capito: riprova con altre parole.']);
+    run('avvisa = _avvisaVera; speechSynthesis = undefined');
   });
   it('le parole da dire: ogni frase ha la sua parola forte, e l\'esempio cambia', () => {
     const frasi = run('PAROLE_PARLA.flatMap(g => g[1].map(f => f[0]))');
@@ -528,15 +528,6 @@ describe('le cose nuove a voce', () => {
     expect(run('preventivi[0].esito')).toBeUndefined();
     expect(run(`lavori.filter(l => l.data === tra(3)).length`)).toBe(0);
   });
-  it('le domande nuove: giorni liberi, tasse, spese per categoria', () => {
-    const g = attrezzo('giorni_liberi', {});
-    expect(g.giorni.length).toBe(7);
-    expect(g.giorni[0]).toMatchObject({ data: run('tra(0)'), ore_prese: 2 });
-    expect(g.giorni[0].ore_libere).toBe(run('oreGiornata') - 2);
-    expect(attrezzo('tasse_anno')).toHaveProperty('da_mettere_da_parte');
-    run(`spese.push({ id: 1, tipo: 'Carburante', importo: 50, data: tra(0), modo: 'una' }, { id: 2, tipo: 'Carburante', importo: 30, data: tra(0), modo: 'una' })`);
-    expect(attrezzo('spese_periodo', { da: run('tra(-1)'), a: run('tra(0)') })).toMatchObject({ spese_dell_attivita: { Carburante: 80 }, totale: 80 });
-  });
   it('ricorda la frase prima per 5 minuti, e Annulla... la lascia solo se non annulli', async () => {
     expect(run('primaPerAI()')).toBe('');
     await giro('sposta Rossi a venerdì', [passo(usa('a', 'sposta_lavoro', { id_lavoro: '1', giorno: run('tra(3)') }))]);
@@ -560,6 +551,6 @@ describe('le cose nuove a voce', () => {
   });
   it('ogni attrezzo nuovo ha la sua frase nelle parole da dire', () => {
     const frasi = run('PAROLE_PARLA.flatMap(g => g[1].map(f => f[0])).join(" | ")');
-    for (const p of ['Ieri ho fatto', 'con', 'mi ha pagato ieri', 'Ho pagato', 'Chiama', 'Portami da', 'Nuovo cliente', 'ha accettato', 'Quando sono libero', 'Quante tasse']) expect(frasi).toContain('**' + p);
+    for (const p of ['Ieri ho fatto', 'con', 'mi ha pagato ieri', 'Ho pagato', 'Chiama', 'Portami da', 'Nuovo cliente', 'ha accettato']) expect(frasi).toContain('**' + p);
   });
 });
