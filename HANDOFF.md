@@ -300,3 +300,13 @@ Rifatto da zero su richiesta ("database professionale, tutti i dati, piani di ab
 - **Manca**: Stripe (i pagamenti si segnano a mano); nell'app non c'è ancora una schermata "passa a Pro" né l'avviso "ti restano N giorni di prova"; l'informativa privacy deve dire che salgono attività, telefono, città e i numeri d'uso.
 - **Non pubblicato**: serve `wrangler deploy` (server e pannello) e il push (app).
 - **Aggiunte dopo (24/12)**: dalla scheda si correggono nome, email, telefono, attività, città e "come ci ha conosciuto" (l’email è solo di contatto: l’accesso va con l’account Google; i campi corretti a mano restano fermi, colonna `fissi`); tasti Copia email / telefono; pagina **Analisi** (`admin/analisi`: percorso, gruppi con attrito, chi torna per settimana, funzioni usate, Parla, errori, telefoni, città).
+
+## Piani nell'app: deciso il 24/12, DA FARE (non ancora nel codice)
+
+Prova in `prove/piani/index.html`. Scelte del titolare:
+- **Nessun avviso** sulla prova che finisce ("no non voglio avvertirlo"). Il piano si vede solo in Impostazioni › account e quando si tocca Parla a prova finita.
+- **Pagina "Passa a Pro": la A** (un prezzo, un tasto; annuale in una riga piccola). **Parla a prova finita: la X** (microfono normale, al tocco sale un foglio con "Passa a Pro" e "Non ora").
+- **Stripe, non Google Play**: l'app sta sul sito; il primo cliente vero pagherà già con Stripe.
+- **Finita la prova il gratis ha dei limiti** ("sennò nessuno paga"): Parla fermo, **massimo 20 clienti**, **2 preventivi al mese**, **niente Report avanzato** (`apriReport` / `htmlTastoReport` in `public/js/21-conti-pagina.js`).
+- Da sapere per farlo: i clienti non hanno una tabella loro, nascono dal nome scritto in un lavoro (`clientiConosciuti()`): il limite va messo su "lavoro per un cliente nuovo" e su "cliente nuovo" dalla rubrica. Mai cancellare o nascondere clienti che ci sono già. Il server dice il piano in `/account/io` e `/account/profilo` (`piano: { tipo, fino, giorni }`): l'app deve tenerlo in memoria per quando non c'è campo. Chi usa un codice (il primo utente) è sempre Pro.
+- Aperto: chi usa l'app senza entrare ("Prima la provo") che limiti ha.
