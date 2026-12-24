@@ -1,0 +1,149 @@
+// (24/12) Il pannello nuovo: persone, piani (Prova / Pro), pagamenti, numeri. Database finto, niente internet.
+import { describe, it, expect, beforeEach } from 'vitest';
+import server from '../src/index.js';
+import { pianoDi } from '../src/account.js';
+import { fintoD1 } from './finto-d1.js';
+
+let env, mandate;
+const PW = 'password-di-prova';
+const chiedi = (strada, corpo, gettone, metodo = 'POST', altre = {}) => server.fetch(new Request('https://server.prova' + strada, { method: metodo,
+  headers: { 'Content-Type': 'application/json', ...(gettone ? { Authorization: 'Bearer ' + gettone } : {}), ...altre }, body: metodo === 'POST' ? JSON.stringify(corpo || {}) : undefined }), env);
+const pannello = async (strada, corpo) => { const r = await chiedi('/pannello/api/admin/' + strada, corpo, PW, corpo ? 'POST' : 'GET'); return { stato: r.status, d: await r.json().catch(() => ({})) }; };
+const sql = (q, ...v) => env.DB._db.prepare(q).run(...v);
+const riga = q => env.DB._db.prepare(q).get();
+const entra = async (email = 'marco@esempio.it', dispositivo = 'tel-1') => {
+  await chiedi('/account/codice', { email });
+  return (await (await chiedi('/account/entra', { email, codice: mandate.at(-1).codice, dispositivo })).json()).gettone;
+};
+const parla = g => chiedi('/v1/messages', { model: 'claude-haiku-5-5', messages: [{ role: 'user', content: 'ciao' }] }, g, 'POST', { 'X-Dispositivo': 'tel-1', 'X-Tipo': 'frase' });
+const oggi = () => new Date().toISOString().slice(0, 10);
+const tra = n => { const d = new Date(); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const primo = async () => (await pannello('utenti')).d.utenti[0];
+
+beforeEach(() => {
+  mandate = [];
+  env = { DB: fintoD1(), SALE: 'sale-di-prova', PASSWORD_PANNELLO: PW, MANDA_EMAIL: async (email, codice) => { mandate.push({ email, codice }); } };
+});
+
+describe('pianoDi', () => {
+  it('prova in corso, prova finita, pro, pro scaduto, bloccato', () => {
+    expect(pianoDi({ piano: 'prova', prova_fino: '2026-12-31' }, '2026-12-24')).toMatchObject({ tipo: 'prova', giorni: 7 });
+    expect(pianoDi({ piano: 'prova', prova_fino: '2026-12-20' }, '2026-12-24').tipo).toBe('finita');
+    expect(pianoDi({ piano: 'pro', pro_fino: null }, '2026-12-24')).toMatchObject({ tipo: 'pro', fino: null });
+    expect(pianoDi({ piano: 'pro', pro_fino: '2026-12-01', prova_fino: '2026-11-01' }, '2026-12-24').tipo).toBe('finita');
+    expect(pianoDi({ piano: 'pro', stato: 'bloccato' }, '2026-12-24').tipo).toBe('bloccato');
+  });
+  it('chi si era iscritto prima dei piani: la prova conta dal giorno dell\'iscrizione', () => {
+    expect(pianoDi({ piano: 'gratis', creato: '2026-12-20T10:00:00Z' }, '2026-12-24', 30)).toMatchObject({ tipo: 'prova', fino: '2027-01-19' });
+  });
+});
+
+describe('il pannello vuole la password', () => {
+  it('senza password: niente', async () => {
+    const r = await chiedi('/pannello/api/admin/utenti', null, null, 'GET');
+    expect(r.status).toBe(401);
+  });
+});
+
+describe('le persone nel pannello', () => {
+  it('chi si iscrive parte in prova di 30 giorni, e si vede con la sua storia', async () => {
+    await entra();
+    const u = await primo();
+    expect(u).toMatchObject({ email: 'marco@esempio.it', piano: 'prova', piano_fino: tra(30), piano_giorni: 30 });
+    const s = (await pannello('utente?id=' + u.id)).d;
+    expect(s.storia.map(x => x.cosa)).toEqual(expect.arrayContaining(['iscritto', 'entrato']));
+  });
+  it('il profilo mandato dall\'app si vede; i dati della copia no', async () => {
+    const g = await entra();
+    await chiedi('/account/profilo', { attivita: 'Giardini Marco', telefono: '333 1234567', citta: 'Treviso', versione: '2026-12-24 10:00', piattaforma: 'Android · Chrome', installata: true, passi: { lavoro: true } }, g);
+    await chiedi('/account/copia', { dati: 'segreto-dei-clienti', lavori: 12, clienti: 5, dispositivo: 'tel-1' }, g);
+    const u = await primo();
+    expect(u).toMatchObject({ attivita: 'Giardini Marco', telefono: '333 1234567', citta: 'Treviso', installata: true, copia: { lavori: 12, clienti: 5 } });
+    const r = await chiedi('/pannello/api/admin/utente?id=' + u.id, null, PW, 'GET'), testo = await r.text();
+    expect(testo).not.toContain('segreto-dei-clienti');
+    expect(JSON.parse(testo).passi).toEqual({ lavoro: true });
+  });
+  it('uso e tocchi diventano frasi, giorni attivi e costo', async () => {
+    await entra();
+    const u = await primo();
+    sql('INSERT INTO uso (codice, giorno, frasi, costo_usd) VALUES (?, ?, 7, 0.5)', 'u:' + u.id, oggi());
+    sql('INSERT INTO tocchi (codice, giorno, evento, n) VALUES (?, ?, ?, 4)', 'u:' + u.id, tra(-1), 'fatto');
+    const d = await primo();
+    expect(d).toMatchObject({ frasi30: 7, giorni30: 2, tocchi30: 4 });
+    expect(d.euro30).toBeCloseTo(0.43, 2);
+    const p = (await pannello('panoramica')).d;
+    expect(p.numeri).toMatchObject({ iscritti: 1, attivi1: 1, attivi7: 1, prova: 1, pro: 0 });
+    expect(p.giorni).toHaveLength(90);
+    expect(p.giorni.at(-1)).toMatchObject({ nuovi: 1, attivi: 1, frasi: 7 });
+    expect(p.funzioni[0]).toMatchObject({ evento: 'fatto', n: 4, persone: 1 });
+  });
+  it('il CSV ha una riga per persona', async () => {
+    await entra(); await entra('luca@esempio.it', 'tel-2');
+    const t = await (await chiedi('/pannello/api/admin/csv', null, PW, 'GET')).text();
+    expect(t.trim().split('\r\n')).toHaveLength(3);
+    expect(t).toContain('"luca@esempio.it"');
+  });
+});
+
+describe('i piani', () => {
+  it('prova finita: Parla si ferma, la copia online no', async () => {
+    const g = await entra(), u = await primo();
+    await pannello('utente', { id: u.id, prova_fino: tra(-1) });
+    expect((await primo()).piano).toBe('finita');
+    const r = await parla(g);
+    expect(r.status).toBe(403);
+    expect((await r.json()).motivo).toBe('prova_finita');
+    expect((await chiedi('/account/copia', { dati: 'x', lavori: 1, dispositivo: 'tel-1' }, g)).status).toBe(200);
+  });
+  it('segnare un pagamento mette in Pro e allunga la scadenza; il secondo si somma', async () => {
+    await entra(); const u = await primo();
+    const a = await pannello('pagamento', { utente: u.id, importo: 10, mesi: 1, nota: 'contanti' });
+    expect(a.stato).toBe(200);
+    let d = await primo();
+    expect(d.piano).toBe('pro');
+    const prima = d.piano_fino;
+    await pannello('pagamento', { utente: u.id, importo: 30, mesi: 3 });
+    d = await primo();
+    expect(d.piano_fino > prima).toBe(true);
+    const s = (await pannello('utente?id=' + u.id)).d;
+    expect(s.pagamenti).toHaveLength(2);
+    expect(s.totalePagato).toBe(40);
+    expect((await pannello('panoramica')).d.numeri).toMatchObject({ pro: 1, incassoMese: 10 });
+  });
+  it('bloccato: Parla risponde di no; sbloccato torna com\'era', async () => {
+    const g = await entra(), u = await primo();
+    await pannello('utente', { id: u.id, stato: 'bloccato' });
+    expect((await (await parla(g)).json()).motivo).toBe('bloccato');
+    await pannello('utente', { id: u.id, stato: 'attivo' });
+    expect((await primo()).piano).toBe('prova');
+  });
+  it('il limite di frasi al mese ferma le frasi', async () => {
+    const g = await entra(), u = await primo();
+    await pannello('impostazioni', { frasi_mese_prova: 5 });
+    sql('INSERT INTO uso (codice, giorno, frasi) VALUES (?, ?, 5)', 'u:' + u.id, oggi());
+    expect((await (await parla(g)).json()).motivo).toBe('limite_mese');
+  });
+  it('le regole si salvano e i giorni di prova valgono per i nuovi', async () => {
+    const r = await pannello('impostazioni', { giorni_prova: 14, prezzo_mese: 12 });
+    expect(r.d.impostazioni).toMatchObject({ giorni_prova: 14, prezzo_mese: 12, frasi_mese_pro: null });
+    await entra();
+    expect((await primo()).piano_fino).toBe(tra(14));
+  });
+  it('date sbagliate: no', async () => {
+    await entra(); const u = await primo();
+    expect((await pannello('utente', { id: u.id, prova_fino: 'domani' })).stato).toBe(400);
+  });
+});
+
+describe('azioni pesanti', () => {
+  it('farlo uscire toglie le sessioni; eliminare toglie tutto', async () => {
+    const g = await entra(), u = await primo();
+    await chiedi('/account/copia', { dati: 'x', lavori: 1, dispositivo: 'tel-1' }, g);
+    await pannello('esci', { id: u.id });
+    expect((await chiedi('/account/io', null, g, 'GET')).status).toBe(401);
+    await pannello('elimina', { id: u.id });
+    expect(riga('SELECT COUNT(*) AS n FROM utenti').n).toBe(0);
+    expect(riga('SELECT COUNT(*) AS n FROM copie').n).toBe(0);
+    expect(riga('SELECT COUNT(*) AS n FROM storia').n).toBe(0);
+  });
+});

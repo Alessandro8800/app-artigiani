@@ -22,6 +22,7 @@
 //                                                          → (16/12) nuova persona (con il suo codice) o cambia i suoi dati
 //   POST /pannello/api/cancella { codice }                 → (16/12) toglie un codice mai usato
 //   POST /pannello/api/frase { codice, id, sistemata }     → (16/12) frase sbagliata segnata "sistemata"
+//   GET/POST /pannello/api/admin/…                         → (24/12) il pannello nuovo: persone, piani, pagamenti, numeri (src/admin.js)
 //   POST /pannello/api/segnalazione { id, stato }          → (16/12) segnalazione risolta (o di nuovo aperta)
 
 // Prezzi in dollari per milione di token (entrata, uscita): gli stessi di PREZZI_AI nell'app
@@ -38,7 +39,8 @@ export const PAROLE = ['PANDA', 'GUFO', 'POLPO', 'KOALA', 'PINGUINO', 'LAMA', 'C
   'TIRAMISU', 'CANNOLO', 'ARANCINO', 'PANDORO', 'BOMBOLONE', 'MERINGA', 'POLPETTA', 'FRITTELLA', 'CIAMBELLA',
   'BISCOTTO', 'PIADINA', 'CROSTATA', 'SUPPLI', 'BIGNE', 'CASSATA', 'SFOGLIATELLA', 'PANETTONE', 'GELATO', 'BABA', 'STRUDEL'];
 
-import { account, utenteDi, preparaAccount } from './account.js';
+import { account, utenteDi, preparaAccount, pianoDi, impostazioniAdmin } from './account.js';
+import { admin } from './admin.js';
 const numero = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
 const limiti = env => ({
   frasiGiorno: numero(env.FRASI_GIORNO, 150),
@@ -196,6 +198,18 @@ async function messaggi(request, env) {
 
   // I tetti: oggi, questo mese per lui, questo mese per tutti
   const giorno = oggi(), mese = giorno.slice(0, 7) + '-01';
+  // (24/12) Chi è entrato con l'account ha un piano: Prova (gratis, a tempo) oppure Pro. Finita la prova, Parla si ferma
+  // (l'app a mano e la copia online continuano). Il titolare allunga la prova o mette Pro dal pannello.
+  if (c.utente) {
+    const imp = await impostazioniAdmin(db), p = pianoDi(c.utente, giorno, imp.giorni_prova || 30);
+    if (p.tipo === 'bloccato') return no(403, 'bloccato', 'Account fermato');
+    if (p.tipo === 'finita') return no(403, 'prova_finita', 'La prova è finita');
+    const tettoFrasi = c.utente.frasi_mese != null ? c.utente.frasi_mese : (p.tipo === 'pro' ? imp.frasi_mese_pro : imp.frasi_mese_prova);
+    if (frase && tettoFrasi != null) {
+      const f = await db.prepare('SELECT COALESCE(SUM(frasi), 0) AS n FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
+      if (f.n >= tettoFrasi) return no(429, 'limite_mese', 'Frasi del mese finite');
+    }
+  }
   // (16/12) Ognuno può avere i suoi limiti (scritti dal titolare); se non li ha, valgono quelli di tutti
   const frasiGiorno = c.riga.frasi_giorno != null ? c.riga.frasi_giorno : L.frasiGiorno;
   const preventiviMese = c.riga.preventivi_mese != null ? c.riga.preventivi_mese : L.preventiviMese;
@@ -366,6 +380,7 @@ async function pannello(request, env, url) {
   }
   const db = env.DB, L = limiti(env);
   const strada = url.pathname.replace('/pannello/api/', '');
+  if (strada.startsWith('admin/')) return admin(request, env, url, strada.slice(6), { json, no, oggi, L });
   if (request.method === 'GET' && strada === 'dati') {
     const da = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('da') || '') ? url.searchParams.get('da') : oggi().slice(0, 7) + '-01';
     const [codici, uso, azioni, frasi, tocchi, errori, segnalazioni] = await Promise.all([

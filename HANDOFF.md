@@ -287,3 +287,15 @@ Profilo › **Conto al cliente** (sotto "Chi deve pagare"): Mai (di base), Chied
 - **Non provato**: col server vero, e il ripristino fino in fondo su un secondo telefono (provati a schermo, con un server finto, il primo invio, la riapertura della copia e la domanda).
 - **Privacy**: da ora sul server ci sono i dati dei clienti di chi entra. Serve l'informativa vera PRIMA di dare l'app a sconosciuti.
 - **Il primo utente** si sposta su dimmelo.app quando questo è pubblicato e provato: entra con Google, rimette la copia dal file, e da lì la copia sale da sola.
+
+## Pannello nuovo del titolare (24/12)
+
+Rifatto da zero su richiesta ("database professionale, tutti i dati, piani di abbonamento"). Scelte del titolare: si usa **dal computer**; piani **Prova (gratis, a tempo) oppure Pro**; dal Profilo salgono attività, telefono, città; dei dati di lavoro **solo i numeri** (mai clienti o cifre).
+
+- **Server**: `server/src/admin.js` (strade `/pannello/api/admin/…`, stessa password), `server/src/account.js` (colonne nuove di `utenti`; tabelle `impostazioni_admin`, `pagamenti_abb`, `storia`; `pianoDi`, `/account/profilo`).
+- **Pagina**: `server/pubblico/index.html` (Panoramica, Utenti con scheda, Abbonamenti, Assistente e costi, Qualità, Codici). Quella di prima resta in `server/pubblico/vecchia.html`.
+- **Regola dei piani** (in `messaggi`, `server/src/index.js`): prova finita o bloccato → Parla risponde `prova_finita` / `bloccato`; l'app a mano e la copia online continuano. Chi si era iscritto prima: la prova conta 30 giorni dall'iscrizione. Limite di frasi al mese: per piano (Abbonamenti) o per persona (scheda).
+- **App**: `mandaProfilo()` in `public/js/24-misure.js`; messaggi nuovi in `05c-chiamate-assistente.js`.
+- **Per guardarlo senza toccare il server vero**: `node --experimental-sqlite server/test/prova-pannello.mjs` → `http://127.0.0.9:5180` (password `prova-prova`, 14 persone finte).
+- **Manca**: Stripe (i pagamenti si segnano a mano); nell'app non c'è ancora una schermata "passa a Pro" né l'avviso "ti restano N giorni di prova"; l'informativa privacy deve dire che salgono attività, telefono, città e i numeri d'uso.
+- **Non pubblicato**: serve `wrangler deploy` (server e pannello) e il push (app).

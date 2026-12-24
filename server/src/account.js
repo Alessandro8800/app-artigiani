@@ -31,13 +31,57 @@ const TABELLE = [
     quando TEXT, dispositivo TEXT NOT NULL DEFAULT '',
     PRIMARY KEY (utente, quale)
   )`,
+  // (24/12) Il pannello nuovo: le impostazioni dei piani, i pagamenti degli abbonamenti e la storia di ogni persona
+  `CREATE TABLE IF NOT EXISTS impostazioni_admin (chiave TEXT PRIMARY KEY, valore TEXT)`,
+  `CREATE TABLE IF NOT EXISTS pagamenti_abb (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, utente TEXT NOT NULL, quando TEXT NOT NULL,
+    importo REAL NOT NULL DEFAULT 0, mesi INTEGER NOT NULL DEFAULT 1, fino TEXT,
+    fonte TEXT NOT NULL DEFAULT 'manuale',           -- manuale | stripe (quando ci sarà)
+    nota TEXT NOT NULL DEFAULT ''
+  )`,
+  `CREATE TABLE IF NOT EXISTS storia (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, utente TEXT NOT NULL, quando TEXT NOT NULL,
+    cosa TEXT NOT NULL,                              -- iscritto | entrato | piano | pagamento | bloccato | sbloccato | uscito | nota
+    dettaglio TEXT NOT NULL DEFAULT ''
+  )`,
 ];
+// Le colonne in più della persona: il server le aggiunge da solo ai database già creati
+const COLONNE_UTENTI = ['attivita TEXT', 'telefono TEXT', 'citta TEXT', 'versione TEXT', 'piattaforma TEXT', 'installata INTEGER', 'passi TEXT',
+  'visto TEXT', "stato TEXT NOT NULL DEFAULT 'attivo'", 'prova_fino TEXT', 'pro_fino TEXT', 'pro_dal TEXT', "note TEXT NOT NULL DEFAULT ''", 'frasi_mese INTEGER', 'origine TEXT'];
+export const IMPOSTAZIONI_BASE = { giorni_prova: 30, prezzo_mese: 10, prezzo_anno: 99, frasi_mese_prova: null, frasi_mese_pro: null };
 const COPIA_MAX = 1500000;   // caratteri: una riga del database ne regge 2 milioni
 const pronte = new WeakSet();
 export async function preparaAccount(db) {
   if (pronte.has(db)) return;
   for (const sql of TABELLE) await db.prepare(sql).run();
+  const ci = new Set((await db.prepare('PRAGMA table_info(utenti)').all()).results.map(r => r.name));
+  for (const c of COLONNE_UTENTI) if (!ci.has(c.split(' ')[0])) await db.prepare('ALTER TABLE utenti ADD COLUMN ' + c).run();
   pronte.add(db);
+}
+
+// ---------- I piani: Prova (gratis, a tempo) oppure Pro ----------
+export const piuGiorniIso = (giorno, n) => { const d = new Date(giorno + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+export async function impostazioniAdmin(db) {
+  const r = (await db.prepare('SELECT chiave, valore FROM impostazioni_admin').all()).results, imp = { ...IMPOSTAZIONI_BASE };
+  for (const x of r) if (x.chiave in imp) imp[x.chiave] = x.valore === '' || x.valore == null ? null : Number(x.valore);
+  return imp;
+}
+// Com'è messa una persona oggi: { tipo: 'bloccato' | 'pro' | 'prova' | 'finita', fino, giorni (quanti ne restano) }
+export function pianoDi(u, oggi, giorniProva = 30) {
+  const restano = fino => fino ? Math.round((new Date(fino + 'T12:00:00Z') - new Date(oggi + 'T12:00:00Z')) / 86400000) : null;
+  if (u.stato === 'bloccato') return { tipo: 'bloccato', fino: null, giorni: null };
+  if (u.piano === 'pro' && (!u.pro_fino || u.pro_fino >= oggi)) return { tipo: 'pro', fino: u.pro_fino || null, giorni: restano(u.pro_fino) };
+  const fine = u.prova_fino || piuGiorniIso(String(u.creato || oggi).slice(0, 10), giorniProva);
+  return { tipo: fine >= oggi ? 'prova' : 'finita', fino: fine, giorni: restano(fine), eraPro: u.piano === 'pro' };
+}
+export async function segnaStoria(db, utente, cosa, dettaglio = '') {
+  await db.prepare('INSERT INTO storia (utente, quando, cosa, dettaglio) VALUES (?, ?, ?, ?)').bind(utente, new Date().toISOString(), cosa, String(dettaglio).slice(0, 300)).run();
+}
+// Una persona nuova: parte la prova
+async function nuovoUtente(db, id, come) {
+  const imp = await impostazioniAdmin(db);
+  await db.prepare("UPDATE utenti SET piano = 'prova', prova_fino = ?, visto = ? WHERE id = ?").bind(piuGiorniIso(new Date().toISOString().slice(0, 10), imp.giorni_prova || 30), new Date().toISOString(), id).run();
+  await segnaStoria(db, id, 'iscritto', come);
 }
 
 export const pulisciEmail = e => String(e || '').trim().toLowerCase().slice(0, 120);
@@ -72,6 +116,7 @@ async function mandaCodice(env, email, codice) {
 async function apriSessione(env, u, dispositivo, nuovo) {
   const db = env.DB;
   await db.prepare('DELETE FROM sessioni WHERE utente = ?').bind(u.id).run();
+  await segnaStoria(db, u.id, 'entrato', String(dispositivo || '').slice(0, 40));
   const gettone = gettoneNuovo();
   await db.prepare('INSERT INTO sessioni (impronta, utente, dispositivo, creata, ultimo_uso) VALUES (?, ?, ?, ?, ?)')
     .bind(await sha(env, gettone), u.id, String(dispositivo || '').slice(0, 80), adesso(), adesso()).run();
@@ -115,7 +160,11 @@ export async function utenteDi(request, env) {
   const m = /^Bearer\s+(\S+)$/.exec(request.headers.get('Authorization') || '');
   if (!m) return null;
   const s = await env.DB.prepare('SELECT s.impronta, u.* FROM sessioni s JOIN utenti u ON u.id = s.utente WHERE s.impronta = ?').bind(await sha(env, m[1])).first();
-  return s || null;
+  if (!s) return null;
+  // "Visto l'ultima volta": si segna al massimo una volta ogni 5 minuti
+  const ora = new Date().toISOString();
+  if (!s.visto || s.visto < new Date(Date.now() - 300000).toISOString()) { await env.DB.prepare('UPDATE utenti SET visto = ? WHERE id = ?').bind(ora, s.id).run(); s.visto = ora; }
+  return s;
 }
 
 // Le strade /account/… . aiuti = { json, no, impronta, troppiTentativi, segnaTentativo } di index.js
@@ -163,6 +212,16 @@ export async function account(request, env, url, aiuti) {
     ]);
     return json({ ok: true, quando: adesso() });
   }
+  // POST /account/profilo { attivita, telefono, citta, versione, piattaforma, installata, passi } → chi è, per il pannello.
+  // Solo quello che la persona ha scritto nel suo Profilo e com'è il suo telefono. Mai i dati dei suoi clienti.
+  if (strada === 'profilo') {
+    const u = await utenteDi(request, env);
+    if (!u) return no(401, 'non_entrato', 'Devi entrare');
+    const c = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+    await db.prepare('UPDATE utenti SET attivita = ?, telefono = ?, citta = ?, versione = ?, piattaforma = ?, installata = ?, passi = ? WHERE id = ?')
+      .bind(c(corpo.attivita, 80), c(corpo.telefono, 30), c(corpo.citta, 80), c(corpo.versione, 30), c(corpo.piattaforma, 60), corpo.installata ? 1 : 0, c(JSON.stringify(corpo.passi || {}), 600), u.id).run();
+    return json({ ok: true, piano: pianoDi(u, new Date().toISOString().slice(0, 10), (await impostazioniAdmin(db)).giorni_prova || 30) });
+  }
   // POST /account/elimina → via l'account e tutto quello che c'è online di questa persona (lo chiede la legge)
   if (strada === 'elimina') {
     const u = await utenteDi(request, env);
@@ -171,6 +230,7 @@ export async function account(request, env, url, aiuti) {
       db.prepare('DELETE FROM copie WHERE utente = ?').bind(u.id), db.prepare('DELETE FROM sessioni WHERE utente = ?').bind(u.id),
       db.prepare('DELETE FROM utenti WHERE id = ?').bind(u.id),
       ...['uso', 'frasi', 'tocchi', 'errori_app', 'segnalazioni', 'azioni'].map(tab => db.prepare(`DELETE FROM ${tab} WHERE codice = ?`).bind(chi)),
+      db.prepare('DELETE FROM storia WHERE utente = ?').bind(u.id), db.prepare('DELETE FROM pagamenti_abb WHERE utente = ?').bind(u.id),
     ];
     await db.batch(via);
     return json({ ok: true });
@@ -194,6 +254,7 @@ export async function account(request, env, url, aiuti) {
     if (nuovo) {
       u = { id: crypto.randomUUID(), email: posta, nome, piano: 'gratis' };
       await db.prepare('INSERT INTO utenti (id, email, nome, google, creato, ultimo_accesso) VALUES (?, ?, ?, ?, ?, ?)').bind(u.id, posta, nome, String(g.sub), adesso(), adesso()).run();
+      await nuovoUtente(db, u.id, 'con Google');
     } else {
       if (!u.nome) u.nome = nome;
       await db.prepare('UPDATE utenti SET google = ?, nome = ?, ultimo_accesso = ? WHERE id = ?').bind(String(g.sub), u.nome, adesso(), u.id).run();
@@ -240,6 +301,7 @@ export async function account(request, env, url, aiuti) {
     if (nuovo) {
       u = { id: crypto.randomUUID(), email, nome: '', piano: 'gratis' };
       await db.prepare('INSERT INTO utenti (id, email, creato, ultimo_accesso) VALUES (?, ?, ?, ?)').bind(u.id, email, adesso(), adesso()).run();
+      await nuovoUtente(db, u.id, 'con l’email');
     } else await db.prepare('UPDATE utenti SET ultimo_accesso = ? WHERE id = ?').bind(adesso(), u.id).run();
     return json(await apriSessione(env, u, corpo.dispositivo, nuovo));
   }

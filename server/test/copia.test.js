@@ -95,7 +95,7 @@ describe('la paginetta vede gli iscritti', () => {
     expect(r.status).toBe(200);
     const testo = await r.text(), d = JSON.parse(testo);
     expect(d.iscritti).toHaveLength(1);
-    expect(d.iscritti[0]).toMatchObject({ email: 'marco@esempio.it', copia_lavori: 264, copia_clienti: 31, piano: 'gratis' });
+    expect(d.iscritti[0]).toMatchObject({ email: 'marco@esempio.it', copia_lavori: 264, copia_clienti: 31, piano: 'prova' });
     expect(testo).not.toContain('segreto-dei-clienti');
   });
   it('senza password la paginetta non dà niente', async () => {

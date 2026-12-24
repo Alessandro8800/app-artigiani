@@ -1,113 +1,134 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>Assistente · la tua paginetta</title>
-<!-- (16/12/2026) La paginetta del titolare, rifatta dal suo punto di vista: tre schede in basso.
-     Persone (chi ha l'app e cosa devo fare io) · Costi (quanto spendo e per cosa) · Migliorare (segnalazioni, frasi sbagliate,
-     dove si bloccano, primi passi, cosa usano). Scelta in prove/dashboard-miglioramenti.html (proposta 2); Ricavi dopo i test.
-     Legge /pannello/api/dati con la password (che il titolare mette come segreto PASSWORD_PANNELLO). -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dimmelo · Pannello</title>
 <style>
-:root { --sfondo: #0b0b0b; --carta: #171717; --carta-2: #1f1f1f; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a;
-  --arancio: hsl(20 100% 62%); --sul-arancio: hsl(20 30% 8%); --rosso: #e5484d; --verde: #46a96a; --giallo: #e0b341;
-  --font: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; }
+/* (24/12) Il pannello del titolare, rifatto da zero e pensato per il computer.
+   Persone, piani, pagamenti, numeri. Dei dati di lavoro delle persone si vedono solo i NUMERI. */
+:root {
+  --piano: #f6f7f5; --carta: #ffffff; --carta-2: #f1f3ef; --linea: #e2e5df; --testo: #191919; --testo-2: #666666;
+  --marca: #1f7a4d; --marca-chiara: #e4f2ea; --serie: #257de0; --serie-chiara: #cce3fd;
+  --bene: #0aac23; --attento: #fbb315; --serio: #f18a59; --male: #dc3c3d; --ombra: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark) { :root {
+  --piano: #0b0b0b; --carta: #191919; --carta-2: #222222; --linea: #303030; --testo: #efefef; --testo-2: #9c9c9c;
+  --marca: #4fc487; --marca-chiara: #173426; --serie: #338ced; --serie-chiara: #0e3d7e; --ombra: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.5);
+} }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--sfondo); color: var(--testo); font: 16px/1.45 var(--font); }
-.pagina { max-width: 720px; margin: 0 auto; padding: 18px 16px 110px; }
-h1 { font-size: 26px; margin: 4px 0 2px; letter-spacing: -.01em; }
-h2 { font-size: 19px; margin: 26px 0 10px; }
-.sotto { color: var(--testo-2); font-size: 14px; margin: 0 0 14px; }
-button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; }
-a { color: inherit; }
-.salva { background: var(--arancio); color: var(--sul-arancio); font-weight: 800; padding: 12px 16px; width: 100%; font-size: 16px; }
-.secondario { background: var(--carta-2); color: var(--testo); border: 1px solid var(--linea); padding: 8px 12px; font-weight: 700; font-size: 14px; text-decoration: none; display: inline-block; }
-.piccolo { padding: 6px 10px; font-size: 13px; }
-.nota { color: var(--testo-2); font-size: 13px; margin: 8px 0 0; }
-.scatola { background: var(--carta); border-radius: 14px; padding: 12px 13px; margin-top: 8px; }
-.scatola h3 { margin: 0 0 8px; font-size: 14px; color: var(--testo-2); font-weight: 700; }
-.riga { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--linea); align-items: baseline; }
-.riga:first-of-type { border-top: 0; padding-top: 2px; }
-.riga small { grid-column: 1 / -1; color: var(--testo-2); font-size: 13px; margin-top: -2px; }
-.riga b { text-align: right; }
-.riga.tot { font-weight: 800; }
-.su { color: var(--arancio); } .male { color: var(--rosso); } .bene { color: var(--verde); } .grigio { color: var(--testo-2); }
-.codice { font-family: ui-monospace, Consolas, monospace; font-weight: 800; letter-spacing: .04em; }
-.tasti { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-/* Il numero grande in cima */
-.grande { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.grande div { background: var(--carta); border-radius: 14px; padding: 12px 13px; color: var(--testo-2); font-size: 13px; }
-.grande b { display: block; font-size: 30px; color: var(--testo); line-height: 1.15; margin-top: 2px; }
-.tetto { height: 10px; background: var(--carta-2); border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
-.tetto i { display: block; height: 100%; background: var(--arancio); }
-/* Persone */
-.dafare { background: var(--carta); border: 1px solid hsl(20 100% 62% / .45); border-radius: 14px; padding: 11px 13px; margin-bottom: 8px; }
-.dafare p { margin: 0; } .dafare .tasti { margin-top: 8px; }
-.persona { background: var(--carta); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
-.persona > button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; padding: 11px 13px; }
-.persona small { display: block; color: var(--testo-2); font-size: 13px; }
-.stato { font-weight: 800; font-size: 13px; align-self: center; white-space: nowrap; }
-.dettaglio { padding: 4px 13px 13px; border-top: 1px solid var(--linea); }
-.modulo label { display: block; margin-top: 10px; font-size: 13px; color: var(--testo-2); font-weight: 700; }
-.modulo input, .modulo textarea, select { width: 100%; font: inherit; font-size: 16px; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--linea); background: var(--carta-2); color: var(--testo); margin-top: 4px; }
-.modulo .due { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.spunta { display: flex !important; gap: 10px; align-items: center; color: var(--testo) !important; font-weight: 600 !important; }
-.spunta input { width: 22px; height: 22px; margin: 0; }
-/* Migliorare */
-.salti { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 4px 0 2px; }
-.salti button { white-space: nowrap; background: var(--carta-2); color: var(--testo); border: 1px solid var(--linea); padding: 7px 11px; font-weight: 700; font-size: 13px; }
-.salti em { font-style: normal; background: var(--arancio); color: var(--sul-arancio); border-radius: 99px; padding: 0 7px; margin-left: 4px; }
-.frase { background: var(--carta); border-radius: 14px; padding: 11px 13px; margin-top: 8px; }
-.frase q { display: block; font-weight: 700; font-size: 16px; }
-.frase .capito { color: var(--testo-2); font-size: 14px; margin-top: 3px; }
-.frase .tasti { margin-top: 6px; align-items: center; justify-content: space-between; }
-.etichetta { font-size: 12px; font-weight: 800; border-radius: 99px; padding: 2px 8px; background: var(--carta-2); }
-.segnalazione pre { white-space: pre-wrap; font: 13px/1.4 ui-monospace, Consolas, monospace; color: var(--testo-2); background: var(--carta-2); padding: 8px; border-radius: 10px; margin: 8px 0 0; }
-.barre div { display: grid; grid-template-columns: 140px 1fr 40px; gap: 8px; align-items: center; font-size: 13px; color: var(--testo-2); margin: 5px 0; }
-.barre i { display: block; height: 9px; border-radius: 99px; background: var(--arancio); min-width: 3px; }
-.barre em { font-style: normal; text-align: right; color: var(--testo); font-weight: 700; }
-/* Schede in basso */
-.schede { position: fixed; left: 0; right: 0; bottom: 0; background: #111; border-top: 1px solid var(--linea); display: flex; justify-content: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
-.schede > div { display: flex; max-width: 720px; width: 100%; }
-.schede button { flex: 1; background: none; color: var(--testo-2); font-weight: 800; font-size: 14px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; }
-.schede button svg { width: 24px; height: 24px; }
-.schede button.scelta { color: var(--arancio); }
-.schede em { position: absolute; top: 2px; left: calc(50% + 8px); font-style: normal; background: var(--arancio); color: var(--sul-arancio); font-size: 11px; border-radius: 99px; padding: 0 6px; }
-.entra { max-width: 380px; margin: 18vh auto 0; }
-.entra input { width: 100%; font: inherit; font-size: 18px; padding: 12px; border-radius: 12px; border: 1px solid var(--linea); background: var(--carta); color: var(--testo); margin: 10px 0; }
-.errore { color: var(--rosso); font-weight: 700; }
-.avviso { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--carta-2); border: 1px solid var(--linea); padding: 10px 16px; border-radius: 12px; font-weight: 700; z-index: 9; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--piano); color: var(--testo); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--testo-2); margin: 28px 0 10px; font-weight: 600; }
+h3 { font-size: 15px; margin: 0 0 10px; }
+.sotto { color: var(--testo-2); margin: 4px 0 0; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Ossatura: colonna a sinistra, pagina a destra */
+.app { display: grid; grid-template-columns: 220px 1fr; min-height: 100%; }
+.lato { background: var(--carta); border-right: 1px solid var(--linea); padding: 18px 12px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 2px; }
+.marca { font-weight: 700; font-size: 17px; padding: 4px 10px 16px; letter-spacing: -.01em; } .marca small { display: block; font-weight: 400; font-size: 12px; color: var(--testo-2); }
+.lato button { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; border: 0; background: none; padding: 9px 10px; border-radius: 8px; color: var(--testo-2); }
+.lato button:hover { background: var(--carta-2); color: var(--testo); }
+.lato button.qui { background: var(--marca-chiara); color: var(--marca); font-weight: 600; }
+.lato .conto { background: var(--male); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; font-weight: 600; }
+.lato .fondo { margin-top: auto; font-size: 12px; color: var(--testo-2); padding: 0 10px; } .lato .fondo a { color: inherit; }
+.pagina { padding: 26px 32px 60px; min-width: 0; max-width: 1500px; }
+.testa { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+@media (max-width: 860px) { .app { grid-template-columns: 1fr; } .lato { position: static; height: auto; flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--linea); } .marca, .lato .fondo { display: none; } .lato button { width: auto; } .pagina { padding: 18px 14px 60px; } }
+
+/* Pezzi */
+.carta { background: var(--carta); border: 1px solid var(--linea); border-radius: 12px; padding: 16px; }
+.griglia { display: grid; gap: 12px; } .g4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } .g2 { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); } .g3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.dato { background: var(--carta); border: 1px solid var(--linea); border-radius: 12px; padding: 14px 16px; }
+.dato span { color: var(--testo-2); font-size: 12.5px; } .dato b { display: block; font-size: 26px; font-weight: 650; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; } .dato small { color: var(--testo-2); }
+.tasto { border: 1px solid var(--linea); background: var(--carta); border-radius: 8px; padding: 7px 12px; } .tasto:hover { background: var(--carta-2); }
+a.tasto { color: inherit; text-decoration: none; display: inline-block; }
+.tasto.pieno { background: var(--marca); border-color: var(--marca); color: #fff; font-weight: 600; } .tasto.pieno:hover { filter: brightness(1.07); }
+.tasto.rosso { color: var(--male); } .tasto.piccolo { padding: 4px 9px; font-size: 12.5px; }
+.fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+input[type=text], input[type=search], input[type=number], input[type=date], input[type=password], input[type=tel], select, textarea { border: 1px solid var(--linea); background: var(--carta); border-radius: 8px; padding: 7px 10px; min-width: 0; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; }
+textarea { width: 100%; resize: vertical; }
+label.campo { display: grid; gap: 4px; font-size: 12.5px; color: var(--testo-2); } label.campo input, label.campo select { color: var(--testo); font-size: 14px; }
+.nota { color: var(--testo-2); font-size: 12.5px; margin: 8px 0 0; }
+.vuoto { color: var(--testo-2); padding: 26px; text-align: center; }
+
+/* Etichette di stato: sempre colore + parola */
+.et { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 600; background: var(--carta-2); white-space: nowrap; }
+.et::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--testo-2); }
+.et.pro::before { background: var(--bene); } .et.prova::before { background: var(--serie); } .et.finita::before { background: var(--serio); } .et.bloccato::before, .et.male::before { background: var(--male); } .et.attento::before { background: var(--attento); } .et.bene::before { background: var(--bene); }
+
+/* Tabelle */
+.tab-scorri { overflow: auto; border: 1px solid var(--linea); border-radius: 12px; background: var(--carta); }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--linea); white-space: nowrap; vertical-align: middle; }
+th { font-size: 12px; color: var(--testo-2); font-weight: 600; position: sticky; top: 0; background: var(--carta); z-index: 1; user-select: none; }
+th[data-ord] { cursor: pointer; } th[data-ord]:hover { color: var(--testo); }
+td.d, th.d { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr.tocca { cursor: pointer; } tbody tr.tocca:hover { background: var(--carta-2); }
+td .chi b { display: block; font-weight: 600; } td .chi small { color: var(--testo-2); }
+td.lungo { white-space: normal; min-width: 260px; max-width: 520px; }
+
+/* Grafici: una serie sola, un asse solo, sfondo che non disturba */
+.graf h3 { margin-bottom: 2px; } .graf .tot { color: var(--testo-2); font-size: 12.5px; margin-bottom: 8px; }
+.graf svg { display: block; width: 100%; height: 150px; overflow: visible; }
+.graf .asse { stroke: var(--linea); } .graf text { fill: var(--testo-2); font-size: 10.5px; }
+.graf rect.b { fill: var(--serie); } .graf rect.zona { fill: transparent; } .graf g.col:hover rect.b { fill: var(--testo); }
+.fumetto { position: fixed; pointer-events: none; background: var(--testo); color: var(--piano); padding: 5px 9px; border-radius: 6px; font-size: 12px; z-index: 50; white-space: nowrap; }
+.barra { height: 8px; background: var(--carta-2); border-radius: 4px; overflow: hidden; min-width: 90px; } .barra i { display: block; height: 100%; background: var(--serie); border-radius: 4px; }
+.barra.tetto i { background: var(--marca); }
+
+/* La scheda di una persona, che entra da destra */
+.velo { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 20; }
+.scheda { position: fixed; top: 0; right: 0; bottom: 0; width: min(760px, 100vw); background: var(--piano); border-left: 1px solid var(--linea); box-shadow: var(--ombra); z-index: 21; overflow: auto; padding: 22px 24px 60px; }
+.scheda .chiudi { position: sticky; top: 0; float: right; z-index: 2; }
+.coppie { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; margin: 0; } .coppie dt { color: var(--testo-2); } .coppie dd { margin: 0; overflow-wrap: anywhere; }
+.storia { list-style: none; margin: 0; padding: 0; } .storia li { display: grid; grid-template-columns: 120px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--linea); } .storia li:last-child { border: 0; } .storia time { color: var(--testo-2); font-variant-numeric: tabular-nums; }
+.passi { display: flex; flex-wrap: wrap; gap: 6px; }
+.avviso { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--testo); color: var(--piano); padding: 10px 16px; border-radius: 10px; z-index: 60; box-shadow: var(--ombra); }
+.entra { max-width: 360px; margin: 14vh auto; display: grid; gap: 12px; } .entra .errore { color: var(--male); margin: 0; }
 </style>
 </head>
 <body>
-<div class="pagina" id="pagina"></div>
-<nav class="schede" id="schede" hidden></nav>
+<div id="radice"></div>
 <script>
+'use strict';
+// ---------- Attrezzi ----------
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let PASSWORD = localStorage.getItem('pannello-password') || '';
-let DATI = null, SCHEDA = localStorage.getItem('pannello-scheda') || 'persone', APERTA = null, MODULO = null, CHI = '', TUTTE_FRASI = false;
+let P = null, U = null, D = null;            // panoramica, utenti, dati dell'assistente (codici, costi, frasi…)
+let VISTA = location.hash.slice(1) || 'panoramica', APERTO = null, SCHEDA = null;
+const F = { cerca: '', piano: '', ord: 'visto', verso: -1, periodo: 30, tutteFrasi: false, numeri: false };
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const oggi = () => (P && P.oggi) || (U && U.oggi) || new Date().toISOString().slice(0, 10);
+const giornoDi = iso => String(iso || '').slice(0, 10);
+const data = g => { g = giornoDi(g); return g ? `${+g.slice(8, 10)} ${MESI[+g.slice(5, 7) - 1].slice(0, 3)} ${g.slice(0, 4)}` : '—'; };
+const dataCorta = g => { g = giornoDi(g); return g ? `${+g.slice(8, 10)}/${+g.slice(5, 7)}` : ''; };
+const oraDi = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }); };
+const giorniTra = (a, b) => Math.round((new Date(giornoDi(b) + 'T12:00:00Z') - new Date(giornoDi(a) + 'T12:00:00Z')) / 864e5);
+const fa = iso => { if (!iso) return 'mai'; const n = giorniTra(new Date(iso).toLocaleDateString('sv'), new Date().toLocaleDateString('sv')); return n <= 0 ? 'oggi ' + oraDi(iso) : n === 1 ? 'ieri' : n < 31 ? `${n} giorni fa` : data(iso); };
+const soldi = e => (+e || 0).toLocaleString('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: Math.abs(e) < 100 ? 2 : 0, maximumFractionDigits: Math.abs(e) < 100 ? 2 : 0 });
+const n0 = v => (+v || 0).toLocaleString('it-IT');
+const perc = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+const somma = (lista, k) => lista.reduce((s, r) => s + (+r[k] || 0), 0);
 
-// ---------- Date ----------
-const aGiorno = d => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
-const piuGiorni = (g, n) => { const d = new Date(g + 'T12:00:00'); d.setDate(d.getDate() + n); return aGiorno(d); };
-const traGiorni = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
-const giornoDi = iso => iso ? aGiorno(new Date(iso)) : '';
-const quandoFa = iso => {
-  if (!iso) return 'mai';
-  const n = traGiorni(giornoDi(iso), DATI.oggi);
-  return n <= 0 ? 'oggi' : n === 1 ? 'ieri' : `${n} giorni fa`;
-};
-const dataBreve = g => g ? `${+g.slice(8, 10)}/${+g.slice(5, 7)}` : '';
-const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
-// La versione dell'app arriva come "AAAA-MM-GG HH:MM" (vecchie: "del 15 dic, 18:30")
-const versioneBreve = v => /^\d{4}-\d{2}-\d{2}/.test(v || '') ? `${dataBreve(v.slice(0, 10))}${v.length > 11 ? ' ' + v.slice(11, 16) : ''}` : (v || '?');
-
-// ---------- Soldi ----------
-const euro = usd => usd * (DATI.limiti.euroPerDollaro || 0.86);
-const soldi = e => e < 0.995 && e > 0 ? `${(e * 100).toFixed(e < 0.1 ? 1 : 0).replace('.', ',')} cent` : e.toLocaleString('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: e < 10 ? 2 : 0, maximumFractionDigits: e < 10 ? 2 : 0 });
-const perc = (a, b) => b ? Math.round(a / b * 100) : 0;
+const PIANI = { pro: 'Pro', prova: 'Prova', finita: 'Prova finita', bloccato: 'Bloccato' };
+const etPiano = p => `<span class="et ${esc(p.piano)}">${PIANI[p.piano] || esc(p.piano)}</span>`;
+const scadenza = p => p.piano === 'bloccato' ? '' : p.piano_fino == null ? 'senza scadenza' : p.piano === 'finita' ? `finita il ${data(p.piano_fino)}` : `fino al ${data(p.piano_fino)} (${p.piano_giorni} ${p.piano_giorni === 1 ? 'giorno' : 'giorni'})`;
+const PASSI = [['codice', 'Parla attivo'], ['clienti', 'Clienti in rubrica'], ['lavoro', 'Primo lavoro'], ['frase', 'Prima frase a Parla'], ['fatto', 'Primo lavoro fatto'], ['pagamento', 'Primo pagamento'], ['copia', 'Copia dei dati']];
+const EVENTI = { apertura: 'Apre l’app', fatto: 'Segna fatto', lavoro_nuovo: 'Nuovo lavoro', pagamento: 'Pagamento', spesa: 'Spesa', cronometro: 'Cronometro', preventivo: 'Preventivo', nota: 'Nota', cliente_nuovo: 'Nuovo cliente',
+  'vista:conti': 'Schermata Conti', 'vista:clienti': 'Schermata Clienti', 'vista:preventivi': 'Schermata Preventivi', 'vista:calendario': 'Schermata Calendario', 'apre:conferme': 'Da confermare', 'apre:impostazioni': 'Impostazioni', guida: 'Guida', copia_dati: 'Copia dei dati' };
+const AZIONI = { nuovo_lavoro: 'Lavoro nuovo', pagamento: 'Pagamento', costo: 'Spesa', nota: 'Nota o promemoria', sposta_lavoro: 'Sposta un lavoro', segna_fatto: 'Segna fatto', cancella_lavoro: 'Cancella un lavoro', tempo: 'Cronometro', preventivo: 'Preventivo', cliente_nuovo: 'Cliente nuovo' };
+const STORIA = { iscritto: 'Si è iscritto', entrato: 'È entrato', piano: 'Piano', pagamento: 'Pagamento', bloccato: 'Bloccato', sbloccato: 'Sbloccato', uscito: 'Fatto uscire', nota: 'Nota' };
+const ESITO = { fatta: ['ha fatto', 'bene'], confermata: ['confermata', 'bene'], risposta: ['ha risposto', 'bene'], da_confermare: ['da confermare', 'attento'], annullata: ['annullata da lui', 'male'], scartata: ['scartata da lui', 'male'], non_capita: ['non capita', 'male'], errore: ['errore', 'male'] };
+const SBAGLIATE = new Set(['annullata', 'scartata', 'non_capita', 'errore']);
 
 // ---------- Chiedere al server ----------
 async function api(strada, corpo) {
@@ -117,376 +138,286 @@ async function api(strada, corpo) {
   if (!r.ok) { avvisa(d.messaggio || 'Qualcosa non è andato'); throw new Error('errore ' + r.status); }
   return d;
 }
+function avvisa(t) { const a = document.createElement('div'); a.className = 'avviso'; a.textContent = t; document.body.appendChild(a); setTimeout(() => a.remove(), 2600); }
 async function carica() {
-  const o = aGiorno(new Date());
-  const d = new Date(+o.slice(0, 4), +o.slice(5, 7) - 6, 1);   // 6 mesi, per "Mese per mese"
-  DATI = await api('dati?da=' + aGiorno(d));
+  const seiMesi = new Date(); seiMesi.setMonth(seiMesi.getMonth() - 5, 1);
+  [P, U, D] = await Promise.all([api('admin/panoramica'), api('admin/utenti'), api('dati?da=' + seiMesi.toISOString().slice(0, 10))]);
   disegna();
 }
-function avvisa(t) {
-  const a = document.createElement('div'); a.className = 'avviso'; a.textContent = t; document.body.appendChild(a);
-  setTimeout(() => a.remove(), 2400);
-}
+async function ricarica(tieniScheda) { await carica(); if (tieniScheda && APERTO) await apriScheda(APERTO); }
 
 // ---------- Entrare ----------
 function disegnaEntra(errore) {
-  $('schede').hidden = true;
-  $('pagina').innerHTML = `<div class="entra"><h1>La tua paginetta</h1>
-    <p class="sotto">Scrivi la password che hai messo nel server (si ricorda su questo dispositivo).</p>
-    <input type="password" id="pw" autocomplete="current-password" placeholder="Password">
-    ${errore ? `<p class="errore">${esc(errore)}</p>` : ''}
-    <button class="salva" id="entra">Entra</button></div>`;
+  $('radice').innerHTML = `<div class="entra"><h1>Dimmelo · Pannello</h1><p class="sotto">Scrivi la password del server. Si ricorda su questo computer.</p>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="Password">${errore ? `<p class="errore">${esc(errore)}</p>` : ''}
+    <button class="tasto pieno" id="vai">Entra</button></div>`;
   const vai = () => { PASSWORD = $('pw').value.trim(); if (!PASSWORD) return; localStorage.setItem('pannello-password', PASSWORD); carica().catch(() => {}); };
-  $('entra').onclick = vai;
-  $('pw').onkeydown = e => { if (e.key === 'Enter') vai(); };
-  $('pw').focus();
+  $('vai').onclick = vai; $('pw').onkeydown = e => { if (e.key === 'Enter') vai(); }; $('pw').focus();
 }
 
-// ---------- Le persone ----------
-const nomeDi = c => c.nome || 'Codice ' + c.codice;
-const PASSI = [['codice', 'Mette il codice'], ['clienti', 'Clienti in rubrica'], ['lavoro', 'Primo lavoro'], ['frase', 'Prima frase a Parla'],
-  ['fatto', 'Primo lavoro fatto'], ['pagamento', 'Primo pagamento'], ['copia', 'Copia dei dati']];
-const passiDi = c => { try { return JSON.parse(c.passi || 'null'); } catch (e) { return null; } };
-// Lo stato, come lo pensa il titolare
-function statoDi(c) {
-  if (c.stato === 'spento') return { id: 'spento', testo: 'Spento', classe: 'grigio' };
-  if (c.stato === 'libero') return c.nome ? { id: 'invitato', testo: 'Invitato', classe: 'su', giorni: traGiorni(giornoDi(c.creato), DATI.oggi) }
-    : { id: 'nessuno', testo: 'Di nessuno', classe: 'grigio' };
-  const g = traGiorni(giornoDi(c.ultimo_uso || c.attivato), DATI.oggi);
-  return g >= 7 ? { id: 'fermo', testo: `Fermo da ${g} giorni`, classe: 'male', giorni: g } : { id: 'usa', testo: "Usa l'app", classe: 'bene' };
+// ---------- Grafico a colonne: una serie, un asse, il valore al passaggio ----------
+function grafico(titolo, giorni, chiave, formato = n0) {
+  const W = 560, H = 150, sx = 30, giu = 18, su = 6, n = giorni.length;
+  const piu = Math.max(0, ...giorni.map(g => +g[chiave] || 0)), max = piu || 1, passo = (W - sx) / n, lar = Math.max(1, passo - 2);
+  const y = v => su + (H - su - giu) * (1 - v / max);
+  const tacche = [0, max / 2, max].map(v => `<line class="asse" x1="${sx}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${sx - 5}" y="${y(v) + 3.5}" text-anchor="end">${esc(formato(max < 10 ? +v.toFixed(2) : Math.round(v)))}</text>`).join('');
+  const col = giorni.map((g, i) => { const v = +g[chiave] || 0, x = sx + i * passo + 1, h = v ? Math.max(2, H - giu - y(v)) : 0;
+    return `<g class="col" data-f="${esc(data(g.giorno) + ': ' + formato(v))}"><rect class="zona" x="${x - 1}" y="0" width="${passo}" height="${H - giu}"/>${h ? `<rect class="b" x="${x}" y="${H - giu - h}" width="${lar}" height="${h}" rx="${Math.min(2, lar / 2)}"/>` : ''}</g>`; }).join('');
+  const etichette = [0, Math.floor(n / 2), n - 1].map(i => `<text x="${sx + i * passo + passo / 2}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(dataCorta(giorni[i].giorno))}</text>`).join('');
+  const tot = somma(giorni, chiave);
+  return `<div class="carta graf"><h3>${esc(titolo)}</h3><div class="tot">${chiave === 'attivi' ? `in media ${formato(+(tot / n).toFixed(1))} al giorno` : `${formato(chiave === 'euro' ? tot : Math.round(tot))} in ${n} giorni`}</div>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(titolo)}">${tacche}${col}${etichette}</svg></div>`;
 }
-const usoDi = (codice, da) => DATI.uso.filter(r => r.codice === codice && (!da || r.giorno >= da));
-const somma = (righe, campo) => righe.reduce((s, r) => s + (+r[campo] || 0), 0);
-// Quanti giorni l'ha usata (da quando ce l'ha): dai tocchi "apertura", se mancano dalle frasi
-function giorniUsata(c) {
-  const da = giornoDi(c.attivato); if (!da) return null;
-  const giorni = new Set([...DATI.tocchi.filter(t => t.codice === c.codice && t.evento === 'apertura' && t.giorno >= da).map(t => t.giorno),
-    ...usoDi(c.codice, da).map(r => r.giorno)]);
-  return { usata: giorni.size, su: traGiorni(da, DATI.oggi) + 1 };
-}
-const ultimaVersione = () => DATI.codici.map(c => c.versione || '').filter(v => /^\d{4}-/.test(v)).sort().pop() || '';
-const soloCifre = t => String(t || '').replace(/[^\d+]/g, '');
-const perWhatsApp = t => { let n = soloCifre(t).replace(/^\+/, ''); if (n.startsWith('00')) n = n.slice(2); else if (/^3\d{8,9}$/.test(n)) n = '39' + n; return n; };
+const fumetto = document.createElement('div'); fumetto.className = 'fumetto'; fumetto.hidden = true; document.body.appendChild(fumetto);
+document.addEventListener('mousemove', e => { const g = e.target.closest && e.target.closest('[data-f]'); if (!g) { fumetto.hidden = true; return; }
+  fumetto.textContent = g.dataset.f; fumetto.hidden = false; fumetto.style.left = Math.min(innerWidth - fumetto.offsetWidth - 8, e.clientX + 12) + 'px'; fumetto.style.top = (e.clientY - 34) + 'px'; });
+const dato = (nome, valore, sotto = '') => `<div class="dato"><span>${esc(nome)}</span><b>${valore}</b>${sotto ? `<small>${sotto}</small>` : ''}</div>`;
+const barra = (v, max, classe = '') => `<div class="barra ${classe}"><i style="width:${Math.min(100, max ? v / max * 100 : 0)}%"></i></div>`;
 
-function cosaDaFare() {
-  const out = [];
-  // (16/12) I codici di nessuno (fatti a gruppi di 10 dal vecchio tasto "Crea 10 codici") stanno in una riga sola
-  const liberi = DATI.codici.filter(c => statoDi(c).id === 'nessuno');
-  if (liberi.length === 1) out.push({ c: liberi[0], testo: `Il codice <span class="codice">${esc(liberi[0].codice)}</span> (creato il ${dataBreve(giornoDi(liberi[0].creato))}) non è di nessuno.`,
-    tasti: `<button class="secondario piccolo" data-fai="modifica" data-c="${esc(liberi[0].codice)}">Dallo a qualcuno</button><button class="secondario piccolo" data-fai="cancella" data-c="${esc(liberi[0].codice)}">Cancellalo</button>` });
-  else if (liberi.length > 1) out.push({ testo: `<b>${liberi.length} codici</b> non sono di nessuno e non sono mai stati usati: li aveva creati il vecchio tasto "Crea 10 codici". Non servono più: ogni persona nuova ha il suo.`,
-    tasti: `<button class="secondario piccolo" data-fai="cancella-liberi">Cancellali tutti</button>` });
-  for (const c of DATI.codici) {
-    const s = statoDi(c);
-    if (s.id === 'nessuno') continue;
-    else if (s.id === 'invitato' && s.giorni >= 3) out.push({ c, testo: `<b>${esc(nomeDi(c))}</b> ha il codice da ${s.giorni} giorni ma non l'ha ancora messo.`, tasti: tastiContatto(c) });
-    else if (s.id === 'fermo') out.push({ c, testo: `<b>${esc(nomeDi(c))}</b> non usa l'assistente da ${s.giorni} giorni.`, tasti: tastiContatto(c) });
-    else if (s.id === 'usa' && c.versione && /^\d{4}-/.test(c.versione) && c.versione.slice(0, 10) < ultimaVersione().slice(0, 10) && traGiorni(c.versione.slice(0, 10), ultimaVersione().slice(0, 10)) >= 3)
-      out.push({ c, testo: `<b>${esc(nomeDi(c))}</b> ha l'app vecchia (${esc(versioneBreve(c.versione))}): digli di aggiornarla.`, tasti: tastiContatto(c) });
-  }
-  return out;
-}
-function tastiContatto(c) {
-  if (!c.telefono) return `<button class="secondario piccolo" data-fai="modifica" data-c="${esc(c.codice)}">Metti il telefono</button>`;
-  return `<a class="secondario piccolo" href="tel:${esc(soloCifre(c.telefono))}">Chiama</a><a class="secondario piccolo" href="https://wa.me/${esc(perWhatsApp(c.telefono))}" target="_blank" rel="noopener">WhatsApp</a>`;
-}
-
-function modulo(c) {
-  const L = DATI.limiti, nuovo = !c;
-  c = c || { nome: '', mestiere: '', telefono: '', note: '', frasi_giorno: null, preventivi_mese: null, frasi_ok: 0 };
-  return `<div class="modulo" id="modulo">
-    <label>Nome<input id="m-nome" value="${esc(c.nome)}" placeholder="Es. Mario" autocomplete="off"></label>
-    <div class="due"><label>Mestiere<input id="m-mestiere" value="${esc(c.mestiere)}" placeholder="Es. Idraulico"></label>
-      <label>Telefono<input id="m-telefono" type="tel" value="${esc(c.telefono)}" placeholder="333 …"></label></div>
-    <label>Note tue<textarea id="m-note" rows="2" placeholder="Es. Samsung: rubrica solo con Chrome">${esc(c.note)}</textarea></label>
-    <div class="due"><label>Frasi al giorno<input id="m-frasi" type="number" min="0" inputmode="numeric" value="${c.frasi_giorno ?? ''}" placeholder="${L.frasiGiorno} (di tutti)"></label>
-      <label>Preventivi al mese<input id="m-prev" type="number" min="0" inputmode="numeric" value="${c.preventivi_mese ?? ''}" placeholder="${L.preventiviMese} (di tutti)"></label></div>
-    <label class="spunta"><input type="checkbox" id="m-frasiok" ${c.frasi_ok ? 'checked' : ''}> Ha detto sì alle frasi per migliorare l'assistente</label>
-    <p class="nota">Con il sì, sul suo telefono l'interruttore "Aiutami a migliorare l'assistente" si accende da solo (lo può spegnere quando vuole).</p>
-    <div class="tasti"><button class="salva" id="m-salva" style="flex:1">${nuovo ? 'Crea la persona e il suo codice' : 'Salva'}</button>
-      <button class="secondario" id="m-annulla">Annulla</button></div></div>`;
-}
-async function salvaModulo(codice) {
-  const v = id => $(id).value;
-  const corpo = { nome: v('m-nome'), mestiere: v('m-mestiere'), telefono: v('m-telefono'), note: v('m-note'), frasiGiorno: v('m-frasi'), preventiviMese: v('m-prev'), frasiOk: $('m-frasiok').checked };
-  if (!corpo.nome.trim()) { avvisa('Scrivi il nome'); $('m-nome').focus(); return; }
-  if (codice) corpo.codice = codice;
-  const r = await api('persona', corpo);
-  MODULO = null; APERTA = r.codice;
-  if (!codice) avvisa(`Codice per ${corpo.nome.trim()}: ${r.codice}`);
-  await carica();
+// ---------- Panoramica ----------
+function vPanoramica() {
+  const N = P.numeri, g = P.giorni.slice(-F.periodo), t7 = N.tornati7, t30 = N.tornati30, margine = N.incassoMese - N.spesaMese;
+  const tabella = () => `<div class="tab-scorri" style="max-height:340px"><table><thead><tr><th>Giorno</th><th class="d">Nuovi</th><th class="d">Attivi</th><th class="d">Frasi</th><th class="d">Spesa</th></tr></thead><tbody>
+    ${g.slice().reverse().map(r => `<tr><td>${data(r.giorno)}</td><td class="d">${r.nuovi}</td><td class="d">${r.attivi}</td><td class="d">${r.frasi}</td><td class="d">${soldi(r.euro)}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="testa"><div><h1>Panoramica</h1><p class="sotto">Com’è messa Dimmelo oggi, ${data(P.oggi)}.</p></div>
+      <div class="fila"><button class="tasto" data-fai="aggiorna">Aggiorna</button></div></div>
+    <div class="griglia g4">
+      ${dato('Iscritti', n0(N.iscritti), `+${N.nuovi7} in 7 giorni · +${N.nuovi30} in 30`)}
+      ${dato('Attivi oggi', n0(N.attivi1), `${N.attivi7} in 7 giorni · ${N.attivi30} in 30`)}
+      ${dato('Pro', n0(N.pro), `${N.prova} in prova · ${N.finita} con la prova finita`)}
+      ${dato('Incasso del mese', soldi(N.incassoMese), `${N.pro} Pro × ${soldi(P.impostazioni.prezzo_mese)}`)}
+      ${dato('Spesa assistente', soldi(N.spesaMese), `questo mese · resta ${soldi(margine)}`)}
+      ${dato('Tornano dopo 7 giorni', t7 ? perc(t7.tornati, t7.su) : '—', t7 ? `${t7.tornati} su ${t7.su}` : 'ancora nessuno da 7 giorni')}
+      ${dato('Tornano dopo 30 giorni', t30 ? perc(t30.tornati, t30.su) : '—', t30 ? `${t30.tornati} su ${t30.su}` : 'ancora nessuno da 30 giorni')}
+      ${dato('Con la copia online', perc(N.conCopia, N.iscritti), `${N.conCopia} su ${N.iscritti} · app installata: ${N.installata}`)}
+    </div>
+    <h2>Andamento</h2>
+    <div class="fila" style="margin-bottom:10px">${[30, 90].map(p => `<button class="tasto piccolo ${F.periodo === p ? 'pieno' : ''}" data-periodo="${p}">${p} giorni</button>`).join('')}
+      <button class="tasto piccolo" data-fai="numeri">${F.numeri ? 'Vedi i grafici' : 'Vedi i numeri'}</button></div>
+    ${F.numeri ? tabella() : `<div class="griglia g2">${grafico('Nuovi iscritti', g, 'nuovi')}${grafico('Persone attive', g, 'attivi')}${grafico('Frasi dette a Parla', g, 'frasi')}${grafico('Spesa dell’assistente', g, 'euro', soldi)}</div>`}
+    <div class="griglia g2" style="margin-top:0">
+      <div><h2>Piani in scadenza <span style="text-transform:none;letter-spacing:0">· entro 7 giorni</span></h2>
+        ${P.inScadenza.length ? `<div class="tab-scorri"><table><tbody>${P.inScadenza.map(p => `<tr class="tocca" data-apri="${esc(p.id)}"><td><div class="chi"><b>${esc(p.nome || p.email)}</b><small>${esc(p.attivita || p.email)}</small></div></td><td>${etPiano(p)}</td><td class="d">${p.piano_giorni <= 0 ? 'oggi' : `tra ${p.piano_giorni} ${p.piano_giorni === 1 ? 'giorno' : 'giorni'}`}</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessuno in scadenza.</div>'}</div>
+      <div><h2>Cosa usano <span style="text-transform:none;letter-spacing:0">· 30 giorni</span></h2>
+        ${P.funzioni.length ? `<div class="tab-scorri" style="max-height:330px"><table><thead><tr><th>Funzione</th><th class="d">Volte</th><th class="d">Persone</th><th></th></tr></thead><tbody>${P.funzioni.map(f => `<tr><td>${esc(EVENTI[f.evento] || f.evento)}</td><td class="d">${n0(f.n)}</td><td class="d">${f.persone}</td><td>${barra(f.n, P.funzioni[0].n)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Ancora nessun dato: arrivano quando le persone usano l’app.</div>'}</div>
+    </div>
+    ${P.azioni.length ? `<h2>Cosa chiedono a Parla <span style="text-transform:none;letter-spacing:0">· 30 giorni</span></h2><div class="tab-scorri"><table><thead><tr><th>Richiesta</th><th class="d">Volte</th><th class="d">Persone</th><th></th></tr></thead><tbody>${P.azioni.map(a => `<tr><td>${esc(AZIONI[a.azione] || a.azione)}</td><td class="d">${n0(a.n)}</td><td class="d">${a.persone}</td><td>${barra(a.n, P.azioni[0].n)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
 }
 
-function schedaPersona(c) {
-  const s = statoDi(c), L = DATI.limiti, meseDa = DATI.oggi.slice(0, 8) + '01';
-  const uso = usoDi(c.codice, meseDa), passi = passiDi(c);
-  const fatti = passi ? PASSI.filter(([k]) => passi[k]) : [], mancano = passi ? PASSI.filter(([k]) => !passi[k]) : [];
-  const ult = ultimaVersione();
-  if (MODULO === c.codice) return `<div class="dettaglio">${modulo(c)}</div>`;
-  return `<div class="dettaglio">
-    ${c.mestiere || c.telefono ? `<p class="nota">${[esc(c.mestiere), esc(c.telefono)].filter(Boolean).join(' · ')}</p>` : ''}
-    ${c.telefono ? `<div class="tasti">${tastiContatto(c)}</div>` : ''}
-    <div class="riga"><span>Codice</span><b><span class="codice">${esc(c.codice)}</span> <button class="secondario piccolo" data-copia="${esc(c.codice)}">Copia</button></b></div>
-    ${s.id === 'invitato' || s.id === 'nessuno' ? `<small class="nota">Lo scrive nell'app in Impostazioni › Assistente vocale. Funziona su un telefono alla volta.</small>` : ''}
-    ${c.attivato ? `<div class="riga"><span>Primi passi</span><b>${passi ? `${fatti.length} su ${PASSI.length}` : '–'}</b>
-      ${mancano.length ? `<small>Manca: ${mancano.map(([, t]) => t.toLowerCase()).join(', ')}</small>` : ''}</div>` : ''}
-    <div class="riga"><span>Questo mese</span><b>${soldi(euro(somma(uso, 'costo_usd')))}</b><small>${somma(uso, 'frasi')} frasi, ${somma(uso, 'preventivi')} preventivi</small></div>
-    <div class="riga"><span>Limiti suoi</span><b>${c.frasi_giorno ?? L.frasiGiorno} frasi/giorno · ${c.preventivi_mese ?? L.preventiviMese} prev./mese</b>
-      ${c.frasi_giorno == null && c.preventivi_mese == null ? '<small>Quelli di tutti</small>' : ''}</div>
-    ${c.attivato ? `<div class="riga"><span>Versione dell'app</span><b>${c.versione ? esc(versioneBreve(c.versione)) + (c.versione === ult ? ' <span class="bene">(l\'ultima)</span>' : '') : '–'}</b>
-      <small>Attivato ${esc(quandoFa(c.attivato))} · ultimo uso ${esc(quandoFa(c.ultimo_uso))}${c.cambi_telefono ? ` · telefono cambiato ${c.cambi_telefono} ${c.cambi_telefono === 1 ? 'volta' : 'volte'}` : ''}</small></div>` : ''}
-    <div class="riga"><span>Frasi per migliorare</span><b>${c.frasi_ok ? '<span class="bene">Sì</span>' : '<span class="grigio">No</span>'}</b></div>
-    ${c.note ? `<div class="riga"><span>Note tue</span><b></b><small style="white-space:pre-wrap">${esc(c.note)}</small></div>` : ''}
-    <div class="tasti">
-      <button class="secondario" data-fai="modifica" data-c="${esc(c.codice)}">Cambia</button>
-      ${c.stato === 'spento' ? `<button class="secondario" data-fai="acceso" data-c="${esc(c.codice)}">Riaccendi l'assistente</button>`
-        : c.attivato ? `<button class="secondario" data-fai="spento" data-c="${esc(c.codice)}">Spegni l'assistente</button>` : ''}
-      ${!c.attivato ? `<button class="secondario" data-fai="cancella" data-c="${esc(c.codice)}">Cancella</button>` : ''}
-    </div></div>`;
+// ---------- Utenti ----------
+const COLONNE = [['nome', 'Persona'], ['piano', 'Piano'], ['creato', 'Iscritto'], ['visto', 'Visto'], ['giorni30', 'Giorni attivi', 1], ['frasi30', 'Frasi', 1], ['euro30', 'Costo', 1], ['lavori', 'Lavori', 1], ['clienti', 'Clienti', 1], ['citta', 'Città'], ['versione', 'Versione']];
+function utentiFiltrati() {
+  const q = F.cerca.trim().toLowerCase();
+  const val = (p, k) => k === 'lavori' ? (p.copia ? p.copia.lavori : -1) : k === 'clienti' ? (p.copia ? p.copia.clienti : -1) : k === 'nome' ? (p.nome || p.email).toLowerCase() : p[k] ?? '';
+  return U.utenti.filter(p => (!F.piano || p.piano === F.piano) && (!q || [p.nome, p.email, p.attivita, p.telefono, p.citta, p.note].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => { const x = val(a, F.ord), y = val(b, F.ord); return (x < y ? -1 : x > y ? 1 : 0) * F.verso; });
+}
+function vUtenti() {
+  const lista = utentiFiltrati(), conta = p => U.utenti.filter(u => u.piano === p).length;
+  return `<div class="testa"><div><h1>Utenti</h1><p class="sotto">${n0(U.utenti.length)} iscritti. I numeri sono degli ultimi 30 giorni. Tocca una riga per vedere tutto.</p></div>
+      <div class="fila"><button class="tasto" data-fai="csv">Scarica in Excel (CSV)</button></div></div>
+    <div class="fila" style="margin-bottom:12px"><input type="search" id="cerca" placeholder="Cerca nome, email, attività, telefono, città…" value="${esc(F.cerca)}" style="flex:1;min-width:240px">
+      ${[['', `Tutti ${U.utenti.length}`], ['prova', `In prova ${conta('prova')}`], ['pro', `Pro ${conta('pro')}`], ['finita', `Prova finita ${conta('finita')}`], ['bloccato', `Bloccati ${conta('bloccato')}`]].map(([k, t]) => `<button class="tasto ${F.piano === k ? 'pieno' : ''}" data-piano="${k}">${t}</button>`).join('')}</div>
+    <div class="tab-scorri" id="tab-utenti">${tabellaUtenti(lista)}</div>`;
+}
+function tabellaUtenti(lista) {
+  if (!lista.length) return `<div class="vuoto">${U.utenti.length ? 'Nessuno con questi filtri.' : 'Ancora nessun iscritto. Chi entra nell’app con Google compare qui da solo.'}</div>`;
+  return `<table><thead><tr>${COLONNE.map(([k, t, d]) => `<th data-ord="${k}" class="${d ? 'd' : ''}">${t}${F.ord === k ? (F.verso > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr></thead><tbody>
+    ${lista.map(p => `<tr class="tocca" data-apri="${esc(p.id)}">
+      <td><div class="chi"><b>${esc(p.nome || p.email)}</b><small>${esc([p.attivita, p.nome ? p.email : ''].filter(Boolean).join(' · '))}</small></div></td>
+      <td>${etPiano(p)}<div class="nota" style="margin:2px 0 0">${esc(scadenza(p))}</div></td>
+      <td>${data(p.creato)}</td><td>${esc(fa(p.visto))}</td>
+      <td class="d">${p.giorni30}</td><td class="d">${n0(p.frasi30)}</td><td class="d">${soldi(p.euro30)}</td>
+      <td class="d">${p.copia ? n0(p.copia.lavori) : '—'}</td><td class="d">${p.copia ? n0(p.copia.clienti) : '—'}</td>
+      <td>${esc(p.citta || '—')}</td><td>${esc(p.versione ? dataCorta(p.versione) : '—')}</td></tr>`).join('')}</tbody></table>`;
 }
 
-function disegnaPersone() {
-  const ordine = { usa: 0, fermo: 1, invitato: 2, spento: 3, nessuno: 4 };
-  const persone = DATI.codici.filter(c => statoDi(c).id !== 'nessuno' || APERTA === c.codice).sort((a, b) => (ordine[statoDi(a).id] - ordine[statoDi(b).id]) || nomeDi(a).localeCompare(nomeDi(b)));
-  const dafare = cosaDaFare();
-  return `<h1>Persone</h1><p class="sotto">Chi ha l'app e cosa devi fare tu.</p>
-    ${dafare.length ? `<h2>Da fare</h2>${dafare.map(d => `<div class="dafare"><p>${d.testo}</p><div class="tasti">${d.tasti}</div></div>`).join('')}` : ''}
-    <h2>Chi ce l'ha</h2>
-    ${persone.map(c => {
-      const s = statoDi(c), gu = s.id === 'usa' || s.id === 'fermo' ? giorniUsata(c) : null;
-      const sotto = [c.mestiere, s.id === 'invitato' ? `codice dato il ${dataBreve(giornoDi(c.creato))}, non l'ha ancora messo` : '',
-        c.attivato ? `dal ${dataBreve(giornoDi(c.attivato))}` : '', gu ? `usata ${gu.usata} ${gu.usata === 1 ? "giorno" : "giorni"} su ${gu.su}` : '', c.ultimo_uso ? 'ultimo uso ' + quandoFa(c.ultimo_uso) : ''].filter(Boolean).join(' · ');
-      return `<div class="persona"><button data-apri="${esc(c.codice)}"><span><b>${esc(nomeDi(c))}</b><small>${esc(sotto) || '&nbsp;'}</small></span><span class="stato ${s.classe}">${s.testo}</span></button>
-        ${APERTA === c.codice ? schedaPersona(c) : ''}</div>`;
-    }).join('') || '<p class="nota">Nessuno ancora.</p>'}
-    <h2>Iscritti con Google <small class="grigio" style="font-size:13px">· ${(DATI.iscritti || []).length}</small></h2>
-    ${(DATI.iscritti || []).map(u => {
-      const usi = DATI.uso.filter(x => x.codice === 'u:' + u.id), frasi = usi.reduce((s, x) => s + (x.frasi || 0), 0);
-      const euro = usi.reduce((s, x) => s + (x.costo_usd || 0), 0) * ((DATI.limiti && DATI.limiti.euroPerDollaro) || 0.86);
-      const sotto = [u.creato ? 'dal ' + dataBreve(giornoDi(u.creato)) : '', u.ultimo_accesso ? 'ultimo accesso ' + quandoFa(u.ultimo_accesso) : '',
-        u.copia_quando ? `copia online ${quandoFa(u.copia_quando)}: ${u.copia_lavori} lavori, ${u.copia_clienti} clienti` : 'nessuna copia online',
-        `${frasi} ${frasi === 1 ? 'frase' : 'frasi'} nel periodo`, euro >= 0.005 ? euro.toFixed(2).replace('.', ',') + ' €' : ''].filter(Boolean).join(' · ');
-      return `<div class="persona"><button disabled style="cursor:default"><span><b>${esc(u.nome ? u.nome + ' · ' + u.email : u.email)}</b><small>${esc(sotto)}</small></span><span class="stato">${esc(u.piano || 'gratis')}</span></button></div>`;
-    }).join('') || '<p class="nota">Nessuno ancora. Chi entra nell’app con Google compare qui da solo.</p>'}
-    ${MODULO === 'nuovo' ? `<div class="scatola"><h3>Persona nuova</h3>${modulo(null)}</div>` : '<button class="salva" data-fai="nuovo" style="margin-top:8px">+ Aggiungi una persona</button>'}
-    <p class="nota">Il codice si crea con la persona. Dallo a lei: lo scrive nell'app in Impostazioni › Assistente vocale.</p>`;
-}
+// ---------- La scheda di una persona ----------
+async function apriScheda(id) { APERTO = id; SCHEDA = await api('admin/utente?id=' + encodeURIComponent(id)); disegnaScheda(); }
+function chiudiScheda() { APERTO = null; SCHEDA = null; const s = $('scheda-fuori'); if (s) s.remove(); }
+function disegnaScheda() {
+  const S = SCHEDA, p = S.utente, imp = S.impostazioni;
+  const giorni = []; for (let i = 59; i >= 0; i--) { const d = new Date(S.oggi + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - i); const g = d.toISOString().slice(0, 10);
+    const u = S.uso.find(r => r.giorno === g) || {}, t = S.giorniTocchi.find(r => r.giorno === g) || {}; giorni.push({ giorno: g, frasi: u.frasi || 0, tocchi: t.n || 0, euro: u.euro || 0 }); }
+  const tel = p.telefono.replace(/[^\d+]/g, ''), wa = tel.replace(/^\+/, '').replace(/^(3\d{8,9})$/, '39$1');
+  let fuori = $('scheda-fuori'); if (!fuori) { fuori = document.createElement('div'); fuori.id = 'scheda-fuori'; document.body.appendChild(fuori); }
+  fuori.innerHTML = `<div class="velo" data-fai="chiudi"></div><aside class="scheda" role="dialog" aria-label="Scheda della persona">
+    <button class="tasto chiudi" data-fai="chiudi">Chiudi</button>
+    <h1>${esc(p.nome || p.email)}</h1><p class="sotto">${esc(p.attivita || 'Attività non scritta nel Profilo')} · ${etPiano(p)} <span class="nota">${esc(scadenza(p))}</span></p>
+    <div class="fila" style="margin-top:12px"><a class="tasto" href="mailto:${esc(p.email)}">Scrivi un’email</a>${tel ? `<a class="tasto" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a><a class="tasto" href="tel:${esc(tel)}">Chiama</a>` : ''}</div>
 
-// ---------- Costi ----------
-function disegnaCosti() {
-  const L = DATI.limiti, o = DATI.oggi, meseDa = o.slice(0, 8) + '01';
-  const uso = DATI.uso.filter(r => r.giorno >= meseDa);
-  const tot = euro(somma(uso, 'costo_usd')), prev = euro(somma(uso, 'costo_prev_usd'));
-  const nFrasi = somma(uso, 'frasi'), nPrev = somma(uso, 'preventivi'), frasiEuro = tot - prev;
-  const giorniPassati = +o.slice(8, 10), giorniMese = new Date(+o.slice(0, 4), +o.slice(5, 7), 0).getDate();
-  const stima = tot / giorniPassati * giorniMese;
-  const persone = DATI.codici.filter(c => usoDi(c.codice, meseDa).length).map(c => {
-    const u = usoDi(c.codice, meseDa); return { c, e: euro(somma(u, 'costo_usd')), frasi: somma(u, 'frasi'), prev: somma(u, 'preventivi') };
-  }).sort((a, b) => b.e - a.e);
-  const perPersona = persone.length ? stima / persone.length : 0;
-  // Mese per mese
-  const mesi = {}; DATI.uso.forEach(r => { const m = r.giorno.slice(0, 7); mesi[m] = (mesi[m] || 0) + (+r.costo_usd || 0); });
-  const mesiLista = Object.keys(mesi).sort().reverse();
-  const prevDal = DATI.uso.some(r => +r.costo_prev_usd > 0) ? '' : nPrev ? '<small>Il costo dei preventivi si tiene a parte dal 16/12: prima era dentro le frasi.</small>' : '';
-  return `<h1>Costi</h1><p class="sotto">Quanto spendi e per cosa. ${MESI[+o.slice(5, 7) - 1]}.</p>
-    <div class="grande"><div>Speso questo mese<b>${soldi(tot)}</b></div><div>A fine mese<b>~ ${soldi(stima)}</b></div></div>
-    <div class="scatola"><div class="tetto"><i style="width:${Math.min(100, tot / L.tettoMeseEuro * 100)}%"></i></div>
-      <p class="nota" style="margin:0">Tetto di sicurezza: <b>${soldi(L.tettoMeseEuro)} al mese</b> per tutti. Oltre, l'assistente si ferma.</p></div>
+    <h2>Chi è</h2>
+    <div class="carta"><dl class="coppie">
+      <dt>Email</dt><dd>${esc(p.email)}${p.google ? ' · entra con Google' : ''}</dd><dt>Telefono</dt><dd>${esc(p.telefono || '—')}</dd><dt>Città</dt><dd>${esc(p.citta || '—')}</dd>
+      <dt>Iscritto</dt><dd>${data(p.creato)} (${giorniTra(p.creato, S.oggi)} giorni fa)</dd><dt>Visto l’ultima volta</dt><dd>${esc(fa(p.visto))}</dd>
+      <dt>Telefono usato</dt><dd>${esc(p.piattaforma || '—')}${p.installata ? ' · app installata' : ' · non installata'}</dd><dt>Versione dell’app</dt><dd>${esc(p.versione || '—')}</dd>
+      <dt>Copia online</dt><dd>${S.copia ? `${esc(fa(S.copia.quando))} · ${n0(S.copia.lavori)} lavori, ${n0(S.copia.clienti)} clienti · ${Math.round(S.copia.peso / 1024)} KB` : 'nessuna'}</dd>
+      <dt>Telefoni collegati</dt><dd>${S.sessioni.length ? S.sessioni.map(s => `dal ${data(s.creata)}, usato ${esc(fa(s.ultimo_uso))}`).join('<br>') : 'nessuno: è uscito'}</dd>
+    </dl></div>
 
-    <h2>Cosa costa</h2>
-    <div class="scatola">
-      <div class="riga"><span>Assistente (Anthropic)</span><b>${soldi(tot)}</b><small>frasi e preventivi</small></div>
-      <div class="riga"><span>Server e notifiche (Cloudflare)</span><b>0 €</b><small>gratis fino a 100.000 richieste al giorno</small></div>
-      <div class="riga"><span>Indirizzo del sito (GitHub)</span><b>0 €</b><small>gratis</small></div>
-      <div class="riga tot"><span>Totale</span><b>${soldi(tot)}</b></div>
+    <h2>Piano</h2>
+    <div class="carta">
+      <div class="fila">${p.piano === 'pro' ? `<button class="tasto" data-piano-a="prova">Riporta in Prova</button>` : `<button class="tasto pieno" data-piano-a="pro">Passa a Pro</button>`}
+        <button class="tasto" data-prova="30">+30 giorni di prova</button><button class="tasto" data-prova="7">+7 giorni</button>
+        ${p.piano === 'bloccato' ? `<button class="tasto" data-stato="attivo">Sblocca</button>` : `<button class="tasto rosso" data-stato="bloccato">Blocca</button>`}</div>
+      <div class="griglia g3" style="margin-top:14px">
+        <label class="campo">Prova fino al<input type="date" id="s-prova" value="${esc(p.piano === 'pro' ? '' : p.piano_fino || '')}"></label>
+        <label class="campo">Pro fino al (vuoto: senza scadenza)<input type="date" id="s-pro" value="${esc(p.piano === 'pro' ? p.piano_fino || '' : '')}"></label>
+        <label class="campo">Frasi al mese solo per lui (vuoto: come tutti)<input type="number" min="0" id="s-frasi" value="${p.frasi_mese ?? ''}"></label>
+      </div>
+      <div class="fila" style="margin-top:10px"><button class="tasto" data-fai="salva-piano">Salva date e limite</button></div>
+      <p class="nota">Prova e Pro hanno le stesse funzioni. Finita la prova si ferma solo Parla: l’app a mano e la copia online continuano. Bloccato: Parla fermo finché non sblocchi.</p>
     </div>
 
-    <h2>Per cosa spende l'assistente</h2>
-    <div class="scatola">
-      <div class="riga"><span>Frasi a Parla</span><b>${soldi(frasiEuro)}</b><small>${nFrasi} frasi${nFrasi ? ' · ' + soldi(frasiEuro / nFrasi) + " l'una" : ''}</small></div>
-      <div class="riga"><span>Preventivi</span><b>${soldi(prev)}</b><small>${nPrev} preventivi${nPrev && prev ? ' · ' + soldi(prev / nPrev) + " l'uno" : ''}</small>${prevDal}</div>
+    <h2>Pagamenti <span style="text-transform:none;letter-spacing:0">· totale ${soldi(S.totalePagato)}</span></h2>
+    <div class="carta">
+      <div class="fila"><label class="campo">Euro<input type="number" min="0" step="0.01" id="pg-euro" value="${imp.prezzo_mese}" style="width:110px"></label>
+        <label class="campo">Mesi<select id="pg-mesi"><option value="1">1 mese</option><option value="3">3 mesi</option><option value="6">6 mesi</option><option value="12">12 mesi</option></select></label>
+        <label class="campo" style="flex:1">Nota<input type="text" id="pg-nota" placeholder="Es. bonifico, contanti"></label>
+        <button class="tasto pieno" data-fai="pagamento" style="align-self:end">Segna il pagamento</button></div>
+      <p class="nota">Segnare un pagamento lo mette in Pro e allunga la scadenza. I pagamenti automatici arrivano con Stripe.</p>
+      ${S.pagamenti.length ? `<table style="margin-top:10px"><thead><tr><th>Quando</th><th class="d">Euro</th><th>Per</th><th>Pro fino al</th><th>Nota</th><th></th></tr></thead><tbody>${S.pagamenti.map(g => `<tr><td>${data(g.quando)}</td><td class="d">${soldi(g.importo)}</td><td>${g.mesi} ${g.mesi === 1 ? 'mese' : 'mesi'}</td><td>${data(g.fino)}</td><td>${esc(g.nota)}</td><td><button class="tasto piccolo rosso" data-togli-pag="${g.id}">Togli</button></td></tr>`).join('')}</tbody></table>` : ''}
     </div>
 
-    <h2>Per persona</h2>
-    <div class="scatola">
-      ${persone.map(p => `<div class="riga"><span>${esc(nomeDi(p.c))}</span><b>${soldi(p.e)}</b><small>${p.frasi} frasi, ${p.prev} preventivi</small></div>`).join('') || '<p class="nota" style="margin:0">Nessuno questo mese.</p>'}
-      ${persone.length ? `<p class="nota">Con 20 persone così: circa <b>${soldi(perPersona * 20)} al mese</b> (${soldi(perPersona)} a persona).</p>` : ''}
-    </div>
+    <h2>Quanto la usa <span style="text-transform:none;letter-spacing:0">· 60 giorni</span></h2>
+    <div class="griglia g4" style="margin-bottom:12px">${dato('Giorni attivi', p.giorni30, 'su 30')}${dato('Frasi a Parla', n0(p.frasi30), '30 giorni')}${dato('Ci costa', soldi(p.euro30), `30 giorni · tetto ${soldi(5)}`)}${dato('Preventivi', n0(p.preventivi30), '30 giorni')}</div>
+    <div class="griglia g2">${grafico('Tocchi nell’app, giorno per giorno', giorni, 'tocchi')}${grafico('Frasi a Parla, giorno per giorno', giorni, 'frasi')}</div>
 
-    <h2>Mese per mese</h2>
-    <div class="scatola">${mesiLista.map(m => `<div class="riga"><span>${MESI[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}${m === o.slice(0, 7) ? ' (fino a oggi)' : ''}</span><b>${soldi(euro(mesi[m]))}</b></div>`).join('') || '<p class="nota" style="margin:0">Ancora niente.</p>'}</div>`;
+    <h2>Primi passi</h2>
+    <div class="carta passi">${PASSI.map(([k, t]) => `<span class="et ${S.passi[k] ? 'bene' : ''}">${esc(t)}${S.passi[k] ? '' : ' · non ancora'}</span>`).join('')}</div>
+
+    <h2>Cosa usa</h2>
+    ${S.tocchi.length ? `<div class="tab-scorri"><table><thead><tr><th>Funzione</th><th class="d">Volte</th><th class="d">In quanti giorni</th><th>Ultima volta</th><th></th></tr></thead><tbody>${S.tocchi.map(t => `<tr><td>${esc(EVENTI[t.evento] || t.evento)}</td><td class="d">${n0(t.n)}</td><td class="d">${t.giorni}</td><td>${data(t.ultimo)}</td><td>${barra(t.n, S.tocchi[0].n)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Ancora niente.</div>'}
+    ${S.azioni.length ? `<h2>Cosa chiede a Parla</h2><div class="tab-scorri"><table><tbody>${S.azioni.map(a => `<tr><td>${esc(AZIONI[a.azione] || a.azione)}</td><td class="d">${n0(a.n)}</td><td>${barra(a.n, S.azioni[0].n)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+
+    <h2>Note tue</h2>
+    <div class="carta"><textarea id="s-note" rows="3" placeholder="Quello che sai di lui: come l’hai conosciuto, cosa ti ha chiesto…">${esc(p.note)}</textarea><div class="fila" style="margin-top:8px"><button class="tasto" data-fai="salva-note">Salva la nota</button></div></div>
+
+    ${S.segnalazioni.length ? `<h2>Le sue segnalazioni</h2><div class="tab-scorri"><table><tbody>${S.segnalazioni.map(s => `<tr><td>${data(s.quando)}</td><td class="lungo">${esc(s.testo)}</td><td><span class="et ${s.stato === 'nuova' ? 'attento' : 'bene'}">${s.stato === 'nuova' ? 'da guardare' : 'risolta'}</span></td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${S.errori.length ? `<h2>Errori che ha visto</h2><div class="tab-scorri"><table><tbody>${S.errori.map(e => `<tr><td>${data(e.giorno)}</td><td class="lungo">${esc(e.messaggio)}</td><td class="d">${e.n} volte</td></tr>`).join('')}</tbody></table></div>` : ''}
+
+    <h2>Storia</h2>
+    <div class="carta">${S.storia.length ? `<ul class="storia">${S.storia.map(s => `<li><time>${dataCorta(s.quando)} ${oraDi(s.quando)}</time><span><b>${esc(STORIA[s.cosa] || s.cosa)}</b>${s.dettaglio ? ' · ' + esc(s.dettaglio) : ''}</span></li>`).join('')}</ul>` : '<span class="nota">La storia si scrive da oggi in avanti.</span>'}</div>
+
+    <h2>Azioni pesanti</h2>
+    <div class="carta fila"><button class="tasto" data-fai="esci-utente">Fallo uscire dai telefoni</button><button class="tasto rosso" data-fai="elimina-utente">Elimina account e dati online</button>
+      <p class="nota" style="flex-basis:100%">Farlo uscire non cancella niente: rientra con Google. Eliminare toglie l’account, la copia online e i suoi numeri, e non si torna indietro. I dati sul suo telefono restano.</p></div>
+  </aside>`;
 }
 
-// ---------- Migliorare ----------
-const ESITO = { fatta: ['ha fatto', 'bene'], confermata: ['confermata', 'bene'], risposta: ['ha risposto', 'bene'], da_confermare: ['da confermare', 'su'],
-  annullata: ['lui ha annullato', 'male'], scartata: ['lui ha scartato', 'male'], non_capita: ['non ha capito', 'male'], errore: ['errore', 'male'] };
-const SBAGLIATE = new Set(['annullata', 'scartata', 'non_capita', 'errore']);
-const EVENTI = [
-  ['fatto', 'Segna fatto'], ['lavoro_nuovo', 'Nuovo lavoro', 'nuovo_lavoro'], ['pagamento', 'Pagamento', 'pagamento'], ['spesa', 'Spesa', 'costo'],
-  ['cronometro', 'Cronometro', 'tempo'], ['preventivo', 'Preventivo'], ['nota', 'Nota', 'nota'], ['cliente_nuovo', 'Nuovo cliente'],
-  ['vista:conti', 'Conti'], ['vista:clienti', 'Clienti'], ['vista:preventivi', 'Preventivi (schermata)'], ['apre:conferme', 'Da confermare'],
-  ['guida', 'Guida'], ['copia_dati', 'Copia dei dati'],
-];
-const AZIONI = { nuovo_lavoro: 'Lavoro nuovo', pagamento: 'Pagamento', costo: 'Spesa', nota: 'Nota o promemoria', sposta_lavoro: 'Sposta un lavoro',
-  segna_fatto: 'Segna fatto', cambia_lavoro: 'Cambia un lavoro', cancella_lavoro: 'Cancella', colore_cliente: 'Colore cliente',
-  cambia_cliente: 'Indirizzo o telefono', tempo: 'Cronometro', preventivo: 'Preventivo', soldi_cliente: 'Chi mi deve soldi',
-  conti_periodo: 'Domande sui conti', chiedi_quale: 'Ha chiesto "quale?"' };
-const GUARDA = new Set(['cerca_cliente', 'lavori_del_giorno', 'lavori_del_cliente']);
-
-const diChi = r => !CHI || r.codice === CHI;
-const daContare = () => DATI.frasi.filter(f => diChi(f) && SBAGLIATE.has(f.esito) && !f.sistemata).length + DATI.segnalazioni.filter(s => diChi(s) && s.stato === 'nuova').length;
-function disegnaMigliorare() {
-  const o = DATI.oggi, da14 = piuGiorni(o, -13), byCod = Object.fromEntries(DATI.codici.map(c => [c.codice, c]));
-  const segn = DATI.segnalazioni.filter(diChi), nuove = segn.filter(s => s.stato === 'nuova');
-  const frasi = DATI.frasi.filter(diChi), sbagliate = frasi.filter(f => SBAGLIATE.has(f.esito) && !f.sistemata);
-  const tocchi = DATI.tocchi.filter(t => diChi(t) && t.giorno >= da14), azioni = DATI.azioni.filter(a => diChi(a) && a.giorno >= da14);
-  const conta = ev => tocchi.filter(t => t.evento === ev).reduce((s, t) => s + t.n, 0);
-  const contaInizio = pre => tocchi.filter(t => t.evento.startsWith(pre)).reduce((s, t) => s + t.n, 0);
-  const errori = DATI.errori.filter(e => diChi(e) && e.giorno >= da14);
-  const conCodice = DATI.codici.filter(c => c.attivato && diChi(c));
-  const nomeCod = c => byCod[c] ? nomeDi(byCod[c]) : c;
-  const scelte = DATI.codici.filter(c => c.attivato);
-
-  // Riassunto delle frasi
-  const n = k => frasi.filter(f => f.esito === k).length;
-  const giuste = n('fatta') + n('confermata') + n('risposta');
-  const riassunto = frasi.length ? `Su ${frasi.length} frasi: <b class="bene">${giuste} giuste</b> (${perc(giuste, frasi.length)}%), ${n('annullata')} annullate, ${n('scartata')} scartate, ${n('non_capita')} non capite${n('errore') ? `, ${n('errore')} errori` : ''}${n('da_confermare') ? `, ${n('da_confermare')} ancora da confermare` : ''}.` : '';
-  const listaFrasi = (TUTTE_FRASI ? frasi.slice(0, 100) : sbagliate);
-  const frase = f => { const [t, cl] = ESITO[f.esito] || [f.esito || '–', 'grigio'];
-    return `<div class="frase"><q>${esc(f.testo)}</q><div class="capito">${f.capito ? 'Ha capito: ' + esc(f.capito) : f.esito === 'non_capita' ? 'Non ha capito' : ''}</div>
-      <div class="tasti"><span class="nota" style="margin:0">${!CHI ? esc(nomeCod(f.codice)) + ' · ' : ''}${esc(quandoFa(f.quando))} · <span class="${cl}">${t}</span></span>
-      ${SBAGLIATE.has(f.esito) ? `<button class="secondario piccolo" data-frase="${esc(f.id)}" data-c="${esc(f.codice)}" data-s="${f.sistemata ? 0 : 1}">${f.sistemata ? '✓ Sistemata' : 'Sistemata'}</button>` : ''}</div></div>`; };
-
-  // Dove si bloccano
-  const guide = {}; tocchi.filter(t => t.evento.startsWith('guida:')).forEach(t => { guide[t.evento.slice(6)] = (guide[t.evento.slice(6)] || 0) + t.n; });
-  const guideRilette = Object.entries(guide).filter(([, v]) => v >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  const erroriPer = {}; errori.forEach(e => { const k = e.messaggio; erroriPer[k] = erroriPer[k] || { n: 0, versione: e.versione, codici: new Set() }; erroriPer[k].n += e.n; erroriPer[k].codici.add(e.codice); });
-  const erroriLista = Object.entries(erroriPer).sort((a, b) => b[1].n - a[1].n);
-  const blocchi = [
-    [conta('annulla'), 'Annulla dopo un tocco', 'tocca qualcosa e torna indietro: tasto vicino a un altro? non era quello che voleva?'],
-    [conta('lavoro_lasciato'), 'Nuovo lavoro chiuso senza salvare', 'lo apre e poi rinuncia: troppo lungo?'],
-    [conta('conferma:scartata'), 'Da confermare: scartate', "l'assistente aveva capito male"],
-    ...guideRilette.map(([id, v]) => [v, `Guida: "${id}"`, 'la rilegge: forse non è chiara']),
-  ];
-  // Cosa usano
-  // "X" = a mano, "X:voce" = fatto dall'assistente; dove l'app non lo conta a voce (lavoro nuovo, nota) valgono le azioni dell'assistente
-  const usano = EVENTI.map(([ev, nome, azione]) => {
-    const mano = ev === 'guida' ? contaInizio('guida:') : conta(ev);
-    const v = conta(ev + ':voce') || (azione ? azioni.filter(a => a.azione === azione).reduce((s, a) => s + a.n, 0) : 0);
-    return { nome, tot: mano + v, v };
-  }).sort((a, b) => b.tot - a.tot);
-  const mai = usano.filter(u => !u.tot);
-  const aperture = conta('apertura');
-  const cosa = {}; azioni.filter(a => !GUARDA.has(a.azione)).forEach(a => { cosa[a.azione] = (cosa[a.azione] || 0) + a.n; });
-  const cosaLista = Object.entries(cosa).sort((a, b) => b[1] - a[1]), cosaTot = cosaLista.reduce((s, x) => s + x[1], 0);
-  const uso14 = DATI.uso.filter(r => diChi(r) && r.giorno >= da14);
-  const ms = somma(uso14, 'ms'), chiamate = somma(uso14, 'chiamate'), errServer = somma(uso14, 'errori');
-
-  return `<h1>Migliorare</h1><p class="sotto">Cosa dicono, dove sbaglia l'assistente, dove si bloccano.</p>
-    ${scelte.length > 1 ? `<select id="chi"><option value="">Tutti</option>${scelte.map(c => `<option value="${esc(c.codice)}" ${CHI === c.codice ? 'selected' : ''}>${esc(nomeDi(c))}</option>`).join('')}</select>` : ''}
-    <div class="salti">
-      <button data-salta="m-segn">Segnalazioni${nuove.length ? `<em>${nuove.length}</em>` : ''}</button>
-      <button data-salta="m-frasi">Frasi sbagliate${sbagliate.length ? `<em>${sbagliate.length}</em>` : ''}</button>
-      <button data-salta="m-blocchi">Dove si bloccano</button><button data-salta="m-passi">Primi passi</button><button data-salta="m-usano">Cosa usano</button>
-    </div>
-
-    <h2 id="m-segn">Segnalazioni</h2>
-    ${segn.map(s => { const c = byCod[s.codice] || {}, [testo, tecnico] = String(s.testo).split('— Riassunto per chi sistema l\'app —');
-      return `<div class="frase segnalazione"><div class="nota" style="margin:0">${esc(nomeCod(s.codice))} · ${esc(quandoFa(s.quando))} · app ${esc(versioneBreve(s.versione))}${s.stato === 'risolta' ? ' · <span class="bene">risolta</span>' : ''}</div>
-        <q>${esc(testo.trim() || '(senza testo: solo il riassunto)')}</q>
-        ${tecnico ? `<details><summary class="nota">Riassunto tecnico</summary><pre>${esc(tecnico.trim())}</pre></details>` : ''}
-        <div class="tasti">${c.telefono ? `<a class="secondario piccolo" href="https://wa.me/${esc(perWhatsApp(c.telefono))}" target="_blank" rel="noopener">Rispondi su WhatsApp</a>` : ''}
-        <button class="secondario piccolo" data-segn="${s.id}" data-s="${s.stato === 'nuova' ? 'risolta' : 'nuova'}">${s.stato === 'nuova' ? 'Risolta' : 'Riapri'}</button></div></div>`; }).join('')
-      || '<p class="nota">Nessuna segnalazione. Arrivano qui quando qualcuno usa "Segnala un problema" (Impostazioni › Assistenza).</p>'}
-
-    <h2 id="m-frasi">Frasi sbagliate</h2>
-    ${listaFrasi.map(frase).join('') || `<p class="nota">${frasi.length ? 'Nessuna frase sbagliata da guardare.' : 'Ancora nessuna frase. Arrivano solo da chi ha acceso "Aiutami a migliorare l\'assistente" (Impostazioni › Assistente vocale), e restano 60 giorni.'}</p>`}
-    ${riassunto ? `<p class="nota">${riassunto}</p>` : ''}
-    ${frasi.length ? `<div class="tasti"><button class="secondario piccolo" id="tutte">${TUTTE_FRASI ? 'Solo quelle sbagliate' : 'Vedi tutte le frasi'}</button></div>` : ''}
-    <p class="nota">"Sistemata" = l'hai corretta e messa nelle prove fisse: non la vedi più qui.</p>
-
-    <h2 id="m-blocchi">Dove si bloccano <small class="grigio" style="font-size:13px">· 14 giorni</small></h2>
-    <div class="scatola">
-      ${blocchi.map(([v, t, s]) => `<div class="riga"><span>${esc(t)}</span><b class="${v >= 5 ? 'su' : ''}">${v} ${v === 1 ? 'volta' : 'volte'}</b><small>${esc(s)}</small></div>`).join('')}
-      <div class="riga"><span>Errori dell'app</span><b class="${erroriLista.length ? 'male' : 'bene'}">${erroriLista.reduce((s, [, e]) => s + e.n, 0)}</b>
-        <small>${erroriLista.length ? 'il messaggio tecnico è per chi sistema l\'app' : 'nessuno'}</small></div>
-      ${erroriLista.slice(0, 8).map(([m, e]) => `<small class="nota" style="display:block;font-family:ui-monospace,Consolas,monospace">×${e.n} · ${esc(m)} · app ${esc(versioneBreve(e.versione))}${!CHI ? ' · ' + [...e.codici].map(c => esc(nomeCod(c))).join(', ') : ''}</small>`).join('')}
-      <div class="riga"><span>L'assistente risponde in</span><b>${chiamate ? (ms / chiamate / 1000).toFixed(1).replace('.', ',') + ' s' : '–'}</b><small>in media${errServer ? ` · ${errServer} errori del server` : ''}</small></div>
-    </div>
-
-    <h2 id="m-passi">Primi passi <small class="grigio" style="font-size:13px">· chi inizia</small></h2>
-    <div class="scatola">
-      ${PASSI.map(([k, t]) => { const si = conCodice.filter(c => (passiDi(c) || {})[k]).length;
-        return `<div class="riga"><span>${t}</span><b class="${si < conCodice.length ? 'su' : ''}">${si} su ${conCodice.length}</b></div>`; }).join('')}
-      <p class="nota">${conCodice.length <= 2 ? 'Con poche persone dice poco. Con 20 vedi subito a quale passo si fermano i nuovi.' : 'Dove il numero scende, lì si fermano i nuovi.'}</p>
-    </div>
-
-    <h2 id="m-usano">Cosa usano <small class="grigio" style="font-size:13px">· 14 giorni${aperture ? ` · app aperta ${aperture} volte` : ''}</small></h2>
-    <div class="scatola">
-      ${usano.filter(u => u.tot).map(u => `<div class="riga"><span>${esc(u.nome)}</span><b>${u.tot}</b>${u.v ? `<small>${u.v === u.tot ? 'tutti a voce' : u.v + ' a voce'}</small>` : ''}</div>`).join('') || '<p class="nota" style="margin:0">Ancora niente: i conteggi arrivano dalla prossima versione dell\'app.</p>'}
-      ${mai.length && usano.some(u => u.tot) ? `<div class="riga"><span>${mai.map(u => esc(u.nome)).join(' · ')}</span><b class="su">0</b><small>mai usati: servono? si trovano?</small></div>` : ''}
-    </div>
-    <div class="scatola"><h3>Cosa chiedono all'assistente</h3>
-      ${cosaLista.length ? `<div class="barre">${cosaLista.slice(0, 8).map(([a, v]) => `<div><span>${esc(AZIONI[a] || a)}</span><i style="width:${v / cosaLista[0][1] * 100}%"></i><em>${perc(v, cosaTot)}%</em></div>`).join('')}</div>` : '<p class="nota" style="margin:0">Ancora niente.</p>'}
-    </div>
-    <p class="nota">Si contano solo i tocchi: mai nomi di clienti, cifre o testi. Le frasi solo con l'interruttore acceso.</p>`;
+// ---------- Abbonamenti ----------
+function vAbbonamenti() {
+  const imp = P.impostazioni, N = P.numeri;
+  return `<div class="testa"><div><h1>Abbonamenti</h1><p class="sotto">Due piani: Prova (gratis, a tempo) e Pro. Qui decidi durata, prezzi e limiti.</p></div></div>
+    <div class="griglia g4">${dato('Pro', n0(N.pro), `${soldi(N.incassoMese)} al mese`)}${dato('In prova', n0(N.prova))}${dato('Prova finita', n0(N.finita), 'da richiamare')}${dato('Da prova a Pro', perc(N.pro, N.pro + N.finita), 'tra chi ha finito la prova')}</div>
+    <h2>Regole dei piani</h2>
+    <div class="carta"><div class="griglia g3">
+      <label class="campo">Giorni di prova gratis<input type="number" min="1" id="i-giorni" value="${imp.giorni_prova ?? 30}"></label>
+      <label class="campo">Prezzo Pro al mese (€)<input type="number" min="0" step="0.01" id="i-mese" value="${imp.prezzo_mese ?? ''}"></label>
+      <label class="campo">Prezzo Pro all’anno (€)<input type="number" min="0" step="0.01" id="i-anno" value="${imp.prezzo_anno ?? ''}"></label>
+      <label class="campo">Frasi al mese in Prova (vuoto: senza limite)<input type="number" min="0" id="i-fprova" value="${imp.frasi_mese_prova ?? ''}"></label>
+      <label class="campo">Frasi al mese in Pro (vuoto: senza limite)<input type="number" min="0" id="i-fpro" value="${imp.frasi_mese_pro ?? ''}"></label>
+    </div><div class="fila" style="margin-top:12px"><button class="tasto pieno" data-fai="salva-imp">Salva le regole</button></div>
+    <p class="nota">I giorni di prova valgono per chi si iscrive da adesso. Sopra a tutto resta il tetto di sicurezza di ${soldi(P.limiti.tettoPersonaEuro)} al mese a persona. I prezzi servono per i conti di questa pagina: l’incasso vero arriverà con Stripe.</p></div>
+    <div class="griglia g2"><div><h2>Piani in scadenza · entro 7 giorni</h2>
+      ${P.inScadenza.length ? `<div class="tab-scorri"><table><tbody>${P.inScadenza.map(p => `<tr class="tocca" data-apri="${esc(p.id)}"><td><div class="chi"><b>${esc(p.nome || p.email)}</b><small>${esc(p.email)}</small></div></td><td>${etPiano(p)}</td><td>${esc(scadenza(p))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessuno.</div>'}</div>
+      <div><h2>Pagamenti segnati, mese per mese</h2>
+      ${P.incassi.length ? `<div class="tab-scorri"><table><thead><tr><th>Mese</th><th class="d">Pagamenti</th><th class="d">Euro</th></tr></thead><tbody>${P.incassi.map(m => `<tr><td>${MESI[+m.mese.slice(5, 7) - 1]} ${m.mese.slice(0, 4)}</td><td class="d">${m.n}</td><td class="d">${soldi(m.euro)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Ancora nessun pagamento.</div>'}</div></div>
+    <h2>Chi ha finito la prova</h2>
+    ${(() => { const l = U.utenti.filter(p => p.piano === 'finita'); return l.length ? `<div class="tab-scorri"><table><tbody>${l.map(p => `<tr class="tocca" data-apri="${esc(p.id)}"><td><div class="chi"><b>${esc(p.nome || p.email)}</b><small>${esc(p.attivita || p.email)}</small></div></td><td>${esc(scadenza(p))}</td><td>visto ${esc(fa(p.visto))}</td><td class="d">${n0(p.frasi30)} frasi</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessuno.</div>'; })()}`;
 }
 
-// ---------- Disegno ----------
-const ICONE = {
-  persone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14.5a6.5 6.5 0 013.5 5.5"/></svg>',
-  costi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 6.5A7 7 0 1017 17.5M4 10h9M4 14h9"/></svg>',
-  migliorare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l6-6 4 4 6-8M15 8h5v5"/></svg>',
-};
+// ---------- Assistente e costi ----------
+const nomeCodice = c => { if (String(c).startsWith('u:')) { const u = U.utenti.find(x => 'u:' + x.id === c); return u ? (u.nome || u.email) : 'Account eliminato'; } const k = D.codici.find(x => x.codice === c); return k ? (k.nome || 'Codice ' + c) : c; };
+function vCosti() {
+  const L = D.limiti, o = D.oggi, da = o.slice(0, 8) + '01', k = L.euroPerDollaro || 0.86, uso = D.uso.filter(r => r.giorno >= da);
+  const tot = somma(uso, 'costo_usd') * k, prev = somma(uso, 'costo_prev_usd') * k, nF = somma(uso, 'frasi'), nP = somma(uso, 'preventivi');
+  const gp = +o.slice(8, 10), gm = new Date(+o.slice(0, 4), +o.slice(5, 7), 0).getDate(), stima = tot / gp * gm;
+  const per = {}; uso.forEach(r => { const x = per[r.codice] || (per[r.codice] = { e: 0, frasi: 0, prev: 0 }); x.e += (+r.costo_usd || 0) * k; x.frasi += +r.frasi || 0; x.prev += +r.preventivi || 0; });
+  const persone = Object.entries(per).sort((a, b) => b[1].e - a[1].e), mesi = {}; D.uso.forEach(r => { const m = r.giorno.slice(0, 7); mesi[m] = (mesi[m] || 0) + (+r.costo_usd || 0) * k; });
+  return `<div class="testa"><div><h1>Assistente e costi</h1><p class="sotto">Quanto ci costa Parla, e chi lo usa di più. ${MESI[+o.slice(5, 7) - 1]} ${o.slice(0, 4)}.</p></div></div>
+    <div class="griglia g4">${dato('Speso questo mese', soldi(tot))}${dato('A fine mese, di questo passo', '~ ' + soldi(stima))}${dato('Frasi', n0(nF), nF ? soldi((tot - prev) / nF) + ' l’una' : '')}${dato('Preventivi', n0(nP), nP && prev ? soldi(prev / nP) + ' l’uno' : '')}</div>
+    <h2>Tetto di sicurezza</h2>
+    <div class="carta">${barra(tot, L.tettoMeseEuro, 'tetto')}<p class="nota">${soldi(tot)} su ${soldi(L.tettoMeseEuro)} al mese per tutti insieme. Oltre, Parla si ferma per tutti. Ogni persona ha il suo tetto di ${soldi(L.tettoPersonaEuro)}. Si cambiano nel file <code>wrangler.toml</code> del server.</p></div>
+    <div class="griglia g2"><div><h2>Per persona, questo mese</h2>
+      ${persone.length ? `<div class="tab-scorri"><table><thead><tr><th>Chi</th><th class="d">Frasi</th><th class="d">Preventivi</th><th class="d">Costo</th><th>Del suo tetto</th></tr></thead><tbody>${persone.map(([c, x]) => `<tr ${c.startsWith('u:') ? `class="tocca" data-apri="${esc(c.slice(2))}"` : ''}><td>${esc(nomeCodice(c))}</td><td class="d">${n0(x.frasi)}</td><td class="d">${x.prev}</td><td class="d">${soldi(x.e)}</td><td>${barra(x.e, L.tettoPersonaEuro, 'tetto')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessuno questo mese.</div>'}</div>
+      <div><h2>Mese per mese</h2><div class="tab-scorri"><table><tbody>${Object.keys(mesi).sort().reverse().map(m => `<tr><td>${MESI[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}${m === o.slice(0, 7) ? ' (fino a oggi)' : ''}</td><td class="d">${soldi(mesi[m])}</td></tr>`).join('') || '<tr><td class="vuoto">Ancora niente.</td></tr>'}</tbody></table></div></div></div>`;
+}
+
+// ---------- Qualità ----------
+function vQualita() {
+  const segn = D.segnalazioni, nuove = segn.filter(s => s.stato === 'nuova'), frasi = D.frasi.filter(f => F.tutteFrasi || (SBAGLIATE.has(f.esito) && !f.sistemata));
+  const err = {}; D.errori.forEach(e => { const x = err[e.messaggio] || (err[e.messaggio] = { n: 0, chi: new Set(), ultimo: '' }); x.n += e.n; x.chi.add(e.codice); if (e.giorno > x.ultimo) x.ultimo = e.giorno; });
+  const errori = Object.entries(err).sort((a, b) => b[1].n - a[1].n).slice(0, 60);
+  return `<div class="testa"><div><h1>Qualità</h1><p class="sotto">Cosa non va: quello che scrivono le persone, le frasi che Parla sbaglia, gli errori dell’app.</p></div></div>
+    <h2>Segnalazioni <span style="text-transform:none;letter-spacing:0">· ${nuove.length} da guardare</span></h2>
+    ${segn.length ? `<div class="tab-scorri"><table><thead><tr><th>Quando</th><th>Chi</th><th>Cosa scrive</th><th>Versione</th><th></th></tr></thead><tbody>${segn.map(s => `<tr><td>${data(s.quando)}</td><td>${esc(nomeCodice(s.codice))}</td><td class="lungo">${esc(s.testo)}</td><td>${esc(s.versione ? dataCorta(s.versione) : '')}</td><td><button class="tasto piccolo" data-segn="${s.id}" data-a="${s.stato === 'nuova' ? 'risolta' : 'nuova'}">${s.stato === 'nuova' ? 'Segna risolta' : 'Riapri'}</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessuna segnalazione.</div>'}
+    <h2>Frasi <span style="text-transform:none;letter-spacing:0">· solo di chi ha detto sì a mandarle</span></h2>
+    <div class="fila" style="margin-bottom:10px"><button class="tasto piccolo" data-fai="tutte-frasi">${F.tutteFrasi ? 'Solo quelle sbagliate' : 'Vedi tutte'}</button></div>
+    ${frasi.length ? `<div class="tab-scorri" style="max-height:520px"><table><thead><tr><th>Quando</th><th>Chi</th><th>Frase</th><th>Cosa ha capito</th><th>Com’è finita</th><th></th></tr></thead><tbody>${frasi.slice(0, 300).map(f => { const e = ESITO[f.esito] || [f.esito || '?', '']; return `<tr><td>${dataCorta(f.giorno)}</td><td>${esc(nomeCodice(f.codice))}</td><td class="lungo">${esc(f.testo)}</td><td class="lungo">${esc(f.capito)}</td><td><span class="et ${e[1]}">${esc(e[0])}</span></td><td>${SBAGLIATE.has(f.esito) ? `<button class="tasto piccolo" data-frase="${esc(f.id)}" data-c="${esc(f.codice)}" data-s="${f.sistemata ? 0 : 1}">${f.sistemata ? 'Riapri' : 'Sistemata'}</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessuna frase sbagliata da guardare.</div>'}
+    <h2>Errori dell’app</h2>
+    ${errori.length ? `<div class="tab-scorri"><table><thead><tr><th>Errore</th><th class="d">Volte</th><th class="d">Persone</th><th>Ultima volta</th></tr></thead><tbody>${errori.map(([m, x]) => `<tr><td class="lungo">${esc(m)}</td><td class="d">${n0(x.n)}</td><td class="d">${x.chi.size}</td><td>${data(x.ultimo)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessun errore.</div>'}`;
+}
+
+// ---------- Codici (il sistema di prima: chi usa l'app con un codice invece dell'account) ----------
+function vCodici() {
+  const stato = c => c.stato === 'spento' ? ['Spento', 'male'] : c.stato === 'attivo' ? ['Attivo', 'bene'] : ['Codice non ancora messo', 'attento'];
+  const da = D.oggi.slice(0, 8) + '01', k = D.limiti.euroPerDollaro || 0.86;
+  return `<div class="testa"><div><h1>Codici</h1><p class="sotto">Chi usa Parla con un codice, senza account. È il sistema di prima: i nuovi entrano con Google.</p></div></div>
+    <div class="carta"><div class="fila"><label class="campo" style="flex:1">Nome<input type="text" id="c-nome" placeholder="Es. Mario"></label><label class="campo">Telefono<input type="tel" id="c-tel"></label><button class="tasto pieno" data-fai="crea-codice" style="align-self:end">Crea persona e codice</button></div></div>
+    <h2>Persone col codice</h2>
+    ${D.codici.length ? `<div class="tab-scorri"><table><thead><tr><th>Nome</th><th>Codice</th><th>Stato</th><th>Ultimo uso</th><th class="d">Frasi nel mese</th><th class="d">Costo nel mese</th><th>Versione</th><th></th></tr></thead><tbody>${D.codici.map(c => { const s = stato(c), u = D.uso.filter(r => r.codice === c.codice && r.giorno >= da);
+      return `<tr><td><div class="chi"><b>${esc(c.nome || '—')}</b><small>${esc([c.mestiere, c.telefono].filter(Boolean).join(' · '))}</small></div></td><td><code>${esc(c.codice)}</code></td><td><span class="et ${s[1]}">${s[0]}</span></td><td>${esc(fa(c.ultimo_uso))}</td><td class="d">${n0(somma(u, 'frasi'))}</td><td class="d">${soldi(somma(u, 'costo_usd') * k)}</td><td>${esc(c.versione ? dataCorta(c.versione) : '—')}</td>
+        <td>${c.stato === 'spento' ? `<button class="tasto piccolo" data-codice="${esc(c.codice)}" data-a="acceso">Riaccendi</button>` : c.stato === 'attivo' ? `<button class="tasto piccolo rosso" data-codice="${esc(c.codice)}" data-a="spento">Spegni</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessun codice.</div>'}`;
+}
+
+// ---------- Disegno e tocchi ----------
+const VISTE = [['panoramica', 'Panoramica', vPanoramica], ['utenti', 'Utenti', vUtenti], ['abbonamenti', 'Abbonamenti', vAbbonamenti], ['costi', 'Assistente e costi', vCosti], ['qualita', 'Qualità', vQualita], ['codici', 'Codici', vCodici]];
 function disegna() {
-  if (!['persone', 'costi', 'migliorare'].includes(SCHEDA)) SCHEDA = 'persone';
-  $('pagina').innerHTML = SCHEDA === 'costi' ? disegnaCosti() : SCHEDA === 'migliorare' ? disegnaMigliorare() : disegnaPersone();
-  const prima = CHI; CHI = ''; const nMig = daContare(); CHI = prima;
-  const nPer = cosaDaFare().length;
-  $('schede').hidden = false;
-  $('schede').innerHTML = `<div>${[['persone', 'Persone', nPer], ['costi', 'Costi', 0], ['migliorare', 'Migliorare', nMig]].map(([id, t, n]) =>
-    `<button data-scheda="${id}" class="${SCHEDA === id ? 'scelta' : ''}">${ICONE[id]}${t}${n ? `<em>${n}</em>` : ''}</button>`).join('')}</div>`;
-  document.querySelectorAll('[data-scheda]').forEach(b => b.onclick = () => { SCHEDA = b.dataset.scheda; MODULO = null; localStorage.setItem('pannello-scheda', SCHEDA); disegna(); scrollTo(0, 0); });
-  document.querySelectorAll('[data-apri]').forEach(b => b.onclick = () => { APERTA = APERTA === b.dataset.apri ? null : b.dataset.apri; MODULO = null; disegna(); });
-  document.querySelectorAll('[data-copia]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copia); avvisa('Copiato: ' + b.dataset.copia); } catch (e) { avvisa(b.dataset.copia); } });
-  document.querySelectorAll('[data-fai]').forEach(b => b.onclick = () => fai(b.dataset.fai, b.dataset.c).catch(() => {}));
-  document.querySelectorAll('[data-salta]').forEach(b => b.onclick = () => $(b.dataset.salta).scrollIntoView({ behavior: 'smooth' }));
-  document.querySelectorAll('[data-frase]').forEach(b => b.onclick = async () => { await api('frase', { codice: b.dataset.c, id: b.dataset.frase, sistemata: b.dataset.s === '1' }); await carica(); });
-  document.querySelectorAll('[data-segn]').forEach(b => b.onclick = async () => { await api('segnalazione', { id: +b.dataset.segn, stato: b.dataset.s }); await carica(); });
-  if ($('chi')) $('chi').onchange = e => { CHI = e.target.value; disegna(); };
-  if ($('tutte')) $('tutte').onclick = () => { TUTTE_FRASI = !TUTTE_FRASI; disegna(); };
-  if ($('modulo')) {
-    const codice = MODULO === 'nuovo' ? null : MODULO;
-    $('m-salva').onclick = () => salvaModulo(codice).catch(() => {});
-    $('m-annulla').onclick = () => { MODULO = null; disegna(); };
-    if (!codice) $('m-nome').focus();
-  }
+  if (!VISTE.some(v => v[0] === VISTA)) VISTA = 'panoramica';
+  const daGuardare = D.segnalazioni.filter(s => s.stato === 'nuova').length;
+  $('radice').innerHTML = `<div class="app"><nav class="lato"><div class="marca">Dimmelo<small>Pannello</small></div>
+    ${VISTE.map(([k, t]) => `<button data-vista="${k}" class="${VISTA === k ? 'qui' : ''}">${t}${k === 'qualita' && daGuardare ? `<span class="conto">${daGuardare}</span>` : k === 'utenti' ? `<span class="num">${U.utenti.length}</span>` : ''}</button>`).join('')}
+    <div class="fondo"><a href="/vecchia.html">La paginetta di prima</a><br><a href="#" data-fai="esci">Esci</a></div></nav>
+    <main class="pagina">${VISTE.find(v => v[0] === VISTA)[2]()}</main></div>`;
 }
-async function fai(cosa, codice) {
-  const c = DATI.codici.find(x => x.codice === codice);
-  if (cosa === 'nuovo') { MODULO = 'nuovo'; APERTA = null; SCHEDA = 'persone'; disegna(); return; }
-  if (cosa === 'modifica') { MODULO = codice; APERTA = codice; SCHEDA = 'persone'; disegna(); $('modulo')?.scrollIntoView({ block: 'center' }); return; }
-  if (cosa === 'spento') {
-    if (!confirm(`Spegnere l'assistente per ${nomeDi(c)}? L'app gli funziona lo stesso, senza assistente.`)) return;
-    await api('cambia', { codice, stato: 'spento' });
-  } else if (cosa === 'acceso') {
-    await api('cambia', { codice, stato: 'acceso' });
-  } else if (cosa === 'cancella-liberi') {
-    const liberi = DATI.codici.filter(x => statoDi(x).id === 'nessuno');
-    if (!confirm(`Cancellare ${liberi.length} codici mai usati e non dati a nessuno? Chi usa l'app non perde niente.`)) return;
-    let n = 0; for (const x of liberi) { try { await api('cancella', { codice: x.codice }); n++; } catch (e) { /* usato nel frattempo: resta */ } }
-    avvisa(`${n} codici cancellati`);
-  } else if (cosa === 'cancella') {
-    if (!confirm(`Cancellare il codice ${codice}${c.nome ? ' di ' + c.nome : ''}? Non è mai stato usato.`)) return;
-    await api('cancella', { codice });
-    if (APERTA === codice) APERTA = null;
-    avvisa('Codice cancellato');
-  }
-  await carica();
-}
-
-if (PASSWORD) carica().catch(e => { if (e.message !== 'password') $('pagina').innerHTML = '<p class="errore">Il server non risponde. Riprova tra poco.</p>'; });
-else disegnaEntra();
+const cambia = async (corpo, messaggio) => { await api('admin/utente', { id: APERTO, ...corpo }); avvisa(messaggio); await ricarica(true); };
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-vista],[data-fai],[data-apri],[data-ord],[data-piano],[data-periodo],[data-piano-a],[data-prova],[data-stato],[data-togli-pag],[data-segn],[data-frase],[data-codice]');
+  if (!t) return;
+  const d = t.dataset;
+  try {
+    if (d.vista) { VISTA = d.vista; location.hash = VISTA; disegna(); scrollTo(0, 0); }
+    else if (d.apri) await apriScheda(d.apri);
+    else if (d.ord) { if (F.ord === d.ord) F.verso *= -1; else { F.ord = d.ord; F.verso = d.ord === 'nome' || d.ord === 'citta' ? 1 : -1; } $('tab-utenti').innerHTML = tabellaUtenti(utentiFiltrati()); }
+    else if ('piano' in d) { F.piano = d.piano; disegna(); }
+    else if (d.periodo) { F.periodo = +d.periodo; disegna(); }
+    else if (d.pianoA) await cambia({ piano: d.pianoA, ...(d.pianoA === 'pro' ? { pro_fino: '' } : {}) }, d.pianoA === 'pro' ? 'Ora è Pro' : 'Riportato in Prova');
+    else if (d.prova) { const p = SCHEDA.utente, base = p.piano !== 'pro' && p.piano_fino && p.piano_fino > SCHEDA.oggi ? p.piano_fino : SCHEDA.oggi, x = new Date(base + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + +d.prova);
+      await cambia({ piano: 'prova', prova_fino: x.toISOString().slice(0, 10) }, `Prova allungata di ${d.prova} giorni`); }
+    else if (d.stato) { if (d.stato === 'bloccato' && !confirm('Bloccare questa persona? Parla smette di funzionare finché non la sblocchi.')) return; await cambia({ stato: d.stato }, d.stato === 'bloccato' ? 'Bloccato' : 'Sbloccato'); }
+    else if (d.togliPag) { if (!confirm('Togliere questo pagamento dall’elenco? La scadenza del Pro non cambia: sistemala a mano se serve.')) return; await api('admin/togli-pagamento', { id: +d.togliPag }); await ricarica(true); }
+    else if (d.segn) { await api('segnalazione', { id: +d.segn, stato: d.a }); await ricarica(); }
+    else if (d.frase) { await api('frase', { codice: d.c, id: d.frase, sistemata: d.s === '1' }); await ricarica(); }
+    else if (d.codice) { if (d.a === 'spento' && !confirm('Spegnere questo codice? Parla smette di funzionare per questa persona.')) return; await api('cambia', { codice: d.codice, stato: d.a }); await ricarica(); }
+    else if (d.fai === 'chiudi') chiudiScheda();
+    else if (d.fai === 'aggiorna') { await carica(); avvisa('Aggiornato'); }
+    else if (d.fai === 'numeri') { F.numeri = !F.numeri; disegna(); }
+    else if (d.fai === 'tutte-frasi') { F.tutteFrasi = !F.tutteFrasi; disegna(); }
+    else if (d.fai === 'esci') { e.preventDefault(); localStorage.removeItem('pannello-password'); PASSWORD = ''; disegnaEntra(); }
+    else if (d.fai === 'csv') { const r = await fetch('/pannello/api/admin/csv', { headers: { Authorization: 'Bearer ' + PASSWORD } }); const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = `dimmelo-utenti-${oggi()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+    else if (d.fai === 'salva-piano') await cambia({ ...(SCHEDA.utente.piano === 'pro' ? { pro_fino: $('s-pro').value } : $('s-prova').value ? { prova_fino: $('s-prova').value } : {}), frasi_mese: $('s-frasi').value }, 'Salvato');
+    else if (d.fai === 'salva-note') await cambia({ note: $('s-note').value }, 'Nota salvata');
+    else if (d.fai === 'pagamento') { await api('admin/pagamento', { utente: APERTO, importo: $('pg-euro').value, mesi: $('pg-mesi').value, nota: $('pg-nota').value }); avvisa('Pagamento segnato: ora è Pro'); await ricarica(true); }
+    else if (d.fai === 'esci-utente') { if (!confirm('Farlo uscire da tutti i telefoni? Dovrà rientrare con Google.')) return; await api('admin/esci', { id: APERTO }); avvisa('Fatto uscire'); await ricarica(true); }
+    else if (d.fai === 'elimina-utente') { const p = SCHEDA.utente; if (prompt(`Eliminare per sempre l’account di ${p.email}, con la sua copia online?\nNon si torna indietro. Per confermare scrivi ELIMINA`) !== 'ELIMINA') return; await api('admin/elimina', { id: APERTO }); chiudiScheda(); avvisa('Account eliminato'); await carica(); }
+    else if (d.fai === 'salva-imp') { const r = await api('admin/impostazioni', { giorni_prova: $('i-giorni').value, prezzo_mese: $('i-mese').value, prezzo_anno: $('i-anno').value, frasi_mese_prova: $('i-fprova').value, frasi_mese_pro: $('i-fpro').value }); avvisa('Regole salvate'); await carica(); }
+    else if (d.fai === 'crea-codice') { const nome = $('c-nome').value.trim(); if (!nome) return avvisa('Scrivi il nome'); await api('persona', { nome, telefono: $('c-tel').value.trim() }); avvisa('Persona e codice creati'); await ricarica(); }
+  } catch (err) { if (!/^(password|errore)/.test(err.message)) { console.error(err); avvisa('Qualcosa non è andato'); } }
+});
+document.addEventListener('input', e => { if (e.target.id === 'cerca') { F.cerca = e.target.value; $('tab-utenti').innerHTML = tabellaUtenti(utentiFiltrati()); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && APERTO) chiudiScheda(); });
+if (PASSWORD) carica().catch(() => {}); else disegnaEntra();
 </script>
 </body>
 </html>

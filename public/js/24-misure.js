@@ -149,3 +149,32 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 }
 contaTocco('apertura');
 programmaMisure(8000);
+
+// ---- (24/12) Chi sono, per il pannello del titolare ----
+// Chi è entrato con l'account manda: il nome dell'attività, il telefono e la città scritti nel Profilo, la versione dell'app,
+// che telefono è e se l'app è installata. Mai i clienti, i lavori o le cifre. Parte una volta al giorno, o quando qualcosa cambia.
+function cittaDelProfilo() {
+  const ind = String((typeof datiAttivita !== 'undefined' && datiAttivita.indirizzo) || '').trim();
+  if (!ind) return '';
+  if (ind.includes(',')) return ind.split(',').pop().replace(/\b\d{5}\b/, '').replace(/\(.*?\)/g, '').trim();
+  return /\d/.test(ind) ? '' : ind;   // senza virgole: è una città solo se non ha numeri civici
+}
+function piattaformaBreve() {
+  const ua = navigator.userAgent || '';
+  const so = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iPhone' : /Windows/i.test(ua) ? 'Windows' : /Mac OS/i.test(ua) ? 'Mac' : /Linux/i.test(ua) ? 'Linux' : 'Altro';
+  const br = /SamsungBrowser/i.test(ua) ? 'Samsung Internet' : /Edg\//i.test(ua) ? 'Edge' : /Firefox/i.test(ua) ? 'Firefox' : /Chrome/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : '';
+  return br ? `${so} · ${br}` : so;
+}
+async function mandaProfilo() {
+  try {
+    if (typeof dentro !== 'function' || !dentro() || !serverAssistente() || navigator.onLine === false) return;
+    const a = typeof datiAttivita !== 'undefined' ? datiAttivita : {};
+    const corpo = { attivita: a.nome || '', telefono: a.telefono || '', citta: cittaDelProfilo(), versione: versioneMisure(), piattaforma: piattaformaBreve(),
+      installata: !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), passi: primiPassi() };
+    const segno = new Date().toISOString().slice(0, 10) + JSON.stringify(corpo);
+    if (localStorage.getItem('profilo-mandato') === segno) return;
+    const r = await fetch(serverAssistente() + '/account/profilo', { method: 'POST', headers: { 'Content-Type': 'application/json', ...intestAccount() }, body: JSON.stringify(corpo) });
+    if (r.ok) localStorage.setItem('profilo-mandato', segno);
+  } catch (e) { /* riprova alla prossima apertura */ }
+}
+if (!navigator.webdriver) { setTimeout(mandaProfilo, 8000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mandaProfilo(); }); }
