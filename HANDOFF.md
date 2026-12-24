@@ -220,3 +220,12 @@ Il fratello non vuole che l'assistente risponda: né a voce né a testo. Parla *
 - A una domanda l'app dice solo: "Parla segna le cose, non risponde alle domande" (testo fisso dell'app, `eDomanda` in `23-attrezzi.js`). Quello che scrive l'assistente non si mostra mai.
 - Restano: l'avviso con Annulla dopo una cosa fatta, i tasti Chiama / Portami lì, la domanda coi tasti "Per quale cliente?" quando serve per segnare, la memoria della frase prima.
 - Quanto sopra supera i punti del piano che parlano di "risponde a voce" e "più domande".
+
+## Concorrente: Verde Pro (visto il 24/12, verdeproapp.it)
+
+App per giardinieri, web app installabile (niente Play Store), con account, dati online, pagamenti con Stripe, prova 30 giorni senza carta.
+
+- Punta su: buono di lavoro con **firma del cliente col dito**, **conto mandato su WhatsApp** a fine lavoro, km e carburante calcolati, macchine, condomini, collaboratori col loro telefono (senza vedere i prezzi), «fotografa un preventivo».
+- Prezzi (IVA inclusa, annuale): Solo 99 € (max 40 clienti), Base 185 €, Pro 384 € (5 collaboratori). C'è anche un piano officine.
+- Non ha la voce. Noi sì: è la nostra differenza. Noi non abbiamo: account e copia online, firma del cliente, conto di fine lavoro, km.
+- Cosa cambia nel piano: il **conto di fine lavoro su WhatsApp** sale in cima alle idee; account + copia online + prova gratis + Stripe sono la strada (non lo store).
