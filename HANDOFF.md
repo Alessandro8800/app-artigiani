@@ -262,3 +262,10 @@ Profilo › **Conto al cliente** (sotto "Chi deve pagare"): Mai (di base), Chied
 - Il codice dell'assistente sparisce. Il primo utente: il suo codice diventa il suo account.
 - Da decidere: un telefono per volta o più insieme (proposta: uno per volta).
 - dimmelo.app: collegato dal titolare il 24/12 a un Worker Cloudflare `app-artigiani` (account "3farminfo", diverso da quello del server dell'assistente), costruito da `main` con `npx wrangler deploy --assets ./dist --name app-artigiani --compatibility-date 2026-12-01`.
+
+## Server degli account (24/12): primo pezzo fatto, NON pubblicato
+
+- `server/src/account.js`: `POST /account/codice` (manda 6 cifre, valgono 10 minuti, max 5 l'ora per email), `POST /account/entra` (dà un gettone; 5 sbagli bruciano il codice; un telefono per volta), `GET /account/io`, `POST /account/esci`. Nel database solo le impronte di codici e gettoni. Test: `server/test/account.test.js`.
+- **Manca chi spedisce le email**: senza, `/account/codice` risponde `email_non_pronta`. `EMAIL_FINTA="1"` solo per le prove sul computer (il codice torna nella risposta): MAI sul server vero. Il servizio lo sceglie il titolare.
+- **Mancano**: la schermata Entra nell'app (prova `prove/account`, idea A), la copia online, Parla col gettone al posto del codice, Google, la paginetta con gli utenti.
+- **Spostare il server sull'account Cloudflare del dominio** (oggi sta su un altro account): non fatto. Passi: `wrangler login` con l'account giusto, `wrangler d1 create`, mettere il nuovo `database_id` in `wrangler.toml`, rimettere i segreti (ANTHROPIC_KEY, PASSWORD_PANNELLO, VAPID_JWK, SALE), portare i dati del database (esporta e importa), pubblicare, poi cambiare `SERVER_ASSISTENTE_PUBBLICATO` nell'app. Va fatto insieme allo spostamento del primo utente su dimmelo.app. Il sito 3farm sullo stesso account non viene toccato: è un altro Worker.

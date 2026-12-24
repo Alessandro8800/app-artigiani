@@ -87,3 +87,6 @@ CREATE TABLE IF NOT EXISTS sveglie (
   endpoint TEXT NOT NULL, quando INTEGER NOT NULL,   -- millisecondi
   PRIMARY KEY (endpoint, quando)
 );
+
+-- (24/12) Gli account (entrare con l'email e un codice): le tabelle utenti, codici_email e sessioni
+-- le crea il server da solo la prima volta (preparaAccount in src/account.js). Qui non ci sono i dati dei lavori.

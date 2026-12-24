@@ -38,6 +38,7 @@ export const PAROLE = ['PANDA', 'GUFO', 'POLPO', 'KOALA', 'PINGUINO', 'LAMA', 'C
   'TIRAMISU', 'CANNOLO', 'ARANCINO', 'PANDORO', 'BOMBOLONE', 'MERINGA', 'POLPETTA', 'FRITTELLA', 'CIAMBELLA',
   'BISCOTTO', 'PIADINA', 'CROSTATA', 'SUPPLI', 'BIGNE', 'CASSATA', 'SFOGLIATELLA', 'PANETTONE', 'GELATO', 'BABA', 'STRUDEL'];
 
+import { account } from './account.js';
 const numero = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
 const limiti = env => ({
   frasiGiorno: numero(env.FRASI_GIORNO, 150),
@@ -511,6 +512,8 @@ export default {
       if (request.method === 'POST' && url.pathname === '/v1/messages') return await messaggi(request, env);
       if (request.method === 'POST' && url.pathname === '/conta') return await conta(request, env);
       if (request.method === 'POST' && url.pathname === '/sveglie') return await sveglie(request, env);
+      // (24/12) Gli account: entrare con l'email e un codice (src/account.js)
+      if (env.DB && url.pathname.startsWith('/account/')) return await account(request, env, url, { json, no, impronta, troppiTentativi, segnaTentativo });
       if (url.pathname.startsWith('/pannello/api/')) return await pannello(request, env, url);
       if (env.ASSETS) return env.ASSETS.fetch(request);   // la paginetta (pubblico/index.html)
       return no(404, 'strada', 'Strada sconosciuta');
