@@ -1,0 +1,64 @@
+// (24/12) Il conto al cliente a fine lavoro: Mai (di base), Chiedo io, Sempre. Non segna mai pagato.
+import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import { run, avviaAmbiente } from './ambiente.js';
+
+beforeAll(avviaAmbiente);
+beforeEach(() => {
+  run(`lavori.length = 0; pagamenti.length = 0; for (const k of Object.keys(extra)) delete extra[k]; contoDopoFatto = 'mai'; firma = 'Marco';
+    lavori.push({ id: 1, nome: 'Rossi Mario', data: tra(0), fatto: true, prezzo: 80, cosa: 'Taglio prato', durata: 2 });
+    var _aperti = []; window.open = u => _aperti.push(u);`);
+});
+
+describe('il conto di fine lavoro', () => {
+  it('di base è spento', () => {
+    expect(run('contoDopoFatto')).toBe('mai');
+  });
+  it('il messaggio dice il lavoro, il totale e la firma', () => {
+    const t = run('testoConto(lavoroDaId(1))');
+    expect(t).toContain('ho finito il lavoro di taglio prato');
+    expect(t).toContain('Il totale è 80');
+    expect(t.endsWith('Grazie, Marco')).toBe(true);
+  });
+  it('con un acconto dice quanto resta', () => {
+    run(`pagamenti.push({ id: 9, nome: 'Rossi Mario', importo: 30, data: tra(0), lavoro: 1 })`);
+    const t = run('testoConto(lavoroDaId(1))');
+    expect(t).toContain('restano 50');
+  });
+  it('niente tasto se non c\'è niente da chiedere: senza prezzo, non fatto, già pagato', () => {
+    expect(run('!!tastoConto(lavoroDaId(1))')).toBe(true);
+    run(`pagamenti.push({ id: 9, nome: 'Rossi Mario', importo: 80, data: tra(0) })`);
+    expect(run('tastoConto(lavoroDaId(1))')).toBeNull();
+    run(`pagamenti.length = 0; lavoroDaId(1).fatto = false`);
+    expect(run('tastoConto(lavoroDaId(1))')).toBeNull();
+    run(`lavoroDaId(1).fatto = true; lavoroDaId(1).prezzo = 0`);
+    expect(run('tastoConto(lavoroDaId(1))')).toBeNull();
+  });
+  it('il tasto apre WhatsApp sul numero del cliente, e non segna pagato', () => {
+    run(`prendiExtra('Rossi Mario').tel = '333 1234567'; tastoConto(lavoroDaId(1)).fai()`);
+    const u = run('_aperti[0]');
+    expect(u).toMatch(/^https:\/\/wa\.me\/\d+\?text=Buongiorno/);
+    expect(run('pagamenti.length')).toBe(0);
+    expect(run(`conto('Rossi Mario').dovuto`)).toBe(80);
+  });
+  it('senza numero apre WhatsApp e il cliente lo scegli tu', () => {
+    run('mandaConto(lavoroDaId(1))');
+    expect(run('_aperti[0]')).toMatch(/^https:\/\/wa\.me\/\?text=/);
+  });
+  it('a voce: "è fatto, manda il conto" mette il tasto anche con Mai; "è fatto" da solo no', () => {
+    run(`lavoroDaId(1).fatto = false; var _g = { fatti: [], fatte: [], annulla: [] }; ATTREZZI.find(a => a.nome === 'segna_fatto').fai({ id_lavoro: '1', fatto: true }, _g)`);
+    expect(run('!!_g.conto')).toBe(false);
+    run(`lavoroDaId(1).fatto = false; _g = { fatti: [], fatte: [], annulla: [] }; ATTREZZI.find(a => a.nome === 'segna_fatto').fai({ id_lavoro: '1', fatto: true, manda_conto: true }, _g)`);
+    expect(run('_g.conto.id')).toBe(1);
+    run(`contoDopoFatto = 'chiedo'; lavoroDaId(1).fatto = false; _g = { fatti: [], fatte: [], annulla: [] }; ATTREZZI.find(a => a.nome === 'segna_fatto').fai({ id_lavoro: '1', fatto: true }, _g)`);
+    expect(run('_g.conto.id')).toBe(1);
+  });
+  it('la scelta si salva nella copia dei dati', async () => {
+    run(`contoDopoFatto = 'chiedo'; var _copia = null; datiDellaCopia().then(d => { _copia = d; })`);
+    for (let i = 0; i < 50 && !run('_copia'); i++) await new Promise(r => setTimeout(r, 0));
+    expect(run('_copia.impostazioni.contoDopoFatto')).toBe('chiedo');
+  });
+  it('Fatto a mano: con Chiedo io il secondo tasto è Manda il conto; con Sempre WhatsApp si apre subito', () => {
+    expect(run('segnaFatto.toString()')).toContain("contoDopoFatto === 'sempre' && tastoConto(l)");
+    expect(run('segnaFatto.toString()')).toContain("contoDopoFatto === 'chiedo' ? tastoConto(l) : null");
+  });
+});

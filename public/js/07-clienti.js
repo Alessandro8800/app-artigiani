@@ -323,6 +323,26 @@ function passoSollecito(c, k) {
   return null;
 }
 const linkWhatsApp = (c, testo) => `https://wa.me/${numeroWhatsApp(primoTel(c.tel))}?text=${encodeURIComponent(testo)}`;
+// (24/12) Il conto di fine lavoro: un messaggio WhatsApp corto col totale, da mandare al cliente appena il lavoro è Fatto.
+// È il "messaggio zero" prima dei solleciti. L'invio lo fa sempre lui (WhatsApp si apre col testo scritto).
+// Mandarlo NON segna pagato: il lavoro resta in "Ti devono" come sempre.
+const CONTO_OPZ = [['mai', 'Mai'], ['chiedo', 'Chiedo io'], ['sempre', 'Sempre']];
+function restaDelLavoro(l) {
+  if (!l || l.memo || !l.fatto || !(l.prezzo > 0)) return 0;
+  const v = (conto(l.nome).daPagare || []).find(x => String(x.id) === String(l.id));
+  return v ? (v.resta ?? v.prezzo ?? 0) : 0;   // non è tra quelli da pagare: già coperto da un acconto o da un pagamento
+}
+function testoConto(l) {
+  const resta = restaDelLavoro(l), f = firma || datiAttivita.nome || '';
+  const soldi = resta < l.prezzo ? `Il totale è ${euro(l.prezzo)}: tolto quello già pagato restano ${euro(resta)}.` : `Il totale è ${euro(l.prezzo)}.`;
+  return `Buongiorno, ho finito ${fraseLavori([l])}. ${soldi} Grazie${f ? ', ' + f : ''}`;
+}
+function mandaConto(l) {
+  const c = datiCliente(l.nome), t = testoConto(l);
+  window.open(c && primoTel(c.tel) ? linkWhatsApp(c, t) : 'https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+}
+// Il secondo tasto dell'avviso dopo Fatto. Niente tasto se non c'è niente da chiedere (senza prezzo, o già pagato).
+const tastoConto = l => restaDelLavoro(l) > 0 ? { etichetta: 'Manda il conto', fai: () => mandaConto(l) } : null;
 const ETICHETTE_SOLLECITO = { primo: 'Manda il 1° messaggio', secondo: 'Manda il 2° messaggio', ultimo: 'Manda l’ultimo avviso' };
 // (6/12) Un solo tasto per sollecitare: quello che l'app consiglia. sol = il messaggio che parte (per ricordarlo)
 function azioneSollecito(c, k, quale = passoSollecito(c, k)) {

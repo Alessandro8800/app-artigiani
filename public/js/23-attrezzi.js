@@ -153,7 +153,7 @@ const ATTREZZI = [
         cosa: cosaComeLavoriComuni(o.lavoro) };
       if (piuGiorni.length > 1) { nuovo.date = piuGiorni; if (!(o.ore > 0)) nuovo.durata = oreGiornata * piuGiorni.length; }
       lavoroAggiungi(nuovo);
-      if (giaFatto) lavoroSegnaFatto(nuovo, true);
+      if (giaFatto) { lavoroSegnaFatto(nuovo, true); if (contoDopoFatto !== 'mai') giro.conto = nuovo; }
       const conChi = mettiConChi(nuovo, inp.con);
       if (typeof forseChiediNotifiche === 'function') forseChiediNotifiche(nuovo);   // primo lavoro per domani: "Te lo ricordo domattina?"
       const toglieNota = o.testo ? aggiungiRiga(prendiExtra(nome), 'note', o.testo) : null;
@@ -311,8 +311,9 @@ const ATTREZZI = [
       return { ok: true };
     } },
   { nome: 'segna_fatto', descrizione: 'Segna un lavoro come fatto (o lo rimette da fare). Per "segna fatto", "segnalo fatto", "l\'ho fatto" detto di un lavoro preciso. Serve l\'id del lavoro.',
-    campi: { id_lavoro: { type: 'string' }, fatto: { type: 'boolean', description: 'true = fatto, false = rimetti da fare' } }, obbligatori: ['id_lavoro', 'fatto'],
-    fai: ({ id_lavoro, fatto }, giro) => {
+    campi: { id_lavoro: { type: 'string' }, fatto: { type: 'boolean', description: 'true = fatto, false = rimetti da fare' },
+      manda_conto: { type: 'boolean', description: 'true SOLO se dice di mandare il conto o il messaggio al cliente ("è fatto, manda il conto")' } }, obbligatori: ['id_lavoro', 'fatto'],
+    fai: ({ id_lavoro, fatto, manda_conto }, giro) => {
       const l = lavoroDaIdAI(id_lavoro), prima = !!l.fatto;
       if (prima === !!fatto) return { ok: true, nota: 'era già così' };
       if (fatto && cronometroDi(l)) fermaCronometro('salva', Date.now(), true, false);
@@ -320,6 +321,8 @@ const ATTREZZI = [
       giro.fatti.push(`${l.nome}: ${fatto ? 'fatto' : 'di nuovo da fare'}`);
       giro.fatte.push({ tipo: 'fatto', id: l.id, fatto: !!fatto });
       giro.annulla.push(() => lavoroSegnaFatto(l, prima));
+      // (24/12) il conto al cliente: se lo chiede lui, o se in Impostazioni non è su Mai. A voce è sempre un tasto da toccare.
+      if (fatto && (manda_conto || contoDopoFatto !== 'mai')) giro.conto = l;
       return { ok: true };
     } },
   { nome: 'cambia_lavoro', descrizione: 'Cambia prezzo, durata, ora di inizio o di fine ("dalle 13 alle 17") o cosa c\'è da fare di un lavoro. Metti solo i campi detti.',
@@ -545,6 +548,7 @@ Quando chiami un attrezzo la tua risposta è SOLO la chiamata: zero parole prima
 - Un promemoria o una nota detti si creano sempre, anche se ce n'è uno simile. "Il cliente vuole un preventivo" è una nota.
 - Indirizzo o telefono di un cliente sbagliato, cambiato o nuovo: cambia_cliente, non una nota.
 - Un lavoro che dice di aver GIÀ fatto ("ieri ho fatto la siepe da Rossi"): se è nella lista LAVORI usa segna_fatto; se non c'è, nuovo_lavoro con fatto true e il giorno come detto.
+- "È fatto, manda il conto", "mandagli il conto": segna_fatto con manda_conto true. Senza quelle parole, manda_conto non si mette.
 - "Mi ha pagato ieri": pagamento con data. "Ho pagato l'assicurazione" (una cosa della lista COSTI FISSI): costo_fisso_pagato, non costo.
 - Per una spesa metti sempre la categoria, scelta dalla lista CATEGORIE giusta; in testo scrivi cosa ha comprato.
 - Se c'è la riga PRIMA e la frase di adesso la continua o la corregge ("anzi venerdì", "no, 90 euro", "spostalo a lunedì", "e anche…"), parla di quella cosa: usa gli id che vedi lì e correggi quello che hai fatto, senza creare un doppione. Se la frase è una cosa nuova, ignora PRIMA.
@@ -643,7 +647,7 @@ async function frasePerAssistenteNuovo(testo) {
   if (g.fatti.length) {
     const annullaTutto = () => { [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } }); tutto(); ridisegnaApertiDopoVoce(); contaAssistente({ annullate: 1 }); esito('annullata', capito); _giroPrima = null; };
     const conferma = g.inConferma.length ? ` · da confermare: ${g.inConferma.join(', ')}` : '';
-    avvisa(g.fatti.join(' · ') + conferma, { etichetta: 'Annulla', fai: annullaTutto });
+    avvisa(g.fatti.join(' · ') + conferma, { etichetta: 'Annulla', fai: annullaTutto }, (g.conto && tastoConto(g.conto)) || undefined);
   } else if (g.apri) {
     // (21/12) "chiama Rossi", "portami da Rossi": il tasto in basso. Dopo una frase detta il telefono non lascia partire
     // da soli una chiamata o il navigatore: serve un tocco.
@@ -669,6 +673,7 @@ const PAROLE_PARLA = [
     ['**Sposta** Rossi a venerdì', 'cambia giorno'],
     ['Domani da Rossi **con** Marco', 'con chi lavori'],
     ['Rossi **è fatto**', 'segna Fatto'],
+    ['Rossi è fatto, **manda il conto**', 'prepara il messaggio'],
     ['**Inizio** da Rossi', 'parte il tempo'],
     ['**Ho finito** da Rossi', 'ferma il tempo'],
     ['**Cancella** il lavoro di Verdi', 'chiede prima'],

@@ -646,6 +646,15 @@ const GRUPPI_IMP = [
         + pScelte('arr', ARROTONDA_OPZ, arrotondaCrono) + '</div>';
       pAttiva(el, { scegli: (k, v) => { arrotondaCrono = +v; disegnaImpostazioni(); } });
     } },
+    // (24/12) Il conto al cliente a fine lavoro (spento di base)
+    { id: 'conto-fatto', nome: 'Conto al cliente', valore: () => (CONTO_OPZ.find(o => o[0] === contoDopoFatto) || CONTO_OPZ[0])[1], corpo: el => {
+      const cosa = { mai: 'Non te lo propongo mai.', chiedo: 'Dopo <b>Fatto</b>, in basso compare <b>Manda il conto</b>: lo tocchi solo se a quel cliente lo vuoi mandare.', sempre: 'Dopo <b>Fatto</b> si apre subito WhatsApp col messaggio scritto. A voce compare il tasto.' }[contoDopoFatto];
+      el.innerHTML = '<div class="p-pagina">'
+        + pDomanda('conto', 'Finito un lavoro, mando il conto al cliente?', 'È un messaggio WhatsApp corto col totale. Si apre già scritto: lo controlli e lo invii tu. Non segna il lavoro come pagato.', cosa)
+        + pScelte('conto', CONTO_OPZ, contoDopoFatto)
+        + '<p class="p-spiega">Per esempio: «Buongiorno, ho finito il lavoro di taglio siepe del 12 dicembre. Il totale è 120 €. Grazie' + (firma || datiAttivita.nome ? ', ' + sicuro(firma || datiAttivita.nome) : '') + '»</p></div>';
+      pAttiva(el, { scegli: (k, v) => { contoDopoFatto = v; disegnaImpostazioni(); } });
+    } },
     // (24/11) "Tasse" spostata dentro "Il nome della tua attività", sotto l'IVA
   ]],
   ['Notifiche', [

@@ -700,6 +700,7 @@ function segnaFatto(carta, prezzoChiesto) {
   if (l.prezzo == null && !prezzoChiesto) return chiediPrezzo(carta);   // senza prezzo non risulterebbe mai da pagare
   if (cronometroDi(l)) fermaCronometro('salva', Date.now(), true, false);   // Fatto ferma anche il tempo
   lavoroSegnaFatto(l, true);
+  if (contoDopoFatto === 'sempre' && tastoConto(l)) mandaConto(l);   // (24/12) subito, finché vale il tocco: dopo un'attesa il telefono non apre WhatsApp
   dbSalva();                           // (16/12) prima non salvava: chiudendo l'app il lavoro tornava "da fare"
   carta.classList.add('fatto');        // 1. bordo verde + spunta
   vibraConferma();
@@ -710,7 +711,10 @@ function segnaFatto(carta, prezzoChiesto) {
     disegnaAgenda();
     const annulla = { etichetta: 'Annulla', fai: () => { lavoroSegnaFatto(l, false); tutto(); } };
     // (16/12, scelta del titolare) Se non si sa quanto ci ha messo (niente cronometro, ore o fine), glielo ricorda
-    if (oreDelLavoro(l) == null) avvisa(`${l.nome}: fatto. Quanto ci hai messo?`, annulla, { etichetta: 'Metti le ore', fai: () => apriLavoro(l.id, 'ore') });
+    // (24/12) "Chiedo io": accanto ad Annulla c'è "Manda il conto". Lo tocchi se a questo cliente lo vuoi mandare.
+    const contoB = contoDopoFatto === 'chiedo' ? tastoConto(l) : null;
+    if (contoB) avvisa(`${l.nome}: fatto`, annulla, contoB);
+    else if (oreDelLavoro(l) == null) avvisa(`${l.nome}: fatto. Quanto ci hai messo?`, annulla, { etichetta: 'Metti le ore', fai: () => apriLavoro(l.id, 'ore') });
     else avvisa(`${l.nome}: fatto`, annulla);
   }, 1250);
 }

@@ -230,12 +230,15 @@ App per giardinieri, web app installabile (niente Play Store), con account, dati
 - Non ha la voce. Noi sì: è la nostra differenza. Noi non abbiamo: account e copia online, firma del cliente, conto di fine lavoro, km.
 - Cosa cambia nel piano: il **conto di fine lavoro su WhatsApp** sale in cima alle idee; account + copia online + prova gratis + Stripe sono la strada (non lo store).
 
-## Conto di fine lavoro: RIMANDATO (24/12, scelta del titolare)
+## Conto di fine lavoro: FATTO (24/12)
 
-Non ora. Quando si farà, l'idea è questa:
+Impostazioni › **Conto al cliente**: Mai (di base), Chiedo io, Sempre (`contoDopoFatto`, salvato con le impostazioni del lavoro e nella copia).
 
-- Un interruttore in Impostazioni, **spento di base**: "Dopo Fatto, proponi il conto al cliente". Spento = non compare mai.
-- Acceso: dopo Fatto (a mano o a voce) l'avviso in basso ha il tasto "Manda il conto", che apre WhatsApp col messaggio già scritto. **L'invio lo fa sempre lui con un tocco**: un'app così non può mandare WhatsApp da sola (servirebbe WhatsApp Business a pagamento, con un server).
-- Il messaggio è un testo corto (cliente, lavoro, giorno, importo, firma dal Profilo), come i solleciti. È il "messaggio zero" della scaletta dei solleciti che c'è già.
-- Mandare il conto NON segna pagato: il lavoro resta in "Ti devono" come oggi.
-- Ordine aggiornato: 1) nome e dominio, 2) account + copia online, 3) prova gratis + Stripe, 4) pagina online, 5) dieci giardinieri.
+- **Chiedo io**: dopo Fatto, nell'avviso accanto ad Annulla c'è "Manda il conto". In questo caso il tasto "Metti le ore" non compare (i tasti sono due).
+- **Sempre**: dopo Fatto a mano si apre subito WhatsApp. A voce resta il tasto (il telefono non apre WhatsApp da solo dopo una frase).
+- **A voce**: "Rossi è fatto, manda il conto" mette il tasto anche con Mai (`manda_conto` in `segna_fatto`).
+- Il messaggio (`testoConto` in `07-clienti.js`) è fisso: lavoro, totale, quello che resta se c'è un acconto, firma. L'invio lo fa sempre lui. NON segna pagato.
+- Niente tasto se non c'è da chiedere (senza prezzo o già pagato). Senza numero del cliente si apre WhatsApp e il contatto lo sceglie lui.
+- Non fatto: il testo del messaggio non si cambia dal Profilo; il conto non parte dal cronometro ("ho finito") né dalla scheda del lavoro; non si ricorda se il conto è già stato mandato.
+- Test: `tests/conto-fine-lavoro.test.js`. Non provato sul telefono vero.
+- Ordine che resta: 1) nome e dominio (dimmelo.it è preso, dimmelo.app risulta libero), 2) account + copia online, 3) prova gratis + Stripe, 4) pagina online, 5) dieci giardinieri.
