@@ -246,3 +246,11 @@ Profilo › **Conto al cliente** (sotto "Chi deve pagare"): Mai (di base), Chied
 - Non fatto: il conto non parte dal cronometro ("ho finito") né dalla scheda del lavoro; non si ricorda se il conto è già stato mandato.
 - Test: `tests/conto-fine-lavoro.test.js`. Non provato sul telefono vero.
 - Ordine che resta: 1) nome e dominio (dimmelo.it è preso, dimmelo.app risulta libero), 2) account + copia online, 3) prova gratis + Stripe, 4) pagina online, 5) dieci giardinieri.
+
+## Nome e indirizzo (24/12)
+
+- **Nome: Dimmelo.** Messo nel titolo, nell'app installata (`vite.config.ts`) e in `scarica/`. Il server resta `dettalo-assistente` (cambiargli nome cambierebbe il suo indirizzo e il database): non toccarlo.
+- **Indirizzo: dimmelo.app**, comprato dal titolare su Cloudflare.
+- **Come collegarlo: Cloudflare Pages dallo stesso repository** (comando `npm run build`, cartella `dist`, ramo `main`), NON il "custom domain" di GitHub Pages: quello fa rimbalzare il vecchio indirizzo sul nuovo e il primo utente non raggiunge più i suoi dati (IndexedDB è legato all'indirizzo).
+- **Spostare il primo utente**: copia dei dati dall'app vecchia, installa da dimmelo.app, rimetti la copia. Anche il codice dell'assistente va rimesso. L'indirizzo vecchio (github.io) resta acceso.
+- Da fare dopo: account (Google + email con codice), copia automatica online, assistente senza codice con limite gratis.

@@ -31,9 +31,9 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,woff2}'], navigateFallbackDenylist: [/\/prove\//, /\/prima-versione\//, /\/scarica\//, /\.json$/], importScripts: ['sw-notifiche.js'] },
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg', 'badge-96x96.png'],
       manifest: {
-        name: 'Lavori e Pagamenti',
-        short_name: 'Lavori',
-        description: 'Segna i lavori e chi ti deve soldi',
+        name: 'Dimmelo',
+        short_name: 'Dimmelo',
+        description: 'L’agenda a voce dei giardinieri: lavori, pagamenti, preventivi',
         lang: 'it',
         start_url: './',
         scope: './',
