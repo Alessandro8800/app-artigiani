@@ -711,8 +711,14 @@
 /* (21/12) Tema chiaro: il grigio più leggero (segnaposto, note piccole) era poco leggibile al sole (contrasto 3 su 4,5 che servono) */
 :root:not([data-theme="dark"]) { --p-3: color-mix(in srgb, var(--testo-2) 94%, var(--sfondo)); }
 
-/* (24/12) La lente in alto a destra di Profilo e Impostazioni: apre Cerca, che guarda in tutte e due */
-.vp-lente { min-width: 48px; min-height: 48px; margin-right: -12px; }
-.vp-lente.on { color: var(--foglia); }
-.vp-cerca { margin: 4px 0 8px; }
+/* (24/12) La lente in alto a destra di Profilo e Impostazioni: apre Cerca, che guarda in tutte e due.
+   Stile dell'app (VOCABOLARIO 27 e 28): l'icona come quelle in cima a Clienti (senza riquadro, grigia, verde quando è accesa);
+   la casella come Cerca dei Clienti (niente riquadro, solo la linea sotto, che si accende con la luce quando scrivi). */
+.cal-top-ic.vp-lente { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 50% !important; color: var(--testo-2) !important;
+  min-width: 40px !important; width: 40px !important; padding: 0 !important; margin-right: -8px; }
+.cal-top-ic.vp-lente.on { color: var(--foglia) !important; }
+.cerca.vp-cerca { margin: 8px 0 12px; background: var(--sfondo) !important; border: 0 !important; border-bottom: 1px solid var(--linea) !important;
+  border-radius: 0 0 var(--raggio) var(--raggio) !important; padding: 0 var(--raggio); }
+.cerca.vp-cerca[hidden] { display: none; }
+.cerca.vp-cerca:focus-within { border-bottom: 2px solid var(--foglia) !important; box-shadow: 0 7px 9px -8px color-mix(in srgb, var(--foglia) 70%, transparent); }
 .vp-ris-vuoto { color: var(--testo-2); font-size: var(--t-m); padding: 20px 0; }
