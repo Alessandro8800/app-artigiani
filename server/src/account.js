@@ -23,7 +23,16 @@ const TABELLE = [
     impronta TEXT PRIMARY KEY, utente TEXT NOT NULL, dispositivo TEXT NOT NULL DEFAULT '',
     creata TEXT, ultimo_uso TEXT
   )`,
+  // (24/12) La copia online dei dati: una riga per persona con l'ultima copia, e una con quella di prima (per sicurezza).
+  // "dati" è il testo che manda il telefono (la stessa copia di "Copia dei dati", compressa). Il server non lo apre.
+  `CREATE TABLE IF NOT EXISTS copie (
+    utente TEXT NOT NULL, quale TEXT NOT NULL,        -- quale: ultima | prima
+    dati TEXT NOT NULL, lavori INTEGER NOT NULL DEFAULT 0, clienti INTEGER NOT NULL DEFAULT 0,
+    quando TEXT, dispositivo TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (utente, quale)
+  )`,
 ];
+const COPIA_MAX = 1500000;   // caratteri: una riga del database ne regge 2 milioni
 const pronte = new WeakSet();
 export async function preparaAccount(db) {
   if (pronte.has(db)) return;
@@ -120,8 +129,52 @@ export async function account(request, env, url, aiuti) {
     await db.prepare('UPDATE sessioni SET ultimo_uso = ? WHERE impronta = ?').bind(adesso(), u.impronta).run();
     return json({ ok: true, utente: { email: u.email, nome: u.nome, piano: u.piano } });
   }
+  // GET /account/copia → c'è una copia online? Con ?solo=info non manda i dati, solo di quando è e quanto c'è dentro
+  if (request.method === 'GET' && strada === 'copia') {
+    const u = await utenteDi(request, env);
+    if (!u) return no(401, 'non_entrato', 'Devi entrare');
+    const c = await db.prepare("SELECT dati, lavori, clienti, quando, dispositivo FROM copie WHERE utente = ? AND quale = 'ultima'").bind(u.id).first();
+    if (!c) return json({ ok: true, copia: null });
+    const info = { lavori: c.lavori, clienti: c.clienti, quando: c.quando, dispositivo: c.dispositivo };
+    return json({ ok: true, copia: url.searchParams.get('solo') === 'info' ? info : { ...info, dati: c.dati } });
+  }
   if (request.method !== 'POST') return no(404, 'strada', 'Strada sconosciuta');
   const corpo = await request.json().catch(() => ({}));
+
+  // POST /account/copia { dati, lavori, clienti, dispositivo, forza } → salva la copia; quella di prima resta da parte
+  if (strada === 'copia') {
+    const u = await utenteDi(request, env);
+    if (!u) return no(401, 'non_entrato', 'Devi entrare');
+    const dati = typeof corpo.dati === 'string' ? corpo.dati : '';
+    if (!dati) return no(400, 'copia_vuota', 'Copia senza dati');
+    if (dati.length > COPIA_MAX) return no(413, 'copia_grande', 'La copia è troppo grande');
+    const lavori = Math.max(0, Math.round(+corpo.lavori) || 0), clienti = Math.max(0, Math.round(+corpo.clienti) || 0);
+    const dispositivo = String(corpo.dispositivo || '').slice(0, 80);
+    const c = await db.prepare("SELECT lavori, clienti, dispositivo FROM copie WHERE utente = ? AND quale = 'ultima'").bind(u.id).first();
+    if (c && !corpo.forza) {
+      // Due protezioni: un telefono vuoto non copre una copia piena, e un telefono nuovo non copre quella dell'altro senza che la persona abbia scelto
+      if (c.lavori + c.clienti > 0 && lavori + clienti === 0) return no(409, 'telefono_vuoto', 'Online c’è una copia con dei dati: non la copro con un telefono vuoto');
+      if (c.dispositivo && c.dispositivo !== dispositivo) return no(409, 'altro_telefono', 'La copia online viene da un altro telefono');
+    }
+    await db.batch([
+      db.prepare("DELETE FROM copie WHERE utente = ? AND quale = 'prima'").bind(u.id),
+      db.prepare("UPDATE copie SET quale = 'prima' WHERE utente = ? AND quale = 'ultima'").bind(u.id),
+      db.prepare("INSERT INTO copie (utente, quale, dati, lavori, clienti, quando, dispositivo) VALUES (?, 'ultima', ?, ?, ?, ?, ?)").bind(u.id, dati, lavori, clienti, adesso(), dispositivo),
+    ]);
+    return json({ ok: true, quando: adesso() });
+  }
+  // POST /account/elimina → via l'account e tutto quello che c'è online di questa persona (lo chiede la legge)
+  if (strada === 'elimina') {
+    const u = await utenteDi(request, env);
+    if (!u) return no(401, 'non_entrato', 'Devi entrare');
+    const chi = 'u:' + u.id, via = [
+      db.prepare('DELETE FROM copie WHERE utente = ?').bind(u.id), db.prepare('DELETE FROM sessioni WHERE utente = ?').bind(u.id),
+      db.prepare('DELETE FROM utenti WHERE id = ?').bind(u.id),
+      ...['uso', 'frasi', 'tocchi', 'errori_app', 'segnalazioni', 'azioni'].map(tab => db.prepare(`DELETE FROM ${tab} WHERE codice = ?`).bind(chi)),
+    ];
+    await db.batch(via);
+    return json({ ok: true });
+  }
 
   if (strada === 'esci') {
     const u = await utenteDi(request, env);

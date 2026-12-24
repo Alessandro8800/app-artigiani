@@ -278,3 +278,12 @@ Profilo › **Conto al cliente** (sotto "Chi deve pagare"): Mai (di base), Chied
 - App: schermata `#entra` all'apertura (non se c'è già un codice, non dopo "Prima la provo", non nelle prove automatiche), `05d-account.js`, Impostazioni › Assistente con "Sei entrato come" ed Esci. Parla senza account apre Entra. Chi ha un codice continua a usarlo ("Ho un codice" nelle Impostazioni).
 - **Si può provare solo su https://dimmelo.app**, dopo aver pubblicato server e app: Google accetta solo quell'indirizzo. Nella scheda di prova il tasto di Google non si carica.
 - Mancano: la paginetta con gli utenti, il limite gratis di frasi per utente (oggi valgono quelli di tutti), la copia online, Elimina account.
+
+## Copia online dei dati (24/12): scritta, NON pubblicata (né server né app)
+
+- **Dove sta**: nel database del server (tabella `copie`, una riga "ultima" e una "prima" per persona), come testo compresso (`gz:` + base64). 264 lavori di prova = 141 KB, compressi 24 KB. Limite 1,5 milioni di caratteri per copia. Scelto il database e non un magazzino di file: zero cose da attivare per il titolare; si potrà spostare senza toccare l'app.
+- **Server** (`server/src/account.js`): `GET /account/copia` (`?solo=info`), `POST /account/copia`, `POST /account/elimina`. Rifiuta un telefono vuoto sopra una copia piena e un telefono diverso senza `forza`. Test: `server/test/copia.test.js`.
+- **App** (`public/js/10f-copia-online.js`): sale da sola (ogni 3 minuti se è cambiato qualcosa, e quando l'app va in secondo piano), solo se il telefono è "legato". Entrando: online vuoto → manda; online pieno e telefono vuoto → "Abbiamo trovato i tuoi dati"; dati da tutte e due le parti → "Quali dati tengo?". Rimettere usa `ARCHIVIO.sostituisciTutto` (i dati di prima restano 30 giorni). Impostazioni › Assistente: riga "Copia online", Esci, "Elimina account e dati online". Test: `tests/copia-online.test.js`.
+- **Non provato**: col server vero, e il ripristino fino in fondo su un secondo telefono (provati a schermo, con un server finto, il primo invio, la riapertura della copia e la domanda).
+- **Privacy**: da ora sul server ci sono i dati dei clienti di chi entra. Serve l'informativa vera PRIMA di dare l'app a sconosciuti.
+- **Il primo utente** si sposta su dimmelo.app quando questo è pubblicato e provato: entra con Google, rimette la copia dal file, e da lì la copia sale da sola.

@@ -52,6 +52,8 @@ export function avviaAmbiente() {
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     Dexie: class { constructor() {} },
     fetch: () => Promise.reject(new Error('rete spenta nei test')),
+    // (24/12) per la copia online: le stesse funzioni che ha il browser
+    btoa, atob, TextEncoder, TextDecoder, Blob, Response, CompressionStream, DecompressionStream, Uint8Array,
     history: { replaceState() {}, pushState() {} },
     screen: { width: 390, height: 844 },
     innerWidth: 390, innerHeight: 844,

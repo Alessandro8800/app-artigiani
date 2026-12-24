@@ -683,7 +683,9 @@ const GRUPPI_IMP = [
       if (dentro() && !ASSISTENTE_CODICE) {
         el.innerHTML = '<div class="p-pagina">' + pRiga({ nome: 'Sei entrato come', valore: sicuro(ACCOUNT.email || '') })
           + `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${usoAI().richieste === 1 ? '1 volta' : usoAI().richieste + ' volte'}</span></div>`
-          + pTasto('Esci', { tipo: 'elimina', attr: 'data-esci="1"' }) + '</div>';
+          + `<div class="p-riga"><span class="nome">Copia online</span><span class="valore">${statoCopiaOnline().quando ? sicuro(quandoCopia(statoCopiaOnline().quando)) : 'Non ancora'}</span></div>`
+          + pNota('I tuoi dati restano su questo telefono. Online sale da sola una copia: se cambi telefono, entri e li ritrovi.')
+          + pTasto('Esci', { attr: 'data-esci="1"' }) + pLink('Elimina account e dati online', 'data-elimina-account="1"') + '</div>';
         return;
       }
       const u = usoAI(), server = serverAssistente(), attivo = server ? conCodice() : !!ANTHROPIC_KEY;

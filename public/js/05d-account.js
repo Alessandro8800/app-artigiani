@@ -48,6 +48,7 @@ async function entraConGoogle(credenziale) {
   chiudiEntra();
   avvisa(ACCOUNT.nome ? `Ciao ${ACCOUNT.nome}: sei dentro` : 'Sei dentro');
   if (typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
+  if (typeof guardaCopiaOnline === 'function') guardaCopiaOnline();   // c'è già una copia online dei suoi dati?
 }
 
 function apriEntra(motivo) {
@@ -67,6 +68,7 @@ function primaLaProvo() {
 async function esciAccount() {
   const g = ACCOUNT && ACCOUNT.gettone;
   salvaAccount(null);
+  if (typeof scriviStatoCopia === 'function') scriviStatoCopia(null);
   if (g) fetch(serverAssistente() + '/account/esci', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + g }, body: '{}' }).catch(() => {});
   if (typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
   avvisa('Sei uscito');
