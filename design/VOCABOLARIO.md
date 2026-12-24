@@ -191,6 +191,7 @@ Stato:
 
 - Tutte le icone vengono da **`public/js/00b-icone.js`**: icone **Lucide** (gratuite, licenza ISC: la nota resta in cima al file), a linea, spessore 2, punte tonde.
 - **Un disegno per ogni significato**: si usa `icona(nome)` (l'icona intera) o `ICONE[nome]` (solo il disegno, dentro un `<svg>` già pronto). `iconaLinea()` resta per i nomi vecchi.
+- **Il nome "Dimmelo"** si scrive sempre con la D grande e il **puntino della i arancione** (`#ff7e3d`, come il punto del logo). Lo fa l'app da sola (`segnaMarchio`, stile `.marchio-i`): basta scrivere "Dimmelo" nel testo. La scritta grande (apertura, schermata Entra) è `.marchio`.
 - **WhatsApp** è il logo vero (Simple Icons), ma **dello stesso colore** delle altre icone: niente verde.
 - Coppie che non si confondono: Spesa (scontrino con l'euro) / Costo fisso (frecce che tornano) / Costo di un lavoro (monete); Nuovo lavoro (calendario col +) / Sposta (calendario con le frecce).
 - Un'icona nuova si prende da Lucide e si aggiunge al file, mai disegnata a mano. Restano fuori: la spunta di Fatto (`CF_SEGNO`), il logo dell'app, la medaglia dei Conti.

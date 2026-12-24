@@ -335,3 +335,38 @@ document.querySelectorAll('.barra button[data-vista]').forEach(b => {   // Parla
     window.scrollTo(0, 0);
   };
 });
+
+// ===== (24/12 notte, il titolare) "Dimmelo" si scrive SEMPRE col puntino arancione =====
+// In qualunque punto dell'app compaia il nome (titoli, righe, fogli, guida), la sua "i" prende il puntino arancione del logo.
+// Non si tocca nessun testo a mano: questo pezzo guarda quello che compare a schermo e sistema la "i" da solo.
+// Lo stile è .marchio-i in 04-schermate-dicembre.css (.tit = dentro un titolo, dove il carattere è un altro).
+(function () {
+  if (typeof document === 'undefined' || typeof MutationObserver !== 'function' || !document.createTreeWalker || !document.body) return;
+  const FUORI = 'script, style, textarea, title, svg, [contenteditable], .marchio-i';
+  function segnaMarchio(radice) {
+    if (!radice || !(radice.textContent || '').includes('Dimmelo')) return;
+    const cerca = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT), nodi = [];
+    if (radice.nodeType === 3) nodi.push(radice);
+    for (let n = cerca.nextNode(); n; n = cerca.nextNode()) nodi.push(n);
+    for (const n of nodi) {
+      const dove = n.parentElement;
+      if (!n.nodeValue.includes('Dimmelo') || !dove || dove.closest(FUORI)) continue;
+      const titolo = /bricolage/i.test(getComputedStyle(dove).fontFamily.split(',')[0]);
+      const pezzi = n.nodeValue.split('Dimmelo'), nuovo = document.createDocumentFragment();
+      pezzi.forEach((p, i) => {
+        if (i) {
+          const punto = document.createElement('span');
+          punto.className = 'marchio-i' + (titolo ? ' tit' : ''); punto.textContent = 'i';
+          nuovo.append('D', punto, 'mmelo');
+        }
+        if (p) nuovo.append(p);
+      });
+      n.replaceWith(nuovo);
+    }
+  }
+  try {
+    segnaMarchio(document.body);
+    new MutationObserver(cambi => { for (const c of cambi) { if (c.type === 'characterData') segnaMarchio(c.target); else c.addedNodes.forEach(segnaMarchio); } })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  } catch (e) { /* il puntino è una finezza: non deve mai rompere niente */ }
+})();
