@@ -120,13 +120,13 @@ const perc = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
 const somma = (lista, k) => lista.reduce((s, r) => s + (+r[k] || 0), 0);
 
 const PIANI = { pro: 'Pro', prova: 'Prova', finita: 'Prova finita', bloccato: 'Bloccato' };
-const etPiano = p => `<span class="et ${esc(p.piano)}">${PIANI[p.piano] || esc(p.piano)}</span>`;
+const etPiano = p => `<span class="et ${esc(p.piano)}">${PIANI[p.piano] || esc(p.piano)}${p.disdetto ? ' · ha disdetto' : ''}</span>`;
 const scadenza = p => p.piano === 'bloccato' ? '' : p.piano_fino == null ? 'senza scadenza' : p.piano === 'finita' ? `finita il ${data(p.piano_fino)}` : `fino al ${data(p.piano_fino)} (${p.piano_giorni} ${p.piano_giorni === 1 ? 'giorno' : 'giorni'})`;
 const PASSI = [['entrato', 'Entrato con Google'], ['clienti', 'Clienti in rubrica'], ['lavoro', 'Primo lavoro'], ['frase', 'Prima frase a Parla'], ['fatto', 'Primo lavoro fatto'], ['pagamento', 'Primo pagamento'], ['copia', 'Copia dei dati']];
 const EVENTI = { apertura: 'Apre l’app', fatto: 'Segna fatto', lavoro_nuovo: 'Nuovo lavoro', pagamento: 'Pagamento', spesa: 'Spesa', cronometro: 'Cronometro', preventivo: 'Preventivo', nota: 'Nota', cliente_nuovo: 'Nuovo cliente',
   'vista:conti': 'Schermata Conti', 'vista:clienti': 'Schermata Clienti', 'vista:preventivi': 'Schermata Preventivi', 'vista:calendario': 'Schermata Calendario', 'apre:conferme': 'Da confermare', 'apre:impostazioni': 'Impostazioni', guida: 'Guida', copia_dati: 'Copia dei dati' };
 const AZIONI = { nuovo_lavoro: 'Lavoro nuovo', pagamento: 'Pagamento', costo: 'Spesa', nota: 'Nota o promemoria', sposta_lavoro: 'Sposta un lavoro', segna_fatto: 'Segna fatto', cancella_lavoro: 'Cancella un lavoro', tempo: 'Cronometro', preventivo: 'Preventivo', cliente_nuovo: 'Cliente nuovo' };
-const STORIA = { iscritto: 'Si è iscritto', entrato: 'È entrato', piano: 'Piano', pagamento: 'Pagamento', bloccato: 'Bloccato', sbloccato: 'Sbloccato', uscito: 'Fatto uscire', nota: 'Nota' };
+const STORIA = { iscritto: 'Si è iscritto', entrato: 'È entrato', piano: 'Piano', pagamento: 'Pagamento', bloccato: 'Bloccato', sbloccato: 'Sbloccato', uscito: 'Fatto uscire', nota: 'Nota', disdetta: 'Ha disdetto', riattivato: 'Ha tolto la disdetta' };
 const ESITO = { fatta: ['ha fatto', 'bene'], confermata: ['confermata', 'bene'], risposta: ['ha risposto', 'bene'], da_confermare: ['da confermare', 'attento'], annullata: ['annullata da lui', 'male'], scartata: ['scartata da lui', 'male'], non_capita: ['non capita', 'male'], errore: ['errore', 'male'] };
 const SBAGLIATE = new Set(['annullata', 'scartata', 'non_capita', 'errore']);
 
@@ -265,6 +265,7 @@ function disegnaScheda() {
 
     <h2>Piano</h2>
     <div class="carta">
+      ${p.disdetto ? `<p class="nota" style="margin:0 0 12px"><b>Ha disdetto dall’app il ${data(p.disdetto)}.</b> Resta Pro fino al ${data(p.piano_fino)}, poi passa al gratis da solo. Non chiedergli il rinnovo.</p>` : ''}
       <div class="fila">${p.piano === 'pro' ? `<button class="tasto" data-piano-a="prova">Riporta in Prova</button>` : `<button class="tasto pieno" data-piano-a="pro">Passa a Pro</button>`}
         <button class="tasto" data-prova="30">+30 giorni di prova</button><button class="tasto" data-prova="7">+7 giorni</button>
         ${p.piano === 'bloccato' ? `<button class="tasto" data-stato="attivo">Sblocca</button>` : `<button class="tasto rosso" data-stato="bloccato">Blocca</button>`}</div>

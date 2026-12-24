@@ -169,18 +169,19 @@ const GRUPPI_NEL_PROFILO = ['Il lavoro', 'Personalizza'];
 const GRUPPI_IMPOSTAZIONI = [
   ['Come appare', ['tema', 'accento', 'testo', 'calendario-vista']],
   ['Avvisi', ['notifiche', 'meteo', 'vibrazione', 'voce-risposte']],
-  ['I tuoi dati', ['copia', 'chiave-ai', 'inizio', 'cancella']],
+  ['I tuoi dati', ['abbonamento', 'copia', 'chiave-ai', 'inizio']],
   ['Aiuto', ['manuale', 'tutorial', 'home', 'contatti', 'privacy']],
 ];
 const IMP_FUORI = ['info'];   // la versione sta in fondo, non tra le righe
 const IMP_ROSSE = ['cancella'];
+const IMP_IN_FONDO = ['cancella'];   // (25/12, il titolare) "Ricomincia da zero" sta in fondo a tutto, da sola, subito sopra "Cerca aggiornamenti"
 const FRECCIA_FUORI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pr-frecc" width="18" height="18" aria-hidden="true">' + ICONE['fuori'] + '</svg>';
 let _scrollListaImp = 0;
 const tutteVociImp = () => GRUPPI_IMP.filter(([t]) => !GRUPPI_NEL_PROFILO.includes(t)).flatMap(g => g[1]);
 function vociImpostazioni() {
-  const tutte = tutteVociImp(), messe = new Set([...GRUPPI_IMPOSTAZIONI.flatMap(g => g[1]), ...IMP_FUORI]);
+  const tutte = tutteVociImp(), messe = new Set([...GRUPPI_IMPOSTAZIONI.flatMap(g => g[1]), ...IMP_FUORI, ...IMP_IN_FONDO]);
   const avanzate = tutte.filter(v => !messe.has(v.id)).map(v => v.id);   // una voce nuova non messa in un gruppo finisce in Aiuto
-  return GRUPPI_IMPOSTAZIONI.map(([t, ids], i) => [t, [...ids, ...(i === GRUPPI_IMPOSTAZIONI.length - 1 ? avanzate : [])]
+  return [...GRUPPI_IMPOSTAZIONI, ['', IMP_IN_FONDO]].map(([t, ids], i) => [t, [...ids, ...(i === GRUPPI_IMPOSTAZIONI.length - 1 ? avanzate : [])]
     .map(id => tutte.find(v => v.id === id)).filter(v => v && !(v.nascosta && v.nascosta()))]).filter(g => g[1].length);
 }
 function apriPaginaImp(id) {
@@ -211,7 +212,7 @@ function _disegnaImpostazioni() {
   const ver = typeof versioneApp === 'function' ? versioneApp() : '';
   $('i-elenco').innerHTML = gruppi.map(([titolo, righe]) => `
     <div class="pr-gruppo">
-      <h2>${titolo}</h2>
+      ${titolo ? `<h2>${titolo}</h2>` : ''}
       ${righe.map(v => {
         if (v.interr) return `<div class="pr-riga imp-interr"><span class="pr-due"><span class="pr-nome">${v.nome}</span><small>${v.sotto || ''}</small></span>${pInterr(v.id, v.interr(), v.nome)}</div>`;
         const val = sicuro(v.valore ? v.valore() : ''), manca = v.done && !v.done() ? ' manca' : '', rossa = IMP_ROSSE.includes(v.id) ? ' rossa' : '';
@@ -242,7 +243,8 @@ const PAROLE_CERCA = {
   tipispesa: 'carburante benzina attrezzi categorie', catfissi: 'assicurazione affitto rate abbonamenti',
   giornata: 'ore orario inizio fine durata', cronometro: 'arrotonda ore minuti tempo',
   notifiche: 'promemoria avvisi ferie pausa domattina', vibrazione: 'vibra',
-  'chiave-ai': 'parla codice microfono voce piano pro prova gratis abbonamento prezzo pagare account google esci', copia: 'salva ripristina file drive telefono nuovo torna',
+  abbonamento: 'piano pro prova gratis prezzo pagare pagamenti disdire disdetta rinnovo scadenza carta',
+  'chiave-ai': 'parla microfono voce account google esci entra elimina', copia: 'salva ripristina file drive telefono nuovo torna',
   inizio: 'esempio prova', cancella: 'elimina tutto azzera', manuale: 'aiuto istruzioni frasi', home: 'installa icona',
   contatti: 'errore scrivici', info: 'aggiorna aggiornamenti',
 };

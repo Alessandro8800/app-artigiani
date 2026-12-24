@@ -675,6 +675,8 @@ const GRUPPI_IMP = [
   ]],
   ['I tuoi dati', [
     // (24/12 notte, il titolare) Niente più codici né chiavi: si entra con Google e basta. Qui: chi sei, il piano, Esci.
+    // (25/12) L'abbonamento ha una voce sua, visibile a tutti (05e-piano.js): piano, cosa c'è dentro, pagamenti, disdetta
+    { id: 'abbonamento', nome: 'Abbonamento', valore: () => abbValore(), corpo: el => apriAbbonamento(el) },
     { id: 'chiave-ai', nome: 'Assistente vocale',
       valore: () => !dentro() ? 'Da attivare' : pianoAdesso().tipo === 'finita' ? 'Prova finita' : 'Attivo',
       done: () => assistenteAttivo(), corpo: el => {
@@ -684,8 +686,6 @@ const GRUPPI_IMP = [
         return;
       }
       el.innerHTML = '<div class="p-pagina">' + pRiga({ nome: 'Sei entrato come', valore: sicuro(ACCOUNT.email || ''), apre: false })
-        // (24/12) Il piano si vede solo qui (nessun avviso): la riga apre la pagina "Passa a Pro" (05e-piano.js)
-        + pRigaDue({ nome: 'Il tuo piano', sotto: sicuro(rigaPiano()), attr: 'data-piano-apri="1"' })
         + `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${usoAI().richieste === 1 ? '1 volta' : usoAI().richieste + ' volte'}</span></div>`
         + `<div class="p-riga"><span class="nome">Copia online</span><span class="valore">${statoCopiaOnline().quando ? sicuro(quandoCopia(statoCopiaOnline().quando)) : 'Non ancora'}</span></div>`
         + pNota('I tuoi dati restano su questo telefono. Online sale da sola una copia: se cambi telefono, entri e li ritrovi.')

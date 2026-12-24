@@ -47,14 +47,17 @@ const TABELLE = [
 ];
 // Le colonne in più della persona: il server le aggiunge da solo ai database già creati
 const COLONNE_UTENTI = ['attivita TEXT', 'telefono TEXT', 'citta TEXT', 'versione TEXT', 'piattaforma TEXT', 'installata INTEGER', 'passi TEXT',
-  'visto TEXT', "stato TEXT NOT NULL DEFAULT 'attivo'", 'prova_fino TEXT', 'pro_fino TEXT', 'pro_dal TEXT', "note TEXT NOT NULL DEFAULT ''", 'frasi_mese INTEGER', 'origine TEXT', 'fissi TEXT'];
+  'visto TEXT', "stato TEXT NOT NULL DEFAULT 'attivo'", 'prova_fino TEXT', 'pro_fino TEXT', 'pro_dal TEXT', "note TEXT NOT NULL DEFAULT ''", 'frasi_mese INTEGER', 'origine TEXT', 'fissi TEXT',
+  'disdetto TEXT'];   // (25/12) quando ha disdetto dall'app (data e ora): resta Pro fino a pro_fino, poi gratis. Un pagamento nuovo lo toglie.
 export const IMPOSTAZIONI_BASE = { giorni_prova: 30, prezzo_mese: 10, prezzo_anno: 99, frasi_mese_prova: null, frasi_mese_pro: null };
 // (24/12) Finita la prova, il gratis ha dei limiti (scelta del titolare: "sennò nessuno paga"). I preventivi li ferma il server
 // (in messaggi, index.js); i clienti li ferma il telefono, perché i dati stanno lì: il server li dice all'app e segnala in Analisi.
 export const GRATIS = { clienti: 20, preventivi_mese: 2 };
 // Quello che l'app deve sapere del suo piano: com'è messa, i prezzi scritti nel pannello, i limiti del gratis
-export const pianoPerApp = (u, imp) => ({ piano: pianoDi(u, new Date().toISOString().slice(0, 10), imp.giorni_prova || 30),
-  prezzi: { mese: imp.prezzo_mese, anno: imp.prezzo_anno }, gratis: GRATIS });
+export const pianoPerApp = (u, imp) => {
+  const p = pianoDi(u, new Date().toISOString().slice(0, 10), imp.giorni_prova || 30);
+  return { piano: { ...p, disdetto: p.tipo === 'pro' && !!u.disdetto }, prezzi: { mese: imp.prezzo_mese, anno: imp.prezzo_anno }, gratis: GRATIS };
+};
 const COPIA_MAX = 1500000;   // caratteri: una riga del database ne regge 2 milioni
 const pronte = new WeakSet();
 export async function preparaAccount(db) {
@@ -184,6 +187,13 @@ export async function account(request, env, url, aiuti) {
     await db.prepare('UPDATE sessioni SET ultimo_uso = ? WHERE impronta = ?').bind(adesso(), u.impronta).run();
     return json({ ok: true, utente: { email: u.email, nome: u.nome, piano: u.piano }, ...pianoPerApp(u, await impostazioniAdmin(db)) });
   }
+  // (25/12) GET /account/abbonamento → il piano e i pagamenti fatti: è la voce "Abbonamento" delle Impostazioni
+  if (request.method === 'GET' && strada === 'abbonamento') {
+    const u = await utenteDi(request, env);
+    if (!u) return no(401, 'non_entrato', 'Devi entrare');
+    const pagamenti = (await db.prepare('SELECT quando, importo, mesi, fino FROM pagamenti_abb WHERE utente = ? ORDER BY quando DESC LIMIT 36').bind(u.id).all()).results;
+    return json({ ok: true, ...pianoPerApp(u, await impostazioniAdmin(db)), pagamenti });
+  }
   // GET /account/copia → c'è una copia online? Con ?solo=info non manda i dati, solo di quando è e quanto c'è dentro
   if (request.method === 'GET' && strada === 'copia') {
     const u = await utenteDi(request, env);
@@ -195,6 +205,22 @@ export async function account(request, env, url, aiuti) {
   }
   if (request.method !== 'POST') return no(404, 'strada', 'Strada sconosciuta');
   const corpo = await request.json().catch(() => ({}));
+
+  // (25/12) POST /account/disdici e /account/riattiva: la persona ferma (o riprende) il suo abbonamento dall'app.
+  // Disdire NON toglie niente subito: resta Pro fino alla data già pagata, poi passa al gratis da sola. Il titolare lo vede nel pannello.
+  // QUANDO CI SARÀ STRIPE: qui va detto anche a Stripe di non rinnovare (cancel_at_period_end), e di riprendere con riattiva.
+  if (strada === 'disdici' || strada === 'riattiva') {
+    const u = await utenteDi(request, env);
+    if (!u) return no(401, 'non_entrato', 'Devi entrare');
+    const imp = await impostazioniAdmin(db), p = pianoDi(u, adesso().slice(0, 10), imp.giorni_prova || 30), via = strada === 'disdici';
+    if (p.tipo !== 'pro' || !p.fino) return no(400, 'niente_da_disdire', 'Non c’è un abbonamento da disdire');
+    if (via !== !!u.disdetto) {
+      u.disdetto = via ? adesso() : null;
+      await db.prepare('UPDATE utenti SET disdetto = ? WHERE id = ?').bind(u.disdetto, u.id).run();
+      await segnaStoria(db, u.id, via ? 'disdetta' : 'riattivato', via ? `Dall’app: resta Pro fino al ${p.fino.split('-').reverse().join('/')}` : 'Dall’app: ha tolto la disdetta');
+    }
+    return json({ ok: true, ...pianoPerApp(u, imp) });
+  }
 
   // POST /account/copia { dati, lavori, clienti, dispositivo, forza } → salva la copia; quella di prima resta da parte
   if (strada === 'copia') {

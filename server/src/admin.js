@@ -28,7 +28,7 @@ function personaPubblica(u, oggi, imp, copia, usoSuo, L) {
     id: u.id, email: u.email, nome: u.nome || '', attivita: u.attivita || '', telefono: u.telefono || '', citta: u.citta || '',
     creato: u.creato, visto: u.visto || u.ultimo_accesso || u.creato, versione: u.versione || '', piattaforma: u.piattaforma || '', installata: !!u.installata,
     piano: p.tipo, piano_fino: p.fino, piano_giorni: p.giorni, pro_dal: u.pro_dal || null, note: u.note || '', frasi_mese: u.frasi_mese ?? null, origine: u.origine || '',
-    google: !!u.google,
+    google: !!u.google, disdetto: p.tipo === 'pro' && u.disdetto ? u.disdetto : null,
     copia: copia ? { quando: copia.quando, lavori: copia.lavori, clienti: copia.clienti } : null,
     frasi30: usoSuo ? usoSuo.frasi : 0, preventivi30: usoSuo ? usoSuo.preventivi : 0, tocchi30: usoSuo ? usoSuo.tocchi : 0,
     giorni30: usoSuo ? usoSuo.giorni.size : 0, euro30: usoSuo ? +(usoSuo.usd * L.euroPerDollaro).toFixed(4) : 0,
@@ -205,7 +205,7 @@ export async function admin(request, env, url, strada, { json, no, oggi, L }) {
     const set = [], val = [], fatti = [];
     const metti = (col, v) => { set.push(col + ' = ?'); val.push(v); };
     if (corpo.piano === 'pro' || corpo.piano === 'prova') {
-      metti('piano', corpo.piano);
+      metti('piano', corpo.piano); metti('disdetto', null);
       if (corpo.piano === 'pro' && u.piano !== 'pro') metti('pro_dal', ogg);
       fatti.push(['piano', corpo.piano === 'pro' ? 'Pro' : 'Prova']);
     }
@@ -249,7 +249,7 @@ export async function admin(request, env, url, strada, { json, no, oggi, L }) {
     const fino = d.toISOString().slice(0, 10);
     await db.batch([
       db.prepare("INSERT INTO pagamenti_abb (utente, quando, importo, mesi, fino, fonte, nota) VALUES (?, ?, ?, ?, ?, 'manuale', ?)").bind(u.id, new Date().toISOString(), importo, mesi, fino, String(corpo.nota || '').slice(0, 200)),
-      db.prepare("UPDATE utenti SET piano = 'pro', pro_fino = ?, pro_dal = COALESCE(pro_dal, ?), stato = 'attivo' WHERE id = ?").bind(fino, ogg, u.id),
+      db.prepare("UPDATE utenti SET piano = 'pro', pro_fino = ?, pro_dal = COALESCE(pro_dal, ?), stato = 'attivo', disdetto = NULL WHERE id = ?").bind(fino, ogg, u.id),
     ]);
     await segnaStoria(db, u.id, 'pagamento', `${importo.toFixed(2).replace('.', ',')} € per ${mesi} ${mesi === 1 ? 'mese' : 'mesi'}: Pro fino al ${it(fino)}`);
     return json({ ok: true, fino });

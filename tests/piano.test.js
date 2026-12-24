@@ -173,3 +173,80 @@ describe('il pagamento ha un punto solo', () => {
     expect(anno).toContain('99 € all’anno');
   });
 });
+
+// (25/12) La voce "Abbonamento" delle Impostazioni: tutto quello che serve per gestirlo, anche disdire
+describe('la voce Abbonamento', () => {
+  const pagina = () => run('var _el = {}; disegnaAbbonamento(_el); _el.innerHTML');
+  it('sulla riga delle Impostazioni si legge il piano in due parole', () => {
+    expect(run('abbValore()')).toBe('Gratis');
+    run(`entra(); ricordaPiano(server('prova', tra(12)))`); expect(run('abbValore()')).toBe('Prova gratis');
+    run(`ricordaPiano(server('pro', tra(20)))`); expect(run('abbValore()')).toBe('Dimmelo Pro');
+    run(`ricordaPiano(server('finita', tra(-2)))`); expect(run('abbValore()')).toBe('Gratis');
+  });
+  it('chi non è entrato: il tasto è Entra con Google, e niente da disdire', () => {
+    const h = pagina();
+    expect(h).toContain('Entra con Google');
+    expect(h).not.toContain('Disdici');
+  });
+  it('in prova: dice che non si paga e non si disdice niente, e c\'è Passa a Pro', () => {
+    run(`entra(); ricordaPiano(server('prova', tra(12)))`);
+    const h = pagina();
+    expect(h).toContain('Non paghi niente e non devi disdire niente');
+    expect(h).toContain('Passa a Pro');
+    expect(h).not.toContain('abb-disdici');
+  });
+  it('a prova finita: i limiti del gratis e Passa a Pro', () => {
+    run(`entra(); ricordaPiano(server('finita', tra(-3)))`);
+    const h = pagina();
+    expect(h).toContain('fino a 20 clienti e 2 stime veloci al mese');
+    expect(h).toContain('Passa a Pro');
+  });
+  it('in Pro con la scadenza: i pagamenti, la data del prossimo e il tasto per disdire', () => {
+    run(`entra(); ricordaPiano(server('pro', tra(20))); _abbPagamenti = [{ quando: '2026-12-01T10:00:00.000Z', importo: 10, mesi: 1, fino: tra(20) }]; _abbDi = ACCOUNT.email`);
+    const h = pagina();
+    expect(h).toContain('I tuoi pagamenti');
+    expect(h).toContain('10 € · 1 mese');
+    expect(h).toContain('Il prossimo pagamento è entro il');
+    expect(h).toContain('abb-disdici');
+    expect(h).not.toContain('Passa a Pro');
+  });
+  it('i pagamenti di un altro account non si vedono', () => {
+    run(`entra(); ricordaPiano(server('pro', tra(20))); _abbPagamenti = [{ quando: '2026-12-01T10:00:00.000Z', importo: 10, mesi: 1 }]; _abbDi = 'altro@gmail.com'`);
+    expect(pagina()).not.toContain('I tuoi pagamenti');
+  });
+  it('Pro regalato, senza scadenza: niente da disdire', () => {
+    run(`entra(); ricordaPiano(server('pro', null))`);
+    const h = pagina();
+    expect(h).toContain('non c’è niente da disdire');
+    expect(h).not.toContain('abb-disdici');
+  });
+  it('disdire: lo chiede al server col gettone; resta Pro fino alla data, e può ripensarci', async () => {
+    run(`entra(); ricordaPiano(server('pro', tra(20))); var _chieste = [];
+      fetch = async (url, o) => { _chieste.push({ url, o }); return { ok: true, json: async () => ({ ...server('pro', tra(20)), piano: { tipo: 'pro', fino: tra(20), disdetto: url.endsWith('/disdici') } }) }; }`);
+    expect(await run('cambiaDisdetta(true, {})')).toBe(true);
+    expect(run('_chieste[0].url')).toContain('/account/disdici');
+    expect(run('_chieste[0].o.method')).toBe('POST');
+    expect(run('_chieste[0].o.headers.Authorization')).toBe('Bearer g-1');
+    expect(run('pianoAdesso()')).toMatchObject({ tipo: 'pro', disdetto: true });
+    expect(run('pianoGratis()')).toBe(false);
+    const h = pagina();
+    expect(h).toContain('Hai disdetto');
+    expect(h).toContain('Ci ho ripensato');
+    expect(h).not.toContain('abb-disdici');
+    expect(await run('cambiaDisdetta(false, {})')).toBe(true);
+    expect(run('_chieste[1].url')).toContain('/account/riattiva');
+    expect(run('pianoAdesso().disdetto')).toBe(false);
+  });
+  it('senza internet la disdetta non parte e il piano non cambia', async () => {
+    run(`entra(); ricordaPiano(server('pro', tra(20))); fetch = () => Promise.reject(new Error('niente campo'))`);
+    expect(await run('cambiaDisdetta(true, {})')).toBe(false);
+    expect(run('pianoAdesso().disdetto')).toBe(false);
+  });
+  it('aprendo la voce chiede al server piano e pagamenti', async () => {
+    run(`entra(); var _chieste = []; fetch = async (url, o) => { _chieste.push({ url, o }); return { ok: true, json: async () => ({ ...server('pro', tra(9)), pagamenti: [{ quando: '2026-12-01T10:00:00.000Z', importo: 99, mesi: 12 }] }) }; }`);
+    await run('apriAbbonamento({})');
+    expect(run('_chieste[0].url')).toContain('/account/abbonamento');
+    expect(run('_abbPagamenti')).toHaveLength(1);
+    expect(pagina()).toContain('99 € · 12 mesi');
+  });
+});

@@ -784,3 +784,6 @@
 .pro-dentro > .p-link { align-self: center; justify-content: center; margin-top: 6px; text-align: center; }
 .pro-dentro > .p-tasto.bordo { margin-top: 0; }
 .pro-piccolo { margin: 8px 0 0; font-size: var(--t-s); line-height: 1.45; text-align: center; color: var(--testo-2); }
+
+/* (25/12) Abbonamento: i pagamenti stanno in una tendina; se ne vedono 5, gli altri scorrendo verso il basso */
+.abb-pagamenti { max-height: 290px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }

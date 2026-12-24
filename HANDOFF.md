@@ -334,6 +334,19 @@ Provato a schermo il 24/12 su 127.0.0.9 nei tre stati (prova, finita, Pro) e da 
 - **Stripe** (pagina di pagamento e server che mette Pro da solo).
 - Il Piano del mese conta come un preventivo anche per il gratis, ma col gratis il Report è chiuso: non ci si arriva.
 
+## Voce "Abbonamento" nelle Impostazioni: FATTO il 25/12, NON pubblicato
+
+Il titolare: "tutto ciò che serve all'utente per gestirlo, anche se vuole togliere l'abbonamento".
+- **Dove**: Impostazioni → I tuoi dati → **Abbonamento** (prima riga, la vedono tutti). La riga "Il tuo piano" non è più sotto Assistente vocale. Codice in `05e-piano.js`.
+- **Cosa mostra**: il piano, cosa c'è dentro, i pagamenti fatti (dal server), la data del prossimo, "Passa a Pro" oppure "Disdici l'abbonamento" (due tocchi), "Ci ho ripensato", "Scrivici".
+- **I pagamenti stanno in una tendina** "I tuoi pagamenti (N)", chiusa: aperta ne mostra 5, gli altri scorrendo (scelta del titolare).
+- **"Ricomincia da zero" è in fondo a tutte le Impostazioni**, da sola, sopra "Cerca aggiornamenti" (scelta del titolare; `IMP_IN_FONDO` in `10b-profilo-e-impostazioni.js`).
+- **Disdire non toglie niente subito**: resta Pro fino alla data già pagata, poi passa al gratis da solo. Il server lo segna (`utenti.disdetto`), nel pannello si legge "ha disdetto" e nella storia. Un pagamento nuovo toglie la disdetta.
+- **Prova e Pro regalato (senza scadenza)**: niente tasto Disdici, c'è scritto che non si paga e non c'è niente da disdire.
+- **Server**: strade nuove `GET /account/abbonamento`, `POST /account/disdici`, `POST /account/riattiva`. Vanno pubblicate col server prima dell'app (come il resto): senza, la voce si vede ma pagamenti e disdetta non rispondono.
+- **Con Stripe**: cambia solo il server nella strada `disdici` (dire a Stripe di non rinnovare); nell'app il punto è `cambiaDisdetta`.
+- **Da decidere col consulente** (Termini): rimborsi e recesso. Oggi l'app non promette rimborsi.
+
 ## Apertura col nome e scritta "Dimmelo": FATTO il 24/12 notte, NON pubblicato
 
 Prove: `prove/apertura-nome/index.html` (come esce il nome: scelta la **C**, logo e nome di fianco) e `scritta.html` (il carattere: scelta la **2 con la D grande**).

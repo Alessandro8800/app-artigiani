@@ -223,3 +223,61 @@ describe('analisi', () => {
     expect(gr.persone.map(p => p.email)).toEqual(['marco@esempio.it']);
   });
 });
+
+// (25/12) La voce "Abbonamento" dell'app: i propri pagamenti e la disdetta
+describe('abbonamento visto dall\'app', () => {
+  const app = async (strada, g, metodo = 'GET') => { const r = await chiedi('/account/' + strada, metodo === 'POST' ? {} : undefined, g, metodo); return { stato: r.status, d: await r.json().catch(() => ({})) }; };
+  it('senza entrare non si vede e non si disdice niente', async () => {
+    expect((await app('abbonamento')).stato).toBe(401);
+    expect((await app('disdici', null, 'POST')).stato).toBe(401);
+  });
+  it('vedo i miei pagamenti, e non quelli degli altri', async () => {
+    const g = await entra(), g2 = await entra('luca@esempio.it', 'tel-2');
+    const u = (await pannello('utenti')).d.utenti.find(x => x.email === 'marco@esempio.it');
+    await pannello('pagamento', { utente: u.id, importo: 10, mesi: 1, nota: 'contanti' });
+    const mio = (await app('abbonamento', g)).d;
+    expect(mio.piano.tipo).toBe('pro');
+    expect(mio.pagamenti).toHaveLength(1);
+    expect(mio.pagamenti[0]).toMatchObject({ importo: 10, mesi: 1 });
+    expect(mio.pagamenti[0].nota).toBeUndefined();   // la nota è del titolare
+    const suo = (await app('abbonamento', g2)).d;
+    expect(suo.piano.tipo).toBe('prova');
+    expect(suo.pagamenti).toHaveLength(0);
+  });
+  it('in prova non c\'è niente da disdire', async () => {
+    const g = await entra();
+    const r = await app('disdici', g, 'POST');
+    expect(r.stato).toBe(400);
+    expect(r.d.motivo).toBe('niente_da_disdire');
+  });
+  it('disdico: resto Pro fino alla data pagata, il pannello lo vede, e posso ripensarci', async () => {
+    const g = await entra(); const u = await primo();
+    await pannello('pagamento', { utente: u.id, importo: 10, mesi: 1 });
+    const fino = (await primo()).piano_fino;
+    const r = await app('disdici', g, 'POST');
+    expect(r.stato).toBe(200);
+    expect(r.d.piano).toMatchObject({ tipo: 'pro', fino, disdetto: true });
+    expect((await parla(g)).status).not.toBe(402);
+    expect((await app('abbonamento', g)).d.piano.disdetto).toBe(true);
+    expect((await primo()).disdetto).toBeTruthy();
+    const s = (await pannello('utente?id=' + u.id)).d;
+    expect(s.storia.some(x => x.cosa === 'disdetta')).toBe(true);
+    await app('disdici', g, 'POST');   // due volte: una riga sola nella storia
+    expect((await pannello('utente?id=' + u.id)).d.storia.filter(x => x.cosa === 'disdetta')).toHaveLength(1);
+    const t = await app('riattiva', g, 'POST');
+    expect(t.d.piano.disdetto).toBe(false);
+    expect((await primo()).disdetto).toBe(null);
+  });
+  it('un pagamento nuovo toglie la disdetta', async () => {
+    const g = await entra(); const u = await primo();
+    await pannello('pagamento', { utente: u.id, importo: 10, mesi: 1 });
+    await app('disdici', g, 'POST');
+    await pannello('pagamento', { utente: u.id, importo: 10, mesi: 1 });
+    expect((await app('abbonamento', g)).d.piano.disdetto).toBe(false);
+  });
+  it('Pro regalato senza scadenza: niente da disdire', async () => {
+    const g = await entra(); const u = await primo();
+    await pannello('utente', { id: u.id, piano: 'pro', pro_fino: '' });
+    expect((await app('disdici', g, 'POST')).stato).toBe(400);
+  });
+});

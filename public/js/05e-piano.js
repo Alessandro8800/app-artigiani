@@ -32,7 +32,7 @@ function scriviPiano(p) {
 function ricordaPiano(d) {
   if (!d || !d.piano || !d.piano.tipo || !dentro()) return false;
   const prima = pianoAdesso().tipo;
-  scriviPiano({ di: ACCOUNT.email, tipo: d.piano.tipo, fino: d.piano.fino || null, prezzi: d.prezzi || null, gratis: d.gratis || null, visto: tra(0) });
+  scriviPiano({ di: ACCOUNT.email, tipo: d.piano.tipo, fino: d.piano.fino || null, disdetto: !!d.piano.disdetto, prezzi: d.prezzi || null, gratis: d.gratis || null, visto: tra(0) });
   return pianoAdesso().tipo !== prima;
 }
 
@@ -56,7 +56,7 @@ function pianoAdesso() {
   // Senza campo il conto dei giorni lo fa il telefono: una prova (o un Pro) con la data passata è finita
   const oggi = tra(0), giorni = p.fino ? Math.round((daIso(p.fino) - daIso(oggi)) / 86400000) : null;
   const scaduto = !!p.fino && p.fino < oggi && (p.tipo === 'prova' || p.tipo === 'pro');
-  return { tipo: scaduto ? 'finita' : p.tipo, fino: p.fino || null, giorni };
+  return { tipo: scaduto ? 'finita' : p.tipo, fino: p.fino || null, giorni, disdetto: !scaduto && p.tipo === 'pro' && !!p.disdetto };
 }
 const pianoGratis = () => ['finita', 'fuori', 'bloccato'].includes(pianoAdesso().tipo);
 const _numeroBuono = (v, base) => (Number.isFinite(+v) && +v > 0 ? +v : base);
@@ -87,6 +87,7 @@ function pianoCambiato() {
     if (!$('vista-impostazioni').hidden && typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
     if (!$('vista-conti').hidden && typeof disegnaConti === 'function') disegnaConti();
     const pop = $('pro-pagina'); if (pop && !pop.hidden) disegnaPaginaPro();
+    const abb = $('abb-pagina'); if (abb && abb.parentElement) disegnaAbbonamento(abb.parentElement);
   } catch (e) { /* niente */ }
 }
 // Il server ha detto di no perché la prova è finita, ma il telefono non lo sapeva ancora: adesso lo sa
@@ -177,7 +178,7 @@ function disegnaPaginaPro() {
   const testa = `<button type="button" class="p-torna" id="pro-chiudi" aria-label="Torna indietro">${P_ICONA.indietro}Indietro</button><h1 class="p-titolo">Dimmelo Pro</h1>`;
   const scrivici = pTasto('Scrivici su WhatsApp', { tipo: 'bordo', icona: IC_WHATSAPP, attr: 'data-pro-scrivi="1"' });
   let corpo;
-  if (p.tipo === 'pro') corpo = `<p class="pro-sotto">Sei in Dimmelo Pro${p.fino ? ' ' + _finoAl(p.fino) : ''}. Grazie.</p><div class="pro-spazio"></div>${scrivici}<p class="pro-piccolo">Per cambiare o fermare l’abbonamento, scrivici.</p>`;
+  if (p.tipo === 'pro') corpo = `<p class="pro-sotto">Sei in Dimmelo Pro${p.fino ? ' ' + _finoAl(p.fino) : ''}. Grazie.</p><div class="pro-spazio"></div>${scrivici}<p class="pro-piccolo">Pagamenti e disdetta li trovi in Impostazioni → Abbonamento.</p>`;
   else if (p.tipo === 'bloccato') corpo = `<p class="pro-sotto">Il tuo account è stato fermato. Scrivici e lo sistemiamo. I tuoi lavori restano qui.</p><div class="pro-spazio"></div>${scrivici}`;
   else corpo = '<p class="pro-sotto">Parli, ed è segnato. Senza limiti.</p>'
     + `<div class="pro-carta"><div class="pro-prezzo">${euro(pr.mese)} <small>al mese</small></div><ul class="pro-cosa">${PRO_DENTRO.map(t => `<li>${P_ICONA.spunta}<span>${t}</span></li>`).join('')}</ul></div>`
@@ -208,6 +209,81 @@ function apriPaginaPro() {
 }
 function chiudiPaginaPro() { const pop = $('pro-pagina'); if (pop) pop.hidden = true; }
 const scriviAlTitolare = testo => window.open(`https://wa.me/${WHATSAPP_TITOLARE}?text=${encodeURIComponent(testo)}`, '_blank', 'noopener');
+
+// ---------- (25/12) La voce "Abbonamento" delle Impostazioni: com'è messo, cosa ha, i pagamenti, disdire ----------
+// Il titolare: "tutto ciò che serve all'utente per gestirlo, anche se vuole togliere l'abbonamento".
+// Il piano resta visibile solo qui (nessun avviso). I pagamenti li dice il server (GET /account/abbonamento).
+let _abbPagamenti = null, _abbDi = '', _abbSiChiede = false, _abbPronto = false, _abbTempo;
+const abbValore = () => ({ pro: 'Dimmelo Pro', prova: 'Prova gratis', bloccato: 'Fermato' })[pianoAdesso().tipo] || 'Gratis';
+// Cosa ha adesso, in una frase
+function abbCosaHai(p) {
+  const g = limitiGratis(), gratis = `l’app a mano, fino a ${g.clienti} clienti e ${g.preventivi_mese} stime veloci al mese`;
+  if (p.tipo === 'pro') return 'Hai tutto: Parla, preventivi completi, tutti i clienti che vuoi e il Report avanzato.';
+  if (p.tipo === 'prova') return `Hai tutto, come in Pro${p.fino ? ', ' + _finoAl(p.fino) : ''}. Poi, se non passi a Pro, resti nel piano gratis: ${gratis}. <b>Non paghi niente e non devi disdire niente.</b>`;
+  if (p.tipo === 'bloccato') return 'Il tuo account è stato fermato. Scrivici e lo sistemiamo. I tuoi lavori restano qui.';
+  return `Col piano gratis hai ${gratis}. Parla e il Report avanzato sono in Dimmelo Pro.`;
+}
+const _abbPagamento = g => `<div class="p-riga"><span class="nome">${new Date(g.quando).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}</span><span class="valore">${euro(g.importo)} · ${g.mesi === 1 ? '1 mese' : g.mesi + ' mesi'}</span></div>`;
+function disegnaAbbonamento(el) {
+  if (!el) return;
+  const p = pianoAdesso();
+  if (p.tipo === 'fuori') {
+    el.innerHTML = '<div class="p-pagina" id="abb-pagina"><p class="p-testo">Stai usando l’app <b>gratis, senza account</b>: ' + abbCosaHai(p).replace('Col piano gratis hai ', '') + '</p>'
+      + pTasto('Entra con Google', { attr: 'data-entra="1"' }) + pNota('Entrando parte la prova gratis: hai tutto, senza limiti. Non serve la carta e non devi disdire niente.') + '</div>';
+    return;
+  }
+  const paga = p.tipo === 'prova' || p.tipo === 'finita', disdici = p.tipo === 'pro' && p.fino && !p.disdetto;
+  let h = pRiga({ nome: 'Il tuo piano', valore: sicuro(rigaPiano()), apre: false }) + `<p class="p-testo">${abbCosaHai(p)}</p>`;
+  if (p.disdetto) h += `<p class="p-testo"><b>Hai disdetto.</b> Resti in Pro ${_finoAl(p.fino)}, poi passi al piano gratis. I tuoi lavori restano tutti qui.</p>` + pTasto('Ci ho ripensato: resto in Pro', { attr: 'id="abb-riattiva"' });
+  if (paga) h += pTasto('Passa a Pro', { attr: 'data-piano-apri="1"' });
+  if (p.tipo === 'pro' && !p.fino) h += pNota('Il tuo Pro non ha scadenza e non paghi niente: non c’è niente da disdire.');
+  if (_abbPagamenti && _abbPagamenti.length && _abbDi === ACCOUNT.email) h += pAltro('abb-pagamenti', `I tuoi pagamenti (${_abbPagamenti.length})`, `<div class="abb-pagamenti">${_abbPagamenti.map(_abbPagamento).join('')}</div>`);   // (25/12, il titolare) chiusi in una tendina: se ne vedono 5, gli altri scorrendo
+  else if (p.tipo === 'pro' && p.fino) h += pNota(_abbPagamenti && _abbDi === ACCOUNT.email ? 'Nessun pagamento segnato finora.' : navigator.onLine === false ? 'I pagamenti si vedono quando c’è internet.' : 'Cerco i tuoi pagamenti…');
+  if (p.tipo === 'pro' && p.fino && !p.disdetto) h += pNota(`Il prossimo pagamento è entro il ${fmtGiornoLungo.format(daIso(p.fino))}. Se non rinnovi passi al piano gratis: i tuoi lavori restano tutti.`);
+  h += pLink('Hai un dubbio? Scrivici su WhatsApp', 'id="abb-scrivi"');
+  if (disdici) h += pTasto('Disdici l’abbonamento', { tipo: 'elimina', attr: 'id="abb-disdici"' });
+  h += pNota('Per togliere anche l’account e la copia online: Impostazioni → Assistente vocale → Elimina account.');
+  el.innerHTML = `<div class="p-pagina" id="abb-pagina">${h}</div>`;
+  _abbPronto = false; clearTimeout(_abbTempo);
+  if (el.querySelectorAll) pAttiva(el);   // apre e chiude la tendina dei pagamenti
+  $('abb-scrivi').onclick = () => scriviAlTitolare(`Ciao, ti scrivo per il mio abbonamento a Dimmelo. La mia email nell’app è ${ACCOUNT && ACCOUNT.email || ''}.`);
+  if ($('abb-riattiva')) $('abb-riattiva').onclick = () => cambiaDisdetta(false, el);
+  if ($('abb-disdici')) $('abb-disdici').onclick = () => {
+    // Due tocchi, come "Cancella tutto": al primo chiede conferma, dopo 4 secondi torna com'era
+    const b = $('abb-disdici');
+    if (!_abbPronto) { _abbPronto = true; b.classList.add('pronto'); b.textContent = 'Tocca di nuovo per disdire'; _abbTempo = setTimeout(() => { if ($('abb-disdici')) disegnaAbbonamento(el); }, 4000); return; }
+    cambiaDisdetta(true, el);
+  };
+}
+// Apre la voce: disegna subito con quello che sa, poi chiede al server piano e pagamenti
+async function apriAbbonamento(el) {
+  disegnaAbbonamento(el);
+  if (!dentro() || !serverAssistente() || navigator.onLine === false || _abbSiChiede) return;
+  _abbSiChiede = true;
+  try {
+    const r = await fetch(serverAssistente() + '/account/abbonamento', { headers: { ...intestAccount() } });
+    if (r.ok && dentro()) { const d = await r.json(); ricordaPiano(d); _abbPagamenti = Array.isArray(d.pagamenti) ? d.pagamenti : []; _abbDi = ACCOUNT.email; }
+  } catch (e) { /* niente campo: resta quello che c'è */ }
+  finally { _abbSiChiede = false; }
+  const ora = $('abb-pagina'); disegnaAbbonamento(ora && ora.parentElement && ora.parentElement.isConnected !== false ? ora.parentElement : el);
+}
+// ===== IL PUNTO UNICO DELLA DISDETTA =====
+// Oggi i pagamenti sono a mano: disdire vuol dire "non rinnovo". Il server lo segna, il titolare lo vede nel pannello,
+// e alla data già pagata si passa al gratis da soli. Con Stripe cambia solo il server (account.js, strada "disdici").
+async function cambiaDisdetta(via, el) {
+  const b = $(via ? 'abb-disdici' : 'abb-riattiva'); if (b) { b.disabled = true; b.textContent = 'Un momento…'; }
+  let fatto = false;
+  try {
+    if (dentro() && serverAssistente() && navigator.onLine !== false) {
+      const r = await fetch(serverAssistente() + '/account/' + (via ? 'disdici' : 'riattiva'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...intestAccount() }, body: '{}' });
+      if (r.ok) { ricordaPiano(await r.json()); fatto = true; }
+    }
+  } catch (e) { /* sotto */ }
+  if (typeof contaTocco === 'function' && fatto) contaTocco(via ? 'piano_disdetto' : 'piano_riattivato');
+  disegnaAbbonamento(el);
+  if (typeof avvisa === 'function') avvisa(!fatto ? 'Non ci sono riuscito: serve internet. Riprova tra poco.' : via ? 'Disdetto. Resti in Pro fino alla data già pagata.' : 'Fatto: resti in Pro.');
+  return fatto;
+}
 
 // ===== IL PUNTO UNICO DEL PAGAMENTO =====
 // Oggi Stripe non c'è: il tasto apre WhatsApp verso il titolare con il messaggio pronto; lui incassa e mette Pro dal pannello.
