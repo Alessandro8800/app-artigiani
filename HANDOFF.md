@@ -254,3 +254,11 @@ Profilo › **Conto al cliente** (sotto "Chi deve pagare"): Mai (di base), Chied
 - **Come collegarlo: Cloudflare Pages dallo stesso repository** (comando `npm run build`, cartella `dist`, ramo `main`), NON il "custom domain" di GitHub Pages: quello fa rimbalzare il vecchio indirizzo sul nuovo e il primo utente non raggiunge più i suoi dati (IndexedDB è legato all'indirizzo).
 - **Spostare il primo utente**: copia dei dati dall'app vecchia, installa da dimmelo.app, rimetti la copia. Anche il codice dell'assistente va rimesso. L'indirizzo vecchio (github.io) resta acceso.
 - Da fare dopo: account (Google + email con codice), copia automatica online, assistente senza codice con limite gratis.
+
+## Account: scelte fatte (24/12, prova `prove/account`)
+
+- **Si entra subito** (idea A): la prima schermata è "Entra", con Google e con l'email (codice di 6 cifre, niente password). Resta "Prima la provo" per chi vuole guardare senza entrare.
+- Senza account: l'app funziona a mano, Parla no. Con l'account: Parla gratis con un limite di frasi al mese (numero da decidere), copia online automatica.
+- Il codice dell'assistente sparisce. Il primo utente: il suo codice diventa il suo account.
+- Da decidere: un telefono per volta o più insieme (proposta: uno per volta).
+- dimmelo.app: collegato dal titolare il 24/12 a un Worker Cloudflare `app-artigiani` (account "3farminfo", diverso da quello del server dell'assistente), costruito da `main` con `npx wrangler deploy --assets ./dist --name app-artigiani --compatibility-date 2026-12-01`.
