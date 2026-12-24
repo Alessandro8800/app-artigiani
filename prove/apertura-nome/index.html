@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apertura dell'app: il logo e il nome</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<style>
+  :root { --ar: #ff7e3d; --sc: #1b120e; --sfondo: #0b0b0b; --testo: #f5f5f5; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Manrope', system-ui, sans-serif; background: #e9e9e9; color: #111; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 19px; margin: 0 0 4px; } p { margin: 4px 0 12px; line-height: 1.45; max-width: 760px; }
+  .fila { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; margin-top: 18px; }
+  .prop { width: 300px; }
+  .tel { width: 300px; height: 560px; background: var(--sfondo); border-radius: 30px; box-shadow: 0 6px 24px #0003; position: relative; overflow: hidden; }
+  .scena { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+  .icona { width: 112px; height: 112px; border-radius: 50%; background: var(--ar); overflow: hidden; flex: none; }
+  .icona svg { width: 100%; height: 100%; display: block; }
+  .nome { font-family: 'Bricolage Grotesque', system-ui, sans-serif; color: var(--testo); font-weight: 800; font-size: 34px; letter-spacing: -.01em; line-height: 1; white-space: nowrap; }
+  button.rivedi { margin-top: 10px; width: 300px; min-height: 46px; border-radius: 12px; border: 0; background: #111; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .dur { color: #555; font-size: 14px; }
+  .nota { background: #fff; border-radius: 12px; padding: 12px 16px; max-width: 980px; margin-top: 26px; }
+
+  /* Il logo, uguale in tutte: la riga si scrive, poi il punto (com'è oggi nell'app) */
+  .riga { stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .punto { transform-box: fill-box; transform-origin: center; transform: scale(0); }
+  .vai .riga { animation: scrivi .55s .1s cubic-bezier(.6,0,.3,1) forwards; }
+  .vai .punto { animation: punto .25s .6s cubic-bezier(.3,1.6,.5,1) forwards; }
+  .vai .scena { animation: via .3s var(--fine, 1.6s) ease-in forwards; }
+  @keyframes scrivi { to { stroke-dashoffset: 0; } }
+  @keyframes punto { to { transform: scale(1); } }
+  @keyframes via { to { opacity: 0; } }
+
+  /* A — Il nome sale da sotto, tutto insieme, appena il punto è arrivato */
+  .A .nome { opacity: 0; transform: translateY(14px); }
+  .A.vai .nome { animation: sale .4s .75s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes sale { to { opacity: 1; transform: none; } }
+
+  /* B — Il nome si scrive una lettera alla volta, come se lo stessi dettando */
+  .B .nome span { opacity: 0; display: inline-block; transform: translateY(6px); }
+  .B.vai .nome span { animation: lettera .16s calc(.5s + var(--i) * .07s) ease-out forwards; }
+  @keyframes lettera { to { opacity: 1; transform: none; } }
+
+  /* C — Il logo si sposta a sinistra e il nome esce di fianco: diventa la scritta intera */
+  .C .scena { flex-direction: row; gap: 0; }
+  .C .icona { width: 84px; height: 84px; }
+  .C .nome { max-width: 0; overflow: hidden; opacity: 0; font-size: 38px; padding-bottom: 4px; }
+  .C.vai .nome { animation: esce .5s .8s cubic-bezier(.3,.9,.3,1) forwards; }
+  @keyframes esce { to { max-width: 190px; opacity: 1; margin-left: 14px; } }
+</style></head>
+<body>
+<h1>Apertura dell'app: il logo e il nome</h1>
+<p>Oggi all'apertura si vede solo il logo che si scrive. Qui sotto tre modi di far comparire anche il nome <b>Dimmelo</b>.
+   Il logo è lo stesso in tutte e tre. Tocca <b>Rivedi</b> per rifarla partire.</p>
+
+<div class="fila" id="fila"></div>
+
+<div class="nota">
+  <b>Da sapere.</b> Oggi l'apertura dura circa 1,3 secondi. Con il nome serve un attimo in più per leggerlo: qui dura circa 1,9 secondi.
+  Non blocca i tocchi: l'app sotto è già pronta. Quale tieni: <b>A</b>, <b>B</b> o <b>C</b>?
+</div>
+
+<script>
+  const LOGO = '<div class="icona"><svg viewBox="0 0 512 512"><path class="riga" pathLength="100" d="M106 256C118 150 148 150 160 256S202 362 214 256S242 190 254 256S276 290 286 256L350 256" fill="none" stroke="#1b120e" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle class="punto" cx="396" cy="256" r="24" fill="#1b120e"/></svg></div>';
+  const lettere = [...'Dimmelo'].map((l, i) => `<span style="--i:${i}">${l}</span>`).join('');
+  const PROPOSTE = [
+    ['A', 'Il nome sale da sotto', 'Il logo si scrive, poi il nome compare sotto tutto insieme. La più semplice.', '<div class="nome">Dimmelo</div>'],
+    ['B', 'Il nome si scrive', 'Mentre il logo si scrive, il nome arriva una lettera alla volta: come se lo stessi dettando.', `<div class="nome">${lettere}</div>`],
+    ['C', 'Logo e nome di fianco', 'Il logo si scrive, poi si sposta e il nome esce accanto: diventa la scritta intera, come un\'insegna.', '<div class="nome">Dimmelo</div>'],
+  ];
+  document.getElementById('fila').innerHTML = PROPOSTE.map(([k, t, d, nome]) => `<div class="prop"><h2>${k} — ${t}</h2><p class="dur">${d}</p>
+    <div class="tel ${k}" id="tel-${k}"><div class="scena">${LOGO}${nome}</div></div><button class="rivedi" data-k="${k}">Rivedi ${k}</button></div>`).join('');
+  function parti(k) { const t = document.getElementById('tel-' + k); t.classList.remove('vai'); void t.offsetWidth; t.classList.add('vai'); }
+  document.addEventListener('click', e => { const b = e.target.closest('.rivedi'); if (b) parti(b.dataset.k); });
+  // partono da sole una dopo l'altra, e poi restano ferme sull'ultima immagine finché non tocchi Rivedi
+  document.querySelectorAll('.tel').forEach(t => t.style.setProperty('--fine', '999s'));
+  ['A', 'B', 'C'].forEach((k, i) => setTimeout(() => parti(k), 400 + i * 1700));
+</script>
+</body></html>

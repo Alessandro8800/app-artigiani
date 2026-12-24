@@ -334,6 +334,13 @@ Provato a schermo il 24/12 su 127.0.0.9 nei tre stati (prova, finita, Pro) e da 
 - **Stripe** (pagina di pagamento e server che mette Pro da solo).
 - Il Piano del mese conta come un preventivo anche per il gratis, ma col gratis il Report è chiuso: non ci si arriva.
 
+## Apertura col nome e scritta "Dimmelo": FATTO il 24/12 notte, NON pubblicato
+
+Prove: `prove/apertura-nome/index.html` (come esce il nome: scelta la **C**, logo e nome di fianco) e `scritta.html` (il carattere: scelta la **2 con la D grande**).
+- All'apertura il logo si scrive, poi di fianco esce **Dimmelo** (circa 1,9 s in tutto, prima 1,3; non blocca i tocchi). Sta in `index.html` (`#apertura`) e in `04-schermate-dicembre.css`.
+- **La scritta** è la classe `.marchio`: Bricolage Grotesque 800, stretta, con il **punto della i arancione** come il punto del logo. Il punto è quello vero della lettera, colorato con una sfumatura netta al 31.7% (`.marchio-i`): il titolare aveva visto il pallino storto nella prova, dove era disegnato sopra. Se cambia il carattere, quel numero va rimisurato.
+- La stessa scritta, col logo piccolo, è in cima alla schermata **Entra** (prima c'era il nome piccolo e verde).
+
 ## Via i codici dell'assistente: FATTO il 24/12 notte, NON pubblicato
 
 **Scelta del titolare (non riaprire):** un modo solo per usare Parla, **entrare con Google**. Niente codici (PANDA42…), niente chiave Anthropic incollata sul telefono. L'assistente lo gestisce lui dal server e dal pannello. L'unico che aveva un codice è suo fratello: entrerà con Google.

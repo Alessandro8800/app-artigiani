@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La scritta Dimmelo: quale carattere</title>
+<link rel="stylesheet" href="/fonts/caratteri.css">
+<!-- Solo per questa prova i caratteri nuovi arrivano da Google Fonts. Quello scelto si mette dentro l'app (come gli altri due). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@1,9..144,600,100&family=Caveat:wght@700&family=Unbounded:wght@600&family=Baloo+2:wght@700&display=swap">
+<style>
+  :root { --ar: #ff7e3d; --sc: #1b120e; --sfondo: #0b0b0b; --testo: #f5f5f5; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Manrope', system-ui, sans-serif; background: #e9e9e9; color: #111; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 18px; margin: 0 0 4px; } p { margin: 4px 0 12px; line-height: 1.45; max-width: 760px; }
+  .fila { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; margin-top: 18px; }
+  .prop { width: 300px; }
+  .tel { width: 300px; height: 300px; background: var(--sfondo); border-radius: 30px; box-shadow: 0 6px 24px #0003; position: relative; overflow: hidden; }
+  .scena { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .icona { width: 76px; height: 76px; border-radius: 50%; background: var(--ar); overflow: hidden; flex: none; }
+  .icona svg { width: 100%; height: 100%; display: block; }
+  .nome { color: var(--testo); line-height: 1.15; white-space: nowrap; max-width: 0; overflow: hidden; opacity: 0; }
+  button.rivedi { margin-top: 10px; width: 300px; min-height: 46px; border-radius: 12px; border: 0; background: #111; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .dur { color: #555; font-size: 14px; min-height: 60px; }
+  .nota { background: #fff; border-radius: 12px; padding: 12px 16px; max-width: 980px; margin-top: 26px; }
+
+  /* L'apertura C scelta: il logo si scrive, poi il nome esce di fianco */
+  .riga { stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .punto { transform-box: fill-box; transform-origin: center; transform: scale(0); }
+  .vai .riga { animation: scrivi .55s .1s cubic-bezier(.6,0,.3,1) forwards; }
+  .vai .punto { animation: punto .25s .6s cubic-bezier(.3,1.6,.5,1) forwards; }
+  .vai .nome { animation: esce .5s .8s cubic-bezier(.3,.9,.3,1) forwards; }
+  @keyframes scrivi { to { stroke-dashoffset: 0; } }
+  @keyframes punto { to { transform: scale(1); } }
+  @keyframes esce { to { max-width: 200px; opacity: 1; margin-left: 12px; } }
+
+  /* 1 — com'è adesso nella prova: il carattere dei titoli dell'app */
+  .s1 .nome { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 38px; letter-spacing: -.01em; }
+  /* 2 — lo stesso carattere dell'app, tutto minuscolo e stretto, col punto della i arancione come il punto del logo */
+  .s2 .nome { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 42px; letter-spacing: -.04em; }
+  .s2 .i { position: relative; }
+  .s2 .i::after { content: ''; position: absolute; left: 50%; top: .13em; width: .2em; height: .2em; margin-left: -.1em; border-radius: 50%; background: var(--ar); }
+  /* 3 — corsivo morbido con le grazie: una parola detta, calda */
+  .s3 .nome { font-family: 'Fraunces', serif; font-style: italic; font-weight: 600; font-size: 44px; letter-spacing: -.02em; font-variation-settings: 'SOFT' 100; padding-right: 4px; }
+  /* 4 — scritta a mano, come la riga del logo */
+  .s4 .nome { font-family: 'Caveat', cursive; font-weight: 700; font-size: 54px; padding-right: 4px; }
+  /* 5 — tonda e piena, amichevole */
+  .s5 .nome { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 44px; letter-spacing: -.02em; }
+  /* 6 — larga e geometrica, da marchio */
+  .s6 .nome { font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: 27px; letter-spacing: -.02em; }
+</style></head>
+<body>
+<h1>La scritta "Dimmelo": quale carattere</h1>
+<p>L'apertura è la <b>C</b> che hai scelto: il logo si scrive, poi il nome esce di fianco. Qui cambia solo <b>come è scritto il nome</b>.
+   Tocca <b>Rivedi</b> per rifarla partire.</p>
+
+<div class="fila" id="fila"></div>
+
+<div class="nota">
+  <b>Da sapere.</b> La 1 e la 2 usano il carattere che l'app ha già nei titoli: zero peso in più.
+  Le altre usano un carattere nuovo, libero da usare: lo aggiungo all'app solo per questa scritta (pesa poco).
+  La scritta scelta va anche nella schermata "Entra", dove oggi c'è il nome piccolo in verde.
+</div>
+
+<script>
+  const LOGO = '<div class="icona"><svg viewBox="0 0 512 512"><path class="riga" pathLength="100" d="M106 256C118 150 148 150 160 256S202 362 214 256S242 190 254 256S276 290 286 256L350 256" fill="none" stroke="#1b120e" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle class="punto" cx="396" cy="256" r="24" fill="#1b120e"/></svg></div>';
+  const PROPOSTE = [
+    ['1', 'Com\'è adesso', 'Il carattere dei titoli dell\'app, con la D grande.', 'Dimmelo'],
+    ['2', 'Minuscolo, col punto arancione', 'Lo stesso carattere dell\'app, tutto minuscolo e più stretto. Il punto della "i" è arancione, come il punto del logo.', 'd<span class="i">ı</span>mmelo'],
+    ['3', 'Corsivo morbido', 'Come una parola detta a voce: caldo, un po\' elegante.', 'Dimmelo'],
+    ['4', 'Scritta a mano', 'Sembra scritta con la stessa penna che disegna la riga del logo.', 'Dimmelo'],
+    ['5', 'Tonda e piena', 'Amichevole, semplice, si legge da lontano.', 'dimmelo'],
+    ['6', 'Larga, da marchio', 'Geometrica e moderna, come i marchi delle app grandi.', 'dimmelo'],
+  ];
+  document.getElementById('fila').innerHTML = PROPOSTE.map(([k, t, d, nome]) => `<div class="prop"><h2>${k} — ${t}</h2><p class="dur">${d}</p>
+    <div class="tel s${k}" id="tel-${k}"><div class="scena">${LOGO}<div class="nome">${nome}</div></div></div><button class="rivedi" data-k="${k}">Rivedi ${k}</button></div>`).join('');
+  function parti(k) { const t = document.getElementById('tel-' + k); t.classList.remove('vai'); void t.offsetWidth; t.classList.add('vai'); }
+  document.addEventListener('click', e => { const b = e.target.closest('.rivedi'); if (b) parti(b.dataset.k); });
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => PROPOSTE.forEach(([k], i) => setTimeout(() => parti(k), 300 + i * 500)));
+</script>
+</body></html>
