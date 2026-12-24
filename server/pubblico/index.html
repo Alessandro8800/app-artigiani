@@ -259,6 +259,15 @@ function disegnaPersone() {
       return `<div class="persona"><button data-apri="${esc(c.codice)}"><span><b>${esc(nomeDi(c))}</b><small>${esc(sotto) || '&nbsp;'}</small></span><span class="stato ${s.classe}">${s.testo}</span></button>
         ${APERTA === c.codice ? schedaPersona(c) : ''}</div>`;
     }).join('') || '<p class="nota">Nessuno ancora.</p>'}
+    <h2>Iscritti con Google <small class="grigio" style="font-size:13px">· ${(DATI.iscritti || []).length}</small></h2>
+    ${(DATI.iscritti || []).map(u => {
+      const usi = DATI.uso.filter(x => x.codice === 'u:' + u.id), frasi = usi.reduce((s, x) => s + (x.frasi || 0), 0);
+      const euro = usi.reduce((s, x) => s + (x.costo_usd || 0), 0) * ((DATI.limiti && DATI.limiti.euroPerDollaro) || 0.86);
+      const sotto = [u.creato ? 'dal ' + dataBreve(giornoDi(u.creato)) : '', u.ultimo_accesso ? 'ultimo accesso ' + quandoFa(u.ultimo_accesso) : '',
+        u.copia_quando ? `copia online ${quandoFa(u.copia_quando)}: ${u.copia_lavori} lavori, ${u.copia_clienti} clienti` : 'nessuna copia online',
+        `${frasi} ${frasi === 1 ? 'frase' : 'frasi'} nel periodo`, euro >= 0.005 ? euro.toFixed(2).replace('.', ',') + ' €' : ''].filter(Boolean).join(' · ');
+      return `<div class="persona"><button disabled style="cursor:default"><span><b>${esc(u.nome ? u.nome + ' · ' + u.email : u.email)}</b><small>${esc(sotto)}</small></span><span class="stato">${esc(u.piano || 'gratis')}</span></button></div>`;
+    }).join('') || '<p class="nota">Nessuno ancora. Chi entra nell’app con Google compare qui da solo.</p>'}
     ${MODULO === 'nuovo' ? `<div class="scatola"><h3>Persona nuova</h3>${modulo(null)}</div>` : '<button class="salva" data-fai="nuovo" style="margin-top:8px">+ Aggiungi una persona</button>'}
     <p class="nota">Il codice si crea con la persona. Dallo a lei: lo scrive nell'app in Impostazioni › Assistente vocale.</p>`;
 }

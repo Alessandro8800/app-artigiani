@@ -85,3 +85,22 @@ describe('copia online', () => {
     expect((await copia(altro)).dati).toBe('di-luca');
   });
 });
+
+describe('la paginetta vede gli iscritti', () => {
+  it('chi è entrato compare con la sua copia, ma senza i dati dentro', async () => {
+    env.PASSWORD_PANNELLO = 'password-di-prova';
+    const g = await entra();
+    await chiedi('/account/copia', { dati: 'segreto-dei-clienti', lavori: 264, clienti: 31, dispositivo: 'tel-1' }, g);
+    const r = await server.fetch(new Request('https://server.prova/pannello/api/dati', { headers: { Authorization: 'Bearer password-di-prova' } }), env);
+    expect(r.status).toBe(200);
+    const testo = await r.text(), d = JSON.parse(testo);
+    expect(d.iscritti).toHaveLength(1);
+    expect(d.iscritti[0]).toMatchObject({ email: 'marco@esempio.it', copia_lavori: 264, copia_clienti: 31, piano: 'gratis' });
+    expect(testo).not.toContain('segreto-dei-clienti');
+  });
+  it('senza password la paginetta non dà niente', async () => {
+    env.PASSWORD_PANNELLO = 'password-di-prova';
+    const r = await server.fetch(new Request('https://server.prova/pannello/api/dati'), env);
+    expect(r.status).toBe(401);
+  });
+});

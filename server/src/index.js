@@ -378,7 +378,11 @@ async function pannello(request, env, url) {
       db.prepare('SELECT * FROM errori_app WHERE giorno >= ? ORDER BY giorno DESC').bind(da).all(),
       db.prepare(`SELECT * FROM segnalazioni WHERE stato = 'nuova' OR quando >= ? ORDER BY quando DESC LIMIT 200`).bind(piuGiorni(oggi(), -60)).all(),
     ]);
-    return json({ oggi: oggi(), da, limiti: L, codici: codici.results, uso: uso.results, azioni: azioni.results,
+    // (24/12) Chi è entrato con Google: chi è, da quando, e com'è messa la sua copia online (mai i dati dentro la copia)
+    await preparaAccount(db);
+    const iscritti = await db.prepare(`SELECT u.id, u.email, u.nome, u.creato, u.ultimo_accesso, u.piano, c.quando AS copia_quando, c.lavori AS copia_lavori, c.clienti AS copia_clienti
+      FROM utenti u LEFT JOIN copie c ON c.utente = u.id AND c.quale = 'ultima' ORDER BY u.creato DESC LIMIT 2000`).all();
+    return json({ oggi: oggi(), da, limiti: L, iscritti: iscritti.results, codici: codici.results, uso: uso.results, azioni: azioni.results,
       frasi: frasi.results, tocchi: tocchi.results, errori: errori.results, segnalazioni: segnalazioni.results });
   }
   // (16/12) Si parte dalla persona: "+ Aggiungi una persona" crea il suo codice; poi si cambiano i suoi dati
