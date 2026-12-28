@@ -13,7 +13,11 @@ beforeEach(() => {
 describe('cosa fare con la copia online quando si entra', () => {
   it('online non c\'è niente: questo telefono manda la sua', () => {
     expect(run(`cosaFareConLaCopia(null, 'tel-1', false)`)).toBe('manda');
-    expect(run(`cosaFareConLaCopia({ lavori: 0, clienti: 0, dispositivo: 'tel-9' }, 'tel-1', true)`)).toBe('manda');
+    expect(run(`cosaFareConLaCopia({ lavori: 0, clienti: 0, cose: 0, dispositivo: 'tel-9' }, 'tel-1', true)`)).toBe('manda');
+    // (28/12) zero lavori ma altre cose dentro (clienti di rubrica, preventivi, note): NON è vuota
+    expect(run(`cosaFareConLaCopia({ lavori: 0, clienti: 0, cose: 12, dispositivo: 'tel-9' }, 'tel-1', true)`)).toBe('trovati');
+    // una copia vecchia, senza il conto delle cose, si tratta come piena
+    expect(run(`cosaFareConLaCopia({ lavori: 0, clienti: 0, dispositivo: 'tel-9' }, 'tel-1', true)`)).toBe('trovati');
   });
   it('la copia online è di questo stesso telefono: si continua', () => {
     expect(run(`cosaFareConLaCopia({ lavori: 264, clienti: 31, dispositivo: 'tel-1' }, 'tel-1', false)`)).toBe('manda');
@@ -24,9 +28,16 @@ describe('cosa fare con la copia online quando si entra', () => {
   it('dati da tutte e due le parti: decide la persona', () => {
     expect(run(`cosaFareConLaCopia({ lavori: 264, clienti: 31, dispositivo: 'tel-vecchio' }, 'tel-nuovo', false)`)).toBe('scegli');
   });
-  it('i lavori di esempio non contano: il telefono è vuoto', () => {
-    run(`lavori.length = 0; lavori.push({ id: 9, nome: 'Esempio', data: tra(0), iniziale: true })`);
+  it('il telefono è vuoto solo se non c’è proprio niente (28/12)', () => {
+    run(`lavori.length = 0; pagamenti.length = 0; spese.length = 0; speseRicorrenti.length = 0; preventivi.length = 0; noteRapide.length = 0; for (const k of Object.keys(extra)) delete extra[k];`);
     expect(run('telefonoVuoto()')).toBe(true);
+    run(`lavori.push({ id: 9, nome: 'Bianchi', cosa: "Da prima dell'app", prezzo: 300, data: tra(-60), iniziale: true })`);   // un "mi deve": soldi veri
+    expect(run('telefonoVuoto()')).toBe(false);
+    run(`lavori.length = 0; preventivi.push({ id: 1, clienteNome: 'Verdi', totale: 300 })`);
+    expect(run('telefonoVuoto()')).toBe(false);
+    run(`preventivi.length = 0; noteRapide.push({ id: 1, testo: 'comprare il filo' })`);
+    expect(run('contaLocale()')).toMatchObject({ lavori: 0, cose: 1 });
+    run('noteRapide.length = 0');
   });
 });
 
@@ -70,6 +81,65 @@ describe('la copia che sale da sola', () => {
     run(`ACCOUNT = null`);
     expect(await run('mandaCopiaOnline()')).toBe('no');
     expect(run('_mandate.length')).toBe(0);
+  });
+});
+
+describe('la copia online non fa danni e non si ferma in silenzio (28/12)', () => {
+  it('un telefono vuoto non manda mai "forza"', async () => {
+    run(`lavori.length = 0; pagamenti.length = 0; spese.length = 0; speseRicorrenti.length = 0; preventivi.length = 0; noteRapide.length = 0; for (const k of Object.keys(extra)) delete extra[k];
+      scriviStatoCopia({ di: 'marco@gmail.com', legata: true, forza: true })`);
+    await run('mandaCopiaOnline()');
+    expect(run('JSON.parse(_mandate[0].o.body)')).toMatchObject({ cose: 0, forza: false });
+  });
+  it('con dei dati "forza" passa, e dice quante cose ci sono', async () => {
+    run(`scriviStatoCopia({ di: 'marco@gmail.com', legata: true, forza: true })`);
+    await run('mandaCopiaOnline()');
+    const c = run('JSON.parse(_mandate[0].o.body)');
+    expect(c.forza).toBe(true); expect(c.cose).toBeGreaterThan(0);
+  });
+  it('copia troppo grande: si ricorda da quando è ferma, lo dice, e quando risale smette', async () => {
+    run(`scriviStatoCopia({ di: 'marco@gmail.com', legata: true }); var _detti = []; avvisa = t => _detti.push(t);
+      _risposta = { ok: false, status: 413, json: async () => ({ motivo: 'copia_grande' }) }`);
+    expect(await run('mandaCopiaOnline()')).toBe('copia_grande');
+    expect(run('copiaFerma()')).toMatchObject({ grande: true });
+    expect(run('_detti.join(" ")')).toContain('La copia online dei tuoi dati è ferma');
+    await run('mandaCopiaOnline()');
+    expect(run('_detti.length')).toBe(1);   // una volta al giorno, non a ogni tentativo
+    run(`_risposta = { ok: true, status: 200, json: async () => ({ ok: true }) }`);
+    expect(await run('mandaCopiaOnline()')).toBe('mandata');
+    expect(run('copiaFerma()')).toBeNull();
+  });
+  it('un errore passeggero del server non disturba subito: lo dice solo dopo due giorni', async () => {
+    run(`scriviStatoCopia({ di: 'marco@gmail.com', legata: true }); var _detti = []; avvisa = t => _detti.push(t);
+      _risposta = { ok: false, status: 500, json: async () => ({ motivo: 'server' }) }`);
+    await run('mandaCopiaOnline()');
+    expect(run('_detti.length')).toBe(0);
+    expect(run('copiaFerma()')).toMatchObject({ grande: false });
+    run(`scriviStatoCopia({ ...statoCopiaOnline(), fermaDal: new Date(Date.now() - 3 * 86400000).toISOString() })`);
+    await run('mandaCopiaOnline()');
+    expect(run('_detti.length')).toBe(1);
+  });
+  it('il server non riconosce più il telefono: l’app lo dice subito ed esce', async () => {
+    run(`scriviStatoCopia({ di: 'marco@gmail.com', legata: true }); var _scaduto = 0; accountScaduto = () => { _scaduto++; };
+      _risposta = { ok: false, status: 401, json: async () => ({ motivo: 'non_entrato' }) }`);
+    expect(await run('mandaCopiaOnline()')).toBe('non_entrato');
+    expect(run('_scaduto')).toBe(1);
+  });
+  it('online non sale la foto grande del logo, e il Profilo non è ripetuto', () => {
+    const d = run(`copiaPerOnline({ lavori: [], pagamenti: [], impostazioni: { datiAttivita: { nome: 'Giardini', logo: 'PICCOLO', logoOrig: 'GRANDE' }, TIPI: ['a'] },
+      archivio: [{ chiave: 'lavori', valore: '[]' }, { chiave: 'datiAttivita', valore: JSON.stringify({ nome: 'Giardini', logo: 'PICCOLO', logoOrig: 'GRANDE' }) }] })`);
+    const testo = JSON.stringify(d);
+    expect(testo).not.toContain('GRANDE');
+    expect(testo.split('PICCOLO').length - 1).toBe(1);   // il logo c'è una volta sola: nell'archivio, quello che si rimette
+    expect(JSON.parse(d.archivio[1].valore)).toMatchObject({ nome: 'Giardini', logo: 'PICCOLO' });
+    expect(d.impostazioni.TIPI).toEqual(['a']);
+  });
+  it('scelti "quelli di questo telefono": la copia dell’altro resta ripresa-bile per 30 giorni', () => {
+    run(`scriviAltraCopia({ di: 'marco@gmail.com', dentro: '264 lavori, 31 clienti', fino: Date.now() + 100000 })`);
+    expect(run('altraCopia().dentro')).toBe('264 lavori, 31 clienti');
+    run(`scriviAltraCopia({ di: 'marco@gmail.com', dentro: 'x', fino: Date.now() - 1 })`);
+    expect(run('altraCopia()')).toBeNull();
+    run('scriviAltraCopia(null)');
   });
 });
 

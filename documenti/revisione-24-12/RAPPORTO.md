@@ -5,9 +5,10 @@ I rapporti completi, con file e riga di ogni problema, sono nella cartella `dett
 
 ## A che punto siamo (aggiornato il 28/12)
 
-- **Chiusi nel codice** (salvati con git, non ancora pubblicati): **A2** velocità, **A6** preventivi di chi paga (100 al mese), **A9** i quattro sbagli nei soldi, **A3** prova gratis una volta sola, **A4** spesa oltre il tetto; di B: gli indici del database e l’email cambiata dal pannello.
-- **Prossimo blocco**: la copia online (A5), con l’avviso quando la copia non sale.
-- **Poi**: A10 tasti e parole, HANDOFF e passi per il fratello (A1), Stripe.
+- **Chiusi nel codice** (salvati con git, non ancora pubblicati): **A2** velocità, **A6** preventivi di chi paga (100 al mese), **A9** i quattro sbagli nei soldi, **A3** prova gratis una volta sola, **A5** copia online, **A4** spesa oltre il tetto; di B: gli indici del database e l’email cambiata dal pannello.
+- **Prossimo blocco**: A10 tasti e parole, con il Report quando i dati sono pochi.
+- **Poi**: HANDOFF e passi per il fratello (A1), Stripe.
+- **Resta aperto sui dati** (dettagli `2-dati.md`): S5, la striscia rossa del telefono pieno che sparisce troppo presto.
 - **Del titolare**: A7 privacy (la sta già facendo), A8 prova sui telefoni veri. Il limite di spesa sul conto Anthropic c’è già.
 
 ## La risposta in breve
@@ -44,11 +45,17 @@ Chi finisce la prova può toccare "Elimina account", rientrare con lo stesso Goo
 Tre porte aperte sul server: richieste mandate tutte insieme passano prima che il conto si aggiorni; alcuni strumenti a pagamento di Anthropic passano senza essere contati; il tetto di 30 € è unico per tutti, quindi sei persone in prova possono spegnere Parla anche a chi paga.
 **Fatto**: la chiamata si segna prima di farla (30 richieste insieme con tetto 3: ne passano 3); passano solo gli attrezzi dell’app; chi prova ha tetti suoi: **2 € a testa** e **10 € tutte le prove insieme** al mese (`TETTO_PERSONA_PROVA_EURO` e `TETTO_PROVE_EURO` in `server/wrangler.toml`). Chi paga resta a 5 € a testa e non viene più fermato dalle prove. **Tu**: metti un limite di spesa mensile anche dentro il conto Anthropic, come rete di sicurezza.
 
-### A5. La copia online può fare danni in tre casi
+### A5. La copia online può fare danni in tre casi — ✅ CHIUSO il 28/12 (vale dopo aver pubblicato server e app)
 - Un telefono nuovo può coprire la copia online con una **vuota** senza chiedere, se sul vecchio c'erano solo clienti di rubrica, note, preventivi o spese (il conteggio guarda solo i lavori).
 - Alla domanda "Quali dati tengo?", scegliendo "quelli di questo telefono" l'app dice che l'altra copia resta: **non è vero**, sparisce al salvataggio dopo.
 - Se la copia è troppo grossa (basta un **logo fatto da una foto**) o la sessione è scaduta, la copia online **si ferma in silenzio**: l'utente crede di essere al sicuro e non lo è.
-**Si sistema** contando tutto, tenendo davvero la copia di prima, rimpicciolendo il logo e mostrando un avviso quando la copia non sale.
+**Fatto**:
+- si conta tutto (clienti di rubrica, "mi deve da prima", note, preventivi, spese); un telefono vuoto non copre mai una copia, nemmeno con "forza", e lo rifiuta anche il server;
+- scegliendo "quelli di questo telefono" la copia dell’altro resta sul server **30 giorni** e si riprende da Impostazioni › Assistente vocale › "Riprendi i dati dell’altro telefono";
+- online non sale più la foto grande del logo e il Profilo non è ripetuto (con un logo da foto: da 506.000 a 5.000 caratteri nella prova);
+- quando la copia non sale si legge "Copia online: ferma dal…" col motivo, e compare un avviso (subito se è troppo grande, dopo due giorni negli altri casi);
+- se il server non riconosce più il telefono, l’app lo dice subito e chiede di rientrare;
+- un ripristino che non riesce (telefono pieno, o telefono che non salva) lo dice e non cambia niente; l’app continua a salvare.
 
 ### A6. Una promessa non vera a chi paga — ✅ CHIUSO il 28/12 (vale dopo aver pubblicato il server)
 L'app dice "preventivi completi, quanti ne vuoi". Il server ne lascia fare circa **5 al mese** anche a un Pro, per un tetto vecchio rimasto a 10 chiamate.

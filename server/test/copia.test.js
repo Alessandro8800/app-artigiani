@@ -59,7 +59,34 @@ describe('copia online', () => {
     expect((await copia(g2)).dati).toBe('del-vecchio');
     expect((await chiedi('/account/copia', { dati: 'del-nuovo', lavori: 3, dispositivo: 'tel-2', forza: true }, g2)).status).toBe(200);
     expect((await copia(g2)).dati).toBe('del-nuovo');
-    expect(riga("SELECT dati FROM copie WHERE quale = 'prima'").dati).toBe('del-vecchio');
+    // (28/12) la copia dell'altro telefono resta da parte davvero: anche dopo altri salvataggi, e si può riprendere
+    expect(riga("SELECT dati FROM copie WHERE quale = 'altra'").dati).toBe('del-vecchio');
+    for (const d of ['nuovo-2', 'nuovo-3', 'nuovo-4']) await chiedi('/account/copia', { dati: d, lavori: 4, dispositivo: 'tel-2' }, g2);
+    expect(riga("SELECT dati FROM copie WHERE quale = 'altra'").dati).toBe('del-vecchio');
+    const altra = (await (await chiedi('/account/copia?quale=altra', null, g2, 'GET')).json()).copia;
+    expect(altra).toMatchObject({ dati: 'del-vecchio', lavori: 264 });
+    // passati 30 giorni non c'è più
+    env.DB._db.prepare("UPDATE copie SET messa = '2020-01-01T00:00:00.000Z' WHERE quale = 'altra'").run();
+    expect((await (await chiedi('/account/copia?quale=altra', null, g2, 'GET')).json()).copia).toBeNull();
+    await chiedi('/account/copia', { dati: 'nuovo-5', lavori: 4, dispositivo: 'tel-2' }, g2);
+    expect(riga("SELECT COUNT(*) AS n FROM copie WHERE quale = 'altra'").n).toBe(0);
+  });
+  it('un telefono vuoto non copre la copia nemmeno con "forza" (28/12)', async () => {
+    const g = await entra();
+    await chiedi('/account/copia', { dati: 'solo-clienti-e-preventivi', lavori: 0, clienti: 0, cose: 12, dispositivo: 'tel-1' }, g);
+    const g2 = await entra('marco@esempio.it', 'tel-2');
+    const r = await chiedi('/account/copia', { dati: 'vuota', lavori: 0, clienti: 0, cose: 0, dispositivo: 'tel-2', forza: true }, g2);
+    expect(r.status).toBe(409);
+    expect((await r.json()).motivo).toBe('telefono_vuoto');
+    expect((await copia(g2)).dati).toBe('solo-clienti-e-preventivi');
+    expect((await (await chiedi('/account/copia?solo=info', null, g2, 'GET')).json()).copia.cose).toBe(12);
+  });
+  it('una copia vecchia, senza il conto delle cose, si considera piena (28/12)', async () => {
+    const g = await entra();
+    await chiedi('/account/copia', { dati: 'vecchia', lavori: 0, clienti: 0, dispositivo: 'tel-1' }, g);
+    env.DB._db.prepare('UPDATE copie SET cose = NULL').run();
+    expect((await chiedi('/account/copia', { dati: 'vuota', cose: 0, dispositivo: 'tel-1' }, g)).status).toBe(409);
+    expect((await chiedi('/account/copia', { dati: 'con-una-nota', cose: 1, dispositivo: 'tel-1' }, g)).status).toBe(200);
   });
   it('ognuno vede solo la sua copia', async () => {
     const a = await entra('marco@esempio.it'), b = await entra('luca@esempio.it');

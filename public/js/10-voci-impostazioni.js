@@ -687,7 +687,11 @@ const GRUPPI_IMP = [
       }
       el.innerHTML = '<div class="p-pagina">' + pRiga({ nome: 'Sei entrato come', valore: sicuro(ACCOUNT.email || ''), apre: false })
         + `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${usoAI().richieste === 1 ? '1 volta' : usoAI().richieste + ' volte'}</span></div>`
-        + `<div class="p-riga"><span class="nome">Copia online</span><span class="valore">${statoCopiaOnline().quando ? sicuro(quandoCopia(statoCopiaOnline().quando)) : 'Non ancora'}</span></div>`
+        + `<div class="p-riga"><span class="nome">Copia online</span><span class="valore">${copiaFerma() ? 'Ferma dal ' + sicuro(copiaFerma().dal) : statoCopiaOnline().quando ? sicuro(quandoCopia(statoCopiaOnline().quando)) : 'Non ancora'}</span></div>`
+        // (28/12) quando la copia non sale si dice, e si dice perché
+        + (copiaFerma() ? pNota(`<b>La copia online non sta salendo:</b> ${sicuro(copiaFerma().perche)}. I dati su questo telefono sono al sicuro; intanto puoi salvarne una copia a mano da Copia dei dati.`) : '')
+        // (28/12) la copia dell'altro telefono, messa da parte quando hai scelto "quelli di questo telefono"
+        + (altraCopia() ? pTasto('Riprendi i dati dell’altro telefono', { tipo: 'bordo', attr: 'data-riprendi-altra="1"' }) + pNota(`Sono ancora da parte, per 30 giorni: ${sicuro(altraCopia().dentro)}.`) : '')
         + pNota('I tuoi dati restano su questo telefono. Online sale da sola una copia: se cambi telefono, entri e li ritrovi.')
         // (16/12) Le frasi per migliorare l'assistente si accendono e si spengono qui (24-misure.js)
         + (typeof aiutaFrasi === 'function' ? pDomanda('aiuta', 'Mi aiuti a migliorare l’assistente?', 'Le frasi che dici a Parla, con quello che ha capito, arrivano a noi e restano 60 giorni. Servono a correggere dove sbaglia.')

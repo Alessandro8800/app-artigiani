@@ -26,7 +26,7 @@ const TABELLE = [
   // (24/12) La copia online dei dati: una riga per persona con l'ultima copia, e una con quella di prima (per sicurezza).
   // "dati" è il testo che manda il telefono (la stessa copia di "Copia dei dati", compressa). Il server non lo apre.
   `CREATE TABLE IF NOT EXISTS copie (
-    utente TEXT NOT NULL, quale TEXT NOT NULL,        -- quale: ultima | prima
+    utente TEXT NOT NULL, quale TEXT NOT NULL,        -- quale: ultima | prima | altra (quella dell'altro telefono, messa da parte 30 giorni)
     dati TEXT NOT NULL, lavori INTEGER NOT NULL DEFAULT 0, clienti INTEGER NOT NULL DEFAULT 0,
     quando TEXT, dispositivo TEXT NOT NULL DEFAULT '',
     PRIMARY KEY (utente, quale)
@@ -62,12 +62,16 @@ export const pianoPerApp = (u, imp) => {
   return { piano: { ...p, disdetto: p.tipo === 'pro' && !!u.disdetto }, prezzi: { mese: imp.prezzo_mese, anno: imp.prezzo_anno }, gratis: GRATIS };
 };
 const COPIA_MAX = 1500000;   // caratteri: una riga del database ne regge 2 milioni
+const ALTRA_GIORNI = 30;     // quanto resta da parte la copia dell'altro telefono
 const pronte = new WeakSet();
 export async function preparaAccount(db) {
   if (pronte.has(db)) return;
   for (const sql of TABELLE) await db.prepare(sql).run();
   const ci = new Set((await db.prepare('PRAGMA table_info(utenti)').all()).results.map(r => r.name));
   for (const c of COLONNE_UTENTI) if (!ci.has(c.split(' ')[0])) await db.prepare('ALTER TABLE utenti ADD COLUMN ' + c).run();
+  // (28/12) la copia dice anche quante altre cose ha dentro (note, preventivi, spese…) e da quando è da parte
+  const cc = new Set((await db.prepare('PRAGMA table_info(copie)').all()).results.map(r => r.name));
+  for (const c of ['cose INTEGER', 'messa TEXT']) if (!cc.has(c.split(' ')[0])) await db.prepare('ALTER TABLE copie ADD COLUMN ' + c).run();
   pronte.add(db);
 }
 
@@ -221,9 +225,11 @@ export async function account(request, env, url, aiuti) {
   if (request.method === 'GET' && strada === 'copia') {
     const u = await utenteDi(request, env);
     if (!u) return no(401, 'non_entrato', 'Devi entrare');
-    const c = await db.prepare("SELECT dati, lavori, clienti, quando, dispositivo FROM copie WHERE utente = ? AND quale = 'ultima'").bind(u.id).first();
-    if (!c) return json({ ok: true, copia: null });
-    const info = { lavori: c.lavori, clienti: c.clienti, quando: c.quando, dispositivo: c.dispositivo };
+    // (28/12) ?quale=altra: la copia dell'altro telefono, messa da parte quando la persona ha scelto "quelli di questo telefono"
+    const quale = url.searchParams.get('quale') === 'altra' ? 'altra' : 'ultima';
+    const c = await db.prepare('SELECT dati, lavori, clienti, cose, quando, dispositivo, messa FROM copie WHERE utente = ? AND quale = ?').bind(u.id, quale).first();
+    if (!c || (quale === 'altra' && c.messa && c.messa < piuGiorniIso(adesso().slice(0, 10), -ALTRA_GIORNI))) return json({ ok: true, copia: null });
+    const info = { lavori: c.lavori, clienti: c.clienti, cose: c.cose, quando: c.quando, dispositivo: c.dispositivo };
     return json({ ok: true, copia: url.searchParams.get('solo') === 'info' ? info : { ...info, dati: c.dati } });
   }
   if (request.method !== 'POST') return no(404, 'strada', 'Strada sconosciuta');
@@ -252,18 +258,23 @@ export async function account(request, env, url, aiuti) {
     const dati = typeof corpo.dati === 'string' ? corpo.dati : '';
     if (!dati) return no(400, 'copia_vuota', 'Copia senza dati');
     if (dati.length > COPIA_MAX) return no(413, 'copia_grande', 'La copia è troppo grande');
-    const lavori = Math.max(0, Math.round(+corpo.lavori) || 0), clienti = Math.max(0, Math.round(+corpo.clienti) || 0);
+    const conta = v => Math.max(0, Math.round(+v) || 0);
+    const lavori = conta(corpo.lavori), clienti = conta(corpo.clienti), cose = conta(corpo.cose);   // cose: tutto quello che c'è (note, preventivi, spese…)
     const dispositivo = String(corpo.dispositivo || '').slice(0, 80);
-    const c = await db.prepare("SELECT lavori, clienti, dispositivo FROM copie WHERE utente = ? AND quale = 'ultima'").bind(u.id).first();
-    if (c && !corpo.forza) {
-      // Due protezioni: un telefono vuoto non copre una copia piena, e un telefono nuovo non copre quella dell'altro senza che la persona abbia scelto
-      if (c.lavori + c.clienti > 0 && lavori + clienti === 0) return no(409, 'telefono_vuoto', 'Online c’è una copia con dei dati: non la copro con un telefono vuoto');
-      if (c.dispositivo && c.dispositivo !== dispositivo) return no(409, 'altro_telefono', 'La copia online viene da un altro telefono');
-    }
+    const c = await db.prepare("SELECT lavori, clienti, cose, dispositivo FROM copie WHERE utente = ? AND quale = 'ultima'").bind(u.id).first();
+    // (28/12) Un telefono vuoto non copre MAI una copia: nemmeno con "forza" (prima passava, e un telefono che non riusciva
+    // a salvare copriva col vuoto i dati buoni). Una copia vecchia, senza il conto delle cose, si considera piena.
+    if (c && lavori + clienti + cose === 0 && (c.cose == null || c.lavori + c.clienti + c.cose > 0)) return no(409, 'telefono_vuoto', 'Online c’è una copia con dei dati: non la copro con un telefono vuoto');
+    // Un telefono nuovo non copre quella dell'altro senza che la persona abbia scelto
+    const altro = !!(c && c.dispositivo && c.dispositivo !== dispositivo);
+    if (altro && !corpo.forza) return no(409, 'altro_telefono', 'La copia online viene da un altro telefono');
+    const ora = adesso(), scaduta = piuGiorniIso(ora.slice(0, 10), -ALTRA_GIORNI);
     await db.batch([
-      db.prepare("DELETE FROM copie WHERE utente = ? AND quale = 'prima'").bind(u.id),
-      db.prepare("UPDATE copie SET quale = 'prima' WHERE utente = ? AND quale = 'ultima'").bind(u.id),
-      db.prepare("INSERT INTO copie (utente, quale, dati, lavori, clienti, quando, dispositivo) VALUES (?, 'ultima', ?, ?, ?, ?, ?)").bind(u.id, dati, lavori, clienti, adesso(), dispositivo),
+      db.prepare("DELETE FROM copie WHERE utente = ? AND quale = 'altra' AND messa < ?").bind(u.id, scaduta),
+      // la copia dell'altro telefono non si butta: resta da parte 30 giorni, e l'app la può riprendere (prima spariva al salvataggio dopo)
+      ...(altro ? [db.prepare("DELETE FROM copie WHERE utente = ? AND quale IN ('altra', 'prima')").bind(u.id), db.prepare("UPDATE copie SET quale = 'altra', messa = ? WHERE utente = ? AND quale = 'ultima'").bind(ora, u.id)]
+        : [db.prepare("DELETE FROM copie WHERE utente = ? AND quale = 'prima'").bind(u.id), db.prepare("UPDATE copie SET quale = 'prima' WHERE utente = ? AND quale = 'ultima'").bind(u.id)]),
+      db.prepare("INSERT INTO copie (utente, quale, dati, lavori, clienti, cose, quando, dispositivo) VALUES (?, 'ultima', ?, ?, ?, ?, ?, ?)").bind(u.id, dati, lavori, clienti, cose, ora, dispositivo),
     ]);
     return json({ ok: true, quando: adesso() });
   }

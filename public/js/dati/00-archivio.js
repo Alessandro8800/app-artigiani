@@ -69,14 +69,17 @@ const ARCHIVIO = (() => {
     // (4/12) Rimette tutte le righe di una copia (prima svuota). Da qui niente salvataggi: poi l'app si riapre.
     async sostituisciTutto(righe) {
       if (!db) return;
+      const eraPronto = prontoPerSalvare;
       prontoPerSalvare = false; scritto.clear();
       // (21/12) i dati di adesso restano da parte: un ripristino sbagliato si può disfare (tornaAPrima)
-      await db.transaction('rw', db.stato, async () => {
-        const adesso = (await db.stato.toArray()).filter(r => r.chiave !== PRIMA);
-        await db.stato.clear();
-        await db.stato.bulkPut(righe.filter(r => r.chiave !== PRIMA));
-        if (adesso.length) await db.stato.put({ chiave: PRIMA, valore: JSON.stringify({ quando: new Date().toISOString(), righe: adesso }) });
-      });
+      try {
+        await db.transaction('rw', db.stato, async () => {
+          const adesso = (await db.stato.toArray()).filter(r => r.chiave !== PRIMA);
+          await db.stato.clear();
+          await db.stato.bulkPut(righe.filter(r => r.chiave !== PRIMA));
+          if (adesso.length) await db.stato.put({ chiave: PRIMA, valore: JSON.stringify({ quando: new Date().toISOString(), righe: adesso }) });
+        });
+      } catch (e) { prontoPerSalvare = eraPronto; throw e; }   // (28/12) non riuscito (telefono pieno): i dati sono quelli di prima e l'app continua a salvare
       avvisaAltre(true);
     },
     // (21/12) Mette da parte i dati di adesso senza cambiare altro (per le copie vecchie, che si rimettono a pezzi)

@@ -77,6 +77,7 @@ async function aggiornaPiano(subito = false) {
   _pianoSiChiede = true; _pianoChiestoAlle = Date.now();
   try {
     const r = await fetch(serverAssistente() + '/account/io', { headers: { ...intestAccount() } });
+    if (r.status === 401 && typeof accountScaduto === 'function') return accountScaduto();   // (28/12) entrato da un altro telefono: si dice subito, non alla prima frase
     if (r.ok && ricordaPiano(await r.json())) pianoCambiato();
   } catch (e) { /* niente campo: vale quello in memoria */ }
   finally { _pianoSiChiede = false; }
