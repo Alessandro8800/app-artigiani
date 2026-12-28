@@ -42,7 +42,7 @@ Chi finisce la prova può toccare "Elimina account", rientrare con lo stesso Goo
 
 ### A4. Qualcuno può farti spendere più del tetto — ✅ CHIUSO il 28/12 (vale dopo aver pubblicato il server)
 Tre porte aperte sul server: richieste mandate tutte insieme passano prima che il conto si aggiorni; alcuni strumenti a pagamento di Anthropic passano senza essere contati; il tetto di 30 € è unico per tutti, quindi sei persone in prova possono spegnere Parla anche a chi paga.
-**Fatto**: la chiamata si segna prima di farla (30 richieste insieme con tetto 3: ne passano 3); passano solo gli attrezzi dell’app; chi prova ha tetti suoi: **2 € a testa** e **10 € tutte le prove insieme** al mese (,  in ). Chi paga resta a 5 € a testa e non viene più fermato dalle prove. **Tu**: metti un limite di spesa mensile anche dentro il conto Anthropic, come rete di sicurezza.
+**Fatto**: la chiamata si segna prima di farla (30 richieste insieme con tetto 3: ne passano 3); passano solo gli attrezzi dell’app; chi prova ha tetti suoi: **2 € a testa** e **10 € tutte le prove insieme** al mese (`TETTO_PERSONA_PROVA_EURO` e `TETTO_PROVE_EURO` in `server/wrangler.toml`). Chi paga resta a 5 € a testa e non viene più fermato dalle prove. **Tu**: metti un limite di spesa mensile anche dentro il conto Anthropic, come rete di sicurezza.
 
 ### A5. La copia online può fare danni in tre casi
 - Un telefono nuovo può coprire la copia online con una **vuota** senza chiedere, se sul vecchio c'erano solo clienti di rubrica, note, preventivi o spese (il conteggio guarda solo i lavori).
