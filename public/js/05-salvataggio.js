@@ -125,6 +125,9 @@ function riparaDati() {
   const fi = speseRicorrenti.filter(x => x && typeof x === 'object' && _CIFRA_BUONA(x.importo));
   fatti.fissi += speseRicorrenti.length - fi.length;
   for (const x of fi) if (!_DATA_BUONA(x.prossima)) { x.prossima = oggi; fatti.fissi++; }
+  // (28/12) due costi fissi con lo stesso numero (nati nella stessa frase): il secondo ne prende uno suo
+  const idFissi = new Set();
+  for (const x of fi) { if (x.id == null || idFissi.has(String(x.id))) { let n = Date.now(); while (idFissi.has(String(n)) || fi.some(y => y !== x && String(y.id) === String(n))) n++; x.id = String(n); fatti.fissi++; } idFissi.add(String(x.id)); }
   if (fatti.fissi) speseRicorrenti.splice(0, Infinity, ...fi);
   return fatti;
 }

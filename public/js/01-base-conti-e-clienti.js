@@ -103,8 +103,11 @@ function generaSerie(modello, regola, fino) {
   return n;
 }
 // Toglie i lavori ripetuti ancora da fare di un cliente (per cambiare o fermare la ripetizione)
-function togliRipetuti(nome) {
-  for (let i = lavori.length - 1; i >= 0; i--) if (lavori[i].nome === nome && lavori[i].ripetuto && !lavori[i].fatto) lavoroRimuovi(lavori[i]);
+// (28/12) Con `cosa` toglie solo la serie di QUEL lavoro: un cliente può avere il taglio erba ogni settimana e la potatura ogni mese.
+// Prima una serie nuova cancellava in silenzio tutte le altre. Senza `cosa` (rinominare un cliente) le toglie tutte, come prima.
+const _stessaCosa = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+function togliRipetuti(nome, cosa) {
+  for (let i = lavori.length - 1; i >= 0; i--) if (lavori[i].nome === nome && lavori[i].ripetuto && !lavori[i].fatto && (cosa === undefined || _stessaCosa(lavori[i].cosa, cosa))) lavoroRimuovi(lavori[i]);
 }
 
 // Pagamenti ricevuti. Scalano dal totale che il cliente deve, non da un lavoro preciso:

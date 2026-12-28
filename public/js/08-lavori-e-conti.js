@@ -446,8 +446,10 @@ const scadenzaDopo = n => iso(piuMesi(new Date(), n));
 const freqDaMesi = n => n === 1 ? 'mensile' : n === 3 ? 'trimestrale' : n === 12 ? 'annuale' : 'mesi';
 
 // ======== LAVORI RICORRENTI ========
+// (28/12) Due costi fissi detti nella stessa frase nascevano nello stesso millisecondo, con lo stesso numero: "Pagata" su uno spostava l'altro.
+function nuovoIdFisso() { let n = Date.now(); while (speseRicorrenti.some(r => String(r.id) === String(n))) n++; return String(n); }
 function nuovaRicorrente({ nome, importo, frequenza, ogniMesi, prossima, categoria }) {
-  speseRicorrenti.push({ id: String(Date.now()), nome, importo: +importo, frequenza, ...(ogniMesi ? { ogniMesi } : {}), prossima, categoria: categoria || 'Altro' });
+  speseRicorrenti.push({ id: nuovoIdFisso(), nome, importo: +importo, frequenza, ...(ogniMesi ? { ogniMesi } : {}), prossima, categoria: categoria || 'Altro' });
   dbSalva();
 }
 

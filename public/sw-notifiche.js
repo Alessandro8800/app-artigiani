@@ -30,7 +30,7 @@ async function mostraQuelleDovute() {
   const lista = await r.json(), adesso = Date.now();
   const inviate = await c.match('./notifiche-inviate.json').then(x => x ? x.json() : {}).catch(() => ({}));
   for (const n of lista) {
-    if (n.quando > adesso || adesso - n.quando > 3600000 || inviate[n.chiave]) continue;
+    if (n.quando > adesso + 90000 || adesso - n.quando > 3600000 || inviate[n.chiave]) continue;   // (28/12) +90 s: il server sveglia allo scoccare del minuto, e l'orologio del telefono può essere un po' indietro
     inviate[n.chiave] = adesso;
     await self.registration.showNotification(n.titolo, {
       body: n.corpo, icon: './pwa-192x192.png', badge: './badge-96x96.png', tag: n.chiave, silent: !!n.silenzio,

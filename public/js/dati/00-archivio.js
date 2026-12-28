@@ -14,6 +14,9 @@ const ARCHIVIO = (() => {
   // (21/12, velocità) Ogni tocco chiamava dbSalva, che riscriveva TUTTE le righe (anche due volte di fila). Ora si scrivono solo
   // le righe cambiate dall'ultima volta: con tanti lavori, toccare una nota non riscrive più lavori, pagamenti e spese.
   const scritto = new Map();
+  // (28/12) Le righe che non sono entrate: la striscia rossa si toglie solo quando non ce n'è più nessuna.
+  // Prima bastava che riuscisse una riga piccola (una nota) per toglierla, coi lavori ancora non salvati.
+  const fallite = new Set();
   const esito = e => { try { seNonSalva && seNonSalva(e); } catch (x) { /* niente */ } };
   // (21/12) Prima di rimettere una copia, i dati di adesso restano da parte in questa riga (una sola: l'ultima volta)
   const PRIMA = 'copiaDiPrima';
@@ -59,8 +62,8 @@ const ARCHIVIO = (() => {
       for (const r of nuove) scritto.set(r.chiave, r.valore);
       const dimentica = () => { for (const r of nuove) scritto.delete(r.chiave); };   // non riuscito: la prossima volta si riprova
       // (21/12) prima l'errore era ignorato: memoria piena e l'app diceva "Salvato" lo stesso
-      try { db.stato.bulkPut(nuove).then(() => { avvisaAltre(); esito(null); }, e => { console.warn('DB salva:', e); dimentica(); esito(e || new Error('non salvato')); }); }
-      catch (e) { console.warn('DB salva:', e); dimentica(); esito(e); }
+      try { db.stato.bulkPut(nuove).then(() => { for (const r of nuove) fallite.delete(r.chiave); avvisaAltre(); if (!fallite.size) esito(null); }, e => { console.warn('DB salva:', e); dimentica(); for (const r of nuove) fallite.add(r.chiave); esito(e || new Error('non salvato')); }); }
+      catch (e) { console.warn('DB salva:', e); dimentica(); for (const r of nuove) fallite.add(r.chiave); esito(e); }
     },
     // (21/12) f(errore) quando un salvataggio non riesce, f(null) quando torna a riuscire
     seNonSalva(f) { seNonSalva = f; },
@@ -70,7 +73,7 @@ const ARCHIVIO = (() => {
     async sostituisciTutto(righe) {
       if (!db) return;
       const eraPronto = prontoPerSalvare;
-      prontoPerSalvare = false; scritto.clear();
+      prontoPerSalvare = false; scritto.clear(); fallite.clear();
       // (21/12) i dati di adesso restano da parte: un ripristino sbagliato si può disfare (tornaAPrima)
       try {
         await db.transaction('rw', db.stato, async () => {
@@ -94,7 +97,7 @@ const ARCHIVIO = (() => {
     async buttaPrima() { if (db) try { await db.stato.delete(PRIMA); } catch (e) { /* niente */ } },
     // Cancella il database del telefono e chiude la connessione. Da qui niente più salvataggi.
     async cancellaTutto() {
-      prontoPerSalvare = false; scritto.clear();
+      prontoPerSalvare = false; scritto.clear(); fallite.clear();
       if (db) { db.close(); await Dexie.delete('artigiani-app'); }
       avvisaAltre(true);
     },

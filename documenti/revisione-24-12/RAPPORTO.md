@@ -8,10 +8,9 @@ I rapporti completi, con file e riga di ogni problema, sono nella cartella `dett
 - **Chiusi nel codice** (salvati con git, non ancora pubblicati): **A2** velocità, **A6** preventivi di chi paga (100 al mese), **A9** i quattro sbagli nei soldi, **A3** prova gratis una volta sola, **A5** copia online, **A10** tasti e istruzioni (QR rifatto), **A4** spesa oltre il tetto; di B: gli indici del database e l’email cambiata dal pannello.
 - **A1, il fratello: pronto nel codice, da fare col telefono in mano.** Sull’indirizzo vecchio l’app ora dice "Ci siamo spostati su dimmelo.app", fa entrare con Google, manda la copia online e porta a dimmelo.app, dove i dati si ritrovano. I passi, uno per uno, sono in `HANDOFF.md` ("Il trasloco del fratello"). Prima serve una cosa del titolare: aggiungere `https://alessandro8800.github.io` alle origini del client Google. Non provato su un telefono vero.
 - **HANDOFF riscritto** (da 394 a 230 righe, solo cose vere; quello di prima è in `archivio/HANDOFF-fino-al-28-12.md`), `CLAUDE.md` e `MAPPA.md` corretti.
-- **Prossimo blocco**: i sei punti aperti di B. **Poi**: Stripe.
+- **I sei punti aperti di B: chiusi il 28/12 sera** (test in `tests/revisione-b.test.js`). **Prossimo**: pubblicare e traslocare il fratello, poi Stripe.
 - **Parole, scelte dal titolare il 28/12**: "Lavori da segnare", "Ti devono", "Chi deve pagare", "Mostra altri N" / "Mostra tutti", "Eliminato/a" (mai "Tolto"). Portate in tutta l’app e nella guida.
 - **Da fare prima di pubblicare**: creare davvero l’email `infodimmelo@gmail.com` (è quella di "Segnala un problema": se non esiste, le segnalazioni non arrivano a nessuno).
-- **Resta aperto sui dati** (dettagli `2-dati.md`): S5, la striscia rossa del telefono pieno che sparisce troppo presto.
 - **Del titolare**: A7 privacy (la sta già facendo), A8 prova sui telefoni veri. Il limite di spesa sul conto Anthropic c’è già.
 
 ## La risposta in breve
@@ -91,15 +90,15 @@ Dentro l'app installata la finestrella di Google potrebbe non aprirsi, soprattut
 
 ## B. Da sistemare presto, ma non fermano la partenza
 
-- **Aggiungere una seconda serie a un cliente cancella la prima**: metti la potatura mensile e spariscono i tagli erba futuri, senza avviso.
-- **Eliminare un cliente cambia i conti dei mesi già chiusi** (ricavi e tasse stimate scendono).
-- **Modificare un preventivo gli cambia la data**, e col piano gratis consuma uno dei 2 del mese.
-- **Due costi fissi detti nella stessa frase** prendono lo stesso numero: "Pagata" su uno sposta la scadenza dell'altro.
+- ✅ (28/12) **Aggiungere una seconda serie a un cliente cancella la prima**: metti la potatura mensile e spariscono i tagli erba futuri, senza avviso.
+- ✅ (28/12) **Eliminare un cliente cambia i conti dei mesi già chiusi** (ricavi e tasse stimate scendono). Ora l'app lo dice prima e chiede; chi dice sì li toglie davvero. Tenere il cliente "nascosto" con la sua storia resta un'idea, non fatta.
+- ✅ (28/12) **Modificare un preventivo gli cambia la data**, e col piano gratis consuma uno dei 2 del mese.
+- ✅ (28/12) **Due costi fissi detti nella stessa frase** prendono lo stesso numero: "Pagata" su uno sposta la scadenza dell'altro.
 - ✅ (28/12) **Report con pochi dati**: chi ha appena iniziato vede "le spese sono il 1100%".
 - ✅ (28/12) **Email cambiata dal pannello**: chi entra con il Google di quella email prende l'account dell'altro. Il pannello dice che è senza rischi: non è vero.
-- **Notifiche ad app chiusa**: possono saltare se l'orologio del telefono è indietro di pochi secondi.
+- ✅ (28/12, non provato su un telefono) **Notifiche ad app chiusa**: possono saltare se l'orologio del telefono è indietro di pochi secondi.
 - ✅ (28/12) **Il server con molti utenti**: mancano due "indici" nel database. Con circa 100 utenti e il piano gratuito di Cloudflare il database può fermarsi per un giorno. Da sistemare prima di crescere.
-- **Striscia rossa "non riesco a salvare"**: in un caso raro (memoria quasi piena) sparisce anche se i lavori non sono stati salvati.
+- ✅ (28/12) **Striscia rossa "non riesco a salvare"**: in un caso raro (memoria quasi piena) sparisce anche se i lavori non sono stati salvati.
 
 ## C. Minori (circa 40, nei dettagli)
 Parole diverse per la stessa cosa, scritte piccole, ore del cronometro che coprono quelle scritte a mano, "ogni mese" dal giorno 31, righe da allineare, e simili. Nessuna fa perdere dati o soldi.

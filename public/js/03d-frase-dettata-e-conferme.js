@@ -750,8 +750,8 @@ function confermaCarta(card, item, cat) {
     forseChiediNotifiche(nuovo);   // (5/12) primo lavoro per domani: "Te lo ricordo domattina?"
     // (4/12) "ogni due settimane" detto a voce: si mettono in calendario anche le volte dopo
     let volte = 0;
-    // (7/12) la ripetizione nuova prende il posto di quella vecchia (come nel foglio): prima le due serie si sommavano
-    if (rip && RIPETI[rip] && rip !== 'no') { prendiExtra(nome).ripeti = rip; prendiExtra(nome).ripetiFino = fino; togliRipetuti(nome); volte = generaSerie(nuovo, rip, fino); }
+    // (7/12) la ripetizione nuova prende il posto di quella vecchia dello stesso lavoro (come nel foglio); (28/12) le serie di altri lavori restano
+    if (rip && RIPETI[rip] && rip !== 'no') { prendiExtra(nome).ripeti = rip; prendiExtra(nome).ripetiFino = fino; togliRipetuti(nome, nuovo.cosa); volte = generaSerie(nuovo, rip, fino); }
     const noteVoce = getCampo('Note');
     if (noteVoce) { const e = prendiExtra(nome); e.note = e.note ? e.note + '\n' + noteVoce : noteVoce; }
     avvisa(`${nome} aggiunto per ${nomeGiorno(data).toLowerCase()}${volte ? ` e altre ${volte} volte (${RIPETI[rip].nome.toLowerCase()}${fino ? ', fino al ' + dataBreve(fino) : ''})` : ''}`);

@@ -212,7 +212,7 @@ function salvaPrevBozza(stato = 'bozza', mostraAvviso = true) {
   };
   if (_prevEditId !== null) {
     const idx = preventivi.findIndex(x => x.id === _prevEditId);
-    if (idx >= 0) { p.id = preventivi[idx].id; p.numero = preventivi[idx].numero; preventivi[idx] = p; }
+    if (idx >= 0) { p.id = preventivi[idx].id; p.numero = preventivi[idx].numero; p.data = preventivi[idx].data || p.data; preventivi[idx] = p; }   // (28/12) la data resta quella del giorno in cui l'hai fatto
   } else { preventivi.push(p); _prevContatore++; if (typeof contaTocco === 'function') contaTocco('preventivo'); }
   _prevBozzaVoci = []; _prevBozzaNote = ''; _prevEditId = null; _prevBozzaCliente = ''; _prevBozzaIndirizzo = ''; _prevBozzaValidita = 30; _prevBozzaCondPag = null; _prevBozzaInizio = null; _prevVista = 'lista';
   dbSalva(); disegnaPreventivi();
