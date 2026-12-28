@@ -655,16 +655,14 @@ $('s-modifica').onclick = () => apriModifica(schedaNome);
 $('s-nuovo-job').onclick = () => apriFoglio(null, schedaNome);
 // (il tasto Elimina si usa tenendolo premuto: vedi tieniPremutoPer, più in basso)
 
-// (28/12) Chi ha lavori fatti o soldi già presi: eliminarlo toglie quei soldi dai conti dei mesi passati (e abbassa le tasse stimate).
-// Prima succedeva in silenzio: ora l'app lo dice e chiede. Senza storia (cliente appena creato) si elimina subito, come prima.
+// (28/12, il titolare) Chi ha pagato tutto si elimina subito, con Annulla nell'avviso. Chi ti deve ancora dei soldi: l'app avverte prima,
+// perché eliminandolo quei soldi spariscono da "Ti devono" e nessuno te li ricorda più.
 async function eliminaCliente() {
   const nome = schedaNome;
-  const nFatti = lavori.filter(l => l.nome === nome && l.fatto && !l.memo).length;
-  const presi = arrotonda(pagamenti.filter(p => p.nome === nome).reduce((s, p) => s + (+p.importo || 0), 0));
-  if (nFatti || presi > 0) {
-    const cose = [nFatti ? (nFatti === 1 ? '1 lavoro fatto' : nFatti + ' lavori fatti') : '', presi > 0 ? euro(presi) + ' già incassati' : ''].filter(Boolean).join(' e ');
-    const ok = await chiediConferma({ titolo: `Eliminare ${nome}?`, si: 'Elimina', no: 'Tienilo',
-      testo: `Dai conti spariscono anche ${cose}: i totali dei mesi passati e le tasse stimate scendono. Se vuoi tenere i conti giusti, lascialo dov’è.` });
+  const deve = arrotonda(conto(nome).dovuto || 0);
+  if (deve > 0) {
+    const ok = await chiediConferma({ titolo: `${nome} ti deve ancora ${euro(deve)}`, si: 'Elimina lo stesso', no: 'Tienilo',
+      testo: 'Se lo elimini, questi soldi spariscono da “Ti devono” e l’app non te li ricorda più.' });
     if (!ok || schedaNome !== nome) return;
   }
   const nLav = lavori.filter(l => l.nome === nome).length;

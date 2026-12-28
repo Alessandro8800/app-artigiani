@@ -182,7 +182,7 @@ Prove: `prove/apertura-nome/index.html` (come esce il nome: scelta la **C**, log
 - **Date nelle frasi**: "il 16 dic" ma "l’8 dic": usare `ilGiorno` (in `07`). Mesi per nome: `meseLungo(Date)`.
 - **Costi fissi**: ogni quanto è `ogniMesi` (1–12; i vecchi `frequenza` mensile/trimestrale/annuale valgono ancora): usare `mesiRic(r)`.
 - **Worktree**: mai `node_modules` collegato dentro un worktree (`git worktree remove` cancella i pacchetti veri).
-- **Serie**: `togliRipetuti(nome, cosa)` toglie solo la serie di quel lavoro; un cliente può averne più di una. **Elimina cliente** chiede prima, se ha lavori fatti o soldi presi.
+- **Serie**: `togliRipetuti(nome, cosa)` toglie solo la serie di quel lavoro; un cliente può averne più di una. **Elimina cliente** (scelta del titolare, non riaprire): avverte solo se il cliente deve ancora dei soldi; chi ha pagato tutto si elimina subito, anche se i conti passati scendono.
 - **Indirizzo vecchio**: `INDIRIZZO_VECCHIO` (github.io) cambia la schermata Entra e fa partire il trasloco. Quando il fratello è passato e nessuno usa più github.io, si può togliere (e spegnere GitHub Pages).
 - **Il server resta `dettalo-assistente`**: cambiargli nome cambierebbe indirizzo e database.
 
