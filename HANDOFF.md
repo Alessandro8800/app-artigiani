@@ -1,7 +1,10 @@
 # Handoff — Dimmelo (app-artigiani), riscritto il 28/12/2026
 
+**Questo è l'unico documento di lavoro**: stato, cose da fare (tutte, anche le piccole), scelte, trappole. Non ce ne sono altri da tenere aggiornati.
+
 Leggi questo file prima di toccare il codice. Regole di lavoro: `CLAUDE.md`. Dove sta ogni cosa: `MAPPA.md`.
-Regole grafiche: `design/VOCABOLARIO.md`. Cosa resta da sistemare: `documenti/revisione-24-12/RAPPORTO.md` (in cima c'è "A che punto siamo").
+Regole grafiche: `design/VOCABOLARIO.md`. La revisione del 24/12 è **chiusa**: quello che restava è qui sotto in "Da fare"; il rapporto e i suoi dettagli
+(dove sta ogni difetto nel codice) sono in `documenti/revisione-24-12/`, solo da consultare: non si aggiornano più.
 La storia (perché le cose sono fatte così): `archivio/HANDOFF-fino-al-28-12.md`, `archivio/HANDOFF-v1.md`, `archivio/HANDOFF-storia.md`.
 Questo file tiene **solo quello che è vero oggi**: se una cosa diventa vecchia, toglila.
 
@@ -12,7 +15,7 @@ Questo file tiene **solo quello che è vero oggi**: se una cosa diventa vecchia,
 - **Un solo utente vero**: il fratello del titolare, giardiniere. Ha l'app **sull'indirizzo vecchio**, e i suoi dati sono lì
   (il database del telefono è legato all'indirizzo). Va traslocato: vedi "Il trasloco del fratello".
 - **Pubblicato**: `origin/main` = `11b7688` (24/12). **Si lavora sul ramo `meno-roba`**, che al 28/12 ha molto lavoro non pubblicato:
-  piani nell'app, voce Abbonamento, via i codici, apertura col nome, e i blocchi 1–5 della revisione.
+  piani nell'app, voce Abbonamento, via i codici, apertura col nome, e tutta la revisione (punti gravi A2–A6, A9, A10 e tutta la sezione B).
 - **Server** (`server/`, Cloudflare Worker `dettalo-assistente` + database D1): l'ultima versione pubblicata è quella del 24/12 pomeriggio
   (pannello nuovo). Tutto quello che è venuto dopo sul server **non è pubblicato**.
 - **Chi decide cosa**: dal 21/12 il prodotto lo guida Claude ("diventa il ceo dell'app"). Restano solo del titolare: `git push`,
@@ -71,20 +74,74 @@ I conteggi vecchi fatti col codice non passano al suo account.
 
 ## Da fare, in ordine
 
-1. **Trasloco del fratello** (sopra), insieme alla pubblicazione di server e app.
-2. **Le cose piccole rimaste** dai documenti: elenco nella sezione E del rapporto (`documenti/revisione-24-12/RAPPORTO.md`).
-2b. **Stripe**: pagina di pagamento e server che mette Pro da solo. Nell'app il punto è uno solo: `vaiAPagare(ogni)` in `05e-piano.js`
+1. **Trasloco del fratello** (sopra), insieme alla pubblicazione di server e app. Dopo, quando nessuno usa più github.io: togliere
+   `INDIRIZZO_VECCHIO` e spegnere GitHub Pages, se no resta una seconda app per sempre.
+2. **Stripe**: pagina di pagamento e server che mette Pro da solo. Nell'app il punto è uno solo: `vaiAPagare(ogni)` in `05e-piano.js`
    (oggi apre WhatsApp verso il titolare); la disdetta è `cambiaDisdetta` e la strada `/account/disdici` del server.
-3. **Pagina di presentazione online** (`prove/pagina-presentazione`): manca la foto vera.
-4. **Dieci giardinieri veri**, un mese a guardare cosa succede. Niente Play Store per ora.
+3. **Privacy e Termini nell'app**, appena il consulente li dà: due rimandi sotto il tasto di Google nella schermata Entra, e il link vero in
+   Impostazioni › Privacy (oggi c'è scritto "presto disponibili", `10-voci-impostazioni.js`). **Finché non ci sono, niente sconosciuti.**
+4. **Pagina di presentazione online** (`prove/pagina-presentazione`): manca la foto vera.
+5. **Dieci giardinieri veri**, un mese a guardare cosa succede. Niente Play Store per ora.
 
-**Del titolare (Claude non può farle):**
-- Informativa privacy e Termini col consulente. Bozza: `documenti/informativa-privacy-BOZZA.md` (12 punti in fondo). Da aggiungere: dopo "Elimina account"
-  resta un'impronta senza nome (tabella `passati`) per non regalare prove infinite; rimborsi e recesso. Finché non c'è, niente sconosciuti.
-- Prova sui telefoni veri (Android e un iPhone): microfono di Parla, PDF del preventivo, gesti, notifiche ad app chiusa, Indietro, memoria piena.
-- Google Cloud: mettere l'app "in produzione" (oggi è in prova: entrano solo gli account aggiunti a mano, se è rimasta così).
-- Cloudflare: `www.dimmelo.app` che porta a `dimmelo.app`; spostare il server sull'account del dominio (oggi sono due account diversi).
-- Marchio "Dimmelo", email di assistenza vera, prezzo definitivo, commercialista (fatture degli abbonamenti).
+### Mai provato (si prova il giorno del trasloco, o subito dopo)
+
+- **Sul server vero**: tutto quello che è nato dopo il 24/12 pomeriggio (piani, tetti nuovi, prova una volta sola, copia online nuova, sveglie per 3 mesi).
+- **Su un telefono vero**: entrare con Google dentro l'app installata (Android con Chrome, Samsung col suo browser, iPhone; aprendo il link da
+  Instagram o Facebook Google può rifiutare); microfono di Parla; PDF e WhatsApp del preventivo; notifiche ad app chiusa e dopo tanti giorni;
+  l'aggiornamento di sottofondo; Indietro; telefono pieno; il QR della pagina scarica inquadrato con la fotocamera.
+- **Il giro del trasloco** dall'indirizzo vecchio, e il giro su due telefoni ("Quali dati tengo?" → "Riprendi i dati dell'altro telefono").
+- **A schermo dopo le ultime modifiche**: la finestra "ti deve ancora" di Elimina cliente e il blocco del cliente eliminato (solo test).
+
+### Cose piccole rimaste (nessuna fa perdere dati o soldi; i dettagli sono in `documenti/revisione-24-12/dettagli/`)
+
+**Server, prima di crescere** (`4-server.md`):
+- La password del pannello non ha un limite ai tentativi (14); le sessioni non scadono mai (13).
+- Tabelle che crescono e non si svuotano (15): dopo quanto scadono i dati lo decide il titolare col consulente.
+- Le sveglie delle notifiche: chiunque può scriverle, e ne partono al massimo 40 al minuto (8). Il pannello scarica tutto a ogni clic (9).
+- Pagamento segnato a fine mese: la scadenza salta di qualche giorno (10); togliere un pagamento non cambia la scadenza (11).
+
+**Conti e dati, casi rari** (`1-calcoli.md` M1–M11, `2-dati.md` M3 M5 M7, `3-sei-mesi.md` 7–11):
+- Ore scritte a mano e poi cronometro: quelle a mano spariscono; corrette dopo, nei Conti due numeri diversi.
+- "Ogni mese" dal giorno 31: un mese resta vuoto e un altro ne ha due.
+- "Paga a dicembre" anche quando i mesi scelti sono altri; nel Piano del mese gli acconti contano due volte in "Entra".
+- La notifica di fine mese dice "spese" senza i costi dei lavori.
+- Lo stesso cliente scritto con maiuscole diverse può nascere doppio (a voce).
+- Il numero di un lavoro eliminato può essere riusato dopo aver riaperto l'app.
+- Orologio del telefono portato indietro: la prova finita torna attiva sul telefono (il server ferma comunque Parla).
+- Lo storico delle Conferme non ha un tetto.
+
+**Schermate** (`5-schermate.md` M1–M10): "Segna fatto" manca nel foglio del lavoro e in quello del giorno; titolo del foglio tagliato col testo Grande;
+righe non allineate nella scheda cliente; alcune scritte piccole; qualche difetto a 320 di larghezza.
+
+**Aggiornamenti**: l'app cerca la versione nuova quando torna davanti (al massimo una volta l'ora, `index.html`). La versione nuova ricarica la pagina
+mentre la si usa (una frase che si sta dettando si perde). Scelta del titolare (28/12): si aggiorna di sottofondo, senza avvisi.
+Idea per dopo: un pallino "Novità" accanto a Profilo solo quando c'è una funzione nuova.
+
+**Notifiche**: il telefono le prepara per 3 mesi (`GIORNI_SVEGLIE = 90`; server 93 giorni, 600 ore; il server tocca solo le ore cambiate).
+Oltre 3 mesi senza aprire l'app si fermano: per andare oltre il server dovrebbe conoscere i lavori (il titolare le vorrebbe "mai ferme":
+è il massimo senza cambiare la scelta sulla privacy).
+
+**Mai fatto, sono scelte e non difetti** (dal report del 21/12): "Elimina · tieni premuto" non si può fare col lettore di schermo; tema chiaro con alcuni
+colori fissi; effetti pesanti da provare su un telefono economico; peso dell'app (prima versione e dati di prova ancora online); stili a strati
+(tanti `!important`); un numero di versione dentro i dati.
+
+**Test che mancano** (`6-resti.md`, in fondo): entrare con Google dal telefono, Ricomincia da zero, PDF del preventivo, salvare un lavoro dal foglio,
+il tasto Elimina account, `sw-notifiche.js`.
+
+### Del titolare (Claude non può farle)
+
+- **Consulente privacy**: informativa e Termini. Bozza: `documenti/informativa-privacy-BOZZA.md` (12 punti in fondo). **Da aggiungere alla bozza prima di darla**:
+  dopo "Elimina account" resta un'impronta senza nome (tabella `passati`) per non regalare prove infinite; le sveglie delle notifiche non sono legate
+  all'account (solo indirizzo push e ore: si tolgono spegnendo le notifiche); il "Cliente eliminato #N" (restano solo le cifre, senza nome, telefono,
+  indirizzo, note); l'email di assistenza; rimborsi e recesso; dopo quanto scadono i dati.
+- **Commercialista**: come incassare gli abbonamenti e fare le fatture (domande in `documenti/revisione-24-12/dettagli/7-lancio.md`).
+- **Email di assistenza**: creare davvero `infodimmelo@gmail.com` prima di pubblicare (o dire quale usare: `EMAIL_ASSISTENZA` in `05e-piano.js`).
+- **Prova sui telefoni veri** (elenco qui sopra).
+- **Google Cloud**: mettere l'app "in produzione" (oggi è in prova: entrano solo gli account aggiunti a mano, se è rimasta così).
+- **Cloudflare**: `www.dimmelo.app` che porta a `dimmelo.app`; capire se il sito si aggiorna a ogni push senza aspettare i test di GitHub;
+  spostare il server sull'account del dominio (oggi sono due account diversi).
+- **GitHub**: controllare se il progetto è pubblico o privato.
+- **Marchio "Dimmelo"**, prezzo definitivo.
 - Primo Piano del mese vero (1° gennaio 2027): leggerlo e dire cosa manca → si cambia `PROMPT_PIANO` in `25-piano-mese.js`.
 
 ## Scelte del titolare (non riaprire)
@@ -200,7 +257,7 @@ Prove: `prove/apertura-nome/index.html` (come esce il nome: scelta la **C**, log
 
 - **Mai su `localhost`** (è la scheda del titolare). App di prova: `preview_start` nome `prova-9`, poi navigare SUBITO a `http://127.0.0.9:5174/` (ogni indirizzo 127.0.0.x ha i suoi dati; lì i dati sono vuoti).
   Data finta: `?oggi=AAAA-MM-GG&ora=HH:MM`.
-- Prima di salvare con git: `npx vitest run` (803 test al 28/12, app e server insieme) e `npm run build`.
+- Prima di salvare con git: `npx vitest run` (804 test al 28/12, app e server insieme) e `npm run build`.
 - Prima del push anche: `GIRO_URL="http://127.0.0.9:5174/" npm run percorsi` (10 passi; senza `GIRO_URL` cerca 127.0.0.5:5173, che di solito è spento).
   Altri robot: `npm run foto`, `npm run giro` (~25 min), `npm run gatto`, `npm run dati`, `npm run telefono`.
 - **Il tasto vero di Google funziona solo su https://dimmelo.app** (e su github.io dopo aver aggiunto l'origine): nella scheda di prova si finge l'account (`ACCOUNT = {…}` e un `fetch` finto), come fa `prove/giro/percorsi.mjs`.
@@ -212,7 +269,6 @@ Prove: `prove/apertura-nome/index.html` (come esce il nome: scelta la **C**, log
 
 - Foto del lavoro (prima e dopo), attaccate al lavoro e mandabili al cliente.
 - Richiamo di stagione: "un anno fa hai potato da Rossi: lo risenti?".
-- Conto di fine lavoro da mandare su WhatsApp (non fattura).
 - Messaggio al cliente "arrivo domani alle 9".
 - Pioggia: proporre di spostare i lavori di domani.
 
@@ -224,5 +280,5 @@ App per giardinieri, web app installabile (niente Play Store), con account, dati
 
 - Punta su: buono di lavoro con **firma del cliente col dito**, **conto mandato su WhatsApp** a fine lavoro, km e carburante calcolati, macchine, condomini, collaboratori col loro telefono (senza vedere i prezzi), «fotografa un preventivo».
 - Prezzi (IVA inclusa, annuale): Solo 99 € (max 40 clienti), Base 185 €, Pro 384 € (5 collaboratori). C'è anche un piano officine.
-- Non ha la voce. Noi sì: è la nostra differenza. Noi non abbiamo: account e copia online, firma del cliente, conto di fine lavoro, km.
-- Cosa cambia nel piano: il **conto di fine lavoro su WhatsApp** sale in cima alle idee; account + copia online + prova gratis + Stripe sono la strada (non lo store).
+- Non ha la voce. Noi sì: è la nostra differenza. Noi non abbiamo: firma del cliente, km e carburante, macchine, collaboratori col loro telefono. (Account, copia online, prova gratis e conto su WhatsApp ora li abbiamo.)
+- Cosa ne abbiamo tratto: account + copia online + prova gratis + Stripe sono la strada (non lo store).

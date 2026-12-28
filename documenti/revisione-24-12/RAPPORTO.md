@@ -1,5 +1,9 @@
 # Revisione generale di Dimmelo — 24 dicembre 2026
 
+> **CHIUSO il 28/12/2026.** Questo rapporto non si aggiorna più. Tutto quello che restava aperto è in `HANDOFF.md`, alla voce "Da fare".
+> Resta qui per consultare i dettagli (dove sta ogni difetto nel codice).
+
+
 Sette controlli fatti in parallelo, **senza cambiare niente nell'app**. I punti più gravi sono stati riletti nel codice uno per uno: sono veri.
 I rapporti completi, con file e riga di ogni problema, sono nella cartella `dettagli/`.
 

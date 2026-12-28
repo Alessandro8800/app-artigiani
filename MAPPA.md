@@ -94,7 +94,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 - `scarica/index.html` — (10/12) la pagina per **installare l'app** (proposta C di `prove/pagina-installa.html`): capisce il telefono
   (Android con Chrome: tasto Installa; altro browser Android: "Apri con Chrome"; iPhone: i tre tocchi; computer: QR `public/qr-scarica.svg`).
   In `vite.config.ts` è tra le pagine costruite e fuori dal "fallback" del service worker.
-- `documenti/` — la revisione generale (`revisione-24-12/RAPPORTO.md`: cosa resta da sistemare, coi dettagli in `dettagli/`) e la bozza dell'informativa privacy.
+- `documenti/` — la revisione generale (`revisione-24-12/`: chiusa il 28/12, serve solo per i dettagli; quello che resta da fare è tutto in `HANDOFF.md`) e la bozza dell'informativa privacy.
 - `public/vendor/` (Dexie, html2pdf) e `public/fonts/` (i caratteri, dentro l'app: niente da internet).
 - `design/` — vocabolario grafico, colori e diario del nuovo look.
 - `prima-versione/` + `src/` — la prima app (bocciata), ancora online in `/prima-versione/` per i suoi dati. Non toccarla.

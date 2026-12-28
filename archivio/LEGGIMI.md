@@ -18,6 +18,6 @@ Documenti vecchi, tenuti per la storia del progetto. **Non descrivono l'app di o
 | `resoconti-simulazioni/` | Le 6 prove con l'utente finto del 4/12 | No |
 | `ricerche/` | Note sulla squadra di agenti (18-19/11) | No |
 | `HANDOFF-fino-al-28-12.md` | L'HANDOFF com'era prima della riscrittura del 28/12 (394 righe, molte frasi non più vere) | Per cercare il perché di una scelta |
-| `REPORT-2026-12-21.md` | Il primo report sull'app ("siamo pronti per lo store?") | No: quasi tutto fatto; quello che resta è in `documenti/revisione-24-12/RAPPORTO.md`, sezione E |
+| `REPORT-2026-12-21.md` | Il primo report sull'app ("siamo pronti per lo store?") | No: quasi tutto fatto; quello che resta è in `HANDOFF.md`, "Da fare" |
 | `ricerca-nome/` | La ricerca del nome (10/12). Il nome scelto è Dimmelo | No |
 | `gara-risultati.md` | Confronto tra assistente vecchio e nuovo (7/12). Il vecchio non c'è più | No |
