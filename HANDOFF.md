@@ -92,6 +92,12 @@ I conteggi vecchi fatti col codice non passano al suo account.
 - **Il giro del trasloco** dall'indirizzo vecchio, e il giro su due telefoni ("Quali dati tengo?" → "Riprendi i dati dell'altro telefono").
 - **A schermo dopo le ultime modifiche**: la finestra "ti deve ancora" di Elimina cliente e il blocco del cliente eliminato (solo test).
 
+**Scelte del titolare sulle cose piccole (28/12 sera): si fanno DOPO il trasloco, in un blocco solo.**
+- Ore a mano e cronometro: **vince l'ultima cosa fatta**, e nei Conti c'è sempre un numero solo.
+- "Ogni mese" dal 31: va all'**ultimo giorno del mese** (31 gen, 28 feb, 31 mar, 30 apr). Uno al mese, sempre.
+- **"Segna fatto"** va aggiunto nel foglio del lavoro e nel foglio del giorno.
+- Non si toccano per ora: peso dell'app, pulizia degli stili, lettore di schermo.
+
 ### Cose piccole rimaste (nessuna fa perdere dati o soldi; i dettagli sono in `documenti/revisione-24-12/dettagli/`)
 
 **Server, prima di crescere** (`4-server.md`):
