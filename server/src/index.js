@@ -384,7 +384,8 @@ async function pannello(request, env, url) {
 // le notifiche che si era già scritto da solo (public/sw-notifiche.js → mostraQuelleDovute).
 // Solo i servizi push veri (niente indirizzi a caso: il server non deve chiamare chiunque)
 const SERVIZI_PUSH = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
-const MAX_SVEGLIE = 120, GIORNI_AVANTI = 9;
+// (28/12) Le notifiche non si fermano più dopo una settimana senza aprire l'app: il telefono manda le ore di 3 mesi.
+const MAX_SVEGLIE = 600, GIORNI_AVANTI = 93;
 export const endpointValido = e => typeof e === 'string' && e.length < 1000 && SERVIZI_PUSH.test(e);
 
 // POST /sveglie { endpoint, dispositivo, quando: [ms, ...] } → sostituisce le sveglie future di quel telefono
@@ -396,11 +397,14 @@ async function sveglie(request, env) {
   const quando = [...new Set((Array.isArray(corpo.quando) ? corpo.quando : []).map(Number)
     .filter(q => Number.isFinite(q) && q > adesso - 60000 && q < adesso + GIORNI_AVANTI * 864e5).map(q => Math.round(q / 1000) * 1000))]
     .sort((a, b) => a - b).slice(0, MAX_SVEGLIE);
-  const lista = [db.prepare('DELETE FROM sveglie WHERE endpoint = ?').bind(corpo.endpoint)];
+  // Si toccano solo le ore cambiate: via quelle che non ci sono più, dentro quelle nuove (a pezzi di 200 in una riga sola).
+  // Le ore sono numeri già controllati qui sopra: si possono scrivere dentro la domanda.
+  const lista = [db.prepare(quando.length ? `DELETE FROM sveglie WHERE endpoint = ? AND quando NOT IN (${quando.join(',')})` : 'DELETE FROM sveglie WHERE endpoint = ?').bind(corpo.endpoint)];
   if (quando.length) {
     lista.push(db.prepare('INSERT INTO iscritti (endpoint, dispositivo, aggiornato) VALUES (?, ?, ?) ON CONFLICT (endpoint) DO UPDATE SET dispositivo = excluded.dispositivo, aggiornato = excluded.aggiornato')
       .bind(corpo.endpoint, String(corpo.dispositivo || '').slice(0, 64), ora()));
-    quando.forEach(q => lista.push(db.prepare('INSERT INTO sveglie (endpoint, quando) VALUES (?, ?)').bind(corpo.endpoint, q)));
+    for (let i = 0; i < quando.length; i += 200)
+      lista.push(db.prepare(`INSERT OR IGNORE INTO sveglie (endpoint, quando) VALUES ${quando.slice(i, i + 200).map(q => `(?1, ${q})`).join(',')}`).bind(corpo.endpoint));
   } else lista.push(db.prepare('DELETE FROM iscritti WHERE endpoint = ?').bind(corpo.endpoint));
   await db.batch(lista);
   return json({ ok: true, sveglie: quando.length });

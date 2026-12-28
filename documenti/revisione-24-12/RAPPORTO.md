@@ -110,10 +110,10 @@ Riletti: il report del 21/12, il vecchio piano in HANDOFF, questo rapporto e i t
 
 **Prima degli sconosciuti (piccole, nel codice):**
 - Sotto il tasto di Google mancano i rimandi a privacy e Termini; in Impostazioni › Privacy c'è ancora "presto disponibili" (aspetta il consulente, A7).
-- "Elimina account" lascia sul server l'iscrizione alle notifiche di quel telefono (`7-lancio` M6): o si cancella, o lo dice l'informativa.
-- Le notifiche si fermano dopo 7 giorni senza aprire l'app, e nessuno lo dice (`7-lancio` M5).
-- L'app aperta da giorni non cerca la versione nuova (`7-lancio` M7); la versione nuova ricarica la pagina mentre la usi (M1).
-- Su Samsung Internet l'avviso "Apri con Chrome" finisce sotto la schermata Entra (`7-lancio` M4).
+- "Elimina account" e notifiche (`7-lancio` M6): **non si cancella, lo dice l'informativa.** Le sveglie non sono legate all'account (servono anche a chi non è entrato): sul server c'è solo l'indirizzo push e le ore. Si tolgono spegnendo le notifiche. Da scrivere nella bozza privacy.
+- ✅ (28/12 sera) Le notifiche non si fermano più dopo 7 giorni: il telefono le prepara per **3 mesi** (`GIORNI_SVEGLIE = 90`, server 93 giorni e 600 ore; il server tocca solo le ore cambiate). Oltre i 3 mesi senza aprire l'app si fermano: per andare oltre il server dovrebbe conoscere i lavori. Scelta del titolare: "non voglio che si fermino mai".
+- ✅ (28/12 sera) L'app lasciata aperta cerca la versione nuova quando torna davanti, al massimo una volta l'ora (`index.html`). Resta: la versione nuova ricarica la pagina mentre la usi (M1). Scelta del titolare: aggiornare di sottofondo, senza avvisi; un avviso "Novità" solo per le funzioni nuove, più avanti.
+- ✅ (28/12 sera, non provato su un Samsung) L'avviso "Apri con Chrome" sta sopra la schermata Entra.
 - Dopo il trasloco del fratello: spegnere l'indirizzo vecchio (github.io), se no resta una seconda app per sempre (`7-lancio` S3).
 
 **Server, prima di crescere (oggi non pesano):**

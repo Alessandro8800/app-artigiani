@@ -13,7 +13,14 @@
 <script>
   // Si può installare come app sul telefono (solo sul sito pubblicato, non in prova sul computer)
   if ('serviceWorker' in navigator && !/^(localhost|127.0.0.1)$/.test(location.hostname)) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});   // (7/12) se non riesce, l'app va lo stesso: niente avviso di errore
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // (28/12) Chi non chiude mai l'app non riceveva la versione nuova: si cerca quando l'app torna davanti, al massimo una volta l'ora.
+    let cercataAlle = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || !navigator.onLine || Date.now() - cercataAlle < 3600000) return;
+      cercataAlle = Date.now();
+      navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+    });   // (7/12) se non riesce, l'app va lo stesso: niente avviso di errore
     // (13/12) Arriva una versione nuova mentre l'app è aperta: si riapre subito, una volta sola. Prima restava a metà
     // (codice nuovo con gli stili vecchi, o un file nuovo con uno vecchio): orari tutti su una riga, errore "notaVisibile".
     // Alla prima installazione (nessuna versione prima) non si riapre. I dati sono sul telefono e restano.

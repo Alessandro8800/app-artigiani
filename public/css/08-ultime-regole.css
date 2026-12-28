@@ -794,3 +794,6 @@
 .avviso button[hidden] { display: none; }
 /* (28/12) Scheda cliente: valore e freccia delle righe Pagamenti / Lavori tornano a destra */
 #scheda .cl-tendine .pr-nome { max-width: none; }
+
+/* (28/12) "Apri l'app con Chrome" (Samsung Internet) sta sopra la schermata Entra: prima si cambia browser, poi si entra. */
+#guida-chrome { z-index: 4100; }

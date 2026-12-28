@@ -145,6 +145,18 @@ describe('sveglie', () => {
     pubblica = Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x, 'base64url'), Buffer.from(jwk.y, 'base64url')]).toString('base64url');
     env.VAPID_JWK = JSON.stringify(jwk); env.VAPID_PUBBLICA = pubblica;
   });
+  it('tre mesi di sveglie: entrano tutte, e mandarle di nuovo tocca solo quelle cambiate', async () => {
+    const t = Math.round(Date.now() / 1000) * 1000 + 3600000;
+    const ore = Array.from({ length: 450 }, (_, i) => t + i * 4 * 3600000);   // 75 giorni, 6 al giorno
+    expect((await (await chiedi('/sveglie', { corpo: { endpoint: EP, dispositivo: 'tel', quando: ore } })).json()).sveglie).toBe(450);
+    expect(riga('SELECT COUNT(*) n FROM sveglie').n).toBe(450);
+    await chiedi('/sveglie', { corpo: { endpoint: EP, quando: [...ore.slice(1), t + 1000] } });   // una via, una nuova
+    expect(riga('SELECT COUNT(*) n FROM sveglie').n).toBe(450);
+    expect(riga('SELECT COUNT(*) n FROM sveglie WHERE quando = ' + t).n).toBe(0);
+    expect(riga('SELECT COUNT(*) n FROM sveglie WHERE quando = ' + (t + 1000)).n).toBe(1);
+    await chiedi('/sveglie', { corpo: { endpoint: EP, quando: [t + 100 * 864e5] } });   // oltre i tre mesi: non entra
+    expect(riga('SELECT COUNT(*) n FROM sveglie').n).toBe(0);
+  });
   it('accetta solo i servizi push veri', () => {
     expect(endpointValido(EP)).toBe(true);
     expect(endpointValido('https://web.push.apple.com/QGx')).toBe(true);

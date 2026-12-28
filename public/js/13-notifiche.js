@@ -295,10 +295,10 @@ function controllaNotifiche(adesso = Date.now()) {
 }
 
 // ======== NOTIFICHE AD APP CHIUSA (10/12): le sveglie del piccolo server ========
-// Il telefono scrive le notifiche dei prossimi 7 giorni e le lascia al service worker (prossime-notifiche.json);
+// Il telefono scrive le notifiche dei prossimi 3 mesi (28/12: prima 7 giorni, e dopo una settimana senza aprire l'app si fermavano) e le lascia al service worker (prossime-notifiche.json);
 // al server manda SOLO le ore. All'ora giusta il server manda una sveglia vuota e il service worker mostra quelle dovute.
 const VAPID_PUBBLICA = 'BLox--OrzhWJ22CJuJZJ3VG1G4YX2Ux7zT3KB3j-_OgB6C9Z8YFpsuc-FGxOBTyWhwIrgTnpl-cKvmsTlnbD8-Q';   // = server/wrangler.toml
-const GIORNI_SVEGLIE = 7;
+const GIORNI_SVEGLIE = 90;
 const b64uInByte = s => { const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 async function iscrizionePush() {
   if (typeof serverAssistente !== 'function' || !serverAssistente() || !('PushManager' in window) || !navigator.serviceWorker) return null;
