@@ -82,6 +82,13 @@ describe('eliminare un cliente (28/12, il titolare: i soldi già presi restano n
     expect(nomi()).toContain('Rossi');
     expect(nomi()).not.toContain('Cliente eliminato #1');
   });
+  it('i dati della persona spariscono: telefono, indirizzo e note', () => {
+    imposta([lav({ id: 1, fatto: true, data: '2026-05-10', dove: 'Via Roma 3, Udine', note: 'cancello verde' })]);
+    run(`pagamenti.push({ id: 'p1', nome: 'Rossi', importo: 50, data: '2026-05-12' }); extra['Rossi'] = { tel: ['3331234567'], note: 'paga in contanti' }; schedaNome = 'Rossi'; avvisa = () => {}; eliminaCliente()`);
+    expect(run(`extra['Rossi']`)).toBeUndefined();
+    expect(run(`extra['Cliente eliminato #1']`)).toBeUndefined();
+    expect(run('JSON.stringify([lavori, pagamenti])')).not.toMatch(/3331234567|Via Roma|cancello|Rossi/);
+  });
   it('un cliente eliminato non si apre e non si cambia: né lui, né i suoi lavori, né i suoi pagamenti', () => {
     cliente(50);
     run(`avvisa = () => {}; eliminaCliente(); var _detto = []; avvisa = t => { _detto.push(t); }; schedaNome = null; lavoroAperto = null;

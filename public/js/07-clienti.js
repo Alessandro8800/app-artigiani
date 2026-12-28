@@ -687,7 +687,8 @@ async function eliminaCliente() {
   const storia = jobsSalvati.filter(l => l.fatto && l.prezzo && !l.memo && (!resta.has(l.id) || resta.get(l.id) > 0))
     .map(l => ({ ...l, eliminato: true, ...(resta.has(l.id) ? { prezzo: resta.get(l.id) } : {}) }));
   const nuovoNome = storia.length || pagamenti.some(p => p.nome === nome) ? nomeClienteEliminato() : '';   // senza storia non si consuma un numero
-  for (const l of storia) l.nome = nuovoNome;
+  // i dati della persona non restano: telefono, colore e note stanno in `extra` (cancellato sotto); dai lavori via indirizzo e note
+  for (const l of storia) { l.nome = nuovoNome; l.dove = ''; delete l.note; }
 
   lavoriRimuoviDi(nome);
   lavoriRipristina(storia);
