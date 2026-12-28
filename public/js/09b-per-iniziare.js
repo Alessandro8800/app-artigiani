@@ -128,7 +128,7 @@ function disegnaInizio() {
     $('in-corpo').innerHTML = `
       <div class="in-passo"><p class="imp-testo">Prendili dalla rubrica del telefono: nome e numero si scrivono da soli. L'indirizzo lo aggiungi quando serve.</p></div>
       ${rubrica ? '<button type="button" class="secondario" id="in-rubrica">Prendi dalla rubrica</button>' : senzaRubricaHtml()}
-      ${SUL_COMPUTER || /Android/i.test(navigator.userAgent) ? `<p class="imp-testo"><small>La rubrica non passa i contatti? Apri <b>Contatti</b>, scegli i clienti, tocca <b>Condividi</b> e poi <b>Lavori</b>.</small></p>` : ''}
+      ${SUL_COMPUTER || /Android/i.test(navigator.userAgent) ? `<p class="imp-testo"><small>La rubrica non passa i contatti? Apri <b>Contatti</b>, scegli i clienti, tocca <b>Condividi</b> e poi <b>Dimmelo</b>.</small></p>` : ''}
       <button type="button" class="secondario" id="in-file">Importa da file contatti</button>
       <input type="file" id="in-vcf" accept=".vcf,text/vcard,text/x-vcard" hidden>
       <div class="in-scrivi"><input id="in-nuovo" placeholder="O scrivi un nome" autocapitalize="words" enterkeyhint="done" aria-label="Nome di un cliente"><button type="button" class="in-agg" id="in-aggiungi">+ Aggiungi</button></div>

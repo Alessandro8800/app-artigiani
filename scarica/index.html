@@ -114,10 +114,10 @@ ol.passi li::before { content: counter(p); position: absolute; left: 0; top: 2px
 
   <!-- Computer: QR da inquadrare -->
   <section class="carta" id="v-computer" hidden>
-    <h2>Inquadra col telefono</h2>
-    <p>L'app è fatta per il telefono. Apri la fotocamera e inquadra il codice.</p>
-    <img class="qr" src="../qr-scarica.svg" alt="Codice QR per aprire questa pagina sul telefono">
-    <p class="indirizzo" id="indirizzo">alessandro8800.github.io/app-artigiani/scarica</p>
+    <h2>Aprila sul telefono</h2>
+    <p>L'app è fatta per il telefono. Apri Chrome sul telefono e scrivi questo indirizzo:</p>
+    <!-- (28/12) Il codice QR è stato tolto: era quello dell'indirizzo vecchio. Va rifatto per https://dimmelo.app/scarica/ -->
+    <p class="indirizzo" id="indirizzo" style="font-size:22px;font-weight:800">dimmelo.app/scarica</p>
   </section>
 
   <ul class="cosa">
@@ -127,7 +127,7 @@ ol.passi li::before { content: counter(p); position: absolute; left: 0; top: 2px
   </ul>
 
   <div class="spinta"></div>
-  <p class="piede">Gratis · I dati restano sul tuo telefono</p>
+  <p class="piede">Si prova gratis · I tuoi dati restano tuoi</p>
 </main>
 
 <script>
@@ -144,7 +144,7 @@ ol.passi li::before { content: counter(p); position: absolute; left: 0; top: 2px
 
   // Il link "intent" apre questa stessa pagina in Chrome
   $('apri-chrome').href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
-  $('indirizzo').textContent = (location.host + location.pathname).replace(/\/$/, '');
+  $('indirizzo').textContent = 'dimmelo.app/scarica';   // (28/12) sempre l'indirizzo nuovo, anche se la pagina è aperta da quello vecchio
 
   const aMano = () => { $('chrome-tasto').hidden = true; $('chrome-mano').hidden = false; $('chrome-titolo').textContent = 'Tre tocchi e hai l\'app'; };
   function mostra(tel) {

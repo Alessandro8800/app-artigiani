@@ -244,7 +244,7 @@ function disegnaAbbonamento(el) {
   if (p.tipo === 'pro' && p.fino && !p.disdetto) h += pNota(`Il prossimo pagamento è entro il ${fmtGiornoLungo.format(daIso(p.fino))}. Se non rinnovi passi al piano gratis: i tuoi lavori restano tutti.`);
   h += pLink('Hai un dubbio? Scrivici su WhatsApp', 'id="abb-scrivi"');
   if (disdici) h += pTasto('Disdici l’abbonamento', { tipo: 'elimina', attr: 'id="abb-disdici"' });
-  h += pNota('Per togliere anche l’account e la copia online: Impostazioni → Assistente vocale → Elimina account.');
+  h += pNota('Per togliere anche l’account e la copia online: Impostazioni, Assistente vocale, Elimina account e dati online.');
   el.innerHTML = `<div class="p-pagina" id="abb-pagina">${h}</div>`;
   _abbPronto = false; clearTimeout(_abbTempo);
   if (el.querySelectorAll) pAttiva(el);   // apre e chiude la tendina dei pagamenti

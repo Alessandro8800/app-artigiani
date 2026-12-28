@@ -411,7 +411,12 @@ function rqCento(M) {
   const bollo = C.teSu100 >= 50 ? 'ok' : C.teSu100 >= 30 ? 'occhio' : 'male';
   const nomi = { lavori: 'Spese dei lavori', attivita: 'Spese dell’attività', fissi: 'Costi fissi', tasse: 'Tasse (circa)' };
   const parti = C.parti.filter(p => p.euro > 0 && (p.k !== 'tasse' || M.percTasse != null));
-  const frase = C.te >= 0 ? `<b>${Math.max(0, C.teSu100)} €</b> restano a te.` : `Le spese superano i lavori: <b>${euro(-C.te)}</b> in meno.`;
+  // (28/12) Con pochi lavori e una spesa grossa i conti "su 100" davano numeri assurdi (1100 su 100): lì si dicono solo gli euro
+  if (C.te < 0 || C.parti.some(p => p.su100 > 100)) {
+    const righe = `<div class="rq-leg">${parti.map(p => `<i class="rq-p" style="background:${COL_SPESE[p.k]}"></i><span>${nomi[p.k]}</span><b>${euro(p.euro)}</b><small></small>`).join('')}</div>`;
+    return rqTappa('cento', 1, 'Di ogni 100 € che fai', 'occhio', `In questo periodo hai speso più di quello che hai fatto: <b>${euro(-C.te)}</b> in meno. Con pochi lavori è normale: il conto "di ogni 100 €" torna quando ne fai altri.`, righe + rqNota(`Su ${euro(C.ricavi)} di lavori fatti.`));
+  }
+  const frase = `<b>${Math.max(0, C.teSu100)} €</b> restano a te.`;
   const pezzi = parti.filter(p => p.su100 > 0).map(p => `<i style="width:${p.su100}%;background:${COL_SPESE[p.k]}">${p.su100 >= 6 ? p.su100 : ''}</i>`).join('')
     + (C.teSu100 > 0 ? `<i class="te" style="width:${C.teSu100}%">${C.teSu100 >= 18 ? C.teSu100 + ' € a te' : C.teSu100}</i>` : '');
   const barra = `<div class="rq-cento" role="img" aria-label="Di ogni 100 euro: ${parti.map(p => p.su100 + ' ' + nomi[p.k]).join(', ')}, ${Math.max(0, C.teSu100)} a te">${pezzi}</div>`;
@@ -445,8 +450,8 @@ function rqSpendi(M) {
   if (!tot) return rqTappa('spendi', 3, 'Dove spendi', 'ok', 'Nessuna spesa segnata in questo mese.', '');
   const s = M.salite[0], perc = r ? Math.round(tot / r * 100) : null;
   const frase = s ? `<b>${sicuro(maiuscola(s.nome.toLowerCase()))}</b> è salito ${delPerc(Math.round((s.ora - s.prima) / s.prima * 100))} rispetto a ${meseLungo(M.Q.inizio)}.`
-    : perc != null ? `Le spese sono il <b>${perc}%</b> di quello che hai fatto.` : `Hai speso <b>${euro(tot)}</b>.`;
-  const bollo = perc == null ? 'occhio' : perc > 50 ? 'male' : s || perc > 35 ? 'occhio' : 'ok';
+    : perc != null && perc <= 100 ? `Le spese sono il <b>${perc}%</b> di quello che hai fatto.` : perc != null ? `Hai speso <b>${euro(tot)}</b>: più di quello che hai fatto (${euro(r)}).` : `Hai speso <b>${euro(tot)}</b>.`;
+  const bollo = perc == null || perc > 100 ? 'occhio' : perc > 50 ? 'male' : s || perc > 35 ? 'occhio' : 'ok';
   const max = Math.max(1, ...M.gruppi.flatMap(g => g.voci.flatMap(v => [v.ora, v.prima])));
   const num = `<div class="rq-legenda"><span><i style="background:var(--rq-g1)"></i>${meseLungo(M.P.inizio)}</span><span><i style="background:var(--rq-g3)"></i>${meseLungo(M.Q.inizio)}</span></div>`
     + M.gruppi.filter(g => g.tot || g.voci.length).map(g => `<div class="rq-gruppo"><h6><i class="rq-p" style="background:${COL_SPESE[g.k]}"></i>${g.t}<b>${euro(g.tot)}</b></h6>`

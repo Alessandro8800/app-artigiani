@@ -5,9 +5,11 @@ I rapporti completi, con file e riga di ogni problema, sono nella cartella `dett
 
 ## A che punto siamo (aggiornato il 28/12)
 
-- **Chiusi nel codice** (salvati con git, non ancora pubblicati): **A2** velocità, **A6** preventivi di chi paga (100 al mese), **A9** i quattro sbagli nei soldi, **A3** prova gratis una volta sola, **A5** copia online, **A4** spesa oltre il tetto; di B: gli indici del database e l’email cambiata dal pannello.
-- **Prossimo blocco**: A10 tasti e parole, con il Report quando i dati sono pochi.
-- **Poi**: HANDOFF e passi per il fratello (A1), Stripe.
+- **Chiusi nel codice** (salvati con git, non ancora pubblicati): **A2** velocità, **A6** preventivi di chi paga (100 al mese), **A9** i quattro sbagli nei soldi, **A3** prova gratis una volta sola, **A5** copia online, **A10** tasti e istruzioni (resta da rifare il codice QR), **A4** spesa oltre il tetto; di B: gli indici del database e l’email cambiata dal pannello.
+- **Prossimo blocco**: riscrivere HANDOFF con i passi per il fratello (A1).
+- **Poi**: Stripe.
+- **Resta aperto di A10**: il codice QR della pagina "scarica" va rifatto per `https://dimmelo.app/scarica/` (serve scaricare uno strumento: lo decide il titolare). Intanto è stato tolto e c’è l’indirizzo scritto grande.
+- **Resta aperto delle parole**: la stessa cosa chiamata con più nomi (dettagli `5-schermate.md`, M4): sono scelte da fare insieme.
 - **Resta aperto sui dati** (dettagli `2-dati.md`): S5, la striscia rossa del telefono pieno che sparisce troppo presto.
 - **Del titolare**: A7 privacy (la sta già facendo), A8 prova sui telefoni veri. Il limite di spesa sul conto Anthropic c’è già.
 
@@ -75,13 +77,14 @@ Dentro l'app installata la finestrella di Google potrebbe non aprirsi, soprattut
 - Regime **ordinario**: a inizio anno dice "tasse circa 0 €". Il forfettario è giusto.
 - Piano del mese: alcuni numeri arrivano all'assistente col nome sbagliato (per esempio "incassato" che in realtà sono i lavori fatti).
 
-### A10. Tasti e istruzioni
+### A10. Tasti e istruzioni — ✅ CHIUSO il 28/12, tranne il QR
 - "Segnala un problema" apre WhatsApp **senza destinatario**: chi non è entrato non raggiunge nessuno.
 - Il **QR** della pagina "scarica" porta ancora all'indirizzo vecchio.
 - "Cerca aggiornamenti" **senza internet** lascia la pagina bianca finché non torna il campo (i dati restano).
 - Il tasto **Indietro** di Android non chiude la schermata "Entra".
 - In due istruzioni c'è il **vecchio nome** dell'app ("Lavori e Pagamenti").
 - I tasti "Annulla" nel messaggio in basso sono **troppo bassi** per un dito.
+**Fatto**: "Segnala un problema" apre WhatsApp sul numero dell’assistenza; "Cerca aggiornamenti" senza internet dice "serve internet" e non tocca niente; Indietro chiude "Entra"; "Dimmelo" nelle due istruzioni; tasti dell’avviso alti 48. **QR**: tolto quello vecchio, al suo posto l’indirizzo `dimmelo.app/scarica` scritto grande; il QR nuovo è da rifare.
 
 ---
 
@@ -91,7 +94,7 @@ Dentro l'app installata la finestrella di Google potrebbe non aprirsi, soprattut
 - **Eliminare un cliente cambia i conti dei mesi già chiusi** (ricavi e tasse stimate scendono).
 - **Modificare un preventivo gli cambia la data**, e col piano gratis consuma uno dei 2 del mese.
 - **Due costi fissi detti nella stessa frase** prendono lo stesso numero: "Pagata" su uno sposta la scadenza dell'altro.
-- **Report con pochi dati**: chi ha appena iniziato vede "le spese sono il 1100%".
+- ✅ (28/12) **Report con pochi dati**: chi ha appena iniziato vede "le spese sono il 1100%".
 - ✅ (28/12) **Email cambiata dal pannello**: chi entra con il Google di quella email prende l'account dell'altro. Il pannello dice che è senza rischi: non è vero.
 - **Notifiche ad app chiusa**: possono saltare se l'orologio del telefono è indietro di pochi secondi.
 - ✅ (28/12) **Il server con molti utenti**: mancano due "indici" nel database. Con circa 100 utenti e il piano gratuito di Cloudflare il database può fermarsi per un giorno. Da sistemare prima di crescere.

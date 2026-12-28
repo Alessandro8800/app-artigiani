@@ -28,6 +28,10 @@ function versioneApp() {
 }
 // Scarica di nuovo l'app (toglie la copia vecchia salvata dal telefono). I dati dell'utente non si toccano.
 async function aggiornaApp() {
+  // (28/12) Senza campo non si tocca niente: prima l'app toglieva la sua copia salvata e restava una pagina bianca finché non tornava internet
+  let campo = navigator.onLine !== false;
+  if (campo) { try { const r = await fetch(location.pathname + '?campo=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); campo = r.ok; } catch (e) { campo = false; } }
+  if (!campo) { if (typeof avvisa === 'function') avvisa('Per cercare aggiornamenti serve internet. Riprova quando c’è campo.'); return; }
   try { sessionStorage.setItem('aggiornaDa', versioneApp() || '?'); } catch (e) { /* niente */ }
   try {
     for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();

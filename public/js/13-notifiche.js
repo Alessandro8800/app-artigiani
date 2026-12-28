@@ -384,7 +384,7 @@ function statoPermessoNotifiche() {
   if (!('Notification' in window)) return notificheSuIphone()
     ? `<div class="nt-stato male">${iconaLinea('avviso')}<span><b>Su iPhone serve un passo in più</b><small>Apri l'app da Safari, tocca Condividi → "Aggiungi alla schermata Home", poi apri l'app dall'icona.</small></span></div>`
     : `<div class="nt-stato male">${iconaLinea('avviso')}<span><b>Qui le notifiche non arrivano</b><small>Questo telefono non le permette.</small></span></div>`;
-  if (Notification.permission === 'denied') return `<div class="nt-stato male">${iconaLinea('avviso')}<span><b>Il telefono blocca le notifiche</b><small>Impostazioni del telefono → App → Lavori e Pagamenti (o Chrome) → Notifiche → Consenti.</small></span></div>`;
+  if (Notification.permission === 'denied') return `<div class="nt-stato male">${iconaLinea('avviso')}<span><b>Il telefono blocca le notifiche</b><small>Apri le Impostazioni del telefono, poi App, poi Dimmelo (o Chrome), poi Notifiche, e tocca Consenti.</small></span></div>`;
   if (Notification.permission === 'default') return `<div class="nt-stato">${iconaLinea('avviso')}<span><b>Notifiche da attivare</b><small>Tocca "Mandami una prova": il telefono ti chiede il permesso.</small></span></div>`;
   return sveglieAttive()
     ? `<div class="nt-stato bene">${iconaLinea('ok')}<span><b>Notifiche attive, anche ad app chiusa</b><small>Arrivano all'ora giusta. I tuoi lavori restano sul telefono: al server va solo l'ora.</small></span></div>`

@@ -787,3 +787,10 @@
 
 /* (25/12) Abbonamento: i pagamenti stanno in una tendina; se ne vedono 5, gli altri scorrendo verso il basso */
 .abb-pagamenti { max-height: 290px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+/* (28/12, revisione) I tasti dentro il messaggio in basso (Annulla, Metti le ore, Manda il conto) erano alti 35: è l'unica rete
+   dopo un Pagato o un Elimina sbagliato. Ora 48, come gli altri (regola 11). */
+.avviso button { min-height: 48px; min-width: 56px; display: inline-flex; align-items: center; justify-content: center; }
+.avviso button[hidden] { display: none; }
+/* (28/12) Scheda cliente: valore e freccia delle righe Pagamenti / Lavori tornano a destra */
+#scheda .cl-tendine .pr-nome { max-width: none; }

@@ -71,7 +71,8 @@ function disegnaSegnala(el) {
     + (errori.length ? '<br>' + pLink('Cancella gli errori annotati', 'id="sg-svuota"') : '') + '</div>';
   const aggiorna = () => {
     const t = testoSegnalazione(_segnalaBozza);
-    $('sg-manda').href = 'https://wa.me/?text=' + encodeURIComponent(t);
+    // (28/12) col numero dell'assistenza: prima WhatsApp chiedeva "a chi?" e chi non era entrato non raggiungeva nessuno
+    $('sg-manda').href = 'https://wa.me/' + (typeof WHATSAPP_TITOLARE === 'string' ? WHATSAPP_TITOLARE : '') + '?text=' + encodeURIComponent(t);
     if (!$('sg-anteprima').hidden) $('sg-anteprima').textContent = t;
     return t;
   };
