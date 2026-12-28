@@ -165,7 +165,7 @@ let _avvisoVero = null;
 function mostraAvvisoFinto() {
   const b = $('av-btn'); if (!b) return;
   _avvisoVero = { hidden: b.hidden, testo: $('av-testo').innerHTML };
-  b.hidden = false; $('av-testo').innerHTML = '<b>Esempio:</b> 2 clienti in ritardo · 1 da segnare';
+  b.hidden = false; $('av-testo').innerHTML = '<b>Esempio:</b> 2 clienti devono pagare · 1 da segnare';
 }
 function pulisciVisita() {
   togliEsempio();

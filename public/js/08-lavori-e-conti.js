@@ -285,7 +285,7 @@ function disegnaLavoro() {
   // Nome di un costo "Altro": si salva senza ridisegnare (così non si perde il punto in cui scrivi)
   $('l-corpo').querySelectorAll('.costo-nome').forEach(inp => { inp.onchange = () => { voci[+inp.dataset.nome].tipo = maiuscola(inp.value.trim()); dbSalva(); }; });
   $('l-corpo').querySelectorAll('.costo-voce .togli').forEach(b => {
-    b.onclick = () => { const i = +b.dataset.i, tolta = voci.splice(i, 1)[0]; dbSalva(); disegnaLavoro(); avvisa(`Tolto: ${tolta.tipo || 'costo'}`, { etichetta: 'Annulla', fai: () => { voci.splice(i, 0, tolta); dbSalva(); if (!$('lavoro').hidden) disegnaLavoro(); } }); };
+    b.onclick = () => { const i = +b.dataset.i, tolta = voci.splice(i, 1)[0]; dbSalva(); disegnaLavoro(); avvisa(`Eliminato: ${tolta.tipo || 'costo'}`, { etichetta: 'Annulla', fai: () => { voci.splice(i, 0, tolta); dbSalva(); if (!$('lavoro').hidden) disegnaLavoro(); } }); };
   });
   // (19/12 sera) Collaboratore: toccando il nome si cambiano le sue ore (il costo all'ora resta quello del lavoro)
   collegaVociPersonale($('l-corpo'), l, voci, 'lavoro', salva => { if (salva) dbSalva(); disegnaLavoro(); });
@@ -620,7 +620,7 @@ function disegnaSpesa() {
   if ($('sp-togli')) tieniPremutoPer($('sp-togli'), () => {   // (19/12) si tiene premuto, come le altre cose da eliminare
     const i = spese.indexOf(spesaAperta), tolta = spesaRimuovi(spesaAperta);
     $('spesa-pop').hidden = true; dbSalva(); disegnaConti();   // (12/12) prima non si salvava sul telefono
-    avvisa(`Tolta: ${tolta.tipo}`, { etichetta: 'Annulla', fai: () => { spesaReinserisci(tolta, i); dbSalva(); disegnaConti(); } });
+    avvisa(`Eliminata: ${tolta.tipo}`, { etichetta: 'Annulla', fai: () => { spesaReinserisci(tolta, i); dbSalva(); disegnaConti(); } });
   });
   if ($('sp-salva')) $('sp-salva').onclick = () => {
     leggi();

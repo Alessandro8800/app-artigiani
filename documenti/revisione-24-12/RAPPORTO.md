@@ -5,11 +5,11 @@ I rapporti completi, con file e riga di ogni problema, sono nella cartella `dett
 
 ## A che punto siamo (aggiornato il 28/12)
 
-- **Chiusi nel codice** (salvati con git, non ancora pubblicati): **A2** velocità, **A6** preventivi di chi paga (100 al mese), **A9** i quattro sbagli nei soldi, **A3** prova gratis una volta sola, **A5** copia online, **A10** tasti e istruzioni (resta da rifare il codice QR), **A4** spesa oltre il tetto; di B: gli indici del database e l’email cambiata dal pannello.
+- **Chiusi nel codice** (salvati con git, non ancora pubblicati): **A2** velocità, **A6** preventivi di chi paga (100 al mese), **A9** i quattro sbagli nei soldi, **A3** prova gratis una volta sola, **A5** copia online, **A10** tasti e istruzioni (QR rifatto), **A4** spesa oltre il tetto; di B: gli indici del database e l’email cambiata dal pannello.
 - **Prossimo blocco**: riscrivere HANDOFF con i passi per il fratello (A1).
 - **Poi**: Stripe.
-- **Resta aperto di A10**: il codice QR della pagina "scarica" va rifatto per `https://dimmelo.app/scarica/` (serve scaricare uno strumento: lo decide il titolare). Intanto è stato tolto e c’è l’indirizzo scritto grande.
-- **Resta aperto delle parole**: la stessa cosa chiamata con più nomi (dettagli `5-schermate.md`, M4): sono scelte da fare insieme.
+- **Parole, scelte dal titolare il 28/12**: "Lavori da segnare", "Ti devono", "Chi deve pagare", "Mostra altri N" / "Mostra tutti", "Eliminato/a" (mai "Tolto"). Portate in tutta l’app e nella guida.
+- **Da fare prima di pubblicare**: creare davvero l’email `infodimmelo@gmail.com` (è quella di "Segnala un problema": se non esiste, le segnalazioni non arrivano a nessuno).
 - **Resta aperto sui dati** (dettagli `2-dati.md`): S5, la striscia rossa del telefono pieno che sparisce troppo presto.
 - **Del titolare**: A7 privacy (la sta già facendo), A8 prova sui telefoni veri. Il limite di spesa sul conto Anthropic c’è già.
 
@@ -77,14 +77,14 @@ Dentro l'app installata la finestrella di Google potrebbe non aprirsi, soprattut
 - Regime **ordinario**: a inizio anno dice "tasse circa 0 €". Il forfettario è giusto.
 - Piano del mese: alcuni numeri arrivano all'assistente col nome sbagliato (per esempio "incassato" che in realtà sono i lavori fatti).
 
-### A10. Tasti e istruzioni — ✅ CHIUSO il 28/12, tranne il QR
+### A10. Tasti e istruzioni — ✅ CHIUSO il 28/12
 - "Segnala un problema" apre WhatsApp **senza destinatario**: chi non è entrato non raggiunge nessuno.
 - Il **QR** della pagina "scarica" porta ancora all'indirizzo vecchio.
 - "Cerca aggiornamenti" **senza internet** lascia la pagina bianca finché non torna il campo (i dati restano).
 - Il tasto **Indietro** di Android non chiude la schermata "Entra".
 - In due istruzioni c'è il **vecchio nome** dell'app ("Lavori e Pagamenti").
 - I tasti "Annulla" nel messaggio in basso sono **troppo bassi** per un dito.
-**Fatto**: "Segnala un problema" apre WhatsApp sul numero dell’assistenza; "Cerca aggiornamenti" senza internet dice "serve internet" e non tocca niente; Indietro chiude "Entra"; "Dimmelo" nelle due istruzioni; tasti dell’avviso alti 48. **QR**: tolto quello vecchio, al suo posto l’indirizzo `dimmelo.app/scarica` scritto grande; il QR nuovo è da rifare.
+**Fatto**: "Segnala un problema" apre WhatsApp sul numero dell’assistenza; "Cerca aggiornamenti" senza internet dice "serve internet" e non tocca niente; Indietro chiude "Entra"; "Dimmelo" nelle due istruzioni; tasti dell’avviso alti 48. **QR**: rifatto per `https://dimmelo.app/scarica/`. "Segnala un problema" ora manda un’email all’assistenza (`EMAIL_ASSISTENZA` in `public/js/05e-piano.js`), non più WhatsApp.
 
 ---
 

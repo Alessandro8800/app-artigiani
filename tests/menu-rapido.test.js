@@ -17,10 +17,10 @@ describe('più numeri di telefono', () => {
   it('il sollecito negli avvisi non unisce i due numeri', () => {
     run(`lavori.push({ id: 1, nome: 'Rossi', data: tra(-10), fatto: true, prezzo: 100 }); prendiExtra('Rossi').tel = '333 1234567\\n0438 123456'; prendiExtra('Rossi').registrato = true`);
     // arancione: il sollecito su WhatsApp va al primo numero
-    expect(run(`calcolaAvvisi().find(a => a.gruppo === 'Non ti hanno pagato').azioni[0].link`)).toMatch(/^https:\/\/wa\.me\/393331234567\?/);
+    expect(run(`calcolaAvvisi().find(a => a.gruppo === 'Chi deve pagare').azioni[0].link`)).toMatch(/^https:\/\/wa\.me\/393331234567\?/);
     // rosso: la telefonata va al primo numero
     run(`lavori[0].data = tra(-30)`);
-    expect(run(`calcolaAvvisi().find(a => a.gruppo === 'Non ti hanno pagato').azioni[0].link`)).toBe('tel:3331234567');
+    expect(run(`calcolaAvvisi().find(a => a.gruppo === 'Chi deve pagare').azioni[0].link`)).toBe('tel:3331234567');
   });
 });
 

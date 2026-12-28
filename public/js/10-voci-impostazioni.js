@@ -48,7 +48,7 @@ function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogl
     togli: i => {
       i = +i; const tolto = elenco[i]; if (tolto == null || puoiTogliere(tolto, i) !== true) return;
       elenco.splice(i, 1); disegnaImpostazioni();
-      avvisa(`Tolto: ${tolto}`, { etichetta: 'Annulla', fai: () => { elenco.splice(i, 0, tolto); disegnaImpostazioni(); } });
+      avvisa(`Eliminato: ${tolto}`, { etichetta: 'Annulla', fai: () => { elenco.splice(i, 0, tolto); disegnaImpostazioni(); } });
     },
     rinomina: (k, i, nuovo, inp) => {
       const vecchio = elenco[i]; if (vecchio == null || nuovo === vecchio) return;
@@ -517,7 +517,7 @@ const GRUPPI_IMP = [
         togli: () => {
           if (!d) return;
           const via = DIPENDENTI.splice(k, 1)[0]; persAperta = null; disegnaImpostazioni();
-          if (via.nome) avvisa(`Tolto: ${via.nome}`, { etichetta: 'Annulla', fai: () => { DIPENDENTI.splice(k, 0, via); disegnaImpostazioni(); } });
+          if (via.nome) avvisa(`Eliminato: ${via.nome}`, { etichetta: 'Annulla', fai: () => { DIPENDENTI.splice(k, 0, via); disegnaImpostazioni(); } });
         },
       });
     } },

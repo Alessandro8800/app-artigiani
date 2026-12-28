@@ -77,7 +77,7 @@ describe('avvisi: lavori fatti senza prezzo', () => {
 describe('avvisi: clienti che non pagano', () => {
   it('chi deve da 10 giorni: avviso arancione, non urgente', () => {
     imposta([lav({ prezzo: 100, data: fa(10) })]);
-    const a = gruppo('Non ti hanno pagato');
+    const a = gruppo('Chi deve pagare');
     expect(a.length).toBe(1);
     expect(a[0].alto).toBe(false);
     expect(a[0].sotto).toContain('da 10 giorni');
@@ -85,25 +85,25 @@ describe('avvisi: clienti che non pagano', () => {
 
   it('chi deve da 30 giorni: avviso rosso, urgente', () => {
     imposta([lav({ prezzo: 100, data: fa(30) })]);
-    const a = gruppo('Non ti hanno pagato');
+    const a = gruppo('Chi deve pagare');
     expect(a.length).toBe(1);
     expect(a[0].alto).toBe(true);
   });
 
   it('ritardo sotto la soglia arancione (3 giorni): nessun avviso', () => {
     imposta([lav({ prezzo: 100, data: fa(3) })]);
-    expect(gruppo('Non ti hanno pagato')).toEqual([]);
+    expect(gruppo('Chi deve pagare')).toEqual([]);
   });
 
   it('cliente pagato per intero: nessun avviso, anche se il lavoro è vecchio', () => {
     imposta([lav({ prezzo: 100, data: fa(30) })], [pag(100, fa(25))]);
-    expect(gruppo('Non ti hanno pagato')).toEqual([]);
+    expect(gruppo('Chi deve pagare')).toEqual([]);
   });
 
   it('condominio con lavoro di 30 giorni fa: non è in ritardo prima della scadenza di giugno/dicembre', () => {
     imposta([lav({ prezzo: 100, data: fa(30), tipo: 'Condominio' })]);
     const scad = run(`iso(conto('Rossi').scadenza)`);
-    if (scad >= fa(0)) expect(gruppo('Non ti hanno pagato')).toEqual([]);
+    if (scad >= fa(0)) expect(gruppo('Chi deve pagare')).toEqual([]);
   });
 
   it('calendario: per un condominio il giorno rosso viene dopo la scadenza, non dopo il lavoro', () => {
@@ -121,7 +121,7 @@ describe('avvisi: clienti che non pagano', () => {
 
   it('(4/12) i ritardi si vedono sempre nell app: l interruttore non c è più', () => {
     imposta([lav({ prezzo: 100, data: fa(30) })]);
-    expect(gruppo('Non ti hanno pagato').length).toBe(1);
+    expect(gruppo('Chi deve pagare').length).toBe(1);
   });
 });
 

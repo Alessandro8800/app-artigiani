@@ -114,10 +114,11 @@ ol.passi li::before { content: counter(p); position: absolute; left: 0; top: 2px
 
   <!-- Computer: QR da inquadrare -->
   <section class="carta" id="v-computer" hidden>
-    <h2>Aprila sul telefono</h2>
-    <p>L'app è fatta per il telefono. Apri Chrome sul telefono e scrivi questo indirizzo:</p>
-    <!-- (28/12) Il codice QR è stato tolto: era quello dell'indirizzo vecchio. Va rifatto per https://dimmelo.app/scarica/ -->
-    <p class="indirizzo" id="indirizzo" style="font-size:22px;font-weight:800">dimmelo.app/scarica</p>
+    <h2>Inquadra col telefono</h2>
+    <p>L'app è fatta per il telefono. Apri la fotocamera e inquadra il codice.</p>
+    <!-- (28/12) QR rifatto per https://dimmelo.app/scarica/ (npx qrcode). Se cambia l'indirizzo va rifatto. -->
+    <img class="qr" src="../qr-scarica.svg" alt="Codice QR per aprire questa pagina sul telefono">
+    <p class="indirizzo" id="indirizzo">dimmelo.app/scarica</p>
   </section>
 
   <ul class="cosa">

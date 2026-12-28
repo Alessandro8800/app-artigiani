@@ -235,7 +235,7 @@ await passo('Nomi lunghissimi: in nessuna schermata qualcosa esce dallo schermo'
   await fuoriSchermo('Per iniziare, I tuoi clienti');
   await tocca(p.locator('#in-salva'));
   for (const n of [NOME_LUNGO, PAROLA_LUNGA]) await tocca(p.locator('.in-incasso').filter({ hasText: n.slice(0, 20) }).locator('.interruttore'));
-  await fuoriSchermo('Per iniziare, Da incassare');
+  await fuoriSchermo('Per iniziare, Ti devono');
   await dati(() => chiudiInizio());
   await tocca(tasto('Preventivi'));
   const salta = p.getByRole('button', { name: 'Salta per ora' }); if (await salta.isVisible()) await tocca(salta);

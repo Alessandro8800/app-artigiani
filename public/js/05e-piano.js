@@ -13,6 +13,8 @@
 const PIANO_CHIAVE = 'piano';
 const GRATIS_BASE = { clienti: 20, preventivi_mese: 2 };   // se il server non l'ha ancora detto
 const PREZZI_BASE = { mese: 10, anno: 99 };                // idem: i prezzi veri sono quelli scritti nel pannello
+// (28/12, il titolare) L'email dell'assistenza: PROVVISORIA. Va creata davvero prima di pubblicare, sennò le segnalazioni non arrivano a nessuno.
+const EMAIL_ASSISTENZA = 'infodimmelo@gmail.com';
 const WHATSAPP_TITOLARE = '393455043446';                  // lo stesso numero della pagina di presentazione
 
 // ---------- Il piano in memoria ----------

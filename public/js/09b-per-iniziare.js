@@ -121,7 +121,7 @@ function disegnaInizio() {
   const passo2 = _inPasso === 2;
   // (9/12) "Passo 1 di 2" in alto, sopra il titolo
   // (19/12, prova prove/schermate-minori) la barra dei passi, come nel questionario dei prezzi
-  $('in-titolo').innerHTML = `<span class="in-passi" aria-label="Passo ${passo2 ? 2 : 1} di 2"><span class="in-barra"><i style="width:${passo2 ? 100 : 50}%"></i></span><small>${passo2 ? 2 : 1}/2</small></span>${passo2 ? 'Da incassare' : 'I tuoi clienti'}`;
+  $('in-titolo').innerHTML = `<span class="in-passi" aria-label="Passo ${passo2 ? 2 : 1} di 2"><span class="in-barra"><i style="width:${passo2 ? 100 : 50}%"></i></span><small>${passo2 ? 2 : 1}/2</small></span>${passo2 ? 'Ti devono' : 'I tuoi clienti'}`;
   $('in-salva').textContent = passo2 ? 'Salva' : 'Avanti';
   $('in-indietro').hidden = !passo2;
   if (!passo2) {
@@ -257,7 +257,7 @@ function disegnaIndietro() {
         <button type="button" class="chip" data-cal="${l.id}">Altro giorno</button></div></div>`))
     : '<p class="imp-testo">Niente di rimasto indietro.</p>';
   if (_indietroSolo != null && tutti.length > 1) {
-    $('ri-elenco').insertAdjacentHTML('beforeend', `<button type="button" class="p-link" id="ri-tutti">Vedi tutti (${tutti.length})</button>`);
+    $('ri-elenco').insertAdjacentHTML('beforeend', `<button type="button" class="p-link" id="ri-tutti">Mostra tutti</button>`);
     $('ri-tutti').onclick = () => { _indietroSolo = null; disegnaIndietro(); };
   }
   $('ri-elenco').querySelectorAll('[data-fatto]').forEach(b => {

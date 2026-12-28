@@ -1,5 +1,5 @@
 // ======== SEGNALA UN PROBLEMA (7/12) ========
-// Impostazioni › Segnala un problema: l'utente scrive cosa è successo (se vuole) e lo manda su WhatsApp,
+// Impostazioni › Segnala un problema: l'utente scrive cosa è successo (se vuole) e lo manda per email all'assistenza,
 // insieme a un riassunto tecnico: versione, telefono, quanti dati ci sono, il controllo dei dati e gli ultimi errori.
 // Nel riassunto NON ci sono nomi di clienti, indirizzi, telefoni o cifre: solo numeri di quante cose ci sono.
 
@@ -66,13 +66,13 @@ function disegnaSegnala(el) {
     + pNota('Insieme parte un riassunto tecnico: versione, tipo di telefono, quanti clienti e lavori hai, gli ultimi errori. Niente nomi, numeri di telefono o cifre.')
     + pLink('Vedi cosa parte', 'id="sg-vedi"')
     + '<pre class="sg-anteprima" id="sg-anteprima" hidden></pre>'
-    + `<a class="p-tasto pieno sg-wa" id="sg-manda" href="#" target="_blank" rel="noopener">${IC_WHATSAPP}Manda su WhatsApp</a>`
+    + `<a class="p-tasto pieno sg-wa" id="sg-manda" href="#">Manda per email</a>`
     + pLink('Copia il testo', 'id="sg-copia"')
     + (errori.length ? '<br>' + pLink('Cancella gli errori annotati', 'id="sg-svuota"') : '') + '</div>';
   const aggiorna = () => {
     const t = testoSegnalazione(_segnalaBozza);
-    // (28/12) col numero dell'assistenza: prima WhatsApp chiedeva "a chi?" e chi non era entrato non raggiungeva nessuno
-    $('sg-manda').href = 'https://wa.me/' + (typeof WHATSAPP_TITOLARE === 'string' ? WHATSAPP_TITOLARE : '') + '?text=' + encodeURIComponent(t);
+    // (28/12) all'email dell'assistenza: prima era un WhatsApp senza destinatario, e chi non era entrato non raggiungeva nessuno
+    $('sg-manda').href = 'mailto:' + (typeof EMAIL_ASSISTENZA === 'string' ? EMAIL_ASSISTENZA : '') + '?subject=' + encodeURIComponent('Dimmelo: segnalo un problema') + '&body=' + encodeURIComponent(t);
     if (!$('sg-anteprima').hidden) $('sg-anteprima').textContent = t;
     return t;
   };

@@ -134,7 +134,7 @@ function notificaMese(g) {
     const devono = clientiConosciuti().map(c => conto(c.nome)).filter(x => x.dovuto > 0);
     const tot = arrotonda(devono.reduce((t, x) => t + x.dovuto, 0));
     const solleciti = devono.filter(x => x.giorni > soglie.arancio).length;
-    if (tot > 0) extra.push(`Ti devono ancora ${euro(tot)}${solleciti ? ` (${solleciti === 1 ? '1 cliente' : solleciti + ' clienti'} da sollecitare)` : ''}`);
+    if (tot > 0) extra.push(`Ti devono ancora ${euro(tot)}${solleciti ? ` (${solleciti === 1 ? '1 cliente' : solleciti + ' clienti'} in ritardo)` : ''}`);
   }
   if (d.preventivi) {
     const limite = giornoDopo(g, -GIORNI_PREVENTIVO_SENZA_RISPOSTA);

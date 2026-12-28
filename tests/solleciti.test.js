@@ -64,7 +64,7 @@ describe('il passo giusto', () => {
     cliente(10);
     run(`extra.Rossi.sollecito = { primo: tra(-1) }`);
     expect(passo()).toBe(null);
-    expect(run(`calcolaAvvisi().find(a => a.gruppo === 'Non ti hanno pagato')`)).toBeUndefined();
+    expect(run(`calcolaAvvisi().find(a => a.gruppo === 'Chi deve pagare')`)).toBeUndefined();
   });
   it('dopo 21 giorni Chiama; senza numero il messaggio che manca', () => {
     cliente(25); expect(passo()).toBe('chiama');

@@ -84,7 +84,7 @@ function cercaClienteNota(input) {
   }
   const mostra = tutti ? info : info.slice(0, 3);
   risultati.innerHTML = mostra.map(c => `<button type="button" class="nn-cli" data-nome="${sicuro(c.nome)}" data-deve="${c.deve}"><span>${sicuro(c.nome)}</span>${c.segno ? `<small>${sicuro(c.segno)}</small>` : ''}</button>`).join('')
-    + (!tutti && info.length > 3 ? `<button type="button" class="nn-tutti">Mostra tutti (${info.length})</button>` : '');
+    + (!tutti && info.length > 3 ? `<button type="button" class="nn-tutti">Mostra tutti</button>` : '');
   risultati.querySelectorAll('button').forEach(b => {
     b.onmousedown = e => e.preventDefault(); // il tocco non chiude l'elenco prima di scegliere
     b.onclick = () => {
@@ -121,7 +121,7 @@ function disegnaLavoriNota() {
   el.innerHTML = (mostra.length ? mostra.map(({ l, quando: d }) => `<button type="button" class="nn-lav${String(l.id) === String(_nn.lavoroId) ? ' attivo' : ''}" data-id="${l.id}" role="radio" aria-checked="${String(l.id) === String(_nn.lavoroId)}">
       <i class="cerchietto" aria-hidden="true"></i><span><b>${sicuro(l.nome)}</b><small>${sicuro(quando(d))} · ${sicuro(l.cosa || 'Lavoro')}</small></span></button>`).join('')
       : `<p class="inbox-cerca-titolo">${q ? 'Nessun lavoro da fare con questo nome' : 'Nessun lavoro da fare'}</p>`)
-    + (!q && tutti.length > mostra.length ? `<button type="button" class="nn-altri">${_nn.quanti < 10 ? `Mostra altri (${Math.min(10, tutti.length) - mostra.length})` : `Mostra tutti (${tutti.length})`}</button>` : '');
+    + (!q && tutti.length > mostra.length ? `<button type="button" class="nn-altri">${_nn.quanti < 10 ? `Mostra altri ${Math.min(10, tutti.length) - mostra.length}` : `Mostra tutti`}</button>` : '');
   el.querySelectorAll('.nn-lav').forEach(b => { b.onclick = () => { _nn.lavoroId = b.dataset.id; disegnaLavoriNota(); }; });
   const altri = el.querySelector('.nn-altri'); if (altri) altri.onclick = () => { _nn.quanti = _nn.quanti < 10 ? 10 : 9999; disegnaLavoriNota(); };
 }
@@ -249,7 +249,7 @@ function apriSceltaCosto(tutti) {
   const ls = lavoriPerCosto(), mostra = tutti ? ls : ls.slice(0, 6);
   $('scegli-lista').innerHTML = mostra.map(l =>
     `<button type="button" class="scegli-voce" data-id="${l.id}"><span class="scegli-ic">${ICONE_SCELTA.costo}</span><span><strong>${sicuro(l.nome)}</strong><small>${sicuro(nomeGiorno(l.data))}${l.cosa ? ' · ' + sicuro(l.cosa) : ''}</small></span></button>`).join('')
-    + (ls.length > mostra.length ? `<button type="button" class="scegli-voce scegli-altri"><span><strong>Mostra tutti (${ls.length})</strong></span></button>` : '');
+    + (ls.length > mostra.length ? `<button type="button" class="scegli-voce scegli-altri"><span><strong>Mostra tutti</strong></span></button>` : '');
   $('scegli-lista').querySelectorAll('.scegli-voce[data-id]').forEach(b => { b.onclick = () => { $('scegli-pop').hidden = true; apriLavoro(b.dataset.id, 'costi'); }; });
   const altri = $('scegli-lista').querySelector('.scegli-altri'); if (altri) altri.onclick = () => apriSceltaCosto(true);
   $('scegli-pop').hidden = false;

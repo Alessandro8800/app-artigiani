@@ -3,8 +3,8 @@
 capitolo({ id: 'avvisi', n: 14, gruppo: 'Tutti i giorni', t: 'Avvisi', sotto: 'Le cose che l\'app nota da sola',
   ic: ICONE['avviso'], art: [
   { id: 'avv-cosa', t: 'Cosa compare nella riga degli avvisi', breve: ['Una riga sotto il calendario dice cosa c\'è da sistemare.', 'Compare solo quando c\'è qualcosa.', 'Tocca la riga per vedere tutto.'],
-    c: mP('Sopra i tasti Conferme, Note e Nuovo, quando serve, compare una riga con le parole: per esempio "<b>2 clienti in ritardo · 1 da segnare</b>". Mostra le due cose più urgenti; il resto è "altri N".')
-      + mTab(['Gruppo', 'Quando compare', 'Il tasto'], ['Cronometro', 'il tempo di un lavoro è acceso da troppo', 'Sistema: scegli a che ora avevi finito'], ['Lavori in sospeso', 'lavori di giorni passati non segnati fatti', 'Sistema: apre Rimasti indietro'], ['Senza prezzo', 'lavori fatti senza prezzo (non risulterebbero mai da pagare)', 'Metti prezzo'], ['Non ti hanno pagato', 'clienti oltre la soglia arancione o rossa', 'un solo tasto: Scrivi (apre WhatsApp col messaggio pronto: il 1°, il 2° o l\'ultimo avviso) o Chiama (rosso: il telefono col numero)'], ['Costi fissi', 'un costo fisso sta per scadere (3 giorni prima se è mensile, 7 se ogni 3 mesi, 15 se annuale) o è scaduto', 'Pagata o Sposta. Per lo stipendio di un dipendente: "Paga Marco", con il tasto Pagato']),
+    c: mP('Sopra i tasti Conferme, Note e Nuovo, quando serve, compare una riga con le parole: per esempio "<b>2 clienti devono pagare · 1 da segnare</b>". Mostra le due cose più urgenti; il resto è "altri N".')
+      + mTab(['Gruppo', 'Quando compare', 'Il tasto'], ['Cronometro', 'il tempo di un lavoro è acceso da troppo', 'Sistema: scegli a che ora avevi finito'], ['Lavori da segnare', 'lavori di giorni passati non segnati fatti', 'Sistema: apre Lavori da segnare'], ['Senza prezzo', 'lavori fatti senza prezzo (non risulterebbero mai da pagare)', 'Metti prezzo'], ['Chi deve pagare', 'clienti oltre la soglia arancione o rossa', 'un solo tasto: Scrivi (apre WhatsApp col messaggio pronto: il 1°, il 2° o l\'ultimo avviso) o Chiama (rosso: il telefono col numero)'], ['Costi fissi', 'un costo fisso sta per scadere (3 giorni prima se è mensile, 7 se ogni 3 mesi, 15 se annuale) o è scaduto', 'Pagata o Sposta. Per lo stipendio di un dipendente: "Paga Marco", con il tasto Pagato']),
     vedi: ['avv-sistema', 'lav-indietro', 'sol-colori'] },
   { id: 'avv-sistema', t: 'Sistemare o nascondere un avviso', parole: 'togliere x nascondere ignorare', breve: ['Ogni avviso ha i suoi tasti: fanno subito la cosa.', 'Toccando il nome si apre il cliente o il lavoro.', 'Non vuoi farlo ora? La X lo nasconde per 7 giorni.'],
     c: mPassi('Tocca la riga degli avvisi sotto il calendario: si apre il foglio <b>Avvisi</b>, diviso per gruppi.', 'Su ogni avviso tocca il suo tasto (Sistema, Metti prezzo, Scrivi, Chiama, Pagata, Sposta).', 'Quando la cosa è sistemata, l\'avviso sparisce. Quando non ce ne sono più, sparisce anche la riga.')
@@ -79,8 +79,8 @@ capitolo({ id: 'problemi', n: 18, gruppo: 'Aiuto', t: 'Problemi comuni', sotto: 
   { id: 'pb-notifiche', t: 'Le notifiche non arrivano', breve: ['Controlla lo stato in Impostazioni → Notifiche.', 'Prova "Mandami una prova".', 'Ad app chiusa arrivano se l\'app è nella schermata Home.'],
     c: mPassi('Apri Impostazioni → <b>Notifiche</b> e leggi lo stato in cima.', 'Tocca ' + mT('Mandami una prova') + ': se arriva, il telefono è a posto.', 'Se è bloccato, sbloccalo: ' + mL('not-permesso', 'Il permesso del telefono') + '.') + mP('Se la prova arriva ma le altre no, leggi ' + mL('not-limiti', 'Perché a volte non arrivano') + '.'),
     vedi: ['not-limiti'] },
-  { id: 'pb-segnala', t: 'Segnalare un problema', parole: 'errore bug problema aiuto assistenza segnala', breve: ['Impostazioni → Segnala un problema.', 'Scrivi cosa è successo e tocca Manda su WhatsApp.', 'Parte anche un riassunto per chi sistema l\'app, senza nomi né cifre.'],
-    c: mPassi('Apri ' + mT('Impostazioni') + ' → <b>Segnala un problema</b>.', 'Se vuoi, scrivi cosa è successo: cosa hai toccato, cosa ti aspettavi.', 'Tocca ' + mT('Manda su WhatsApp') + ' e scegli a chi mandarlo.')
+  { id: 'pb-segnala', t: 'Segnalare un problema', parole: 'errore bug problema aiuto assistenza segnala', breve: ['Impostazioni → Segnala un problema.', 'Scrivi cosa è successo e tocca Manda per email.', 'Parte anche un riassunto per chi sistema l\'app, senza nomi né cifre.'],
+    c: mPassi('Apri ' + mT('Impostazioni') + ' → <b>Segnala un problema</b>.', 'Se vuoi, scrivi cosa è successo: cosa hai toccato, cosa ti aspettavi.', 'Tocca ' + mT('Manda per email') + ': si apre la posta con l’indirizzo già scritto. Premi invia.')
       + mP('Se qualcosa si rompe mentre usi l’app, in basso compare <b>"Qualcosa non è andato"</b> con il tasto ' + mT('Segnala') + ': ti porta qui.')
       + mH('Cosa parte') + mTab(['Parte', 'Non parte'], ['versione dell’app e tipo di telefono', 'nomi dei clienti'], ['quanti clienti, lavori e pagamenti hai', 'indirizzi e numeri di telefono'], ['il controllo dei dati e gli ultimi errori', 'prezzi, pagamenti e cifre'])
       + mInfo('Tocca <b>Vedi cosa parte</b> per leggere il testo prima di mandarlo. Gli errori restano annotati solo sul telefono: non parte niente se non tocchi tu.'),
@@ -127,12 +127,12 @@ capitolo({ id: 'glossario', n: 19, gruppo: 'Aiuto', t: 'Parole dell\'app', sotto
       ['Dal più vecchio', 'il pagamento copre prima il lavoro più vecchio da pagare'],
       ['Giornata', 'le ore di un giorno di lavoro (di base 8)'],
       ['Già incassati', 'i soldi arrivati davvero nel periodo'],
-      ['Lavori in sospeso', 'lavori di giorni passati non segnati fatti'],
+      ['Lavori da segnare', 'lavori di giorni passati non segnati fatti'],
       ['Mandato', 'preventivo uscito dal telefono'],
       ['Promemoria', 'una cosa da ricordare in un giorno, senza prezzo'],
       ['Hai guadagnato', 'il valore dei lavori fatti meno costi e spese: non sono ancora tutti soldi arrivati'],
       ['Ritardo', 'giorni passati dal lavoro più vecchio non pagato'],
-      ['Arancione / rosso', 'il cliente è in ritardo: arancione è ora di un messaggio, rosso è ora di telefonare'], ['Ultimo avviso', 'il messaggio che parte 5 giorni di lavoro dopo la telefonata, se non ha pagato'], ['Collaboratore / Dipendente', 'chi lavora con te: il collaboratore lo paghi a ore, il dipendente ha lo stipendio'], ['Regime', 'forfettario o ordinario: decide tasse, IVA e bollo'], ['Rimasti indietro', 'lavori di giorni passati non ancora segnati Fatto'],
+      ['Arancione / rosso', 'il cliente è in ritardo: arancione è ora di un messaggio, rosso è ora di telefonare'], ['Ultimo avviso', 'il messaggio che parte 5 giorni di lavoro dopo la telefonata, se non ha pagato'], ['Collaboratore / Dipendente', 'chi lavora con te: il collaboratore lo paghi a ore, il dipendente ha lo stipendio'], ['Regime', 'forfettario o ordinario: decide tasse, IVA e bollo'], ['Lavori da segnare', 'lavori di giorni passati non ancora segnati Fatto'],
       ['Spese', 'nei Conti: le spese dell\'attività più i costi dei lavori'], ['Spese dell\'attività', 'quelle non legate a un lavoro (benzina, attrezzi…)'],
       ['Stacco', 'finire per oggi: le ore restano, il lavoro continua'],
       ['Ti devono', 'quanto ti devono i clienti, in tutto']),

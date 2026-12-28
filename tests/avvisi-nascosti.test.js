@@ -10,7 +10,7 @@ beforeEach(() => {
     for (const k of Object.keys(extra)) delete extra[k];
     soglie.arancio = 7; soglie.rosso = 21`);
 });
-const pagamento = () => run(`calcolaAvvisi().find(a => a.gruppo === 'Non ti hanno pagato')`);
+const pagamento = () => run(`calcolaAvvisi().find(a => a.gruppo === 'Chi deve pagare')`);
 
 describe('chi non paga: tasti diretti', () => {
   it('arancione con numero: un solo tasto, Scrivi (WhatsApp col testo)', () => {

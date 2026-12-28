@@ -15,7 +15,7 @@ function calcolaAvvisi() {
   for (const l of rimastiIndietro()) {
     // (7/12) un promemoria non ripete la sua frase due volte (vedi testoMemo)
     const m = l.memo ? testoMemo(l) : null;
-    avvisi.push({ gruppo: 'Lavori in sospeso', chiave: `sosp:${l.id}`, titolo: m ? m.titolo : l.nome, sotto: m ? `${nomeGiorno(l.data)}${m.sotto ? ' · ' + m.sotto : ''} · non segnato come fatto` : `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · non segnato come fatto`, azione: 'Sistema', fai: () => { chiudiAvvisi(); apriIndietro(l.id); } });   // (18/12) solo quel lavoro
+    avvisi.push({ gruppo: 'Lavori da segnare', chiave: `sosp:${l.id}`, titolo: m ? m.titolo : l.nome, sotto: m ? `${nomeGiorno(l.data)}${m.sotto ? ' · ' + m.sotto : ''} · non segnato come fatto` : `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · non segnato come fatto`, azione: 'Sistema', fai: () => { chiudiAvvisi(); apriIndietro(l.id); } });   // (18/12) solo quel lavoro
   }
   // 3. Lavori fatti senza prezzo (non risulterebbero mai da pagare)
   for (const l of lavori.filter(x => x.fatto && !x.memo && !(x.prezzo > 0)))
@@ -38,7 +38,7 @@ function calcolaAvvisi() {
       // quale messaggio è lo dice già la riga sotto ("è ora del 1° messaggio"). Nella scheda resta il nome lungo
       const az = azioneSollecito(c, k, passo), azioni = [az && az.tipo === 'wa' ? { ...az, etichetta: 'Scrivi' } : az];
       const cosa = passo === 'chiama' ? 'è ora di telefonare' : passo === 'ultimo' ? 'è ora dell’ultimo avviso' : passo === 'secondo' ? 'è ora del 2° messaggio' : 'è ora del 1° messaggio';
-      avvisi.push({ gruppo: 'Non ti hanno pagato', chiave: `pag:${c.nome}:${passo === 'ultimo' ? 'ultimo' : rosso ? 'rosso' : passo === 'secondo' ? 'secondo' : 'arancio'}`, alto: rosso, giorno: rosso ? giornoRossoDi(c.nome) : null, titolo: `${c.nome} · ${euro(k.dovuto)}`, sotto: `da ${k.giorni} giorni · ${cosa}${cifre ? '' : ' · manca il numero'}`, giorni: k.giorni, apri: () => { chiudiAvvisi(); apriScheda(c.nome); }, azioni });
+      avvisi.push({ gruppo: 'Chi deve pagare', chiave: `pag:${c.nome}:${passo === 'ultimo' ? 'ultimo' : rosso ? 'rosso' : passo === 'secondo' ? 'secondo' : 'arancio'}`, alto: rosso, giorno: rosso ? giornoRossoDi(c.nome) : null, titolo: `${c.nome} · ${euro(k.dovuto)}`, sotto: `da ${k.giorni} giorni · ${cosa}${cifre ? '' : ' · manca il numero'}`, giorni: k.giorni, apri: () => { chiudiAvvisi(); apriScheda(c.nome); }, azioni });
     }
   }
   // 5. Costi fissi in scadenza (o già scaduti). (16/12, scelta del titolare) L'avviso arriva prima o dopo secondo ogni quanto
@@ -109,9 +109,9 @@ function nascondiAvviso(a) {
 // Al massimo due voci, le più urgenti; il resto diventa "altri N". Sparisce quando è tutto a posto.
 const FRASE_AVVISI = {
   'Cronometro': n => 'cronometro ancora acceso',
-  'Non ti hanno pagato': n => n === 1 ? '1 cliente in ritardo' : `${n} clienti in ritardo`,
+  'Chi deve pagare': n => n === 1 ? '1 cliente deve pagare' : `${n} clienti devono pagare`,
   'Costi fissi': n => n === 1 ? '1 costo fisso da pagare' : `${n} costi fissi da pagare`,
-  'Lavori in sospeso': n => `${n} da segnare`,
+  'Lavori da segnare': n => `${n} da segnare`,
   'Senza prezzo': n => `${n} senza prezzo`,
   'Copia dei dati': n => 'copia dei dati da salvare',
 };
@@ -159,7 +159,7 @@ function aggiornaAvvisi() {
 function disegnaAvvisi() {
   const avvisi = calcolaAvvisi();
   // Prima i più urgenti: cronometro, poi chi non paga (dal più vecchio), lavori in sospeso, senza prezzo
-  const ordine = ['Cronometro', 'Non ti hanno pagato', 'Costi fissi', 'Lavori in sospeso', 'Senza prezzo', 'Copia dei dati'];
+  const ordine = ['Cronometro', 'Chi deve pagare', 'Costi fissi', 'Lavori da segnare', 'Senza prezzo', 'Copia dei dati'];
   avvisi.sort((a, b) => ordine.indexOf(a.gruppo) - ordine.indexOf(b.gruppo) || (b.giorni || 0) - (a.giorni || 0));
   // (6/12) Ogni avviso: il testo (toccandolo si apre la cosa), i suoi tasti (Messaggio e Chiama vanno dritti a
   // WhatsApp e al telefono) e la X per nasconderlo 7 giorni
