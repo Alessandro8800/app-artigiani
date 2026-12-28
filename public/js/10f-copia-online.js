@@ -123,13 +123,20 @@ async function rimettiCopiaOnline(quale = '') {
 }
 
 // Appena entrati (e a ogni apertura finché non è deciso): c'è già una copia online di un altro telefono?
-let _guardaInCorso = false;
+// (28/12 sera) Si guarda anche da un telefono GIÀ collegato (al massimo ogni 10 minuti): se nel frattempo la copia buona è arrivata
+// da un altro telefono, questo se ne accorge subito e chiede. Prima lo scopriva solo al primo dato cambiato: entravi, e non succedeva niente.
+let _guardaInCorso = false, _guardataAlle = 0;
 async function guardaCopiaOnline() {
-  if (!dentro() || copiaLegata() || _guardaInCorso) return;
-  _guardaInCorso = true;
+  if (!dentro() || _guardaInCorso) return;
+  if (copiaLegata() && Date.now() - _guardataAlle < 600000) return;
+  _guardaInCorso = true; _guardataAlle = Date.now();
   try {
     let info;
     try { const r = await chiediServer('/account/copia?solo=info'); if (r.status === 401 && typeof accountScaduto === 'function') return accountScaduto(); if (!r.ok) return; info = (await r.json()).copia; } catch (e) { return; }
+    if (copiaLegata()) {
+      if (!info || !info.dispositivo || info.dispositivo === dispositivoAssistente()) return;   // la copia online è ancora la sua: tutto a posto
+      scriviStatoCopia({ ...statoCopiaOnline(), legata: false });   // un altro telefono ha preso il posto: si chiede
+    }
     const fare = cosaFareConLaCopia(info, dispositivoAssistente(), telefonoVuoto());
     const lega = async () => { scriviStatoCopia({ di: ACCOUNT.email, legata: true, impronta: '', quando: '', forza: true }); await mandaCopiaOnline(); };
     if (fare === 'manda') return lega();

@@ -65,6 +65,25 @@ describe('la copia che sale da sola', () => {
     expect(await run('mandaCopiaOnline()')).toBe('mandata');
     expect(run('_mandate.length')).toBe(2);
   });
+  it('telefono già collegato, ma la copia buona ora è di un altro: se ne accorge e chiede', async () => {
+    run(`scriviStatoCopia({ di: 'marco@gmail.com', legata: true, impronta: 'x' }); _guardataAlle = 0;
+      var _domanda = null; chiediSceltaTra = async o => { _domanda = o; return null; };
+      _risposta = { ok: true, status: 200, json: async () => ({ ok: true, copia: { lavori: 27, clienti: 367, cose: 471, quando: '2026-12-28T21:03:00Z', dispositivo: 'un-altro' } }) };`);
+    await run('guardaCopiaOnline()');
+    expect(run('copiaLegata()')).toBe(false);
+    expect(run('_domanda && _domanda.titolo')).toBe('Quali dati tengo?');
+    expect(run('_domanda.scelte[0].sotto')).toContain('27 lavori, 367 clienti');
+  });
+  it('telefono già collegato e la copia online è la sua: resta collegato, nessuna domanda', async () => {
+    run(`scriviStatoCopia({ di: 'marco@gmail.com', legata: true, impronta: 'x' }); _guardataAlle = 0;
+      var _domanda = null; chiediSceltaTra = async o => { _domanda = o; return null; };
+      _risposta = { ok: true, status: 200, json: async () => ({ ok: true, copia: { lavori: 1, clienti: 1, cose: 2, quando: '2026-12-28T21:03:00Z', dispositivo: dispositivoAssistente() } }) };`);
+    await run('guardaCopiaOnline()');
+    expect(run('copiaLegata()')).toBe(true);
+    expect(run('_domanda')).toBe(null);
+    await run('guardaCopiaOnline()');   // subito dopo non richiede al server
+    expect(run('_mandate.length')).toBe(1);
+  });
   it('la copia compressa si riapre uguale, accenti compresi', async () => {
     expect(await run(`comprimiCopia('{"cosa":"Potatura già fatta – 80 €"}').then(apriCopia)`)).toBe('{"cosa":"Potatura già fatta – 80 €"}');
   });
