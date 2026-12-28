@@ -655,33 +655,39 @@ $('s-modifica').onclick = () => apriModifica(schedaNome);
 $('s-nuovo-job').onclick = () => apriFoglio(null, schedaNome);
 // (il tasto Elimina si usa tenendolo premuto: vedi tieniPremutoPer, più in basso)
 
-// (28/12, il titolare) Chi ha pagato tutto si elimina subito, con Annulla nell'avviso. Chi ti deve ancora dei soldi: l'app avverte prima,
-// perché eliminandolo quei soldi spariscono da "Ti devono" e nessuno te li ricorda più.
+// (28/12, il titolare) Eliminare un cliente NON toglie dai Conti i soldi che ti ha già dato: quelli sono guadagnati e restano.
+// - Ha pagato tutto: si elimina subito, senza domande (con Annulla nell'avviso).
+// - Ti deve ancora dei soldi: l'app lo ricorda e chiede. Se lo elimini, quello che non ha pagato non si conta più.
+// Come: i suoi lavori fatti e pagati restano nei dati col segno `eliminato` (per la parte pagata), e così i suoi pagamenti.
+// Chi ha solo lavori col segno non è più un cliente (clientiConosciuti li salta). Via i lavori da fare e quelli mai pagati.
 async function eliminaCliente() {
   const nome = schedaNome;
-  const deve = arrotonda(conto(nome).dovuto || 0);
+  const k = conto(nome), deve = arrotonda(k.dovuto || 0);
   if (deve > 0) {
     const ok = await chiediConferma({ titolo: `${nome} ti deve ancora ${euro(deve)}`, si: 'Elimina lo stesso', no: 'Tienilo',
-      testo: 'Se lo elimini, questi soldi spariscono da “Ti devono” e l’app non te li ricorda più.' });
+      testo: 'Se lo elimini, questi soldi non si contano più e l’app non te li ricorda. Quelli che ti ha già dato restano nei Conti.' });
     if (!ok || schedaNome !== nome) return;
   }
   const nLav = lavori.filter(l => l.nome === nome).length;
   const cronoSalvato = cronometro && cronometro.nome === nome ? cronometro : null;   // il cronometro acceso su di lui si spegne
   if (cronoSalvato) cronometro = null;
   const jobsSalvati = lavori.filter(l => l.nome === nome);
-  const pagSalvati  = pagamenti.filter(p => p.nome === nome);
   const extraSalvato = extra[nome] ? { ...extra[nome] } : null;
+  // quello che resta per i Conti: i lavori pagati, e di quelli pagati a metà solo la parte pagata
+  const resta = new Map(k.daPagare.map(l => [l.id, arrotonda(l.prezzo - l.resta)]));
+  const storia = jobsSalvati.filter(l => l.fatto && l.prezzo && !l.memo && (!resta.has(l.id) || resta.get(l.id) > 0))
+    .map(l => ({ ...l, eliminato: true, ...(resta.has(l.id) ? { prezzo: resta.get(l.id) } : {}) }));
 
   lavoriRimuoviDi(nome);
-  pagamentiRimuoviDi(nome);
+  lavoriRipristina(storia);
   delete extra[nome];
 
   chiudiScheda();
   avvisa(`${nome} eliminato${nLav ? ` (${nLav === 1 ? '1 lavoro' : nLav + ' lavori'})` : ''}`, {
     etichetta: 'Annulla',
     fai: () => {
+      lavoriRimuoviDi(nome);
       lavoriRipristina(jobsSalvati);
-      pagamentiRipristina(pagSalvati);
       if (extraSalvato) extra[nome] = extraSalvato;
       if (cronoSalvato && !cronometro) cronometro = cronoSalvato;
       tutto();

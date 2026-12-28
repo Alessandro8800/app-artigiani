@@ -30,31 +30,51 @@ describe('una seconda serie non cancella la prima', () => {
   });
 });
 
-describe('eliminare un cliente', () => {
-  const cliente = (pagato) => { imposta([lav({ id: 1, fatto: true, data: '2026-05-10' }), lav({ id: 2 })]); run(`pagamenti.push({ id: 'p1', nome: 'Rossi', importo: ${pagato}, data: '2026-05-12' }); schedaNome = 'Rossi'`); };
-  it('se ti deve ancora dei soldi avverte; con "Tienilo" non tocca niente', async () => {
+describe('eliminare un cliente (28/12, il titolare: i soldi già presi restano nei Conti)', () => {
+  const cliente = (pagato) => { imposta([lav({ id: 1, fatto: true, data: '2026-05-10' }), lav({ id: 2 }), lav({ id: 3, nome: 'Bianchi' })]); run(`pagamenti.push({ id: 'p1', nome: 'Rossi', importo: ${pagato}, data: '2026-05-12' }); schedaNome = 'Rossi'`); };
+  const nomi = () => run('clientiConosciuti().map(c => c.nome)');
+  it('ha pagato tutto: nessuna domanda; sparisce dai clienti, lavoro pagato e pagamento restano', () => {
+    cliente(50);
+    run(`var _chiesto = null; chiediConferma = async o => { _chiesto = o; return false; }; avvisa = () => {}; eliminaCliente()`);
+    expect(run('_chiesto')).toBeNull();
+    expect(nomi()).toEqual(['Bianchi']);
+    expect(run(`lavori.filter(l => l.nome === 'Rossi').map(l => [l.id, l.prezzo, l.eliminato])`)).toEqual([[1, 50, true]]);
+    expect(run('pagamenti.length')).toBe(1);
+    expect(run(`conto('Rossi').dovuto`)).toBe(0);
+  });
+  it('i Conti del mese restano identici dopo l’eliminazione', () => {
+    cliente(50);
+    const soldi = () => run(`JSON.stringify(Object.entries(contiDi('2026-05-01', '2026-05-31')).filter(([k, v]) => typeof v === 'number' || v === null))`);
+    const prima = soldi();
+    run(`avvisa = () => {}; eliminaCliente()`);
+    expect(soldi()).toBe(prima);
+    expect(prima).toContain('"incassato",50');
+  });
+  it('deve ancora dei soldi: lo ricorda; con "Tienilo" non tocca niente', async () => {
     cliente(20);
     run(`var _chiesto = null; chiediConferma = async o => { _chiesto = o; return false; }`);
     await run('eliminaCliente()');
     expect(run('_chiesto.titolo')).toContain('ti deve ancora');
     expect(run('_chiesto.titolo')).toContain('30');
-    expect(run('lavori.length')).toBe(2);
-    expect(run('pagamenti.length')).toBe(1);
+    expect(nomi()).toEqual(['Rossi', 'Bianchi']);
+    expect(run('lavori.length')).toBe(3);
   });
-  it('con "Elimina lo stesso" lo toglie, e Annulla rimette tutto', async () => {
+  it('con "Elimina lo stesso": resta solo la parte pagata, e non deve più niente', async () => {
     cliente(20);
-    run(`var _annulla = null; chiediConferma = async () => true; avvisa = (t, o) => { _annulla = o && o.fai; }`);
+    run(`chiediConferma = async () => true; avvisa = () => {}`);
+    await run('eliminaCliente()');
+    expect(nomi()).toEqual(['Bianchi']);
+    expect(run(`lavori.filter(l => l.nome === 'Rossi').map(l => [l.id, l.prezzo])`)).toEqual([[1, 20]]);
+    expect(run('pagamenti.length')).toBe(1);
+    expect(run(`conto('Rossi').dovuto`)).toBe(0);
+  });
+  it('un lavoro mai pagato non resta; Annulla rimette tutto com’era', async () => {
+    imposta([lav({ id: 1, fatto: true, data: '2026-05-10' }), lav({ id: 2 })]); run(`schedaNome = 'Rossi'; var _annulla = null; chiediConferma = async () => true; avvisa = (t, o) => { _annulla = o && o.fai; }`);
     await run('eliminaCliente()');
     expect(run('lavori.length')).toBe(0);
     run('_annulla()');
-    expect(run('lavori.length')).toBe(2);
-    expect(run('pagamenti.length')).toBe(1);
-  });
-  it('chi ha pagato tutto si elimina subito, senza domande', () => {
-    cliente(50);
-    run(`var _chiesto = null; chiediConferma = async o => { _chiesto = o; return false; }; avvisa = () => {}; eliminaCliente()`);
-    expect(run('_chiesto')).toBeNull();
-    expect(run('lavori.length')).toBe(0);
+    expect(run('lavori.map(l => [l.id, l.prezzo, !!l.eliminato])')).toEqual([[1, 50, false], [2, 50, false]]);
+    expect(nomi()).toEqual(['Rossi']);
   });
 });
 

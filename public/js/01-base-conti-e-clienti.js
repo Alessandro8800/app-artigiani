@@ -158,7 +158,7 @@ function datiCliente(nome) {
 // I clienti già conosciuti (nella prova li ricaviamo dai lavori)
 function clientiConosciuti() {
   const m = new Map();
-  for (const l of lavori) if (!l.memo && !m.has(l.nome)) m.set(l.nome, datiCliente(l.nome)); // i promemoria non sono clienti
+  for (const l of lavori) if (!l.memo && !l.eliminato && !m.has(l.nome)) m.set(l.nome, datiCliente(l.nome)); // i promemoria non sono clienti; (28/12) e nemmeno chi è stato eliminato (i suoi lavori pagati restano per i Conti)
   for (const n of Object.keys(extra)) if (extra[n].registrato && !m.has(n)) m.set(n, datiCliente(n));   // presi dalla rubrica, ancora senza lavori
   return [...m.values()];
 }

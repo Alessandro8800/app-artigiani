@@ -98,7 +98,10 @@ function conto(nome) {
 // Giorno in cui ogni lavoro fatto è stato pagato tutto (id → data)
 function giorniDiPagamento() {
   const m = {};
-  clientiConosciuti().forEach(c => conto(c.nome).saldati.forEach(l => { m[l.id] = l.pagatoIl; }));
+  // (28/12) anche i clienti eliminati: i loro lavori pagati restano nei conti, coi giorni in cui sono stati pagati
+  const nomi = new Set(clientiConosciuti().map(c => c.nome));
+  for (const l of lavori) if (l.eliminato) nomi.add(l.nome);
+  nomi.forEach(n => conto(n).saldati.forEach(l => { m[l.id] = l.pagatoIl; }));
   return m;
 }
 
