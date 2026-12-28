@@ -22,14 +22,15 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | File | Cosa contiene |
 |---|---|
 | `00-registro-errori.js` | Annota gli errori sul telefono (ultimi 30) e mostra "Qualcosa non è andato" |
-| *Dexie* (da internet) | Il database del telefono |
+| `00b-icone.js` | **Il pacchetto di icone** (`ICONE`, `icona(nome)`): nuove icone solo da qui |
+| *Dexie* (`public/vendor/dexie.min.js`) | Il database del telefono |
 | `dati/00-data-finta.js` | Data finta per le prove (`?oggi=`), solo su 127.0.0.x |
 | `dati/00-archivio.js` | **L'unico punto che parla col database.** Per un server si cambia questo file |
 | `logica/01-soldi-e-conti.js` | Calcoli puri: quanto deve un cliente (`conto`), costi, guadagno, conti del periodo (`contiDi`) |
 | `dati/01-lavori.js`, `dati/02-pagamenti-e-spese.js` | Aggiungere, togliere e cambiare lavori, pagamenti e spese |
 | `logica/02-lavori.js` | Lavori per id, lavori rimasti indietro |
 | `01-base-conti-e-clienti.js` | Date, euro, clienti conosciuti, elenchi "3 + Mostra altri" (`elencoEspandibile`), la spunta di Fatto `CF_SEGNO` |
-| `01b-pezzi.js` | **I pezzi fissi** delle pagine (vetrina `prove/pezzi/`): `pTesta`, `pGruppo`/`pRiga`, `pRiquadro`, `pDomanda`, `pScelte`, `pTasti`, `pSpunte`, `pNumero`, `pCampo`, `pParola`/`pNuovaParola`, `pMessaggio`, `pNota`, `pTasto`/`pLink`, `pMini`; i tocchi con `pAttiva` |
+| `01b-pezzi.js` | **I pezzi fissi** delle pagine (vetrina `prove/pezzi/`): `pTesta`, `pGruppo`/`pRiga`, `pDomanda`, `pScelte`, `pTasti`, `pSpunte`, `pNumero`, `pCampo`, `pParola`/`pNuovaParola`, `pMessaggio`, `pNota`, `pTasto`/`pLink`, `pMini`; i tocchi con `pAttiva` |
 | `02-calendario-e-home.js` | **Avvisi** (`calcolaAvvisi`), calendario (tutte le viste), carte dei lavori e dei promemoria, `segnaFatto`, `tutto` (ridisegna), `$` |
 | `03-foglio-lavoro.js` | Foglio Nuovo/Modifica lavoro: cliente, tipo, colore, ripetizioni, ora, durata (`apriFoglio`) |
 | `03b-rotelle-durate-e-giorni.js` | Rotelle delle cifre (prezzi, importi: `creaRotella`), durate, giorni consigliati, lavori di più giorni, sposta un lavoro (`apriCalSposta`) |
@@ -39,7 +40,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `05-salvataggio.js` | Caricare e salvare i dati (`dbSalva`), la scritta "Salvato" (`segnaSalvato`) |
 | `05b-note-rapide.js` | Note rapide |
 | `05c-chiamate-assistente.js` | **Le chiamate all'assistente** (`chiamaClaude`: sempre dal nostro server `serverAssistente`, con il gettone dell'account), limiti e conteggi |
-| `05d-account.js` | Entrare con Google (`apriEntra`, `entraConGoogle`), "Prima la provo", Esci |
+| `05d-account.js` | Entrare con Google (`apriEntra`, `entraConGoogle`), "Prima la provo", Esci; (28/12) `INDIRIZZO_VECCHIO`: sull'indirizzo di prima (github.io) la schermata Entra dice che ci siamo spostati |
 | `05e-piano.js` | (24/12) **I piani**: Prova gratis / Dimmelo Pro. Il piano in memoria (`pianoAdesso`, `aggiornaPiano`, `ricordaPiano`), i limiti del gratis (`fermaParla`, `fermaClienteNuovo`, `fermaPreventivoNuovo`, `fermaReport`), il foglio (`apriFoglioPiano`), la pagina "Passa a Pro" (`apriPaginaPro`) e **il punto unico del pagamento** (`vaiAPagare`: oggi WhatsApp, domani Stripe) (25/12) La voce **Abbonamento** delle Impostazioni (`apriAbbonamento`, `disegnaAbbonamento`) e la disdetta (`cambiaDisdetta`, punto unico). |
 | `06-assistente-ai.js` | Microfono, tasto Parla, casella Scrivi, controlli sulle operazioni (`validaOperazione`), Conferme (`aggiungiVoceInbox`), cronometro e preventivo a voce. (21/12) L'assistente vecchio è stato tolto: le frasi le capisce solo `23-attrezzi.js` |
 | `07-clienti.js` | Pagina Clienti (`disegnaClienti`), rubrica, solleciti (`passoSollecito`), scheda cliente (`apriScheda`/`disegnaScheda`), pagamento da cambiare (`apriPagamento`), `linkWhatsApp`, `ilGiorno` |
@@ -53,6 +54,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `10b-profilo-e-impostazioni.js` | Pagine Profilo e Impostazioni: elenco a righe e una pagina per voce (`apriPaginaProfilo`, `apriPaginaImp`/`chiudiPaginaImp`, `disegnaImpostazioni`) |
 | `10c-copia-dei-dati.js` | **Copia dei dati e ripristino** (`esportaCopia`), domande Sì/No e "A che ora?" (`chiediConferma`, `chiediOra`) |
 | `10d-indirizzi-e-date.js` | Indirizzi suggeriti (OpenStreetMap), date dette a parole (`parsaDataOra`) |
+| `10f-copia-online.js` | (24/12) **La copia online dei dati** di chi è entrato: sale da sola (`mandaCopiaOnline`), si ritrova cambiando telefono (`guardaCopiaOnline`, `rimettiCopiaOnline`), avviso se è ferma (`copiaFerma`), copia dell'altro telefono tenuta 30 giorni, Elimina account, trasloco da github.io (`avvisaSpostamento`) |
 | `10e-aspetto-e-vibrazione.js` | Tema e colore ricordati, vibrazione, colore della barra del telefono |
 | `11-gesti-e-animazioni.js` | Gesti col dito, animazioni |
 | `11b-preventivi.js` | **Preventivi** (`generaPreventivo`, PDF, Stampa, WhatsApp; bollo del forfettario, IVA dell'ordinario); il menu tenendo premuta la riga è in `19-menu-rapido.js` |
@@ -65,8 +67,8 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `20-conti-calcoli.js` | Tasse dal solo regime (forfettario 5/15%, ordinario a scaglioni, tetto 85.000 €) e i calcoli del **Report**: `reportMese`, `guidaReport`, `soldiFermi`, `reportAnno`, `inizioUso`, `annoAperto` |
 | `21-conti-pagina.js` | Pagina Conti (spese in tre tendine con le categorie), apertura del Report (`reportAperto`: 20 lavori e un mese), disegno del Report (`disegnaReport`, le tappe `rq*`) |
 | `22-segnala.js` | Segnala un problema, controllo dei dati |
-| `23-attrezzi.js` | Nuovo assistente ad attrezzi (`ATTREZZI`, `assistenteConAttrezzi`, `contestoPerAI`, frasi a metà): fa subito con Annulla, se mancano dati "Da confermare"; acceso anche sul telefono (spegnerlo: localStorage assistenteNuovo = 0); (21/12) regole fisse e dati separati per pagare meno (`REGOLE_ATTREZZI`, `sistemaAttrezzi`), risposta a voce (`mostraRispostaAI`, `perVoce`), parole da dire (`PAROLE_PARLA`, `apriParoleParla`) |
-| `24-misure.js` | Misure per migliorare (tocchi, primi passi, versione, errori) mandate al server solo se il fratello dice sì ("Aiutami a migliorare l'assistente") |
+| `23-attrezzi.js` | Nuovo assistente ad attrezzi (`ATTREZZI`, `assistenteConAttrezzi`, `contestoPerAI`, frasi a metà): fa subito con Annulla, se mancano dati "Da confermare"; (21/12) regole fisse e dati separati per pagare meno (`REGOLE_ATTREZZI`, `sistemaAttrezzi`), Parla è passivo: a una domanda risponde solo la frase fissa (`eDomanda`), parole da dire (`PAROLE_PARLA`, `apriParoleParla`) |
+| `24-misure.js` | Misure per migliorare (tocchi, primi passi, versione, errori) mandate al server solo se chi è entrato dice sì ("Mi aiuti a migliorare l'assistente?"); `mandaProfilo` manda attività, telefono e città per il pannello |
 | `25-piano-mese.js` | (20/12) Il piano del mese nel Report avanzato: lo fa l’assistente (Sonnet) una volta al mese, dal mese chiuso; Entra/Esce/Resta li calcola l’app; si salva in `datiAttivita.piani` |
 
 ## Fuori dall'app
@@ -88,10 +90,12 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
   ricarica; annota ogni errore con gli ultimi passi e controlla che i dati restino sani. Risultati in `prove/giro/risultati-gatto/`.
   `prove/giro/telefono.mjs` (12/12, `npm run telefono`) — **cose da telefono vero**: tasto indietro, app chiusa a metà (cronometro,
   pagamento); con `--nuova <build> --vecchia <build>` anche aggiornamento da una versione vecchia e app senza internet (Parla compreso).
-- `server/` — (10/12) il **piccolo server dell'assistente** (Cloudflare Worker + D1): `src/index.js` (tetti, conteggi; chi chiama lo dice il gettone dell'account), `schema.sql`, `pubblico/index.html` (la paginetta del titolare con le statistiche), `test/`. Ha il suo `package.json` (wrangler).
+- `server/` — (10/12) il **piccolo server dell'assistente** (Cloudflare Worker + D1): `src/index.js` (assistente, tetti, conteggi, sveglie delle notifiche; chi chiama lo dice il gettone dell'account), `src/account.js` (entrata con Google, piano Prova/Pro, copia online, profilo, disdetta), `src/admin.js` (le strade del pannello), `schema.sql`, `pubblico/index.html` (**il pannello del titolare**: utenti, abbonamenti, costi, analisi), `test/` (`prova-pannello.mjs` lo fa girare sul computer con persone finte). Ha il suo `package.json` (wrangler).
 - `scarica/index.html` — (10/12) la pagina per **installare l'app** (proposta C di `prove/pagina-installa.html`): capisce il telefono
   (Android con Chrome: tasto Installa; altro browser Android: "Apri con Chrome"; iPhone: i tre tocchi; computer: QR `public/qr-scarica.svg`).
   In `vite.config.ts` è tra le pagine costruite e fuori dal "fallback" del service worker.
+- `documenti/` — la revisione generale (`revisione-24-12/RAPPORTO.md`: cosa resta da sistemare, coi dettagli in `dettagli/`) e la bozza dell'informativa privacy.
+- `public/vendor/` (Dexie, html2pdf) e `public/fonts/` (i caratteri, dentro l'app: niente da internet).
 - `design/` — vocabolario grafico, colori e diario del nuovo look.
 - `prima-versione/` + `src/` — la prima app (bocciata), ancora online in `/prima-versione/` per i suoi dati. Non toccarla.
 - `archivio/` — documenti vecchi (vedi `archivio/LEGGIMI.md`).

@@ -75,7 +75,7 @@ async function mandaCopia() {
 // Rimettere i dati: la strada facile parte da WhatsApp (Condividi → l'app); cercare il file nel telefono è la seconda
 async function rimettiCopia() {
   const r = await mostraPassi({ titolo: 'Rimettere i tuoi dati', testo: 'Dalla copia che hai mandato su WhatsApp:',
-    passi: ['Apri <b>WhatsApp</b> e la chat dove c’è la copia', 'Tieni premuto il file <b>copia-lavori</b>, poi tocca <b>Condividi</b> (la freccia o i tre puntini)', 'Scegli <b>Lavori</b> (questa app): fa tutto lei'],
+    passi: ['Apri <b>WhatsApp</b> e la chat dove c’è la copia', 'Tieni premuto il file <b>copia-lavori</b>, poi tocca <b>Condividi</b> (la freccia o i tre puntini)', 'Scegli <b>Dimmelo</b> (questa app): fa tutto lei'],
     // (13/12) Il titolare non trovava mai la copia tra Drive e le cartelle: il file di WhatsApp sta in una cartella nascosta
     nota: 'Con <b>Cerca il file nel telefono</b>: nella finestra tocca la <b>lente</b> in alto e scrivi <b>copia-lavori</b>. Se ce ne sono più di una, prendi la più recente.',
     si: 'Apri WhatsApp', altro: 'Cerca il file nel telefono' });

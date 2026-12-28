@@ -194,6 +194,22 @@ function avvisaCopiaFerma() {
   avvisa(`La copia online dei tuoi dati è ferma dal ${f.dal}: ${f.perche}. I dati sul telefono sono al sicuro.`);
 }
 
+// ---------- (28/12) Il trasloco dall'indirizzo vecchio (github.io) a dimmelo.app ----------
+// Sull'indirizzo vecchio, appena la copia è online e aggiornata, l'app lo dice e porta a dimmelo.app: lì si entra con lo
+// stesso Google e compare "Abbiamo trovato i tuoi dati". Una volta per apertura.
+let _spostamentoDetto = false;
+async function avvisaSpostamento() {
+  if (!INDIRIZZO_VECCHIO || !dentro() || _spostamentoDetto || !copiaLegata() || telefonoVuoto()) return false;
+  const esito = await mandaCopiaOnline();   // l'ultima modifica deve essere online, non la copia di tre minuti fa
+  if (esito !== 'mandata' && esito !== 'uguale') return false;
+  _spostamentoDetto = true;
+  const c = contaLocale();
+  const ok = await chiediConferma({ titolo: 'Ci siamo spostati su dimmelo.app', si: 'Apri dimmelo.app', no: 'Dopo',
+    testo: `I tuoi dati sono al sicuro online: ${c.lavori} ${c.lavori === 1 ? 'lavoro' : 'lavori'}, ${c.clienti} ${c.clienti === 1 ? 'cliente' : 'clienti'}. Ora apri dimmelo.app, installa l’app ed entra con lo stesso account Google: ritrovi tutto. Poi togli questa app vecchia dal telefono.` });
+  if (ok) window.open('https://dimmelo.app/scarica/', '_blank', 'noopener');
+  return true;
+}
+
 // Elimina l'account e tutto quello che c'è online. I dati sul telefono restano.
 async function eliminaAccount() {
   const ok = await chiediConferma({ titolo: 'Eliminare l’account?', testo: 'Cancello il tuo account e la copia online dei dati. Quello che c’è su questo telefono resta, ma Parla si spegne finché non rientri.', si: 'Sì, elimina', pericolo: true });
@@ -210,5 +226,5 @@ if (typeof document !== 'undefined') {
   document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('[data-elimina-account]')) eliminaAccount(); if (e.target && e.target.closest && e.target.closest('[data-riprendi-altra]')) riprendiAltraCopia(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') mandaCopiaOnline(); else guardaCopiaOnline(); });
   setInterval(() => { mandaCopiaOnline(); }, COPIA_ONLINE_OGNI_MS);
-  setTimeout(() => { guardaCopiaOnline().then(() => mandaCopiaOnline()); }, 4000);   // all'apertura, dopo che i dati sono stati letti
+  setTimeout(() => { guardaCopiaOnline().then(() => mandaCopiaOnline()).then(() => avvisaSpostamento()); }, 4000);   // all'apertura, dopo che i dati sono stati letti
 }

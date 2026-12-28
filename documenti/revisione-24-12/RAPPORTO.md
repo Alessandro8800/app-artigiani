@@ -6,8 +6,9 @@ I rapporti completi, con file e riga di ogni problema, sono nella cartella `dett
 ## A che punto siamo (aggiornato il 28/12)
 
 - **Chiusi nel codice** (salvati con git, non ancora pubblicati): **A2** velocità, **A6** preventivi di chi paga (100 al mese), **A9** i quattro sbagli nei soldi, **A3** prova gratis una volta sola, **A5** copia online, **A10** tasti e istruzioni (QR rifatto), **A4** spesa oltre il tetto; di B: gli indici del database e l’email cambiata dal pannello.
-- **Prossimo blocco**: riscrivere HANDOFF con i passi per il fratello (A1).
-- **Poi**: Stripe.
+- **A1, il fratello: pronto nel codice, da fare col telefono in mano.** Sull’indirizzo vecchio l’app ora dice "Ci siamo spostati su dimmelo.app", fa entrare con Google, manda la copia online e porta a dimmelo.app, dove i dati si ritrovano. I passi, uno per uno, sono in `HANDOFF.md` ("Il trasloco del fratello"). Prima serve una cosa del titolare: aggiungere `https://alessandro8800.github.io` alle origini del client Google. Non provato su un telefono vero.
+- **HANDOFF riscritto** (da 394 a 230 righe, solo cose vere; quello di prima è in `archivio/HANDOFF-fino-al-28-12.md`), `CLAUDE.md` e `MAPPA.md` corretti.
+- **Prossimo blocco**: i sei punti aperti di B. **Poi**: Stripe.
 - **Parole, scelte dal titolare il 28/12**: "Lavori da segnare", "Ti devono", "Chi deve pagare", "Mostra altri N" / "Mostra tutti", "Eliminato/a" (mai "Tolto"). Portate in tutta l’app e nella guida.
 - **Da fare prima di pubblicare**: creare davvero l’email `infodimmelo@gmail.com` (è quella di "Segnala un problema": se non esiste, le segnalazioni non arrivano a nessuno).
 - **Resta aperto sui dati** (dettagli `2-dati.md`): S5, la striscia rossa del telefono pieno che sparisce troppo presto.

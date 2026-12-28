@@ -143,6 +143,31 @@ describe('la copia online non fa danni e non si ferma in silenzio (28/12)', () =
   });
 });
 
+describe('il trasloco dall’indirizzo vecchio a dimmelo.app (28/12)', () => {
+  it('sull’indirizzo nuovo non compare mai', async () => {
+    run(`scriviStatoCopia({ di: 'marco@gmail.com', legata: true }); _spostamentoDetto = false; INDIRIZZO_VECCHIO = false`);
+    expect(await run('avvisaSpostamento()')).toBe(false);
+  });
+  it('sul vecchio: prima sale la copia, poi lo dice e porta a dimmelo.app; una volta sola', async () => {
+    run(`scriviStatoCopia({ di: 'marco@gmail.com', legata: true }); _spostamentoDetto = false; INDIRIZZO_VECCHIO = true;
+      var _chiesto = null, _aperto = ''; chiediConferma = async o => { _chiesto = o; return true; }; window.open = u => { _aperto = u; };`);
+    expect(await run('avvisaSpostamento()')).toBe(true);
+    expect(run('_mandate.length')).toBe(1);   // la copia è salita prima di dirlo
+    expect(run('_chiesto.titolo')).toBe('Ci siamo spostati su dimmelo.app');
+    expect(run('_chiesto.testo')).toContain('1 lavoro, 1 cliente');
+    expect(run('_aperto')).toBe('https://dimmelo.app/scarica/');
+    expect(await run('avvisaSpostamento()')).toBe(false);
+    run('INDIRIZZO_VECCHIO = false');
+  });
+  it('sul vecchio, se la copia non sale, non dice che i dati sono al sicuro', async () => {
+    run(`scriviStatoCopia({ di: 'marco@gmail.com', legata: true }); _spostamentoDetto = false; INDIRIZZO_VECCHIO = true; avvisa = () => {};
+      var _chiesto = null; chiediConferma = async o => { _chiesto = o; return false; }; _risposta = { ok: false, status: 500, json: async () => ({ motivo: 'server' }) }`);
+    expect(await run('avvisaSpostamento()')).toBe(false);
+    expect(run('_chiesto')).toBeNull();
+    run('INDIRIZZO_VECCHIO = false');
+  });
+});
+
 describe('la guida della prima volta aspetta il suo turno', () => {
   it('aspetta mentre si guarda la copia online e dopo che i dati sono stati rimessi', () => {
     run(`$('entra').hidden = true; _guardaInCorso = true`);
