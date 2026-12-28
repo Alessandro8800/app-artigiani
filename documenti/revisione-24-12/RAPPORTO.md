@@ -103,7 +103,49 @@ Dentro l'app installata la finestrella di Google potrebbe non aprirsi, soprattut
 ## C. Minori (circa 40, nei dettagli)
 Parole diverse per la stessa cosa, scritte piccole, ore del cronometro che coprono quelle scritte a mano, "ogni mese" dal giorno 31, righe da allineare, e simili. Nessuna fa perdere dati o soldi.
 
-## D. HANDOFF e documenti
+## E. Controllo di tutti i documenti (28/12 sera): cosa resta aperto davvero
+
+Riletti: il report del 21/12, il vecchio piano in HANDOFF, questo rapporto e i titoli di tutti i dettagli. Il report del 21/12 è quasi tutto fatto
+(dati al sicuro, account, copia online, nome, dominio, tocco a 48, parole, velocità). Qui sotto **solo quello che non è stato fatto**, da nessuna parte.
+
+**Prima degli sconosciuti (piccole, nel codice):**
+- Sotto il tasto di Google mancano i rimandi a privacy e Termini; in Impostazioni › Privacy c'è ancora "presto disponibili" (aspetta il consulente, A7).
+- "Elimina account" lascia sul server l'iscrizione alle notifiche di quel telefono (`7-lancio` M6): o si cancella, o lo dice l'informativa.
+- Le notifiche si fermano dopo 7 giorni senza aprire l'app, e nessuno lo dice (`7-lancio` M5).
+- L'app aperta da giorni non cerca la versione nuova (`7-lancio` M7); la versione nuova ricarica la pagina mentre la usi (M1).
+- Su Samsung Internet l'avviso "Apri con Chrome" finisce sotto la schermata Entra (`7-lancio` M4).
+- Dopo il trasloco del fratello: spegnere l'indirizzo vecchio (github.io), se no resta una seconda app per sempre (`7-lancio` S3).
+
+**Server, prima di crescere (oggi non pesano):**
+- La password del pannello non ha un limite ai tentativi (`4-server` 14); le sessioni non scadono mai (13).
+- Tabelle che crescono e non si svuotano (15): dopo quanto scadono i dati lo decide il titolare col consulente.
+- Le sveglie delle notifiche: chiunque può scriverle, e ne partono al massimo 40 al minuto (8). Il pannello scarica tutto a ogni clic (9).
+- Pagamento segnato a fine mese: la scadenza salta di qualche giorno (10); togliere un pagamento non cambia la scadenza (11).
+
+**Conti e dati, casi rari (`1-calcoli` M1-M11, `2-dati` M3 M5 M7, `3-sei-mesi` 7-11):**
+- Ore scritte a mano e poi cronometro: quelle a mano spariscono; corrette dopo, nei Conti due numeri diversi.
+- "Ogni mese" dal giorno 31: un mese resta vuoto e un altro ne ha due.
+- "Paga a dicembre" anche quando i mesi scelti sono altri; nel Piano del mese gli acconti contano due volte in "Entra".
+- La notifica di fine mese dice "spese" senza i costi dei lavori.
+- Lo stesso cliente scritto con maiuscole diverse può nascere doppio (a voce).
+- Il numero di un lavoro eliminato può essere riusato dopo aver riaperto l'app.
+- Orologio del telefono portato indietro: la prova finita torna attiva sul telefono (il server ferma comunque Parla).
+- Lo storico delle Conferme non ha un tetto.
+
+**Schermate (`5-schermate` M1-M10):** "Segna fatto" manca nel foglio del lavoro e in quello del giorno; titolo del foglio tagliato col testo Grande;
+righe non allineate nella scheda cliente; alcune scritte piccole; qualche difetto a 320 di larghezza.
+
+**Dal report del 21/12, mai fatto (scelte, non difetti):** "Elimina · tieni premuto" non si può fare col lettore di schermo; tema chiaro con alcuni colori fissi;
+effetti pesanti da provare su un telefono economico; peso dell'app (prima versione e dati di prova ancora online, codice non compresso);
+stili a strati; un numero di versione dentro i dati.
+
+**Test che mancano (`6-resti`, in fondo):** entrare con Google dal telefono, Ricomincia da zero, PDF del preventivo, salvare un lavoro dal foglio, il tasto Elimina account, `sw-notifiche.js`.
+
+**Documenti:** il report del 21/12, la ricerca del nome e la gara degli assistenti sono in `archivio/`. In `design/` tre file di novembre
+(`audit.md`, `states.md`, `NUOVO-LOOK.md`) descrivono il look vecchio: non servono più, ma non danno fastidio. La bozza della privacy va aggiornata
+prima di darla al consulente: l'impronta dopo "Elimina account", il "Cliente eliminato" (resta senza nome né telefono), l'email di assistenza.
+
+## D. HANDOFF e documenti (✅ riscritti il 28/12)
 HANDOFF.md ha **almeno 25 frasi non più vere**: parla ancora di codici, di Play Store, di "Parla risponde a voce", di pagine tolte. CLAUDE.md dice ancora "nessun server". In MAPPA.md mancano quattro file. Per l'app non cambia niente, ma chi legge dopo viene portato fuori strada. **Va riscritto**, con la tabella che c'è in `dettagli/6-resti.md`.
 
 **Davvero ancora da fare** (tolto il vecchio): pubblicare server e app; provare Google, copia online e tutto il resto su telefono vero; Stripe; privacy e Termini dal consulente; decidere dopo quanto scadono i dati; prezzo definitivo di Pro; decidere se Play Store e i 12 tester esistono ancora.

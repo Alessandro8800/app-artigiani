@@ -72,7 +72,8 @@ I conteggi vecchi fatti col codice non passano al suo account.
 ## Da fare, in ordine
 
 1. **Trasloco del fratello** (sopra), insieme alla pubblicazione di server e app.
-2. **Stripe**: pagina di pagamento e server che mette Pro da solo. Nell'app il punto è uno solo: `vaiAPagare(ogni)` in `05e-piano.js`
+2. **Le cose piccole rimaste** dai documenti: elenco nella sezione E del rapporto (`documenti/revisione-24-12/RAPPORTO.md`).
+2b. **Stripe**: pagina di pagamento e server che mette Pro da solo. Nell'app il punto è uno solo: `vaiAPagare(ogni)` in `05e-piano.js`
    (oggi apre WhatsApp verso il titolare); la disdetta è `cambiaDisdetta` e la strada `/account/disdici` del server.
 3. **Pagina di presentazione online** (`prove/pagina-presentazione`): manca la foto vera.
 4. **Dieci giardinieri veri**, un mese a guardare cosa succede. Niente Play Store per ora.
@@ -182,7 +183,7 @@ Prove: `prove/apertura-nome/index.html` (come esce il nome: scelta la **C**, log
 - **Date nelle frasi**: "il 16 dic" ma "l’8 dic": usare `ilGiorno` (in `07`). Mesi per nome: `meseLungo(Date)`.
 - **Costi fissi**: ogni quanto è `ogniMesi` (1–12; i vecchi `frequenza` mensile/trimestrale/annuale valgono ancora): usare `mesiRic(r)`.
 - **Worktree**: mai `node_modules` collegato dentro un worktree (`git worktree remove` cancella i pacchetti veri).
-- **Serie**: `togliRipetuti(nome, cosa)` toglie solo la serie di quel lavoro; un cliente può averne più di una. **Elimina cliente** (scelta del titolare, non riaprire): i soldi già presi restano nei Conti. I lavori pagati restano in `lavori` col segno `eliminato` (per la parte pagata) e i pagamenti restano, tutti rinominati **"Cliente eliminato #N"** (`nomeClienteEliminato`: #1, #2…) senza telefono, indirizzo e note, e **non più modificabili** (`fermaEliminato` in `apriScheda`, `apriModifica`, `apriFoglio`, `apriLavoro`, `apriPagamento`); `clientiConosciuti` salta chi ha solo lavori col segno. Chi ha pagato tutto si elimina senza domande; se deve ancora dei soldi l'app lo ricorda e chiede. Quei lavori si vedono ancora nei giorni passati del calendario.
+- **Serie**: `togliRipetuti(nome, cosa)` toglie solo la serie di quel lavoro; un cliente può averne più di una. **Elimina cliente** (scelta del titolare, non riaprire): i soldi già presi restano nei Conti. I lavori pagati restano in `lavori` col segno `eliminato` (per la parte pagata) e i pagamenti restano, tutti rinominati **"Cliente eliminato #N"** (`nomeClienteEliminato`: #1, #2…) senza telefono, indirizzo e note, e **non più modificabili** (`fermaEliminato` in `apriScheda`, `apriModifica`, `apriFoglio`, `apriLavoro`, `apriPagamento`); `clientiConosciuti` salta chi ha solo lavori col segno. Chi ha pagato tutto si elimina senza domande; se deve ancora dei soldi l'app lo ricorda e chiede. Quei lavori si vedono ancora nei giorni passati del calendario. **I preventivi fatti per lui restano com'erano**, col nome vero: un documento già creato si tiene (scelta del titolare).
 - **Indirizzo vecchio**: `INDIRIZZO_VECCHIO` (github.io) cambia la schermata Entra e fa partire il trasloco. Quando il fratello è passato e nessuno usa più github.io, si può togliere (e spegnere GitHub Pages).
 - **Il server resta `dettalo-assistente`**: cambiargli nome cambierebbe indirizzo e database.
 
