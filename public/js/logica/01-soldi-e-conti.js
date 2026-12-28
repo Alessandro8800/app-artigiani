@@ -37,7 +37,10 @@ function conto(nome) {
   // Per ogni pagamento si ricorda cosa ha coperto (coperture), per mostrarlo nella scheda del cliente.
   const manca = {}, pagatoIl = {}, acconti = {}, coperture = new Map();
   fatti.forEach(l => { manca[l.id] = l.prezzo; });
-  const perId = id => lavori.find(l => String(l.id) === String(id));
+  // (28/12) La tabella numero→lavoro si prepara una volta sola, e solo se serve: prima per ogni pagamento si scorrevano tutti i lavori
+  // (dopo sei mesi ogni tocco aspettava più di un secondo). Vale il primo lavoro con quel numero, come faceva find.
+  let _perId = null;
+  const perId = id => { if (!_perId) { _perId = new Map(); for (const l of lavori) { const k = String(l.id); if (!_perId.has(k)) _perId.set(k, l); } } return _perId.get(String(id)); };
   const copri = (p, l, preso) => { if (!coperture.has(p)) coperture.set(p, []); coperture.get(p).push({ id: l.id, cosa: l.cosa || 'Lavoro', data: l.data, preso, intero: preso >= l.prezzo }); };
   const liberi = [];
   for (const p of ricevuti) {

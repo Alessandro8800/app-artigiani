@@ -169,7 +169,7 @@ function disegnaPrevVoci() {
     resize();
     ta.oninput = e => { _prevBozzaVoci[+e.target.dataset.i].descrizione = e.target.value; resize(); aggiornaTotalePrev(); };
   });
-  el.querySelectorAll('.prev-voce-imp').forEach(inp => { inp.oninput = e => { const v = _prevBozzaVoci[+e.target.dataset.i]; v.importo = parseFloat(e.target.value.replace(',', '.')) || 0; if (v.stima && !v.corretta) { v.corretta = true; const t = inp.closest('.prev-voce').querySelector('.prev-etich'); if (t) { t.className = 'prev-etich corretta'; t.textContent = 'Stima corretta da te'; } } aggiornaTotalePrev(); }; });
+  el.querySelectorAll('.prev-voce-imp').forEach(inp => { inp.oninput = e => { const v = _prevBozzaVoci[+e.target.dataset.i]; const n = leggiPrezzo(e.target.value); if (n === null) v.importo = 0; else if (!isNaN(n)) v.importo = n; /* (28/12) "1.200" è milleduecento, come nel resto dell'app; una cifra a metà lascia quella di prima */ if (v.stima && !v.corretta) { v.corretta = true; const t = inp.closest('.prev-voce').querySelector('.prev-etich'); if (t) { t.className = 'prev-etich corretta'; t.textContent = 'Stima corretta da te'; } } aggiornaTotalePrev(); }; });
   el.querySelectorAll('.prev-voce-togli').forEach(btn => { btn.onclick = e => {
     const i = +e.currentTarget.dataset.i, via = _prevBozzaVoci.splice(i, 1)[0]; disegnaPrevVoci(); aggiornaTotalePrev();
     avvisa(`Tolta: ${via.descrizione || 'la voce'}`, { etichetta: 'Annulla', fai: () => { _prevBozzaVoci.splice(i, 0, via); disegnaPrevVoci(); aggiornaTotalePrev(); } });

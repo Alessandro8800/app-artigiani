@@ -3,6 +3,13 @@
 Sette controlli fatti in parallelo, **senza cambiare niente nell'app**. I punti più gravi sono stati riletti nel codice uno per uno: sono veri.
 I rapporti completi, con file e riga di ogni problema, sono nella cartella `dettagli/`.
 
+## A che punto siamo (aggiornato il 28/12)
+
+- **Chiusi nel codice** (salvati con git, non ancora pubblicati): **A2** velocità, **A6** preventivi di chi paga (100 al mese), **A9** i quattro sbagli nei soldi.
+- **Prossimo blocco**: il server (A3, A4, gli indici).
+- **Poi**: A5 copia online, A10 tasti e parole, HANDOFF e passi per il fratello (A1), Stripe.
+- **Del titolare**: A7 privacy (la sta già facendo), A8 prova sui telefoni veri. Il limite di spesa sul conto Anthropic c’è già.
+
 ## La risposta in breve
 
 - **Per tuo fratello e pochi conoscenti: sì, è pronta.** Va solo riscritta la lista dei passi di quel giorno (punto A1).
@@ -25,7 +32,7 @@ I rapporti completi, con file e riga di ogni problema, sono nella cartella `dett
 L'app esiste a due indirizzi: `dimmelo.app` (nuovo) e quello che finisce con `github.io` (vecchio). Lui l'ha installata dal vecchio, e **i suoi dati stanno lì**. Google lascia entrare solo dal nuovo. Con la lista di passi di oggi resterebbe senza Parla, oppure con due app "Dimmelo": una con i dati e una vuota.
 **Si sistema** riscrivendo i passi: copia dei dati su file → installa da `dimmelo.app` → rimetti la copia → entra con Google → togli l'app vecchia.
 
-### A2. L'app rallenta col passare dei mesi
+### A2. L'app rallenta col passare dei mesi — ✅ CHIUSO il 28/12
 È il problema più importante trovato dalla simulazione. Su un telefono medio: dopo 6 mesi ogni tocco aspetta 1,4 secondi e i Conti si aprono in 3; dopo un anno 3,5 e 9 secondi; dopo tre anni non si usa più.
 La causa è **una riga sola** (per ogni pagamento ricerca tra tutti i lavori). Provata la correzione: a 6 mesi si torna a 0,4 secondi, con gli stessi identici risultati.
 
@@ -43,9 +50,9 @@ Tre porte aperte sul server: richieste mandate tutte insieme passano prima che i
 - Se la copia è troppo grossa (basta un **logo fatto da una foto**) o la sessione è scaduta, la copia online **si ferma in silenzio**: l'utente crede di essere al sicuro e non lo è.
 **Si sistema** contando tutto, tenendo davvero la copia di prima, rimpicciolendo il logo e mostrando un avviso quando la copia non sale.
 
-### A6. Una promessa non vera a chi paga
+### A6. Una promessa non vera a chi paga — ✅ CHIUSO il 28/12 (vale dopo aver pubblicato il server)
 L'app dice "preventivi completi, quanti ne vuoi". Il server ne lascia fare circa **5 al mese** anche a un Pro, per un tetto vecchio rimasto a 10 chiamate.
-**Da decidere tu**: quanti preventivi al mese ha davvero un Pro. Poi si scrive lo stesso numero dappertutto.
+**Deciso dal titolare: 100 al mese.** Sul server il tetto è 200 chiamate (ogni preventivo completo sono due: la domanda e la stima). App e guida dicono "fino a 100 al mese". A chi non è entrato l’app non promette più le 2 stime.
 Stessa cosa in piccolo: a chi non è entrato l'app promette "2 stime veloci al mese", ma senza entrare sono zero.
 
 ### A7. Privacy e Termini
@@ -55,7 +62,7 @@ La schermata "Entra" non ha nessun rimando a privacy e Termini, ma i dati dei cl
 ### A8. Entrare con Google non è mai stato provato su un telefono vero
 Dentro l'app installata la finestrella di Google potrebbe non aprirsi, soprattutto su iPhone e aprendo il link da Instagram o Facebook. Va provato a mano su: Android con Chrome, un Samsung col suo browser, un iPhone.
 
-### A9. Quattro sbagli nei soldi, ai bordi
+### A9. Quattro sbagli nei soldi, ai bordi — ✅ CHIUSO il 28/12
 - Un preventivo **con IVA** accettato a voce diventa un lavoro **senza IVA** (1.220 € → 1.000 €).
 - Nella riga del preventivo, "1.200" viene letto **1,20 €**.
 - Regime **ordinario**: a inizio anno dice "tasse circa 0 €". Il forfettario è giusto.

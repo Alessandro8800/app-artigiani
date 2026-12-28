@@ -463,7 +463,7 @@ const ATTREZZI = [
       if (giorno && giorno >= tra(0)) {
         const cli = trovaCliente(p.clienteNome), nomeCli = cli ? cli.nome : p.clienteNome;
         const cosa = ((p.voci || []).find(v => v.descrizione) || {}).descrizione || 'Lavoro del preventivo';
-        nuovo = { id: nuovoIdLavoro(), nome: nomeCli, data: giorno, fatto: false, prezzo: arrotonda(p.totale || 0), dove: p.clienteIndirizzo || (cli && cli.dove) || '',
+        nuovo = { id: nuovoIdLavoro(), nome: nomeCli, data: giorno, fatto: false, prezzo: arrotonda(totPrev(p) || 0), dove: p.clienteIndirizzo || (cli && cli.dove) || '',
           tipo: (cli && cli.tipo) || tipoDaNome(nomeCli) || TIPI[0], durata: durataSolita, ora: '', cosa: maiuscola(String(cosa).slice(0, 60)) };
         lavoroAggiungi(nuovo);
       }
@@ -514,7 +514,7 @@ function contestoPerAI(frase = '') {
   // (21/12) Le liste per le cose nuove: corte, e solo se ci sono
   const persone = DIPENDENTI.map(d => d.nome).filter(Boolean).slice(0, 20).join('; ');
   const fissi = speseRicorrenti.slice(0, 30).map(r => `${r.nome} ${euro(r.importo)} (scade ${r.prossima})`).join('; ');
-  const inAttesa = preventivi.filter(p => !p.esito && p.clienteNome).slice(-15).map(p => `${p.clienteNome} ${euro(p.totale || 0)}`).join('; ');
+  const inAttesa = preventivi.filter(p => !p.esito && p.clienteNome).slice(-15).map(p => `${p.clienteNome} ${euro(arrotonda(totPrev(p) || 0))}`).join('; ');
   return `CLIENTI: ${clienti || 'nessuno'}
 CHI TI DEVE SOLDI: ${debiti || 'nessuno'}${persone ? '\nCHI LAVORA CON LUI: ' + persone : ''}${fissi ? '\nCOSTI FISSI: ' + fissi : ''}${inAttesa ? '\nPREVENTIVI IN ATTESA: ' + inAttesa : ''}
 CATEGORIE: spese generali: ${TIPI_SPESA.join(', ')} · costi dei lavori: ${costiNomi().join(', ')} · costi fissi: ${categorieFissi().join(', ')}

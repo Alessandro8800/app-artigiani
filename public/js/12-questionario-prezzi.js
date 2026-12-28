@@ -502,7 +502,7 @@ function qCollega(passo) {
     const metti = v => { v = Math.max(0, Math.round(v * 100) / 100); qScrivi(k, v); disegnaQ(); };
     c.querySelector('.q-meno').onclick = () => { const v = +qLeggi(k) || 0; metti(v - qPassoCifra(v - 0.001, fine)); };
     c.querySelector('.q-piu').onclick = () => { const v = +qLeggi(k) || 0; metti(v + qPassoCifra(v, fine)); };
-    inp.onchange = () => { const v = parseFloat(inp.value.replace(',', '.')); if (!isNaN(v)) metti(v); else disegnaQ(); };
+    inp.onchange = () => { const v = leggiPrezzo(inp.value); if (v != null && !isNaN(v)) metti(v); else disegnaQ(); };
     inp.onfocus = () => inp.select();
     // (9/12) la casella è larga quanto il numero: così numero e € stanno davvero al centro
     const misura = () => { inp.style.width = (Math.max(1, inp.value.length) + 0.1) + "ch"; };

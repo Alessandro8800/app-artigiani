@@ -518,6 +518,14 @@ describe('le cose nuove a voce', () => {
     expect(esito.apri.etichetta).toBe('Portami lì');
     expect(esito.apri.link).toContain('google.com/maps');
   });
+  it('preventivo con IVA accettato a voce: il lavoro prende il totale vero, quello scritto sul foglio (28/12)', async () => {
+    run(`preventivi.push({ id: 9, clienteNome: 'Verdi', totale: 1000, iva: 22, regime: 'ordinario', data: tra(-2), stato: 'inviato', voci: [{ descrizione: 'Siepe nuova', importo: 1000 }] })`);
+    const vero = run('arrotonda(totPrev(preventivi[0]))');
+    expect(vero).toBeGreaterThan(1000);
+    expect(run(`contestoPerAI('')`)).toContain('Verdi ' + run('euro(' + vero + ')'));
+    await giro('x', [passo(usa('a', 'preventivo_risposta', { nome: 'Verdi', esito: 'accettato', data: run('tra(3)') }))]);
+    expect(run(`lavori.find(l => l.data === tra(3)).prezzo`)).toBe(vero);
+  });
   it('preventivo accettato con il giorno: segna la risposta e crea il lavoro; Annulla toglie tutto', async () => {
     run(`preventivi.push({ id: 9, clienteNome: 'Verdi', totale: 500, data: tra(-2), stato: 'inviato', voci: [{ descrizione: 'Siepe nuova', importo: 500 }] })`);
     expect(run(`contestoPerAI('')`)).toContain('PREVENTIVI IN ATTESA: Verdi');

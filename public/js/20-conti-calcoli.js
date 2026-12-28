@@ -51,9 +51,14 @@ function tasseOrdinario(inc, F, anno) {
   const iva = aliq ? Math.round(inc * aliq / (100 + aliq)) : 0;
   const fineSpese = `${anno}-12-31` < tra(0) ? `${anno}-12-31` : tra(0);
   const costiLavori = lavori.filter(l => l.fatto && !l.memo && l.data >= `${anno}-01-01` && l.data <= `${anno}-12-31`).reduce((t, l) => t + (costiDi(l) || 0), 0);
-  const reddito = Math.max(0, inc - iva - (typeof speseNel === 'function' ? speseNel(`${anno}-01-01`, fineSpese) : 0) - costiLavori);
+  const finQui = Math.max(0, inc - iva - (typeof speseNel === 'function' ? speseNel(`${anno}-01-01`, fineSpese) : 0) - costiLavori);
+  // (28/12) Anno in corso: gli scalini si guardano sull'anno intero stimato (quello fatto fin qui, portato a 365 giorni), poi si torna
+  // alla parte già incassata. Prima a febbraio diceva "tasse circa 0 €" e chi metteva da parte seguendo l'app ne metteva troppo poco.
+  const oggi = tra(0), inCorso = String(anno) === oggi.slice(0, 4);
+  const passati = inCorso ? Math.max(30, Math.round((daIso(oggi) - daIso(`${anno}-01-01`)) / 86400000) + 1) : 365;
+  const k = Math.max(1, 365 / passati), reddito = finQui * k;
   const irpef = Math.max(0, irpefLorda(reddito) - detrazioneAutonomi(reddito));
-  const tasse = Math.round(irpef + (irpef > 0 ? reddito * ADDIZIONALI / 100 : 0));
+  const tasse = Math.round((irpef + (irpef > 0 ? reddito * ADDIZIONALI / 100 : 0)) / k);
   return { tasse, iva, scalino: `${scalinoIrpef(reddito)}%`, spiega: `sei nello scalino del ${scalinoIrpef(reddito)}%, su quello che incassi meno le spese` };
 }
 function tasseAnno(anno) {

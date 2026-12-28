@@ -143,8 +143,9 @@ function testiFoglioPiano(quale) {
   const entra = 'Entra con Google: provi tutto gratis, senza limiti.';
   if (quale === 'clienti') return { titolo: `Hai già ${L.clienti} clienti`,
     testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} puoi tenere fino a ${L.clienti} clienti. Quelli che hai restano tutti, con i loro lavori. ` + (fuori ? entra : 'Per aggiungerne altri ' + pro) };
+  if (quale === 'preventivi' && fuori) return { titolo: 'Il preventivo lo scrive l’assistente', testo: 'Per farlo serve entrare. ' + entra };   // (28/12) senza entrare le stime sono zero: prima ne prometteva 2
   if (quale === 'preventivi') return { titolo: `Hai già fatto le ${L.preventivi_mese} stime veloci del mese`,
-    testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} hai ${L.preventivi_mese} stime veloci al mese: il mese prossimo si riparte. ` + (fuori ? entra : `Con Dimmelo Pro il preventivo è completo, ti chiede quello che manca, e ne fai quanti vuoi: ${_prezzoMese()}.`) };
+    testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} hai ${L.preventivi_mese} stime veloci al mese: il mese prossimo si riparte. ` + (fuori ? entra : `Con Dimmelo Pro il preventivo è completo, ti chiede quello che manca, e ne fai fino a 100 al mese: ${_prezzoMese()}.`) };
   if (quale === 'report') return { titolo: 'Il Report avanzato è in Dimmelo Pro',
     testo: 'I conti del mese restano qui come sempre. ' + (fuori ? entra : 'Per il Report e il piano del mese ' + pro) };
   return { titolo: 'La prova gratis è finita',
@@ -171,7 +172,7 @@ function apriFoglioPiano(quale) {
 }
 
 // ---------- La pagina "Passa a Pro" (variante A: un prezzo, tre righe, un tasto) ----------
-const PRO_DENTRO = ['Parla: lavori, pagamenti e spese a voce', 'Preventivi completi, quanti ne vuoi: ti chiede quello che manca', 'Tutti i clienti che vuoi e il Report avanzato'];
+const PRO_DENTRO = ['Parla: lavori, pagamenti e spese a voce', 'Preventivi completi, fino a 100 al mese: ti chiede quello che manca', 'Tutti i clienti che vuoi e il Report avanzato'];
 function disegnaPaginaPro() {
   const pop = $('pro-pagina'); if (!pop) return;
   const p = pianoAdesso(), pr = prezziPiano();

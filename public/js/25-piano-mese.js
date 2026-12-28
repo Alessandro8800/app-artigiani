@@ -46,7 +46,7 @@ function datiPerPiano(k) {
   const mesi = Array.from({ length: 4 }, (_, i) => meseSpostato(kc, i - 3)).map(m => {
     const f = fattiTra(m + '-01', fineDi(m)), c = contiDi(m + '-01', fineDi(m));
     const giorni = new Set(f.map(l => l.data));
-    return { mese: nomeMeseK(m), lavori: f.length, incassato: c.ricavi, guadagno: c.utile, ore: Math.round(f.reduce((t, l) => t + (oreDelLavoro(l) || 0), 0)),
+    return { mese: nomeMeseK(m), lavori: f.length, lavoriFattiEuro: c.ricavi, incassato: c.incassato, guadagno: c.utile, ore: Math.round(f.reduce((t, l) => t + (oreDelLavoro(l) || 0), 0)),
       giorniLavorati: giorni.size, sabatiEDomeniche: [...giorni].filter(g => [0, 6].includes(daIso(g).getDay())).length };
   });
   // i clienti: quando li hai visti l'ultima volta, quanto ti devono
@@ -61,12 +61,12 @@ function datiPerPiano(k) {
   const ka = meseSpostato(k, -12);
   const annoPrima = fattiTra(ka + '-01', fineDi(ka)).slice(0, 40).map(l => ({ cliente: l.nome, cosa: l.cosa || '', euro: +l.prezzo || 0 }));
   const prevVicini = (typeof preventivi !== 'undefined' ? preventivi : []).filter(p => (p.inviatoIl || p.data || '') >= tra(-120)).slice(0, 20)
-    .map(p => ({ cliente: p.cliente || p.nome || '', stato: p.esito || p.stato || '', mandatoIl: p.inviatoIl || null }));
+    .map(p => ({ cliente: p.clienteNome || p.cliente || p.nome || '', stato: p.esito || p.stato || '', mandatoIl: p.inviatoIl || null }));
   const prima = pianiMese()[kc];
   return {
     meseChiuso: nomeMeseK(kc), meseCheInizia: nomeMeseK(k), oggi: tra(0),
-    numeriMeseChiuso: { lavoriFatti: fatti.length, incassato: C.ricavi, spese: C.costi, guadagno: C.utile, oreSegnate: Math.round(C.ore || 0) },
-    tariffaOraria: +costoOrario || null,
+    numeriMeseChiuso: { lavoriFatti: fatti.length, lavoriFattiEuro: C.ricavi, incassato: C.incassato, spese: arrotonda(C.costi + C.speseAtt), guadagno: C.utile, oreSegnate: Math.round(C.ore || 0) },
+    tariffaOraria: tariffaOraria(),
     contiMeseCheInizia: contiPiano(k),
     lavoriMeseChiuso: lavoriMese, noteClienti, ultimiMesi: mesi, clienti, calendarioMeseCheInizia: calendario,
     stessoMeseAnnoPrima: annoPrima.length ? annoPrima : 'nessun dato (l’app si usa da meno di un anno)',
