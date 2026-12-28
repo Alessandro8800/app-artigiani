@@ -255,7 +255,7 @@ function disegnaScheda() {
         <label class="campo">Città<input type="text" id="m-citta" value="${esc(p.citta)}"></label>
         <label class="campo">Come ci ha conosciuto<input type="text" id="m-origine" value="${esc(p.origine)}" placeholder="Es. passaparola, TikTok"></label>
       </div><div class="fila" style="margin-top:12px"><button class="tasto pieno" data-fai="salva-dati">Salva</button><button class="tasto" data-fai="annulla-dati">Annulla</button></div>
-      <p class="nota">Cambiare l’email non le toglie l’accesso: l’app la riconosce dal suo account Google. Attività, telefono e città che correggi qui restano fermi, anche se lei li cambia nel Profilo dell’app.</p>` : `<dl class="coppie">
+      <p class="nota">Cambiare l’email non le toglie l’accesso: l’app la riconosce dal suo account Google, non dall’email scritta qui. Attività, telefono e città che correggi qui restano fermi, anche se lei li cambia nel Profilo dell’app.</p>` : `<dl class="coppie">
       <dt>Email</dt><dd>${esc(p.email)}${p.google ? ' · entra con Google' : ''}</dd><dt>Telefono</dt><dd>${esc(p.telefono || '—')}</dd><dt>Città</dt><dd>${esc(p.citta || '—')}</dd><dt>Come ci ha conosciuto</dt><dd>${esc(p.origine || '—')}</dd>
       <dt>Iscritto</dt><dd>${data(p.creato)} (${giorniTra(p.creato, S.oggi)} giorni fa)</dd><dt>Visto l’ultima volta</dt><dd>${esc(fa(p.visto))}</dd>
       <dt>Telefono usato</dt><dd>${esc(p.piattaforma || '—')}${p.installata ? ' · app installata' : ' · non installata'}</dd><dt>Versione dell’app</dt><dd>${esc(p.versione || '—')}</dd>

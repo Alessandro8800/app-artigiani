@@ -80,7 +80,9 @@ describe('copia online', () => {
     expect((await chiedi('/account/elimina', {}, g)).status).toBe(200);
     expect(riga("SELECT COUNT(*) AS n FROM utenti WHERE email = 'marco@esempio.it'").n).toBe(0);
     expect(riga(`SELECT COUNT(*) AS n FROM copie WHERE utente = '${id}'`).n).toBe(0);
-    expect(riga('SELECT COUNT(*) AS n FROM uso').n).toBe(0);
+    expect(riga(`SELECT COUNT(*) AS n FROM uso WHERE codice = 'u:${id}'`).n).toBe(0);
+    // (28/12) la spesa resta contata, su una riga senza nome: sennò eliminare e rientrare azzerava il tetto
+    expect(riga("SELECT COUNT(*) AS n FROM uso WHERE codice LIKE 'x:%'").n).toBe(1);
     expect((await chiedi('/account/io', null, g, 'GET')).status).toBe(401);
     expect((await copia(altro)).dati).toBe('di-luca');
   });

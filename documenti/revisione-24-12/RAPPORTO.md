@@ -5,9 +5,9 @@ I rapporti completi, con file e riga di ogni problema, sono nella cartella `dett
 
 ## A che punto siamo (aggiornato il 28/12)
 
-- **Chiusi nel codice** (salvati con git, non ancora pubblicati): **A2** velocità, **A6** preventivi di chi paga (100 al mese), **A9** i quattro sbagli nei soldi.
-- **Prossimo blocco**: il server (A3, A4, gli indici).
-- **Poi**: A5 copia online, A10 tasti e parole, HANDOFF e passi per il fratello (A1), Stripe.
+- **Chiusi nel codice** (salvati con git, non ancora pubblicati): **A2** velocità, **A6** preventivi di chi paga (100 al mese), **A9** i quattro sbagli nei soldi, **A3** prova gratis una volta sola, **A4** spesa oltre il tetto; di B: gli indici del database e l’email cambiata dal pannello.
+- **Prossimo blocco**: la copia online (A5), con l’avviso quando la copia non sale.
+- **Poi**: A10 tasti e parole, HANDOFF e passi per il fratello (A1), Stripe.
 - **Del titolare**: A7 privacy (la sta già facendo), A8 prova sui telefoni veri. Il limite di spesa sul conto Anthropic c’è già.
 
 ## La risposta in breve
@@ -36,13 +36,13 @@ L'app esiste a due indirizzi: `dimmelo.app` (nuovo) e quello che finisce con `gi
 È il problema più importante trovato dalla simulazione. Su un telefono medio: dopo 6 mesi ogni tocco aspetta 1,4 secondi e i Conti si aprono in 3; dopo un anno 3,5 e 9 secondi; dopo tre anni non si usa più.
 La causa è **una riga sola** (per ogni pagamento ricerca tra tutti i lavori). Provata la correzione: a 6 mesi si torna a 0,4 secondi, con gli stessi identici risultati.
 
-### A3. Prova gratis infinita
+### A3. Prova gratis infinita — ✅ CHIUSO il 28/12 (vale dopo aver pubblicato il server)
 Chi finisce la prova può toccare "Elimina account", rientrare con lo stesso Google e avere altri 30 giorni. Così si azzera anche il suo tetto di spesa.
-**Si sistema** ricordando (in forma anonima) che quell'account Google la prova l'ha già fatta.
+**Fatto**: all’eliminazione resta solo un’impronta (niente email, niente nome) con la fine della prova e l’eventuale Pro pagato; la spesa del mese resta contata. Al rientro si riusa e si cancella. **Da dire al consulente privacy**: dopo "Elimina account" resta questa impronta, per non regalare prove infinite.
 
-### A4. Qualcuno può farti spendere più del tetto
+### A4. Qualcuno può farti spendere più del tetto — ✅ CHIUSO il 28/12 (vale dopo aver pubblicato il server)
 Tre porte aperte sul server: richieste mandate tutte insieme passano prima che il conto si aggiorni; alcuni strumenti a pagamento di Anthropic passano senza essere contati; il tetto di 30 € è unico per tutti, quindi sei persone in prova possono spegnere Parla anche a chi paga.
-**Si sistema** contando prima di rispondere, bloccando gli strumenti non previsti e separando il tetto di chi prova da quello di chi paga. **Tu**: metti un limite di spesa mensile anche dentro il conto Anthropic, come rete di sicurezza.
+**Fatto**: la chiamata si segna prima di farla (30 richieste insieme con tetto 3: ne passano 3); passano solo gli attrezzi dell’app; chi prova ha tetti suoi: **2 € a testa** e **10 € tutte le prove insieme** al mese (,  in ). Chi paga resta a 5 € a testa e non viene più fermato dalle prove. **Tu**: metti un limite di spesa mensile anche dentro il conto Anthropic, come rete di sicurezza.
 
 ### A5. La copia online può fare danni in tre casi
 - Un telefono nuovo può coprire la copia online con una **vuota** senza chiedere, se sul vecchio c'erano solo clienti di rubrica, note, preventivi o spese (il conteggio guarda solo i lavori).
@@ -85,9 +85,9 @@ Dentro l'app installata la finestrella di Google potrebbe non aprirsi, soprattut
 - **Modificare un preventivo gli cambia la data**, e col piano gratis consuma uno dei 2 del mese.
 - **Due costi fissi detti nella stessa frase** prendono lo stesso numero: "Pagata" su uno sposta la scadenza dell'altro.
 - **Report con pochi dati**: chi ha appena iniziato vede "le spese sono il 1100%".
-- **Email cambiata dal pannello**: chi entra con il Google di quella email prende l'account dell'altro. Il pannello dice che è senza rischi: non è vero.
+- ✅ (28/12) **Email cambiata dal pannello**: chi entra con il Google di quella email prende l'account dell'altro. Il pannello dice che è senza rischi: non è vero.
 - **Notifiche ad app chiusa**: possono saltare se l'orologio del telefono è indietro di pochi secondi.
-- **Il server con molti utenti**: mancano due "indici" nel database. Con circa 100 utenti e il piano gratuito di Cloudflare il database può fermarsi per un giorno. Da sistemare prima di crescere.
+- ✅ (28/12) **Il server con molti utenti**: mancano due "indici" nel database. Con circa 100 utenti e il piano gratuito di Cloudflare il database può fermarsi per un giorno. Da sistemare prima di crescere.
 - **Striscia rossa "non riesco a salvare"**: in un caso raro (memoria quasi piena) sparisce anche se i lavori non sono stati salvati.
 
 ## C. Minori (circa 40, nei dettagli)

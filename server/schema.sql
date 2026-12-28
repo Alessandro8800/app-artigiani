@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS uso (
   token_in INTEGER NOT NULL DEFAULT 0, token_out INTEGER NOT NULL DEFAULT 0,
   costo_usd REAL NOT NULL DEFAULT 0,
   costo_prev_usd REAL NOT NULL DEFAULT 0, -- (16/12) di cui per i preventivi (il resto sono le frasi)
+  costo_prova_usd REAL NOT NULL DEFAULT 0, -- (28/12) di cui spesi da chi non è Pro (prove e gratis)
   PRIMARY KEY (codice, giorno)
 );
 
@@ -76,3 +77,7 @@ CREATE TABLE IF NOT EXISTS sveglie (
 
 -- (24/12) Gli account (entrare con l'email e un codice): le tabelle utenti, codici_email e sessioni
 -- le crea il server da solo la prima volta (preparaAccount in src/account.js). Qui non ci sono i dati dei lavori.
+
+-- (28/12) Indici: senza, il server rileggeva tutta la tabella (le sveglie ogni minuto, l'uso a ogni frase)
+CREATE INDEX IF NOT EXISTS uso_giorno ON uso (giorno);
+CREATE INDEX IF NOT EXISTS sveglie_quando ON sveglie (quando);

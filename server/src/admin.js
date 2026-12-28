@@ -1,7 +1,7 @@
 // (24/12) Il pannello nuovo del titolare: le persone, i piani, i pagamenti, i numeri.
 // Tutte le strade stanno sotto /pannello/api/admin/… e passano dalla stessa password della paginetta di prima.
 // Regola che non si tocca: qui si vedono i NUMERI di una persona (quanti lavori, quanto usa l'app), mai i dati dei suoi clienti.
-import { preparaAccount, impostazioniAdmin, pianoDi, segnaStoria, piuGiorniIso, IMPOSTAZIONI_BASE, pulisciEmail, emailValida, GRATIS } from './account.js';
+import { preparaAccount, impostazioniAdmin, pianoDi, segnaStoria, piuGiorniIso, IMPOSTAZIONI_BASE, pulisciEmail, emailValida, GRATIS, ricordaPassato } from './account.js';
 
 const tutte = async (p) => (await p.all()).results;
 const giornoValido = g => /^\d{4}-\d{2}-\d{2}$/.test(g || '');
@@ -283,6 +283,7 @@ export async function admin(request, env, url, strada, { json, no, oggi, L }) {
     if (!u) return no(404, 'utente', 'Persona non trovata');
     const chi = 'u:' + u.id;
     await db.batch([
+      ...await ricordaPassato(env, db, u),   // (28/12) se rientra, la prova non riparte e la spesa del mese resta contata
       ...['copie', 'sessioni', 'storia', 'pagamenti_abb'].map(t => db.prepare(`DELETE FROM ${t} WHERE utente = ?`).bind(u.id)),
       ...['uso', 'frasi', 'tocchi', 'errori_app', 'segnalazioni', 'azioni'].map(t => db.prepare(`DELETE FROM ${t} WHERE codice = ?`).bind(chi)),
       db.prepare('DELETE FROM utenti WHERE id = ?').bind(u.id),

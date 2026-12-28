@@ -27,6 +27,8 @@ CHIAMATE_GIORNO = "600"
 PREVENTIVI_MESE = "200"
 TETTO_MESE_EURO = "30"
 TETTO_PERSONA_EURO = "5"
+TETTO_PERSONA_PROVA_EURO = "2"
+TETTO_PROVE_EURO = "10"
 EURO_PER_DOLLARO = "0.86"
 TENTATIVI_ORA = "10"
 # (24/12) "Entra con Google": la targhetta dell'app su Google. Non è un segreto (sta scritta anche nell'app).

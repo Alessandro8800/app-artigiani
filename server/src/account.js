@@ -44,6 +44,9 @@ const TABELLE = [
     cosa TEXT NOT NULL,                              -- iscritto | entrato | piano | pagamento | bloccato | sbloccato | uscito | nota
     dettaglio TEXT NOT NULL DEFAULT ''
   )`,
+  // (28/12) Chi elimina l'account e rientra non ricomincia la prova: resta solo un'impronta (niente email, niente nome)
+  // con la fine della prova e l'eventuale Pro già pagato. Al rientro si riusa e si cancella.
+  `CREATE TABLE IF NOT EXISTS passati (impronta TEXT PRIMARY KEY, prova_fino TEXT, piano TEXT, pro_fino TEXT, quando TEXT)`,
 ];
 // Le colonne in più della persona: il server le aggiunge da solo ai database già creati
 const COLONNE_UTENTI = ['attivita TEXT', 'telefono TEXT', 'citta TEXT', 'versione TEXT', 'piattaforma TEXT', 'installata INTEGER', 'passi TEXT',
@@ -87,10 +90,30 @@ export async function segnaStoria(db, utente, cosa, dettaglio = '') {
   await db.prepare('INSERT INTO storia (utente, quando, cosa, dettaglio) VALUES (?, ?, ?, ?)').bind(utente, new Date().toISOString(), cosa, String(dettaglio).slice(0, 300)).run();
 }
 // Una persona nuova: parte la prova
-async function nuovoUtente(db, id, come) {
-  const imp = await impostazioniAdmin(db);
-  await db.prepare("UPDATE utenti SET piano = 'prova', prova_fino = ?, visto = ? WHERE id = ?").bind(piuGiorniIso(new Date().toISOString().slice(0, 10), imp.giorni_prova || 30), new Date().toISOString(), id).run();
+async function nuovoUtente(db, id, come, passato = null) {
+  const imp = await impostazioniAdmin(db), ora = new Date().toISOString();
+  if (passato) {
+    await db.batch([
+      db.prepare('UPDATE utenti SET piano = ?, prova_fino = ?, pro_fino = ?, visto = ? WHERE id = ?').bind(passato.piano === 'pro' ? 'pro' : 'prova', passato.prova_fino || ora.slice(0, 10), passato.pro_fino || null, ora, id),
+      db.prepare('UPDATE OR REPLACE uso SET codice = ? WHERE codice = ?').bind('u:' + id, 'x:' + passato.impronta.slice(0, 24)),
+      db.prepare('DELETE FROM passati WHERE impronta = ?').bind(passato.impronta),
+    ]);
+    return segnaStoria(db, id, 'iscritto', come + ' (era già passato di qui: la prova non riparte)');
+  }
+  await db.prepare("UPDATE utenti SET piano = 'prova', prova_fino = ?, visto = ? WHERE id = ?").bind(piuGiorniIso(ora.slice(0, 10), imp.giorni_prova || 30), ora, id).run();
   await segnaStoria(db, id, 'iscritto', come);
+}
+// (28/12) L'impronta di chi è passato: dall'identificativo di Google (o dall'email, per chi non l'ha)
+const improntaPassato = (env, u) => sha(env, 'passato|' + (u.google || u.email || u.id));
+// Le righe da aggiungere a un'eliminazione: ricorda la fine della prova e sposta la spesa del mese su una riga senza nome
+// (prima sparivano: bastava eliminare e rientrare per avere altri 30 giorni e il tetto di spesa a zero).
+export async function ricordaPassato(env, db, u) {
+  const imp = await impostazioniAdmin(db), impr = await improntaPassato(env, u);
+  const fine = u.prova_fino || piuGiorniIso(String(u.creato || new Date().toISOString()).slice(0, 10), imp.giorni_prova || 30);
+  return [
+    db.prepare('INSERT OR REPLACE INTO passati (impronta, prova_fino, piano, pro_fino, quando) VALUES (?, ?, ?, ?, ?)').bind(impr, fine, u.piano === 'pro' ? 'pro' : 'prova', u.pro_fino || null, new Date().toISOString()),
+    db.prepare('UPDATE OR REPLACE uso SET codice = ? WHERE codice = ?').bind('x:' + impr.slice(0, 24), 'u:' + u.id),
+  ];
 }
 
 export const pulisciEmail = e => String(e || '').trim().toLowerCase().slice(0, 120);
@@ -261,6 +284,7 @@ export async function account(request, env, url, aiuti) {
     const u = await utenteDi(request, env);
     if (!u) return no(401, 'non_entrato', 'Devi entrare');
     const chi = 'u:' + u.id, via = [
+      ...await ricordaPassato(env, db, u),
       db.prepare('DELETE FROM copie WHERE utente = ?').bind(u.id), db.prepare('DELETE FROM sessioni WHERE utente = ?').bind(u.id),
       db.prepare('DELETE FROM utenti WHERE id = ?').bind(u.id),
       ...['uso', 'frasi', 'tocchi', 'errori_app', 'segnalazioni', 'azioni'].map(tab => db.prepare(`DELETE FROM ${tab} WHERE codice = ?`).bind(chi)),
@@ -283,12 +307,17 @@ export async function account(request, env, url, aiuti) {
     if (!g) return no(401, 'google_non_valido', 'Non sono riuscito a riconoscerti con Google');
     const posta = pulisciEmail(g.email), nome = String(g.given_name || g.name || '').slice(0, 60);
     let u = await db.prepare('SELECT * FROM utenti WHERE google = ?').bind(String(g.sub)).first()
-      || await db.prepare('SELECT * FROM utenti WHERE email = ?').bind(posta).first();
+      // (28/12) per email solo chi non ha ancora un account Google attaccato: prima, se dal pannello si cambiava l'email di A
+      // in quella di B, B entrando prendeva l'account di A (clienti, conti e piano).
+      || await db.prepare('SELECT * FROM utenti WHERE email = ? AND google IS NULL').bind(posta).first();
     const nuovo = !u;
     if (nuovo) {
-      u = { id: crypto.randomUUID(), email: posta, nome, piano: 'gratis' };
-      await db.prepare('INSERT INTO utenti (id, email, nome, google, creato, ultimo_accesso) VALUES (?, ?, ?, ?, ?, ?)').bind(u.id, posta, nome, String(g.sub), adesso(), adesso()).run();
-      await nuovoUtente(db, u.id, 'con Google');
+      u = { id: crypto.randomUUID(), email: posta, nome, piano: 'gratis', google: String(g.sub) };
+      // l'email può essere già scritta (a mano, dal pannello) sulla riga di un altro: allora questa prende un segno in fondo
+      if (await db.prepare('SELECT 1 AS c FROM utenti WHERE email = ?').bind(posta).first()) u.email = (posta + ' #' + String(g.sub).slice(-6)).slice(0, 120);
+      await db.prepare('INSERT INTO utenti (id, email, nome, google, creato, ultimo_accesso) VALUES (?, ?, ?, ?, ?, ?)').bind(u.id, u.email, nome, String(g.sub), adesso(), adesso()).run();
+      const impr = await improntaPassato(env, u), passato = await db.prepare('SELECT * FROM passati WHERE impronta = ?').bind(impr).first();
+      await nuovoUtente(db, u.id, 'con Google', passato ? { ...passato, impronta: impr } : null);
     } else {
       if (!u.nome) u.nome = nome;
       await db.prepare('UPDATE utenti SET google = ?, nome = ?, ultimo_accesso = ? WHERE id = ?').bind(String(g.sub), u.nome, adesso(), u.id).run();

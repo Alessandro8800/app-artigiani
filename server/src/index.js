@@ -37,6 +37,9 @@ const limiti = env => ({
   preventiviMese: numero(env.PREVENTIVI_MESE, 200),   // (28/12) chiamate: 100 preventivi completi (domanda + stima)
   tettoMeseEuro: numero(env.TETTO_MESE_EURO, 30),     // per tutti insieme
   tettoPersonaEuro: numero(env.TETTO_PERSONA_EURO, 5),   // (21/12) per ognuno, al mese: uno che esagera non ferma gli altri
+  // (28/12) Chi prova (o è nel gratis) ha tetti suoi, più bassi: così le prove non possono mai spegnere Parla a chi paga
+  tettoPersonaProvaEuro: numero(env.TETTO_PERSONA_PROVA_EURO, 2),
+  tettoProveEuro: numero(env.TETTO_PROVE_EURO, 10),     // tutte le prove insieme, al mese
   euroPerDollaro: numero(env.EURO_PER_DOLLARO, 0.86),
   tentativiOra: numero(env.TENTATIVI_ORA, 10),   // tentativi sbagliati di entrare, per telefono
 });
@@ -88,13 +91,16 @@ async function chiChiama(request, env) {
 }
 
 // ---------- Conteggi ----------
-const CAMPI_USO = ['frasi', 'chiamate', 'preventivi', 'annullate', 'conferme', 'errori', 'ms', 'token_in', 'token_out', 'costo_usd', 'costo_prev_usd'];
+const CAMPI_USO = ['frasi', 'chiamate', 'preventivi', 'annullate', 'conferme', 'errori', 'ms', 'token_in', 'token_out', 'costo_usd', 'costo_prev_usd', 'costo_prova_usd'];
 
 // (16/12) Il database già pubblicato non ha le colonne e le tabelle nuove: le aggiunge il server da solo, una volta.
 // "ALTER TABLE ADD COLUMN" su una colonna che c'è già dà errore: va bene, vuol dire che è già a posto.
 const COLONNE_NUOVE = [
   ['uso', 'costo_prev_usd REAL NOT NULL DEFAULT 0'],
+  ['uso', 'costo_prova_usd REAL NOT NULL DEFAULT 0'],   // (28/12) la parte spesa da chi non è Pro
 ];
+// (28/12) Senza questi due indici il server rileggeva tutta la tabella: le sveglie ogni minuto, l'uso a ogni frase
+const INDICI = ['CREATE INDEX IF NOT EXISTS uso_giorno ON uso (giorno)', 'CREATE INDEX IF NOT EXISTS sveglie_quando ON sveglie (quando)'];
 const TABELLE_NUOVE = [
   `CREATE TABLE IF NOT EXISTS frasi (codice TEXT NOT NULL, id TEXT NOT NULL, giorno TEXT NOT NULL, quando TEXT, testo TEXT NOT NULL DEFAULT '', capito TEXT NOT NULL DEFAULT '', esito TEXT NOT NULL DEFAULT '', sistemata INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (codice, id))`,
   `CREATE TABLE IF NOT EXISTS tocchi (codice TEXT NOT NULL, giorno TEXT NOT NULL, evento TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (codice, giorno, evento))`,
@@ -106,6 +112,7 @@ export function preparaTabelle(db) {
   if (!_tabellePronte) _tabellePronte = (async () => {
     for (const sql of TABELLE_NUOVE) await db.prepare(sql).run();
     for (const [t, col] of COLONNE_NUOVE) { try { await db.prepare(`ALTER TABLE ${t} ADD COLUMN ${col}`).run(); } catch (e) { /* c'è già */ } }
+    for (const sql of INDICI) { try { await db.prepare(sql).run(); } catch (e) { /* la tabella non c'è ancora */ } }
   })().catch(e => { _tabellePronte = null; throw e; });
   return _tabellePronte;
 }
@@ -133,9 +140,10 @@ async function messaggi(request, env) {
   if (c.errore) return c.errore;
   const codice = c.chi;
 
-  let corpo;
+  let corpo, lunghezza = 0;
   try {
     const testo = await request.text();
+    lunghezza = testo.length;
     if (testo.length > MAX_CARATTERI) return no(413, 'troppo_grande', 'Richiesta troppo grande');
     const letto = JSON.parse(testo);
     if (!letto || typeof letto !== 'object' || !Array.isArray(letto.messages)) return no(400, 'corpo', 'Richiesta non leggibile');
@@ -144,6 +152,12 @@ async function messaggi(request, env) {
   const modello = corpo.model in PREZZI ? corpo.model : 'claude-haiku-5-5';
   corpo.model = modello;
   corpo.max_tokens = Math.min(numero(corpo.max_tokens, 1200), MAX_TOKENS);
+  // (28/12) Passano solo gli attrezzi dell'app (quelli con il loro schema). Quelli che Anthropic esegue e fa pagare a parte
+  // (ricerche sul web, calcoli) il server non li vede e nessun tetto li fermerebbe: l'app non li usa, quindi si buttano.
+  if ('tools' in corpo) {
+    corpo.tools = (Array.isArray(corpo.tools) ? corpo.tools : []).filter(t => t && typeof t === 'object' && t.input_schema && (t.type == null || t.type === 'custom'));
+    if (!corpo.tools.length) delete corpo.tools;
+  }
   const preventivo = modello === MODELLO_PREVENTIVI;
   const tipo = String(request.headers.get('X-Tipo') || 'altro');
   const frase = !preventivo && tipo === 'frase';
@@ -154,33 +168,44 @@ async function messaggi(request, env) {
   // (l'app a mano e la copia online continuano). Il titolare allunga la prova o mette Pro dal pannello.
   // (24/12 sera) Il gratis dopo la prova: Parla resta fermo, ma passano 2 preventivi al mese (GRATIS.preventivi_mese).
   // Il conto si fa qui e non sul telefono, così non si aggira.
-  let gratis = false;
+  let gratis = false, pro = false, tettoFrasi = null;
   {
     const imp = await impostazioniAdmin(db), p = pianoDi(c.utente, giorno, imp.giorni_prova || 30);
     if (p.tipo === 'bloccato') return no(403, 'bloccato', 'Account fermato');
     if (p.tipo === 'finita' && !preventivo) return no(403, 'prova_finita', 'La prova è finita');
-    gratis = p.tipo === 'finita';
-    const tettoFrasi = c.utente.frasi_mese != null ? c.utente.frasi_mese : (p.tipo === 'pro' ? imp.frasi_mese_pro : imp.frasi_mese_prova);
-    if (frase && tettoFrasi != null) {
-      const f = await db.prepare('SELECT COALESCE(SUM(frasi), 0) AS n FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
-      if (f.n >= tettoFrasi) return no(429, 'limite_mese', 'Frasi del mese finite');
-    }
+    gratis = p.tipo === 'finita'; pro = p.tipo === 'pro';
+    tettoFrasi = c.utente.frasi_mese != null ? c.utente.frasi_mese : (pro ? imp.frasi_mese_pro : imp.frasi_mese_prova);
+  }
+  // (28/12) PRIMA si segna la chiamata (con una spesa stimata per eccesso), POI si guardano i tetti: i conti che si leggono
+  // contengono già questa richiesta e tutte quelle partite insieme. Prima si guardava, si aspettava l'assistente e solo dopo
+  // si scriveva: trenta richieste mandate nello stesso momento vedevano tutte "zero" e passavano tutte.
+  const [pe, pu] = PREZZI[modello];
+  const stima = (lunghezza / 3 * pe + corpo.max_tokens * pu) / 1e6;
+  const messo = { chiamate: 1, frasi: frase ? 1 : 0, preventivi: preventivo ? 1 : 0, costo_usd: stima, costo_prova_usd: pro ? 0 : stima };
+  await aggiungiUso(db, codice, giorno, messo);
+  const togli = (resta = {}, tieniChiamata = false) => aggiungiUso(db, codice, giorno, { chiamate: tieniChiamata ? 0 : -1, frasi: -messo.frasi, preventivi: -messo.preventivi, costo_usd: -stima, costo_prova_usd: -messo.costo_prova_usd, ...resta });
+  const fermo = async (stato, motivo, testo) => { await togli(); return no(stato, motivo, testo); };
+  if (frase && tettoFrasi != null) {
+    const f = await db.prepare('SELECT COALESCE(SUM(frasi), 0) AS n FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
+    if (f.n > tettoFrasi) return fermo(429, 'limite_mese', 'Frasi del mese finite');
   }
   // I tetti di sicurezza al giorno e al mese, uguali per tutti (quelli del piano sono qui sopra)
   const frasiGiorno = L.frasiGiorno, preventiviMese = L.preventiviMese;
   const chiamateGiorno = Math.max(L.chiamateGiorno, frasiGiorno * 4);
   const usoOggi = await db.prepare('SELECT frasi, chiamate FROM uso WHERE codice = ? AND giorno = ?').bind(codice, giorno).first() || { frasi: 0, chiamate: 0 };
-  if (frase && usoOggi.frasi >= frasiGiorno) return no(429, 'limite_giorno', 'Frasi di oggi finite');
-  if (usoOggi.chiamate >= chiamateGiorno) return no(429, 'limite_giorno', 'Frasi di oggi finite');
+  if (frase && usoOggi.frasi > frasiGiorno) return fermo(429, 'limite_giorno', 'Frasi di oggi finite');
+  if (usoOggi.chiamate > chiamateGiorno) return fermo(429, 'limite_giorno', 'Frasi di oggi finite');
   if (preventivo) {
     const p = await db.prepare('SELECT COALESCE(SUM(preventivi), 0) AS n FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
-    if (gratis && p.n >= GRATIS.preventivi_mese) return no(403, 'preventivi_gratis', 'Preventivi gratis del mese finiti');
-    if (p.n >= preventiviMese) return no(429, 'limite_preventivi', 'Preventivi del mese finiti');
+    if (gratis && p.n > GRATIS.preventivi_mese) return fermo(403, 'preventivi_gratis', 'Preventivi gratis del mese finiti');
+    if (p.n > preventiviMese) return fermo(429, 'limite_preventivi', 'Preventivi del mese finiti');
   }
   const suo = await db.prepare('SELECT COALESCE(SUM(costo_usd), 0) AS usd FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
-  if (suo.usd * L.euroPerDollaro >= L.tettoPersonaEuro) return no(429, 'tetto_persona', 'Assistente del mese finito');
-  const tutti = await db.prepare('SELECT COALESCE(SUM(costo_usd), 0) AS usd FROM uso WHERE giorno >= ?').bind(mese).first();
-  if (tutti.usd * L.euroPerDollaro >= L.tettoMeseEuro) return no(429, 'tetto', 'Assistente del mese finito per tutti');
+  const tettoSuo = pro ? L.tettoPersonaEuro : Math.min(L.tettoPersonaEuro, L.tettoPersonaProvaEuro);
+  if ((suo.usd - stima) * L.euroPerDollaro >= tettoSuo) return fermo(429, 'tetto_persona', 'Assistente del mese finito');
+  const tutti = await db.prepare('SELECT COALESCE(SUM(costo_usd), 0) AS usd, COALESCE(SUM(costo_prova_usd), 0) AS prove FROM uso WHERE giorno >= ?').bind(mese).first();
+  if ((tutti.usd - stima) * L.euroPerDollaro >= L.tettoMeseEuro) return fermo(429, 'tetto', 'Assistente del mese finito per tutti');
+  if (!pro && (tutti.prove - stima) * L.euroPerDollaro >= L.tettoProveEuro) return fermo(429, 'tetto', 'Assistente del mese finito per chi prova');
 
   // Passa la richiesta all'assistente con la chiave che sta solo qui
   const inizio = Date.now();
@@ -189,22 +214,22 @@ async function messaggi(request, env) {
     resp = await chiamaAnthropic(env, corpo);
     risposta = await resp.text();
   } catch (e) {
-    await aggiungiUso(db, codice, giorno, { errori: 1 });
+    await togli({ errori: 1 });
     return no(502, 'rete', 'Il servizio AI non risponde');
   }
   const ms = Date.now() - inizio;
   if (!resp.ok) {
-    await aggiungiUso(db, codice, giorno, { errori: 1, ms, chiamate: 1 });
+    await togli({ errori: 1, ms }, true);
     return new Response(risposta, { status: resp.status, headers: { 'Content-Type': 'application/json', ...CORS } });
   }
   let dati = {};
   try { dati = JSON.parse(risposta); } catch (e) { /* niente */ }
   const u = dati.usage || {};
   const costo = costoDollari(u, modello);
-  await aggiungiUso(db, codice, giorno, {
-    chiamate: 1, frasi: frase ? 1 : 0, preventivi: preventivo ? 1 : 0, ms,
+  await aggiungiUso(db, codice, giorno, {   // la chiamata è già segnata: qui la spesa stimata diventa quella vera
+    ms,
     token_in: (+u.input_tokens || 0) + (+u.cache_creation_input_tokens || 0) + (+u.cache_read_input_tokens || 0),
-    token_out: +u.output_tokens || 0, costo_usd: costo, costo_prev_usd: preventivo ? costo : 0,
+    token_out: +u.output_tokens || 0, costo_usd: costo - stima, costo_prova_usd: pro ? 0 : costo - stima, costo_prev_usd: preventivo ? costo : 0,
   });
   // Cosa chiede: i nomi degli attrezzi usati (nuovo_lavoro, pagamento...), mai il contenuto
   const usati = (Array.isArray(dati.content) ? dati.content : []).filter(b => b && b.type === 'tool_use').map(b => b.name);
