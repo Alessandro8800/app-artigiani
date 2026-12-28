@@ -156,6 +156,12 @@ function datiCliente(nome) {
 }
 
 // I clienti già conosciuti (nella prova li ricaviamo dai lavori)
+// (28/12 sera, il titolare) Un cliente eliminato resta nei dati come "Cliente eliminato #1" (#2, #3…) solo per tenere nei Conti i soldi
+// già presi. Non si tocca più: niente scheda, niente modifiche a lui, ai suoi lavori e ai suoi pagamenti.
+const clienteEliminato = nome => /^Cliente eliminato #\d+$/.test(nome || '');
+const FERMO_ELIMINATO = 'È un cliente eliminato: restano solo i suoi soldi nei Conti, non si può cambiare';
+function fermaEliminato(nome) { if (!clienteEliminato(nome)) return false; avvisa(FERMO_ELIMINATO); return true; }
+
 function clientiConosciuti() {
   const m = new Map();
   for (const l of lavori) if (!l.memo && !l.eliminato && !m.has(l.nome)) m.set(l.nome, datiCliente(l.nome)); // i promemoria non sono clienti; (28/12) e nemmeno chi è stato eliminato (i suoi lavori pagati restano per i Conti)

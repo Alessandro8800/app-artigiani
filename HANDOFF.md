@@ -182,7 +182,7 @@ Prove: `prove/apertura-nome/index.html` (come esce il nome: scelta la **C**, log
 - **Date nelle frasi**: "il 16 dic" ma "l’8 dic": usare `ilGiorno` (in `07`). Mesi per nome: `meseLungo(Date)`.
 - **Costi fissi**: ogni quanto è `ogniMesi` (1–12; i vecchi `frequenza` mensile/trimestrale/annuale valgono ancora): usare `mesiRic(r)`.
 - **Worktree**: mai `node_modules` collegato dentro un worktree (`git worktree remove` cancella i pacchetti veri).
-- **Serie**: `togliRipetuti(nome, cosa)` toglie solo la serie di quel lavoro; un cliente può averne più di una. **Elimina cliente** (scelta del titolare, non riaprire): i soldi già presi restano nei Conti. I lavori pagati restano in `lavori` col segno `eliminato` (per la parte pagata) e i pagamenti restano; `clientiConosciuti` salta chi ha solo lavori col segno. Chi ha pagato tutto si elimina senza domande; se deve ancora dei soldi l'app lo ricorda e chiede. Quei lavori si vedono ancora nei giorni passati del calendario.
+- **Serie**: `togliRipetuti(nome, cosa)` toglie solo la serie di quel lavoro; un cliente può averne più di una. **Elimina cliente** (scelta del titolare, non riaprire): i soldi già presi restano nei Conti. I lavori pagati restano in `lavori` col segno `eliminato` (per la parte pagata) e i pagamenti restano, tutti rinominati **"Cliente eliminato #N"** (`nomeClienteEliminato`: #1, #2…) e **non più modificabili** (`fermaEliminato` in `apriScheda`, `apriModifica`, `apriFoglio`, `apriLavoro`, `apriPagamento`); `clientiConosciuti` salta chi ha solo lavori col segno. Chi ha pagato tutto si elimina senza domande; se deve ancora dei soldi l'app lo ricorda e chiede. Quei lavori si vedono ancora nei giorni passati del calendario.
 - **Indirizzo vecchio**: `INDIRIZZO_VECCHIO` (github.io) cambia la schermata Entra e fa partire il trasloco. Quando il fratello è passato e nessuno usa più github.io, si può togliere (e spegnere GitHub Pages).
 - **Il server resta `dettalo-assistente`**: cambiargli nome cambierebbe indirizzo e database.
 
@@ -199,7 +199,7 @@ Prove: `prove/apertura-nome/index.html` (come esce il nome: scelta la **C**, log
 
 - **Mai su `localhost`** (è la scheda del titolare). App di prova: `preview_start` nome `prova-9`, poi navigare SUBITO a `http://127.0.0.9:5174/` (ogni indirizzo 127.0.0.x ha i suoi dati; lì i dati sono vuoti).
   Data finta: `?oggi=AAAA-MM-GG&ora=HH:MM`.
-- Prima di salvare con git: `npx vitest run` (800 test al 28/12, app e server insieme) e `npm run build`.
+- Prima di salvare con git: `npx vitest run` (802 test al 28/12, app e server insieme) e `npm run build`.
 - Prima del push anche: `GIRO_URL="http://127.0.0.9:5174/" npm run percorsi` (10 passi; senza `GIRO_URL` cerca 127.0.0.5:5173, che di solito è spento).
   Altri robot: `npm run foto`, `npm run giro` (~25 min), `npm run gatto`, `npm run dati`, `npm run telefono`.
 - **Il tasto vero di Google funziona solo su https://dimmelo.app** (e su github.io dopo aver aggiunto l'origine): nella scheda di prova si finge l'account (`ACCOUNT = {…}` e un `fetch` finto), come fa `prove/giro/percorsi.mjs`.

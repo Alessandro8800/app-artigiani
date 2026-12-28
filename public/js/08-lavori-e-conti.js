@@ -22,6 +22,7 @@ function htmlOreFatte(l) {
 function apriLavoro(id, vai) {
   lavoroAperto = lavoroDaId(id);
   if (!lavoroAperto) return;
+  if (lavoroAperto.eliminato || clienteEliminato(lavoroAperto.nome)) { lavoroAperto = null; avvisa(FERMO_ELIMINATO); return; }
   // (18/12, collaudo) Un lavoro già fatto si apre col resoconto (fatto, pagato o da incassare, Rimetti da fare)
   // anche dal calendario, non solo dalla scheda del cliente; "Modifica" porta alle righe di sempre
   lavoroModo = vai === 'report' || (!vai && lavoroAperto.fatto && !lavoroAperto.memo) ? 'report' : 'modifica';

@@ -91,7 +91,7 @@ Dentro l'app installata la finestrella di Google potrebbe non aprirsi, soprattut
 ## B. Da sistemare presto, ma non fermano la partenza
 
 - ✅ (28/12) **Aggiungere una seconda serie a un cliente cancella la prima**: metti la potatura mensile e spariscono i tagli erba futuri, senza avviso.
-- ✅ (28/12) **Eliminare un cliente cambia i conti dei mesi già chiusi** (ricavi e tasse stimate scendono). **Scelta del titolare (28/12)**: i soldi già presi restano nei Conti (i lavori pagati restano nei dati col segno `eliminato`); chi ha pagato tutto si elimina senza domande; se deve ancora dei soldi l'app lo ricorda e chiede.
+- ✅ (28/12) **Eliminare un cliente cambia i conti dei mesi già chiusi** (ricavi e tasse stimate scendono). **Scelta del titolare (28/12)**: i soldi già presi restano nei Conti (i lavori pagati restano nei dati col segno `eliminato` e il nome "Cliente eliminato #1", poi #2, #3…, e non si possono più aprire né cambiare); chi ha pagato tutto si elimina senza domande; se deve ancora dei soldi l'app lo ricorda e chiede.
 - ✅ (28/12) **Modificare un preventivo gli cambia la data**, e col piano gratis consuma uno dei 2 del mese.
 - ✅ (28/12) **Due costi fissi detti nella stessa frase** prendono lo stesso numero: "Pagata" su uno sposta la scadenza dell'altro.
 - ✅ (28/12) **Report con pochi dati**: chi ha appena iniziato vede "le spese sono il 1100%".

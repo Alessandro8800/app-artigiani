@@ -431,6 +431,7 @@ const tendinaScheda = (id, nome, valore, dentro) => `<div class="pr-voce${scheda
 
 // ======== SCHEDA CLIENTE ========
 function apriScheda(nome) {
+  if (fermaEliminato(nome)) return;
   if (nome !== schedaNome) schedaAperta = null;
   schedaNome = nome;
   disegnaScheda();
@@ -449,6 +450,7 @@ function chiudiScheda() {
 // Cifra, giorno, nota e per quale lavoro; si salva con "Salva". Elimina: tieni premuto, poi "Annulla".
 function apriPagamento(p) {
   if (!p) return;
+  if (fermaEliminato(p.nome)) return;
   let el = $('pag-pop');
   if (!el) { el = document.createElement('div'); el.id = 'pag-pop'; el.className = 'foglio-sfondo'; el.onclick = e => { if (e.target === el) chiudiPagamento(); }; document.body.appendChild(el); }
   const suoi = lavori.filter(l => !l.memo && l.nome === p.nome).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 8);
@@ -660,6 +662,13 @@ $('s-nuovo-job').onclick = () => apriFoglio(null, schedaNome);
 // - Ti deve ancora dei soldi: l'app lo ricorda e chiede. Se lo elimini, quello che non ha pagato non si conta più.
 // Come: i suoi lavori fatti e pagati restano nei dati col segno `eliminato` (per la parte pagata), e così i suoi pagamenti.
 // Chi ha solo lavori col segno non è più un cliente (clientiConosciuti li salta). Via i lavori da fare e quelli mai pagati.
+// (28/12 sera, il titolare) Quello che resta cambia nome: "Cliente eliminato #1", poi #2, #3… Così il nome vero sparisce dall'app,
+// e un cliente nuovo con lo stesso nome parte da zero.
+function nomeClienteEliminato() {
+  let n = 0;
+  for (const x of [...lavori, ...pagamenti]) { const m = /^Cliente eliminato #(\d+)$/.exec(x.nome || ''); if (m) n = Math.max(n, +m[1]); }
+  return 'Cliente eliminato #' + (n + 1);
+}
 async function eliminaCliente() {
   const nome = schedaNome;
   const k = conto(nome), deve = arrotonda(k.dovuto || 0);
@@ -677,15 +686,19 @@ async function eliminaCliente() {
   const resta = new Map(k.daPagare.map(l => [l.id, arrotonda(l.prezzo - l.resta)]));
   const storia = jobsSalvati.filter(l => l.fatto && l.prezzo && !l.memo && (!resta.has(l.id) || resta.get(l.id) > 0))
     .map(l => ({ ...l, eliminato: true, ...(resta.has(l.id) ? { prezzo: resta.get(l.id) } : {}) }));
+  const nuovoNome = storia.length || pagamenti.some(p => p.nome === nome) ? nomeClienteEliminato() : '';   // senza storia non si consuma un numero
+  for (const l of storia) l.nome = nuovoNome;
 
   lavoriRimuoviDi(nome);
   lavoriRipristina(storia);
+  if (nuovoNome) pagamentiRinominaCliente(nome, nuovoNome);
   delete extra[nome];
 
   chiudiScheda();
   avvisa(`${nome} eliminato${nLav ? ` (${nLav === 1 ? '1 lavoro' : nLav + ' lavori'})` : ''}`, {
     etichetta: 'Annulla',
     fai: () => {
+      if (nuovoNome) { lavoriRimuoviDi(nuovoNome); pagamentiRinominaCliente(nuovoNome, nome); }
       lavoriRimuoviDi(nome);
       lavoriRipristina(jobsSalvati);
       if (extraSalvato) extra[nome] = extraSalvato;

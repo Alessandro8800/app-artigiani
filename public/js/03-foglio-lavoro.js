@@ -29,6 +29,7 @@ function mostraFoglio() { salvando = false; // ogni apertura riabilita Salva (do
   $('foglio').hidden = false; document.body.classList.add('bloccato'); $('foglio').querySelector('.f-corpo').scrollTop = 0; }
 
 function apriFoglio(giorno, perCliente) {
+  if (fermaEliminato(perCliente)) return;
   preparaFoglio('nuovo');
   // Giorno già scelto: quello toccato sul calendario; altrimenti il primo dei giorni migliori
   const g = giorno || (scelto > tra(0) ? scelto : null);
@@ -114,6 +115,7 @@ function salvaNuovoCliente() {
 }
 
 function apriModifica(nome) {
+  if (fermaEliminato(nome)) return;
   preparaFoglio('modifica');
   nomeInModifica = nome;
   const c = datiCliente(nome);
