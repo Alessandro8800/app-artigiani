@@ -14,10 +14,9 @@ Questo file tiene **solo quello che è vero oggi**: se una cosa diventa vecchia,
   vecchio `alessandro8800.github.io/app-artigiani`: è la stessa app, pubblicata due volte dallo stesso `main`.
 - **Un solo utente vero**: il fratello del titolare, giardiniere. Ha l'app **sull'indirizzo vecchio**, e i suoi dati sono lì
   (il database del telefono è legato all'indirizzo). Va traslocato: vedi "Il trasloco del fratello".
-- **Pubblicato**: `origin/main` = `11b7688` (24/12). **Si lavora sul ramo `meno-roba`**, che al 28/12 ha molto lavoro non pubblicato:
-  piani nell'app, voce Abbonamento, via i codici, apertura col nome, e tutta la revisione (punti gravi A2–A6, A9, A10 e tutta la sezione B).
-- **Server** (`server/`, Cloudflare Worker `dettalo-assistente` + database D1): l'ultima versione pubblicata è quella del 24/12 pomeriggio
-  (pannello nuovo). Tutto quello che è venuto dopo sul server **non è pubblicato**.
+- **Pubblicato il 28/12 sera**: server e app, tutto quello che c'è sul ramo `meno-roba` (`origin/main` = `1bfcab5`). I due indirizzi sono aggiornati.
+  Niente di nuovo è ancora stato provato dal vero (vedi "Mai provato"). **Si lavora sul ramo `meno-roba`.**
+  Dal 28/12 sera il vecchio codice del fratello non vale più: Parla gli torna quando entra con Google (trasloco).
 - **Chi decide cosa**: dal 21/12 il prodotto lo guida Claude ("diventa il ceo dell'app"). Restano solo del titolare: `git push`,
   `wrangler deploy`, soldi (chiavi, account, domini, Stripe), l'ultima parola.
 
