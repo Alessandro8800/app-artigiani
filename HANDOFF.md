@@ -14,7 +14,7 @@ Questo file tiene **solo quello che è vero oggi**: se una cosa diventa vecchia,
   vecchio `alessandro8800.github.io/app-artigiani`: è la stessa app, pubblicata due volte dallo stesso `main`.
 - **Un solo utente vero**: il fratello del titolare, giardiniere. Ha l'app **sull'indirizzo vecchio**, e i suoi dati sono lì
   (il database del telefono è legato all'indirizzo). Va traslocato: vedi "Il trasloco del fratello".
-- **Pubblicato il 28/12 sera**: server e app, tutto quello che c'è sul ramo `meno-roba` (`origin/main` = `1bfcab5`). I due indirizzi sono aggiornati.
+- **Pubblicato il 28/12 sera**: server e app, tutto quello che c'è sul ramo `meno-roba` (`origin/main` = `6065dbe`). I due indirizzi sono aggiornati.
   Niente di nuovo è ancora stato provato dal vero (vedi "Mai provato"). **Si lavora sul ramo `meno-roba`.**
   Dal 28/12 sera il vecchio codice del fratello non vale più: Parla gli torna quando entra con Google (trasloco).
 - **Chi decide cosa**: dal 21/12 il prodotto lo guida Claude ("diventa il ceo dell'app"). Restano solo del titolare: `git push`,
@@ -88,6 +88,9 @@ I conteggi vecchi fatti col codice non passano al suo account.
 - **Su un telefono vero**: entrare con Google dentro l'app installata (Android con Chrome, Samsung col suo browser, iPhone; aprendo il link da
   Instagram o Facebook Google può rifiutare); microfono di Parla; PDF e WhatsApp del preventivo; notifiche ad app chiusa e dopo tanti giorni;
   l'aggiornamento di sottofondo; Indietro; telefono pieno; il QR della pagina scarica inquadrato con la fotocamera.
+- ✅ **Provato dal titolare il 28/12 sera, col server vero**: da github.io "quelli di questo telefono" → copia salita (27 lavori, 367 clienti) → su dimmelo.app
+  "Quali dati tengo?" → "Quelli online" → dati rimessi. **Da guardare**: nel rimettere, l'app si è chiusa e riaperta circa 3 volte (una è la versione nuova,
+  una è il ripristino; la terza non si sa). Ha funzionato, ma è brutto da vedere.
 - **Il giro del trasloco** dall'indirizzo vecchio, e il giro su due telefoni ("Quali dati tengo?" → "Riprendi i dati dell'altro telefono").
 - **A schermo dopo le ultime modifiche**: la finestra "ti deve ancora" di Elimina cliente e il blocco del cliente eliminato (solo test).
 
