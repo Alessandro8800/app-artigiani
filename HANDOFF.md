@@ -360,3 +360,34 @@ Il titolare ha pagato con la carta finta: pagina aperta, tre avvisi accettati, a
 - L'assistente costa pochi centesimi a persona al mese (fratello: 98 frasi in 12 giorni = 0,16 $).
 - Per metterli: cifre nel pannello (le cambia il titolare), tariffe nuove sull'account Stripe vero (dopo il commercialista), i due codici `price_` in `wrangler.toml`.
 - Da decidere: la lista "Gratis / Pro" per l'app e per il sito (vedi sotto quando decisa).
+
+## Gratis e Pro fatti bene (piano approvato il 30/12 sera)
+
+**Regola**: si bloccano le cose belle e quelle che fanno incassare, mai quelle che servono per segnare il lavoro.
+Le cose bloccate si vedono e si leggono, col lucchetto: non partono. In prova (30 giorni) si ha tutto, come in Pro.
+Quello che uno ha impostato in prova resta com'è, solo non lo cambia più. Mai cancellare dati che ci sono già.
+
+| | Gratis | Pro |
+|---|---|---|
+| Lavori, calendario, spese, pagamenti, cronometro | tutto | tutto |
+| L'assistente | 5 frasi al giorno | 4.500 frasi al mese |
+| Preventivi scritti dall'assistente | 2 al mese (senza logo e senza domande: non si scrive sulla scheda) | 200 al mese |
+| Clienti | fino a 10 (era 20; chi ne ha di più li tiene) | senza limiti |
+| Promemoria di pagamento su WhatsApp | li vedi, non partono (l'avviso "2 clienti devono pagare" resta) | sì |
+| Report avanzato e piano del mese | no | sì |
+| Colore e tema | standard | a scelta |
+| Lavori più comuni | 3 | quanti ne vuoi |
+| Chi lavora con te | 1 collaboratore e 1 dipendente | quanti ne vuoi |
+
+- Sulle schede Parla si chiama "L'assistente"; niente "senza limiti" dove c'è una soglia (si scrive il numero); niente riga "Aiuto".
+- Una prova gratis per telefono, non solo per account Google.
+- "Conto al cliente" a fine lavoro (24/12): il titolare e il fratello hanno deciso che non serve → si toglie per tutti.
+- `TETTO_PROVE_EURO` (10 € al mese per tutti i non Pro insieme) va alzato: il numero lo sceglie il titolare.
+- Scartati: preventivi a mano, assistente economico per i gratis. Il sito si rifarà più avanti: non ora.
+
+**A che punto siamo**
+- Blocco 0 (FATTO): pagina di prova `prove/piani-carte/index.html` con pagina Pro (A/B/C), "Cosa ti stai perdendo" (A/B),
+  messaggio bloccato (A/B) + foglio, grazie dopo il pagamento (A/B/C). **Il titolare deve scegliere.**
+- Blocco 1 (da fare): limiti nel server. Blocco 2: lucchetti nell'app. Blocco 3: schede, "cosa ti perdi", grazie.
+- Sul computer ci sono, NON salvate con git, le modifiche per le 5 frasi al giorno (server, app, guida, test):
+  si riprendono nel Blocco 1. Prima rilanciare i test: l'ultimo esito non è stato letto.

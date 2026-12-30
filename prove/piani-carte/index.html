@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova · Gratis e Pro: le schede dentro l'app</title>
+<style>
+  :root[data-theme="dark"]  { --foglia: #6fbf86; --sul: #0b140e; --carta: #171717; --sfondo: #0b0b0b; --testo: #f5f5f5; --testo-2: #a8a8a8; --linea: #2a2a2a; --rosso: #f87171; }
+  :root[data-theme="light"] { --foglia: #15803d; --sul: #fff; --carta: #ffffff; --sfondo: #f3f6f2; --testo: #18231b; --testo-2: #5b675e; --linea: #dfe6de; --rosso: #b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo); font-family: Manrope, "Segoe UI", system-ui, sans-serif; line-height: 1.4; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  header, .parte { max-width: 1320px; margin: 0 auto; padding: 24px 20px 4px; }
+  h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  header p, .parte > p { margin: 0 0 14px; color: var(--testo-2); max-width: 820px; }
+  .parte h2 { margin: 26px 0 4px; font-size: 1.35rem; }
+  .tema { display: inline-flex; gap: 2px; padding: 2px; border-radius: 12px; background: var(--carta); border: 1px solid var(--linea); }
+  .tema button { border: 0; background: none; color: var(--testo-2); font-weight: 600; padding: 8px 16px; border-radius: 10px; }
+  .tema button.si { background: color-mix(in srgb, var(--foglia) 16%, var(--carta)); color: var(--foglia); }
+  .colonne { max-width: 1320px; margin: 0 auto; padding: 8px 20px 20px; display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  .col { width: 375px; max-width: 100%; }
+  .col h3 { font-size: 1.1rem; margin: 0 0 4px; }
+  .col > p { margin: 0 0 12px; color: var(--testo-2); font-size: .9rem; min-height: 4.2em; }
+  .consiglio { display: inline-block; margin-left: 8px; font-size: .72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--foglia) 18%, transparent); color: var(--foglia); vertical-align: middle; }
+  .rifai { margin-top: 10px; background: none; border: 0; color: var(--foglia); font-weight: 700; min-height: 44px; padding: 0; }
+
+  .telefono { position: relative; width: 375px; max-width: 100%; height: 780px; border-radius: 30px; border: 1px solid var(--linea); background: var(--sfondo); overflow: hidden; }
+  .telefono.basso { height: 420px; }
+  .sch { position: absolute; inset: 0; padding: 18px 20px 18px; display: flex; flex-direction: column; overflow-y: auto; }
+  .torna { color: var(--foglia); font-weight: 600; font-size: .95rem; margin-bottom: 8px; }
+  .sch h4 { font-size: 1.7rem; font-weight: 800; margin: 0 0 4px; letter-spacing: -.02em; }
+  .sotto { color: var(--testo-2); margin: 0 0 16px; font-size: 1rem; }
+  .spazio { flex: 1; min-height: 14px; }
+  .tasto { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; border-radius: 14px; border: 0; font-weight: 800; font-size: 1.05rem; background: var(--foglia); color: var(--sul); flex: none; }
+  .link { display: block; text-align: center; color: var(--foglia); font-weight: 600; padding: 12px 0 2px; font-size: .95rem; }
+  .piccolo { text-align: center; color: var(--testo-2); font-size: .82rem; margin: 6px 0 0; }
+  svg.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* la linea luminosa che sfuma ai lati: il segno dell'app */
+  .linea-luce { height: 2px; border: 0; margin: 0; background: linear-gradient(90deg, transparent, var(--foglia), transparent); box-shadow: 0 6px 18px color-mix(in srgb, var(--foglia) 45%, transparent); }
+
+  /* ---- A: due schede ---- */
+  .scheda { border: 1px solid var(--linea); border-radius: 18px; background: var(--carta); padding: 14px 16px 10px; margin-bottom: 12px; position: relative; }
+  .scheda.pro { border-color: color-mix(in srgb, var(--foglia) 55%, var(--linea)); }
+  .scheda.pro .linea-luce { position: absolute; left: 16px; right: 16px; top: -1px; }
+  .scheda .nome { font-weight: 800; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: baseline; }
+  .scheda .nome b { font-size: 1.5rem; letter-spacing: -.02em; }
+  .scheda .nome small { color: var(--testo-2); font-weight: 600; font-size: .85rem; }
+  .scheda ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  .scheda li { display: flex; gap: 9px; align-items: flex-start; padding: 5px 0; font-size: .95rem; }
+  .scheda li svg { color: var(--foglia); margin-top: 1px; }
+  .scheda.gratis li { color: var(--testo-2); } .scheda.gratis li svg { color: var(--testo-2); }
+
+  /* ---- B: confronto a righe ---- */
+  .conf { border: 1px solid var(--linea); border-radius: 18px; background: var(--carta); overflow: hidden; }
+  .conf .riga { display: grid; grid-template-columns: 1fr 78px 92px; gap: 6px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--linea); font-size: .9rem; }
+  .conf .riga:first-child { border-top: 0; font-weight: 800; font-size: .85rem; color: var(--testo-2); }
+  .conf .riga > :nth-child(2) { text-align: center; color: var(--testo-2); }
+  .conf .riga > :nth-child(3) { text-align: center; color: var(--foglia); font-weight: 800; background: color-mix(in srgb, var(--foglia) 9%, transparent); margin: -10px -12px -10px 0; padding: 10px 6px; align-self: stretch; display: grid; place-items: center; }
+  .conf .riga:first-child > :nth-child(3) { color: var(--foglia); }
+  .conf svg { margin: 0 auto; }
+
+  /* ---- C: solo il guadagno ---- */
+  .guadagno { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--linea); }
+  .guadagno:last-of-type { border-bottom: 0; }
+  .guadagno .tondo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--foglia) 14%, transparent); color: var(--foglia); flex: none; }
+  .guadagno b { display: block; font-size: 1rem; } .guadagno span { color: var(--testo-2); font-size: .88rem; }
+  .prezzo-riga { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 10px; }
+  .prezzo-riga b { font-size: 2.1rem; font-weight: 800; letter-spacing: -.02em; } .prezzo-riga span { color: var(--testo-2); font-weight: 600; }
+  details.gratis-sotto { margin-top: 8px; color: var(--testo-2); font-size: .88rem; }
+  details.gratis-sotto summary { color: var(--foglia); font-weight: 600; cursor: pointer; padding: 8px 0; }
+
+  /* ---- cosa ti stai perdendo ---- */
+  .perdi { border: 1px solid var(--linea); border-radius: 18px; background: var(--carta); padding: 14px 16px; }
+  .perdi h5 { margin: 0 0 8px; font-size: 1.05rem; }
+  .perdi .voce { display: flex; gap: 10px; align-items: center; padding: 8px 0; font-size: .95rem; border-top: 1px solid var(--linea); }
+  .perdi .voce svg { color: var(--testo-2); } .perdi .voce b { margin-left: auto; color: var(--foglia); white-space: nowrap; }
+  .numero { display: flex; gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--linea); }
+  .numero b { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; min-width: 54px; color: var(--foglia); white-space: nowrap; } .numero span { font-size: .92rem; }
+
+  /* ---- messaggio oscurato + foglio ---- */
+  .msg { border: 1px solid var(--linea); border-radius: 16px; background: var(--carta); padding: 12px 14px; margin-bottom: 10px; position: relative; overflow: hidden; }
+  .msg .chi { font-weight: 800; display: flex; justify-content: space-between; } .msg .chi span { color: var(--rosso); }
+  .msg p { margin: 6px 0 0; color: var(--testo-2); font-size: .92rem; }
+  .msg.chiuso p { filter: blur(4px); user-select: none; }
+  .msg.velo p { -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent); mask-image: linear-gradient(180deg, #000 30%, transparent); max-height: 3.1em; overflow: hidden; }
+  .msg .lucch { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--foglia); font-weight: 700; font-size: .92rem; }
+  .foglio { position: absolute; left: 0; right: 0; bottom: 0; background: var(--carta); border-top: 1px solid var(--linea); border-radius: 22px 22px 0 0; padding: 0 20px 18px; animation: sali .3s ease-out; }
+  .foglio .linea-luce { margin: 0 30px 16px; }
+  .foglio h5 { font-size: 1.2rem; margin: 0 0 6px; } .foglio p { margin: 0 0 14px; color: var(--testo-2); font-size: .95rem; }
+  @keyframes sali { from { transform: translateY(40px); opacity: 0; } }
+
+  /* ---- grazie ---- */
+  .grazie { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: color-mix(in srgb, var(--sfondo) 92%, transparent); backdrop-filter: blur(6px); padding: 24px; }
+  .grazie .dentro { width: 100%; }
+  .gz-parola { font-size: 3.4rem; font-weight: 800; letter-spacing: -.03em; margin: 0; }
+  .gz-sotto { color: var(--testo-2); font-size: 1.05rem; margin: 10px 0 0; }
+  /* A: la linea si accende e la parola sale */
+  .gz-a .linea-luce { width: 0; margin: 0 auto 22px; animation: accendi .9s .15s cubic-bezier(.2,.8,.2,1) forwards; }
+  .gz-a .gz-parola { opacity: 0; transform: translateY(18px); animation: su .6s .75s ease-out forwards; }
+  .gz-a .gz-sotto { opacity: 0; animation: su .6s 1.15s ease-out forwards; }
+  @keyframes accendi { to { width: 100%; } }
+  @keyframes su { to { opacity: 1; transform: none; } }
+  /* B: la spunta si disegna */
+  .gz-b svg { width: 96px; height: 96px; fill: none; stroke: var(--foglia); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--foglia) 55%, transparent)); }
+  .gz-b circle { stroke-dasharray: 190; stroke-dashoffset: 190; animation: disegna .7s .1s ease-out forwards; }
+  .gz-b path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: disegna .45s .7s ease-out forwards; }
+  .gz-b .gz-parola { font-size: 2.4rem; opacity: 0; transform: translateY(14px); animation: su .5s 1.05s ease-out forwards; margin-top: 14px; }
+  .gz-b .gz-sotto { opacity: 0; animation: su .5s 1.35s ease-out forwards; }
+  @keyframes disegna { to { stroke-dashoffset: 0; } }
+  /* C: le lettere arrivano una alla volta + le cose che si sbloccano */
+  .gz-c .gz-parola span { display: inline-block; opacity: 0; transform: translateY(26px) scale(.9); animation: su .5s ease-out forwards; }
+  .gz-c ul { list-style: none; padding: 0; margin: 22px auto 0; max-width: 260px; text-align: left; }
+  .gz-c li { display: flex; gap: 10px; align-items: center; padding: 6px 0; opacity: 0; transform: translateX(-10px); animation: su .4s ease-out forwards; font-weight: 600; }
+  .gz-c li svg { color: var(--foglia); }
+  @media (prefers-reduced-motion: reduce) { .grazie * { animation-duration: .01s !important; animation-delay: 0s !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gratis e Pro: le schede dentro l'app</h1>
+  <p>Sono prove da guardare, non l'app vera. Per ogni parte scegli una forma (A, B o C): poi la metto nell'app. Non è il sito.</p>
+  <div class="tema"><button data-t="dark" class="si">Scuro</button><button data-t="light">Chiaro</button></div>
+</header>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-luc" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24"><path d="M18 6.5A7 7 0 1 0 18 17.5M4 10h9M4 14h9"/></symbol>
+  <symbol id="i-pers" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-graf" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-col" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="15.5" cy="10" r="1"/></symbol>
+</defs></svg>
+
+<section class="parte">
+  <h2>1 · La pagina "Dimmelo Pro"</h2>
+  <p>È quella che si apre toccando "Passa a Pro". Tre forme diverse per dire la stessa cosa.</p>
+</section>
+<div class="colonne">
+  <div class="col">
+    <h3>A · Due schede</h3>
+    <p>Gratis sopra, spento. Pro sotto, acceso. Si legge dall'alto in basso.</p>
+    <div class="telefono"><div class="sch">
+      <div class="torna">‹ Indietro</div><h4>Dimmelo Pro</h4><p class="sotto">Dici il lavoro. È già segnato.</p>
+      <div class="scheda gratis"><div class="nome">Gratis <small>quello che hai ora</small></div><ul>
+        <li><svg class="ic"><use href="#i-ok"/></svg>Lavori, spese e pagamenti a mano</li>
+        <li><svg class="ic"><use href="#i-ok"/></svg>L'assistente: 5 frasi al giorno</li>
+        <li><svg class="ic"><use href="#i-ok"/></svg>10 clienti, 2 preventivi al mese</li></ul></div>
+      <div class="scheda pro"><hr class="linea-luce"><div class="nome">Pro <span><b>15 €</b> <small>al mese</small></span></div><ul>
+        <li><svg class="ic"><use href="#i-ok"/></svg>L'assistente: 4.500 frasi al mese</li>
+        <li><svg class="ic"><use href="#i-ok"/></svg>Promemoria di pagamento ai clienti</li>
+        <li><svg class="ic"><use href="#i-ok"/></svg>200 preventivi al mese, col tuo logo</li>
+        <li><svg class="ic"><use href="#i-ok"/></svg>Clienti senza limiti</li>
+        <li><svg class="ic"><use href="#i-ok"/></svg>Report dell'anno e piano del mese</li>
+        <li><svg class="ic"><use href="#i-ok"/></svg>Colore, tema e lavori a modo tuo</li></ul></div>
+      <div class="spazio"></div><button class="tasto">Passa a Pro</button><div class="link">Oppure 149 € all'anno: due mesi li offriamo noi</div>
+      <p class="piccolo">Disdici quando vuoi. I tuoi lavori restano tuoi.</p>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <h3>B · A confronto, riga per riga</h3>
+    <p>Una tabella: per ogni cosa vedi subito cosa hai e cosa avresti. È la più chiara, ma la più "da ufficio".</p>
+    <div class="telefono"><div class="sch">
+      <div class="torna">‹ Indietro</div><h4>Dimmelo Pro</h4><p class="sotto">15 € al mese. Disdici quando vuoi.</p>
+      <div class="conf">
+        <div class="riga"><span></span><span>Gratis</span><span>Pro</span></div>
+        <div class="riga"><span>L'assistente</span><span>5 al giorno</span><span>4.500 al mese</span></div>
+        <div class="riga"><span>Preventivi</span><span>2 al mese</span><span>200 al mese</span></div>
+        <div class="riga"><span>Clienti</span><span>10</span><span>senza limiti</span></div>
+        <div class="riga"><span>Promemoria di pagamento</span><span><svg class="ic"><use href="#i-luc"/></svg></span><span><svg class="ic"><use href="#i-ok"/></svg></span></div>
+        <div class="riga"><span>Report e piano del mese</span><span><svg class="ic"><use href="#i-luc"/></svg></span><span><svg class="ic"><use href="#i-ok"/></svg></span></div>
+        <div class="riga"><span>Colore e tema</span><span><svg class="ic"><use href="#i-luc"/></svg></span><span><svg class="ic"><use href="#i-ok"/></svg></span></div>
+        <div class="riga"><span>Lavori più comuni</span><span>3</span><span>tutti</span></div>
+        <div class="riga"><span>Chi lavora con te</span><span>1 + 1</span><span>tutti</span></div>
+      </div>
+      <div class="spazio"></div><button class="tasto">Passa a Pro</button><div class="link">Oppure 149 € all'anno: due mesi li offriamo noi</div>
+    </div></div>
+  </div>
+
+  <div class="col">
+    <h3>C · Solo quello che ci guadagni <span class="consiglio">la mia scelta</span></h3>
+    <p>Niente confronto: quattro cose che ti cambiano la giornata, dette come le diresti a un collega. Il gratis è una riga in fondo.</p>
+    <div class="telefono"><div class="sch">
+      <div class="torna">‹ Indietro</div><h4>Dimmelo Pro</h4>
+      <div class="prezzo-riga"><b>15 €</b><span>al mese</span></div><hr class="linea-luce" style="margin-bottom:8px">
+      <div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-mic"/></svg></div><div><b>Dici il lavoro, è segnato</b><span>L'assistente tutto il giorno: 4.500 frasi al mese.</span></div></div>
+      <div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-euro"/></svg></div><div><b>Ti fai pagare prima</b><span>Il promemoria a chi non paga parte da WhatsApp con un tocco.</span></div></div>
+      <div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-doc"/></svg></div><div><b>Preventivi col tuo logo</b><span>Li scrive l'assistente: 200 al mese.</span></div></div>
+      <div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-graf"/></svg></div><div><b>Sai quanto guadagni davvero</b><span>Report dell'anno, tasse da mettere da parte, piano del mese.</span></div></div>
+      <div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-pers"/></svg></div><div><b>Nessun limite</b><span>Tutti i clienti e i collaboratori che hai. E l'app del colore che vuoi.</span></div></div>
+      <details class="gratis-sotto"><summary>E se resto gratis?</summary>Continui a segnare tutto a mano. L'assistente ti ascolta 5 frasi al giorno, tieni 10 clienti e fai 2 preventivi al mese.</details>
+      <div class="spazio"></div><button class="tasto">Passa a Pro</button><div class="link">Oppure 149 € all'anno: due mesi li offriamo noi</div>
+    </div></div>
+  </div>
+</div>
+
+<section class="parte">
+  <h2>2 · "Cosa ti stai perdendo"</h2>
+  <p>La vede chi è sul piano gratis, in Impostazioni › Abbonamento. Due modi.</p>
+</section>
+<div class="colonne">
+  <div class="col">
+    <h3>A · L'elenco coi lucchetti</h3>
+    <p>Le cose di Pro, ognuna col suo lucchetto. Semplice e sempre uguale.</p>
+    <div class="telefono basso"><div class="sch">
+      <div class="perdi"><h5>Con Pro avresti anche</h5>
+        <div class="voce"><svg class="ic"><use href="#i-luc"/></svg>L'assistente tutto il giorno</div>
+        <div class="voce"><svg class="ic"><use href="#i-luc"/></svg>I promemoria di pagamento</div>
+        <div class="voce"><svg class="ic"><use href="#i-luc"/></svg>Preventivi col tuo logo</div>
+        <div class="voce"><svg class="ic"><use href="#i-luc"/></svg>Il Report dell'anno</div>
+        <div class="voce"><svg class="ic"><use href="#i-luc"/></svg>Tutti i clienti che vuoi</div>
+      </div>
+      <div class="spazio"></div><button class="tasto">Passa a Pro · 15 € al mese</button>
+    </div></div>
+  </div>
+  <div class="col">
+    <h3>B · Coi tuoi numeri <span class="consiglio">la mia scelta</span></h3>
+    <p>Non "cosa ha Pro", ma cosa è successo a TE questo mese. Sono i suoi dati veri: fa più effetto di qualsiasi elenco.</p>
+    <div class="telefono basso"><div class="sch">
+      <div class="perdi"><h5>Questo mese, senza Pro</h5>
+        <div class="numero"><b>340 €</b><span>te li devono 3 clienti. Il promemoria non è partito.</span></div>
+        <div class="numero"><b>9</b><span>giorni in cui hai finito le frasi dell'assistente.</span></div>
+        <div class="numero"><b>2</b><span>clienti nuovi che non hai potuto aggiungere.</span></div>
+      </div>
+      <div class="spazio"></div><button class="tasto">Passa a Pro · 15 € al mese</button>
+    </div></div>
+  </div>
+</div>
+
+<section class="parte">
+  <h2>3 · Una cosa bloccata</h2>
+  <p>Chi è gratis apre "Chi deve pagare": i messaggi ci sono, ma non partono. Come si vedono?</p>
+</section>
+<div class="colonne">
+  <div class="col">
+    <h3>A · Sfocato</h3>
+    <p>Il messaggio c'è ma è sfocato. Si capisce che esiste, non si legge.</p>
+    <div class="telefono basso"><div class="sch">
+      <h4 style="font-size:1.35rem">Chi deve pagare</h4><p class="sotto">2 clienti · 340 €</p>
+      <div class="msg chiuso"><div class="chi">Rossi Mario <span>220 €</span></div><p>Buongiorno, le ricordo il saldo di 220 € per il taglio siepe del 12 novembre. Grazie, buona giornata.</p><div class="lucch"><svg class="ic"><use href="#i-luc"/></svg>Manda con Pro</div></div>
+      <div class="msg chiuso"><div class="chi">Bianchi Anna <span>120 €</span></div><p>Buongiorno, le ricordo il saldo di 120 € per la potatura del 3 dicembre. Grazie.</p><div class="lucch"><svg class="ic"><use href="#i-luc"/></svg>Manda con Pro</div></div>
+    </div></div>
+  </div>
+  <div class="col">
+    <h3>B · Si legge, ma sfuma <span class="consiglio">la mia scelta</span></h3>
+    <p>Le prime parole si leggono, poi sfuma. Vedi che il messaggio è già scritto bene: manca solo mandarlo.</p>
+    <div class="telefono basso"><div class="sch">
+      <h4 style="font-size:1.35rem">Chi deve pagare</h4><p class="sotto">2 clienti · 340 €</p>
+      <div class="msg velo"><div class="chi">Rossi Mario <span>220 €</span></div><p>Buongiorno, le ricordo il saldo di 220 € per il taglio siepe del 12 novembre. Grazie, buona giornata.</p><div class="lucch"><svg class="ic"><use href="#i-luc"/></svg>Manda con Pro</div></div>
+      <div class="msg velo"><div class="chi">Bianchi Anna <span>120 €</span></div><p>Buongiorno, le ricordo il saldo di 120 € per la potatura del 3 dicembre. Grazie.</p><div class="lucch"><svg class="ic"><use href="#i-luc"/></svg>Manda con Pro</div></div>
+    </div></div>
+  </div>
+  <div class="col">
+    <h3>Il foglio che sale</h3>
+    <p>Toccando una cosa bloccata sale questo, uguale per tutte. Cambiano solo titolo e frase.</p>
+    <div class="telefono basso"><div class="sch">
+      <h4 style="font-size:1.35rem">Chi deve pagare</h4><p class="sotto">2 clienti · 340 €</p>
+      <div class="msg velo"><div class="chi">Rossi Mario <span>220 €</span></div><p>Buongiorno, le ricordo il saldo di 220 € per il taglio siepe.</p></div>
+      <div class="foglio" data-rifai><hr class="linea-luce"><h5>Rossi ti deve 220 €</h5><p>Il promemoria è pronto. Per mandarlo da WhatsApp serve Dimmelo Pro: 15 € al mese.</p><button class="tasto">Passa a Pro</button><div class="link">Non ora</div></div>
+    </div></div>
+    <button class="rifai" data-rifai-tasto>Rifai l'animazione</button>
+  </div>
+</div>
+
+<section class="parte">
+  <h2>4 · Il grazie dopo il pagamento</h2>
+  <p>Compare sopra a tutto quando torni dalla pagina di pagamento, e se ne va da solo o con un tocco. Tocca "Rifai" per rivederlo.</p>
+</section>
+<div class="colonne">
+  <div class="col">
+    <h3>A · La linea che si accende</h3>
+    <p>La linea luminosa dell'app si apre, poi sale "Grazie." Sobrio, elegante.</p>
+    <div class="telefono basso"><div class="grazie gz-a" data-rifai><div class="dentro"><hr class="linea-luce"><p class="gz-parola">Grazie.</p><p class="gz-sotto">Sei in Dimmelo Pro.</p></div></div></div>
+    <button class="rifai" data-rifai-tasto>Rifai l'animazione</button>
+  </div>
+  <div class="col">
+    <h3>B · La spunta che si disegna</h3>
+    <p>La spunta di "Fatto", grande e luminosa, si disegna da sola. È il gesto che l'app fa tutto il giorno.</p>
+    <div class="telefono basso"><div class="grazie gz-b" data-rifai><div class="dentro"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg><p class="gz-parola">Fatto: sei in Pro</p><p class="gz-sotto">Grazie, davvero.</p></div></div></div>
+    <button class="rifai" data-rifai-tasto>Rifai l'animazione</button>
+  </div>
+  <div class="col">
+    <h3>C · Si sblocca tutto <span class="consiglio">la mia scelta</span></h3>
+    <p>"Grazie!" arriva lettera per lettera, poi le cose bloccate si aprono una dopo l'altra. Fa vedere cosa hai appena comprato.</p>
+    <div class="telefono basso"><div class="grazie gz-c" data-rifai><div class="dentro"><p class="gz-parola" data-lettere>Grazie!</p><p class="gz-sotto" style="opacity:0;animation:su .5s .8s ease-out forwards">Adesso hai tutto.</p>
+      <ul><li style="animation-delay:1.2s"><svg class="ic"><use href="#i-ok"/></svg>L'assistente tutto il giorno</li><li style="animation-delay:1.45s"><svg class="ic"><use href="#i-ok"/></svg>Promemoria di pagamento</li><li style="animation-delay:1.7s"><svg class="ic"><use href="#i-ok"/></svg>Preventivi col tuo logo</li><li style="animation-delay:1.95s"><svg class="ic"><use href="#i-ok"/></svg>Clienti senza limiti</li></ul></div></div></div>
+    <button class="rifai" data-rifai-tasto>Rifai l'animazione</button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.tema button').forEach(b => b.onclick = () => {
+    document.documentElement.dataset.theme = b.dataset.t;
+    document.querySelectorAll('.tema button').forEach(x => x.classList.toggle('si', x === b));
+  });
+  // "Grazie!" lettera per lettera
+  const lettere = el => { const t = el.dataset.testo || el.textContent; el.dataset.testo = t; el.innerHTML = [...t].map((c, i) => `<span style="animation-delay:${.1 + i * .07}s">${c}</span>`).join(''); };
+  document.querySelectorAll('[data-lettere]').forEach(lettere);
+  // Rifai: si toglie e si rimette il pezzo, così le animazioni ripartono
+  document.querySelectorAll('[data-rifai-tasto]').forEach(b => b.onclick = () => {
+    const pezzo = b.closest('.col').querySelector('[data-rifai]'), copia = pezzo.cloneNode(true);
+    pezzo.replaceWith(copia); copia.querySelectorAll('[data-lettere]').forEach(lettere);
+  });
+</script>
+</body>
+</html>
