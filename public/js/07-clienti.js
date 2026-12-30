@@ -473,7 +473,7 @@ function apriPagamento(p) {
         return elencoEspandibile(chiave, suoi.map(rigaLav));
       })()}</div>
       <button type="button" class="p-tasto pieno" id="pag-salva">Salva</button>
-      <button type="button" class="p-tasto elimina pag-elimina" id="pag-elimina">Elimina pagamento <small>· tieni premuto</small></button>
+      <button type="button" class="p-tasto elimina pag-elimina" id="pag-elimina">${iconaLinea('cestino')}Elimina pagamento <small>· tieni premuto</small></button>
     </div></div>`;
   el.hidden = false; document.body.classList.add('bloccato');
   $('pag-chiudi').onclick = chiudiPagamento;

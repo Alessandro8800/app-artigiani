@@ -98,3 +98,13 @@ describe('"Segna fatto" dai fogli', () => {
     expect(fs.readFileSync('public/css/08-ultime-regole.css', 'utf8')).not.toMatch(/^\.gp-fatto \{/m);
   });
 });
+
+describe('dati vecchi: cifre scritte come testo', () => {
+  it('diventano numeri invece di sparire', () => {
+    run(`pagamenti.length = 0; spese.length = 0; pagamenti.push({ id: 1, nome: 'Rossi', importo: '30', data: '2026-11-10' }, { id: 2, nome: 'Rossi', importo: 'boh', data: '2026-11-10' }); spese.push({ id: 1, tipo: 'Altro', importo: '45,50', data: '2026-11-10', modo: 'una' })`);
+    run(`riparaDati()`);
+    expect(run(`pagamenti.map(p => p.importo)`)).toEqual([30]);
+    expect(run(`spese.map(s => s.importo)`)).toEqual([45.5]);
+    run(`pagamenti.length = 0; spese.length = 0`);
+  });
+});

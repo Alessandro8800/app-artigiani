@@ -811,3 +811,11 @@
 #scheda .cl-tendine .pr-nome { max-width: none; }
 /* (30/12) Titolo del foglio del lavoro: su due righe se non ci sta (prima "Pulizia foglie au…") */
 #l-titolo { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* (30/12) Carta del lavoro col cronometro in pausa: "Continua domani" sotto i tre tasti */
+#agenda .ca-domani { display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 0; border: 0; border-top: 1px solid var(--linea); background: none; color: var(--foglia); font: inherit; font-size: var(--t-m); font-weight: 600; }
+#agenda .lavoro .ca-domani { grid-column: 1 / -1; }
+
+/* (30/12) Tasti piccoli: l'area che si tocca arriva a 48 (il disegno resta uguale) */
+#i-aggiorna-piede { display: inline-flex; align-items: center; min-height: 48px; }
+.pag-elimina svg { width: 18px; height: 18px; flex: none; margin-right: 8px; vertical-align: -3px; }

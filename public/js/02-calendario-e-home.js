@@ -10,7 +10,7 @@ function calcolaAvvisi() {
   const avvisi = [];
   // 1. Cronometro dimenticato acceso (resta anche la card in alto: è urgente)
   if (cronometro && cronometro.chiedi)
-    avvisi.push({ gruppo: 'Cronometro', chiave: `crono:${cronometro.inizio}`, alto: true, titolo: `${cronometro.nome}: cronometro ancora acceso`, sotto: 'Scegli a che ora hai finito', azione: 'Sistema', fai: () => { chiudiAvvisi(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+    avvisi.push({ gruppo: 'Cronometro', chiave: `crono:${cronometro.inizio}`, alto: true, titolo: inPausa(cronometro) ? `${cronometro.nome}: in pausa da un altro giorno` : `${cronometro.nome}: cronometro ancora acceso`, sotto: inPausa(cronometro) ? 'Continui oggi o era finito?' : 'Scegli a che ora hai finito', azione: 'Sistema', fai: () => { chiudiAvvisi(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
   // 2. Lavori rimasti in sospeso (giorni passati, non segnati Fatto)
   for (const l of rimastiIndietro()) {
     // (7/12) un promemoria non ripete la sua frase due volte (vedi testoMemo)
@@ -571,6 +571,7 @@ function cartaLavoro(l, parte = 1, di = 1) {
       ${l.memo ? '' : tastoCrono(l)}
       <button class="ca-fatto spunta" aria-label="Segna come fatto"><svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg>Fatto</button>
     </div>
+    ${!l.memo && cronometroDi(l) && inPausa(cronometroDi(l)) ? '<button type="button" class="ca-domani">Continua domani</button>' : ''}
   </article>`;
 }
 
@@ -578,7 +579,7 @@ function cartaLavoro(l, parte = 1, di = 1) {
 function tastoCrono(l) {
   const c = cronometroDi(l), acceso = c && !inPausa(c);
   const ic = acceso ? '<path d="M9 5v14M15 5v14"/>' : '<path d="M8 5.5v13l11-6.5z"/>';
-  const testo = acceso ? 'Pausa (tieni premuto: stacco per oggi)' : c ? 'Riprendi (tieni premuto: stacco per oggi)' : 'Inizia a contare il tempo';
+  const testo = acceso ? 'Pausa (tieni premuto: continua domani)' : c ? 'Riprendi (tieni premuto: continua domani)' : 'Inizia a contare il tempo';
   const scritta = acceso ? `<b data-crono>${fmtCrono(oreCronometro(c))}</b>` : c ? 'Riprendi' : 'Inizia';
   return `<button type="button" class="ca-play${c ? (acceso ? ' acceso' : ' in-pausa') : ''}" aria-label="${testo}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span class="ca-scritta">${scritta}</span></button>`;
 }

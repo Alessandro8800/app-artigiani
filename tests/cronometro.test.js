@@ -105,12 +105,13 @@ describe('giornate di lavoro', () => {
 describe('stacco per oggi: il lavoro continua il giorno dopo', () => {
   const prossimo = () => run(`prossimoLavorativo(tra(0))`);
 
-  it('lavoro di un giorno: dopo lo stacco passa al prossimo giorno di lavoro, con le ore fatte', () => {
+  it('lavoro di un giorno: prende un giorno in più (il prossimo di lavoro), e oggi resta nel calendario', () => {
     imposta([lav({})]);
     acceso(1, 4);
     run(`fermaCronometro('stacco', Date.now(), true)`);
     const l = lavoro();
-    expect(l.data).toBe(prossimo());
+    expect(l.data).toBe(oggi());                       // (30/12) non si sposta più
+    expect(l.date).toEqual([oggi(), prossimo()]);      // due giorni: "giorno 1 di 2" e "giorno 2 di 2"
     expect(l.fatto).toBe(false);
     expect(l.sessioni).toEqual([{ data: oggi(), ore: 4 }]);
     expect(run(`lavori.length`)).toBe(1);   // stesso lavoro, nessun doppione (il prezzo non raddoppia)
@@ -217,7 +218,7 @@ describe('ore dette a voce (cronometro dimenticato)', () => {
     const l = lavoro();
     expect(l.fatto).toBe(false);
     expect(l.sessioni).toEqual([{ data: oggi(), ore: 6.5 }]);
-    expect(l.data).toBe(prossimo());
+    expect(l.date).toEqual([oggi(), prossimo()]);
   });
 
   it('ore senza dire se ha finito: si segnano soltanto, il lavoro resta da fare e non si sposta', () => {
@@ -324,7 +325,8 @@ describe('ore dette a voce (cronometro dimenticato)', () => {
     voce({ azione: 'stacco', ore: 6, nome: 'Rossi', data: 'ieri' }, 'ieri da Rossi 6 ore, domani continuo');
     expect(lavoro().sessioni).toEqual([{ data: ieri(), ore: 6 }]);
     expect(lavoro().fatto).toBe(false);
-    expect(lavoro().data >= oggi()).toBe(true);
+    expect(lavoro().data).toBe(ieri());                               // ieri resta
+    expect(lavoro().date.length).toBe(2); expect(lavoro().date[1] >= oggi()).toBe(true);
   });
 
   it('se il cronometro era acceso su quel lavoro, vince il numero detto e il cronometro si spegne', () => {
@@ -620,5 +622,51 @@ describe('collaboratore nei costi', () => {
     imposta([lav({ ora: '08:00', fine: '12:00', costi: { generale: null, voci: [{ tipo: 'Personale', chi: 'Luca', ore: 2, tariffa: 30 }] } })]);
     run(`allineaPersonale(lavori[0]);`);
     expect(run(`costiDi(lavori[0])`)).toBe(60);
+  });
+});
+
+// (30/12, il titolare col primo utente) Pausa la sera, il giorno dopo "Continua oggi": lo stesso lavoro, due giorni nel calendario.
+describe('in pausa dal giorno prima', () => {
+  const ieri = () => run(`tra(-1)`);
+  // cronometro partito ieri alle 8 (del conto: 28 ore fa), in pausa da 22 ore: 6 ore di lavoro
+  const pausaDiIeri = () => run(`cronometro = { lavoroId: 1, nome: 'Rossi', cosa: 'Siepe', inizio: Date.now() - 28 * MS_ORA, pause: [{ da: Date.now() - 22 * MS_ORA, a: null }], ultimoAccesso: Date.now() - 22 * MS_ORA };`);
+
+  it('in pausa oggi: è una pausa, nessuna domanda', () => {
+    imposta([lav({})]);
+    acceso(1, 3); run(`pausaCronometro(true); cronometro.ultimoAccesso = Date.now() - 11 * MS_ORA; cronometro.inizio = Date.now() - 11.5 * MS_ORA; controllaCronometro()`);
+    expect(run(`!!cronometro.chiedi`)).toBe(false);
+  });
+  it('il giorno dopo chiede "Continua oggi" o "Era finito", senza chiedere l’ora', () => {
+    imposta([lav({ data: ieri() })]); pausaDiIeri();
+    run(`controllaCronometro()`);
+    expect(run(`!!cronometro.chiedi`)).toBe(true);
+    const html = run(`htmlCronometro()`);
+    expect(html).toContain('Continua oggi'); expect(html).toContain('Era finito'); expect(html).toContain('6 h');
+    expect(html).not.toContain('crono-ora'); expect(html).not.toContain('ancora acceso');
+  });
+  it('"Continua oggi": le ore restano su ieri, il lavoro prende anche oggi e il tempo riparte', () => {
+    imposta([lav({ data: ieri() })]); pausaDiIeri();
+    run(`continuaOggi(cronometro.pause[0].da, true)`);
+    const l = lavoro();
+    expect(l.data).toBe(ieri()); expect(l.date).toEqual([ieri(), oggi()]);
+    expect(l.sessioni).toEqual([{ data: ieri(), ore: 6 }]);
+    expect(l.fatto).toBe(false); expect(run(`lavori.length`)).toBe(1);
+    expect(run(`cronometro && cronometro.lavoroId === 1 && !inPausa(cronometro) && !cronometro.chiedi`)).toBe(true);
+    // la sera "Fatto": le ore dei due giorni si sommano
+    run(`cronometro.inizio = Date.now() - 2 * MS_ORA; fermaCronometro('fine', Date.now(), true)`);
+    expect(lavoro().fatto).toBe(true); expect(lavoro().oreVere).toBe(8);
+    expect(lavoro().sessioni).toEqual([{ data: ieri(), ore: 6 }, { data: oggi(), ore: 2 }]);
+  });
+  it('"Era finito": fatto con le ore di ieri, nessun giorno in più', () => {
+    imposta([lav({ data: ieri() })]); pausaDiIeri();
+    run(`fermaCronometro('fine', cronometro.pause[0].da, true)`);
+    expect(lavoro().fatto).toBe(true); expect(lavoro().oreVere).toBe(6); expect(lavoro().date).toBeUndefined();
+  });
+  it('sulla carta, in pausa, c’è "Continua domani"', () => {
+    imposta([lav({})]);
+    acceso(1, 3); run(`pausaCronometro(true)`);
+    expect(run(`cartaLavoro(lavori[0])`)).toContain('class="ca-domani">Continua domani');
+    run(`riprendiCronometro(true)`);
+    expect(run(`cartaLavoro(lavori[0])`)).not.toContain('ca-domani');
   });
 });

@@ -31,13 +31,14 @@ const oreMin = ore => { const m = Math.round((ore || 0) * 60); return [Math.floo
 // "Stacco per oggi": se il lavoro non ha già un altro giorno in calendario dopo questo, continua il prossimo
 // giorno di lavoro. È lo stesso lavoro (stesso prezzo, niente doppioni): le ore fatte restano nelle giornate.
 // Restituisce il giorno in cui continua, o '' se non serve spostarlo.
-function continuaDopo(l, giorno) {
+// (30/12, il titolare col primo utente) Il lavoro NON si sposta più: prende un giorno in più. Il giorno già lavorato resta nel
+// calendario ("giorno 1 di 2"), così nello storico si vede che è durato due giorni. "proprio" = quel giorno preciso ("Continua oggi").
+function continuaDopo(l, giorno, proprio) {
   const giorni = giorniDel(l).map(x => x[0]);
-  if (giorni.some(g => g > giorno)) return '';            // ha già i giorni dopo (cantiere programmato)
-  let dopo = prossimoLavorativo(giorno);
-  while (dopo < tra(0)) dopo = prossimoLavorativo(dopo);   // stacco detto tardi (cronometro dimenticato): da oggi in poi
-  if (giorni.length > 1) lavoroAggiorna(l, { date: [...giorni, dopo] });   // lavoro di più giorni: un giorno in più
-  else { lavoroAggiorna(l, { data: dopo }); if (l.date) lavoroAggiorna(l, { date: [dopo] }); }
+  if (!proprio && giorni.some(g => g > giorno)) return '';   // ha già i giorni dopo (cantiere programmato)
+  let dopo = proprio || prossimoLavorativo(giorno);
+  if (!proprio) while (dopo < tra(0)) dopo = prossimoLavorativo(dopo);   // detto tardi (cronometro dimenticato): da oggi in poi
+  if (!giorni.includes(dopo)) lavoroAggiorna(l, { date: [...new Set([...giorni, dopo])].sort() });
   return dopo;
 }
 // Tempo che scorre, al secondo: 0:05:12, 1:23:45
@@ -148,7 +149,7 @@ function riprendiCronometro(silenzioso) {
   return t;
 }
 // modo 'fine' = ho finito (ore + Fatto); 'stacco' = fine per oggi (solo ore, il lavoro resta da fare)
-function fermaCronometro(modo, fino = Date.now(), silenzioso, ridisegna = true) {
+function fermaCronometro(modo, fino = Date.now(), silenzioso, ridisegna = true, proprio) {
   if (!cronometro) { if (!silenzioso) avvisa('Nessun lavoro in corso'); return 'Nessun lavoro in corso'; }
   const copia = JSON.parse(JSON.stringify(cronometro));
   const ore = arrotondaOre(oreCronometro(cronometro, fino));   // arrotondate come scelto (minimo un passo)
@@ -156,31 +157,31 @@ function fermaCronometro(modo, fino = Date.now(), silenzioso, ridisegna = true) 
   cronometro = null;
   if (!l) { dbSalva(); tutto(); if (!silenzioso) avvisa('Il lavoro non c\'è più: cronometro fermato'); return 'Cronometro fermato'; }
   const prOra = { ora: l.ora, fine: l.fine };
-  const { prima, dopo } = registraOre(l, iso(new Date(copia.inizio)), ore, modo);
+  const { prima, dopo } = registraOre(l, iso(new Date(copia.inizio)), ore, modo, proprio);
   Object.assign(prima, prOra);
   // (16/12, scelta del titolare) Inizio e fine presi dal cronometro, se lui non li aveva messi (lavoro di un giorno solo)
   const giorno = iso(new Date(copia.inizio));
-  if (iso(new Date(fino)) === giorno && (l.data === giorno || !l.data)) {
+  if (modo !== 'stacco' && iso(new Date(fino)) === giorno && (l.data === giorno || !l.data) && giorniDel(l).length <= 1) {   // (30/12) non se continua un altro giorno: l'orario di un giorno non vale per tutti
     if (!oraVera(l.ora)) lavoroAggiorna(l, { ora: oraDi(copia.inizio) });
     const f = oraDi(fino);
     if (!fineScelta(l) && minutiOra(f) > minutiOra(l.ora)) lavoroAggiorna(l, { fine: f });
   }
   dbSalva(); if (ridisegna) tutto();
-  const t = `${l.nome}: ${modo === 'fine' ? 'fatto' : 'stacco per oggi'} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}${dopo ? ` · continua ${nomeGiorno(dopo).toLowerCase()}` : ''}`;
+  const t = `${l.nome}: ${modo === 'fine' ? 'fatto' : 'fermo per oggi'} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}${dopo ? ` · continua ${nomeGiorno(dopo).toLowerCase()}` : ''}`;
   if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => { Object.assign(l, prima); cronometro = copia; dbSalva(); tutto(); } });
   return t;
 }
 
 // Segna delle ore su un lavoro, in un giorno. modo: 'fine' (e Fatto), 'stacco' (continua il prossimo giorno di lavoro),
 // 'salva' / 'ore' (solo le ore). Restituisce come era prima (per "Annulla") e il giorno in cui continua.
-function registraOre(l, giorno, ore, modo) {
+function registraOre(l, giorno, ore, modo, proprio) {
   const prima = { oreVere: l.oreVere, cronoOre: l.cronoOre, fatto: l.fatto, sessioni: l.sessioni, data: l.data, date: l.date };
   lavoroAggiorna(l, { cronoOre: alMinuto((l.cronoOre || 0) + ore) });   // più giorni ("stacco" e poi di nuovo "inizio") si sommano
   lavoroAggiorna(l, { oreVere: l.cronoOre });
   if (typeof allineaPersonale === 'function') allineaPersonale(l);   // (19/12 sera) il collaboratore prende le ore del cronometro
   aggiungiGiornata(l, giorno, ore);                                      // e ogni giornata resta segnata a parte
   if (modo === 'fine') lavoroSegnaFatto(l, true);
-  const dopo = modo === 'stacco' ? continuaDopo(l, giorno) : '';
+  const dopo = modo === 'stacco' ? continuaDopo(l, giorno, proprio) : '';
   return { prima, dopo };
 }
 
@@ -226,7 +227,7 @@ function segnaOreDette(nome, cosa, ore, modo, silenzioso, giorno, scelto) {
   const { prima, dopo } = registraOre(l, passato || tra(0), ore, modo);
   if (daRimettere) Object.assign(prima, daRimettere);
   dbSalva(); tutto();
-  const cosaFatta = modo === 'fine' ? 'fatto' : modo === 'stacco' ? (passato ? 'stacco' : 'stacco per oggi') : 'ore segnate';
+  const cosaFatta = modo === 'fine' ? 'fatto' : modo === 'stacco' ? (passato ? 'fermo' : 'fermo per oggi') : 'ore segnate';
   const t = `${l.nome}: ${cosaFatta}${passato ? ' ' + nomeGiorno(passato).toLowerCase() : ''} · ${fmtDurata(ore)}${l.cronoOre !== ore ? ` (in tutto ${fmtDurata(l.cronoOre)})` : ''}${dopo ? ` · continua ${nomeGiorno(dopo).toLowerCase()}` : ''}${nota ? ' · ' + nota : ''}`;
   if (!silenzioso) avvisa(t, { etichetta: 'Annulla', fai: () => {
     if (creato) lavoroRimuovi(l); else Object.assign(l, prima);
@@ -239,6 +240,8 @@ function segnaOreDette(nome, cosa, ore, modo, silenzioso, giorno, scelto) {
 // Dimenticato acceso: più di 10 ore dall'ultima volta che hai usato l'app, o app aperta un altro giorno → chiedo a che ora hai finito
 function controllaCronometro() {
   if (!cronometro || cronometro.chiedi) return;
+  // (30/12) In pausa nello stesso giorno: è una pausa, non un cronometro dimenticato. Il giorno dopo si chiede "Continua oggi?"
+  if (inPausa(cronometro) && iso(new Date(cronometro.inizio)) === tra(0)) return;
   const rif = Math.max(cronometro.inizio, cronometro.ultimoAccesso || 0);
   if (Date.now() - rif > 10 * MS_ORA || iso(new Date(cronometro.inizio)) !== tra(0)) { cronometro.chiedi = true; dbSalva(); disegnaAvvisiHome(); }
 }
@@ -250,27 +253,54 @@ function htmlCronometro() {
   // Il tempo che scorre è sulla carta del lavoro (tasto ▶/⏸). Qui resta solo la domanda "a che ora hai finito?"
   if (!cronometro || !cronometro.chiedi) return '';
   const c = cronometro;
+  // (30/12) Era in pausa: l'ora in cui si è fermato è quella della pausa. Due tasti: continua oggi (un giorno in più e il tempo riparte) o era finito.
+  if (inPausa(c)) {
+    const da = c.pause[c.pause.length - 1].da;
+    return `<div class="banner crono crono-chiedi"><span><strong>${sicuro(c.nome)}: ${nomeGiorno(iso(new Date(da))).toLowerCase()} ti sei fermato alle ${oraDi(da)}</strong>
+        <small>Hai fatto ${fmtDurata(arrotondaOre(oreCronometro(c, da)))}. Continui oggi o era finito?</small></span>
+      <div class="crono-tasti">
+        <button type="button" class="salva" id="crono-continua-oggi">Continua oggi</button>
+        <button type="button" class="secondario" id="crono-era-finito">Era finito</button>
+      </div></div>`;
+  }
   {
+    const altroGiorno = iso(new Date(c.inizio)) !== tra(0);
     // Proposta: l'ora dell'ultimo uso dell'app (se quel giorno), altrimenti inizio + durata prevista, al massimo le 19
     const l = lavoroDelCronometro(), inizio = new Date(c.inizio);
     const sera = new Date(inizio); sera.setHours(19, 0, 0, 0);
     let prop = (c.ultimoAccesso && iso(new Date(c.ultimoAccesso)) === iso(inizio) && c.ultimoAccesso > c.inizio) ? c.ultimoAccesso
       : Math.min(c.inizio + ((l && l.durata) || 2) * MS_ORA, sera.getTime());
     if (prop <= c.inizio) prop = c.inizio + MS_ORA;
-    return `<div class="banner crono crono-chiedi"><span><strong>⏱ ${sicuro(c.nome)}: il cronometro è ancora acceso</strong>
+    return `<div class="banner crono crono-chiedi"><span><strong>${sicuro(c.nome)}: il cronometro è ancora acceso</strong>
         <small>Acceso ${nomeGiorno(iso(inizio)).toLowerCase()} alle ${oraDi(c.inizio)}. A che ora hai finito?</small></span>
       <input type="time" id="crono-ora" value="${oraDi(prop)}" aria-label="Ora di fine">
       <div class="crono-tasti">
         <button type="button" class="salva" id="crono-fine-ora">${iconaLinea('ok')}Finito</button>
-        <button type="button" class="secondario" id="crono-stacco-ora">Stacco</button>
+        <button type="button" class="secondario" id="crono-stacco-ora">${altroGiorno ? 'Continua oggi' : 'Continua domani'}</button>
         <button type="button" class="secondario" id="crono-ancora">Sto ancora lavorando</button>
       </div></div>`;
   }
 }
 
+// (30/12) "Continua oggi": le ore fino a "fino" restano sul giorno in cui era partito, il lavoro prende anche oggi e il tempo riparte
+function continuaOggi(fino, silenzioso) {
+  const l = lavoroDelCronometro();
+  const t = fermaCronometro('stacco', fino, true, false, tra(0));
+  if (!l) { tutto(); if (!silenzioso) avvisa(t); return t; }
+  avviaCronometro(null, null, true, l);
+  const detto = `${l.nome}: continui oggi · il tempo è ripartito`;
+  if (!silenzioso) avvisa(detto);
+  return detto;
+}
 function collegaCronometro() {
   if (!cronometro) return;
   const c = cronometro;
+  if (c.chiedi && inPausa(c)) {
+    const da = c.pause[c.pause.length - 1].da;
+    $('crono-continua-oggi').onclick = () => continuaOggi(da);
+    $('crono-era-finito').onclick = () => fermaCronometro('fine', da);
+    return;
+  }
   if (c.chiedi) {
     const fino = () => {   // l'ora scelta, nel giorno in cui era partito
       const [h, m] = ($('crono-ora').value || '').split(':').map(Number);
@@ -279,7 +309,7 @@ function collegaCronometro() {
     };
     const chiudi = modo => { const f = fino(); if (!(f > c.inizio)) return avvisa(`Scegli un'ora dopo le ${oraDi(c.inizio)}`); fermaCronometro(modo, f); };
     $('crono-fine-ora').onclick = () => chiudi('fine');
-    $('crono-stacco-ora').onclick = () => chiudi('stacco');
+    $('crono-stacco-ora').onclick = () => { const f = fino(); if (!(f > c.inizio)) return avvisa(`Scegli un'ora dopo le ${oraDi(c.inizio)}`); if (iso(new Date(c.inizio)) !== tra(0)) continuaOggi(f); else fermaCronometro('stacco', f); };
     $('crono-ancora').onclick = () => { c.chiedi = false; c.ultimoAccesso = Date.now(); dbSalva(); disegnaAvvisiHome(); };
     return;
   }
@@ -303,6 +333,13 @@ document.addEventListener('pointerdown', e => {
 });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(_cronoPremuto), true));
 document.addEventListener('contextmenu', e => { if (e.target.closest('.ca-play')) e.preventDefault(); });
+// (30/12) In pausa, sotto i tasti della carta c'è "Continua domani": prima si poteva solo tenendo premuto, e nessuno lo trovava
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ca-domani'); if (!b) return;
+  e.stopPropagation();
+  const l = lavoroDaId(b.closest('.lavoro')?.dataset.id);
+  if (l && cronometroDi(l)) { vibra(); fermaCronometro('stacco'); }
+}, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('.ca-play'); if (!b) return;
   e.stopPropagation();

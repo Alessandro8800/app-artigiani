@@ -101,6 +101,22 @@ function htmlDurataFatto(l) {
   const altri = orePersone(l) !== o ? ` <small class="ore-previste">· ${fmtDurata(orePersone(l))} di lavoro, con ${sicuro(conChiDi(l).join(', '))}</small>` : '';
   return `<b>${fmtDurata(o)}${l.prezzo && o > 0 ? ' · ' + euro(arrotonda(l.prezzo / o)) + " all'ora" : ''}${altri}</b>`;
 }
+// (30/12) Un lavoro già fatto che è durato un giorno in più: si aggiunge dopo, così nel calendario restano tutti i suoi giorni.
+// Si sceglie tra i giorni vicini (fino a oggi); il prezzo e le ore non cambiano.
+async function aggiungiGiornoAlLavoro(l) {
+  const suoi = giorniDel(l).map(x => x[0]), oggi = tra(0), piu = (g, n) => { const d = daIso(g); d.setDate(d.getDate() + n); return iso(d); };
+  const liberi = [];
+  for (let n = 1; n <= 7 && liberi.length < 4; n++) { const g = piu(suoi[suoi.length - 1], n); if (g <= oggi) liberi.push(g); }
+  for (let n = 1; n <= 3; n++) liberi.push(piu(suoi[0], -n));
+  const scelte = liberi.filter(g => !suoi.includes(g)).map(g => ({ testo: maiuscola(nomeGiorno(g)), valore: g }));
+  const g = await chiediSceltaTra({ titolo: 'Aggiungi un giorno', testo: `${l.nome}: ${suoi.length > 1 ? 'fatto in ' + suoi.length + ' giorni' : 'fatto ' + nomeGiorno(suoi[0]).toLowerCase()}. In che altro giorno ci hai lavorato?`, scelte });
+  if (!g) return;
+  const prima = { data: l.data, date: l.date };
+  const tutti = [...suoi, g].sort();
+  lavoroAggiorna(l, { data: tutti[0], date: tutti }); dbSalva(); tutto();
+  if (!$('lavoro').hidden) disegnaLavoro();
+  avvisa(`${l.nome}: aggiunto ${nomeGiorno(g).toLowerCase()}`, { etichetta: 'Annulla', fai: () => { lavoroAggiorna(l, prima); dbSalva(); tutto(); if (!$('lavoro').hidden) disegnaLavoro(); } });
+}
 function disegnaLavoro() {
   const l = lavoroAperto, c = datiCliente(l.nome);
   if (!l.costi) lavoroAggiorna(l, { costi: { generale: null, voci: [] } });
@@ -133,7 +149,7 @@ function disegnaLavoro() {
       ${cartaFatto}
       ${vociR.length ? `<div class="l-report-voci">${vociR.map(v => v.tipo === 'Personale' ? `<div class="l-report-voce"><span>${sicuro(v.chi || 'Collaboratore')}</span><b>${euro(importoVoce(v))}</b><small>${fmtDurata(v.ore || 0)} × ${virgola(v.tariffa)} €/h</small></div>` : `<div class="l-report-voce"><span>${sicuro(v.tipo || 'Altro')}</span><b>${v.importo != null ? euro(v.importo) : '—'}</b></div>`).join('')}</div>` : ''}
       <div class="l-report-info">
-        <div class="l-report-riga"><span>Data</span><b>${dataBreve(l.data)}</b></div>
+        <div class="l-report-riga"><span>${giorniDel(l).length > 1 ? 'Giorni' : 'Data'}</span><b>${l.date && l.date.length > 1 ? l.date.map(g => dataBreve(g)).join(', ') : giorniDel(l).length > 1 ? dataBreve(l.data) + ' · ' + giorniDel(l).length + ' giorni' : dataBreve(l.data)}</b></div>
         <!-- (17/12 sera, prova prove/home-tutto) Durata: in ore (con quanto hai preso all'ora) o in giorni (quanto al giorno), o + Metti le ore -->
         <div class="l-report-riga"><span>Durata</span>${htmlDurataFatto(l)}</div>
         ${(l.sessioni || []).length > 1 ? elencoEspandibile('lavoro-giornate:' + l.id, l.sessioni.map(g => `<div class="l-report-riga l-giornata"><span>${sicuro(nomeGiorno(g.data))}</span><b>${fmtDurata(g.ore)}</b></div>`)) : ''}
@@ -142,11 +158,13 @@ function disegnaLavoro() {
       <div class="l-azioni-righe">
         <button type="button" class="pr-riga" id="l-modifica-btn"><span class="pr-nome">Modifica</span><span class="pr-valore">${DIPENDENTI.some(d => d.nome) ? "orario, con chi, prezzo, costi" : "orario, prezzo, costi"}</span>${FRECCIA_RIGA}</button>
         <!-- (16/12) tolto dall'Orario: un lavoro segnato fatto per sbaglio si rimette da fare da qui -->
+        ${l.fatto && !l.memo ? `<button type="button" class="pr-riga" id="l-piu-giorno"><span class="pr-nome">Aggiungi un giorno</span><span class="pr-valore"></span>${FRECCIA_RIGA}</button>` : ''}
         ${l.fatto ? `<button type="button" class="pr-riga" id="l-dafare-btn"><span class="pr-nome">Rimetti da fare</span><span class="pr-valore"></span>${FRECCIA_RIGA}</button>` : ''}
       </div>
       <div class="in-fondo"><button type="button" class="l-btn-annulla" id="l-elimina-btn">${iconaLinea('cestino')}Elimina lavoro <small>· tieni premuto</small></button></div>`;
     $('l-cliente').onclick = () => { const nome = l.nome; lavoroDaRiaprire = l.id; $('lavoro').hidden = true; lavoroModo = 'modifica'; tutto(); if ($('scheda').hidden || schedaNome !== nome) apriScheda(nome); else disegnaScheda(); };
     $('l-modifica-btn').onclick = () => { lavoroModo = 'modifica'; disegnaLavoro(); };
+    if ($('l-piu-giorno')) $('l-piu-giorno').onclick = () => aggiungiGiornoAlLavoro(l);
     if ($('l-dafare-btn')) $('l-dafare-btn').onclick = () => { lavoroSegnaFatto(l, false); lavoroModo = 'modifica'; tutto(); disegnaLavoro(); };
     if ($('l-metti-ore')) $('l-metti-ore').onclick = () => apriLavoro(l.id, 'ore');
     tieniPremutoPer($('l-elimina-btn'), () => eliminaLavoroConAnnulla(l));

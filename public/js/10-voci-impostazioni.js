@@ -737,7 +737,7 @@ const GRUPPI_IMP = [
     { id: 'tutorial', nome: 'Rivedi la guida iniziale', valore: () => '', azione: () => { rigaAperta = null; tornaAlCalendario(); setTimeout(avviaGuida, 250); } },
     { id: 'home', nome: 'Metti l’app nella schermata Home', valore: () => '', nascosta: () => appInstallata(), azione: () => mettiInHome() },
     // (7/12) Segnala un problema: il corpo è in 22-segnala.js
-    { id: 'contatti', nome: 'Segnala un problema', valore: () => { const n = leggiRegistro().filter(x => x.tipo !== 'rete').length; return n ? (n === 1 ? '1 errore annotato' : n + ' errori annotati') : ''; }, corpo: el => disegnaSegnala(el) },
+    { id: 'contatti', nome: 'Segnala un problema', valore: () => '' /* (30/12) "2 errori annotati" a chi usa l'app non dice niente: il conto resta dentro la pagina */, corpo: el => disegnaSegnala(el) },
     // (11/12) Detto com'è davvero, col piccolo server. (17/12 sera) A righe: cosa, e in grigio dove va.
     // (24/12 notte) Con l'account non è più "solo sul telefono": chi è entrato ha online la copia e i dati dell'account. Chi non è entrato no.
     { id: 'privacy', nome: 'Privacy', valore: () => '', corpo: el => {

@@ -78,10 +78,10 @@ export async function preparaAccount(db) {
   if (pronte.has(db)) return;
   for (const sql of TABELLE) await db.prepare(sql).run();
   const ci = new Set((await db.prepare('PRAGMA table_info(utenti)').all()).results.map(r => r.name));
-  for (const c of COLONNE_UTENTI) if (!ci.has(c.split(' ')[0])) await db.prepare('ALTER TABLE utenti ADD COLUMN ' + c).run();
+  for (const c of COLONNE_UTENTI) if (!ci.has(c.split(' ')[0])) { try { await db.prepare('ALTER TABLE utenti ADD COLUMN ' + c).run(); } catch (e) { /* due richieste insieme: l'ha già aggiunta l'altra */ } }
   // (28/12) la copia dice anche quante altre cose ha dentro (note, preventivi, spese…) e da quando è da parte
   const cc = new Set((await db.prepare('PRAGMA table_info(copie)').all()).results.map(r => r.name));
-  for (const c of ['cose INTEGER', 'messa TEXT']) if (!cc.has(c.split(' ')[0])) await db.prepare('ALTER TABLE copie ADD COLUMN ' + c).run();
+  for (const c of ['cose INTEGER', 'messa TEXT']) if (!cc.has(c.split(' ')[0])) { try { await db.prepare('ALTER TABLE copie ADD COLUMN ' + c).run(); } catch (e) { /* c'è già */ } }
   // (30/12) il pagamento ricorda com'era il piano un attimo prima (piano, scadenza, Pro dal, disdetta): serve a "Togli" nel pannello.
   // Due richieste insieme possono provarci tutte e due: la seconda trova la colonna già fatta, e va bene così.
   const cp = new Set((await db.prepare('PRAGMA table_info(pagamenti_abb)').all()).results.map(r => r.name));

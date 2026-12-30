@@ -134,7 +134,7 @@ capitolo({ id: 'glossario', n: 19, gruppo: 'Aiuto', t: 'Parole dell\'app', sotto
       ['Ritardo', 'giorni passati dal lavoro più vecchio non pagato'],
       ['Arancione / rosso', 'il cliente è in ritardo: arancione è ora di un messaggio, rosso è ora di telefonare'], ['Ultimo avviso', 'il messaggio che parte 5 giorni di lavoro dopo la telefonata, se non ha pagato'], ['Collaboratore / Dipendente', 'chi lavora con te: il collaboratore lo paghi a ore, il dipendente ha lo stipendio'], ['Regime', 'forfettario o ordinario: decide tasse, IVA e bollo'], ['Lavori da segnare', 'lavori di giorni passati non ancora segnati Fatto'],
       ['Spese', 'nei Conti: le spese dell\'attività più i costi dei lavori'], ['Spese dell\'attività', 'quelle non legate a un lavoro (benzina, attrezzi…)'],
-      ['Stacco', 'finire per oggi: le ore restano, il lavoro continua'],
+      ['Continua domani', 'finire per oggi: le ore restano, il lavoro prende un giorno in più'],
       ['Ti devono', 'quanto ti devono i clienti, in tutto']),
     vedi: ['inizio-cose'] },
 ] });

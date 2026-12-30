@@ -112,6 +112,9 @@ function riparaDati() {
     if (toccato) fatti.lavori++;
   }
   if (fatti.lavori) lavori.splice(0, Infinity, ...buoni);
+  // (30/12) Una cifra scritta come testo ("30", "45,50") diventa un numero: prima quella riga veniva tolta
+  const _daTesto = x => { if (x && typeof x === 'object' && typeof x.importo === 'string') { const n = Number(x.importo.replace(/[€\s]/g, '').replace(',', '.')); if (x.importo.trim() && isFinite(n)) x.importo = n; } };
+  pagamenti.forEach(_daTesto); spese.forEach(_daTesto);
   // pagamenti: una cifra che non è un numero non si può contare; la data rovinata diventa oggi
   const pag = pagamenti.filter(p => p && typeof p === 'object' && _CIFRA_BUONA(p.importo) && p.importo > 0);
   fatti.pagamenti += pagamenti.length - pag.length;

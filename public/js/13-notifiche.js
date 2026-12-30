@@ -89,9 +89,10 @@ function notificaMattina(g) {
 
 function notificaSera(g) {
   const d = NOTIFICHE.sera.dentro;
-  const nonFatti = d.nonfatti ? lavoriNotifica(g).filter(l => !l.fatto) : [];
+  const fermo = cronometro && inPausa(cronometro) ? cronometro : null;   // (30/12) in pausa: lo riprende domani, non è una dimenticanza
+  const nonFatti = d.nonfatti ? lavoriNotifica(g).filter(l => !l.fatto && !(fermo && fermo.lavoroId === l.id)) : [];
   const conferme = d.conferme ? totaleConferme() : 0;
-  const tempo = d.tempo && cronometro ? cronometro : null;
+  const tempo = d.tempo && cronometro && !fermo ? cronometro : null;
   const cose = nonFatti.length + conferme + (tempo ? 1 : 0);
   if (!cose) return null;   // hai chiuso tutto: niente notifica
   const parti = [];
@@ -155,7 +156,7 @@ function notificaPromemoria(m) {
 }
 
 function notificaTempo(adesso = Date.now()) {
-  if (!cronometro) return null;
+  if (!cronometro || inPausa(cronometro)) return null;
   const ore = oreCronometro(cronometro, adesso);
   if (ore < ORE_TEMPO_DIMENTICATO) return null;
   const tot = Math.round(ore * 60), h = Math.floor(tot / 60), min = tot % 60;
@@ -253,7 +254,7 @@ function eseguiAzioneNotifica(azione, d) {
     if (m && !m.fatto) { m.fatto = true; tutto(); avvisa(`Fatto: ${m.nome}`, { etichetta: 'Annulla', fai: () => { m.fatto = false; tutto(); } }); }
     vista('calendario'); return;
   }
-  if (azione === 'fermatempo') { if (cronometro) fermaCronometro('stacco'); vista('calendario'); return; }
+  if (azione === 'fermatempo') { if (cronometro) fermaCronometro('salva'); vista('calendario'); return; }   // (30/12) "Ferma ora" ferma e basta: non aggiunge un giorno
   // "apri": il posto giusto per ogni momento
   if (d.momento === 'mese') { kTipo = 'mese'; kSpost = -1; vista('conti'); if (typeof disegnaConti === 'function') disegnaConti(); return; }
   if (d.momento === 'sera' && d.conferme) { vista('calendario'); apriInbox('tutto'); return; }

@@ -120,12 +120,29 @@ Il fratello è su dimmelo.app dal 29/12, **Pro** (sul server: 35 lavori, 367 cli
 **Le tre riaperture del 28/12**: due sono spiegate (versione nuova + ripristino). La terza con ogni probabilità è la seconda pubblicazione di quella sera
 (un'altra versione nuova). Non si riesce a rifare in prova: se ricapita con una pubblicazione sola, va guardata.
 
+### Cronometro: pausa che vale per domani (30/12, chiesto dal primo utente; NON pubblicato)
+
+Lui metteva in pausa la sera pensando di riprendere il giorno dopo, e l'app lo trattava come un cronometro dimenticato.
+- **In pausa dal giorno prima**: in cima "ieri ti sei fermato alle 17:10 · Hai fatto 6 h" con **Continua oggi** e **Era finito** (niente ora da scegliere).
+  `continuaOggi(fino)` in `09c-cronometro.js`: le ore restano sul giorno di prima, il lavoro prende anche oggi, il tempo riparte.
+- **Il lavoro non si sposta più: prende un giorno in più** (`continuaDopo`, `l.date`). Nel calendario "giorno 1 di 2" e "giorno 2 di 2".
+  Non riportare lo spostamento: nello storico si deve vedere che è durato due giorni.
+- **"Continua domani"** è un tasto sotto i tre della carta quando il cronometro è in pausa (`ca-domani`). La parola "stacco" non c'è più a schermo;
+  nel codice e a voce il modo si chiama ancora `'stacco'`.
+- Cronometro dimenticato davvero (acceso, non in pausa): Finito / Continua oggi (o Continua domani se è lo stesso giorno) / Sto ancora lavorando.
+- In pausa: niente notifica "il tempo corre ancora", e la sera quel lavoro non è tra i "non segnati". "Ferma ora" dalla notifica salva le ore e basta.
+- Lavoro già fatto: **Aggiungi un giorno** nel resoconto (`aggiungiGiornoAlLavoro`), si sceglie tra i giorni vicini.
+- Scelta di Claude: pausa lasciata per tre giorni → "Continua oggi" aggiunge solo oggi, non i giorni in mezzo.
+- **Mai provato su un telefono vero.** Test in `tests/cronometro.test.js` ("in pausa dal giorno prima").
+
+Chiuse il 30/12 pomeriggio anche: cifre scritte come testo nei dati vecchi (diventano numeri), cestino su Elimina pagamento, "errori annotati" via
+dall'elenco delle Impostazioni, "Cerca aggiornamenti" alto 48, `ALTER` vecchi del server protetti. Test: 852.
+
 ### Cose piccole ancora aperte (nessuna fa perdere dati o soldi)
 
 - **Server**: il pannello scarica tutto a ogni clic (`4-server.md` 9: si rompe con centinaia di utenti, non prima); `tocchi`, `azioni`, `errori_app`, `uso`, `storia`
-  non si svuotano (dopo quanto, lo decide il titolare col consulente); gli `ALTER` vecchi di `preparaAccount` senza protezione (punto 12).
-- **Dati**: cifre scritte come testo nei dati vecchi vengono tolte invece che convertite (`2-dati.md` M5, mai visto succedere).
-- **Schermate** (`5-schermate.md`): simboli nel testo ("+ Aggiungi un costo", "Vedi ›"); il tasto Salva nella modifica del pagamento e il suo Elimina senza cestino;
+  non si svuotano (dopo quanto, lo decide il titolare col consulente). **Il titolare (30/12): queste due ora non servono, non farle.**
+- **Schermate** (`5-schermate.md`): simboli nel testo ("+ Aggiungi un costo", "Vedi ›"); il tasto Salva nella modifica del pagamento;
   tasti e scritte piccoli (M8); a 320 di larghezza qualche scritta tagliata; Spesa › Giorno col calendario del telefono; Esci ed Elimina account sotto "Assistente vocale";
   in home, finiti i lavori di oggi compare Domani coi tasti Inizia/Fatto.
 - **Aggiornamenti**: la versione nuova ricarica la pagina mentre la si usa (una frase che si sta dettando si perde). Scelta del titolare: di sottofondo, senza avvisi.
