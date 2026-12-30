@@ -352,3 +352,11 @@ Il titolare ha pagato con la carta finta: pagina aperta, tre avvisi accettati, a
 - **Pagamento che non passa: NON provato dal vero.** Con la carta rifiutata (4000 0000 0000 0341) Stripe rifiuta di reimpostare il ciclo e non manda nessun avviso.
   Il caso vero (rata che scade e non passa → `past_due`) è coperto solo dai test col finto Stripe. **Prova naturale il 30/01/2027**: l'abbonamento di prova
   del titolare in Sandbox ha solo la carta rifiutata. Quel giorno nella sua Storia deve comparire "Pagamento non riuscito su Stripe" e la scadenza non deve allungarsi.
+
+## Prezzi: idee fissate il 30/12 sera (NON ancora messe da nessuna parte)
+
+- **15 € al mese, 149 € all'anno**, tutto compreso. Prova gratis **30 giorni** (resta). Niente promozioni per ora.
+- Ricerca fatta: i concorrenti italiani stanno tra 15 e 30 €/mese (VerdePro: Solo 99 €/anno con 40 clienti, Base 16,90, Pro 34,90; TribApp e Gestionale Giardini Pro 29).
+- L'assistente costa pochi centesimi a persona al mese (fratello: 98 frasi in 12 giorni = 0,16 $).
+- Per metterli: cifre nel pannello (le cambia il titolare), tariffe nuove sull'account Stripe vero (dopo il commercialista), i due codici `price_` in `wrangler.toml`.
+- Da decidere: la lista "Gratis / Pro" per l'app e per il sito (vedi sotto quando decisa).
