@@ -52,10 +52,12 @@ export async function sincronizza(env, db, u) {
   if (viva) {
     const fino = piuGiorniIso(giornoDi(fineDi(viva)), GIORNI_DI_GRAZIA);
     const disdetto = viva.cancel_at_period_end ? (u.disdetto || new Date().toISOString()) : null;
-    const eraPro = pianoDi(u, oggi()).tipo === 'pro';
+    // Stripe manda più avvisi nello stesso secondo: 'Pro con Stripe' si scrive nella Storia una volta sola, da chi per primo segna l'abbonamento
+    const primo = await db.prepare('UPDATE utenti SET stripe_abbonamento = ? WHERE id = ? AND (stripe_abbonamento IS NULL OR stripe_abbonamento != ?)').bind(viva.id, u.id, viva.id).run();
+    const nuovo = primo && primo.meta && typeof primo.meta.changes === 'number' ? primo.meta.changes > 0 : u.stripe_abbonamento !== viva.id;
     await db.prepare("UPDATE utenti SET piano = 'pro', pro_fino = ?, pro_dal = COALESCE(pro_dal, ?), disdetto = ?, stripe_abbonamento = ? WHERE id = ?")
       .bind(fino, oggi(), disdetto, viva.id, u.id).run();
-    if (!eraPro) await segnaStoria(db, u.id, 'piano', 'Pro con Stripe');
+    if (nuovo) await segnaStoria(db, u.id, 'piano', 'Pro con Stripe');
     if (!!disdetto !== !!u.disdetto) await segnaStoria(db, u.id, disdetto ? 'disdetta' : 'riattivato', disdetto ? `Su Stripe: resta Pro fino al ${fino.split('-').reverse().join('/')}` : 'Su Stripe: ha tolto la disdetta');
     Object.assign(u, { piano: 'pro', pro_fino: fino, pro_dal: u.pro_dal || oggi(), disdetto, stripe_abbonamento: viva.id });
   } else if (inRitardo) {

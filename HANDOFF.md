@@ -334,3 +334,12 @@ Dove sopra c'è scritto "NON pubblicato" per cose del 30/12, vale questa riga. D
   `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.created/updated/deleted`.
 - **Da decidere col commercialista prima dei soldi veri**: a chi è intestato l'account Stripe (oggi: Riccardo), IVA e fatture (il codice non le tocca).
 - Test: `server/test/stripe.test.js` (16, con uno Stripe finto). La forma delle risposte è fissata alla versione `2025-03-31.basil` (con una più vecchia Stripe rifiuta la pagina quando è acceso Managed Payments): se Stripe la rifiuta, si vede alla prima prova.
+
+### Stripe, prima prova vera (30/12, Sandbox): FUNZIONA
+
+Il titolare ha pagato con la carta finta: pagina aperta, tre avvisi accettati, account Pro fino al 31/01/2027, pagamento segnato una volta.
+- **Il cliente ha pagato 12,20 €, non 10**: con Managed Payments Stripe aggiunge l'IVA (22%) SOPRA il prezzo. Da decidere col titolare e il commercialista:
+  prezzo "IVA inclusa" (si cambia sulla tariffa in Stripe) oppure 10 € + IVA, e se tenere Managed Payments. Le scritte dell'app dicono "10 € al mese".
+- Managed Payments vuole: codice imposta sul prodotto (messo: SaaS uso aziendale) e versione API almeno `2025-03-31.basil`.
+- Ancora da provare: Disdici dall'app, "Carta e ricevute", rinnovo, pagamento fallito, Elimina account con abbonamento attivo.
+- Corretto ma NON pubblicato: "Pro con Stripe" scritto tre volte nella Storia (tre avvisi insieme).
