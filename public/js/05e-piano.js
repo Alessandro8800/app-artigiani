@@ -1,6 +1,6 @@
 // 05e-piano.js — (24/12) I piani nell'app: Prova gratis (a tempo) oppure Dimmelo Pro.
 // Scelte del titolare (HANDOFF, "Piani nell'app"; prova grafica in prove/piani/):
-//  - NESSUN avviso che la prova sta per finire. Il piano si vede solo in Impostazioni › Assistente vocale
+//  - NESSUN avviso che la prova sta per finire. Il piano si vede solo in Impostazioni › Abbonamento
 //    e quando tocchi Parla a prova finita (sale il foglio "La prova gratis è finita");
 //  - pagina "Passa a Pro": un prezzo, tre righe, un tasto; l'annuale in piccolo sotto;
 //  - finita la prova il gratis ha dei limiti: Parla fermo, 20 clienti, 2 preventivi al mese, niente Report avanzato.
@@ -249,7 +249,7 @@ function disegnaAbbonamento(el) {
   if (p.tipo === 'pro' && p.fino && !p.disdetto) h += pNota(`Il prossimo pagamento è entro il ${fmtGiornoLungo.format(daIso(p.fino))}. Se non rinnovi passi al piano gratis: i tuoi lavori restano tutti.`);
   h += pLink('Hai un dubbio? Scrivici su WhatsApp', 'id="abb-scrivi"');
   if (disdici) h += pTasto('Disdici l’abbonamento', { tipo: 'elimina', attr: 'id="abb-disdici"' });
-  h += pNota('Per togliere anche l’account e la copia online: Impostazioni, Assistente vocale, Elimina account e dati online.');
+  h += pNota('Per togliere anche l’account e la copia online: Impostazioni, Account, Elimina account e dati online.');
   el.innerHTML = `<div class="p-pagina" id="abb-pagina">${h}</div>`;
   _abbPronto = false; clearTimeout(_abbTempo);
   if (el.querySelectorAll) pAttiva(el);   // apre e chiude la tendina dei pagamenti

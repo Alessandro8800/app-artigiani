@@ -108,3 +108,30 @@ describe('dati vecchi: cifre scritte come testo', () => {
     run(`pagamenti.length = 0; spese.length = 0`);
   });
 });
+
+describe('ritocchi del 30/12 pomeriggio', () => {
+  it('il pagamento si salva da solo: niente tasto Salva, e una cifra vuota non cancella quella di prima', () => {
+    // l'ambiente dei test non ha una pagina vera: qui si guarda il codice; il giro vero e' stato fatto a schermo il 30/12
+    const c = fs.readFileSync('public/js/07-clienti.js', 'utf8');
+    expect(c).not.toContain('id="pag-salva"');
+    expect(c).toContain("$('pag-importo').onchange = applica");
+    expect(c).toContain('if (v > 0) p.importo = v;');
+  });
+  it('Esci ed Elimina account stanno sotto Account, non sotto Assistente vocale', () => {
+    const voci = fs.readFileSync('public/js/10-voci-impostazioni.js', 'utf8');
+    const account = voci.slice(voci.indexOf("{ id: 'account'"), voci.indexOf("{ id: 'copia'"));
+    const assistente = voci.slice(voci.indexOf("{ id: 'chiave-ai'"), voci.indexOf("{ id: 'account'"));
+    expect(account).toContain('data-esci'); expect(account).toContain('data-elimina-account');
+    expect(assistente).not.toContain('data-esci'); expect(assistente).not.toContain('data-elimina-account');
+  });
+  it('niente "+" e niente "›" scritti nei tasti: sono icone', () => {
+    for (const f of ['03-foglio-lavoro', '08-lavori-e-conti', '21-conti-pagina', '25-piano-mese']) {
+      const t = fs.readFileSync(`public/js/${f}.js`, 'utf8').split('\n').filter(r => !r.trim().startsWith('//')).join('\n');
+      expect(t).not.toMatch(/>\+ Aggiungi/); expect(t).not.toMatch(/Vedi ›/);
+    }
+  });
+  it('la versione nuova non ricarica mentre si detta o si scrive', () => {
+    const pagina = fs.readFileSync('index.html', 'utf8');
+    expect(pagina).toMatch(/occupato\(\)\) \{ setTimeout\(ricarica/);
+  });
+});

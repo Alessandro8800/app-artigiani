@@ -685,19 +685,29 @@ const GRUPPI_IMP = [
           + pNota('Entrando si accende Parla e parte la prova gratis. È un tocco, nessuna password.') + '</div>';
         return;
       }
-      el.innerHTML = '<div class="p-pagina">' + pRiga({ nome: 'Sei entrato come', valore: sicuro(ACCOUNT.email || ''), apre: false })
+      el.innerHTML = '<div class="p-pagina">'
         + `<div class="p-riga"><span class="nome">Questo mese ha lavorato</span><span class="valore">${usoAI().richieste === 1 ? '1 volta' : usoAI().richieste + ' volte'}</span></div>`
+        // (16/12) Le frasi per migliorare l'assistente si accendono e si spengono qui (24-misure.js)
+        + (typeof aiutaFrasi === 'function' ? pDomanda('aiuta', 'Mi aiuti a migliorare l’assistente?', 'Le frasi che dici a Parla, con quello che ha capito, arrivano a noi e restano 60 giorni. Servono a correggere dove sbaglia.')
+          + pScelte('aiuta', [['si', 'Sì'], ['no', 'No']], aiutaFrasi() ? 'si' : 'no') : '')
+        + pNota('Per uscire o togliere l’account: Impostazioni › Account.') + '</div>';
+      pAttiva(el, { scegli: (c, v) => { scegliAiutaFrasi(v === 'si'); disegnaImpostazioni(); } });
+    } },
+    // (30/12) L'account ha la sua voce: chi cerca Esci o Elimina account non guarda sotto "Assistente vocale"
+    { id: 'account', nome: 'Account', valore: () => dentro() ? 'Collegato' : 'Da attivare', corpo: el => {
+      if (!dentro()) {
+        el.innerHTML = '<div class="p-pagina">' + pTasto('Entra con Google', { attr: 'data-entra="1"' })
+          + pNota('Entrando si accende Parla, parte la prova gratis e i tuoi dati hanno una copia online. È un tocco, nessuna password.') + '</div>';
+        return;
+      }
+      el.innerHTML = '<div class="p-pagina">' + pRiga({ nome: 'Sei entrato come', valore: sicuro(ACCOUNT.email || ''), apre: false })
         + `<div class="p-riga"><span class="nome">Copia online</span><span class="valore">${copiaFerma() ? 'Ferma dal ' + sicuro(copiaFerma().dal) : statoCopiaOnline().quando ? sicuro(quandoCopia(statoCopiaOnline().quando)) : 'Non ancora'}</span></div>`
         // (28/12) quando la copia non sale si dice, e si dice perché
         + (copiaFerma() ? pNota(`<b>La copia online non sta salendo:</b> ${sicuro(copiaFerma().perche)}. I dati su questo telefono sono al sicuro; intanto puoi salvarne una copia a mano da Copia dei dati.`) : '')
         // (28/12) la copia dell'altro telefono, messa da parte quando hai scelto "quelli di questo telefono"
         + (altraCopia() ? pTasto('Riprendi i dati dell’altro telefono', { tipo: 'bordo', attr: 'data-riprendi-altra="1"' }) + pNota(`Sono ancora da parte, per 30 giorni: ${sicuro(altraCopia().dentro)}.`) : '')
         + pNota('I tuoi dati restano su questo telefono. Online sale da sola una copia: se cambi telefono, entri e li ritrovi.')
-        // (16/12) Le frasi per migliorare l'assistente si accendono e si spengono qui (24-misure.js)
-        + (typeof aiutaFrasi === 'function' ? pDomanda('aiuta', 'Mi aiuti a migliorare l’assistente?', 'Le frasi che dici a Parla, con quello che ha capito, arrivano a noi e restano 60 giorni. Servono a correggere dove sbaglia.')
-          + pScelte('aiuta', [['si', 'Sì'], ['no', 'No']], aiutaFrasi() ? 'si' : 'no') : '')
         + pTasto('Esci', { attr: 'data-esci="1"' }) + pLink('Elimina account e dati online', 'data-elimina-account="1"') + '</div>';
-      pAttiva(el, { scegli: (c, v) => { scegliAiutaFrasi(v === 'si'); disegnaImpostazioni(); } });
     } },
     { id: 'copia', nome: 'Copia dei dati', valore: () => (ultimaCopia ? nomeGiorno(ultimaCopia) : 'Mai fatta') + (datiProtetti ? ' · protetti' : ''), done: () => !!ultimaCopia, corpo: el => {
       el.innerHTML = '<div class="p-pagina">'
@@ -751,7 +761,7 @@ const GRUPPI_IMP = [
           + riga('Le notifiche', 'Il server sa solo a che ora svegliare il telefono, non cosa c’è scritto'))
         + (typeof aiutaFrasi === 'function' && aiutaFrasi() ? pNota('Hai acceso "Mi aiuti a migliorare l’assistente": le tue frasi, con quello che ha capito, restano sul server 60 giorni e le leggiamo solo noi di Dimmelo.') : '')
         + pNota('Se usi "Segnala un problema", quello che scrivi arriva anche sul server.')
-        + (dentro() ? pNota('Vuoi togliere tutto quello che c’è online? Impostazioni › Assistente vocale › Elimina account e dati online. I dati sul telefono restano.') : '')
+        + (dentro() ? pNota('Vuoi togliere tutto quello che c’è online? Impostazioni › Account › Elimina account e dati online. I dati sul telefono restano.') : '')
         + pLink('Cosa esce dal telefono, nel dettaglio', 'id="i-privacy-guida"')
         + pNota('Informativa completa e termini: presto disponibili.') + '</div>';
       $('i-privacy-guida').onclick = () => apriManuale('inizio-dati');

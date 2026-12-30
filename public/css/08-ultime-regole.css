@@ -819,3 +819,12 @@
 /* (30/12) Tasti piccoli: l'area che si tocca arriva a 48 (il disegno resta uguale) */
 #i-aggiorna-piede { display: inline-flex; align-items: center; min-height: 48px; }
 .pag-elimina svg { width: 18px; height: 18px; flex: none; margin-right: 8px; vertical-align: -3px; }
+
+/* (30/12) Niente simboli nel testo: il "+" e la freccia sono icone a linea */
+.kc-agg .ic-linea, .chip .ic-linea, .prev-cli-nuovo .ic-linea { width: 18px; height: 18px; margin-right: 8px; vertical-align: -4px; stroke-width: 2.2; }
+#vista-conti .kc-agg { gap: 0; }
+.kc-vai .ic-linea, .rq-vai .ic-linea, .rq-fai-vedi .ic-linea { width: 14px; height: 14px; margin: 0 0 0 2px; vertical-align: -2px; stroke-width: 2.4; }
+/* tasti di testo: verdi come gli altri, e alti 48 dove si toccano */
+.entra-prova { color: var(--foglia); text-decoration: none; }
+.rq-vai { min-height: 48px; padding: 0 0 0 12px; display: inline-flex; align-items: center; }
+.rq-fai-wa, .rq-fai-vedi { min-height: 48px; }

@@ -355,7 +355,7 @@ function cercaClientePrev(input) {
   const aggiungi = q && !nomi.some(n => normalizza(n) === q);
   if (!nomi.length && !aggiungi) { lista.hidden = true; return; }
   lista.innerHTML = nomi.slice(0, 8).map(n => `<button type="button" class="nn-cli" data-nome="${sicuro(n)}"><span>${sicuro(n)}</span></button>`).join('')
-    + (aggiungi ? `<button type="button" class="nn-cli prev-cli-nuovo" data-nome="${sicuro(input.value.trim())}"><span>+ Aggiungi "<b>${sicuro(input.value.trim())}</b>"</span><small>nuovo cliente</small></button>` : '');
+    + (aggiungi ? `<button type="button" class="nn-cli prev-cli-nuovo" data-nome="${sicuro(input.value.trim())}"><span>${iconaLinea('piu')}Aggiungi "<b>${sicuro(input.value.trim())}</b>"</span><small>nuovo cliente</small></button>` : '');
   lista.querySelectorAll('button').forEach(b => {
     b.onmousedown = e => e.preventDefault();
     b.onclick = () => {

@@ -698,6 +698,12 @@ function spostaAgendaGiorno(giorni) {
 function segnaFatto(carta, prezzoChiesto) {
   const l = lavoroDaId(carta.dataset.id);
   if (l.fatto) return;                 // tocchi ripetuti: ignorati
+  // (30/12) Finiti i lavori di oggi in home compare Domani: un Fatto toccato per sbaglio su un lavoro di domani prima chiede
+  if (l.data > tra(0) && !_fattoPrimaOk && typeof chiediConferma === 'function' && carta.isConnected) {
+    chiediConferma({ titolo: 'È un lavoro di ' + (l.data === tra(1) ? 'domani' : nomeGiorno(l.data)), testo: `${l.nome} non è per oggi. Lo segno fatto lo stesso?`, si: 'Segna fatto', no: 'No' })
+      .then(ok => { if (!ok) return; _fattoPrimaOk = true; try { segnaFatto(carta, prezzoChiesto); } finally { _fattoPrimaOk = false; } });
+    return;
+  }
   if (l.prezzo == null && !prezzoChiesto) return chiediPrezzo(carta);   // senza prezzo non risulterebbe mai da pagare
   if (cronometroDi(l)) fermaCronometro('salva', Date.now(), true, false);   // Fatto ferma anche il tempo
   lavoroSegnaFatto(l, true);
@@ -731,6 +737,7 @@ function segnaFattoDaFoglio(id, dopo) {
   if (l && l.fatto && _dopoFattoFoglio) { const f = _dopoFattoFoglio; _dopoFattoFoglio = null; f(); }   // se manca il prezzo si aspetta la finestrella
 }
 let _dopoFattoFoglio = null;
+let _fattoPrimaOk = false;
 
 // ---- Pannello giorno calendario ----
 let _gpGiorno = null;

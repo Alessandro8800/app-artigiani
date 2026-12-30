@@ -472,23 +472,26 @@ function apriPagamento(p) {
         if (lav !== '' && suoi.findIndex(l => String(l.id) === lav) >= ELENCO_VISIBILI) _elenchiAperti.add(chiave);
         return elencoEspandibile(chiave, suoi.map(rigaLav));
       })()}</div>
-      <button type="button" class="p-tasto pieno" id="pag-salva">Salva</button>
       <button type="button" class="p-tasto elimina pag-elimina" id="pag-elimina">${iconaLinea('cestino')}Elimina pagamento <small>· tieni premuto</small></button>
     </div></div>`;
   el.hidden = false; document.body.classList.add('bloccato');
-  $('pag-chiudi').onclick = chiudiPagamento;
-  $('pag-lavori').querySelectorAll('[data-lav]').forEach(b => { b.onclick = () => { lav = b.dataset.lav; $('pag-lavori').querySelectorAll('[data-lav]').forEach(x => x.classList.toggle('si', x === b)); }; });
-  $('pag-giorno').onclick = () => scegliGiorno(data, d => { data = d; $('pag-giorno').querySelector('.valore').textContent = nomeGiorno(d); }, { titolo: 'Giorno del pagamento' });
-  $('pag-salva').onclick = () => {
+  // (30/12) Niente tasto Salva: ogni modifica si salva da sola, come nel resto dell'app. Alla chiusura, se è cambiato qualcosa, c'è "Annulla".
+  const prima = { ...p };
+  const applica = () => {
     const v = leggiImporto($('pag-importo').value);
-    if (!(v > 0)) { avvisa('Scrivi la cifra'); return; }
-    const prima = { ...p };
-    Object.assign(p, { importo: v, data, nota: $('pag-nota').value.trim() });
-    if (!p.nota) delete p.nota;
+    if (v > 0) p.importo = v;                       // una cifra vuota o zero non si salva: resta quella di prima
+    p.data = data;
+    const nota = $('pag-nota').value.trim(); if (nota) p.nota = nota; else delete p.nota;
     if (lav) p.lavoro = isNaN(+lav) ? lav : +lav; else delete p.lavoro;
-    chiudiPagamento();
-    avvisa('Pagamento corretto', { etichetta: 'Annulla', fai: () => { Object.keys(p).forEach(x => delete p[x]); Object.assign(p, prima); chiudiPagamento(); } });
+    dbSalva();
   };
+  $('pag-importo').onchange = applica; $('pag-nota').onchange = applica;
+  $('pag-chiudi').onclick = () => {
+    applica(); chiudiPagamento();
+    if (JSON.stringify(p) !== JSON.stringify(prima)) avvisa('Pagamento corretto', { etichetta: 'Annulla', fai: () => { Object.keys(p).forEach(x => delete p[x]); Object.assign(p, prima); chiudiPagamento(); } });
+  };
+  $('pag-lavori').querySelectorAll('[data-lav]').forEach(b => { b.onclick = () => { lav = b.dataset.lav; $('pag-lavori').querySelectorAll('[data-lav]').forEach(x => x.classList.toggle('si', x === b)); applica(); }; });
+  $('pag-giorno').onclick = () => scegliGiorno(data, d => { data = d; $('pag-giorno').querySelector('.valore').textContent = nomeGiorno(d); applica(); }, { titolo: 'Giorno del pagamento' });
   tieniPremutoPer($('pag-elimina'), () => {
     const i = pagamenti.indexOf(p); if (i < 0) return;
     pagamenti.splice(i, 1); chiudiPagamento();

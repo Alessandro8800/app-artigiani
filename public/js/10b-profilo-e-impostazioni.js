@@ -169,7 +169,7 @@ const GRUPPI_NEL_PROFILO = ['Il lavoro', 'Personalizza'];
 const GRUPPI_IMPOSTAZIONI = [
   ['Come appare', ['tema', 'accento', 'testo', 'calendario-vista']],
   ['Avvisi', ['notifiche', 'meteo', 'vibrazione', 'voce-risposte']],
-  ['I tuoi dati', ['abbonamento', 'copia', 'chiave-ai', 'inizio']],
+  ['I tuoi dati', ['account', 'abbonamento', 'copia', 'chiave-ai', 'inizio']],
   ['Aiuto', ['manuale', 'tutorial', 'home', 'contatti', 'privacy']],
 ];
 const IMP_FUORI = ['info'];   // la versione sta in fondo, non tra le righe
@@ -244,7 +244,7 @@ const PAROLE_CERCA = {
   giornata: 'ore orario inizio fine durata', cronometro: 'arrotonda ore minuti tempo',
   notifiche: 'promemoria avvisi ferie pausa domattina', vibrazione: 'vibra',
   abbonamento: 'piano pro prova gratis prezzo pagare pagamenti disdire disdetta rinnovo scadenza carta',
-  'chiave-ai': 'parla microfono voce account google esci entra elimina', copia: 'salva ripristina file drive telefono nuovo torna',
+  'chiave-ai': 'parla microfono voce frasi', account: 'account google esci entra elimina email copia online telefono nuovo', copia: 'salva ripristina file drive telefono nuovo torna',
   inizio: 'esempio prova', cancella: 'elimina tutto azzera', manuale: 'aiuto istruzioni frasi', home: 'installa icona',
   contatti: 'errore scrivici', info: 'aggiorna aggiornamenti',
 };

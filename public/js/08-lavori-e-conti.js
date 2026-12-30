@@ -240,7 +240,7 @@ function disegnaLavoro() {
         <!-- (19/12 sera, scelta del titolare) niente "+ Collaboratore": i collaboratori si scelgono in Orario › Con chi? e si cambiano nel Profilo -->
         <div class="chips piccoli" id="l-rapidi">
           <!-- (19/12 sera, il titolare) le spese dei lavori non hanno categorie: si scrive cos'è e quanto -->
-          <button type="button" class="chip rapido" data-t="" data-libero="1">+ Aggiungi un costo</button>
+          <button type="button" class="chip rapido" data-t="" data-libero="1">${iconaLinea('piu')}Aggiungi un costo</button>
         </div>
         ${costi != null && voci.length > 1 ? `<div class="l-totale-voci"><span>Totale costi</span><b>${euro(costi)}</b></div>` : ''}
       </div>
@@ -583,7 +583,7 @@ function disegnaSpesa() {
       <label class="campo"><span>${(b.vociLav || []).length ? 'Un’altra spesa: cos’è' : 'Cos’è'}</span><input id="sp-cosa-lav" value="${sicuro(b.cosa || '')}" placeholder="Es. terra, noleggio, smaltimento" autocapitalize="sentences" autocomplete="off"></label>
       <div class="chips piccoli sp-rapidi" id="sp-rapidi">${chipsConAltri(costiNomi(), costiPrincipali(), b.cosa, _spCostiTutti, 'data-cosa', 'sp-costi-altri')}</div>
       <div class="campo">${htmlRotella({ idValore: 'sp-importo', etichetta: 'Quanto', valore: b.importo, riempi: true, grande: true, sugg: 'conti' })}</div>
-      <button type="button" class="kc-agg sp-altra" id="sp-altra">+ Aggiungi un’altra spesa</button>`;
+      <button type="button" class="kc-agg sp-altra" id="sp-altra">${iconaLinea('piu')}Aggiungi un’altra spesa</button>`;
   } else {
     const cats = TIPI_SPESA.includes(b.tipo) || !b.tipo ? TIPI_SPESA : [...TIPI_SPESA, b.tipo];   // una spesa vecchia col nome scritto a mano resta scelta
     corpo = `<div class="campo"><span>Categoria</span><div class="chips piccoli" id="sp-tipi">${chipsConAltri(cats, speseprincipali(), b.tipo, _spCatTutte, 'data-t', 'sp-cat-altri')}</div></div>

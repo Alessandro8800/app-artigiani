@@ -142,11 +142,15 @@ dall'elenco delle Impostazioni, "Cerca aggiornamenti" alto 48, `ALTER` vecchi de
 
 - **Server**: il pannello scarica tutto a ogni clic (`4-server.md` 9: si rompe con centinaia di utenti, non prima); `tocchi`, `azioni`, `errori_app`, `uso`, `storia`
   non si svuotano (dopo quanto, lo decide il titolare col consulente). **Il titolare (30/12): queste due ora non servono, non farle.**
-- **Schermate** (`5-schermate.md`): simboli nel testo ("+ Aggiungi un costo", "Vedi ›"); il tasto Salva nella modifica del pagamento;
-  tasti e scritte piccoli (M8); a 320 di larghezza qualche scritta tagliata; Spesa › Giorno col calendario del telefono; Esci ed Elimina account sotto "Assistente vocale";
-  in home, finiti i lavori di oggi compare Domani coi tasti Inizia/Fatto.
-- **Aggiornamenti**: la versione nuova ricarica la pagina mentre la si usa (una frase che si sta dettando si perde). Scelta del titolare: di sottofondo, senza avvisi.
-  Idea per dopo: un pallino "Novità" accanto a Profilo solo quando c'è una funzione nuova.
+- **Schermate, chiuse il 30/12 sera** (NON pubblicate): "+" e "›" nei tasti sono icone a linea; il pagamento si salva da solo (niente tasto Salva,
+  "Annulla" alla chiusura); **Impostazioni › Account** è una voce sua (Entra, Sei entrato come, Copia online, Esci, Elimina account): sotto
+  "Assistente vocale" restano solo l'uso del mese e "Mi aiuti a migliorare"; Fatto su un lavoro di un giorno futuro prima chiede
+  (dai fogli no: lì è voluto); "Non ora" verde; la versione nuova non ricarica mentre si detta o si scrive (`index.html`, riprova ogni 4 s).
+  Spesa › Giorno usava già il calendario dell'app (visto a schermo). Test: 856.
+- **Schermate, ancora aperte**: scritte a 11–13 px (barra in basso, iniziali dei giorni, "Pagato", meteo): sono la scala del vocabolario, cambiarle è una
+  scelta grafica da fare col titolare; lettere della Rubrica e interruttori piccoli; a 320 di larghezza qualche scritta coi puntini;
+  il calendario di "Sposta" senza fondo; il messaggio in basso che copre per qualche secondo i tasti della carta.
+- **Aggiornamenti**: idea per dopo, un pallino "Novità" accanto a Profilo solo quando c'è una funzione nuova.
 - **Notifiche**: preparate per 3 mesi (`GIORNI_SVEGLIE = 90`). Oltre, senza aprire l'app, si fermano: è il massimo senza cambiare la scelta sulla privacy.
 - **Scelte, non difetti**: "Elimina · tieni premuto" col lettore di schermo; tema chiaro con alcuni colori fissi; effetti pesanti su telefoni economici; peso dell'app;
   stili a strati. Il titolare: per ora non si toccano.

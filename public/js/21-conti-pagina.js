@@ -193,7 +193,7 @@ function htmlSpese(p) {
   const nome = (k, t) => `<i class="ks-pallino ks-${k}"></i>${t}`;
   // 1. Spese dei lavori
   const dentroLav = (S.lav.length ? elencoEspandibile('ks-lav', S.lav.map(rigaLav), { visibili: 3 }) : vuoto(`Nessuna spesa sui lavori fatti ${quando}.`))
-    + '<button type="button" class="kc-agg" id="k-nuova-spesa-lav">+ Aggiungi una spesa di un lavoro</button>';
+    + '<button type="button" class="kc-agg" id="k-nuova-spesa-lav">' + iconaLinea('piu') + 'Aggiungi una spesa di un lavoro</button>';
   // 2. Spese dell'attività
   let dentroAtt;
   {
@@ -201,7 +201,7 @@ function htmlSpese(p) {
     const dettaglio = cat => { const q = S.att.filter(x => x.sp.tipo === cat); return q.length ? elencoEspandibile('ks-cat', q.map(riga), { visibili: 3 }) : vuoto('Nessuna.'); };
     dentroAtt = S.att.length ? htmlCategorie(per, 'att', dettaglio) : vuoto(`Nessuna spesa dell’attività ${quando}.`);
   }
-  dentroAtt += '<button type="button" class="kc-agg" id="k-nuova-spesa">+ Aggiungi una spesa dell’attività</button>';
+  dentroAtt += '<button type="button" class="kc-agg" id="k-nuova-spesa">' + iconaLinea('piu') + 'Aggiungi una spesa dell’attività</button>';
   // 3. Costi fissi: le categorie col pagato del periodo; dentro, i costi fissi di quella categoria e i pagamenti
   const freq = r => testoOgni(mesiRic(r));
   const catDi = r => r.categoria || 'Altro';
@@ -215,7 +215,7 @@ function htmlSpese(p) {
     dentroFis = Object.keys(per).length ? htmlCategorie(per, 'fis', dettaglio)
       : vuoto('Quelli che tornano sempre uguali: assicurazione, telefono, abbonamenti. Li segni una volta e l’app ti avvisa alla scadenza: tocchi Pagata e finiscono nei Conti.');
   }
-  dentroFis += _formRicorrente ? '' : '<button type="button" class="kc-agg" id="k-nuova-ricorrente">+ Aggiungi un costo fisso</button>';
+  dentroFis += _formRicorrente ? '' : '<button type="button" class="kc-agg" id="k-nuova-ricorrente">' + iconaLinea('piu') + 'Aggiungi un costo fisso</button>';
   const pc = v => S.tutte > 0 ? Math.max(v > 0 ? 2 : 0, Math.round(v / S.tutte * 100)) : 0;
   const nFissi = speseRicorrenti.length;
   return `<div class="kc-carta kc-spese" id="k-spese">
@@ -269,8 +269,8 @@ function disegnaConti() {
   $('k-corpo').innerHTML = `
     ${htmlEroe(p, k)}
     <div class="kc-due">
-      <button type="button" class="kc-carta" id="kc-incassare"><small>Ti devono</small><span class="kc-num">${euro(totDevono)}</span><span class="kc-vai">${devono.length ? (devono.length === 1 ? '1 cliente' : devono.length + ' clienti') + ' ›' : 'Nessuno ›'}</span></button>
-      <button type="button" class="kc-carta" id="kc-spese-vai"><small>Spese</small><span class="kc-num">${euro(arrotonda(k.speseAtt + k.costi))}</span><span class="kc-vai">Vedi ›</span></button>
+      <button type="button" class="kc-carta" id="kc-incassare"><small>Ti devono</small><span class="kc-num">${euro(totDevono)}</span><span class="kc-vai">${devono.length ? (devono.length === 1 ? '1 cliente' : devono.length + ' clienti') : 'Nessuno'}${iconaLinea('avanti')}</span></button>
+      <button type="button" class="kc-carta" id="kc-spese-vai"><small>Spese</small><span class="kc-num">${euro(arrotonda(k.speseAtt + k.costi))}</span><span class="kc-vai">Vedi${iconaLinea('avanti')}</span></button>
     </div>
     ${htmlFatti(k)}
     ${htmlGrafico(p)}
@@ -401,7 +401,7 @@ function rqGuida(G) {
     <p class="rq-quando">${G.quando}</p>
     ${G.verdetto ? `<p class="rq-verdetto ${G.tono}">${G.verdetto}</p>` : ''}
     ${G.sotto ? `<p class="rq-sotto">${G.sotto}</p>` : ''}
-    ${G.fai.length ? `<ul class="rq-fai">${G.fai.map((f, i) => `<li><i class="rq-n">${i + 1}</i><span>${f.t}</span>${f.vai ? `<button type="button" class="rq-vai" data-vai="${f.vai}">Vedi ›</button>` : ''}</li>`).join('')}</ul>` : ''}
+    ${G.fai.length ? `<ul class="rq-fai">${G.fai.map((f, i) => `<li><i class="rq-n">${i + 1}</i><span>${f.t}</span>${f.vai ? `<button type="button" class="rq-vai" data-vai="${f.vai}">Vedi${iconaLinea('avanti')}</button>` : ''}</li>`).join('')}</ul>` : ''}
   </div>`;
 }
 

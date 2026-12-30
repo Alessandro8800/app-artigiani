@@ -155,7 +155,7 @@ function pianoFatto(k, P) {
   const fai = P.fai.map((f, i) => {
     const fatta = !!(P.fatti || [])[i];
     const azione = f.messaggio ? `<button type="button" class="rq-fai-wa" data-pmsg="${i}">${IC_MANDA}Manda</button>`
-      : f.cliente ? `<button type="button" class="rq-fai-vedi" data-n="${sicuro(f.cliente)}">Apri ${sicuro(f.cliente)} ›</button>` : '';
+      : f.cliente ? `<button type="button" class="rq-fai-vedi" data-n="${sicuro(f.cliente)}">Apri ${sicuro(f.cliente)}${iconaLinea('avanti')}</button>` : '';
     const msg = f.messaggio && _pianoAperto === i ? `<div class="rq-fai-msg">${_pianoCambia === i
       ? `<textarea id="rq-pmsg-testo" rows="4">${sicuro(f.messaggio)}</textarea><div class="rq-fai-tasti"><button type="button" class="rq-fai-wa" data-pok="${i}">Salva</button></div>`
       : `${sicuro(f.messaggio)}<div class="rq-fai-tasti"><button type="button" class="rq-fai-wa" data-pmanda="${i}">${IC_MANDA}Apri WhatsApp</button><button type="button" class="rq-fai-vedi" data-pcambia="${i}">Cambia</button></div>`}</div>` : '';

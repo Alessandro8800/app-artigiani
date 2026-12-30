@@ -26,7 +26,10 @@
     // Alla prima installazione (nessuna versione prima) non si riapre. I dati sono sul telefono e restano.
     const c0 = navigator.serviceWorker.controller;
     let riaperta = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!c0 || riaperta) return; riaperta = true; location.reload(); });
+    // (30/12) Non si ricarica mentre stai dettando o scrivendo: aspetta che finisci (o che l'app vada in secondo piano)
+    const occupato = () => document.visibilityState === 'visible' && ((typeof _micRiconosc !== 'undefined' && _micRiconosc) || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || ''));
+    const ricarica = () => { if (occupato()) { setTimeout(ricarica, 4000); return; } location.reload(); };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!c0 || riaperta) return; riaperta = true; ricarica(); });
   }
 </script>
 <!-- (10/12) caratteri dentro l'app (prima da Google Fonts) -->
