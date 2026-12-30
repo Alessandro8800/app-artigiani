@@ -849,3 +849,14 @@
 .avviso button { pointer-events: auto; }
 /* (30/12) Il messaggio sta sopra a tutto: prima restava nascosto sotto la pagina Pro e i fogli a tutto schermo ("tocco e non succede niente") */
 .avviso { z-index: 300; }
+
+/* ---------- (30/12) I lucchetti del piano gratis ---------- */
+/* Il tasto col lucchetto: una riga che si vede, non un muro. Toccandolo sale il foglio "Passa a Pro". */
+.piano-lucchetto { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--tocco); margin: 0 0 16px; padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--foglia) 35%, var(--linea)); border-radius: var(--raggio); background: color-mix(in srgb, var(--foglia) 8%, var(--carta)); color: var(--foglia); font-size: var(--t-m); font-weight: 600; text-align: left; }
+.piano-lucchetto svg { flex: none; width: 20px; height: 20px; }
+.s-sollecito a.sol-unico.pro { color: var(--foglia); border-color: color-mix(in srgb, var(--foglia) 35%, var(--linea)); }
+.chip.chip-lucchetto { display: inline-flex; align-items: center; gap: 6px; border: 1.5px dashed color-mix(in srgb, var(--foglia) 45%, var(--linea)) !important; background: var(--sfondo) !important; color: var(--foglia) !important; font-size: var(--t-m) !important; }
+.chip.chip-lucchetto svg { width: 16px; height: 16px; }
+/* Nel foglio: le prime parole del messaggio si leggono, poi sfuma (scelta del titolare) */
+.piano-anteprima { max-height: 4.6em; overflow: hidden; margin: 0 0 14px; padding: 12px 14px 0; border: 1px solid var(--linea); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--sfondo); color: var(--testo); font-size: var(--t-m); line-height: 1.45; -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent); mask-image: linear-gradient(180deg, #000 35%, transparent); user-select: none; }
+.prev-doc-fatto-con { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--linea); font-size: var(--t-xs); color: var(--testo-2); text-align: center; }

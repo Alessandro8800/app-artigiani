@@ -868,6 +868,6 @@ const lavoriConAltri = () => DIPENDENTI.some(d => d.nome) || (typeof lavori !== 
 const LAVORI_COMUNI = ['Taglio erba', 'Potatura', 'Taglio siepe', 'Irrigazione', 'Raccolta foglie', 'Pulizia giardino', 'Vigneto', 'Manutenzione verde'];
 const STELLE_MAX = 5;   // (19/12 sera, il titolare) negli elenchi si mettono fino a 5 stelle: quelli a vista; gli altri dietro ···
 const LAVORI_STELLE = []; // nomi stellati (max 5); vuoto = usa le prime 5 della lista
-const lavoriPrincipali = () => { const s = LAVORI_STELLE.filter(n => LAVORI_COMUNI.includes(n)).slice(0, STELLE_MAX); return s.length ? s : LAVORI_COMUNI.slice(0, STELLE_MAX); };
+const lavoriPrincipali = () => { const q = Math.min(STELLE_MAX, typeof comuniLiberi === 'function' ? comuniLiberi() : STELLE_MAX), s = LAVORI_STELLE.filter(n => LAVORI_COMUNI.includes(n)).slice(0, q); return s.length ? s : LAVORI_COMUNI.slice(0, q); };   // (30/12) gratis: i primi 3
 const pezziCosa = () => $('f-cosa').value.split(',').map(s => s.trim()).filter(Boolean);
 let _comuniEspansi = false;

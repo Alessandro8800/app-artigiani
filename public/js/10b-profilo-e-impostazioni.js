@@ -32,7 +32,7 @@ function ridisegnaTenendo(radici, fai) {
 const GRUPPI_PROFILO = [
   ['Come lavori', '', ['giorni', 'giornata', 'zona', 'persone', 'cronometro']],
   // (19/12 sera, il titolare) tolto il gruppo Tasse e contributi: il regime sta in La tua attività, INPS e INAIL non ci sono più
-  ['Clienti e pagamenti', '', ['solleciti', 'conto-fatto', 'tipi']],
+  ['Clienti e pagamenti', '', ['solleciti', 'tipi']],
   ['Lavori e spese', 'Le parole che l’app ti propone. Con la stella ne tieni 5 subito a vista.', ['comuni', 'tipispesa', 'spesalavori', 'catfissi']],
 ];
 const TITOLI_PAGINA_PROFILO = { 'dati-attivita': 'La tua attività' };
@@ -238,7 +238,6 @@ const PAROLE_CERCA = {
   meteo: 'pioggia tempo previsioni', zona: 'paese città comune navigatore vie meteo',
   giorni: 'riposo sabato domenica festivi', persone: 'collaboratori dipendenti aiutante operaio stipendio costo ora paga',
   tipi: 'privato condominio azienda colori', solleciti: 'solleciti messaggi firma ritardo giorni whatsapp telefonata ultimo avviso pagamento soldi',
-  'conto-fatto': 'conto fine lavoro fatto whatsapp messaggio testo totale manda mai sempre chiedo',
   comuni: 'taglio prato siepe potatura parole stella', spesalavori: 'terra concime materiali costi',
   tipispesa: 'carburante benzina attrezzi categorie', catfissi: 'assicurazione affitto rate abbonamenti',
   giornata: 'ore orario inizio fine durata', cronometro: 'arrotonda ore minuti tempo',

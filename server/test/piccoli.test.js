@@ -229,6 +229,8 @@ describe('il giorno è quello di Roma dappertutto', () => {
     vi.setSystemTime(new Date('2027-01-10T23:30:00Z'));   // a Roma è già l'11 gennaio, 00:30
     expect((await (await chiedi('/account/io', null, g, 'GET')).json()).piano).toMatchObject({ tipo: 'finita', giorni: -1 });
     expect((await (await chiedi('/account/abbonamento', null, g, 'GET')).json()).piano.tipo).toBe('finita');
+    // (30/12) nel gratis ci sono 5 frasi al giorno: con quelle di oggi (giorno di Roma) già dette, Parla dice di no
+    sql("INSERT INTO uso (codice, giorno, frasi) SELECT 'u:' || id, '2027-01-11', 5 FROM utenti");
     expect((await chiedi('/v1/messages', { model: 'claude-haiku-5-5', messages: [{ role: 'user', content: 'ciao' }] }, g, 'POST', { 'X-Tipo': 'frase' })).status).toBe(403);
   });
   it('anche la disdetta guarda il giorno di Roma: il Pro scaduto ieri non si può più disdire', async () => {

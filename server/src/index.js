@@ -33,7 +33,7 @@ import { avvisoStripe, pagamento } from './stripe.js';
 import { admin } from './admin.js';
 const numero = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
 const limiti = env => ({
-  frasiGiorno: numero(env.FRASI_GIORNO, 150),
+  frasiGiorno: numero(env.FRASI_GIORNO, 400),   // (30/12) solo sicurezza: il tetto vero del Pro è al mese (4.500)
   chiamateGiorno: numero(env.CHIAMATE_GIORNO, 600),   // giri con l'AI: tetto di sicurezza (una frase ne fa 1-2)
   preventiviMese: numero(env.PREVENTIVI_MESE, 200),   // (28/12) chiamate: 100 preventivi completi (domanda + stima)
   tettoMeseEuro: numero(env.TETTO_MESE_EURO, 30),     // per tutti insieme
@@ -173,13 +173,12 @@ async function messaggi(request, env) {
   const giorno = oggi(), mese = giorno.slice(0, 7) + '-01';
   // (24/12) Ogni account ha un piano: Prova (gratis, a tempo) oppure Pro. Finita la prova, Parla si ferma
   // (l'app a mano e la copia online continuano). Il titolare allunga la prova o mette Pro dal pannello.
-  // (24/12 sera) Il gratis dopo la prova: Parla resta fermo, ma passano 2 preventivi al mese (GRATIS.preventivi_mese).
+  // (24/12 sera) Il gratis dopo la prova: passano 2 preventivi al mese e (30/12) 5 frasi al giorno (GRATIS).
   // Il conto si fa qui e non sul telefono, così non si aggira.
   let gratis = false, pro = false, tettoFrasi = null;
   {
     const imp = await impostazioniAdmin(db), p = pianoDi(c.utente, giorno, imp.giorni_prova || 30);
     if (p.tipo === 'bloccato') return no(403, 'bloccato', 'Account fermato');
-    if (p.tipo === 'finita' && !preventivo) return no(403, 'prova_finita', 'La prova è finita');
     gratis = p.tipo === 'finita'; pro = p.tipo === 'pro';
     tettoFrasi = c.utente.frasi_mese != null ? c.utente.frasi_mese : (pro ? imp.frasi_mese_pro : imp.frasi_mese_prova);
   }
@@ -200,6 +199,8 @@ async function messaggi(request, env) {
   const frasiGiorno = L.frasiGiorno, preventiviMese = L.preventiviMese;
   const chiamateGiorno = Math.max(L.chiamateGiorno, frasiGiorno * 4);
   const usoOggi = await db.prepare('SELECT frasi, chiamate FROM uso WHERE codice = ? AND giorno = ?').bind(codice, giorno).first() || { frasi: 0, chiamate: 0 };
+  // (30/12, scelta del titolare) Piano gratis: 5 frasi al giorno (prima Parla era fermo del tutto). Il conto è qui, non sul telefono.
+  if (gratis && !preventivo && (usoOggi.frasi > GRATIS.frasi_giorno || usoOggi.chiamate > GRATIS.frasi_giorno * 6)) return fermo(403, 'frasi_gratis', 'Frasi gratis di oggi finite');
   if (frase && usoOggi.frasi > frasiGiorno) return fermo(429, 'limite_giorno', 'Frasi di oggi finite');
   if (usoOggi.chiamate > chiamateGiorno) return fermo(429, 'limite_giorno', 'Frasi di oggi finite');
   if (preventivo) {

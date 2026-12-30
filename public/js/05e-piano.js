@@ -11,7 +11,7 @@
 // sul telefono (localStorage "piano") per quando non c'è campo.
 
 const PIANO_CHIAVE = 'piano';
-const GRATIS_BASE = { clienti: 20, preventivi_mese: 2 };   // se il server non l'ha ancora detto
+const GRATIS_BASE = { frasi_giorno: 5, preventivi_mese: 2, clienti: 10, comuni: 3, collaboratori: 1, dipendenti: 1 };   // se il server non l'ha ancora detto
 const PREZZI_BASE = { mese: 10, anno: 99 };                // idem: i prezzi veri sono quelli scritti nel pannello
 // (28/12, il titolare) L'email dell'assistenza: PROVVISORIA. Va creata davvero prima di pubblicare, sennò le segnalazioni non arrivano a nessuno.
 const EMAIL_ASSISTENZA = 'infodimmelo@gmail.com';
@@ -67,7 +67,7 @@ const pianoGratis = () => ['finita', 'fuori', 'bloccato'].includes(pianoAdesso()
 const _numeroBuono = (v, base) => (Number.isFinite(+v) && +v > 0 ? +v : base);
 function limitiGratis() {
   const g = (pianoSalvato() || {}).gratis || {};
-  return { clienti: _numeroBuono(g.clienti, GRATIS_BASE.clienti), preventivi_mese: _numeroBuono(g.preventivi_mese, GRATIS_BASE.preventivi_mese) };
+  return Object.fromEntries(Object.keys(GRATIS_BASE).map(k => [k, _numeroBuono(g[k], GRATIS_BASE[k])]));
 }
 function prezziPiano() {
   const p = (pianoSalvato() || {}).prezzi || {};
@@ -124,7 +124,38 @@ function fermaPreventivoNuovo() {
 }
 function fermaReport() { if (!pianoGratis()) return false; apriFoglioPiano('report'); return true; }
 // Parla a prova finita (scelta X): il microfono è quello di sempre, al tocco sale il foglio
-function fermaParla() { if (pianoAdesso().tipo !== 'finita') return false; apriFoglioPiano('parla'); return true; }
+// (30/12) Il gratis ha 5 frasi al giorno: le conta il server. Quando dice "finite", il telefono se lo ricorda fino a domani,
+// così il microfono non parte a vuoto.
+const CHIAVE_FRASI_FINITE = 'dimmelo-frasi-gratis-finite';
+function frasiGratisFinite() { try { return localStorage.getItem(CHIAVE_FRASI_FINITE) === tra(0); } catch (e) { return false; } }
+function segnaFrasiGratisFinite() { try { localStorage.setItem(CHIAVE_FRASI_FINITE, tra(0)); } catch (e) { /* pazienza */ } }
+function fermaParla() { if (pianoAdesso().tipo !== 'finita' || !frasiGratisFinite()) return false; apriFoglioPiano('parla'); return true; }
+
+// ---------- (30/12) I lucchetti del gratis: le cose belle e quelle che fanno incassare ----------
+// Regola: quello che serve per segnare il lavoro non si blocca mai. Le cose bloccate si vedono, col lucchetto: toccandole sale il foglio.
+// In prova e in Pro queste funzioni rispondono sempre false. Quello che c'era già resta com'è: si ferma solo il cambiare e l'aggiungere.
+const IC_LUCCHETTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const _ferma = (quale, chi) => { if (!pianoGratis()) return false; apriFoglioPiano(quale, chi); return true; };
+const fermaSollecito = nome => _ferma('solleciti', nome);   // i promemoria di pagamento su WhatsApp
+const fermaColore = () => _ferma('colore');                 // colore e tema dell'app
+const fermaComune = () => _ferma('comuni');                 // i lavori più comuni oltre i primi
+// Chi lavora con te: 1 collaboratore e 1 dipendente. "salta" = la persona che si sta cambiando (non si conta due volte)
+function personaFerma(tipo, salta) {
+  if (!pianoGratis()) return false;
+  const L = limitiGratis(), dip = tipo === 'dip';
+  return DIPENDENTI.filter(d => d !== salta && eDipendente(d) === dip).length >= (dip ? L.dipendenti : L.collaboratori);
+}
+function fermaPersona(tipo, salta) { if (!personaFerma(tipo, salta)) return false; apriFoglioPiano('persone'); return true; }
+// Quanti lavori veloci si vedono a un tocco nel foglio del lavoro
+const comuniLiberi = () => pianoGratis() ? limitiGratis().comuni : Infinity;
+// Il logo in testa al preventivo: solo in prova e in Pro (nel Profilo si vede sempre)
+const logoSulPreventivo = () => !!datiAttivita.logo && !pianoGratis();
+// Il tasto col lucchetto, uguale dappertutto: data-piano-blocco dice quale foglio sale
+const pLucchetto = (quale, testo, chi = '') => `<button type="button" class="piano-lucchetto" data-piano-blocco="${quale}"${chi ? ` data-piano-chi="${sicuro(chi)}"` : ''}>${IC_LUCCHETTO}<span>${sicuro(testo)}</span></button>`;
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+  const b = e.target && e.target.closest ? e.target.closest('[data-piano-blocco]') : null; if (!b) return;
+  e.preventDefault(); e.stopPropagation(); apriFoglioPiano(b.dataset.pianoBlocco, b.dataset.pianoChi || '');
+}, true);
 
 // ---------- Le parole ----------
 const _giorniProva = g => g == null ? '' : g <= 0 ? 'finisce oggi' : g === 1 ? 'ti resta 1 giorno' : `ti restano ${g} giorni`;
@@ -135,7 +166,7 @@ function rigaPiano() {
   if (p.tipo === 'pro') return unisci('Dimmelo Pro', _finoAl(p.fino));
   if (p.tipo === 'prova') return unisci('Prova gratis', _giorniProva(p.giorni));
   if (p.tipo === 'bloccato') return 'Account fermato · scrivici';
-  if (p.tipo === 'finita') return 'Prova finita · Parla è fermo';
+  if (p.tipo === 'finita') return `Piano gratis · ${limitiGratis().frasi_giorno} frasi al giorno`;
   return 'Gratis · entra per provare tutto';
 }
 const _prezzoMese = () => `${euro(prezziPiano().mese)} al mese`;
@@ -144,29 +175,39 @@ function rigaAnnuale() {
   const pr = prezziPiano(), mesi = Math.round(12 - pr.anno / pr.mese);
   return `Oppure ${euro(pr.anno)} all’anno` + (mesi >= 2 ? `: ${mesi === 2 ? 'due' : mesi} mesi li offriamo noi` : mesi === 1 ? ': un mese lo offriamo noi' : '');
 }
-function testiFoglioPiano(quale) {
+function testiFoglioPiano(quale, chi) {
   const L = limitiGratis(), fuori = pianoAdesso().tipo === 'fuori', pro = `serve Dimmelo Pro: ${_prezzoMese()}.`;
   const entra = 'Entra con Google: provi tutto gratis, senza limiti.';
+  // (30/12) i lucchetti
+  if (quale === 'solleciti') {
+    let k = null, anteprima = '';
+    try { const c = chi ? datiCliente(chi) : null; k = chi ? conto(chi) : null; if (c && k && k.dovuto > 0) anteprima = testoSollecito(c, k, (p => p && p !== 'chiama' ? p : 'primo')(passoSollecito(c, k))); } catch (e) { /* senza anteprima */ }
+    return { titolo: k && k.dovuto > 0 ? `${chi} ti deve ${euro(k.dovuto)}` : 'Il promemoria di pagamento è in Dimmelo Pro', anteprima,
+      testo: 'Il messaggio è pronto. ' + (fuori ? 'Per mandarlo serve entrare. ' + entra : 'Per mandarlo da WhatsApp ' + pro) };
+  }
+  if (quale === 'colore') return { titolo: 'Colore e tema sono in Dimmelo Pro', testo: 'L’app resta com’è adesso. ' + (fuori ? entra : 'Per sceglierli tu ' + pro) };
+  if (quale === 'comuni') return { titolo: `Hai ${L.comuni} lavori veloci`, testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} ne tieni ${L.comuni} a un tocco. Gli altri li scrivi a mano come sempre. ` + (fuori ? entra : 'Per averli tutti ' + pro) };
+  if (quale === 'persone') return { titolo: 'Chi lavora con te', testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} puoi tenere 1 collaboratore e 1 dipendente. Quelli che hai restano. ` + (fuori ? entra : 'Per aggiungerne altri ' + pro) };
   if (quale === 'clienti') return { titolo: `Hai già ${L.clienti} clienti`,
     testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} puoi tenere fino a ${L.clienti} clienti. Quelli che hai restano tutti, con i loro lavori. ` + (fuori ? entra : 'Per aggiungerne altri ' + pro) };
   if (quale === 'preventivi' && fuori) return { titolo: 'Il preventivo lo scrive l’assistente', testo: 'Per farlo serve entrare. ' + entra };   // (28/12) senza entrare le stime sono zero: prima ne prometteva 2
   if (quale === 'preventivi') return { titolo: `Hai già fatto le ${L.preventivi_mese} stime veloci del mese`,
-    testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} hai ${L.preventivi_mese} stime veloci al mese: il mese prossimo si riparte. ` + (fuori ? entra : `Con Dimmelo Pro il preventivo è completo, ti chiede quello che manca, e ne fai fino a 100 al mese: ${_prezzoMese()}.`) };
+    testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} hai ${L.preventivi_mese} stime veloci al mese: il mese prossimo si riparte. ` + (fuori ? entra : `Con Dimmelo Pro il preventivo è completo, ti chiede quello che manca, e ne fai fino a 200 al mese: ${_prezzoMese()}.`) };
   if (quale === 'report') return { titolo: 'Il Report avanzato è in Dimmelo Pro',
     testo: 'I conti del mese restano qui come sempre. ' + (fuori ? entra : 'Per il Report e il piano del mese ' + pro) };
-  return { titolo: 'La prova gratis è finita',
-    testo: `Per parlare all’app ${pro} I tuoi lavori restano qui, e a mano funziona tutto come sempre.` };
+  return { titolo: `Le ${L.frasi_giorno} frasi di oggi sono finite`,
+    testo: `Col piano gratis ne hai ${L.frasi_giorno} al giorno: domani tornano. Per parlare quanto ti serve ${pro} A mano funziona tutto come sempre.` };
 }
 
 // ---------- Il foglio che sale dal basso: spiega, "Passa a Pro" e "Non ora" ----------
 function chiudiFoglioPiano() { const v = $('piano-foglio'); if (v && v.remove) v.remove(); }
-function apriFoglioPiano(quale) {
+function apriFoglioPiano(quale, chi) {
   chiudiFoglioPiano();
-  const t = testiFoglioPiano(quale), fuori = pianoAdesso().tipo === 'fuori';
+  const t = testiFoglioPiano(quale, chi), fuori = pianoAdesso().tipo === 'fuori';
   const v = document.createElement('div');
   v.id = 'piano-foglio'; v.className = 'piano-velo';
   v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', t.titolo);
-  v.innerHTML = `<div class="piano-foglio"><h2>${sicuro(t.titolo)}</h2><p>${sicuro(t.testo)}</p>`
+  v.innerHTML = `<div class="piano-foglio"><h2>${sicuro(t.titolo)}</h2>${t.anteprima ? `<div class="piano-anteprima">${sicuro(t.anteprima)}</div>` : ''}<p>${sicuro(t.testo)}</p>`
     + pTasto(fuori ? 'Entra con Google' : 'Passa a Pro', { attr: 'data-piano-si="1"' }) + pLink('Non ora', 'id="piano-foglio-chiudi"') + '</div>';
   v.onclick = e => {
     const b = e.target.closest ? e.target : null; if (!b) return;
@@ -224,11 +265,11 @@ let _abbPagamenti = null, _abbDi = '', _abbSiChiede = false, _abbPronto = false,
 const abbValore = () => ({ pro: 'Dimmelo Pro', prova: 'Prova gratis', bloccato: 'Fermato' })[pianoAdesso().tipo] || 'Gratis';
 // Cosa ha adesso, in una frase
 function abbCosaHai(p) {
-  const g = limitiGratis(), gratis = `l’app a mano, fino a ${g.clienti} clienti e ${g.preventivi_mese} stime veloci al mese`;
+  const g = limitiGratis(), gratis = `l’app a mano, ${g.frasi_giorno} frasi al giorno con Parla, fino a ${g.clienti} clienti e ${g.preventivi_mese} stime veloci al mese`;
   if (p.tipo === 'pro') return 'Hai tutto: Parla, preventivi completi, tutti i clienti che vuoi e il Report avanzato.';
   if (p.tipo === 'prova') return `Hai tutto, come in Pro${p.fino ? ', ' + _finoAl(p.fino) : ''}. Poi, se non passi a Pro, resti nel piano gratis: ${gratis}. <b>Non paghi niente e non devi disdire niente.</b>`;
   if (p.tipo === 'bloccato') return 'Il tuo account è stato fermato. Scrivici e lo sistemiamo. I tuoi lavori restano qui.';
-  return `Col piano gratis hai ${gratis}. Parla e il Report avanzato sono in Dimmelo Pro.`;
+  return `Col piano gratis hai ${gratis}. Parla quanto ti serve e il Report avanzato sono in Dimmelo Pro.`;
 }
 const _abbPagamento = g => `<div class="p-riga"><span class="nome">${new Date(g.quando).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}</span><span class="valore">${euro(g.importo)} · ${g.mesi === 1 ? '1 mese' : g.mesi + ' mesi'}</span></div>`;
 function disegnaAbbonamento(el) {

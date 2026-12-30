@@ -275,7 +275,7 @@ function disegnaScheda() {
         <label class="campo">Frasi al mese solo per lui (vuoto: come tutti)<input type="number" min="0" id="s-frasi" value="${p.frasi_mese ?? ''}"></label>
       </div>
       <div class="fila" style="margin-top:10px"><button class="tasto" data-fai="salva-piano">Salva date e limite</button></div>
-      <p class="nota">Prova e Pro hanno le stesse funzioni. Finita la prova si ferma solo Parla: l’app a mano e la copia online continuano. Bloccato: Parla fermo finché non sblocchi.</p>
+      <p class="nota">Prova e Pro hanno le stesse funzioni. Finita la prova restano 5 frasi al giorno con Parla: l’app a mano e la copia online continuano. Bloccato: Parla fermo finché non sblocchi.</p>
     </div>
 
     <h2>Pagamenti <span style="text-transform:none;letter-spacing:0">· totale ${soldi(S.totalePagato)}</span></h2>
@@ -358,7 +358,7 @@ function vAbbonamenti() {
       <label class="campo">Prezzo Pro al mese (€)<input type="number" min="0" step="0.01" id="i-mese" value="${imp.prezzo_mese ?? ''}"></label>
       <label class="campo">Prezzo Pro all’anno (€)<input type="number" min="0" step="0.01" id="i-anno" value="${imp.prezzo_anno ?? ''}"></label>
       <label class="campo">Frasi al mese in Prova (vuoto: senza limite)<input type="number" min="0" id="i-fprova" value="${imp.frasi_mese_prova ?? ''}"></label>
-      <label class="campo">Frasi al mese in Pro (vuoto: senza limite)<input type="number" min="0" id="i-fpro" value="${imp.frasi_mese_pro ?? ''}"></label>
+      <label class="campo">Frasi al mese in Pro (vuoto: 4.500)<input type="number" min="0" id="i-fpro" value="${imp.frasi_mese_pro ?? ''}"></label>
     </div><div class="fila" style="margin-top:12px"><button class="tasto pieno" data-fai="salva-imp">Salva le regole</button></div>
     <p class="nota">I giorni di prova valgono per chi si iscrive da adesso. Sopra a tutto resta il tetto di sicurezza di ${soldi(P.limiti.tettoPersonaEuro)} al mese a persona. I prezzi servono per i conti di questa pagina: l’incasso vero arriverà con Stripe.</p></div>
     <div class="griglia g2"><div><h2>Piani in scadenza · entro 7 giorni</h2>

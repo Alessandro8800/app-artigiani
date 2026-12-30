@@ -21,7 +21,7 @@ function riassuntoPersona(d) {
 // Ogni riga si scrive direttamente (si salva uscendo); a destra la × per togliere (con Annulla) o perché non si può.
 // Con stelle: l'elenco è diviso in "Subito a vista" (massimo 5, la stella: 19/12 sera) e "Gli altri, dietro ···".
 // stelle() = l'elenco dei nomi a vista (vuoto = i primi 5). sinistra(v, i) = un tasto piccolo al posto della stella.
-function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogliere, sinistra, destra, onAggiungi, maxVoci, nota = '', azioni = {} }) {
+function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogliere, sinistra, destra, onAggiungi, maxVoci, nota = '', azioni = {}, lucchetto = '' }) {
   const S = stelle ? stelle() : null;
   const aVista = S ? (S.filter(v => elenco.includes(v)).slice(0, STELLE_MAX).length ? S.filter(v => elenco.includes(v)).slice(0, STELLE_MAX) : elenco.slice(0, STELLE_MAX)) : null;
   const riga = v => {
@@ -33,7 +33,7 @@ function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogl
   el.innerHTML = '<div class="p-pagina">'
     + (S ? pGruppo(`Subito a vista · ${aVista.length} di ${STELLE_MAX}`, aVista.map(riga).join('')) + (altri.length ? pGruppo('Gli altri, dietro ···', altri.map(riga).join('')) : '')
       : pGruppo('', elenco.map(riga).join('')))
-    + (maxVoci && elenco.length >= maxVoci ? '' : pNuovaParola('parole', segnaposto)) + (nota ? pNota(nota) : '') + '</div>';
+    + (lucchetto || (maxVoci && elenco.length >= maxVoci ? '' : pNuovaParola('parole', segnaposto))) + (nota ? pNota(nota) : '') + '</div>';
   pAttiva(el, {
     ...azioni,
     stella: i => {
@@ -302,8 +302,9 @@ const GRUPPI_IMP = [
   ['Come appare', [
     // (17/12 sera, prova prove/impostazioni-tutto) Solo Scuro e Chiaro; si parte da Scuro
     { id: 'tema', nome: 'Tema', valore: () => TEMI[tema] || TEMI.dark, corpo: el => {
-      el.innerHTML = '<div class="p-pagina">' + pScelte('tema', Object.entries(TEMI), tema) + '</div>';
+      el.innerHTML = '<div class="p-pagina">' + (pianoGratis() ? pLucchetto('colore', 'Il tema si sceglie con Dimmelo Pro') : '') + pScelte('tema', Object.entries(TEMI), tema) + '</div>';
       pAttiva(el, { scegli: (c, k) => {
+        if (k !== tema && fermaColore()) return;   // (30/12) gratis: resta quello che c'è
         tema = k; document.documentElement.dataset.theme = k;
         coloreBarraTelefono(); ricordaAspetto(); disegnaImpostazioni();
       } });
@@ -312,7 +313,7 @@ const GRUPPI_IMP = [
     { id: 'accento', nome: 'Colore dell\'app', valore: nomeAccento, corpo: el => {
       const mio = accento === 'mio' && accentoMio;
       const cerchio = (k, n, c, dentro) => `<button type="button" class="${k === accento ? 'si' : ''}${k === 'mio' ? ' altro' : ''}" data-p-azione="colore" data-v="${k}" style="--c:${c}" aria-pressed="${k === accento}"><i>${dentro}</i>${n}</button>`;
-      el.innerHTML = '<div class="p-pagina">'
+      el.innerHTML = '<div class="p-pagina">' + (pianoGratis() ? pLucchetto('colore', 'Il colore si sceglie con Dimmelo Pro') : '')
         + pDomanda('colore', 'Di che colore vuoi i tasti?', 'I colori dei tipi di cliente (Privato, Condominio…) non cambiano: quelli si scelgono nel Profilo.')
         + `<div class="p-colori">${Object.entries(ACCENTI).map(([k, [n, h, sat]]) => cerchio(k, n, `hsl(${h} ${sat}% 50%)`, k === accento ? P_ICONA.spunta : '')).join('')}`
         + cerchio('mio', 'Altro', mio ? `hsl(${accentoMio[0]} ${accentoMio[1]}% ${accentoMio[2]}%)` : 'transparent', mio ? P_ICONA.spunta : '') + '</div>'
@@ -325,6 +326,7 @@ const GRUPPI_IMP = [
             <div><span class="link">Mostra altri</span><small>Le scritte da toccare</small></div>
           </div>`, 'style="margin-top:24px"') + '</div>';
       pAttiva(el, { colore: k => {
+        if (fermaColore()) return;   // (30/12) gratis: resta il colore che c'è
         // "Altro" apre la stessa tavolozza delle etichette dei clienti (anello di barre + Salva)
         if (k === 'mio') return apriTavolozza(c => { accentoMio = accentoDaColore(c); accento = 'mio'; applicaAccento(); ricordaAspetto(); disegnaImpostazioni(); });
         accento = k; applicaAccento(); ricordaAspetto(); disegnaImpostazioni();
@@ -505,13 +507,15 @@ const GRUPPI_IMP = [
       pAttiva(el, {
         apri: i => { i = +i; const era = persAperta === i; chiudiPersona(); if (!era) persAperta = DIPENDENTI[i] ? i : null; disegnaImpostazioni(); },
         aggiungi: () => {
+          // (30/12) gratis: 1 collaboratore e 1 dipendente. Se i collaboratori sono al completo, il nuovo nasce dipendente
+          const pieno = personaFerma('ore'); if (pieno && fermaPersona('dip')) return;
           chiudiPersona();
-          DIPENDENTI.push({ nome: '', tipo: 'ore', tariffa: costoOrario, nuovo: true }); persAperta = DIPENDENTI.length - 1;
+          DIPENDENTI.push(pieno ? { nome: '', tipo: 'dip', giornoPaga: 10, nuovo: true } : { nome: '', tipo: 'ore', tariffa: costoOrario, nuovo: true }); persAperta = DIPENDENTI.length - 1;
           disegnaImpostazioni(); $('pers-nome')?.focus();
         },
         scegli: (c, v) => { if (!d) return;
           if (c === 'avvisoPaga') { if (d.avvisoPaga === false) { delete d.avvisoPaga; persAvvisoAppena = true; } else d.avvisoPaga = false; }
-          else { d.tipo = v; if (v === 'dip' && !d.giornoPaga) d.giornoPaga = 10; }   // (19/12 sera) paga di base il 10
+          else { if (v !== d.tipo && fermaPersona(v, d)) return; d.tipo = v; if (v === 'dip' && !d.giornoPaga) d.giornoPaga = 10; }   // (19/12 sera) paga di base il 10
           segnaPersona(d); disegnaImpostazioni(); persAvvisoAppena = false; },   // (19/12 sera) paga di base il 10
         piu: (c, dd) => { if (!d) return; const g = (d.giornoPaga || 10) + dd; if (g >= 1 && g <= 31) d.giornoPaga = g; segnaPersona(d); disegnaImpostazioni(); },
         togli: () => {
@@ -589,30 +593,14 @@ const GRUPPI_IMP = [
         base: id => { const i = I(id); if (i < 0) return; messaggi[i].testo = MESSAGGI_DEFAULT[i].testo; dbSalva(); disegnaImpostazioni(); },
       });
     } },
-    // (24/12) Il conto al cliente a fine lavoro (spento di base). Sta subito dopo "Chi deve pagare": è il messaggio prima dei solleciti
-    { id: 'conto-fatto', nome: 'Conto al cliente', valore: () => (CONTO_OPZ.find(o => o[0] === contoDopoFatto) || CONTO_OPZ[0])[1], corpo: el => {
-      const cosa = { mai: 'Non te lo propongo mai.', chiedo: 'Dopo <b>Fatto</b>, in basso compare <b>Manda il conto</b>: lo tocchi solo se a quel cliente lo vuoi mandare.', sempre: 'Dopo <b>Fatto</b> si apre subito WhatsApp col messaggio scritto. A voce compare il tasto.' }[contoDopoFatto];
-      const mc = messaggi.find(m => m.id === 'conto'), base = MESSAGGI_DEFAULT.find(m => m.id === 'conto').testo;
-      el.innerHTML = '<div class="p-pagina">'
-        + pDomanda('conto', 'Finito un lavoro, mando il conto al cliente?', 'È un messaggio WhatsApp corto col totale. Si apre già scritto: lo controlli e lo invii tu. Non segna il lavoro come pagato.', cosa)
-        + pScelte('conto', CONTO_OPZ, contoDopoFatto)
-        + pGruppo('', pDomanda('conto-graffe', 'Cosa scrivo al cliente', 'Le parole tra graffe le scrive l’app: {lavoro} il lavoro con la data · {importo} il prezzo (se ha già dato un acconto, dice anche quanto resta) · {nome} il cliente · {firma} il tuo nome.')
-          + pTestoMessaggio({ chiave: 'conto', testo: sicuro(mc.testo), fumetto: sicuro(anteprimaConto(mc.testo)), cambiato: mc.testo !== base }), 'style="margin-top:28px"')
-        + '</div>';
-      pAttiva(el, {
-        ridisegna: disegnaImpostazioni,
-        scegli: (k, v) => { contoDopoFatto = v; disegnaImpostazioni(); },
-        // Il testo si salva appena esci dalla casella; vuoto = torna quello di base
-        testo: (id, v) => { mc.testo = v.trim() || base; dbSalva(); disegnaImpostazioni(); },
-        base: () => { mc.testo = base; dbSalva(); disegnaImpostazioni(); },
-      });
-    } },
   ]],
   ['Personalizza', [
     // (17/12 sera) Gli elenchi di parole: "Subito a vista" (la stella, massimo 5) e "Gli altri, dietro ···"
     { id: 'comuni', nome: 'Lavori più comuni', valore: () => `${LAVORI_COMUNI.length} lavori`, corpo: el => {
       paroleModificabili(el, {
         elenco: LAVORI_COMUNI, stelle: () => LAVORI_STELLE, segnaposto: 'Aggiungi un lavoro', maxVoci: 30,
+        // (30/12) gratis: a un tocco se ne vedono 3 e non se ne aggiungono; quelli che ci sono restano
+        lucchetto: pianoGratis() ? pLucchetto('comuni', `Col piano gratis ne vedi ${limitiGratis().comuni} a un tocco`) : '',
         rinomina: (vecchio, nuovo) => { const i = LAVORI_STELLE.indexOf(vecchio); if (i >= 0) LAVORI_STELLE[i] = nuovo; },
         puoiTogliere: () => true,
       });

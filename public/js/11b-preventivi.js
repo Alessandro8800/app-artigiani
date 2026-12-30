@@ -479,8 +479,8 @@ function disegnaPreventivi() {
       ${regimeIgnoto ? `<p class="pv-consiglio">Sul foglio non c’è scritto se l’IVA c’è o no: scegli il regime in Profilo › La tua attività.</p>` : ''}
       <label class="pv-campo"><span>Cliente</span><input id="prev-cliente-input" value="${sicuro(p.clienteNome || '')}" placeholder="Nome del cliente" autocomplete="off"></label>
       <div class="prev-doc">
-        <div class="prev-doc-header${datiAttivita.logo ? ' con-logo' : ''}">
-          ${datiAttivita.logo ? `<img class="prev-doc-logo${datiAttivita.logoForma === 'largo' ? ' largo' : ''}" src="${datiAttivita.logo}" alt="">` : ''}<div class="prev-doc-testa">
+        <div class="prev-doc-header${logoSulPreventivo() ? ' con-logo' : ''}">
+          ${logoSulPreventivo() ? `<img class="prev-doc-logo${datiAttivita.logoForma === 'largo' ? ' largo' : ''}" src="${datiAttivita.logo}" alt="">` : ''}<div class="prev-doc-testa">
           <div class="prev-doc-azienda">${sicuro(datiAttivita.nome || 'La tua attività')}</div>
           <div class="prev-doc-info">${[datiAttivita.piva ? `P.IVA ${sicuro(datiAttivita.piva)}` : '', datiAttivita.telefono ? sicuro(datiAttivita.telefono) : '', datiAttivita.email ? sicuro(datiAttivita.email) : ''].filter(Boolean).join(' · ')}</div>
           ${datiAttivita.indirizzo ? `<div class="prev-doc-info">${sicuro(datiAttivita.indirizzo)}</div>` : ''}
@@ -505,6 +505,7 @@ function disegnaPreventivi() {
           p.condPagamento ? `Pagamento: ${sicuro(p.condPagamento)}` : '',
           p.inizioLavori ? `Tempi: ${sicuro(p.inizioLavori)}` : '',
         ].filter(Boolean).join('<br>')}</div>` : ''}
+        ${pianoGratis() ? '<div class="prev-doc-fatto-con">Fatto con Dimmelo · dimmelo.app</div>' : ''}
       </div>
       <div class="pv-azioni">
         <button type="button" class="salva pv-wa" onclick="condividiPrevWhatsApp(${p.id})">${p.stato === 'bozza' ? 'Manda su WhatsApp' : 'Rimanda su WhatsApp'}</button>

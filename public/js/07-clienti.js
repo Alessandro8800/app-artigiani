@@ -5,7 +5,10 @@
 function disegnaComuni() {
   const pezzi = pezziCosa().map(normalizza);
   const principali = lavoriPrincipali();
-  const altri = LAVORI_COMUNI.filter(l => !principali.includes(l));
+  // (30/12) Piano gratis: a un tocco restano i primi; gli altri sono dietro il lucchetto (a mano si scrive sempre tutto)
+  const chiusi = typeof pianoGratis === 'function' && pianoGratis();
+  const altri = chiusi ? [] : LAVORI_COMUNI.filter(l => !principali.includes(l));
+  const lucchetto = chiusi && LAVORI_COMUNI.length > principali.length ? `<button type="button" class="chip chip-lucchetto" data-piano-blocco="comuni">${IC_LUCCHETTO}Altri ${LAVORI_COMUNI.length - principali.length}</button>` : '';
   const chipHtml = l => {
     const lungo = l.length > 11, attivo = pezzi.includes(normalizza(l));
     return `<button type="button" class="chip${attivo ? ' attivo' : ''}${lungo ? ' scorri' : ''}" data-l="${sicuro(l)}"><span class="cht">${sicuro(l)}</span></button>`;
@@ -14,7 +17,7 @@ function disegnaComuni() {
     ? `<button type="button" class="chip chip-espandi${_comuniEspansi ? ' aperto' : ''}" id="f-comuni-espandi" aria-expanded="${_comuniEspansi}">${_comuniEspansi ? 'Meno' : icona('altro') + 'Altri ' + altri.length}</button>`
     : '';
   $('f-comuni').innerHTML =
-    principali.map(chipHtml).join('') + espandiBtn +
+    principali.map(chipHtml).join('') + espandiBtn + lucchetto +
     (_comuniEspansi && altri.length ? `<div class="comuni-extra">${altri.map(chipHtml).join('')}</div>` : '');
   $('f-comuni').querySelectorAll('.chip[data-l]').forEach(b => {
     b.onclick = e => {
@@ -325,38 +328,17 @@ function passoSollecito(c, k) {
   return null;
 }
 const linkWhatsApp = (c, testo) => `https://wa.me/${numeroWhatsApp(primoTel(c.tel))}?text=${encodeURIComponent(testo)}`;
-// (24/12) Il conto di fine lavoro: un messaggio WhatsApp corto col totale, da mandare al cliente appena il lavoro è Fatto.
-// È il "messaggio zero" prima dei solleciti. L'invio lo fa sempre lui (WhatsApp si apre col testo scritto).
-// Mandarlo NON segna pagato: il lavoro resta in "Ti devono" come sempre.
-const CONTO_OPZ = [['mai', 'Mai'], ['chiedo', 'Chiedo io'], ['sempre', 'Sempre']];
-function restaDelLavoro(l) {
-  if (!l || l.memo || !l.fatto || !(l.prezzo > 0)) return 0;
-  const v = (conto(l.nome).daPagare || []).find(x => String(x.id) === String(l.id));
-  return v ? (v.resta ?? v.prezzo ?? 0) : 0;   // non è tra quelli da pagare: già coperto da un acconto o da un pagamento
-}
-// Il testo lo sceglie lui (messaggioDi('conto')). {importo} è il prezzo del lavoro; se c'è già un acconto dice anche quanto resta.
-function testoConto(l) {
-  const resta = restaDelLavoro(l);
-  const importo = resta < l.prezzo ? `${euro(l.prezzo)} (tolto quello già pagato restano ${euro(resta)})` : euro(l.prezzo);
-  return riempiMessaggio(messaggioDi('conto'), { nome: l.nome, lavoro: fraseLavori([l]), importo, resta: euro(resta), firma: firma || datiAttivita.nome || '' });
-}
-// L'esempio dell'occhio in Impostazioni: come arriva a un cliente finto (Rossi, siepe, 120 €)
-const anteprimaConto = tpl => riempiMessaggio(tpl, { nome: 'Rossi', lavoro: `il lavoro di taglio siepe del ${_fmtGiornoMese.format(new Date(OGGI))}`, importo: euro(120), resta: euro(120), firma: firma || datiAttivita.nome || '' });
-function mandaConto(l) {
-  const c = datiCliente(l.nome), t = testoConto(l);
-  window.open(c && primoTel(c.tel) ? linkWhatsApp(c, t) : 'https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
-}
-// Il secondo tasto dell'avviso dopo Fatto. Niente tasto se non c'è niente da chiedere (senza prezzo, o già pagato).
-const tastoConto = l => restaDelLavoro(l) > 0 ? { etichetta: 'Manda il conto', fai: () => mandaConto(l) } : null;
 const ETICHETTE_SOLLECITO = { primo: 'Manda il 1° messaggio', secondo: 'Manda il 2° messaggio', ultimo: 'Manda l’ultimo avviso' };
 // (6/12) Un solo tasto per sollecitare: quello che l'app consiglia. sol = il messaggio che parte (per ricordarlo)
 function azioneSollecito(c, k, quale = passoSollecito(c, k)) {
   if (!quale) return null;
   if (quale === 'chiama') return { etichetta: 'Chiama', link: 'tel:' + cifreTel(c.tel), tipo: 'tel', sol: { nome: c.nome, quale } };
+  // (30/12) Piano gratis: il promemoria su WhatsApp si vede ma non parte (la telefonata sì: è il suo telefono)
+  if (typeof pianoGratis === 'function' && pianoGratis()) return { etichetta: 'Manda con Pro', tipo: 'pro', chi: c.nome, fai: () => apriFoglioPiano('solleciti', c.nome) };
   return { etichetta: ETICHETTE_SOLLECITO[quale], link: linkWhatsApp(c, testoSollecito(c, k, quale)), tipo: 'wa', sol: { nome: c.nome, quale } };
 }
 const attributiSollecito = a => a && a.sol ? ` data-sol-nome="${sicuro(a.sol.nome)}" data-sol-quale="${a.sol.quale}"` : '';
-const htmlTastoSollecito = a => `<a class="sol-unico ${a.tipo}" href="${a.link}"${a.tipo === 'wa' ? ' target="_blank" rel="noopener"' : ''}${attributiSollecito(a)}>${a.tipo === 'tel' ? IC_CHIAMA : IC_WHATSAPP}${a.etichetta}</a>`;
+const htmlTastoSollecito = a => a.tipo === 'pro' ? `<a class="sol-unico pro" href="#" role="button" data-piano-blocco="solleciti" data-piano-chi="${sicuro(a.chi)}">${IC_LUCCHETTO}${a.etichetta}</a>` : `<a class="sol-unico ${a.tipo}" href="${a.link}"${a.tipo === 'wa' ? ' target="_blank" rel="noopener"' : ''}${attributiSollecito(a)}>${a.tipo === 'tel' ? IC_CHIAMA : IC_WHATSAPP}${a.etichetta}</a>`;
 // Nella scheda del cliente: il tasto del passo di adesso (se si aspetta, nessun tasto: la riga dice cosa è già partito)
 function tastiSollecito(c, k) {
   const q = passoSollecito(c, k);

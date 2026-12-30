@@ -426,3 +426,17 @@ Il titolare (30/12): "ricordami tutti i numeri da cambiare… ci sono diverse co
 - `www.dimmelo.app`, spegnere il vecchio indirizzo github.io, marchio.
 
 **Legge** — privacy e Termini dentro l'app (consulente), "una prova per telefono" da dire nell'informativa, fatture (commercialista).
+- (30/12 notte) **Blocco 1 e 2 FATTI, salvati con git, NON pubblicati** (server da ripubblicare prima dell'app).
+  - Server: `GRATIS` = 5 frasi al giorno, 2 preventivi al mese, 10 clienti, 3 lavori veloci, 1 collaboratore + 1 dipendente. Pro: 4.500 frasi al mese
+    (`frasi_mese_pro`, di base 4500; nel pannello "vuoto" vuol dire 4.500). `FRASI_GIORNO` = 400, solo sicurezza. Una prova per telefono: tabella `passati`,
+    impronta `telefono|…` (si ricorda alla prima entrata con Google; un secondo account Google sullo stesso telefono prende la stessa fine prova).
+    ATTENZIONE per le prove del titolare: un account Google nuovo sul suo telefono NON avrà più una prova nuova.
+  - App (`05e-piano.js`): `fermaSollecito`, `fermaColore`, `fermaComune`, `fermaPersona`/`personaFerma`, `comuniLiberi`, `logoSulPreventivo`, `pLucchetto`;
+    ogni cosa con `data-piano-blocco="…"` apre il foglio. Promemoria su WhatsApp: al posto del tasto "Manda con Pro" (la telefonata resta libera),
+    e nel foglio si leggono le prime parole del messaggio. Preventivo gratis: senza logo, con "Fatto con Dimmelo · dimmelo.app" in fondo.
+  - "Conto al cliente" TOLTO per tutti (voce, tasto dopo Fatto, frase a voce, guida, test). Resta solo la variabile `contoDopoFatto` nei dati salvati.
+  - Provato: 158 test del server, 870 dell'app, build, 10 percorsi; a schermo il foglio dei promemoria e i lucchetti di tema e colore.
+    NON visti a schermo: lavori veloci nel foglio del lavoro, Chi lavora con te, preventivo senza logo. Sul telefono vero: niente.
+  - Dubbio da dire al titolare: il TEMA (chiaro/scuro) bloccato nel gratis. Al sole il tema chiaro serve per leggere: io lo lascerei libero e bloccherei solo il colore.
+- Blocco 3 (da fare): pagina Abbonamento/Pro con le cinque righe, "E se resto gratis?" a tendina coi suoi numeri, il grazie con spunta e coriandoli.
+  Aspetta che il titolare guardi la tendina rifatta nella pagina di prova.

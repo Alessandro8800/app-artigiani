@@ -96,3 +96,29 @@ describe('Parla senza codice: basta essere entrati', () => {
     expect((await parla()).status).toBe(401);
   });
 });
+
+// (30/12) Una prova gratis per telefono: un account Google nuovo sullo stesso telefono non la fa ripartire
+describe('una prova per telefono', () => {
+  const prova = sub => riga("SELECT prova_fino FROM utenti WHERE google = '" + sub + "'").prova_fino;
+  it('secondo account Google sullo stesso telefono: la prova è quella del primo, e resta scritto nella Storia', async () => {
+    await chiedi('/account/google', { credenziale: await foglio(), dispositivo: 'telefono-di-marco-1' });
+    env.DB._db.prepare("UPDATE passati SET prova_fino = '2026-01-05'").run();   // come se la prima prova fosse finita da un pezzo
+    const r = await chiedi('/account/google', { credenziale: await foglio({ sub: '777', email: 'furbo@gmail.com' }), dispositivo: 'telefono-di-marco-1' });
+    expect((await r.json()).nuovo).toBe(true);
+    expect(prova('777')).toBe('2026-01-05');
+    expect(riga("SELECT dettaglio FROM storia WHERE cosa = 'iscritto' ORDER BY id DESC").dettaglio).toContain('questo telefono aveva già fatto la prova');
+  });
+  it('su un altro telefono la prova parte normale; del telefono sul server resta solo l\'impronta', async () => {
+    await chiedi('/account/google', { credenziale: await foglio(), dispositivo: 'telefono-di-marco-1' });
+    await chiedi('/account/google', { credenziale: await foglio({ sub: '888', email: 'luca@gmail.com' }), dispositivo: 'telefono-di-luca-22' });
+    expect(prova('888')).toBe(prova('12345'));
+    expect(prova('888') > new Date().toISOString().slice(0, 10)).toBe(true);
+    expect(riga('SELECT COUNT(*) AS n FROM passati').n).toBe(2);
+    expect(riga("SELECT COUNT(*) AS n FROM passati WHERE impronta LIKE '%telefono%'").n).toBe(0);
+  });
+  it('senza nome del telefono (o troppo corto) non si ricorda niente', async () => {
+    await chiedi('/account/google', { credenziale: await foglio() });
+    await chiedi('/account/google', { credenziale: await foglio({ sub: '999', email: 'a@gmail.com' }), dispositivo: 'x' });
+    expect(riga('SELECT COUNT(*) AS n FROM passati').n).toBe(0);
+  });
+});

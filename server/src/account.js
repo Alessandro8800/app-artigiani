@@ -64,10 +64,12 @@ const COLONNE_UTENTI = ['attivita TEXT', 'telefono TEXT', 'citta TEXT', 'version
   'visto TEXT', "stato TEXT NOT NULL DEFAULT 'attivo'", 'prova_fino TEXT', 'pro_fino TEXT', 'pro_dal TEXT', "note TEXT NOT NULL DEFAULT ''", 'frasi_mese INTEGER', 'origine TEXT', 'fissi TEXT',
   'disdetto TEXT',
   'stripe_cliente TEXT', 'stripe_abbonamento TEXT'];   // (30/12) Stripe: chi è su Stripe e quale abbonamento ha (src/stripe.js)   // (25/12) quando ha disdetto dall'app (data e ora): resta Pro fino a pro_fino, poi gratis. Un pagamento nuovo lo toglie.
-export const IMPOSTAZIONI_BASE = { giorni_prova: 30, prezzo_mese: 10, prezzo_anno: 99, frasi_mese_prova: null, frasi_mese_pro: null };
+export const IMPOSTAZIONI_BASE = { giorni_prova: 30, prezzo_mese: 10, prezzo_anno: 99, frasi_mese_prova: null, frasi_mese_pro: 4500 };   // (30/12) Pro: 4.500 frasi al mese, come scritto sulla scheda
 // (24/12) Finita la prova, il gratis ha dei limiti (scelta del titolare: "sennò nessuno paga"). I preventivi li ferma il server
 // (in messaggi, index.js); i clienti li ferma il telefono, perché i dati stanno lì: il server li dice all'app e segnala in Analisi.
-export const GRATIS = { clienti: 20, preventivi_mese: 2 };
+// (30/12, piano "Gratis e Pro fatti bene") L'unico elenco dei limiti del gratis: l'app li riceve da qui (pianoPerApp).
+// Frasi e preventivi li conta il server (ci costano); clienti, lavori comuni e persone li conta il telefono.
+export const GRATIS = { frasi_giorno: 5, preventivi_mese: 2, clienti: 10, comuni: 3, collaboratori: 1, dipendenti: 1 };
 // Quello che l'app deve sapere del suo piano: com'è messa, i prezzi scritti nel pannello, i limiti del gratis
 export const pianoPerApp = (u, imp) => {
   const p = pianoDi(u, oggi(), imp.giorni_prova || 30);
@@ -95,7 +97,7 @@ export async function preparaAccount(db) {
 export const piuGiorniIso = (giorno, n) => { const d = new Date(giorno + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 export async function impostazioniAdmin(db) {
   const r = (await db.prepare('SELECT chiave, valore FROM impostazioni_admin').all()).results, imp = { ...IMPOSTAZIONI_BASE };
-  for (const x of r) if (x.chiave in imp) imp[x.chiave] = x.valore === '' || x.valore == null ? null : Number(x.valore);
+  for (const x of r) if (x.chiave in imp) imp[x.chiave] = x.valore === '' || x.valore == null ? IMPOSTAZIONI_BASE[x.chiave] : Number(x.valore);   // vuoto = il valore di base
   return imp;
 }
 // Com'è messa una persona oggi: { tipo: 'bloccato' | 'pro' | 'prova' | 'finita', fino, giorni (quanti ne restano) }
@@ -110,8 +112,13 @@ export async function segnaStoria(db, utente, cosa, dettaglio = '') {
   await db.prepare('INSERT INTO storia (utente, quando, cosa, dettaglio) VALUES (?, ?, ?, ?)').bind(utente, new Date().toISOString(), cosa, String(dettaglio).slice(0, 300)).run();
 }
 // Una persona nuova: parte la prova
-async function nuovoUtente(db, id, come, passato = null) {
+async function nuovoUtente(db, id, come, passato = null, telefono = null) {
   const imp = await impostazioniAdmin(db), ora = new Date().toISOString();
+  // (30/12) Una prova per telefono: un account Google nuovo su un telefono che la prova l'ha già fatta parte da dove era rimasta quella
+  if (!passato && telefono) {
+    await db.prepare("UPDATE utenti SET piano = 'prova', prova_fino = ?, visto = ? WHERE id = ?").bind(telefono.prova_fino || ora.slice(0, 10), ora, id).run();
+    return segnaStoria(db, id, 'iscritto', come + ' (questo telefono aveva già fatto la prova: non riparte)');
+  }
   if (passato) {
     await db.batch([
       db.prepare('UPDATE utenti SET piano = ?, prova_fino = ?, pro_fino = ?, visto = ? WHERE id = ?').bind(passato.piano === 'pro' ? 'pro' : 'prova', passato.prova_fino || ora.slice(0, 10), passato.pro_fino || null, ora, id),
@@ -125,6 +132,8 @@ async function nuovoUtente(db, id, come, passato = null) {
 }
 // (28/12) L'impronta di chi è passato: dall'identificativo di Google (o dall'email, per chi non l'ha)
 const improntaPassato = (env, u) => sha(env, 'passato|' + (u.google || u.email || u.id));
+// (30/12) e quella del telefono: dal suo nome a caso (dispositivoAssistente nell'app). Sul server resta solo l'impronta.
+const improntaTelefono = (env, dispositivo) => { const d = String(dispositivo || '').trim().slice(0, 80); return d.length >= 8 ? sha(env, 'telefono|' + d) : null; };
 // Le righe da aggiungere a un'eliminazione: ricorda la fine della prova e sposta la spesa del mese su una riga senza nome
 // (prima sparivano: bastava eliminare e rientrare per avere altri 30 giorni e il tetto di spesa a zero).
 export async function ricordaPassato(env, db, u) {
@@ -352,7 +361,12 @@ export async function account(request, env, url, aiuti) {
       if (await db.prepare('SELECT 1 AS c FROM utenti WHERE email = ?').bind(posta).first()) u.email = (posta + ' #' + String(g.sub).slice(-6)).slice(0, 120);
       await db.prepare('INSERT INTO utenti (id, email, nome, google, creato, ultimo_accesso) VALUES (?, ?, ?, ?, ?, ?)').bind(u.id, u.email, nome, String(g.sub), adesso(), adesso()).run();
       const impr = await improntaPassato(env, u), passato = await db.prepare('SELECT * FROM passati WHERE impronta = ?').bind(impr).first();
-      await nuovoUtente(db, u.id, 'con Google', passato ? { ...passato, impronta: impr } : null);
+      const imprTel = await improntaTelefono(env, corpo.dispositivo), telefono = imprTel ? await db.prepare('SELECT * FROM passati WHERE impronta = ?').bind(imprTel).first() : null;
+      await nuovoUtente(db, u.id, 'con Google', passato ? { ...passato, impronta: impr } : null, telefono);
+      if (imprTel && !telefono) {   // la prima prova fatta da questo telefono: si ricorda quando finisce
+        const messo = await db.prepare('SELECT prova_fino FROM utenti WHERE id = ?').bind(u.id).first();
+        await db.prepare('INSERT OR REPLACE INTO passati (impronta, prova_fino, piano, pro_fino, quando) VALUES (?, ?, ?, ?, ?)').bind(imprTel, messo && messo.prova_fino || adesso().slice(0, 10), 'prova', null, adesso()).run();
+      }
     } else {
       if (!u.nome) u.nome = nome;
       await db.prepare('UPDATE utenti SET google = ?, nome = ?, ultimo_accesso = ? WHERE id = ?').bind(String(g.sub), u.nome, adesso(), u.id).run();

@@ -22,7 +22,8 @@ crons = ["* * * * *"]
 [vars]
 # La chiave pubblica delle notifiche (la privata è il segreto VAPID_JWK)
 VAPID_PUBBLICA = "BLox--OrzhWJ22CJuJZJ3VG1G4YX2Ux7zT3KB3j-_OgB6C9Z8YFpsuc-FGxOBTyWhwIrgTnpl-cKvmsTlnbD8-Q"
-FRASI_GIORNO = "150"
+# (30/12) Solo sicurezza contro gli abusi: il tetto vero del Pro è al mese (4.500, dal pannello), quello del gratis è 5 al giorno.
+FRASI_GIORNO = "400"
 CHIAMATE_GIORNO = "600"
 PREVENTIVI_MESE = "200"
 TETTO_MESE_EURO = "30"

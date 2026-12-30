@@ -42,8 +42,8 @@ describe('La prova gratis si fa una volta sola (A3)', () => {
     expect((await parla(a.gettone)).status).toBe(200);
     const spesa = riga('SELECT SUM(costo_usd) AS s FROM uso').s;
     expect(spesa).toBeGreaterThan(0);
-    sql('UPDATE utenti SET prova_fino = ?', tra(-3));
-    expect((await (await parla(a.gettone)).json()).motivo).toBe('prova_finita');
+    sql('UPDATE utenti SET prova_fino = ?', tra(-3)); sql('UPDATE uso SET frasi = 5');   // (30/12) gratis: 5 frasi al giorno, già dette
+    expect((await (await parla(a.gettone)).json()).motivo).toBe('frasi_gratis');
     expect((await chiedi('/account/elimina', {}, a.gettone)).status).toBe(200);
     expect(riga('SELECT COUNT(*) AS n FROM utenti').n).toBe(0);
     expect(riga('SELECT impronta, prova_fino FROM passati')).toMatchObject({ prova_fino: tra(-3) });
@@ -51,7 +51,7 @@ describe('La prova gratis si fa una volta sola (A3)', () => {
     const b = await entra();
     expect(b.nuovo).toBe(true);
     expect(riga('SELECT prova_fino FROM utenti').prova_fino).toBe(tra(-3));
-    expect((await (await parla(b.gettone)).json()).motivo).toBe('prova_finita');
+    expect((await (await parla(b.gettone)).json()).motivo).toBe('frasi_gratis');   // le frasi di oggi sono tornate a suo nome: non ne ha di nuove
     expect(riga("SELECT SUM(costo_usd) AS s FROM uso WHERE codice LIKE 'u:%'").s).toBeCloseTo(spesa, 9);   // tornata a suo nome
     expect(riga('SELECT COUNT(*) AS n FROM passati').n).toBe(0);
   });

@@ -31,11 +31,11 @@ describe('l\'app sa il suo piano', () => {
   it('senza campo il telefono se ne accorge da solo: prova con la data passata = finita', () => {
     run(`entra(); ricordaPiano(server('prova', tra(-1)))`);
     expect(piano()).toBe('finita');
-    expect(run('rigaPiano()')).toBe('Prova finita · Parla è fermo');
+    expect(run('rigaPiano()')).toBe('Piano gratis · 5 frasi al giorno');
   });
   it('Pro fino a una data; scaduto torna gratis', () => {
     run(`entra(); ricordaPiano(server('pro', '2027-01-24'))`);
-    expect(run('rigaPiano()')).toBe(run(`tra(0) <= '2027-01-24' ? 'Dimmelo Pro · fino al 24 gennaio' : 'Prova finita · Parla è fermo'`));
+    expect(run('rigaPiano()')).toBe(run(`tra(0) <= '2027-01-24' ? 'Dimmelo Pro · fino al 24 gennaio' : 'Piano gratis · 5 frasi al giorno'`));
     run(`ricordaPiano(server('pro', tra(-3)))`);
     expect(piano()).toBe('finita');
     run(`ricordaPiano(server('pro', null))`);
@@ -87,9 +87,16 @@ describe('Parla a prova finita', () => {
     expect(run('fermaParla()')).toBe(false);
     run(`ricordaPiano(server('pro', null))`);
     expect(run('fermaParla()')).toBe(false);
-    run(`ricordaPiano(server('finita', tra(-1)))`);
+    // (30/12) gratis: 5 frasi al giorno. Il telefono ferma Parla solo dopo che il server ha detto "finite", e solo per oggi
+    run(`var _lsPrima = { ...localStorage }, _ls = {}; localStorage.getItem = k => (k in _ls ? _ls[k] : null); localStorage.setItem = (k, v) => { _ls[k] = String(v); }; localStorage.removeItem = k => { delete _ls[k]; };`);
+    run(`ricordaPiano(server('finita', tra(-1))); localStorage.removeItem(CHIAVE_FRASI_FINITE)`);
+    expect(run('fermaParla()')).toBe(false);
+    run(`problemaAI({ motivo: 'frasi_gratis' })`);
     expect(run('fermaParla()')).toBe(true);
-    expect(run(`testiFoglioPiano('parla').titolo`)).toBe('La prova gratis è finita');
+    expect(run(`testiFoglioPiano('parla').titolo`)).toBe('Le 5 frasi di oggi sono finite');
+    run(`localStorage.setItem(CHIAVE_FRASI_FINITE, tra(-1))`);   // ieri: oggi si riparte
+    expect(run('fermaParla()')).toBe(false);
+    run(`Object.assign(localStorage, _lsPrima)`);
   });
 });
 
@@ -269,5 +276,66 @@ describe('Carta e ricevute', () => {
     expect(run('var _el = {}; disegnaAbbonamento(_el); _el.innerHTML')).toContain('Carta e ricevute');
     run(`scriviPiano({ di: ACCOUNT.email, tipo: 'pro', fino: '2099-01-01', visto: tra(0) })`);
     expect(run('var _el = {}; disegnaAbbonamento(_el); _el.innerHTML')).not.toContain('Carta e ricevute');
+  });
+});
+
+// (30/12) I lucchetti del gratis: le cose belle e quelle che fanno incassare. In prova e in Pro non si ferma niente.
+describe('i lucchetti del piano gratis', () => {
+  const gratis = () => run(`entra(); ricordaPiano(server('finita', tra(-1)))`);
+  const prova = () => run(`entra(); ricordaPiano(server('prova', tra(9)))`);
+  const pro = () => run(`entra(); ricordaPiano(server('pro', null))`);
+  beforeEach(() => run(`DIPENDENTI.length = 0; chiudiFoglioPiano()`));
+
+  it('i limiti di base, se il server non li ha ancora detti: 5 frasi, 2 preventivi, 10 clienti, 3 lavori veloci, 1 + 1 persone', () => {
+    expect(run('limitiGratis()')).toEqual({ frasi_giorno: 5, preventivi_mese: 2, clienti: 10, comuni: 3, collaboratori: 1, dipendenti: 1 });
+    run(`entra(); ricordaPiano(server('finita', tra(-1), { gratis: { clienti: 12, comuni: 4 } }))`);
+    expect(run('limitiGratis()')).toMatchObject({ clienti: 12, comuni: 4, collaboratori: 1, frasi_giorno: 5 });
+  });
+  it('promemoria di pagamento: nel gratis al posto di WhatsApp c\'è il lucchetto; la telefonata resta; in prova e in Pro parte', () => {
+    run(`lavori.push({ id: 1, nome: 'Rossi', data: tra(-40), fatto: true, prezzo: 220, cosa: 'Taglio siepe' }); extra['Rossi'] = { tel: '333 1234567' }`);
+    const az = quale => run(`(a => ({ tipo: a.tipo, link: a.link || '', etichetta: a.etichetta }))(azioneSollecito(datiCliente('Rossi'), conto('Rossi'), '${quale}'))`);
+    gratis();
+    expect(az('primo')).toEqual({ tipo: 'pro', link: '', etichetta: 'Manda con Pro' });
+    expect(az('chiama').tipo).toBe('tel');
+    expect(run(`htmlTastoSollecito(azioneSollecito(datiCliente('Rossi'), conto('Rossi'), 'primo'))`)).toContain('data-piano-blocco="solleciti"');
+    const f = run(`testiFoglioPiano('solleciti', 'Rossi')`);
+    expect(f.titolo).toBe('Rossi ti deve 220 €');
+    expect(f.anteprima).toContain('220');   // il messaggio c'è e si legge: non parte
+    prova(); expect(az('primo').tipo).toBe('wa');
+    pro(); expect(az('primo').link).toContain('wa.me');
+  });
+  it('colore e tema: nel gratis si fermano, in prova e in Pro no', () => {
+    gratis(); expect(run('fermaColore()')).toBe(true);
+    prova(); expect(run('fermaColore()')).toBe(false);
+    pro(); expect(run('fermaColore()')).toBe(false);
+  });
+  it('lavori veloci: nel gratis a un tocco ce ne sono 3, in Pro fino a 5; nessuno viene cancellato', () => {
+    const quanti = run('LAVORI_COMUNI.length');
+    gratis(); expect(run('lavoriPrincipali().length')).toBe(Math.min(3, quanti));
+    expect(run('LAVORI_COMUNI.length')).toBe(quanti);
+    pro(); expect(run('lavoriPrincipali().length')).toBe(Math.min(5, quanti));
+  });
+  it('chi lavora con te: 1 collaboratore e 1 dipendente; quelli che ci sono restano', () => {
+    gratis();
+    expect(run(`personaFerma('ore')`)).toBe(false);
+    run(`DIPENDENTI.push({ nome: 'Marco', tipo: 'ore', tariffa: 15 })`);
+    expect(run(`personaFerma('ore')`)).toBe(true);
+    expect(run(`personaFerma('dip')`)).toBe(false);
+    expect(run(`personaFerma('ore', DIPENDENTI[0])`)).toBe(false);   // cambiare lui stesso non conta due volte
+    run(`DIPENDENTI.push({ nome: 'Luca', tipo: 'dip' }, { nome: 'Già qui', tipo: 'ore' })`);
+    expect(run(`personaFerma('dip')`)).toBe(true);
+    expect(run('DIPENDENTI.length')).toBe(3);
+    pro(); expect(run(`personaFerma('ore') || personaFerma('dip')`)).toBe(false);
+  });
+  it('il logo sul preventivo: solo in prova e in Pro', () => {
+    run(`datiAttivita.logo = 'data:image/jpeg;base64,AAAA'`);
+    gratis(); expect(run('logoSulPreventivo()')).toBe(false);
+    prova(); expect(run('logoSulPreventivo()')).toBe(true);
+    pro(); expect(run('logoSulPreventivo()')).toBe(true);
+    run(`delete datiAttivita.logo`);
+  });
+  it('il "Conto al cliente" non c\'è più: né la voce, né il tasto, né a voce', () => {
+    expect(run(`typeof tastoConto + typeof mandaConto + typeof testoConto`)).toBe('undefinedundefinedundefined');
+    expect(run(`JSON.stringify(ATTREZZI.find(a => a.nome === 'segna_fatto').campi)`)).not.toContain('manda_conto');
   });
 });

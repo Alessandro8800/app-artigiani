@@ -36,7 +36,7 @@ function calcolaAvvisi() {
       const cifre = cifreTel(c.tel);
       // (18/12) Negli Avvisi il tasto è corto ("Manda il 1° messaggio" schiacciava il nome sul telefono stretto):
       // quale messaggio è lo dice già la riga sotto ("è ora del 1° messaggio"). Nella scheda resta il nome lungo
-      const az = azioneSollecito(c, k, passo), azioni = [az && az.tipo === 'wa' ? { ...az, etichetta: 'Scrivi' } : az];
+      const az = azioneSollecito(c, k, passo), azioni = [az && az.tipo === 'wa' ? { ...az, etichetta: 'Scrivi' } : az && az.tipo === 'pro' ? { ...az, etichetta: 'Con Pro' } : az];
       const cosa = passo === 'chiama' ? 'è ora di telefonare' : passo === 'ultimo' ? 'è ora dell’ultimo avviso' : passo === 'secondo' ? 'è ora del 2° messaggio' : 'è ora del 1° messaggio';
       avvisi.push({ gruppo: 'Chi deve pagare', chiave: `pag:${c.nome}:${passo === 'ultimo' ? 'ultimo' : rosso ? 'rosso' : passo === 'secondo' ? 'secondo' : 'arancio'}`, alto: rosso, giorno: rosso ? giornoRossoDi(c.nome) : null, titolo: `${c.nome} · ${euro(k.dovuto)}`, sotto: `da ${k.giorni} giorni · ${cosa}${cifre ? '' : ' · manca il numero'}`, giorni: k.giorni, apri: () => { chiudiAvvisi(); apriScheda(c.nome); }, azioni });
     }
@@ -708,7 +708,6 @@ function segnaFatto(carta, prezzoChiesto) {
   if (cronometroDi(l)) fermaCronometro('salva', Date.now(), true, false);   // Fatto ferma anche il tempo
   lavoroSegnaFatto(l, true);
   if (_dopoFattoFoglio && !carta.isConnected) { const f = _dopoFattoFoglio; _dopoFattoFoglio = null; setTimeout(f, 0); }   // (30/12) fatto da un foglio, dopo la finestrella del prezzo
-  if (contoDopoFatto === 'sempre' && tastoConto(l)) mandaConto(l);   // (24/12) subito, finché vale il tocco: dopo un'attesa il telefono non apre WhatsApp
   dbSalva();                           // (16/12) prima non salvava: chiudendo l'app il lavoro tornava "da fare"
   carta.classList.add('fatto');        // 1. bordo verde + spunta
   vibraConferma();
@@ -719,10 +718,7 @@ function segnaFatto(carta, prezzoChiesto) {
     disegnaAgenda();
     const annulla = { etichetta: 'Annulla', fai: () => { lavoroSegnaFatto(l, false); tutto(); } };
     // (16/12, scelta del titolare) Se non si sa quanto ci ha messo (niente cronometro, ore o fine), glielo ricorda
-    // (24/12) "Chiedo io": accanto ad Annulla c'è "Manda il conto". Lo tocchi se a questo cliente lo vuoi mandare.
-    const contoB = contoDopoFatto === 'chiedo' ? tastoConto(l) : null;
-    if (contoB) avvisa(`${l.nome}: fatto`, annulla, contoB);
-    else if (oreDelLavoro(l) == null) avvisa(`${l.nome}: fatto. Quanto ci hai messo?`, annulla, { etichetta: 'Metti le ore', fai: () => apriLavoro(l.id, 'ore') });
+    if (oreDelLavoro(l) == null) avvisa(`${l.nome}: fatto. Quanto ci hai messo?`, annulla, { etichetta: 'Metti le ore', fai: () => apriLavoro(l.id, 'ore') });
     else avvisa(`${l.nome}: fatto`, annulla);
   }, 1250);
 }
