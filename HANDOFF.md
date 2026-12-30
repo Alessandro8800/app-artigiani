@@ -343,3 +343,6 @@ Il titolare ha pagato con la carta finta: pagina aperta, tre avvisi accettati, a
 - Managed Payments vuole: codice imposta sul prodotto (messo: SaaS uso aziendale) e versione API almeno `2025-03-31.basil`.
 - Ancora da provare: Disdici dall'app, "Carta e ricevute", rinnovo, pagamento fallito, Elimina account con abbonamento attivo.
 - Corretto ma NON pubblicato: "Pro con Stripe" scritto tre volte nella Storia (tre avvisi insieme).
+- (30/12 sera) Provati dal vero in Sandbox, tutti riusciti: Disdici, "Ci ho ripensato", "Carta e ricevute", Elimina account con abbonamento attivo
+  (Stripe: annullato subito; server: account, copia e pagamenti tolti). Restano da provare: rinnovo e pagamento fallito (Simulazioni di Stripe).
+- Salvato ma NON pubblicato: "Apro la pagina…" / "Apro il pagamento…", ed Elimina account che dice "Elimino l'account…" e poi apre Entra.

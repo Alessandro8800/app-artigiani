@@ -219,15 +219,21 @@ async function avvisaSpostamento() {
 }
 
 // Elimina l'account e tutto quello che c'è online. I dati sul telefono restano.
+let _eliminaInCorso = false;
 async function eliminaAccount() {
   const ok = await chiediConferma({ titolo: 'Eliminare l’account?', testo: 'Cancello il tuo account e la copia online dei dati. Quello che c’è su questo telefono resta, ma Parla si spegne finché non rientri.', si: 'Sì, elimina', pericolo: true });
-  if (!ok) return;
+  if (!ok || _eliminaInCorso) return;
+  // (30/12) Con un abbonamento il server chiude prima Stripe: ci vogliono alcuni secondi. Senza un segnale sembrava un tocco a vuoto.
+  _eliminaInCorso = true; avvisa('Elimino l’account…');
   let r = null;
   try { r = await chiediServer('/account/elimina', { method: 'POST', body: '{}' }); } catch (e) { /* sotto */ }
-  if (!r || !r.ok) { avvisa('Non ci sono riuscito: riprova quando c’è campo'); return; }
+  _eliminaInCorso = false;
+  if (!r || !r.ok) { avvisa(r && r.status === 502 ? 'Non riesco a fermare l’abbonamento: riprova tra poco' : 'Non ci sono riuscito: riprova quando c’è campo'); return; }
   salvaAccount(null); scriviStatoCopia(null); scriviAltraCopia(null);
   if (typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
   avvisa('Account eliminato');
+  // si vede subito che è successo: la schermata Entra, come a chi apre l'app la prima volta
+  if (typeof apriEntra === 'function') apriEntra('Account eliminato. I lavori su questo telefono sono ancora qui.');
 }
 
 if (typeof document !== 'undefined') {
