@@ -113,13 +113,32 @@
   .gz-c ul { list-style: none; padding: 0; margin: 22px auto 0; max-width: 260px; text-align: left; }
   .gz-c li { display: flex; gap: 10px; align-items: center; padding: 6px 0; opacity: 0; transform: translateX(-10px); animation: su .4s ease-out forwards; font-weight: 600; }
   .gz-c li svg { color: var(--foglia); }
+
+  /* ---- (dopo le scelte del titolare) ---- */
+  .telefono.alto { height: 1060px; } .telefono.medio { height: 600px; }
+  .resto { margin: 14px 0 0; color: var(--testo-2); font-size: .9rem; }
+  .gz ul { list-style: none; padding: 0; margin: 18px auto 0; max-width: 260px; text-align: left; }
+  .gz li { display: flex; gap: 10px; align-items: center; padding: 5px 0; opacity: 0; transform: translateX(-10px); animation: su .35s ease-out forwards; font-weight: 600; }
+  .gz li svg { color: var(--foglia); }
+  .gz-centro { position: relative; width: 96px; height: 96px; margin: 0 auto 10px; }
+  .gz-centro svg { width: 96px; height: 96px; fill: none; stroke: var(--foglia); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--foglia) 55%, transparent)); }
+  .gz-centro circle { stroke-dasharray: 190; stroke-dashoffset: 190; animation: disegna .45s .05s ease-out forwards; }
+  .gz-centro path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: disegna .3s .4s ease-out forwards; }
+  .coriandoli { position: absolute; left: 50%; top: 50%; }
+  .coriandoli i { position: absolute; left: 0; top: 0; width: var(--l); height: var(--h); border-radius: 2px; background: var(--c); opacity: 0; animation: scoppia var(--t) .62s cubic-bezier(.15,.7,.3,1) forwards; }
+  @keyframes scoppia { 0% { opacity: 1; transform: translate(0,0) rotate(0) scale(.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); } }
+  .gz .gz-parola { font-size: 2.9rem; }
+  .gz .gz-parola span { display: inline-block; opacity: 0; transform: translateY(22px) scale(.9); animation: su .4s ease-out forwards; }
+  .gz .gz-sotto { opacity: 0; animation: su .4s 1.05s ease-out forwards; }
+  .gz-continua { margin-top: 22px; color: var(--foglia); font-weight: 700; opacity: 0; animation: su .4s 3s ease-out forwards; }
+  .grazie[data-chiudi] { cursor: pointer; } .grazie.via { opacity: 0; pointer-events: none; transition: opacity .2s; }
   @media (prefers-reduced-motion: reduce) { .grazie * { animation-duration: .01s !important; animation-delay: 0s !important; } }
 </style>
 </head>
 <body>
 <header>
   <h1>Gratis e Pro: le schede dentro l'app</h1>
-  <p>Sono prove da guardare, non l'app vera. Per ogni parte scegli una forma (A, B o C): poi la metto nell'app. Non è il sito.</p>
+  <p>Sono prove da guardare, non l'app vera. Qui ci sono le forme che hai scelto, con le tue correzioni. Non è il sito.</p>
   <div class="tema"><button data-t="dark" class="si">Scuro</button><button data-t="light">Chiaro</button></div>
 </header>
 
@@ -135,118 +154,37 @@
 </defs></svg>
 
 <section class="parte">
-  <h2>1 · La pagina "Dimmelo Pro"</h2>
-  <p>È quella che si apre toccando "Passa a Pro". Tre forme diverse per dire la stessa cosa.</p>
+  <h2>1 · Abbonamento, per chi è gratis</h2>
+  <p>È quello che vede chi è sul piano gratis quando apre Impostazioni › Abbonamento (e quando tocca "Passa a Pro"). In fondo, "E se resto gratis?" coi suoi numeri veri: compare solo se ha numeri che dicono qualcosa.</p>
 </section>
 <div class="colonne">
   <div class="col">
-    <h3>A · Due schede</h3>
-    <p>Gratis sopra, spento. Pro sotto, acceso. Si legge dall'alto in basso.</p>
-    <div class="telefono"><div class="sch">
-      <div class="torna">‹ Indietro</div><h4>Dimmelo Pro</h4><p class="sotto">Dici il lavoro. È già segnato.</p>
-      <div class="scheda gratis"><div class="nome">Gratis <small>quello che hai ora</small></div><ul>
-        <li><svg class="ic"><use href="#i-ok"/></svg>Lavori, spese e pagamenti a mano</li>
-        <li><svg class="ic"><use href="#i-ok"/></svg>L'assistente: 5 frasi al giorno</li>
-        <li><svg class="ic"><use href="#i-ok"/></svg>10 clienti, 2 preventivi al mese</li></ul></div>
-      <div class="scheda pro"><hr class="linea-luce"><div class="nome">Pro <span><b>15 €</b> <small>al mese</small></span></div><ul>
-        <li><svg class="ic"><use href="#i-ok"/></svg>L'assistente: 4.500 frasi al mese</li>
-        <li><svg class="ic"><use href="#i-ok"/></svg>Promemoria di pagamento ai clienti</li>
-        <li><svg class="ic"><use href="#i-ok"/></svg>200 preventivi al mese, col tuo logo</li>
-        <li><svg class="ic"><use href="#i-ok"/></svg>Clienti senza limiti</li>
-        <li><svg class="ic"><use href="#i-ok"/></svg>Report dell'anno e piano del mese</li>
-        <li><svg class="ic"><use href="#i-ok"/></svg>Colore, tema e lavori a modo tuo</li></ul></div>
-      <div class="spazio"></div><button class="tasto">Passa a Pro</button><div class="link">Oppure 149 € all'anno: due mesi li offriamo noi</div>
-      <p class="piccolo">Disdici quando vuoi. I tuoi lavori restano tuoi.</p>
-    </div></div>
-  </div>
-
-  <div class="col">
-    <h3>B · A confronto, riga per riga</h3>
-    <p>Una tabella: per ogni cosa vedi subito cosa hai e cosa avresti. È la più chiara, ma la più "da ufficio".</p>
-    <div class="telefono"><div class="sch">
-      <div class="torna">‹ Indietro</div><h4>Dimmelo Pro</h4><p class="sotto">15 € al mese. Disdici quando vuoi.</p>
-      <div class="conf">
-        <div class="riga"><span></span><span>Gratis</span><span>Pro</span></div>
-        <div class="riga"><span>L'assistente</span><span>5 al giorno</span><span>4.500 al mese</span></div>
-        <div class="riga"><span>Preventivi</span><span>2 al mese</span><span>200 al mese</span></div>
-        <div class="riga"><span>Clienti</span><span>10</span><span>senza limiti</span></div>
-        <div class="riga"><span>Promemoria di pagamento</span><span><svg class="ic"><use href="#i-luc"/></svg></span><span><svg class="ic"><use href="#i-ok"/></svg></span></div>
-        <div class="riga"><span>Report e piano del mese</span><span><svg class="ic"><use href="#i-luc"/></svg></span><span><svg class="ic"><use href="#i-ok"/></svg></span></div>
-        <div class="riga"><span>Colore e tema</span><span><svg class="ic"><use href="#i-luc"/></svg></span><span><svg class="ic"><use href="#i-ok"/></svg></span></div>
-        <div class="riga"><span>Lavori più comuni</span><span>3</span><span>tutti</span></div>
-        <div class="riga"><span>Chi lavora con te</span><span>1 + 1</span><span>tutti</span></div>
-      </div>
-      <div class="spazio"></div><button class="tasto">Passa a Pro</button><div class="link">Oppure 149 € all'anno: due mesi li offriamo noi</div>
-    </div></div>
-  </div>
-
-  <div class="col">
-    <h3>C · Solo quello che ci guadagni <span class="consiglio">la mia scelta</span></h3>
-    <p>Niente confronto: quattro cose che ti cambiano la giornata, dette come le diresti a un collega. Il gratis è una riga in fondo.</p>
-    <div class="telefono"><div class="sch">
-      <div class="torna">‹ Indietro</div><h4>Dimmelo Pro</h4>
-      <div class="prezzo-riga"><b>15 €</b><span>al mese</span></div><hr class="linea-luce" style="margin-bottom:8px">
-      <div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-mic"/></svg></div><div><b>Dici il lavoro, è segnato</b><span>L'assistente tutto il giorno: 4.500 frasi al mese.</span></div></div>
-      <div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-euro"/></svg></div><div><b>Ti fai pagare prima</b><span>Il promemoria a chi non paga parte da WhatsApp con un tocco.</span></div></div>
-      <div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-doc"/></svg></div><div><b>Preventivi col tuo logo</b><span>Li scrive l'assistente: 200 al mese.</span></div></div>
-      <div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-graf"/></svg></div><div><b>Sai quanto guadagni davvero</b><span>Report dell'anno, tasse da mettere da parte, piano del mese.</span></div></div>
-      <div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-pers"/></svg></div><div><b>Nessun limite</b><span>Tutti i clienti e i collaboratori che hai. E l'app del colore che vuoi.</span></div></div>
-      <details class="gratis-sotto"><summary>E se resto gratis?</summary>Continui a segnare tutto a mano. L'assistente ti ascolta 5 frasi al giorno, tieni 10 clienti e fai 2 preventivi al mese.</details>
-      <div class="spazio"></div><button class="tasto">Passa a Pro</button><div class="link">Oppure 149 € all'anno: due mesi li offriamo noi</div>
-    </div></div>
-  </div>
-</div>
-
-<section class="parte">
-  <h2>2 · "Cosa ti stai perdendo"</h2>
-  <p>La vede chi è sul piano gratis, in Impostazioni › Abbonamento. Due modi.</p>
-</section>
-<div class="colonne">
-  <div class="col">
-    <h3>A · L'elenco coi lucchetti</h3>
-    <p>Le cose di Pro, ognuna col suo lucchetto. Semplice e sempre uguale.</p>
-    <div class="telefono basso"><div class="sch">
-      <div class="perdi"><h5>Con Pro avresti anche</h5>
-        <div class="voce"><svg class="ic"><use href="#i-luc"/></svg>L'assistente tutto il giorno</div>
-        <div class="voce"><svg class="ic"><use href="#i-luc"/></svg>I promemoria di pagamento</div>
-        <div class="voce"><svg class="ic"><use href="#i-luc"/></svg>Preventivi col tuo logo</div>
-        <div class="voce"><svg class="ic"><use href="#i-luc"/></svg>Il Report dell'anno</div>
-        <div class="voce"><svg class="ic"><use href="#i-luc"/></svg>Tutti i clienti che vuoi</div>
-      </div>
-      <div class="spazio"></div><button class="tasto">Passa a Pro · 15 € al mese</button>
-    </div></div>
-  </div>
-  <div class="col">
-    <h3>B · Coi tuoi numeri <span class="consiglio">la mia scelta</span></h3>
-    <p>Non "cosa ha Pro", ma cosa è successo a TE questo mese. Sono i suoi dati veri: fa più effetto di qualsiasi elenco.</p>
-    <div class="telefono basso"><div class="sch">
-      <div class="perdi"><h5>Questo mese, senza Pro</h5>
+    <h3>Con numeri da mostrare</h3>
+    <p>Ha clienti che non pagano e ha finito le frasi: sotto vede cosa gli è costato restare gratis.</p>
+    <div class="telefono alto"><div class="sch"><div class="torna">‹ Indietro</div><h4>Dimmelo Pro</h4><div class="prezzo-riga"><b>15 €</b><span>al mese</span></div><hr class="linea-luce" style="margin-bottom:8px"><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-mic"/></svg></div><div><b>Dici il lavoro, è segnato</b><span>L’assistente tutto il giorno: 4.500 frasi al mese.</span></div></div><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-euro"/></svg></div><div><b>Ti fai pagare prima</b><span>Il promemoria a chi non paga parte da WhatsApp con un tocco.</span></div></div><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-doc"/></svg></div><div><b>Preventivi ottimizzati e con il tuo logo</b><span>Li scrive l’assistente: 200 al mese.</span></div></div><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-graf"/></svg></div><div><b>Sai quanto guadagni davvero</b><span>Report avanzato e piano per il mese successivo.</span></div></div><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-pers"/></svg></div><div><b>Nessun limite</b><span>Tutti i clienti e i collaboratori che hai.</span></div></div>
+      <div class="perdi" style="margin-top:14px"><h5>E se resto gratis?</h5>
         <div class="numero"><b>340 €</b><span>te li devono 3 clienti. Il promemoria non è partito.</span></div>
-        <div class="numero"><b>9</b><span>giorni in cui hai finito le frasi dell'assistente.</span></div>
+        <div class="numero"><b>9</b><span>giorni, questo mese, in cui hai finito le frasi dell’assistente.</span></div>
         <div class="numero"><b>2</b><span>clienti nuovi che non hai potuto aggiungere.</span></div>
-      </div>
-      <div class="spazio"></div><button class="tasto">Passa a Pro · 15 € al mese</button>
+      </div><div class="spazio"></div><button class="tasto">Passa a Pro</button><div class="link">Oppure 149 € all’anno: due mesi li offriamo noi</div><p class="piccolo">Disdici quando vuoi. I tuoi lavori restano tuoi.</p>
+    </div></div>
+  </div>
+  <div class="col">
+    <h3>Senza numeri</h3>
+    <p>È appena arrivato al gratis, o non gli è successo niente: la parte coi numeri non c’è. Resta una riga sola.</p>
+    <div class="telefono alto"><div class="sch"><div class="torna">‹ Indietro</div><h4>Dimmelo Pro</h4><div class="prezzo-riga"><b>15 €</b><span>al mese</span></div><hr class="linea-luce" style="margin-bottom:8px"><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-mic"/></svg></div><div><b>Dici il lavoro, è segnato</b><span>L’assistente tutto il giorno: 4.500 frasi al mese.</span></div></div><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-euro"/></svg></div><div><b>Ti fai pagare prima</b><span>Il promemoria a chi non paga parte da WhatsApp con un tocco.</span></div></div><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-doc"/></svg></div><div><b>Preventivi ottimizzati e con il tuo logo</b><span>Li scrive l’assistente: 200 al mese.</span></div></div><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-graf"/></svg></div><div><b>Sai quanto guadagni davvero</b><span>Report avanzato e piano per il mese successivo.</span></div></div><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-pers"/></svg></div><div><b>Nessun limite</b><span>Tutti i clienti e i collaboratori che hai.</span></div></div>
+      <p class="resto">Se resti gratis: 5 frasi al giorno, 10 clienti, 2 preventivi al mese.</p><div class="spazio"></div><button class="tasto">Passa a Pro</button><div class="link">Oppure 149 € all’anno: due mesi li offriamo noi</div><p class="piccolo">Disdici quando vuoi. I tuoi lavori restano tuoi.</p>
     </div></div>
   </div>
 </div>
 
 <section class="parte">
-  <h2>3 · Una cosa bloccata</h2>
-  <p>Chi è gratis apre "Chi deve pagare": i messaggi ci sono, ma non partono. Come si vedono?</p>
+  <h2>2 · Un promemoria bloccato</h2>
+  <p>Chi è gratis apre "Chi deve pagare": le prime parole si leggono, poi sfuma. Toccando sale il foglio.</p>
 </section>
 <div class="colonne">
   <div class="col">
-    <h3>A · Sfocato</h3>
-    <p>Il messaggio c'è ma è sfocato. Si capisce che esiste, non si legge.</p>
-    <div class="telefono basso"><div class="sch">
-      <h4 style="font-size:1.35rem">Chi deve pagare</h4><p class="sotto">2 clienti · 340 €</p>
-      <div class="msg chiuso"><div class="chi">Rossi Mario <span>220 €</span></div><p>Buongiorno, le ricordo il saldo di 220 € per il taglio siepe del 12 novembre. Grazie, buona giornata.</p><div class="lucch"><svg class="ic"><use href="#i-luc"/></svg>Manda con Pro</div></div>
-      <div class="msg chiuso"><div class="chi">Bianchi Anna <span>120 €</span></div><p>Buongiorno, le ricordo il saldo di 120 € per la potatura del 3 dicembre. Grazie.</p><div class="lucch"><svg class="ic"><use href="#i-luc"/></svg>Manda con Pro</div></div>
-    </div></div>
-  </div>
-  <div class="col">
-    <h3>B · Si legge, ma sfuma <span class="consiglio">la mia scelta</span></h3>
-    <p>Le prime parole si leggono, poi sfuma. Vedi che il messaggio è già scritto bene: manca solo mandarlo.</p>
+    <h3>La pagina</h3><p>Il messaggio è già scritto bene: manca solo mandarlo.</p>
     <div class="telefono basso"><div class="sch">
       <h4 style="font-size:1.35rem">Chi deve pagare</h4><p class="sotto">2 clienti · 340 €</p>
       <div class="msg velo"><div class="chi">Rossi Mario <span>220 €</span></div><p>Buongiorno, le ricordo il saldo di 220 € per il taglio siepe del 12 novembre. Grazie, buona giornata.</p><div class="lucch"><svg class="ic"><use href="#i-luc"/></svg>Manda con Pro</div></div>
@@ -254,40 +192,31 @@
     </div></div>
   </div>
   <div class="col">
-    <h3>Il foglio che sale</h3>
-    <p>Toccando una cosa bloccata sale questo, uguale per tutte. Cambiano solo titolo e frase.</p>
+    <h3>Il foglio che sale</h3><p>Uguale per tutte le cose bloccate: cambiano solo titolo e frase.</p>
     <div class="telefono basso"><div class="sch">
       <h4 style="font-size:1.35rem">Chi deve pagare</h4><p class="sotto">2 clienti · 340 €</p>
       <div class="msg velo"><div class="chi">Rossi Mario <span>220 €</span></div><p>Buongiorno, le ricordo il saldo di 220 € per il taglio siepe.</p></div>
       <div class="foglio" data-rifai><hr class="linea-luce"><h5>Rossi ti deve 220 €</h5><p>Il promemoria è pronto. Per mandarlo da WhatsApp serve Dimmelo Pro: 15 € al mese.</p><button class="tasto">Passa a Pro</button><div class="link">Non ora</div></div>
     </div></div>
-    <button class="rifai" data-rifai-tasto>Rifai l'animazione</button>
+    <button class="rifai" data-rifai-tasto>Rifai l’animazione</button>
   </div>
 </div>
 
 <section class="parte">
-  <h2>4 · Il grazie dopo il pagamento</h2>
-  <p>Compare sopra a tutto quando torni dalla pagina di pagamento, e se ne va da solo o con un tocco. Tocca "Rifai" per rivederlo.</p>
+  <h2>3 · Il grazie dopo il pagamento</h2>
+  <p>Prima la spunta che si disegna, coi coriandoli. Poi "Grazie!" e le cose che si sbloccano. Tutto in meno di due secondi. Un tocco dove vuoi lo chiude; dopo 3 secondi compare anche "Continua".</p>
 </section>
 <div class="colonne">
   <div class="col">
-    <h3>A · La linea che si accende</h3>
-    <p>La linea luminosa dell'app si apre, poi sale "Grazie." Sobrio, elegante.</p>
-    <div class="telefono basso"><div class="grazie gz-a" data-rifai><div class="dentro"><hr class="linea-luce"><p class="gz-parola">Grazie.</p><p class="gz-sotto">Sei in Dimmelo Pro.</p></div></div></div>
-    <button class="rifai" data-rifai-tasto>Rifai l'animazione</button>
-  </div>
-  <div class="col">
-    <h3>B · La spunta che si disegna</h3>
-    <p>La spunta di "Fatto", grande e luminosa, si disegna da sola. È il gesto che l'app fa tutto il giorno.</p>
-    <div class="telefono basso"><div class="grazie gz-b" data-rifai><div class="dentro"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg><p class="gz-parola">Fatto: sei in Pro</p><p class="gz-sotto">Grazie, davvero.</p></div></div></div>
-    <button class="rifai" data-rifai-tasto>Rifai l'animazione</button>
-  </div>
-  <div class="col">
-    <h3>C · Si sblocca tutto <span class="consiglio">la mia scelta</span></h3>
-    <p>"Grazie!" arriva lettera per lettera, poi le cose bloccate si aprono una dopo l'altra. Fa vedere cosa hai appena comprato.</p>
-    <div class="telefono basso"><div class="grazie gz-c" data-rifai><div class="dentro"><p class="gz-parola" data-lettere>Grazie!</p><p class="gz-sotto" style="opacity:0;animation:su .5s .8s ease-out forwards">Adesso hai tutto.</p>
-      <ul><li style="animation-delay:1.2s"><svg class="ic"><use href="#i-ok"/></svg>L'assistente tutto il giorno</li><li style="animation-delay:1.45s"><svg class="ic"><use href="#i-ok"/></svg>Promemoria di pagamento</li><li style="animation-delay:1.7s"><svg class="ic"><use href="#i-ok"/></svg>Preventivi col tuo logo</li><li style="animation-delay:1.95s"><svg class="ic"><use href="#i-ok"/></svg>Clienti senza limiti</li></ul></div></div></div>
-    <button class="rifai" data-rifai-tasto>Rifai l'animazione</button>
+    <h3>Il grazie</h3><p>Tocca il telefono per chiuderlo, poi "Rifai" per rivederlo.</p>
+    <div class="telefono medio"><div class="sch"><h4 style="font-size:1.35rem">Abbonamento</h4><p class="sotto">Dimmelo Pro · fino al 30 gennaio</p></div>
+      <div class="grazie gz" data-rifai data-chiudi><div class="dentro">
+        <div class="gz-centro"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg><div class="coriandoli"></div></div>
+        <p class="gz-parola" data-lettere>Grazie!</p><p class="gz-sotto">Sei in Dimmelo Pro. Adesso hai tutto.</p>
+        <ul><li style="animation-delay:1.15s"><svg class="ic"><use href="#i-ok"/></svg>L’assistente tutto il giorno</li><li style="animation-delay:1.27s"><svg class="ic"><use href="#i-ok"/></svg>Promemoria di pagamento</li><li style="animation-delay:1.39s"><svg class="ic"><use href="#i-ok"/></svg>Preventivi col tuo logo</li><li style="animation-delay:1.51s"><svg class="ic"><use href="#i-ok"/></svg>Clienti senza limiti</li></ul>
+        <div class="gz-continua">Continua</div>
+      </div></div></div>
+    <button class="rifai" data-rifai-tasto>Rifai l’animazione</button>
   </div>
 </div>
 
@@ -296,13 +225,17 @@
     document.documentElement.dataset.theme = b.dataset.t;
     document.querySelectorAll('.tema button').forEach(x => x.classList.toggle('si', x === b));
   });
-  // "Grazie!" lettera per lettera
-  const lettere = el => { const t = el.dataset.testo || el.textContent; el.dataset.testo = t; el.innerHTML = [...t].map((c, i) => `<span style="animation-delay:${.1 + i * .07}s">${c}</span>`).join(''); };
-  document.querySelectorAll('[data-lettere]').forEach(lettere);
-  // Rifai: si toglie e si rimette il pezzo, così le animazioni ripartono
+  const lettere = el => { const t = el.dataset.testo || el.textContent; el.dataset.testo = t; el.innerHTML = [...t].map((c, i) => `<span style="animation-delay:${.72 + i * .045}s">${c}</span>`).join(''); };
+  // i coriandoli: pezzetti verdi e chiari che partono dalla spunta
+  const coriandoli = el => { const col = ['var(--foglia)', 'color-mix(in srgb, var(--foglia) 55%, var(--testo))', 'var(--testo)', 'color-mix(in srgb, var(--foglia) 60%, transparent)'];
+    el.innerHTML = Array.from({ length: 34 }, (_, i) => { const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 110;
+      return `<i style="--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d + 30}px;--r:${Math.random() * 720 - 360}deg;--l:${5 + Math.random() * 5}px;--h:${8 + Math.random() * 7}px;--t:${.8 + Math.random() * .5}s;--c:${col[i % col.length]}"></i>`; }).join(''); };
+  const prepara = p => { p.querySelectorAll('[data-lettere]').forEach(lettere); p.querySelectorAll('.coriandoli').forEach(coriandoli);
+    if (p.matches && p.matches('[data-chiudi]')) p.onclick = () => p.classList.add('via'); };
+  prepara(document); document.querySelectorAll('[data-chiudi]').forEach(prepara);
   document.querySelectorAll('[data-rifai-tasto]').forEach(b => b.onclick = () => {
     const pezzo = b.closest('.col').querySelector('[data-rifai]'), copia = pezzo.cloneNode(true);
-    pezzo.replaceWith(copia); copia.querySelectorAll('[data-lettere]').forEach(lettere);
+    copia.classList.remove('via'); pezzo.replaceWith(copia); prepara(copia);
   });
 </script>
 </body>

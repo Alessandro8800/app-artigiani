@@ -391,3 +391,9 @@ Quello che uno ha impostato in prova resta com'è, solo non lo cambia più. Mai 
 - Blocco 1 (da fare): limiti nel server. Blocco 2: lucchetti nell'app. Blocco 3: schede, "cosa ti perdi", grazie.
 - Sul computer ci sono, NON salvate con git, le modifiche per le 5 frasi al giorno (server, app, guida, test):
   si riprendono nel Blocco 1. Prima rilanciare i test: l'ultimo esito non è stato letto.
+- (30/12 notte) **Scelte del titolare sulle schede**: chi è gratis, in Impostazioni › Abbonamento, vede la pagina "solo quello che ci guadagni"
+  (cinque righe: Dici il lavoro, è segnato · Ti fai pagare prima · Preventivi ottimizzati e con il tuo logo · Sai quanto guadagni davvero
+  [Report avanzato e piano per il mese successivo] · Nessun limite [Tutti i clienti e i collaboratori che hai]). Sotto, "E se resto gratis?"
+  coi SUOI numeri (soldi che gli devono, giorni con le frasi finite, clienti non aggiunti): compare solo se ha numeri che dicono qualcosa.
+  Promemoria bloccato: si leggono le prime parole, poi sfuma. Grazie: spunta che si disegna + coriandoli, poi "Grazie!" e la listina;
+  breve; un tocco ovunque chiude; dopo 3 secondi compare "Continua". Tutto nella pagina di prova `prove/piani-carte/index.html`.
