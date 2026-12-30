@@ -34,7 +34,7 @@ function scriviPiano(p) {
 function ricordaPiano(d) {
   if (!d || !d.piano || !d.piano.tipo || !dentro()) return false;
   const prima = pianoAdesso().tipo;
-  scriviPiano({ di: ACCOUNT.email, tipo: d.piano.tipo, fino: d.piano.fino || null, disdetto: !!d.piano.disdetto, prezzi: d.prezzi || null, gratis: d.gratis || null, visto: tra(0) });
+  scriviPiano({ di: ACCOUNT.email, tipo: d.piano.tipo, fino: d.piano.fino || null, disdetto: !!d.piano.disdetto, stripe: !!d.piano.stripe, prezzi: d.prezzi || null, gratis: d.gratis || null, visto: tra(0) });
   return pianoAdesso().tipo !== prima;
 }
 
@@ -248,11 +248,13 @@ function disegnaAbbonamento(el) {
   else if (p.tipo === 'pro' && p.fino) h += pNota(_abbPagamenti && _abbDi === ACCOUNT.email ? 'Nessun pagamento segnato finora.' : navigator.onLine === false ? 'I pagamenti si vedono quando c’è internet.' : 'Cerco i tuoi pagamenti…');
   if (p.tipo === 'pro' && p.fino && !p.disdetto) h += pNota(`Il prossimo pagamento è entro il ${fmtGiornoLungo.format(daIso(p.fino))}. Se non rinnovi passi al piano gratis: i tuoi lavori restano tutti.`);
   h += pLink('Hai un dubbio? Scrivici su WhatsApp', 'id="abb-scrivi"');
+  if (p.stripe) h += pLink('Carta e ricevute', 'id="abb-portale"');   // (30/12) la pagina di Stripe: cambiare carta, scaricare le ricevute
   if (disdici) h += pTasto('Disdici l’abbonamento', { tipo: 'elimina', attr: 'id="abb-disdici"' });
   h += pNota('Per togliere anche l’account e la copia online: Impostazioni, Account, Elimina account e dati online.');
   el.innerHTML = `<div class="p-pagina" id="abb-pagina">${h}</div>`;
   _abbPronto = false; clearTimeout(_abbTempo);
   if (el.querySelectorAll) pAttiva(el);   // apre e chiude la tendina dei pagamenti
+  if ($('abb-portale')) $('abb-portale').onclick = apriPortale;
   $('abb-scrivi').onclick = () => scriviAlTitolare(`Ciao, ti scrivo per il mio abbonamento a Dimmelo. La mia email nell’app è ${ACCOUNT && ACCOUNT.email || ''}.`);
   if ($('abb-riattiva')) $('abb-riattiva').onclick = () => cambiaDisdetta(false, el);
   if ($('abb-disdici')) $('abb-disdici').onclick = () => {
@@ -297,13 +299,61 @@ async function cambiaDisdetta(via, el) {
 // Quando ci sarà Stripe si cambia SOLO questa funzione: chiedere al server l'indirizzo della pagina di pagamento
 // (per esempio POST /account/paga { ogni: 'mese' | 'anno' } col gettone → { url }) e aprirlo con location.href = url.
 // Al ritorno nell'app basta aggiornaPiano(true): il piano lo dice sempre il server, mai il telefono.
-function vaiAPagare(ogni = 'mese') {
+// (30/12) Con Stripe: il server prepara la pagina di pagamento e l'app ci va. La carta la vede solo Stripe.
+// Se il server dice che i pagamenti non sono ancora attivi (503), si fa come prima: WhatsApp al titolare.
+let _pagaInCorso = false;
+async function vaiAPagare(ogni = 'mese') {
   const pr = prezziPiano(), cifra = ogni === 'anno' ? `${euro(pr.anno)} all’anno` : `${euro(pr.mese)} al mese`;
   if (typeof contaTocco === 'function') contaTocco('piano_passa_' + (ogni === 'anno' ? 'anno' : 'mese'));
+  if (_pagaInCorso) return;
+  if (dentro() && serverAssistente()) {
+    const dico = t => { if (typeof avvisa === 'function') avvisa(t); };
+    if (navigator.onLine === false) return dico('Per pagare serve internet.');
+    _pagaInCorso = true;
+    try {
+      const r = await fetch(serverAssistente() + '/account/paga', { method: 'POST', headers: { 'Content-Type': 'application/json', ...intestAccount() }, body: JSON.stringify({ ogni: ogni === 'anno' ? 'anno' : 'mese' }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.url) { location.href = d.url; return; }
+      if (r.status === 409) { dico('Sei già in Pro.'); aggiornaPiano(true); return; }
+      if (r.status !== 503) return dico('Non riesco ad aprire il pagamento. Riprova tra poco.');
+    } catch (e) { return dico('Non riesco ad aprire il pagamento. Riprova tra poco.'); }
+    finally { _pagaInCorso = false; }
+  }
   scriviAlTitolare(`Ciao, vorrei passare a Dimmelo Pro (${cifra}). La mia email nell’app è ${ACCOUNT && ACCOUNT.email || ''}.`);
 }
 
+// La pagina di Stripe con la carta e le ricevute
+async function apriPortale() {
+  const dico = t => { if (typeof avvisa === 'function') avvisa(t); };
+  if (navigator.onLine === false) return dico('Serve internet.');
+  try {
+    const r = await fetch(serverAssistente() + '/account/portale', { method: 'POST', headers: { 'Content-Type': 'application/json', ...intestAccount() }, body: '{}' });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.url) { location.href = d.url; return; }
+  } catch (e) { /* sotto */ }
+  dico('Non riesco ad aprirla. Riprova tra poco.');
+}
+// Tornati dalla pagina di pagamento (?pagato=si | no): il piano lo dice il server, che lo sa da Stripe qualche secondo dopo
+function tornatoDalPagamento() {
+  let esito = ''; try { esito = new URLSearchParams(location.search).get('pagato') || ''; } catch (e) { return ''; }
+  if (!esito) return '';
+  try { history.replaceState(null, '', location.pathname); } catch (e) { /* resta nell'indirizzo, pazienza */ }
+  const dico = t => { if (typeof avvisa === 'function') avvisa(t); };
+  if (esito !== 'si') { setTimeout(() => dico('Pagamento non fatto. Puoi riprovare quando vuoi.'), 1200); return esito; }
+  setTimeout(() => dico('Grazie! Sto attivando Pro…'), 1200);
+  let giri = 0;
+  const guarda = async () => {
+    giri++; _pianoChiestoAlle = 0;
+    try { await aggiornaPiano(true); } catch (e) { /* riprovo */ }
+    if (pianoAdesso().tipo === 'pro') { dico('Fatto: sei in Pro.'); if (typeof tutto === 'function') tutto(); return; }
+    if (giri < 8) setTimeout(guarda, 3000); else dico('Il pagamento è arrivato: Pro si attiva tra poco. Se non succede, scrivici.');
+  };
+  setTimeout(guarda, 3000);
+  return esito;
+}
+
 if (typeof document !== 'undefined') {
+  setTimeout(tornatoDalPagamento, 0);
   document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('[data-piano-apri]')) apriPaginaPro(); });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('piano-foglio')) chiudiFoglioPiano(); else chiudiPaginaPro(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aggiornaPiano(); });

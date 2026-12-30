@@ -318,3 +318,19 @@ App per giardinieri, web app installabile (niente Play Store), con account, dati
 Server (`wrangler deploy`) e app (push `5bf08c5`) con tutti i blocchi del 30/12: cose piccole, cronometro, ritocchi, scritte a 13.
 Dove sopra c'è scritto "NON pubblicato" per cose del 30/12, vale questa riga. Da controllare alla prima occasione: sul database vero la colonna
 `pagamenti_abb.prima` non c'era ancora subito dopo la pubblicazione (si aggiunge da sola alla prima richiesta di un account).
+
+## Stripe (30/12 sera): codice scritto, NON pubblicato, MAI provato con Stripe vero
+
+- **Come funziona**: "Passa a Pro" → `vaiAPagare` (`05e-piano.js`) chiede a `POST /account/paga` l'indirizzo della pagina di pagamento di Stripe e ci va.
+  Stripe avvisa `POST /stripe/avviso` (firmato) e il server mette Pro. Tutto in `server/src/stripe.js` (leggere il commento in cima).
+- **Regola**: a ogni avviso il server NON si fida del contenuto: richiede a Stripe lo stato dell'abbonamento (`sincronizza`). Ordine e doppioni non contano.
+- Pro vale fino alla fine del periodo pagato più un giorno. Pagamento fallito: la scadenza non si allunga. Abbonamento finito: Pro fino a quel giorno.
+- Disdire dall'app lo dice a Stripe; se Stripe non risponde la disdetta NON si segna. Elimina account chiude prima l'abbonamento su Stripe.
+- "Carta e ricevute" nella pagina Abbonamento apre la pagina di Stripe (`/account/portale`): va accesa su Stripe (Impostazioni › Billing › Portale clienti).
+- **Senza la chiave il server risponde 503 e l'app fa come prima (WhatsApp)**: pubblicare il codice senza chiavi non cambia niente per chi la usa.
+- **Segreti** (li mette il titolare, mai in chat né nel codice): `npx wrangler secret put STRIPE_CHIAVE` e `npx wrangler secret put STRIPE_FIRMA`.
+  I due prezzi stanno in `wrangler.toml` e oggi sono quelli della **Sandbox**: per i pagamenti veri vanno sostituiti con quelli veri.
+- Su Stripe l'avviso va creato verso `https://dettalo-assistente.dettalo-assistente.workers.dev/stripe/avviso` con gli eventi:
+  `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.created/updated/deleted`.
+- **Da decidere col commercialista prima dei soldi veri**: a chi è intestato l'account Stripe (oggi: Riccardo), IVA e fatture (il codice non le tocca).
+- Test: `server/test/stripe.test.js` (16, con uno Stripe finto). La forma delle risposte è fissata alla versione `2024-06-20`: se Stripe la rifiuta, si vede alla prima prova.

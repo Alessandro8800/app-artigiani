@@ -135,3 +135,18 @@ describe('ritocchi del 30/12 pomeriggio', () => {
     expect(pagina).toMatch(/occupato\(\)\) \{ setTimeout\(ricarica/);
   });
 });
+
+describe('Stripe nell’app (30/12)', () => {
+  it('il piano ricorda se si paga con carta, e torna dal pagamento senza lasciare ?pagato nell’indirizzo', () => {
+    const p = fs.readFileSync('public/js/05e-piano.js', 'utf8');
+    expect(p).toContain("stripe: !!d.piano.stripe");
+    expect(p).toContain("'/account/paga'");
+    expect(p).toMatch(/r\.status !== 503\) return dico/);          // solo "pagamenti non attivi" ricade su WhatsApp
+    expect(p).toContain("history.replaceState(null, '', location.pathname)");
+    expect(p).not.toMatch(/sk_(live|test)_|whsec_/);                // nessuna chiave nel codice dell'app
+  });
+  it('nessuna chiave di Stripe nel server né nella sua configurazione', () => {
+    for (const f of ['server/src/stripe.js', 'server/src/index.js', 'server/src/account.js', 'server/wrangler.toml'])
+      expect(fs.readFileSync(f, 'utf8')).not.toMatch(/sk_(live|test)_[A-Za-z0-9]{8,}|whsec_[A-Za-z0-9]{8,}/);
+  });
+});

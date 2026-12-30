@@ -3,6 +3,7 @@
 // Qui NON ci sono i dati dei lavori: solo chi sei e su quale telefono sei entrato.
 // Il server non tiene né i codici né i gettoni in chiaro: solo la loro impronta (SHA-256 con il sale).
 
+import { disdiciStripe, chiudiStripe } from './stripe.js';
 const CODICE_VALE_MIN = 10;      // minuti
 const CODICI_PER_ORA = 5;        // quanti codici si possono chiedere per la stessa email in un'ora
 const SBAGLI_PER_CODICE = 5;     // dopo 5 cifre sbagliate il codice si brucia: va richiesto
@@ -61,7 +62,8 @@ const TABELLE = [
 // Le colonne in più della persona: il server le aggiunge da solo ai database già creati
 const COLONNE_UTENTI = ['attivita TEXT', 'telefono TEXT', 'citta TEXT', 'versione TEXT', 'piattaforma TEXT', 'installata INTEGER', 'passi TEXT',
   'visto TEXT', "stato TEXT NOT NULL DEFAULT 'attivo'", 'prova_fino TEXT', 'pro_fino TEXT', 'pro_dal TEXT', "note TEXT NOT NULL DEFAULT ''", 'frasi_mese INTEGER', 'origine TEXT', 'fissi TEXT',
-  'disdetto TEXT'];   // (25/12) quando ha disdetto dall'app (data e ora): resta Pro fino a pro_fino, poi gratis. Un pagamento nuovo lo toglie.
+  'disdetto TEXT',
+  'stripe_cliente TEXT', 'stripe_abbonamento TEXT'];   // (30/12) Stripe: chi è su Stripe e quale abbonamento ha (src/stripe.js)   // (25/12) quando ha disdetto dall'app (data e ora): resta Pro fino a pro_fino, poi gratis. Un pagamento nuovo lo toglie.
 export const IMPOSTAZIONI_BASE = { giorni_prova: 30, prezzo_mese: 10, prezzo_anno: 99, frasi_mese_prova: null, frasi_mese_pro: null };
 // (24/12) Finita la prova, il gratis ha dei limiti (scelta del titolare: "sennò nessuno paga"). I preventivi li ferma il server
 // (in messaggi, index.js); i clienti li ferma il telefono, perché i dati stanno lì: il server li dice all'app e segnala in Analisi.
@@ -69,7 +71,7 @@ export const GRATIS = { clienti: 20, preventivi_mese: 2 };
 // Quello che l'app deve sapere del suo piano: com'è messa, i prezzi scritti nel pannello, i limiti del gratis
 export const pianoPerApp = (u, imp) => {
   const p = pianoDi(u, oggi(), imp.giorni_prova || 30);
-  return { piano: { ...p, disdetto: p.tipo === 'pro' && !!u.disdetto }, prezzi: { mese: imp.prezzo_mese, anno: imp.prezzo_anno }, gratis: GRATIS };
+  return { piano: { ...p, disdetto: p.tipo === 'pro' && !!u.disdetto, stripe: !!u.stripe_cliente }, prezzi: { mese: imp.prezzo_mese, anno: imp.prezzo_anno }, gratis: GRATIS };
 };
 const COPIA_MAX = 1500000;   // caratteri: una riga del database ne regge 2 milioni
 const ALTRA_GIORNI = 30;     // quanto resta da parte la copia dell'altro telefono
@@ -262,6 +264,8 @@ export async function account(request, env, url, aiuti) {
     const imp = await impostazioniAdmin(db), p = pianoDi(u, oggi(), imp.giorni_prova || 30), via = strada === 'disdici';
     if (p.tipo !== 'pro' || !p.fino) return no(400, 'niente_da_disdire', 'Non c’è un abbonamento da disdire');
     if (via !== !!u.disdetto) {
+      // (30/12) Con Stripe la disdetta va detta anche a lui (non rinnovare): se non ci riesco non segno niente, sennò pagherebbe ancora
+      try { await disdiciStripe(env, u, via); } catch (e) { console.error('stripe disdici', e && e.message || e); return no(502, 'stripe', 'Non ci sono riuscito: riprova tra poco'); }
       u.disdetto = via ? adesso() : null;
       await db.prepare('UPDATE utenti SET disdetto = ? WHERE id = ?').bind(u.disdetto, u.id).run();
       await segnaStoria(db, u.id, via ? 'disdetta' : 'riattivato', via ? `Dall’app: resta Pro fino al ${p.fino.split('-').reverse().join('/')}` : 'Dall’app: ha tolto la disdetta');
@@ -312,6 +316,8 @@ export async function account(request, env, url, aiuti) {
   if (strada === 'elimina') {
     const u = await utenteDi(request, env);
     if (!u) return no(401, 'non_entrato', 'Devi entrare');
+    // (30/12) Prima si chiude l'abbonamento su Stripe: un account eliminato non deve continuare a pagare
+    try { await chiudiStripe(env, u); } catch (e) { console.error('stripe chiudi', e && e.message || e); return no(502, 'stripe', 'Non riesco a fermare l’abbonamento: riprova tra poco'); }
     const chi = 'u:' + u.id, via = [
       ...await ricordaPassato(env, db, u),
       db.prepare('DELETE FROM copie WHERE utente = ?').bind(u.id), db.prepare('DELETE FROM sessioni WHERE utente = ?').bind(u.id),

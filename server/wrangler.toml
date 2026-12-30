@@ -33,3 +33,7 @@ EURO_PER_DOLLARO = "0.86"
 TENTATIVI_ORA = "10"
 # (24/12) "Entra con Google": la targhetta dell'app su Google. Non è un segreto (sta scritta anche nell'app).
 GOOGLE_CLIENT_ID = "1071157819086-d715grjbesa3ng5s8mfd2u93ikdl3hip.apps.googleusercontent.com"
+# (30/12) Stripe: i due prezzi (non sono segreti). Questi sono quelli di PROVA (sandbox): per i pagamenti veri vanno messi quelli veri.
+# Le due cose segrete NON stanno qui: npx wrangler secret put STRIPE_CHIAVE  e  npx wrangler secret put STRIPE_FIRMA
+STRIPE_PREZZO_MESE = "price_1UsNqZCQKhzpGYlGlojwmcrw"
+STRIPE_PREZZO_ANNO = "price_1UsNrJCQKhzpGYlGRLv06wvT"

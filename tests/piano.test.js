@@ -164,13 +164,23 @@ describe('niente Report avanzato col piano gratis', () => {
 });
 
 describe('il pagamento ha un punto solo', () => {
-  it('per ora apre WhatsApp verso il titolare, col prezzo e l\'email già scritti', () => {
-    run(`entra(); var _aperti = []; window.open = u => { _aperti.push(u); }; vaiAPagare('mese'); vaiAPagare('anno')`);
+  // (30/12) Con Stripe: l'app chiede al server la pagina di pagamento. Solo se il server dice "pagamenti non attivi" (503) si fa come prima.
+  it('chiede al server la pagina di pagamento; se i pagamenti non sono attivi apre WhatsApp col prezzo e l\'email', async () => {
+    run(`entra(); var _aperti = []; window.open = u => { _aperti.push(u); }; var _chiesto = []; var _fetchVero = globalThis.fetch;
+      fetch = async (u, o) => { _chiesto.push([u, o && o.body]); return { ok: false, status: 503, json: async () => ({}) }; }`);
+    await run(`vaiAPagare('mese')`); await run(`vaiAPagare('anno')`);
+    const chiesto = run('_chiesto');
+    expect(chiesto[0][0]).toContain('/account/paga'); expect(chiesto[0][1]).toBe('{"ogni":"mese"}'); expect(chiesto[1][1]).toBe('{"ogni":"anno"}');
     const [mese, anno] = run('_aperti').map(decodeURIComponent);
     expect(mese).toContain('wa.me/393455043446');
     expect(mese).toContain('10 € al mese');
     expect(mese).toContain('marco@gmail.com');
     expect(anno).toContain('99 € all’anno');
+    // un errore vero di Stripe NON apre WhatsApp: dice di riprovare
+    run(`_aperti.length = 0; fetch = async () => ({ ok: false, status: 502, json: async () => ({}) })`);
+    await run(`vaiAPagare('mese')`);
+    expect(run('_aperti.length')).toBe(0);
+    run(`fetch = _fetchVero`);
   });
 });
 

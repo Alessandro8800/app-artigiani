@@ -29,6 +29,7 @@ const CAMPI_RICHIESTA = ['model', 'max_tokens', 'system', 'messages', 'tools', '
 const MAX_CARATTERI = 200000;
 
 import { account, utenteDi, preparaAccount, pianoDi, impostazioniAdmin, GRATIS, oggi } from './account.js';
+import { avvisoStripe, pagamento } from './stripe.js';
 import { admin } from './admin.js';
 const numero = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
 const limiti = env => ({
@@ -492,6 +493,9 @@ export default {
       if (request.method === 'POST' && url.pathname === '/conta') return await conta(request, env);
       if (request.method === 'POST' && url.pathname === '/sveglie') return await sveglie(request, env);
       // (24/12) Gli account: entrare con Google (src/account.js)
+      // (30/12) Stripe: la pagina di pagamento, la pagina con carta e ricevute, e gli avvisi di Stripe (src/stripe.js)
+      if (env.DB && request.method === 'POST' && url.pathname === '/stripe/avviso') return await avvisoStripe(request, env, { json, no });
+      if (env.DB && request.method === 'POST' && (url.pathname === '/account/paga' || url.pathname === '/account/portale')) return await pagamento(request, env, url.pathname.replace('/account/', ''), { json, no });
       if (env.DB && url.pathname.startsWith('/account/')) return await account(request, env, url, { json, no, impronta, troppiTentativi, segnaTentativo });
       if (url.pathname.startsWith('/pannello/api/')) return await pannello(request, env, url);
       if (env.ASSETS) return env.ASSETS.fetch(request);   // la paginetta (pubblico/index.html)
