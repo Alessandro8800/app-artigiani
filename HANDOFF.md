@@ -333,4 +333,4 @@ Dove sopra c'è scritto "NON pubblicato" per cose del 30/12, vale questa riga. D
 - Su Stripe l'avviso va creato verso `https://dettalo-assistente.dettalo-assistente.workers.dev/stripe/avviso` con gli eventi:
   `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.created/updated/deleted`.
 - **Da decidere col commercialista prima dei soldi veri**: a chi è intestato l'account Stripe (oggi: Riccardo), IVA e fatture (il codice non le tocca).
-- Test: `server/test/stripe.test.js` (16, con uno Stripe finto). La forma delle risposte è fissata alla versione `2024-06-20`: se Stripe la rifiuta, si vede alla prima prova.
+- Test: `server/test/stripe.test.js` (16, con uno Stripe finto). La forma delle risposte è fissata alla versione `2025-03-31.basil` (con una più vecchia Stripe rifiuta la pagina quando è acceso Managed Payments): se Stripe la rifiuta, si vede alla prima prova.

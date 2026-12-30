@@ -847,3 +847,5 @@
 /* In alto ci sono i tasti dei fogli (indietro, Modifica): il messaggio non blocca i tocchi, si tocca solo il suo tasto */
 .avviso { pointer-events: none; }
 .avviso button { pointer-events: auto; }
+/* (30/12) Il messaggio sta sopra a tutto: prima restava nascosto sotto la pagina Pro e i fogli a tutto schermo ("tocco e non succede niente") */
+.avviso { z-index: 300; }

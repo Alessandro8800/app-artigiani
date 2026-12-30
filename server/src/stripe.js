@@ -16,7 +16,10 @@
 import { utenteDi, preparaAccount, impostazioniAdmin, pianoDi, pianoPerApp, segnaStoria, oggi, piuGiorniIso } from './account.js';
 
 const API = 'https://api.stripe.com/v1/';
-const VERSIONE = '2024-06-20';      // la forma delle risposte di Stripe è fissata qui: non cambia se Stripe aggiorna
+// La forma delle risposte di Stripe è fissata qui: non cambia se Stripe aggiorna. (30/12) Serve almeno questa: con una più vecchia
+// Stripe rifiuta la pagina di pagamento quando sull'account è acceso Managed Payments (lo è di suo). Da questa versione la fine
+// del periodo sta dentro items (fineDi legge tutti e due i posti).
+const VERSIONE = '2025-03-31.basil';
 const TOLLERANZA_FIRMA = 300;       // secondi: un avviso più vecchio di 5 minuti non vale
 const GIORNI_DI_GRAZIA = 1;         // il rinnovo può arrivare qualche ora dopo la scadenza: non si toglie Pro per questo
 const APP = /^https:\/\/dimmelo\.app$|^http:\/\/127\.0\.0\.\d+(:\d+)?$/;
@@ -105,6 +108,8 @@ export async function pagamento(request, env, strada, { json, no }) {
     return json({ ok: true, url: s.url });
   } catch (e) {
     console.error('stripe', strada, e && e.message || e);
+    // il motivo resta nella Storia della persona (si legge dal pannello): il messaggio di Stripe non contiene chiavi
+    try { await segnaStoria(db, u.id, 'pagamento', 'Stripe ha detto no (' + strada + '): ' + String(e && e.message || e).slice(0, 220)); } catch (x) { /* pazienza */ }
     return no(502, 'stripe', 'Non riesco a parlare con Stripe: riprova tra poco');
   }
 }
