@@ -348,3 +348,7 @@ Il titolare ha pagato con la carta finta: pagina aperta, tre avvisi accettati, a
 - Salvato ma NON pubblicato: "Apro la pagina…" / "Apro il pagamento…", ed Elimina account che dice "Elimino l'account…" e poi apre Entra.
 - (30/12 sera, scelta del titolare) **Elimina account chiede cosa togliere**: "Solo l'account" (i lavori restano sul telefono) oppure "Account e lavori"
   (una conferma in più, poi `ricominciaDaZero`). Se il server non riesce a chiudere l'abbonamento, il telefono NON si svuota. Salvato, NON pubblicato.
+- (30/12 sera) Rinnovo provato dal vero (reimpostando il ciclo da Stripe): secondo pagamento arrivato e segnato. La data non poteva spostarsi (stesso giorno).
+- **Pagamento che non passa: NON provato dal vero.** Con la carta rifiutata (4000 0000 0000 0341) Stripe rifiuta di reimpostare il ciclo e non manda nessun avviso.
+  Il caso vero (rata che scade e non passa → `past_due`) è coperto solo dai test col finto Stripe. **Prova naturale il 30/01/2027**: l'abbonamento di prova
+  del titolare in Sandbox ha solo la carta rifiutata. Quel giorno nella sua Storia deve comparire "Pagamento non riuscito su Stripe" e la scadenza non deve allungarsi.
