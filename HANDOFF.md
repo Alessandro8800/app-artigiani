@@ -440,3 +440,10 @@ Il titolare (30/12): "ricordami tutti i numeri da cambiare… ci sono diverse co
   - Dubbio da dire al titolare: il TEMA (chiaro/scuro) bloccato nel gratis. Al sole il tema chiaro serve per leggere: io lo lascerei libero e bloccherei solo il colore.
 - Blocco 3 (da fare): pagina Abbonamento/Pro con le cinque righe, "E se resto gratis?" a tendina coi suoi numeri, il grazie con spunta e coriandoli.
   Aspetta che il titolare guardi la tendina rifatta nella pagina di prova.
+- (30/12 notte, il titolare ci ha ripensato) **"Conto al cliente" RESTA**, ma solo in prova e in Pro; di base su Mai. Nel gratis: la voce nel Profilo
+  ha il lucchetto e resta su Mai, il tasto "Manda il conto" dopo Fatto non compare, a voce non parte (`tastoConto` risponde null, `fermaConto`).
+  La riga sopra che dice "TOLTO per tutti" NON vale più.
+- (30/12 notte) **Il limite di 3 vale per TUTTE le scelte veloci**, non solo i lavori comuni: spese dei lavori, categorie delle spese, costi fissi
+  (`chipsConAltri` in `08-lavori-e-conti.js`). Nel gratis: le prime 3, più "Altro" (una spesa si segna sempre), più quella già scelta; le altre dietro
+  il lucchetto "Altri N". Nel Profilo, nei quattro elenchi, al posto di "Aggiungi" c'è il lucchetto. Niente viene cancellato.
+  Provato: 890 test dell'app, 158 del server, build, 10 percorsi; a schermo i tasti delle spese e il foglio. Sul telefono vero: niente.

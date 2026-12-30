@@ -91,6 +91,15 @@ capitolo({ id: 'solleciti', n: 10, gruppo: 'I soldi', t: 'Solleciti', sotto: 'Qu
   { id: 'sol-giorni', t: 'Cambiare i giorni di ritardo', breve: ['Profilo → Chi deve pagare.', '1° messaggio, 2° messaggio e telefonata, con − e +.', 'Si sceglie anche nella guida della prima volta.'],
     c: mPassi('Apri Profilo → <b>Chi deve pagare</b> (o "Chi ti deve soldi" nella guida).', 'Con − e + scegli dopo quanti giorni il 1° messaggio, il 2° e la telefonata.') + mInfo('Ogni passo viene dopo quello prima, e il massimo è 180 giorni.'),
     vedi: ['sol-colori'] },
+  { id: 'sol-conto', t: 'Il conto al cliente a fine lavoro', parole: 'conto fine lavoro fatto whatsapp messaggio totale manda', breve: ['Finito un lavoro, un messaggio WhatsApp col totale.', 'Scegli tu: Mai, Chiedo io, Sempre.', 'Il testo lo scrivi come vuoi.'],
+    c: mP('Quando segni un lavoro come <b>Fatto</b>, l’app può preparare un messaggio per il cliente: cosa hai fatto e quanto è il totale. È il messaggio che viene <b>prima</b> dei solleciti. Di partenza è spento.')
+      + mPassi('Apri Profilo → <b>Conto al cliente</b> (sotto "Chi deve pagare").', 'Scegli <b>Mai</b>, <b>Chiedo io</b> o <b>Sempre</b>.', 'Sotto, in <b>Cosa scrivo al cliente</b>, cambia il testo se vuoi: si salva da solo, e la casella si allunga mentre scrivi.', 'Tocca l’<b>occhio</b> per vederlo come arriva su WhatsApp. Se l’hai cambiato compare <b>Testo di base</b>, che rimette quello di partenza.')
+      + mTab(['Scelta', 'Cosa succede dopo Fatto'], ['Mai', 'niente: l’app è com’era'], ['Chiedo io', 'in basso, accanto ad ' + mT('Annulla') + ', compare ' + mT('Manda il conto') + ': lo tocchi solo se a quel cliente lo vuoi mandare'], ['Sempre', 'si apre subito WhatsApp col messaggio scritto'])
+      + mTab(['Nel testo', 'Diventa'], ['{lavoro}', '"il lavoro di taglio siepe del 12 dicembre"'], ['{importo}', 'il prezzo del lavoro; se ha già dato un acconto, anche quanto resta'], ['{nome}', 'il nome del cliente, com’è scritto in rubrica'], ['{firma}', 'il tuo nome (se è vuoto, il nome dell’attività)'])
+      + mH('A voce') + mVoce('Rossi è fatto, manda il conto', 'segna Fatto e in basso compare Manda il conto, anche se la scelta è su Mai')
+      + mInfo('L’invio lo fai sempre tu: WhatsApp si apre col testo pronto, controlli e mandi. Mandare il conto <b>non segna il lavoro come pagato</b>: resta in "Ti devono" finché non segni il pagamento.')
+      + mAtt('Il tasto non compare se non c’è niente da chiedere: lavoro senza prezzo o già pagato. Senza il numero del cliente, WhatsApp si apre e scegli tu a chi mandarlo. Con "Chiedo io", dopo Fatto non compare "Metti le ore": le ore si mettono dalla scheda del lavoro.'),
+    vedi: ['sol-messaggi', 'sol-whatsapp'] },
 ] });
 
 capitolo({ id: 'conti', n: 11, gruppo: 'I soldi', t: 'Conti', sotto: 'Quanto guadagni davvero',

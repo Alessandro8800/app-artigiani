@@ -328,6 +328,30 @@ function passoSollecito(c, k) {
   return null;
 }
 const linkWhatsApp = (c, testo) => `https://wa.me/${numeroWhatsApp(primoTel(c.tel))}?text=${encodeURIComponent(testo)}`;
+// (24/12) Il conto di fine lavoro: un messaggio WhatsApp corto col totale, da mandare al cliente appena il lavoro è Fatto.
+// È il "messaggio zero" prima dei solleciti. L'invio lo fa sempre lui (WhatsApp si apre col testo scritto).
+// Mandarlo NON segna pagato: il lavoro resta in "Ti devono" come sempre.
+const CONTO_OPZ = [['mai', 'Mai'], ['chiedo', 'Chiedo io'], ['sempre', 'Sempre']];
+function restaDelLavoro(l) {
+  if (!l || l.memo || !l.fatto || !(l.prezzo > 0)) return 0;
+  const v = (conto(l.nome).daPagare || []).find(x => String(x.id) === String(l.id));
+  return v ? (v.resta ?? v.prezzo ?? 0) : 0;   // non è tra quelli da pagare: già coperto da un acconto o da un pagamento
+}
+// Il testo lo sceglie lui (messaggioDi('conto')). {importo} è il prezzo del lavoro; se c'è già un acconto dice anche quanto resta.
+function testoConto(l) {
+  const resta = restaDelLavoro(l);
+  const importo = resta < l.prezzo ? `${euro(l.prezzo)} (tolto quello già pagato restano ${euro(resta)})` : euro(l.prezzo);
+  return riempiMessaggio(messaggioDi('conto'), { nome: l.nome, lavoro: fraseLavori([l]), importo, resta: euro(resta), firma: firma || datiAttivita.nome || '' });
+}
+// L'esempio dell'occhio in Impostazioni: come arriva a un cliente finto (Rossi, siepe, 120 €)
+const anteprimaConto = tpl => riempiMessaggio(tpl, { nome: 'Rossi', lavoro: `il lavoro di taglio siepe del ${_fmtGiornoMese.format(new Date(OGGI))}`, importo: euro(120), resta: euro(120), firma: firma || datiAttivita.nome || '' });
+function mandaConto(l) {
+  const c = datiCliente(l.nome), t = testoConto(l);
+  window.open(c && primoTel(c.tel) ? linkWhatsApp(c, t) : 'https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+}
+// Il secondo tasto dell'avviso dopo Fatto. Niente tasto se non c'è niente da chiedere (senza prezzo, o già pagato).
+// (30/12, scelta del titolare) Il conto al cliente è di Dimmelo Pro: nel gratis il tasto non c'è, né dopo Fatto né a voce
+const tastoConto = l => !(typeof pianoGratis === 'function' && pianoGratis()) && restaDelLavoro(l) > 0 ? { etichetta: 'Manda il conto', fai: () => mandaConto(l) } : null;
 const ETICHETTE_SOLLECITO = { primo: 'Manda il 1° messaggio', secondo: 'Manda il 2° messaggio', ultimo: 'Manda l’ultimo avviso' };
 // (6/12) Un solo tasto per sollecitare: quello che l'app consiglia. sol = il messaggio che parte (per ricordarlo)
 function azioneSollecito(c, k, quale = passoSollecito(c, k)) {

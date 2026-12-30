@@ -137,8 +137,9 @@ function fermaParla() { if (pianoAdesso().tipo !== 'finita' || !frasiGratisFinit
 const IC_LUCCHETTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const _ferma = (quale, chi) => { if (!pianoGratis()) return false; apriFoglioPiano(quale, chi); return true; };
 const fermaSollecito = nome => _ferma('solleciti', nome);   // i promemoria di pagamento su WhatsApp
+const fermaConto = () => _ferma('conto');                   // il conto al cliente a fine lavoro
 const fermaColore = () => _ferma('colore');                 // colore e tema dell'app
-const fermaComune = () => _ferma('comuni');                 // i lavori più comuni oltre i primi
+const fermaComune = () => _ferma('comuni');                 // le scelte veloci oltre le prime: lavori comuni, spese dei lavori, categorie, costi fissi
 // Chi lavora con te: 1 collaboratore e 1 dipendente. "salta" = la persona che si sta cambiando (non si conta due volte)
 function personaFerma(tipo, salta) {
   if (!pianoGratis()) return false;
@@ -185,8 +186,9 @@ function testiFoglioPiano(quale, chi) {
     return { titolo: k && k.dovuto > 0 ? `${chi} ti deve ${euro(k.dovuto)}` : 'Il promemoria di pagamento è in Dimmelo Pro', anteprima,
       testo: 'Il messaggio è pronto. ' + (fuori ? 'Per mandarlo serve entrare. ' + entra : 'Per mandarlo da WhatsApp ' + pro) };
   }
+  if (quale === 'conto') return { titolo: 'Il conto al cliente è in Dimmelo Pro', testo: 'Finito un lavoro, il messaggio col totale parte da WhatsApp. ' + (fuori ? entra : 'Per usarlo ' + pro) };
   if (quale === 'colore') return { titolo: 'Colore e tema sono in Dimmelo Pro', testo: 'L’app resta com’è adesso. ' + (fuori ? entra : 'Per sceglierli tu ' + pro) };
-  if (quale === 'comuni') return { titolo: `Hai ${L.comuni} lavori veloci`, testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} ne tieni ${L.comuni} a un tocco. Gli altri li scrivi a mano come sempre. ` + (fuori ? entra : 'Per averli tutti ' + pro) };
+  if (quale === 'comuni') return { titolo: `Le scelte veloci sono ${L.comuni}`, testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} negli elenchi veloci (lavori, spese, categorie, costi fissi) ne vedi ${L.comuni} a un tocco. Le altre restano salvate. ` + (fuori ? entra : 'Per averle tutte e sceglierle tu ' + pro) };
   if (quale === 'persone') return { titolo: 'Chi lavora con te', testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} puoi tenere 1 collaboratore e 1 dipendente. Quelli che hai restano. ` + (fuori ? entra : 'Per aggiungerne altri ' + pro) };
   if (quale === 'clienti') return { titolo: `Hai già ${L.clienti} clienti`,
     testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} puoi tenere fino a ${L.clienti} clienti. Quelli che hai restano tutti, con i loro lavori. ` + (fuori ? entra : 'Per aggiungerne altri ' + pro) };

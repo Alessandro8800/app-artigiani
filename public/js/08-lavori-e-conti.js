@@ -422,9 +422,18 @@ const costiPrincipali = () => { const t = costiNomi(), s = costiStelle().filter(
 // I tasti della Spesa: prima quelli con la stella, poi "··· Altri N" che apre gli altri (come i Lavori più comuni)
 let _spCatTutte = false, _spCostiTutti = false;
 function chipsConAltri(tutti, principali, attivo, aperti, dato, idEspandi) {
+  // (30/12, scelta del titolare) Piano gratis: in tutte le scelte veloci (spese dei lavori, categorie, costi fissi) se ne vedono 3;
+  // le altre sono dietro il lucchetto. "Altro" resta sempre, così una spesa si può sempre segnare; quello già scelto si vede sempre.
+  const chiusi = typeof pianoGratis === 'function' && pianoGratis();
+  const chip = t => `<button type="button" class="chip${t === attivo ? ' attivo' : ''}" ${dato}="${sicuro(t)}">${sicuro(t)}</button>`;
+  if (chiusi) {
+    const primi = principali.filter(t => tutti.includes(t)).slice(0, comuniLiberi());
+    const vis = [...primi, ...['Altro', attivo].filter(t => t && tutti.includes(t) && !primi.includes(t))].filter((t, i, a) => a.indexOf(t) === i);
+    const fuori = tutti.length - vis.length;
+    return vis.map(chip).join('') + (fuori > 0 ? `<button type="button" class="chip chip-lucchetto" data-piano-blocco="comuni">${IC_LUCCHETTO}Altri ${fuori}</button>` : '');
+  }
   const pr = principali.filter(t => tutti.includes(t)), altri = tutti.filter(t => !pr.includes(t));
   const vis = attivo && !pr.includes(attivo) && tutti.includes(attivo) && !aperti ? [...pr, attivo] : pr;   // quello scelto si vede sempre
-  const chip = t => `<button type="button" class="chip${t === attivo ? ' attivo' : ''}" ${dato}="${sicuro(t)}">${sicuro(t)}</button>`;
   const resto = altri.filter(t => !vis.includes(t));
   return vis.map(chip).join('') + (resto.length || aperti ? `<button type="button" class="chip chip-espandi${aperti ? ' aperto' : ''}" id="${idEspandi}" aria-expanded="${aperti}">${aperti ? 'Meno' : icona('altro') + 'Altri ' + resto.length}</button>` : '')
     + (aperti ? resto.map(chip).join('') : '');

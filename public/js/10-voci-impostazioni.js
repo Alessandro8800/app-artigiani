@@ -593,6 +593,24 @@ const GRUPPI_IMP = [
         base: id => { const i = I(id); if (i < 0) return; messaggi[i].testo = MESSAGGI_DEFAULT[i].testo; dbSalva(); disegnaImpostazioni(); },
       });
     } },
+    // (24/12) Il conto al cliente a fine lavoro (spento di base). Sta subito dopo "Chi deve pagare": è il messaggio prima dei solleciti
+    { id: 'conto-fatto', nome: 'Conto al cliente', valore: () => (CONTO_OPZ.find(o => o[0] === contoDopoFatto) || CONTO_OPZ[0])[1], corpo: el => {
+      const cosa = { mai: 'Non te lo propongo mai.', chiedo: 'Dopo <b>Fatto</b>, in basso compare <b>Manda il conto</b>: lo tocchi solo se a quel cliente lo vuoi mandare.', sempre: 'Dopo <b>Fatto</b> si apre subito WhatsApp col messaggio scritto. A voce compare il tasto.' }[contoDopoFatto];
+      const mc = messaggi.find(m => m.id === 'conto'), base = MESSAGGI_DEFAULT.find(m => m.id === 'conto').testo;
+      el.innerHTML = '<div class="p-pagina">' + (pianoGratis() ? pLucchetto('conto', 'Il conto al cliente è in Dimmelo Pro') : '')
+        + pDomanda('conto', 'Finito un lavoro, mando il conto al cliente?', 'È un messaggio WhatsApp corto col totale. Si apre già scritto: lo controlli e lo invii tu. Non segna il lavoro come pagato.', cosa)
+        + pScelte('conto', CONTO_OPZ, contoDopoFatto)
+        + pGruppo('', pDomanda('conto-graffe', 'Cosa scrivo al cliente', 'Le parole tra graffe le scrive l’app: {lavoro} il lavoro con la data · {importo} il prezzo (se ha già dato un acconto, dice anche quanto resta) · {nome} il cliente · {firma} il tuo nome.')
+          + pTestoMessaggio({ chiave: 'conto', testo: sicuro(mc.testo), fumetto: sicuro(anteprimaConto(mc.testo)), cambiato: mc.testo !== base }), 'style="margin-top:28px"')
+        + '</div>';
+      pAttiva(el, {
+        ridisegna: disegnaImpostazioni,
+        scegli: (k, v) => { if (v !== 'mai' && fermaConto()) return; contoDopoFatto = v; disegnaImpostazioni(); },   // (30/12) gratis: resta su Mai
+        // Il testo si salva appena esci dalla casella; vuoto = torna quello di base
+        testo: (id, v) => { mc.testo = v.trim() || base; dbSalva(); disegnaImpostazioni(); },
+        base: () => { mc.testo = base; dbSalva(); disegnaImpostazioni(); },
+      });
+    } },
   ]],
   ['Personalizza', [
     // (17/12 sera) Gli elenchi di parole: "Subito a vista" (la stella, massimo 5) e "Gli altri, dietro ···"
@@ -610,6 +628,7 @@ const GRUPPI_IMP = [
       if (!COSTI_RAPIDI.some(t => typeof t === 'string' && t.trim() && isNaN(+t))) COSTI_RAPIDI.splice(0, Infinity, ...costiNomi());
       paroleModificabili(el, {
         elenco: COSTI_RAPIDI, stelle: costiStelle, segnaposto: 'Aggiungi una voce', maxVoci: 60,
+        lucchetto: pianoGratis() ? pLucchetto('comuni', `Col piano gratis ne vedi ${limitiGratis().comuni} a un tocco`) : '',
         rinomina: (v, n) => { const S = costiStelle(), i = S.indexOf(v); if (i >= 0) S[i] = n; },
         puoiTogliere: () => COSTI_RAPIDI.length > 1 || '',
         nota: 'Le tocchi in Spesa › Di un lavoro, sotto Cos’è, per scrivere prima.',
@@ -619,6 +638,7 @@ const GRUPPI_IMP = [
     { id: 'tipispesa', nome: 'Categorie spese dell\'attività', valore: () => `${TIPI_SPESA.length} categorie`, corpo: el => {
       paroleModificabili(el, {
         elenco: TIPI_SPESA, stelle: () => SPESE_STELLE, segnaposto: 'Aggiungi una categoria', maxVoci: 200,
+        lucchetto: pianoGratis() ? pLucchetto('comuni', `Col piano gratis ne vedi ${limitiGratis().comuni} a un tocco`) : '',
         rinomina: (v, n) => { speseRinominaTipo(v, n); const i = SPESE_STELLE.indexOf(v); if (i >= 0) SPESE_STELLE[i] = n; },
         puoiTogliere: () => TIPI_SPESA.length > 1 || '',
         nota: 'Le scegli quando segni una spesa dell’attività. Nei Conti vedi quanto spendi in ognuna.',
@@ -629,6 +649,7 @@ const GRUPPI_IMP = [
       const L = categorieFissi();
       paroleModificabili(el, {
         elenco: L, stelle: fissiStelle, segnaposto: 'Aggiungi una categoria', maxVoci: 100,
+        lucchetto: pianoGratis() ? pLucchetto('comuni', `Col piano gratis ne vedi ${limitiGratis().comuni} a un tocco`) : '',
         rinomina: (vec, nuo) => {
           speseRicorrenti.forEach(r => { if (r.categoria === vec) r.categoria = nuo; });
           spese.forEach(sp => { if (sp.tipo === vec && spesaDaFisso(sp)) sp.tipo = nuo; });

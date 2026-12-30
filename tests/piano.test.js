@@ -315,6 +315,19 @@ describe('i lucchetti del piano gratis', () => {
     expect(run('LAVORI_COMUNI.length')).toBe(quanti);
     pro(); expect(run('lavoriPrincipali().length')).toBe(Math.min(5, quanti));
   });
+  it('tutte le scelte veloci: nel gratis 3 a un tocco più "Altro" e quella già scelta; le altre dietro il lucchetto', () => {
+    const tutti = ['Carburante', 'Attrezzi nuovi', 'Manutenzione mezzi', 'Assicurazione', 'Telefono', 'Commercialista', 'Altro'];
+    const chips = attivo => run(`chipsConAltri(${JSON.stringify(tutti)}, ${JSON.stringify(tutti.slice(0, 5))}, ${JSON.stringify(attivo)}, false, 'data-t', 'x')`);
+    const nomi = h => [...h.matchAll(/data-t="([^"]+)"/g)].map(m => m[1]);
+    gratis();
+    expect(nomi(chips(''))).toEqual(['Carburante', 'Attrezzi nuovi', 'Manutenzione mezzi', 'Altro']);
+    expect(chips('')).toContain('data-piano-blocco="comuni"');
+    expect(chips('')).toContain('Altri 3');
+    expect(nomi(chips('Telefono'))).toContain('Telefono');   // una spesa già messa lì si vede ancora
+    pro();
+    expect(nomi(chips('')).length).toBe(5);
+    expect(chips('')).not.toContain('data-piano-blocco');
+  });
   it('chi lavora con te: 1 collaboratore e 1 dipendente; quelli che ci sono restano', () => {
     gratis();
     expect(run(`personaFerma('ore')`)).toBe(false);
@@ -334,8 +347,10 @@ describe('i lucchetti del piano gratis', () => {
     pro(); expect(run('logoSulPreventivo()')).toBe(true);
     run(`delete datiAttivita.logo`);
   });
-  it('il "Conto al cliente" non c\'è più: né la voce, né il tasto, né a voce', () => {
-    expect(run(`typeof tastoConto + typeof mandaConto + typeof testoConto`)).toBe('undefinedundefinedundefined');
-    expect(run(`JSON.stringify(ATTREZZI.find(a => a.nome === 'segna_fatto').campi)`)).not.toContain('manda_conto');
+  it('il conto al cliente: nel gratis il tasto non c\'è e la scelta resta su Mai; in prova e in Pro sì', () => {
+    run(`lavori.push({ id: 7, nome: 'Rossi', data: tra(-1), fatto: true, prezzo: 80, cosa: 'Taglio prato' })`);
+    gratis(); expect(run('tastoConto(lavori[0])')).toBe(null); expect(run('fermaConto()')).toBe(true);
+    prova(); expect(run('!!tastoConto(lavori[0])')).toBe(true); expect(run('fermaConto()')).toBe(false);
+    pro(); expect(run('tastoConto(lavori[0]).etichetta')).toBe('Manda il conto');
   });
 });
