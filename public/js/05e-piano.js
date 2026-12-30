@@ -61,7 +61,7 @@ function pianoAdesso() {
   if (oggi > visto) { p.giorno = oggi; scriviPiano(p); } else if (visto) oggi = visto;
   const giorni = p.fino ? Math.round((daIso(p.fino) - daIso(oggi)) / 86400000) : null;
   const scaduto = !!p.fino && p.fino < oggi && (p.tipo === 'prova' || p.tipo === 'pro');
-  return { tipo: scaduto ? 'finita' : p.tipo, fino: p.fino || null, giorni, disdetto: !scaduto && p.tipo === 'pro' && !!p.disdetto };
+  return { tipo: scaduto ? 'finita' : p.tipo, fino: p.fino || null, giorni, disdetto: !scaduto && p.tipo === 'pro' && !!p.disdetto, stripe: !!p.stripe };   // (30/12) stripe: ha pagato con carta, quindi ha 'Carta e ricevute'
 }
 const pianoGratis = () => ['finita', 'fuori', 'bloccato'].includes(pianoAdesso().tipo);
 const _numeroBuono = (v, base) => (Number.isFinite(+v) && +v > 0 ? +v : base);

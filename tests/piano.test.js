@@ -260,3 +260,14 @@ describe('la voce Abbonamento', () => {
     expect(pagina()).toContain('99 € · 12 mesi');
   });
 });
+
+// (30/12) Trovato dal titolare alla prima prova: "Carta e ricevute" non compariva, perché pianoAdesso perdeva per strada "stripe"
+describe('Carta e ricevute', () => {
+  it('compare a chi ha pagato con carta, non agli altri', () => {
+    run(`entra(); scriviPiano({ di: ACCOUNT.email, tipo: 'pro', fino: '2099-01-01', stripe: true, visto: tra(0) })`);
+    expect(run('pianoAdesso().stripe')).toBe(true);
+    expect(run('var _el = {}; disegnaAbbonamento(_el); _el.innerHTML')).toContain('Carta e ricevute');
+    run(`scriviPiano({ di: ACCOUNT.email, tipo: 'pro', fino: '2099-01-01', visto: tra(0) })`);
+    expect(run('var _el = {}; disegnaAbbonamento(_el); _el.innerHTML')).not.toContain('Carta e ricevute');
+  });
+});
