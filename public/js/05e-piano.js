@@ -309,7 +309,7 @@ async function vaiAPagare(ogni = 'mese') {
   if (dentro() && serverAssistente()) {
     const dico = t => { if (typeof avvisa === 'function') avvisa(t); };
     if (navigator.onLine === false) return dico('Per pagare serve internet.');
-    _pagaInCorso = true;
+    _pagaInCorso = true; dico('Apro il pagamento…');
     try {
       const r = await fetch(serverAssistente() + '/account/paga', { method: 'POST', headers: { 'Content-Type': 'application/json', ...intestAccount() }, body: JSON.stringify({ ogni: ogni === 'anno' ? 'anno' : 'mese' }) });
       const d = await r.json().catch(() => ({}));
@@ -326,6 +326,7 @@ async function vaiAPagare(ogni = 'mese') {
 async function apriPortale() {
   const dico = t => { if (typeof avvisa === 'function') avvisa(t); };
   if (navigator.onLine === false) return dico('Serve internet.');
+  dico('Apro la pagina…');   // (30/12) Stripe ci mette un paio di secondi: senza questa riga sembrava che il tocco non avesse fatto niente
   try {
     const r = await fetch(serverAssistente() + '/account/portale', { method: 'POST', headers: { 'Content-Type': 'application/json', ...intestAccount() }, body: '{}' });
     const d = await r.json().catch(() => ({}));
