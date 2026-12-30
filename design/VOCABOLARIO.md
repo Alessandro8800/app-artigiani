@@ -75,7 +75,7 @@ Piccolo / Normale / Grande (90% / 100% / 112%) li cambiano tutti insieme.
 
 | Gradino | Variabile | Dove |
 |---|---|---|
-| 11 | `--t-xs` | Etichette minime: giorni della settimana, "da 55 giorni", nomi nel calendario a settimane |
+| 13 (era 11 fino al 30/12: il titolare non vuole scritte sotto 13) | `--t-xs` | Etichette minime: giorni della settimana, "da 55 giorni", nomi nel calendario a settimane |
 | 13 | `--t-s` | Sottotesti, spiegazioni, date |
 | 15 | `--t-m` | Testo normale, tasti secondari |
 | 17 | `--t-l` | Nomi nelle righe, tasto principale, **campi da scrivere** (mai sotto 17: l'iPhone ingrandisce la pagina sotto 16) |

@@ -828,3 +828,22 @@
 .entra-prova { color: var(--foglia); text-decoration: none; }
 .rq-vai { min-height: 48px; padding: 0 0 0 12px; display: inline-flex; align-items: center; }
 .rq-fai-wa, .rq-fai-vedi { min-height: 48px; }
+
+/* (30/12, il titolare) Nessuna scritta sotto 13. Restano più piccoli solo i numerini dentro i pallini e i disegnini in miniatura (.ac-*) */
+.gf-n, .gt-passi b small, .mn-gruppo, .mn-passi li::before, .mn-tab th, .mn-dis small, .mn-d-tasto i,
+.meteo-g b, .meteo-g span, .meteo-nota, .cl-paga, .blocco-dati .blocco-dettaglio,
+#vista-conti .kc-barre:not(.dodici) .kc-colonna i[data-v]::before { font-size: 13px; }
+.nr-badge, .ai-badge { font-size: 11px; }
+/* (30/12, il titolare) Il messaggio compare in alto: in basso copriva i tasti Vai / Inizia / Fatto della carta */
+.avviso { top: calc(env(safe-area-inset-top, 0px) + 12px) !important; bottom: auto !important; animation-name: avviso-entra-alto; }
+@keyframes avviso-entra-alto { from { opacity: 0; transform: translate(-50%, -18px) scale(.95); } to { opacity: 1; transform: translate(-50%, 0); } }
+/* (30/12, il titolare) Rubrica: lettere più grandi; si vedono solo quelle che hanno almeno un nome, e si dividono l'altezza */
+#rubrica .rubrica-alfa { width: 44px; gap: 0; }
+#rubrica .rubrica-alfa button { width: 44px; height: auto; flex: 1 1 24px; min-height: 24px; max-height: 44px; font-size: 15px; }
+#rubrica .rubrica-alfa button:disabled { display: none; }
+/* (30/12) Il calendario che si apre sopra un foglio ("Sposta", "Scegli il giorno") ha il fondo della carta: prima galleggiava sullo sfocato */
+.q-pop-box { background: var(--carta); border: 1px solid var(--linea); border-radius: 22px; padding: 16px; box-shadow: 0 16px 40px rgba(0, 0, 0, .4); }
+.q-pop-testa strong { color: var(--testo); }
+/* In alto ci sono i tasti dei fogli (indietro, Modifica): il messaggio non blocca i tocchi, si tocca solo il suo tasto */
+.avviso { pointer-events: none; }
+.avviso button { pointer-events: auto; }

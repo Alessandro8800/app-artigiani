@@ -182,7 +182,7 @@
 /* Ogni testo dell'app usa uno di questi 8 gradini. Sono in rem: "Grandezza del testo" (Impostazioni)
    cambia la base della pagina (90% / 100% / 112%) e tutti i testi seguono insieme. */
 :root { --font-titoli: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif; --font-testo: 'Manrope', 'Segoe UI', system-ui, sans-serif; --barra: 68px; --tocco: 48px; --raggio: 10px; --r-tag: 6px; --r-carta: 12px; --r-box: 16px; --r-foglio: 20px;
-  --t-xs: 0.6875rem;   /* 11 — etichette minime: giorni della settimana, "da 55 giorni" */
+  --t-xs: 0.8125rem;   /* 13 dal 30/12 (il titolare: niente sotto 13). Era 11 — etichette minime: giorni della settimana, "da 55 giorni" */
   --t-s: 0.8125rem;    /* 13 — sottotesti, spiegazioni, date */
   --t-m: 0.9375rem;    /* 15 — testo normale, tasti secondari */
   --t-l: 1.0625rem;    /* 17 — nomi nelle righe, tasto principale, campi da scrivere */

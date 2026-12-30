@@ -147,9 +147,11 @@ dall'elenco delle Impostazioni, "Cerca aggiornamenti" alto 48, `ALTER` vecchi de
   "Assistente vocale" restano solo l'uso del mese e "Mi aiuti a migliorare"; Fatto su un lavoro di un giorno futuro prima chiede
   (dai fogli no: lì è voluto); "Non ora" verde; la versione nuova non ricarica mentre si detta o si scrive (`index.html`, riprova ogni 4 s).
   Spesa › Giorno usava già il calendario dell'app (visto a schermo). Test: 856.
-- **Schermate, ancora aperte**: scritte a 11–13 px (barra in basso, iniziali dei giorni, "Pagato", meteo): sono la scala del vocabolario, cambiarle è una
-  scelta grafica da fare col titolare; lettere della Rubrica e interruttori piccoli; a 320 di larghezza qualche scritta coi puntini;
-  il calendario di "Sposta" senza fondo; il messaggio in basso che copre per qualche secondo i tasti della carta.
+- **Scelte del titolare del 30/12 sera** (NON pubblicate): **nessuna scritta sotto 13** (`--t-xs` ora vale 13; restano più piccoli solo i numerini nei pallini
+  e i disegnini `.ac-*`); **il messaggio (`.avviso`) compare in alto** e non blocca i tocchi sotto (si tocca solo il suo tasto): in basso copriva i tasti
+  della carta; **Rubrica**: lettere a 15, solo quelle che hanno un nome; il calendario sopra i fogli (`.q-pop-box`) ha il fondo della carta.
+- **Schermate, ancora aperte**: interruttori 52x32; a 320 di larghezza qualche scritta coi puntini; il messaggio in alto copre per 5 secondi il titolo
+  del foglio (i tasti sotto funzionano lo stesso).
 - **Aggiornamenti**: idea per dopo, un pallino "Novità" accanto a Profilo solo quando c'è una funzione nuova.
 - **Notifiche**: preparate per 3 mesi (`GIORNI_SVEGLIE = 90`). Oltre, senza aprire l'app, si fermano: è il massimo senza cambiare la scelta sulla privacy.
 - **Scelte, non difetti**: "Elimina · tieni premuto" col lettore di schermo; tema chiaro con alcuni colori fissi; effetti pesanti su telefoni economici; peso dell'app;
