@@ -58,7 +58,7 @@ function calcolaAvvisi() {
         titolo: `Paga ${r.chi}`,
         sotto: `${passata ? 'Era il ' : r.prossima === tra(0) ? 'Oggi, ' : 'Il '}${dataBreve(r.prossima)} · ${r.netto ? 'stipendio ' + euro(r.netto) : euro(r.importo)}`,
         azioni: [{ etichetta: 'Pagato', fai: () => {
-          spesaAggiungi({ id: nuovoIdSpesa(), tipo: 'Stipendi', importo: r.importo, data: r.prossima, modo: 'una', nota: r.nome });   // (19/12) nel giorno della paga, non in quello del tocco
+          spesaAggiungi({ id: nuovoIdSpesa(), tipo: 'Stipendi', importo: r.importo, data: r.prossima, modo: 'una', nota: r.nome, fisso: r.id });   // (19/12) nel giorno della paga, non in quello del tocco
           r.prossima = pagaDelMeseDopo(r, (d && d.giornoPaga) || +r.prossima.slice(8)); dbSalva();
           chiudiAvvisi();
         } }],
@@ -700,6 +700,7 @@ function segnaFatto(carta, prezzoChiesto) {
   if (l.prezzo == null && !prezzoChiesto) return chiediPrezzo(carta);   // senza prezzo non risulterebbe mai da pagare
   if (cronometroDi(l)) fermaCronometro('salva', Date.now(), true, false);   // Fatto ferma anche il tempo
   lavoroSegnaFatto(l, true);
+  if (_dopoFattoFoglio && !carta.isConnected) { const f = _dopoFattoFoglio; _dopoFattoFoglio = null; setTimeout(f, 0); }   // (30/12) fatto da un foglio, dopo la finestrella del prezzo
   if (contoDopoFatto === 'sempre' && tastoConto(l)) mandaConto(l);   // (24/12) subito, finché vale il tocco: dopo un'attesa il telefono non apre WhatsApp
   dbSalva();                           // (16/12) prima non salvava: chiudendo l'app il lavoro tornava "da fare"
   carta.classList.add('fatto');        // 1. bordo verde + spunta
@@ -718,6 +719,17 @@ function segnaFatto(carta, prezzoChiesto) {
     else avvisa(`${l.nome}: fatto`, annulla);
   }, 1250);
 }
+
+// (30/12, scelta del titolare) "Segna fatto" anche dal foglio del lavoro e dal foglio del giorno: stessa strada della carta.
+// La carta qui è finta (serve solo a portare il numero del lavoro); "dopo" ridisegna il foglio da cui si è partiti.
+function segnaFattoDaFoglio(id, dopo) {
+  const finta = document.createElement('div'); finta.dataset.id = id;
+  _dopoFattoFoglio = dopo || null;
+  segnaFatto(finta);
+  const l = lavoroDaId(id);
+  if (l && l.fatto && _dopoFattoFoglio) { const f = _dopoFattoFoglio; _dopoFattoFoglio = null; f(); }   // se manca il prezzo si aspetta la finestrella
+}
+let _dopoFattoFoglio = null;
 
 // ---- Pannello giorno calendario ----
 let _gpGiorno = null;
@@ -771,7 +783,7 @@ function _gpVistaMain() {
           <span class="gp-nome">${sicuro(l.nome)}${l.memo ? ' <span class="etichetta">Promemoria</span>' : ''}${di > 1 ? ` <span class="etichetta piu-giorni">giorno ${parte} di ${di}</span>` : ''}</span>
           <span class="gp-cosa">${[l.cosa ? sicuro(l.cosa) : '', l.prezzo ? euro(l.prezzo) : ''].filter(Boolean).join(' · ')}</span>
         </button>
-        <span class="gp-freccia" aria-hidden="true">${iconaLinea('avanti')}</span>
+        ${!fatto && !l.memo && _gpGiorno <= tra(0) ? `<button type="button" class="gp-segna" aria-label="Segna come fatto: ${sicuro(l.nome)}">${CF_SEGNO}</button>` : `<span class="gp-freccia" aria-hidden="true">${iconaLinea('avanti')}</span>`}
         ${fatto ? `<span class="gp-spunta-fatto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONE['ok']}</svg></span>` : ''}
       </article>`;
     }).join('');
@@ -781,6 +793,8 @@ function _gpVistaMain() {
   $('gp-corpo').querySelectorAll('.gp-card').forEach(card => {
     // (19/12, controllo) il giorno resta aperto sotto il lavoro: l'indietro torna al giorno (prima chiudeva tutto)
     card.onclick = () => apriLavoro(+card.dataset.id);   // tutta la riga, freccia compresa
+    const sp = card.querySelector('.gp-segna');
+    if (sp) sp.onclick = e => { e.stopPropagation(); segnaFattoDaFoglio(+card.dataset.id, () => { card.classList.add('fatto'); setTimeout(() => { if (!$('giorno-panel').hidden) _gpVistaMain(); }, 800); }); };
   });
   $('gp-azioni').innerHTML = `
     <button onclick="gpNuovoLavoro()">${iconaLinea('piu')}Nuovo lavoro</button>

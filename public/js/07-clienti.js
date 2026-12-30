@@ -463,7 +463,7 @@ function apriPagamento(p) {
     <header class="f-testa gutter"><h2 id="pag-tit">Pagamento del ${sicuro(dataBreve(p.data))}</h2><button class="chiudi" id="pag-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">${ICONE['chiudi']}</svg></button></header>
     <div class="f-corpo gutter cl-pag">
       <p class="p-nota cl-pag-chi">${sicuro(p.nome)}</p>
-      ${pCampo('Quanto', `<span class="euro"><input id="pag-importo" inputmode="decimal" autocomplete="off" value="${String(p.importo).replace('.', ',')}"><em>€</em></span>`)}
+      ${pCampo('Quanto', `<span class="euro"><input id="pag-importo" inputmode="decimal" autocomplete="off" value="${cifraRotella(+p.importo || 0)}"><em>€</em></span>`)}
       ${pRiga({ nome: 'Giorno', valore: sicuro(nomeGiorno(p.data)), attr: 'id="pag-giorno"' })}
       ${pCampo('Nota', `<input id="pag-nota" autocomplete="off" value="${sicuro(p.nota || '')}" placeholder="Es. acconto, in contanti">`)}
       <span class="cl-etich">Per quale lavoro</span>

@@ -201,7 +201,7 @@ function pagaClienteScelto(input) {
   const num = pannello?.querySelector('input[type="number"]');
   let deve = 0; try { deve = conto(input.value.trim()).dovuto || 0; } catch (e) {}
   const parte = parseFloat(pannello?.dataset.parte) || 1;
-  if (input.id === 'np-cliente') { if (deve > 0) rotellaPagamento().vaiA(Math.round(deve * 10) / 10); aggiornaNuovoPagamento(); return; }
+  if (input.id === 'np-cliente') { if (deve > 0) rotellaPagamento().vaiA(arrotonda(deve)); aggiornaNuovoPagamento(); return; }
   // Card: la rotella va su quanto deve (o la parte detta), se la cifra non l'ha già scelta l'utente
   const rot = pannello?.querySelector('.rot'), val = rot?.querySelector('.rot-valore');
   if (rot && deve > 0 && (!(parseFloat(val.value) > 0) || val.dataset.auto === '1')) creaRotella(rot).vaiA(Math.round(deve * parte * 10) / 10);
@@ -334,7 +334,7 @@ function confermaSt(btn) {
     const idx = voci.findIndex(v => v.testa === testa && (v.dati || '') === dati);
     if (idx !== -1) {
       const v = voci.splice(idx, 1)[0];
-      STORICO_ESEMPI[_storicoKey].unshift({ testa: v.testa, dati: v.dati || '', campi: v.campi || [], extra: 'confermato', stato: 'ok' });
+      STORICO_ESEMPI[_storicoKey].unshift({ testa: v.testa, dati: v.dati || '', campi: v.campi || [], extra: 'confermato', stato: 'ok' }); if (STORICO_ESEMPI[_storicoKey].length > 50) STORICO_ESEMPI[_storicoKey].length = 50;
     }
     aggiornaBadge();
     apriStorico(_storicoKey);
@@ -351,7 +351,7 @@ function scartaSt(btn) {
     const idx = voci.findIndex(v => v.testa === testa && (v.dati || '') === dati);
     if (idx !== -1) {
       const v = voci.splice(idx, 1)[0];
-      STORICO_ESEMPI[_storicoKey].unshift({ testa: v.testa, dati: v.dati || '', campi: v.campi || [], extra: 'annullato', stato: 'no' });
+      STORICO_ESEMPI[_storicoKey].unshift({ testa: v.testa, dati: v.dati || '', campi: v.campi || [], extra: 'annullato', stato: 'no' }); if (STORICO_ESEMPI[_storicoKey].length > 50) STORICO_ESEMPI[_storicoKey].length = 50;
     }
     aggiornaBadge();
     apriStorico(_storicoKey);

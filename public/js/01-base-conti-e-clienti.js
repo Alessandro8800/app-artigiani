@@ -67,7 +67,9 @@ function piuMesi(data, mesi, giorno) {
 function volta(partenza, regola, k) {
   const r = RIPETI[regola]; let d = daIso(partenza);
   if (r.giorni) d.setDate(d.getDate() + r.giorni * k); else d = piuMesi(d, r.mesi * k);
-  if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+  // La domenica passa al lunedì. (30/12) "Ogni mese" resta nel suo mese: se il lunedì è già il mese dopo, va al sabato
+  // (prima dal 31 un mese restava vuoto e un altro ne aveva due).
+  if (d.getDay() === 0) { const m = d.getMonth(); d.setDate(d.getDate() + 1); if (r.mesi && d.getMonth() !== m) d.setDate(d.getDate() - 2); }
   return d;
 }
 // (7/12) Fino a quando si ripete (lo sceglie lui, scelto il 7/12 col titolare): scelte pronte dal primo giorno, in ordine di data.
@@ -116,7 +118,7 @@ const pagamenti = [];
 
 // Etichetta del ritardo: "da 12 giorni" (arancione/rosso dopo le soglie), oppure "paga a dicembre"
 function etichettaRitardo(k) {
-  if (k.scadenza && k.giorni === 0) return { testo: `paga a ${k.scadenza.getMonth() === 5 ? 'giugno' : 'dicembre'}`, classe: '' };
+  if (k.scadenza && k.giorni === 0) return { testo: `paga a ${fmtMeseNome.format(k.scadenza)}`, classe: '' };
   const g = k.giorni;
   return { testo: g === 0 ? 'da oggi' : g === 1 ? 'da 1 giorno' : `da ${g} giorni`, classe: g > soglie.rosso ? ' alto' : g > soglie.arancio ? ' medio' : '' };
 }

@@ -120,7 +120,7 @@ function notificaMese(g) {
   const meseprima = a2.toLocaleDateString('it-IT', { month: 'long' });
   const titolo = d.guadagno ? (k.utile >= 0 ? `${mese}: hai guadagnato ${euro(k.utile)}` : `${mese}: in perdita di ${euro(-k.utile)}`) : `${mese} è finito`;
   const righe = [];
-  let prima = `${pluraleLavori(k.fatti.length)} per ${euro(k.ricavi)}, spese ${euro(k.speseAtt)}.`;
+  let prima = `${pluraleLavori(k.fatti.length)} per ${euro(k.ricavi)}, spese ${euro(arrotonda(k.speseAtt + k.costi))}.`;
   if (d.confronto) {
     const k2 = contiDi(iso(da2), iso(a2));
     if (k2.utile > 0) {

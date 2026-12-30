@@ -19,7 +19,7 @@ const pianoPossibile = k => { const kc = meseSpostato(k, -1); return fattiTra(kc
 function contiPiano(k) {
   const da = k + '-01', a = fineDi(k);
   const segnati = lavori.filter(l => !l.memo && !l.fatto && l.data >= da && l.data <= a);
-  const lavoriEuro = arrotonda(segnati.reduce((t, l) => t + (+l.prezzo || 0), 0));
+  const lavoriEuro = arrotonda(segnati.reduce((t, l) => t + Math.max(0, (+l.prezzo || 0) - (conto(l.nome).acconti[l.id] || 0)), 0));   // (30/12) senza gli acconti già presi
   const devono = arrotonda(clientiConosciuti().reduce((t, c) => t + Math.max(0, conto(c.nome).dovuto || 0), 0));
   const esce = fissiAlMese();
   const entra = arrotonda(lavoriEuro + devono);

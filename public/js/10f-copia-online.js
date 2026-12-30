@@ -75,7 +75,8 @@ async function mandaCopiaOnline({ forza = false } = {}) {
   if (!forza && !copiaLegata()) return 'no';
   _copiaInCorso = true;
   try {
-    const d = copiaPerOnline(await datiDellaCopia()), testo = JSON.stringify(d);
+    const tutta = await datiDellaCopia(); if (_copiaIncompleta) return 'no';   // (30/12) database non letto: non si copre la copia buona
+    const d = copiaPerOnline(tutta), testo = JSON.stringify(d);
     const impronta = improntaTesto(JSON.stringify({ ...d, salvato: '' }));
     if (!forza && !s.forza && impronta === s.impronta) return 'uguale';
     const c = contaLocale();

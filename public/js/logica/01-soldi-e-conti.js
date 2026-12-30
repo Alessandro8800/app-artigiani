@@ -124,7 +124,10 @@ function contiDi(da, a, pagatiIl = giorniDiPagamento()) {
   // Ore lavorate nel periodo: le giornate segnate col cronometro contano nel loro giorno
   // (un cantiere di mesi si divide mese per mese); i lavori senza giornate contano con le loro ore
   const conGiornate = l => l.sessioni && l.sessioni.length;
-  const ore = arrotonda(lavori.reduce((t, l) => t + (conGiornate(l) ? l.sessioni.filter(g => g.data >= da && g.data <= a).reduce((x, g) => x + g.ore, 0) : 0), 0)
+  // (30/12) Ore corrette a mano dopo il cronometro: vale il numero scritto, diviso sulle giornate in proporzione (prima nei Conti
+  // c'erano due numeri: "3 h di lavoro" ma l'euro all'ora diviso per 5)
+  const pesoOre = l => { const s = l.sessioni.reduce((x, g) => x + (+g.ore || 0), 0); return l.oreVere != null && s > 0 ? l.oreVere / s : 1; };
+  const ore = arrotonda(lavori.reduce((t, l) => t + (conGiornate(l) ? l.sessioni.filter(g => g.data >= da && g.data <= a).reduce((x, g) => x + (+g.ore || 0), 0) * pesoOre(l) : 0), 0)
     + fatti.filter(l => !conGiornate(l)).reduce((t, l) => t + oreDi(l), 0));
   const incassato = arrotonda(pagamenti.filter(p => p.data >= da && p.data <= a).reduce((t, p) => t + p.importo, 0));
   // Utile dei lavori diviso per tipo di cliente (per le barre)

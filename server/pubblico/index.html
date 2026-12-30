@@ -135,7 +135,7 @@ async function api(strada, corpo) {
   const r = await fetch('/pannello/api/' + strada, { method: corpo ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + PASSWORD, 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined });
   if (r.status === 401) { PASSWORD = ''; localStorage.removeItem('pannello-password'); disegnaEntra('Password sbagliata'); throw new Error('password'); }
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) { avvisa(d.messaggio || 'Qualcosa non è andato'); throw new Error('errore ' + r.status); }
+  if (!r.ok) { avvisa(d.messaggio || (d.error && d.error.message) || 'Qualcosa non è andato'); throw new Error('errore ' + r.status); }
   return d;
 }
 function avvisa(t) { const a = document.createElement('div'); a.className = 'avviso'; a.textContent = t; document.body.appendChild(a); setTimeout(() => a.remove(), 2600); }
@@ -430,7 +430,7 @@ document.addEventListener('click', async e => {
     else if (d.prova) { const p = SCHEDA.utente, base = p.piano !== 'pro' && p.piano_fino && p.piano_fino > SCHEDA.oggi ? p.piano_fino : SCHEDA.oggi, x = new Date(base + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + +d.prova);
       await cambia({ piano: 'prova', prova_fino: x.toISOString().slice(0, 10) }, `Prova allungata di ${d.prova} giorni`); }
     else if (d.stato) { if (d.stato === 'bloccato' && !confirm('Bloccare questa persona? Parla smette di funzionare finché non la sblocchi.')) return; await cambia({ stato: d.stato }, d.stato === 'bloccato' ? 'Bloccato' : 'Sbloccato'); }
-    else if (d.togliPag) { if (!confirm('Togliere questo pagamento dall’elenco? La scadenza del Pro non cambia: sistemala a mano se serve.')) return; await api('admin/togli-pagamento', { id: +d.togliPag }); await ricarica(true); }
+    else if (d.togliPag) { if (!confirm('Togliere questo pagamento dall’elenco? Se era l’ultimo, la scadenza del Pro torna quella di prima (resta scritto in Storia).')) return; await api('admin/togli-pagamento', { id: +d.togliPag }); await ricarica(true); }
     else if (d.segn) { await api('segnalazione', { id: +d.segn, stato: d.a }); await ricarica(); }
     else if (d.frase) { await api('frase', { codice: d.c, id: d.frase, sistemata: d.s === '1' }); await ricarica(); }
     else if (d.fai === 'chiudi') chiudiScheda();

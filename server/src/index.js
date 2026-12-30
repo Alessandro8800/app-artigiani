@@ -28,7 +28,7 @@ const MAX_TOKENS = 8000;
 const CAMPI_RICHIESTA = ['model', 'max_tokens', 'system', 'messages', 'tools', 'thinking', 'output_config', 'cache_control'];
 const MAX_CARATTERI = 200000;
 
-import { account, utenteDi, preparaAccount, pianoDi, impostazioniAdmin, GRATIS } from './account.js';
+import { account, utenteDi, preparaAccount, pianoDi, impostazioniAdmin, GRATIS, oggi } from './account.js';
 import { admin } from './admin.js';
 const numero = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
 const limiti = env => ({
@@ -42,10 +42,14 @@ const limiti = env => ({
   tettoProveEuro: numero(env.TETTO_PROVE_EURO, 10),     // tutte le prove insieme, al mese
   euroPerDollaro: numero(env.EURO_PER_DOLLARO, 0.86),
   tentativiOra: numero(env.TENTATIVI_ORA, 10),   // tentativi sbagliati di entrare, per telefono
+  // (30/12) le sveglie: quante richieste a /sveglie l'ora dallo stesso indirizzo di rete (un telefono ne fa una quando cambiano
+  // i suoi promemoria), e quante sveglie partono al massimo a ogni minuto
+  sveglieOra: numero(env.SVEGLIE_ORA, 60),
+  sveglieMinuto: Math.max(1, numero(env.SVEGLIE_MINUTO, 45)),   // piano gratuito di Cloudflare: 50 chiamate esterne per giro. Col piano a pagamento si alza (SVEGLIE_MINUTO = 200)
 });
 
-// Il giorno in Italia (AAAA-MM-GG), anche se il server sta altrove
-export const oggi = (d = new Date()) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+// Il giorno in Italia (AAAA-MM-GG): sta in account.js, così lo usano tutti i pezzi del server
+export { oggi };
 const ora = () => new Date().toISOString();
 
 // Quanto costa una risposta, in dollari (la cache costa meno: lettura 0,1×, scrittura 1,25×)
@@ -78,8 +82,10 @@ async function troppiTentativi(db, chi, env) {
   const r = await db.prepare('SELECT n FROM tentativi WHERE chi = ? AND ora = ?').bind(chi, oraTonda()).first();
   return !!r && r.n >= limiti(env).tentativiOra;
 }
+// Segna e dice a quanti si è arrivati in quest'ora (in un colpo solo: richieste mandate insieme non si scavalcano)
 async function segnaTentativo(db, chi) {
-  await db.prepare('INSERT INTO tentativi (chi, ora, n) VALUES (?, ?, 1) ON CONFLICT (chi, ora) DO UPDATE SET n = n + 1').bind(chi, oraTonda()).run();
+  const r = await db.prepare('INSERT INTO tentativi (chi, ora, n) VALUES (?, ?, 1) ON CONFLICT (chi, ora) DO UPDATE SET n = n + 1 RETURNING n').bind(chi, oraTonda()).first();
+  return r ? r.n : 1;
 }
 
 // ---------- Chi sta chiamando? Lo dice il gettone dell'account. I suoi conteggi stanno sotto "u:<id>". ----------
@@ -311,6 +317,8 @@ async function misure(request, env) {
   }
   // Le frasi più vecchie di 60 giorni si cancellano da sole
   lista.push(db.prepare('DELETE FROM frasi WHERE giorno < ?').bind(piuGiorni(g, -GIORNI_FRASI)));
+  // (30/12) e anche i tentativi (password, codici, sveglie) più vecchi di un giorno: valgono un'ora, poi non servono più
+  lista.push(db.prepare('DELETE FROM tentativi WHERE ora < ?').bind(new Date(Date.now() - 864e5).toISOString().slice(0, 13)));
   await db.batch(lista);
   return json({ ok: true });
 }
@@ -340,12 +348,19 @@ function passwordGiusta(request, env) {
   for (let i = 0; i < vera.length; i++) diff |= vera.charCodeAt(i) ^ data.charCodeAt(i);
   return diff === 0;
 }
+// (30/12) Dopo 10 password sbagliate in un'ora dallo stesso indirizzo di rete il pannello non risponde più fino all'ora dopo
+// (nemmeno alla password giusta: sennò chi tira a indovinare continuerebbe). Prima c'era solo l'attesa qui sotto, e le
+// richieste mandate insieme non si aspettano tra loro. Ogni richiesta si segna PRIMA di guardare la password, così anche
+// cento mandate nello stesso momento vengono contate; se la password è giusta il segno si toglie: non è uno sbaglio.
+const SBAGLI_PANNELLO = 40;   // il pannello manda 4 richieste insieme: sono 10 password sbagliate in un’ora
 async function pannello(request, env, url) {
+  const db = env.DB, L = limiti(env), chi = 'p:' + await impronta(request, env);
+  if (await segnaTentativo(db, chi) > numero(env.SBAGLI_PANNELLO, SBAGLI_PANNELLO)) return no(429, 'troppi_tentativi', 'Troppe password sbagliate: riprova tra un’ora');
   if (!passwordGiusta(request, env)) {
     await new Promise(r => setTimeout(r, 400));   // chi prova password a caso va piano
     return no(401, 'password', 'Password sbagliata');
   }
-  const db = env.DB, L = limiti(env);
+  await db.prepare('UPDATE tentativi SET n = n - 1 WHERE chi = ? AND ora = ? AND n > 0').bind(chi, oraTonda()).run();
   const strada = url.pathname.replace('/pannello/api/', '');
   if (strada.startsWith('admin/')) return admin(request, env, url, strada.slice(6), { json, no, oggi, L });
   if (request.method === 'GET' && strada === 'dati') {
@@ -393,6 +408,9 @@ async function sveglie(request, env) {
   const db = env.DB;
   const corpo = await request.json().catch(() => ({}));
   if (!endpointValido(corpo.endpoint)) return no(400, 'endpoint', 'Indirizzo push non valido');
+  // (30/12) Questa strada non chiede di essere entrati: chi ne manda a raffica riempirebbe la coda delle sveglie vere.
+  // Un limite largo per indirizzo di rete (un telefono ne manda una quando cambiano i suoi promemoria; se viene fermato riprova da solo).
+  if (await segnaTentativo(db, 's:' + await impronta(request, env)) > limiti(env).sveglieOra) return no(429, 'troppe', 'Troppe richieste: riprova tra un’ora');
   const adesso = Date.now();
   const quando = [...new Set((Array.isArray(corpo.quando) ? corpo.quando : []).map(Number)
     .filter(q => Number.isFinite(q) && q > adesso - 60000 && q < adesso + GIORNI_AVANTI * 864e5).map(q => Math.round(q / 1000) * 1000))]
@@ -415,28 +433,45 @@ const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(
 const b64urlTesto = s => b64url(new TextEncoder().encode(s));
 let _chiaveVapid = null, _chiaveDi = '';
 async function firmaVapid(env, endpoint) {
-  if (_chiaveDi !== env.VAPID_JWK) { _chiaveDi = env.VAPID_JWK; _chiaveVapid = await crypto.subtle.importKey('jwk', { ...JSON.parse(env.VAPID_JWK), key_ops: ['sign'], ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']); }
+  // (30/12) si tiene la chiave "in arrivo", non quella arrivata: due firme chieste insieme aspettano la stessa
+  if (_chiaveDi !== env.VAPID_JWK) { _chiaveDi = env.VAPID_JWK; _chiaveVapid = crypto.subtle.importKey('jwk', { ...JSON.parse(env.VAPID_JWK), key_ops: ['sign'], ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']); }
   const aud = new URL(endpoint).origin;
   const testa = b64urlTesto(JSON.stringify({ typ: 'JWT', alg: 'ES256' }));
   const dati = b64urlTesto(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_CONTATTO || 'https://alessandro8800.github.io/app-artigiani/' }));
-  const firma = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, _chiaveVapid, new TextEncoder().encode(`${testa}.${dati}`));
+  const firma = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, await _chiaveVapid, new TextEncoder().encode(`${testa}.${dati}`));
   return `vapid t=${testa}.${dati}.${b64url(firma)}, k=${env.VAPID_PUBBLICA}`;
 }
 // Ogni minuto: chi deve suonare adesso riceve la sveglia (vuota). Le sveglie vecchie si buttano.
+// (30/12) Partono a gruppi, insieme (prima una alla volta, al massimo 40 al minuto: con 1.000 promemoria alle 8:00 ci volevano
+// 25 minuti, e dopo 30 si buttano). Adesso fino a 200 al minuto (SVEGLIE_MINUTO), prima quelle che aspettano da più tempo.
+// Un Worker tiene aperte 6 connessioni insieme, e ha un numero massimo di chiamate per giro (50 col piano gratuito di
+// Cloudflare): se ci si arriva ci si ferma lì, e le sveglie non partite restano per il minuto dopo.
+const GRUPPO_SVEGLIE = 6;
 export async function suonaSveglie(env, adesso = Date.now()) {
-  const db = env.DB;
-  const dovute = (await db.prepare('SELECT DISTINCT endpoint FROM sveglie WHERE quando <= ? AND quando > ?').bind(adesso, adesso - 30 * 60000).all()).results;
-  let mandate = 0;
-  for (const { endpoint } of dovute.slice(0, 40)) {
-    try {
-      const r = await fetch(endpoint, { method: 'POST', headers: { Authorization: await firmaVapid(env, endpoint), TTL: '1800', Urgency: 'high', 'Content-Length': '0' } });
-      if (r.status === 404 || r.status === 410) {   // il telefono non c'è più (app tolta, permesso tolto)
-        await db.batch([db.prepare('DELETE FROM sveglie WHERE endpoint = ?').bind(endpoint), db.prepare('DELETE FROM iscritti WHERE endpoint = ?').bind(endpoint)]);
-        continue;
+  const db = env.DB, segni = l => l.map(() => '?').join(',');
+  const dovute = (await db.prepare('SELECT endpoint FROM sveglie WHERE quando <= ? AND quando > ? GROUP BY endpoint ORDER BY MIN(quando) LIMIT ?')
+    .bind(adesso, adesso - 30 * 60000, limiti(env).sveglieMinuto).all()).results.map(r => r.endpoint);
+  // la firma vale per tutto il servizio push (Google, Apple…), non per il singolo telefono: se ne fa una per servizio, non una per sveglia
+  const firme = new Map();
+  const firma = endpoint => { const o = new URL(endpoint).origin; if (!firme.has(o)) firme.set(o, firmaVapid(env, endpoint)); return firme.get(o); };
+  let mandate = 0, basta = false;
+  for (let i = 0; i < dovute.length && !basta; i += GRUPPO_SVEGLIE) {
+    const fatte = [], sparite = [];
+    await Promise.all(dovute.slice(i, i + GRUPPO_SVEGLIE).map(async endpoint => {
+      try {
+        const r = await fetch(endpoint, { method: 'POST', headers: { Authorization: await firma(endpoint), TTL: '1800', Urgency: 'high', 'Content-Length': '0' } });
+        if (r.status === 404 || r.status === 410) { sparite.push(endpoint); return; }   // il telefono non c'è più (app tolta, permesso tolto)
+        if (r.ok) mandate++;
+      } catch (e) {
+        if (/subrequest/i.test(String(e && e.message))) { basta = true; return; }   // finite le chiamate di questo giro: resta per il prossimo
+        /* altrimenti non si riprova: la sveglia è passata; il telefono la recupera quando si apre */
       }
-      if (r.ok) mandate++;
-    } catch (e) { /* riprova al prossimo giro? no: la sveglia è passata; il telefono la recupera quando si apre */ }
-    await db.prepare('DELETE FROM sveglie WHERE endpoint = ? AND quando <= ?').bind(endpoint, adesso).run();
+      fatte.push(endpoint);
+    }));
+    const lista = [];
+    if (fatte.length) lista.push(db.prepare(`DELETE FROM sveglie WHERE quando <= ? AND endpoint IN (${segni(fatte)})`).bind(adesso, ...fatte));
+    if (sparite.length) lista.push(db.prepare(`DELETE FROM sveglie WHERE endpoint IN (${segni(sparite)})`).bind(...sparite), db.prepare(`DELETE FROM iscritti WHERE endpoint IN (${segni(sparite)})`).bind(...sparite));
+    if (lista.length) await db.batch(lista);
   }
   await db.prepare('DELETE FROM sveglie WHERE quando <= ?').bind(adesso - 30 * 60000).run();
   return mandate;

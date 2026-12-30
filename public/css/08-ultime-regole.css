@@ -797,3 +797,17 @@
 
 /* (28/12) "Apri l'app con Chrome" (Samsung Internet) sta sopra la schermata Entra: prima si cambia browser, poi si entra. */
 #guida-chrome { z-index: 4100; }
+
+/* (30/12) "Segna fatto" dal foglio del giorno (la spunta di Fatto, come nei Clienti) e dal foglio del lavoro */
+.gp-segna { flex: none; width: 48px; min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 0; background: none; border: 0; }
+.gp-segna .cf-segno { width: 30px; height: 30px; flex: none; overflow: visible; border-radius: 50%; }
+.gp-segna .cf-anello { fill: transparent; stroke: var(--foglia); stroke-width: 2; transition: fill .25s .1s ease-out; }
+.gp-segna .cf-spunta { fill: none; stroke: var(--foglia); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .45; stroke-dasharray: 100; }
+.gp-card.fatto .gp-segna .cf-segno { animation: cf-salta .45s cubic-bezier(.3, 1.6, .5, 1), cf-onda .6s .15s ease-out; }
+.gp-card.fatto .gp-segna .cf-anello { fill: var(--foglia); }
+.gp-card.fatto .gp-segna .cf-spunta { stroke: var(--sul-foglia); opacity: 1; animation: cf-disegna .3s .2s ease-out both; }
+#lavoro .l-segna-fatto { width: 100%; margin-top: 24px; }
+/* (30/12) Scheda cliente: valore e freccia allineati a destra nelle righe Pagamenti / Lavori */
+#scheda .cl-tendine .pr-nome { max-width: none; }
+/* (30/12) Titolo del foglio del lavoro: su due righe se non ci sta (prima "Pulizia foglie au…") */
+#l-titolo { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }

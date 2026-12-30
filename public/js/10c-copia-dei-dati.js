@@ -12,9 +12,16 @@ function copiaDaFare() {
   const g = Math.round((OGGI - daIso(ultimaCopia)) / 86400000);
   return g >= GIORNI_COPIA ? { giorni: g } : null;
 }
+let _copiaIncompleta = false;
 async function datiDellaCopia() {
-  let archivio = [];
-  try { archivio = await ARCHIVIO.leggiTutto(); } catch (e) {}
+  // (30/12) Se il database non si legge si riprova una volta; se non va, la copia è segnata "incompleta":
+  // online non sale (coprirebbe quella buona), il file si fa lo stesso ma lo si dice
+  let archivio = [], incompleta = false;
+  try { archivio = await ARCHIVIO.leggiTutto(); } catch (e) {
+    await new Promise(r => setTimeout(r, 400));
+    try { archivio = await ARCHIVIO.leggiTutto(); } catch (e2) { incompleta = true; }
+  }
+  _copiaIncompleta = incompleta;
   return { versione: 2, salvato: new Date().toISOString(), lavori, pagamenti, extra, spese, impostazioni: { datiAttivita, TIPI, TIPI_SPESA, SPESE_STELLE, COSTI_RAPIDI, costoOrario, arrotondaCrono, contoDopoFatto, DIPENDENTI, conAltri, oreContanoTutti, LAVORI_COMUNI, LAVORI_STELLE, giorniLavoro, soglie, durataSolita, coloriMiei, DURATE, oreGiornata }, archivio };
 }
 // (7/12) Sul telefono la copia si manda subito dove vuoi (WhatsApp a te stesso, Drive, email) con il menu
@@ -44,7 +51,7 @@ async function esportaCopia() {
   ultimaCopia = tra(0); dbSalva(); if (typeof contaTocco === 'function') contaTocco('copia_dati');   // (7/12) prima la data non veniva salvata
   if (!$('vista-impostazioni').hidden) disegnaImpostazioni();
   aggiornaAvvisi();
-  avvisa(come === 'condivisa' ? 'Copia salvata' : 'Copia salvata nei Download: mandala a te stesso');
+  avvisa(_copiaIncompleta ? 'Copia fatta, ma non completa: chiudi e riapri l’app, poi rifalla' : come === 'condivisa' ? 'Copia salvata' : 'Copia salvata nei Download: mandala a te stesso');
 }
 
 // (12/12, scelta A in prove/copia.html) Copia su WhatsApp guidata passo per passo.

@@ -56,7 +56,10 @@ function pianoAdesso() {
   const p = pianoSalvato();
   if (!p || p.di !== ACCOUNT.email) return { tipo: 'prova', fino: null, giorni: null };   // appena entrato: il server non ha ancora risposto
   // Senza campo il conto dei giorni lo fa il telefono: una prova (o un Pro) con la data passata è finita
-  const oggi = tra(0), giorni = p.fino ? Math.round((daIso(p.fino) - daIso(oggi)) / 86400000) : null;
+  // (30/12) Orologio portato indietro: vale il giorno più avanti mai visto dopo l'ultima risposta del server
+  let oggi = tra(0); const visto = p.giorno || p.visto || '';
+  if (oggi > visto) { p.giorno = oggi; scriviPiano(p); } else if (visto) oggi = visto;
+  const giorni = p.fino ? Math.round((daIso(p.fino) - daIso(oggi)) / 86400000) : null;
   const scaduto = !!p.fino && p.fino < oggi && (p.tipo === 'prova' || p.tipo === 'pro');
   return { tipo: scaduto ? 'finita' : p.tipo, fino: p.fino || null, giorni, disdetto: !scaduto && p.tipo === 'pro' && !!p.disdetto };
 }

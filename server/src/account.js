@@ -6,6 +6,11 @@
 const CODICE_VALE_MIN = 10;      // minuti
 const CODICI_PER_ORA = 5;        // quanti codici si possono chiedere per la stessa email in un'ora
 const SBAGLI_PER_CODICE = 5;     // dopo 5 cifre sbagliate il codice si brucia: va richiesto
+const SESSIONE_GIORNI = 90;      // (30/12) un telefono che non si fa vedere da 90 giorni deve rientrare
+
+// Il giorno in Italia (AAAA-MM-GG), anche se il server sta altrove. Lo usano tutti i pezzi del server (index.js, admin.js, qui):
+// prima il piano si calcolava col giorno di Londra, e tra mezzanotte e le 2 restava quello del giorno prima.
+export const oggi = (d = new Date()) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
 
 const TABELLE = [
   `CREATE TABLE IF NOT EXISTS utenti (
@@ -47,6 +52,11 @@ const TABELLE = [
   // (28/12) Chi elimina l'account e rientra non ricomincia la prova: resta solo un'impronta (niente email, niente nome)
   // con la fine della prova e l'eventuale Pro già pagato. Al rientro si riusa e si cancella.
   `CREATE TABLE IF NOT EXISTS passati (impronta TEXT PRIMARY KEY, prova_fino TEXT, piano TEXT, pro_fino TEXT, quando TEXT)`,
+  // (30/12) Indici: senza, per trovare le sessioni, la storia e i pagamenti di una persona il server rileggeva tutta la tabella
+  'CREATE INDEX IF NOT EXISTS sessioni_utente ON sessioni (utente)',
+  'CREATE INDEX IF NOT EXISTS utenti_google ON utenti (google)',
+  'CREATE INDEX IF NOT EXISTS storia_utente ON storia (utente)',
+  'CREATE INDEX IF NOT EXISTS pagamenti_abb_utente ON pagamenti_abb (utente)',
 ];
 // Le colonne in più della persona: il server le aggiunge da solo ai database già creati
 const COLONNE_UTENTI = ['attivita TEXT', 'telefono TEXT', 'citta TEXT', 'versione TEXT', 'piattaforma TEXT', 'installata INTEGER', 'passi TEXT',
@@ -58,7 +68,7 @@ export const IMPOSTAZIONI_BASE = { giorni_prova: 30, prezzo_mese: 10, prezzo_ann
 export const GRATIS = { clienti: 20, preventivi_mese: 2 };
 // Quello che l'app deve sapere del suo piano: com'è messa, i prezzi scritti nel pannello, i limiti del gratis
 export const pianoPerApp = (u, imp) => {
-  const p = pianoDi(u, new Date().toISOString().slice(0, 10), imp.giorni_prova || 30);
+  const p = pianoDi(u, oggi(), imp.giorni_prova || 30);
   return { piano: { ...p, disdetto: p.tipo === 'pro' && !!u.disdetto }, prezzi: { mese: imp.prezzo_mese, anno: imp.prezzo_anno }, gratis: GRATIS };
 };
 const COPIA_MAX = 1500000;   // caratteri: una riga del database ne regge 2 milioni
@@ -72,6 +82,10 @@ export async function preparaAccount(db) {
   // (28/12) la copia dice anche quante altre cose ha dentro (note, preventivi, spese…) e da quando è da parte
   const cc = new Set((await db.prepare('PRAGMA table_info(copie)').all()).results.map(r => r.name));
   for (const c of ['cose INTEGER', 'messa TEXT']) if (!cc.has(c.split(' ')[0])) await db.prepare('ALTER TABLE copie ADD COLUMN ' + c).run();
+  // (30/12) il pagamento ricorda com'era il piano un attimo prima (piano, scadenza, Pro dal, disdetta): serve a "Togli" nel pannello.
+  // Due richieste insieme possono provarci tutte e due: la seconda trova la colonna già fatta, e va bene così.
+  const cp = new Set((await db.prepare('PRAGMA table_info(pagamenti_abb)').all()).results.map(r => r.name));
+  if (!cp.has('prima')) { try { await db.prepare('ALTER TABLE pagamenti_abb ADD COLUMN prima TEXT').run(); } catch (e) { /* c'è già */ } }
   pronte.add(db);
 }
 
@@ -195,10 +209,15 @@ export async function leggiGoogle(env, credenziale) {
 export async function utenteDi(request, env) {
   const m = /^Bearer\s+(\S+)$/.exec(request.headers.get('Authorization') || '');
   if (!m) return null;
-  const s = await env.DB.prepare('SELECT s.impronta, u.* FROM sessioni s JOIN utenti u ON u.id = s.utente WHERE s.impronta = ?').bind(await sha(env, m[1])).first();
+  const s = await env.DB.prepare('SELECT s.impronta, s.ultimo_uso AS sessione_usata, u.* FROM sessioni s JOIN utenti u ON u.id = s.utente WHERE s.impronta = ?').bind(await sha(env, m[1])).first();
   if (!s) return null;
+  const ora = new Date().toISOString(), usata = s.sessione_usata;
+  // (30/12) Le sessioni scadono: un gettone fermo da 90 giorni non vale più (telefono venduto senza uscire, gettone copiato).
+  // Quelle di prima, senza la data dell'ultimo uso, non si buttano: contano come usate oggi.
+  if (usata && usata < new Date(Date.now() - SESSIONE_GIORNI * 864e5).toISOString()) { await env.DB.prepare('DELETE FROM sessioni WHERE impronta = ?').bind(s.impronta).run(); return null; }
+  // L'ultimo uso si segna qui, per ogni strada, ma al massimo una volta al giorno
+  if (!usata || usata.slice(0, 10) !== ora.slice(0, 10)) await env.DB.prepare('UPDATE sessioni SET ultimo_uso = ? WHERE impronta = ?').bind(ora, s.impronta).run();
   // "Visto l'ultima volta": si segna al massimo una volta ogni 5 minuti
-  const ora = new Date().toISOString();
   if (!s.visto || s.visto < new Date(Date.now() - 300000).toISOString()) { await env.DB.prepare('UPDATE utenti SET visto = ? WHERE id = ?').bind(ora, s.id).run(); s.visto = ora; }
   return s;
 }
@@ -211,7 +230,6 @@ export async function account(request, env, url, aiuti) {
   if (request.method === 'GET' && strada === 'io') {
     const u = await utenteDi(request, env);
     if (!u) return no(401, 'non_entrato', 'Devi entrare');
-    await db.prepare('UPDATE sessioni SET ultimo_uso = ? WHERE impronta = ?').bind(adesso(), u.impronta).run();
     return json({ ok: true, utente: { email: u.email, nome: u.nome, piano: u.piano }, ...pianoPerApp(u, await impostazioniAdmin(db)) });
   }
   // (25/12) GET /account/abbonamento → il piano e i pagamenti fatti: è la voce "Abbonamento" delle Impostazioni
@@ -241,7 +259,7 @@ export async function account(request, env, url, aiuti) {
   if (strada === 'disdici' || strada === 'riattiva') {
     const u = await utenteDi(request, env);
     if (!u) return no(401, 'non_entrato', 'Devi entrare');
-    const imp = await impostazioniAdmin(db), p = pianoDi(u, adesso().slice(0, 10), imp.giorni_prova || 30), via = strada === 'disdici';
+    const imp = await impostazioniAdmin(db), p = pianoDi(u, oggi(), imp.giorni_prova || 30), via = strada === 'disdici';
     if (p.tipo !== 'pro' || !p.fino) return no(400, 'niente_da_disdire', 'Non c’è un abbonamento da disdire');
     if (via !== !!u.disdetto) {
       u.disdetto = via ? adesso() : null;

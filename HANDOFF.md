@@ -12,9 +12,9 @@ Questo file tiene **solo quello che è vero oggi**: se una cosa diventa vecchia,
 
 - **L'app si chiama Dimmelo**, è solo per giardinieri. Indirizzo: **https://dimmelo.app** (Cloudflare). Esiste ancora all'indirizzo
   vecchio `alessandro8800.github.io/app-artigiani`: è la stessa app, pubblicata due volte dallo stesso `main`.
-- **Un solo utente vero**: il fratello del titolare, giardiniere. Ha l'app **sull'indirizzo vecchio**, e i suoi dati sono lì
-  (il database del telefono è legato all'indirizzo). Va traslocato: vedi "Il trasloco del fratello".
-- **Pubblicato il 28/12 sera**: server e app, tutto quello che c'è sul ramo `meno-roba` (`origin/main` = `6065dbe`). I due indirizzi sono aggiornati.
+- **Un solo utente vero**: il fratello del titolare, giardiniere. **Dal 29/12 è su dimmelo.app** (trasloco fatto dal vero), entrato con Google, piano Pro.
+- **Pubblicato il 28/12 sera**: server e app (`origin/main` = `6065dbe`). **Dal 30/12 sul ramo `meno-roba` c'è in più il blocco delle cose piccole,
+  NON pubblicato**: quando il titolare lo dice, prima il server (`wrangler deploy`), poi l'app.
   Niente di nuovo è ancora stato provato dal vero (vedi "Mai provato"). **Si lavora sul ramo `meno-roba`.**
   Dal 28/12 sera il vecchio codice del fratello non vale più: Parla gli torna quando entra con Google (trasloco).
 - **Chi decide cosa**: dal 21/12 il prodotto lo guida Claude ("diventa il ceo dell'app"). Restano solo del titolare: `git push`,
@@ -73,7 +73,7 @@ I conteggi vecchi fatti col codice non passano al suo account.
 
 ## Da fare, in ordine
 
-1. **Trasloco del fratello** (sopra), insieme alla pubblicazione di server e app. Dopo, quando nessuno usa più github.io: togliere
+1. ✅ Trasloco del fratello: fatto il 29/12. **Resta**: quando lui ha tolto l'app vecchia e nessuno usa più github.io, togliere
    `INDIRIZZO_VECCHIO` e spegnere GitHub Pages, se no resta una seconda app per sempre.
 2. **Stripe**: pagina di pagamento e server che mette Pro da solo. Nell'app il punto è uno solo: `vaiAPagare(ogni)` in `05e-piano.js`
    (oggi apre WhatsApp verso il titolare); la disdetta è `cambiaDisdetta` e la strada `/account/disdici` del server.
@@ -91,50 +91,49 @@ I conteggi vecchi fatti col codice non passano al suo account.
 - ✅ **Provato dal titolare il 28/12 sera, col server vero**: da github.io "quelli di questo telefono" → copia salita (27 lavori, 367 clienti) → su dimmelo.app
   "Quali dati tengo?" → "Quelli online" → dati rimessi. **Da guardare**: nel rimettere, l'app si è chiusa e riaperta circa 3 volte (una è la versione nuova,
   una è il ripristino; la terza non si sa). Ha funzionato, ma è brutto da vedere.
-- **Il giro del trasloco** dall'indirizzo vecchio, e il giro su due telefoni ("Quali dati tengo?" → "Riprendi i dati dell'altro telefono").
+- ✅ **Il trasloco del fratello**: fatto il 29/12 mattina, dal vero. Resta da provare il giro su due telefoni ("Quali dati tengo?" → "Riprendi i dati dell'altro telefono").
 - **A schermo dopo le ultime modifiche**: la finestra "ti deve ancora" di Elimina cliente e il blocco del cliente eliminato (solo test).
 
-**Scelte del titolare sulle cose piccole (28/12 sera): si fanno DOPO il trasloco, in un blocco solo.**
-- Ore a mano e cronometro: **vince l'ultima cosa fatta**, e nei Conti c'è sempre un numero solo.
-- "Ogni mese" dal 31: va all'**ultimo giorno del mese** (31 gen, 28 feb, 31 mar, 30 apr). Uno al mese, sempre.
-- **"Segna fatto"** va aggiunto nel foglio del lavoro e nel foglio del giorno.
-- Non si toccano per ora: peso dell'app, pulizia degli stili, lettore di schermo.
+### Blocco delle cose piccole: FATTO il 30/12, NON pubblicato (né app né server)
 
-### Cose piccole rimaste (nessuna fa perdere dati o soldi; i dettagli sono in `documenti/revisione-24-12/dettagli/`)
+Il fratello è su dimmelo.app dal 29/12, **Pro** (sul server: 35 lavori, 367 clienti, copia del 30/12). Test: 846.
 
-**Server, prima di crescere** (`4-server.md`):
-- La password del pannello non ha un limite ai tentativi (14); le sessioni non scadono mai (13).
-- Tabelle che crescono e non si svuotano (15): dopo quanto scadono i dati lo decide il titolare col consulente.
-- Le sveglie delle notifiche: chiunque può scriverle, e ne partono al massimo 40 al minuto (8). Il pannello scarica tutto a ogni clic (9).
-- Pagamento segnato a fine mese: la scadenza salta di qualche giorno (10); togliere un pagamento non cambia la scadenza (11).
+**App** (test in `tests/cose-piccole.test.js`):
+- "Ogni mese" dal 31: resta nel suo mese (ultimo giorno; se è domenica, il sabato). Le altre ripetizioni di domenica vanno ancora al lunedì.
+- Ore: vince l'ultima cosa fatta. Il cronometro fermato mette le sue ore; corrette a mano dopo, nei Conti vale il numero scritto (diviso sulle giornate).
+- **"Segna fatto"** nel foglio del lavoro (tasto in fondo, per i lavori fino a domani) e nel foglio del giorno (la spunta al posto della freccia, fino a oggi).
+  Passano da `segnaFattoDaFoglio`, stesse regole della carta. La spunta si chiama `gp-segna` (`gp-fatto` è lo stato della riga: non riusarlo).
+- "Paga a marzo" col mese vero; notifica di fine mese con tutte le spese; forfettario senza incassi nell'anno: le tasse ci sono lo stesso;
+  pagamento dal "+" senza arrotondare a 10 centesimi; Piano del mese senza contare due volte gli acconti; frase dei costi fissi vera; stipendi legati al costo fisso.
+- Cliente scritto a mano con maiuscole diverse: è quello che c'è già. Numero del lavoro non riusato (`ultimo-id-lavoro`). Storico delle Conferme: le ultime 50.
+  Orologio indietro: la prova finita resta finita (`p.giorno`). Copia: se il database non si legge, online non sale e il file lo dice.
+- Schermate: titolo del lavoro su due righe, righe della scheda cliente allineate, importi "30,50" nel pagamento e nel preventivo, "Cosa c'è da fare: Niente".
 
-**Conti e dati, casi rari** (`1-calcoli.md` M1–M11, `2-dati.md` M3 M5 M7, `3-sei-mesi.md` 7–11):
-- Ore scritte a mano e poi cronometro: quelle a mano spariscono; corrette dopo, nei Conti due numeri diversi.
-- "Ogni mese" dal giorno 31: un mese resta vuoto e un altro ne ha due.
-- "Paga a dicembre" anche quando i mesi scelti sono altri; nel Piano del mese gli acconti contano due volte in "Entra".
-- La notifica di fine mese dice "spese" senza i costi dei lavori.
-- Lo stesso cliente scritto con maiuscole diverse può nascere doppio (a voce).
-- Il numero di un lavoro eliminato può essere riusato dopo aver riaperto l'app.
-- Orologio del telefono portato indietro: la prova finita torna attiva sul telefono (il server ferma comunque Parla).
-- Lo storico delle Conferme non ha un tetto.
+**Server** (test in `server/test/piccoli.test.js`; **va pubblicato prima dell'app**, lo fa il titolare):
+- Scadenza a fine mese giusta (31/01 + 1 mese = 28/02). "Togli" un pagamento rimette la scadenza di prima e lo scrive in Storia (colonna nuova `pagamenti_abb.prima`, si aggiunge da sola).
+- Le sessioni ferme da 90 giorni scadono. Password del pannello: stop dopo 40 richieste sbagliate l'ora (= 10 password, il pannello ne manda 4 insieme).
+- Indici nuovi, pulizia dei `tentativi`, giorno di Roma dappertutto.
+- Sveglie: limite di 60 richieste l'ora per indirizzo di rete (`SVEGLIE_ORA`); partono a gruppi di 6, **45 al minuto** (`SVEGLIE_MINUTO`: il piano gratuito di Cloudflare
+  dà 50 chiamate per giro; col piano a pagamento si mette 200).
+- **Mai provato sul database vero**: la colonna nuova, i quattro indici, il conteggio dei tentativi.
 
-**Schermate** (`5-schermate.md` M1–M10): "Segna fatto" manca nel foglio del lavoro e in quello del giorno; titolo del foglio tagliato col testo Grande;
-righe non allineate nella scheda cliente; alcune scritte piccole; qualche difetto a 320 di larghezza.
+**Le tre riaperture del 28/12**: due sono spiegate (versione nuova + ripristino). La terza con ogni probabilità è la seconda pubblicazione di quella sera
+(un'altra versione nuova). Non si riesce a rifare in prova: se ricapita con una pubblicazione sola, va guardata.
 
-**Aggiornamenti**: l'app cerca la versione nuova quando torna davanti (al massimo una volta l'ora, `index.html`). La versione nuova ricarica la pagina
-mentre la si usa (una frase che si sta dettando si perde). Scelta del titolare (28/12): si aggiorna di sottofondo, senza avvisi.
-Idea per dopo: un pallino "Novità" accanto a Profilo solo quando c'è una funzione nuova.
+### Cose piccole ancora aperte (nessuna fa perdere dati o soldi)
 
-**Notifiche**: il telefono le prepara per 3 mesi (`GIORNI_SVEGLIE = 90`; server 93 giorni, 600 ore; il server tocca solo le ore cambiate).
-Oltre 3 mesi senza aprire l'app si fermano: per andare oltre il server dovrebbe conoscere i lavori (il titolare le vorrebbe "mai ferme":
-è il massimo senza cambiare la scelta sulla privacy).
-
-**Mai fatto, sono scelte e non difetti** (dal report del 21/12): "Elimina · tieni premuto" non si può fare col lettore di schermo; tema chiaro con alcuni
-colori fissi; effetti pesanti da provare su un telefono economico; peso dell'app (prima versione e dati di prova ancora online); stili a strati
-(tanti `!important`); un numero di versione dentro i dati.
-
-**Test che mancano** (`6-resti.md`, in fondo): entrare con Google dal telefono, Ricomincia da zero, PDF del preventivo, salvare un lavoro dal foglio,
-il tasto Elimina account, `sw-notifiche.js`.
+- **Server**: il pannello scarica tutto a ogni clic (`4-server.md` 9: si rompe con centinaia di utenti, non prima); `tocchi`, `azioni`, `errori_app`, `uso`, `storia`
+  non si svuotano (dopo quanto, lo decide il titolare col consulente); gli `ALTER` vecchi di `preparaAccount` senza protezione (punto 12).
+- **Dati**: cifre scritte come testo nei dati vecchi vengono tolte invece che convertite (`2-dati.md` M5, mai visto succedere).
+- **Schermate** (`5-schermate.md`): simboli nel testo ("+ Aggiungi un costo", "Vedi ›"); il tasto Salva nella modifica del pagamento e il suo Elimina senza cestino;
+  tasti e scritte piccoli (M8); a 320 di larghezza qualche scritta tagliata; Spesa › Giorno col calendario del telefono; Esci ed Elimina account sotto "Assistente vocale";
+  in home, finiti i lavori di oggi compare Domani coi tasti Inizia/Fatto.
+- **Aggiornamenti**: la versione nuova ricarica la pagina mentre la si usa (una frase che si sta dettando si perde). Scelta del titolare: di sottofondo, senza avvisi.
+  Idea per dopo: un pallino "Novità" accanto a Profilo solo quando c'è una funzione nuova.
+- **Notifiche**: preparate per 3 mesi (`GIORNI_SVEGLIE = 90`). Oltre, senza aprire l'app, si fermano: è il massimo senza cambiare la scelta sulla privacy.
+- **Scelte, non difetti**: "Elimina · tieni premuto" col lettore di schermo; tema chiaro con alcuni colori fissi; effetti pesanti su telefoni economici; peso dell'app;
+  stili a strati. Il titolare: per ora non si toccano.
+- **Test che mancano** (`6-resti.md`): entrare con Google dal telefono, Ricomincia da zero, PDF del preventivo, il tasto Elimina account, `sw-notifiche.js`.
 
 ### Del titolare (Claude non può farle)
 

@@ -158,7 +158,7 @@ function disegnaPrevVoci() {
     <div class="prev-voce">
       <div class="prev-voce-fila">
         <textarea class="prev-voce-desc" placeholder="Cosa fai" data-i="${i}" rows="1">${sicuro(v.descrizione)}</textarea>
-        <span class="prev-voce-euro"><input class="prev-voce-imp" value="${v.importo || ''}" placeholder="0" data-i="${i}" inputmode="decimal" aria-label="Importo"><em>€</em></span>
+        <span class="prev-voce-euro"><input class="prev-voce-imp" value="${v.importo ? cifraRotella(+v.importo) : ''}" placeholder="0" data-i="${i}" inputmode="decimal" aria-label="Importo"><em>€</em></span>
         <button type="button" class="prev-voce-togli" data-i="${i}" aria-label="Togli la voce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['chiudi']}</svg></button>
       </div>
       ${fonte || mostraSel ? `<div class="prev-voce-sotto">${fonte}${mostraSel ? `<span class="prev-voce-iva">${att.filter(r=>r>0).map(r=>`<button type="button" class="prev-iva-btn${vIva===r?' attivo':''}" data-i="${i}" data-iva="${r}">IVA ${r}%</button>`).join('')}</span>` : ''}</div>` : ''}

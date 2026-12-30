@@ -7,6 +7,15 @@ const tutte = async (p) => (await p.all()).results;
 const giornoValido = g => /^\d{4}-\d{2}-\d{2}$/.test(g || '');
 const it = g => g ? g.slice(8, 10) + '/' + g.slice(5, 7) + '/' + g.slice(0, 4) : '';   // 2027-01-24 → 24/01/2027
 const idDi = codice => String(codice || '').slice(2);   // "u:<id>" → id
+// (30/12) Un giorno più N mesi, fermandosi all'ultimo giorno del mese giusto: 31/01 + 1 mese = 28/02 (prima dava il 3 marzo)
+export const piuMesiIso = (giorno, mesi) => {
+  const d = new Date(giorno + 'T12:00:00Z'), g = d.getUTCDate();
+  d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + mesi);
+  d.setUTCDate(Math.min(g, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()));
+  return d.toISOString().slice(0, 10);
+};
+const euro = n => (+n || 0).toFixed(2).replace('.', ',') + ' €';
+const perMesi = m => `${m} ${m === 1 ? 'mese' : 'mesi'}`;
 
 // Quanto ha usato l'app ogni persona da un certo giorno: frasi, spesa, giorni in cui c'era
 async function usoPerPersona(db, da) {
@@ -245,18 +254,40 @@ export async function admin(request, env, url, strada, { json, no, oggi, L }) {
     if (!u) return no(404, 'utente', 'Persona non trovata');
     const importo = Math.max(0, +corpo.importo || 0), mesi = Math.min(36, Math.max(1, Math.round(+corpo.mesi) || 1));
     const da = u.piano === 'pro' && u.pro_fino && u.pro_fino > ogg ? u.pro_fino : ogg;
-    const d = new Date(da + 'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + mesi);
-    const fino = d.toISOString().slice(0, 10);
+    const fino = piuMesiIso(da, mesi);
+    // com'era il piano un attimo prima: se il pagamento viene tolto, si torna lì
+    const prima = JSON.stringify({ piano: u.piano || 'prova', pro_fino: u.pro_fino || null, pro_dal: u.pro_dal || null, disdetto: u.disdetto || null });
     await db.batch([
-      db.prepare("INSERT INTO pagamenti_abb (utente, quando, importo, mesi, fino, fonte, nota) VALUES (?, ?, ?, ?, ?, 'manuale', ?)").bind(u.id, new Date().toISOString(), importo, mesi, fino, String(corpo.nota || '').slice(0, 200)),
+      db.prepare("INSERT INTO pagamenti_abb (utente, quando, importo, mesi, fino, fonte, nota, prima) VALUES (?, ?, ?, ?, ?, 'manuale', ?, ?)").bind(u.id, new Date().toISOString(), importo, mesi, fino, String(corpo.nota || '').slice(0, 200), prima),
       db.prepare("UPDATE utenti SET piano = 'pro', pro_fino = ?, pro_dal = COALESCE(pro_dal, ?), stato = 'attivo', disdetto = NULL WHERE id = ?").bind(fino, ogg, u.id),
     ]);
-    await segnaStoria(db, u.id, 'pagamento', `${importo.toFixed(2).replace('.', ',')} € per ${mesi} ${mesi === 1 ? 'mese' : 'mesi'}: Pro fino al ${it(fino)}`);
+    await segnaStoria(db, u.id, 'pagamento', `${euro(importo)} per ${perMesi(mesi)}: Pro fino al ${it(fino)}`);
     return json({ ok: true, fino });
   }
+  // ---------- POST admin/togli-pagamento { id } → via il pagamento; il piano torna com'era prima di quel pagamento ----------
+  // (30/12) Prima il pagamento spariva ma la persona restava Pro fino a quella data, e in Storia non restava niente.
+  // Il piano si riporta indietro solo se è ancora quello lasciato da QUESTO pagamento (è l'ultimo, e la scadenza è la sua):
+  // se dopo ci sono altri pagamenti o la data è stata cambiata a mano non si tocca, e la Storia lo dice.
   if (strada === 'togli-pagamento') {
-    await db.prepare('DELETE FROM pagamenti_abb WHERE id = ?').bind(+corpo.id || 0).run();
-    return json({ ok: true });
+    const p = await db.prepare('SELECT * FROM pagamenti_abb WHERE id = ?').bind(+corpo.id || 0).first();
+    if (!p) return json({ ok: true });
+    const u = await trova(p.utente), via = db.prepare('DELETE FROM pagamenti_abb WHERE id = ?').bind(p.id);
+    if (!u) { await via.run(); return json({ ok: true }); }
+    const dopo = await db.prepare('SELECT 1 AS c FROM pagamenti_abb WHERE utente = ? AND id > ?').bind(u.id, p.id).first();
+    let nuovo = null, esito = 'la scadenza del Pro non è cambiata (sistemala a mano se serve)';
+    if (!dopo && u.piano === 'pro' && u.pro_fino === p.fino) {
+      try { nuovo = JSON.parse(p.prima); } catch (e) { /* niente */ }
+      if (!nuovo || typeof nuovo !== 'object') {
+        // i pagamenti segnati prima del 30/12 non ricordano com'era: si torna alla scadenza del pagamento di prima; se non c'è, alla prova
+        const prec = await db.prepare('SELECT fino FROM pagamenti_abb WHERE utente = ? AND id < ? ORDER BY id DESC LIMIT 1').bind(u.id, p.id).first();
+        nuovo = prec && prec.fino ? { piano: 'pro', pro_fino: prec.fino, pro_dal: u.pro_dal || null, disdetto: null } : { piano: 'prova', pro_fino: null, pro_dal: null, disdetto: null };
+      }
+      nuovo = { piano: nuovo.piano === 'pro' ? 'pro' : nuovo.piano === 'gratis' ? 'gratis' : 'prova', pro_fino: giornoValido(nuovo.pro_fino) ? nuovo.pro_fino : null, pro_dal: nuovo.pro_dal || null, disdetto: nuovo.disdetto || null };
+      esito = nuovo.piano !== 'pro' ? 'non è più Pro' : nuovo.pro_fino ? 'torna Pro fino al ' + it(nuovo.pro_fino) : 'torna Pro senza scadenza';
+    }
+    await db.batch([via, ...(nuovo ? [db.prepare('UPDATE utenti SET piano = ?, pro_fino = ?, pro_dal = ?, disdetto = ? WHERE id = ?').bind(nuovo.piano, nuovo.pro_fino, nuovo.pro_dal, nuovo.disdetto, u.id)] : [])]);
+    await segnaStoria(db, u.id, 'pagamento', `Tolto il pagamento di ${perMesi(p.mesi)} (${euro(p.importo)}): ${esito}`);
+    return json({ ok: true, cambiata: !!nuovo, ...(nuovo ? { piano: nuovo.piano, pro_fino: nuovo.pro_fino } : {}) });
   }
 
   // ---------- POST admin/impostazioni { giorni_prova, prezzo_mese, prezzo_anno, frasi_mese_prova, frasi_mese_pro } ----------

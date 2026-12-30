@@ -213,7 +213,7 @@ function htmlSpese(p) {
       + (!def.length && !q.length ? vuoto('Nessuno.') : ''); };
     const per = {}; speseRicorrenti.forEach(r => { per[catDi(r)] = per[catDi(r)] || 0; }); S.fis.forEach(x => { per[x.sp.tipo] = (per[x.sp.tipo] || 0) + x.v; });
     dentroFis = Object.keys(per).length ? htmlCategorie(per, 'fis', dettaglio)
-      : vuoto('Quelli che tornano sempre uguali: assicurazione, telefono, abbonamenti. Li segni una volta, l’app li conta da sola e ti avvisa alla scadenza.');
+      : vuoto('Quelli che tornano sempre uguali: assicurazione, telefono, abbonamenti. Li segni una volta e l’app ti avvisa alla scadenza: tocchi Pagata e finiscono nei Conti.');
   }
   dentroFis += _formRicorrente ? '' : '<button type="button" class="kc-agg" id="k-nuova-ricorrente">+ Aggiungi un costo fisso</button>';
   const pc = v => S.tutte > 0 ? Math.max(v > 0 ? 2 : 0, Math.round(v / S.tutte * 100)) : 0;

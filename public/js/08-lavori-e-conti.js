@@ -229,7 +229,7 @@ function disegnaLavoro() {
     </details>
 
     <details class="l-tendina">
-      <summary>Cosa c'è da fare<small class="l-sum-dett">${sicuro(l.cosa || '—')}</small></summary>
+      <summary>Cosa c'è da fare<small class="l-sum-dett">${sicuro(l.cosa || 'Niente')}</small></summary>
       <div class="tendina-corpo">
         <label class="campo"><input id="l-cosa" value="${sicuro(l.cosa || '')}" autocapitalize="sentences"></label>
       </div>
@@ -242,6 +242,7 @@ function disegnaLavoro() {
       </div>
     </details>
 
+    ${!l.fatto && !l.memo && l.data <= tra(1) ? '<button type="button" class="salva l-segna-fatto" id="l-segna-fatto">Segna fatto</button>' : ''}
     <div class="in-fondo">
       <button type="button" class="l-btn-annulla" id="l-btn-annulla">${iconaLinea('cestino')}Elimina lavoro <small>· tieni premuto</small></button>
     </div>`;
@@ -262,6 +263,7 @@ function disegnaLavoro() {
   if ($('l-btn-ripr')) $('l-btn-ripr').onclick = () => { const id = l.id; chiudiLavoro(); apriCalSposta(id, 'lavoro'); };   // (19/12) con la X si torna al lavoro
   // (4/12) Come "Elimina cliente": si tiene premuto (un tocco dice "Tieni premuto per eliminare"), poi "Annulla" per 5 secondi
   tieniPremutoPer($('l-btn-annulla'), () => eliminaLavoroConAnnulla(l));
+  if ($('l-segna-fatto')) $('l-segna-fatto').onclick = () => segnaFattoDaFoglio(l.id, () => { if (!$('lavoro').hidden) disegnaLavoro(); });
   // Costi rapidi: si aggiunge la voce.
   // "Altro": una voce col nome da scrivere. La tendina resta aperta e si va subito alla casella giusta.
   $('l-corpo').querySelectorAll('.rapido').forEach(b => {
@@ -477,8 +479,14 @@ let tasse = 0;   // % da mettere da parte per le tasse (si sceglie nelle Imposta
 let datiAttivita = { nome: '', piva: '', telefono: '', iva: [0], email: '', indirizzo: '', descrizione: '', TIPI_COLORI: { Privato: '#aaaaaa', Condominio: '#3b82c4', Azienda: '#8a5cc7' }, TIPI_COLORI_V: 2 };
 // (18/12, collaudo) Il numero di un lavoro appena cancellato non si ridà alla cosa dopo: un "Annulla" tardivo
 // o un pagamento legato a quel numero si sarebbero confusi
+// (30/12) L'ultimo numero dato resta scritto: prima, eliminato l'ultimo lavoro e riaperta l'app, il numero veniva ridato
 let _ultimoIdDato = -1;
-function nuovoIdLavoro() { const id = Math.max(lavori.length ? Math.max(...lavori.map(l => +l.id || 0)) + 1 : 0, _ultimoIdDato + 1); _ultimoIdDato = id; return id; }
+try { _ultimoIdDato = Math.max(-1, +localStorage.getItem('ultimo-id-lavoro') || -1); } catch (e) { /* niente */ }
+function nuovoIdLavoro() {
+  const id = Math.max(lavori.length ? Math.max(...lavori.map(l => +l.id || 0)) + 1 : 0, _ultimoIdDato + 1); _ultimoIdDato = id;
+  try { localStorage.setItem('ultimo-id-lavoro', String(id)); } catch (e) { /* niente */ }
+  return id;
+}
 let preventivi = [];
 let _prevContatore = 1;
 let _prevVista = 'lista'; // 'lista' | 'nuovo' | 'anteprima' | 'completo'

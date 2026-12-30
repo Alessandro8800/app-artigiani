@@ -74,8 +74,11 @@ function tasseAnno(anno) {
   const tot = r.tasse + r.iva;
   const pezzi = [['Tasse', r.tasse]];
   if (r.iva > 0) pezzi.push(['IVA da versare (era nei prezzi)', r.iva]);
+  // (30/12) Forfettario: la percentuale non dipende dagli incassi, quindi c'è anche a gennaio senza pagamenti
+  // (prima il Report diceva "scegli il regime" a chi l'aveva già scelto)
+  const fissa = F.regime === 'forfettario' ? Math.round(F.coeff * (F.nuovo ? 5 : 15) / 100) : null;
   const pc = v => inc > 0 ? Math.round(v / inc * 100) : null;
-  return { tot, inc, tasse: r.tasse, iva: r.iva, perc: pc(tot), percTasse: pc(r.tasse), percIva: pc(r.iva), scalino: r.scalino, spiega: r.spiega, regime: F.regime, pezzi };
+  return { tot, inc, tasse: r.tasse, iva: r.iva, perc: inc > 0 ? pc(tot) : fissa, percTasse: inc > 0 ? pc(r.tasse) : fissa, percIva: pc(r.iva), scalino: r.scalino, spiega: r.spiega, regime: F.regime, pezzi };
 }
 // Il tetto del forfettario: sopra 85.000 € l'anno dopo si esce; sopra 100.000 € si esce subito
 function avvisoTetto(inc) {

@@ -558,7 +558,7 @@ function rimuoviVoceInbox(cat, item, esito) {
   if (v && v.fraseId && typeof esitoFrase === 'function') esitoFrase(v.fraseId, esito === 'ok' ? 'confermata' : 'scartata');
   if (typeof contaTocco === 'function') contaTocco(esito === 'ok' ? 'conferma:ok' : 'conferma:scartata');
   if (v && STORICO_ESEMPI[cat]) {
-    STORICO_ESEMPI[cat].unshift({ testa: v.testa, dati: v.dati || '', campi: v.campi || [], extra: esito === 'ok' ? 'confermato' : 'annullato', stato: esito === 'ok' ? 'ok' : 'no' });
+    STORICO_ESEMPI[cat].unshift({ testa: v.testa, dati: v.dati || '', campi: v.campi || [], extra: esito === 'ok' ? 'confermato' : 'annullato', stato: esito === 'ok' ? 'ok' : 'no' }); if (STORICO_ESEMPI[cat].length > 50) STORICO_ESEMPI[cat].length = 50;
   }
   aggiornaBadge();
 }

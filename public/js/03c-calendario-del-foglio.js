@@ -170,6 +170,8 @@ function salva() {
   if (salvando) return;                      // niente doppioni con tocchi ripetuti
   if (modoFoglio === 'modifica') return salvaModifica(true);
   if (modoFoglio === 'cliente') return salvaNuovoCliente();
+  // (30/12) Nome scritto a mano uguale a un cliente che c'è già (anche con maiuscole diverse): è lui, non un doppione
+  if (!clienteScelto) { const scritto = $('f-nome').value.trim(), gia = scritto && clientiConosciuti().find(c => _stessaCosa(c.nome, scritto)); if (gia) clienteScelto = datiCliente(gia.nome); }
   const nome = clienteScelto ? clienteScelto.nome : $('f-nome').value.trim();
   const prezzo = leggiPrezzo($('f-prezzo').value);
   const n = quantiGiorni(), mancano = n > 1 ? n - dateScelte.length : 0;
