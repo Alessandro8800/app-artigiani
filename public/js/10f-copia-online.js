@@ -220,9 +220,21 @@ async function avvisaSpostamento() {
 
 // Elimina l'account e tutto quello che c'è online. I dati sul telefono restano.
 let _eliminaInCorso = false;
+// "35 lavori e 367 clienti": quello che c'è su questo telefono, detto a parole
+function quantiLavoriEClienti() {
+  const l = (typeof lavori !== 'undefined' ? lavori : []).filter(x => !x.memo).length, c = (typeof clienti !== 'undefined' ? clienti : []).length;
+  return `${l} ${l === 1 ? 'lavoro' : 'lavori'} e ${c} ${c === 1 ? 'cliente' : 'clienti'}`;
+}
 async function eliminaAccount() {
-  const ok = await chiediConferma({ titolo: 'Eliminare l’account?', testo: 'Cancello il tuo account e la copia online dei dati. Quello che c’è su questo telefono resta, ma Parla si spegne finché non rientri.', si: 'Sì, elimina', pericolo: true });
-  if (!ok || _eliminaInCorso) return;
+  if (_eliminaInCorso) return;
+  // (30/12, scelta del titolare) L'app chiede cosa togliere. Prima toglieva solo l'online: chi rientrava ritrovava tutto e pensava "non ha cancellato niente".
+  const cosa = await chiediSceltaTra({ titolo: 'Cosa elimino?', testo: 'L’account e la copia online si cancellano in tutti e due i casi. Se paghi con carta, l’abbonamento si ferma subito.', scelte: [
+    { valore: 'account', testo: 'Solo l’account', sotto: 'I lavori restano su questo telefono' },
+    { valore: 'tutto', testo: 'Account e lavori', sotto: 'Cancello anche questo telefono' }] });
+  if (!cosa) return;
+  // Cancellare il telefono non si annulla: una domanda in più, col numero di quello che sparisce
+  if (cosa === 'tutto' && !(await chiediConferma({ titolo: 'Cancello tutto?', testo: `Spariscono da questo telefono ${quantiLavoriEClienti()}, con i conti e le spese. Non si può tornare indietro.`, si: 'Sì, cancella tutto', pericolo: true }))) return;
+  if (_eliminaInCorso) return;
   // (30/12) Con un abbonamento il server chiude prima Stripe: ci vogliono alcuni secondi. Senza un segnale sembrava un tocco a vuoto.
   _eliminaInCorso = true; avvisa('Elimino l’account…');
   let r = null;
@@ -231,6 +243,7 @@ async function eliminaAccount() {
   if (!r || !r.ok) { avvisa(r && r.status === 502 ? 'Non riesco a fermare l’abbonamento: riprova tra poco' : 'Non ci sono riuscito: riprova quando c’è campo'); return; }
   salvaAccount(null); scriviStatoCopia(null); scriviAltraCopia(null);
   if (typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
+  if (cosa === 'tutto') return ricominciaDaZero();   // svuota il telefono e riapre l'app come nuova
   avvisa('Account eliminato');
   // si vede subito che è successo: la schermata Entra, come a chi apre l'app la prima volta
   if (typeof apriEntra === 'function') apriEntra('Account eliminato. I lavori su questo telefono sono ancora qui.');

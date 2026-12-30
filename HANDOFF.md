@@ -346,3 +346,5 @@ Il titolare ha pagato con la carta finta: pagina aperta, tre avvisi accettati, a
 - (30/12 sera) Provati dal vero in Sandbox, tutti riusciti: Disdici, "Ci ho ripensato", "Carta e ricevute", Elimina account con abbonamento attivo
   (Stripe: annullato subito; server: account, copia e pagamenti tolti). Restano da provare: rinnovo e pagamento fallito (Simulazioni di Stripe).
 - Salvato ma NON pubblicato: "Apro la pagina…" / "Apro il pagamento…", ed Elimina account che dice "Elimino l'account…" e poi apre Entra.
+- (30/12 sera, scelta del titolare) **Elimina account chiede cosa togliere**: "Solo l'account" (i lavori restano sul telefono) oppure "Account e lavori"
+  (una conferma in più, poi `ricominciaDaZero`). Se il server non riesce a chiudere l'abbonamento, il telefono NON si svuota. Salvato, NON pubblicato.

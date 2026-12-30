@@ -196,3 +196,32 @@ describe('la guida della prima volta aspetta il suo turno', () => {
     run(`_copiaRimessa = false`);
   });
 });
+
+// (30/12) Elimina account chiede cosa togliere: solo l'account, oppure anche i lavori di questo telefono
+describe('Elimina account: le due scelte', () => {
+  const prepara = (scelta, conferma = true) => run(`
+    ACCOUNT = { email: 'marco@gmail.com', gettone: 'g' }; var _chiesto = [], _zero = 0, _conf = 0;
+    chiediSceltaTra = async o => { _chiesto.push(o.scelte.map(s => s.valore).join(',')); return ${JSON.stringify(scelta)}; };
+    chiediConferma = async () => { _conf++; return ${conferma}; };
+    fetch = async (u) => { _chiesto.push(u.slice(u.indexOf('/account'))); return { ok: true, status: 200 }; };
+    ricominciaDaZero = async () => { _zero++; }; apriEntra = () => {}; disegnaImpostazioni = () => {}; _eliminaInCorso = false;`);
+  it('Solo l’account: toglie l’online e lascia stare il telefono', async () => {
+    prepara('account'); await run('eliminaAccount()');
+    expect(run('_chiesto')).toEqual(['account,tutto', '/account/elimina']);
+    expect(run('_zero')).toBe(0); expect(run('_conf')).toBe(0); expect(run('ACCOUNT')).toBeFalsy();
+  });
+  it('Account e lavori: una conferma in più, poi svuota anche il telefono', async () => {
+    prepara('tutto'); await run('eliminaAccount()');
+    expect(run('_conf')).toBe(1); expect(run('_zero')).toBe(1); expect(run('_chiesto')).toContain('/account/elimina');
+  });
+  it('se dice no alla conferma, o chiude la domanda, non succede niente', async () => {
+    prepara('tutto', false); await run('eliminaAccount()');
+    expect(run('_chiesto')).toEqual(['account,tutto']); expect(run('_zero')).toBe(0); expect(run('ACCOUNT')).toBeTruthy();
+    prepara(null); await run('eliminaAccount()');
+    expect(run('_chiesto')).toEqual(['account,tutto']); expect(run('ACCOUNT')).toBeTruthy();
+  });
+  it('se il server non ci riesce il telefono NON si svuota', async () => {
+    prepara('tutto'); run(`fetch = async () => ({ ok: false, status: 502 })`); await run('eliminaAccount()');
+    expect(run('_zero')).toBe(0); expect(run('ACCOUNT')).toBeTruthy();
+  });
+});
