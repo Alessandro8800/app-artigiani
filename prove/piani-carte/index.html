@@ -115,7 +115,7 @@
   .gz-c li svg { color: var(--foglia); }
 
   /* ---- (dopo le scelte del titolare) ---- */
-  .telefono.alto { height: 1060px; } .telefono.medio { height: 600px; }
+  .telefono.alto { height: 1240px; } .telefono.medio { height: 600px; }
   .resto { margin: 14px 0 0; color: var(--testo-2); font-size: .9rem; }
   .gz ul { list-style: none; padding: 0; margin: 18px auto 0; max-width: 260px; text-align: left; }
   .gz li { display: flex; gap: 10px; align-items: center; padding: 5px 0; opacity: 0; transform: translateX(-10px); animation: su .35s ease-out forwards; font-weight: 600; }
@@ -132,6 +132,17 @@
   .gz .gz-sotto { opacity: 0; animation: su .4s 1.05s ease-out forwards; }
   .gz-continua { margin-top: 22px; color: var(--foglia); font-weight: 700; opacity: 0; animation: su .4s 3s ease-out forwards; }
   .grazie[data-chiudi] { cursor: pointer; } .grazie.via { opacity: 0; pointer-events: none; transition: opacity .2s; }
+
+  .tendina { margin-top: 14px; border: 1px solid var(--linea); border-radius: 16px; background: var(--carta); padding: 0 16px; }
+  .tendina summary { list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 52px; font-weight: 700; cursor: pointer; }
+  .tendina summary::-webkit-details-marker { display: none; }
+  .tendina .freccia { color: var(--testo-2); transition: transform .2s; } .tendina[open] .freccia { transform: rotate(180deg); }
+  .perso-titolo { margin: 0 0 4px; color: var(--testo-2); font-size: .9rem; }
+  .perso { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--linea); }
+  .perso > svg { color: var(--rosso); margin-top: 6px; }
+  .perso b { display: block; font-size: 1.7rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: var(--rosso); }
+  .perso strong { display: block; font-size: 1rem; } .perso span { color: var(--testo-2); font-size: .88rem; }
+  .perso-fine { margin: 0; padding: 12px 0 14px; border-top: 1px solid var(--linea); color: var(--foglia); font-weight: 700; }
   @media (prefers-reduced-motion: reduce) { .grazie * { animation-duration: .01s !important; animation-delay: 0s !important; } }
 </style>
 </head>
@@ -159,14 +170,16 @@
 </section>
 <div class="colonne">
   <div class="col">
-    <h3>Con numeri da mostrare</h3>
+    <h3>Con numeri da mostrare (tocca la tendina)</h3>
     <p>Ha clienti che non pagano e ha finito le frasi: sotto vede cosa gli è costato restare gratis.</p>
     <div class="telefono alto"><div class="sch"><div class="torna">‹ Indietro</div><h4>Dimmelo Pro</h4><div class="prezzo-riga"><b>15 €</b><span>al mese</span></div><hr class="linea-luce" style="margin-bottom:8px"><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-mic"/></svg></div><div><b>Dici il lavoro, è segnato</b><span>L’assistente tutto il giorno: 4.500 frasi al mese.</span></div></div><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-euro"/></svg></div><div><b>Ti fai pagare prima</b><span>Il promemoria a chi non paga parte da WhatsApp con un tocco.</span></div></div><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-doc"/></svg></div><div><b>Preventivi ottimizzati e con il tuo logo</b><span>Li scrive l’assistente: 200 al mese.</span></div></div><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-graf"/></svg></div><div><b>Sai quanto guadagni davvero</b><span>Report avanzato e piano per il mese successivo.</span></div></div><div class="guadagno"><div class="tondo"><svg class="ic"><use href="#i-pers"/></svg></div><div><b>Nessun limite</b><span>Tutti i clienti e i collaboratori che hai.</span></div></div>
-      <div class="perdi" style="margin-top:14px"><h5>E se resto gratis?</h5>
-        <div class="numero"><b>340 €</b><span>te li devono 3 clienti. Il promemoria non è partito.</span></div>
-        <div class="numero"><b>9</b><span>giorni, questo mese, in cui hai finito le frasi dell’assistente.</span></div>
-        <div class="numero"><b>2</b><span>clienti nuovi che non hai potuto aggiungere.</span></div>
-      </div><div class="spazio"></div><button class="tasto">Passa a Pro</button><div class="link">Oppure 149 € all’anno: due mesi li offriamo noi</div><p class="piccolo">Disdici quando vuoi. I tuoi lavori restano tuoi.</p>
+      <details class="tendina"><summary>E se resto gratis? <svg class="ic freccia" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <p class="perso-titolo">Questo mese restare gratis ti è costato:</p>
+        <div class="perso"><svg class="ic"><use href="#i-luc"/></svg><div><b>340 €</b><strong>ancora da incassare</strong><span>3 clienti non hanno ricevuto il promemoria.</span></div></div>
+        <div class="perso"><svg class="ic"><use href="#i-luc"/></svg><div><b>9 giorni</b><strong>senza assistente</strong><span>Avevi finito le 5 frasi prima di sera.</span></div></div>
+        <div class="perso"><svg class="ic"><use href="#i-luc"/></svg><div><b>2 clienti</b><strong>non aggiunti</strong><span>Eri già a 10.</span></div></div>
+        <p class="perso-fine">Con Pro non sarebbe successo.</p>
+      </details><div class="spazio"></div><button class="tasto">Passa a Pro</button><div class="link">Oppure 149 € all’anno: due mesi li offriamo noi</div><p class="piccolo">Disdici quando vuoi. I tuoi lavori restano tuoi.</p>
     </div></div>
   </div>
   <div class="col">

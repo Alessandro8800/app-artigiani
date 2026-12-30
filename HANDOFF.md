@@ -397,3 +397,32 @@ Quello che uno ha impostato in prova resta com'è, solo non lo cambia più. Mai 
   coi SUOI numeri (soldi che gli devono, giorni con le frasi finite, clienti non aggiunti): compare solo se ha numeri che dicono qualcosa.
   Promemoria bloccato: si leggono le prime parole, poi sfuma. Grazie: spunta che si disegna + coriandoli, poi "Grazie!" e la listina;
   breve; un tocco ovunque chiude; dopo 3 secondi compare "Continua". Tutto nella pagina di prova `prove/piani-carte/index.html`.
+
+## DA CAMBIARE QUANDO SAREMO LIVE (lista unica: rileggerla prima del lancio e prima di ogni promo)
+
+Il titolare (30/12): "ricordami tutti i numeri da cambiare… ci sono diverse cose in diversi ambiti". Tutto qui, in un posto solo.
+
+**Soldi nostri (spesa per l'assistente)** — `server/wrangler.toml`, poi `npx wrangler deploy`
+- `TETTO_PROVE_EURO` = 10: spesa massima al mese per TUTTI i non Pro insieme (prova + gratis). Lasciato a 10 apposta ("per ora non ne abbiamo").
+  Con le 5 frasi gratis, a ~100 utenti si riempie e spegne l'assistente a tutti i gratis: **alzarlo prima di ogni promo** (idea: 30, poi in base agli iscritti).
+- `TETTO_MESE_EURO` = 30: spesa massima al mese di tutto il server. Con molti Pro va alzato, sennò si ferma l'assistente anche a chi paga.
+- `TETTO_PERSONA_EURO` = 5 (Pro) e `TETTO_PERSONA_PROVA_EURO` = 2: tetto per persona. Da rivedere coi consumi veri.
+- Tetto mensile sul profilo Anthropic del titolare (lo gestisce lui): deve stare sopra `TETTO_MESE_EURO`.
+
+**Prezzi** — oggi nell'app e in Sandbox: 10 € al mese, 99 € all'anno. Decisi: **15 € al mese, 149 € all'anno**, IVA dentro, prova 30 giorni.
+- Pannello del titolare: le due cifre (l'app le mostra da sola).
+- Stripe: account VERO intestato a chi incassa (dopo il commercialista), tariffe nuove con imposta inclusa, Managed Payments sì/no.
+- `server/wrangler.toml`: i due codici `price_…` nuovi; segreti `STRIPE_CHIAVE` e `STRIPE_FIRMA` veri (li mette il titolare dal terminale);
+  webhook nuovo sull'account vero, stessi sei eventi, stesso indirizzo `/stripe/avviso`.
+- Abbonamento di prova del titolare in Sandbox: lasciarlo fino al 30/01/2027 (prova del pagamento che non passa).
+
+**Limiti dei piani** — `GRATIS` in `server/src/account.js` (l'app li riceve da lì)
+- 5 frasi al giorno, 2 preventivi al mese, 10 clienti, 3 lavori comuni, 1 collaboratore + 1 dipendente. Pro: 4.500 frasi al mese, 200 preventivi al mese.
+- Da riguardare dopo i primi dieci giardinieri: se nessuno paga sono troppo larghi, se nessuno resta sono troppo stretti.
+
+**Contatti e nomi provvisori**
+- Email assistenza `infodimmelo@gmail.com` (provvisoria) e il WhatsApp del titolare (`WHATSAPP_TITOLARE`).
+- Google Cloud: schermata di consenso ancora "in prova" → metterla "in produzione", sennò entrano solo gli utenti di prova.
+- `www.dimmelo.app`, spegnere il vecchio indirizzo github.io, marchio.
+
+**Legge** — privacy e Termini dentro l'app (consulente), "una prova per telefono" da dire nell'informativa, fatture (commercialista).
