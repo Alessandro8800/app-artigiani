@@ -354,3 +354,33 @@ describe('i lucchetti del piano gratis', () => {
     pro(); expect(run('tastoConto(lavori[0]).etichetta')).toBe('Manda il conto');
   });
 });
+
+// (30/12) Pro raccontato come guadagno, "E se resto gratis?" coi suoi numeri, il grazie
+describe('la carta di Pro, cosa ti perdi, il grazie', () => {
+  const gratis = () => run(`entra(); ricordaPiano(server('finita', tra(-1)))`);
+  const pagina = () => run(`(() => { const el = { innerHTML: '' }; disegnaAbbonamento(el); return el.innerHTML; })()`);
+  beforeEach(() => run(`lavori.length = 0; pagamenti.length = 0; for (const k of Object.keys(extra)) delete extra[k];`));
+
+  it('cinque righe, coi testi scelti dal titolare', () => {
+    const r = run('PRO_DENTRO()');
+    expect(r.map(x => x[0])).toEqual(['Dici il lavoro, è segnato', 'Ti fai pagare prima', 'Preventivi ottimizzati e con il tuo logo', 'Sai quanto guadagni davvero', 'Nessun limite']);
+    expect(r[0][1]).toContain('4.500 frasi al mese');
+    expect(r[3][1]).toBe('Report avanzato e piano per il mese successivo.');
+  });
+  it('chi è gratis vede la carta di Pro in Abbonamento; chi è in prova o in Pro no', () => {
+    gratis(); expect(pagina()).toContain('Ti fai pagare prima');
+    run(`ricordaPiano(server('prova', tra(9)))`); expect(pagina()).not.toContain('Ti fai pagare prima');
+    run(`ricordaPiano(server('pro', null))`); expect(pagina()).not.toContain('Ti fai pagare prima');
+  });
+  it('"E se resto gratis?": senza numeri non c\'è; con un cliente in ritardo dice quanti soldi', () => {
+    gratis();
+    expect(run('cosaPerdi()')).toEqual([]);
+    expect(pagina()).not.toContain('E se resto gratis?');
+    run(`lavori.push({ id: 1, nome: 'Rossi', data: tra(-60), fatto: true, prezzo: 340, cosa: 'Potatura' }); extra['Rossi'] = { tel: '333 1234567' }`);
+    const r = run('cosaPerdi()');
+    expect(r[0][0]).toContain('340');
+    expect(r[0][1]).toBe('ancora da incassare');
+    expect(pagina()).toContain('E se resto gratis?');
+    expect(pagina()).toContain('Con Pro non sarebbe successo.');
+  });
+});

@@ -128,7 +128,14 @@ function fermaReport() { if (!pianoGratis()) return false; apriFoglioPiano('repo
 // così il microfono non parte a vuoto.
 const CHIAVE_FRASI_FINITE = 'dimmelo-frasi-gratis-finite';
 function frasiGratisFinite() { try { return localStorage.getItem(CHIAVE_FRASI_FINITE) === tra(0); } catch (e) { return false; } }
-function segnaFrasiGratisFinite() { try { localStorage.setItem(CHIAVE_FRASI_FINITE, tra(0)); } catch (e) { /* pazienza */ } }
+const CHIAVE_GIORNI_SENZA = 'dimmelo-frasi-gratis-giorni';   // "2026-12:4" = questo mese le frasi sono finite in 4 giorni diversi
+function giorniSenzaAssistente() { try { const [m, n] = String(localStorage.getItem(CHIAVE_GIORNI_SENZA) || '').split(':'); return m === tra(0).slice(0, 7) ? (+n || 0) : 0; } catch (e) { return 0; } }
+function segnaFrasiGratisFinite() {
+  try {
+    if (localStorage.getItem(CHIAVE_FRASI_FINITE) !== tra(0)) localStorage.setItem(CHIAVE_GIORNI_SENZA, tra(0).slice(0, 7) + ':' + (giorniSenzaAssistente() + 1));
+    localStorage.setItem(CHIAVE_FRASI_FINITE, tra(0));
+  } catch (e) { /* pazienza */ }
+}
 function fermaParla() { if (pianoAdesso().tipo !== 'finita' || !frasiGratisFinite()) return false; apriFoglioPiano('parla'); return true; }
 
 // ---------- (30/12) I lucchetti del gratis: le cose belle e quelle che fanno incassare ----------
@@ -221,7 +228,47 @@ function apriFoglioPiano(quale, chi) {
 }
 
 // ---------- La pagina "Passa a Pro" (variante A: un prezzo, tre righe, un tasto) ----------
-const PRO_DENTRO = ['Parla: lavori, pagamenti e spese a voce', 'Preventivi completi, fino a 100 al mese: ti chiede quello che manca', 'Tutti i clienti che vuoi e il Report avanzato'];
+// (30/12, scelte del titolare) Pro raccontato come guadagno: cinque righe, titolo e una frase. I numeri sono quelli veri del server.
+const PRO_DENTRO = () => [
+  ['Dici il lavoro, è segnato', 'L’assistente tutto il giorno: 4.500 frasi al mese.'],
+  ['Ti fai pagare prima', 'Il promemoria a chi non paga parte da WhatsApp con un tocco.'],
+  ['Preventivi ottimizzati e con il tuo logo', 'Li scrive l’assistente: 200 al mese.'],
+  ['Sai quanto guadagni davvero', 'Report avanzato e piano per il mese successivo.'],
+  ['Nessun limite', 'Tutti i clienti e i collaboratori che hai.'],
+];
+const proCarta = () => `<div class="pro-carta"><div class="pro-prezzo">${euro(prezziPiano().mese)} <small>al mese</small></div><ul class="pro-cosa">${PRO_DENTRO().map(([t, s]) => `<li>${P_ICONA.spunta}<span><b>${t}</b><small>${s}</small></span></li>`).join('')}</ul></div>`;
+// "E se resto gratis?": i SUOI numeri, solo quelli che dicono qualcosa. Nessun numero = niente tendina.
+function cosaPerdi() {
+  const righe = [], L = limitiGratis();
+  try {
+    let soldi = 0, quanti = 0;
+    for (const c of clientiConosciuti()) { const k = conto(c.nome); if (k && k.dovuto > 0 && passoSollecito(datiCliente(c.nome), k)) { soldi += k.dovuto; quanti++; } }
+    if (soldi > 0) righe.push([euro(soldi), 'ancora da incassare', `${quanti === 1 ? 'Un cliente è' : quanti + ' clienti sono'} in ritardo: il promemoria è pronto ma non parte.`]);
+  } catch (e) { /* senza questa riga */ }
+  const g = giorniSenzaAssistente();
+  if (g > 0) righe.push([g === 1 ? '1 giorno' : g + ' giorni', 'senza assistente', `Questo mese le ${L.frasi_giorno} frasi sono finite ${g === 1 ? 'una volta' : g + ' volte'}: il resto l’hai segnato a mano.`]);
+  try { const n = clientiConosciuti().length; if (n >= L.clienti) righe.push([n + ' clienti', 'e il prossimo non entra', `Col piano gratis ti fermi a ${L.clienti}.`]); } catch (e) { /* senza */ }
+  try { if (preventiviDelMese() >= L.preventivi_mese) righe.push([L.preventivi_mese + ' preventivi', 'finiti per questo mese', 'Il prossimo lo fai dal mese nuovo.']); } catch (e) { /* senza */ }
+  return righe;
+}
+const htmlCosaPerdi = () => { const r = cosaPerdi(); return r.length ? pAltro('abb-perdi', 'E se resto gratis?', r.map(([n, t, s]) => `<div class="perso"><b>${sicuro(n)}</b><strong>${t}</strong><span>${s}</span></div>`).join('') + '<p class="perso-fine">Con Pro non sarebbe successo.</p>') : ''; };
+
+// ---------- (30/12) Il grazie dopo il pagamento: spunta che si disegna, coriandoli, "Grazie!" ----------
+// Dura meno di due secondi. Un tocco dove vuoi lo chiude; dopo 3 secondi compare anche "Continua".
+function mostraGrazie() {
+  if (typeof document === 'undefined' || !document.body || $('grazie-pro')) return;
+  const col = ['var(--foglia)', 'color-mix(in srgb, var(--foglia) 55%, var(--testo))', 'var(--testo)', 'color-mix(in srgb, var(--foglia) 60%, transparent)'];
+  const pezzi = Array.from({ length: 34 }, (_, i) => { const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 110;
+    return `<i style="--x:${Math.round(Math.cos(a) * d)}px;--y:${Math.round(Math.sin(a) * d + 30)}px;--r:${Math.round(Math.random() * 720 - 360)}deg;--l:${Math.round(5 + Math.random() * 5)}px;--h:${Math.round(8 + Math.random() * 7)}px;--t:${(.8 + Math.random() * .5).toFixed(2)}s;--c:${col[i % col.length]}"></i>`; }).join('');
+  const cose = ['L’assistente tutto il giorno', 'Promemoria di pagamento', 'Preventivi col tuo logo', 'Clienti senza limiti'];
+  const v = document.createElement('div'); v.id = 'grazie-pro'; v.className = 'grazie-pro'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Grazie! Sei in Dimmelo Pro');
+  v.innerHTML = `<div class="dentro"><div class="gz-centro"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg><div class="coriandoli" aria-hidden="true">${pezzi}</div></div>`
+    + `<p class="gz-parola" aria-hidden="true">${[...'Grazie!'].map((c, i) => `<span style="animation-delay:${(.72 + i * .045).toFixed(2)}s">${c}</span>`).join('')}</p><p class="gz-sotto">Sei in Dimmelo Pro. Adesso hai tutto.</p>`
+    + `<ul>${cose.map((t, i) => `<li style="animation-delay:${(1.15 + i * .12).toFixed(2)}s">${P_ICONA.spunta}${t}</li>`).join('')}</ul><div class="gz-continua">Continua</div></div>`;
+  v.onclick = () => { v.classList.add('via'); setTimeout(() => v.remove(), 250); };
+  document.body.appendChild(v);
+  if (typeof vibra === 'function') try { vibra(); } catch (e) { /* niente */ }
+}
 function disegnaPaginaPro() {
   const pop = $('pro-pagina'); if (!pop) return;
   const p = pianoAdesso(), pr = prezziPiano();
@@ -230,8 +277,8 @@ function disegnaPaginaPro() {
   let corpo;
   if (p.tipo === 'pro') corpo = `<p class="pro-sotto">Sei in Dimmelo Pro${p.fino ? ' ' + _finoAl(p.fino) : ''}. Grazie.</p><div class="pro-spazio"></div>${scrivici}<p class="pro-piccolo">Pagamenti e disdetta li trovi in Impostazioni → Abbonamento.</p>`;
   else if (p.tipo === 'bloccato') corpo = `<p class="pro-sotto">Il tuo account è stato fermato. Scrivici e lo sistemiamo. I tuoi lavori restano qui.</p><div class="pro-spazio"></div>${scrivici}`;
-  else corpo = '<p class="pro-sotto">Parli, ed è segnato. Senza limiti.</p>'
-    + `<div class="pro-carta"><div class="pro-prezzo">${euro(pr.mese)} <small>al mese</small></div><ul class="pro-cosa">${PRO_DENTRO.map(t => `<li>${P_ICONA.spunta}<span>${t}</span></li>`).join('')}</ul></div>`
+  else corpo = '<p class="pro-sotto">Quello che ci guadagni.</p>'
+    + proCarta()
     + (p.tipo === 'prova' && p.giorni != null ? `<p class="pro-prova">Sei in prova gratis: ${_giorniProva(p.giorni)}.</p>` : '')
     + '<div class="pro-spazio"></div>' + pTasto('Passa a Pro', { attr: 'data-pro-paga="mese"' }) + pLink(rigaAnnuale(), 'data-pro-paga="anno"')
     + '<p class="pro-piccolo">Disdici quando vuoi. I tuoi lavori restano sempre tuoi.</p>';
@@ -285,7 +332,9 @@ function disegnaAbbonamento(el) {
   const paga = p.tipo === 'prova' || p.tipo === 'finita', disdici = p.tipo === 'pro' && p.fino && !p.disdetto;
   let h = pRiga({ nome: 'Il tuo piano', valore: sicuro(rigaPiano()), apre: false }) + `<p class="p-testo">${abbCosaHai(p)}</p>`;
   if (p.disdetto) h += `<p class="p-testo"><b>Hai disdetto.</b> Resti in Pro ${_finoAl(p.fino)}, poi passi al piano gratis. I tuoi lavori restano tutti qui.</p>` + pTasto('Ci ho ripensato: resto in Pro', { attr: 'id="abb-riattiva"' });
+  if (p.tipo === 'finita') h += '<p class="p-testo">Con <b>Dimmelo Pro</b>:</p>' + proCarta();
   if (paga) h += pTasto('Passa a Pro', { attr: 'data-piano-apri="1"' });
+  if (p.tipo === 'finita') h += pLink(rigaAnnuale(), 'data-piano-apri="1"') + htmlCosaPerdi();
   if (p.tipo === 'pro' && !p.fino) h += pNota('Il tuo Pro non ha scadenza e non paghi niente: non c’è niente da disdire.');
   if (_abbPagamenti && _abbPagamenti.length && _abbDi === ACCOUNT.email) h += pAltro('abb-pagamenti', `I tuoi pagamenti (${_abbPagamenti.length})`, `<div class="abb-pagamenti">${_abbPagamenti.map(_abbPagamento).join('')}</div>`);   // (25/12, il titolare) chiusi in una tendina: se ne vedono 5, gli altri scorrendo
   else if (p.tipo === 'pro' && p.fino) h += pNota(_abbPagamenti && _abbDi === ACCOUNT.email ? 'Nessun pagamento segnato finora.' : navigator.onLine === false ? 'I pagamenti si vedono quando c’è internet.' : 'Cerco i tuoi pagamenti…');
@@ -389,7 +438,7 @@ function tornatoDalPagamento() {
   const guarda = async () => {
     giri++; _pianoChiestoAlle = 0;
     try { await aggiornaPiano(true); } catch (e) { /* riprovo */ }
-    if (pianoAdesso().tipo === 'pro') { dico('Fatto: sei in Pro.'); if (typeof tutto === 'function') tutto(); return; }
+    if (pianoAdesso().tipo === 'pro') { if (typeof tutto === 'function') tutto(); mostraGrazie(); return; }
     if (giri < 8) setTimeout(guarda, 3000); else dico('Il pagamento è arrivato: Pro si attiva tra poco. Se non succede, scrivici.');
   };
   setTimeout(guarda, 3000);

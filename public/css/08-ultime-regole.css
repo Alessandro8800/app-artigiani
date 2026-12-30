@@ -860,3 +860,36 @@
 /* Nel foglio: le prime parole del messaggio si leggono, poi sfuma (scelta del titolare) */
 .piano-anteprima { max-height: 4.6em; overflow: hidden; margin: 0 0 14px; padding: 12px 14px 0; border: 1px solid var(--linea); border-bottom: 0; border-radius: 14px 14px 0 0; background: var(--sfondo); color: var(--testo); font-size: var(--t-m); line-height: 1.45; -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent); mask-image: linear-gradient(180deg, #000 35%, transparent); user-select: none; }
 .prev-doc-fatto-con { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--linea); font-size: var(--t-xs); color: var(--testo-2); text-align: center; }
+
+/* ---------- (30/12) Pro raccontato come guadagno, "E se resto gratis?", il grazie ---------- */
+.pro-cosa li span { display: block; }
+.pro-cosa li b { display: block; font-weight: 700; color: var(--testo); }
+.pro-cosa li small { display: block; margin-top: 2px; font-size: var(--t-m); line-height: 1.35; color: var(--testo-2); }
+#abb-pagina .pro-carta { margin: 4px 0 20px; }
+#abb-pagina > .p-link { justify-content: center; text-align: center; }
+/* I suoi numeri, in rosso, ognuno sulla sua riga: non coprono mai il testo */
+.perso { padding: 12px 0; border-top: 1px solid var(--linea); }
+.perso b { display: block; font-family: var(--font-titoli); font-size: var(--t-3xl); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; color: var(--rosso); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.perso strong { display: block; margin-top: 2px; font-size: var(--t-l); color: var(--testo); }
+.perso span { display: block; margin-top: 2px; font-size: var(--t-m); line-height: 1.35; color: var(--testo-2); }
+.perso-fine { margin: 0; padding: 12px 0 6px; border-top: 1px solid var(--linea); color: var(--foglia); font-weight: 700; font-size: var(--t-l); }
+.grazie-pro { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 24px; text-align: center; background: color-mix(in srgb, var(--sfondo) 92%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); cursor: pointer; transition: opacity .2s; }
+.grazie-pro.via { opacity: 0; pointer-events: none; }
+.grazie-pro .dentro { width: 100%; max-width: 360px; }
+.grazie-pro .gz-centro { position: relative; width: 96px; height: 96px; margin: 0 auto 10px; }
+.grazie-pro .gz-centro svg { width: 96px; height: 96px; fill: none; stroke: var(--foglia); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--foglia) 55%, transparent)); }
+.grazie-pro circle { stroke-dasharray: 190; stroke-dashoffset: 190; animation: gz-disegna .45s .05s ease-out forwards; }
+.grazie-pro path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: gz-disegna .3s .4s ease-out forwards; }
+.grazie-pro .coriandoli { position: absolute; left: 50%; top: 50%; }
+.grazie-pro .coriandoli i { position: absolute; left: 0; top: 0; width: var(--l); height: var(--h); border-radius: 2px; background: var(--c); opacity: 0; animation: gz-scoppia var(--t) .62s cubic-bezier(.15,.7,.3,1) forwards; }
+.grazie-pro .gz-parola { margin: 0; font-family: var(--font-titoli); font-size: 2.9rem; font-weight: 800; letter-spacing: -.03em; color: var(--testo); }
+.grazie-pro .gz-parola span { display: inline-block; opacity: 0; transform: translateY(22px) scale(.9); animation: gz-su .4s ease-out forwards; }
+.grazie-pro .gz-sotto { margin: 10px 0 0; font-size: var(--t-l); color: var(--testo-2); opacity: 0; animation: gz-su .4s 1.05s ease-out forwards; }
+.grazie-pro ul { list-style: none; padding: 0; margin: 22px auto 0; max-width: 270px; text-align: left; }
+.grazie-pro li { display: flex; gap: 10px; align-items: center; padding: 6px 0; font-size: var(--t-l); font-weight: 600; color: var(--testo); opacity: 0; transform: translateX(-10px); animation: gz-su .4s ease-out forwards; }
+.grazie-pro li svg { flex: none; width: 22px; height: 22px; color: var(--foglia); }
+.grazie-pro .gz-continua { margin-top: 22px; font-size: var(--t-l); font-weight: 700; color: var(--foglia); opacity: 0; animation: gz-su .4s 3s ease-out forwards; }
+@keyframes gz-disegna { to { stroke-dashoffset: 0; } }
+@keyframes gz-su { to { opacity: 1; transform: none; } }
+@keyframes gz-scoppia { 0% { opacity: 1; transform: translate(0,0) rotate(0) scale(.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .grazie-pro * { animation-duration: .01s !important; animation-delay: 0s !important; } }

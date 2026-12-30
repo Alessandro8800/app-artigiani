@@ -447,3 +447,13 @@ Il titolare (30/12): "ricordami tutti i numeri da cambiare… ci sono diverse co
   (`chipsConAltri` in `08-lavori-e-conti.js`). Nel gratis: le prime 3, più "Altro" (una spesa si segna sempre), più quella già scelta; le altre dietro
   il lucchetto "Altri N". Nel Profilo, nei quattro elenchi, al posto di "Aggiungi" c'è il lucchetto. Niente viene cancellato.
   Provato: 890 test dell'app, 158 del server, build, 10 percorsi; a schermo i tasti delle spese e il foglio. Sul telefono vero: niente.
+- (30/12 notte) **Blocco 3 FATTO, salvato con git, NON pubblicato.** In `05e-piano.js`:
+  - `PRO_DENTRO()` = le cinque righe scelte dal titolare (titolo + frase), `proCarta()` le disegna: nella pagina Pro e, per chi è gratis, in Impostazioni › Abbonamento.
+  - `cosaPerdi()` / `htmlCosaPerdi()`: la tendina "E se resto gratis?" coi SUOI numeri (soldi dei clienti in ritardo, giorni del mese in cui le frasi
+    sono finite, clienti al limite, preventivi finiti). Nessun numero = niente tendina. I giorni si contano sul telefono (`CHIAVE_GIORNI_SENZA`).
+  - `mostraGrazie()`: spunta che si disegna, coriandoli, "Grazie!", la listina, "Continua" dopo 3 secondi; un tocco chiude. Parte da `tornatoDalPagamento`
+    quando il server dice Pro.
+  - Provato: 893 test, build, 10 percorsi; a schermo su 127.0.0.9 la pagina Abbonamento del gratis, la tendina e il grazie (a fotogrammi fermi).
+    NON provato: il grazie dopo un pagamento vero in Sandbox, e niente sul telefono vero.
+  - La media delle frasi NON è scritta sulla scheda (toglierebbe valore a "4.500").
+- Per pubblicare questo giro: PRIMA il server (`npx wrangler deploy` in `server/`), POI l'app (`git push`). Lo decide il titolare.
