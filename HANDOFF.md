@@ -120,7 +120,7 @@ Il fratello è su dimmelo.app dal 29/12, **Pro** (sul server: 35 lavori, 367 cli
 **Le tre riaperture del 28/12**: due sono spiegate (versione nuova + ripristino). La terza con ogni probabilità è la seconda pubblicazione di quella sera
 (un'altra versione nuova). Non si riesce a rifare in prova: se ricapita con una pubblicazione sola, va guardata.
 
-### Cronometro: pausa che vale per domani (30/12, chiesto dal primo utente; NON pubblicato)
+### Cronometro: pausa che vale per domani (30/12, chiesto dal primo utente; pubblicato il 30/12 sera)
 
 Lui metteva in pausa la sera pensando di riprendere il giorno dopo, e l'app lo trattava come un cronometro dimenticato.
 - **In pausa dal giorno prima**: in cima "ieri ti sei fermato alle 17:10 · Hai fatto 6 h" con **Continua oggi** e **Era finito** (niente ora da scegliere).
@@ -312,3 +312,9 @@ App per giardinieri, web app installabile (niente Play Store), con account, dati
 - Prezzi (IVA inclusa, annuale): Solo 99 € (max 40 clienti), Base 185 €, Pro 384 € (5 collaboratori). C'è anche un piano officine.
 - Non ha la voce. Noi sì: è la nostra differenza. Noi non abbiamo: firma del cliente, km e carburante, macchine, collaboratori col loro telefono. (Account, copia online, prova gratis e conto su WhatsApp ora li abbiamo.)
 - Cosa ne abbiamo tratto: account + copia online + prova gratis + Stripe sono la strada (non lo store).
+
+## Pubblicato il 30/12 sera
+
+Server (`wrangler deploy`) e app (push `5bf08c5`) con tutti i blocchi del 30/12: cose piccole, cronometro, ritocchi, scritte a 13.
+Dove sopra c'è scritto "NON pubblicato" per cose del 30/12, vale questa riga. Da controllare alla prima occasione: sul database vero la colonna
+`pagamenti_abb.prima` non c'era ancora subito dopo la pubblicazione (si aggiunge da sola alla prima richiesta di un account).
