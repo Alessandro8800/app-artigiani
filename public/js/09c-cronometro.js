@@ -80,7 +80,7 @@ function lavoroPerCronometro(nomeDetto, cosaDetta, scelto) {
   let l = aperti.find(x => x.data === oggi) || aperti.sort((a, b) => Math.abs(daIso(a.data) - oggiMs) - Math.abs(daIso(b.data) - oggiMs))[0];
   let nota = l ? portaAOggi(l) : '';
   if (!l) {
-    if (!cli && fermaClienteNuovo(nome)) return { errore: 'Col piano gratis non puoi aggiungere altri clienti' };   // (24/12)
+    if (!cli && fermaClienteNuovo(nome)) return { errore: 'In prova non puoi aggiungere altri clienti' };   // (24/12)
     l = { id: nuovoIdLavoro(), nome, data: oggi, fatto: false, prezzo: null, dove: (cli && cli.dove) || '', tipo: tipoDaNome(nome) || TIPI[0], durata: durataSolita, cosa: cosaComeLavoriComuni(cosaDetta || '') };
     lavoroAggiungi(l);
     nota = 'nuovo lavoro di oggi';
@@ -107,7 +107,7 @@ function lavoroDelGiornoPassato(nomeDetto, cosaDetta, giorno) {
   const aperto = lavori.filter(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(nome) && giorniDel(l).length <= 1)
     .sort((a, b) => Math.abs(daIso(a.data) - giornoMs) - Math.abs(daIso(b.data) - giornoMs))[0];
   if (aperto) return { lavoro: aperto, nota: `spostato a ${quando} (era ${nomeGiorno(aperto.data).toLowerCase()})`, sposta: true };
-  if (!cli && fermaClienteNuovo(nome)) return { errore: 'Col piano gratis non puoi aggiungere altri clienti' };   // (24/12)
+  if (!cli && fermaClienteNuovo(nome)) return { errore: 'In prova non puoi aggiungere altri clienti' };   // (24/12)
   const l = { id: nuovoIdLavoro(), nome, data: giorno, fatto: false, prezzo: null, dove: (cli && cli.dove) || '', tipo: tipoDaNome(nome) || TIPI[0], durata: durataSolita, cosa: cosaComeLavoriComuni(cosaDetta || '') };
   lavoroAggiungi(l);
   return { lavoro: l, nota: `nuovo lavoro di ${quando}`, creato: true };

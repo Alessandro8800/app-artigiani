@@ -148,7 +148,7 @@ const ATTREZZI = [
       if (giaFatto && data > tra(0)) return vaInConferma(giro, op, `${giornoBreve(data)} deve ancora venire`);
       if (!giaFatto && data < tra(0)) return vaInConferma(giro, op, `${giornoBreve(data)} è già passato`);
       const cli = trovaCliente(o.nome), nome = cli ? cli.nome : o.nome;
-      if (!cli && fermaClienteNuovo(nome)) return { errore: 'col piano gratis non si possono aggiungere altri clienti: non riprovare' };   // (24/12)
+      if (!cli && fermaClienteNuovo(nome)) return { errore: 'in prova non si possono aggiungere altri clienti: non riprovare' };   // (24/12)
       const nuovo = { id: nuovoIdLavoro(), nome, data, fatto: false, prezzo: o.importo || 0, dove: o.indirizzo || (cli && cli.dove) || '',
         tipo: (cli && cli.tipo) || tipoDaNome(nome) || TIPI[0], durata: o.ore > 0 ? Math.round(o.ore * 2) / 2 : durataSolita, ora: o.ora || '',
         cosa: cosaComeLavoriComuni(o.lavoro) };
@@ -423,7 +423,7 @@ const ATTREZZI = [
       if (clientiConosciuti().some(c => normalizza(c.nome) === normalizza(nome))) return { errore: `${nome} c'è già: per cambiare telefono o indirizzo usa cambia_cliente` };
       const cifre = String(inp.telefono || '').replace(/[^\d+]/g, '');
       if (cifre && cifre.replace(/\D/g, '').length < 6) return { errore: `il numero "${inp.telefono}" è troppo corto: chiedi di ripeterlo` };
-      if (fermaClienteNuovo(nome)) return { errore: 'col piano gratis non si possono aggiungere altri clienti: non riprovare' };   // (24/12)
+      if (fermaClienteNuovo(nome)) return { errore: 'in prova non si possono aggiungere altri clienti: non riprovare' };   // (24/12)
       const cera = extra[nome];
       Object.assign(prendiExtra(nome), { registrato: true, tel: cifre, dove: inp.indirizzo ? maiuscola(String(inp.indirizzo).trim()) : '', tipo: TIPI.includes(inp.tipo) ? inp.tipo : (tipoDaNome(nome) || TIPI[0]) });
       giro.fatti.push(`Cliente nuovo: ${nome}${cifre ? ' · ' + cifre : ''}`);

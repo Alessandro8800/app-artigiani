@@ -618,7 +618,7 @@ const GRUPPI_IMP = [
       paroleModificabili(el, {
         elenco: LAVORI_COMUNI, stelle: () => LAVORI_STELLE, segnaposto: 'Aggiungi un lavoro', maxVoci: 30,
         // (30/12) gratis: a un tocco se ne vedono 3 e non se ne aggiungono; quelli che ci sono restano
-        lucchetto: pianoGratis() ? pLucchetto('comuni', `Col piano gratis ne vedi ${limitiGratis().comuni} a un tocco`) : '',
+        lucchetto: pianoGratis() ? pLucchetto('comuni', `In prova ne vedi ${limitiGratis().comuni} a un tocco`) : '',
         rinomina: (vecchio, nuovo) => { const i = LAVORI_STELLE.indexOf(vecchio); if (i >= 0) LAVORI_STELLE[i] = nuovo; },
         puoiTogliere: () => true,
       });
@@ -628,7 +628,7 @@ const GRUPPI_IMP = [
       if (!COSTI_RAPIDI.some(t => typeof t === 'string' && t.trim() && isNaN(+t))) COSTI_RAPIDI.splice(0, Infinity, ...costiNomi());
       paroleModificabili(el, {
         elenco: COSTI_RAPIDI, stelle: costiStelle, segnaposto: 'Aggiungi una voce', maxVoci: 60,
-        lucchetto: pianoGratis() ? pLucchetto('comuni', `Col piano gratis ne vedi ${limitiGratis().comuni} a un tocco`) : '',
+        lucchetto: pianoGratis() ? pLucchetto('comuni', `In prova ne vedi ${limitiGratis().comuni} a un tocco`) : '',
         rinomina: (v, n) => { const S = costiStelle(), i = S.indexOf(v); if (i >= 0) S[i] = n; },
         puoiTogliere: () => COSTI_RAPIDI.length > 1 || '',
         nota: 'Le tocchi in Spesa › Di un lavoro, sotto Cos’è, per scrivere prima.',
@@ -638,7 +638,7 @@ const GRUPPI_IMP = [
     { id: 'tipispesa', nome: 'Categorie spese dell\'attività', valore: () => `${TIPI_SPESA.length} categorie`, corpo: el => {
       paroleModificabili(el, {
         elenco: TIPI_SPESA, stelle: () => SPESE_STELLE, segnaposto: 'Aggiungi una categoria', maxVoci: 200,
-        lucchetto: pianoGratis() ? pLucchetto('comuni', `Col piano gratis ne vedi ${limitiGratis().comuni} a un tocco`) : '',
+        lucchetto: pianoGratis() ? pLucchetto('comuni', `In prova ne vedi ${limitiGratis().comuni} a un tocco`) : '',
         rinomina: (v, n) => { speseRinominaTipo(v, n); const i = SPESE_STELLE.indexOf(v); if (i >= 0) SPESE_STELLE[i] = n; },
         puoiTogliere: () => TIPI_SPESA.length > 1 || '',
         nota: 'Le scegli quando segni una spesa dell’attività. Nei Conti vedi quanto spendi in ognuna.',
@@ -649,7 +649,7 @@ const GRUPPI_IMP = [
       const L = categorieFissi();
       paroleModificabili(el, {
         elenco: L, stelle: fissiStelle, segnaposto: 'Aggiungi una categoria', maxVoci: 100,
-        lucchetto: pianoGratis() ? pLucchetto('comuni', `Col piano gratis ne vedi ${limitiGratis().comuni} a un tocco`) : '',
+        lucchetto: pianoGratis() ? pLucchetto('comuni', `In prova ne vedi ${limitiGratis().comuni} a un tocco`) : '',
         rinomina: (vec, nuo) => {
           speseRicorrenti.forEach(r => { if (r.categoria === vec) r.categoria = nuo; });
           spese.forEach(sp => { if (sp.tipo === vec && spesaDaFisso(sp)) sp.tipo = nuo; });
@@ -691,7 +691,7 @@ const GRUPPI_IMP = [
       done: () => assistenteAttivo(), corpo: el => {
       if (!dentro()) {
         el.innerHTML = '<div class="p-pagina">' + pTasto('Entra con Google', { attr: 'data-entra="1"' })
-          + pNota('Entrando si accende Parla e parte la prova gratis. È un tocco, nessuna password.') + '</div>';
+          + pNota('Entrando parte la prova: 30 giorni, senza carta. È un tocco, nessuna password.') + '</div>';
         return;
       }
       el.innerHTML = '<div class="p-pagina">'
@@ -706,7 +706,7 @@ const GRUPPI_IMP = [
     { id: 'account', nome: 'Account', valore: () => dentro() ? 'Collegato' : 'Da attivare', corpo: el => {
       if (!dentro()) {
         el.innerHTML = '<div class="p-pagina">' + pTasto('Entra con Google', { attr: 'data-entra="1"' })
-          + pNota('Entrando si accende Parla, parte la prova gratis e i tuoi dati hanno una copia online. È un tocco, nessuna password.') + '</div>';
+          + pNota('Entrando parte la prova (30 giorni, senza carta) e i tuoi dati hanno una copia online. È un tocco, nessuna password.') + '</div>';
         return;
       }
       el.innerHTML = '<div class="p-pagina">' + pRiga({ nome: 'Sei entrato come', valore: sicuro(ACCOUNT.email || ''), apre: false })

@@ -98,6 +98,33 @@ describe('Parla senza codice: basta essere entrati', () => {
 });
 
 // (30/12) Una prova gratis per telefono: un account Google nuovo sullo stesso telefono non la fa ripartire
+// (31/12) La prova segue i dati: copia, account Google nuovo, altro telefono, dati rimessi = la prova NON riparte
+describe('la prova segue i dati', () => {
+  const entraCome = async (sub, email, tel) => (await (await chiedi('/account/google', { credenziale: await foglio({ sub, email }), dispositivo: tel })).json()).gettone;
+  const copia = (g, seme, tel) => chiedi('/account/copia', { dati: 'x', lavori: 3, clienti: 2, cose: 5, dispositivo: tel, seme }, g);
+  const prova = sub => riga("SELECT prova_fino FROM utenti WHERE google = '" + sub + "'").prova_fino;
+  it('stessi dati su un account nuovo e un telefono nuovo: la prova è quella di prima', async () => {
+    const g1 = await entraCome('111', 'marco@gmail.com', 'telefono-uno-123');
+    await copia(g1, 'seme-di-marco-0001', 'telefono-uno-123');
+    env.DB._db.prepare("UPDATE passati SET prova_fino = '2026-02-01'").run();   // la prima prova è finita da mesi
+    const g2 = await entraCome('222', 'furbo@gmail.com', 'telefono-due-456');
+    await copia(g2, 'seme-nuovo-9999999', 'telefono-due-456');                   // telefono vuoto: archivio nuovo, prova nuova
+    const piena = prova('222');
+    expect(piena > '2026-12-01').toBe(true);
+    await copia(g2, 'seme-di-marco-0001', 'telefono-due-456');                   // ha rimesso la copia vecchia
+    expect(prova('222')).toBe('2026-02-01');
+    expect(riga("SELECT dettaglio FROM storia WHERE cosa = 'prova' ORDER BY id DESC").dettaglio).toContain('questi dati avevano già fatto la prova');
+    expect(JSON.stringify(env.DB._db.prepare('SELECT * FROM passati').all())).not.toContain('seme-di-marco');   // solo l'impronta
+  });
+  it('una prova allungata dal pannello non viene riaccorciata alla copia dopo', async () => {
+    const g1 = await entraCome('111', 'marco@gmail.com', 'telefono-uno-123');
+    await copia(g1, 'seme-di-marco-0001', 'telefono-uno-123');
+    env.DB._db.prepare("UPDATE utenti SET prova_fino = '2027-06-30'").run();
+    await copia(g1, 'seme-di-marco-0001', 'telefono-uno-123');
+    expect(prova('111')).toBe('2027-06-30');
+  });
+});
+
 describe('una prova per telefono', () => {
   const prova = sub => riga("SELECT prova_fino FROM utenti WHERE google = '" + sub + "'").prova_fino;
   it('secondo account Google sullo stesso telefono: la prova è quella del primo, e resta scritto nella Storia', async () => {

@@ -81,7 +81,7 @@ async function mandaCopiaOnline({ forza = false } = {}) {
     if (!forza && !s.forza && impronta === s.impronta) return 'uguale';
     const c = contaLocale();
     // "forza" (questo telefono prende il posto dell'altro) mai con un telefono vuoto
-    const r = await chiediServer('/account/copia', { method: 'POST', body: JSON.stringify({ dati: await comprimiCopia(testo), lavori: c.lavori, clienti: c.clienti, cose: c.cose, dispositivo: dispositivoAssistente(), forza: (forza || !!s.forza) && c.cose > 0 }) });
+    const r = await chiediServer('/account/copia', { method: 'POST', body: JSON.stringify({ seme: semeDati(), dati: await comprimiCopia(testo), lavori: c.lavori, clienti: c.clienti, cose: c.cose, dispositivo: dispositivoAssistente(), forza: (forza || !!s.forza) && c.cose > 0 }) });
     if (r.ok) { scriviStatoCopia({ di: ACCOUNT.email, legata: true, impronta, quando: new Date().toISOString() }); return 'mandata'; }
     const motivo = (await r.json().catch(() => ({}))).motivo || 'errore';
     if (r.status === 401 && motivo === 'non_entrato') { if (typeof accountScaduto === 'function') accountScaduto(); return motivo; }   // entrato da un altro telefono: si dice subito

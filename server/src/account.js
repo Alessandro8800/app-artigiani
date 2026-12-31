@@ -60,7 +60,7 @@ const TABELLE = [
   'CREATE INDEX IF NOT EXISTS pagamenti_abb_utente ON pagamenti_abb (utente)',
 ];
 // Le colonne in più della persona: il server le aggiunge da solo ai database già creati
-const COLONNE_UTENTI = ['attivita TEXT', 'telefono TEXT', 'citta TEXT', 'versione TEXT', 'piattaforma TEXT', 'installata INTEGER', 'passi TEXT',
+const COLONNE_UTENTI = ['dati_impronta TEXT', 'attivita TEXT', 'telefono TEXT', 'citta TEXT', 'versione TEXT', 'piattaforma TEXT', 'installata INTEGER', 'passi TEXT',
   'visto TEXT', "stato TEXT NOT NULL DEFAULT 'attivo'", 'prova_fino TEXT', 'pro_fino TEXT', 'pro_dal TEXT', "note TEXT NOT NULL DEFAULT ''", 'frasi_mese INTEGER', 'origine TEXT', 'fissi TEXT',
   'disdetto TEXT',
   'stripe_cliente TEXT', 'stripe_abbonamento TEXT'];   // (30/12) Stripe: chi è su Stripe e quale abbonamento ha (src/stripe.js)   // (25/12) quando ha disdetto dall'app (data e ora): resta Pro fino a pro_fino, poi gratis. Un pagamento nuovo lo toglie.
@@ -69,7 +69,7 @@ export const IMPOSTAZIONI_BASE = { giorni_prova: 30, prezzo_mese: 10, prezzo_ann
 // (in messaggi, index.js); i clienti li ferma il telefono, perché i dati stanno lì: il server li dice all'app e segnala in Analisi.
 // (30/12, piano "Gratis e Pro fatti bene") L'unico elenco dei limiti del gratis: l'app li riceve da qui (pianoPerApp).
 // Frasi e preventivi li conta il server (ci costano); clienti, lavori comuni e persone li conta il telefono.
-export const GRATIS = { frasi_giorno: 5, preventivi_mese: 2, clienti: 10, comuni: 3, collaboratori: 1, dipendenti: 1 };
+export const GRATIS = { frasi_giorno: 5, preventivi_mese: 2, clienti: 25, comuni: 3, collaboratori: 1, dipendenti: 1 };
 // Quello che l'app deve sapere del suo piano: com'è messa, i prezzi scritti nel pannello, i limiti del gratis
 export const pianoPerApp = (u, imp) => {
   const p = pianoDi(u, oggi(), imp.giorni_prova || 30);
@@ -133,6 +133,21 @@ async function nuovoUtente(db, id, come, passato = null, telefono = null) {
 // (28/12) L'impronta di chi è passato: dall'identificativo di Google (o dall'email, per chi non l'ha)
 const improntaPassato = (env, u) => sha(env, 'passato|' + (u.google || u.email || u.id));
 // (30/12) e quella del telefono: dal suo nome a caso (dispositivoAssistente nell'app). Sul server resta solo l'impronta.
+// (31/12, il titolare) La prova segue anche i DATI. Ogni archivio ha un codice a caso ("seme") che viaggia nella copia: chi salva la copia,
+// fa un account Google nuovo e rimette i dati NON riparte coi 30 giorni. Sul server resta solo l'impronta del codice.
+// Si guarda una volta sola per account e per archivio: così una prova allungata dal pannello non viene riaccorciata.
+async function legaProvaAiDati(db, env, u, seme, giorniProva) {
+  const s = String(seme || '').trim().slice(0, 80); if (s.length < 8) return;
+  const impr = await sha(env, 'dati|' + s); if (u.dati_impronta === impr) return;
+  const mia = u.prova_fino || piuGiorniIso(String(u.creato || adesso()).slice(0, 10), giorniProva);
+  const gia = await db.prepare('SELECT prova_fino FROM passati WHERE impronta = ?').bind(impr).first();
+  if (!gia) await db.prepare('INSERT OR REPLACE INTO passati (impronta, prova_fino, piano, pro_fino, quando) VALUES (?, ?, ?, ?, ?)').bind(impr, mia, 'prova', null, adesso()).run();
+  else if (gia.prova_fino && gia.prova_fino < mia) {
+    await db.prepare('UPDATE utenti SET prova_fino = ? WHERE id = ?').bind(gia.prova_fino, u.id).run();
+    await segnaStoria(db, u.id, 'prova', 'questi dati avevano già fatto la prova: finisce il ' + gia.prova_fino);
+  }
+  await db.prepare('UPDATE utenti SET dati_impronta = ? WHERE id = ?').bind(impr, u.id).run();
+}
 const improntaTelefono = (env, dispositivo) => { const d = String(dispositivo || '').trim().slice(0, 80); return d.length >= 8 ? sha(env, 'telefono|' + d) : null; };
 // Le righe da aggiungere a un'eliminazione: ricorda la fine della prova e sposta la spesa del mese su una riga senza nome
 // (prima sparivano: bastava eliminare e rientrare per avere altri 30 giorni e il tetto di spesa a zero).
@@ -286,6 +301,7 @@ export async function account(request, env, url, aiuti) {
   if (strada === 'copia') {
     const u = await utenteDi(request, env);
     if (!u) return no(401, 'non_entrato', 'Devi entrare');
+    await legaProvaAiDati(db, env, u, corpo.seme, (await impostazioniAdmin(db)).giorni_prova || 30);
     const dati = typeof corpo.dati === 'string' ? corpo.dati : '';
     if (!dati) return no(400, 'copia_vuota', 'Copia senza dati');
     if (dati.length > COPIA_MAX) return no(413, 'copia_grande', 'La copia è troppo grande');

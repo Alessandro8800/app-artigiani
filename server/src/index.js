@@ -179,7 +179,9 @@ async function messaggi(request, env) {
   {
     const imp = await impostazioniAdmin(db), p = pianoDi(c.utente, giorno, imp.giorni_prova || 30);
     if (p.tipo === 'bloccato') return no(403, 'bloccato', 'Account fermato');
-    gratis = p.tipo === 'finita'; pro = p.tipo === 'pro';
+    // (31/12, il titolare) Solo Prova e Pro. La prova ha i limiti dal primo giorno (GRATIS); finita la prova l'assistente è fermo.
+    if (p.tipo === 'finita') return no(403, 'prova_finita', 'Prova finita');
+    gratis = p.tipo === 'prova'; pro = p.tipo === 'pro';
     tettoFrasi = c.utente.frasi_mese != null ? c.utente.frasi_mese : (pro ? imp.frasi_mese_pro : imp.frasi_mese_prova);
   }
   // (28/12) PRIMA si segna la chiamata (con una spesa stimata per eccesso), POI si guardano i tetti: i conti che si leggono

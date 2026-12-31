@@ -459,3 +459,34 @@ Il titolare (30/12): "ricordami tutti i numeri da cambiare… ci sono diverse co
 - Per pubblicare questo giro: PRIMA il server (`npx wrangler deploy` in `server/`), POI l'app (`git push`). Lo decide il titolare.
 - (31/12, il titolare) **Il tema chiaro/scuro è LIBERO anche nel gratis** (al sole serve per leggere). Bloccato resta solo il colore dei tasti.
   Sulle schede non scrivere più "colore e tema": solo "colore".
+
+### MODELLO NUOVO DEI PIANI (deciso dal titolare il 31/12): solo PROVA e PRO
+
+Sostituisce "prova con tutto, poi gratis per sempre". La parola "gratis" come piano NON esiste più.
+- **Prova** = usa l'app senza pagare e senza carta, **coi limiti dal primo giorno**, per 30 giorni al massimo, una volta sola.
+- **Pro** = ha pagato (subito, durante la prova o dopo). Ha tutto.
+- **Finita la prova senza pagare**: l'app si apre, **vede tutto e può portarsi via la copia, ma non aggiunge e non cambia più niente**:
+  ogni cosa porta a Passa a Pro. L'assistente è fermo.
+- Limiti della prova: quelli fatti il 30/12 (5 frasi al giorno, 2 preventivi al mese, promemoria e conto al cliente col lucchetto, niente Report
+  avanzato, 3 scelte veloci, colore bloccato, 1 collaboratore + 1 dipendente), ma **clienti 25** (non 10).
+- **Si entra subito con Google**: senza account l'app non si usa (da lì partono i 30 giorni).
+- **Furbi**: salvare la copia, fare un Google nuovo e rimettere i dati NON deve far ripartire la prova. La prova segue il telefono (già fatto)
+  e i DATI: ogni archivio ha un suo codice, che viaggia nella copia (file e online); il server lega la fine della prova a quel codice.
+  Non è perfetto (chi sa modificare il file a mano lo aggira), ma ferma il caso normale.
+- Sulle schede: mai "gratis" come piano. "Prova" e "Dimmelo Pro".
+- (31/12) **Modello Prova/Pro FATTO nel codice, salvato con git, NON pubblicato.** Quello che è ONLINE è ancora il modello vecchio (prova con tutto).
+  - Server: in prova valgono i limiti (`gratis = p.tipo === 'prova'` in `index.js`); a prova finita `403 prova_finita` per frasi e preventivi;
+    `GRATIS.clienti` = 25; `legaProvaAiDati` (in `account.js`): la copia online manda `seme`, il server ricorda l'impronta in `passati` e, la prima
+    volta che un account porta quei dati, gli dà la fine prova più vecchia. Colonna nuova `utenti.dati_impronta`.
+  - App (`05e-piano.js`): `pianoGratis()` ora è vero anche in prova (= "valgono i limiti"); `provaFinita()`; `scritturaFerma()` chiamata da
+    `ARCHIVIO.scrivi` (`dati/00-archivio.js`): a prova finita non si salva niente; se il salvataggio nasce da un tocco sale il foglio
+    "La prova è finita" e chiudendolo l'app si ricarica (`tornaAlVero`). `semeDati()` = il codice dell'archivio, dentro `datiAttivita.seme`.
+    Un Pro senza campo ha 7 giorni di margine dopo la scadenza prima di andare in sola lettura.
+  - CORRETTO un punto pericoloso in `05c-chiamate-assistente.js`: frasi o preventivi finiti NON segnano più "prova finita" (sarebbe andato in sola lettura).
+  - Si entra subito: la schermata Entra compare sempre a chi non è dentro; "Non ora" c'è solo se sul telefono ci sono già lavori (o sul vecchio indirizzo).
+  - Parole: "Prova", "Prova finita", "Dimmelo Pro". Guida riscritta (articolo "Prova e Dimmelo Pro"). Tendina: "Cosa ti stai perdendo".
+  - Provato: 897 test dell'app, 160 del server, build, 10 percorsi. A schermo su 127.0.0.9: la schermata Entra, il salvataggio fermato con un
+    tocco vero, il foglio, il ritorno com'era. NON provato: sul telefono vero; con un account vero che scade; il giro copia → account nuovo → ripristino dal vero.
+  - LIMITI NOTI: a prova finita l'utente scopre il blocco quando prova a salvare (può scrivere un lavoro intero e solo alla fine vede il foglio):
+    da migliorare fermando prima i tasti Nuovo / Fatto / Parla. Chi modifica a mano il file della copia può togliere il codice e rifare la prova.
+  - QUANDO SI PUBBLICA: chi oggi è in prova (il titolare) perde subito le cose di Pro. Il fratello è Pro senza scadenza: non cambia niente.

@@ -158,8 +158,8 @@ export async function admin(request, env, url, strada, { json, no, oggi, L }) {
       gruppo('prova_attivi', 'Prova che finisce entro 7 giorni, e la usano', 'Sono quelli da far passare a Pro adesso.', u => { const p = pianoDi(u, ogg, imp.giorni_prova || 30); return p.tipo === 'prova' && p.giorni <= 7 && attivoDa(u, piuGiorniIso(ogg, -6)); }),
       gruppo('finita_attivi', 'Prova finita, ma aprono ancora l’app', 'La usano a mano senza Parla: sono vicini a pagare.', u => pianoDi(u, ogg, imp.giorni_prova || 30).tipo === 'finita' && attivoDa(u, piuGiorniIso(ogg, -6))),
       // (24/12 sera) I 20 clienti li ferma il telefono; qui si vede chi è andato oltre lo stesso (la copia online non si rifiuta mai)
-      gruppo('gratis_oltre', `Gratis oltre i ${GRATIS.clienti} clienti`, 'Prova finita e più clienti di quanti il gratis ne permette: li avevano già, o il telefono non li ha fermati. Sono da far passare a Pro.',
-        u => pianoDi(u, ogg, imp.giorni_prova || 30).tipo === 'finita' && (clientiDi.get(u.id) || 0) > GRATIS.clienti),
+      gruppo('gratis_oltre', `Prova oltre i ${GRATIS.clienti} clienti`, 'In prova (o a prova finita) con più clienti di quanti la prova ne permette: li avevano già, o il telefono non li ha fermati. Sono da far passare a Pro.',
+        u => ['prova', 'finita'].includes(pianoDi(u, ogg, imp.giorni_prova || 30).tipo) && (clientiDi.get(u.id) || 0) > GRATIS.clienti),
     ];
 
     // Chi torna: per settimana di iscrizione, quanti c'erano nelle settimane dopo

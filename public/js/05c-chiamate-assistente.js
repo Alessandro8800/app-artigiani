@@ -37,7 +37,7 @@ function contaAssistente(campi) {
 // (10/12) I no del server dell'assistente, detti chiari
 const MOTIVI_SERVER = { non_entrato: 'devi entrare di nuovo', limite_giorno: 'per oggi basta assistente: domani si riparte',
   limite_preventivi: 'i preventivi di questo mese sono finiti', tetto: 'l’assistente di questo mese è finito', tetto_persona: 'hai finito l’assistente di questo mese',
-  prova_finita: 'la prova gratis è finita: per continuare a parlare all’app serve Dimmelo Pro', frasi_gratis: 'hai finito le frasi gratis di oggi: domani tornano', bloccato: 'il tuo account è stato fermato: scrivici', limite_mese: 'hai finito le frasi di questo mese', preventivi_gratis: 'hai già fatto i preventivi gratis di questo mese' };
+  prova_finita: 'la prova è finita: per continuare serve Dimmelo Pro', frasi_gratis: 'hai finito le frasi di oggi: domani tornano', bloccato: 'il tuo account è stato fermato: scrivici', limite_mese: 'hai finito le frasi di questo mese', preventivi_gratis: 'hai già fatto i preventivi gratis di questo mese' };
 function motivoErroreAI(e) {
   if (e && e.motivo && MOTIVI_SERVER[e.motivo]) return MOTIVI_SERVER[e.motivo];
   if (e && e.name === 'AbortError') return 'ci ha messo troppo';
@@ -82,7 +82,9 @@ function problemaAI(err) {
   if (err.motivo) {   // (10/12) un no del server, detto chiaro
     // (24/12 sera) Prova finita o preventivi gratis finiti: niente avviso, sale il foglio con "Passa a Pro" (05e-piano.js)
     if ((err.motivo === 'prova_finita' || err.motivo === 'frasi_gratis' || err.motivo === 'preventivi_gratis') && typeof apriFoglioPiano === 'function') {
-      segnaProvaFinita(); if (err.motivo !== 'preventivi_gratis' && typeof segnaFrasiGratisFinite === 'function') segnaFrasiGratisFinite();
+      // (31/12) Solo 'prova_finita' vuol dire prova finita (e da lì l'app non salva più). Frasi e preventivi finiti sono limiti della prova: si resta in prova.
+      if (err.motivo === 'prova_finita') { segnaProvaFinita(); apriFoglioPiano('finita'); return; }
+      if (err.motivo === 'frasi_gratis' && typeof segnaFrasiGratisFinite === 'function') segnaFrasiGratisFinite();
       apriFoglioPiano(err.motivo === 'preventivi_gratis' ? 'preventivi' : 'parla'); return;
     }
     if (typeof registraErrore === 'function') registraErrore({ messaggio: `Assistente: ${motivoErroreAI(err)}`, tipo: 'ai' });

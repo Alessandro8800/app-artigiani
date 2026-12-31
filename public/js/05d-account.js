@@ -61,7 +61,10 @@ function apriEntra(motivo) {
   const e = $('entra'); if (!e) return;
   if (INDIRIZZO_VECCHIO) $('entra-sotto').textContent = TESTO_SPOSTATI;
   else if (motivo) $('entra-sotto').textContent = motivo + ' Con Google è un tocco, nessuna password.';
-  $('entra-prova').textContent = entraVista() ? 'Non ora' : 'Prima la provo';
+  // (31/12, il titolare) si entra subito: da lì partono i 30 giorni di prova. "Non ora" resta solo a chi sta già usando l'app
+  // (chiude e torna a guardare) e sul vecchio indirizzo.
+  const giaDentro = !!(typeof lavori !== 'undefined' && lavori.length) || INDIRIZZO_VECCHIO;
+  $('entra-prova').textContent = 'Non ora'; $('entra-prova').hidden = !giaDentro;
   entraErrore('');
   e.hidden = false;
   disegnaTastoGoogle();
@@ -94,6 +97,6 @@ if (typeof document !== 'undefined') {
   });
   // All'apertura: chi non è dentro e non ha ancora scelto "Prima la provo" vede Entra.
   // Non durante le prove automatiche (navigator.webdriver), che altrimenti si fermerebbero qui.
-  const mostra = () => { if (!dentro() && serverAssistente() && (!entraVista() || INDIRIZZO_VECCHIO) && !navigator.webdriver) apriEntra(); };
+  const mostra = () => { if (!dentro() && serverAssistente() && !navigator.webdriver) apriEntra(); };   // (31/12) sempre, finché non entra
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mostra); else mostra();
 }
