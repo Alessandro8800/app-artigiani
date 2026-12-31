@@ -360,15 +360,14 @@ function vAbbonamenti() {
       <label class="campo">Frasi al mese in Prova (vuoto: senza limite)<input type="number" min="0" id="i-fprova" value="${imp.frasi_mese_prova ?? ''}"></label>
       <label class="campo">Frasi al mese in Pro (vuoto: 4.500)<input type="number" min="0" id="i-fpro" value="${imp.frasi_mese_pro ?? ''}"></label>
     </div><div class="fila" style="margin-top:12px"><button class="tasto pieno" data-fai="salva-imp">Salva le regole</button></div>
-    <h2>Registro del pannello</h2>
-    <div class="carta"><p class="sotto">Tutto quello che viene fatto da questo pannello, e le password sbagliate. Se vedi una riga che non hai fatto tu, cambia la password.</p><div class="fila"><button class="tasto" data-fai="registro">Mostra le ultime 200 righe</button></div><div id="registro" style="margin-top:12px;font-size:13px;line-height:1.7"></div>
     <p class="nota">I giorni di prova valgono per chi si iscrive da adesso. Sopra a tutto resta il tetto di sicurezza di ${soldi(P.limiti.tettoPersonaEuro)} al mese a persona. I prezzi servono per i conti di questa pagina: l’incasso vero arriverà con Stripe.</p></div>
     <div class="griglia g2"><div><h2>Piani in scadenza · entro 7 giorni</h2>
       ${P.inScadenza.length ? `<div class="tab-scorri"><table><tbody>${P.inScadenza.map(p => `<tr class="tocca" data-apri="${esc(p.id)}"><td><div class="chi"><b>${esc(p.nome || p.email)}</b><small>${esc(p.email)}</small></div></td><td>${etPiano(p)}</td><td>${esc(scadenza(p))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessuno.</div>'}</div>
       <div><h2>Pagamenti segnati, mese per mese</h2>
       ${P.incassi.length ? `<div class="tab-scorri"><table><thead><tr><th>Mese</th><th class="d">Pagamenti</th><th class="d">Euro</th></tr></thead><tbody>${P.incassi.map(m => `<tr><td>${MESI[+m.mese.slice(5, 7) - 1]} ${m.mese.slice(0, 4)}</td><td class="d">${m.n}</td><td class="d">${soldi(m.euro)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Ancora nessun pagamento.</div>'}</div></div>
     <h2>Chi ha finito la prova</h2>
-    ${(() => { const l = U.utenti.filter(p => p.piano === 'finita'); return l.length ? `<div class="tab-scorri"><table><tbody>${l.map(p => `<tr class="tocca" data-apri="${esc(p.id)}"><td><div class="chi"><b>${esc(p.nome || p.email)}</b><small>${esc(p.attivita || p.email)}</small></div></td><td>${esc(scadenza(p))}</td><td>visto ${esc(fa(p.visto))}</td><td class="d">${n0(p.frasi30)} frasi</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessuno.</div>'; })()}`;
+    ${(() => { const l = U.utenti.filter(p => p.piano === 'finita'); return l.length ? `<div class="tab-scorri"><table><tbody>${l.map(p => `<tr class="tocca" data-apri="${esc(p.id)}"><td><div class="chi"><b>${esc(p.nome || p.email)}</b><small>${esc(p.attivita || p.email)}</small></div></td><td>${esc(scadenza(p))}</td><td>visto ${esc(fa(p.visto))}</td><td class="d">${n0(p.frasi30)} frasi</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessuno.</div>'; })()}
+    <h2>Registro del pannello</h2><div class="carta"><p class="sotto">Tutto quello che viene fatto da questo pannello, e le password sbagliate. Se vedi una riga che non hai fatto tu, cambia la password.</p><div class="fila"><button class="tasto" data-fai="registro">Mostra le ultime 200 righe</button></div><div id="registro" style="margin-top:12px;font-size:13px;line-height:1.7"></div></div>`;
 }
 
 // ---------- Assistente e costi ----------
