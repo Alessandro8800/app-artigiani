@@ -1,4 +1,5 @@
 // (31/12) COLLAUDO OSTILE di account, prova, limiti, sessioni, copia online, eliminazione.
+// (31/12 sera) I buchi corretti hanno il nome 'CHIUSO:' e ora provano che il buco NON c'è più. 'RESTA:' = non si può chiudere del tutto.
 // Ogni prova PASSA descrivendo il comportamento di OGGI. Dove c'è scritto "// BUCO:" il comportamento di oggi è un problema.
 // Niente internet: Google e l'assistente sono finti.
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
@@ -28,6 +29,7 @@ async function entra(sub, dispositivo) {
 const utente = p => riga('SELECT * FROM utenti WHERE id = ?', p.id);
 const parla = (p, tipo = 'frase', corpo = {}) => chiedi('/v1/messages', { model: 'claude-haiku-5-5', max_tokens: 100, messages: [{ role: 'user', content: 'x' }], ...corpo }, p.gettone, 'POST', { 'X-Tipo': tipo });
 const copia = (p, corpo) => chiedi('/account/copia', { dati: 'DATI', lavori: 1, clienti: 1, cose: 2, dispositivo: 'tel-di-prova-1', ...corpo }, p.gettone);
+const SEGUITO = { messages: [{ role: 'user', content: 'x' }, { role: 'assistant', content: [{ type: 'tool_use', id: 't1', name: 'a', input: {} }] }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] }] };
 const ieri = () => new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
 const fraGiorni = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 
@@ -81,7 +83,7 @@ describe('PROVA: può ripartire?', () => {
 
   // BUCO: il "telefono" è solo una scritta che manda l'app. Senza scritta (o con una nuova: basta cancellare i dati del sito,
   // una finestra in incognito, un altro browser) un Google nuovo ha 30 giorni nuovi. Prova infinita = un Gmail nuovo al mese.
-  it('BUCO: Google nuovo SENZA nome del telefono (o con un nome inventato) → prova nuova di 30 giorni', async () => {
+  it('RESTA: Google nuovo SENZA nome del telefono (o con un nome inventato) → prova nuova di 30 giorni', async () => {
     const a = await entra(1, 'telefono-uno-aaaa');
     fai('UPDATE utenti SET prova_fino = ? WHERE id = ?', ieri(), a.id); fai('UPDATE passati SET prova_fino = ?', ieri());
     const b = await entra(2);                       // niente dispositivo
@@ -89,26 +91,38 @@ describe('PROVA: può ripartire?', () => {
     const d = await entra(4, 'corto');              // meno di 8 lettere: non conta
     for (const p of [b, c, d]) { expect(utente(p).prova_fino > fraGiorni(27)).toBe(true); expect((await parla(p)).status).toBe(200); }
   });
+  it('CHIUSO (freno): dalla stessa rete nascono al massimo 5 account nuovi all\'ora; chi esiste già entra sempre', async () => {
+    for (let i = 1; i <= 5; i++) expect((await entra(i)).stato).toBe(200);
+    const r = await chiedi('/account/google', { credenziale: await foglio({ sub: '6', email: 'p6@gmail.com' }) });
+    expect(r.status).toBe(429); expect((await r.json()).motivo).toBe('troppe_iscrizioni');
+    expect(riga('SELECT COUNT(*) AS n FROM utenti').n).toBe(5);
+    expect((await entra(1)).stato).toBe(200);
+  });
 
   // BUCO: i conti (5 frasi al giorno, 2 preventivi al mese) stanno sull'account. Durante i 30 giorni, sullo stesso telefono,
   // ogni Google in più porta altre 5 frasi al giorno e altri 2 preventivi: la fine prova è la stessa ma i limiti si moltiplicano.
-  it('BUCO: stesso telefono, due Google durante la prova → 5 + 5 frasi nello stesso giorno, 2 + 2 preventivi', async () => {
+  it('CHIUSO: stesso telefono, due Google durante la prova → le 5 frasi e i 2 preventivi sono del telefono, non a testa', async () => {
     const a = await entra(1, 'telefono-uno-aaaa');
     for (let i = 0; i < 5; i++) expect((await parla(a)).status).toBe(200);
     expect((await parla(a)).status).toBe(403);
     const b = await entra(2, 'telefono-uno-aaaa');
     expect(utente(b).prova_fino).toBe(utente(a).prova_fino);
-    for (let i = 0; i < 5; i++) expect((await parla(b)).status).toBe(200);
+    const r = await parla(b); expect(r.status).toBe(403); expect((await r.json()).motivo).toBe('frasi_gratis');
+    expect(riga('SELECT COALESCE(SUM(frasi), 0) AS n FROM uso WHERE codice = ?', b.chi).n).toBe(0);   // la frase rifiutata non resta contata
     for (let i = 0; i < 2; i++) expect((await parla(b, 'preventivo', { model: 'claude-sonnet-5-5' })).status).toBe(200);
+    const c = await entra(3, 'telefono-uno-aaaa');
+    expect((await parla(c, 'preventivo', { model: 'claude-sonnet-5-5' })).status).toBe(403);
+    // un altro telefono non c'entra
+    const d = await entra(4, 'telefono-due-bbbb'); expect((await parla(d)).status).toBe(200);
   });
 
   // BUCO (piccolo): se il telefono non riesce a usare la sua memoria l'app manda sempre "senza-memoria" (05c-chiamate-assistente.js).
   // Per il server sono tutti lo stesso telefono: il secondo che arriva così eredita la prova (magari già finita) del primo.
-  it('BUCO: due persone diverse col nome "senza-memoria" → la seconda nasce con la prova finita della prima', async () => {
+  it('CHIUSO: due persone diverse col nome "senza-memoria" → ognuna ha la sua prova', async () => {
     await entra(1, 'senza-memoria');
     fai('UPDATE passati SET prova_fino = ?', ieri());
     const b = await entra(2, 'senza-memoria');
-    expect(utente(b).prova_fino).toBe(ieri());
+    expect(utente(b).prova_fino > fraGiorni(27)).toBe(true);
   });
 });
 
@@ -190,40 +204,44 @@ describe('LIMITI della prova e soldi di API', () => {
 
   // BUCO: "frase" lo decide l'intestazione X-Tipo, che manda il telefono. Chi non scrive "frase" non consuma le 5 frasi:
   // in prova passano 30 chiamate al giorno (GRATIS.frasi_giorno * 6), ognuna grande fino a 200.000 caratteri.
-  it('BUCO: in prova, con X-Tipo diverso da "frase" passano 30 chiamate al giorno invece di 5', async () => {
+  it('CHIUSO: in prova, cambiare X-Tipo non serve: passano 5 frasi, non 30', async () => {
     const a = await entra(1, 'telefono-uno-aaaa');
     let passate = 0;
     for (let i = 0; i < 40; i++) if ((await parla(a, 'giro')).status === 200) passate++;
-    expect(passate).toBe(30);
-    expect(riga('SELECT frasi, chiamate FROM uso WHERE codice = ?', a.chi)).toMatchObject({ frasi: 0, chiamate: 30 });
+    expect(passate).toBe(5);
+    expect(riga('SELECT frasi, chiamate FROM uso WHERE codice = ?', a.chi)).toMatchObject({ frasi: 5, chiamate: 5 });
+    // il seguito VERO di una frase (porta il risultato di un attrezzo) non è una frase nuova
+    const b = await entra(2, 'telefono-due-bbbb');
+    expect((await parla(b)).status).toBe(200); expect((await parla(b, 'giro', SEGUITO)).status).toBe(200);
+    expect(riga('SELECT frasi, chiamate FROM uso WHERE codice = ?', b.chi)).toMatchObject({ frasi: 1, chiamate: 2 });
   });
   // BUCO: lo stesso per il Pro: le 4.500 frasi al mese si contano solo se X-Tipo è "frase". Senza, il tetto del mese non esiste
   // (restano il tetto di sicurezza al giorno e quello in euro).
-  it('BUCO: Pro con 2 frasi al mese: finite le frasi, con X-Tipo "giro" continua', async () => {
+  it('CHIUSO: Pro con 2 frasi al mese: finite le frasi, con X-Tipo "giro" NON continua', async () => {
     const a = await entra(1, 'telefono-uno-aaaa');
     fai("UPDATE utenti SET piano = 'pro', pro_fino = ?, frasi_mese = 2 WHERE id = ?", fraGiorni(20), a.id);
     expect((await parla(a)).status).toBe(200); expect((await parla(a)).status).toBe(200);
     expect((await parla(a)).status).toBe(429);
-    for (let i = 0; i < 10; i++) expect((await parla(a, 'giro')).status).toBe(200);
+    for (let i = 0; i < 3; i++) expect((await parla(a, 'giro')).status).toBe(429);
   });
 
   // BUCO (ALTO): max_tokens negativo. Il server fa Math.min(max_tokens, 8000) ma non mette un minimo: con -1e300 la "spesa stimata"
   // è un numero negativo enorme. Sommato e poi tolto dalla riga di oggi, per come sono fatti i numeri con la virgola,
   // CANCELLA tutta la spesa già segnata oggi per quella persona. Una richiesta così a fine giornata e il tetto in euro
   // (2 € in prova, 5 € Pro) non scatta mai, e la sua spesa sparisce anche dal tetto di tutti (30 €) e da quello delle prove (10 €).
-  it('BUCO: una richiesta con max_tokens = -1e300 azzera la spesa di oggi (i tetti in euro non lo fermano più)', async () => {
+  it('CHIUSO: una richiesta con max_tokens = -1e300 non tocca la spesa di oggi: il tetto in euro resta', async () => {
     env.TETTO_PERSONA_PROVA_EURO = '0.01';
     usoFinto = { input_tokens: 200000, output_tokens: 8000 };   // 0,024 $ a chiamata
     const a = await entra(1, 'telefono-uno-aaaa');
     expect((await parla(a, 'giro')).status).toBe(200);
-    expect(riga('SELECT costo_usd FROM uso WHERE codice = ?', a.chi).costo_usd).toBeGreaterThan(0.02);
+    const spesa = riga('SELECT costo_usd FROM uso WHERE codice = ?', a.chi).costo_usd; expect(spesa).toBeGreaterThan(0.02);
     const fermo = await parla(a, 'giro'); expect(fermo.status).toBe(429); expect((await fermo.json()).motivo).toBe('tetto_persona');
-    expect((await parla(a, 'giro', { max_tokens: -1e300 })).status).toBe(400);   // l'assistente la rifiuta, ma il danno è fatto
-    expect(riga('SELECT costo_usd, costo_prova_usd FROM uso WHERE codice = ?', a.chi)).toMatchObject({ costo_usd: 0, costo_prova_usd: 0 });
-    expect((await parla(a, 'giro')).status).toBe(200);   // di nuovo libero
+    for (const m of [-1e300, -1, 0, 0.2, 'x', null]) expect((await parla(a, 'giro', { max_tokens: m })).status).toBe(429);   // fermo come prima
+    expect(riga('SELECT costo_usd FROM uso WHERE codice = ?', a.chi).costo_usd).toBeCloseTo(spesa, 9);
+    expect(versoAI.every(c => c.max_tokens >= 1 && Number.isInteger(c.max_tokens))).toBe(true);
   });
   // BUCO: e mentre quella richiesta è in volo, la somma di TUTTI è negativa: anche gli altri passano sopra il tetto di tutti.
-  it('BUCO: mentre la richiesta negativa è in volo, il tetto di tutti (TETTO_MESE_EURO) non ferma nessuno', async () => {
+  it('CHIUSO: una richiesta negativa in volo non abbassa la somma di tutti: il tetto di tutti (TETTO_MESE_EURO) ferma', async () => {
     env.TETTO_MESE_EURO = '0.01'; env.TETTO_PROVE_EURO = '0.01';
     usoFinto = { input_tokens: 200000, output_tokens: 8000 };
     const a = await entra(1, 'telefono-uno-aaaa'), b = await entra(2, 'telefono-due-bbbb');
@@ -233,7 +251,7 @@ describe('LIMITI della prova e soldi di API', () => {
     const lenta = parla(a, 'giro', { max_tokens: -1e300 });
     await new Promise(r => setTimeout(r, 30));
     attesaAI = null;
-    expect((await parla(b, 'giro')).status).toBe(200);   // passa: la somma di tutti è sotto zero
+    expect((await parla(b, 'giro')).status).toBe(429);   // fermo: la somma di tutti non scende
     via(); await lenta;
   });
   it('a posto (confronto): senza trucchi il tetto in euro della persona ferma, e una richiesta rifiutata non lascia spesa', async () => {
@@ -280,14 +298,14 @@ describe('ACCOUNT BLOCCATO', () => {
   });
   // BUCO: "Elimina account" ricorda la fine della prova ma NON il blocco. Chi è stato fermato dal titolare elimina l'account,
   // rientra con lo stesso Google ed è di nuovo attivo (in prova se la prova non era finita, o Pro se aveva pagato).
-  it('BUCO: bloccato → Elimina account → rientra con lo stesso Google → non è più bloccato', async () => {
+  it('CHIUSO: bloccato → Elimina account → rientra con lo stesso Google → è ancora bloccato', async () => {
     const a = await entra(1, 'telefono-uno-aaaa');
     fai("UPDATE utenti SET stato = 'bloccato' WHERE id = ?", a.id);
     expect((await parla(a)).status).toBe(403);
     expect((await chiedi('/account/elimina', {}, a.gettone)).status).toBe(200);
     const b = await entra(1, 'telefono-uno-aaaa');
-    expect(utente(b).stato).toBe('attivo');
-    expect((await parla(b)).status).toBe(200);
+    expect(utente(b).stato).toBe('bloccato');
+    expect((await parla(b)).status).toBe(403);
   });
   // BUCO (piccolo): un bloccato (e uno con la prova finita) continua a poter scrivere sul server: copia online, misure, segnalazioni.
   it('BUCO: bloccato → può ancora salvare la copia online e mandare segnalazioni', async () => {
@@ -331,10 +349,11 @@ describe('DATI DEGLI ALTRI, sessioni, Google', () => {
   });
   // BUCO (piccolo): una sessione usata almeno una volta ogni 90 giorni non scade MAI: un gettone copiato vale finché il padrone
   // non rientra con Google (o non tocca Esci). Non c'è una durata massima.
-  it('BUCO: gettone creato due anni fa ma usato ieri → vale ancora', async () => {
+  it('CHIUSO: gettone creato due anni fa, anche se usato ieri → non vale più (si rientra con Google)', async () => {
     const a = await entra(1, 'telefono-uno-aaaa');
     fai('UPDATE sessioni SET creata = ?, ultimo_uso = ?', new Date(Date.now() - 730 * 864e5).toISOString(), new Date(Date.now() - 864e5).toISOString());
-    expect((await chiedi('/account/io', null, a.gettone, 'GET')).status).toBe(200);
+    expect((await chiedi('/account/io', null, a.gettone, 'GET')).status).toBe(401);
+    expect(riga('SELECT COUNT(*) AS n FROM sessioni').n).toBe(0);
   });
   it('a posto: Google → rifiuta aud a elenco, iss sbagliato, email_verified "false", foglio senza sub', async () => {
     const no = async d => expect((await chiedi('/account/google', { credenziale: await foglio(d) })).status).toBe(401);
@@ -351,10 +370,10 @@ describe('DATI DEGLI ALTRI, sessioni, Google', () => {
   });
   // BUCO (piccolo): /account/google non ha nessun freno. Ogni foglio con una chiave sconosciuta fa riscaricare le chiavi di Google
   // (una chiamata esterna a richiesta), senza limite per indirizzo di rete.
-  it('BUCO: 5 fogli con chiave sconosciuta → 5 chiamate a Google, nessun 429', async () => {
+  it('CHIUSO: 5 fogli con chiave sconosciuta → una sola chiamata in più a Google', async () => {
     await entra(1); const prima = versoGoogle;
     for (let i = 0; i < 5; i++) expect((await chiedi('/account/google', { credenziale: await foglio({ _kid: 'boh-' + i }) })).status).toBe(401);
-    expect(versoGoogle - prima).toBe(5);
+    expect(versoGoogle - prima).toBe(1);
   });
   it('a posto: l\'entrata con email e codice è spenta se il server non ha un servizio email (com\'è oggi in wrangler.toml)', async () => {
     expect((await chiedi('/account/codice', { email: 'x@esempio.it' })).status).toBe(503);
@@ -383,7 +402,7 @@ describe('COPIA ONLINE e spazio sul server', () => {
   });
   // BUCO: /misure non ha un tetto al giorno: ogni richiesta aggiunge fino a 60 frasi (500 lettere l'una) e 400 righe di tocchi,
   // con identificativi inventati. Anche da bloccato o a prova finita. Si riempie il database (D1 ha un limite di spazio).
-  it('BUCO: /misure mandata 5 volte con frasi inventate → 300 righe, nessun freno (anche a prova finita)', async () => {
+  it('CHIUSO: /misure a raffica → dopo 30 richieste in un\'ora il server dice basta', async () => {
     const a = await entra(1, 'telefono-uno-aaaa');
     fai('UPDATE utenti SET prova_fino = ? WHERE id = ?', ieri(), a.id);
     for (let g = 0; g < 5; g++) {
@@ -391,6 +410,8 @@ describe('COPIA ONLINE e spazio sul server', () => {
       expect((await chiedi('/misure', { frasi }, a.gettone)).status).toBe(200);
     }
     expect(riga('SELECT COUNT(*) AS n FROM frasi WHERE codice = ?', a.chi).n).toBe(300);
+    for (let g = 0; g < 25; g++) expect((await chiedi('/misure', {}, a.gettone)).status).toBe(200);
+    expect((await chiedi('/misure', {}, a.gettone)).status).toBe(429);
   });
   it('a posto: le segnalazioni hanno il tetto di 20 al giorno', async () => {
     const a = await entra(1, 'telefono-uno-aaaa');

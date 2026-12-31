@@ -196,7 +196,7 @@ describe('pulizia e indici', () => {
     await chiedi('/misure', { errori: [] }, g);
     sql("INSERT INTO errori_app (codice, giorno, messaggio, n) VALUES (?, '2025-01-01', 'boh', 1)", chi);
     expect((await chiedi('/misure', {}, g)).status).toBe(200);
-    expect(righe('SELECT chi FROM tentativi').map(r => r.chi)).toEqual(['adesso']);
+    expect(righe("SELECT chi FROM tentativi WHERE chi NOT LIKE 'm:%'").map(r => r.chi)).toEqual(['adesso']);   // 'm:' = il conta-richieste di /misure
     for (const t of ['tocchi', 'azioni', 'uso', 'errori_app']) expect(riga(`SELECT COUNT(*) n FROM ${t} WHERE giorno = '2025-01-01'`).n).toBe(1);
     expect(riga('SELECT COUNT(*) n FROM storia').n).toBeGreaterThan(0);
   });

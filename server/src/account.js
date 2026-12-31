@@ -121,7 +121,7 @@ async function nuovoUtente(db, id, come, passato = null, telefono = null) {
   }
   if (passato) {
     await db.batch([
-      db.prepare('UPDATE utenti SET piano = ?, prova_fino = ?, pro_fino = ?, visto = ? WHERE id = ?').bind(passato.piano === 'pro' ? 'pro' : 'prova', passato.prova_fino || ora.slice(0, 10), passato.pro_fino || null, ora, id),
+      db.prepare('UPDATE utenti SET piano = ?, prova_fino = ?, pro_fino = ?, visto = ?, stato = ? WHERE id = ?').bind(passato.piano === 'pro' || (passato.piano === 'bloccato' && passato.pro_fino) ? 'pro' : 'prova', passato.prova_fino || ora.slice(0, 10), passato.pro_fino || null, ora, passato.piano === 'bloccato' ? 'bloccato' : 'attivo', id),
       db.prepare('UPDATE OR REPLACE uso SET codice = ? WHERE codice = ?').bind('u:' + id, 'x:' + passato.impronta.slice(0, 24)),
       db.prepare('DELETE FROM passati WHERE impronta = ?').bind(passato.impronta),
     ]);
@@ -148,14 +148,15 @@ async function legaProvaAiDati(db, env, u, seme, giorniProva) {
   }
   await db.prepare('UPDATE utenti SET dati_impronta = ? WHERE id = ?').bind(impr, u.id).run();
 }
-const improntaTelefono = (env, dispositivo) => { const d = String(dispositivo || '').trim().slice(0, 80); return d.length >= 8 ? sha(env, 'telefono|' + d) : null; };
+// (31/12, collaudo) 'senza-memoria' è il nome che l'app dà a TUTTI i telefoni che non riescono a ricordarsene uno: non vale come telefono
+export const improntaTelefono = (env, dispositivo) => { const d = String(dispositivo || '').trim().slice(0, 80); return d.length >= 8 && d !== 'senza-memoria' ? sha(env, 'telefono|' + d) : null; };
 // Le righe da aggiungere a un'eliminazione: ricorda la fine della prova e sposta la spesa del mese su una riga senza nome
 // (prima sparivano: bastava eliminare e rientrare per avere altri 30 giorni e il tetto di spesa a zero).
 export async function ricordaPassato(env, db, u) {
   const imp = await impostazioniAdmin(db), impr = await improntaPassato(env, u);
   const fine = u.prova_fino || piuGiorniIso(String(u.creato || new Date().toISOString()).slice(0, 10), imp.giorni_prova || 30);
   return [
-    db.prepare('INSERT OR REPLACE INTO passati (impronta, prova_fino, piano, pro_fino, quando) VALUES (?, ?, ?, ?, ?)').bind(impr, fine, u.piano === 'pro' ? 'pro' : 'prova', u.pro_fino || null, new Date().toISOString()),
+    db.prepare('INSERT OR REPLACE INTO passati (impronta, prova_fino, piano, pro_fino, quando) VALUES (?, ?, ?, ?, ?)').bind(impr, fine, u.stato === 'bloccato' ? 'bloccato' : u.piano === 'pro' ? 'pro' : 'prova', u.pro_fino || null, new Date().toISOString()),   // (31/12, collaudo) chi era bloccato resta bloccato
     db.prepare('UPDATE OR REPLACE uso SET codice = ? WHERE codice = ?').bind('x:' + impr.slice(0, 24), 'u:' + u.id),
   ];
 }
@@ -203,8 +204,10 @@ async function apriSessione(env, u, dispositivo, nuovo) {
 // Si controlla: la firma (con le chiavi pubbliche di Google), che il foglio sia per la NOSTRA app (GOOGLE_CLIENT_ID),
 // che venga da Google, che non sia scaduto e che l'email sia verificata.
 let chiaviGoogle = null, chiaviFino = 0;
+let chiaviRifatte = 0;   // (31/12, collaudo) "da capo" al massimo una volta al minuto: un foglio finto non ci fa richiamare Google ogni volta
 async function chiaviDiGoogle(daCapo) {
-  if (!daCapo && chiaviGoogle && Date.now() < chiaviFino) return chiaviGoogle;
+  if (chiaviGoogle && ((!daCapo && Date.now() < chiaviFino) || (daCapo && Date.now() - chiaviRifatte < 60000))) return chiaviGoogle;
+  if (daCapo) chiaviRifatte = Date.now();
   const r = await fetch('https://www.googleapis.com/oauth2/v3/certs');
   if (!r.ok) throw new Error('chiavi di Google non raggiungibili');
   chiaviGoogle = (await r.json()).keys || []; chiaviFino = Date.now() + 3600000;
@@ -235,12 +238,13 @@ export async function leggiGoogle(env, credenziale) {
 export async function utenteDi(request, env) {
   const m = /^Bearer\s+(\S+)$/.exec(request.headers.get('Authorization') || '');
   if (!m) return null;
-  const s = await env.DB.prepare('SELECT s.impronta, s.ultimo_uso AS sessione_usata, u.* FROM sessioni s JOIN utenti u ON u.id = s.utente WHERE s.impronta = ?').bind(await sha(env, m[1])).first();
+  const s = await env.DB.prepare('SELECT s.impronta, s.ultimo_uso AS sessione_usata, s.creata AS sessione_creata, s.dispositivo AS sessione_dispositivo, u.* FROM sessioni s JOIN utenti u ON u.id = s.utente WHERE s.impronta = ?').bind(await sha(env, m[1])).first();
   if (!s) return null;
   const ora = new Date().toISOString(), usata = s.sessione_usata;
   // (30/12) Le sessioni scadono: un gettone fermo da 90 giorni non vale più (telefono venduto senza uscire, gettone copiato).
   // Quelle di prima, senza la data dell'ultimo uso, non si buttano: contano come usate oggi.
-  if (usata && usata < new Date(Date.now() - SESSIONE_GIORNI * 864e5).toISOString()) { await env.DB.prepare('DELETE FROM sessioni WHERE impronta = ?').bind(s.impronta).run(); return null; }
+  // (31/12, collaudo) e comunque non più di un anno dalla nascita, anche se usata ogni giorno
+  if ((usata && usata < new Date(Date.now() - SESSIONE_GIORNI * 864e5).toISOString()) || (s.sessione_creata && s.sessione_creata < new Date(Date.now() - 365 * 864e5).toISOString())) { await env.DB.prepare('DELETE FROM sessioni WHERE impronta = ?').bind(s.impronta).run(); return null; }
   // L'ultimo uso si segna qui, per ogni strada, ma al massimo una volta al giorno
   if (!usata || usata.slice(0, 10) !== ora.slice(0, 10)) await env.DB.prepare('UPDATE sessioni SET ultimo_uso = ? WHERE impronta = ?').bind(ora, s.impronta).run();
   // "Visto l'ultima volta": si segna al massimo una volta ogni 5 minuti
@@ -372,6 +376,8 @@ export async function account(request, env, url, aiuti) {
       || await db.prepare('SELECT * FROM utenti WHERE email = ? AND google IS NULL').bind(posta).first();
     const nuovo = !u;
     if (nuovo) {
+      // (31/12, collaudo) Un freno a chi rifà la prova con un Google nuovo dietro l'altro: poche iscrizioni NUOVE all'ora dalla stessa rete
+      if (await aiuti.segnaTentativo(db, 'i:' + await aiuti.impronta(request, env)) > Number(env.ISCRIZIONI_ORA || 5)) return no(429, 'troppe_iscrizioni', 'Troppe iscrizioni nuove da questa rete: riprova tra un’ora');
       u = { id: crypto.randomUUID(), email: posta, nome, piano: 'gratis', google: String(g.sub) };
       // l'email può essere già scritta (a mano, dal pannello) sulla riga di un altro: allora questa prende un segno in fondo
       if (await db.prepare('SELECT 1 AS c FROM utenti WHERE email = ?').bind(posta).first()) u.email = (posta + ' #' + String(g.sub).slice(-6)).slice(0, 120);

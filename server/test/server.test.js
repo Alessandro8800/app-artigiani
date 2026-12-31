@@ -62,7 +62,8 @@ describe('assistente', () => {
     expect(env.DB._db.prepare(`SELECT azione, n FROM azioni ORDER BY azione`).all()).toEqual([{ azione: 'nuovo_lavoro', n: 1 }, { azione: 'pagamento', n: 1 }]);
   });
   it('un secondo giro della stessa frase non conta come frase nuova', async () => {
-    await parla('frase'); await parla('giro');
+    // il seguito di una frase si riconosce dal contenuto: riporta il risultato di un attrezzo
+    await parla('frase'); await parla('giro', { messages: [{ role: 'user', content: 'x' }, { role: 'assistant', content: [{ type: 'tool_use', id: 't1', name: 'a', input: {} }] }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] }] });
     expect(riga(`SELECT frasi, chiamate FROM uso`)).toMatchObject({ frasi: 1, chiamate: 2 });
   });
   it('frasi del giorno finite: si ferma senza chiamare l\'assistente', async () => {

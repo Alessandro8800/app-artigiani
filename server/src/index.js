@@ -28,7 +28,7 @@ const MAX_TOKENS = 8000;
 const CAMPI_RICHIESTA = ['model', 'max_tokens', 'system', 'messages', 'tools', 'thinking', 'output_config', 'cache_control'];
 const MAX_CARATTERI = 200000;
 
-import { account, utenteDi, preparaAccount, pianoDi, impostazioniAdmin, GRATIS, oggi } from './account.js';
+import { account, utenteDi, preparaAccount, pianoDi, impostazioniAdmin, GRATIS, oggi, improntaTelefono } from './account.js';
 import { avvisoStripe, pagamento } from './stripe.js';
 import { admin } from './admin.js';
 const numero = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
@@ -158,7 +158,8 @@ async function messaggi(request, env) {
   } catch (e) { return no(400, 'corpo', 'Richiesta non leggibile'); }
   const modello = corpo.model in PREZZI ? corpo.model : 'claude-haiku-5-5';
   corpo.model = modello;
-  corpo.max_tokens = Math.min(numero(corpo.max_tokens, 1200), MAX_TOKENS);
+  // (31/12, collaudo) mai sotto 1: un numero negativo dava una spesa stimata negativa, che CANCELLAVA la spesa segnata (e i tetti in euro non scattavano più)
+  corpo.max_tokens = Math.max(1, Math.min(Math.round(numero(corpo.max_tokens, 1200)) || 1200, MAX_TOKENS));
   // (28/12) Passano solo gli attrezzi dell'app (quelli con il loro schema). Quelli che Anthropic esegue e fa pagare a parte
   // (ricerche sul web, calcoli) il server non li vede e nessun tetto li fermerebbe: l'app non li usa, quindi si buttano.
   if ('tools' in corpo) {
@@ -167,7 +168,11 @@ async function messaggi(request, env) {
   }
   const preventivo = modello === MODELLO_PREVENTIVI;
   const tipo = String(request.headers.get('X-Tipo') || 'altro');
-  const frase = !preventivo && tipo === 'frase';
+  // (31/12, collaudo) Cos'è una "frase" lo decide il server, non il telefono: ogni richiesta che NON è il seguito di una frase
+  // (cioè che non riporta il risultato di un attrezzo). Prima bastava cambiare X-Tipo per non farsi contare.
+  const ultimo = corpo.messages[corpo.messages.length - 1];
+  const seguito = !!ultimo && ultimo.role === 'user' && Array.isArray(ultimo.content) && ultimo.content.some(x => x && x.type === 'tool_result');
+  const frase = !preventivo && (tipo === 'frase' || !seguito);
 
   // I tetti: oggi, questo mese per lui, questo mese per tutti
   const giorno = oggi(), mese = giorno.slice(0, 7) + '-01';
@@ -191,7 +196,11 @@ async function messaggi(request, env) {
   const stima = (lunghezza / 3 * pe + corpo.max_tokens * pu) / 1e6;
   const messo = { chiamate: 1, frasi: frase ? 1 : 0, preventivi: preventivo ? 1 : 0, costo_usd: stima, costo_prova_usd: pro ? 0 : stima };
   await aggiungiUso(db, codice, giorno, messo);
-  const togli = (resta = {}, tieniChiamata = false) => aggiungiUso(db, codice, giorno, { chiamate: tieniChiamata ? 0 : -1, frasi: -messo.frasi, preventivi: -messo.preventivi, costo_usd: -stima, costo_prova_usd: -messo.costo_prova_usd, ...resta });
+  // (31/12, collaudo) In prova frasi e preventivi si contano anche sul TELEFONO: due Google sullo stesso telefono non hanno 5 frasi a testa
+  const imprTel = gratis ? await improntaTelefono(env, c.utente.sessione_dispositivo)   /* il telefono con cui è ENTRATO, non un'intestazione che si può togliere */ : null, telefono = imprTel ? 't:' + imprTel.slice(0, 24) : null;
+  if (telefono && (messo.frasi || messo.preventivi)) await aggiungiUso(db, telefono, giorno, { frasi: messo.frasi, preventivi: messo.preventivi });
+  const togli = async (resta = {}, tieniChiamata = false) => { if (telefono && (messo.frasi || messo.preventivi)) await aggiungiUso(db, telefono, giorno, { frasi: -messo.frasi, preventivi: -messo.preventivi }); return togliSuo(resta, tieniChiamata); };
+  const togliSuo = (resta = {}, tieniChiamata = false) => aggiungiUso(db, codice, giorno, { chiamate: tieniChiamata ? 0 : -1, frasi: -messo.frasi, preventivi: -messo.preventivi, costo_usd: -stima, costo_prova_usd: -messo.costo_prova_usd, ...resta });
   const fermo = async (stato, motivo, testo) => { await togli(); return no(stato, motivo, testo); };
   if (frase && tettoFrasi != null) {
     const f = await db.prepare('SELECT COALESCE(SUM(frasi), 0) AS n FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
@@ -202,12 +211,14 @@ async function messaggi(request, env) {
   const chiamateGiorno = Math.max(L.chiamateGiorno, frasiGiorno * 4);
   const usoOggi = await db.prepare('SELECT frasi, chiamate FROM uso WHERE codice = ? AND giorno = ?').bind(codice, giorno).first() || { frasi: 0, chiamate: 0 };
   // (30/12, scelta del titolare) Piano gratis: 5 frasi al giorno (prima Parla era fermo del tutto). Il conto è qui, non sul telefono.
-  if (gratis && !preventivo && (usoOggi.frasi > GRATIS.frasi_giorno || usoOggi.chiamate > GRATIS.frasi_giorno * 6)) return fermo(403, 'frasi_gratis', 'Frasi gratis di oggi finite');
+  const telOggi = telefono ? await db.prepare('SELECT frasi FROM uso WHERE codice = ? AND giorno = ?').bind(telefono, giorno).first() || { frasi: 0 } : { frasi: 0 };
+  if (gratis && !preventivo && (usoOggi.frasi > GRATIS.frasi_giorno || telOggi.frasi > GRATIS.frasi_giorno || usoOggi.chiamate > GRATIS.frasi_giorno * 6)) return fermo(403, 'frasi_gratis', 'Frasi gratis di oggi finite');
   if (frase && usoOggi.frasi > frasiGiorno) return fermo(429, 'limite_giorno', 'Frasi di oggi finite');
   if (usoOggi.chiamate > chiamateGiorno) return fermo(429, 'limite_giorno', 'Frasi di oggi finite');
   if (preventivo) {
     const p = await db.prepare('SELECT COALESCE(SUM(preventivi), 0) AS n FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
-    if (gratis && p.n > GRATIS.preventivi_mese) return fermo(403, 'preventivi_gratis', 'Preventivi gratis del mese finiti');
+    const pt = telefono ? await db.prepare('SELECT COALESCE(SUM(preventivi), 0) AS n FROM uso WHERE codice = ? AND giorno >= ?').bind(telefono, mese).first() : { n: 0 };
+    if (gratis && (p.n > GRATIS.preventivi_mese || pt.n > GRATIS.preventivi_mese)) return fermo(403, 'preventivi_gratis', 'Preventivi gratis del mese finiti');
     if (p.n > preventiviMese) return fermo(429, 'limite_preventivi', 'Preventivi del mese finiti');
   }
   const suo = await db.prepare('SELECT COALESCE(SUM(costo_usd), 0) AS usd FROM uso WHERE codice = ? AND giorno >= ?').bind(codice, mese).first();
@@ -287,6 +298,8 @@ async function misure(request, env) {
   const c = await chiChiama(request, env);
   if (c.errore) return c.errore;
   const codice = c.chi;
+  // (31/12, collaudo) un tetto: prima si poteva riempire il database a raffica
+  if (await segnaTentativo(db, 'm:' + codice) > 30) return no(429, 'troppe', 'Troppe richieste: riprova tra un’ora');
   const g = oggi(), daQui = piuGiorni(g, -30), lista = [];
   // (versione e primi passi li manda già /account/profilo, sulla riga dell'utente)
   // Tocchi: { giorno: { evento: n } }, solo gli ultimi 30 giorni
