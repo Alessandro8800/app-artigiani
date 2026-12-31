@@ -410,3 +410,19 @@ describe('a prova finita non si salva più', () => {
     expect(run('datiAttivita.seme')).toBe(s);
   });
 });
+
+// (31/12) L'avviso della prova, dentro Avvisi
+describe('l\'avviso della prova', () => {
+  it('a 6 giorni niente, da 5 giorni in giù sì; in Pro mai; a prova finita resta', () => {
+    run(`entra(); ricordaPiano(server('prova', tra(6)))`); expect(run('avvisoProva()')).toBe(null);
+    run(`ricordaPiano(server('prova', tra(5)))`); expect(run('avvisoProva().titolo')).toBe('La prova finisce tra 5 giorni');
+    run(`ricordaPiano(server('prova', tra(1)))`); expect(run('avvisoProva().titolo')).toBe('La prova finisce domani');
+    run(`ricordaPiano(server('prova', tra(0)))`); expect(run('avvisoProva().titolo')).toBe('La prova finisce oggi');
+    run(`ricordaPiano(server('pro', tra(3)))`); expect(run('avvisoProva()')).toBe(null);
+    run(`ricordaPiano(server('finita', tra(-2)))`); expect(run('avvisoProva()')).toMatchObject({ titolo: 'La prova è finita', alto: true, azione: 'Passa a Pro' });
+  });
+  it('sta tra gli Avvisi della casa', () => {
+    run(`entra(); ricordaPiano(server('prova', tra(3)))`);
+    expect(run(`calcolaAvvisi().some(a => a.gruppo === 'La tua prova')`)).toBe(true);
+  });
+});

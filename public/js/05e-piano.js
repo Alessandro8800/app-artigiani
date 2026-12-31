@@ -75,6 +75,15 @@ function semeDati() {
 // "pianoGratis" è rimasto il nome di "valgono i limiti della prova": true per tutti tranne chi è Pro.
 const pianoGratis = () => ['prova', 'finita', 'fuori', 'bloccato'].includes(pianoAdesso().tipo);
 const provaFinita = () => pianoAdesso().tipo === 'finita';
+// (31/12, il titolare) L'avviso della prova, dentro Avvisi: da 5 giorni prima della fine, e fisso quando è finita
+const GIORNI_AVVISO_PROVA = 5;
+function avvisoProva() {
+  const p = pianoAdesso(), apri = () => { if (typeof chiudiAvvisi === 'function') chiudiAvvisi(); apriPaginaPro(); };
+  if (p.tipo === 'finita') return { gruppo: 'La tua prova', chiave: 'prova:finita', alto: true, titolo: 'La prova è finita', sotto: 'I tuoi dati li vedi tutti. Per segnare ancora serve Dimmelo Pro.', azione: 'Passa a Pro', fai: apri };
+  if (p.tipo !== 'prova' || p.giorni == null || p.giorni > GIORNI_AVVISO_PROVA) return null;
+  const quando = p.giorni <= 0 ? 'finisce oggi' : p.giorni === 1 ? 'finisce domani' : `finisce tra ${p.giorni} giorni`;
+  return { gruppo: 'La tua prova', chiave: 'prova:' + p.fino, titolo: 'La prova ' + quando, sotto: 'Poi i tuoi dati li vedi, ma per segnare ancora serve Dimmelo Pro.', azione: 'Passa a Pro', fai: apri };
+}
 // Chiamata dall'archivio prima di ogni salvataggio: true = non scrivere. A prova finita niente viene più salvato;
 // se il salvataggio nasce da un tocco, sale il foglio "La prova è finita" e chiudendolo l'app torna com'era.
 let _scritturaPersa = false, _fermaAlle = 0;

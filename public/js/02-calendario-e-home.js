@@ -20,6 +20,8 @@ function calcolaAvvisi() {
   // 3. Lavori fatti senza prezzo (non risulterebbero mai da pagare)
   for (const l of lavori.filter(x => x.fatto && !x.memo && !(x.prezzo > 0)))
     avvisi.push({ gruppo: 'Senza prezzo', chiave: `prezzo:${l.id}`, titolo: l.nome, sotto: `${nomeGiorno(l.data)} · ${l.cosa || 'lavoro'} · fatto ma senza prezzo`, azione: 'Metti prezzo', fai: () => { chiudiAvvisi(); apriLavoro(l.id, 'prezzo'); } });
+  // (31/12, il titolare) La prova: 5 giorni prima della fine un avviso, e uno fisso quando è finita. Così nessuno lo scopre salvando.
+  { const av = typeof avvisoProva === 'function' ? avvisoProva() : null; if (av) avvisi.push(av); }
   // 4. Chi non ti paga: soglie arancione (messaggio) e rosso (telefonata) delle Impostazioni
   const ritardiAttivi = true;   // (4/12) l'interruttore "Pagamenti in ritardo" non c'è più: i ritardi si vedono sempre nell'app
   if (ritardiAttivi) {
@@ -113,6 +115,7 @@ const FRASE_AVVISI = {
   'Costi fissi': n => n === 1 ? '1 costo fisso da pagare' : `${n} costi fissi da pagare`,
   'Lavori da segnare': n => `${n} da segnare`,
   'Senza prezzo': n => `${n} senza prezzo`,
+  'La tua prova': () => (typeof provaFinita === 'function' && provaFinita() ? 'la prova è finita' : 'la prova sta finendo'),
   'Copia dei dati': n => 'copia dei dati da salvare',
 };
 function fraseAvvisi(avvisi) {
@@ -159,7 +162,7 @@ function aggiornaAvvisi() {
 function disegnaAvvisi() {
   const avvisi = calcolaAvvisi();
   // Prima i più urgenti: cronometro, poi chi non paga (dal più vecchio), lavori in sospeso, senza prezzo
-  const ordine = ['Cronometro', 'Chi deve pagare', 'Costi fissi', 'Lavori da segnare', 'Senza prezzo', 'Copia dei dati'];
+  const ordine = ['La tua prova', 'Cronometro', 'Chi deve pagare', 'Costi fissi', 'Lavori da segnare', 'Senza prezzo', 'Copia dei dati'];
   avvisi.sort((a, b) => ordine.indexOf(a.gruppo) - ordine.indexOf(b.gruppo) || (b.giorni || 0) - (a.giorni || 0));
   // (6/12) Ogni avviso: il testo (toccandolo si apre la cosa), i suoi tasti (Messaggio e Chiama vanno dritti a
   // WhatsApp e al telefono) e la X per nasconderlo 7 giorni

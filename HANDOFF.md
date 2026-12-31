@@ -490,3 +490,6 @@ Sostituisce "prova con tutto, poi gratis per sempre". La parola "gratis" come pi
   - LIMITI NOTI: a prova finita l'utente scopre il blocco quando prova a salvare (può scrivere un lavoro intero e solo alla fine vede il foglio):
     da migliorare fermando prima i tasti Nuovo / Fatto / Parla. Chi modifica a mano il file della copia può togliere il codice e rifare la prova.
   - QUANDO SI PUBBLICA: chi oggi è in prova (il titolare) perde subito le cose di Pro. Il fratello è Pro senza scadenza: non cambia niente.
+- (31/12) **Avviso della prova negli Avvisi** (`avvisoProva` in `05e-piano.js`, gruppo "La tua prova"): da 5 giorni prima della fine
+  ("La prova finisce tra N giorni") e fisso a prova finita, col tasto Passa a Pro. Sostituisce la scelta del 25/12 "nessun avviso sulla prova".
+  Non è una notifica del telefono: è una riga negli Avvisi dell'app. 899 test, build, percorsi. A schermo non guardato.
