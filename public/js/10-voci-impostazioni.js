@@ -355,9 +355,13 @@ const GRUPPI_IMP = [
           <span class="p-car-punti">${tpl.map((_, i) => `<i class="${i === _calVisto ? 'si' : ''}"></i>`).join('')}</span>
           <button type="button" class="p-mini p-gira" data-p-azione="gira" data-v="1" aria-label="Vista dopo"${_calVisto === tpl.length - 1 ? ' disabled' : ''}>${P_ICONA.indietro}</button></div>
           <div class="p-car-nome"><b>${TEMPLATE_CAL[id]}</b><small>${DESCRIVI_CAL[id] || ''}</small></div>
-          ${id === templateCalendario ? `<p class="p-car-inuso">${P_ICONA.spunta}In uso</p>` : id === 'anno' && pianoGratis() ? pTasto('<span>Con Dimmelo Pro</span>', { tipo: 'bordo', icona: IC_LUCCHETTO, attr: 'data-piano-blocco="anno"' }) : pTasto('Usa questa vista', { attr: `data-p-azione="usa" data-v="${id}"` })}`;
+          ${id === templateCalendario ? `<p class="p-car-inuso">${P_ICONA.spunta}In uso</p>` : id === 'anno' && pianoGratis() ? pTasto('Usa questa vista', { tipo: 'pieno fermo', attr: 'disabled aria-disabled="true"' }) : pTasto('Usa questa vista', { attr: `data-p-azione="usa" data-v="${id}"` })}`;
       };
-      el.innerHTML = `<div class="p-pagina"><div class="p-car">${tpl.map(id => `<div class="ac-cal">${ANTEPRIME_CAL[id] ? ANTEPRIME_CAL[id]() : ''}</div>`).join('')}</div><div class="p-car-nav">${nav()}</div></div>`;
+      el.innerHTML = `<div class="p-pagina"><div class="p-car">${tpl.map(id => {
+        // (31/12 sera, il titolare) In prova l'anteprima di Anno è sfocata, con sopra il lucchetto; il tasto sotto è grigio e fermo
+        const chiusa = id === 'anno' && pianoGratis(), dentro = ANTEPRIME_CAL[id] ? ANTEPRIME_CAL[id]() : '';
+        return chiusa ? `<div class="ac-cal ac-chiusa"><div class="ac-sotto" aria-hidden="true">${dentro}</div><button type="button" class="ac-sblocca" data-piano-blocco="anno">${IC_LUCCHETTO}<span>Lo sblocchi con Dimmelo Pro</span></button></div>` : `<div class="ac-cal">${dentro}</div>`;
+      }).join('')}</div><div class="p-car-nav">${nav()}</div></div>`;
       const car = el.querySelector('.p-car');
       requestAnimationFrame(() => { car.scrollLeft = _calVisto * car.clientWidth; });
       let t;

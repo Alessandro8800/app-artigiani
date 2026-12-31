@@ -505,3 +505,6 @@ Sostituisce "prova con tutto, poi gratis per sempre". La parola "gratis" come pi
   - Deciso di NON bloccare "Più giorni" e "Si ripete".
   - PREZZI: l'app mostra ancora quelli del pannello (10 e 99). 15 e 149 si mettono dal pannello INSIEME alle tariffe nuove su Stripe, se no uno legge 15 e paga 10.
   - Provato: 901 test, build, 10 percorsi; a schermo su 127.0.0.9 le quattro schermate. NON provato sul telefono vero; il pagamento dall'interruttore Anno non provato in Sandbox.
+- (31/12 sera) Due ritocchi del titolare, salvati con git, NON pubblicati: vista Anno in prova = anteprima sfocata con "Lo sblocchi con Dimmelo Pro"
+  (`ac-chiusa`, `ac-sblocca`) e tasto "Usa questa vista" grigio e fermo; Report in prova = dietro la scritta un pezzo di report finto ma credibile
+  (un numero e sei mesi, `kc-rp-finto`). 901 test, build, percorsi, visto a schermo su 127.0.0.9.

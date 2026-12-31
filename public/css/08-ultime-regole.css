@@ -921,3 +921,24 @@
 .kc-rp-sopra { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--t-m); font-weight: 700; color: var(--testo); }
 .kc-rp-sopra svg { flex: none; width: 18px; height: 18px; color: var(--foglia); }
 .kc-report-pro small { font-size: var(--t-m); line-height: 1.4; color: var(--testo-2); }
+
+/* (31/12 sera) Vista Anno in prova: anteprima sfocata col lucchetto sopra, e il tasto sotto grigio */
+.ac-cal.ac-chiusa { position: relative; }
+.ac-chiusa .ac-sotto { height: 100%; filter: blur(5px); opacity: .55; pointer-events: none; }
+.ac-sblocca { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: none; font: inherit; font-size: var(--t-l); font-weight: 700; color: var(--testo); cursor: pointer; }
+.ac-sblocca svg { flex: none; width: 20px; height: 20px; color: var(--foglia); }
+.p-tasto.fermo, .p-tasto.fermo:disabled { opacity: .35; filter: grayscale(1); pointer-events: none; }
+/* (31/12 sera) Report in prova: dietro la scritta un pezzo di report che sembra vero (un numero, sei mesi), sfocato */
+.kc-rp-grafico { height: 118px; }
+.kc-rp-finto { position: absolute; inset: 0; display: flex; align-items: stretch; gap: 14px; padding: 0 4px; text-align: left; filter: blur(4px); opacity: .6; }
+.kc-rp-num { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.kc-rp-num strong { font-family: var(--font-titoli); font-size: var(--t-2xl); font-weight: 800; color: var(--testo); white-space: nowrap; }
+.kc-rp-num em { font-style: normal; font-size: var(--t-s); color: var(--testo-2); white-space: nowrap; }
+.kc-rp-num em.su { color: var(--foglia); font-weight: 700; }
+.kc-rp-col { flex: 1; display: flex; align-items: stretch; gap: 7px; border-bottom: 1px solid var(--linea); background: repeating-linear-gradient(to top, transparent 0 23px, var(--linea) 23px 24px); }
+.kc-rp-col > span { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.kc-rp-col i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--foglia); }
+.kc-rp-col > span:last-child i { background: var(--rp-oro); }
+.kc-rp-col em { position: absolute; bottom: -16px; font-style: normal; font-size: 11px; color: var(--testo-2); }
+.kc-rp-col > span { position: relative; }
+.kc-report-pro small { margin-top: 8px; }
