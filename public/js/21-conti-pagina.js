@@ -238,6 +238,10 @@ function lavoriPerReport() { return lavori.filter(l => l.fatto && !l.iniziale &&
 const reportDal = () => { const d = daIso(inizioUso()); d.setDate(d.getDate() + REPORT_GIORNI); return iso(d); };
 const reportAperto = () => lavoriPerReport() >= REPORT_DOPO && reportDal() <= tra(0);
 function htmlTastoReport() {
+  // (31/12, il titolare) In prova: niente "si apre dopo 20 lavori". Il titolo al centro, un grafico sfocato e cosa c'è dentro.
+  if (typeof pianoGratis === 'function' && pianoGratis()) return `<button type="button" class="kc-report-pro" data-piano-blocco="report"><b>Report avanzato</b>
+    <span class="kc-rp-grafico"><span class="kc-rp-barre" aria-hidden="true">${[34, 58, 44, 76, 52, 90, 68].map(h => `<i style="height:${h}%"></i>`).join('')}</span><span class="kc-rp-sopra">${IC_LUCCHETTO}<span>Lo hai solo con Dimmelo Pro</span></span></span>
+    <small>Dove guadagni e dove perdi. E i consigli dell’assistente per il mese dopo.</small></button>`;
   if (reportAperto()) return `<button type="button" class="pr-riga kc-report-riga" id="kc-report"><span class="pr-nome">Report avanzato</span><span class="pr-valore"></span>${FRECCIA_FUORI}</button>`;
   const manca = REPORT_DOPO - lavoriPerReport();
   const riga = manca > 0 ? (manca === 1 ? 'Ne manca 1' : 'Ne mancano ' + manca) : 'Si apre il ' + fmtGiornoLungo.format(daIso(reportDal()));

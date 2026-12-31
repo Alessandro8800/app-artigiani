@@ -21,19 +21,24 @@ function riassuntoPersona(d) {
 // Ogni riga si scrive direttamente (si salva uscendo); a destra la × per togliere (con Annulla) o perché non si può.
 // Con stelle: l'elenco è diviso in "Subito a vista" (massimo 5, la stella: 19/12 sera) e "Gli altri, dietro ···".
 // stelle() = l'elenco dei nomi a vista (vuoto = i primi 5). sinistra(v, i) = un tasto piccolo al posto della stella.
-function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogliere, sinistra, destra, onAggiungi, maxVoci, nota = '', azioni = {}, lucchetto = '' }) {
+function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogliere, sinistra, destra, onAggiungi, maxVoci, nota = '', azioni = {}, liberi = 0 }) {
   const S = stelle ? stelle() : null;
   const aVista = S ? (S.filter(v => elenco.includes(v)).slice(0, STELLE_MAX).length ? S.filter(v => elenco.includes(v)).slice(0, STELLE_MAX) : elenco.slice(0, STELLE_MAX)) : null;
+  // (31/12, il titolare) In prova l'elenco si vede tutto, come in Pro, ma fermo: le prime `liberi` righe si possono riscrivere,
+  // le altre hanno il lucchetto al posto della stella; non si aggiunge e non si toglie niente.
+  const tue = liberi ? (aVista || elenco).slice(0, liberi) : null;
   const riga = v => {
     const i = elenco.indexOf(v), m = puoiTogliere(v, i);
+    if (tue && !tue.includes(v)) return `<div class="p-parola p-parola-ferma"><button type="button" class="p-mini p-lucch" data-piano-blocco="comuni" aria-label="${sicuro(v)}: con Dimmelo Pro">${IC_LUCCHETTO}</button><input value="${sicuro(v)}" disabled aria-label="${sicuro(v)}"></div>`;
+    if (tue) return pParola('parole', i, sicuro(v), S ? `<span class="p-mini p-stella on" aria-hidden="true">${P_ICONA.stella}</span>` : '', '');
     return pParola('parole', i, sicuro(v), S ? pStella('stella', i, aVista.includes(v), sicuro(v)) : (sinistra ? sinistra(v, i) : ''),
       (destra ? destra(v, i) : '') + (m === true ? pTogli('togli', i, sicuro(v)) : m ? `<span class="usato">${sicuro(m)}</span>` : ''));
   };
   const altri = S ? elenco.filter(v => !aVista.includes(v)) : [];
   el.innerHTML = '<div class="p-pagina">'
-    + (S ? pGruppo(`Subito a vista · ${aVista.length} di ${STELLE_MAX}`, aVista.map(riga).join('')) + (altri.length ? pGruppo('Gli altri, dietro ···', altri.map(riga).join('')) : '')
+    + (S ? pGruppo(tue ? 'Subito a vista' : `Subito a vista · ${aVista.length} di ${STELLE_MAX}`, aVista.map(riga).join('')) + (altri.length ? pGruppo('Gli altri, dietro ···', altri.map(riga).join('')) : '')
       : pGruppo('', elenco.map(riga).join('')))
-    + (lucchetto || (maxVoci && elenco.length >= maxVoci ? '' : pNuovaParola('parole', segnaposto))) + (nota ? pNota(nota) : '') + '</div>';
+    + (tue ? `<div class="p-fermo" inert aria-disabled="true">${pNuovaParola('parole', segnaposto)}</div>` : maxVoci && elenco.length >= maxVoci ? '' : pNuovaParola('parole', segnaposto)) + (nota ? pNota(nota) : '') + '</div>';
   pAttiva(el, {
     ...azioni,
     stella: i => {
@@ -350,7 +355,7 @@ const GRUPPI_IMP = [
           <span class="p-car-punti">${tpl.map((_, i) => `<i class="${i === _calVisto ? 'si' : ''}"></i>`).join('')}</span>
           <button type="button" class="p-mini p-gira" data-p-azione="gira" data-v="1" aria-label="Vista dopo"${_calVisto === tpl.length - 1 ? ' disabled' : ''}>${P_ICONA.indietro}</button></div>
           <div class="p-car-nome"><b>${TEMPLATE_CAL[id]}</b><small>${DESCRIVI_CAL[id] || ''}</small></div>
-          ${id === templateCalendario ? `<p class="p-car-inuso">${P_ICONA.spunta}In uso</p>` : pTasto('Usa questa vista', { attr: `data-p-azione="usa" data-v="${id}"` })}`;
+          ${id === templateCalendario ? `<p class="p-car-inuso">${P_ICONA.spunta}In uso</p>` : id === 'anno' && pianoGratis() ? pTasto('<span>Con Dimmelo Pro</span>', { tipo: 'bordo', icona: IC_LUCCHETTO, attr: 'data-piano-blocco="anno"' }) : pTasto('Usa questa vista', { attr: `data-p-azione="usa" data-v="${id}"` })}`;
       };
       el.innerHTML = `<div class="p-pagina"><div class="p-car">${tpl.map(id => `<div class="ac-cal">${ANTEPRIME_CAL[id] ? ANTEPRIME_CAL[id]() : ''}</div>`).join('')}</div><div class="p-car-nav">${nav()}</div></div>`;
       const car = el.querySelector('.p-car');
@@ -363,7 +368,7 @@ const GRUPPI_IMP = [
       pAttiva(el, {
         // Le frecce cambiano subito la vista mostrata (poi lo scorrimento la porta in vista)
         gira: d => { const i = _calVisto + +d; if (!tpl[i]) return; _calVisto = i; el.querySelector('.p-car-nav').innerHTML = nav(); car.scrollTo({ left: i * car.clientWidth, behavior: 'smooth' }); },
-        usa: id => { templateCalendario = id; tornaAnno = false; meseVisto = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1); tutto(); disegnaImpostazioni(); avvisa('Fatto: il calendario ora è ' + TEMPLATE_CAL[id]); },
+        usa: id => { if (id === 'anno' && fermaAnno()) return; templateCalendario = id; tornaAnno = false; meseVisto = new Date(OGGI.getFullYear(), OGGI.getMonth(), 1); tutto(); disegnaImpostazioni(); avvisa('Fatto: il calendario ora è ' + TEMPLATE_CAL[id]); },
       });
     } },
     // (12/12) Meteo rifatto: spento di base, solo con la zona del Profilo, gelo e vento a scelta. Il credito a MET Norway sta qui.
@@ -618,7 +623,7 @@ const GRUPPI_IMP = [
       paroleModificabili(el, {
         elenco: LAVORI_COMUNI, stelle: () => LAVORI_STELLE, segnaposto: 'Aggiungi un lavoro', maxVoci: 30,
         // (30/12) gratis: a un tocco se ne vedono 3 e non se ne aggiungono; quelli che ci sono restano
-        lucchetto: pianoGratis() ? pLucchetto('comuni', `In prova ne vedi ${limitiGratis().comuni} a un tocco`) : '',
+        liberi: pianoGratis() ? limitiGratis().comuni : 0,   // (31/12) in prova: le prime 3 sono tue, le altre col lucchetto
         rinomina: (vecchio, nuovo) => { const i = LAVORI_STELLE.indexOf(vecchio); if (i >= 0) LAVORI_STELLE[i] = nuovo; },
         puoiTogliere: () => true,
       });
@@ -628,7 +633,7 @@ const GRUPPI_IMP = [
       if (!COSTI_RAPIDI.some(t => typeof t === 'string' && t.trim() && isNaN(+t))) COSTI_RAPIDI.splice(0, Infinity, ...costiNomi());
       paroleModificabili(el, {
         elenco: COSTI_RAPIDI, stelle: costiStelle, segnaposto: 'Aggiungi una voce', maxVoci: 60,
-        lucchetto: pianoGratis() ? pLucchetto('comuni', `In prova ne vedi ${limitiGratis().comuni} a un tocco`) : '',
+        liberi: pianoGratis() ? limitiGratis().comuni : 0,   // (31/12) in prova: le prime 3 sono tue, le altre col lucchetto
         rinomina: (v, n) => { const S = costiStelle(), i = S.indexOf(v); if (i >= 0) S[i] = n; },
         puoiTogliere: () => COSTI_RAPIDI.length > 1 || '',
         nota: 'Le tocchi in Spesa › Di un lavoro, sotto Cos’è, per scrivere prima.',
@@ -638,7 +643,7 @@ const GRUPPI_IMP = [
     { id: 'tipispesa', nome: 'Categorie spese dell\'attività', valore: () => `${TIPI_SPESA.length} categorie`, corpo: el => {
       paroleModificabili(el, {
         elenco: TIPI_SPESA, stelle: () => SPESE_STELLE, segnaposto: 'Aggiungi una categoria', maxVoci: 200,
-        lucchetto: pianoGratis() ? pLucchetto('comuni', `In prova ne vedi ${limitiGratis().comuni} a un tocco`) : '',
+        liberi: pianoGratis() ? limitiGratis().comuni : 0,   // (31/12) in prova: le prime 3 sono tue, le altre col lucchetto
         rinomina: (v, n) => { speseRinominaTipo(v, n); const i = SPESE_STELLE.indexOf(v); if (i >= 0) SPESE_STELLE[i] = n; },
         puoiTogliere: () => TIPI_SPESA.length > 1 || '',
         nota: 'Le scegli quando segni una spesa dell’attività. Nei Conti vedi quanto spendi in ognuna.',
@@ -649,7 +654,7 @@ const GRUPPI_IMP = [
       const L = categorieFissi();
       paroleModificabili(el, {
         elenco: L, stelle: fissiStelle, segnaposto: 'Aggiungi una categoria', maxVoci: 100,
-        lucchetto: pianoGratis() ? pLucchetto('comuni', `In prova ne vedi ${limitiGratis().comuni} a un tocco`) : '',
+        liberi: pianoGratis() ? limitiGratis().comuni : 0,   // (31/12) in prova: le prime 3 sono tue, le altre col lucchetto
         rinomina: (vec, nuo) => {
           speseRicorrenti.forEach(r => { if (r.categoria === vec) r.categoria = nuo; });
           spese.forEach(sp => { if (sp.tipo === vec && spesaDaFisso(sp)) sp.tipo = nuo; });

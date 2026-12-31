@@ -71,14 +71,14 @@ describe('l\'app sa il suo piano', () => {
 describe('i prezzi arrivano dal server', () => {
   it('prima che arrivino valgono 10 € al mese e 99 € all\'anno', () => {
     expect(run('prezziPiano()')).toEqual({ mese: 10, anno: 99 });
-    expect(run('rigaAnnuale()')).toBe('Oppure 99 € all’anno: due mesi li offriamo noi');
+    expect(run('mesiGratisAnno()')).toBe('2 mesi gratis');
   });
   it('se il titolare cambia i prezzi nel pannello cambiano le scritte, e i mesi offerti si dicono solo se è vero', () => {
     run(`entra(); ricordaPiano(server('finita', tra(-1), { prezzi: { mese: 12, anno: 132 } }))`);
-    expect(run('rigaAnnuale()')).toBe('Oppure 132 € all’anno: un mese lo offriamo noi');
+    expect(run('mesiGratisAnno()')).toBe('1 mese gratis');
     expect(run(`testiFoglioPiano('parla').testo`)).toContain('12 € al mese');
     run(`ricordaPiano(server('finita', tra(-1), { prezzi: { mese: 10, anno: 120 } }))`);
-    expect(run('rigaAnnuale()')).toBe('Oppure 120 € all’anno');
+    expect(run('mesiGratisAnno()')).toBe('');
   });
 });
 
@@ -213,23 +213,25 @@ describe('la voce Abbonamento', () => {
     expect(h).toContain('Entra con Google');
     expect(h).not.toContain('Disdici');
   });
-  it('in prova: dice che non si paga e non si disdice niente, e c\'è Passa a Pro', () => {
+  it('in prova: niente testo sopra, la carta con Mese e Anno e Passa a Pro', () => {
     run(`entra(); ricordaPiano(server('prova', tra(12)))`);
     const h = pagina();
-    expect(h).toContain('Non paghi niente e non devi disdire niente');
+    expect(h).not.toContain('p-testo');   // (31/12, il titolare) via il testone
+    expect(h).toContain('data-pro-ogni="anno"');
+    expect(h).not.toContain('Scrivici');
     expect(h).toContain('Passa a Pro');
     expect(h).not.toContain('abb-disdici');
   });
   it('a prova finita: i limiti del gratis e Passa a Pro', () => {
     run(`entra(); ricordaPiano(server('finita', tra(-3)))`);
     const h = pagina();
-    expect(h).toContain('La prova è finita');
+    expect(h).toContain('Prova finita');
     expect(h).toContain('Passa a Pro');
   });
   it('in Pro con la scadenza: i pagamenti, la data del prossimo e il tasto per disdire', () => {
     run(`entra(); ricordaPiano(server('pro', tra(20))); _abbPagamenti = [{ quando: '2026-12-01T10:00:00.000Z', importo: 10, mesi: 1, fino: tra(20) }]; _abbDi = ACCOUNT.email`);
     const h = pagina();
-    expect(h).toContain('I tuoi pagamenti');
+    expect(h).toContain('Pagamenti e ricevute');
     expect(h).toContain('10 € · 1 mese');
     expect(h).toContain('Il prossimo pagamento è entro il');
     expect(h).toContain('abb-disdici');
@@ -380,16 +382,23 @@ describe('la carta di Pro, cosa ti perdi, il grazie', () => {
     run(`ricordaPiano(server('prova', tra(9)))`); expect(pagina()).toContain('Ti fai pagare prima'); expect(pagina()).toContain('Passa a Pro'); expect(pagina()).not.toContain('Cosa ti stai perdendo');
     run(`ricordaPiano(server('pro', null))`); expect(pagina()).not.toContain('Ti fai pagare prima');
   });
-  it('"E se resto gratis?": senza numeri non c\'è; con un cliente in ritardo dice quanti soldi', () => {
-    gratis();
-    expect(run('cosaPerdi()')).toEqual([]);
-    expect(pagina()).not.toContain('Cosa ti stai perdendo');
-    run(`lavori.push({ id: 1, nome: 'Rossi', data: tra(-60), fatto: true, prezzo: 340, cosa: 'Potatura' }); extra['Rossi'] = { tel: '333 1234567' }`);
-    const r = run('cosaPerdi()');
-    expect(r[0][0]).toContain('340');
-    expect(r[0][1]).toBe('ancora da incassare');
-    expect(pagina()).toContain('Cosa ti stai perdendo');
-    expect(pagina()).toContain('Con Pro non sarebbe successo.');
+  it('Mese o Anno: il prezzo della carta cambia, e i mesi gratis stanno sul tasto Anno', () => {
+    gratis(); run(`_proOgni = 'mese'`);
+    expect(run('proCarta()')).toContain('10 € <small>al mese');
+    expect(run('proCarta()')).toContain('2 mesi gratis');
+    run(`_proOgni = 'anno'`);
+    expect(run('proCarta()')).toContain('99 € <small>all’anno');
+    expect(run('proCarta()')).toContain('Come 8,25 € al mese');
+    run(`_proOgni = 'mese'`);
+  });
+  it('la vista Anno del calendario è di Pro; in Pro si sceglie', () => {
+    gratis(); expect(run('fermaAnno()')).toBe(true); expect(run(`testiFoglioPiano('anno').titolo`)).toBe('La vista Anno è in Dimmelo Pro');
+    run(`chiudiFoglioPiano(true); ricordaPiano(server('pro', null))`); expect(run('fermaAnno()')).toBe(false);
+  });
+  it('il Report in prova: la carta nuova, senza "si apre dopo"; in Pro quella di sempre', () => {
+    gratis(); const h = run('htmlTastoReport()');
+    expect(h).toContain('kc-report-pro'); expect(h).toContain('Lo hai solo con Dimmelo Pro'); expect(h).not.toContain('Si apre');
+    run(`ricordaPiano(server('pro', null))`); expect(run('htmlTastoReport()')).not.toContain('kc-report-pro');
   });
 });
 

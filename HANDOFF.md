@@ -493,3 +493,15 @@ Sostituisce "prova con tutto, poi gratis per sempre". La parola "gratis" come pi
 - (31/12) **Avviso della prova negli Avvisi** (`avvisoProva` in `05e-piano.js`, gruppo "La tua prova"): da 5 giorni prima della fine
   ("La prova finisce tra N giorni") e fisso a prova finita, col tasto Passa a Pro. Sostituisce la scelta del 25/12 "nessun avviso sulla prova".
   Non è una notifica del telefono: è una riga negli Avvisi dell'app. 899 test, build, percorsi. A schermo non guardato.
+- (31/12 sera) **Ritocchi del titolare dopo la prova sul telefono**, fatti e salvati con git, NON pubblicati:
+  - Abbonamento (chi può pagare): via il testo sopra, via "Cosa ti stai perdendo" (tolte `cosaPerdi`/`htmlCosaPerdi`), via "Hai un dubbio? Scrivici".
+    Nella carta di Pro in cima l'interruttore **Mese / Anno** (`_proOgni`, `proCarta`, `mesiGratisAnno`): il prezzo cambia e Passa a Pro paga subito
+    quello scelto (`data-pro-paga`), anche dalla pagina Abbonamento. "Carta e ricevute" sta dentro la tendina "Pagamenti e ricevute".
+  - Elenchi veloci nel Profilo in prova (`paroleModificabili`, opzione `liberi`): si vedono tutti; le prime 3 si riscrivono, le altre hanno il
+    lucchetto al posto della stella; "Aggiungi" c'è ma grigio e fermo; niente × e niente stelle da spostare. Non esiste un "riordina" (nemmeno in Pro).
+  - Calendario: la vista **Anno** è di Pro (`fermaAnno`, foglio 'anno'). Chi l'aveva già scelta la tiene.
+  - Report in prova: carta nuova `kc-report-pro` (titolo al centro con la scritta che sfuma, grafico sfocato finto, "Lo hai solo con Dimmelo Pro",
+    una frase sui consigli per il mese dopo). Niente più "si apre dopo 20 lavori" a chi è in prova.
+  - Deciso di NON bloccare "Più giorni" e "Si ripete".
+  - PREZZI: l'app mostra ancora quelli del pannello (10 e 99). 15 e 149 si mettono dal pannello INSIEME alle tariffe nuove su Stripe, se no uno legge 15 e paga 10.
+  - Provato: 901 test, build, 10 percorsi; a schermo su 127.0.0.9 le quattro schermate. NON provato sul telefono vero; il pagamento dall'interruttore Anno non provato in Sandbox.

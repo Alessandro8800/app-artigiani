@@ -893,3 +893,31 @@
 @keyframes gz-su { to { opacity: 1; transform: none; } }
 @keyframes gz-scoppia { 0% { opacity: 1; transform: translate(0,0) rotate(0) scale(.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .grazie-pro * { animation-duration: .01s !important; animation-delay: 0s !important; } }
+
+/* (31/12) La carta di Pro: l'interruttore Mese / Anno sopra il prezzo */
+.pro-ogni { margin: 0 0 18px; }
+.pro-ogni > button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pro-ogni > button small { padding: 2px 8px; border-radius: 99px; font-size: var(--t-s); font-weight: 700; white-space: nowrap; background: color-mix(in srgb, var(--foglia) 18%, transparent); color: var(--foglia); }
+.pro-ogni > button.attivo small { background: color-mix(in srgb, var(--sul-foglia) 18%, transparent); color: var(--sul-foglia); }
+.pro-prezzo-sotto { margin: 4px 0 0; font-size: var(--t-m); color: var(--testo-2); }
+#abb-pagina .pro-carta { margin: 16px 0 20px; }
+/* (31/12) Elenchi veloci in prova: le righe ferme col lucchetto, e "Aggiungi" grigio che non si tocca */
+.p-parola-ferma input:not([type=checkbox]):not([type=radio]):not([type=range]) { color: var(--testo-2); opacity: .6; -webkit-text-fill-color: currentColor; }
+.p-mini.p-lucch { color: var(--testo-2); }
+.p-mini.p-lucch svg { width: 20px; height: 20px; }
+.p-fermo { opacity: .4; pointer-events: none; }
+.p-fermo .p-nuova svg { margin: 0 11px; }
+/* (31/12) Report avanzato in prova: titolo al centro con la scritta che sfuma, grafico sfocato sotto */
+.kc-report-pro { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; margin: 24px 0 0; padding: 22px 16px 18px; border: 1px solid var(--linea); border-radius: var(--r-box); background: var(--carta); text-align: center; font: inherit; color: var(--testo); cursor: pointer; }
+.kc-report-pro b { font-family: var(--font-titoli); font-size: var(--t-2xl); line-height: 1.15;
+  background: linear-gradient(100deg, var(--foglia) 0%, var(--rp-oro) 45%, #fff3c4 50%, var(--rp-oro) 55%, var(--foglia) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  font-weight: 800; animation: rp-riflesso 6s ease-in-out infinite; }
+:root[data-theme="light"] .kc-report-pro b { background-image: linear-gradient(100deg, var(--foglia) 0%, var(--rp-oro) 45%, #e8b830 50%, var(--rp-oro) 55%, var(--foglia) 100%); }
+@media (prefers-reduced-motion: reduce) { .kc-report-pro b { animation: none; background-position: 50% 0; } }
+.kc-rp-grafico { position: relative; display: block; width: 100%; height: 96px; }
+.kc-rp-barre { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding: 0 12%; filter: blur(5px); opacity: .55; }
+.kc-rp-barre i { flex: 1; max-width: 26px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, var(--rp-oro), var(--foglia)); }
+.kc-rp-sopra { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--t-m); font-weight: 700; color: var(--testo); }
+.kc-rp-sopra svg { flex: none; width: 18px; height: 18px; color: var(--foglia); }
+.kc-report-pro small { font-size: var(--t-m); line-height: 1.4; color: var(--testo-2); }

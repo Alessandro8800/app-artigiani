@@ -157,6 +157,7 @@ function fermaPreventivoNuovo() {
   if (!pianoGratis() || preventiviDelMese() < limitiGratis().preventivi_mese) return false;
   apriFoglioPiano('preventivi'); return true;
 }
+function fermaAnno() { if (!pianoGratis()) return false; apriFoglioPiano('anno'); return true; }
 function fermaReport() { if (!pianoGratis()) return false; apriFoglioPiano('report'); return true; }
 // Parla a prova finita (scelta X): il microfono è quello di sempre, al tocco sale il foglio
 // (30/12) Il gratis ha 5 frasi al giorno: le conta il server. Quando dice "finite", il telefono se lo ricorda fino a domani,
@@ -218,11 +219,6 @@ function rigaPiano() {
   return 'Entra per iniziare la prova';
 }
 const _prezzoMese = () => `${euro(prezziPiano().mese)} al mese`;
-// L'annuale, con quanti mesi si risparmiano (solo se è vero)
-function rigaAnnuale() {
-  const pr = prezziPiano(), mesi = Math.round(12 - pr.anno / pr.mese);
-  return `Oppure ${euro(pr.anno)} all’anno` + (mesi >= 2 ? `: ${mesi === 2 ? 'due' : mesi} mesi li offriamo noi` : mesi === 1 ? ': un mese lo offriamo noi' : '');
-}
 function testiFoglioPiano(quale, chi) {
   const L = limitiGratis(), fuori = pianoAdesso().tipo === 'fuori', pro = `serve Dimmelo Pro: ${_prezzoMese()}.`;
   const entra = 'Entra con Google: parte la prova, 30 giorni senza carta.';
@@ -243,6 +239,7 @@ function testiFoglioPiano(quale, chi) {
   if (quale === 'preventivi' && fuori) return { titolo: 'Il preventivo lo scrive l’assistente', testo: 'Per farlo serve entrare. ' + entra };   // (28/12) senza entrare le stime sono zero: prima ne prometteva 2
   if (quale === 'preventivi') return { titolo: `Hai già fatto le ${L.preventivi_mese} stime veloci del mese`,
     testo: `${fuori ? 'Senza entrare' : 'In prova'} hai ${L.preventivi_mese} stime veloci al mese: il mese prossimo si riparte. ` + (fuori ? entra : `Con Dimmelo Pro il preventivo è completo, ti chiede quello che manca, e ne fai fino a 200 al mese: ${_prezzoMese()}.`) };
+  if (quale === 'anno') return { titolo: 'La vista Anno è in Dimmelo Pro', testo: 'Le altre viste del calendario le scegli quando vuoi. ' + (fuori ? entra : 'Per vedere tutto l’anno ' + pro) };
   if (quale === 'report') return { titolo: 'Il Report avanzato è in Dimmelo Pro',
     testo: 'I conti del mese restano qui come sempre. ' + (fuori ? entra : 'Per il Report e il piano del mese ' + pro) };
   return { titolo: `Le ${L.frasi_giorno} frasi di oggi sono finite`,
@@ -277,22 +274,17 @@ const PRO_DENTRO = () => [
   ['Sai quanto guadagni davvero', 'Report avanzato e piano per il mese successivo.'],
   ['Nessun limite', 'Tutti i clienti e i collaboratori che hai.'],
 ];
-const proCarta = () => `<div class="pro-carta"><div class="pro-prezzo">${euro(prezziPiano().mese)} <small>al mese</small></div><ul class="pro-cosa">${PRO_DENTRO().map(([t, s]) => `<li>${P_ICONA.spunta}<span><b>${t}</b><small>${s}</small></span></li>`).join('')}</ul></div>`;
-// "E se resto gratis?": i SUOI numeri, solo quelli che dicono qualcosa. Nessun numero = niente tendina.
-function cosaPerdi() {
-  const righe = [], L = limitiGratis();
-  try {
-    let soldi = 0, quanti = 0;
-    for (const c of clientiConosciuti()) { const k = conto(c.nome); if (k && k.dovuto > 0 && passoSollecito(datiCliente(c.nome), k)) { soldi += k.dovuto; quanti++; } }
-    if (soldi > 0) righe.push([euro(soldi), 'ancora da incassare', `${quanti === 1 ? 'Un cliente è' : quanti + ' clienti sono'} in ritardo: il promemoria è pronto ma non parte.`]);
-  } catch (e) { /* senza questa riga */ }
-  const g = giorniSenzaAssistente();
-  if (g > 0) righe.push([g === 1 ? '1 giorno' : g + ' giorni', 'senza assistente', `Questo mese le ${L.frasi_giorno} frasi sono finite ${g === 1 ? 'una volta' : g + ' volte'}: il resto l’hai segnato a mano.`]);
-  try { const n = clientiConosciuti().length; if (n >= L.clienti) righe.push([n + ' clienti', 'e il prossimo non entra', `In prova ti fermi a ${L.clienti}.`]); } catch (e) { /* senza */ }
-  try { if (preventiviDelMese() >= L.preventivi_mese) righe.push([L.preventivi_mese + ' preventivi', 'finiti per questo mese', 'Il prossimo lo fai dal mese nuovo.']); } catch (e) { /* senza */ }
-  return righe;
+// (31/12, il titolare) In cima alla carta l'interruttore Mese / Anno: il prezzo cambia lì, e Passa a Pro paga quello scelto
+let _proOgni = 'mese';
+function mesiGratisAnno() { const pr = prezziPiano(), m = Math.round(12 - pr.anno / pr.mese); return m >= 2 ? m + ' mesi gratis' : m === 1 ? '1 mese gratis' : ''; }
+function proCarta() {
+  const pr = prezziPiano(), anno = _proOgni === 'anno', gratis = mesiGratisAnno();
+  const tasto = (k, nome, sotto) => `<button type="button" class="${_proOgni === k ? 'attivo' : ''}" data-pro-ogni="${k}" role="radio" aria-checked="${_proOgni === k}">${nome}${sotto ? `<small>${sotto}</small>` : ''}</button>`;
+  return `<div class="pro-carta"><div class="segmenti pro-ogni" role="radiogroup" aria-label="Ogni quanto paghi">${tasto('mese', 'Mese')}${tasto('anno', 'Anno', gratis)}</div>`
+    + `<div class="pro-prezzo">${euro(anno ? pr.anno : pr.mese)} <small>${anno ? 'all’anno' : 'al mese'}</small></div>`
+    + `<p class="pro-prezzo-sotto">${anno ? `Come ${euro(arrotonda(pr.anno / 12))} al mese` : 'Disdici quando vuoi'}</p>`
+    + `<ul class="pro-cosa">${PRO_DENTRO().map(([t, s]) => `<li>${P_ICONA.spunta}<span><b>${t}</b><small>${s}</small></span></li>`).join('')}</ul></div>`;
 }
-const htmlCosaPerdi = () => { const r = cosaPerdi(); return r.length ? pAltro('abb-perdi', 'Cosa ti stai perdendo', r.map(([n, t, s]) => `<div class="perso"><b>${sicuro(n)}</b><strong>${t}</strong><span>${s}</span></div>`).join('') + '<p class="perso-fine">Con Pro non sarebbe successo.</p>') : ''; };
 
 // ---------- (30/12) Il grazie dopo il pagamento: spunta che si disegna, coriandoli, "Grazie!" ----------
 // Dura meno di due secondi. Un tocco dove vuoi lo chiude; dopo 3 secondi compare anche "Continua".
@@ -318,10 +310,9 @@ function disegnaPaginaPro() {
   let corpo;
   if (p.tipo === 'pro') corpo = `<p class="pro-sotto">Sei in Dimmelo Pro${p.fino ? ' ' + _finoAl(p.fino) : ''}. Grazie.</p><div class="pro-spazio"></div>${scrivici}<p class="pro-piccolo">Pagamenti e disdetta li trovi in Impostazioni → Abbonamento.</p>`;
   else if (p.tipo === 'bloccato') corpo = `<p class="pro-sotto">Il tuo account è stato fermato. Scrivici e lo sistemiamo. I tuoi lavori restano qui.</p><div class="pro-spazio"></div>${scrivici}`;
-  else corpo = '<p class="pro-sotto">Quello che ci guadagni.</p>'
-    + proCarta()
+  else corpo = proCarta()
     + (p.tipo === 'prova' && p.giorni != null ? `<p class="pro-prova">Sei in prova: ${_giorniProva(p.giorni)}.</p>` : '')
-    + '<div class="pro-spazio"></div>' + pTasto('Passa a Pro', { attr: 'data-pro-paga="mese"' }) + pLink(rigaAnnuale(), 'data-pro-paga="anno"')
+    + '<div class="pro-spazio"></div>' + pTasto('Passa a Pro', { attr: 'data-pro-paga="scelto"' })
     + '<p class="pro-piccolo">Disdici quando vuoi. I tuoi lavori restano sempre tuoi.</p>';
   pop.innerHTML = `<div class="pro-dentro">${testa}${corpo}</div>`;
   $('pro-chiudi').onclick = chiudiPaginaPro;
@@ -334,8 +325,6 @@ function apriPaginaPro() {
     pop = document.createElement('div'); pop.id = 'pro-pagina'; pop.className = 'rp-foglio';
     pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Dimmelo Pro');
     pop.onclick = e => {
-      const paga = e.target.closest && e.target.closest('[data-pro-paga]');
-      if (paga) return vaiAPagare(paga.dataset.proPaga);
       if (e.target.closest && e.target.closest('[data-pro-scrivi]')) scriviAlTitolare(`Ciao, ti scrivo per il mio abbonamento a Dimmelo. La mia email nell’app è ${ACCOUNT && ACCOUNT.email || ''}.`);
     };
     document.body.appendChild(pop);
@@ -372,26 +361,23 @@ function disegnaAbbonamento(el) {
     return;
   }
   const paga = p.tipo === 'prova' || p.tipo === 'finita', disdici = p.tipo === 'pro' && p.fino && !p.disdetto;
-  let h = pRiga({ nome: 'Il tuo piano', valore: sicuro(rigaPiano()), apre: false }) + `<p class="p-testo">${abbCosaHai(p)}</p>`;
+  // (31/12, il titolare) a chi può pagare niente testo: la riga del piano, la carta e Passa a Pro
+  let h = pRiga({ nome: 'Il tuo piano', valore: sicuro(rigaPiano()), apre: false }) + (paga ? '' : `<p class="p-testo">${abbCosaHai(p)}</p>`);
   if (p.disdetto) h += `<p class="p-testo"><b>Hai disdetto.</b> Resti in Pro ${_finoAl(p.fino)}. Dopo, i tuoi lavori restano tutti qui e li vedi, ma per segnare ancora serve Pro.</p>` + pTasto('Ci ho ripensato: resto in Pro', { attr: 'id="abb-riattiva"' });
   // (31/12, il titolare) appena si apre la voce: la carta di Pro e sotto Passa a Pro, anche in prova
-  if (paga) h += '<p class="p-testo">Con <b>Dimmelo Pro</b>:</p>' + proCarta();
-  if (paga) h += pTasto('Passa a Pro', { attr: 'data-piano-apri="1"' });
-  if (paga) h += pLink(rigaAnnuale(), 'data-piano-apri="1"');
-  if (paga) h += htmlCosaPerdi();
+  if (paga) h += proCarta() + pTasto('Passa a Pro', { attr: 'data-pro-paga="scelto"' });
+  // "Carta e ricevute" sta dentro la tendina dei pagamenti: serve di rado
+  const ricevute = p.stripe ? pLink('Carta e ricevute', 'id="abb-portale"') : '';
   if (p.tipo === 'pro' && !p.fino) h += pNota('Il tuo Pro non ha scadenza e non paghi niente: non c’è niente da disdire.');
-  if (_abbPagamenti && _abbPagamenti.length && _abbDi === ACCOUNT.email) h += pAltro('abb-pagamenti', `I tuoi pagamenti (${_abbPagamenti.length})`, `<div class="abb-pagamenti">${_abbPagamenti.map(_abbPagamento).join('')}</div>`);   // (25/12, il titolare) chiusi in una tendina: se ne vedono 5, gli altri scorrendo
-  else if (p.tipo === 'pro' && p.fino) h += pNota(_abbPagamenti && _abbDi === ACCOUNT.email ? 'Nessun pagamento segnato finora.' : navigator.onLine === false ? 'I pagamenti si vedono quando c’è internet.' : 'Cerco i tuoi pagamenti…');
+  if (_abbPagamenti && _abbPagamenti.length && _abbDi === ACCOUNT.email) h += pAltro('abb-pagamenti', `Pagamenti e ricevute (${_abbPagamenti.length})`, `<div class="abb-pagamenti">${_abbPagamenti.map(_abbPagamento).join('')}</div>` + ricevute);   // (25/12, il titolare) chiusi in una tendina: se ne vedono 5, gli altri scorrendo
+  else if (p.tipo === 'pro' && p.fino) h += pNota(_abbPagamenti && _abbDi === ACCOUNT.email ? 'Nessun pagamento segnato finora.' : navigator.onLine === false ? 'I pagamenti si vedono quando c’è internet.' : 'Cerco i tuoi pagamenti…') + (ricevute ? pAltro('abb-pagamenti', 'Pagamenti e ricevute', ricevute) : '');
   if (p.tipo === 'pro' && p.fino && !p.disdetto) h += pNota(`Il prossimo pagamento è entro il ${fmtGiornoLungo.format(daIso(p.fino))}. Se non rinnovi i tuoi lavori restano tutti e li vedi, ma per segnare ancora serve Pro.`);
-  h += pLink('Hai un dubbio? Scrivici su WhatsApp', 'id="abb-scrivi"');
-  if (p.stripe) h += pLink('Carta e ricevute', 'id="abb-portale"');   // (30/12) la pagina di Stripe: cambiare carta, scaricare le ricevute
   if (disdici) h += pTasto('Disdici l’abbonamento', { tipo: 'elimina', attr: 'id="abb-disdici"' });
-  h += pNota('Per togliere anche l’account e la copia online: Impostazioni, Account, Elimina account e dati online.');
+  if (p.tipo === 'pro') h += pNota('Per togliere anche l’account e la copia online: Impostazioni, Account, Elimina account e dati online.');
   el.innerHTML = `<div class="p-pagina" id="abb-pagina">${h}</div>`;
   _abbPronto = false; clearTimeout(_abbTempo);
   if (el.querySelectorAll) pAttiva(el);   // apre e chiude la tendina dei pagamenti
   if ($('abb-portale')) $('abb-portale').onclick = apriPortale;
-  $('abb-scrivi').onclick = () => scriviAlTitolare(`Ciao, ti scrivo per il mio abbonamento a Dimmelo. La mia email nell’app è ${ACCOUNT && ACCOUNT.email || ''}.`);
   if ($('abb-riattiva')) $('abb-riattiva').onclick = () => cambiaDisdetta(false, el);
   if ($('abb-disdici')) $('abb-disdici').onclick = () => {
     // Due tocchi, come "Cancella tutto": al primo chiede conferma, dopo 4 secondi torna com'era
@@ -491,7 +477,13 @@ function tornatoDalPagamento() {
 
 if (typeof document !== 'undefined') {
   setTimeout(tornatoDalPagamento, 0);
-  document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('[data-piano-apri]')) apriPaginaPro(); });
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    const ogni = t.closest('[data-pro-ogni]');
+    if (ogni) { _proOgni = ogni.dataset.proOgni === 'anno' ? 'anno' : 'mese'; document.querySelectorAll('.pro-carta').forEach(c => { c.outerHTML = proCarta(); }); return; }
+    if (t.closest('[data-pro-paga]')) return vaiAPagare(_proOgni);
+    if (t.closest('[data-piano-apri]')) apriPaginaPro();
+  });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('piano-foglio')) chiudiFoglioPiano(); else chiudiPaginaPro(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aggiornaPiano(); });
   setTimeout(() => aggiornaPiano(true), 2500);   // all'apertura
