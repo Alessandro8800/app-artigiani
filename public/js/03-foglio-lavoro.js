@@ -29,6 +29,7 @@ function mostraFoglio() { salvando = false; // ogni apertura riabilita Salva (do
   $('foglio').hidden = false; document.body.classList.add('bloccato'); $('foglio').querySelector('.f-corpo').scrollTop = 0; }
 
 function apriFoglio(giorno, perCliente) {
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   if (fermaEliminato(perCliente)) return;
   preparaFoglio('nuovo');
   // Giorno già scelto: quello toccato sul calendario; altrimenti il primo dei giorni migliori
@@ -86,6 +87,7 @@ $('f-bozza-svuota').onclick = () => { buttaBozza(); apriFoglio(quandoFisso ? qua
 
 // (15/12) Nuovo cliente (icona in alto in Clienti, solo lì): un cliente senza lavori, come quelli presi dalla rubrica
 function apriNuovoCliente() {
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   preparaFoglio('cliente');
   tipo = TIPI[0]; colore = ''; ripeti = 'no'; ripetiFino = ''; semestrale = false; mesiSemestrale = [];
   for (const id of ['f-nome', 'f-dove', 'f-tel', 'f-note']) $(id).value = '';
@@ -115,6 +117,7 @@ function salvaNuovoCliente() {
 }
 
 function apriModifica(nome) {
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   if (fermaEliminato(nome)) return;
   preparaFoglio('modifica');
   nomeInModifica = nome;

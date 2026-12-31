@@ -537,6 +537,7 @@ $('k-dopo').onclick = () => { if (kSpost < 0) { kSpost++; kBarra = null; disegna
 let spesaAperta = null, spesaBozza = null;
 // ======== SPESE ========
 function apriSpesa(sp) {
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   spesaAperta = sp; _spLavoriTutti = false; _spLavCerca = ''; _spCatTutte = false; _spCostiTutti = false;
   // (19/12, collaudo) le spese vecchie senza "modo" sono spese di una volta: così in Come la conto c'è una scelta accesa
   // (19/12 sera, il titolare) una spesa nuova parte "Dell'attività"; "Di un lavoro" finisce nei Costi del lavoro scelto

@@ -152,7 +152,7 @@ describe('massimo 25 clienti in prova', () => {
 
 describe('2 preventivi al mese col piano gratis', () => {
   it('contano solo quelli di questo mese', () => {
-    run(`entra(); ricordaPiano(server('finita', tra(-1)));
+    run(`entra(); ricordaPiano(server('prova', tra(9)));
       preventivi.push({ id: 1, data: tra(0), voci: [] }, { id: 2, data: '2020-01-10', voci: [] })`);
     expect(run('preventiviDelMese()')).toBe(1);
     expect(run('fermaPreventivoNuovo()')).toBe(false);
@@ -433,5 +433,23 @@ describe('l\'avviso della prova', () => {
   it('sta tra gli Avvisi della casa', () => {
     run(`entra(); ricordaPiano(server('prova', tra(3)))`);
     expect(run(`calcolaAvvisi().some(a => a.gruppo === 'La tua prova')`)).toBe(true);
+  });
+});
+
+// (31/12) A prova finita i tasti che segnano fanno salire subito il foglio
+describe('a prova finita i tasti che segnano si fermano subito', () => {
+  it('in prova e in Pro passano; a prova finita no', () => {
+    run(`entra(); ricordaPiano(server('prova', tra(9)))`); expect(run('fermaSegnare()')).toBe(false);
+    run(`ricordaPiano(server('pro', null))`); expect(run('fermaSegnare()')).toBe(false);
+    run(`ricordaPiano(server('finita', tra(-1)))`); expect(run('fermaSegnare()')).toBe(true);
+    expect(run('fermaPreventivoNuovo()')).toBe(true);
+    run('chiudiFoglioPiano(true)');
+  });
+  it('il nuovo lavoro, la spesa e il pagamento non si aprono', () => {
+    run(`entra(); ricordaPiano(server('finita', tra(-1)))`);
+    expect(run('apriFoglio(tra(0))')).toBe(undefined);
+    expect(run('apriNuovoPagamento()')).toBe(undefined);
+    expect(run('apriSpesa()')).toBe(undefined);
+    run('chiudiFoglioPiano(true)');
   });
 });

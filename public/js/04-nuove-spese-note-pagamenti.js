@@ -37,6 +37,7 @@ function apriSceltaAggiungi() {
 let _nn = { modo: 'nota', data: null };
 // ======== NUOVA NOTA ========
 function apriNuovaNota(giorno) {
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   _nn = { modo: giorno ? 'giorno' : 'nota', data: giorno || tra(0), lavoroId: null, quanti: 2 };   // si vedono i 2 lavori più vicini, poi "Mostra altri"
   $('nn-lavoro-cerca').value = '';
   $('nn-cliente').dataset.tutti = '';
@@ -211,6 +212,7 @@ const rotellaPagamento = () => creaRotella($('rot-pagamento'), { dopo: () => agg
 // --- Nuovo pagamento dal "+": stessa forma di Nota e Spesa; la X torna a tutte le notifiche senza lasciare card ---
 // ======== NUOVO PAGAMENTO ========
 function apriNuovoPagamento() {
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   $('np-cliente').value = ''; $('np-cliente').dataset.tutti = '';
   $('np-importo').value = '';
   $('np-errore').hidden = true;

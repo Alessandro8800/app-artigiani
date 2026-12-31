@@ -699,6 +699,7 @@ function spostaAgendaGiorno(giorni) {
 
 // ======== AZIONI SU UN LAVORO ========
 function segnaFatto(carta, prezzoChiesto) {
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   const l = lavoroDaId(carta.dataset.id);
   if (l.fatto) return;                 // tocchi ripetuti: ignorati
   // (30/12) Finiti i lavori di oggi in home compare Domani: un Fatto toccato per sbaglio su un lavoro di domani prima chiede
@@ -733,6 +734,7 @@ function segnaFatto(carta, prezzoChiesto) {
 // (30/12, scelta del titolare) "Segna fatto" anche dal foglio del lavoro e dal foglio del giorno: stessa strada della carta.
 // La carta qui è finta (serve solo a portare il numero del lavoro); "dopo" ridisegna il foglio da cui si è partiti.
 function segnaFattoDaFoglio(id, dopo) {
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   const finta = document.createElement('div'); finta.dataset.id = id;
   _dopoFattoFoglio = dopo || null;
   segnaFatto(finta);

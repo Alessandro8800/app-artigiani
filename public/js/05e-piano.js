@@ -153,10 +153,13 @@ function fermaClienteNuovo(nome) { if (!clienteNuovoFermo(nome)) return false; a
 // su quello che manca); quello di Pro "preventivo completo". È vero: vedi avviaGeneraPreventivo in 11b-preventivi.js.
 // Quanti preventivi ha fatto questo mese (li conta anche il server, che è quello che decide davvero)
 const preventiviDelMese = () => { const m = tra(0).slice(0, 7); return preventivi.filter(p => p && String(p.data || '').slice(0, 7) === m).length; };
-function fermaPreventivoNuovo() {
+function fermaPreventivoNuovo() { if (fermaSegnare()) return true;
   if (!pianoGratis() || preventiviDelMese() < limitiGratis().preventivi_mese) return false;
   apriFoglioPiano('preventivi'); return true;
 }
+// (31/12) A prova finita i tasti che segnano qualcosa (nuovo lavoro, Fatto, spesa, pagamento, nota, cronometro, cliente) fanno salire
+// subito "La prova è finita". Quello che sfugge da qui lo ferma comunque scritturaFerma al momento di salvare.
+function fermaSegnare() { if (!provaFinita()) return false; apriFoglioPiano('finita'); return true; }
 function fermaAnno() { if (!pianoGratis()) return false; apriFoglioPiano('anno'); return true; }
 function fermaReport() { if (!pianoGratis()) return false; apriFoglioPiano('report'); return true; }
 // Parla a prova finita (scelta X): il microfono è quello di sempre, al tocco sale il foglio

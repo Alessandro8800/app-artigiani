@@ -508,3 +508,7 @@ Sostituisce "prova con tutto, poi gratis per sempre". La parola "gratis" come pi
 - (31/12 sera) Due ritocchi del titolare, salvati con git, NON pubblicati: vista Anno in prova = anteprima sfocata con "Lo sblocchi con Dimmelo Pro"
   (`ac-chiusa`, `ac-sblocca`) e tasto "Usa questa vista" grigio e fermo; Report in prova = dietro la scritta un pezzo di report finto ma credibile
   (un numero e sei mesi, `kc-rp-finto`). 901 test, build, percorsi, visto a schermo su 127.0.0.9.
+- (31/12 sera) **A prova finita i tasti si fermano subito** (`fermaSegnare` in `05e-piano.js`): nuovo lavoro, Fatto, spesa, pagamento, nota, cliente,
+  cronometro, preventivo fanno salire "La prova è finita" appena toccati. `scritturaFerma` resta come rete sotto per tutto il resto (modifiche
+  dalle schede, Impostazioni). Report in prova: frase sotto il lucchetto, carta più bassa. 903 test, build, percorsi; a schermo su 127.0.0.9
+  provate le porte una per una (Fatto solo dai test: nella scheda di prova non c'era un lavoro aperto). Salvato con git, NON pubblicato.

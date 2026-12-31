@@ -455,6 +455,7 @@ function chiudiScheda() {
 // (4/12) Correggere o cancellare un pagamento (prima non si poteva: un "15.000" sbagliato restava per sempre).
 // Cifra, giorno, nota e per quale lavoro; si salva con "Salva". Elimina: tieni premuto, poi "Annulla".
 function apriPagamento(p) {
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   if (!p) return;
   if (fermaEliminato(p.nome)) return;
   let el = $('pag-pop');

@@ -114,6 +114,7 @@ function lavoroDelGiornoPassato(nomeDetto, cosaDetta, giorno) {
 }
 
 function avviaCronometro(nome, cosa, silenzioso, scelto) {
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   if (cronometro) {
     const stesso = scelto ? cronometro.lavoroId === scelto.id && cronometro.nome === scelto.nome
       : !nome || normalizza(trovaCliente(nome)?.nome || nome) === normalizza(cronometro.nome);
