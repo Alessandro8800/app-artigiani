@@ -942,3 +942,10 @@
 .kc-rp-col em { position: absolute; bottom: -16px; font-style: normal; font-size: 11px; color: var(--testo-2); }
 .kc-rp-col > span { position: relative; }
 .kc-report-pro small { margin-top: 8px; }
+
+/* (31/12 sera, il titolare) Report in prova: la frase sta subito sotto la scritta col lucchetto, sopra il grafico: la carta è più bassa */
+.kc-report-pro { gap: 10px; padding: 18px 16px 22px; }
+.kc-rp-sopra { flex-direction: column; gap: 6px; padding: 0 8px; }
+.kc-rp-riga { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.kc-report-pro .kc-rp-sopra small { margin: 0; color: var(--testo); opacity: .85; }
+.kc-rp-finto { opacity: .42; }
