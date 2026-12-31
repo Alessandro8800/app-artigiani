@@ -618,19 +618,19 @@ Fatto da sei correttori, ognuno coi suoi file; le loro note (cosa, dove, decisio
 **BLOCCO 3 (1/1/2027, sera): le ultime scelte del titolare e gli ultimi piccoli** — 1.342 test verdi, build a posto, 10 percorsi su 10. NON pubblicato.
 - *Stripe*: "Elimina account" (dall'app e dal pannello) cancella anche il cliente su Stripe, dopo aver chiuso gli abbonamenti (`chiudiStripe(env, u, true)`). I pagamenti già fatti Stripe li tiene. **Da provare una volta su Stripe di prova prima di pubblicare il server.** Da dire al consulente per l'informativa.
 - *Conti*: la riga sotto "Hai guadagnato" ora dice "Lavori del mese … · soldi entrati …" (stessi numeri; "dell'anno" nella vista Anno). Guida aggiornata.
-- *I tocchi*: "casella già pronta": Nuovo lavoro (se il cliente non è già scelto), Spesa nuova e Nuovo cliente si aprono con la casella attiva e la tastiera sale da sola. Lavoro da 5 a 4 tocchi, Spesa da 4 a 3, Nuovo cliente da 4 a 3. (Il 12/12 la tastiera automatica era stata tolta dal Nuovo lavoro: vale la scelta nuova.)
+- *I tocchi*: la "casella già pronta" (tastiera che sale da sola in Nuovo lavoro, Spesa, Nuovo cliente) è stata provata e **TOLTA la sera stessa dal titolare**: resta come dal 12/12, la casella si tocca. Non riproporla. Tocchi: lavoro 5, spesa 4, nuovo cliente 4.
 - *Cronometro a prova finita* (deciso da me): Pausa o Ferma chiedono "Spengo il cronometro?" e lo spengono senza segnare le ore; è l'unica riga che passa in sola lettura (`spegniInSolaLettura` in `09c`, `scritturaFerma` in `05e`, `scrivi` in `dati/00-archivio.js`).
 - Nota lunga nella scheda cliente: oltre 4 righe "Mostra tutto" / "Mostra meno". Rotella: zona di tocco dei giorni ai lati da 34 a 50. Rinomina del dipendente: lo stipendio segue il nome. Cronometro o ore con un nome sconosciuto: domanda "Non trovo «Rosi» tra i clienti" (prima creava cliente e lavoro). Guida: le cinque frasi nuove. `categorieFissi` non crea più dati leggendo. Velocità: altro terzo in meno sul ridisegno con tanti dati.
 - Una spesa già segnata si apre anche a prova finita; il numero di una nota va in pagina solo se è un numero; "Preventivo eliminato" (era "scartato"); mai più "-0 €".
 
 **RESTA APERTO**
-1. **Da provare su un telefono vero prima di pubblicare** (Android e iPhone): la tastiera che sale da sola nei tre fogli e il tasto Salva sopra la tastiera (la parte più delicata); le notifiche (quelle preparate prima dell'aggiornamento, toccate ad app chiusa, aprono solo l'app); la domanda "Sono tuoi?" entrando con un altro account; "Elimina account" su Stripe di prova.
+1. **Da provare su un telefono vero prima di pubblicare** (Android e iPhone): il tasto Salva che resta sopra la tastiera in Nota, Pagamento e Spesa (la parte più delicata); le notifiche (quelle preparate prima dell'aggiornamento, toccate ad app chiusa, aprono solo l'app); la domanda "Sono tuoi?" entrando con un altro account; "Elimina account" su Stripe di prova.
 2. *Deciso dal titolare: dopo, in un giro a parte* — Content-Security-Policy (l'elenco degli indirizzi permessi). L'elenco per `connect-src` è in `corretto-copia-piani.md`. Da mettere da sola e provare sul telefono: entrata con Google, meteo, vie, pagamento. (`BUCO` in `controllo-sicurezza`)
 3. *Limite accettato dal titolare* — assistente in prova: chi parla diretto col server arriva a 30 chiamate al giorno (consumano le 5 frasi; centesimi, sotto il tetto di spesa).
 4. *Limite noto, senza rimedio sul telefono* — il piano letto dalla memoria del telefono si può scrivere a mano finché il server non risponde; Parla e la copia li controlla comunque il server. (`BUCO` in `controllo-sicurezza`)
 5. iPhone vecchi senza compressione: 5.000 lavori superano il limite della copia online. Lontano. (`BUCO` in `controllo-copia`)
 6. Colonne dei 12 mesi nei Conti: zona di tocco alta 110 ma larga 27–33 (a 360 dodici colonne da 44 non ci stanno: limite vero). Rotella: il primo e l'ultimo giorno in vista sono tagliati dal bordo.
-7. Acconto e Promemoria restano a 4–5 tocchi. Gli "ultimi 3 clienti" nel Nuovo lavoro: idea rimandata, da scegliere con una pagina in `prove/`.
+7. I tocchi restano sopra la regola dei 3 (lavoro 5, spesa 4, nuovo cliente 4, acconto e promemoria 4–5). Gli "ultimi 3 clienti" nel Nuovo lavoro: idea rimandata, da scegliere con una pagina in `prove/`.
 8. Prezzi di Anthropic scritti nel server, da controllare sulla fattura: haiku 0,10 / 0,50 $ e sonnet 2 / 10 $ per milione; 0,86 € per dollaro.
 
 ### GRAVI (6)

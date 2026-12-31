@@ -299,33 +299,10 @@ describe('cronometro', () => {
 });
 
 // =====================================================================================================
-// (1/1, scelta del titolare: "Casella già pronta") Nei fogli nuovi la casella principale è già attiva: un tocco in meno.
-describe('casella già pronta nei fogli nuovi', () => {
-  const conta = cosa => run(`(() => { const vera = casellaPronta; let n = 0; casellaPronta = el => { n++; }; try { ${cosa}; } finally { casellaPronta = vera; } return n; })()`);
-  it('CHIUSO: Nuovo lavoro, Nuovo cliente e Spesa nuova si aprono con la casella principale già attiva (nello stesso giro del tocco)', () => {
-    imposta([lav({ id: 1 })]);
-    run(`try { localStorage.removeItem('bozza-lavoro'); } catch (e) {}`);
-    expect(conta(`apriFoglio()`)).toBe(1);                 // il nome del cliente
-    expect(conta(`apriFoglio('2027-06-18')`)).toBe(1);     // anche toccando un giorno del calendario
-    expect(conta(`apriNuovoCliente()`)).toBe(1);           // il nome
-    expect(conta(`apriSpesa()`)).toBe(1);                  // "Quanto"
-    // subito, non dopo un'attesa: su iPhone la tastiera sale solo se la casella si attiva dentro il tocco
-    for (const [f, nome] of [['03-foglio-lavoro.js', 'apriFoglio'], ['03-foglio-lavoro.js', 'apriNuovoCliente'], ['08-lavori-e-conti.js', 'apriSpesa']]) {
-      const corpo = run(`${nome}.toString()`);
-      expect(corpo).toContain('casellaPronta(');
-      expect(corpo).not.toMatch(/setTimeout\([^)]*casellaPronta/);
-      expect(fs.readFileSync('public/js/' + f, 'utf8')).toContain('casellaPronta(');
-    }
-    expect(run(`casellaPronta.toString()`)).toContain('preventScroll: true');
-  });
-  it('a posto: niente tastiera da sola col cliente già scelto, né aprendo una cosa già salvata (lavoro, spesa, cliente)', () => {
-    imposta([lav({ id: 1 })]);
-    run(`spese.push({ id: 1, tipo: 'Carburante', importo: 45.5, data: tra(-1), modo: 'una' })`);
-    expect(conta(`apriFoglio(null, 'Rossi')`)).toBe(0);    // dalla scheda del cliente: il nome c'è già
-    expect(conta(`apriSpesa(spese[0])`)).toBe(0);
-    expect(conta(`apriModifica('Rossi')`)).toBe(0);
-    expect(run(`apriLavoro.toString() + disegnaLavoro.toString() + apriModifica.toString()`)).not.toContain("casellaPronta");
-    expect(() => run(`casellaPronta(null); casellaPronta({}); casellaPronta({ focus() { throw new Error('no'); } })`)).not.toThrow();
+// (1/1 sera, scelta del titolare) La "casella già pronta" è stata tolta: la tastiera non sale da sola (come dal 12/12).
+describe('la tastiera non sale da sola', () => {
+  it('a posto: nessun foglio nuovo (lavoro, cliente, spesa) mette il cursore da solo in una casella', () => {
+    for (const f of ['03-foglio-lavoro.js', '08-lavori-e-conti.js', '07-clienti.js']) expect(fs.readFileSync('public/js/' + f, 'utf8')).not.toContain('casellaPronta(');
   });
 });
 

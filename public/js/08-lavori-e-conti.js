@@ -553,8 +553,6 @@ function apriSpesa(sp) {
   spesaBozza = sp ? { ...sp, modo: MODI_SPESA[sp.modo] ? sp.modo : 'una' } : { per: 'attivita', tipo: speseprincipali()[0], nota: '', importo: null, data: tra(0), modo: 'una', mesi: 12, lavoroId: null, cosa: '', vociLav: [], catFisso: null, ogniMesi: 1, prossima: null };
   disegnaSpesa(); $('spesa-pop').hidden = false;
   montaRotelle($('sp-corpo')); // dopo che la finestra si vede, così la rotella si posiziona
-  // (1/1, scelta del titolare: "Casella già pronta") spesa NUOVA: la casella "Quanto" è già attiva (mai per una spesa già segnata)
-  if (!sp && typeof casellaPronta === 'function') casellaPronta($('sp-corpo').querySelector && $('sp-corpo').querySelector('input.rot-scrivi'));
 }
 // (19/12 sera, il titolare) Spesa: in cima la barra Di un lavoro / Dell'attività.
 // Dell'attività: categoria (Profilo › Categorie spese dell'attività), quanto, nota, giorno. Sempre di una volta:
