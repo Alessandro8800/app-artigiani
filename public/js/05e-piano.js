@@ -332,9 +332,11 @@ function disegnaAbbonamento(el) {
   const paga = p.tipo === 'prova' || p.tipo === 'finita', disdici = p.tipo === 'pro' && p.fino && !p.disdetto;
   let h = pRiga({ nome: 'Il tuo piano', valore: sicuro(rigaPiano()), apre: false }) + `<p class="p-testo">${abbCosaHai(p)}</p>`;
   if (p.disdetto) h += `<p class="p-testo"><b>Hai disdetto.</b> Resti in Pro ${_finoAl(p.fino)}, poi passi al piano gratis. I tuoi lavori restano tutti qui.</p>` + pTasto('Ci ho ripensato: resto in Pro', { attr: 'id="abb-riattiva"' });
-  if (p.tipo === 'finita') h += '<p class="p-testo">Con <b>Dimmelo Pro</b>:</p>' + proCarta();
+  // (31/12, il titolare) appena si apre la voce: la carta di Pro e sotto Passa a Pro, anche in prova
+  if (paga) h += '<p class="p-testo">Con <b>Dimmelo Pro</b>:</p>' + proCarta();
   if (paga) h += pTasto('Passa a Pro', { attr: 'data-piano-apri="1"' });
-  if (p.tipo === 'finita') h += pLink(rigaAnnuale(), 'data-piano-apri="1"') + htmlCosaPerdi();
+  if (paga) h += pLink(rigaAnnuale(), 'data-piano-apri="1"');
+  if (p.tipo === 'finita') h += htmlCosaPerdi();
   if (p.tipo === 'pro' && !p.fino) h += pNota('Il tuo Pro non ha scadenza e non paghi niente: non c’è niente da disdire.');
   if (_abbPagamenti && _abbPagamenti.length && _abbDi === ACCOUNT.email) h += pAltro('abb-pagamenti', `I tuoi pagamenti (${_abbPagamenti.length})`, `<div class="abb-pagamenti">${_abbPagamenti.map(_abbPagamento).join('')}</div>`);   // (25/12, il titolare) chiusi in una tendina: se ne vedono 5, gli altri scorrendo
   else if (p.tipo === 'pro' && p.fino) h += pNota(_abbPagamenti && _abbDi === ACCOUNT.email ? 'Nessun pagamento segnato finora.' : navigator.onLine === false ? 'I pagamenti si vedono quando c’è internet.' : 'Cerco i tuoi pagamenti…');

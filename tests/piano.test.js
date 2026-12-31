@@ -367,9 +367,9 @@ describe('la carta di Pro, cosa ti perdi, il grazie', () => {
     expect(r[0][1]).toContain('4.500 frasi al mese');
     expect(r[3][1]).toBe('Report avanzato e piano per il mese successivo.');
   });
-  it('chi è gratis vede la carta di Pro in Abbonamento; chi è in prova o in Pro no', () => {
+  it('chi è gratis o in prova vede la carta di Pro in Abbonamento, con Passa a Pro; chi è in Pro no', () => {
     gratis(); expect(pagina()).toContain('Ti fai pagare prima');
-    run(`ricordaPiano(server('prova', tra(9)))`); expect(pagina()).not.toContain('Ti fai pagare prima');
+    run(`ricordaPiano(server('prova', tra(9)))`); expect(pagina()).toContain('Ti fai pagare prima'); expect(pagina()).toContain('Passa a Pro'); expect(pagina()).not.toContain('E se resto gratis?');
     run(`ricordaPiano(server('pro', null))`); expect(pagina()).not.toContain('Ti fai pagare prima');
   });
   it('"E se resto gratis?": senza numeri non c\'è; con un cliente in ritardo dice quanti soldi', () => {
