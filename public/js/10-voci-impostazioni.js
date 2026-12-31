@@ -302,9 +302,9 @@ const GRUPPI_IMP = [
   ['Come appare', [
     // (17/12 sera, prova prove/impostazioni-tutto) Solo Scuro e Chiaro; si parte da Scuro
     { id: 'tema', nome: 'Tema', valore: () => TEMI[tema] || TEMI.dark, corpo: el => {
-      el.innerHTML = '<div class="p-pagina">' + (pianoGratis() ? pLucchetto('colore', 'Il tema si sceglie con Dimmelo Pro') : '') + pScelte('tema', Object.entries(TEMI), tema) + '</div>';
+      el.innerHTML = '<div class="p-pagina">' + pScelte('tema', Object.entries(TEMI), tema) + '</div>';
       pAttiva(el, { scegli: (c, k) => {
-        if (k !== tema && fermaColore()) return;   // (30/12) gratis: resta quello che c'è
+        // (31/12, il titolare) il tema chiaro/scuro è libero anche nel gratis: al sole serve per leggere. Bloccato resta solo il colore.
         tema = k; document.documentElement.dataset.theme = k;
         coloreBarraTelefono(); ricordaAspetto(); disegnaImpostazioni();
       } });

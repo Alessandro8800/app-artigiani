@@ -457,3 +457,5 @@ Il titolare (30/12): "ricordami tutti i numeri da cambiare… ci sono diverse co
     NON provato: il grazie dopo un pagamento vero in Sandbox, e niente sul telefono vero.
   - La media delle frasi NON è scritta sulla scheda (toglierebbe valore a "4.500").
 - Per pubblicare questo giro: PRIMA il server (`npx wrangler deploy` in `server/`), POI l'app (`git push`). Lo decide il titolare.
+- (31/12, il titolare) **Il tema chiaro/scuro è LIBERO anche nel gratis** (al sole serve per leggere). Bloccato resta solo il colore dei tasti.
+  Sulle schede non scrivere più "colore e tema": solo "colore".

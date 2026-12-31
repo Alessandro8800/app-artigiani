@@ -304,7 +304,7 @@ describe('i lucchetti del piano gratis', () => {
     prova(); expect(az('primo').tipo).toBe('wa');
     pro(); expect(az('primo').link).toContain('wa.me');
   });
-  it('colore e tema: nel gratis si fermano, in prova e in Pro no', () => {
+  it('il colore dei tasti: nel gratis si ferma, in prova e in Pro no (il tema chiaro/scuro è libero)', () => {
     gratis(); expect(run('fermaColore()')).toBe(true);
     prova(); expect(run('fermaColore()')).toBe(false);
     pro(); expect(run('fermaColore()')).toBe(false);

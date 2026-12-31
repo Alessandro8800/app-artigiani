@@ -145,7 +145,7 @@ const IC_LUCCHETTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const _ferma = (quale, chi) => { if (!pianoGratis()) return false; apriFoglioPiano(quale, chi); return true; };
 const fermaSollecito = nome => _ferma('solleciti', nome);   // i promemoria di pagamento su WhatsApp
 const fermaConto = () => _ferma('conto');                   // il conto al cliente a fine lavoro
-const fermaColore = () => _ferma('colore');                 // colore e tema dell'app
+const fermaColore = () => _ferma('colore');                 // il colore dei tasti (il tema chiaro/scuro è libero: serve per leggere al sole)
 const fermaComune = () => _ferma('comuni');                 // le scelte veloci oltre le prime: lavori comuni, spese dei lavori, categorie, costi fissi
 // Chi lavora con te: 1 collaboratore e 1 dipendente. "salta" = la persona che si sta cambiando (non si conta due volte)
 function personaFerma(tipo, salta) {
@@ -194,7 +194,7 @@ function testiFoglioPiano(quale, chi) {
       testo: 'Il messaggio è pronto. ' + (fuori ? 'Per mandarlo serve entrare. ' + entra : 'Per mandarlo da WhatsApp ' + pro) };
   }
   if (quale === 'conto') return { titolo: 'Il conto al cliente è in Dimmelo Pro', testo: 'Finito un lavoro, il messaggio col totale parte da WhatsApp. ' + (fuori ? entra : 'Per usarlo ' + pro) };
-  if (quale === 'colore') return { titolo: 'Colore e tema sono in Dimmelo Pro', testo: 'L’app resta com’è adesso. ' + (fuori ? entra : 'Per sceglierli tu ' + pro) };
+  if (quale === 'colore') return { titolo: 'Il colore dei tasti è in Dimmelo Pro', testo: 'Resta il colore che hai adesso; chiaro e scuro li cambi quando vuoi. ' + (fuori ? entra : 'Per sceglierli tu ' + pro) };
   if (quale === 'comuni') return { titolo: `Le scelte veloci sono ${L.comuni}`, testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} negli elenchi veloci (lavori, spese, categorie, costi fissi) ne vedi ${L.comuni} a un tocco. Le altre restano salvate. ` + (fuori ? entra : 'Per averle tutte e sceglierle tu ' + pro) };
   if (quale === 'persone') return { titolo: 'Chi lavora con te', testo: `${fuori ? 'Senza entrare' : 'Col piano gratis'} puoi tenere 1 collaboratore e 1 dipendente. Quelli che hai restano. ` + (fuori ? entra : 'Per aggiungerne altri ' + pro) };
   if (quale === 'clienti') return { titolo: `Hai già ${L.clienti} clienti`,
