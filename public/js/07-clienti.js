@@ -105,7 +105,7 @@ let cFiltro = (() => { try { const v = localStorage.getItem('clienti-ordine'); r
 function disegnaClienti() {
   const t = normalizza($('c-cerca').value);
   const tutti = clientiConosciuti().map(c => {
-    const k = conto(c.nome);
+    const k = contoDelRidisegno(c.nome);   // (1/1) dentro un ridisegno generale il conto è già fatto (dagli Avvisi): non si rifà
     const fatti = lavori.filter(l => l.nome === c.nome && l.fatto).map(l => l.data).sort();
     return { ...c, dovuto: k.dovuto, lavori: k.daPagare.length, giorni: k.giorni, rit: etichettaRitardo(k), k, ultimo: fatti[fatti.length - 1] || '' };
   });
@@ -441,12 +441,30 @@ let schedaAperta = null;
 const tendinaScheda = (id, nome, valore, dentro) => `<div class="pr-voce${schedaAperta === id ? ' aperta' : ''}"><button type="button" class="pr-riga" data-tendina="${id}" aria-expanded="${schedaAperta === id}"><span class="pr-nome">${nome}</span><span class="pr-valore">${valore}</span>${FRECCIA_RIGA}</button>${schedaAperta === id ? `<div class="pr-tendina cl-tendina">${dentro}</div>` : ''}</div>`;
 
 // ======== SCHEDA CLIENTE ========
+// (1/1, controllo generale) Una nota lunghissima spingeva giù tutta la scheda: oltre 4 righe si taglia e sotto c'è "Mostra tutto" /
+// "Mostra meno" (come gli elenchi che si allungano; resta aperta finché non la chiudi). Le note fino a 4 righe restano com'erano, senza tasto.
+// Si misura a schermo (la classe "corta" taglia a 4 righe: se ne resta fuori, è lunga).
+const notaScheda = (lunga, aperta) => ({ corta: lunga && !aperta, tasto: lunga, testo: aperta ? 'Mostra meno' : 'Mostra tutto' });
+function sistemaNotaScheda() {
+  const p = $('cl-note'), b = $('cl-note-tasto'); if (!p || !b || !p.classList) return;
+  const chiave = 'scheda-nota:' + schedaNome;
+  p.classList.add('corta');
+  const stato = notaScheda(p.scrollHeight > p.clientHeight + 1, _elenchiAperti.has(chiave));
+  p.classList.toggle('corta', stato.corta);
+  b.hidden = !stato.tasto; b.textContent = stato.testo; b.setAttribute('aria-expanded', !stato.corta);
+  b.onclick = () => {
+    if (_elenchiAperti.has(chiave)) _elenchiAperti.delete(chiave); else _elenchiAperti.add(chiave);
+    sistemaNotaScheda();
+    if (!_elenchiAperti.has(chiave)) b.scrollIntoView({ block: 'nearest' });   // chiudendo, il tasto resta sotto gli occhi
+  };
+}
 function apriScheda(nome) {
   if (fermaEliminato(nome)) return;
   if (nome !== schedaNome) schedaAperta = null;
   schedaNome = nome;
   disegnaScheda();
   $('scheda').hidden = false; document.body.classList.add('bloccato');
+  sistemaNotaScheda();   // (1/1) si misura adesso che la scheda si vede
   $('s-corpo').scrollTop = 0;
 }
 // (19/12, controllo) aperta dal lavoro: chiudendola si torna al lavoro (prima l'indietro lo saltava e si finiva nel calendario)
@@ -621,12 +639,13 @@ function disegnaScheda() {
       <div class="cl-info">
         ${telefoniDi(c.tel).map((t, n) => `<div class="cl-tel"><span>${sicuro(t)}${oraChiama && !n ? `<small class="cl-ora-chiama">${passo}</small>` : ''}</span><a class="chiama${oraChiama && !n ? ' ora' : ''}" href="tel:${t.replace(/[^\d+]/g, '')}"${oraChiama && !n ? attributiSollecito({ sol: { nome: c.nome, quale: 'chiama' } }) : ''} aria-label="Chiama ${sicuro(t)}">${IC_CHIAMA}</a><a class="wa" href="https://wa.me/${numeroWhatsApp(t)}" target="_blank" rel="noopener" aria-label="Scrivi su WhatsApp a ${sicuro(t)}">${IC_WHATSAPP}</a></div>`).join('')}
         ${c.ripeti && c.ripeti !== 'no' ? `<div class="cl-tel cl-dato"><span class="cl-dato-n">Si ripete</span><span>${c.ripeti.startsWith('custom:') ? 'Si ripete, personalizzato' : sicuro(RIPETI[c.ripeti]?.nome || c.ripeti)}${c.ripetiFino && chiedeFinoA(c.ripeti) ? ' fino al ' + dataBreve(c.ripetiFino) : ''}</span></div>` : ''}
-        ${c.note ? `<p class="cl-note">${sicuro(c.note)}</p>` : ''}
+        ${c.note ? `<p class="cl-note" id="cl-note">${sicuro(c.note)}</p><button type="button" class="esp-tasto cl-note-tasto" id="cl-note-tasto" aria-expanded="false" hidden>Mostra tutto</button>` : ''}
       </div>
       ${dovuto}
     </div>
     <div class="cl-tendine">${pagHtml}${tendinaScheda('lav', 'Lavori', `${totLavori ? euro(totLavori) + ' · ' : ''}${finoOggi.length}`, resa + (tutteRighe.length ? elencoEspandibile('scheda-lav:' + schedaNome, tutteRighe, { visibili: 3 }) : '<p class="cl-vuoto">Ancora nessun lavoro</p>'))}</div>`;
   $('scheda').querySelector('.foglio').dataset.luce = luce;
+  sistemaNotaScheda();
   if (bElimina) $('s-corpo').appendChild(bElimina);
   $('s-corpo').querySelectorAll('[data-tendina]').forEach(b => { b.onclick = () => {
     schedaAperta = schedaAperta === b.dataset.tendina ? null : b.dataset.tendina; disegnaScheda();

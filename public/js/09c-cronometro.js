@@ -65,7 +65,17 @@ function portaAOggi(l) {
   if (l.date) lavoroAggiorna(l, { date: l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); }) });
   return `portato a oggi (era ${nomeGiorno(vecchia).toLowerCase()})`;
 }
-function lavoroPerCronometro(nomeDetto, cosaDetta, scelto) {
+// (1/1, controllo generale) Un nome che non è di nessun cliente e non ha lavori da fare ("inizio da Rosi", capito male): prima nascevano
+// in silenzio un cliente e un lavoro. Ora chi chiama riceve { sconosciuto } e fa la domanda "Non trovo «Rosi» tra i clienti"
+// (i clienti che gli somigliano, oppure "Cliente nuovo"). nuovoVa = la persona ha già detto che è un cliente nuovo.
+const nomeSenzaCliente = nome => !!nome && !trovaCliente(nome) && !lavori.some(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(nome));
+function chiediClienteSconosciuto(nome, poi) {
+  const t = `Non trovo «${nome}» tra i clienti`;
+  if (typeof chiediQualeCliente === 'function') chiediQualeCliente(nome, clientiSimili(nome)).then(v => { if (v != null) poi(v || nome); });
+  else avvisa(t);
+  return t;
+}
+function lavoroPerCronometro(nomeDetto, cosaDetta, scelto, nuovoVa) {
   if (scelto) return { lavoro: scelto, nota: portaAOggi(scelto) };   // dal tasto ▶ della carta
   const oggi = tra(0);
   const cli = nomeDetto ? trovaCliente(nomeDetto) : null;
@@ -80,6 +90,7 @@ function lavoroPerCronometro(nomeDetto, cosaDetta, scelto) {
   let l = aperti.find(x => x.data === oggi) || aperti.sort((a, b) => Math.abs(daIso(a.data) - oggiMs) - Math.abs(daIso(b.data) - oggiMs))[0];
   let nota = l ? portaAOggi(l) : '';
   if (!l) {
+    if (!cli && !nuovoVa) return { sconosciuto: nome, errore: `Non trovo «${nome}» tra i clienti` };   // (1/1) mai un cliente nuovo in silenzio
     if (!cli && fermaClienteNuovo(nome)) return { errore: 'In prova non puoi aggiungere altri clienti' };   // (24/12)
     l = { id: nuovoIdLavoro(), nome, data: oggi, fatto: false, prezzo: null, dove: (cli && cli.dove) || '', tipo: tipoDaNome(nome) || TIPI[0], durata: durataSolita, cosa: cosaComeLavoriComuni(cosaDetta || '') };
     lavoroAggiungi(l);
@@ -92,7 +103,7 @@ function lavoroPerCronometro(nomeDetto, cosaDetta, scelto) {
 // 1. quello del cliente in quel giorno (anche se già segnato Fatto);
 // 2. se non c'è, il suo lavoro da fare più vicino a quel giorno, che va spostato lì (sposta: true);
 // 3. se non ha lavori da fare, uno nuovo in quel giorno.
-function lavoroDelGiornoPassato(nomeDetto, cosaDetta, giorno) {
+function lavoroDelGiornoPassato(nomeDetto, cosaDetta, giorno, nuovoVa) {
   const cli = nomeDetto ? trovaCliente(nomeDetto) : null;
   const nome = cli ? cli.nome : nomeDetto;
   const quelGiorno = lavori.filter(l => !l.memo && giorniDel(l).some(x => x[0] === giorno) && (!nome || normalizza(l.nome) === normalizza(nome)));
@@ -107,14 +118,17 @@ function lavoroDelGiornoPassato(nomeDetto, cosaDetta, giorno) {
   const aperto = lavori.filter(l => !l.fatto && !l.memo && normalizza(l.nome) === normalizza(nome) && giorniDel(l).length <= 1)
     .sort((a, b) => Math.abs(daIso(a.data) - giornoMs) - Math.abs(daIso(b.data) - giornoMs))[0];
   if (aperto) return { lavoro: aperto, nota: `spostato a ${quando} (era ${nomeGiorno(aperto.data).toLowerCase()})`, sposta: true };
+  if (!cli && !nuovoVa) return { sconosciuto: nome, errore: `Non trovo «${nome}» tra i clienti` };   // (1/1) come lavoroPerCronometro
   if (!cli && fermaClienteNuovo(nome)) return { errore: 'In prova non puoi aggiungere altri clienti' };   // (24/12)
   const l = { id: nuovoIdLavoro(), nome, data: giorno, fatto: false, prezzo: null, dove: (cli && cli.dove) || '', tipo: tipoDaNome(nome) || TIPI[0], durata: durataSolita, cosa: cosaComeLavoriComuni(cosaDetta || '') };
   lavoroAggiungi(l);
   return { lavoro: l, nota: `nuovo lavoro di ${quando}`, creato: true };
 }
 
-function avviaCronometro(nome, cosa, silenzioso, scelto) {
+function avviaCronometro(nome, cosa, silenzioso, scelto, nuovoVa) {
   if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
+  // (1/1) nome sconosciuto: prima la domanda (e il cronometro acceso su un altro lavoro intanto resta com'è)
+  const sconosciuto = !scelto && !nuovoVa && nomeSenzaCliente(nome);
   if (cronometro) {
     // (1/1, controllo generale) Cronometro dimenticato (acceso da ieri, o fermo da più di 10 ore): prima si risponde alla domanda in cima
     // ("a che ora hai finito?"). Prima ▶ su un altro lavoro salvava da solo 25 ore sul lavoro vecchio.
@@ -127,9 +141,10 @@ function avviaCronometro(nome, cosa, silenzioso, scelto) {
     const stesso = scelto ? cronometro.lavoroId === scelto.id && cronometro.nome === scelto.nome
       : !nome || normalizza(trovaCliente(nome)?.nome || nome) === normalizza(cronometro.nome);
     if (stesso) return riprendiCronometro(silenzioso);
-    fermaCronometro('salva', Date.now(), true);   // un lavoro alla volta: salvo le ore di quello di prima (resta dov'è)
+    if (!sconosciuto) fermaCronometro('salva', Date.now(), true);   // un lavoro alla volta: salvo le ore di quello di prima (resta dov'è)
   }
-  const r = lavoroPerCronometro(nome, cosa, scelto);
+  if (sconosciuto) return chiediClienteSconosciuto(nome, v => avviaCronometro(v, cosa, false, null, true));
+  const r = lavoroPerCronometro(nome, cosa, scelto, nuovoVa);
   if (r.errore) { if (!silenzioso) avvisa(r.errore); return r.errore; }
   const l = r.lavoro;
   cronometro = { lavoroId: l.id, nome: l.nome, cosa: l.cosa || '', inizio: Date.now(), pause: [], ultimoAccesso: Date.now() };
@@ -140,7 +155,19 @@ function avviaCronometro(nome, cosa, silenzioso, scelto) {
   return t;
 }
 let _cronoDaTocco = false;
+// (1/1, controllo generale) Prova finita col cronometro acceso: prima restava acceso per sempre (Pausa e Ferma facevano solo salire il foglio).
+// Ora si può SPEGNERE: una domanda, poi via il cronometro senza segnare le ore (in sola lettura non si salva niente sui lavori).
+function spegniInSolaLettura() {
+  if (!cronometro || typeof soloLettura !== 'function' || !soloLettura()) return false;
+  const nome = cronometro.nome;
+  Promise.resolve(chiediConferma({ titolo: 'Spengo il cronometro?', testo: `La prova è finita: le ore di ${nome} non vengono segnate.`, si: 'Spegni', no: 'Lascialo acceso' })).then(ok => {
+    if (!ok || !cronometro) return;
+    cronometro = null; dbSalva(); tutto(); avvisa('Cronometro spento');
+  });
+  return true;
+}
 function pausaCronometro(silenzioso) {
+  if (spegniInSolaLettura()) return 'La prova è finita';
   if (!cronometro) { if (!silenzioso) avvisa('Nessun lavoro in corso'); return 'Nessun lavoro in corso'; }
   if (inPausa(cronometro)) { if (!silenzioso) avvisa('Sei già in pausa'); return 'Già in pausa'; }
   cronometro.pause.push({ da: Date.now(), a: null });
@@ -160,6 +187,7 @@ function riprendiCronometro(silenzioso) {
 }
 // modo 'fine' = ho finito (ore + Fatto); 'stacco' = fine per oggi (solo ore, il lavoro resta da fare)
 function fermaCronometro(modo, fino = Date.now(), silenzioso, ridisegna = true, proprio) {
+  if (spegniInSolaLettura()) return 'La prova è finita';
   if (!cronometro) { if (!silenzioso) avvisa('Nessun lavoro in corso'); return 'Nessun lavoro in corso'; }
   const copia = JSON.parse(JSON.stringify(cronometro));
   const ore = arrotondaOre(oreCronometro(cronometro, fino));   // arrotondate come scelto (minimo un passo)
@@ -227,7 +255,7 @@ async function chiediLavoroPerOre(lista, cosa, ore, modo, giorno) {
   segnaOreDette(l.nome, cosa, ore, modo, false, giorno, l);
 }
 
-function segnaOreDette(nome, cosa, ore, modo, silenzioso, giorno, scelto) {
+function segnaOreDette(nome, cosa, ore, modo, silenzioso, giorno, scelto, nuovoVa) {
   ore = alMinuto(ore);
   const passato = giorno && giorno < tra(0) ? giorno : null;   // (7/12) "ieri ho fatto 8 ore": quel giorno, non oggi
   const nomeVero = nome ? (trovaCliente(nome)?.nome || nome) : null;
@@ -236,12 +264,14 @@ function segnaOreDette(nome, cosa, ore, modo, silenzioso, giorno, scelto) {
   let l, nota = '', creato = false, spostaA = null;
   if (sulCrono) l = delCrono;
   else if (passato) {
-    const r = scelto ? { lavoro: scelto, nota: '' } : lavoroDelGiornoPassato(nome, cosa, passato);
+    const r = scelto ? { lavoro: scelto, nota: '' } : lavoroDelGiornoPassato(nome, cosa, passato, nuovoVa);
+    if (r.sconosciuto) return chiediClienteSconosciuto(nome, v => segnaOreDette(v, cosa, ore, modo, false, giorno, null, true));   // (1/1)
     if (r.scegli) { chiediLavoroPerOre(r.scegli, cosa, ore, modo, passato); return `Di quale lavoro di ${nomeGiorno(passato).toLowerCase()}? Scegli`; }
     if (r.errore) { if (!silenzioso) avvisa(r.errore); return r.errore; }
     l = r.lavoro; nota = r.nota; creato = !!r.creato; spostaA = r.sposta ? passato : null;
   } else {
-    const r = lavoroPerCronometro(nome, cosa);
+    const r = lavoroPerCronometro(nome, cosa, null, nuovoVa);
+    if (r.sconosciuto) return chiediClienteSconosciuto(nome, v => segnaOreDette(v, cosa, ore, modo, false, giorno, null, true));   // (1/1)
     if (r.errore) { const t = r.errore.replace('"inizio da" e ', ''); if (!silenzioso) avvisa(t); return t; }
     l = r.lavoro; nota = r.nota; creato = nota === 'nuovo lavoro di oggi';
   }

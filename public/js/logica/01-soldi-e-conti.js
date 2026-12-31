@@ -109,7 +109,8 @@ function giorniDiPagamento() {
   // (28/12) anche i clienti eliminati: i loro lavori pagati restano nei conti, coi giorni in cui sono stati pagati
   const nomi = new Set(clientiConosciuti().map(c => c.nome));
   for (const l of lavori) if (l.eliminato) nomi.add(l.nome);
-  nomi.forEach(n => conto(n).saldati.forEach(l => { m[l.id] = l.pagatoIl; }));
+  const contoDi = typeof contoDelRidisegno === 'function' ? contoDelRidisegno : conto;   // (1/1) velocità: dentro un ridisegno generale il conto è già fatto
+  nomi.forEach(n => contoDi(n).saldati.forEach(l => { m[l.id] = l.pagatoIl; }));
   return m;
 }
 

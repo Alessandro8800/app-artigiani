@@ -324,7 +324,7 @@ export async function admin(request, env, url, strada, { json, no, oggi, L }) {
     if (!u) return no(404, 'utente', 'Persona non trovata');
     const chi = 'u:' + u.id;
     // (31/12, collaudo) come dall'app: prima si chiude l'abbonamento su Stripe, sennò continua a pagare un account che non c'è più
-    try { await chiudiStripe(env, u); } catch (e) { return no(502, 'stripe', 'Non riesco a chiudere il suo abbonamento su Stripe: riprova tra poco'); }
+    try { await chiudiStripe(env, u, true); } catch (e) { return no(502, 'stripe', 'Non riesco a chiudere il suo abbonamento su Stripe: riprova tra poco'); }
     await db.batch([
       ...await ricordaPassato(env, db, u),   // (28/12) se rientra, la prova non riparte e la spesa del mese resta contata
       ...['copie', 'sessioni', 'storia', 'pagamenti_abb'].map(t => db.prepare(`DELETE FROM ${t} WHERE utente = ?`).bind(u.id)),

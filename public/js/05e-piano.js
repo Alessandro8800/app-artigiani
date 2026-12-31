@@ -133,7 +133,8 @@ function scritturaFerma(righe) {
   if (!perche) { for (const r of righe || []) _visto.set(r.chiave, r.valore); return false; }   // si può scrivere: è questo l'ultimo stato buono
   if (righe && righe.length && righe.every(r => String(r.chiave).startsWith('rotto-'))) return false;   // le righe rovinate messe da parte al caricamento
   const tocco = toccoAdesso();
-  const cambiate = (righe || []).filter(_cambiataDavvero);
+  // (1/1) il cronometro che si SPEGNE passa anche in sola lettura (vedi spegniInSolaLettura, 09c): sennò restava acceso per sempre
+  const cambiate = (righe || []).filter(r => _cambiataDavvero(r) && !(r.chiave === 'cronometro' && r.valore === ''));
   if (!tocco || !_visto.size) for (const r of cambiate) _visto.set(r.chiave, r.valore);   // senza tocco (o la prima volta): è solo com'è adesso
   else if (cambiate.length) {
     _scritturaPersa = true;

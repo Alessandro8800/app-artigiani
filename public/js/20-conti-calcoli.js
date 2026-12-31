@@ -192,7 +192,7 @@ function numeriReport(da, a) {
   // soldi fermi, per età (dal lavoro non pagato)
   const fasce = [0, 0, 0], inRitardo = [];
   for (const c of clientiConosciuti()) {
-    const k = conto(c.nome); if (!(k.dovuto > 0)) continue;
+    const k = contoDelRidisegno(c.nome); if (!(k.dovuto > 0)) continue;   // (1/1) velocità: vedi 01-base-conti-e-clienti.js
     const sem = pagaASemestri(c.nome);   // (1/1) chi paga ogni 6 mesi: i giorni si contano dalla scadenza, come in Clienti
     for (const l of k.daPagare || []) { const g = giorniFermo(c.nome, l.data, sem), r = l.resta != null ? l.resta : l.prezzo || 0; fasce[g <= 30 ? 0 : g <= 60 ? 1 : 2] += r; }
     if (k.giorni > soglie.arancio) inRitardo.push({ c, k });
@@ -245,7 +245,7 @@ function soldiFermi() {
   const fasce = [{ t: 'Fino a 1 mese', fino: 30 }, { t: 'Da 1 a 2 mesi', fino: 60 }, { t: 'Da 2 a 6 mesi', fino: 182 }, { t: 'Più di 6 mesi', fino: Infinity }].map(f => ({ ...f, euro: 0, clienti: new Set() }));
   const peso = [];
   for (const c of clientiConosciuti()) {
-    const k = conto(c.nome); if (!(k.dovuto > 0)) continue;
+    const k = contoDelRidisegno(c.nome); if (!(k.dovuto > 0)) continue;   // (1/1) velocità: vedi 01-base-conti-e-clienti.js
     let p = 0;
     // (1/1) Chi paga ogni 6 mesi ("paga a giugno") non ha soldi fermi finché non scade: i giorni si contano dalla scadenza,
     // come in Clienti e negli Avvisi (prima il Report diceva "Incassa 450 €: fermi da più di 2 mesi" a un condominio in regola)

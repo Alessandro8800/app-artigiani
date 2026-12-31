@@ -33,7 +33,8 @@ const annuale = (campi = {}) => abb({ current_period_end: Math.floor(tra(365) / 
 const pagato = (id = 'in_1', cliente = 'cus_1', centesimi = 1000) => avviso('invoice.paid', { id, customer: cliente, amount_paid: centesimi });
 const diStripe = f => chiamate.filter(f);
 let pagine, chiavi;
-const chiusi = () => diStripe(c => c.metodo === 'DELETE').map(c => c.strada).sort();
+// (1/1) solo gli abbonamenti: Elimina account cancella anche il cliente (DELETE customers/…), provato in controllo-server
+const chiusi = () => diStripe(c => c.metodo === 'DELETE' && c.strada.startsWith('subscriptions/')).map(c => c.strada).sort();
 
 beforeEach(() => {
   _rifaiTabelle(); mandate = []; chiamate = []; abbonamenti = []; rotto = false; clienti = 0; giaChiuso = false; pagine = []; chiavi = {};

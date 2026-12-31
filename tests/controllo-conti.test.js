@@ -453,12 +453,12 @@ describe('la stessa cosa detta in posti diversi', () => {
     run(`lavori.push({ id: 2, nome: 'Condominio Aurora', tipo: 'Condominio', data: '2027-07-10', fatto: true, prezzo: 200, cosa: 'Taglio erba' })`);
     expect(run(`soldiFermi().fasce.map(f => f.euro)`)).toEqual([200, 0, 450, 0]);
   });
-  it('BUCO: "Lavori 99,99 € · già incassati 250 €": la riga sotto il guadagno mescola i lavori del mese con soldi di altri lavori', () => {
-    // Marzo dell'archivio: lavori fatti 99,99 €; "già incassati 250 €" sono 200 € di acconto per un lavoro ANCORA DA FARE + 50 €.
-    // Si legge "ho fatto 99,99 e ne ho già incassati 250". GIUSTO: dire quanto dei lavori del periodo è già pagato (qui 50 €),
-    // oppure chiamarla "Incassato nel mese" staccata dai lavori.
+  it('CHIUSO (scelta del titolare, 1/1): la riga sotto il guadagno dice "Lavori del mese … · soldi entrati …" (stessi numeri, nomi chiari)', () => {
+    // Marzo dell'archivio: lavori fatti 99,99 €; entrati 250 € (200 € di acconto per un lavoro ancora da fare + 50 €).
     metti(ARCHIVIO);
-    expect(testo(run(`htmlEroe(periodo('mese', 0), contiDi('2027-03-01', '2027-03-15'))`))).toContain('Lavori 99,99 € meno le spese · già incassati 250 €');
+    const t = testo(run(`htmlEroe(periodo('mese', 0), contiDi('2027-03-01', '2027-03-15'))`));
+    expect(t).toContain('Lavori del mese 99,99 € meno le spese · soldi entrati 250 €');
+    expect(t).not.toContain('già incassati');
   });
   it('CHIUSO: nella carta di un pagamento da confermare il debito è proposto al centesimo (49,99 €, non più 50 €)', () => {
     // Verdi deve 49,99 €. Nella carta "Pagamento" delle Conferme, scelto il cliente, la rotella proponeva Math.round(deve × 10) / 10 = 50 €:
@@ -471,6 +471,22 @@ describe('la stessa cosa detta in posti diversi', () => {
     expect(proposto).toBe(49.99);
     run(`registraPagamento('Verdi', ${proposto})`);
     expect(contoDi('Verdi')).toMatchObject({ dovuto: 0, inPiu: 0 });
+  });
+  // CHIUSO (1/1, ultimi): la rinomina sposta LEI la riga dello stipendio (rinominaPersona, 10-voci-impostazioni.js), senza aspettare
+  // che i Conti la ritrovino per costo e giorno di paga. Così regge anche quando la rete di sicurezza non basta:
+  // nome e giorno di paga cambiati insieme (prima: riga buttata e rifatta dal mese dopo, lo stipendio di marzo perso).
+  it('CHIUSO: la rinomina del dipendente porta con sé la riga dello stipendio, anche cambiando insieme il giorno di paga', () => {
+    metti({ D: [{ nome: 'Marco', tipo: 'dip', stipendio: 1200, tasse: 400, giornoPaga: 10 }],
+      R: [{ id: 'stipendio:Marco', nome: 'Stipendio Marco', chi: 'Marco', importo: 1600, netto: 1200, frequenza: 'mensile', prossima: '2027-03-10', categoria: 'Stipendi' }] });
+    run(`rinominaPersona(DIPENDENTI[0], 'Marco R'); rinominaPersona(DIPENDENTI[0], 'Marco Rossi')`);   // il nome si salva a ogni tasto
+    expect(run(`speseRicorrenti.map(r => [r.id, r.nome, r.chi, r.prossima])`)).toEqual([['stipendio:Marco Rossi', 'Stipendio Marco Rossi', 'Marco Rossi', '2027-03-10']]);
+    run(`DIPENDENTI[0].giornoPaga = 12; allineaStipendi()`);
+    expect(run(`speseRicorrenti.map(r => [r.id, r.importo, r.prossima])`)).toEqual([['stipendio:Marco Rossi', 1600, '2027-03-12']]);
+    // un collaboratore a ore, o una persona nuova, non toccano i costi fissi; e non si ruba la riga di un omonimo
+    run(`DIPENDENTI.push({ nome: '', tipo: 'ore', tariffa: 15, nuovo: true }); rinominaPersona(DIPENDENTI[1], 'Nick')`);
+    expect(run(`[DIPENDENTI[1].nome, 'nuovo' in DIPENDENTI[1], speseRicorrenti.length]`)).toEqual(['Nick', false, 1]);
+    run(`rinominaPersona(DIPENDENTI[1], 'Marco Rossi'); rinominaPersona(DIPENDENTI[1], 'Nick')`);
+    expect(run(`speseRicorrenti.map(r => r.id)`)).toEqual(['stipendio:Marco Rossi']);
   });
   it('CHIUSO: rinominato un dipendente con lo stipendio ancora da segnare, quel mese di stipendio resta da pagare', () => {
     // Marco, paga il 10. Oggi 15 marzo, "Paga Marco · Era il 10 mar" è negli avvisi (non ancora toccato "Pagato").

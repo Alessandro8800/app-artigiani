@@ -78,8 +78,10 @@ describe('1 · SOLA LETTURA: guardare deve restare libero', () => {
   // (1/1) CHIUSO in scritturaFerma (05e): le categorie che nascono da sole aprendo il Profilo non contano come una modifica.
   it('CHIUSO: a prova finita, aprire il Profilo la prima volta non prepara nessun foglio (una modifica vera sì)', () => {
     run('delete datiAttivita.categorieFissi; delete datiAttivita.fissiStelle');
-    finita(); run('tocco(true); categorieFissi(); fissiStelle(); dbSalva(); giraTimer(0)');
-    expect(run('Array.isArray(datiAttivita.categorieFissi)')).toBe(true);
+    finita(); run('tocco(true); categorieFissi(); fissiStelle(); fissiPrincipali(); dbSalva(); giraTimer(0)');
+    // (1/1, ultimi) CHIUSO alla radice: leggere le categorie non crea più niente nei dati (21-conti-pagina.js)
+    expect(run('[datiAttivita.categorieFissi, datiAttivita.fissiStelle]')).toEqual([undefined, undefined]);
+    expect(run('categorieFissi()')).toEqual(['Mezzi', 'Ufficio', 'Personale', 'Altro']);
     expect(run('_scritturaPersa')).toBe(false);
     expect(run('_fogli')).toEqual([]);
     expect(run('_scritture.length')).toBe(0);                               // e comunque non si scrive niente
@@ -88,8 +90,12 @@ describe('1 · SOLA LETTURA: guardare deve restare libero', () => {
     expect(run('_fogli')).toEqual(['finita']);
     expect(run('_scritturaPersa')).toBe(true);
     // e anche cambiare le categorie che c'erano già (non sono più "nate da sole")
+    // (nascono davvero solo alla prima modifica fatta in Profilo › Costi fissi: tieniCategorieFissi)
+    run(`tieniCategorieFissi()`);
+    expect(run('[datiAttivita.categorieFissi, datiAttivita.fissiStelle]')).toEqual([['Mezzi', 'Ufficio', 'Personale', 'Altro'], []]);
     run(`_fogli.length = 0; _scritturaPersa = false; _fermaAlle = 0; _visto.clear(); tocco(false); dbSalva(); tocco(true); datiAttivita.categorieFissi.push('Nuova'); dbSalva(); giraTimer(0); datiAttivita.categorieFissi.pop()`);
     expect(run('_fogli')).toEqual(['finita']);
+    run('delete datiAttivita.categorieFissi; delete datiAttivita.fissiStelle');
   });
   // CHIUSO (1/1): i tasti delle notifiche ("Tutto fatto", "Fatto", "Ferma ora") in sola lettura non fanno e non dicono "fatto":
   // sale il foglio "La prova è finita" (13-notifiche.js, eseguiAzioneNotifica).
@@ -144,6 +150,19 @@ describe('1 · SOLA LETTURA: guardare deve restare libero', () => {
     expect(run('_fogli')).toEqual([]);
     run(`_fogli.length = 0; _fermaAlle = 0; try { apriSpesa(); } catch (e) {}`);
     expect(run('_fogli')).toEqual(['finita']);
+  });
+  it('CHIUSO: a prova finita il cronometro rimasto acceso si può spegnere (una domanda; le ore non si segnano, il lavoro non cambia)', async () => {
+    run(`lavori.push({ id: 5, nome: 'Rossi Mario', data: tra(0), ora: '10:00', fatto: false, prezzo: 80, durata: 2 })`);
+    run(`cronometro = { lavoroId: 5, nome: 'Rossi Mario', inizio: Date.now() - 3600000, pause: [] }; dbSalva()`);
+    finita();
+    run(`globalThis._chiesto = null; chiediConferma = o => { _chiesto = o; return Promise.resolve(true); }; _fogli.length = 0`);
+    expect(run(`fermaCronometro('salva')`)).toBe('La prova è finita');
+    await new Promise(r => setTimeout(r, 0));
+    expect(run('_chiesto.titolo')).toBe('Spengo il cronometro?');
+    expect(run('cronometro')).toBe(null);
+    expect(run('lavori.find(l => l.id === 5).durata')).toBe(2);            // nessuna ora segnata
+    expect(run('_fogli')).toEqual([]);                                     // e niente foglio "La prova è finita"
+    expect(run(`scritturaFerma([{ chiave: 'cronometro', valore: '' }])`)).toBe(true);   // il resto resta fermo: passa solo quella riga (00-archivio)
   });
   it('a posto: a prova finita i tasti veri (Fatto, nuovo lavoro, pagamento, spesa, cronometro) fanno salire il foglio', () => {
     finita();

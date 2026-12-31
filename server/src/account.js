@@ -358,7 +358,7 @@ export async function account(request, env, url, aiuti) {
     const u = await utenteDi(request, env);
     if (!u) return no(401, 'non_entrato', 'Devi entrare');
     // (30/12) Prima si chiude l'abbonamento su Stripe: un account eliminato non deve continuare a pagare
-    try { await chiudiStripe(env, u); } catch (e) { console.error('stripe chiudi', e && e.message || e); return no(502, 'stripe', 'Non riesco a fermare l’abbonamento: riprova tra poco'); }
+    try { await chiudiStripe(env, u, true); } catch (e) { console.error('stripe chiudi', e && e.message || e); return no(502, 'stripe', 'Non riesco a fermare l’abbonamento: riprova tra poco'); }
     const chi = 'u:' + u.id, via = [
       ...await ricordaPassato(env, db, u),
       db.prepare('DELETE FROM copie WHERE utente = ?').bind(u.id), db.prepare('DELETE FROM sessioni WHERE utente = ?').bind(u.id),

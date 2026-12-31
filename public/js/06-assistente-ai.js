@@ -392,11 +392,11 @@ function fotoTempo() {
 function eseguiTempo(o, silenzioso) {
   const nomeVero = o.nome ? (trovaCliente(o.nome)?.nome || o.nome) : null;
   const altroNome = cronometro && nomeVero && normalizza(nomeVero) !== normalizza(cronometro.nome);
-  if (o.ore && ['fine', 'stacco', 'ore'].includes(o.azione)) return segnaOreDette(o.nome, o.lavoro, o.ore, o.azione, silenzioso, o.giorno);
+  if (o.ore && ['fine', 'stacco', 'ore'].includes(o.azione)) return segnaOreDette(o.nome, o.lavoro, o.ore, o.azione, silenzioso, o.giorno, null, o.clienteNuovo);   // (1/1) clienteNuovo: l'ha già scelto nella domanda
   switch (o.azione) {
-    case 'inizio': return avviaCronometro(o.nome, o.lavoro, silenzioso);
+    case 'inizio': return avviaCronometro(o.nome, o.lavoro, silenzioso, null, o.clienteNuovo);
     case 'pausa': return pausaCronometro(silenzioso);
-    case 'riprendo': return (!cronometro && o.nome) ? avviaCronometro(o.nome, o.lavoro, silenzioso) : riprendiCronometro(silenzioso);
+    case 'riprendo': return (!cronometro && o.nome) ? avviaCronometro(o.nome, o.lavoro, silenzioso, null, o.clienteNuovo) : riprendiCronometro(silenzioso);
     case 'stacco':
     case 'fine': {
       if (cronometro && !altroNome) return fermaCronometro(o.azione, Date.now(), silenzioso);

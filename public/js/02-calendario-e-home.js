@@ -453,7 +453,9 @@ function riempiRotella(g) {
     strip.querySelectorAll('.rot-g').forEach(el => {
       const dist = Math.abs(el.offsetLeft + el.offsetWidth / 2 - center);
       const t = Math.min(dist / (strip.clientWidth * 0.45), 1);
-      el.style.transform = `scale(${1.18 - t * 0.5})`;
+      // (1/1, controllo generale) la misura sta in una variabile e il rimpicciolimento lo fa il CSS (.rot-g): così i giorni ai lati,
+      // che si vedono piccoli come prima, tengono una zona di tocco grande quanto il loro posto (50 × 66) invece di 34
+      el.style.setProperty('--s', (1.18 - t * 0.5).toFixed(3));
       el.style.opacity = 1 - t * 0.55;
     });
   }

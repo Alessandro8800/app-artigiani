@@ -162,12 +162,15 @@ export async function disdiciStripe(env, u, via) {
 // Elimina account: l'abbonamento su Stripe si chiude subito, sennò continuerebbe a far pagare un account che non c'è più
 // (31/12, collaudo) Si chiudono TUTTI gli abbonamenti vivi del cliente (anche quello di cui l'avviso non è ancora arrivato) e le pagine
 // di pagamento aperte. Uno già chiuso su Stripe non blocca più l'eliminazione.
-export async function chiudiStripe(env, u) {
+// (1/1, scelta del titolare) Con `viaIlCliente` (solo Elimina account, dall'app o dal pannello) si cancella anche la scheda del cliente
+// su Stripe: nome ed email non restano. I pagamenti già fatti Stripe li tiene lo stesso. Uno già cancellato non blocca.
+export async function chiudiStripe(env, u, viaIlCliente) {
   if (!u.stripe_cliente || !stripeAcceso(env)) return true;
   await scadiPagine(env, u.stripe_cliente);
   for (const s of (await abbonamentiDi(env, u.stripe_cliente)).filter(s => VIVI.has(s.status))) {
     try { await stripe(env, 'DELETE', 'subscriptions/' + s.id); } catch (e) { if (!nonCePiu(e)) throw e; }
   }
+  if (viaIlCliente) { try { await stripe(env, 'DELETE', 'customers/' + u.stripe_cliente); } catch (e) { if (!/stripe 404|No such customer/i.test(String(e && e.message || e))) throw e; } }
   return true;
 }
 

@@ -2,6 +2,7 @@
 // "BUCO: …" = dimostra un difetto: PASSA finché il difetto c'è (asserisce il comportamento sbagliato di oggi; il commento dice quello giusto).
 // "a posto: …" = dimostra che una cosa regge. Nessun test dipende dalla data di oggi (si usa sempre tra(n)).
 // La nota con le spiegazioni: clienti.md nella cartella delle note del controllo.
+import fs from 'node:fs';
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { run, avviaAmbiente } from './ambiente.js';
 
@@ -210,6 +211,20 @@ describe('clienti: nomi, doppioni, rinomina', () => {
 });
 
 // ============================================================ TELEFONI
+// CHIUSO (1/1, ultimi; grafica n. 15): una nota lunghissima nella scheda cliente spingeva giù tutto. Oltre 4 righe si taglia, con "Mostra tutto" / "Mostra meno".
+describe('scheda cliente: la nota lunga', () => {
+  it('CHIUSO: la nota oltre 4 righe si taglia e ha il tasto "Mostra tutto" / "Mostra meno"; quella corta resta com\'era, senza tasto', () => {
+    expect(run(`[notaScheda(false, false), notaScheda(false, true)]`)).toEqual([{ corta: false, tasto: false, testo: 'Mostra tutto' }, { corta: false, tasto: false, testo: 'Mostra meno' }]);
+    expect(run(`notaScheda(true, false)`)).toEqual({ corta: true, tasto: true, testo: 'Mostra tutto' });
+    expect(run(`notaScheda(true, true)`)).toEqual({ corta: false, tasto: true, testo: 'Mostra meno' });
+    const js = fs.readFileSync('public/js/07-clienti.js', 'utf8'), css = fs.readFileSync('public/css/08-ultime-regole.css', 'utf8');
+    expect(js).toContain('<p class="cl-note" id="cl-note">');                                  // nasce senza taglio e col tasto nascosto: lo decide la misura a schermo
+    expect(js).toMatch(/id="cl-note-tasto" aria-expanded="false" hidden>Mostra tutto</);
+    expect(css).toMatch(/\.cl-note\.corta \{[^}]*-webkit-line-clamp: 4/);
+    expect(css).toMatch(/#scheda \.cl-note-tasto \{[^}]*min-height: max\(44px/);
+  });
+});
+
 describe('telefoni, WhatsApp, chiamate', () => {
   it('a posto: il numero per WhatsApp è ripulito (spazi, +39, 0039, lettere, fisso, estero)', () => {
     const n = t => run(`numeroWhatsApp(${JSON.stringify(t)})`);

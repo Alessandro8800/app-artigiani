@@ -426,7 +426,7 @@ describe('5. Account: disdetta, Elimina account, registro del pannello', () => {
     expect(riga('SELECT stripe_abbonamento a FROM utenti WHERE id = ?', p.id).a).toBe(null);
   });
   // DA DECIDERE col titolare (tocca Stripe vero e la privacy): vedi la nota del correttore, P8(a)
-  it('BUCO (piccolo): dopo "Elimina account" su Stripe restano nome ed email (il cliente Stripe non viene cancellato né reso anonimo); sul server restano solo impronte', async () => {
+  it('CHIUSO (scelta del titolare, 1/1): "Elimina account" cancella anche il cliente su Stripe (dopo aver chiuso gli abbonamenti); sul server restano solo impronte', async () => {
     // giusto (lo chiede la legge, e lo dice la scritta "via tutto quello che c'è online di questa persona"): cancellare anche il cliente su Stripe
     // (DELETE customers/<id>; le ricevute Stripe le tiene lo stesso) oppure scriverlo chiaro nella pagina dei dati personali.
     const p = await entra('furbo.unico@esempio.it', 'telefono-di-marco-1'); conStripe();
@@ -436,7 +436,7 @@ describe('5. Account: disdetta, Elimina account, registro del pannello', () => {
     await chiedi('/account/profilo', { attivita: 'giardiniere', citta: 'Cuneo' }, p.gettone);
     await pannello('admin/utente', { id: p.id, note: 'una nota' });
     expect((await chiedi('/account/elimina', {}, p.gettone)).status).toBe(200);
-    expect(stripeChiamate.some(c => c.startsWith('DELETE customers'))).toBe(false);   // BUCO: il cliente su Stripe resta com'era
+    expect(stripeChiamate.filter(c => c.startsWith('DELETE customers'))).toEqual(['DELETE customers/cus_1']);   // via anche nome ed email da Stripe
     // Sul server: in quali tabelle resta scritto il suo numero (id) o la sua email?
     const tabelle = righe("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").map(t => t.name);
     const restano = tabelle.filter(t => righe('SELECT * FROM ' + t).some(r => JSON.stringify(r).includes(p.id) || /furbo\.unico|NomeUnico/.test(JSON.stringify(r)))).sort();

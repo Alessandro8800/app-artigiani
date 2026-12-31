@@ -152,7 +152,8 @@ describe('Disdire, e togliere l’account', () => {
     expect(utente()).toBeTruthy();
     rotto = false;
     expect((await chiedi('/account/elimina', {}, g)).status).toBe(200);
-    expect(chiamate.at(-1)).toMatchObject({ metodo: 'DELETE', strada: 'subscriptions/sub_1' });
+    expect(chiamate.at(-2)).toMatchObject({ metodo: 'DELETE', strada: 'subscriptions/sub_1' });
+    expect(chiamate.at(-1)).toMatchObject({ metodo: 'DELETE', strada: 'customers/cus_1' });   // (1/1) poi via anche il cliente: nome ed email non restano su Stripe
     expect(utente()).toBeFalsy();
   });
   it('Carta e ricevute: apre la pagina di Stripe solo a chi ha pagato con carta', async () => {

@@ -121,6 +121,56 @@ describe('lavoro che si ripete', () => {
 describe('cronometro', () => {
   const accendi = (id, giorno, hhmm) => { ora(giorno, hhmm); run(`avviaCronometro(null, null, true, lavori.find(l => l.id === ${id}))`); };
 
+  // CHIUSO (1/1, ultimi): lavoroPerCronometro con un nome che non è di nessun cliente creava cliente e lavoro in silenzio.
+  // Ora non crea niente: chi chiama fa la domanda "Non trovo «…» tra i clienti" (chi gli somiglia, oppure "Cliente nuovo").
+  const giri = async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); };
+  const domanda = scelta => run(`var _dom = null, _vecchiaScelta = chiediSceltaTra; chiediSceltaTra = async d => { _dom = d; return ${JSON.stringify(scelta)}; }`);
+  const rimetti = () => run(`chiediSceltaTra = _vecchiaScelta`);
+  it('CHIUSO: "inizio da Rosi" (nome di nessuno) non crea cliente e lavoro in silenzio: fa la domanda, e Annulla non lascia niente', async () => {
+    imposta([lav({ id: 1 }), lav({ id: 2, nome: 'Bianchi' })]);
+    expect(json(`lavoroPerCronometro('Rosi', '')`)).toMatchObject({ sconosciuto: 'Rosi' });
+    expect(run(`lavori.length`)).toBe(2);
+    accendi(2, '2027-06-15', '08:00'); ora('2027-06-15', '10:00');
+    domanda(null);
+    try {
+      const detto = run(`avviaCronometro('Rosi', '', true)`);
+      await giri();
+      expect(detto).toBe('Non trovo «Rosi» tra i clienti');
+      expect(json(`[_dom.titolo, _dom.scelte.map(s => s.testo)]`)).toEqual(['Non trovo «Rosi» tra i clienti', ['Cliente nuovo: Rosi']]);
+      expect(run(`lavori.length`)).toBe(2);                           // niente lavoro nuovo
+      expect(run(`cronometro.lavoroId`)).toBe(2);                     // e il cronometro di Bianchi è rimasto acceso, senza ore salvate
+      expect(lavoro(2).cronoOre).toBeUndefined();
+      // lo stesso per le ore dette, oggi e ieri
+      run(`cronometro = null`);
+      expect(run(`segnaOreDette('Rosi', null, 3, 'fine', true)`)).toBe('Non trovo «Rosi» tra i clienti');
+      expect(run(`segnaOreDette('Rosi', null, 3, 'fine', true, tra(-1))`)).toBe('Non trovo «Rosi» tra i clienti');
+      await giri();
+      expect(run(`lavori.length`)).toBe(2);
+    } finally { rimetti(); }
+  });
+  it('CHIUSO: alla domanda si sceglie "Cliente nuovo": solo allora nasce il lavoro di oggi e il cronometro parte', async () => {
+    imposta([lav({ id: 1 })]);
+    domanda('');
+    try {
+      run(`avviaCronometro('Rosi', 'Siepe', true)`);
+      await giri();
+      expect(json(`lavori.map(l => [l.nome, l.data])`)).toEqual([['Rossi', '2027-06-15'], ['Rosi', '2027-06-15']]);
+      expect(run(`cronometro.nome`)).toBe('Rosi');
+    } finally { rimetti(); }
+  });
+  it('a posto: "inizio da Rossi" (cliente vero, anche senza lavori da fare) parte subito, senza domande', async () => {
+    imposta([lav({ id: 1, fatto: true, data: '2027-06-10' })]);
+    domanda(null);
+    try {
+      const detto = run(`avviaCronometro('Rossi', '', true)`);
+      await giri();
+      expect(run(`_dom`)).toBe(null);
+      expect(detto).toContain('Iniziato: Rossi');
+      expect(run(`cronometro.nome`)).toBe('Rossi');
+      expect(json(`lavori.map(l => [l.nome, l.data, l.fatto])`)).toEqual([['Rossi', '2027-06-10', true], ['Rossi', '2027-06-15', false]]);
+    } finally { rimetti(); }
+  });
+
   it('CHIUSO: cronometro dimenticato acceso ieri + ▶ su un altro lavoro oggi: non salva 25 ore, chiede prima a che ora avevi finito', () => {
     imposta([lav({ id: 1, data: '2027-06-14' }), lav({ id: 2, nome: 'Bianchi', data: '2027-06-15' })]);
     accendi(1, '2027-06-14', '08:00');
@@ -245,6 +295,50 @@ describe('cronometro', () => {
     ora('2027-06-15', '11:00'); run(`cronometro = JSON.parse(${JSON.stringify(salvato)}); controllaCronometro()`);
     expect(run(`!!cronometro.chiedi`)).toBe(false);
     expect(run(`oreCronometro(cronometro)`)).toBe(3);
+  });
+});
+
+// =====================================================================================================
+// (1/1, scelta del titolare: "Casella già pronta") Nei fogli nuovi la casella principale è già attiva: un tocco in meno.
+describe('casella già pronta nei fogli nuovi', () => {
+  const conta = cosa => run(`(() => { const vera = casellaPronta; let n = 0; casellaPronta = el => { n++; }; try { ${cosa}; } finally { casellaPronta = vera; } return n; })()`);
+  it('CHIUSO: Nuovo lavoro, Nuovo cliente e Spesa nuova si aprono con la casella principale già attiva (nello stesso giro del tocco)', () => {
+    imposta([lav({ id: 1 })]);
+    run(`try { localStorage.removeItem('bozza-lavoro'); } catch (e) {}`);
+    expect(conta(`apriFoglio()`)).toBe(1);                 // il nome del cliente
+    expect(conta(`apriFoglio('2027-06-18')`)).toBe(1);     // anche toccando un giorno del calendario
+    expect(conta(`apriNuovoCliente()`)).toBe(1);           // il nome
+    expect(conta(`apriSpesa()`)).toBe(1);                  // "Quanto"
+    // subito, non dopo un'attesa: su iPhone la tastiera sale solo se la casella si attiva dentro il tocco
+    for (const [f, nome] of [['03-foglio-lavoro.js', 'apriFoglio'], ['03-foglio-lavoro.js', 'apriNuovoCliente'], ['08-lavori-e-conti.js', 'apriSpesa']]) {
+      const corpo = run(`${nome}.toString()`);
+      expect(corpo).toContain('casellaPronta(');
+      expect(corpo).not.toMatch(/setTimeout\([^)]*casellaPronta/);
+      expect(fs.readFileSync('public/js/' + f, 'utf8')).toContain('casellaPronta(');
+    }
+    expect(run(`casellaPronta.toString()`)).toContain('preventScroll: true');
+  });
+  it('a posto: niente tastiera da sola col cliente già scelto, né aprendo una cosa già salvata (lavoro, spesa, cliente)', () => {
+    imposta([lav({ id: 1 })]);
+    run(`spese.push({ id: 1, tipo: 'Carburante', importo: 45.5, data: tra(-1), modo: 'una' })`);
+    expect(conta(`apriFoglio(null, 'Rossi')`)).toBe(0);    // dalla scheda del cliente: il nome c'è già
+    expect(conta(`apriSpesa(spese[0])`)).toBe(0);
+    expect(conta(`apriModifica('Rossi')`)).toBe(0);
+    expect(run(`apriLavoro.toString() + disegnaLavoro.toString() + apriModifica.toString()`)).not.toContain("casellaPronta");
+    expect(() => run(`casellaPronta(null); casellaPronta({}); casellaPronta({ focus() { throw new Error('no'); } })`)).not.toThrow();
+  });
+});
+
+// =====================================================================================================
+// (1/1, ultimi; grafica n. 6) I giorni ai lati della rotella si vedono piccoli, ma la zona di tocco era piccola come loro (34).
+describe('rotella del calendario: zona di tocco', () => {
+  it('CHIUSO: il rimpicciolimento sta in una variabile (--s) e il CSS allarga la zona di tocco dei giorni ai lati', () => {
+    const js = fs.readFileSync('public/js/02-calendario-e-home.js', 'utf8'), css = fs.readFileSync('public/css/08-ultime-regole.css', 'utf8');
+    expect(js).toContain("el.style.setProperty('--s', (1.18 - t * 0.5).toFixed(3));");   // stessa misura di prima
+    expect(js).not.toContain('el.style.transform = `scale(');
+    expect(css).toMatch(/\.rot-g \{ transform: scale\(var\(--s, 1\)\); \}/);
+    expect(css).toMatch(/\.rot-g::after \{[^}]*inset: 0;[^}]*scale\(max\(1, calc\(1 \/ var\(--s, 1\)\)\)\)/);
+    expect(js).toMatch(/const GW = 50;/);   // il posto di ogni giorno nella striscia: 50 × 66, sopra i 44
   });
 });
 
@@ -456,5 +550,20 @@ describe('velocità (ambiente finto: solo i conti, non il disegno vero; i tempi 
     expect(() => run(`conMemoriaDelRidisegno(() => { throw new Error('rotto'); })`)).toThrow(/rotto/);
     expect(run(`_memoRid`)).toBe(null);
     expect(run(`tutto.toString()`)).toContain('conMemoriaDelRidisegno(');
+  }, 60000);
+  // CHIUSO (1/1, ultimi): la stessa memoria usata anche dall'elenco Clienti, dai soldi fermi dei Conti e dai giorni di pagamento.
+  it('CHIUSO (velocità): Clienti, soldi fermi e giorni di pagamento usano il conto già fatto nel ridisegno, con gli stessi risultati', () => {
+    riempi(1500, 150);
+    const cosa = `JSON.stringify([soldiFermi(), giorniDiPagamento(), clientiConosciuti().map(c => conto(c.nome))])`;
+    const fuori = run(cosa), dentro = run(`conMemoriaDelRidisegno(() => ${cosa.replace('conto(c.nome)', 'contoDelRidisegno(c.nome)')})`);
+    expect(dentro).toBe(fuori);
+    const volte = espr => run(`(() => { const vero = conto; let n = 0; conto = nome => { n++; return vero(nome); }; try { ${espr}; } finally { conto = vero; } return n; })()`);
+    expect(volte('soldiFermi(); giorniDiPagamento()')).toBe(300);
+    expect(volte('conMemoriaDelRidisegno(() => { calcolaAvvisi(); soldiFermi(); giorniDiPagamento(); })')).toBe(150);
+    // alla fine di un ridisegno vero, ogni conto tenuto in memoria è ancora quello giusto (i disegni non cambiano i dati)
+    const uguali = run(`(() => { const vero = disegnaClienti; let ok = null; disegnaClienti = () => { vero(); ok = [..._memoRid.conti].every(([n, k]) => JSON.stringify(k) === JSON.stringify(conto(n))) && _memoRid.conti.size; };
+      try { tutto(); } finally { disegnaClienti = vero; } return ok; })()`);
+    expect(uguali).toBe(150);
+    for (const f of ['07-clienti.js', '20-conti-calcoli.js', 'logica/01-soldi-e-conti.js']) expect(fs.readFileSync('public/js/' + f, 'utf8')).toContain('contoDelRidisegno');
   }, 60000);
 });

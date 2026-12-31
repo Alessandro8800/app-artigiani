@@ -615,26 +615,23 @@ Fatto da sei correttori, ognuno coi suoi file; le loro note (cosa, dove, decisio
 - Velocità: con 5.000 lavori e 500 clienti un ridisegno da circa 1,4 s a circa 0,6 s (stessi risultati).
 - Server (**da pubblicare dal titolare, prima dell'app**): `/misure` solo giorni veri; sveglie 5 telefoni nuovi l'ora per rete; all'assistente passano solo testo e attrezzi; il "seguito di una frase" si conta; errori dell'app via dopo 90 giorni. Va bene sia con l'app di adesso sia con la nuova.
 
-**RESTA APERTO**
-1. *Scelta del titolare*: dopo "Elimina account" nome ed email restano sul cliente Stripe. Proposta: cancellare anche il cliente Stripe (ricevute e pagamenti restano). Tocca Stripe vero: non provabile da qui. (`BUCO` in `server/test/controllo-server.test.js`)
-2. *Scelta del titolare*: Conti, "Lavori 99,99 € · già incassati 250 €" (scritta voluta il 17/12). A) chiamarli "Lavori del mese · soldi entrati nel mese"; B) mostrare solo quanto dei lavori del mese è già pagato. (`BUCO` in `controllo-conti`)
-3. Piano letto dalla memoria del telefono (si può scrivere "pro" a mano finché il server non risponde): sul telefono non c'è rimedio vero; il server controlla comunque Parla e la copia. (`BUCO` noto in `controllo-sicurezza`)
-4. Content-Security-Policy: non messa (rischia di rompere l'entrata con Google); l'elenco degli indirizzi per `connect-src` è in `corretto-copia-piani.md`. Da fare con una prova su telefono vero. (`BUCO` in `controllo-sicurezza`)
-5. iPhone vecchi senza compressione: 5.000 lavori superano il limite della copia online. Lontano. (`BUCO` in `controllo-copia`)
-6. Assistente in prova: si arriva ancora a 30 chiamate al giorno, ma ora consumano le 5 frasi. Per chiuderlo del tutto servirebbe tenere le conversazioni sul server.
-7. Prova finita col cronometro acceso: non si può fermare (serve lasciar passare la riga `cronometro` in `scritturaFerma`, `05e-piano.js`).
-8. Grafica: colonne dei 12 mesi nei Conti (zona di tocco 27–33, di più cambia il disegno); giorni ai lati della rotella (34: li rimpicciolisce `02-calendario-e-home.js`); nota lunghissima nella scheda cliente (serve una classe e "Mostra tutto" in `07-clienti.js`).
-9. Piccoli rimasti: la rinomina del dipendente non sposta lei la riga dello stipendio (oggi la ritrovano i Conti); `lavoroPerCronometro` crea ancora cliente e lavoro con un nome sconosciuto (dalla voce non ci si arriva più); "Tutte le frasi" della guida senza le cinque frasi nuove di "Cosa posso dire?"; `contoDelRidisegno` non ancora usato in Clienti e Conti (velocità); `categorieFissi` crea dati mentre legge.
-10. I tocchi (nuovo lavoro 5, spesa 4, acconto 4–5 contro la regola dei 3): è prodotto, da decidere insieme con proposte in `prove/`.
-11. **Da provare su un telefono vero prima di pubblicare**: la tastiera coi fogli (Android e iPhone: è la parte più delicata), le notifiche (quelle preparate prima dell'aggiornamento, toccate ad app chiusa, aprono solo l'app), il link `?notifica=`, la domanda "Sono tuoi?".
-12. Prezzi di Anthropic scritti nel server, da controllare sulla fattura: haiku 0,10 / 0,50 $ e sonnet 2 / 10 $ per milione; 0,86 € per dollaro.
+**BLOCCO 3 (1/1/2027, sera): le ultime scelte del titolare e gli ultimi piccoli** — 1.342 test verdi, build a posto, 10 percorsi su 10. NON pubblicato.
+- *Stripe*: "Elimina account" (dall'app e dal pannello) cancella anche il cliente su Stripe, dopo aver chiuso gli abbonamenti (`chiudiStripe(env, u, true)`). I pagamenti già fatti Stripe li tiene. **Da provare una volta su Stripe di prova prima di pubblicare il server.** Da dire al consulente per l'informativa.
+- *Conti*: la riga sotto "Hai guadagnato" ora dice "Lavori del mese … · soldi entrati …" (stessi numeri; "dell'anno" nella vista Anno). Guida aggiornata.
+- *I tocchi*: "casella già pronta": Nuovo lavoro (se il cliente non è già scelto), Spesa nuova e Nuovo cliente si aprono con la casella attiva e la tastiera sale da sola. Lavoro da 5 a 4 tocchi, Spesa da 4 a 3, Nuovo cliente da 4 a 3. (Il 12/12 la tastiera automatica era stata tolta dal Nuovo lavoro: vale la scelta nuova.)
+- *Cronometro a prova finita* (deciso da me): Pausa o Ferma chiedono "Spengo il cronometro?" e lo spengono senza segnare le ore; è l'unica riga che passa in sola lettura (`spegniInSolaLettura` in `09c`, `scritturaFerma` in `05e`, `scrivi` in `dati/00-archivio.js`).
+- Nota lunga nella scheda cliente: oltre 4 righe "Mostra tutto" / "Mostra meno". Rotella: zona di tocco dei giorni ai lati da 34 a 50. Rinomina del dipendente: lo stipendio segue il nome. Cronometro o ore con un nome sconosciuto: domanda "Non trovo «Rosi» tra i clienti" (prima creava cliente e lavoro). Guida: le cinque frasi nuove. `categorieFissi` non crea più dati leggendo. Velocità: altro terzo in meno sul ridisegno con tanti dati.
+- Una spesa già segnata si apre anche a prova finita; il numero di una nota va in pagina solo se è un numero; "Preventivo eliminato" (era "scartato"); mai più "-0 €".
 
-Nove revisori, uno per zona, più il controllo dei test. Ogni difetto ha la sua prova:
-i test `BUCO:` passano finché il difetto c'è (corretto il difetto, vanno girati in `CHIUSO:`); i test `a posto:` dicono cosa regge.
-File: `tests/controllo-lavori|conti|clienti|assistente|sicurezza|copia|piani|qualita.test.js` (264 prove), `server/test/controllo-server.test.js` (27) e gli script della grafica in `prove/controllo-grafica/`.
-In tutto ora: 1.321 test verdi, build, 10 percorsi. I 6 gravi li ho riletti io nel codice: sono veri.
-**Gravità**: Grave = perde dati, sbaglia soldi, fa pagare o regala. Medio = confonde o blocca un percorso. Piccolo = forma.
-**Conto**: 6 gravi, 63 medi, circa 90 piccoli.
+**RESTA APERTO**
+1. **Da provare su un telefono vero prima di pubblicare** (Android e iPhone): la tastiera che sale da sola nei tre fogli e il tasto Salva sopra la tastiera (la parte più delicata); le notifiche (quelle preparate prima dell'aggiornamento, toccate ad app chiusa, aprono solo l'app); la domanda "Sono tuoi?" entrando con un altro account; "Elimina account" su Stripe di prova.
+2. *Deciso dal titolare: dopo, in un giro a parte* — Content-Security-Policy (l'elenco degli indirizzi permessi). L'elenco per `connect-src` è in `corretto-copia-piani.md`. Da mettere da sola e provare sul telefono: entrata con Google, meteo, vie, pagamento. (`BUCO` in `controllo-sicurezza`)
+3. *Limite accettato dal titolare* — assistente in prova: chi parla diretto col server arriva a 30 chiamate al giorno (consumano le 5 frasi; centesimi, sotto il tetto di spesa).
+4. *Limite noto, senza rimedio sul telefono* — il piano letto dalla memoria del telefono si può scrivere a mano finché il server non risponde; Parla e la copia li controlla comunque il server. (`BUCO` in `controllo-sicurezza`)
+5. iPhone vecchi senza compressione: 5.000 lavori superano il limite della copia online. Lontano. (`BUCO` in `controllo-copia`)
+6. Colonne dei 12 mesi nei Conti: zona di tocco alta 110 ma larga 27–33 (a 360 dodici colonne da 44 non ci stanno: limite vero). Rotella: il primo e l'ultimo giorno in vista sono tagliati dal bordo.
+7. Acconto e Promemoria restano a 4–5 tocchi. Gli "ultimi 3 clienti" nel Nuovo lavoro: idea rimandata, da scegliere con una pagina in `prove/`.
+8. Prezzi di Anthropic scritti nel server, da controllare sulla fattura: haiku 0,10 / 0,50 $ e sonnet 2 / 10 $ per milione; 0,86 € per dollaro.
 
 ### GRAVI (6)
 

@@ -18,7 +18,8 @@ function htmlEroe(p, k) {
     ? (inCorso ? `Dall'inizio del ${p.nome} hai guadagnato` : `Nel ${p.nome} hai guadagnato`)
     : (inCorso ? `Al ${OGGI.getDate()} ${meseLungo(OGGI)} hai guadagnato` : `A ${meseLungo(p.inizio)} hai guadagnato`);
   // (17/12 sera, report occhi nuovi) "guadagnato" faceva credere di avere i soldi: si dice anche quanto è già arrivato
-  const conto = `Lavori ${euro(k.ricavi)}${k.costi || k.speseAtt ? ' meno le spese' : ''} · già incassati ${euro(arrotonda(incassatoTra(p.da, p.a < tra(0) ? p.a : tra(0))))}`;
+  // (1/1, scelta del titolare) "Lavori … · già incassati …" si leggeva "di questi lavori ne ho incassati…": i soldi entrati sono di TUTTI i lavori
+  const conto = `Lavori ${kTipo === 'anno' ? 'dell’anno' : 'del mese'} ${euro(k.ricavi)}${k.costi || k.speseAtt ? ' meno le spese' : ''} · soldi entrati ${euro(arrotonda(incassatoTra(p.da, p.a < tra(0) ? p.a : tra(0))))}`;
   let riga = '', classe = '', medaglia = '', traguardo = '';
 
   if (kTipo === 'mese' && inCorso) {
@@ -120,8 +121,14 @@ function htmlGrafico(p) {
 // ---- Spese e costi fissi ----
 // (19/12 sera, il titolare) Le categorie dei costi fissi si scelgono in Profilo › Lavori e spese › Costi fissi: quante ne vuoi
 const CAT_RIC_BASE = ['Mezzi', 'Ufficio', 'Personale', 'Altro'];
-const categorieFissi = () => datiAttivita.categorieFissi || (datiAttivita.categorieFissi = [...CAT_RIC_BASE]);
-const fissiStelle = () => datiAttivita.fissiStelle || (datiAttivita.fissiStelle = []);
+// (1/1, controllo generale) Leggere non crea più niente: finché nessuno le cambia, le categorie sono quelle di base e non si scrivono
+// nei dati (prima nascevano solo aprendo il Profilo). Nascono davvero alla prima modifica: tieniCategorieFissi, da Profilo › Costi fissi.
+const categorieFissi = () => datiAttivita.categorieFissi || [...CAT_RIC_BASE];
+const fissiStelle = () => datiAttivita.fissiStelle || [];
+function tieniCategorieFissi(elenco, stelle) {
+  if (!datiAttivita.categorieFissi) datiAttivita.categorieFissi = elenco || [...CAT_RIC_BASE];
+  if (!datiAttivita.fissiStelle) datiAttivita.fissiStelle = stelle || [];
+}
 const fissiPrincipali = () => { const t = categorieFissi(), s = fissiStelle().filter(n => t.includes(n)).slice(0, STELLE_MAX); return s.length ? s : t.slice(0, STELLE_MAX); };
 let _krfCatTutte = false;
 function apriMesiRic(ora, fatto) {

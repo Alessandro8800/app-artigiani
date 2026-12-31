@@ -607,6 +607,13 @@ describe('Regole, attrezzi e parole da dire', () => {
     expect(frasi).toMatch(/alle \d+, \d+ euro/);                       // cambia_lavoro
     expect(frasi).toMatch(/pausa/); expect(frasi).toMatch(/riprendo/); // tempo: pausa e riprendo
   });
+  // CHIUSO (1/1, ultimi): la guida "Cosa capisce: tutte le frasi" non aveva le cinque frasi nuove di "Cosa posso dire?"
+  it('CHIUSO: le cinque frasi nuove di "Cosa posso dire?" sono anche nella guida "Tutte le frasi", con le stesse parole', () => {
+    const guida = run(`artManuale('parla-frasi').a.c`);
+    const nuove = ['Rossi domani alle 9, 90 euro', 'Pausa', 'Riprendo', 'Rossi ha cambiato numero: 333 1234567', 'Rossi colore blu'];
+    const tutte = run(`PAROLE_PARLA.flatMap(g => g[1].map(f => parolaLiscia(f[0])))`);
+    for (const f of nuove) { expect(tutte).toContain(f); expect(guida).toContain(`"${f}"`); }
+  });
   it('CHIUSO: in prova "Rossi è fatto, manda il conto": il tasto c\'è e fa salire il foglio di Pro (prima non compariva niente e nessuno lo spiegava)', async () => {
     expect(run(`PAROLE_PARLA.flatMap(g => g[1].map(f => parolaLiscia(f[0])))`)).toContain('Rossi è fatto, manda il conto');
     run(`_pianoFinto = 'prova'; var _fogli = []; var _foglioVero = apriFoglioPiano; apriFoglioPiano = q => { _fogli.push(q); };`);

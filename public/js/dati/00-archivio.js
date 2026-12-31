@@ -72,7 +72,11 @@ const ARCHIVIO = (() => {
     // Scrive più coppie { chiave, valore } in una volta. Se il database non c'è, non fa nulla.
     scrivi(righe) {
       if (!db || vecchia) return;
-      if (typeof scritturaFerma === 'function' && scritturaFerma(righe)) return;   // (31/12) a prova finita non si salva più niente (05e-piano.js)
+      if (typeof scritturaFerma === 'function' && scritturaFerma(righe)) {
+        // (1/1) unica riga che passa a prova finita: il cronometro che si spegne
+        righe = righe.filter(r => r.chiave === 'cronometro' && r.valore === '');
+        if (!righe.length) return;
+      }   // (31/12) a prova finita non si salva più niente (05e-piano.js)
       const nuove = righe.filter(r => !scritto.has(r.chiave) || scritto.get(r.chiave) !== r.valore);
       if (!nuove.length) return;
       for (const r of nuove) scritto.set(r.chiave, r.valore);

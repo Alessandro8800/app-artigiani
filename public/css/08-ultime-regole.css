@@ -1047,3 +1047,12 @@ body { overflow-wrap: break-word; }
 /* (1/1) A 360 anche i giorni del calendario a finestra (Sposta, Scegli il giorno, Rimasti indietro) erano larghi 42: il calendario prende
    7 punti del margine della finestra per lato e i giorni arrivano a 44; il titolo e la X restano dove sono */
 @media (max-width: 374px) { :is(#q-pop, #ripr-pop) .calendario { margin-inline: -7px; } }
+
+/* (1/1, controllo generale, ultimi) Scheda cliente: una nota oltre le 4 righe si taglia, sotto c'è "Mostra tutto" / "Mostra meno"
+   (la classe la mette 07-clienti.js solo se la nota è davvero più lunga: le note corte restano com'erano) */
+.cl-note.corta { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+#scheda .cl-note-tasto { width: auto; min-height: max(44px, var(--tocco)); margin-top: 0; }
+/* (1/1, ultimi) Rotella del calendario: il rimpicciolimento dei giorni ai lati arriva dal JS in --s (prima era scritto nel transform).
+   Si vedono uguali; sopra ognuno c'è una zona invisibile grande quanto il suo posto nella striscia (50 × 66), ingrandita del contrario di --s */
+.rot-g { transform: scale(var(--s, 1)); }
+.rot-g::after { content: ''; position: absolute; inset: 0; transform: scale(max(1, calc(1 / var(--s, 1)))); }

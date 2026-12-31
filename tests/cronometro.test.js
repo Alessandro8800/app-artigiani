@@ -269,9 +269,12 @@ describe('ore dette a voce (cronometro dimenticato)', () => {
     expect(lavoro().cronoOre).toBeUndefined();
   });
 
-  it('nessun lavoro del cliente: ne crea uno nel giorno detto', () => {
+  // (1/1) un nome che non è di nessun cliente non crea più niente da solo (fa la domanda): qui la persona ha già scelto "Cliente nuovo"
+  it('nessun lavoro del cliente: ne crea uno nel giorno detto (se ha detto che è un cliente nuovo)', () => {
     imposta([]);
     voce({ azione: 'fine', ore: 2, nome: 'Bianchi', data: 'ieri' }, 'ieri dalla Bianchi 2 ore, finito');
+    expect(run(`lavori.length`)).toBe(0);
+    run(`eseguiTempo(Object.assign(validaOperazione({ tipo: 'tempo', azione: 'fine', ore: 2, nome: 'Bianchi', data: 'ieri' }, 'ieri dalla Bianchi 2 ore, finito'), { clienteNuovo: true }), true)`);
     const l = JSON.parse(run(`JSON.stringify(lavori.find(l => l.nome === 'Bianchi'))`));
     expect(l.data).toBe(ieri());
     expect(l.fatto).toBe(true);

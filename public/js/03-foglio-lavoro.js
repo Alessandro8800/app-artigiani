@@ -28,6 +28,13 @@ if ($('f-impegnativo')) $('f-impegnativo').onclick = () => mettiImpegnativo($('f
 function mostraFoglio() { salvando = false; // ogni apertura riabilita Salva (dopo un salvataggio il blocco restava attivo)
   $('foglio').hidden = false; document.body.classList.add('bloccato'); $('foglio').querySelector('.f-corpo').scrollTop = 0; }
 
+// (1/1, scelta del titolare: "Casella già pronta") Nei fogli NUOVI (lavoro, cliente, spesa) la casella principale è già attiva e la tastiera
+// sale da sola: un tocco in meno. Si fa subito, nello stesso giro del tocco che apre il foglio (su iPhone la tastiera sale solo così).
+// Mai quando si apre una cosa già salvata per cambiarla. Senza scorrere: quando la tastiera è su ci pensa adattaFoglioTastiera (11c).
+function casellaPronta(el) {
+  if (!el || typeof el.focus !== 'function') return;
+  try { el.focus({ preventScroll: true }); } catch (e) { /* niente */ }
+}
 function apriFoglio(giorno, perCliente) {
   if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   if (fermaEliminato(perCliente)) return;
@@ -58,7 +65,9 @@ function apriFoglio(giorno, perCliente) {
   if (!perCliente) riprendiBozza();
   aggiornaCliente(); disegnaQuando();
   mostraFoglio();
-  // (12/12) niente tastiera da sola: si apre quando tocchi la casella (prima copriva mezzo foglio appena aperto)
+  // (12/12) niente tastiera da sola… (1/1, scelta del titolare) …ora sì, sulla casella del nome, se il cliente non è già scelto
+  // (dalla scheda del cliente o da una bozza ripresa col cliente resta com'era: lì non c'è un nome da scrivere)
+  if (!clienteScelto) casellaPronta($('f-nome'));
 }
 
 // ======== BOZZA DEL NUOVO LAVORO (12/12, scelta del titolare) ========
@@ -99,6 +108,7 @@ function apriNuovoCliente() {
   disegnaTipo(); disegnaColori();
   aggiornaCliente();
   mostraFoglio();
+  casellaPronta($('f-nome'));   // (1/1) casella già pronta
 }
 function salvaNuovoCliente() {
   const nome = maiuscola(pulisciNome($('f-nome').value));

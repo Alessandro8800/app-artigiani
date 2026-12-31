@@ -107,7 +107,7 @@ capitolo({ id: 'problemi', n: 18, gruppo: 'Aiuto', t: 'Problemi comuni', sotto: 
   { id: 'pb-pdf', t: 'Il PDF non si scarica', breve: ['Non serve internet: il PDF si crea sul telefono.', 'Guarda nella cartella Download.', 'Riprova, o manda il riepilogo su WhatsApp.'],
     c: mElenco('Il PDF si crea sul telefono, anche senza internet.', 'Il file arriva nei <b>Download</b> del telefono: aprili dall\'app File o dalle notifiche.', 'Se non arriva, chiudi e riapri il preventivo e tocca di nuovo PDF.', 'Nel frattempo puoi mandare il riepilogo con il tasto WhatsApp, o toccare Stampa.'),
     vedi: ['prev-pdf'] },
-  { id: 'pb-conti', t: 'I conti non mi tornano', breve: ['Controlla i lavori senza prezzo e quelli non segnati fatti.', 'Controlla di aver segnato costi e spese.', 'Ricorda: "hai guadagnato" e "già incassati" sono cose diverse.'],
+  { id: 'pb-conti', t: 'I conti non mi tornano', breve: ['Controlla i lavori senza prezzo e quelli non segnati fatti.', 'Controlla di aver segnato costi e spese.', 'Ricorda: "hai guadagnato" e "soldi entrati" sono cose diverse.'],
     c: mTab(['Controlla', 'Perché'], ['lavori fatti senza prezzo (avviso "Senza prezzo")', 'valgono zero nei conti'], ['lavori finiti ma non segnati Fatto', 'non contano finché non li segni'], ['una spesa che torna ogni mese', 'mettila tra i costi fissi: una spesa normale conta una volta sola'], ['lavori senza costi segnati', 'per l\'app non ne hanno: se hai speso qualcosa, segnalo nel lavoro'], ['"hai guadagnato" diverso da "già incassati"', 'è normale: il primo è il valore dei lavori fatti meno le spese, il secondo i soldi arrivati davvero'], ['il periodo in alto', 'stai guardando il mese (o l\'anno) giusto?']),
     vedi: ['conti-numeri', 'spe-dove'] },
 ] });

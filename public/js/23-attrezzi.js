@@ -556,7 +556,7 @@ const ATTREZZI = [
       if (!creerebbe || giaAcceso || trovaCliente(o.nome)) return fai();
       return chiediQualeCliente(o.nome, clientiSimili(o.nome)).then(v => {
         if (v == null) { giro.detti.push('Non ho fatto partire niente'); return { ok: true, nota: 'non ha scelto: non fare altro' }; }
-        if (v) o.nome = v;
+        if (v) o.nome = v; else o.clienteNuovo = true;   // (1/1) "Cliente nuovo": l'ha scelto lui, il cronometro non richiede
         return fai();
       });
     } },

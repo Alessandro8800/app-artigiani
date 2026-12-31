@@ -21,8 +21,19 @@ function riassuntoPersona(d) {
 // Ogni riga si scrive direttamente (si salva uscendo); a destra la × per togliere (con Annulla) o perché non si può.
 // Con stelle: l'elenco è diviso in "Subito a vista" (massimo 5, la stella: 19/12 sera) e "Gli altri, dietro ···".
 // stelle() = l'elenco dei nomi a vista (vuoto = i primi 5). sinistra(v, i) = un tasto piccolo al posto della stella.
-function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogliere, sinistra, destra, onAggiungi, maxVoci, nota = '', azioni = {}, liberi = 0 }) {
+// (1/1, controllo generale) Cambiare nome a chi lavora con te: la riga del suo stipendio nei costi fissi ("stipendio:Nome") prende subito
+// il nome nuovo e tiene la sua scadenza. Prima la ritrovavano solo i Conti, per costo e giorno di paga (allineaStipendi: quella rete resta).
+function rinominaPersona(d, n) {
+  const vecchio = d.nome;
+  d.nome = n; delete d.nuovo;
+  if (!vecchio || vecchio === n || DIPENDENTI.some(x => x !== d && x.nome === vecchio)) return;
+  const r = speseRicorrenti.find(x => x.id === ID_STIPENDIO + vecchio);
+  if (r && !speseRicorrenti.some(x => x.id === ID_STIPENDIO + n)) Object.assign(r, { id: ID_STIPENDIO + n, nome: 'Stipendio ' + n, chi: n });
+}
+// (1/1) primaDiCambiare(elenco, stelle): chiamata un attimo prima di ogni modifica vera (serve ai costi fissi, che nascono solo allora)
+function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogliere, sinistra, destra, onAggiungi, maxVoci, nota = '', azioni = {}, liberi = 0, primaDiCambiare }) {
   const S = stelle ? stelle() : null;
+  const tieni = () => { if (primaDiCambiare) primaDiCambiare(elenco, S); };
   const aVista = S ? (S.filter(v => elenco.includes(v)).slice(0, STELLE_MAX).length ? S.filter(v => elenco.includes(v)).slice(0, STELLE_MAX) : elenco.slice(0, STELLE_MAX)) : null;
   // (31/12, il titolare) In prova l'elenco si vede tutto, come in Pro, ma fermo: le prime `liberi` righe si possono riscrivere,
   // le altre hanno il lucchetto al posto della stella; non si aggiunge e non si toglie niente.
@@ -43,6 +54,7 @@ function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogl
     ...azioni,
     stella: i => {
       const v = elenco[+i], L = S; if (v == null) return;
+      tieni();
       if (!L.filter(x => elenco.includes(x)).length) L.splice(0, L.length, ...aVista);   // prima volta: le 3 di adesso diventano scelte
       const k = L.indexOf(v);
       if (k >= 0) L.splice(k, 1);
@@ -52,17 +64,17 @@ function paroleModificabili(el, { elenco, stelle, segnaposto, rinomina, puoiTogl
     },
     togli: i => {
       i = +i; const tolto = elenco[i]; if (tolto == null || puoiTogliere(tolto, i) !== true) return;
-      elenco.splice(i, 1); disegnaImpostazioni();
+      tieni(); elenco.splice(i, 1); disegnaImpostazioni();
       avvisa(`Eliminato: ${tolto}`, { etichetta: 'Annulla', fai: () => { elenco.splice(i, 0, tolto); disegnaImpostazioni(); } });
     },
     rinomina: (k, i, nuovo, inp) => {
       const vecchio = elenco[i]; if (vecchio == null || nuovo === vecchio) return;
       if (!nuovo || elenco.some((v, j) => j !== i && normalizza(v) === normalizza(nuovo))) { inp.value = vecchio; return avvisa(nuovo ? 'Questo nome c\'è già' : 'Scrivi un nome'); }
-      elenco[i] = nuovo; rinomina(vecchio, nuovo); disegnaImpostazioni();
+      tieni(); elenco[i] = nuovo; rinomina(vecchio, nuovo); disegnaImpostazioni();
     },
     nuova: (k, v, inp) => {
       if (elenco.some(x => normalizza(x) === normalizza(v))) { inp.value = ''; return avvisa('C\'è già'); }
-      elenco.push(maiuscola(v)); if (onAggiungi) onAggiungi(maiuscola(v));
+      tieni(); elenco.push(maiuscola(v)); if (onAggiungi) onAggiungi(maiuscola(v));
       disegnaImpostazioni();
       document.querySelector('#profilo-pagina [data-p-nuova]')?.focus();
     },
@@ -499,10 +511,10 @@ const GRUPPI_IMP = [
         // uscendo dal nome lasciato vuoto (lì non scatta il cambio): l'avviso arancio, senza ridisegnare (il tocco fuori va a segno)
         $('pers-nome').onblur = e => { if (e.target.value.trim()) return; const sch = e.target.closest('.pers-scheda'); if (!sch) return;
           sch.querySelector('.pers-salvato')?.remove(); sch.insertAdjacentHTML('afterbegin', '<div class="pers-salvato manca" role="status"><b>scrivi il nome</b></div>'); };
-        $('pers-nome').oninput = e => { const n = maiuscola(e.target.value.trim().replace(/ +/g, ' ')); if (n) { d.nome = n; delete d.nuovo; } };
+        $('pers-nome').oninput = e => { const n = maiuscola(e.target.value.trim().replace(/ +/g, ' ')); if (n) rinominaPersona(d, n); };
         $('pers-nome').onchange = e => {
           const n = maiuscola(e.target.value.trim().replace(/ +/g, ' '));
-          if (n) { d.nome = n; delete d.nuovo; } else if (!d.nuovo) { e.target.value = d.nome; return avvisa('Scrivi un nome'); }
+          if (n) rinominaPersona(d, n); else if (!d.nuovo) { e.target.value = d.nome; return avvisa('Scrivi un nome'); }
           segnaPersona(d); disegnaImpostazioni();
         };
         el.querySelectorAll('input[data-c]').forEach(i => {
@@ -657,7 +669,7 @@ const GRUPPI_IMP = [
     { id: 'catfissi', nome: 'Costi fissi', valore: () => `${categorieFissi().length} categorie`, corpo: el => {
       const L = categorieFissi();
       paroleModificabili(el, {
-        elenco: L, stelle: fissiStelle, segnaposto: 'Aggiungi una categoria', maxVoci: 100,
+        elenco: L, stelle: fissiStelle, primaDiCambiare: tieniCategorieFissi, segnaposto: 'Aggiungi una categoria', maxVoci: 100,
         liberi: pianoGratis() ? limitiGratis().comuni : 0,   // (31/12) in prova: le prime 3 sono tue, le altre col lucchetto
         rinomina: (vec, nuo) => {
           speseRicorrenti.forEach(r => { if (r.categoria === vec) r.categoria = nuo; });
