@@ -193,16 +193,17 @@ describe('Annulla: rimette ESATTAMENTE com\'era?', () => {
     expect(avvisi).toEqual([{ t: 'Iniziato: Rosi · nuovo lavoro di oggi', tasto: null, tasto2: null }]);
   });
 
-  it('BUCO: metà frase fatta e poi la rete cade: il pagamento RESTA segnato, l\'app dice "Non ho capito bene", e non c\'è Annulla', async () => {
+  it('CHIUSO: metà frase fatta e poi la rete cade: l\'app dice cosa ha fatto, con Annulla, e che il resto manca', async () => {
     const { avvisi, chiamate } = await frase('Verdi mi ha dato 100 e segna fatto il lavoro di Bianchi', [
       passo(usa('a', 'pagamento', { nome: 'Verdi', importo: 100 }), usa('b', 'segna_fatto', { id_lavoro: '99', fatto: true })),   // il primo va, il secondo no → l'app richiama l'assistente
       { lancia: {} },                                                                                                              // …e la seconda chiamata non arriva (niente campo)
     ]);
     expect(chiamate).toBe(2);
     expect(run('pagamenti')).toEqual([{ nome: 'Verdi', data: run('tra(0)'), importo: 100, lavoro: 3 }]);
-    // GIUSTO: dire cosa è già stato fatto ("Verdi: 100 € pagati") con il suo Annulla; oggi chi legge l'avviso ridice la frase e il pagamento va due volte.
-    expect(avvisi).toEqual([{ t: 'Non ho capito bene: l\'ho salvato come nota. Controllalo.', tasto: null, tasto2: null }]);
-    expect(run('noteRapide[0].testo')).toBe('Verdi mi ha dato 100 e segna fatto il lavoro di Bianchi');
+    expect(avvisi).toHaveLength(1);
+    expect(avvisi[0].t).toContain('Verdi'); expect(avvisi[0].t).toContain('il resto non l’ho fatto');
+    expect(avvisi[0].tasto).toBe('Annulla');
+    expect(run('noteRapide.length')).toBe(0);            // la frase non finisce anche nelle note (ridetta, il pagamento andrebbe due volte)
   });
 });
 
@@ -681,28 +682,23 @@ describe('Conferme (le carte da confermare)', () => {
   const CARTA = `({ classList: { contains: () => false, add() {} }, querySelector: () => null, dataset: {}, offsetHeight: 0, addEventListener() {}, isConnected: false })`;
   const cartaPagamento = async (nome, importo, detto) => { await frase(detto, [passo(usa('a', 'pagamento', { nome, importo }))]); return run('INBOX_ESEMPI.paga.voci[0]'); };
 
-  it('BUCO: "Rosi mi ha dato 50" (nome capito male): in Conferme basta "Ricevuto" e i 50 € vanno a un cliente che NON ESISTE; Rossi risulta ancora da pagare', async () => {
+  it('CHIUSO: "Rosi mi ha dato 50" (nome capito male): "Ricevuto" non segna niente e dice che Rosi non è un cliente', async () => {
     run(`lavoroSegnaFatto(lavoroDaId(1), true)`);                                   // Rossi Mario deve 80 €
-    const carta = await cartaPagamento('Rosi', 50, 'Rosi mi ha dato 50');
-    expect(carta).toMatchObject({ testa: 'Rosi', dati: '50 €', stato: 'da_verificare', mancanti: [] });   // sulla carta niente dice che "Rosi" non è un cliente
+    await cartaPagamento('Rosi', 50, 'Rosi mi ha dato 50');
     run(`_avvisi = []; confermaCarta(${CARTA}, INBOX_ESEMPI.paga.voci[0], 'paga')`);
-    // GIUSTO: "Rosi non è tra i clienti: scegli chi ha pagato" (aprire la casella del cliente), e registrare solo su un cliente vero.
-    expect(run('_avvisi.map(a => a.t)')).toEqual(['Rosi: 50 € pagati']);
-    expect(run('pagamenti')).toEqual([{ nome: 'Rosi', data: run('tra(0)'), importo: 50 }]);
-    expect(run('clientiConosciuti().map(c => c.nome)')).not.toContain('Rosi');
+    expect(run('_avvisi.map(a => a.t)')).toEqual(['Non trovo «Rosi» tra i clienti: scrivi il nome giusto']);
+    expect(run('pagamenti')).toEqual([]);
+    expect(run('INBOX_ESEMPI.paga.voci.length')).toBe(1);                           // la carta resta lì
     expect(run(`conto('Rossi Mario').dovuto`)).toBe(80);
-    expect(run(`contiDi(tra(0), tra(0)).incassato`)).toBe(50);                      // i soldi sono contati, ma di nessuno
   });
 
-  it('BUCO: carta di un pagamento confermata DOPO che il cliente è stato eliminato: i soldi vanno al nome vecchio, che non c\'è più', async () => {
+  it('CHIUSO: carta di un pagamento confermata DOPO che il cliente è stato eliminato: niente soldi a un nome che non c\'è più', async () => {
     run(`lavori.push({ id: 20, nome: 'Bianchi', data: tra(-1), fatto: true, prezzo: 500, cosa: 'Potatura' })`);
     await frase('Bianchi mi ha dato 5000', [passo(usa('a', 'pagamento', { nome: 'Bianchi', importo: 5000 }))]);     // troppo rispetto a 500: va in Conferme
     expect(run('INBOX_ESEMPI.paga.voci[0].testa')).toBe('Bianchi');
     run(`lavoriRimuoviDi('Bianchi'); delete extra['Bianchi'];`);                    // come "Elimina cliente" per chi non ha pagato niente
     run(`const c = ${CARTA}; c.dataset.troppoOk = '1'; confermaCarta(c, INBOX_ESEMPI.paga.voci[0], 'paga')`);
-    // GIUSTO: "Bianchi non c'è più" e la carta resta (o si scarta), niente pagamento.
-    expect(run('pagamenti')).toEqual([{ nome: 'Bianchi', data: run('tra(0)'), importo: 5000 }]);
-    expect(run('clientiConosciuti().map(c => c.nome)')).not.toContain('Bianchi');
+    expect(run('pagamenti')).toEqual([]);
   });
 
   it('a posto: la stessa carta confermata due volte (doppio tocco) segna un pagamento solo; scartata, non segna niente', async () => {

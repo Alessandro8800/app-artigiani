@@ -350,7 +350,7 @@ describe('copia online: quando copre i dati buoni', () => {
   // persona segna UNA cosa, la copia online parte lo stesso, con dentro quell'unica cosa e l'archivio vuoto, e il server la prende
   // (stesso telefono, non vuoto). Alla seconda modifica sparisce anche la copia "di prima" del server. La copia buona non c'è più.
   // Giusto: senza database aperto (ARCHIVIO.aperto() falso) la copia online NON deve partire, come già fa "rimetti".
-  it('BUCO: database che non si apre → la copia online buona viene coperta da una copia senza archivio', async () => {
+  it('CHIUSO: database che non si apre → la copia online NON sale: quella buona resta dov\'è', async () => {
     serverNuovo();
     const g = await entraSulServer('mario@esempio.it', 'tel-A');
     // 1) giorno normale: 2 lavori, la copia sale
@@ -358,43 +358,26 @@ describe('copia online: quando copre i dati buoni', () => {
     collega('mario@esempio.it', g, 'tel-A', { di: 'mario@esempio.it', legata: true });
     expect(await run('mandaCopiaOnline()')).toBe('mandata');
     expect(rigaServer('ultima')).toMatchObject({ lavori: 2, dispositivo: 'tel-A' });
-    expect((await apriDati(rigaServer('ultima').dati)).archivio.some(r => r.chiave === 'lavori')).toBe(true);
     // 2) il giorno dopo il database non si apre: l'app parte vuota (qui Dexie è quello finto dell'ambiente, che non si apre)
     avviaAmbiente(); run('avvisa = () => {}');
     await run('ARCHIVIO.apri()');
     expect(run('ARCHIVIO.aperto()')).toBe(false);
     expect(await run('dbCarica()')).toMatchObject({ ok: true, senzaArchivio: true });
     collega('mario@esempio.it', g, 'tel-A', { di: 'mario@esempio.it', legata: true, impronta: 'quella-di-ieri' });
-    expect(run('lavori.length')).toBe(0);
-    // vuoto del tutto: il server lo ferma (questo regge)
-    expect(await run('mandaCopiaOnline()')).toBe('telefono_vuoto');
-    expect(rigaServer('ultima').lavori).toBe(2);
-    // 3) segna un lavoro (resta solo in memoria: il telefono non salva)
+    expect(await run('mandaCopiaOnline()')).toBe('no');
+    // 3) segna un lavoro (resta solo in memoria): online non sale niente, nemmeno con "forza"
     run(`lavori.push({ id: 1, nome: 'Bianchi', data: '2026-12-31', prezzo: 50, cosa: 'Siepe' })`);
-    expect(await run('mandaCopiaOnline()')).toBe('mandata');
-    expect(rigaServer('ultima')).toMatchObject({ lavori: 1, dispositivo: 'tel-A' });
-    const salita = await apriDati(rigaServer('ultima').dati);
-    expect(salita.archivio).toEqual([]);                    // dentro non c'è l'archivio: non si può nemmeno rimettere
-    expect(rigaServer('prima').lavori).toBe(2);             // la buona è ancora "di prima"… che l'app non sa riprendere
-    // 4) un'altra cosa segnata: sparisce anche quella
-    run(`lavori.push({ id: 2, nome: 'Neri', data: '2026-12-31', prezzo: 30, cosa: 'Prato' })`);
-    expect(await run('mandaCopiaOnline()')).toBe('mandata');
-    expect(rigaServer('prima').lavori).toBe(1);
-    const rimaste = []; for (const r of env.DB._db.prepare('SELECT dati FROM copie').all()) rimaste.push(await apriDati(r.dati));
-    expect(rimaste).toHaveLength(2);
-    expect(rimaste.some(c => c.archivio.length > 0 || c.lavori.some(l => /Angelo|Rossi/.test(l.nome)))).toBe(false);   // i lavori veri: da nessuna parte sul server
-    // 5) telefono nuovo: "rimetti" rifiuta quello che è rimasto
-    await telefono(); timerSubito();
-    collega('mario@esempio.it', g, 'tel-A', null);
-    expect(await run('rimettiCopiaOnline()')).toBe(false);
-    expect(run('_detti.join(" | ")')).toContain('La copia online non è completa');
+    expect(await run('mandaCopiaOnline()')).toBe('no');
+    expect(await run('mandaCopiaOnline({ forza: true })')).toBe('no');
+    expect(rigaServer('ultima')).toMatchObject({ lavori: 2, dispositivo: 'tel-A' });
+    expect((await apriDati(rigaServer('ultima').dati)).archivio.some(r => r.chiave === 'lavori')).toBe(true);   // la copia buona è ancora quella
   });
 
   // BUCO (GRAVE): stesso telefono, ancora "collegato", ma il database si è svuotato (Chrome butta via un database rovinato e lo
   // ricrea vuoto; localStorage è un'altra cosa e resta). La correzione del collaudo ("stesso telefono svuotato → propone la copia
   // online") qui NON scatta: guardaCopiaOnline, se il telefono è collegato e la copia è la sua, esce prima di guardare se è vuoto.
   // Nessuna domanda; e al primo lavoro segnato la copia buona viene coperta. Giusto: collegato + vuoto + copia online piena = chiedere.
-  it('BUCO: telefono collegato ma svuotato → nessuna proposta di rimettere la copia, e al primo lavoro la copre', async () => {
+  it('CHIUSO: telefono collegato ma svuotato → propone "Abbiamo trovato i tuoi dati"', async () => {
     serverNuovo();
     const g = await entraSulServer('mario@esempio.it', 'tel-A');
     await telefono(); run(RIEMPI); run('dbSalva()'); await fermo();
@@ -405,11 +388,9 @@ describe('copia online: quando copre i dati buoni', () => {
     collega('mario@esempio.it', g, 'tel-A', { di: 'mario@esempio.it', legata: true, impronta: 'quella-di-ieri' });
     expect(run('telefonoVuoto()')).toBe(true);
     await run('guardaCopiaOnline()');
-    expect(run('_domande.length + _scelte.length')).toBe(0);   // né "Abbiamo trovato i tuoi dati" né altro
-    expect(run(`cosaFareConLaCopia({ dispositivo: 'tel-A', lavori: 2, clienti: 2, cose: 9 }, 'tel-A', true)`)).toBe('trovati');   // la regola c'è, ma non ci si arriva
-    run(`lavori.push({ id: 1, nome: 'Bianchi', data: '2026-12-31', prezzo: 50, cosa: 'Siepe' }); dbSalva()`); await fermo();
-    expect(await run('mandaCopiaOnline()')).toBe('mandata');
-    expect(rigaServer('ultima').lavori).toBe(1);   // la copia con i 2 lavori veri è diventata "di prima": al prossimo invio sparisce
+    expect(run('_domande.length')).toBe(1);
+    expect(run('JSON.stringify(_domande[0])')).toContain('Abbiamo trovato i tuoi dati');
+    expect(rigaServer('ultima').lavori).toBe(2);
   });
 
   // BUCO (MEDIO): Mario esce, sullo stesso telefono entra Luigi (un altro Google, magari per sbaglio: capita a chi ne ha due).

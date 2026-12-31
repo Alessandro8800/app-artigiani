@@ -580,7 +580,14 @@ async function assistenteConAttrezzi(testo) {
   sagomaAI(1);
   try {
     for (let n = 0; n < GIRI_MASSIMI; n++) {
-      const r = await chiamaClaudeMessaggi({ system, messages, tools: ATTREZZI_API, max_tokens: 1500, tipo: n === 0 ? 'frase' : 'giro', ...MODO_AI_ATTREZZI });
+      let r;
+      try { r = await chiamaClaudeMessaggi({ system, messages, tools: ATTREZZI_API, max_tokens: 1500, tipo: n === 0 ? 'frase' : 'giro', ...MODO_AI_ATTREZZI }); }
+      catch (e) {
+        // (1/1, controllo generale) La linea cade DOPO che qualcosa è già stato segnato: non si butta via il giro (prima spariva anche l'Annulla
+        // e l'app diceva "Non ho capito bene": chi ridiceva la frase segnava il pagamento due volte). Si dice cosa è fatto, col suo Annulla.
+        if (giro.fatti.length) { giro.interrotta = typeof motivoErroreAI === 'function' ? motivoErroreAI(e) : 'errore'; break; }
+        throw e;
+      }
       const blocchi = Array.isArray(r.content) ? r.content : [];
       messages.push({ role: 'assistant', content: blocchi });
       risposta = blocchi.filter(b => b.type === 'text').map(b => b.text || '').join(' ').trim() || risposta;
@@ -650,7 +657,7 @@ async function frasePerAssistenteNuovo(testo) {
   if (g.inConferma.length) contaAssistente({ conferme: g.inConferma.length });   // (10/12) per la paginetta del titolare (solo il numero)
   if (g.fatti.length) {
     const annullaTutto = () => { [...g.annulla].reverse().forEach(f => { try { f(); } catch (e) { /* niente */ } }); tutto(); ridisegnaApertiDopoVoce(); contaAssistente({ annullate: 1 }); esito('annullata', capito); _giroPrima = null; };
-    const conferma = g.inConferma.length ? ` · da confermare: ${g.inConferma.join(', ')}` : '';
+    const conferma = (g.inConferma.length ? ` · da confermare: ${g.inConferma.join(', ')}` : '') + (g.interrotta ? ' · il resto non l’ho fatto: guarda cosa manca' : '');
     avvisa(g.fatti.join(' · ') + conferma, { etichetta: 'Annulla', fai: annullaTutto }, (g.conto && tastoConto(g.conto)) || undefined);
   } else if (g.apri) {
     // (21/12) "chiama Rossi", "portami da Rossi": il tasto in basso. Dopo una frase detta il telefono non lascia partire

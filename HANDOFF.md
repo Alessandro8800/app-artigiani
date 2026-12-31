@@ -81,6 +81,7 @@ I conteggi vecchi fatti col codice non passano al suo account.
    Impostazioni › Privacy (oggi c'è scritto "presto disponibili", `10-voci-impostazioni.js`). **Finché non ci sono, niente sconosciuti.**
 4. **Pagina di presentazione online** (`prove/pagina-presentazione`): manca la foto vera.
 5. **Dieci giardinieri veri**, un mese a guardare cosa succede. Niente Play Store per ora.
+6. **Prima degli sconosciuti: chiudere la lista del CONTROLLO GENERALE** (in fondo a questo file): gravi fatti l'1/1, restano medi e piccoli.
 
 ### Mai provato (si prova il giorno del trasloco, o subito dopo)
 
@@ -583,9 +584,14 @@ l'ora, CORS largo, nessun registro delle azioni; il server tiene la copia online
   Non visti a schermo: la sezione "Registro del pannello" (serve la password del titolare).
 - (31/12 notte) **PUBBLICATO** tutto il collaudo: server (versione `cf6516e7`) e app (`git push` su main). Sul telefono vero non è ancora provato niente.
 
-## CONTROLLO GENERALE del 31/12/2026 (tutta l'app) — SOLO TROVATO, NIENTE CORRETTO
+## CONTROLLO GENERALE del 31/12/2026 (tutta l'app) — LA LISTA DELLE COSE DA RISOLVERE
 
-Nove revisori, uno per zona, più il controllo dei test. **Nessun file dell'app o del server è stato toccato.** Ogni difetto ha la sua prova:
+**Il titolare (31/12): va risolto TUTTO, gravi, medi e piccoli. Le decisioni importanti passano da lui, le piccole le prende Claude.**
+Questa è la lista unica. Si lavora a blocchi; ogni riga corretta prende **✅** davanti e la sua prova passa da `BUCO:` a `CHIUSO:`.
+Per sapere cosa resta: `grep -c "BUCO" tests/controllo-*.test.js server/test/controllo-server.test.js` (devono arrivare a zero, tranne le scelte lasciate al titolare).
+**A che punto siamo**: blocco 1 FATTO (i 6 gravi + i test legati alla data), salvato con git, NON pubblicato. Restano i medi e i piccoli.
+
+Nove revisori, uno per zona, più il controllo dei test. Ogni difetto ha la sua prova:
 i test `BUCO:` passano finché il difetto c'è (corretto il difetto, vanno girati in `CHIUSO:`); i test `a posto:` dicono cosa regge.
 File: `tests/controllo-lavori|conti|clienti|assistente|sicurezza|copia|piani|qualita.test.js` (264 prove), `server/test/controllo-server.test.js` (27) e gli script della grafica in `prove/controllo-grafica/`.
 In tutto ora: 1.321 test verdi, build, 10 percorsi. I 6 gravi li ho riletti io nel codice: sono veri.
@@ -594,37 +600,46 @@ In tutto ora: 1.321 test verdi, build, 10 percorsi. I 6 gravi li ho riletti io n
 
 ### GRAVI (6)
 
-- **G1 Cronometro dimenticato: 25 o 73 ore segnate da sole.** Il cronometro resta acceso da ieri; oggi tocchi ▶ su un altro lavoro, oppure
+- ✅ **G1 Cronometro dimenticato: 25 o 73 ore segnate da sole.** Il cronometro resta acceso da ieri; oggi tocchi ▶ su un altro lavoro, oppure
   "Ferma ora" sulla notifica: l'app salva sul lavoro vecchio tutte le ore fino ad adesso, senza chiedere (la domanda "a che ora hai finito?" c'è
   già in cima, ma questi due tasti la saltano). Col collaboratore a ore sbaglia anche il costo. Dove: `09c-cronometro.js:122`, `13-notifiche.js:257`.
   Prova: `controllo-lavori` › "cronometro dimenticato acceso ieri + ▶…" e "dimenticato per 3 giorni e fermato con Ferma ora…".
   Correzione: se il cronometro è "da chiedere" (`cronometro.chiedi`) o partito un altro giorno, quei due tasti aprono la domanda invece di salvare.
-- **G2 Parla: frase fatta a metà e linea che cade = soldi segnati senza Annulla.** "Rossi è fatto e mi ha dato 50": il pagamento è già segnato,
+- ✅ **G2 Parla: frase fatta a metà e linea che cade = soldi segnati senza Annulla.** "Rossi è fatto e mi ha dato 50": il pagamento è già segnato,
   poi la rete cade al secondo giro. L'app dice "Non ho capito bene" e mette la frase nelle note; niente Annulla. Chi la ridice segna 50 € due volte.
   Dove: `23-attrezzi.js:643` (`frasePerAssistenteNuovo`, il `catch`). Prova: `controllo-assistente` › "metà frase fatta e poi la rete cade".
   Correzione: se qualcosa è già stato fatto, dirlo ("Fatto: … · il resto non l'ho capito") con il suo Annulla.
-- **G3 Conferme: "Ricevuto" segna soldi a un cliente che non esiste o già eliminato.** "Rosi mi ha dato 50" (nome capito male) → nella carta
+- ✅ **G3 Conferme: "Ricevuto" segna soldi a un cliente che non esiste o già eliminato.** "Rosi mi ha dato 50" (nome capito male) → nella carta
   tocchi Ricevuto → 50 € a "Rosi", che non è un cliente. Lo stesso con una carta rimasta lì dopo aver eliminato il cliente.
   Dove: `03d-frase-dettata-e-conferme.js:~664`. Prova: `controllo-assistente` › "Rosi mi ha dato 50" e "carta di un pagamento confermata DOPO".
   Correzione: Ricevuto solo se il nome è un cliente vero; se no "Per quale cliente?".
-- **G4 Un link preparato da un estraneo fa fare cose all'app.** `dimmelo.app/?notifica=…&azione=vai` fa aprire qualsiasi indirizzo (anche un
+- ✅ **G4 Un link preparato da un estraneo fa fare cose all'app.** `dimmelo.app/?notifica=…&azione=vai` fa aprire qualsiasi indirizzo (anche un
   pezzo di codice che legge il gettone dell'account); `…&azione=tuttofatto` segna fatti tutti i lavori di oggi senza un tocco.
   Dove: `13-notifiche.js:243-272` (`leggiNotificaDaIndirizzo`, `eseguiAzioneNotifica`). Prova: `controllo-sicurezza` › "un link ?notifica=…&azione=vai…"
   e "…tuttofatto segna FATTI". Provato nel browser senza schermo: **da riprovare su un telefono vero** (il blocco delle finestre potrebbe fermare la prima metà).
   Correzione: dall'indirizzo si accetta solo "apri"; gli indirizzi da aprire solo `tel:`, `https://wa.me/`, mappe.
-- **G5 Database che non si apre: la copia online buona viene coperta.** Se il telefono non riesce ad aprire l'archivio, l'app parte vuota; al primo
+- ✅ **G5 Database che non si apre: la copia online buona viene coperta.** Se il telefono non riesce ad aprire l'archivio, l'app parte vuota; al primo
   lavoro segnato sale online una copia senza i dati veri. Dove: `10f-copia-online.js:72-93`, `dati/00-archivio.js:47,72`.
   Prova: `controllo-copia` › "database che non si apre → la copia online buona viene coperta…" (rifatto anche nel browser).
   Correzione: archivio non aperto = niente copia online e un avviso chiaro.
-- **G6 Telefono già collegato ma svuotato: non propone di rimettere i dati, e poi li copre.** È il caso "memoria del sito cancellata" su un
+- ✅ **G6 Telefono già collegato ma svuotato: non propone di rimettere i dati, e poi li copre.** È il caso "memoria del sito cancellata" su un
   telefono che era già legato alla copia: la correzione C4 del collaudo qui non scatta (`guardaCopiaOnline` esce prima). Al primo lavoro la copia
   online buona è persa. Dove: `10f-copia-online.js:137-140`. Prova: `controllo-copia` › "telefono collegato ma svuotato…".
   Correzione: anche da "legato", se il telefono è vuoto e online ci sono dati → "Abbiamo trovato i tuoi dati".
 
+**Come sono stati chiusi i gravi (1/1/2027)**: G1 `avviaCronometro` e "Ferma ora" prima guardano se il cronometro è dimenticato e in quel caso
+rimandano alla domanda in cima (in più: "Sto ancora lavorando" vale per tutto il giorno, campo `cronometro.ancora`). G2 il giro dell'assistente,
+se la linea cade dopo aver fatto qualcosa, torna con `interrotta` e l'avviso dice cosa è fatto, con Annulla. G3 "Ricevuto" vuole un cliente vero.
+G4 dall'indirizzo `?notifica=` i tasti che cambiano i dati valgono solo con la chiave del telefono (`chiaveNotifiche`, in `localStorage`
+`chiave-notifiche`, messa in ogni notifica preparata); si aprono solo `tel:` e `https://`. **Effetto**: le notifiche preparate PRIMA dell'aggiornamento,
+toccate ad app chiusa, aprono l'app senza fare l'azione, finché l'app non viene aperta una volta. G5 `_senzaArchivio` (`05-salvataggio.js`): con
+l'archivio non aperto la copia online non sale. G6 `guardaCopiaOnline`: telefono collegato ma vuoto e copia online piena → "Abbiamo trovato i tuoi dati".
+I test: data calcolata da oggi in `report-nuovo`, `piano`, `cronometro`. ATTENZIONE: nei test "oggi" è il giorno VERO (non una data fissa).
+
 ### MEDI (63), per zona
 
 **Test e pubblicazione**
-- **`npm test` fallisce il 1° e il 2 di OGNI mese** (quindi domani e dopodomani): `tests/report-nuovo.test.js` › "le parti fanno sempre 100" usa
+- ✅ **`npm test` fallisce il 1° e il 2 di OGNI mese** (quindi domani e dopodomani): `tests/report-nuovo.test.js` › "le parti fanno sempre 100" usa
   lavori "di ieri", che il 1° sono del mese prima. Quei giorni GitHub non pubblica. In HANDOFF c'era scritto "nei test OGGI è una data fissa": non è
   vero, è il giorno vero (`01-base-conti-e-clienti.js:41`). Prova: `controllo-qualita` › "il 1° del mese…". Rifarlo: far girare i test con la data
   del computer al 1° (io l'ho finta dentro i test: 24 giorni provati). Correzione: data fissa nell'ambiente dei test.

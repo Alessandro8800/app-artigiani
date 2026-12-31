@@ -116,6 +116,14 @@ function lavoroDelGiornoPassato(nomeDetto, cosaDetta, giorno) {
 function avviaCronometro(nome, cosa, silenzioso, scelto) {
   if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   if (cronometro) {
+    // (1/1, controllo generale) Cronometro dimenticato (acceso da ieri, o fermo da più di 10 ore): prima si risponde alla domanda in cima
+    // ("a che ora hai finito?"). Prima ▶ su un altro lavoro salvava da solo 25 ore sul lavoro vecchio.
+    controllaCronometro();
+    if (cronometro.chiedi) {
+      const t = `Prima dimmi quando hai finito da ${cronometro.nome}: te lo chiedo in cima al calendario`;
+      if (!silenzioso) avvisa(t);
+      return t;
+    }
     const stesso = scelto ? cronometro.lavoroId === scelto.id && cronometro.nome === scelto.nome
       : !nome || normalizza(trovaCliente(nome)?.nome || nome) === normalizza(cronometro.nome);
     if (stesso) return riprendiCronometro(silenzioso);
@@ -244,7 +252,9 @@ function controllaCronometro() {
   // (30/12) In pausa nello stesso giorno: è una pausa, non un cronometro dimenticato. Il giorno dopo si chiede "Continua oggi?"
   if (inPausa(cronometro) && iso(new Date(cronometro.inizio)) === tra(0)) return;
   const rif = Math.max(cronometro.inizio, cronometro.ultimoAccesso || 0);
-  if (Date.now() - rif > 10 * MS_ORA || iso(new Date(cronometro.inizio)) !== tra(0)) { cronometro.chiedi = true; dbSalva(); disegnaAvvisiHome(); }
+  // (1/1) "Sto ancora lavorando" detto oggi: per oggi non si richiede (prima la domanda tornava dopo 30 secondi)
+  const dettoOggi = cronometro.ancora && iso(new Date(cronometro.ancora)) === tra(0);
+  if (Date.now() - rif > 10 * MS_ORA || (iso(new Date(cronometro.inizio)) !== tra(0) && !dettoOggi)) { cronometro.chiedi = true; dbSalva(); disegnaAvvisiHome(); }
 }
 function segnaAccesso() {   // l'app è in uso: sposto avanti "ultimo accesso"
   if (cronometro && !cronometro.chiedi) { cronometro.ultimoAccesso = Date.now(); dbSalva(); }
@@ -311,7 +321,7 @@ function collegaCronometro() {
     const chiudi = modo => { const f = fino(); if (!(f > c.inizio)) return avvisa(`Scegli un'ora dopo le ${oraDi(c.inizio)}`); fermaCronometro(modo, f); };
     $('crono-fine-ora').onclick = () => chiudi('fine');
     $('crono-stacco-ora').onclick = () => { const f = fino(); if (!(f > c.inizio)) return avvisa(`Scegli un'ora dopo le ${oraDi(c.inizio)}`); if (iso(new Date(c.inizio)) !== tra(0)) continuaOggi(f); else fermaCronometro('stacco', f); };
-    $('crono-ancora').onclick = () => { c.chiedi = false; c.ultimoAccesso = Date.now(); dbSalva(); disegnaAvvisiHome(); };
+    $('crono-ancora').onclick = () => { c.chiedi = false; c.ultimoAccesso = c.ancora = Date.now(); dbSalva(); disegnaAvvisiHome(); };
     return;
   }
 }

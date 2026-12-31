@@ -71,6 +71,7 @@ const quandoCopia = iso => { const d = new Date(iso); if (isNaN(d)) return ''; c
 let _copiaInCorso = false;
 async function mandaCopiaOnline({ forza = false } = {}) {
   if (!dentro() || _copiaInCorso || (typeof navigator !== 'undefined' && navigator.onLine === false)) return 'no';
+  if (typeof _senzaArchivio !== 'undefined' && _senzaArchivio) return 'no';   // (1/1) archivio non aperto: quello che c'è in memoria non è l'archivio vero
   const s = statoCopiaOnline();
   if (!forza && !copiaLegata()) return 'no';
   _copiaInCorso = true;
@@ -135,7 +136,16 @@ async function guardaCopiaOnline() {
     let info;
     try { const r = await chiediServer('/account/copia?solo=info'); if (r.status === 401 && typeof accountScaduto === 'function') return accountScaduto(); if (!r.ok) return; info = (await r.json()).copia; } catch (e) { return; }
     if (copiaLegata()) {
-      if (!info || !info.dispositivo || info.dispositivo === dispositivoAssistente()) return;   // la copia online è ancora la sua: tutto a posto
+      // (1/1, controllo generale) …ma se questo telefono è stato SVUOTATO (memoria del sito cancellata) e online ci sono i suoi dati, si propone
+      // di rimetterli: prima da "collegato" non si chiedeva niente e il primo lavoro segnato copriva la copia buona.
+      const svuotato = info && telefonoVuoto() && !(info.cose != null && info.lavori + info.clienti + info.cose === 0);
+      if (!svuotato && (!info || !info.dispositivo || info.dispositivo === dispositivoAssistente())) return;   // la copia online è ancora la sua: tutto a posto
+      if (svuotato && info.dispositivo === dispositivoAssistente()) {
+        const dc = `${info.lavori} ${info.lavori === 1 ? 'lavoro' : 'lavori'}, ${info.clienti} ${info.clienti === 1 ? 'cliente' : 'clienti'}, ultima copia ${quandoCopia(info.quando)}`;
+        const ok = await chiediConferma({ titolo: 'Abbiamo trovato i tuoi dati', testo: `Online c’è la tua copia: ${dc}. La rimetto su questo telefono?`, si: 'Rimetti tutto qui', no: 'Non ora' });
+        if (ok) await rimettiCopiaOnline();
+        return;
+      }
       scriviStatoCopia({ ...statoCopiaOnline(), legata: false });   // un altro telefono ha preso il posto: si chiede
     }
     const fare = cosaFareConLaCopia(info, dispositivoAssistente(), telefonoVuoto());

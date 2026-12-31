@@ -648,6 +648,12 @@ function confermaCarta(card, item, cat) {
       return;
     }
     if (!nome && item.stato === 'da_verificare') { avvisa('Scrivi il nome del cliente'); return; }
+    // (1/1, controllo generale) I soldi si segnano solo a un cliente che c'è: prima "Rosi" (capito male) o un cliente già eliminato li prendevano lo stesso
+    if (nome && (clienteEliminato(nome) || !clientiConosciuti().some(c => normalizza(c.nome) === normalizza(nome)))) {
+      if (panel && panel.hidden) { panel.hidden = false; montaRotelle(panel); }
+      avvisa(`Non trovo «${nome}» tra i clienti: scrivi il nome giusto`);
+      return;
+    }
     // (4/12) Per quale lavoro: scelto nella carta. Un acconto senza lavoro scelto non si registra (finirebbe sui debiti vecchi)
     const sceltoLav = lavoroSceltoInCarta(card);
     if (sceltoLav === undefined) { card.querySelector('.per-lavoro')?.classList.add('manca'); avvisa('Scegli per quale lavoro è il pagamento'); return; }

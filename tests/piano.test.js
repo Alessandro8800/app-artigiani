@@ -34,8 +34,9 @@ describe('l\'app sa il suo piano', () => {
     expect(run('rigaPiano()')).toBe('Prova finita · per segnare serve Pro');
   });
   it('Pro fino a una data; scaduto torna gratis', () => {
-    run(`entra(); ricordaPiano(server('pro', '2027-01-24'))`);
-    expect(run('rigaPiano()')).toBe(run(`tra(0) <= '2027-01-24' ? 'Dimmelo Pro · fino al 24 gennaio' : 'Prova finita · per segnare serve Pro'`));
+    // (1/1) la data si calcola da oggi: scritta a mano (il 24 gennaio 2027) il test falliva dal 25 al 31 gennaio 2027
+    run(`entra(); ricordaPiano(server('pro', tra(20)))`);
+    expect(run('rigaPiano()')).toMatch(/^Dimmelo Pro · fino al \d+ [a-z]+$/);
     run(`ricordaPiano(server('pro', tra(-3)))`);
     expect(piano()).toBe('pro');   // (31/12) senza campo il giorno del rinnovo: 7 giorni di margine
     run(`ricordaPiano(server('pro', tra(-9)))`);

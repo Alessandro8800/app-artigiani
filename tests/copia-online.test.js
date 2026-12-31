@@ -4,6 +4,7 @@ import { run, avviaAmbiente } from './ambiente.js';
 
 beforeAll(avviaAmbiente);
 beforeEach(() => {
+  run('_senzaArchivio = false');   // (1/1) nei test l'archivio è finto e non si apre: qui si prova la copia online, non quel caso (sta in controllo-copia)
   run(`lavori.length = 0; pagamenti.length = 0; ACCOUNT = { gettone: 'g-1', email: 'marco@gmail.com', nome: 'Marco' };
     scriviStatoCopia(null); var _mandate = [], _risposta = { ok: true, status: 200, json: async () => ({ ok: true }) };
     fetch = async (url, o) => { _mandate.push({ url, o }); return _risposta; };

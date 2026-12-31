@@ -7,8 +7,10 @@ let cronometro = null;
 
 // (21/12, dati al sicuro) Dice com'è andata: { ok: true } oppure { ok: false, errore }. Se non è andata bene l'app NON deve salvare
 // (vedi l'avvio in fondo a 11b): prima partiva vuota e il vuoto prendeva il posto dei dati veri.
+// (1/1, controllo generale) L'archivio del telefono non si è aperto: l'app è partita vuota. Da qui la copia online NON sale (coprirebbe quella buona).
+let _senzaArchivio = false;
 async function dbCarica() {
-  if (!ARCHIVIO.aperto()) return { ok: true, senzaArchivio: true };
+  if (!ARCHIVIO.aperto()) { _senzaArchivio = true; return { ok: true, senzaArchivio: true }; }
   // (21/12, cose da fare presto) Le parti "leggere" (impostazioni, Conferme, cronometro…) se sono rovinate non fermano l'app:
   // ripartono come all'inizio e la riga rovinata resta da parte (chiave "rotto-…"), così non si perde.
   // Lavori, pagamenti, clienti, spese, preventivi e note invece fermano tutto (vedi datiNonLetti): lì non si rischia.

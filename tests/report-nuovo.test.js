@@ -41,9 +41,10 @@ describe('I soldi fermi', () => {
 
 describe('Di ogni 100 € che fai', () => {
   it('le parti fanno sempre 100', () => {
-    lavoro({ data: run(fa(1)), prezzo: 300 });
-    lavoro({ data: run(fa(2)), prezzo: 33.33 });
-    run(`spese.push({ id: 1, tipo: 'Carburante', nota: 'Gasolio', importo: 47, data: tra(-1), modo: 'una' })`);
+    // (1/1) tutto datato OGGI: con "ieri" e "l'altro ieri" il test falliva il 1° e il 2 di ogni mese (quei giorni erano del mese prima)
+    lavoro({ data: run(fa(0)), prezzo: 300 });
+    lavoro({ data: run(fa(0)), prezzo: 33.33 });
+    run(`spese.push({ id: 1, tipo: 'Carburante', nota: 'Gasolio', importo: 47, data: tra(0), modo: 'una' })`);
     const C = run('centoEuro(reportMese(0))');
     expect(C.parti.reduce((t, p) => t + p.su100, 0) + C.teSu100).toBe(100);
     expect(C.te).toBe(286.33);

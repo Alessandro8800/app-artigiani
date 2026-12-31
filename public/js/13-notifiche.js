@@ -206,7 +206,7 @@ function prossimeNotifiche(adesso = new Date(), giorni = 2) {
 const ICONA_NOTIFICA = './pwa-192x192.png';
 async function mostraNotifica(n) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return false;
-  const dati = { momento: n.momento, giorno: n.giorno, id: n.id ?? null, conferme: !!n.conferme, azioni: Object.fromEntries((n.azioni || []).map(a => [a.azione, a.url || ''])) };
+  const dati = { momento: n.momento, giorno: n.giorno, id: n.id ?? null, conferme: !!n.conferme, chiave: chiaveNotifiche(), azioni: Object.fromEntries((n.azioni || []).map(a => [a.azione, a.url || ''])) };
   const opzioni = { body: n.corpo, icon: ICONA_NOTIFICA, badge: './badge-96x96.png', tag: n.chiave || n.momento, data: dati, silent: !!n.silenzio,
     actions: (n.azioni || []).slice(0, 2).map(a => ({ action: a.azione, title: a.titolo })) };
   try {
@@ -236,11 +236,22 @@ async function provaNotifica() {
 }
 
 // ---- Tocco sulla notifica (o su un suo tasto): arriva qui dall'indirizzo ?notifica=… o dal service worker ----
+// (1/1, controllo generale) Un indirizzo ?notifica=… lo può preparare chiunque e mandarlo come link. Quindi:
+// si aprono solo telefonate e pagine https (mai un pezzo di codice), e dall'indirizzo i tasti che CAMBIANO i dati valgono
+// solo se portano la chiave che questo telefono ha messo nelle sue notifiche; senza, il link apre l'app e basta.
+const INDIRIZZO_NOTIFICA = /^(tel:[+\d][\d\s().-]*$|https:\/\/)/i;
+function chiaveNotifiche() {
+  try {
+    let k = localStorage.getItem('chiave-notifiche');
+    if (!k) { k = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('chiave-notifiche', k); }
+    return k;
+  } catch (e) { return ''; }
+}
 function eseguiAzioneNotifica(azione, d) {
   if (!d) return;
   const vista = v => document.querySelector(`.barra button[data-vista="${v}"]`)?.click();
   if (azione === 'chiudi') return;
-  if (azione === 'vai' || azione === 'chiama') { const u = d.azioni && d.azioni[azione]; if (u) window.open(u, '_blank'); return; }
+  if (azione === 'vai' || azione === 'chiama') { const u = d.azioni && d.azioni[azione]; if (u && INDIRIZZO_NOTIFICA.test(u)) window.open(u, '_blank', 'noopener'); return; }
   if (azione === 'tuttofatto') {
     const da = lavoriNotifica(d.giorno).filter(l => !l.fatto);
     if (!da.length) return;
@@ -254,7 +265,10 @@ function eseguiAzioneNotifica(azione, d) {
     if (m && !m.fatto) { m.fatto = true; tutto(); avvisa(`Fatto: ${m.nome}`, { etichetta: 'Annulla', fai: () => { m.fatto = false; tutto(); } }); }
     vista('calendario'); return;
   }
-  if (azione === 'fermatempo') { if (cronometro) fermaCronometro('salva'); vista('calendario'); return; }   // (30/12) "Ferma ora" ferma e basta: non aggiunge un giorno
+  if (azione === 'fermatempo') {   // (1/1) cronometro dimenticato da un altro giorno: non si salvano 73 ore, si chiede l'ora in cima al calendario
+    if (cronometro) { controllaCronometro(); if (!cronometro.chiedi) fermaCronometro('salva'); }
+    vista('calendario'); return;
+  }   // (30/12) "Ferma ora" ferma e basta: non aggiunge un giorno
   // "apri": il posto giusto per ogni momento
   if (d.momento === 'mese') { kTipo = 'mese'; kSpost = -1; vista('conti'); if (typeof disegnaConti === 'function') disegnaConti(); return; }
   if (d.momento === 'sera' && d.conferme) { vista('calendario'); apriInbox('tutto'); return; }
@@ -266,7 +280,11 @@ function leggiNotificaDaIndirizzo() {
     const q = new URLSearchParams(location.search);
     if (!q.get('notifica')) return;
     const d = JSON.parse(q.get('notifica'));
-    eseguiAzioneNotifica(q.get('azione') || 'apri', d);
+    let azione = q.get('azione') || 'apri';
+    const k = chiaveNotifiche();
+    if (!d || typeof d !== 'object' || azione === 'vai' || azione === 'chiama' || !k || d.chiave !== k) azione = 'apri';
+    if (d && !/^\d{4}-\d{2}-\d{2}$/.test(String(d.giorno || ''))) d.giorno = null;
+    eseguiAzioneNotifica(azione, d);
     q.delete('notifica'); q.delete('azione');
     history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
   } catch (e) {}

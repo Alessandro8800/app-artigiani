@@ -99,21 +99,26 @@ describe('1. Testo che finisce in pagina non ripulito', () => {
 
 // ============================================================================================
 describe('2. Link e indirizzi costruiti con dati', () => {
-  it('BUCO: un link "?notifica=…&azione=vai" fa aprire all\'app QUALSIASI indirizzo, anche "javascript:" (legge il gettone dell\'account)', () => {
-    // Rifatto nel browser: http://127.0.0.9:5174/?azione=vai&notifica={"azioni":{"vai":"javascript:opener.__bucato='gettone: '+opener.localStorage.getItem('account')"}}
-    // → dopo l'apertura window.__bucato = 'gettone: {"gettone":"PROVA",…}'. Con un https:// parte la richiesta verso quel sito.
-    // Giusto: da un indirizzo accettare solo "apri"; per vai/chiama accettare solo https://www.google.com/maps/… e tel:+cifre.
+  it('CHIUSO: un link "?notifica=…&azione=vai" non fa aprire niente; e dal tasto della notifica passano solo telefonate e pagine https', () => {
     run(`location.search = '?azione=vai&notifica=' + encodeURIComponent(JSON.stringify({ azioni: { vai: "javascript:alert(document.domain)" } })); leggiNotificaDaIndirizzo();`);
-    expect(run('JSON.stringify(_aperte)')).toBe(JSON.stringify([['javascript:alert(document.domain)', '_blank']]));   // BUCO: nessun controllo, e senza 'noopener'
+    expect(run('JSON.stringify(_aperte)')).toBe('[]');
+    run(`location.search = '?azione=vai&notifica=' + encodeURIComponent(JSON.stringify({ azioni: { vai: "https://sito-cattivo.example/" } })); leggiNotificaDaIndirizzo();`);
+    expect(run('JSON.stringify(_aperte)')).toBe('[]');                               // dall'indirizzo "vai" non vale mai (lo apre il service worker, non l'app)
+    run(`eseguiAzioneNotifica('vai', { azioni: { vai: 'javascript:alert(1)' } }); eseguiAzioneNotifica('chiama', { azioni: { chiama: 'data:text/html,ciao' } });`);
+    expect(run('JSON.stringify(_aperte)')).toBe('[]');
+    run(`eseguiAzioneNotifica('vai', { azioni: { vai: 'https://www.google.com/maps/dir/?api=1&destination=Via%20Roma' } }); eseguiAzioneNotifica('chiama', { azioni: { chiama: 'tel:+39333123' } });`);
+    expect(run('JSON.stringify(_aperte)')).toBe(JSON.stringify([['https://www.google.com/maps/dir/?api=1&destination=Via%20Roma', '_blank', 'noopener'], ['tel:+39333123', '_blank', 'noopener']]));
   });
 
-  it('BUCO: un link "?notifica=…&azione=tuttofatto" segna FATTI tutti i lavori del giorno senza nessun tocco', () => {
-    // Rifatto nel browser: 4 lavori da fare oggi → aperto il link → 0 da fare, avviso "4 lavori segnati fatti".
-    // Lo stesso per azione=memofatto (un promemoria) e azione=fermatempo (ferma il cronometro).
-    // Giusto: dall'indirizzo solo "apri"; le azioni che cambiano i dati solo dal messaggio del service worker.
+  it('CHIUSO: un link "?notifica=…&azione=tuttofatto" preparato da un altro non segna niente; la notifica vera di questo telefono sì', () => {
     run(`lavori.push({ id: 1, nome: 'Rossi', data: tra(0), cosa: 'Taglio', fatto: false, prezzo: 80 }, { id: 2, nome: 'Verdi', data: tra(0), cosa: 'Siepe', fatto: false, prezzo: 50 });
+      localStorage.setItem('chiave-notifiche', 'chiave-di-questo-telefono');
       location.search = '?azione=tuttofatto&notifica=' + encodeURIComponent(JSON.stringify({ giorno: tra(0) })); leggiNotificaDaIndirizzo();`);
-    expect(run('lavori.map(l => l.fatto)')).toEqual([true, true]);   // BUCO: dovevano restare da fare
+    expect(run('lavori.map(l => l.fatto)')).toEqual([false, false]);                 // senza la chiave: apre l'app e basta
+    run(`location.search = '?azione=tuttofatto&notifica=' + encodeURIComponent(JSON.stringify({ giorno: tra(0), chiave: 'indovinata' })); leggiNotificaDaIndirizzo();`);
+    expect(run('lavori.map(l => l.fatto)')).toEqual([false, false]);
+    run(`location.search = '?azione=tuttofatto&notifica=' + encodeURIComponent(JSON.stringify({ giorno: tra(0), chiave: 'chiave-di-questo-telefono' })); leggiNotificaDaIndirizzo();`);
+    expect(run('lavori.map(l => l.fatto)')).toEqual([true, true]);                   // il tasto "Tutto fatto" della notifica vera funziona ancora
   });
 
   it('BUCO: WhatsApp del preventivo e del Piano del mese si aprono senza "noopener"', () => {

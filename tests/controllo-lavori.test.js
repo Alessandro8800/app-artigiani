@@ -106,25 +106,32 @@ describe('lavoro che si ripete', () => {
 describe('cronometro', () => {
   const accendi = (id, giorno, hhmm) => { ora(giorno, hhmm); run(`avviaCronometro(null, null, true, lavori.find(l => l.id === ${id}))`); };
 
-  it('BUCO: cronometro dimenticato acceso ieri + ▶ su un altro lavoro oggi = 25 ore segnate sul lavoro di ieri, senza una parola', () => {
-    // Giusto: chiedere a che ora aveva finito (la domanda è già in cima alla pagina), non salvare le ore fino ad adesso.
+  it('CHIUSO: cronometro dimenticato acceso ieri + ▶ su un altro lavoro oggi: non salva 25 ore, chiede prima a che ora avevi finito', () => {
     imposta([lav({ id: 1, data: '2027-06-14' }), lav({ id: 2, nome: 'Bianchi', data: '2027-06-15' })]);
     accendi(1, '2027-06-14', '08:00');
     ora('2027-06-15', '09:00'); run(`controllaCronometro()`);
-    expect(run(`cronometro.chiedi`)).toBe(true);                      // l'app sa che è dimenticato…
-    run(`avviaCronometro('Bianchi', '', false, lavori.find(l => l.id === 2))`);   // …ma il tasto ▶ della carta di Bianchi fa questo
-    expect(lavoro(1).oreVere).toBe(25);
-    expect(lavoro(1).sessioni).toEqual([{ data: '2027-06-14', ore: 25 }]);   // 25 ore in un giorno solo
-    expect(run(`cronometro.lavoroId`)).toBe(2);
+    expect(run(`cronometro.chiedi`)).toBe(true);
+    const detto = run(`avviaCronometro('Bianchi', '', true, lavori.find(l => l.id === 2))`);   // il tasto ▶ della carta di Bianchi
+    expect(detto).toContain('Prima dimmi quando hai finito da Rossi');
+    expect(lavoro(1).oreVere).toBeUndefined();                        // niente ore inventate
+    expect(run(`cronometro.lavoroId`)).toBe(1);                       // il cronometro di ieri aspetta la risposta
+    expect(run(`cronometro.chiedi`)).toBe(true);
   });
-  it('BUCO: dimenticato per 3 giorni e fermato con "Ferma ora" della notifica: 73 ore su un giorno', () => {
-    // Giusto: "Ferma ora" toccato giorni dopo non può segnare più ore di quante ne ha una giornata.
+  it('CHIUSO: dimenticato per 3 giorni e "Ferma ora" dalla notifica: non segna 73 ore, apre il calendario con la domanda', () => {
     imposta([lav({ id: 1, data: '2027-06-12' })]);
     accendi(1, '2027-06-12', '08:00');
     ora('2027-06-15', '09:00');
     run(`eseguiAzioneNotifica('fermatempo', {})`);
-    expect(lavoro(1).oreVere).toBe(73);
-    expect(lavoro(1).sessioni).toEqual([{ data: '2027-06-12', ore: 73 }]);
+    expect(lavoro(1).oreVere).toBeUndefined();
+    expect(run(`cronometro.chiedi`)).toBe(true);
+  });
+  it('a posto: "Ferma ora" dalla notifica lo stesso giorno salva le ore come prima', () => {
+    imposta([lav({ id: 1, data: '2027-06-15' })]);
+    accendi(1, '2027-06-15', '08:00');
+    ora('2027-06-15', '12:00');
+    run(`eseguiAzioneNotifica('fermatempo', {})`);
+    expect(lavoro(1).oreVere).toBe(4);
+    expect(run(`cronometro`)).toBe(null);
   });
   it('BUCO: "Sto ancora lavorando" su un cronometro partito un altro giorno: la domanda torna al controllo dopo (30 secondi)', () => {
     // Giusto: detto "sto ancora lavorando", non richiederlo subito (es. chi lavora oltre la mezzanotte, o l'ha riacceso apposta).

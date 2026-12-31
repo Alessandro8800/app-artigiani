@@ -633,7 +633,7 @@ describe('in pausa dal giorno prima', () => {
 
   it('in pausa oggi: è una pausa, nessuna domanda', () => {
     imposta([lav({})]);
-    acceso(1, 3); run(`pausaCronometro(true); cronometro.ultimoAccesso = Date.now() - 11 * MS_ORA; cronometro.inizio = Date.now() - 11.5 * MS_ORA; controllaCronometro()`);
+    acceso(1, 3); run(`pausaCronometro(true); cronometro.ultimoAccesso = Date.now() - 11 * MS_ORA; cronometro.inizio = new Date().setHours(0, 20, 0, 0); controllaCronometro()`);
     expect(run(`!!cronometro.chiedi`)).toBe(false);
   });
   it('il giorno dopo chiede "Continua oggi" o "Era finito", senza chiedere l’ora', () => {
