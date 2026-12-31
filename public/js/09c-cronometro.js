@@ -135,7 +135,8 @@ function avviaCronometro(nome, cosa, silenzioso, scelto) {
   cronometro = { lavoroId: l.id, nome: l.nome, cosa: l.cosa || '', inizio: Date.now(), pause: [], ultimoAccesso: Date.now() };
   dbSalva(); tutto();
   const t = `Iniziato: ${l.nome}${r.nota ? ' · ' + r.nota : ''}`;
-  if (!silenzioso && !_cronoDaTocco) avvisa(t);
+  // (1/1, controllo generale) dal tasto ▶ niente "Iniziato" (si vede già), ma se il lavoro è stato portato a oggi da un altro giorno lo dice
+  if (!silenzioso && (!_cronoDaTocco || r.nota)) avvisa(t);
   return t;
 }
 let _cronoDaTocco = false;
@@ -181,10 +182,26 @@ function fermaCronometro(modo, fino = Date.now(), silenzioso, ridisegna = true, 
   return t;
 }
 
+// (1/1, scelta del titolare) Lavoro di più giorni: le ore scritte a mano per i giorni di prima RESTANO, e un giorno nuovo aggiunge solo
+// le sue (giorno 1 corretto da 5 a 7, giorno 2 cronometro 2 ore = 9, e la giornata 1 resta 7). Prima il giorno nuovo ripartiva dalle ore
+// del cronometro e la correzione spariva. Nello stesso giorno resta la regola "vince l'ultima cosa fatta".
+// Come: prima di aggiungere il giorno nuovo, le giornate già segnate prendono il numero scritto (in proporzione, se sono più d'una).
+function tieniOreScritte(l, giorno) {
+  const scritte = l.oreVere, crono = l.cronoOre || 0, gg = l.sessioni || [];
+  if (scritte == null || Math.abs(scritte - crono) < 0.005) return;   // niente scritto a mano
+  if (gg.some(x => x.data === giorno)) return;                        // stesso giorno: vince l'ultima cosa fatta
+  const somma = gg.reduce((t, x) => t + (+x.ore || 0), 0);
+  let nuove;
+  if (gg.length && somma > 0) { nuove = gg.map(x => ({ ...x, ore: alMinuto((+x.ore || 0) * scritte / somma) })); nuove[nuove.length - 1].ore = alMinuto(scritte - nuove.slice(0, -1).reduce((t, x) => t + x.ore, 0)); }
+  else if (l.data && l.data < giorno) nuove = [{ data: l.data, ore: scritte }];   // ore scritte senza cronometro: stanno sul primo giorno del lavoro
+  else return;
+  lavoroAggiorna(l, { sessioni: nuove, cronoOre: scritte });
+}
 // Segna delle ore su un lavoro, in un giorno. modo: 'fine' (e Fatto), 'stacco' (continua il prossimo giorno di lavoro),
 // 'salva' / 'ore' (solo le ore). Restituisce come era prima (per "Annulla") e il giorno in cui continua.
 function registraOre(l, giorno, ore, modo, proprio) {
   const prima = { oreVere: l.oreVere, cronoOre: l.cronoOre, fatto: l.fatto, sessioni: l.sessioni, data: l.data, date: l.date };
+  tieniOreScritte(l, giorno);
   lavoroAggiorna(l, { cronoOre: alMinuto((l.cronoOre || 0) + ore) });   // più giorni ("stacco" e poi di nuovo "inizio") si sommano
   lavoroAggiorna(l, { oreVere: l.cronoOre });
   if (typeof allineaPersonale === 'function') allineaPersonale(l);   // (19/12 sera) il collaboratore prende le ore del cronometro
@@ -303,6 +320,17 @@ function continuaOggi(fino, silenzioso) {
   if (!silenzioso) avvisa(detto);
   return detto;
 }
+// (1/1, controllo generale) L'ora scritta in "A che ora hai finito?" vale nel giorno in cui il cronometro era partito; se viene prima
+// dell'inizio è del giorno dopo (lavoro oltre la mezzanotte: 22:00 → 01:00 = 3 ore; prima era rifiutata). Mai nel futuro e mai più di
+// 16 ore di fila (08:00 → "07:30" resta un errore, non 23 ore e mezza). 0 = ora che non va.
+const ORE_MASSIME_DI_FILA = 16;
+function oraFineCrono(c, hhmm) {
+  const [h, m] = String(hhmm || '').split(':').map(Number);
+  const d = new Date(c.inizio); d.setHours(h || 0, m || 0, 0, 0);
+  if (d.getTime() > c.inizio) return d.getTime();
+  d.setDate(d.getDate() + 1);
+  return d.getTime() <= Date.now() && d.getTime() - c.inizio <= ORE_MASSIME_DI_FILA * MS_ORA ? d.getTime() : 0;
+}
 function collegaCronometro() {
   if (!cronometro) return;
   const c = cronometro;
@@ -313,11 +341,7 @@ function collegaCronometro() {
     return;
   }
   if (c.chiedi) {
-    const fino = () => {   // l'ora scelta, nel giorno in cui era partito
-      const [h, m] = ($('crono-ora').value || '').split(':').map(Number);
-      const d = new Date(c.inizio); d.setHours(h || 0, m || 0, 0, 0);
-      return d.getTime();
-    };
+    const fino = () => oraFineCrono(c, $('crono-ora').value);   // l'ora scelta, nel giorno in cui era partito (o dopo mezzanotte)
     const chiudi = modo => { const f = fino(); if (!(f > c.inizio)) return avvisa(`Scegli un'ora dopo le ${oraDi(c.inizio)}`); fermaCronometro(modo, f); };
     $('crono-fine-ora').onclick = () => chiudi('fine');
     $('crono-stacco-ora').onclick = () => { const f = fino(); if (!(f > c.inizio)) return avvisa(`Scegli un'ora dopo le ${oraDi(c.inizio)}`); if (iso(new Date(c.inizio)) !== tra(0)) continuaOggi(f); else fermaCronometro('stacco', f); };

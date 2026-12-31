@@ -81,7 +81,7 @@ describe('preventivi vecchi', () => {
 describe('clienti e scheda del lavoro', () => {
   it('la maiuscola del nome si può correggere: il cliente stesso non conta come doppione', () => {
     const t = fs.readFileSync('public/js/03c-calendario-del-foglio.js', 'utf8');
-    expect(t).toMatch(/x\.nome !== vecchio && normalizza\(x\.nome\) === normalizza\(nuovo\)/);
+    expect(t).toMatch(/x\.nome !== vecchio && stessoCliente\(x\.nome, nuovo\)/);   // (1/1) il confronto ora è stessoCliente (spazi doppi, ordine delle parole)
   });
 
   it('la scheda del lavoro salva a ogni modifica e quando l\'app va in secondo piano', () => {

@@ -95,8 +95,9 @@ addEventListener('scroll', () => _guidaRidisegna && _guidaRidisegna(), { passive
 
 // Fumetto: barra di avanzamento, titolo, poche parole; "Salta" piccolo in alto, "Indietro" e "Avanti" in basso
 const FRECCIA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['avanti'] + '</svg>';
-// Le lineette contano tutta la guida: 4 passi di visita + 4 fogli di "Raccontami di te". Fatte arancio, da fare grigie.
-const PASSI_TOTALI = 8;
+// Le lineette contano tutta la guida: 5 passi di visita + 4 fogli di "Raccontami di te". Fatte arancio, da fare grigie.
+// (1/1, controllo generale) erano "di 8" con due passi tutti e due "3 di 8" (il calendario e la carta del lavoro): ora ognuno ha il suo numero
+const PASSI_TOTALI = 9;
 const lineette = (fatti, cls) => `<span class="${cls}" role="img" aria-label="Passo ${fatti} di ${PASSI_TOTALI}">${Array.from({ length: PASSI_TOTALI }, (_, i) => `<i class="${i < fatti ? 'si' : ''}"></i>`).join('')}</span><span class="gf-conta">${fatti} di ${PASSI_TOTALI}</span>`;
 const fumetto = ({ passo, titolo, testo, avanti = 'Avanti', salta = true, altri = '', indietro = false }) => `
   ${passo || salta ? `<div class="gf-testa">${passo ? lineette(passo, 'gf-barra') : '<span></span>'}${salta ? '<button type="button" class="gf-x" data-g="salta">Salta</button>' : ''}</div>` : ''}
@@ -113,9 +114,9 @@ const PASSI_GUIDA = [
       ${riga(1, 'Calendario', 'i tuoi lavori')}${riga(2, 'Clienti', 'chi ti deve soldi')}${riga(3, 'Conti', 'quanto guadagni')}${riga(4, 'Preventivi', 'fatti a voce')}</ul>` },
   // il passo 3 è in due tempi (il calendario, poi la carta del lavoro): insieme non stanno nello schermo
   { luci: ['#vista-calendario .calendario'], titolo: 'Il calendario', testo: '<p>Il cuore dell\'app. Quando un giorno ha dei lavori compare un <b>puntino</b>: tocca il giorno per vederli. In alto a destra: l\'<b>omino</b> (tu e il tuo lavoro) e l\'<b>ingranaggio</b> (le impostazioni e questa guida).</p>' },
-  { n: 3, luci: ['#agenda .guida-esempio'], titolo: 'Ogni lavoro', prima: () => mettiEsempio(), testo: `<ul class="gf-righe">
+  { luci: ['#agenda .guida-esempio'], titolo: 'Ogni lavoro', prima: () => mettiEsempio(), testo: `<ul class="gf-righe">
       ${riga('➜', 'Vai', 'ti porta lì')}${riga('▶', 'Inizia', 'conta le ore')}${riga('✓', 'Fatto', 'lavoro finito, da farsi pagare')}</ul>` },
-  { n: 4, luci: ['#av-btn', '#vista-calendario .ai-ic-row'], titolo: 'Da sistemare', prima: () => mostraAvvisoFinto(), avanti: 'Ho capito', testo: `<ul class="gf-righe">
+  { luci: ['#av-btn', '#vista-calendario .ai-ic-row'], titolo: 'Da sistemare', prima: () => mostraAvvisoFinto(), avanti: 'Ho capito', testo: `<ul class="gf-righe">
       ${riga('!', 'Avvisi', 'cosa c\'è da fare')}${riga('✓', 'Conferme', 'le cose da controllare')}${riga('✎', 'Note', 'appunti veloci')}${riga('+', 'Nuovo', 'aggiungi a mano')}</ul>` },
 ];
 
@@ -142,7 +143,7 @@ function guidaAvanti() {
     else if (r && r.top < 70) window.scrollBy(0, r.top - 90);
   }
   setTimeout(() => mostraLuce({ luci: p.luci, numeri: p.numeri,
-    html: fumetto({ passo: p.n || _guidaPasso + 1, titolo: p.titolo, testo: p.testo, avanti: p.avanti || 'Avanti', indietro: _guidaPasso > 0 }),
+    html: fumetto({ passo: _guidaPasso + 1, titolo: p.titolo, testo: p.testo, avanti: p.avanti || 'Avanti', indietro: _guidaPasso > 0 }),
     azioni: { avanti: guidaAvanti, salta: saltaGuida, indietro: () => { _guidaPasso -= 2; guidaAvanti(); } } }), 120);
 }
 function saltaGuida() {
@@ -207,7 +208,7 @@ function disegnaRaccontami() {
   const el = $('guida-te'), finale = _teFoglio >= FOGLI_TE;
   const testa = finale ? '' : `<div class="gt-alto">
       ${_teFoglio > 0 ? '<button type="button" class="gt-indietro" id="gt-indietro" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['indietro'] + '</svg></button>' : '<span class="gt-indietro vuoto"></span>'}
-      <span class="gt-linee">${lineette(4 + _teFoglio + 1, 'gt-segmenti')}</span>
+      <span class="gt-linee">${lineette(PASSI_GUIDA.length + _teFoglio + 1, 'gt-segmenti')}</span>
       ${_teFoglio > 0 ? '<button type="button" class="gt-salta" id="gt-salta">Salta</button>' : '<span class="gt-salta vuoto"></span>'}</div>
     <span class="gt-icona"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE_TE[_teFoglio]}</svg></span>`;
   let corpo = '', avantiOk = true;

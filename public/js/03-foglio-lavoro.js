@@ -36,7 +36,7 @@ function apriFoglio(giorno, perCliente) {
   const g = giorno || (scelto > tra(0) ? scelto : null);
   tipo = TIPI[0]; durata = Math.min(durataSolita, oreGiornata); colore = ''; ripeti = 'no'; ripetiFino = ''; ora = ''; oraFineFoglio = ''; costiFoglio = []; conChiFoglio = null; piuGiorniFoglio = false; semestrale = false; mesiSemestrale = []; semCfgAperto = false; rotellaLavoro.reset();
   quandoFisso = !!g;
-  quando = g || giorniMigliori()[0];
+  quando = g || giorniMigliori()[0] || tra(0);   // (1/1) calendario pieno per 90 giorni: il foglio si apre lo stesso, su oggi (prima "Qualcosa non è andato")
   dateScelte = []; allineaDate();
   for (const id of ['f-nome', 'f-dove', 'f-tel', 'f-note', 'f-cosa', 'f-prezzo']) $(id).value = '';
   $('f-dove').value = 'Via ';
@@ -101,9 +101,14 @@ function apriNuovoCliente() {
   mostraFoglio();
 }
 function salvaNuovoCliente() {
-  const nome = maiuscola($('f-nome').value.trim().replace(/\s+/g, ' '));
+  const nome = maiuscola(pulisciNome($('f-nome').value));
   const doppio = nome && clientiConosciuti().some(x => normalizza(x.nome) === normalizza(nome));
-  const errore = !nome ? 'Scrivi il nome del cliente' : doppio ? 'Hai già un cliente con questo nome: aggiungi qualcosa per distinguerlo (es. la via)' : '';
+  // (1/1, controllo generale) Anche scritto in un altro modo ("Rossi Mario", "Sig. Mario Rossi", apostrofo curvo) è lo stesso cliente:
+  // a voce e dalla rubrica l'app lo capiva già, a mano nasceva un doppione. Qui lo dice e fa il nome di quello che c'è.
+  const simile = nome && !doppio ? clientiConosciuti().find(x => stessoCliente(x.nome, nome)) : null;
+  const errore = !nome ? 'Scrivi il nome del cliente' : clienteEliminato(nome) ? NOME_RISERVATO
+    : doppio ? 'Hai già un cliente con questo nome: aggiungi qualcosa per distinguerlo (es. la via)'
+    : simile ? `Hai già «${simile.nome}»: se è un altro, aggiungi qualcosa per distinguerlo (es. la via)` : '';
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
   if (errore) return;
   if (fermaClienteNuovo(nome)) return;   // (24/12) piano gratis: massimo 20 clienti
@@ -122,7 +127,7 @@ function apriModifica(nome) {
   preparaFoglio('modifica');
   nomeInModifica = nome;
   const c = datiCliente(nome);
-  tipo = c.tipo; colore = c.colore || ''; ripeti = c.ripeti || 'no';   // (12/12) clienti senza "si ripete" (es. dalla rubrica): prima il foglio si inceppava
+  tipo = c.tipo; colore = coloreSicuro(c.colore); ripeti = String(c.ripeti || 'no');   // (1/1) colore e "si ripete" ripuliti: possono arrivare da una copia dei dati   // (12/12) clienti senza "si ripete" (es. dalla rubrica): prima il foglio si inceppava
   // (13/12) Queste due erano finite per sbaglio dentro il commento qui sopra: restavano quelle del cliente aperto prima
   ripetiFino = prendiExtra(nome).ripetiFino || ''; semestrale = pagaASemestri(nome);
   mesiSemestrale = semestrale ? ((c.mesiSemestrale && c.mesiSemestrale.length) ? c.mesiSemestrale : [6, 12]) : [];
@@ -183,8 +188,9 @@ const minianello = (() => {
 })();
 let _etMod = false;
 function disegnaColori() {
-  const tutti = [...COLORI, ...coloriMiei.map(c => [c, 'Colore scelto'])];
-  if (colore && !tutti.some(([c]) => c === colore)) tutti.push([colore, 'Colore scelto']);
+  // (1/1, controllo generale) Solo colori veri: i "colori miei" e il colore del cliente possono arrivare da una copia dei dati
+  const tutti = [...COLORI, ...coloriMiei.map(c => [c, 'Colore scelto'])].filter(([c], i) => c ? !!coloreSicuro(c) : i === 0).map(([c, n]) => [c, sicuro(n)]);
+  if (coloreSicuro(colore) && !tutti.some(([c]) => c === colore)) tutti.push([colore, 'Colore scelto']);
   const matitaSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">' + ICONE['modifica'] + '</svg>';
   const doneSvg  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">' + ICONE['ok'] + '</svg>';
   const bottoni = tutti.map(([c, n]) => {
@@ -309,6 +315,8 @@ function disegnaRipeti() {
 }
 // (7/12) "Fino a quando?": stesse scelte nel foglio e nelle Conferme. scelto = giorno già scelto ('' = nessuno).
 function htmlFinoA(partenza, scelto) {
+  // (1/1, controllo generale) Il "fino a" di un cliente può arrivare da una copia dei dati: vale solo se è una data (AAAA-MM-GG)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(scelto || ''))) scelto = '';
   const scelte = scelteFinoA(partenza), altro = scelto && !scelte.some(x => x[2] === scelto);
   const chip = (g, testo, sotto) => `<button type="button" class="chip${scelto === g ? ' attivo' : ''}" data-fino="${g}">${testo}${sotto ? `<small>${sotto}</small>` : ''}</button>`;
   return `<div class="per-lavoro fino-a" data-partenza="${partenza}"${scelto ? ` data-scelto="${scelto}"` : ''}><span>Fino a quando?</span><div class="per-lavoro-chips">`
@@ -414,7 +422,9 @@ function scegliConChi(l, voci, n) {
   if (eDipendente(d)) return dip.some(x => normalizza(x) === normalizza(n)) ? dip.filter(x => normalizza(x) !== normalizza(n)) : [...dip, n];
   const k = voci.findIndex(v => v.tipo === 'Personale' && normalizza(v.chi || '') === normalizza(n));
   if (k >= 0) voci.splice(k, 1);
-  else { const o = oreDelLavoro(l); voci.push({ tipo: 'Personale', chi: d ? d.nome : n, ore: o != null ? o : null, oreMano: false, tariffa: d && d.tariffa > 0 ? d.tariffa : costoOrario }); }   // l'€ all'ora di adesso: resta a questo lavoro
+  else { const o = oreDelLavoro(l); voci.push({ tipo: 'Personale', chi: d ? d.nome : n, ore: o != null ? o : null, oreMano: false, tariffa: d && d.tariffa > 0 ? d.tariffa : 0 });   // l'€ all'ora di adesso: resta a questo lavoro
+    // (1/1, controllo generale) Senza "Costo all'ora" nel Profilo non si inventano 30 € all'ora: nessun costo, e lo si dice
+    if (!(d && d.tariffa > 0) && typeof avvisa === 'function') avvisa(`${d ? d.nome : n}: manca il costo all’ora. Mettilo in Profilo › Chi lavora con te`); }
   return dip;
 }
 // (19/12 sera, il titolare) Il collaboratore nei Costi. Il suo € all'ora si prende dal Profilo quando lo scegli in Con chi?
@@ -445,7 +455,7 @@ let persCostoAperto = '';   // quale collaboratore ha aperta la casella delle or
 function htmlVocePersonale(v, i, dove) {
   const aperta = persCostoAperto === dove + ':' + i, senza = v.ore == null;
   return `<div class="costo-voce pers-voce${aperta ? ' aperta' : ''}">
-    <button type="button" class="pers-testa" data-pers-apri="${i}" aria-expanded="${aperta}"><span class="pers-chi"><b>${sicuro(v.chi || 'Collaboratore')}</b><small>${senza ? 'metti l’orario e compare il costo' : `${fmtDurata(v.ore)} × ${euro(v.tariffa || 0)} all’ora`}</small></span><b class="pers-costo">${senza ? '—' : euro(importoVoce(v))}</b>${iconaLinea('avanti')}</button>
+    <button type="button" class="pers-testa" data-pers-apri="${i}" aria-expanded="${aperta}"><span class="pers-chi"><b>${sicuro(v.chi || 'Collaboratore')}</b><small>${!(v.tariffa > 0) ? 'manca il costo all’ora: mettilo nel Profilo' : senza ? 'metti l’orario e compare il costo' : `${fmtDurata(v.ore)} × ${euro(v.tariffa || 0)} all’ora`}</small></span><b class="pers-costo">${senza || !(v.tariffa > 0) ? '—' : euro(importoVoce(v))}</b>${iconaLinea('avanti')}</button>
     ${aperta ? `<div class="pers-ore"><label class="pers-ore-casella"><span>Quante ore ha fatto ${sicuro(v.chi || '')}?</span><input type="text" data-pers-ore="${i}" inputmode="decimal" autocomplete="off" placeholder="es. 1,30" value="${oreScritte(v.ore)}" aria-label="Ore di ${sicuro(v.chi || '')}"></label>
       <small class="pers-legge" data-pers-legge="${i}">1 = un’ora · 1,30 = un’ora e mezza</small>${v.oreMano ? `<button type="button" class="link pers-auto" data-pers-auto="${i}">Rimetti le ore del lavoro</button>` : ''}</div>` : ''}
   </div>`;

@@ -33,7 +33,8 @@ const GRUPPI_PROFILO = [
   ['Come lavori', '', ['giorni', 'giornata', 'zona', 'persone', 'cronometro']],
   // (19/12 sera, il titolare) tolto il gruppo Tasse e contributi: il regime sta in La tua attività, INPS e INAIL non ci sono più
   ['Clienti e pagamenti', '', ['solleciti', 'conto-fatto', 'tipi']],
-  ['Lavori e spese', 'Le parole che l’app ti propone. Con la stella ne tieni 5 subito a vista.', ['comuni', 'tipispesa', 'spesalavori', 'catfissi']],
+  // (1/1, controllo generale) la frase sulla stella solo a chi le stelle le ha (Pro): in prova le scelte a vista sono 3 e le stelle non ci sono
+  ['Lavori e spese', () => 'Le parole che l’app ti propone.' + (pianoGratis() ? ` Ne vedi ${limitiGratis().comuni} subito a vista.` : ' Con la stella ne tieni 5 subito a vista.'), ['comuni', 'tipispesa', 'spesalavori', 'catfissi']],
 ];
 const TITOLI_PAGINA_PROFILO = { 'dati-attivita': 'La tua attività' };
 const NOMI_PROFILO = { tipispesa: 'Spese dell’attività' };   // nel Profilo il nome corto (19/12 sera: accanto a Spese dei lavori)
@@ -97,14 +98,14 @@ function _disegnaProfilo() {
   const sotto = [datiAttivita.telefono, datiAttivita.indirizzo].filter(Boolean).join(' · ');
   $('profilo-elenco').innerHTML = `
     <button type="button" class="pr-attivita" data-id="dati-attivita">
-      ${datiAttivita.logo ? `<span class="pr-iniziali pr-logo" aria-hidden="true"><img src="${datiAttivita.logo}" alt=""></span>` : `<span class="pr-iniziali" aria-hidden="true">${iniz ? sicuro(iniz) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">' + ICONE['persona'] + '</svg>'}</span>`}
+      ${datiAttivita.logo ? `<span class="pr-iniziali pr-logo" aria-hidden="true"><img src="${sicuro(datiAttivita.logo)}" alt=""></span>` : `<span class="pr-iniziali" aria-hidden="true">${iniz ? sicuro(iniz) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">' + ICONE['persona'] + '</svg>'}</span>`}
       <span class="pr-att"><b>${n ? sicuro(n) : 'La tua attività'}</b><span class="${n ? '' : 'manca'}">${n ? (sicuro(sotto) || 'Telefono, indirizzo, P.IVA') : 'Da compilare'}</span></span>
       ${FRECCIA_RIGA}
     </button>`;
   // I gruppi di righe (una voce non messa in nessun gruppo finisce nell'ultimo, per non perderla)
   const messe = new Set(['dati-attivita', ...GRUPPI_PROFILO.flatMap(g => g[2])]);
   const avanzate = tutte.filter(v => !messe.has(v.id)).map(v => v.id);
-  const gruppi = GRUPPI_PROFILO.map(([t, spiega, ids], i) => [t, spiega, [...ids, ...(i === GRUPPI_PROFILO.length - 1 ? avanzate : [])]
+  const gruppi = GRUPPI_PROFILO.map(([t, spiega, ids], i) => [t, typeof spiega === 'function' ? spiega() : spiega, [...ids, ...(i === GRUPPI_PROFILO.length - 1 ? avanzate : [])]
     .map(id => tutte.find(v => v.id === id)).filter(v => v && !(v.nascosta && v.nascosta()))]);
   $('profilo-gruppi').innerHTML = gruppi.filter(g => g[2].length).map(([titolo, spiega, righe]) => `
     <div class="pr-gruppo">
@@ -168,7 +169,7 @@ const GRUPPI_NEL_PROFILO = ['Il lavoro', 'Personalizza'];
 // nascosta() = la riga non c'è (es. app già installata). La versione dell'app è una scritta piccola in fondo.
 const GRUPPI_IMPOSTAZIONI = [
   ['Come appare', ['tema', 'accento', 'testo', 'calendario-vista']],
-  ['Avvisi', ['notifiche', 'meteo', 'vibrazione', 'voce-risposte']],
+  ['Avvisi', ['notifiche', 'meteo', 'vibrazione']],   // (1/1) tolto il nome di una voce che non c'è più ("voce-risposte")
   ['I tuoi dati', ['account', 'abbonamento', 'copia', 'chiave-ai', 'inizio']],
   ['Aiuto', ['manuale', 'tutorial', 'home', 'contatti', 'privacy']],
 ];
@@ -252,7 +253,9 @@ const PAROLE_CERCA = {
 function vociCercabili() {
   const prof = vociDelProfilo().filter(v => !(v.nascosta && v.nascosta())).map(v => ({ v, dove: 'Profilo', nome: v.id === 'dati-attivita' ? 'La tua attività' : NOMI_PROFILO[v.id] || v.nome }));
   const imp = vociImpostazioni().flatMap(g => g[1]).map(v => ({ v, dove: 'Impostazioni', nome: v.nome }));
-  return [...prof, ...imp.filter(i => !prof.some(p => p.v.id === i.v.id))];
+  // (1/1, controllo generale) "Cerca aggiornamenti" sta in fondo alle Impostazioni, fuori dalle righe: la lente non lo trovava
+  const info = tutteVociImp().find(v => v.id === 'info');
+  return [...prof, ...imp.filter(i => !prof.some(p => p.v.id === i.v.id)), ...(info ? [{ v: info, dove: 'Impostazioni', nome: 'Cerca aggiornamenti' }] : [])];
 }
 function cercaNelleVoci(testo) {
   const parole = normalizza(testo || '').split(/\s+/).filter(Boolean);
@@ -293,6 +296,7 @@ function apriVoceTrovata(id) {
   const t = vociCercabili().find(x => x.v.id === id); if (!t) return;
   if (t.dove === 'Profilo') { apriProfilo(); apriPaginaProfilo(id); return; }
   apriImpostazioni();
+  if (id === 'info') { const piede = $('i-aggiorna-piede'); if (piede) piede.scrollIntoView({ block: 'center' }); return; }   // (1/1) in fondo alla pagina: ti ci porto
   if (t.v.corpo && !t.v.azione && !t.v.interr) return apriPaginaImp(id);
   const r = document.querySelector(`#i-elenco [data-id="${id}"], #i-elenco [data-p-interr="${id}"]`);
   if (r) r.scrollIntoView({ block: 'center' });

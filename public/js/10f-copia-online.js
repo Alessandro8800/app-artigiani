@@ -18,6 +18,31 @@ function statoCopiaOnline() {
 function scriviStatoCopia(s) {
   _statoCopia = s || null;
   try { s ? localStorage.setItem(COPIA_ONLINE_CHIAVE, JSON.stringify(s)) : localStorage.removeItem(COPIA_ONLINE_CHIAVE); } catch (e) { /* niente */ }
+  if (s && s.legata && s.di) segnaDatiDi(s.di);
+}
+// (1/1, controllo generale, scelta del titolare) Con quale account sono saliti online i dati di questo telefono. Resta anche dopo Esci
+// (solo un'impronta, non l'email): se poi entra un ALTRO account che online non ha niente, l'app chiede prima "Sono tuoi?".
+// Prima i dati di Mario salivano sull'account di Luigi senza nessuna domanda.
+const DATI_DI_CHIAVE = 'dati-di';
+let _datiDi;
+function datiDi() { if (_datiDi === undefined) { try { _datiDi = localStorage.getItem(DATI_DI_CHIAVE) || ''; } catch (e) { _datiDi = ''; } } return _datiDi; }
+function segnaDatiDi(email) { _datiDi = improntaTesto(String(email).toLowerCase()); try { localStorage.setItem(DATI_DI_CHIAVE, _datiDi); } catch (e) { /* niente */ } }
+const datiDiUnAltro = () => !!datiDi() && dentro() && datiDi() !== improntaTesto(String(ACCOUNT.email || '').toLowerCase());
+// Ha risposto "No, non sono miei": la copia online resta ferma finché non lo dice lui (Impostazioni › Account)
+const copiaNonMia = () => { const s = statoCopiaOnline(); return dentro() && !!s.nonMiei && s.di === ACCOUNT.email; };
+async function chiediSeSonoTuoi() {
+  const ok = await chiediConferma({ titolo: 'Su questo telefono ci sono già dei dati', si: 'Sì, sono miei', no: 'No',
+    testo: `Sono tuoi? Ci sono ${quantiLavoriEClienti()}, saliti online con un altro account. Sì: salgono nella copia online di ${ACCOUNT.email}. No: restano solo su questo telefono e online non sale niente.` });
+  if (!dentro()) return false;
+  if (!ok) { scriviStatoCopia({ di: ACCOUNT.email, legata: false, nonMiei: true }); return false; }
+  return true;
+}
+// Dal tasto in Impostazioni › Account: ci ha ripensato
+async function mandaDatiDiQui() {
+  if (!dentro() || !(await chiediSeSonoTuoi())) { if (typeof disegnaImpostazioni === 'function') disegnaImpostazioni(); return; }
+  segnaDatiDi(ACCOUNT.email); scriviStatoCopia({ di: ACCOUNT.email, legata: false }); _guardataAlle = 0;
+  await guardaCopiaOnline();   // rifà il giro: online vuoto → manda; online pieno → "Quali dati tengo?"
+  if (typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
 }
 const copiaLegata = () => { const s = statoCopiaOnline(); return dentro() && !!s.legata && s.di === ACCOUNT.email; };
 
@@ -90,7 +115,12 @@ async function mandaCopiaOnline({ forza = false } = {}) {
     // (28/12) La copia non è salita: si ricorda da quando e perché, per dirlo (prima restava a schermo la data vecchia, come se andasse tutto bene)
     else if (motivo !== 'telefono_vuoto') { scriviStatoCopia({ ...s, fermaDal: s.fermaDal || new Date().toISOString(), fermaPerche: motivo }); avvisaCopiaFerma(); }
     return motivo;
-  } catch (e) { return 'no'; }
+  } catch (e) {
+    // (1/1, controllo generale) La richiesta non è arrivata al server (rete che cade a metà, server irraggiungibile) col telefono in rete:
+    // si ricorda da quando, come per gli errori del server. Prima non restava scritto niente, per quanto tempo passasse.
+    try { const ora = statoCopiaOnline(); if (copiaLegata() && !ora.fermaDal) scriviStatoCopia({ ...ora, fermaDal: new Date().toISOString(), fermaPerche: 'rete' }); avvisaCopiaFerma(); } catch (x) { /* niente */ }
+    return 'no';
+  }
   finally { _copiaInCorso = false; }
 }
 
@@ -104,17 +134,20 @@ const guidaDeveAspettare = () => { const e = $('entra'); return !!(e && !e.hidde
 async function rimettiCopiaOnline(quale = '') {
   // (28/12) dove il telefono non lascia salvare non si rimette niente: prima diceva "Dati rimessi" e poi copriva la copia col vuoto
   if (!ARCHIVIO.aperto()) { avvisa('Su questo telefono non riesco a salvare i dati: non ho rimesso niente'); return false; }
-  let d;
+  // (1/1, controllo generale) Tre casi, tre frasi: non c'è campo; il server non la dà; la copia è arrivata ma non si apre.
+  // Prima per tutti e tre si dava la colpa al campo.
+  let d, c;
   try {
     const r = await chiediServer('/account/copia' + (quale === 'altra' ? '?quale=altra' : ''));
-    const c = r.ok ? (await r.json()).copia : null;
-    if (!c || !c.dati) throw new Error('niente copia');
-    d = JSON.parse(await apriCopia(c.dati));
+    c = r.ok ? (await r.json()).copia : null;
   } catch (e) { avvisa('Non riesco a scaricare la copia: riprova quando c’è campo'); return false; }
+  if (!c || !c.dati) { avvisa('Non trovo la copia online: riprova tra poco'); return false; }
+  try { d = JSON.parse(await apriCopia(c.dati)); }
+  catch (e) { avvisa('La copia online è rovinata e non si apre: non ho cambiato niente. Scrivici da Segnala un problema'); return false; }
   const guasto = controllaCopia(d);
   if (guasto || !Array.isArray(d.archivio) || !d.archivio.some(r => r && r.chiave === 'lavori')) { avvisa(`La copia online ${guasto || 'non è completa'}: non ho cambiato niente`); return false; }
   _copiaRimessa = true;
-  try { await ARCHIVIO.sostituisciTutto(d.archivio.filter(r => r && typeof r.chiave === 'string')); }
+  try { await ARCHIVIO.sostituisciTutto(ripulisciArchivio(d.archivio.filter(r => r && typeof r.chiave === 'string'))); }   // (1/1) coi campi "di forma" ripuliti
   catch (e) { _copiaRimessa = false; avvisa('Non sono riuscito a rimettere la copia (forse il telefono è pieno): non ho cambiato niente'); return false; }
   scriviAltraCopia(null);
   // Da adesso questo telefono è quello buono: alla prossima copia prende il posto dell'altro
@@ -150,6 +183,9 @@ async function guardaCopiaOnline() {
     }
     const fare = cosaFareConLaCopia(info, dispositivoAssistente(), telefonoVuoto());
     const lega = async () => { scriviStatoCopia({ di: ACCOUNT.email, legata: true, impronta: '', quando: '', forza: true }); await mandaCopiaOnline(); };
+    if (copiaNonMia()) return;   // (1/1) ha detto che i dati di questo telefono non sono suoi: niente sale finché non lo dice lui
+    // (1/1) dati saliti con un altro account, e questo online non ha niente: prima si chiede
+    if (fare === 'manda' && !telefonoVuoto() && datiDiUnAltro() && !(await chiediSeSonoTuoi())) return;
     if (fare === 'manda') return lega();
     const dentroCopia = `${info.lavori} ${info.lavori === 1 ? 'lavoro' : 'lavori'}, ${info.clienti} ${info.clienti === 1 ? 'cliente' : 'clienti'}, ultima copia ${quandoCopia(info.quando)}`;
     if (fare === 'trovati') {
@@ -194,12 +230,13 @@ function copiaPerOnline(d) {
   const { logo, logoOrig, ...attivita } = (d.impostazioni && d.impostazioni.datiAttivita) || {};
   return { ...d, archivio, impostazioni: { ...d.impostazioni, datiAttivita: attivita } };
 }
-const COPIA_FERMA_PERCHE = { copia_grande: 'è diventata troppo grande. Scrivici: la sistemiamo', errore: 'il server non la prende. Riprovo da solo' };
+const COPIA_FERMA_PERCHE = { copia_grande: 'è diventata troppo grande. Scrivici: la sistemiamo', errore: 'il server non la prende. Riprovo da solo', rete: 'non riesco a raggiungere il server. Riprovo da solo' };
 // Cosa dire in Impostazioni: null se la copia sale regolare
 function copiaFerma() {
   const s = statoCopiaOnline();
   if (!copiaLegata() || !s.fermaDal) return null;
   const d = new Date(s.fermaDal);
+  if (s.fermaPerche === 'rete' && !(Date.now() - d.getTime() >= 2 * 86400000)) return null;   // (1/1) un momento senza rete non è "ferma": si dice dopo due giorni
   return { dal: isNaN(d) ? '' : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }), perche: COPIA_FERMA_PERCHE[s.fermaPerche] || COPIA_FERMA_PERCHE.errore, grande: s.fermaPerche === 'copia_grande' };
 }
 // L'avviso a schermo: subito se è troppo grande, dopo due giorni negli altri casi; al massimo una volta al giorno
@@ -260,7 +297,7 @@ async function eliminaAccount() {
 }
 
 if (typeof document !== 'undefined') {
-  document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('[data-elimina-account]')) eliminaAccount(); if (e.target && e.target.closest && e.target.closest('[data-riprendi-altra]')) riprendiAltraCopia(); });
+  document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('[data-elimina-account]')) eliminaAccount(); if (e.target && e.target.closest && e.target.closest('[data-riprendi-altra]')) riprendiAltraCopia(); if (e.target && e.target.closest && e.target.closest('[data-dati-miei]')) mandaDatiDiQui(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') mandaCopiaOnline(); else guardaCopiaOnline(); });
   setInterval(() => { mandaCopiaOnline(); }, COPIA_ONLINE_OGNI_MS);
   setTimeout(() => { guardaCopiaOnline().then(() => mandaCopiaOnline()).then(() => avvisaSpostamento()); }, 4000);   // all'apertura, dopo che i dati sono stati letti

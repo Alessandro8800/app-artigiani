@@ -26,7 +26,7 @@ function calcolaAvvisi() {
   const ritardiAttivi = true;   // (4/12) l'interruttore "Pagamenti in ritardo" non c'è più: i ritardi si vedono sempre nell'app
   if (ritardiAttivi) {
     for (const c of clientiConosciuti()) {
-      const k = conto(c.nome);
+      const k = contoDelRidisegno(c.nome);   // (1/1) dentro un ridisegno il conto di un cliente si fa una volta sola
       if (!(k.dovuto > 0) || k.giorni <= soglie.arancio) continue;
       // (16/12, scelta del titolare) Il passo della scaletta: 1° messaggio, 2° messaggio, telefonata.
       // Messaggio già mandato e passo dopo non ancora arrivato: niente avviso (non c'è niente da fare).
@@ -255,7 +255,7 @@ function disegnaCalendario() {
 }
 
 function giornoRossoDi(nome) {
-  const k = conto(nome);
+  const k = contoDelRidisegno(nome);
   // chi paga a semestri (es. condomini) è in ritardo solo dopo la scadenza di giugno o dicembre
   const d = k.scadenza ? new Date(k.scadenza) : daIso(k.daPagare[0].data);
   d.setDate(d.getDate() + soglie.rosso + 1);
@@ -265,7 +265,7 @@ function giornoRossoDi(nome) {
 function pagamentiRossiPerGiorno() {
   const m = {};
   for (const c of clientiConosciuti()) {
-    const k = conto(c.nome);
+    const k = contoDelRidisegno(c.nome);
     if (!(k.dovuto > 0) || !k.daPagare.length) continue;
     const g = giornoRossoDi(c.nome);
     (m[g] || (m[g] = [])).push(c.nome);
@@ -275,7 +275,7 @@ function pagamentiRossiPerGiorno() {
 // Pallini di un giorno: pagamenti rossi, poi lavori (colore cliente o blu), note (arancione), fatti (grigi). Max 12, poi +N.
 function puntiGiorno(lista, nRossi) {
   const tutti = [...Array(nRossi).fill('<i class="pag"></i>'), ...lista.map(l => {
-    const c = !l.fatto && !l.memo ? prendiExtra(l.nome).colore : '';
+    const c = !l.fatto && !l.memo ? coloreSicuro(prendiExtra(l.nome).colore) : '';
     const classe = l.fatto ? 'fatto' : l.memo ? 'nota' : 'lav';
     return `<i class="${classe}"${c ? ` style="background:${c}"` : ''}></i>`;
   })];
@@ -332,7 +332,7 @@ function riempiGrigliaSettimane(g) {
       const lavs = (mp[s]?.lavori || []);
       col.className = 'sett-g' + (s === tra(0) ? ' oggi' : '') + (s === scelto ? ' scelto' : '');
       col.innerHTML = `<span>${n}</span>${lavs.slice(0, 2).map(v => {
-        const c = prendiExtra(v.l.nome).colore;
+        const c = coloreSicuro(prendiExtra(v.l.nome).colore);
         const std = v.l.memo ? '#d97706' : '#3b82f6';
         const bg = `${c || std}40`;
         const fg = c || std;
@@ -357,7 +357,7 @@ function riempiAgenda(g) {
   // il mese guardato, con una settimana prima e una dopo: scorrendo si passa al mese vicino senza salti
   for (let d = new Date(a, m, agendaMeseIntero ? 1 : -6); d <= new Date(a, m + 1, agendaMeseIntero ? 0 : 7); d.setDate(d.getDate() + 1)) giorni.push(iso(d));
   g.className = 'agenda-lista' + (agendaMeseIntero ? ' intero' : '');
-  const riga = v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="agenda-lavoro" style="border-color:${c}">${sicuro(v.l.nome)}${v.l.cosa ? ' · ' + sicuro(v.l.cosa) : ''}</div>`; };
+  const riga = v => { const c = coloreSicuro(prendiExtra(v.l.nome).colore) || 'var(--foglia)'; return `<div class="agenda-lavoro" style="border-color:${c}">${sicuro(v.l.nome)}${v.l.cosa ? ' · ' + sicuro(v.l.cosa) : ''}</div>`; };
   const righe = giorni.map(s => {
     const lavs = (mp[s]?.lavori || []);
     const dt = daIso(s);
@@ -394,6 +394,18 @@ function riempiAgenda(g) {
   centra(); requestAnimationFrame(centra);
 }
 
+// (1/1, controllo generale) La Rotella resta sul giorno che stavi guardando: prima ogni ridisegno (aperto e chiuso un giorno, un Fatto)
+// la riportava a oggi, e le frecce del mese non facevano niente. Si parte da oggi solo alla prima apertura; se il mese in alto cambia
+// (frecce, scelta del mese) si va allo stesso giorno di quel mese, o a oggi se è il mese di oggi.
+let _rotGiorno = null;
+function rotGiornoDaVedere() {
+  if (!_rotGiorno) _rotGiorno = tra(0);
+  const d = daIso(_rotGiorno);
+  if (d.getFullYear() !== meseVisto.getFullYear() || d.getMonth() !== meseVisto.getMonth())
+    _rotGiorno = meseVisto.getFullYear() === OGGI.getFullYear() && meseVisto.getMonth() === OGGI.getMonth() ? tra(0) : iso(piuMesi(new Date(meseVisto), 0, d.getDate()));
+  return _rotGiorno;
+}
+function rotScegli(s) { scelto = _rotGiorno = s; const d = daIso(s); meseVisto = new Date(d.getFullYear(), d.getMonth(), 1); }
 function riempiRotella(g) {
   const a = meseVisto.getFullYear();
   const giorniAnno = [];
@@ -427,7 +439,7 @@ function riempiRotella(g) {
     btn.dataset.s = s;
     btn.style.width = GW + 'px';
     btn.innerHTML = `<span class="rot-gg">${gg}</span><span class="rot-num">${n}</span><span class="rot-pallini">${puntiGiorno(lavs.map(v => v.l), (rossi[s] || []).length)}</span>`;
-    btn.onclick = () => { scelto = btn.dataset.s; _rotScrolla(scelto, true); _rotAggiorna(); };
+    btn.onclick = () => { rotScegli(btn.dataset.s); _rotScrolla(scelto, true); _rotAggiorna(); };
     strip.appendChild(btn);
     if (k === giorniAnno.length - 1) { // padding finale
       const sp = document.createElement('div');
@@ -460,7 +472,7 @@ function riempiRotella(g) {
     const titolo = `${NOMI_GIORNI[(dt.getDay() + 6) % 7]} ${dt.getDate()} ${new Intl.DateTimeFormat('it-IT', { month: 'long' }).format(dt)}`;   // (18/12) "18 dicembre", come in cima
     agDiv.innerHTML = `<div style="font-size:var(--t-s);color:var(--testo-2);padding:0 2px 4px">${titolo}</div>` +
       (lavs.length > 0
-        ? (_rotTutti === scelto || lavs.length <= 2 ? lavs : lavs.slice(0, 2)).map(v => { const c = prendiExtra(v.l.nome).colore || 'var(--foglia)'; return `<div class="rot-av" onclick="apriGiornoPanel('${scelto}')"><div class="rot-av-testo" style="border-color:${c}"><b>${sicuro(v.l.nome)}</b>${v.l.cosa ? `<small>${sicuro(v.l.cosa)}</small>` : ''}</div></div>`; }).join('')
+        ? (_rotTutti === scelto || lavs.length <= 2 ? lavs : lavs.slice(0, 2)).map(v => { const c = coloreSicuro(prendiExtra(v.l.nome).colore) || 'var(--foglia)'; return `<div class="rot-av" onclick="apriGiornoPanel('${scelto}')"><div class="rot-av-testo" style="border-color:${c}"><b>${sicuro(v.l.nome)}</b>${v.l.cosa ? `<small>${sicuro(v.l.cosa)}</small>` : ''}</div></div>`; }).join('')
           + (lavs.length > 2 ? `<button type="button" class="agenda-altri rot-altri" aria-expanded="${_rotTutti === scelto}">${_rotTutti === scelto ? 'Mostra meno' : 'Mostra altri ' + (lavs.length - 2)}${FRECCIA_RIGA}</button>` : '')
         : '<div class="rot-vuoto">Nessun lavoro</div>');
     const ba = agDiv.querySelector('.rot-altri'); if (ba) ba.onclick = () => { _rotTutti = _rotTutti === scelto ? null : scelto; _rotAggiorna(); };
@@ -486,7 +498,7 @@ function riempiRotella(g) {
   };
   const _selezionaFermo = () => {
     const s = giorniAnno[_idxDaScroll()];
-    if (s && s !== scelto) { scelto = s; _rotAggiorna(); }
+    if (s && s !== scelto) { rotScegli(s); _rotAggiorna(); }
   };
   // scrollend: evento nativo (Chrome/Android 114+) — più preciso, si attiva a snap finito
   strip.addEventListener('scrollend', () => { clearTimeout(_scrollTimer); _selezionaFermo(); }, { passive: true });
@@ -506,19 +518,19 @@ function riempiRotella(g) {
   }, { passive: true });
 
   // Primo render: scroll al giorno selezionato senza animazione
-  if (strip.clientWidth) { scelto = tra(0); _rotScrolla(scelto, false); }   // (4/12) subito, senza aspettare il disegno successivo
+  if (strip.clientWidth) { scelto = rotGiornoDaVedere(); _rotScrolla(scelto, false); }   // (4/12) subito, senza aspettare il disegno successivo
   requestAnimationFrame(() => {
     // Ricalcola i padding ora che il layout è stabile
     const p = pad();
     const pads = strip.querySelectorAll('div[style*="width"]');
     pads.forEach(el => { el.style.width = p + 'px'; });
-    const centra = () => { scelto = tra(0); _rotScrolla(scelto, false); _rotScala(); _rotAggiorna(); };
+    const centra = () => { scelto = rotGiornoDaVedere(); _rotScrolla(scelto, false); _rotScala(); _rotAggiorna(); };
     centra();
     setTimeout(centra, 120);
     setTimeout(centra, 400);
   });
   let _rotLarghezza = 0;
-  new ResizeObserver(() => { const w = strip.clientWidth; if (w && !_rotLarghezza) { scelto = tra(0); _rotScrolla(scelto, false); _rotScala(); _rotAggiorna(); } _rotLarghezza = w; }).observe(strip);
+  new ResizeObserver(() => { const w = strip.clientWidth; if (w && !_rotLarghezza) { scelto = rotGiornoDaVedere(); _rotScrolla(scelto, false); _rotScala(); _rotAggiorna(); } _rotLarghezza = w; }).observe(strip);
 }
 
 function riempiAnno(g) {
@@ -552,7 +564,8 @@ function riempiAnno(g) {
 function cartaLavoro(l, parte = 1, di = 1) {
   // Carta "B" (prove/carta-lavoro-2.html): chi e prezzo in alto, poi ora e lavoro, poi indirizzo;
   // sotto un rettangolo diviso in tre: Vai (navigatore fino all'indirizzo), tempo, Fatto.
-  const c = prendiExtra(l.nome).colore;
+  const c = coloreSicuro(prendiExtra(l.nome).colore);   // (1/1) solo un colore vero: da una copia dei dati può arrivare di tutto
+  const idS = sicuro(String(l.id));
   const giorni = di > 1 ? `<span class="etichetta piu-giorni">giorno ${parte} di ${di}</span>` : '';
   const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['posizione'] + '</svg>';
   const OROLOGIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONE['orario'] + '</svg>';
@@ -560,8 +573,8 @@ function cartaLavoro(l, parte = 1, di = 1) {
   const vai = l.dove
     ? `<a class="ca-maps" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(indirizzoCompleto(l.dove))}&travelmode=driving" target="_blank" rel="noopener" aria-label="Portami da ${sicuro(l.nome)} col navigatore">${VAI}Vai</a>`
     // (4/12) Senza via resta grigio, ma toccandolo si apre il lavoro per scriverla
-    : `<button type="button" class="ca-maps spento" aria-disabled="true" aria-label="Manca l'indirizzo: aggiungilo" onclick="event.stopPropagation();apriLavoro('${sicuro(String(l.id))}');avvisa('Manca l\\'indirizzo: scrivilo qui')">${VAI}Vai</button>`;
-  return `<article class="lavoro${c ? ' colorato' : ''}${l.memo ? ' memo' : ''}" data-id="${l.id}"${c ? ` style="--c:${c}"` : ''}>
+    : `<button type="button" class="ca-maps spento" aria-disabled="true" aria-label="Manca l'indirizzo: aggiungilo" onclick="event.stopPropagation();apriLavoro(this.closest('.lavoro').dataset.id);avvisa('Manca l\\'indirizzo: scrivilo qui')">${VAI}Vai</button>`;
+  return `<article class="lavoro${c ? ' colorato' : ''}${l.memo ? ' memo' : ''}" data-id="${idS}"${c ? ` style="--c:${c}"` : ''}>
     <button class="testo" aria-label="Apri il lavoro di ${sicuro(l.nome)}">
       <span class="nome-riga"><span class="nome">${sicuro(l.nome)}${l.memo ? '<span class="etichetta">Promemoria</span>' : tipoCarta(l) ? `<span class="etichetta">${sicuro(tipoCarta(l))}</span>` : ''}${giorni}</span>${l.prezzo ? `<span class="prezzo">${euro(l.prezzo)}</span>` : ''}</span>
       <span class="cosa">${oraVera(l.ora) ? `${OROLOGIO}<span>${nomeOra(l.ora)} · ${sicuro(l.cosa || 'Lavoro')}</span>` : sicuro(l.cosa || 'Lavoro')}</span>
@@ -641,7 +654,7 @@ function testoMemo(l) {
 }
 function cartaMemo(l) {
   const { titolo, sotto } = testoMemo(l);
-  return `<article class="memo-carta" data-memo="${l.id}">
+  return `<article class="memo-carta" data-memo="${sicuro(String(l.id))}">
     <button type="button" class="memo-apri" aria-label="Apri il promemoria"><span class="memo-ic" aria-hidden="true">${iconaLinea('nota')}</span>
       <span class="memo-tx"><b>${sicuro(titolo || 'Promemoria')}</b>${sotto ? `<small>${sicuro(sotto)}</small>` : ''}</span></button>
     <button type="button" class="memo-ok" aria-label="Fatto: ${sicuro(l.nome || 'promemoria')}"><svg class="cf-segno" viewBox="0 0 24 24" aria-hidden="true"><circle class="cf-anello" cx="12" cy="12" r="10.5"/><path class="cf-spunta" d="M7.2 12.4l3.2 3.2 6.4-6.6" pathLength="100"/></svg></button>
@@ -787,10 +800,10 @@ function _gpVistaMain() {
     html = (promem.length ? gruppo('Da ricordare', promem.length) : '') + promem.map(e => cartaMemo(e.l).replace('class="memo-carta"', `class="memo-carta${e.l.fatto ? ' fatto' : ''}"`)).join('')
       + (nLav && promem.length ? gruppo('Lavori', nLav) : '')
       + entrie.filter(e => !e.l.memo).sort((a, b) => minutiOra(a.l.ora) - minutiOra(b.l.ora)).map(({l, parte, di}) => {
-      const c = prendiExtra(l.nome).colore;
+      const c = coloreSicuro(prendiExtra(l.nome).colore);
       const fatto = l.fatto;
       const inizio = oraVera(l.ora), fine = di > 1 ? '' : oraFineLavoro(l);
-      return `<article class="gp-card${fatto ? ' gp-fatto' : ''}${c ? ' colorato' : ''}${conOre ? ' con-ore' : ''}"${c ? ` style="--c:${c}"` : ''} data-id="${l.id}">
+      return `<article class="gp-card${fatto ? ' gp-fatto' : ''}${c ? ' colorato' : ''}${conOre ? ' con-ore' : ''}"${c ? ` style="--c:${c}"` : ''} data-id="${sicuro(String(l.id))}">
         ${conOre ? `<span class="gp-ore" aria-label="${inizio ? 'dalle ' + inizio + (fine ? ' alle ' + fine : '') : 'senza ora'}"><b>${inizio ? hm(inizio) : ''}</b><small>${fine ? hm(fine) : ''}</small></span>` : ''}
         <button class="gp-card-btn">
           <span class="gp-nome">${sicuro(l.nome)}${l.memo ? ' <span class="etichetta">Promemoria</span>' : ''}${di > 1 ? ` <span class="etichetta piu-giorni">giorno ${parte} di ${di}</span>` : ''}</span>
@@ -823,6 +836,13 @@ function gpNuovaNota() {
   apriNuovaNota(g);
 }
 
+// (1/1, controllo generale) I lavori che si possono portare in un giorno vuoto. "Da programmare" = rimasti indietro (conta l'ultimo
+// giorno, come negli Avvisi). Un cantiere in corso (iniziato prima di oggi, finisce oggi o dopo) non è in nessuno dei due elenchi:
+// "Metti qui" lo sposterebbe tutto, anche i giorni già lavorati. Si sposta dal suo foglio.
+function lavoriDaMettereQui(s) {
+  const oggi = tra(0);
+  return { senzaFuturo: rimastiIndietro(), giaProg: lavori.filter(l => !l.fatto && !l.iniziale && l.data >= oggi && l.data !== s) };
+}
 function _gpVistaRiprogramma() {
   const s = _gpGiorno;
   const mp = mappaGiorni();
@@ -837,13 +857,11 @@ function _gpVistaRiprogramma() {
           <span class="gp-nome">${sicuro(l.nome)}</span>
           <span class="gp-cosa">${sicuro(l.cosa || '')}</span>
         </div>
-        <button class="gp-sposta-btn" data-id="${l.id}">Sposta${iconaLinea('avanti')}</button>
+        <button class="gp-sposta-btn" data-id="${sicuro(String(l.id))}">Sposta${iconaLinea('avanti')}</button>
       </div>`).join('');
   } else {
     // Giorno vuoto: mostra lavori da assegnare a questo giorno
-    const oggi = tra(0);
-    const senzaFuturo = lavori.filter(l => !l.fatto && !l.iniziale && l.data < oggi);
-    const giaProg  = lavori.filter(l => !l.fatto && !l.iniziale && l.data >= oggi && l.data !== s);
+    const { senzaFuturo, giaProg } = lavoriDaMettereQui(s);
     if (senzaFuturo.length) {
       html += `<div class="gp-sezione">Da programmare</div>`;
       html += senzaFuturo.map(l =>
@@ -852,7 +870,7 @@ function _gpVistaRiprogramma() {
             <span class="gp-nome">${sicuro(l.nome)}</span>
             <span class="gp-cosa">${sicuro(l.cosa || '')}</span>
           </div>
-          <button class="gp-sposta-btn" data-id="${l.id}" data-modo="qui">Metti qui</button>
+          <button class="gp-sposta-btn" data-id="${sicuro(String(l.id))}" data-modo="qui">Metti qui</button>
         </div>`).join('');
     }
     if (giaProg.length) {
@@ -863,7 +881,7 @@ function _gpVistaRiprogramma() {
             <span class="gp-nome">${sicuro(l.nome)}</span>
             <span class="gp-cosa">${nomeGiorno(l.data).toLowerCase()} · ${sicuro(l.cosa || '')}</span>
           </div>
-          <button class="gp-sposta-btn" data-id="${l.id}" data-modo="qui">Sposta qui</button>
+          <button class="gp-sposta-btn" data-id="${sicuro(String(l.id))}" data-modo="qui">Sposta qui</button>
         </div>`).join('');
     }
     if (!html) html = '<p class="gp-vuoto">Nessun lavoro da riprogrammare.</p>';
@@ -902,12 +920,14 @@ function normalizzaPromemoria() {
       l.nome = titolo || t; l.cosa = l.cosa || resto.join(' — '); l.memo = true;
       continue;
     }
-    // Riparazione (4/12): lavori veri trasformati per errore in promemoria dalla prima versione:
-    // hanno un prezzo, oppure il nome è quello di un cliente. I promemoria veri non hanno prezzo e hanno per nome la cosa da fare.
-    if (l.memo === true && (l.prezzo > 0 || (extra[l.nome] && (extra[l.nome].tel || extra[l.nome].registrato || lavori.some(x => x !== l && x.nome === l.nome && !x.memo))))) delete l.memo;
+    // Riparazione (4/12): lavori veri trasformati per errore in promemoria dalla prima versione: hanno un prezzo.
+    // (1/1, controllo generale) Tolta la parte "il nome è quello di un cliente": un promemoria intitolato "Rossi" (o "ricordami Rossi
+    // venerdì") diventava un lavoro di Rossi a ogni ridisegno. Un promemoria non è mai un lavoro.
+    if (l.memo === true && l.prezzo > 0) delete l.memo;
   }
 }
-function tutto() { normalizzaPromemoria(); if (typeof disegnaAvvisiHome === 'function') disegnaAvvisiHome(); disegnaTestata(); disegnaCalendario(); disegnaAgenda(); if (typeof disegnaClienti === 'function') disegnaClienti(); if (typeof aggiornaBadgeNote === 'function') aggiornaBadgeNote(); if (!$('note-rapide')?.hidden && typeof disegnaNoteRapide === 'function') disegnaNoteRapide(); dbSalva(); }
+// (1/1) I disegni girano dentro la "memoria di un ridisegno" (01-base-conti-e-clienti.js): i conti dei clienti non si rifanno a ogni pezzo
+function tutto() { normalizzaPromemoria(); conMemoriaDelRidisegno(() => { if (typeof disegnaAvvisiHome === 'function') disegnaAvvisiHome(); disegnaTestata(); disegnaCalendario(); disegnaAgenda(); if (typeof disegnaClienti === 'function') disegnaClienti(); if (typeof aggiornaBadgeNote === 'function') aggiornaBadgeNote(); if (!$('note-rapide')?.hidden && typeof disegnaNoteRapide === 'function') disegnaNoteRapide(); }); dbSalva(); }
 
 // (9/12) Regole dei tempi (design/VOCABOLARIO.md, "Attese e tempi"): il messaggio resta il tempo per leggerlo.
 // Con un tasto (Annulla): da 5 a 10 secondi secondo la lunghezza; senza tasti: da 2,5 a 6 secondi.
@@ -965,7 +985,7 @@ function tipoDaNome(nome) {
 }
 
 function disegnaTipo() {
-  $('f-tipo').innerHTML = TIPI.map(t => `<button class="chip${t === tipo ? ' attivo' : ''}" role="radio" aria-checked="${t === tipo}" data-t="${t}">${t}</button>`).join('');
+  $('f-tipo').innerHTML = TIPI.map(t => `<button class="chip${t === tipo ? ' attivo' : ''}" role="radio" aria-checked="${t === tipo}" data-t="${sicuro(t)}">${sicuro(t)}</button>`).join('');   // (1/1) il tipo scritto a mano nel Profilo va ripulito
   $('f-tipo').querySelectorAll('.chip').forEach(b => { b.onclick = () => {
     tipo = b.dataset.t;
     if (modoFoglio === 'nuovo') semestraleDaTipo();

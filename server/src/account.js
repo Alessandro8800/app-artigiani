@@ -161,6 +161,11 @@ export async function ricordaPassato(env, db, u) {
   ];
 }
 
+// (1/1, controllo generale) Il corpo di una richiesta: sempre un oggetto. "null", un numero o un elenco sono JSON validi, ma poi
+// leggere corpo.qualcosa faceva cadere la strada (errore 500 e una riga nei registri a ogni richiesta). Lo usano tutti i pezzi del server.
+export const leggiCorpo = async request => { try { const c = await request.json(); return c && typeof c === 'object' && !Array.isArray(c) ? c : {}; } catch (e) { return {}; } };
+// (1/1) La versione dell'app è "AAAA-MM-GG HH:MM": solo cifre, lettere, punti, trattini, barre, due punti e spazi, al massimo 20
+export const versioneCorta = v => String(v ?? '').replace(/[^0-9A-Za-z.:\/\- ]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
 export const pulisciEmail = e => String(e || '').trim().toLowerCase().slice(0, 120);
 export const emailValida = e => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e);
 const adesso = () => new Date().toISOString();
@@ -281,7 +286,7 @@ export async function account(request, env, url, aiuti) {
     return json({ ok: true, copia: url.searchParams.get('solo') === 'info' ? info : { ...info, dati: c.dati } });
   }
   if (request.method !== 'POST') return no(404, 'strada', 'Strada sconosciuta');
-  const corpo = await request.json().catch(() => ({}));
+  const corpo = await leggiCorpo(request);
 
   // (25/12) POST /account/disdici e /account/riattiva: la persona ferma (o riprende) il suo abbonamento dall'app.
   // Disdire NON toglie niente subito: resta Pro fino alla data già pagata, poi passa al gratis da sola. Il titolare lo vede nel pannello.
@@ -294,7 +299,7 @@ export async function account(request, env, url, aiuti) {
       // (31/12, collaudo) Non è più Pro ma su Stripe c'è ancora un abbonamento che riprova a incassare: disdire lo chiude
       if (via && u.stripe_cliente) {
         try { await chiudiStripe(env, u); } catch (e) { console.error('stripe chiudi', e && e.message || e); return no(502, 'stripe', 'Non ci sono riuscito: riprova tra poco'); }
-        if (u.stripe_abbonamento) { await db.prepare('UPDATE utenti SET stripe_abbonamento = NULL WHERE id = ?').bind(u.id).run(); await segnaStoria(db, u.id, 'disdetta', 'Dall’app: chiuso l’abbonamento Stripe in ritardo'); return json({ ok: true, piano: pianoPerApp(u, p, imp) }); }
+        if (u.stripe_abbonamento) { await db.prepare('UPDATE utenti SET stripe_abbonamento = NULL WHERE id = ?').bind(u.id).run(); await segnaStoria(db, u.id, 'disdetta', 'Dall’app: chiuso l’abbonamento Stripe in ritardo'); return json({ ok: true, ...pianoPerApp(u, imp) }); }   // (1/1) la stessa forma delle altre risposte (prima: un piano dentro l'altro, prezzi vuoti)
       }
       return no(400, 'niente_da_disdire', 'Non c’è un abbonamento da disdire');
     }
@@ -345,7 +350,7 @@ export async function account(request, env, url, aiuti) {
     // Quello che il titolare ha corretto a mano dal pannello non viene più coperto dal Profilo dell'app
     const fissi = new Set(String(u.fissi || '').split(',')), tiene = (k, v) => fissi.has(k) ? (u[k] || '') : v;
     await db.prepare('UPDATE utenti SET attivita = ?, telefono = ?, citta = ?, versione = ?, piattaforma = ?, installata = ?, passi = ? WHERE id = ?')
-      .bind(tiene('attivita', c(corpo.attivita, 80)), tiene('telefono', c(corpo.telefono, 30)), tiene('citta', c(corpo.citta, 80)), c(corpo.versione, 30), c(corpo.piattaforma, 60), corpo.installata ? 1 : 0, c(JSON.stringify(corpo.passi || {}), 600), u.id).run();
+      .bind(tiene('attivita', c(corpo.attivita, 80)), tiene('telefono', c(corpo.telefono, 30)), tiene('citta', c(corpo.citta, 80)), versioneCorta(corpo.versione), c(corpo.piattaforma, 60), corpo.installata ? 1 : 0, c(JSON.stringify(corpo.passi || {}), 600), u.id).run();
     return json({ ok: true, ...pianoPerApp(u, await impostazioniAdmin(db)) });
   }
   // POST /account/elimina → via l'account e tutto quello che c'è online di questa persona (lo chiede la legge)

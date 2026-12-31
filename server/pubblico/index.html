@@ -109,8 +109,8 @@ const F = { gruppo: '', cerca: '', piano: '', ord: 'visto', verso: -1, periodo: 
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 const oggi = () => (P && P.oggi) || (U && U.oggi) || new Date().toISOString().slice(0, 10);
 const giornoDi = iso => String(iso || '').slice(0, 10);
-const data = g => { g = giornoDi(g); return g ? `${+g.slice(8, 10)} ${MESI[+g.slice(5, 7) - 1].slice(0, 3)} ${g.slice(0, 4)}` : '—'; };
-const dataCorta = g => { g = giornoDi(g); return g ? `${+g.slice(8, 10)}/${+g.slice(5, 7)}` : ''; };
+const data = g => { g = giornoDi(g); const m = MESI[+g.slice(5, 7) - 1], n = +g.slice(8, 10); return /^\d{4}-\d{2}-\d{2}$/.test(g) && m && n >= 1 && n <= 31 ? `${n} ${m.slice(0, 3)} ${g.slice(0, 4)}` : '—'; };   // (1/1) con un valore strano dà — e non cade più (cadeva tutta la pagina)
+const dataCorta = g => { g = giornoDi(g); return /^\d{4}-\d{2}-\d{2}$/.test(g) && +g.slice(5, 7) >= 1 && +g.slice(5, 7) <= 12 && +g.slice(8, 10) >= 1 && +g.slice(8, 10) <= 31 ? `${+g.slice(8, 10)}/${+g.slice(5, 7)}` : ''; };
 const oraDi = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }); };
 const giorniTra = (a, b) => Math.round((new Date(giornoDi(b) + 'T12:00:00Z') - new Date(giornoDi(a) + 'T12:00:00Z')) / 864e5);
 const fa = iso => { if (!iso) return 'mai'; const n = giorniTra(new Date(iso).toLocaleDateString('sv'), new Date().toLocaleDateString('sv')); return n <= 0 ? 'oggi ' + oraDi(iso) : n === 1 ? 'ieri' : n < 31 ? `${n} giorni fa` : data(iso); };
@@ -229,7 +229,7 @@ function tabellaUtenti(lista) {
       <td>${data(p.creato)}</td><td>${esc(fa(p.visto))}</td>
       <td class="d">${p.giorni30}</td><td class="d">${n0(p.frasi30)}</td><td class="d">${soldi(p.euro30)}</td>
       <td class="d">${p.copia ? n0(p.copia.lavori) : '—'}</td><td class="d">${p.copia ? n0(p.copia.clienti) : '—'}</td>
-      <td>${esc(p.citta || '—')}</td><td>${esc(p.versione ? dataCorta(p.versione) : '—')}</td></tr>`).join('')}</tbody></table>`;
+      <td>${esc(p.citta || '—')}</td><td>${esc(p.versione ? dataCorta(p.versione) || p.versione : '—')}</td></tr>`).join('')}</tbody></table>`;
 }
 
 // ---------- La scheda di una persona ----------
@@ -344,7 +344,7 @@ function vAnalisi() {
       ${A.errori.length ? `<div class="tab-scorri"><table><tbody>${A.errori.map(e => `<tr><td class="lungo">${esc(e.messaggio)}</td><td class="d">${e.persone} persone</td><td class="d">${n0(e.n)} volte</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessun errore.</div>'}</div></div>
 
     <div class="griglia g3">${lista('Che telefono usano', A.telefoni, tot)}${lista('Di dove sono', A.citta, tot)}${lista('Come ci hanno conosciuto', A.origini, tot)}</div>
-    <div class="griglia g3">${lista('Che versione dell’app hanno', A.versioni.map(v => ({ ...v, nome: /^\d{4}/.test(v.nome) ? 'del ' + data(v.nome) : v.nome })), tot)}<div><h2>App installata</h2><div class="griglia">${dato('Installata sul telefono', perc(A.installata, tot), `${A.installata} su ${tot}`)}</div></div></div>`;
+    <div class="griglia g3">${lista('Che versione dell’app hanno', A.versioni.map(v => ({ ...v, nome: data(v.nome) !== '—' ? 'del ' + data(v.nome) : v.nome })), tot)}<div><h2>App installata</h2><div class="griglia">${dato('Installata sul telefono', perc(A.installata, tot), `${A.installata} su ${tot}`)}</div></div></div>`;
 }
 
 // ---------- Abbonamenti ----------

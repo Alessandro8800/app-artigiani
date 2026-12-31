@@ -76,7 +76,8 @@ async function dbCarica() {
       if (typeof s.meteoVento === 'boolean') meteoVento = s.meteoVento;
       if (s.notifiche) { if (typeof caricaNotifiche === 'function') caricaNotifiche(s.notifiche); else window._notificheSalvate = s.notifiche; }
     } });
-    if (!r[0]) return fine(); // prima volta: array già vuoti, niente da caricare
+    // (1/1, controllo generale) Senza la riga "lavori" ci si fermava qui ("prima volta"): pagamenti e note, se c'erano, non venivano
+    // letti e al primo salvataggio erano coperti col vuoto. Ora ogni riga si legge se c'è.
     if (r[0]) lavori.splice(0, Infinity, ...JSON.parse(r[0].valore));
     lavori.forEach(fineDaDurata);   // (16/12) la Fine dei lavori salvati con la durata
     if (r[1]) pagamenti.splice(0, Infinity, ...JSON.parse(r[1].valore));
@@ -84,7 +85,7 @@ async function dbCarica() {
     if (r[3]) noteRapide.splice(0, Infinity, ...JSON.parse(r[3].valore));
     if (r[4]) _nrId = r[4].valore;
     // (13/12) una nota col suo promemoria ("ricordami venerdì…") se ne va quando il promemoria è stato eliminato
-    noteRapide.splice(0, Infinity, ...noteRapide.filter(n => n.memoId == null || lavori.some(l => l.id === n.memoId && l.memo)));
+    noteRapide.splice(0, Infinity, ...noteRapide.filter(n => n && typeof n === 'object' && (n.memoId == null || lavori.some(l => l && l.id === n.memoId && l.memo))));   // (1/1) una nota che non è una nota non ferma più l'apertura
     // (9/12) Le vecchie "note da sistemare" (r[10], lette sopra) non si vedevano più da nessuna parte: passano nelle Note
     for (const n of daSistemare.splice(0)) noteRapide.push({ id: ++_nrId, titolo: generaTitoloAuto(n.testo), testo: n.testo, fatta: false });
     if (r[5] && r[5].valore != null) prevDati = r[5].valore;
@@ -94,22 +95,28 @@ async function dbCarica() {
 
 // (21/12, cose da fare presto) Un lavoro, un pagamento o una spesa rovinati (senza data, cifra che non è un numero, numero doppio)
 // potevano bloccare tutte le schermate. Qui si sistemano all'apertura; dice quanti ne ha toccati per ogni lista.
-const _DATA_BUONA = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T12:00:00'));
+// (1/1) Il 31 febbraio "sembra" una data ma non esiste: il lavoro restava in nessun giorno. Ora la data deve esistere davvero.
+const _DATA_BUONA = s => { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d = new Date(s + 'T12:00:00'); return !isNaN(d) && d.getMonth() + 1 === +s.slice(5, 7) && d.getDate() === +s.slice(8, 10); };
 const _CIFRA_BUONA = v => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 1e6;
 function riparaDati() {
   const fatti = { lavori: 0, pagamenti: 0, spese: 0, fissi: 0 }, oggi = tra(0);
   // lavori: via quelli che non sono un lavoro; data, cliente, prezzo e numero sempre a posto
   const buoni = lavori.filter(l => l && typeof l === 'object' && !Array.isArray(l));
   fatti.lavori += lavori.length - buoni.length;
-  const visti = new Set(); let massimo = buoni.reduce((m, l) => Math.max(m, +l.id || 0), 0);
+  const visti = new Set(); let massimo = buoni.reduce((m, l) => Math.max(m, isFinite(+l.id) ? +l.id : 0), 0);
   for (const l of buoni) {
     let toccato = false;
     if (Array.isArray(l.date)) { const d = l.date.filter(_DATA_BUONA); if (d.length !== l.date.length) { toccato = true; if (d.length > 1) l.date = d; else delete l.date; if (d.length && !_DATA_BUONA(l.data)) l.data = d[0]; } }
     if (!_DATA_BUONA(l.data)) { l.data = oggi; toccato = true; }
     if (!String(l.nome || '').trim()) { l.nome = 'Senza nome'; toccato = true; }
     if (typeof l.cosa !== 'string') { l.cosa = l.cosa == null ? '' : String(l.cosa); toccato = true; }
+    // (1/1) Il prezzo scritto come testo ("80", "45,50") diventa un numero, come già le cifre di pagamenti e spese: prima "80" restava
+    // testo (80 + 20 non faceva 100) e "45,50" veniva buttato
+    if (typeof l.prezzo === 'string' && l.prezzo.trim()) { const n = typeof leggiPrezzo === 'function' ? leggiPrezzo(l.prezzo) : Number(l.prezzo.replace(',', '.')); if (_CIFRA_BUONA(n)) l.prezzo = n; }
     if (l.prezzo != null && l.prezzo !== '' && !_CIFRA_BUONA(+l.prezzo)) { l.prezzo = null; toccato = true; }
-    if (l.id == null || visti.has(l.id)) { l.id = ++massimo; toccato = true; }
+    // (1/1) il numero del lavoro è sempre un numero: "7" (testo) accanto a 7 non si vedeva come doppione
+    if (typeof l.id === 'string' && l.id.trim() && isFinite(+l.id)) l.id = +l.id;
+    if (typeof l.id !== 'number' || !isFinite(l.id) || visti.has(l.id)) { l.id = ++massimo; toccato = true; }
     visti.add(l.id);
     if (toccato) fatti.lavori++;
   }
@@ -134,27 +141,76 @@ function riparaDati() {
   const idFissi = new Set();
   for (const x of fi) { if (x.id == null || idFissi.has(String(x.id))) { let n = Date.now(); while (idFissi.has(String(n)) || fi.some(y => y !== x && String(y.id) === String(n))) n++; x.id = String(n); fatti.fissi++; } idFissi.add(String(x.id)); }
   if (fatti.fissi) speseRicorrenti.splice(0, Infinity, ...fi);
+  // (1/1) i campi "di forma" (colori, numeri interni, logo…): vedi riparaForme
+  try { const nr = riparaForme({ extra, coloriMiei, noteRapide, preventivi, datiAttivita }); _nrId = Math.max(isFinite(+_nrId) ? +_nrId : 0, nr); } catch (e) { console.warn('riparaForme:', e); }
   return fatti;
+}
+
+// (1/1, controllo generale, sicurezza) Campi che a mano non si scrivono ma che finiscono in pagina così come sono: una copia dei dati
+// preparata da un altro poteva metterci dentro del codice. Qui tornano alla loro forma: colore = solo un colore, numero interno = solo
+// un numero, "si ripete" ed esito = solo i valori che l'app conosce, logo = solo un'immagine. Vale all'apertura e prima di rimettere una copia.
+// Riceve le liste (quelle vere o quelle lette da una copia); restituisce il numero più alto delle note.
+const _COLORE_BUONO = c => typeof c === 'string' && (/^#[0-9a-f]{3,8}$/i.test(c) || /^hsl\(\d{1,3}, ?\d{1,3}%, ?\d{1,3}%\)$/.test(c));
+const _RIPETI_BUONO = v => typeof v === 'string' && (Object.prototype.hasOwnProperty.call(RIPETI, v) || /^custom:[0-9-]{1,12}$/.test(v));
+const _LOGO_BUONO = v => typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+function riparaForme(d) {
+  const oggetto = x => x && typeof x === 'object' && !Array.isArray(x);
+  if (oggetto(d.extra)) for (const k of Object.keys(d.extra)) {
+    const e = d.extra[k]; if (!oggetto(e)) { delete d.extra[k]; continue; }
+    if (e.colore != null && e.colore !== '' && !_COLORE_BUONO(e.colore)) e.colore = '';
+    if (e.ripeti != null && !_RIPETI_BUONO(e.ripeti)) e.ripeti = 'no';
+    if (e.ripetiFino != null && e.ripetiFino !== '' && !_DATA_BUONA(e.ripetiFino)) e.ripetiFino = '';
+  }
+  if (Array.isArray(d.coloriMiei)) d.coloriMiei.splice(0, Infinity, ...d.coloriMiei.filter(_COLORE_BUONO));
+  // numeri interni: solo numeri, mai doppi (finiscono dentro i tasti)
+  const numeri = lista => {
+    for (const x of lista) if (oggetto(x) && typeof x.id === 'string' && x.id.trim() && isFinite(+x.id)) x.id = +x.id;   // "5" scritto come testo: è il 5
+    let max = lista.reduce((m, x) => Math.max(m, oggetto(x) && typeof x.id === 'number' && isFinite(x.id) ? x.id : 0), 0); const visti = new Set();
+    for (const x of lista) { if (!oggetto(x)) continue; if (typeof x.id !== 'number' || !isFinite(x.id) || visti.has(x.id)) x.id = ++max; visti.add(x.id); } return max; };
+  let maxNote = 0;
+  if (Array.isArray(d.noteRapide)) { d.noteRapide.splice(0, Infinity, ...d.noteRapide.filter(oggetto)); maxNote = numeri(d.noteRapide); }
+  if (Array.isArray(d.preventivi)) {
+    d.preventivi.splice(0, Infinity, ...d.preventivi.filter(oggetto)); numeri(d.preventivi);
+    for (const p of d.preventivi) { if (p.esito != null && p.esito !== 'accettato' && p.esito !== 'rifiutato') delete p.esito; if (p.stato != null && !/^[a-z]{1,12}$/.test(String(p.stato))) p.stato = 'bozza'; }
+  }
+  const a = d.datiAttivita;
+  if (oggetto(a)) {
+    for (const k of ['logo', 'logoOrig']) if (a[k] != null && !_LOGO_BUONO(a[k])) delete a[k];
+    if (oggetto(a.TIPI_COLORI)) for (const k of Object.keys(a.TIPI_COLORI)) if (!_COLORE_BUONO(a.TIPI_COLORI[k])) delete a.TIPI_COLORI[k];
+  }
+  return maxNote;
 }
 
 // (21/12) I dati ci sono ma non si leggono: l'app resta ferma (niente salvataggi, così non li rovina) e lo dice.
 // Da qui si può riprovare o portare via una copia di quello che c'è, così com'è.
+let _erroreLettura = '';   // (1/1) il testo tecnico dell'errore (in inglese): non va a schermo, viaggia nella copia per l'assistenza
 async function copiaGrezza() {
   let righe = [];
   try { righe = await ARCHIVIO.leggiTutto(); } catch (e) { /* niente */ }
   const lista = k => { try { const v = JSON.parse((righe.find(r => r.chiave === k) || {}).valore); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
-  return { versione: 2, grezza: true, salvato: new Date().toISOString(), lavori: lista('lavori'), pagamenti: lista('pagamenti'), archivio: righe };
+  return { versione: 2, grezza: true, salvato: new Date().toISOString(), lavori: lista('lavori'), pagamenti: lista('pagamenti'), archivio: righe, errore: _erroreLettura };
 }
 function datiNonLetti(esito) {
   const pop = document.createElement('div');
   pop.className = 'prev-info-pop blocco-dati'; pop.id = 'blocco-dati'; pop.setAttribute('role', 'alertdialog');
-  const dettaglio = esito && esito.errore ? String(esito.errore.message || esito.errore).slice(0, 140) : '';
+  // (1/1, controllo generale) A schermo andava il testo del telefono, in inglese. Ora una frase in italiano; il testo tecnico resta nella copia.
+  _erroreLettura = esito && esito.errore ? String((esito.errore.name || '') + ' ' + (esito.errore.message || esito.errore)).slice(0, 300) : '';
+  const dettaglio = !_erroreLettura ? '' : /quota/i.test(_erroreLettura) ? 'Il telefono è pieno: libera un po’ di spazio e riprova.' : /JSON|Syntax|Unexpected|not iterable|is not a function|of null|undefined/i.test(_erroreLettura) ? 'Una parte dei dati è scritta in un modo che l’app non capisce.' : 'Il telefono non ha risposto come doveva.';
   pop.innerHTML = `<div class="prev-info-box"><h4>Non riesco a leggere i tuoi dati</h4>
     <p>Non ho cancellato niente: i dati sono ancora su questo telefono. Per non rovinarli l’app resta ferma.</p>
     <p>Prova a riaprirla. Se succede ancora, salva una copia e mandacela con Segnala un problema.</p>
-    <button type="button" class="salva" id="blocco-riprova">Riprova</button><button type="button" class="secondario" id="blocco-copia">Salva una copia</button>
+    <button type="button" class="salva" id="blocco-riprova">Riprova</button><button type="button" class="secondario" id="blocco-copia">Salva una copia</button><button type="button" class="secondario" id="blocco-prima" hidden>Torna a com’era prima</button>
     ${dettaglio ? `<small class="blocco-dettaglio">${sicuro(dettaglio)}</small>` : ''}</div>`;
   document.body.appendChild(pop);
+  // (1/1, controllo generale) Se l'app non parte dopo aver rimesso una copia, i dati di prima sono ancora da parte: da qui si riprendono
+  // (prima c'erano solo "Riprova" e "Salva una copia", e i dati buoni non si raggiungevano).
+  const prima = pop.querySelector('#blocco-prima');
+  ARCHIVIO.copiaDiPrima().then(c => {
+    if (!c || !prima) return;
+    const g = new Date(c.quando); if (!isNaN(g)) prima.textContent = `Torna a com’era prima (${g.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })})`;
+    prima.hidden = false;
+    prima.onclick = async () => { prima.disabled = true; try { if (await ARCHIVIO.tornaAPrima()) return location.reload(); } catch (e) { /* sotto */ } prima.disabled = false; prima.textContent = 'Non ci sono riuscito: salva una copia e scrivici'; };
+  }).catch(() => {});
   pop.querySelector('#blocco-riprova').onclick = () => location.reload();
   pop.querySelector('#blocco-copia').onclick = async () => {
     const a = document.createElement('a');
@@ -173,11 +229,27 @@ function strisciaNonSalva(testo, riprova) {
   s.innerHTML = `<span>${sicuro(testo)}</span>${riprova ? '<button type="button">Riprova</button>' : ''}`;
   const b = s.querySelector('button'); if (b) b.onclick = () => dbSalva();
 }
-ARCHIVIO.seNonSalva(e => strisciaNonSalva(e ? (/quota/i.test(String(e.name) + e.message) ? 'Il telefono è pieno: non riesco a salvare. Libera un po’ di spazio.' : 'Non riesco a salvare quello che scrivi.') : '', true));
+// (1/1, controllo generale) Dopo un salvataggio non riuscito l'app riprova da sola ogni 15 secondi, e quando va in secondo piano:
+// prima serviva toccare "Riprova" (chi chiudeva l'app con la striscia a schermo perdeva l'ultima cosa segnata).
+let _daRiprovare = false, _riprovaTimer = 0;
+function riprovaSalvataggio() { if (!_daRiprovare) return; clearTimeout(_riprovaTimer); _riprovaTimer = 0; dbSalva(); }
+ARCHIVIO.seNonSalva(e => {
+  strisciaNonSalva(e ? (/quota/i.test(String(e.name) + e.message) ? 'Il telefono è pieno: non riesco a salvare. Libera un po’ di spazio.' : 'Non riesco a salvare quello che scrivi.') : '', true);
+  _daRiprovare = !!e; clearTimeout(_riprovaTimer); _riprovaTimer = 0;
+  if (e) _riprovaTimer = setTimeout(riprovaSalvataggio, 15000);
+});
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') riprovaSalvataggio(); });
+if (typeof addEventListener === 'function') addEventListener('pagehide', riprovaSalvataggio);
 
 // "Ricomincia da zero": cancella il database del telefono, la memoria dell'app (cache e service worker)
 // e i dati del browser, poi ricarica. Si esce anche dall'account: rientrando si ritrova la copia online.
 async function ricominciaDaZero() {
+  // (1/1, controllo generale) Prima di svuotare si dice al server di chiudere la sessione (la chiave restava buona finché scadeva da sola).
+  // Senza aspettare la risposta: senza rete si va avanti lo stesso.
+  try {
+    const g = typeof ACCOUNT !== 'undefined' && ACCOUNT && ACCOUNT.gettone, dove = typeof serverAssistente === 'function' ? serverAssistente() : '';
+    if (g && dove) { const r = fetch(dove + '/account/esci', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + g }, body: '{}' }); if (r && r.catch) r.catch(() => {}); }
+  } catch (e) { /* niente rete: si svuota lo stesso */ }
   try { await ARCHIVIO.cancellaTutto(); } catch (e) { console.warn('DB cancella:', e); } // da qui niente più salvataggi
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
   try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {}

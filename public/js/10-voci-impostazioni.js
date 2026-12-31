@@ -96,7 +96,7 @@ function htmlLogoAttivita() {
   const A = datiAttivita;
   return A.logo
     ? `<div class="logo-box"><button type="button" class="logo-grande pieno${A.logoForma === 'largo' ? ' largo' : ''}" id="logo-cambia" aria-label="Cambia il logo"><img src="${A.logo}" alt="Il tuo logo"></button>
-        <div class="logo-tasti">${pLink('Cambia', 'id="logo-cambia2"')}${pLink('Sistema', 'id="logo-sistema"')}${pLink('Togli', 'id="logo-togli" class="rosso"')}</div></div>`
+        <div class="logo-tasti">${pLink('Cambia', 'id="logo-cambia2"')}${pLink('Sistema', 'id="logo-sistema"')}${pLink('Elimina', 'id="logo-togli" class="rosso"')}</div></div>`
     : `<div class="logo-box"><button type="button" class="logo-grande vuoto" id="logo-agg" aria-label="Aggiungi il tuo logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg></button>
         <div class="logo-tasti">${pLink('Aggiungi il tuo logo', 'id="logo-agg2"')}<small>Si vede nel Profilo e sui preventivi</small></div></div>`;
 }
@@ -604,7 +604,7 @@ const GRUPPI_IMP = [
     } },
     // (24/12) Il conto al cliente a fine lavoro (spento di base). Sta subito dopo "Chi deve pagare": è il messaggio prima dei solleciti
     { id: 'conto-fatto', nome: 'Conto al cliente', valore: () => (CONTO_OPZ.find(o => o[0] === contoDopoFatto) || CONTO_OPZ[0])[1], corpo: el => {
-      const cosa = { mai: 'Non te lo propongo mai.', chiedo: 'Dopo <b>Fatto</b>, in basso compare <b>Manda il conto</b>: lo tocchi solo se a quel cliente lo vuoi mandare.', sempre: 'Dopo <b>Fatto</b> si apre subito WhatsApp col messaggio scritto. A voce compare il tasto.' }[contoDopoFatto];
+      const cosa = { mai: 'Non te lo propongo mai.', chiedo: 'Dopo <b>Fatto</b>, in alto compare <b>Manda il conto</b>: lo tocchi solo se a quel cliente lo vuoi mandare.', sempre: 'Dopo <b>Fatto</b> si apre subito WhatsApp col messaggio scritto. A voce compare il tasto.' }[contoDopoFatto];
       const mc = messaggi.find(m => m.id === 'conto'), base = MESSAGGI_DEFAULT.find(m => m.id === 'conto').testo;
       el.innerHTML = '<div class="p-pagina">' + (pianoGratis() ? pLucchetto('conto', 'Il conto al cliente è in Dimmelo Pro') : '')
         + pDomanda('conto', 'Finito un lavoro, mando il conto al cliente?', 'È un messaggio WhatsApp corto col totale. Si apre già scritto: lo controlli e lo invii tu. Non segna il lavoro come pagato.', cosa)
@@ -696,7 +696,8 @@ const GRUPPI_IMP = [
     // (25/12) L'abbonamento ha una voce sua, visibile a tutti (05e-piano.js): piano, cosa c'è dentro, pagamenti, disdetta
     { id: 'abbonamento', nome: 'Abbonamento', valore: () => abbValore(), corpo: el => apriAbbonamento(el) },
     { id: 'chiave-ai', nome: 'Assistente vocale',
-      valore: () => !dentro() ? 'Da attivare' : pianoAdesso().tipo === 'finita' ? 'Prova finita' : 'Attivo',
+      // (1/1, controllo generale) account fermato: diceva "Attivo". Pro senza internet da più di una settimana: non è una "prova finita"
+      valore: () => !dentro() ? 'Da attivare' : pianoAdesso().tipo === 'bloccato' ? 'Fermo' : pianoAdesso().daControllare ? 'Serve internet' : pianoAdesso().tipo === 'finita' ? 'Prova finita' : 'Attivo',
       done: () => assistenteAttivo(), corpo: el => {
       if (!dentro()) {
         el.innerHTML = '<div class="p-pagina">' + pTasto('Entra con Google', { attr: 'data-entra="1"' })
@@ -719,7 +720,9 @@ const GRUPPI_IMP = [
         return;
       }
       el.innerHTML = '<div class="p-pagina">' + pRiga({ nome: 'Sei entrato come', valore: sicuro(ACCOUNT.email || ''), apre: false })
-        + `<div class="p-riga"><span class="nome">Copia online</span><span class="valore">${copiaFerma() ? 'Ferma dal ' + sicuro(copiaFerma().dal) : statoCopiaOnline().quando ? sicuro(quandoCopia(statoCopiaOnline().quando)) : 'Non ancora'}</span></div>`
+        + `<div class="p-riga"><span class="nome">Copia online</span><span class="valore">${copiaNonMia() ? 'Ferma' : copiaFerma() ? 'Ferma dal ' + sicuro(copiaFerma().dal) : statoCopiaOnline().quando ? sicuro(quandoCopia(statoCopiaOnline().quando)) : 'Non ancora'}</span></div>`
+        // (1/1) ha detto che i dati di questo telefono non sono suoi: online non sale niente finché non lo dice lui
+        + (copiaNonMia() ? pNota('<b>Online non sale niente:</b> hai detto che i dati di questo telefono non sono tuoi. Restano solo qui.') + pTasto('Sono miei: mandali online', { tipo: 'bordo', attr: 'data-dati-miei="1"' }) : '')
         // (28/12) quando la copia non sale si dice, e si dice perché
         + (copiaFerma() ? pNota(`<b>La copia online non sta salendo:</b> ${sicuro(copiaFerma().perche)}. I dati su questo telefono sono al sicuro; intanto puoi salvarne una copia a mano da Copia dei dati.`) : '')
         // (28/12) la copia dell'altro telefono, messa da parte quando hai scelto "quelli di questo telefono"
@@ -747,14 +750,14 @@ const GRUPPI_IMP = [
       el.innerHTML = '<div class="p-pagina"><p class="p-testo">Toglie da questo telefono <b>tutto</b>: clienti (anche quelli presi dalla rubrica), lavori, pagamenti, spese, note, promemoria, notifiche da confermare e preventivi. L’app si riapre vuota, come la prima volta.</p>'
         + '<p class="p-testo"><b>Non si può annullare.</b> Se vuoi tenere qualcosa, prima salva una copia. Esci anche dall’account: per Parla dovrai entrare di nuovo.</p>'
         + pLink('Salva prima una copia', 'data-p-azione="copia"')
-        + pTasto('Cancella tutto', { tipo: 'elimina', attr: 'id="i-cancella"' }) + '</div>';
+        + pTasto('Elimina tutto', { tipo: 'elimina', attr: 'id="i-cancella"' }) + '</div>';
       let pronto = false, t;
       pAttiva(el, { copia: () => apriPaginaImp('copia') });
       $('i-cancella').onclick = async () => {
         // Due tocchi: al primo si riempie di rosso e chiede conferma; dopo 4 secondi torna com'era
-        if (!pronto) { pronto = true; $('i-cancella').classList.add('pronto'); $('i-cancella').textContent = 'Tocca di nuovo per cancellare tutto'; t = setTimeout(() => { pronto = false; if ($('i-cancella')) disegnaImpostazioni(); }, 4000); return; }
+        if (!pronto) { pronto = true; $('i-cancella').classList.add('pronto'); $('i-cancella').textContent = 'Tocca di nuovo per eliminare tutto'; t = setTimeout(() => { pronto = false; if ($('i-cancella')) disegnaImpostazioni(); }, 4000); return; }
         clearTimeout(t);
-        $('i-cancella').disabled = true; $('i-cancella').textContent = 'Cancello…';
+        $('i-cancella').disabled = true; $('i-cancella').textContent = 'Elimino…';
         await ricominciaDaZero();
       };
     } },

@@ -27,8 +27,31 @@ const MAX_TOKENS = 8000;
 // (21/12) Passano solo i campi che usa l'app, e una richiesta non può essere enorme (Haiku sopra 100.000 token costa 5 volte)
 const CAMPI_RICHIESTA = ['model', 'max_tokens', 'system', 'messages', 'tools', 'thinking', 'output_config', 'cache_control'];
 const MAX_CARATTERI = 200000;
+// (1/1, controllo generale) Quante chiamate fa al massimo l'app per UNA frase (GIRI_MASSIMI in public/js/23-attrezzi.js)
+const GIRI_MASSIMI = 6;
+// (1/1) Quanto può essere grande il corpo di una richiesta, in byte, strada per strada: si guarda PRIMA di aprirlo (prima il server
+// leggeva e apriva qualsiasi cosa fino ai 100 MB di Cloudflare). Le strade non scritte qui: 20.000.
+const CORPO_MAX = { '/v1/messages': 1000000, '/account/copia': 2000000, '/stripe/avviso': 2000000, '/misure': 300000, '/sveglie': 50000 };
+const CORPO_MAX_ALTRE = 20000, CORPO_MAX_PANNELLO = 100000;
+// Legge il corpo fermandosi al tetto (anche se chi chiama non dice quanto è lungo, o dice il falso). null = troppo grande.
+async function conTetto(request, max) {
+  if (Number(request.headers.get('Content-Length')) > max) return null;
+  if (!request.body) return request;
+  const lettore = request.body.getReader(), pezzi = []; let n = 0;
+  for (;;) {
+    const { done, value } = await lettore.read();
+    if (done) break;
+    n += value.byteLength;
+    if (n > max) { try { await lettore.cancel(); } catch (e) { /* niente */ } return null; }
+    pezzi.push(value);
+  }
+  const tutto = new Uint8Array(n); let a = 0;
+  for (const p of pezzi) { tutto.set(p, a); a += p.byteLength; }
+  return new Request(request.url, { method: request.method, headers: request.headers, body: tutto });
+}
 
-import { account, utenteDi, preparaAccount, pianoDi, impostazioniAdmin, GRATIS, oggi, improntaTelefono } from './account.js';
+import { account, utenteDi, preparaAccount, pianoDi, impostazioniAdmin, GRATIS, oggi, improntaTelefono, leggiCorpo, versioneCorta } from './account.js';
+export { versioneCorta };
 import { avvisoStripe, pagamento } from './stripe.js';
 import { admin } from './admin.js';
 const numero = (v, d) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
@@ -46,6 +69,8 @@ const limiti = env => ({
   // (30/12) le sveglie: quante richieste a /sveglie l'ora dallo stesso indirizzo di rete (un telefono ne fa una quando cambiano
   // i suoi promemoria), e quante sveglie partono al massimo a ogni minuto
   sveglieOra: numero(env.SVEGLIE_ORA, 60),
+  sveglieTelefoniOra: numero(env.SVEGLIE_TELEFONI_ORA, 5),   // (1/1) telefoni NUOVI l'ora dalla stessa rete
+  sveglieRigheMax: numero(env.SVEGLIE_RIGHE_MAX, 150000),   // (1/1) ore scritte in tutto: oltre, niente telefoni nuovi
   sveglieMinuto: Math.max(1, numero(env.SVEGLIE_MINUTO, 45)),   // piano gratuito di Cloudflare: 50 chiamate esterne per giro. Col piano a pagamento si alza (SVEGLIE_MINUTO = 200)
 });
 
@@ -142,6 +167,43 @@ async function aggiungiAzioni(db, codice, giorno, nomi) {
   }
 }
 
+// (1/1, controllo generale) Nei messaggi passano SOLO i pezzi che manda l'app: testo, attrezzo usato (tool_use), risultato di un attrezzo
+// (tool_result, con dentro solo testo). Immagini, documenti e tutto il resto NO: si possono passare "per indirizzo" (poche lettere per noi,
+// centinaia di migliaia di token per Anthropic) e la spesa stimata sui caratteri non li vedeva: il tetto in euro si sfondava.
+// Ogni pezzo si RIFÀ coi soli campi conosciuti. La memoria (cache) solo quella corta: quella da un'ora costa il doppio.
+const memoria = b => (b.cache_control && typeof b.cache_control === 'object' ? { cache_control: { type: 'ephemeral' } } : {});
+const pezzoTesto = b => ({ type: 'text', text: b.text, ...memoria(b) });
+// un testo, o un elenco di pezzi di solo testo; null = c'è dentro altro
+function soloTesto(c) {
+  if (typeof c === 'string') return c;
+  if (!Array.isArray(c)) return null;
+  const out = [];
+  for (const b of c) { if (!b || b.type !== 'text' || typeof b.text !== 'string') return null; out.push(pezzoTesto(b)); }
+  return out;
+}
+export function pulisciMessaggi(lista) {
+  const out = [];
+  for (const m of lista) {
+    if (!m || (m.role !== 'user' && m.role !== 'assistant')) return null;
+    if (typeof m.content === 'string') { out.push({ role: m.role, content: m.content }); continue; }
+    if (!Array.isArray(m.content)) return null;
+    const pezzi = [];
+    for (const b of m.content) {
+      if (!b || typeof b !== 'object') return null;
+      if (b.type === 'text' && typeof b.text === 'string') pezzi.push(pezzoTesto(b));
+      else if (b.type === 'tool_use' && m.role === 'assistant' && typeof b.id === 'string' && typeof b.name === 'string')
+        pezzi.push({ type: 'tool_use', id: b.id, name: b.name, input: b.input && typeof b.input === 'object' && !Array.isArray(b.input) ? b.input : {} });
+      else if (b.type === 'tool_result' && m.role === 'user' && typeof b.tool_use_id === 'string') {
+        const c = b.content == null ? '' : soloTesto(b.content);
+        if (c == null) return null;
+        pezzi.push({ type: 'tool_result', tool_use_id: b.tool_use_id, content: c, ...(b.is_error ? { is_error: true } : {}), ...memoria(b) });
+      } else return null;
+    }
+    out.push({ role: m.role, content: pezzi });
+  }
+  return out;
+}
+
 // ---------- POST /v1/messages: il cuore ----------
 async function messaggi(request, env) {
   const db = env.DB, L = limiti(env);
@@ -152,12 +214,19 @@ async function messaggi(request, env) {
   let corpo, lunghezza = 0;
   try {
     const testo = await request.text();
-    lunghezza = testo.length;
     if (testo.length > MAX_CARATTERI) return no(413, 'troppo_grande', 'Richiesta troppo grande');
+    // (1/1) la stima si fa sui BYTE, non sulle lettere: una lettera cinese o una faccina sono 3-4 byte e almeno un token intero
+    lunghezza = new TextEncoder().encode(testo).length;
     const letto = JSON.parse(testo);
     if (!letto || typeof letto !== 'object' || !Array.isArray(letto.messages)) return no(400, 'corpo', 'Richiesta non leggibile');
     corpo = Object.fromEntries(CAMPI_RICHIESTA.filter(k => k in letto).map(k => [k, letto[k]]));
   } catch (e) { return no(400, 'corpo', 'Richiesta non leggibile'); }
+  // (1/1) solo testo e attrezzi nei messaggi e nelle istruzioni (vedi pulisciMessaggi)
+  corpo.messages = pulisciMessaggi(corpo.messages);
+  if (!corpo.messages) return no(400, 'corpo', 'Richiesta non leggibile');
+  if (corpo.system == null) delete corpo.system;
+  if ('system' in corpo) { corpo.system = soloTesto(corpo.system); if (corpo.system == null) return no(400, 'corpo', 'Richiesta non leggibile'); }
+  if ('cache_control' in corpo) corpo.cache_control = { type: 'ephemeral' };
   const modello = corpo.model in PREZZI ? corpo.model : 'claude-haiku-5-5';
   corpo.model = modello;
   // (31/12, collaudo) mai sotto 1: un numero negativo dava una spesa stimata negativa, che CANCELLAVA la spesa segnata (e i tetti in euro non scattavano più)
@@ -172,9 +241,14 @@ async function messaggi(request, env) {
   const tipo = String(request.headers.get('X-Tipo') || 'altro');
   // (31/12, collaudo) Cos'è una "frase" lo decide il server, non il telefono: ogni richiesta che NON è il seguito di una frase
   // (cioè che non riporta il risultato di un attrezzo). Prima bastava cambiare X-Tipo per non farsi contare.
-  const ultimo = corpo.messages[corpo.messages.length - 1];
-  const seguito = !!ultimo && ultimo.role === 'user' && Array.isArray(ultimo.content) && ultimo.content.some(x => x && x.type === 'tool_result');
-  const frase = !preventivo && (tipo === 'frase' || !seguito);
+  // (1/1, controllo generale) Non basta un tool_result in fondo (si inventa): è un seguito solo se il messaggio PRIMA è dell'assistente e ha
+  // usato proprio quegli attrezzi (stesso id), e se la conversazione non ha più giri di quanti ne fa l'app per una frase.
+  // Più sotto, a chiamata segnata: i seguiti di oggi non possono essere più di quelli che le frasi di oggi permettono.
+  const ultimo = corpo.messages[corpo.messages.length - 1], penultimo = corpo.messages[corpo.messages.length - 2];
+  const risultati = ultimo && ultimo.role === 'user' && Array.isArray(ultimo.content) ? ultimo.content.filter(x => x.type === 'tool_result') : [];
+  const usati_prima = new Set(penultimo && penultimo.role === 'assistant' && Array.isArray(penultimo.content) ? penultimo.content.filter(x => x.type === 'tool_use').map(x => x.id) : []);
+  const seguito = risultati.length > 0 && risultati.every(r => usati_prima.has(r.tool_use_id)) && corpo.messages.filter(m => m.role === 'assistant').length < GIRI_MASSIMI;
+  let frase = !preventivo && (tipo === 'frase' || !seguito);
 
   // I tetti: oggi, questo mese per lui, questo mese per tutti
   const giorno = oggi(), mese = giorno.slice(0, 7) + '-01';
@@ -198,10 +272,20 @@ async function messaggi(request, env) {
   const stima = (lunghezza / 3 * pe + corpo.max_tokens * pu) / 1e6;
   const messo = { chiamate: 1, frasi: frase ? 1 : 0, preventivi: preventivo ? 1 : 0, costo_usd: stima, costo_prova_usd: pro ? 0 : stima };
   await aggiungiUso(db, codice, giorno, messo);
+  let messoTel = false, telefono = null;
+  // (1/1, controllo generale) Da qui in poi, se una domanda al database sbaglia, quello che è stato segnato si toglie (vedi il catch più sotto):
+  // prima restavano contate la frase e la spesa di una chiamata mai fatta.
+  try {
+  // (1/1) Un "seguito" vale solo se oggi c'è una frase che lo regge: al massimo GIRI_MASSIMI chiamate per frase (i preventivi non c'entrano).
+  // Il conto si legge DOPO aver segnato: richieste mandate insieme si vedono tra loro. Un seguito di troppo conta come una frase.
+  if (!frase && !preventivo) {
+    const o = await db.prepare('SELECT frasi, chiamate, preventivi FROM uso WHERE codice = ? AND giorno = ?').bind(codice, giorno).first() || { frasi: 0, chiamate: 0, preventivi: 0 };
+    if (o.chiamate - o.preventivi > o.frasi * GIRI_MASSIMI) { await aggiungiUso(db, codice, giorno, { frasi: 1 }); frase = true; messo.frasi = 1; }
+  }
   // (31/12, collaudo) In prova frasi e preventivi si contano anche sul TELEFONO: due Google sullo stesso telefono non hanno 5 frasi a testa
-  const imprTel = gratis ? await improntaTelefono(env, c.utente.sessione_dispositivo)   /* il telefono con cui è ENTRATO, non un'intestazione che si può togliere */ : null, telefono = imprTel ? 't:' + imprTel.slice(0, 24) : null;
-  if (telefono && (messo.frasi || messo.preventivi)) await aggiungiUso(db, telefono, giorno, { frasi: messo.frasi, preventivi: messo.preventivi });
-  const togli = async (resta = {}, tieniChiamata = false) => { if (telefono && (messo.frasi || messo.preventivi)) await aggiungiUso(db, telefono, giorno, { frasi: -messo.frasi, preventivi: -messo.preventivi }); return togliSuo(resta, tieniChiamata); };
+  const imprTel = gratis ? await improntaTelefono(env, c.utente.sessione_dispositivo)   /* il telefono con cui è ENTRATO, non un'intestazione che si può togliere */ : null; telefono = imprTel ? 't:' + imprTel.slice(0, 24) : null;
+  if (telefono && (messo.frasi || messo.preventivi)) { await aggiungiUso(db, telefono, giorno, { frasi: messo.frasi, preventivi: messo.preventivi }); messoTel = true; }
+  const togli = async (resta = {}, tieniChiamata = false) => { if (messoTel) await aggiungiUso(db, telefono, giorno, { frasi: -messo.frasi, preventivi: -messo.preventivi }); return togliSuo(resta, tieniChiamata); };
   const togliSuo = (resta = {}, tieniChiamata = false) => aggiungiUso(db, codice, giorno, { chiamate: tieniChiamata ? 0 : -1, frasi: -messo.frasi, preventivi: -messo.preventivi, costo_usd: -stima, costo_prova_usd: -messo.costo_prova_usd, ...resta });
   const fermo = async (stato, motivo, testo) => { await togli(); return no(stato, motivo, testo); };
   if (frase && tettoFrasi != null) {
@@ -242,23 +326,35 @@ async function messaggi(request, env) {
   }
   const ms = Date.now() - inizio;
   if (!resp.ok) {
-    await togli({ errori: 1, ms }, true);
+    // (1/1) Se è Anthropic che non ce la fa (500, 529 "sono pieno") la chiamata non resta nel conto dei giri: in prova 30 errori suoi
+    // chiudevano Parla per tutto il giorno con "frasi gratis finite". Una richiesta rifiutata perché scritta male (4xx) invece resta contata.
+    await togli({ errori: 1, ms }, resp.status < 500);
     return new Response(risposta, { status: resp.status, headers: { 'Content-Type': 'application/json', ...CORS } });
   }
-  let dati = {};
-  try { dati = JSON.parse(risposta); } catch (e) { /* niente */ }
-  const u = dati.usage || {};
-  const costo = costoDollari(u, modello);
-  await aggiungiUso(db, codice, giorno, {   // la chiamata è già segnata: qui la spesa stimata diventa quella vera
-    ms,
-    token_in: (+u.input_tokens || 0) + (+u.cache_creation_input_tokens || 0) + (+u.cache_read_input_tokens || 0),
-    token_out: +u.output_tokens || 0, costo_usd: costo - stima, costo_prova_usd: pro ? 0 : costo - stima, costo_prev_usd: preventivo ? costo : 0,
-  });
-  // Cosa chiede: i nomi degli attrezzi usati (nuovo_lavoro, pagamento...), mai il contenuto
-  const usati = (Array.isArray(dati.content) ? dati.content : []).filter(b => b && b.type === 'tool_use').map(b => b.name);
-  if (preventivo) usati.push('preventivo');
-  await aggiungiAzioni(db, codice, giorno, usati);
+  // (1/1) L'assistente ha risposto (e si paga): la risposta arriva al telefono anche se qui sotto il database sbaglia. Prima tornava "errore",
+  // il telefono riprovava e si pagava due volte. Se non si riesce a scrivere la spesa vera, resta quella stimata (che è per eccesso).
+  try {
+    let dati = {};
+    try { dati = JSON.parse(risposta); } catch (e) { /* niente */ }
+    const u = dati.usage || {};
+    const costo = costoDollari(u, modello);
+    await aggiungiUso(db, codice, giorno, {   // la chiamata è già segnata: qui la spesa stimata diventa quella vera
+      ms,
+      token_in: (+u.input_tokens || 0) + (+u.cache_creation_input_tokens || 0) + (+u.cache_read_input_tokens || 0),
+      token_out: +u.output_tokens || 0, costo_usd: costo - stima, costo_prova_usd: pro ? 0 : costo - stima, costo_prev_usd: preventivo ? costo : 0,
+    });
+    // Cosa chiede: i nomi degli attrezzi usati (nuovo_lavoro, pagamento...), mai il contenuto
+    const usati = (Array.isArray(dati.content) ? dati.content : []).filter(b => b && b.type === 'tool_use').map(b => b.name);
+    if (preventivo) usati.push('preventivo');
+    await aggiungiAzioni(db, codice, giorno, usati);
+  } catch (e) { console.error('conti dopo la risposta', e && e.message || e); }
   return new Response(risposta, { status: 200, headers: { 'Content-Type': 'application/json', ...CORS } });
+  } catch (e) {
+    // un guasto del database a metà dei controlli: via la frase e la spesa stimata, poi l'errore pulito di sempre
+    try { if (messoTel) await aggiungiUso(db, telefono, giorno, { frasi: -messo.frasi, preventivi: -messo.preventivi }); } catch (x) { /* pazienza */ }
+    try { await aggiungiUso(db, codice, giorno, { chiamate: -1, frasi: -messo.frasi, preventivi: -messo.preventivi, costo_usd: -stima, costo_prova_usd: -messo.costo_prova_usd }); } catch (x) { /* pazienza */ }
+    throw e;
+  }
 }
 
 // La vera chiamata. Senza chiave e con PROVA=1 (solo sul computer) risponde una risposta finta: niente soldi spesi.
@@ -277,7 +373,7 @@ async function chiamaAnthropic(env, corpo) {
 
 // ---------- POST /conta: Annulla e "Da confermare" (li sa solo il telefono) ----------
 async function conta(request, env) {
-  const corpo = await request.json().catch(() => ({}));
+  const corpo = await leggiCorpo(request);
   const c = await chiChiama(request, env);
   if (c.errore) return c.errore;
   const codice = c.chi;
@@ -293,16 +389,22 @@ async function conta(request, env) {
 const GIORNI_FRASI = 60;
 const ESITI = ['fatta', 'annullata', 'da_confermare', 'confermata', 'scartata', 'risposta', 'non_capita', 'errore'];
 const testoCorto = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
-const giornoValido = g => /^\d{4}-\d{2}-\d{2}$/.test(g || '');
+// (1/1, controllo generale) Un giorno VERO (niente 9999-99-99 né 30 febbraio: rompevano il pannello) e non oltre domani
+// (domani sì: l'orologio di un telefono può essere un po' avanti).
+export const giornoValido = g => { if (typeof g !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(g)) return false; const d = new Date(g + 'T12:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === g && g <= piuGiorni(oggi(), 1); };
+// (1/1) Quante righe può scrivere UNA persona (tocchi ed errori: negli ultimi 30 giorni; frasi: in tutto, durano 60 giorni): oltre, le righe che ci sono si aggiornano ma non se ne aggiungono (prima 15.000 l'ora, per sempre)
+const RIGHE_TOCCHI = 3000, RIGHE_ERRORI = 500, RIGHE_FRASI = 9000, GIORNI_ERRORI = 90;
 async function misure(request, env) {
   const db = env.DB;
-  const corpo = await request.json().catch(() => ({}));
+  const corpo = await leggiCorpo(request);
   const c = await chiChiama(request, env);
   if (c.errore) return c.errore;
   const codice = c.chi;
   // (31/12, collaudo) un tetto: prima si poteva riempire il database a raffica
   if (await segnaTentativo(db, 'm:' + codice) > 30) return no(429, 'troppe', 'Troppe richieste: riprova tra un’ora');
   const g = oggi(), daQui = piuGiorni(g, -30), lista = [];
+  const ha = await db.prepare('SELECT (SELECT COUNT(*) FROM tocchi WHERE codice = ?1 AND giorno >= ?2) AS tocchi, (SELECT COUNT(*) FROM errori_app WHERE codice = ?1 AND giorno >= ?2) AS errori, (SELECT COUNT(*) FROM frasi WHERE codice = ?1) AS frasi').bind(codice, daQui).first() || { tocchi: 0, errori: 0, frasi: 0 };
+  const versione = versioneCorta(corpo.versione) || null;
   // (versione e primi passi li manda già /account/profilo, sulla riga dell'utente)
   // Tocchi: { giorno: { evento: n } }, solo gli ultimi 30 giorni
   let quanti = 0;
@@ -311,31 +413,39 @@ async function misure(request, env) {
     for (const [evento, n] of Object.entries(eventi)) {
       const e = String(evento).toLowerCase().replace(/[^a-z0-9_:-]/g, '').slice(0, 50);
       if (!e || ++quanti > 400) continue;
-      lista.push(db.prepare('INSERT INTO tocchi (codice, giorno, evento, n) VALUES (?, ?, ?, ?) ON CONFLICT (codice, giorno, evento) DO UPDATE SET n = excluded.n')
-        .bind(codice, giorno, e, Math.max(0, Math.min(100000, Math.round(numero(n, 0))))));
+      const quante = Math.max(0, Math.min(100000, Math.round(numero(n, 0))));
+      lista.push(ha.tocchi + quanti > RIGHE_TOCCHI ? db.prepare('UPDATE tocchi SET n = ?4 WHERE codice = ?1 AND giorno = ?2 AND evento = ?3').bind(codice, giorno, e, quante)
+        : db.prepare('INSERT INTO tocchi (codice, giorno, evento, n) VALUES (?, ?, ?, ?) ON CONFLICT (codice, giorno, evento) DO UPDATE SET n = excluded.n').bind(codice, giorno, e, quante));
     }
   }
   // Errori dell'app: [{ giorno, messaggio, n }]
+  let nErr = 0;
   for (const er of (Array.isArray(corpo.errori) ? corpo.errori : []).slice(0, 30)) {
     if (!er || !giornoValido(er.giorno) || er.giorno < daQui) continue;
     const m = testoCorto(er.messaggio, 160); if (!m) continue;
-    lista.push(db.prepare('INSERT INTO errori_app (codice, giorno, messaggio, versione, n) VALUES (?, ?, ?, ?, ?) ON CONFLICT (codice, giorno, messaggio) DO UPDATE SET n = excluded.n, versione = excluded.versione')
-      .bind(codice, er.giorno, m, testoCorto(corpo.versione, 30) || null, Math.max(1, Math.min(10000, Math.round(numero(er.n, 1))))));
+    const volte = Math.max(1, Math.min(10000, Math.round(numero(er.n, 1))));
+    lista.push(ha.errori + ++nErr > RIGHE_ERRORI ? db.prepare('UPDATE errori_app SET n = ?4, versione = ?5 WHERE codice = ?1 AND giorno = ?2 AND messaggio = ?3').bind(codice, er.giorno, m, volte, versione)
+      : db.prepare('INSERT INTO errori_app (codice, giorno, messaggio, versione, n) VALUES (?, ?, ?, ?, ?) ON CONFLICT (codice, giorno, messaggio) DO UPDATE SET n = excluded.n, versione = excluded.versione').bind(codice, er.giorno, m, versione, volte));
   }
   // Frasi: [{ id, quando, testo, capito, esito }] — il "sistemata" del titolare non si tocca
+  let nFrasi = 0;
   for (const f of (Array.isArray(corpo.frasi) ? corpo.frasi : []).slice(0, 60)) {
     const id = testoCorto(f && f.id, 40), testo = testoCorto(f && f.testo, 500);
     if (!id || !testo) continue;
     const quando = new Date(numero(f.quando, Date.now()));
     const giorno = oggi(isNaN(quando) ? new Date() : quando);
-    if (giorno < piuGiorni(g, -GIORNI_FRASI)) continue;
+    // (1/1) una frase non può essere di dopodomani: quelle "del 2099" non venivano mai cancellate
+    if (giorno < piuGiorni(g, -GIORNI_FRASI) || giorno > piuGiorni(g, 1)) continue;
     const esito = ESITI.includes(f.esito) ? f.esito : '';
-    lista.push(db.prepare(`INSERT INTO frasi (codice, id, giorno, quando, testo, capito, esito) VALUES (?, ?, ?, ?, ?, ?, ?)
+    lista.push(ha.frasi + ++nFrasi > RIGHE_FRASI ? db.prepare('UPDATE frasi SET capito = ?3, esito = ?4 WHERE codice = ?1 AND id = ?2').bind(codice, id, testoCorto(f.capito, 500), esito)
+      : db.prepare(`INSERT INTO frasi (codice, id, giorno, quando, testo, capito, esito) VALUES (?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT (codice, id) DO UPDATE SET capito = excluded.capito, esito = excluded.esito`)
       .bind(codice, id, giorno, isNaN(quando) ? ora() : quando.toISOString(), testo, testoCorto(f.capito, 500), esito));
   }
-  // Le frasi più vecchie di 60 giorni si cancellano da sole
-  lista.push(db.prepare('DELETE FROM frasi WHERE giorno < ?').bind(piuGiorni(g, -GIORNI_FRASI)));
+  // Le frasi più vecchie di 60 giorni si cancellano da sole (1/1: anche quelle con una data nel futuro, rimaste da prima)
+  lista.push(db.prepare('DELETE FROM frasi WHERE giorno < ? OR giorno > ?').bind(piuGiorni(g, -GIORNI_FRASI), piuGiorni(g, 1)));
+  // (1/1) e gli errori dell'app più vecchi di 90 giorni (prima restavano per sempre), o con un giorno che non esiste / nel futuro
+  lista.push(db.prepare('DELETE FROM errori_app WHERE giorno < ? OR giorno > ?').bind(piuGiorni(g, -GIORNI_ERRORI), piuGiorni(g, 1)));
   // (30/12) e anche i tentativi (password, codici, sveglie) più vecchi di un giorno: valgono un'ora, poi non servono più
   lista.push(db.prepare('DELETE FROM tentativi WHERE ora < ?').bind(new Date(Date.now() - 864e5).toISOString().slice(0, 13)));
   await db.batch(lista);
@@ -346,15 +456,16 @@ export function piuGiorni(g, n) { const d = new Date(g + 'T12:00:00Z'); d.setUTC
 // ---------- (16/12) POST /segnala: "Segnala un problema" arriva nella paginetta (al massimo 20 al giorno) ----------
 async function segnala(request, env) {
   const db = env.DB;
-  const corpo = await request.json().catch(() => ({}));
+  const corpo = await leggiCorpo(request);
   const c = await chiChiama(request, env);
   if (c.errore) return c.errore;
   const codice = c.chi;
   const testo = String(corpo.testo || '').trim().slice(0, 4000);
   if (!testo) return no(400, 'vuota', 'Scrivi cosa non va');
-  const n = await db.prepare('SELECT COUNT(*) AS n FROM segnalazioni WHERE codice = ? AND quando >= ?').bind(codice, oggi() + 'T00:00:00').first();
+  // (1/1) le ultime 24 ore: prima si confrontava il giorno di Roma con l'ora di Londra, e tra mezzanotte e l'una (le due d'estate) il tetto non valeva
+  const n = await db.prepare('SELECT COUNT(*) AS n FROM segnalazioni WHERE codice = ? AND quando >= ?').bind(codice, new Date(Date.now() - 864e5).toISOString()).first();
   if (n && n.n >= 20) return no(429, 'troppe', 'Troppe segnalazioni oggi');
-  await db.prepare('INSERT INTO segnalazioni (codice, quando, testo, versione) VALUES (?, ?, ?, ?)').bind(codice, ora(), testo, testoCorto(corpo.versione, 30) || null).run();
+  await db.prepare('INSERT INTO segnalazioni (codice, quando, testo, versione) VALUES (?, ?, ?, ?)').bind(codice, ora(), testo, versioneCorta(corpo.versione) || null).run();
   return json({ ok: true });
 }
 
@@ -394,9 +505,11 @@ async function pannello(request, env, url) {
   const strada = url.pathname.replace('/pannello/api/', '');
   // Ogni cosa FATTA dal pannello resta scritta (i valori no: solo su chi e che cosa)
   if (request.method === 'POST') {
-    let c = {}; try { c = await request.clone().json(); } catch (e) { /* niente */ }
+    const c = await leggiCorpo(request.clone());
     await scriviRegistro(db, strada, rete, CAMPI_REGISTRO.filter(k => c && c[k] != null && c[k] !== '').map(k => k + '=' + String(c[k]).slice(0, 40)).join(' · '));
   }
+  // (1/1) e anche lo scarico dell'elenco con tutte le email (è la prima cosa che farebbe chi ruba la password)
+  if (request.method === 'GET' && strada === 'admin/csv') await scriviRegistro(db, strada, rete, 'scaricato l’elenco delle persone');
   if (request.method === 'GET' && strada === 'registro') return json({ righe: (await db.prepare('SELECT quando, strada, rete, dettaglio FROM registro_pannello ORDER BY id DESC LIMIT 200').all()).results });
   if (strada.startsWith('admin/')) return admin(request, env, url, strada.slice(6), { json, no, oggi, L });
   if (request.method === 'GET' && strada === 'dati') {
@@ -417,12 +530,12 @@ async function pannello(request, env, url) {
       frasi: frasi.results, tocchi: tocchi.results, errori: errori.results, segnalazioni: segnalazioni.results });
   }
   if (request.method === 'POST' && strada === 'frase') {
-    const corpo = await request.json().catch(() => ({}));
+    const corpo = await leggiCorpo(request);
     await db.prepare('UPDATE frasi SET sistemata = ? WHERE codice = ? AND id = ?').bind(corpo.sistemata ? 1 : 0, testoCorto(corpo.codice, 40), testoCorto(corpo.id, 40)).run();
     return json({ ok: true });
   }
   if (request.method === 'POST' && strada === 'segnalazione') {
-    const corpo = await request.json().catch(() => ({}));
+    const corpo = await leggiCorpo(request);
     await db.prepare('UPDATE segnalazioni SET stato = ? WHERE id = ?').bind(corpo.stato === 'risolta' ? 'risolta' : 'nuova', Math.round(numero(corpo.id, 0))).run();
     return json({ ok: true });
   }
@@ -434,19 +547,35 @@ async function pannello(request, env, url) {
 // Ogni minuto (cron) il server manda una sveglia VUOTA a chi deve suonare: il telefono si sveglia e mostra
 // le notifiche che si era già scritto da solo (public/sw-notifiche.js → mostraQuelleDovute).
 // Solo i servizi push veri (niente indirizzi a caso: il server non deve chiamare chiunque)
-const SERVIZI_PUSH = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
+// (1/1) di Google solo fcm.googleapis.com (prima passava tutto googleapis.com: il server chiamava anche indirizzi che non sono telefoni)
+const SERVIZI_PUSH = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
 // (28/12) Le notifiche non si fermano più dopo una settimana senza aprire l'app: il telefono manda le ore di 3 mesi.
-const MAX_SVEGLIE = 600, GIORNI_AVANTI = 93;
-export const endpointValido = e => typeof e === 'string' && e.length < 1000 && SERVIZI_PUSH.test(e);
+// (1/1, controllo generale) Questa strada non chiede l'account: da una rete sola si scrivevano 36.000 righe l'ora (60 richieste × 600 ore,
+// ognuna con un indirizzo di 1.000 lettere). Ora:
+//  - le ore per telefono restano 600 (un telefono vero ne manda 2-6 al giorno per 90 giorni: 200-540);
+//  - l'indirizzo push al massimo 600 lettere (quelli veri sono 150-450);
+//  - al massimo 5 telefoni NUOVI (mai visti) l'ora dalla stessa rete (SVEGLIE_TELEFONI_ORA): un telefono già conosciuto non viene mai fermato;
+//  - in tutto al massimo 150.000 ore scritte (SVEGLIE_RIGHE_MAX, circa 300 telefoni veri): oltre, i telefoni nuovi aspettano e nei registri
+//    resta una riga. Meglio qualche notifica in meno che il database pieno (a database pieno l'assistente si ferma per tutti).
+const MAX_SVEGLIE = 600, GIORNI_AVANTI = 93, MAX_INDIRIZZO_PUSH = 600;
+export const endpointValido = e => typeof e === 'string' && e.length <= MAX_INDIRIZZO_PUSH && SERVIZI_PUSH.test(e);
 
 // POST /sveglie { endpoint, dispositivo, quando: [ms, ...] } → sostituisce le sveglie future di quel telefono
 async function sveglie(request, env) {
   const db = env.DB;
-  const corpo = await request.json().catch(() => ({}));
+  const corpo = await leggiCorpo(request);
   if (!endpointValido(corpo.endpoint)) return no(400, 'endpoint', 'Indirizzo push non valido');
   // (30/12) Questa strada non chiede di essere entrati: chi ne manda a raffica riempirebbe la coda delle sveglie vere.
   // Un limite largo per indirizzo di rete (un telefono ne manda una quando cambiano i suoi promemoria; se viene fermato riprova da solo).
-  if (await segnaTentativo(db, 's:' + await impronta(request, env)) > limiti(env).sveglieOra) return no(429, 'troppe', 'Troppe richieste: riprova tra un’ora');
+  const rete = await impronta(request, env);
+  if (await segnaTentativo(db, 's:' + rete) > limiti(env).sveglieOra) return no(429, 'troppe', 'Troppe richieste: riprova tra un’ora');
+  // (1/1) i telefoni nuovi (mai visti) si contano per rete: ognuno una volta sola nell'ora, anche se manda più richieste
+  if (!await db.prepare('SELECT 1 AS c FROM iscritti WHERE endpoint = ?').bind(corpo.endpoint).first()) {
+    await segnaTentativo(db, 'sn:' + rete + ':' + await corta(corpo.endpoint));
+    const nuovi = (await db.prepare('SELECT COUNT(*) AS n FROM tentativi WHERE chi LIKE ? AND ora = ?').bind('sn:' + rete + ':%', oraTonda()).first() || { n: 0 }).n;
+    if (nuovi > limiti(env).sveglieTelefoniOra) return no(429, 'troppe', 'Troppe richieste: riprova tra un’ora');
+    if ((await db.prepare('SELECT COUNT(*) AS n FROM sveglie').first() || { n: 0 }).n >= limiti(env).sveglieRigheMax) { console.error('sveglie: tabella piena, telefono nuovo rifiutato'); return no(429, 'troppe', 'Troppe richieste: riprova tra un’ora'); }
+  }
   const adesso = Date.now();
   const quando = [...new Set((Array.isArray(corpo.quando) ? corpo.quando : []).map(Number)
     .filter(q => Number.isFinite(q) && q > adesso - 60000 && q < adesso + GIORNI_AVANTI * 864e5).map(q => Math.round(q / 1000) * 1000))]
@@ -490,14 +619,16 @@ export async function suonaSveglie(env, adesso = Date.now()) {
   // la firma vale per tutto il servizio push (Google, Apple…), non per il singolo telefono: se ne fa una per servizio, non una per sveglia
   const firme = new Map();
   const firma = endpoint => { const o = new URL(endpoint).origin; if (!firme.has(o)) firme.set(o, firmaVapid(env, endpoint)); return firme.get(o); };
-  let mandate = 0, basta = false;
+  let mandate = 0, basta = false, rifiutate = 0;
   for (let i = 0; i < dovute.length && !basta; i += GRUPPO_SVEGLIE) {
     const fatte = [], sparite = [];
     await Promise.all(dovute.slice(i, i + GRUPPO_SVEGLIE).map(async endpoint => {
+      if (!SERVIZI_PUSH.test(endpoint)) { sparite.push(endpoint); return; }   // (1/1) un indirizzo scritto prima delle regole di oggi (non è un servizio push): non si chiama, si butta
       try {
         const r = await fetch(endpoint, { method: 'POST', headers: { Authorization: await firma(endpoint), TTL: '1800', Urgency: 'high', 'Content-Length': '0' } });
         if (r.status === 404 || r.status === 410) { sparite.push(endpoint); return; }   // il telefono non c'è più (app tolta, permesso tolto)
         if (r.ok) mandate++;
+        else if (r.status === 401 || r.status === 403) rifiutate++;
       } catch (e) {
         if (/subrequest/i.test(String(e && e.message))) { basta = true; return; }   // finite le chiamate di questo giro: resta per il prossimo
         /* altrimenti non si riprova: la sveglia è passata; il telefono la recupera quando si apre */
@@ -510,6 +641,8 @@ export async function suonaSveglie(env, adesso = Date.now()) {
     if (lista.length) await db.batch(lista);
   }
   await db.prepare('DELETE FROM sveglie WHERE quando <= ?').bind(adesso - 30 * 60000).run();
+  // (1/1) prima sparivano in silenzio: se il servizio push dice "non ti conosco" (chiave VAPID sbagliata) resta almeno una riga nei registri
+  if (rifiutate) console.error('sveglie rifiutate dal servizio push (401/403: chiave VAPID?):', rifiutate);
   return mandate;
 }
 
@@ -522,6 +655,11 @@ export default {
     // (31/12, collaudo) Il pannello lo legge solo la sua pagina (stesso indirizzo): alle sue strade niente permesso per gli altri siti
     const soloSuo = url.pathname.startsWith('/pannello/');
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: soloSuo ? {} : CORS });
+    // (1/1) un corpo troppo grande si rifiuta senza aprirlo
+    if (request.method === 'POST') {
+      try { request = await conTetto(request, CORPO_MAX[url.pathname] || (soloSuo ? CORPO_MAX_PANNELLO : CORPO_MAX_ALTRE)); } catch (e) { request = null; }
+      if (!request) { const r = no(413, 'troppo_grande', 'Richiesta troppo grande'); if (!soloSuo) return r; const h = new Headers(r.headers); for (const k of Object.keys(CORS)) h.delete(k); return new Response(r.body, { status: 413, headers: h }); }
+    }
     try {
       if (env.DB && (request.method === 'POST' || url.pathname.startsWith('/pannello/api/'))) await preparaTabelle(env.DB);
       if (request.method === 'POST' && url.pathname === '/misure') return await misure(request, env);

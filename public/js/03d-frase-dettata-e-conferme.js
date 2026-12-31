@@ -45,7 +45,7 @@ function inboxCampiHtml(item, cat) {
           <button type="button" class="inbox-tipo-btn${cliCosto ? ' attivo' : ''}" data-cliente="1" onclick="tipoCostoScegli(this,'cliente')">Di un cliente</button>
         </div>
       </label>
-      <div class="inbox-cerca-cliente" id="costo-cerca-wrap-${item.testa.replace(/\s/g,'')}"${cliCosto ? '' : ' hidden'}>
+      <div class="inbox-cerca-cliente costo-cerca-wrap"${cliCosto ? '' : ' hidden'}>
         <label>Cliente<div class="inbox-cerca-cliente">
           <input type="text" class="costo-cliente" value="${sicuro(cliCosto)}" placeholder="Cerca cliente..." oninput="cercaClienteInbox(this)" onfocus="cercaClienteInbox(this)">
           <div class="inbox-cerca-risultati" hidden></div>
@@ -113,11 +113,11 @@ function opzioniLavoro(item, cat) {
 function htmlPerQualeLavoro(item, cat) {
   if (cat !== 'paga' && cat !== 'costo') return '';
   const o = opzioniLavoro(item, cat); if (!o) return '';
-  const chip = x => `<button type="button" class="chip${o.scelto === x.id ? ' attivo' : ''}" data-lav="${x.id}" onclick="sceltaLavoroCarta(this)">${sicuro(x.testo)}${x.sotto ? `<small>${sicuro(x.sotto)}</small>` : ''}</button>`;
+  const chip = x => `<button type="button" class="chip${o.scelto === x.id ? ' attivo' : ''}" data-lav="${sicuro(x.id)}" onclick="sceltaLavoroCarta(this)">${sicuro(x.testo)}${x.sotto ? `<small>${sicuro(x.sotto)}</small>` : ''}</button>`;
   // (6/12) 3 bottoncini + "+N"; se quello già scelto sta tra i nascosti, l'elenco parte aperto (la scelta si deve vedere)
   const chiave = 'conferme-lav:' + (item.id != null ? item.id : item.testo);
   if (o.scelto != null && o.opz.findIndex(x => x.id === o.scelto) >= ELENCO_VISIBILI) _elenchiAperti.add(chiave);
-  return `<div class="per-lavoro"${o.scelto != null ? ` data-scelto="${o.scelto}"` : ''}><span>Per quale lavoro?</span><div class="per-lavoro-chips">${elencoEspandibile(chiave, o.opz.map(chip), { chip: true })}</div></div>`;
+  return `<div class="per-lavoro"${o.scelto != null ? ` data-scelto="${sicuro(o.scelto)}"` : ''}><span>Per quale lavoro?</span><div class="per-lavoro-chips">${elencoEspandibile(chiave, o.opz.map(chip), { chip: true })}</div></div>`;
 }
 function sceltaLavoroCarta(b) {
   const r = b.closest('.per-lavoro'); r.dataset.scelto = b.dataset.lav;
@@ -153,9 +153,12 @@ function lavoroSceltoInCarta(card) { const r = card.querySelector('.per-lavoro')
 // ======== INBOX (cose da confermare) ========
 // (19/12) La frase che hai detto, piccola, sotto il titolo della carta: così capisci da dove viene
 const dettoCarta = item => item.detto ? `<div class="inbox-card-detto">«${sicuro(item.detto)}»</div>` : '';
+// (1/1, controllo generale) I dati della carta NON si scrivono più dentro i tasti (onclick): un testo con dentro &quot; usciva dalle
+// virgolette e toccando Conferma o Scarta poteva partire del codice. Le carte disegnate stanno in questa lista e al tasto va solo il numero.
+const _carteInbox = [];
 function inbox_cardHtml(item, cat) {
   const campiHtml = inboxCampiHtml(item, cat);
-  const ic = `${JSON.stringify(item).replace(/"/g, '&quot;')}`;
+  const ic = `_carteInbox[${_carteInbox.push(item) - 1}]`;
 
   // Icona edit per-card: apre direttamente la modifica senza passare per edit-mode
   let editOnclick = '';
@@ -223,7 +226,7 @@ function inbox_cardHtml(item, cat) {
     const mancanti = [];
     if (!getC('Nome'))      mancanti.push('nome');
     senzaVia = !getC('Indirizzo');
-    if (!getC('Giorno') && !parseDataRelativa(getC('Data'))) mancanti.push('giorno'); // "lunedì", "25 novembre"… valgono
+    if (!getC('Giorno') && (!parseDataRelativa(getC('Data')) || parsaDataOra(getC('Data')).passata)) mancanti.push('giorno'); // "lunedì", "25 novembre"… valgono; (1/1) non un giorno appena passato ("28 dicembre" detto il 30: non va tra un anno in silenzio)
     if (mancanti.length && senzaVia) mancanti.push('via');
     if (mancanti.length) {
       return `<div class="inbox-card inbox-card-sospeso" data-cat="${cat}">
@@ -256,6 +259,7 @@ function inbox_cardHtml(item, cat) {
       <div class="inbox-card-info">
         <div class="inbox-card-testa">${sicuro(item.testa)}</div>${dettoCarta(item)}
         <div class="inbox-card-dati">${sicuro(item.dati)}</div>
+        ${item.avviso ? `<div class="inbox-card-suggerimenti inbox-card-avviso">${iconaLinea('avviso')}${sicuro(item.avviso)}</div>` : ''}
         ${rigaManca}
       </div>
       ${editBtn}
@@ -309,8 +313,8 @@ function apriModificaInboxCliente(card, item) {
   // Data e ora dalla frase vocale
   const dataTestuale = get('Data') || get('Giorno') || get('Quando');
   if (dataTestuale) {
-    const { data: d, ora: o } = parsaDataOra(dataTestuale);
-    if (d) { quandoFisso = true; quando = d; dateScelte = []; allineaDate(); }
+    const { data: d, ora: o, passata } = parsaDataOra(dataTestuale);
+    if (d && !passata) { quandoFisso = true; quando = d; dateScelte = []; allineaDate(); }   // (1/1) un giorno appena passato non diventa "tra un anno": il giorno si sceglie
     if (o && !ora) { ora = oraLavoro(o); }
   }
   const oraField = get('Ora');
@@ -490,7 +494,7 @@ function tipoCostoScegli(btn, tipo) {
   row.querySelectorAll('.inbox-tipo-btn').forEach(b => b.classList.remove('attivo'));
   btn.classList.add('attivo');
   const panel = btn.closest('.inbox-edit-panel');
-  const wrap = panel.querySelector('[id^="costo-cerca-wrap"]');
+  const wrap = panel.querySelector('.costo-cerca-wrap');   // (1/1) una classe: prima era un id con dentro il titolo della carta, non ripulito
   if (wrap) wrap.hidden = tipo !== 'cliente';
 }
 
@@ -600,12 +604,14 @@ function avvisoGiornoNumero(testo) {
   for (let k = 0; k <= 31; k++) { const d = daIso(tra(k)); if (d.getDate() === n) return `il ${n} è ${nomiGiorni[d.getDay()]}: messo ${fmtSettBreve.format(daIso(data))}`; }
   return `il ${n} non c'è: messo ${fmtSettBreve.format(daIso(data))}`;
 }
+// (1/1, controllo generale) "dopodomani", ma anche "dopo domani" staccato (lo scrive il microfono) e "domani l'altro": prima valevano domani
+const RE_DOPODOMANI = /dopo\s*domani|domani\s+l['’ ]?\s*altro/;
 function parseDataRelativa(testo) {
   if (!testo) return null;
   const t = testo.toLowerCase().trim();
   if (t === 'oggi') return tra(0);
-  if (t.includes('domani') && !t.includes('dopodomani')) return tra(1);
-  if (t.includes('dopodomani')) return tra(2);
+  if (RE_DOPODOMANI.test(t)) return tra(2);
+  if (t.includes('domani')) return tra(1);
   const nomiGiorni = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
   const idx = nomiGiorni.findIndex(g => t.includes(g) || t.includes(g.replace('ì', 'i')));
   if (idx >= 0) {
@@ -616,7 +622,8 @@ function parseDataRelativa(testo) {
     const diff = ((idx - new Date().getDay()) + 7) % 7 || 7;
     return tra(diff);
   }
-  if (/^\d{4}-\d{2}-\d{2}$/.test(testo.trim())) return testo.trim();
+  // (1/1) una data scritta AAAA-MM-GG vale solo se quel giorno esiste (il 30 febbraio veniva salvato così com'era)
+  if (/^\d{4}-\d{2}-\d{2}$/.test(testo.trim())) return iso(daIso(testo.trim())) === testo.trim() ? testo.trim() : null;
   // "25 novembre", "prossima settimana", "tra 3 giorni"… → stesso calcolo di parsaDataOra
   return parsaDataOra(testo).data;
 }
@@ -711,7 +718,7 @@ function confermaCarta(card, item, cat) {
       tutto();
     } else if (importo > 0) {
       spesaAggiungi({ id: Math.max(0, ...spese.map(x => x.id)) + 1, tipo: desc, nota: cliente ? 'per ' + cliente : '', importo, data: tra(0), modo: 'una' });
-      avvisa(`Costo registrato: ${desc} ${euro(importo)}${cliente ? ` (${cliente} non ha lavori: messo nelle spese)` : ''}`);
+      avvisa(`Spesa salvata: ${desc} ${euro(importo)}${cliente ? ` (${cliente} non ha lavori: messo nelle spese)` : ''}`);
       tutto();
     }
     rimuoviVoceInbox(cat, item, 'ok');
@@ -744,6 +751,8 @@ function confermaCarta(card, item, cat) {
     const fino = chiedeFinoA(rip) ? (finoEl ? finoEl.dataset.scelto || '' : '') : '';
     if (chiedeFinoA(rip) && finoEl && !fino) { finoEl.classList.add('manca'); avvisa('Scegli fino a quando si ripete'); return; }
     const cli = trovaCliente(detto), nome = cli ? cli.nome : detto;   // (4/12) cliente già tuo: stesso nome, niente doppioni
+    // (1/1, controllo generale) "Rossi" quando ci sono Rossi Mario e Rossi Maria: non nasce un terzo cliente, si apre il foglio per scegliere quale
+    if (!cli && typeof clientiSimili === 'function' && clientiSimili(detto).length > 1) { avvisa(`Ci sono più clienti «${detto}»: scrivi quale`); apriModificaInboxCliente(card, item); return; }
     if (!cli && fermaClienteNuovo(nome)) return;   // (24/12) piano gratis: massimo 20 clienti (la carta resta in Conferme)
     const dove = getCampo('Indirizzo') || (cli && cli.dove) || '';      // la via può mancare: si aggiunge dopo
     const prezzo = parseFloat(getCampo('Prezzo')) || 0;
@@ -778,7 +787,9 @@ function confermaCarta(card, item, cat) {
       return;
     }
     if (giorno) {
-      const data = parseDataRelativa(giorno) || tra(1);
+      // (1/1) il giorno detto è già passato (la carta lo dice): il promemoria va a oggi, non nel passato e non tra un anno
+      const dataDetta = parseDataRelativa(giorno), passato = parsaDataOra(giorno).passata || (dataDetta && dataDetta < tra(0));
+      const data = passato ? tra(0) : (dataDetta || tra(1));
       let nomeEvento = (item.testa !== 'Nuova nota' && item.testa) || nota.slice(0, 40);   // nota aggiunta col "+": titolo = il testo
       // (4/12) promemoria per un cliente: il suo nome nel titolo se non c'è già ("Chiamare per il bilancio · Condominio Belvedere")
       if (cliente && !paroleNome(cliente).some(p => p.length > 2 && normalizza(nomeEvento).includes(p))) nomeEvento += ' · ' + cliente;
@@ -831,6 +842,7 @@ function apriInbox(key) {
   lista.classList.remove('edit-mode');
   $('ai-inbox-edit').classList.remove('attivo');
   let html = '';
+  _carteInbox.length = 0;   // (1/1) le carte si ridisegnano tutte: la lista dei tasti riparte
   if (key === 'tutto') {
     Object.values(INBOX_ESEMPI).forEach(cfg => {
       if (cfg.voci.length === 0) return;

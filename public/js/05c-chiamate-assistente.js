@@ -6,7 +6,12 @@
 // c'è un modo solo, entrare con Google (05d-account.js). Il server riconosce il telefono dal gettone dell'account.
 // Per le prove sul computer: localStorage 'server-assistente' = 'http://127.0.0.7:8787'.
 const SERVER_ASSISTENTE_PUBBLICATO = 'https://dettalo-assistente.dettalo-assistente.workers.dev';   // pubblicato su Cloudflare il 10/12
-const serverAssistente = () => { try { return localStorage.getItem('server-assistente') || SERVER_ASSISTENTE_PUBBLICATO; } catch (e) { return SERVER_ASSISTENTE_PUBBLICATO; } };
+// (1/1, controllo generale) Lo strumento di prova vale SOLO su 127.0.0.x (come "piano-finto" e la data finta): prima valeva anche su
+// dimmelo.app, e chi riusciva a scrivere quella voce nella memoria del telefono mandava altrove chiave dell'account, frasi e copia online.
+const serverAssistente = () => {
+  if (typeof location === 'undefined' || !/^127\.0\.0\.\d+$/.test(location.hostname)) return SERVER_ASSISTENTE_PUBBLICATO;
+  try { return localStorage.getItem('server-assistente') || SERVER_ASSISTENTE_PUBBLICATO; } catch (e) { return SERVER_ASSISTENTE_PUBBLICATO; }
+};
 // Chi aveva il codice o la chiave di prima: si tolgono dal telefono, non servono più (entrerà con Google)
 try { localStorage.removeItem('assistente-codice'); localStorage.removeItem('anthropic_key'); } catch (e) { /* niente */ }
 // Un numero a caso che dice "questo telefono" (un account funziona su un telefono alla volta)
@@ -41,6 +46,7 @@ const MOTIVI_SERVER = { non_entrato: 'devi entrare di nuovo', limite_giorno: 'pe
 function motivoErroreAI(e) {
   if (e && e.motivo && MOTIVI_SERVER[e.motivo]) return MOTIVI_SERVER[e.motivo];
   if (e && e.name === 'AbortError') return 'ci ha messo troppo';
+  if (e && e.name === 'SyntaxError') return 'l’assistente ha un problema';   // (1/1) risposta che non si legge: non è "niente internet"
   const s = e && e.stato;
   if (s === 401 || s === 403) return 'devi entrare di nuovo';
   if (s === 400 && /credit|balance/i.test(e.dettaglio || '')) return 'l’assistente ha finito il credito';
@@ -88,10 +94,13 @@ function problemaAI(err) {
       apriFoglioPiano(err.motivo === 'preventivi_gratis' ? 'preventivi' : 'parla'); return;
     }
     if (typeof registraErrore === 'function') registraErrore({ messaggio: `Assistente: ${motivoErroreAI(err)}`, tipo: 'ai' });
+    // (1/1, controllo generale) Account fermato: sale il foglio "Account fermato". Prima l'avviso diceva "I tasti funzionano come sempre",
+    // ma da fermato i tasti non funzionano (sola lettura).
+    if (err.motivo === 'bloccato' && typeof apriFoglioPiano === 'function') { apriFoglioPiano('bloccato'); return; }
     if (_limiteAvvisato !== err.motivo && /^(limite_giorno|limite_preventivi|tetto|tetto_persona|bloccato|limite_mese)$/.test(err.motivo)) {
       _limiteAvvisato = err.motivo;
       const t = motivoErroreAI(err);
-      setTimeout(() => avvisa(t.charAt(0).toUpperCase() + t.slice(1) + '. I tasti funzionano come sempre.'), 400);
+      setTimeout(() => avvisa(t.charAt(0).toUpperCase() + t.slice(1) + (err.motivo === 'bloccato' ? '.' : '. I tasti funzionano come sempre.')), 400);
     }
     return;
   }
@@ -120,23 +129,25 @@ async function chiamaClaudeMessaggi({ system, messages, tools, max_tokens = 1200
   // (21/12) Il segno della memoria (cache) non sta più in fondo alla richiesta: lì cambia a ogni frase, quindi si pagava
   // il 25% in più senza risparmiare mai. Ora lo mette chi chiama, alla fine della parte fissa (vedi sistemaAttrezzi in 23).
   if (tools && tools.length) corpo.tools = tools;
-  let resp;
+  let resp, json;
+  // (1/1, controllo generale) Il tempo massimo vale fino alla fine della LETTURA della risposta: prima la sveglia si spegneva appena
+  // la risposta cominciava, e se la lettura si piantava a metà si aspettava senza fine.
   try {
     // La richiesta va sempre al nostro server, che ha la chiave: il telefono non parla mai dritto con Anthropic
     resp = await fetch(serverAssistente() + '/v1/messages', {
       signal: ctrl.signal, method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Dispositivo': dispositivoAssistente(), 'X-Tipo': tipo, ...intestAccount() },
       body: JSON.stringify(corpo) });
+    if (!resp.ok) {
+      const err = new Error('API ' + resp.status); err.stato = resp.status;
+      try { const j = await resp.json(); err.dettaglio = j?.error?.message || ''; if (j?.motivo) err.motivo = j.motivo; } catch (_) { /* niente */ }
+      // (24/12) Il server non mi riconosce più (sono entrato da un altro telefono): si rientra
+      if (err.motivo === 'non_entrato' && typeof accountScaduto === 'function') { accountScaduto(); throw err; }
+      problemaAI(err);
+      throw err;
+    }
+    json = await resp.json();
   } finally { clearTimeout(scadenza); }
-  if (!resp.ok) {
-    const err = new Error('API ' + resp.status); err.stato = resp.status;
-    try { const j = await resp.json(); err.dettaglio = j?.error?.message || ''; if (j?.motivo) err.motivo = j.motivo; } catch (_) { /* niente */ }
-    // (24/12) Il server non mi riconosce più (sono entrato da un altro telefono): si rientra
-    if (err.motivo === 'non_entrato' && typeof accountScaduto === 'function') { accountScaduto(); throw err; }
-    problemaAI(err);
-    throw err;
-  }
-  const json = await resp.json();
   contaUsoAI(json.usage, modello);
   return json;
 }

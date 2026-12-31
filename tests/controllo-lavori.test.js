@@ -36,31 +36,39 @@ beforeEach(() => { ora('2027-06-15', '12:00'); imposta(); });   // martedì 15 g
 
 // =====================================================================================================
 describe('lavoro che si ripete', () => {
-  it('BUCO: "Ogni anno" su un lavoro di domani (o più avanti) non mette NESSUNA copia in calendario, e non lo dice', () => {
-    // Giusto: una copia fra un anno (il foglio promette "prossima il 16 giu" e "Lo segno nel calendario per i prossimi 12 mesi").
-    // Oggi: generaSerie si ferma a oggi + 365 giorni, e un lavoro di domani + 1 anno cade un giorno dopo.
+  it('CHIUSO: "Ogni anno" su un lavoro di domani (o più avanti) mette in calendario la volta dell’anno dopo, quella che il foglio promette', () => {
     imposta([lav({ data: '2027-06-16' })]);
     expect(run(`iso(volta('2027-06-16', 'anno', 1))`)).toBe('2028-06-16');   // quello che il foglio promette
-    expect(run(`generaSerie(lavori[0], 'anno', '')`)).toBe(0);
-    expect(run(`lavori.length`)).toBe(1);
+    expect(run(`generaSerie(lavori[0], 'anno', '')`)).toBe(1);
+    expect(json(`lavori.map(l => l.data)`)).toEqual(['2027-06-16', '2028-06-16']);
+    // anche per un lavoro lontano (fra 6 mesi): una volta sola, un anno dopo
+    imposta([lav({ data: '2027-12-20' })]);
+    expect(run(`generaSerie(lavori[0], 'anno', '')`)).toBe(1);
+    expect(run(`lavori[1].data`)).toBe('2028-12-20');
   });
-  it('BUCO: "Ogni anno" su un lavoro di OGGI: nessuna copia se in mezzo c’è il 29 febbraio (2028) o se cade di domenica', () => {
-    // 15/06/2027 + 1 anno = 15/06/2028 = oggi + 366 giorni (in mezzo c'è il 29/02/2028) → fuori di un giorno
+  it('CHIUSO: "Ogni anno" su un lavoro di OGGI: la copia c’è anche se in mezzo c’è il 29 febbraio (2028) o se cade di domenica', () => {
+    // 15/06/2027 + 1 anno = 15/06/2028 = oggi + 366 giorni (in mezzo c'è il 29/02/2028)
     imposta([lav({ data: '2027-06-15' })]);
-    expect(run(`generaSerie(lavori[0], 'anno', '')`)).toBe(0);
+    expect(run(`generaSerie(lavori[0], 'anno', '')`)).toBe(1);
     // senza anno bisestile in mezzo funziona: 15/06/2025 → 15/06/2026 (lunedì)
     ora('2025-06-15'); imposta([lav({ data: '2025-06-15' })]);
     expect(run(`generaSerie(lavori[0], 'anno', '')`)).toBe(1);
-    // ma se fra un anno è domenica passa al lunedì, cioè oggi + 366: di nuovo niente (14/06/2025 → dom 14/06/2026)
+    // se fra un anno è domenica passa al lunedì (14/06/2025 → dom 14/06/2026 → lun 15)
     ora('2025-06-14'); imposta([lav({ data: '2025-06-14' })]);
     expect(run(`daIso('2026-06-14').getDay()`)).toBe(0);
-    expect(run(`generaSerie(lavori[0], 'anno', '')`)).toBe(0);
+    expect(run(`generaSerie(lavori[0], 'anno', '')`)).toBe(1);
+    expect(run(`lavori[1].data`)).toBe('2026-06-15');
   });
-  it('BUCO: "Ogni settimana" fino a un giorno lontano (Altro giorno…) si ferma dopo 59 volte, senza dirlo', () => {
-    // Giusto: copie fino al giorno scelto (15/06/2029 = 104 settimane), o un avviso che più di un anno non si può.
+  it('CHIUSO: "Ogni settimana" fino a un giorno lontano (Altro giorno…) si ferma dopo 59 volte, e ora lo dice', () => {
     imposta([lav({ data: '2027-06-15' })]);
     expect(run(`generaSerie(lavori[0], 'sett', '2029-06-15')`)).toBe(59);
-    expect(run(`lavori.map(l => l.data).sort().pop()`)).toBe('2028-08-01');   // l'ultima: più di 10 mesi prima del giorno scelto
+    expect(run(`lavori.map(l => l.data).sort().pop()`)).toBe('2028-08-01');
+    expect(run(`notaSerieTagliata()`)).toBe('Mi fermo al 1 agosto 2028: più di 59 volte non le segno');   // la frase che va nel messaggio "Salvato…"
+    // una serie che ci sta tutta non dice niente (59 volte giuste comprese)
+    imposta([lav({ data: '2027-06-15' })]);
+    expect(run(`generaSerie(lavori[0], 'sett', '2028-08-01')`)).toBe(59);
+    expect(run(`notaSerieTagliata()`)).toBe('');
+    expect(fs.readFileSync('public/js/03c-calendario-del-foglio.js', 'utf8').split('notaSerieTagliata()').length).toBeGreaterThan(2);   // Nuovo lavoro e Modifica cliente lo dicono
   });
   it('a posto: "ogni mese" dal 29, 30 e 31: uno per mese, mai di domenica, mai nel mese dopo (febbraio 2027 e bisestile 2028)', () => {
     for (const g of ['2027-01-29', '2027-01-30', '2027-01-31']) {
@@ -93,12 +101,19 @@ describe('lavoro che si ripete', () => {
     run(`togliRipetuti('Rossi', 'Taglio erba')`);
     expect(json(`lavori.map(l => l.id)`)).toEqual([1, 3, 4, 5]);
   });
-  it('BUCO: rifare la serie cancella in silenzio anche la volta già iniziata (con le ore segnate) e quelle rimaste indietro', () => {
-    // Giusto: una copia con ore già fatte (o di un giorno passato) non si butta via senza dirlo.
+  it('CHIUSO: rifare la serie non butta via la volta già iniziata (con le ore segnate) né quelle rimaste indietro', () => {
     imposta([lav({ id: 1, cosa: 'Taglio erba' }),
-      lav({ id: 2, cosa: 'Taglio erba', ripetuto: true, data: '2027-06-14', sessioni: [{ data: '2027-06-14', ore: 3 }], cronoOre: 3, oreVere: 3 })]);
+      lav({ id: 2, cosa: 'Taglio erba', ripetuto: true, data: '2027-06-14', sessioni: [{ data: '2027-06-14', ore: 3 }], cronoOre: 3, oreVere: 3 }),
+      lav({ id: 3, cosa: 'Taglio erba', ripetuto: true, data: '2027-06-08' }),                                  // rimasta indietro: resta tra i "Lavori da segnare"
+      lav({ id: 4, cosa: 'Taglio erba', ripetuto: true, data: '2027-06-22', oreVere: 2 }),                      // futura ma con ore scritte
+      lav({ id: 5, cosa: 'Taglio erba', ripetuto: true, data: '2027-06-29' })]);                                // futura e vuota: questa si toglie
     run(`togliRipetuti('Rossi', 'Taglio erba')`);
-    expect(lavoro(2)).toBeNull();   // sparito con le sue 3 ore
+    expect(json(`lavori.map(l => l.id)`)).toEqual([1, 2, 3, 4]);
+    expect(lavoro(2).oreVere).toBe(3);
+    // e la serie nuova non raddoppia la volta tenuta del 22
+    run(`generaSerie(lavori[0], 'sett', '2027-07-06')`);
+    expect(json(`lavori.filter(l => l.data === '2027-06-22').map(l => l.id)`)).toEqual([4]);
+    expect(json(`lavori.map(l => l.data).sort()`)).toEqual(['2027-06-08', '2027-06-14', '2027-06-15', '2027-06-22', '2027-06-29', '2027-07-06']);
   });
 });
 
@@ -133,45 +148,66 @@ describe('cronometro', () => {
     expect(lavoro(1).oreVere).toBe(4);
     expect(run(`cronometro`)).toBe(null);
   });
-  it('BUCO: "Sto ancora lavorando" su un cronometro partito un altro giorno: la domanda torna al controllo dopo (30 secondi)', () => {
-    // Giusto: detto "sto ancora lavorando", non richiederlo subito (es. chi lavora oltre la mezzanotte, o l'ha riacceso apposta).
+  it('CHIUSO: "Sto ancora lavorando" su un cronometro partito un altro giorno: per oggi la domanda non torna', () => {
     imposta([lav({ id: 1, data: '2027-06-14' })]);
     accendi(1, '2027-06-14', '22:00');
     ora('2027-06-15', '00:10'); run(`controllaCronometro()`);
     expect(run(`cronometro.chiedi`)).toBe(true);
-    run(`cronometro.chiedi = false; cronometro.ultimoAccesso = Date.now();`);   // quello che fa il tasto "Sto ancora lavorando"
+    run(`cronometro.chiedi = false; cronometro.ultimoAccesso = cronometro.ancora = Date.now();`);   // quello che fa il tasto "Sto ancora lavorando"
+    expect(fs.readFileSync('public/js/09c-cronometro.js', 'utf8')).toContain("c.chiedi = false; c.ultimoAccesso = c.ancora = Date.now();");
     ora('2027-06-15', '00:11'); run(`controllaCronometro()`);
-    expect(run(`cronometro.chiedi`)).toBe(true);
+    expect(run(`cronometro.chiedi`)).toBe(false);
+    ora('2027-06-15', '09:00'); run(`controllaCronometro()`);
+    expect(run(`cronometro.chiedi`)).toBe(false);                    // stesso giorno, meno di 10 ore: niente
+    ora('2027-06-16', '07:00'); run(`controllaCronometro()`);
+    expect(run(`cronometro.chiedi`)).toBe(true);                     // il giorno dopo si richiede
   });
-  it('BUCO: lavoro oltre la mezzanotte: "A che ora hai finito?" non accetta un’ora dopo le 24 (resta solo "Continua oggi")', () => {
-    // Giusto: 22:00 → 01:00 sono 3 ore. Oggi l'ora scelta vale solo nel giorno di partenza: "01:00" viene prima delle 22:00.
+  it('CHIUSO: lavoro oltre la mezzanotte: "A che ora hai finito?" accetta l’ora del giorno dopo (22:00 → 01:00 = 3 ore)', () => {
     imposta([lav({ id: 1, data: '2027-06-14' })]);
     accendi(1, '2027-06-14', '22:00');
     ora('2027-06-15', '01:05'); run(`controllaCronometro()`);
-    const codice = fs.readFileSync('public/js/09c-cronometro.js', 'utf8');
-    expect(codice).toContain("const d = new Date(c.inizio); d.setHours(h || 0, m || 0, 0, 0);");   // l'ora scelta, sempre nel giorno di partenza
-    const fino = run(`(() => { const d = new Date(cronometro.inizio); d.setHours(1, 0, 0, 0); return d.getTime(); })()`);
-    expect(fino > run(`cronometro.inizio`)).toBe(false);   // → "Scegli un'ora dopo le 22:00"
+    expect(run(`(oraFineCrono(cronometro, '01:00') - cronometro.inizio) / MS_ORA`)).toBe(3);
+    expect(run(`oraFineCrono(cronometro, '23:30') > cronometro.inizio`)).toBe(true);      // nel giorno di partenza, come prima
+    expect(run(`oraFineCrono(cronometro, '03:00')`)).toBe(0);                             // le 3 non sono ancora arrivate: non va
+    run(`fermaCronometro('fine', oraFineCrono(cronometro, '01:00'), true)`);
+    expect(lavoro(1).oreVere).toBe(3);
+    expect(lavoro(1).sessioni).toEqual([{ data: '2027-06-14', ore: 3 }]);                 // le ore restano sul giorno in cui era partito
+    // un'ora sbagliata non diventa una giornata intera: acceso alle 8, il giorno dopo scrive "07:30" → rifiutata (non 23 ore e mezza)
+    imposta([lav({ id: 1, data: '2027-06-14' })]);
+    accendi(1, '2027-06-14', '08:00'); ora('2027-06-15', '09:00');
+    expect(run(`oraFineCrono(cronometro, '07:30')`)).toBe(0);
   });
-  it('BUCO: eliminare il lavoro col cronometro acceso lascia il cronometro acceso su un lavoro che non c’è più', () => {
-    // Giusto: eliminando il lavoro il cronometro si ferma (e Annulla lo rimette).
+  it('CHIUSO: eliminare il lavoro col cronometro acceso ferma anche il cronometro (e Annulla rimette tutti e due)', () => {
     imposta([lav({ id: 1 })]);
     accendi(1, '2027-06-15', '08:00');
-    run(`eliminaLavoroConAnnulla(lavori[0])`);
+    run(`var _annullaElimina = null, _avvisaVero = avvisa; avvisa = (t, a) => { _annullaElimina = a && a.fai; }; try { eliminaLavoroConAnnulla(lavori[0]); } finally { avvisa = _avvisaVero; }`);
     expect(run(`lavori.length`)).toBe(0);
-    expect(run(`!!cronometro`)).toBe(true);
+    expect(run(`cronometro`)).toBe(null);
     ora('2027-06-16', '08:00'); run(`controllaCronometro()`);
-    expect(run(`htmlCronometro()`)).toContain('Rossi: il cronometro è ancora acceso');   // il giorno dopo chiede di un lavoro eliminato
-    expect(run(`calcolaAvvisi().some(a => a.gruppo === 'Cronometro')`)).toBe(true);
+    expect(run(`htmlCronometro()`)).toBe('');
+    expect(run(`calcolaAvvisi().some(a => a.gruppo === 'Cronometro')`)).toBe(false);
+    run(`_annullaElimina()`);
+    expect(run(`lavori.length`)).toBe(1);
+    expect(run(`cronometro.lavoroId`)).toBe(1);
   });
-  it('BUCO: ore corrette a mano il primo giorno, poi il cronometro il secondo: la correzione sparisce', () => {
-    // Giorno 1: cronometro 3 h, corrette a mano a 5 h. Giorno 2: cronometro 2 h. Giusto: 7 h (5 + 2). Oggi: 5 h (3 + 2).
+  it('CHIUSO (scelta del titolare, 1/1): ore corrette a mano il primo giorno, poi il cronometro il secondo: la correzione resta', () => {
+    // Giorno 1: cronometro 3 h, corrette a mano a 5 h. Giorno 2: cronometro 2 h → 7 h in tutto, e la giornata 1 resta 5 h.
     imposta([lav({ id: 1, data: '2027-06-14' })]);
     accendi(1, '2027-06-14', '08:00'); ora('2027-06-14', '11:00'); run(`fermaCronometro('stacco', Date.now(), true)`);
     expect(lavoro(1).oreVere).toBe(3);
     run(`lavoroAggiorna(lavori[0], { oreVere: 5 })`);   // "Ore fatte" scritte a mano nella scheda del lavoro
+    accendi(1, '2027-06-15', '08:00'); ora('2027-06-15', '10:00'); run(`fermaCronometro('stacco', Date.now(), true)`);
+    expect(lavoro(1).oreVere).toBe(7);
+    expect(lavoro(1).sessioni).toEqual([{ data: '2027-06-14', ore: 5 }, { data: '2027-06-15', ore: 2 }]);
+    // nello STESSO giorno resta "vince l'ultima cosa fatta": corretto a mano a 4, poi un'altra ora di cronometro → le ore del cronometro (7 + 1)
+    run(`lavoroAggiorna(lavori[0], { oreVere: 4 })`);
+    accendi(1, '2027-06-15', '14:00'); ora('2027-06-15', '15:00'); run(`fermaCronometro('fine', Date.now(), true)`);
+    expect(lavoro(1).oreVere).toBe(8);
+    // lavoro di due giorni, ore scritte a mano SENZA cronometro il primo giorno (6 h), cronometro il secondo (2 h): 8 h, non 2
+    imposta([lav({ id: 1, data: '2027-06-14', date: ['2027-06-14', '2027-06-15'], durata: 16, oreVere: 6 })]);
     accendi(1, '2027-06-15', '08:00'); ora('2027-06-15', '10:00'); run(`fermaCronometro('fine', Date.now(), true)`);
-    expect(lavoro(1).oreVere).toBe(5);
+    expect(lavoro(1).oreVere).toBe(8);
+    expect(lavoro(1).sessioni).toEqual([{ data: '2027-06-14', ore: 6 }, { data: '2027-06-15', ore: 2 }]);
   });
   it('a posto: pausa che attraversa la mezzanotte: il giorno dopo "Continua oggi", le ore restano sul giorno prima', () => {
     imposta([lav({ id: 1, data: '2027-06-14' })]);
@@ -214,34 +250,39 @@ describe('cronometro', () => {
 
 // =====================================================================================================
 describe('note e promemoria', () => {
-  it('BUCO: un promemoria che ha per titolo il nome di un cliente diventa un LAVORO di quel cliente', () => {
-    // Giusto: resta un promemoria. Oggi normalizzaPromemoria (gira a ogni ridisegno) lo "ripara" in lavoro:
-    // compare tra i lavori del cliente, senza prezzo, col tasto Fatto e, passato il giorno, tra i "Lavori da segnare".
+  it('CHIUSO: un promemoria che ha per titolo il nome di un cliente resta un promemoria', () => {
     imposta([lav({ id: 1, nome: 'Rossi', fatto: true })]);
     run(`prendiExtra('Rossi').tel = '333 1234567'`);
     // come salvaNuovaNota (Nuova nota › Giorno) con titolo "Rossi" e testo "portare la fattura"
     run(`lavoroAggiungi({ id: 2, nome: 'Rossi', data: '2027-06-14', fatto: false, prezzo: null, dove: '', tipo: TIPI[0], durata: 0.5, cosa: 'portare la fattura', memo: true })`);
-    run(`normalizzaPromemoria()`);
-    expect(lavoro(2).memo).toBeUndefined();
-    expect(json(`rimastiIndietro().map(l => l.id)`)).toEqual([2]);
-    expect(run(`calcolaAvvisi().find(a => a.chiave === 'sosp:2').sotto`)).toContain('portare la fattura · non segnato come fatto');
+    run(`normalizzaPromemoria(); tutto()`);
+    expect(lavoro(2).memo).toBe(true);
+    expect(run(`clientiConosciuti().length`)).toBe(1);
+    // la riparazione dei dati vecchi che resta: un "promemoria" con un prezzo è un lavoro
+    run(`lavoroAggiungi({ id: 3, nome: 'Bianchi', data: '2027-06-16', fatto: false, prezzo: 80, cosa: 'Siepe', memo: true }); normalizzaPromemoria()`);
+    expect(lavoro(3).memo).toBeUndefined();
   });
-  it('BUCO: "ricordami Rossi venerdì" detto a Parla: nasce un lavoro di Rossi, non un promemoria', () => {
+  it('CHIUSO: "ricordami Rossi venerdì" detto a Parla: nasce un promemoria (e la sua nota), non un lavoro di Rossi', () => {
     imposta([lav({ id: 1, nome: 'Rossi', fatto: true })]);
     run(`fraseRicordami('ricordami Rossi venerdì')`);
     const m = json(`lavori.find(l => l.id !== 1)`);
     expect(m.nome).toBe('Rossi'); expect(m.data).toBe('2027-06-18');
-    expect(m.memo).toBeUndefined();   // tutto() l'ha già trasformato
-    expect(run(`noteRapide.filter(notaVisibile).length`)).toBe(0);   // e la nota collegata sparisce dalle Note (il promemoria "non c'è più")
+    expect(m.memo).toBe(true);
+    expect(run(`noteRapide.filter(notaVisibile).length`)).toBe(1);   // la nota collegata resta nelle Note
   });
-  it('BUCO: la nota di un giorno prende il numero con una regola sua: riusa il numero dell’ultimo lavoro eliminato', () => {
-    // Giusto: nuovoIdLavoro(), come tutti gli altri (dal 30/12 "il numero di un lavoro non torna indietro").
+  it('CHIUSO: la nota di un giorno prende il numero da nuovoIdLavoro(): non riusa quello dell’ultimo lavoro eliminato', () => {
+    // Come tutti gli altri (dal 30/12 "il numero di un lavoro non torna indietro"). Prima aveva una regola sua (il più alto in elenco + 1).
     const codice = fs.readFileSync('public/js/04-nuove-spese-note-pagamenti.js', 'utf8');
-    expect(codice).toContain("const id = Math.max(-1, ...lavori.map(l => +l.id || 0)) + 1;");
+    expect(codice).not.toContain("const id = Math.max(-1, ...lavori.map(l => +l.id || 0)) + 1;");
     imposta([lav({ id: 1 })]);
     const dato = run(`nuovoIdLavoro()`); run(`lavoroAggiungi({ id: ${dato}, nome: 'Bianchi', data: '2027-06-15', fatto: true, prezzo: 50 })`);
     run(`lavoroRimuovi(lavori[1])`);
-    expect(run(`Math.max(-1, ...lavori.map(l => +l.id || 0)) + 1`)).toBeLessThanOrEqual(dato);   // il numero di Bianchi torna in giro
+    // la nota di un giorno, salvata davvero (caselle finte): il suo numero è nuovo, non quello di Bianchi
+    const idNota = run(`(() => { const vecchio = document.getElementById, finto = vecchio('x'), campi = { 'nn-testo': { value: 'Comprare il filo' }, 'nn-titolo': { value: '' }, 'nn-errore': { hidden: true, textContent: '' } };
+      document.getElementById = i => campi[i] || vecchio(i); const c = chiudiNuovaNota, t = tutto; chiudiNuovaNota = () => {}; tutto = () => {};
+      try { _nn.modo = 'giorno'; _nn.data = '2027-06-16'; salvaNuovaNota(); } finally { document.getElementById = vecchio; chiudiNuovaNota = c; tutto = t; }
+      const n = lavori.find(l => l.memo && l.cosa === 'Comprare il filo'); return n ? n.id : null; })()`);
+    expect(idNota).toBeGreaterThan(dato);
   });
   it('a posto: nota legata a un promemoria: spuntata la nota il promemoria è fatto, eliminata se ne va anche lui, Annulla rimette tutti e due', () => {
     run(`fraseRicordami('ricordami di comprare il filo venerdì alle 18')`);
@@ -256,17 +297,24 @@ describe('note e promemoria', () => {
 
 // =====================================================================================================
 describe('calendario e giorni', () => {
-  it('BUCO: la vista "Anno" scelta nelle Impostazioni non resta: riaprendo l’app torna "Mensile" (le altre viste restano)', () => {
+  it('a posto (voluto dal 7/12, commit 138dc65): la vista "Anno" è una vista da guardare: riaprendo l’app torna "Mensile" (le altre viste restano)', () => {
     // Giusto: come le altre viste (HANDOFF: "Chi l'aveva già scelta la tiene"). A schermo: scelta Anno, chiusa e riaperta → "mensile"; con Agenda → "agenda".
     expect(fs.readFileSync('public/js/05-salvataggio.js', 'utf8')).toContain("if (TEMPLATE_CAL[s.vistaCalendario] && s.vistaCalendario !== 'anno') templateCalendario = s.vistaCalendario;");
     expect(run(`!!TEMPLATE_CAL.anno`)).toBe(true);
   });
-  it('BUCO: vista Rotella: ogni ridisegno riporta a oggi (frecce del mese senza effetto; aperto e chiuso un giorno si perde il posto)', () => {
-    // Giusto: la Rotella resta sul giorno che stavi guardando, e le frecce cambiano mese (o non ci sono).
-    // A schermo (Playwright, 30/12/2027): scorso al 2 gennaio, aperto e chiuso il foglio del giorno → "Giovedì 30 dicembre"; freccia "mese dopo" → resta "Dicembre 2027".
+  it('CHIUSO: vista Rotella: resta sul giorno che stavi guardando, e le frecce del mese la portano in quel mese', () => {
     const codice = fs.readFileSync('public/js/02-calendario-e-home.js', 'utf8');
-    expect(codice).toContain("const centra = () => { scelto = tra(0); _rotScrolla(scelto, false); _rotScala(); _rotAggiorna(); };");
-    expect(codice).toContain("if (strip.clientWidth) { scelto = tra(0); _rotScrolla(scelto, false); }");
+    expect(codice).not.toContain("scelto = tra(0); _rotScrolla");                 // nessun ridisegno riporta più a oggi
+    run(`_rotGiorno = null`);
+    expect(run(`rotGiornoDaVedere()`)).toBe('2027-06-15');                        // prima apertura: oggi
+    run(`rotScegli('2027-07-02'); scelto = iso(OGGI)`);                           // scorso al 2 luglio; chiudere il foglio del giorno rimette "scelto" a oggi…
+    expect(run(`rotGiornoDaVedere()`)).toBe('2027-07-02');                        // …ma la Rotella resta dov'era
+    expect(json(`[meseVisto.getFullYear(), meseVisto.getMonth()]`)).toEqual([2027, 6]);
+    run(`rotScegli('2027-07-31'); meseVisto = new Date(2027, 8, 1)`);             // freccia "mese dopo" due volte → settembre (30 giorni)
+    expect(run(`rotGiornoDaVedere()`)).toBe('2027-09-30');
+    run(`meseVisto = new Date(2027, 5, 1)`);                                      // tornato al mese di oggi: oggi
+    expect(run(`rotGiornoDaVedere()`)).toBe('2027-06-15');
+    run(`_rotGiorno = null`);
   });
   it('a posto: nei file della zona nessuna data letta con new Date("AAAA-MM-GG") né scritta con toISOString: i giorni non slittano', () => {
     const file = ['dati/01-lavori', 'logica/02-lavori', '01-base-conti-e-clienti', '02-calendario-e-home', '03-foglio-lavoro', '03b-rotelle-durate-e-giorni', '03c-calendario-del-foglio', '09c-cronometro', '09d-avvisi-home', '19-menu-rapido', '05b-note-rapide', '04-nuove-spese-note-pagamenti', '13-notifiche'];
@@ -297,16 +345,12 @@ describe('calendario e giorni', () => {
     expect(json(`Object.keys(mappaGiorni()).sort()`)).toEqual(['2028-02-28', '2028-02-29']);
     expect(json(`mappaGiorni()['2028-02-29'].lavori.map(v => [v.parte, v.di])`)).toEqual([[2, 2]]);
   });
-  it('BUCO: "Sposta" nel foglio di un giorno vuoto mette tra i lavori "Da programmare" un cantiere che è in corso (oggi è il suo giorno 2 di 3)', () => {
-    // Giusto: un lavoro di più giorni che finisce domani non è "da programmare" (per gli Avvisi infatti non è rimasto indietro).
-    imposta([lav({ id: 1, data: '2027-06-14', date: ['2027-06-14', '2027-06-15', '2027-06-16'], durata: 24 })]);
-    expect(run(`rimastiIndietro().length`)).toBe(0);
-    const codice = fs.readFileSync('public/js/02-calendario-e-home.js', 'utf8');
-    expect(codice).toContain("const senzaFuturo = lavori.filter(l => !l.fatto && !l.iniziale && l.data < oggi);");
-    expect(run(`lavori.filter(l => !l.fatto && !l.iniziale && l.data < tra(0)).length`)).toBe(1);
-    // e "Metti qui" lo sposta tutto: i giorni già lavorati se ne vanno dal calendario
-    run(`spostaLavoro(lavori[0], '2027-06-21')`);
-    expect(lavoro(1).date).toEqual(['2027-06-21', '2027-06-22', '2027-06-23']);
+  it('CHIUSO: "Sposta" nel foglio di un giorno vuoto non propone più un cantiere in corso (oggi è il suo giorno 2 di 3)', () => {
+    imposta([lav({ id: 1, data: '2027-06-14', date: ['2027-06-14', '2027-06-15', '2027-06-16'], durata: 24 }),
+      lav({ id: 2, nome: 'Bianchi', data: '2027-06-10' }), lav({ id: 3, nome: 'Verdi', data: '2027-06-18' }), lav({ id: 4, nome: 'Neri', data: '2027-06-21' })]);
+    expect(json(`rimastiIndietro().map(l => l.id)`)).toEqual([2]);
+    const k = json(`(k => ({ da: k.senzaFuturo.map(l => l.id), gia: k.giaProg.map(l => l.id) }))(lavoriDaMettereQui('2027-06-21'))`);
+    expect(k).toEqual({ da: [2], gia: [3] });   // il cantiere (1) non c'è: "Metti qui" gli sposterebbe anche i giorni già lavorati; il 4 è già in quel giorno
   });
   it('a posto: lavori rimasti indietro: conta l’ultimo giorno del lavoro, non il primo; i debiti di prima dell’app no', () => {
     imposta([lav({ id: 1, data: '2027-06-14' }), lav({ id: 2, data: '2027-06-14', durata: 16 }), lav({ id: 3, data: '2027-06-10', iniziale: true }), lav({ id: 4, data: '2027-06-15' }), lav({ id: 5, data: '2027-06-01', fatto: true })]);
@@ -317,22 +361,32 @@ describe('calendario e giorni', () => {
 
 // =====================================================================================================
 describe('nuovo lavoro, prezzo, Fatto', () => {
-  it('BUCO: calendario pieno per tre mesi (clienti fissi tutti i giorni, o un cantiere lungo): "+ › Nuovo lavoro" non si apre, esce "Qualcosa non è andato"', () => {
-    // Giusto: il foglio si apre lo stesso (su oggi o sul primo giorno di lavoro), anche se nessun giorno è libero.
-    // Oggi: giorniMigliori() è vuoto, "quando" resta senza giorno e disegnaQuando si rompe. (Dal foglio di un giorno, col giorno già scelto, si apre.)
+  it('CHIUSO: calendario pieno per tre mesi (clienti fissi tutti i giorni, o un cantiere lungo): "+ › Nuovo lavoro" si apre lo stesso, su oggi', () => {
     imposta([lav({ id: 1, data: '2027-06-15', durata: 8 * 120, cosa: 'Cantiere' })]);   // 120 giornate di lavoro di fila
     expect(json(`giorniMigliori()`)).toEqual([]);
-    expect(() => run(`apriFoglio()`)).toThrow(/split/);
+    expect(() => run(`apriFoglio()`)).not.toThrow();
+    expect(run(`quando`)).toBe('2027-06-15');
     expect(() => run(`apriFoglio('2027-06-15')`)).not.toThrow();
     run(`$('foglio').hidden = true`);
   });
-  it('BUCO: ▶ toccato sul lavoro di domani lo porta a oggi senza dirlo (il messaggio "portato a oggi" c’è, ma dal tasto è spento)', () => {
-    // Giusto: dirlo ("Bianchi: portato a oggi, era domani") o chiedere, come fa Fatto su un lavoro di domani.
-    imposta([lav({ id: 1, nome: 'Bianchi', data: '2027-06-16' })]);
-    const detto = run(`_cronoDaTocco = true; avviaCronometro('Bianchi', '', false, lavori[0])`); run(`_cronoDaTocco = false`);
-    expect(lavoro(1).data).toBe('2027-06-15');
-    expect(detto).toContain('portato a oggi (era domani)');   // il testo esiste…
-    expect(fs.readFileSync('public/js/09c-cronometro.js', 'utf8')).toContain("if (!silenzioso && !_cronoDaTocco) avvisa(t);");   // …ma dal tasto non si mostra
+  it('CHIUSO (scelta del titolare, 1/1): oggi è sempre tra i giorni proposti in "Nuovo lavoro", anche se oggi ha già dei lavori', () => {
+    imposta([lav({ id: 1, data: '2027-06-15', durata: 6 })]);   // oggi quasi pieno: il giorno migliore è un altro
+    run(`apriFoglio()`);
+    expect(run(`quando`)).not.toBe('2027-06-15');
+    expect(fs.readFileSync('public/js/03b-rotelle-durate-e-giorni.js', 'utf8')).toContain("const giorni = [...new Set([quando, tra(0), ...migliori])].slice(0, 3).sort();");
+    expect(json(`[...new Set([quando, tra(0), ...giorniMigliori()])].slice(0, 3)`)).toContain('2027-06-15');
+    run(`$('foglio').hidden = true`);
+  });
+  it('CHIUSO: ▶ toccato sul lavoro di domani lo porta a oggi e lo dice; sul lavoro di oggi resta zitto (si vede già)', () => {
+    run(`var _dettiCrono = [], _avvisaVero2 = avvisa; avvisa = t => { _dettiCrono.push(t); };`);
+    try {
+      imposta([lav({ id: 1, nome: 'Bianchi', data: '2027-06-16' }), lav({ id: 2, nome: 'Verdi', data: '2027-06-15' })]);
+      run(`_cronoDaTocco = true; avviaCronometro('Bianchi', '', false, lavori[0]); _cronoDaTocco = false`);
+      expect(lavoro(1).data).toBe('2027-06-15');
+      expect(json(`_dettiCrono`)).toEqual(['Iniziato: Bianchi · portato a oggi (era domani)']);
+      run(`cronometro = null; _dettiCrono.length = 0; _cronoDaTocco = true; avviaCronometro('Verdi', '', false, lavori[1]); _cronoDaTocco = false`);
+      expect(json(`_dettiCrono`)).toEqual([]);
+    } finally { run(`avvisa = _avvisaVero2; _cronoDaTocco = false`); }
   });
   it('a posto: il prezzo si legge bene: virgola, punto, migliaia; il meno, le lettere e le cifre enormi sono rifiutati', () => {
     const p = t => run(`leggiPrezzo(${JSON.stringify(t)})`);
@@ -380,9 +434,27 @@ describe('velocità (ambiente finto: solo i conti, non il disegno vero; i tempi 
   it('misura: cinque anni di lavoro (5.000 lavori, 500 clienti): ogni conto rifà il giro di tutti i lavori per ogni cliente', () => {
     riempi(5000, 500);
     const t = misura(); console.log('VELOCITÀ 5.000 lavori / 500 clienti (ms):', JSON.stringify(t));
-    // Quante volte un solo ridisegno (tutto) rifà questi conti: è il motivo dei 2 secondi a schermo
-    const codice = fs.readFileSync('public/js/02-calendario-e-home.js', 'utf8');
-    expect(codice).toContain("function tutto() { normalizzaPromemoria(); if (typeof disegnaAvvisiHome === 'function') disegnaAvvisiHome(); disegnaTestata(); disegnaCalendario(); disegnaAgenda();");
     expect(run(`calcolaAvvisi().length`)).toBeGreaterThan(0);
+  }, 60000);
+  it('CHIUSO (velocità, 1/1): dentro un ridisegno il conto e i dati di ogni cliente si fanno una volta sola, e i risultati sono identici', () => {
+    riempi(1500, 150);
+    run(`lavori[3].data = lavori[153].data;`);   // due lavori dello stesso cliente nello stesso giorno: vale il primo dell'elenco, come prima
+    const fuori = run(`JSON.stringify([clientiConosciuti(), calcolaAvvisi().map(a => [a.chiave, a.titolo, a.sotto, a.giorno]), pagamentiRossiPerGiorno(), lavori.slice(0, 200).map(l => datiCliente(l.nome))])`);
+    const dentro = run(`conMemoriaDelRidisegno(() => JSON.stringify([clientiConosciuti(), calcolaAvvisi().map(a => [a.chiave, a.titolo, a.sotto, a.giorno]), pagamentiRossiPerGiorno(), lavori.slice(0, 200).map(l => datiCliente(l.nome))]))`);
+    expect(dentro).toBe(fuori);
+    // quante volte si rifà il conto: contate
+    const volte = espr => run(`(() => { const vero = conto; let n = 0; conto = nome => { n++; return vero(nome); }; try { ${espr}; } finally { conto = vero; } return n; })()`);
+    expect(volte('calcolaAvvisi(); calcolaAvvisi(); pagamentiRossiPerGiorno()')).toBeGreaterThan(300);
+    expect(volte('conMemoriaDelRidisegno(() => { calcolaAvvisi(); calcolaAvvisi(); pagamentiRossiPerGiorno(); })')).toBe(150);
+    // la memoria vale solo dentro il ridisegno: finito quello, un dato cambiato si vede subito
+    expect(run(`_memoRid`)).toBe(null);
+    const prima = run(`conto('Cliente 1').dovuto`);
+    run(`conMemoriaDelRidisegno(() => contoDelRidisegno('Cliente 1')); lavori.push({ id: 99999, nome: 'Cliente 1', data: tra(-1), fatto: true, prezzo: 77, cosa: 'In più' })`);
+    expect(run(`contoDelRidisegno('Cliente 1').dovuto`)).toBe(prima + 77);
+    expect(run(`datiCliente('Cliente 1').nome`)).toBe('Cliente 1');
+    // anche se un disegno si rompe a metà, la memoria si chiude
+    expect(() => run(`conMemoriaDelRidisegno(() => { throw new Error('rotto'); })`)).toThrow(/rotto/);
+    expect(run(`_memoRid`)).toBe(null);
+    expect(run(`tutto.toString()`)).toContain('conMemoriaDelRidisegno(');
   }, 60000);
 });

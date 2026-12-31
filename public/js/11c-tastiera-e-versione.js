@@ -1,20 +1,29 @@
 // 11c-tastiera-e-versione.js — Il foglio che si adatta alla tastiera, versione dell'app e "Aggiorna app".
 
-// PROVA "Salva sopra la tastiera" (solo foglio Nuovo cliente).
+// "Salva sopra la tastiera".
 // Quando la tastiera si apre, la parte visibile dello schermo (visualViewport) si accorcia:
 // il foglio prende esattamente quell'altezza, e il suo piede con "Salva" finisce subito sopra la tastiera.
+// (1/1) Prima lo faceva solo il foglio grande (Nuovo lavoro): nelle finestre al centro (Nuova nota, Nuovo pagamento, Spesa)
+// e negli altri fogli (la nota nella scheda del lavoro) Salva e il campo restavano sotto la tastiera. Ora vale per tutti:
+// lo sfondo del foglio o della finestra prende l'altezza che si vede, e dentro si scorre (le regole sono in fondo a 08-ultime-regole.css).
 // ======== ADATTAMENTO ALLA TASTIERA ========
 function adattaFoglioTastiera() {
-  const vv = window.visualViewport, f = $('foglio');
-  if (!vv || !f) return;
+  const vv = window.visualViewport;
+  if (!vv) return;
   const tastiera = window.innerHeight - vv.height - vv.offsetTop;   // quanto spazio occupa la tastiera
-  if (!f.hidden && tastiera > 80) {
-    f.classList.add('con-tastiera');
-    f.style.top = vv.offsetTop + 'px'; f.style.height = vv.height + 'px'; f.style.bottom = 'auto';
-  } else if (f.classList.contains('con-tastiera')) {
-    f.classList.remove('con-tastiera');
-    f.style.top = f.style.height = f.style.bottom = '';
-  }
+  const aperta = tastiera > 80;
+  document.querySelectorAll('.foglio-sfondo, .q-pop').forEach(f => {
+    if (aperta && !f.hidden) {
+      f.classList.add('con-tastiera');
+      f.style.top = vv.offsetTop + 'px'; f.style.height = vv.height + 'px'; f.style.bottom = 'auto';
+    } else if (f.classList.contains('con-tastiera')) {
+      f.classList.remove('con-tastiera');
+      f.style.top = f.style.height = f.style.bottom = '';
+    }
+  });
+  // il campo dove stai scrivendo resta in vista dentro la finestra accorciata
+  const campo = aperta ? document.activeElement : null;
+  if (campo && campo.closest && campo.closest('.con-tastiera')) requestAnimationFrame(() => { try { campo.scrollIntoView({ block: 'nearest' }); } catch (e) { /* niente */ } });
 }
 if (window.visualViewport) {
   visualViewport.addEventListener('resize', adattaFoglioTastiera);

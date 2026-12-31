@@ -42,7 +42,7 @@ const icPiccola = n => `<svg class="mn-icp" viewBox="0 0 24 24" aria-hidden="tru
 
 // Disegnini: il pezzo vero dell'app in piccolo, così si capisce al volo (niente foto da rifare a ogni cambiamento)
 const DISEGNI_MANUALE = {
-  avviso: '<div class="mn-dis"><div class="mn-d-avviso"><span>Rossi: taglio prato sab 5 alle 9 · 100 €</span><b>Annulla</b></div><small>il messaggio in basso: dice cosa ho fatto</small></div>',
+  avviso: '<div class="mn-dis"><div class="mn-d-avviso"><span>Rossi: taglio prato sab 5 alle 9 · 100 €</span><b>Annulla</b></div><small>il messaggio in alto: dice cosa ho fatto</small></div>',
   domanda: '<div class="mn-dis"><div class="mn-d-dom">Per quale cliente?<div><span>Rossi</span><span>Bianchi</span></div></div><small>se non è sicuro, chiede con dei tasti</small></div>',
   conferme: '<div class="mn-dis"><div class="mn-d-avviso"><span>Da confermare: manca il giorno</span></div><div class="mn-d-tasto">✓ Conferme <i>1</i></div><small>quello che non è sicuro aspetta qui</small></div>',
   carta: '<div class="mn-dis"><div class="mn-d-carta"><b>Rossi Mario</b><span>9:00 · Taglio prato · 100 €</span><div><i>Vai</i><i>▶ Inizia</i><i>✓ Fatto</i></div></div><small>la carta di un lavoro, sotto il calendario</small></div>',

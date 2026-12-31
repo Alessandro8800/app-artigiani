@@ -170,12 +170,14 @@ function salva() {
   if (salvando) return;                      // niente doppioni con tocchi ripetuti
   if (modoFoglio === 'modifica') return salvaModifica(true);
   if (modoFoglio === 'cliente') return salvaNuovoCliente();
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (1/1) prova finita col foglio aperto: sale il foglio e quello che hai scritto resta (prima la bozza si perdeva)
   // (30/12) Nome scritto a mano uguale a un cliente che c'è già (anche con maiuscole diverse): è lui, non un doppione
-  if (!clienteScelto) { const scritto = $('f-nome').value.trim(), gia = scritto && clientiConosciuti().find(c => _stessaCosa(c.nome, scritto)); if (gia) clienteScelto = datiCliente(gia.nome); }
-  const nome = clienteScelto ? clienteScelto.nome : $('f-nome').value.trim();
+  // (1/1, controllo generale) anche con le parole in un altro ordine, "Sig." davanti, due spazi o l'apostrofo curvo (come fa la voce)
+  if (!clienteScelto) { const scritto = pulisciNome($('f-nome').value), gia = scritto && clientiConosciuti().find(c => stessoCliente(c.nome, scritto)); if (gia) clienteScelto = datiCliente(gia.nome); }
+  const nome = clienteScelto ? clienteScelto.nome : pulisciNome($('f-nome').value);
   const prezzo = leggiPrezzo($('f-prezzo').value);
   const n = quantiGiorni(), mancano = n > 1 ? n - dateScelte.length : 0;
-  const errore = !nome ? 'Scrivi il nome del cliente' : Number.isNaN(prezzo) ? erroreCifra($('f-prezzo').value)
+  const errore = !nome ? 'Scrivi il nome del cliente' : clienteEliminato(nome) ? NOME_RISERVATO : Number.isNaN(prezzo) ? erroreCifra($('f-prezzo').value)
     : mancano > 0 ? `Scegli ancora ${mancano === 1 ? '1 giorno' : mancano + ' giorni'} nel "Quando"`
     : chiedeFinoA(ripeti) && !ripetiFino ? 'Scegli fino a quando si ripete' : '';
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
@@ -197,6 +199,7 @@ function salva() {
   if (oraVera(ora) && oraFineFoglio && minutiOra(oraFineFoglio) > minutiOra(ora)) { nuovo.fine = oraFineFoglio; if (!(n > 1)) nuovo.durata = Math.round((minutiOra(oraFineFoglio) - minutiOra(ora)) / 15) / 4; }
   if (n > 1) nuovo.date = dateOrdinate();
   lavoroAggiungi(nuovo);
+  dbSalva();   // (1/1, controllo generale) si scrive SUBITO: prima il tasto diceva "Salvato" ma la scrittura partiva dopo 350 ms e dopo il ridisegno (app chiusa in quel momento = lavoro perso)
   if (typeof contaTocco === 'function') contaTocco('lavoro_nuovo');   // (16/12) a mano (a voce lo conta l'assistente)
   forseChiediNotifiche(nuovo);   // (5/12) primo lavoro per domani: "Te lo ricordo domattina?"
   const e = prendiExtra(nome);
@@ -210,6 +213,7 @@ function salva() {
   }
   let ripetuti = 0;
   if (ripeti !== 'no') { e.ripeti = ripeti; e.ripetiFino = chiedeFinoA(ripeti) ? ripetiFino : ''; togliRipetuti(nome, nuovo.cosa); ripetuti = generaSerie(nuovo, ripeti, e.ripetiFino); }
+  const tagliata = ripetuti ? notaSerieTagliata() : '';   // (1/1) serie più lunga di 59 volte: lo dice
   costiDelFoglioIn(nuovo);   // (16/12) Costi e Con chi? del Nuovo lavoro
   setTimeout(() => {
     // Dopo il salvataggio non si apre il giorno: si torna a dove eri (home, o le notifiche se venivi da lì)
@@ -217,7 +221,7 @@ function salva() {
     tutto();
     const nuovaCarta = document.querySelector(`#agenda .lavoro[data-id="${nuovo.id}"]`);   // il lavoro appena salvato si illumina
     if (nuovaCarta) nuovaCarta.classList.add('appena-salvato');
-    if (ripetuti) avvisa(`Salvato: ${nome}, ${nomeGiorno(quando).toLowerCase()}${ripetuti ? ` (+${ripetuti} ripetuti)` : ''}`);
+    if (ripetuti) avvisa(`Salvato: ${nome}, ${nomeGiorno(quando).toLowerCase()}${ripetuti ? ` (+${ripetuti} ripetuti)` : ''}${tagliata ? '. ' + tagliata : ''}`);
     if (!$('scheda').hidden) disegnaScheda();
   }, 350);
 }
@@ -232,10 +236,12 @@ $('foglio').addEventListener('change', () => { if (modoFoglio === 'modifica') sa
 $('foglio').addEventListener('click', e => { if (modoFoglio === 'modifica' && e.target.closest('button') && !e.target.closest('.chiudi')) salvaModificaPresto(); });
 function salvaModifica(chiudi = true) {
   _ritornaInboxKey = null;
-  const vecchio = nomeInModifica, nuovo = $('f-nome').value.trim();
+  // (1/1, controllo generale) Il nome ripulito (spazi doppi, apostrofo curvo) e confrontato come fa la voce: prima "Mario  Rossi" con
+  // due spazi passava, e restavano due clienti che a schermo si leggevano uguali. "Cliente eliminato #N" è riservato.
+  const vecchio = nomeInModifica, nuovo = pulisciNome($('f-nome').value);
   // (21/12) il cliente stesso non conta: prima non si poteva correggere una maiuscola ("mario rossi" → "Mario Rossi")
-  const doppio = nuovo !== vecchio && clientiConosciuti().some(x => x.nome !== vecchio && normalizza(x.nome) === normalizza(nuovo));
-  const errore = !nuovo ? 'Scrivi il nome del cliente' : doppio ? 'Hai già un cliente con questo nome: aggiungi qualcosa per distinguerlo (es. la via)' : '';
+  const doppio = nuovo !== vecchio && clientiConosciuti().some(x => x.nome !== vecchio && stessoCliente(x.nome, nuovo));
+  const errore = !nuovo ? 'Scrivi il nome del cliente' : nuovo !== vecchio && clienteEliminato(nuovo) ? NOME_RISERVATO : doppio ? 'Hai già un cliente con questo nome: aggiungi qualcosa per distinguerlo (es. la via)' : '';
   $('f-errore').textContent = errore; $('f-errore').hidden = !errore;
   if (errore) return false;
   const e = prendiExtra(vecchio);
@@ -272,6 +278,6 @@ function salvaModifica(chiudi = true) {
   dbSalva();
   if (chiudi) { modoFoglio = 'nuovo'; chiudiFoglio(); }
   tutto(); if (!$('scheda').hidden) disegnaScheda();
-  if (ripetuti) avvisa(`${ripetuti} lavori messi in calendario`);
+  if (ripetuti) avvisa(`${ripetuti} lavori messi in calendario${notaSerieTagliata() ? '. ' + notaSerieTagliata() : ''}`);
   return true;
 }

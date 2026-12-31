@@ -14,9 +14,11 @@ beforeEach(() => {
 });
 
 describe('pagamenti', () => {
-  it('eliminare un cliente toglie i suoi pagamenti e lascia quelli degli altri', () => {
+  it('togliere un pagamento lascia stare gli altri', () => {
+    // (1/1) prima qui si provava pagamentiRimuoviDi, che l'app non chiamava mai (tolta col controllo generale):
+    // dal 28/12 eliminare un cliente NON toglie i suoi pagamenti (restano nei Conti sotto "Cliente eliminato #N")
     imposta([], [{ nome: 'A', importo: 10, data: '2026-03-01' }, { nome: 'B', importo: 20, data: '2026-03-02' }]);
-    run(`pagamentiRimuoviDi('A')`);
+    run(`pagamentoRimuovi(pagamenti[0])`);
     expect(run(`pagamenti.map(p => p.nome)`)).toEqual(['B']);
   });
 

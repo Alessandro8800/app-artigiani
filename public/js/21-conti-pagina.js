@@ -94,7 +94,7 @@ function htmlFatti(k) {
   // (21/12) Una casella senza valore non si mostra (prima c'era "—")
   // (16/12) Niente più ore finte: i lavori senza ore non contano nell'euro all'ora, e si dice quanti sono
   const c = '', senza = k.senzaOre || 0;
-  const allOra = k.oreFatti ? Math.round(k.utileConOre / k.oreFatti) : null;
+  const allOra = k.oreFatti ? Math.round(k.utileConOre / k.oreFatti) || 0 : null;   // (1/1) "|| 0": una piccola perdita dava "-0 € ogni ora"
   return `<div class="kc-fatti">
     <span><b>${k.fatti.length}</b>${k.fatti.length === 1 ? 'lavoro fatto' : 'lavori fatti'}</span>
     ${k.ore ? `<span>${c}<b>${fmtDurata(k.ore)}</b>di lavoro</span>` : ''}

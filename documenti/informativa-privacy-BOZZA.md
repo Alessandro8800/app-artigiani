@@ -65,6 +65,7 @@ Per qualsiasi domanda sui tuoi dati scrivi a: `[EMAIL DI CONTATTO]`.
 
 I tuoi dati restano solo sul telefono. Escono solo queste cose, e solo se usi quella funzione:
 - cerchi il tuo paese: il nome che scrivi va a OpenStreetMap (Nominatim) e a Photon (Komoot);
+- scrivi l'indirizzo di un cliente o di un lavoro: la via e il paese che scrivi vanno a OpenStreetMap (Nominatim) e a Photon (Komoot), per suggerirti l'indirizzo giusto mentre scrivi. Parte solo il testo dell'indirizzo: mai il nome del cliente, il telefono o altro;
 - tieni acceso il meteo: la posizione del tuo paese va a MET Norway (istituto meteorologico norvegese);
 - accendi le notifiche: gli orari vanno al nostro server e al servizio di notifiche del tuo telefono;
 - tocchi "Portami lì": l'indirizzo del cliente si apre in Google Maps;
@@ -80,7 +81,7 @@ Non li vendiamo e non li diamo a nessuno per farci pubblicità. Per far funziona
 | Anthropic (Claude) | capire le frasi e scrivere i preventivi | le frasi, i nomi dei clienti, i tuoi prezzi |
 | Google | entrare con il tuo account | che sei entrato in Dimmelo |
 | Il riconoscimento della voce del telefono (di solito Google, su Android) | trasformare la voce in testo | quello che dici a Parla `[DA VERIFICARE]` |
-| OpenStreetMap, Photon, MET Norway | cercare il paese, il meteo | il nome o la posizione del paese |
+| OpenStreetMap, Photon, MET Norway | cercare il paese, suggerire gli indirizzi, il meteo | il nome o la posizione del paese; la via e il paese di un indirizzo che scrivi (senza il nome del cliente) |
 | GitHub | ospitare le pagine dell'app | l'indirizzo internet di chi apre l'app `[DA VERIFICARE]` |
 | `[Stripe, quando ci sarà]` | i pagamenti con carta | i dati del pagamento |
 

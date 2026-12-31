@@ -12,7 +12,7 @@ function vociMenuRapido(nome, lavoro = null) {
   const voci = [];
   // (17/12 sera, prova prove/home-tutto) Un solo menu tenendo premuta la carta: in cima Fatto e Sposta (prima stavano in un menu a parte)
   if (lavoro && !lavoro.memo) {
-    if (lavoro.fatto) voci.push({ ic: 'dafare', t: 'Rimetti da fare', sotto: lavoro.cosa || 'Lavoro', fai: () => { lavoroSegnaFatto(lavoro, false); tutto(); avvisa(`${lavoro.nome}: di nuovo da fare`); } });
+    if (lavoro.fatto) voci.push({ ic: 'dafare', t: 'Rimetti da fare', sotto: lavoro.cosa || 'Lavoro', fai: () => { if (typeof fermaSegnare === 'function' && fermaSegnare()) return; lavoroSegnaFatto(lavoro, false); tutto(); avvisa(`${lavoro.nome}: di nuovo da fare`); } });
     else voci.push({ ic: 'ok', t: 'Segna come fatto', sotto: lavoro.prezzo ? 'poi ti deve ' + euro(lavoro.prezzo) : 'ti chiedo il prezzo', fai: () => { const c = document.querySelector(`#agenda .lavoro[data-id="${lavoro.id}"]`) || document.createElement('div'); c.dataset.id = lavoro.id; segnaFatto(c); } });
     if (!lavoro.fatto) voci.push({ ic: 'sposta', t: 'Sposta', sotto: 'Scegli il giorno nuovo', fai: () => apriCalSposta(lavoro.id) });
   }

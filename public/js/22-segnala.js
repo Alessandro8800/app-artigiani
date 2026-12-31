@@ -5,7 +5,7 @@
 
 // ---- Il controllo dei dati ----
 // Cerca dati rovinati (date sbagliate, cifre che non sono numeri, doppioni). Dice solo QUANTI sono, mai quali.
-const DATA_OK = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T12:00:00'));
+const DATA_OK = s => { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d = new Date(s + 'T12:00:00'); return !isNaN(d) && d.getMonth() + 1 === +s.slice(5, 7) && d.getDate() === +s.slice(8, 10); };   // (1/1) il 31 febbraio non è una data
 const CIFRA_OK = v => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 1e6;
 function controllaDati() {
   const problemi = [], conta = (n, uno, tanti) => { if (n) problemi.push(n === 1 ? uno : `${n} ${tanti}`); };
@@ -68,7 +68,7 @@ function disegnaSegnala(el) {
     + '<pre class="sg-anteprima" id="sg-anteprima" hidden></pre>'
     + `<a class="p-tasto pieno sg-wa" id="sg-manda" href="#">Manda per email</a>`
     + pLink('Copia il testo', 'id="sg-copia"')
-    + (errori.length ? '<br>' + pLink('Cancella gli errori annotati', 'id="sg-svuota"') : '') + '</div>';
+    + (errori.length ? '<br>' + pLink('Elimina gli errori annotati', 'id="sg-svuota"') : '') + '</div>';
   const aggiorna = () => {
     const t = testoSegnalazione(_segnalaBozza);
     // (28/12) all'email dell'assistenza: prima era un WhatsApp senza destinatario, e chi non era entrato non raggiungeva nessuno
@@ -88,7 +88,7 @@ function disegnaSegnala(el) {
   };
   if ($('sg-svuota')) $('sg-svuota').onclick = () => {
     const vecchi = leggiRegistro(); svuotaRegistro(); disegnaCorrente();
-    avvisa('Errori cancellati', { etichetta: 'Annulla', fai: () => { try { localStorage.setItem(REGISTRO_CHIAVE, JSON.stringify(vecchi)); } catch (e) { /* niente */ } disegnaCorrente(); } });
+    avvisa('Errori eliminati', { etichetta: 'Annulla', fai: () => { try { localStorage.setItem(REGISTRO_CHIAVE, JSON.stringify(vecchi)); } catch (e) { /* niente */ } disegnaCorrente(); } });
   };
   aggiorna();
 }

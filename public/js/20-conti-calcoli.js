@@ -78,14 +78,18 @@ function tasseAnno(anno) {
   // (prima il Report diceva "scegli il regime" a chi l'aveva già scelto)
   const fissa = F.regime === 'forfettario' ? Math.round(F.coeff * (F.nuovo ? 5 : 15) / 100) : null;
   const pc = v => inc > 0 ? Math.round(v / inc * 100) : null;
-  return { tot, inc, tasse: r.tasse, iva: r.iva, perc: inc > 0 ? pc(tot) : fissa, percTasse: inc > 0 ? pc(r.tasse) : fissa, percIva: pc(r.iva), scalino: r.scalino, spiega: r.spiega, regime: F.regime, pezzi };
+  // (1/1) quota = la parte vera di ogni euro incassato che va in tasse (senza arrotondare la percentuale): la usa il Report,
+  // così dice la stessa cifra dei Conti
+  const quota = inc > 0 ? tot / inc : F.regime === 'forfettario' ? F.coeff * (F.nuovo ? 5 : 15) / 10000 : null;
+  return { tot, inc, quota, tasse: r.tasse, iva: r.iva, perc: inc > 0 ? pc(tot) : fissa, percTasse: inc > 0 ? pc(r.tasse) : fissa, percIva: pc(r.iva), scalino: r.scalino, spiega: r.spiega, regime: F.regime, pezzi };
 }
 // Il tetto del forfettario: sopra 85.000 € l'anno dopo si esce; sopra 100.000 € si esce subito
 function avvisoTetto(inc) {
   const F = fiscoAttivo();
   if (F.regime !== 'forfettario' || !(inc > 70000)) return '';
-  if (inc > TETTO_SUBITO) return `Hai incassato ${euro(Math.round(inc))} quest'anno: sopra 100.000 € si esce subito dal forfettario. Parlane col commercialista.`;
-  if (inc > TETTO_FORFETTARIO) return `Hai incassato ${euro(Math.round(inc))} quest'anno: sopra 85.000 €, dall'anno prossimo esci dal forfettario. Parlane col commercialista.`;
+  // (1/1) sopra un tetto la cifra si arrotonda in su: con 85.000,01 € diceva "Hai incassato 85.000 €: sopra 85.000 €…"
+  if (inc > TETTO_SUBITO) return `Hai incassato ${euro(Math.ceil(inc))} quest'anno: sopra 100.000 € si esce subito dal forfettario. Parlane col commercialista.`;
+  if (inc > TETTO_FORFETTARIO) return `Hai incassato ${euro(Math.ceil(inc))} quest'anno: sopra 85.000 €, dall'anno prossimo esci dal forfettario. Parlane col commercialista.`;
   return `Hai incassato ${euro(Math.round(inc))} quest'anno. Sopra 85.000 € esci dal forfettario: parlane col commercialista.`;
 }
 // Il vecchio costo fisso "INPS" (creato dall'app fino al 19/12) segue ancora le sue date
@@ -112,7 +116,18 @@ const costoDip = d => (d.stipendio || 0) + (tasseDip(d) || 0) || (d.costoMese > 
 function allineaStipendi() {
   if (typeof DIPENDENTI === 'undefined') return;
   const dip = lavoriConAltri() ? DIPENDENTI.filter(d => eDipendente(d) && d.nome && costoDip(d) > 0 && d.giornoPaga) : [];
-  for (let i = speseRicorrenti.length - 1; i >= 0; i--) if (eStipendio(speseRicorrenti[i]) && !dip.some(d => ID_STIPENDIO + d.nome === speseRicorrenti[i].id)) speseRicorrenti.splice(i, 1);
+  // (1/1) Cambiato il nome a un dipendente: il suo costo fisso cambia nome e TIENE la sua scadenza (prima si toglieva e si rifaceva
+  // dal mese dopo: se "Paga Marco" era ancora da toccare, quello stipendio non entrava mai nei Conti).
+  // È lui se: resta un solo stipendio senza persona, una sola persona senza stipendio, stesso costo e stesso giorno di paga.
+  const senzaPersona = speseRicorrenti.filter(r => eStipendio(r) && !dip.some(d => ID_STIPENDIO + d.nome === r.id));
+  const senzaStipendio = dip.filter(d => !speseRicorrenti.some(r => r.id === ID_STIPENDIO + d.nome));
+  if (senzaPersona.length === 1 && senzaStipendio.length === 1) {
+    const r = senzaPersona[0], d = senzaStipendio[0], p = daIso(r.prossima);
+    if (r.importo === costoDip(d) && r.prossima === giornoDelMese(p.getFullYear(), p.getMonth(), d.giornoPaga)) Object.assign(r, { id: ID_STIPENDIO + d.nome, nome: 'Stipendio ' + d.nome, chi: d.nome });
+  }
+  // Mentre si riscrive la cifra o il giorno di paga (casella vuota per un momento) lo stipendio aspetta, non si butta
+  const aspetta = r => DIPENDENTI.some(d => eDipendente(d) && !dip.includes(d) && d.nome && d.nome === r.chi);
+  for (let i = speseRicorrenti.length - 1; i >= 0; i--) if (eStipendio(speseRicorrenti[i]) && !dip.some(d => ID_STIPENDIO + d.nome === speseRicorrenti[i].id) && !aspetta(speseRicorrenti[i])) speseRicorrenti.splice(i, 1);
   for (const d of dip) {
     const id = ID_STIPENDIO + d.nome, importo = costoDip(d);
     const r = speseRicorrenti.find(x => x.id === id);
@@ -178,7 +193,8 @@ function numeriReport(da, a) {
   const fasce = [0, 0, 0], inRitardo = [];
   for (const c of clientiConosciuti()) {
     const k = conto(c.nome); if (!(k.dovuto > 0)) continue;
-    for (const l of k.daPagare || []) { const g = Math.round((OGGI - daIso(l.data)) / 86400000), r = l.resta != null ? l.resta : l.prezzo || 0; fasce[g <= 30 ? 0 : g <= 60 ? 1 : 2] += r; }
+    const sem = pagaASemestri(c.nome);   // (1/1) chi paga ogni 6 mesi: i giorni si contano dalla scadenza, come in Clienti
+    for (const l of k.daPagare || []) { const g = giorniFermo(c.nome, l.data, sem), r = l.resta != null ? l.resta : l.prezzo || 0; fasce[g <= 30 ? 0 : g <= 60 ? 1 : 2] += r; }
     if (k.giorni > soglie.arancio) inRitardo.push({ c, k });
   }
   inRitardo.sort((x, y) => y.k.giorni - x.k.giorni);
@@ -231,8 +247,11 @@ function soldiFermi() {
   for (const c of clientiConosciuti()) {
     const k = conto(c.nome); if (!(k.dovuto > 0)) continue;
     let p = 0;
+    // (1/1) Chi paga ogni 6 mesi ("paga a giugno") non ha soldi fermi finché non scade: i giorni si contano dalla scadenza,
+    // come in Clienti e negli Avvisi (prima il Report diceva "Incassa 450 €: fermi da più di 2 mesi" a un condominio in regola)
+    const sem = pagaASemestri(c.nome);
     for (const l of k.daPagare || []) {
-      const g = Math.max(0, Math.round((OGGI - daIso(l.data)) / 86400000)), r = l.resta != null ? l.resta : l.prezzo || 0;
+      const g = giorniFermo(c.nome, l.data, sem), r = l.resta != null ? l.resta : l.prezzo || 0;
       const f = fasce.find(f => g <= f.fino); f.euro += r; f.clienti.add(c.nome); p += r * Math.max(1, g);
     }
     peso.push({ nome: c.nome, dovuto: arrotonda(k.dovuto), giorni: k.giorni || 0, peso: p });
@@ -257,7 +276,9 @@ function reportMese(sposta) {
   // tasse (stima, sulla percentuale dell'anno) solo se il regime è scelto
   const T = fiscoAttivo().regime ? tasseAnno(daIso(da).getFullYear()) : null;
   const percTasse = T && T.perc != null ? T.perc : null;
-  const tasse = percTasse != null ? arrotonda(k.ricavi * percTasse / 100) : 0;
+  // (1/1) La cifra si fa con la quota vera di tasseAnno (tasse / incassato dell'anno), non con la percentuale già arrotondata:
+  // prima col 5% il Report diceva 600 € e i Conti 670 € sugli stessi soldi. La percentuale tonda resta solo per le scritte.
+  const tasse = T && T.quota != null ? arrotonda(k.ricavi * T.quota) : 0;
   // le spese in tre, con le due voci più alte di ognuna e il mese prima
   const perLav = x => x.nome, perSp = x => x.sp.tipo || 'Altro';
   const gruppi = [

@@ -5,9 +5,13 @@
 function eliminaLavoroConAnnulla(l) {
   const idx = lavori.indexOf(l);
   if (idx < 0) return;
+  // (1/1, controllo generale) Se il cronometro girava su questo lavoro si ferma con lui (Annulla lo rimette): prima restava acceso
+  // e il giorno dopo chiedeva "a che ora hai finito?" di un lavoro che non c'era più.
+  const crono = cronometro && cronometro.lavoroId === l.id && cronometro.nome === l.nome ? cronometro : null;
+  if (crono) cronometro = null;
   lavoroRimuovi(l);
   chiudiLavoro(); tutto();
-  avvisa('Lavoro eliminato', { etichetta: 'Annulla', fai: () => { lavoroReinserisci(l, idx); tutto(); } });
+  avvisa('Lavoro eliminato', { etichetta: 'Annulla', fai: () => { lavoroReinserisci(l, idx); if (crono && !cronometro) cronometro = crono; tutto(); } });
 }
 // (7/12) Ore fatte: come la Durata (casella + numeri rapidi su una riga), senza il tasto "ore": il titolo dice già ore. Vuota = come previsto (si vede in grigio).
 function htmlOreFatte(l) {
@@ -119,8 +123,11 @@ async function aggiungiGiornoAlLavoro(l) {
 }
 function disegnaLavoro() {
   const l = lavoroAperto, c = datiCliente(l.nome);
-  if (!l.costi) lavoroAggiorna(l, { costi: { generale: null, voci: [] } });
-  allineaPersonale(l);   // (19/12 sera) le ore del collaboratore seguono quelle del lavoro, finché non le scrivi tu
+  // (1/1, controllo generale) Guardare un lavoro non gli scrive niente: prima aprirlo gli aggiungeva i "costi" vuoti, e a prova finita
+  // bastava guardarlo perché salisse "La prova è finita". I costi nascono quando ne aggiungi uno (cst resta da parte fino ad allora).
+  const cst = l.costi || { generale: null, voci: [] };
+  if (!Array.isArray(cst.voci)) cst.voci = [];
+  if (!(typeof soloLettura === 'function' && soloLettura())) allineaPersonale(l);   // (19/12 sera) le ore del collaboratore seguono quelle del lavoro, finché non le scrivi tu
   const costi = costiDi(l), utile = utileDi(l);
   // (16/12, scelta del titolare) Aperto dalla scheda di questo cliente: niente "Scheda cliente" (la freccia indietro porta già lì)
   const daScheda = !$('scheda').hidden && schedaNome === l.nome;
@@ -171,11 +178,11 @@ function disegnaLavoro() {
     return;
   }
   // (9/12) Il vecchio "Costi del lavoro" senza nome diventa una voce come le altre (si vede cos'è e si può togliere)
-  if (l.costi.generale != null) {
-    if (l.costi.generale > 0) l.costi.voci.unshift({ tipo: 'Costi senza nome', importo: l.costi.generale });
-    l.costi.generale = null; dbSalva();
+  if (cst.generale != null && !(typeof soloLettura === 'function' && soloLettura())) {
+    if (cst.generale > 0) cst.voci.unshift({ tipo: 'Costi senza nome', importo: cst.generale });
+    cst.generale = null; dbSalva();
   }
-  const voci = l.costi.voci;
+  const voci = cst.voci;
   const togli = i => `<button type="button" class="togli" data-i="${i}" aria-label="Togli">✕</button>`;
   // Personale: una riga per persona (se aiuta solo metà del lavoro, metti le sue ore); altro costo: nome e cifra
   const riga = (v, i) => v.tipo === 'Personale' ? htmlVocePersonale(v, i, 'lavoro')
@@ -287,6 +294,7 @@ function disegnaLavoro() {
   $('l-corpo').querySelectorAll('.rapido').forEach(b => {
     b.onclick = () => {
       const t = b.dataset.t;
+      if (!l.costi) lavoroAggiorna(l, { costi: cst });
       voci.push(b.dataset.libero ? { tipo: '', importo: null, libero: true } : { tipo: t, importo: null });
       dbSalva(); disegnaLavoro();
       const ultima = [...$('l-corpo').querySelectorAll('.costo-voce')].pop();
@@ -537,7 +545,8 @@ $('k-dopo').onclick = () => { if (kSpost < 0) { kSpost++; kBarra = null; disegna
 let spesaAperta = null, spesaBozza = null;
 // ======== SPESE ========
 function apriSpesa(sp) {
-  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
+  // (1/1) una spesa già segnata si può sempre APRIRE per guardarla (in sola lettura non si salva comunque); ferma solo quella nuova
+  if (!sp && typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   spesaAperta = sp; _spLavoriTutti = false; _spLavCerca = ''; _spCatTutte = false; _spCostiTutti = false;
   // (19/12, collaudo) le spese vecchie senza "modo" sono spese di una volta: così in Come la conto c'è una scelta accesa
   // (19/12 sera, il titolare) una spesa nuova parte "Dell'attività"; "Di un lavoro" finisce nei Costi del lavoro scelto

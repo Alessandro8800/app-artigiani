@@ -45,9 +45,9 @@ describe('codice che non serve più', () => {
   const file = [...indice.matchAll(/<script src="\.\/(js\/[^"]+)"><\/script>/g)].map(m => 'public/' + m[1]);
   const tutto = file.map(f => fs.readFileSync(f, 'utf8')).join('\n') + indice;
   const volte = nome => (tutto.match(new RegExp(`(?<![\\w$])${nome}(?![\\w$])`, 'g')) || []).length;
-  it('BUCO (piccolo): due funzioni che nessuno chiama (pagamentiRimuoviDi, pagamentiRipristina)', () => {
-    expect(volte('pagamentiRimuoviDi')).toBe(1);
-    expect(volte('pagamentiRipristina')).toBe(1);
+  it('CHIUSO (piccolo): le due funzioni che nessuno chiamava (pagamentiRimuoviDi, pagamentiRipristina) non ci sono più', () => {
+    expect(volte('pagamentiRimuoviDi')).toBe(0);
+    expect(volte('pagamentiRipristina')).toBe(0);
   });
   it('a posto: nessuna funzione definita due volte nei file dell’app (la seconda coprirebbe la prima)', () => {
     const nomi = {};

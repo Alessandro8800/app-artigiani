@@ -52,7 +52,7 @@ async function telefono(righe = []) {
   run('ARCHIVIO.segnaPronto()');
   return letto;
 }
-const tabella = () => JSON.parse(run('JSON.stringify([..._tab.values()].filter(r => r.chiave !== "copiaDiPrima").sort((a, b) => a.chiave < b.chiave ? -1 : 1))'));
+const tabella = () => JSON.parse(run('JSON.stringify([..._tab.values()].filter(r => r.chiave !== "copiaDiPrima" && r.chiave !== "copiaDiMezzo").sort((a, b) => a.chiave < b.chiave ? -1 : 1))'));
 const riga = k => run(`(_tab.get(${JSON.stringify(k)}) || {}).valore`);
 // i timer partono subito (per i passi che aspettano: "l'app si riapre…")
 // (disegnaImpostazioni nell'ambiente finto non gira: non c'entra con quello che si prova)
@@ -108,13 +108,21 @@ describe('salvataggio sul telefono (ARCHIVIO + dbSalva)', () => {
   });
   // BUCO (PICCOLO): la striscia rossa c'è, ma il lavoro NON si salva da solo quando lo spazio torna: resta solo in memoria finché
   // non si tocca "Riprova" o un'altra cosa. Chi chiude l'app con la striscia a schermo lo perde. Giusto: riprovare da soli ogni tanto.
-  it('BUCO: dopo un salvataggio fallito l\'app non riprova da sola', async () => {
+  // (1/1) CHIUSO: dopo un salvataggio fallito l'app riprova da sola (ogni 15 secondi, e quando va in secondo piano o si chiude).
+  it('CHIUSO: dopo un salvataggio fallito l\'app riprova da sola', async () => {
     await telefono();
+    run(`var _sveglie = []; setTimeout = (f, ms) => { _sveglie.push([f, ms]); return _sveglie.length; };`);
     run(`_guasto = new Error('x'); lavori.push({ id: 1, nome: 'Rossi', data: '2026-12-10' }); dbSalva();`);
     await fermo();
-    run('_guasto = null'); await fermo();
-    expect(riga('lavori') || '').not.toContain('Rossi');   // lo spazio è tornato, ma nel database il lavoro non c'è ancora
-    expect(/setInterval\([^)]*dbSalva|addEventListener\('(pagehide|beforeunload)'/.test(fs.readFileSync(path.join(process.cwd(), 'public/js/05-salvataggio.js'), 'utf8'))).toBe(false);
+    expect(riga('lavori') || '').not.toContain('Rossi');
+    expect(run('_sveglie.filter(s => s[1] === 15000).length')).toBe(1);   // la sveglia per riprovare è partita
+    run('_guasto = null; _sveglie.find(s => s[1] === 15000)[0]()'); await fermo();   // passano i 15 secondi
+    expect(riga('lavori')).toContain('Rossi');
+    expect(run('_strisce.at(-1)')).toBe('');
+    // e senza niente da riprovare non fa niente
+    const prima = run('_scritture'); run('riprovaSalvataggio()'); await fermo();
+    expect(run('_scritture')).toBe(prima);
+    expect(/addEventListener\('pagehide', riprovaSalvataggio\)/.test(fs.readFileSync(path.join(process.cwd(), 'public/js/05-salvataggio.js'), 'utf8'))).toBe(true);
   });
   it('a posto: il database risponde male alla lettura → l\'app si ferma e non salva (non copre i dati col vuoto)', async () => {
     avviaAmbiente(); run(DEXIE_FINTO);
@@ -126,13 +134,14 @@ describe('salvataggio sul telefono (ARCHIVIO + dbSalva)', () => {
   });
   // BUCO (PICCOLO, raro): se nel database manca la riga "lavori" ma ci sono pagamenti e note, l'app li prende per "prima volta",
   // non li carica e al primo salvataggio li copre col vuoto. Giusto: "prima volta" solo se non c'è NESSUNA riga.
-  it('BUCO: senza la riga "lavori" pagamenti e note non si caricano e vengono coperti col vuoto', async () => {
+  it('CHIUSO: senza la riga "lavori" pagamenti e note si caricano lo stesso e restano sul telefono', async () => {
     await telefono([{ chiave: 'pagamenti', valore: JSON.stringify([{ nome: 'Rossi', importo: 50, data: '2026-12-10' }]) },
       { chiave: 'noteRapide', valore: JSON.stringify([{ id: 1, titolo: 'x', testo: 'comprare il filo' }]) }]);
-    expect(run('pagamenti.length')).toBe(0);
-    expect(run('noteRapide.length')).toBe(0);
+    expect(run('pagamenti.length')).toBe(1);
+    expect(run('noteRapide.length')).toBe(1);
     run('dbSalva()'); await fermo();
-    expect(riga('pagamenti')).toBe('[]');   // i 50 € sono spariti dal telefono
+    expect(riga('pagamenti')).toContain('"importo":50');   // i 50 € sono ancora lì
+    expect(riga('noteRapide')).toContain('comprare il filo');
   });
 });
 
@@ -151,25 +160,31 @@ describe('dati vecchi o rovinati all\'apertura (riparaDati)', () => {
   });
   // BUCO (MEDIO): il prezzo di un LAVORO scritto come testo non diventa un numero (per pagamenti e spese sì, dal 30/12).
   // "80" resta testo: nei conti si attacca agli altri come una scritta. Giusto: come per i pagamenti, "80" → 80 e "45,50" → 45.5.
-  it('BUCO: prezzo del lavoro scritto come testo: "80" resta testo e i conti si sbagliano; "45,50" viene buttato', async () => {
+  it('CHIUSO: prezzo del lavoro scritto come testo: "80" e "45,50" diventano numeri e i conti tornano', async () => {
     await telefono([{ chiave: 'lavori', valore: JSON.stringify([
       { id: 1, nome: 'Rossi', data: '2026-12-01', fatto: true, prezzo: '80' }, { id: 2, nome: 'Rossi', data: '2026-12-02', fatto: true, prezzo: 20 },
       { id: 3, nome: 'Verdi', data: '2026-12-03', fatto: true, prezzo: '45,50' }]) }]);
-    expect(run('typeof lavori[0].prezzo')).toBe('string');
-    const dovuto = run(`conto('Rossi').dovuto`);
-    expect(dovuto).not.toBe(100);              // a mano: 80 + 20 = 100
-    expect(run('lavori[2].prezzo')).toBe(null);   // i 45,50 € di Verdi non ci sono più (resta solo la riga "rotto-lavori")
+    expect(run('lavori[0].prezzo')).toBe(80);
+    expect(run(`conto('Rossi').dovuto`)).toBe(100);   // a mano: 80 + 20 = 100
+    expect(run('lavori[2].prezzo')).toBe(45.5);
+    // "1.200" è milleduecento (come quando lo scrivi a mano); una scritta che non è una cifra resta fuori
+    await telefono([{ chiave: 'lavori', valore: JSON.stringify([{ id: 1, nome: 'A', data: '2026-12-01', prezzo: '1.200' }, { id: 2, nome: 'B', data: '2026-12-01', prezzo: 'ciao' }]) }]);
+    expect(run('[lavori[0].prezzo, lavori[1].prezzo]')).toEqual([1200, null]);
   });
   // BUCO (PICCOLO): una data che non esiste ma "sembra" giusta passa il controllo: il lavoro resta, ma in nessun giorno del calendario.
-  it('BUCO: il 31 febbraio passa per buono (riparaDati e il controllo dei dati)', async () => {
-    await telefono([{ chiave: 'lavori', valore: JSON.stringify([{ id: 1, nome: 'Rossi', data: '2027-02-31', prezzo: 50 }]) }]);
-    expect(run('lavori[0].data')).toBe('2027-02-31');
-    expect(run('controllaDati().length')).toBe(0);
+  it('CHIUSO: il 31 febbraio non passa più per buono (riparaDati lo porta a oggi; il controllo dei dati lo vede)', async () => {
+    await telefono([{ chiave: 'lavori', valore: JSON.stringify([{ id: 1, nome: 'Rossi', data: '2027-02-31', prezzo: 50 }, { id: 2, nome: 'Neri', data: '2028-02-29', prezzo: 50 }]) }]);
+    expect(run('lavori[0].data')).toBe(run('tra(0)'));
+    expect(run('lavori[1].data')).toBe('2028-02-29');   // il 29 febbraio di un anno bisestile esiste
+    await fermo();
+    expect(riga('rotto-lavori')).toContain('2027-02-31');   // la riga com'era resta da parte
+    run(`lavori[0].data = '2027-02-31'`);
+    expect(run('controllaDati().join()')).toContain('senza data giusta');
   });
   // BUCO (PICCOLO): numero del lavoro come testo ("7") accanto a 7: per riparaDati sono diversi, restano tutti e due.
-  it('BUCO: numero doppio non visto se uno è scritto come testo', async () => {
-    await telefono([{ chiave: 'lavori', valore: JSON.stringify([{ id: 7, nome: 'A', data: '2026-12-01' }, { id: '7', nome: 'B', data: '2026-12-01' }]) }]);
-    expect(JSON.parse(run('JSON.stringify(lavori.map(l => l.id))'))).toEqual([7, '7']);
+  it('CHIUSO: numero doppio visto anche se uno è scritto come testo (il numero di un lavoro è sempre un numero)', async () => {
+    await telefono([{ chiave: 'lavori', valore: JSON.stringify([{ id: 7, nome: 'A', data: '2026-12-01' }, { id: '7', nome: 'B', data: '2026-12-01' }, { id: '12', nome: 'C', data: '2026-12-01' }, { id: 'x"><b>', nome: 'D', data: '2026-12-01' }]) }]);
+    expect(JSON.parse(run('JSON.stringify(lavori.map(l => l.id))'))).toEqual([7, 13, 12, 14]);
   });
   it('a posto: una parte "leggera" rovinata (cronometro, conferme) non ferma l\'app e resta da parte', async () => {
     const letto = await telefono([{ chiave: 'cronometro', valore: '{rotto' }, { chiave: 'inbox', valore: '[[' }, { chiave: 'lavori', valore: '[]' }]);
@@ -237,15 +252,15 @@ describe('copia su file: esporta e rimetti', () => {
     expect(tabella()).toEqual(prima);
     expect(run('_ricariche')).toBe(0);
     expect(run('ARCHIVIO.pronto()')).toBe(true);
-    // BUCO (PICCOLO) dentro la prova: la frase è sbagliata. Il file era buono, è il telefono che è pieno; ma l'app dice
-    // "Questo file non è una copia dei dati". (La copia online, nello stesso caso, dice giusto: "forse il telefono è pieno".)
-    expect(detto).toContain('Questo file non è una copia dei dati');
+    // (1/1) CHIUSO: la frase dice la cosa vera (il file era buono, è il telefono che è pieno)
+    expect(detto).toBe('Il telefono è pieno: non sono riuscito a rimettere la copia. Non ho cambiato niente');
   });
   // BUCO (MEDIO): la frase a schermo dice "Tengo da parte i dati di adesso per 30 giorni: se sbagli, torni indietro".
   // Ma il posto è UNO solo: al secondo ripristino di fila (file sbagliato, poi quello giusto; o lo stesso due volte) i dati
   // veri di partenza non ci sono più da nessuna parte. Giusto: non coprire una copia "di prima" più vecchia di pochi minuti
   // senza dirlo, o tenerne due.
-  it('BUCO: due ripristini di fila → "Torna a com\'era prima" riporta al PRIMO ripristino, i dati veri di partenza sono persi', async () => {
+  // (1/1) CHIUSO: i dati di partenza restano "di prima"; quelli del primo file vanno in un secondo posto ("di mezzo"): non si perde niente.
+  it('CHIUSO: due ripristini di fila → "Torna a com\'era prima" riporta ai dati VERI di partenza; quelli di mezzo restano da parte', async () => {
     await telefono();
     run(RIEMPI); run('dbSalva()'); await fermo();
     const veri = tabella();
@@ -253,12 +268,33 @@ describe('copia su file: esporta e rimetti', () => {
     timerSubito();
     await importa(copia('File Sbagliato'));
     await importa(copia('File Giusto'));
-    expect(await run('ARCHIVIO.tornaAPrima()')).toBe(true);
-    expect(riga('lavori')).toContain('File Sbagliato');
-    expect(await run('ARCHIVIO.tornaAPrima()')).toBe(true);   // avanti e indietro: sempre e solo tra i due file
     expect(riga('lavori')).toContain('File Giusto');
-    expect(JSON.stringify(run('[..._tab.values()].map(r => r.valore).join("")')).includes('Angelo Mario')).toBe(false);   // i dati veri: spariti
-    expect(veri.length).toBeGreaterThan(5);
+    expect(await run('ARCHIVIO.copiaDiMezzo().then(c => c.righe.find(r => r.chiave === "lavori").valore)')).toContain('File Sbagliato');
+    expect(await run('ARCHIVIO.tornaAPrima()')).toBe(true);
+    expect(tabella()).toEqual(veri);                          // i dati veri di partenza, riga per riga
+    expect(await run('ARCHIVIO.tornaAPrima()')).toBe(true);   // avanti e indietro: tra i dati veri e l'ultimo file
+    expect(riga('lavori')).toContain('File Giusto');
+    expect(await run('ARCHIVIO.tornaAPrima(true)')).toBe(true);   // e si possono riprendere anche quelli di mezzo
+    expect(riga('lavori')).toContain('File Sbagliato');
+    expect(await run('ARCHIVIO.copiaDiPrima().then(c => c.righe.find(r => r.chiave === "lavori").valore)')).toContain('Angelo Mario');   // i dati veri sono ancora da parte
+    // né la copia fatta adesso né quella online portano via i dati messi da parte
+    expect((await run('ARCHIVIO.leggiTutto()')).some(r => /copiaDi/.test(r.chiave))).toBe(false);
+    // la schermata chiede quali: "Quelli di partenza" o "Quelli di mezzo"
+    run(`var _scelte = []; chiediSceltaTra = async o => { _scelte.push(o); return 'prima'; }`);
+    await run('tornaAPrimaDelRipristino()'); await fermo();
+    expect(run('_scelte[0].scelte.map(s => s.testo)')).toEqual(['Quelli di partenza', 'Quelli di mezzo']);
+    expect(tabella()).toEqual(veri);
+  });
+  it('a posto (1/1): una copia rimessa più di un giorno dopo prende il posto dei dati "di prima" (un solo posto, come sempre)', async () => {
+    await telefono();
+    run(RIEMPI); run('dbSalva()'); await fermo();
+    const copia = n => JSON.stringify({ versione: 2, lavori: [{ id: 1, nome: n, data: '2026-11-01' }], pagamenti: [], archivio: [{ chiave: 'lavori', valore: JSON.stringify([{ id: 1, nome: n, data: '2026-11-01' }]) }] });
+    timerSubito();
+    await importa(copia('File Uno'));
+    run(`(() => { const r = _tab.get('copiaDiPrima'), c = JSON.parse(r.valore); c.quando = new Date(Date.now() - 3 * 86400000).toISOString(); r.valore = JSON.stringify(c); })()`);   // tre giorni dopo
+    await importa(copia('File Due'));
+    expect(await run('ARCHIVIO.copiaDiMezzo()')).toBe(null);
+    expect(await run('ARCHIVIO.copiaDiPrima().then(c => c.righe.find(r => r.chiave === "lavori").valore)')).toContain('File Uno');
   });
   it('a posto: "Torna a com\'era prima" rimette davvero tutto com\'era (e si può rifare avanti e indietro)', async () => {
     await telefono();
@@ -277,36 +313,64 @@ describe('copia su file: esporta e rimetti', () => {
   // BUCO (MEDIO): il controllo del file guarda solo se le righe sono liste o oggetti, non cosa c'è dentro. Una copia con una nota
   // (o un lavoro) "null" dentro l'archivio passa, prende il posto dei dati, e alla riapertura l'app dice "Non riesco a leggere i
   // tuoi dati" e resta ferma: da lì NON c'è il tasto "Torna a com'era prima" (i dati buoni sono da parte, ma non si raggiungono).
-  it('BUCO: una copia con una riga "null" dentro passa il controllo e poi l\'app resta bloccata, senza strada per tornare indietro', async () => {
+  // (1/1) CHIUSO in tre punti: il controllo la rifiuta prima; se una nota rovinata c'è già, l'apertura non si ferma più; e la schermata
+  // ferma, quando ci sono dati da parte, ha il tasto "Torna a com'era prima".
+  it('CHIUSO: una copia con una riga "null" dentro viene rifiutata prima; e la schermata ferma offre "Torna a com\'era prima"', async () => {
     await telefono();
     run(RIEMPI); run('dbSalva()'); await fermo();
+    const prima = tabella();
     timerSubito();
     const cattiva = JSON.stringify({ versione: 2, lavori: [], pagamenti: [], archivio: [{ chiave: 'lavori', valore: '[{"id":1,"nome":"A","data":"2026-12-01"}]' }, { chiave: 'noteRapide', valore: '[null]' }] });
-    expect(run('(t => controllaCopia(JSON.parse(t)))')(cattiva)).toBe('');
-    expect(await importa(cattiva)).toContain('Dati ripristinati');
+    expect(run('(t => controllaCopia(JSON.parse(t)))')(cattiva)).toBe('ha dentro righe rovinate (noteRapide)');
+    expect(await importa(cattiva)).toBe('Questa copia ha dentro righe rovinate (noteRapide): non ho cambiato niente');
+    expect(tabella()).toEqual(prima);
+    expect(run('_domande.length')).toBe(0);
+    // una nota "null" già dentro il database (arrivata prima di questa correzione): l'app si apre lo stesso e la toglie
+    expect((await telefono([{ chiave: 'lavori', valore: '[]' }, { chiave: 'noteRapide', valore: '[null,{"id":1,"titolo":"x","testo":"y"}]' }])).ok).toBe(true);
+    expect(run('noteRapide.length')).toBe(1);
+    // l'app non parte dopo un ripristino (lavori scritti male): la schermata ferma ha il tasto per tornare indietro, e funziona
+    await telefono(); run(RIEMPI); run('dbSalva()'); await fermo();
+    await run(`ARCHIVIO.sostituisciTutto([{ chiave: 'lavori', valore: '[{"id":1' }])`);
     const righe = JSON.parse(run('JSON.stringify([..._tab.values()])'));
     avviaAmbiente(); run(DEXIE_FINTO); run(`(righe => { for (const r of righe) _tab.set(r.chiave, r); })`)(righe);
     await run('ARCHIVIO.apri()');
-    expect((await run('dbCarica()')).ok).toBe(false);   // → schermata "Non riesco a leggere i tuoi dati"
-    expect(await run('ARCHIVIO.copiaDiPrima().then(c => !!c)')).toBe(true);   // i dati buoni ci sono ancora…
-    expect(/tornaAPrima|i-prima/.test(run('datiNonLetti.toString()'))).toBe(false);   // …ma la schermata ferma ha solo "Riprova" e "Salva una copia"
+    const letto = await run('dbCarica()');
+    expect(letto.ok).toBe(false);   // → schermata "Non riesco a leggere i tuoi dati"
+    // (lo schermo finto: solo per il tempo in cui la schermata ferma si disegna, poi torna quello di prima)
+    run(`var _pezzi = {}, _creaVero = document.createElement, _appendiVero = document.body.appendChild;
+      document.createElement = () => { const pop = { setAttribute() {}, querySelector: q => (_pezzi[q] = _pezzi[q] || { hidden: q === '#blocco-prima' }) }; _pezzi.pop = pop; return pop; }; document.body.appendChild = () => {};`);
+    run('(l => { try { datiNonLetti(l); } finally { document.createElement = _creaVero; document.body.appendChild = _appendiVero; } })')(letto); await fermo();
+    expect(run(`_pezzi.pop.innerHTML`)).toContain('id="blocco-prima" hidden>Torna a com’era prima');
+    expect(run(`_pezzi.pop.innerHTML`)).not.toMatch(/Unexpected|JSON|position/);   // niente inglese a schermo…
+    expect(run(`_pezzi.pop.innerHTML`)).toContain('Una parte dei dati è scritta in un modo che l’app non capisce.');
+    expect(run(`_pezzi['#blocco-prima'].hidden`)).toBe(false);   // …e il tasto compare, perché i dati di prima ci sono
+    await run(`_pezzi['#blocco-prima'].onclick()`);
+    expect(tabella()).toEqual(prima);
+    expect(run('_ricariche')).toBe(1);
+    expect((await run('copiaGrezza()')).errore).toMatch(/JSON|Unexpected|Syntax/);   // il testo tecnico viaggia nella copia per l'assistenza
   });
   // BUCO (PICCOLO): una copia fatta con una versione PIÙ NUOVA dell'app (versione 3, 99…) si rimette senza dire niente.
-  it('BUCO: copia di una versione futura rimessa senza nessun avviso', async () => {
+  it('CHIUSO: copia di una versione futura: la domanda lo dice prima di rimetterla', async () => {
     await telefono(); timerSubito();
     const detto = await importa(JSON.stringify({ versione: 99, lavori: [], pagamenti: [], archivio: [{ chiave: 'lavori', valore: '[]' }, { chiave: 'cosaNuova', valore: 'x' }] }));
     expect(detto).toContain('Dati ripristinati');
-    expect(run('_domande[0].testo')).not.toMatch(/versione|più nuova|aggiorna/i);
+    expect(run('_domande[0].testo')).toContain('versione dell’app più nuova di questa');
+    await importa(JSON.stringify({ versione: 2, lavori: [], pagamenti: [], archivio: [{ chiave: 'lavori', valore: '[]' }] }));
+    expect(run('_domande[0].testo')).not.toMatch(/più nuova/);
   });
   // BUCO (PICCOLO, solo copie di prima del 4/12 o file scritti a mano): la copia "vecchia" (senza archivio) dice "Prende il posto
   // di tutto" ma note, preventivi e costi fissi restano quelli di PRIMA, mescolati ai lavori nuovi; e senza "impostazioni" restano anche le spese.
-  it('BUCO: copia vecchia (senza archivio): note, preventivi, costi fissi e spese di prima restano mescolati ai dati nuovi', async () => {
+  // (1/1) CHIUSO dicendo la cosa vera: la copia vecchia porta solo lavori, pagamenti e clienti; il resto resta, e la domanda lo dice
+  // (non si cancellano note, preventivi e costi fissi di adesso: "mai cancellare quello che c'è già").
+  it('CHIUSO: copia vecchia (senza archivio): la domanda dice che note, preventivi e costi fissi restano quelli di adesso', async () => {
     await telefono();
     run(RIEMPI); run('dbSalva()'); await fermo();
     timerSubito();
     const detto = await importa(JSON.stringify({ lavori: [{ id: 9, nome: 'Nuovo', data: '2026-11-01' }], pagamenti: [] }));
     expect(detto).toContain('Dati ripristinati: 1 lavori');
-    expect(run('_domande[0].testo')).toContain('Prende il posto di tutto');
+    expect(run('_domande[0].testo')).not.toContain('Prende il posto di tutto');
+    expect(run('_domande[0].testo')).toContain('È una copia vecchia: prende il posto di lavori, pagamenti e clienti di adesso');
+    expect(run('_domande[0].testo')).toContain('Note, preventivi e costi fissi restano quelli che hai ora.');
     expect(run('[noteRapide.length, preventivi.length, speseRicorrenti.length, spese.length].join()')).toBe('1,1,1,1');
   });
   it('a posto: la copia vecchia (senza archivio) mette comunque da parte i dati di prima', async () => {
@@ -396,7 +460,9 @@ describe('copia online: quando copre i dati buoni', () => {
   // BUCO (MEDIO): Mario esce, sullo stesso telefono entra Luigi (un altro Google, magari per sbaglio: capita a chi ne ha due).
   // Luigi online non ha niente → i dati di Mario salgono sull'account di Luigi senza nessuna domanda.
   // Giusto: se sul telefono ci sono dati nati con un altro account, chiedere prima ("Questi dati sono tuoi?").
-  it('BUCO: i dati di Mario salgono sull\'account di Luigi senza domanda', async () => {
+  // (1/1) CHIUSO (scelta del titolare): l'app chiede prima "Su questo telefono ci sono già dei dati. Sono tuoi?".
+  // Sì = salgono sul nuovo account; No = restano solo sul telefono e la copia online non parte finché non lo dice lui.
+  it('CHIUSO: sul telefono ci sono i dati di Mario ed entra Luigi (online vuoto) → l\'app chiede "Sono tuoi?"; con No non sale niente', async () => {
     serverNuovo();
     const gM = await entraSulServer('mario@esempio.it', 'tel-A');
     await telefono(); run(RIEMPI); run('dbSalva()'); await fermo();
@@ -406,10 +472,28 @@ describe('copia online: quando copre i dati buoni', () => {
     expect(run('statoCopiaOnline().legata')).toBeUndefined();
     const gL = await entraSulServer('luigi@esempio.it', 'tel-A');
     collega('luigi@esempio.it', gL, 'tel-A', null);
+    const online = () => env.DB._db.prepare("SELECT u.email, c.lavori FROM copie c JOIN utenti u ON u.id = c.utente WHERE c.quale = 'ultima' ORDER BY u.email").all().map(r => r.email + ':' + r.lavori);
+    // risponde No
+    run(`_domande.length = 0; chiediConferma = async o => { _domande.push(o); return false; }`);
     await run('guardaCopiaOnline()');
-    expect(run('_domande.length + _scelte.length')).toBe(0);
-    const righe = env.DB._db.prepare("SELECT u.email, c.lavori FROM copie c JOIN utenti u ON u.id = c.utente WHERE c.quale = 'ultima' ORDER BY u.email").all();
-    expect(righe.map(r => r.email + ':' + r.lavori)).toEqual(['luigi@esempio.it:2', 'mario@esempio.it:2']);
+    expect(run('_domande.length')).toBe(1);
+    expect(run('_domande[0].titolo')).toBe('Su questo telefono ci sono già dei dati');
+    expect(run('_domande[0].testo')).toMatch(/^Sono tuoi\?/);
+    expect(online()).toEqual(['mario@esempio.it:2']);
+    run(`lavori[0].prezzo = 77; _guardataAlle = 0`);
+    expect(await run('mandaCopiaOnline()')).toBe('no');   // e non parte nemmeno dopo, da sola
+    await run('guardaCopiaOnline()');
+    expect(run('_domande.length')).toBe(1);               // né lo richiede a ogni apertura
+    expect(run('copiaNonMia()')).toBe(true);              // in Impostazioni › Account si legge, col tasto per ripensarci
+    expect(online()).toEqual(['mario@esempio.it:2']);
+    // ci ripensa (Impostazioni › Account › "Sono miei: mandali online"): risponde Sì
+    run(`chiediConferma = async o => { _domande.push(o); return true; }; disegnaImpostazioni = () => {}`);
+    await run('mandaDatiDiQui()');
+    expect(run('_domande.length')).toBe(2);
+    const righe = online();
+    expect(righe).toEqual(['luigi@esempio.it:2', 'mario@esempio.it:2']);
+    // Mario che esce e rientra sul suo telefono non riceve nessuna domanda (i dati sono i suoi)
+    expect(run(`(ACCOUNT = { gettone: 'x', email: 'luigi@esempio.it' }, datiDiUnAltro())`)).toBe(false);
     expect((await apriDati(env.DB._db.prepare("SELECT c.dati FROM copie c JOIN utenti u ON u.id = c.utente WHERE u.email = 'luigi@esempio.it'").get().dati)).lavori[0].nome).toBe("D'Angelo Mario");
   });
   it('a posto: Luigi ha già una sua copia online e sul telefono ci sono i dati di Mario → chiede "Quali dati tengo?" e senza risposta non manda', async () => {
@@ -476,21 +560,32 @@ describe('copia online: due telefoni, rete che cade, risposte rovinate', () => {
   // telefono dice di essere in rete) la copia non sale e NON resta scritto niente: "Ferma dal…" non compare mai, nemmeno dopo
   // settimane. In Impostazioni resta la data dell'ultima copia riuscita, come se fosse normale. Il "Ferma dal" c'è solo quando
   // il server risponde di no. Giusto: segnare "ferma dal" anche quando la richiesta fallisce (e toglierlo al primo invio riuscito).
-  it('BUCO: la rete cade a ogni invio → nessun "Ferma dal…", nessun avviso, per quanto tempo passi', async () => {
+  // (1/1) CHIUSO: si ricorda da quando non sale; dopo due giorni lo dice in Impostazioni ("Ferma dal…") e con l'avviso, come per gli errori del server.
+  it('CHIUSO: la rete cade a ogni invio → dopo due giorni compare "Ferma dal…" e l\'avviso; al primo invio riuscito si toglie', async () => {
     serverNuovo();
     const g = await entraSulServer('mario@esempio.it', 'tel-A');
     await telefono(); run(RIEMPI); run('dbSalva()'); await fermo();
     collega('mario@esempio.it', g, 'tel-A', { di: 'mario@esempio.it', legata: true, quando: '2026-12-01T10:00:00.000Z', impronta: 'vecchia' });
     run('_rete = false');
     for (let i = 0; i < 5; i++) expect(await run('mandaCopiaOnline()')).toBe('no');
-    expect(run('statoCopiaOnline().fermaDal')).toBeUndefined();
-    expect(run('copiaFerma()')).toBe(null);
-    run('avvisaCopiaFerma()');
+    const dal = run('statoCopiaOnline().fermaDal');
+    expect(typeof dal).toBe('string');                         // resta scritto da quando (la prima volta, non l'ultima)
+    expect(run('statoCopiaOnline().fermaPerche')).toBe('rete');
+    expect(run('copiaFerma()')).toBe(null);                    // un momento senza rete non è ancora "ferma"
     expect(run('_detti.length')).toBe(0);
+    // passano tre giorni, e la rete cade ancora
+    run(`scriviStatoCopia({ ...statoCopiaOnline(), fermaDal: new Date(Date.now() - 3 * 86400000).toISOString() })`);
+    expect(await run('mandaCopiaOnline()')).toBe('no');
+    expect(run('copiaFerma().perche')).toBe('non riesco a raggiungere il server. Riprovo da solo');
+    expect(run('_detti.at(-1)')).toMatch(/^La copia online dei tuoi dati è ferma dal /);
+    expect(await run('mandaCopiaOnline()')).toBe('no');
+    expect(run('_detti.length')).toBe(1);                      // l'avviso al massimo una volta al giorno
     expect(rigaServer('ultima')).toBe(null);
-    // quando la rete torna, al giro dopo sale (questo regge)
+    // quando la rete torna, al giro dopo sale e "Ferma dal" sparisce
     run('_rete = true');
     expect(await run('mandaCopiaOnline()')).toBe('mandata');
+    expect(run('statoCopiaOnline().fermaDal')).toBeUndefined();
+    expect(run('copiaFerma()')).toBe(null);
   });
   it('a posto: il server risponde 500 → resta scritto "ferma dal" e al primo invio riuscito si toglie', async () => {
     await telefono(); run(RIEMPI);
@@ -520,19 +615,22 @@ describe('copia online: due telefoni, rete che cade, risposte rovinate', () => {
   });
   // BUCO (PICCOLO): quando la copia online è rovinata (non si apre) l'app dice "riprova quando c'è campo": il campo c'è,
   // riprovare non serve a niente. Giusto: "La copia online è rovinata: scrivici".
-  it('BUCO: copia online che non si apre → la frase dà la colpa al campo', async () => {
+  it('CHIUSO: copia online che non si apre → la frase dice che è rovinata (il campo c\'entra solo quando manca davvero)', async () => {
     await telefono(); timerSubito();
     run(`ACCOUNT = { gettone: 'g', email: 'mario@esempio.it' }; fetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, copia: { dati: 'gz:${Buffer.from('non compressa').toString('base64')}' } }) });`);
+    await run('rimettiCopiaOnline()');
+    expect(run('_detti[0]')).toBe('La copia online è rovinata e non si apre: non ho cambiato niente. Scrivici da Segnala un problema');
+    run(`_detti.length = 0; fetch = async () => { throw new TypeError('Failed to fetch'); }`);
     await run('rimettiCopiaOnline()');
     expect(run('_detti[0]')).toBe('Non riesco a scaricare la copia: riprova quando c’è campo');
   });
   // BUCO (PICCOLO): sessione scaduta da sola (90 giorni ferma, o 1 anno): l'app dice "Sei entrato da un altro telefono". Non è vero.
-  it('BUCO: sessione scaduta → la frase dice "Sei entrato da un altro telefono"', async () => {
+  it('CHIUSO: sessione scaduta → la frase non dà più per certo "Sei entrato da un altro telefono"', async () => {
     await telefono(); run(RIEMPI);
     run(`ACCOUNT = { gettone: 'scaduto', email: 'mario@esempio.it' }; scriviStatoCopia({ di: 'mario@esempio.it', legata: true }); var _entra = []; apriEntra = m => _entra.push(m);
       fetch = async () => ({ ok: false, status: 401, json: async () => ({ motivo: 'non_entrato' }) });`);
     expect(await run('mandaCopiaOnline()')).toBe('non_entrato');
-    expect(run('_entra[0]')).toContain('Sei entrato da un altro telefono');
+    expect(run('_entra[0]')).toBe('Devi entrare di nuovo: capita se sei entrato da un altro telefono o se è passato tanto tempo.');
     expect(run('dentro()')).toBe(false);
   });
   it('a posto: dopo Esci non sale più niente', async () => {
@@ -584,10 +682,16 @@ describe('aggiornamento dell\'app (versione nuova) e segnalazione', () => {
   // ma l'ultimo tocco è su un tasto (una scelta veloce, il giorno, "Con chi?") o la tastiera è chiusa → ricarica subito.
   // Il lavoro nuovo si ritrova (bozza); spesa, pagamento, cliente nuovo, nota, preventivo a metà: persi (provato nel browser, vedi nota).
   // Giusto: non ricaricare finché c'è un foglio aperto (#foglio non nascosto), o aspettare che l'app vada in secondo piano.
-  it('BUCO: versione nuova con un foglio aperto e il cursore fuori dalle caselle → ricarica subito', () => {
-    expect(occupato({ visibilityState: 'visible', activeElement: { tagName: 'BUTTON' } }, null)).toBe(false);
-    expect(occupato({ visibilityState: 'visible', activeElement: { tagName: 'BODY' } }, null)).toBe(false);
-    expect(riga).not.toMatch(/foglio|bozza/);
+  // (1/1) CHIUSO: finché c'è un foglio aperto (o una domanda a schermo) non si ricarica; si ricarica quando si chiude o l'app va in secondo piano.
+  it('CHIUSO: versione nuova con un foglio aperto e il cursore fuori dalle caselle → aspetta', () => {
+    const conFoglio = aperto => ({ visibilityState: 'visible', activeElement: { tagName: 'BUTTON' }, querySelector: s => (aperto ? {} : null), _s: null });
+    expect(occupato(conFoglio(true), null)).toBe(true);
+    expect(occupato(conFoglio(false), null)).toBe(false);                       // niente di aperto: si ricarica
+    expect(occupato({ ...conFoglio(true), visibilityState: 'hidden' }, null)).toBe(false);   // app in secondo piano: si ricarica
+    expect(riga).toContain(`.foglio-sfondo:not([hidden]), .q-pop:not([hidden]), .prev-info-pop`);
+    // i fogli della pagina sono davvero di questi due tipi
+    const pagina = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+    for (const id of ['foglio', 'lavoro', 'np-pop', 'nn-pop', 'spesa-pop', 'prev-form']) expect(pagina, id).toMatch(new RegExp(`class="(foglio-sfondo|q-pop)" id="${id}"`));
   });
   it('a posto: la segnalazione non porta via nomi, telefoni, indirizzi o cifre dei clienti', async () => {
     await telefono(); run(RIEMPI);
@@ -611,14 +715,11 @@ describe('"Salvato" prima che sia vero, e i lucchetti con la copia', () => {
   // 0,7 s con un processore 4 volte più lento, 2,9 s con 1.000 lavori. Se in quel tempo l'app si chiude o si ricarica, il lavoro
   // non c'è più, dopo che il tasto ha detto "Salvato". (Fatto, Pagamento e Spesa invece chiedono la scrittura subito.)
   // Giusto: dbSalva() subito dopo lavoroAggiungi, prima del setTimeout.
-  it('BUCO: Nuovo lavoro dice "Salvato" ma scrive sul telefono solo dopo 350 ms e dopo il ridisegno', () => {
+  it('CHIUSO: Nuovo lavoro scrive sul telefono subito, prima di dire "Salvato" e prima del ridisegno', () => {
     const f = fs.readFileSync(path.join(process.cwd(), 'public/js/03c-calendario-del-foglio.js'), 'utf8');
     const corpo = f.slice(f.indexOf('\nfunction salva() {'), f.indexOf('\n}\n', f.indexOf('\nfunction salva() {')));
-    expect(corpo).toContain('</svg>Salvato');
-    expect(corpo).toContain('lavoroAggiungi(nuovo);');
-    expect(corpo).not.toContain('dbSalva');
-    expect(corpo).toMatch(/setTimeout\(\(\) => \{[\s\S]*tutto\(\);[\s\S]*\}, 350\);/);
-    expect(run('lavoroAggiungi.toString()')).not.toContain('dbSalva');
+    expect(corpo).toMatch(/lavoroAggiungi\(nuovo\);\s*dbSalva\(\);/);
+    expect(corpo.indexOf('dbSalva();')).toBeLessThan(corpo.indexOf('}, 350);'));
   });
   // Da sapere (scelta scritta in HANDOFF: "chi ne ha di più li tiene", "mai cancellare quello che c'è già"): in prova, rimettere
   // una copia con 100 clienti, 5 collaboratori e 10 lavori veloci li dà tutti. Dopo, i lucchetti fermano solo le aggiunte nuove.

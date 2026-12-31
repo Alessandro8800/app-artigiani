@@ -55,6 +55,11 @@ function pianoAdesso() {
   if (!dentro()) return { tipo: 'fuori', fino: null, giorni: null };
   const p = pianoSalvato();
   if (!p || p.di !== ACCOUNT.email) return { tipo: 'prova', fino: null, giorni: null };   // appena entrato: il server non ha ancora risposto
+  // (1/1, controllo generale) Il piano tenuto sul telefono può essere rovinato (o di un tipo che questa versione non conosce): mai
+  // "NaN giorni", mai una schermata rotta. Tipo sconosciuto = come appena entrato, in attesa del server; data rovinata = senza data.
+  if (!['prova', 'pro', 'finita', 'bloccato'].includes(p.tipo)) { _pianoChiestoAlle = 0; return { tipo: 'prova', fino: null, giorni: null }; }
+  if (p.fino != null && !_DATA_BUONA(p.fino)) { p.fino = null; _pianoChiestoAlle = 0; }
+  for (const k of ['giorno', 'visto']) if (p[k] != null && !_DATA_BUONA(p[k])) delete p[k];
   // Senza campo il conto dei giorni lo fa il telefono: una prova (o un Pro) con la data passata è finita
   // (30/12) Orologio portato indietro: vale il giorno più avanti mai visto dopo l'ultima risposta del server
   let oggi = tra(0); const visto = p.giorno || p.visto || '';
@@ -62,7 +67,8 @@ function pianoAdesso() {
   const giorni = p.fino ? Math.round((daIso(p.fino) - daIso(oggi)) / 86400000) : null;
   // (31/12) Un Pro senza campo il giorno del rinnovo NON si blocca: ha 7 giorni di margine, poi decide il server appena c'è internet
   const scaduto = !!p.fino && (p.tipo === 'prova' ? p.fino < oggi : p.tipo === 'pro' && giorni < -7);
-  return { tipo: scaduto ? 'finita' : p.tipo, fino: p.fino || null, giorni, disdetto: !scaduto && p.tipo === 'pro' && !!p.disdetto, stripe: !!p.stripe };   // (30/12) stripe: ha pagato con carta, quindi ha 'Carta e ricevute'
+  // (1/1) daControllare: era Pro, ed è in sola lettura solo perché il telefono non sente il server da più di una settimana (non ha mai avuto una "prova finita")
+  return { tipo: scaduto ? 'finita' : p.tipo, fino: p.fino || null, giorni, disdetto: !scaduto && p.tipo === 'pro' && !!p.disdetto, stripe: !!p.stripe, daControllare: scaduto && p.tipo === 'pro' };   // (30/12) stripe: ha pagato con carta, quindi ha 'Carta e ricevute'
 }
 // (31/12) Il codice di questo archivio: nasce una volta, sta nei dati dell'attività e quindi viaggia in ogni copia.
 // Il server ci lega la fine della prova: rimettere una copia su un account nuovo non fa ripartire i 30 giorni.
@@ -91,6 +97,7 @@ function soloLettura() {
 const GIORNI_AVVISO_PROVA = 5;
 function avvisoProva() {
   const p = pianoAdesso(), apri = () => { if (typeof chiudiAvvisi === 'function') chiudiAvvisi(); apriPaginaPro(); };
+  if (p.tipo === 'finita' && p.daControllare) return { gruppo: 'Il tuo abbonamento', chiave: 'abbonamento:controllo', alto: true, titolo: 'Serve internet per controllare l’abbonamento', sotto: 'I tuoi dati li vedi tutti. Appena c’è internet l’app lo controlla da sola e torni a segnare.', azione: 'Riprova', fai: () => aggiornaPiano(true) };
   if (p.tipo === 'finita') return { gruppo: 'La tua prova', chiave: 'prova:finita', alto: true, titolo: 'La prova è finita', sotto: 'I tuoi dati li vedi tutti. Per segnare ancora serve Dimmelo Pro.', azione: 'Passa a Pro', fai: apri };
   if (p.tipo !== 'prova' || p.giorni == null || p.giorni > GIORNI_AVVISO_PROVA) return null;
   const quando = p.giorni <= 0 ? 'finisce oggi' : p.giorni === 1 ? 'finisce domani' : `finisce tra ${p.giorni} giorni`;
@@ -102,6 +109,21 @@ function avvisoProva() {
 // (le Impostazioni, la copia dei dati) e prima a prova finita non si riusciva più ad aprirle. _visto = l'ultimo valore visto di ogni riga.
 let _scritturaPersa = false, _fermaAlle = 0;
 const _visto = new Map();
+// (1/1, controllo generale) Cose che nascono da sole solo APRENDO una schermata (le categorie dei costi fissi, la prima volta che si apre
+// il Profilo): non sono una modifica della persona. Prima bastava aprire il Profilo perché al tocco dopo salisse "La prova è finita".
+const NATE_DA_SOLE = { datiAttivita: ['categorieFissi', 'fissiStelle'] };
+function _cambiataDavvero(r) {
+  const prima = _visto.get(r.chiave);
+  if (prima === r.valore) return false;
+  const nate = NATE_DA_SOLE[r.chiave];
+  if (!nate || typeof prima !== 'string' || typeof r.valore !== 'string') return true;
+  try {
+    const a = JSON.parse(prima), b = JSON.parse(r.valore);
+    for (const k of nate) if (!(k in a)) delete b[k];
+    if (JSON.stringify(a) !== JSON.stringify(b)) return true;
+    _visto.set(r.chiave, r.valore); return false;   // è solo com'è adesso
+  } catch (e) { return true; }
+}
 // (31/12, collaudo) Gli iPhone vecchi (prima di iOS 16.4) non dicono se c'è stato un tocco: lì il foglio non saliva mai. Ce lo segniamo noi.
 let _ultimoTocco = 0;
 if (typeof document !== 'undefined' && document.addEventListener) for (const ev of ['pointerdown', 'touchstart', 'keydown']) document.addEventListener(ev, () => { _ultimoTocco = Date.now(); }, true);
@@ -111,7 +133,7 @@ function scritturaFerma(righe) {
   if (!perche) { for (const r of righe || []) _visto.set(r.chiave, r.valore); return false; }   // si può scrivere: è questo l'ultimo stato buono
   if (righe && righe.length && righe.every(r => String(r.chiave).startsWith('rotto-'))) return false;   // le righe rovinate messe da parte al caricamento
   const tocco = toccoAdesso();
-  const cambiate = (righe || []).filter(r => _visto.get(r.chiave) !== r.valore);
+  const cambiate = (righe || []).filter(_cambiataDavvero);
   if (!tocco || !_visto.size) for (const r of cambiate) _visto.set(r.chiave, r.valore);   // senza tocco (o la prima volta): è solo com'è adesso
   else if (cambiate.length) {
     _scritturaPersa = true;
@@ -149,6 +171,7 @@ async function aggiornaPiano(subito = false) {
 function pianoCambiato() {
   try {
     if (!$('vista-impostazioni').hidden && typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
+    else if ($('vista-profilo') && !$('vista-profilo').hidden && typeof disegnaProfilo === 'function') disegnaProfilo();   // (1/1) diventato Pro col Profilo aperto: i lucchetti restavano finché non lo riaprivi
     if (!$('vista-conti').hidden && typeof disegnaConti === 'function') disegnaConti();
     const pop = $('pro-pagina'); if (pop && !pop.hidden) disegnaPaginaPro();
     const abb = $('abb-pagina'); if (abb && abb.parentElement) disegnaAbbonamento(abb.parentElement);
@@ -201,6 +224,7 @@ function segnaFrasiGratisFinite() {
 function fermaParla() {
   const t = pianoAdesso().tipo;
   if (t === 'finita') { apriFoglioPiano('finita'); return true; }   // (31/12) a prova finita l'assistente è fermo
+  if (t === 'bloccato') { apriFoglioPiano('bloccato'); return true; }   // (1/1, controllo generale) account fermato: Parla è fermo come i tasti (prima il microfono partiva e il server rifiutava la frase)
   if (t !== 'prova' || !frasiGratisFinite()) return false;
   apriFoglioPiano('parla'); return true;
 }
@@ -241,6 +265,7 @@ function rigaPiano() {
   if (p.tipo === 'pro') return unisci('Dimmelo Pro', _finoAl(p.fino));
   if (p.tipo === 'prova') return unisci('Prova', _giorniProva(p.giorni));
   if (p.tipo === 'bloccato') return 'Account fermato · scrivici';
+  if (p.tipo === 'finita' && p.daControllare) return 'Dimmelo Pro · serve internet per controllarlo';   // (1/1) non ha mai avuto una "prova finita"
   if (p.tipo === 'finita') return 'Prova finita · per segnare serve Pro';
   return 'Non sei entrato · per segnare entra con Google';
 }
@@ -250,6 +275,7 @@ function testiFoglioPiano(quale, chi) {
   const entra = 'Entra con Google: è un tocco, nessuna password.';
   if (quale === 'fuori') return { titolo: 'Per segnare serve entrare', testo: 'I tuoi lavori, i clienti e i conti sono tutti qui: li vedi e puoi portarti via la copia. Per segnare ancora entra con Google: è un tocco, nessuna password.' };
   if (quale === 'bloccato') return { titolo: 'Account fermato', testo: 'I tuoi lavori, i clienti e i conti sono tutti qui: li vedi e puoi portarti via la copia. Per riattivarlo scrivici.' };
+  if (quale === 'finita' && pianoAdesso().daControllare) return { titolo: 'Serve internet per controllare l’abbonamento', testo: 'Questo telefono non riesce a controllare il tuo Dimmelo Pro da più di una settimana. I tuoi lavori, i clienti e i conti sono tutti qui. Appena c’è internet l’app lo controlla da sola e torni a segnare.' };
   if (quale === 'finita') return { titolo: 'La prova è finita', testo: `I tuoi lavori, i clienti e i conti sono tutti qui: li vedi e puoi portarti via la copia. Per segnare ancora serve Dimmelo Pro: ${_prezzoMese()}.` };
   // (30/12) i lucchetti
   if (quale === 'solleciti') {
@@ -279,11 +305,13 @@ function chiudiFoglioPiano(resta) { const v = $('piano-foglio'); if (v && v.remo
 function apriFoglioPiano(quale, chi) {
   chiudiFoglioPiano();
   const t = testiFoglioPiano(quale, chi), fuori = pianoAdesso().tipo === 'fuori';
+  const soloChiudi = quale === 'bloccato' || (quale === 'finita' && !!pianoAdesso().daControllare);   // (1/1) niente "Passa a Pro" a chi è già Pro e aspetta solo internet
+  if (soloChiudi && quale === 'finita') aggiornaPiano(true);
   const v = document.createElement('div');
   v.id = 'piano-foglio'; v.className = 'piano-velo';
   v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', t.titolo);
   v.innerHTML = `<div class="piano-foglio"><h2>${sicuro(t.titolo)}</h2>${t.anteprima ? `<div class="piano-anteprima">${sicuro(t.anteprima)}</div>` : ''}<p>${sicuro(t.testo)}</p>`
-    + (quale === 'bloccato' ? '' : pTasto(fuori ? 'Entra con Google' : 'Passa a Pro', { attr: 'data-piano-si="1"' })) + pLink(quale === 'bloccato' ? 'Chiudi' : 'Non ora', 'id="piano-foglio-chiudi"') + '</div>';
+    + (soloChiudi ? '' : pTasto(fuori ? 'Entra con Google' : 'Passa a Pro', { attr: 'data-piano-si="1"' })) + pLink(soloChiudi ? 'Chiudi' : 'Non ora', 'id="piano-foglio-chiudi"') + '</div>';
   v.onclick = e => {
     const b = e.target.closest ? e.target : null; if (!b) return;
     if (b === v || b.closest('#piano-foglio-chiudi')) return chiudiFoglioPiano();
@@ -369,13 +397,14 @@ const scriviAlTitolare = testo => window.open(`https://wa.me/${WHATSAPP_TITOLARE
 // Il titolare: "tutto ciò che serve all'utente per gestirlo, anche se vuole togliere l'abbonamento".
 // Il piano resta visibile solo qui (nessun avviso). I pagamenti li dice il server (GET /account/abbonamento).
 let _abbPagamenti = null, _abbDi = '', _abbSiChiede = false, _abbPronto = false, _abbTempo;
-const abbValore = () => ({ pro: 'Dimmelo Pro', prova: 'Prova', finita: 'Prova finita', bloccato: 'Fermato' })[pianoAdesso().tipo] || 'Da iniziare';
+const abbValore = () => pianoAdesso().daControllare ? 'Da controllare' : ({ pro: 'Dimmelo Pro', prova: 'Prova', finita: 'Prova finita', bloccato: 'Fermato' })[pianoAdesso().tipo] || 'Da iniziare';
 // Cosa ha adesso, in una frase
 function abbCosaHai(p) {
   const g = limitiGratis(), gratis = `${g.frasi_giorno} frasi al giorno con Parla, fino a ${g.clienti} clienti e ${g.preventivi_mese} stime veloci al mese`;
   if (p.tipo === 'pro') return 'Hai tutto: Parla, preventivi completi, tutti i clienti che vuoi e il Report avanzato.';
   if (p.tipo === 'prova') return `Sei in prova${p.fino ? ' ' + _finoAl(p.fino) : ''}: segni tutto a mano, con ${gratis}. Finita la prova i tuoi dati restano qui, ma per segnare ancora serve Dimmelo Pro. <b>Non paghi niente e non devi disdire niente.</b>`;
   if (p.tipo === 'bloccato') return 'Il tuo account è stato fermato. Scrivici e lo sistemiamo. I tuoi lavori restano qui.';
+  if (p.tipo === 'finita' && p.daControllare) return 'Questo telefono non riesce a controllare il tuo Dimmelo Pro da più di una settimana: serve internet. I tuoi lavori, i clienti e i conti sono tutti qui; appena c’è internet torni a segnare.';
   if (p.tipo === 'finita') return 'La prova è finita. I tuoi lavori, i clienti e i conti sono tutti qui: li vedi e puoi portarti via la copia. Per segnare ancora serve Dimmelo Pro.';
   return `In prova hai ${gratis}.`;
 }
@@ -388,7 +417,7 @@ function disegnaAbbonamento(el) {
       + pTasto('Entra con Google', { attr: 'data-entra="1"' }) + pNota('Non serve la carta e non devi disdire niente.') + '</div>';
     return;
   }
-  const paga = p.tipo === 'prova' || p.tipo === 'finita', disdici = p.tipo === 'pro' && p.fino && !p.disdetto;
+  const paga = p.tipo === 'prova' || (p.tipo === 'finita' && !p.daControllare), disdici = p.tipo === 'pro' && p.fino && !p.disdetto;
   // (31/12, il titolare) a chi può pagare niente testo: la riga del piano, la carta e Passa a Pro
   let h = pRiga({ nome: 'Il tuo piano', valore: sicuro(rigaPiano()), apre: false }) + (paga ? '' : `<p class="p-testo">${abbCosaHai(p)}</p>`);
   if (p.disdetto) h += `<p class="p-testo"><b>Hai disdetto.</b> Resti in Pro ${_finoAl(p.fino)}. Dopo, i tuoi lavori restano tutti qui e li vedi, ma per segnare ancora serve Pro.</p>` + pTasto('Ci ho ripensato: resto in Pro', { attr: 'id="abb-riattiva"' });

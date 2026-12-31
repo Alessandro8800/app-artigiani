@@ -61,57 +61,88 @@ const notifichePulite = `lavori.length = 0; cronometro = null; meteo = {};
 
 // ============================================================================================================
 describe('1 · SOLA LETTURA: guardare deve restare libero', () => {
-  // BUCO (MEDIO): aprire un lavoro per GUARDARLO gli aggiunge i "costi" vuoti (08-lavori-e-conti.js:122). In sola lettura
-  // quella è una modifica: al primo salvataggio dopo un tocco (anche solo "Indietro") sale "La prova è finita" e, chiuso
-  // il foglio, l'app si ricarica. Giusto: guardare non cambia niente, nessun foglio.
-  // (Nel browser: prova finita → tocco la carta di Rossi → Indietro → foglio "La prova è finita" → l'app si ricarica.)
-  it('BUCO: a prova finita, aprire un lavoro solo per guardarlo fa salire "La prova è finita"', () => {
+  // CHIUSO (1/1): aprire un lavoro per GUARDARLO non gli scrive più i "costi" vuoti (08-lavori-e-conti.js, disegnaLavoro):
+  // guardare non cambia niente, nessun foglio. I costi nascono quando ne aggiungi uno.
+  it('CHIUSO: a prova finita, aprire un lavoro solo per guardarlo non fa salire niente', () => {
     run(`lavori.push({ id: 5, nome: 'Rossi Mario', data: tra(0), ora: '10:00', fatto: false, prezzo: 80, cosa: 'Siepe' })`);
     finita(); run('tocco(true); lavoroAperto = lavori[0]; try { disegnaLavoro(); } catch (e) { /* lo schermo finto non disegna */ }');
-    expect(run('lavori[0].costi')).toEqual({ generale: null, voci: [] });   // giusto: resta com'era (senza costi)
+    expect(run('lavori[0].costi')).toBeUndefined();                         // resta com'era (senza costi)
     run('dbSalva(); giraTimer(0)');
-    expect(run('_fogli')).toEqual(['finita']);                              // giusto: []
-    expect(run('_scritturaPersa')).toBe(true);                              // giusto: false (alla chiusura del foglio si ricarica)
+    expect(run('_fogli')).toEqual([]);
+    expect(run('_scritturaPersa')).toBe(false);
+    expect(run('disegnaLavoro.toString()')).toContain("if (!l.costi) lavoroAggiorna(l, { costi: cst });");   // nascono solo aggiungendo un costo
     expect(run('_scritture.length')).toBe(0);
   });
   // BUCO (MEDIO, stessa causa): basta DISEGNARE il Profilo perché nascano le "categorie dei costi fissi"
   // (categorieFissi, chiamata dal valore della voce "catfissi"). Poi il primo tocco che salva fa salire il foglio.
-  it('BUCO: a prova finita, aprire il Profilo la prima volta prepara lo stesso foglio', () => {
-    run('delete datiAttivita.categorieFissi');
-    finita(); run('tocco(true); categorieFissi(); dbSalva(); giraTimer(0)');
+  // (1/1) CHIUSO in scritturaFerma (05e): le categorie che nascono da sole aprendo il Profilo non contano come una modifica.
+  it('CHIUSO: a prova finita, aprire il Profilo la prima volta non prepara nessun foglio (una modifica vera sì)', () => {
+    run('delete datiAttivita.categorieFissi; delete datiAttivita.fissiStelle');
+    finita(); run('tocco(true); categorieFissi(); fissiStelle(); dbSalva(); giraTimer(0)');
     expect(run('Array.isArray(datiAttivita.categorieFissi)')).toBe(true);
-    expect(run('_scritturaPersa')).toBe(true);                              // giusto: false
+    expect(run('_scritturaPersa')).toBe(false);
+    expect(run('_fogli')).toEqual([]);
+    expect(run('_scritture.length')).toBe(0);                               // e comunque non si scrive niente
+    // una modifica vera nella stessa riga (il nome dell'attività) fa salire il foglio, come sempre
+    run(`const prima = datiAttivita.nome; datiAttivita.nome = 'Cambiato a prova finita'; dbSalva(); giraTimer(0); datiAttivita.nome = prima`);
+    expect(run('_fogli')).toEqual(['finita']);
+    expect(run('_scritturaPersa')).toBe(true);
+    // e anche cambiare le categorie che c'erano già (non sono più "nate da sole")
+    run(`_fogli.length = 0; _scritturaPersa = false; _fermaAlle = 0; _visto.clear(); tocco(false); dbSalva(); tocco(true); datiAttivita.categorieFissi.push('Nuova'); dbSalva(); giraTimer(0); datiAttivita.categorieFissi.pop()`);
+    expect(run('_fogli')).toEqual(['finita']);
   });
-  // BUCO (MEDIO): i tasti delle notifiche ("Tutto fatto", "Fatto", "Ferma ora") arrivano senza un tocco dentro l'app:
-  // in sola lettura l'app dice "segnato fatto", ma non scrive niente e non fa salire nessun foglio. Alla riapertura è tutto come prima.
-  // Giusto: non dire "fatto" e mostrare il foglio (o non mettere quei tasti nelle notifiche di chi è in sola lettura).
-  it('BUCO: a prova finita "Tutto fatto" dalla notifica dice «1 lavoro segnato fatto» ma non salva e non avvisa', () => {
+  // CHIUSO (1/1): i tasti delle notifiche ("Tutto fatto", "Fatto", "Ferma ora") in sola lettura non fanno e non dicono "fatto":
+  // sale il foglio "La prova è finita" (13-notifiche.js, eseguiAzioneNotifica).
+  it('CHIUSO: a prova finita "Tutto fatto" dalla notifica non segna e non dice «segnato fatto»: sale il foglio', () => {
     run(`lavori.push({ id: 5, nome: 'Rossi Mario', data: tra(0), ora: '10:00', fatto: false, prezzo: 80, cosa: 'Siepe' })`);
     finita(); run(`_detti.length = 0; eseguiAzioneNotifica('tuttofatto', { giorno: tra(0) }); giraTimer(0)`);
-    expect(run('_detti')).toEqual(['1 lavoro segnato fatto']);              // giusto: nessuna frase di successo
-    expect(run('lavori[0].fatto')).toBe(true);                              // solo in memoria
+    expect(run('_detti')).toEqual([]);
+    expect(run('lavori[0].fatto')).toBe(false);
     expect(run('_scritture.length')).toBe(0);
-    expect(run('_fogli')).toEqual([]);                                      // giusto: ['finita']
+    expect(run('_fogli')).toEqual(['finita']);
   });
-  it('BUCO: a prova finita "Fatto" (promemoria) e "Ferma ora" (cronometro) dalla notifica: stessa bugia', () => {
+  it('CHIUSO: a prova finita "Fatto" (promemoria) e "Ferma ora" (cronometro) dalla notifica: niente "fatto", sale il foglio', () => {
     run(`lavori.push({ id: 5, nome: 'Rossi Mario', data: tra(0), ora: '10:00', fatto: false, prezzo: 80 }, { id: 6, nome: 'Chiamare Neri', data: tra(0), ora: '15:00', memo: true, fatto: false, prezzo: 0 })`);
     finita(); run(`_detti.length = 0; eseguiAzioneNotifica('memofatto', { id: 6 })`);
-    expect(run('_detti')).toEqual(['Fatto: Chiamare Neri']);
+    expect(run('_detti')).toEqual([]);
+    expect(run('lavori[1].fatto')).toBe(false);
     run(`cronometro = { lavoroId: 5, nome: 'Rossi Mario', inizio: Date.now() - 3600000, pause: [] }; _detti.length = 0; eseguiAzioneNotifica('fermatempo', {}); giraTimer(0)`);
-    expect(run('cronometro')).toBe(null);
-    expect(run('_detti[0]')).toContain('fermo per oggi');
+    expect(run('cronometro.lavoroId')).toBe(5);                             // non fermato a metà: niente ore "segnate" solo a schermo
+    expect(run('_detti')).toEqual([]);
     expect(run('_scritture.length')).toBe(0);
-    expect(run('_fogli')).toEqual([]);
+    expect(run('_fogli')).toEqual(['finita', 'finita']);
     run('cronometro = null');
   });
-  // BUCO (PICCOLO): in sola lettura "si vede tutto", ma un pagamento o una spesa già segnati non si possono nemmeno APRIRE
-  // per rileggerli (data, come, nota): apriPagamento e apriSpesa fermano anche la lettura (07-clienti.js:458, 08-lavori-e-conti.js:540).
-  it('BUCO: a prova finita un pagamento o una spesa già segnati non si aprono nemmeno per guardarli', () => {
-    run(`pagamenti.push({ id: 1, nome: 'Verdi Carlo', importo: 60, data: tra(-2), come: 'contanti' })`);
+  // CHIUSO l'1/1 per il PAGAMENTO (07-clienti.js): in sola lettura si apre per rileggerlo, con le caselle ferme e senza Elimina.
+  it('CHIUSO: a prova finita un pagamento già segnato si apre per guardarlo (caselle ferme, niente Elimina); toccare una scelta fa salire il foglio', () => {
+    run(`pagamenti.push({ id: 1, nome: 'Verdi Carlo', importo: 60, data: tra(-2), nota: 'contanti' })`);
     finita();
-    run('try { apriPagamento(pagamenti[0]); } catch (e) {}');
-    expect(run('_fogli')).toEqual(['finita']);                              // giusto: [] e il foglio del pagamento aperto in sola lettura
+    const html = run(`(() => { const pop = { hidden: true, innerHTML: '' }, tasti = {}; const tasto = id => tasti[id] || (tasti[id] = { querySelectorAll: () => [tasti.scelta || (tasti.scelta = {})], querySelector: () => ({}) });
+      _finti['pag-pop'] = pop; for (const id of ['pag-chiudi', 'pag-lavori', 'pag-giorno']) _finti[id] = tasto(id); _finti['pag-elimina'] = null;
+      try { apriPagamento(pagamenti[0]); tasti.scelta.onclick(); tasti['pag-giorno'].onclick(); } finally { for (const id of ['pag-pop', 'pag-chiudi', 'pag-lavori', 'pag-giorno', 'pag-elimina']) delete _finti[id]; }
+      return [pop.hidden, pop.innerHTML]; })()`);
+    expect(html[0]).toBe(false);                                            // il foglio del pagamento è aperto
+    expect(html[1]).toContain('Verdi Carlo'); expect(html[1]).toContain('value="contanti" placeholder="Es. acconto, in contanti" readonly');
+    expect(html[1]).toMatch(/id="pag-importo"[^>]*readonly/);
+    expect(html[1]).not.toContain('Elimina pagamento');
+    expect(run('_fogli')).toEqual(['finita', 'finita']);                    // solo toccando una scelta (lavoro, giorno) sale "La prova è finita"
+    expect(run('[pagamenti.length, pagamenti[0].importo, pagamenti[0].data === tra(-2)]')).toEqual([1, 60, true]);
+  });
+  it('CHIUSO: a prova finita "Pagato tutto", "In parte" e la spunta Pagato dell’elenco fanno salire il foglio e non dicono più "pagato 150 €"', () => {
+    // Prima (07-clienti.js) insieme al foglio si leggeva "Bianchi Anna: pagato 150 €", e niente era salvato.
+    run(`lavori.push({ id: 1, nome: 'Bianchi Anna', data: tra(-3), fatto: true, prezzo: 150, cosa: 'Taglio prato' })`);
+    finita();
+    run(`_fogli.length = 0; _detti.length = 0; var _ds = disegnaScheda; disegnaScheda = () => {}; schedaNome = 'Bianchi Anna';
+      try { pagaTutto({ disabled: false }); pagaParte(); segnaPagato({ dataset: { nome: 'Bianchi Anna' }, classList: { contains: () => false, add() {} } }); } finally { disegnaScheda = _ds; }`);
+    expect(run('_fogli')).toEqual(['finita', 'finita', 'finita']);
+    expect(run('[pagamenti.length, _detti.filter(t => /pagato/i.test(t)).length]')).toEqual([0, 0]);
+  });
+  // BUCO (PICCOLO), resta per la SPESA: apriSpesa ferma anche la lettura (08-lavori-e-conti.js:540).
+  it('CHIUSO: a prova finita una spesa già segnata si apre per guardarla; quella nuova fa salire il foglio', () => {
+    finita();
     run(`_fogli.length = 0; _fermaAlle = 0; try { apriSpesa({ id: 1, nome: 'Benzina', importo: 45.5, data: tra(-1) }); } catch (e) {}`);
+    expect(run('_fogli')).toEqual([]);
+    run(`_fogli.length = 0; _fermaAlle = 0; try { apriSpesa(); } catch (e) {}`);
     expect(run('_fogli')).toEqual(['finita']);
   });
   it('a posto: a prova finita i tasti veri (Fatto, nuovo lavoro, pagamento, spesa, cronometro) fanno salire il foglio', () => {
@@ -125,26 +156,39 @@ describe('1 · SOLA LETTURA: guardare deve restare libero', () => {
 describe('2 · ACCOUNT FERMATO e piani strani', () => {
   // BUCO (MEDIO): con l'account fermato tutti i tasti sono fermi, ma Parla no (05e-piano.js:201-206 ferma solo "finita"):
   // il microfono parte, la frase va al server che la rifiuta, e l'app dice "... I tasti funzionano come sempre" (05c:96), che è falso.
-  it('BUCO: account fermato, Parla non è fermato (i tasti sì)', () => {
+  it('CHIUSO: account fermato, Parla è fermo come i tasti: sale il foglio "Account fermato"', () => {
     run(`entra(); ricordaPiano(server('bloccato', null))`);
     expect(run('pianoAdesso().tipo')).toBe('bloccato');
-    expect(run('fermaParla()')).toBe(false);                                // giusto: true, col foglio "Account fermato"
-    expect(run('_fogli')).toEqual([]);
-    expect(run('fermaSegnare()')).toBe(true);
+    expect(run('fermaParla()')).toBe(true);
     expect(run('_fogli')).toEqual(['bloccato']);
-    expect(leggi('js/05c-chiamate-assistente.js')).toContain("'. I tasti funzionano come sempre.'");
+    expect(run('fermaSegnare()')).toBe(true);
+    expect(run('_fogli')).toEqual(['bloccato', 'bloccato']);
+    expect(run(`testiFoglioPiano('bloccato').titolo`)).toBe('Account fermato');
+    // se una frase arriva lo stesso al server e lui la rifiuta, l'avviso non dice più "I tasti funzionano come sempre"
+    expect(leggi('js/05c-chiamate-assistente.js')).toContain("err.motivo === 'bloccato' ? '.' : '. I tasti funzionano come sempre.'");
   });
   // BUCO (PICCOLO): Impostazioni › Assistente vocale dice "Attivo" a chi ha l'account fermato.
-  it('BUCO: account fermato, la riga "Assistente vocale" dice «Attivo»', () => {
+  it('CHIUSO: account fermato, la riga "Assistente vocale" dice «Fermo»', () => {
     run(`entra(); _pianoFinto = 'bloccato'`);
-    expect(run(`tutteVociImp().find(v => v.id === 'chiave-ai').valore()`)).toBe('Attivo');   // giusto: "Fermo" o simile
+    expect(run(`tutteVociImp().find(v => v.id === 'chiave-ai').valore()`)).toBe('Fermo');
+    run(`_pianoFinto = 'pro'`);
+    expect(run(`tutteVociImp().find(v => v.id === 'chiave-ai').valore()`)).toBe('Attivo');
   });
   // BUCO (PICCOLO): un Pro che ha pagato e resta senza campo più di 7 giorni dopo il rinnovo legge "Prova finita" e
   // "La prova è finita": non ha mai avuto una prova in corso. Giusto: "Abbonamento da controllare: serve internet".
-  it('BUCO: Pro senza campo oltre il margine: l\'app gli parla di «Prova finita»', () => {
+  it('CHIUSO: Pro senza campo oltre il margine: l\'app gli dice che serve internet per controllare l\'abbonamento (non «Prova finita»)', () => {
     run(`entra(); scriviPiano({ di: 'marco@gmail.com', tipo: 'pro', fino: tra(-8), visto: tra(-8), stripe: true })`);
-    expect(run('pianoAdesso().tipo')).toBe('finita');
+    expect(run('pianoAdesso().tipo')).toBe('finita');                       // resta in sola lettura finché non sente il server
+    expect(run('rigaPiano()')).toBe('Dimmelo Pro · serve internet per controllarlo');
+    expect(run('abbValore()')).toBe('Da controllare');
+    expect(run(`testiFoglioPiano('finita').titolo`)).toBe('Serve internet per controllare l’abbonamento');
+    expect(run(`avvisoProva().titolo`)).toBe('Serve internet per controllare l’abbonamento');
+    expect(run(`tutteVociImp().find(v => v.id === 'chiave-ai').valore()`)).toBe('Serve internet');
+    expect(run(`[rigaPiano(), abbValore(), testiFoglioPiano('finita').titolo + testiFoglioPiano('finita').testo, abbCosaHai(pianoAdesso())].join(' ')`)).not.toMatch(/[Pp]rova/);
+    // la prova finita davvero resta com'era
+    run(`scriviPiano({ di: 'marco@gmail.com', tipo: 'prova', fino: tra(-1), visto: tra(-1) })`);
     expect(run('rigaPiano()')).toBe('Prova finita · per segnare serve Pro');
+    expect(run(`testiFoglioPiano('finita').titolo`)).toBe('La prova è finita');
   });
   it('a posto: Pro senza campo, giorno 7 ancora Pro, giorno 8 sola lettura', () => {
     run(`entra(); scriviPiano({ di: 'marco@gmail.com', tipo: 'pro', fino: tra(-7), visto: tra(-7) })`);
@@ -157,19 +201,27 @@ describe('2 · ACCOUNT FERMATO e piani strani', () => {
     expect(run('pianoAdesso().tipo')).toBe('finita');
   });
   // BUCO (PICCOLO): il piano tenuto sul telefono, se è rovinato, non viene controllato.
-  it('BUCO: piano con un tipo sconosciuto: «Non sei entrato» a chi è entrato, e niente sola lettura', () => {
-    run(`entra(); scriviPiano({ di: 'marco@gmail.com', tipo: 'oro', fino: null })`);
-    expect(run('rigaPiano()')).toBe('Non sei entrato · per segnare entra con Google');   // giusto: trattarlo come prova in attesa del server
-    expect(run('abbValore()')).toBe('Da iniziare');
+  it('CHIUSO: piano con un tipo sconosciuto: vale come appena entrato (prova in attesa del server), e lo si richiede al server', () => {
+    run(`entra(); scriviPiano({ di: 'marco@gmail.com', tipo: 'oro', fino: null }); _pianoChiestoAlle = Date.now()`);
+    expect(run('rigaPiano()')).toBe('Prova');
+    expect(run('abbValore()')).toBe('Prova');
     expect(run('soloLettura()')).toBe('');
+    expect(run('pianoGratis()')).toBe(true);                                  // mai Pro per sbaglio
+    expect(run('_pianoChiestoAlle')).toBe(0);                                 // alla prima occasione si richiede
   });
-  it('BUCO: piano con una data rovinata: «ti restano NaN giorni», oppure l\'app si rompe', () => {
+  it('CHIUSO: piano con una data rovinata: mai «NaN giorni», mai una schermata rotta', () => {
     run(`entra(); scriviPiano({ di: 'marco@gmail.com', tipo: 'prova', fino: 'abc' })`);
-    expect(run('rigaPiano()')).toBe('Prova · ti restano NaN giorni');         // giusto: "Prova"
+    expect(run('rigaPiano()')).toBe('Prova');
     run(`scriviPiano({ di: 'marco@gmail.com', tipo: 'pro', fino: 'abc' })`);
-    expect(sicuro('rigaPiano()')).toBe('ROTTO: Invalid time value');          // giusto: "Dimmelo Pro"
+    expect(sicuro('rigaPiano()')).toBe('Dimmelo Pro');
     run(`scriviPiano({ di: 'marco@gmail.com', tipo: 'prova', fino: 20270101 })`);
-    expect(sicuro('pianoAdesso().tipo')).toMatch(/^ROTTO/);                   // giusto: non rompersi (ogni schermata chiede il piano)
+    expect(sicuro('pianoAdesso().tipo')).toBe('prova');
+    run(`scriviPiano({ di: 'marco@gmail.com', tipo: 'prova', fino: '2027-13-45', visto: 12, giorno: {} })`);
+    expect(sicuro('[pianoAdesso().tipo, rigaPiano()]')).toEqual(['prova', 'Prova']);
+    for (const cosa of ['abbValore()', 'abbCosaHai(pianoAdesso())', 'soloLettura()', 'avvisoProva()', 'limitiGratis().clienti']) expect(String(sicuro(cosa)), cosa).not.toMatch(/ROTTO|NaN/);
+    // una data buona conta i giorni come sempre
+    run(`scriviPiano({ di: 'marco@gmail.com', tipo: 'prova', fino: tra(3), visto: tra(0) })`);
+    expect(run('rigaPiano()')).toBe('Prova · ti restano 3 giorni');
   });
 });
 
@@ -177,42 +229,53 @@ describe('2 · ACCOUNT FERMATO e piani strani', () => {
 describe('3 · IMPOSTAZIONI E PROFILO', () => {
   // BUCO (PICCOLO): in fondo alle Impostazioni c'è "Cerca aggiornamenti", ma la lente non la trova: le parole ci sono
   // (PAROLE_CERCA.info) ma la voce "info" è fuori dall'elenco (IMP_FUORI) e la lente non la guarda.
-  it('BUCO: la lente non trova "aggiornamenti"', () => {
+  it('CHIUSO: la lente trova "aggiornamenti" (porta in fondo alle Impostazioni, su "Cerca aggiornamenti")', () => {
     run(`_pianoFinto = 'pro'`);
     expect(run('PAROLE_CERCA.info')).toContain('aggiornamenti');
-    expect(run(`cercaNelleVoci('aggiornamenti').length`)).toBe(0);            // giusto: 1
-    expect(run(`cercaNelleVoci('aggiorna').length`)).toBe(0);
+    expect(run(`cercaNelleVoci('aggiornamenti').map(x => x.nome + '/' + x.dove)`)).toEqual(['Cerca aggiornamenti/Impostazioni']);
+    expect(run(`cercaNelleVoci('aggiorna').length`)).toBe(1);
+    expect(run(`cercaNelleVoci('versione').some(x => x.v.id === 'info')`)).toBe(true);
+    expect(run('apriVoceTrovata.toString()')).toContain(`if (id === 'info')`);
   });
-  it('BUCO: nei gruppi delle Impostazioni resta il nome di una voce tolta ("voce-risposte")', () => {
+  it('CHIUSO: nei gruppi delle Impostazioni non resta il nome di nessuna voce tolta', () => {
     const ids = run('tutteVociImp().map(v => v.id)');
     const nominate = run('GRUPPI_IMPOSTAZIONI.flatMap(g => g[1])');
-    expect(nominate.filter(id => !ids.includes(id))).toEqual(['voce-risposte']);   // giusto: []
+    expect(nominate.filter(id => !ids.includes(id))).toEqual([]);
   });
   it('a posto: ogni voce delle Impostazioni e del Profilo si trova con la lente scrivendo il suo nome', () => {
     run(`_pianoFinto = 'pro'`);
     expect(run(`vociCercabili().filter(x => !cercaNelleVoci(x.nome).some(y => y.v.id === x.v.id)).map(x => x.v.id)`)).toEqual([]);
-    // parole della lente che non portano a nessuna voce: solo 'info' (vedi il BUCO sopra)
-    expect(run(`Object.keys(PAROLE_CERCA).filter(k => !vociCercabili().some(x => x.v.id === k))`)).toEqual(['info']);
+    // parole della lente che non portano a nessuna voce: nessuna (1/1: anche 'info' ora si trova)
+    expect(run(`Object.keys(PAROLE_CERCA).filter(k => !vociCercabili().some(x => x.v.id === k))`)).toEqual([]);
   });
   // BUCO (PICCOLO): la scritta del Profilo promette 5 scelte con la stella anche in prova, dove sono 3 e le stelle non ci sono.
-  it('BUCO: in prova il Profilo dice «Con la stella ne tieni 5 subito a vista»', () => {
+  it('CHIUSO: in prova il Profilo dice quante scelte vede davvero (3); la frase sulla stella solo a chi è Pro', () => {
     prova();
-    expect(run('GRUPPI_PROFILO[2][1]')).toBe('Le parole che l’app ti propone. Con la stella ne tieni 5 subito a vista.');
+    expect(run('GRUPPI_PROFILO[2][1]()')).toBe('Le parole che l’app ti propone. Ne vedi 3 subito a vista.');
     expect(run('GRATIS_BASE.comuni')).toBe(3);
+    run(`_pianoFinto = 'pro'`);
+    expect(run('GRUPPI_PROFILO[2][1]()')).toBe('Le parole che l’app ti propone. Con la stella ne tieni 5 subito a vista.');
   });
 });
 
 // ============================================================================================================
 describe('4 · NOTIFICHE', () => {
   beforeEach(() => run(notifichePulite));
-  // BUCO (MEDIO): un lavoro di più giorni ("Più giorni", libero anche in prova) avvisa solo il PRIMO giorno:
-  // lavoriNotifica guarda solo la data d'inizio (13-notifiche.js:49). Il secondo e il terzo giorno: niente "Oggi…", niente "Si parte", niente sera.
-  it('BUCO: lavoro di tre giorni: le notifiche arrivano solo il primo', () => {
+  // CHIUSO (1/1): un lavoro di più giorni avvisa in OGNI suo giorno ("Oggi…" e "Si parte"). La sera "non è segnato fatto" (e "Tutto fatto")
+  // vale solo l'ultimo giorno: a metà cantiere non è una dimenticanza.
+  it('CHIUSO: lavoro di tre giorni: le notifiche arrivano tutti e tre i giorni', () => {
     run(`lavori.push({ id: 4, nome: 'Villa Verdi', data: '2027-05-10', date: ['2027-05-10', '2027-05-11', '2027-05-12'], durata: 24, ora: '08:00', fatto: false, prezzo: 900, cosa: 'Potatura' })`);
     expect(run(`giorniDel(lavori[0]).map(g => g[0])`)).toEqual(['2027-05-10', '2027-05-11', '2027-05-12']);
     expect(run(`notificaMattina('2027-05-10').titolo`)).toBe('Oggi 1 lavoro · primo alle 8:00');
-    expect(run(`notificaMattina('2027-05-11')`)).toBe(null);                  // giusto: "Oggi 1 lavoro · primo alle 8:00"
-    expect(run(`prossimeNotifiche(new Date(2027, 4, 10, 0, 0), 3).map(n => n.chiave)`)).toEqual(['mattina-2027-05-10', 'parti-4-2027-05-10-08:00', 'sera-2027-05-10']);
+    expect(run(`notificaMattina('2027-05-11').titolo`)).toBe('Oggi 1 lavoro · primo alle 8:00');
+    expect(run(`notificaMattina('2027-05-13')`)).toBe(null);
+    expect(run(`prossimeNotifiche(new Date(2027, 4, 10, 0, 0), 3).map(n => n.chiave)`)).toEqual(['mattina-2027-05-10', 'parti-4-2027-05-10-08:00', 'mattina-2027-05-11', 'parti-4-2027-05-11-08:00', 'mattina-2027-05-12', 'parti-4-2027-05-12-08:00', 'sera-2027-05-12']);
+    expect(run(`prossimeNotifiche(new Date(2027, 4, 10, 0, 0), 3).filter(n => n.momento === 'parti').map(n => n.giorno)`)).toEqual(['2027-05-10', '2027-05-11', '2027-05-12']);
+    // "Tutto fatto" a metà cantiere non lo chiude; l'ultimo giorno sì
+    prova(); run(`eseguiAzioneNotifica('tuttofatto', { giorno: '2027-05-11' })`);
+    expect(run(`lavori[0].fatto`)).toBe(false);
+    run(`eseguiAzioneNotifica('tuttofatto', { giorno: '2027-05-12' })`);
+    expect(run(`lavori[0].fatto`)).toBe(true);
   });
   it('a posto: cambio d\'ora (28/03 e 31/10/2027) e mezzanotte: le ore restano quelle scelte', () => {
     run(`lavori.push({ id: 2, nome: 'Neri', data: '2027-10-31', ora: '08:00', fatto: false, prezzo: 50 }, { id: 3, nome: 'Notte', data: '2027-03-29', ora: '00:10', fatto: false, prezzo: 50 }, { id: 1, nome: 'Rossi', data: '2027-03-28', ora: '09:00', fatto: false, prezzo: 50 })`);
@@ -248,23 +311,44 @@ describe('5 · LA GUIDA E LE PAROLE contro l\'app vera', () => {
   const m1 = leggi('js/16-manuale-1.js'), m2 = leggi('js/17-manuale-2.js'), m3 = leggi('js/18-manuale-3.js');
   // BUCO (MEDIO): dal 30/12 il messaggio compare IN ALTO (css/08-ultime-regole.css: ".avviso { top: … bottom: auto }"),
   // ma la guida dice ancora "in basso" in una ventina di frasi.
-  it('BUCO: la guida dice ancora che il messaggio compare «in basso»', () => {
+  it('CHIUSO: la guida dice che il messaggio compare «in alto», come nell\'app', () => {
     expect(leggi('css/08-ultime-regole.css')).toMatch(/\.avviso \{ top: [^}]*bottom: auto !important/);
-    const quante = [leggi('js/15-manuale.js'), m1, m2, m3].join('\n').split('\n').filter(r => /messaggio in basso|in basso compare|risponde in basso|compare in basso/.test(r)).length;
-    expect(quante).toBeGreaterThanOrEqual(10);                              // giusto: 0
-    expect(leggi('js/10-voci-impostazioni.js')).toContain('in basso compare');
+    const tutta = [leggi('js/15-manuale.js'), m1, m2, m3].join('\n');
+    expect(tutta.split('\n').filter(r => /messaggio in basso|in basso compare|in basso leggi|in basso ti dice|risponde in basso|compare in basso|Annulla in basso|in basso, (leggi|accanto)/.test(r))).toEqual([]);
+    expect(tutta.split('\n').filter(r => /messaggio in alto|in alto compare/.test(r)).length).toBeGreaterThanOrEqual(10);
+    expect(leggi('js/10-voci-impostazioni.js')).not.toContain('in basso compare');
+    expect(leggi('js/10-voci-impostazioni.js')).toContain('in alto compare <b>Manda il conto</b>');
   });
-  it('BUCO: la guida promette cose che non ci sono più o che in prova sono chiuse', () => {
-    expect(m2).toContain('risponde in basso e la dice');                    // Parla non risponde più alle domande
-    expect(m2).toMatch(/Tocca <b>Salva<\/b>|Tocca Salva|→ Salva/);          // correggere un pagamento: il tasto Salva non c'è
-    expect(m1).toContain('scrivici dalla stessa pagina');                   // in prova e a prova finita "Scrivici" non c'è
-    expect(m3).toMatch(/nel gruppo Avvisi/);                                // la voce di Parla è stata tolta
-    expect(m2).toContain('ne aggiungi quante vuoi');                        // in prova: 1 collaboratore e 1 dipendente
+  it('CHIUSO: la guida non promette più cose che non ci sono o che in prova sono chiuse', () => {
+    const articolo = (testo, id) => testo.split('\n').filter(r => r.includes(`id: '${id}'`) || false).join('\n') + testo.slice(testo.indexOf(`id: '${id}'`), testo.indexOf('{ id:', testo.indexOf(`id: '${id}'`) + 5));
+    expect(m2).not.toContain('quante tasse devo mettere da parte?');        // Parla non risponde alle domande: la frase d'esempio non c'è più
+    const pag = articolo(m2, 'pag-correggi');
+    expect(pag).not.toMatch(/Tocca <b>Salva<\/b>|mT\('Salva'\)|→ Salva/);   // correggere un pagamento: si salva da solo, come nell'app
+    expect(pag).toContain('si salva da solo');
+    expect(leggi('js/07-clienti.js')).toContain("avvisa('Pagamento corretto'");
+    expect(m1).not.toContain('scrivici dalla stessa pagina');               // in prova e a prova finita "Scrivici" in quella pagina non c'è
+    expect(m1).toContain('scrivici da Impostazioni → Segnala un problema');
+    expect(m3).not.toContain('la voce di Parla');                           // voce tolta
+    expect(m2).toContain('con Dimmelo Pro ne aggiungi quante vuoi (in prova ne hai 3 a un tocco)');
+    expect(articolo(m2, 'sol-conto')).toContain('Il conto al cliente è in <b>Dimmelo Pro</b>');   // in prova ha il lucchetto
+    expect(m3).toContain('È in Dimmelo Pro (in prova ha il lucchetto). Mai (di base)');
+    expect(m3).toContain('In prova: 1 collaboratore e 1 dipendente');
+    expect(m1).toContain('La vista Anno è in Dimmelo Pro');
+    expect(m2).not.toContain('<b>Condividi</b> → <b>Lavori</b>');           // l'app si chiama Dimmelo
+    expect(m3).not.toMatch(/Per creare il PDF serve internet/);             // il PDF si crea sul telefono
+    expect(m3).toContain('ti chiede di entrare con Google, poi riparte la guida');
+    expect(m1).not.toContain('un cerchio a destra');                        // è la spunta
   });
-  it('BUCO: parole fuori dal vocabolario («Cancellato», «Costo registrato», «scartato», «Cancella»)', () => {
-    expect(leggi('js/23-attrezzi.js')).toMatch(/Cancellato: /);             // regola: "eliminato"
-    expect(leggi('js/03d-frase-dettata-e-conferme.js')).toContain('Costo registrato');   // regola: "Spesa"
-    expect(leggi('js/11b-preventivi.js')).toContain('Preventivo scartato'); // il tasto dice "Elimina preventivo"
-    expect(leggi('js/22-segnala.js')).toContain('Cancella gli errori annotati');
+  it('CHIUSO (1/1): la visita guidata conta i passi uno per uno (prima due passi erano tutti e due «3 di 8»)', () => {
+    expect(run('PASSI_TOTALI')).toBe(run('PASSI_GUIDA.length + FOGLI_TE'));
+    expect(run('PASSI_GUIDA.some(p => "n" in p)')).toBe(false);
+    expect(run(`lineette(3, 'x')`)).toContain('3 di 9');
+  });
+  it('CHIUSO: parole fuori dal vocabolario («Cancellato», «Costo registrato», «scartato», «Cancella») tolte', () => {
+    expect(leggi('js/23-attrezzi.js')).not.toMatch(/Cancellato: /);         // CHIUSO (1/1): ora "Eliminato: …"
+    expect(leggi('js/03d-frase-dettata-e-conferme.js')).not.toContain('Costo registrato');   // CHIUSO (1/1): ora "Spesa salvata: …"
+    expect(leggi('js/11b-preventivi.js')).not.toContain('Preventivo scartato'); // CHIUSO (1/1): ora "Preventivo eliminato"
+    expect(leggi('js/22-segnala.js')).not.toMatch(/Cancella gli errori|Errori cancellati/);   // CHIUSO (1/1): ora "Elimina gli errori annotati" e "Errori eliminati"
+    expect(leggi('js/10-voci-impostazioni.js')).not.toMatch(/'Cancella tutto'|pLink\('Togli', 'id="logo-togli"/);   // CHIUSO (1/1): "Elimina tutto", "Elimina" (il logo)
   });
 });

@@ -2,10 +2,11 @@
 // Tutte le strade stanno sotto /pannello/api/admin/… e passano dalla stessa password della paginetta di prima.
 // Regola che non si tocca: qui si vedono i NUMERI di una persona (quanti lavori, quanto usa l'app), mai i dati dei suoi clienti.
 import { chiudiStripe } from './stripe.js';
-import { preparaAccount, impostazioniAdmin, pianoDi, segnaStoria, piuGiorniIso, IMPOSTAZIONI_BASE, pulisciEmail, emailValida, GRATIS, ricordaPassato } from './account.js';
+import { preparaAccount, impostazioniAdmin, pianoDi, segnaStoria, piuGiorniIso, IMPOSTAZIONI_BASE, pulisciEmail, emailValida, GRATIS, ricordaPassato, leggiCorpo } from './account.js';
 
 const tutte = async (p) => (await p.all()).results;
-const giornoValido = g => /^\d{4}-\d{2}-\d{2}$/.test(g || '');
+// (1/1) un giorno VERO: niente mese 13 né 30 febbraio (qui può essere nel futuro: sono le scadenze scritte dal titolare)
+const giornoValido = g => { if (typeof g !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(g)) return false; const d = new Date(g + 'T12:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === g; };
 const it = g => g ? g.slice(8, 10) + '/' + g.slice(5, 7) + '/' + g.slice(0, 4) : '';   // 2027-01-24 → 24/01/2027
 const idDi = codice => String(codice || '').slice(2);   // "u:<id>" → id
 // (30/12) Un giorno più N mesi, fermandosi all'ultimo giorno del mese giusto: 31/01 + 1 mese = 28/02 (prima dava il 3 marzo)
@@ -50,7 +51,7 @@ export async function admin(request, env, url, strada, { json, no, oggi, L }) {
   await preparaAccount(db);
   const imp = await impostazioniAdmin(db);
   const da30 = piuGiorniIso(ogg, -29);
-  const corpo = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
+  const corpo = request.method === 'POST' ? await leggiCorpo(request) : {};
   const trova = id => db.prepare('SELECT * FROM utenti WHERE id = ?').bind(String(id || '')).first();
 
   // ---------- GET admin/utenti → tutte le persone, con i numeri degli ultimi 30 giorni ----------

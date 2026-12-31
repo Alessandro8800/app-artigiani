@@ -59,7 +59,8 @@ describe('sempre dal nostro server', () => {
   it('manda al server con il gettone, senza chiavi né codici, e dice che tipo di richiesta è', async () => {
     run(`var _rich = null; fetch = async (url, o) => { _rich = { url, o }; return { ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: 'ok' }], usage: {} }) }; }`);
     expect(await run(`chiamaClaude({ system: 's', testo: 't', tipo: 'frase' })`)).toBe('ok');
-    expect(run('_rich.url')).toBe('http://server.prova/v1/messages');
+    // (1/1, controllo generale) fuori da 127.0.0.x la voce "server-assistente" non vale più: si parla solo col server pubblicato
+    expect(run('_rich.url')).toBe(run('SERVER_ASSISTENTE_PUBBLICATO') + '/v1/messages');
     expect(run('_rich.o.headers')).toMatchObject({ Authorization: 'Bearer g-1', 'X-Tipo': 'frase' });
     expect(run(`'x-api-key' in _rich.o.headers || 'X-Codice' in _rich.o.headers`)).toBe(false);
     expect(run('assistenteAttivo()')).toBe(true);

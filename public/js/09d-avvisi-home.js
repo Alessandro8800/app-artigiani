@@ -41,6 +41,7 @@ function disegnaAvvisiHome() {
 }
 
 function spostaLavoro(l, nuovaData) {
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (1/1) prova finita: sale il foglio, e non dice "spostato" di una cosa non salvata
   const d = Math.round((daIso(nuovaData) - daIso(l.data)) / 86400000);
   lavoroAggiorna(l, { data: nuovaData });
   if (l.date) lavoroAggiorna(l, { date: l.date.map(g => { const x = daIso(g); x.setDate(x.getDate() + d); return iso(x); }) });

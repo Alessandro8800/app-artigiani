@@ -135,7 +135,8 @@ function disegnaClienti() {
     return g.length ? `<p class="cl-sotto">${tp ? sicuro(PLURALI_TIPO[tp] || tp) : 'Altri tipi'} · ${g.length}</p>${g.map(riga).join('')}` : '';
   }).join('');
   // Tondo con le iniziali del cliente (bordo del suo colore, se ne ha uno)
-  const tondo = c => { const cl = coloreCli(c); return `<span class="cl-tondo"${cl ? ` style="--c:${cl}"` : ''} aria-hidden="true">${sicuro(iniziali(c.nome))}</span>`; };
+  // (1/1) il colore passa da sicuro(): con una copia dei dati preparata da un altro usciva dallo style
+  const tondo = c => { const cl = sicuro(coloreCli(c)); return `<span class="cl-tondo"${cl ? ` style="--c:${cl}"` : ''} aria-hidden="true">${sicuro(iniziali(c.nome))}</span>`; };
   // (17/12 sera, richiesta del titolare) Pagato è la stessa spunta di Fatto sul calendario
   const rigaDeve = c => `<div class="cl-riga" data-nome="${sicuro(c.nome)}">
       <button type="button" class="cl-apri" data-nome="${sicuro(c.nome)}">${tondo(c)}
@@ -207,7 +208,7 @@ function disegnaRubrica(filtroQ = '') {
     if (!gr.length) continue;
     html += `<div class="rubrica-sez" id="rs-${l}">${l}</div>`;
     // (17/12 sera, prova prove/clienti-tutto) righe col pallino del colore e, sotto, l'indirizzo
-    html += gr.map(c => { const cl = coloreCli(c); return `<button type="button" class="apri cl-riga" data-nome="${sicuro(c.nome)}"><span class="cl-pallino"${cl ? ` style="--c:${cl}"` : ''}></span><span class="cl-testi"><b>${sicuro(c.nome)}</b>${c.dove ? `<small>${sicuro(c.dove)}</small>` : ''}</span></button>`; }).join('');
+    html += gr.map(c => { const cl = sicuro(coloreCli(c)); return `<button type="button" class="apri cl-riga" data-nome="${sicuro(c.nome)}"><span class="cl-pallino"${cl ? ` style="--c:${cl}"` : ''}></span><span class="cl-testi"><b>${sicuro(c.nome)}</b>${c.dove ? `<small>${sicuro(c.dove)}</small>` : ''}</span></button>`; }).join('');
   }
   if (!tutti.length) html = `<div class="vuoto" style="padding-top:24px">${q ? `Nessun cliente trovato per «${sicuro(filtroQ)}»` : 'Nessun cliente ancora.'}</div>`;
   lista.innerHTML = html;
@@ -262,6 +263,8 @@ function fraseLavori(lista) {
   if (!veri.length) return 'i lavori già svolti';
   if (veri.length === 1 && lista.length === 1) { const l = veri[0], cosa = (l.cosa || '').trim().toLowerCase(); return `il lavoro${cosa ? ' di ' + cosa : ''}${del(l)}`; }
   if (veri.length && !veri.every(l => l.data)) return `${lista.length} lavori`;
+  // (1/1) un giorno solo: niente "dal 4 dicembre al 4 dicembre" (un lavoro nuovo più il debito di prima, o più lavori lo stesso giorno)
+  if (veri[0].data === veri[veri.length - 1].data) return veri.length === 1 ? `il lavoro del ${giornoMese(veri[0].data)} e i lavori già svolti` : `i ${lista.length} lavori del ${giornoMese(veri[0].data)}`;
   if (veri.length === 2 && lista.length === 2) return `i lavori del ${giornoMese(veri[0].data)} e del ${giornoMese(veri[1].data)}`;
   return `i ${lista.length} lavori dal ${giornoMese(veri[0].data)} al ${giornoMese(veri[veri.length - 1].data)}`;
 }
@@ -368,8 +371,8 @@ function tastiSollecito(c, k) {
   const q = passoSollecito(c, k);
   return q ? htmlTastoSollecito(azioneSollecito(c, k, q)) : '';
 }
-// "il 16 dic", ma "l’8 dic" e "l’11 dic"
-const ilGiorno = d => { const t = dataBreve(d); return (/^(8|11) /.test(t) ? 'l’' : 'il ') + t; };
+// "il 16 dic", ma "l’8 dic" e "l’11 dic" (1/1: anche "l’1 dic", prima "il 1 dic")
+const ilGiorno = d => { const t = dataBreve(d); return (/^(1|8|11) /.test(t) ? 'l’' : 'il ') + t; };
 // Cosa dice la riga sopra i tasti, nella scheda del cliente
 function testoPassoSollecito(c, k) {
   const q = passoSollecito(c, k), fatti = sollecitiMandati(c.nome, k);
@@ -377,7 +380,7 @@ function testoPassoSollecito(c, k) {
   if (q === 'chiama') return mandato ? `${mandato} · è ora di telefonare` : 'È ora di telefonare';
   if (q === 'ultimo') return mandato ? `${mandato} · non ha ancora pagato: è ora dell’ultimo avviso` : 'È ora dell’ultimo avviso';
   if (q) return mandato ? `${mandato} · è ora del 2°` : 'È ora di mandare un messaggio';
-  if (fatti.chiama && !fatti.ultimo) return `${mandato} · se non paga, l’ultimo avviso tra ${GIORNI_DOPO_CHIAMATA - giorniDiLavoroDa(fatti.chiama)} giorni di lavoro`;
+  if (fatti.chiama && !fatti.ultimo) { const g = GIORNI_DOPO_CHIAMATA - giorniDiLavoroDa(fatti.chiama); return `${mandato} · se non paga, l’ultimo avviso tra ${g === 1 ? '1 giorno' : g + ' giorni'} di lavoro`; }
   return mandato;
 }
 // Toccando un tasto del sollecito (scheda, avvisi), l'app si ricorda che quel messaggio è partito, o che hai chiamato
@@ -387,7 +390,8 @@ document.addEventListener('click', e => {
 });
 
 // Registra un pagamento e restituisce la funzione per annullarlo. lavoro = id del lavoro pagato (facoltativo)
-function registraPagamento(nome, importo, lavoro = null, nota = '') {
+// (1/1) dalPiuVecchio = l'ha scelto lui nella scheda ("Dal più vecchio"): niente aggancio al lavoro con la stessa cifra
+function registraPagamento(nome, importo, lavoro = null, nota = '', dalPiuVecchio = false) {
   // (4/12) Cifre senza senso (negative, zero, lettere, oltre un milione) non entrano mai nei conti
   importo = Math.round(Number(importo) * 100) / 100;
   // (12/12) oltre un milione solo se è proprio quello che deve (debiti vecchi già grandi): prima scartava in silenzio e l'avviso diceva "pagato"
@@ -395,7 +399,7 @@ function registraPagamento(nome, importo, lavoro = null, nota = '') {
   // (4/12) Senza lavoro indicato: se la cifra è esattamente il prezzo di un lavoro fatto e non pagato, è per quel lavoro
   // (il più recente). "Rossi mi ha dato 60 €" paga il taglio erba da 60, non un pezzo del debito vecchio:
   // così il sollecito dopo non dice più "150 € per 2 lavori".
-  if (lavoro == null) {
+  if (lavoro == null && !dalPiuVecchio) {
     const k = conto(nome);
     const giusto = (k.daPagare || []).filter(l => !l.iniziale && Number(l.prezzo) === Number(importo)).sort((a, b) => b.data.localeCompare(a.data))[0];
     if (giusto) lavoro = giusto.id;
@@ -413,6 +417,7 @@ function segnaPagato(riga) {
   const nome = riga.dataset.nome;
   const { dovuto } = conto(nome);
   if (!dovuto || riga.classList.contains('fatto')) return;   // tocchi ripetuti: ignorati
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (1/1) in sola lettura sale il foglio: prima diceva "pagato" senza salvare
   const annulla = registraPagamento(nome, dovuto);
   riga.classList.add('fatto');
   vibraConferma();
@@ -455,8 +460,10 @@ function chiudiScheda() {
 // (4/12) Correggere o cancellare un pagamento (prima non si poteva: un "15.000" sbagliato restava per sempre).
 // Cifra, giorno, nota e per quale lavoro; si salva con "Salva". Elimina: tieni premuto, poi "Annulla".
 function apriPagamento(p) {
-  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   if (!p) return;
+  // (1/1) In sola lettura (prova finita, account fermato) il pagamento si APRE per rileggerlo: caselle ferme, niente Elimina;
+  // toccando una scelta sale il foglio che spiega. Prima non si apriva nemmeno.
+  const guarda = typeof soloLettura === 'function' && !!soloLettura();
   if (fermaEliminato(p.nome)) return;
   let el = $('pag-pop');
   if (!el) { el = document.createElement('div'); el.id = 'pag-pop'; el.className = 'foglio-sfondo'; el.onclick = e => { if (e.target === el) chiudiPagamento(); }; document.body.appendChild(el); }
@@ -465,24 +472,30 @@ function apriPagamento(p) {
   let data = p.data;
   // (17/12 sera, prova prove/clienti-tutto) Il titolo dice quale pagamento è; campi a linea, Giorno è una riga,
   // "Per quale lavoro" sono righe con la spunta; un solo tasto pieno (Salva) ed Elimina in fondo tenendo premuto
-  const rigaLav = l => `<button type="button" class="p-opz${lav === String(l.id) ? ' si' : ''}" data-lav="${l.id}"><span class="t"><b>${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</b><small>${l.fatto ? 'fatto' : 'da fare'}</small></span>${P_ICONA.spunta}</button>`;
+  const rigaLav = l => `<button type="button" class="p-opz${lav === String(l.id) ? ' si' : ''}" data-lav="${sicuro(l.id)}"><span class="t"><b>${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</b><small>${l.fatto ? 'fatto' : 'da fare'}</small></span>${P_ICONA.spunta}</button>`;
   el.innerHTML = `<div class="foglio pag-foglio" role="dialog" aria-modal="true" aria-labelledby="pag-tit">
     <header class="f-testa gutter"><h2 id="pag-tit">Pagamento del ${sicuro(dataBreve(p.data))}</h2><button class="chiudi" id="pag-chiudi" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">${ICONE['chiudi']}</svg></button></header>
     <div class="f-corpo gutter cl-pag">
       <p class="p-nota cl-pag-chi">${sicuro(p.nome)}</p>
-      ${pCampo('Quanto', `<span class="euro"><input id="pag-importo" inputmode="decimal" autocomplete="off" value="${cifraRotella(+p.importo || 0)}"><em>€</em></span>`)}
+      ${pCampo('Quanto', `<span class="euro"><input id="pag-importo" inputmode="decimal" autocomplete="off" value="${cifraRotella(+p.importo || 0)}"${guarda ? ' readonly' : ''}><em>€</em></span>`)}
       ${pRiga({ nome: 'Giorno', valore: sicuro(nomeGiorno(p.data)), attr: 'id="pag-giorno"' })}
-      ${pCampo('Nota', `<input id="pag-nota" autocomplete="off" value="${sicuro(p.nota || '')}" placeholder="Es. acconto, in contanti">`)}
+      ${pCampo('Nota', `<input id="pag-nota" autocomplete="off" value="${sicuro(p.nota || '')}" placeholder="Es. acconto, in contanti"${guarda ? ' readonly' : ''}>`)}
       <span class="cl-etich">Per quale lavoro</span>
       <div class="p-opzioni" id="pag-lavori"><button type="button" class="p-opz${lav === '' ? ' si' : ''}" data-lav=""><span class="t"><b>Dal più vecchio</b></span>${P_ICONA.spunta}</button>${(() => {   // (6/12) 3 + "Mostra altri"; il lavoro già scelto si deve vedere
         const chiave = 'pag-lav:' + pagamenti.indexOf(p);
         if (lav !== '' && suoi.findIndex(l => String(l.id) === lav) >= ELENCO_VISIBILI) _elenchiAperti.add(chiave);
         return elencoEspandibile(chiave, suoi.map(rigaLav));
       })()}</div>
-      <button type="button" class="p-tasto elimina pag-elimina" id="pag-elimina">${iconaLinea('cestino')}Elimina pagamento <small>· tieni premuto</small></button>
+      ${guarda ? '' : `<button type="button" class="p-tasto elimina pag-elimina" id="pag-elimina">${iconaLinea('cestino')}Elimina pagamento <small>· tieni premuto</small></button>`}
     </div></div>`;
   el.hidden = false; document.body.classList.add('bloccato');
   // (30/12) Niente tasto Salva: ogni modifica si salva da sola, come nel resto dell'app. Alla chiusura, se è cambiato qualcosa, c'è "Annulla".
+  if (guarda) {
+    $('pag-chiudi').onclick = () => { el.hidden = true; if ($('scheda').hidden) document.body.classList.remove('bloccato'); };
+    $('pag-lavori').querySelectorAll('[data-lav]').forEach(b => { b.onclick = () => fermaSegnare(); });
+    $('pag-giorno').onclick = () => fermaSegnare();
+    return;
+  }
   const prima = { ...p };
   const applica = () => {
     const v = leggiImporto($('pag-importo').value);
@@ -529,7 +542,8 @@ function disegnaScheda() {
   const acconto = arrotonda(lordo - k.dovuto);
   // (4/12) Pagato più di tutti i lavori fatti (es. "15.000" invece di "150" confermato due volte): si vede
   const totPagato = arrotonda(pagamenti.filter(p => p.nome === schedaNome).reduce((s, p) => s + p.importo, 0));
-  const credito = arrotonda(totPagato - lavori.filter(l => l.nome === schedaNome && l.fatto && l.prezzo).reduce((s, l) => s + l.prezzo, 0));
+  // (1/1) "in più" è quello che avanza davvero (conto().inPiu): un acconto per un lavoro da fare non è un credito
+  const credito = k.inPiu || 0;
   // (17/12 sera, prova prove/clienti-tutto) "Ti deve" senza riquadro: la cifra, un tasto pieno (Pagato tutto) e "In parte"
   // col bordo; il sollecito sotto, col passo giusto. "In parte" apre la casella della cifra e, con più lavori, per quale.
   // (18/12, prova prove/clienti-nuovo) Col passo "Chiama" niente tasto grosso: il telefono in alto si illumina e,
@@ -547,7 +561,7 @@ function disegnaScheda() {
           <p class="cl-errore" id="s-errore" hidden></p>
           ${k.daPagare.length > 1 ? `<span class="cl-etich">Per quale lavoro?</span><div class="p-opzioni" id="s-per">${elencoEspandibile('scheda-per:' + schedaNome, [
             `<button type="button" class="p-opz si" data-l=""><span class="t"><b>Dal più vecchio</b></span>${P_ICONA.spunta}</button>`,
-            ...k.daPagare.map(l => `<button type="button" class="p-opz" data-l="${l.id}"><span class="t"><b>${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</b><small>${euro(l.resta != null ? l.resta : l.prezzo)}</small></span>${P_ICONA.spunta}</button>`)])}</div>` : ''}
+            ...k.daPagare.map(l => `<button type="button" class="p-opz" data-l="${sicuro(l.id)}"><span class="t"><b>${sicuro(l.cosa || 'Lavoro')} · ${dataBreve(l.data)}</b><small>${euro(l.resta != null ? l.resta : l.prezzo)}</small></span>${P_ICONA.spunta}</button>`)])}</div>` : ''}
           <button type="button" class="p-tasto pieno" id="s-segna">Segna pagato</button>
           <button type="button" class="p-link" id="s-lascia">Lascia stare</button>
         </div>
@@ -568,7 +582,7 @@ function disegnaScheda() {
     if (s) return `<small class="ok">${dopo(giorniTra(l.data, s.pagatoIl))}</small>`;
     const a = k.daPagare.find(x => x.id === l.id);
     if (!a) return '<small>senza prezzo</small>';
-    const g = giorniTra(l.data, tra(0));
+    const g = Math.max(0, giorniTra(l.data, tra(0)));   // (1/1) mai "da -3 giorni" (lavoro di un giorno futuro segnato fatto)
     const cl = g > soglie.rosso ? 'alto' : g > soglie.arancio ? 'medio' : '';
     return a.resta < a.prezzo
       ? `<small class="${cl}">pagati ${euro(arrotonda(a.prezzo - a.resta))} · restano ${euro(a.resta)}</small>`
@@ -578,10 +592,10 @@ function disegnaScheda() {
   const daFare = lavori.filter(l => l.nome === schedaNome && !l.fatto).sort((a, b) => a.data.localeCompare(b.data));
   const storico = fatti.map(l => {
     const u = utileDi(l);
-    return `<button type="button" class="cl-voce" data-id="${l.id}" data-fatto="1"><span class="sx"><b>${sicuro(l.cosa || 'Lavoro')}${l.iniziale ? ' <span class="cl-etichetta">debito di prima</span>' : ''}</b><small>${dataBreve(l.data)}${l.oreVere != null ? ` · ${fmtDurata(l.oreVere)}` : ''}${u != null ? ` · guadagno ${euro(u)}` : ''}</small></span>
+    return `<button type="button" class="cl-voce" data-id="${sicuro(l.id)}" data-fatto="1"><span class="sx"><b>${sicuro(l.cosa || 'Lavoro')}${l.iniziale ? ' <span class="cl-etichetta">debito di prima</span>' : ''}</b><small>${dataBreve(l.data)}${l.oreVere != null ? ` · ${fmtDurata(l.oreVere)}` : ''}${u != null ? ` · guadagno ${euro(u)}` : ''}</small></span>
       <span class="dx"><b>${euro(l.prezzo || 0)}</b>${stato(l)}</span></button>`;
   });
-  const righeDF = daFare.map(l => `<button type="button" class="cl-voce" data-id="${l.id}"><span class="sx"><b>${sicuro(l.cosa || 'Lavoro')}</b><small>${dataBreve(l.data)}${k.acconti && k.acconti[l.id] ? ` · acconto ${euro(k.acconti[l.id])}${l.prezzo ? `, restano ${euro(Math.max(0, l.prezzo - k.acconti[l.id]))}` : ''}` : ''}</small></span><span class="dx"><b>${l.prezzo ? euro(l.prezzo) : '—'}</b><small class="dafare">da fare</small></span></button>`);   // (4/12) acconto messo da parte
+  const righeDF = daFare.map(l => `<button type="button" class="cl-voce" data-id="${sicuro(l.id)}"><span class="sx"><b>${sicuro(l.cosa || 'Lavoro')}</b><small>${dataBreve(l.data)}${k.acconti && k.acconti[l.id] ? ` · acconto ${euro(k.acconti[l.id])}${l.prezzo ? `, restano ${euro(Math.max(0, l.prezzo - k.acconti[l.id]))}` : ''}` : ''}</small></span><span class="dx"><b>${l.prezzo ? euro(l.prezzo) : '—'}</b><small class="dafare">da fare</small></span></button>`);   // (4/12) acconto messo da parte
   const tutteRighe = [...righeDF, ...storico];
   // Con questo cliente: quanto valgono i lavori fatti, quanto sono costati, quanto resta (una riga di tre numeri)
   const conCosti = fatti.filter(l => costiDi(l) != null);
@@ -598,7 +612,7 @@ function disegnaScheda() {
   // (17/12 sera, richiesta del titolare) Il bagliore sfumato in cima: arancione se è in ritardo, rosso se molto,
   // il colore dell'app se è in regola, verde se ha pagato tutto
   const luce = !k.dovuto ? 'pagato' : classe.trim() || 'regola';
-  const cl = coloreCli(c);
+  const cl = sicuro(coloreCli(c));   // (1/1) ripulito, come nell'elenco
   const bElimina = $('s-elimina');   // Elimina cliente sta in fondo alla scheda (vocabolario 17): si sposta, non si ricrea
   $('s-corpo').innerHTML = `
     <div class="cl-alto ${luce}">
@@ -606,7 +620,7 @@ function disegnaScheda() {
         <div class="cl-eroe-testi"><b>${sicuro(c.nome)}</b>${c.tipo !== TIPI[0] || c.dove ? `<small>${c.tipo !== TIPI[0] ? sicuro(c.tipo) + (c.dove ? ' · ' : '') : ''}${sicuro(c.dove || '')}</small>` : ''}</div></div>
       <div class="cl-info">
         ${telefoniDi(c.tel).map((t, n) => `<div class="cl-tel"><span>${sicuro(t)}${oraChiama && !n ? `<small class="cl-ora-chiama">${passo}</small>` : ''}</span><a class="chiama${oraChiama && !n ? ' ora' : ''}" href="tel:${t.replace(/[^\d+]/g, '')}"${oraChiama && !n ? attributiSollecito({ sol: { nome: c.nome, quale: 'chiama' } }) : ''} aria-label="Chiama ${sicuro(t)}">${IC_CHIAMA}</a><a class="wa" href="https://wa.me/${numeroWhatsApp(t)}" target="_blank" rel="noopener" aria-label="Scrivi su WhatsApp a ${sicuro(t)}">${IC_WHATSAPP}</a></div>`).join('')}
-        ${c.ripeti && c.ripeti !== 'no' ? `<div class="cl-tel cl-dato"><span class="cl-dato-n">Si ripete</span><span>${c.ripeti.startsWith('custom:') ? 'Si ripete, personalizzato' : (RIPETI[c.ripeti]?.nome || c.ripeti)}${c.ripetiFino && chiedeFinoA(c.ripeti) ? ' fino al ' + dataBreve(c.ripetiFino) : ''}</span></div>` : ''}
+        ${c.ripeti && c.ripeti !== 'no' ? `<div class="cl-tel cl-dato"><span class="cl-dato-n">Si ripete</span><span>${c.ripeti.startsWith('custom:') ? 'Si ripete, personalizzato' : sicuro(RIPETI[c.ripeti]?.nome || c.ripeti)}${c.ripetiFino && chiedeFinoA(c.ripeti) ? ' fino al ' + dataBreve(c.ripetiFino) : ''}</span></div>` : ''}
         ${c.note ? `<p class="cl-note">${sicuro(c.note)}</p>` : ''}
       </div>
       ${dovuto}
@@ -639,6 +653,7 @@ function disegnaScheda() {
 
 function pagaTutto(b) {
   if (b.disabled) return;                       // tocchi ripetuti: ignorati
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (1/1) in sola lettura sale il foglio: prima diceva "pagato 150 €" senza salvare
   const nome = schedaNome, { dovuto } = conto(nome);
   vibraConferma();
   const annulla = registraPagamento(nome, dovuto);
@@ -648,13 +663,14 @@ function pagaTutto(b) {
 
 let pagaPer = null;   // lavoro scelto in "Pagato in parte" (null = dal più vecchio)
 function pagaParte() {
+  if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (1/1) come Pagato tutto
   const nome = schedaNome, { dovuto } = conto(nome);
   const importo = leggiPrezzo($('s-importo').value);
   const errore = !(importo > 0) ? 'Scrivi quanto ti ha dato (es. 100)'
     : importo > dovuto ? `È più di quanto deve (${euro(dovuto)})` : '';
   $('s-errore').textContent = errore; $('s-errore').hidden = !errore;
   if (errore) return;
-  const annulla = registraPagamento(nome, importo, pagaPer);
+  const annulla = registraPagamento(nome, importo, pagaPer, '', pagaPer == null);
   vibraConferma();
   disegnaScheda();
   const resta = arrotonda(dovuto - importo);

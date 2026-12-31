@@ -164,8 +164,10 @@ describe('archivio di prova: ogni cifra rifatta a mano', () => {
 
   it('a posto: Report di marzo ("Di ogni 100 €") e Report dell’anno', () => {
     run(`datiAttivita.fisco = { regime: 'forfettario', nuovo: true }`);
-    // Su 99,99 € di lavori: spese dei lavori 0,30 (0 su 100) · attività 60,10 (60) · costi fissi 25 (25) · tasse 3% = 3 € (3) → a te 99,99 − 88,40 = 11,59 (12 su 100)
-    expect(run(`centoEuro(reportMese(0))`)).toEqual({ ricavi: 99.99, parti: [{ k: 'lavori', euro: 0.3, su100: 0 }, { k: 'attivita', euro: 60.1, su100: 60 }, { k: 'fissi', euro: 25, su100: 25 }, { k: 'tasse', euro: 3, su100: 3 }], te: 11.59, teSu100: 12 });
+    // Su 99,99 € di lavori: spese dei lavori 0,30 (0 su 100) · attività 60,10 (60) · costi fissi 25 (25)
+    // · tasse: la stessa quota dei Conti (44 € su 1.300 incassati nell'anno) → 99,99 × 44 / 1.300 = 3,38 € (3) → a te 99,99 − 88,78 = 11,21 (12 su 100)
+    // (corretto l'1/1: prima il Report usava la percentuale già arrotondata, 3% = 3,00 €)
+    expect(run(`centoEuro(reportMese(0))`)).toEqual({ ricavi: 99.99, parti: [{ k: 'lavori', euro: 0.3, su100: 0 }, { k: 'attivita', euro: 60.1, su100: 60 }, { k: 'fissi', euro: 25, su100: 25 }, { k: 'tasse', euro: 3.38, su100: 3 }], te: 11.21, teSu100: 12 });
     // L'anno: guadagno −2.315,41 − tasse 44 = −2.359,41; mese per mese −1.894,50 / −435,50 / 14,59
     const A = run(`reportAnno(2027)`);
     expect(A.numeri).toMatchObject({ lavori: 6, clienti: 5, nuovi: 4, ore: 22, giornate: 3, giorni: 6, ricavi: 2080.49, perTe: -2359.41 });
@@ -226,16 +228,22 @@ describe('tasse: ordinario a scaglioni, anno in corso stimato, tetto del forfett
     expect(run(`avvisoTetto(tasseAnno(2027).inc)`)).toContain("dall'anno prossimo esci dal forfettario");
     run(`pagamenti[0].importo = 100001`);
     expect(run(`avvisoTetto(tasseAnno(2027).inc)`)).toContain('si esce subito dal forfettario');
+    // (chiuso l'1/1, era un sospetto) appena sopra il tetto la cifra non si arrotonda in giù: mai "Hai incassato 85.000 €: sopra 85.000 €…"
+    expect(run(`avvisoTetto(85000.01)`)).toContain('Hai incassato 85.001 €');
+    expect(run(`avvisoTetto(100000.4)`)).toContain('Hai incassato 100.001 €');
   });
-  it('BUCO: le tasse del Report non sono quelle dei Conti (forfettario 5%: 600 € contro 670 €)', () => {
+  it('CHIUSO: le tasse del Report sono quelle dei Conti (forfettario 5%: 670 € in tutti e due)', () => {
     // Un solo lavoro da 20.000 €, pagato: i Conti dicono "Tasse del 2027 circa 670 €" (20.000 × 67% × 5%).
-    // Il Report ("Di ogni 100 € che fai") dice "Tasse (circa) 600 €": usa la percentuale già arrotondata (3% invece di 3,35%).
-    // GIUSTO: la stessa cifra nei due posti (usare tasse/incassato senza arrotondare la percentuale).
+    // Il Report ("Di ogni 100 € che fai") diceva "Tasse (circa) 600 €": usava la percentuale già arrotondata (3% invece di 3,35%).
+    // Dall'1/1 usa la quota vera di tasseAnno (tasse / incassato): la stessa cifra nei due posti.
     run(`datiAttivita.fisco = { regime: 'forfettario', nuovo: true }; lavori.push({ id: 1, nome: 'X', data: '2027-03-02', fatto: true, prezzo: 20000 }); pagamenti.push({ nome: 'X', importo: 20000, data: '2027-03-03' })`);
     expect(run(`tasseAnno(2027).tot`)).toBe(670);
-    expect(run(`reportMese(0).tasse`)).toBe(600);
-    expect(testo(run(`rqCento(reportMese(0))`))).toContain('Tasse (circa) 600 €');
+    expect(run(`reportMese(0).tasse`)).toBe(670);
+    expect(testo(run(`rqCento(reportMese(0))`))).toContain('Tasse (circa) 670 €');
     expect(testo(run(`htmlTasse(periodo('mese', 0))`))).toContain('circa 670 €');
+    // a gennaio, senza ancora incassi: forfettario 5% = 3,35% di quello che fai (non 3%)
+    run(`pagamenti.length = 0`);
+    expect(run(`reportMese(0).tasse`)).toBe(670);
   });
 });
 
@@ -363,7 +371,7 @@ describe('collaboratore nel lavoro, ore del cronometro e a mano', () => {
     run(`(() => { const l = lavori[0]; l.conChi = scegliConChi(l, l.costi.voci, 'Nick'); })()`);
     expect(run(`costiDi(lavori[0])`)).toBe(null);
   });
-  it('BUCO: cambiata a voce l’ora di fine, il costo del collaboratore resta quello vecchio finché non apri la scheda del lavoro', async () => {
+  it('CHIUSO: cambiata a voce l’ora di fine, il costo del collaboratore segue subito le ore nuove (e Annulla lo rimette)', async () => {
     // "Rossi dalle 8 alle 14" → il lavoro passa da 4 a 6 ore, ma Nick resta a 4 h × 15 = 60 € (dovrebbe essere 90 €).
     // Aprendo la scheda del lavoro (che riallinea) il costo diventa 90 €: i Conti cambiano "da soli" guardando un lavoro.
     // GIUSTO: cambia_lavoro (23-attrezzi.js) deve chiamare allineaPersonale(l) dopo aver cambiato l'orario.
@@ -372,18 +380,22 @@ describe('collaboratore nel lavoro, ore del cronometro e a mano', () => {
       chiamaClaudeMessaggi = async () => _copione.shift() || { stop_reason: 'end_turn', content: [] }; var _esito = null; assistenteConAttrezzi('Rossi dalle 8 alle 14').then(x => { _esito = x; });`);
     for (let i = 0; i < 30 && !run('_esito'); i++) await new Promise(r => setTimeout(r, 0));
     expect(run(`[lavori[0].fine, oreDelLavoro(lavori[0])]`)).toEqual(['14:00', 6]);
-    expect(run(`contiDi('2027-03-01', '2027-03-15').costi`)).toBe(60);     // SBAGLIATO oggi (giusto: 90)
-    run(`allineaPersonale(lavori[0])`);                                     // quello che fa la scheda del lavoro quando la apri
+    expect(run(`contiDi('2027-03-01', '2027-03-15').costi`)).toBe(90);     // (1/1) 6 h × 15 €, senza aprire la scheda
+    run(`allineaPersonale(lavori[0])`);                                     // quello che fa la scheda del lavoro quando la apri: non cambia più niente
     expect(run(`contiDi('2027-03-01', '2027-03-15').costi`)).toBe(90);
+    run(`[..._esito.annulla].reverse().forEach(f => f())`);                 // Annulla rimette orario e costo
+    expect(run(`[lavori[0].fine, contiDi('2027-03-01', '2027-03-15').costi]`)).toEqual(['12:00', 60]);
   });
-  it('BUCO: un collaboratore senza "Costo all’ora" nel Profilo costa 30 € all’ora inventati', () => {
-    // La regola del titolare è "niente costi stimati". Qui Nick non ha il costo all'ora (casella lasciata vuota):
-    // scelto in "Con chi?" su un lavoro di 4 ore entra nei Costi a 30 €/h = 120 €, e il guadagno scende da 300 a 180 €.
-    // GIUSTO: senza costo all'ora niente costo (o chiedere la cifra), non 30 € di base.
+  it('CHIUSO: un collaboratore senza "Costo all’ora" nel Profilo non costa niente (niente 30 € inventati), e la riga dice che manca', () => {
+    // La regola del titolare è "niente costi stimati". Qui Nick non ha il costo all'ora (casella lasciata vuota).
     metti({ D: [{ nome: 'Nick', tipo: 'ore' }], L: [{ id: 1, nome: 'Rossi', data: '2027-03-10', ora: '08:00', fine: '12:00', fatto: true, prezzo: 300 }] });
     run(`(() => { const l = lavori[0]; l.costi = { generale: null, voci: [] }; l.conChi = scegliConChi(l, l.costi.voci, 'Nick'); })()`);
-    expect(run(`lavori[0].costi.voci[0].tariffa`)).toBe(30);
-    expect(conti('2027-03-01', '2027-03-15')).toMatchObject({ costi: 120, utile: 180 });
+    expect(run(`lavori[0].costi.voci[0].tariffa`)).toBe(0);
+    expect(conti('2027-03-01', '2027-03-15')).toMatchObject({ costi: 0, utile: 300 });
+    expect(run(`htmlVocePersonale(lavori[0].costi.voci[0], 0, 'lavoro')`)).toContain('manca il costo all’ora: mettilo nel Profilo');
+    // chi il costo ce l'ha entra col suo
+    run(`DIPENDENTI.push({ nome: 'Ugo', tipo: 'ore', tariffa: 20 }); scegliConChi(lavori[0], lavori[0].costi.voci, 'Ugo')`);
+    expect(run(`lavori[0].costi.voci[1].tariffa`)).toBe(20);
   });
   it('a posto: ore del cronometro corrette a mano: vale il numero scritto, diviso sulle giornate (anche a cavallo di due mesi)', () => {
     // cronometro: 3 h il 27 febbraio + 2 h il 1° marzo = 5 h; corrette a mano a 4 h → febbraio 3 × 4/5 = 2,4 h, marzo 2 × 4/5 = 1,6 h
@@ -410,29 +422,36 @@ describe('collaboratore nel lavoro, ore del cronometro e a mano', () => {
       expect(testo(pagine())).not.toMatch(brutte);
     }
   });
-  it('BUCO: con una piccola perdita i Conti scrivono "-0 € ogni ora"', () => {
-    // lavoro da 100 € in 10 ore, 103 € di carburante: guadagno −3 €; −3 / 10 = −0,3 → arrotondato fa "meno zero" e a schermo esce "-0 €".
-    // GIUSTO: "0 €" (o la cifra coi centesimi). Visto anche nel browser (vedi la nota).
+  it('CHIUSO: con una piccola perdita i Conti scrivono "0 € ogni ora" (non più "-0 €")', () => {
+    // lavoro da 100 € in 10 ore, 103 € di carburante: guadagno −3 €; −3 / 10 = −0,3 → arrotondato faceva "meno zero" e a schermo usciva "-0 €".
+    // Dall'1/1 htmlFatti toglie il meno allo zero. (euro(-0) da sola dà ancora "-0 €": sta in 01-base-conti-e-clienti.js.)
     metti({ L: [{ id: 1, nome: 'X', data: '2027-03-10', fatto: true, prezzo: 100, oreVere: 10, cosa: 'Potatura' }], S: [{ id: 1, tipo: 'Carburante', importo: 103, data: '2027-03-05', modo: 'una' }] });
-    expect(testo(run(`htmlFatti(contiDi('2027-03-01', '2027-03-15'))`))).toBe('1 lavoro fatto 10 h di lavoro -0 € ogni ora i');
-    expect(run(`euro(-0)`)).toBe('-0 €');
+    expect(testo(run(`htmlFatti(contiDi('2027-03-01', '2027-03-15'))`))).toBe('1 lavoro fatto 10 h di lavoro 0 € ogni ora i');
   });
 });
 
 // ======================= COERENZA TRA LE PAGINE =======================
 describe('la stessa cosa detta in posti diversi', () => {
-  it('BUCO: il Report dice "Incassa 450 €: sono fermi da più di 2 mesi" per un condominio che paga a giugno e non è in ritardo', () => {
+  it('CHIUSO: il Report non dice più "Incassa 450 €: sono fermi da più di 2 mesi" per un condominio che paga a giugno', () => {
     // Condominio (paga ogni 6 mesi: giugno e dicembre), lavoro dell'8 gennaio, oggi 15 marzo (66 giorni).
-    // Clienti, scheda e avvisi: "paga a giugno", zero giorni di ritardo, nessun avviso. Il Report invece lo mette tra i soldi fermi
-    // ("Da sistemare") e come prima cosa da fare dice di incassarli.
-    // GIUSTO: soldiFermi() deve contare l'età dalla scadenza (conto().scadenza) per chi paga a semestri, come fa tutto il resto.
+    // Clienti, scheda e avvisi: "paga a giugno", zero giorni di ritardo, nessun avviso. Il Report lo metteva tra i soldi fermi
+    // ("Da sistemare") e come prima cosa da fare diceva di incassarli.
+    // Dall'1/1 soldiFermi() conta i giorni dalla scadenza per chi paga a semestri (giorniFermo), come tutto il resto.
     metti({ L: [{ id: 1, nome: 'Condominio Aurora', tipo: 'Condominio', data: '2027-01-08', fatto: true, prezzo: 450, cosa: 'Taglio erba' }] });
     expect(contoDi('Condominio Aurora')).toMatchObject({ dovuto: 450, giorni: 0, scadenza: '2027-06-30' });
     expect(run(`etichettaRitardo(conto('Condominio Aurora')).testo`)).toBe('paga a giugno');
     expect(run(`calcolaAvvisi().filter(a => a.gruppo === 'Chi deve pagare').length`)).toBe(0);
-    expect(run(`soldiFermi().oltre2`)).toBe(450);                                                                    // SBAGLIATO oggi (giusto: 0)
-    expect(run(`guidaReport(reportMese(0)).fai[0].t`)).toBe('<b>Incassa 450 €</b>: sono fermi da più di 2 mesi.');   // SBAGLIATO oggi
-    expect(testo(run(`rqOcchio(reportMese(0))`))).toContain('Da sistemare 450 € fermi da più di 2 mesi.');
+    expect(run(`soldiFermi().oltre2`)).toBe(0);
+    expect(run(`soldiFermi().fasce.map(f => f.euro)`)).toEqual([450, 0, 0, 0]);          // i 450 € ci sono, ma non sono "fermi da mesi"
+    expect(run(`guidaReport(reportMese(0)).fai.map(f => f.t).join(' ')`)).not.toContain('Incassa');
+    expect(testo(run(`rqOcchio(reportMese(0))`))).not.toContain('fermi da più di 2 mesi');
+    // dopo la scadenza (30 giugno) i giorni si contano da lì: il 15 settembre sono 77 giorni → "da 2 a 6 mesi", come in Clienti
+    oggi(2027, 9, 15);
+    expect(contoDi('Condominio Aurora').giorni).toBe(77);
+    expect(run(`soldiFermi().oltre2`)).toBe(450);
+    // un lavoro fatto a luglio (scade il 31 dicembre) non è fermo, anche se quello di gennaio lo è
+    run(`lavori.push({ id: 2, nome: 'Condominio Aurora', tipo: 'Condominio', data: '2027-07-10', fatto: true, prezzo: 200, cosa: 'Taglio erba' })`);
+    expect(run(`soldiFermi().fasce.map(f => f.euro)`)).toEqual([200, 0, 450, 0]);
   });
   it('BUCO: "Lavori 99,99 € · già incassati 250 €": la riga sotto il guadagno mescola i lavori del mese con soldi di altri lavori', () => {
     // Marzo dell'archivio: lavori fatti 99,99 €; "già incassati 250 €" sono 200 € di acconto per un lavoro ANCORA DA FARE + 50 €.
@@ -441,61 +460,86 @@ describe('la stessa cosa detta in posti diversi', () => {
     metti(ARCHIVIO);
     expect(testo(run(`htmlEroe(periodo('mese', 0), contiDi('2027-03-01', '2027-03-15'))`))).toContain('Lavori 99,99 € meno le spese · già incassati 250 €');
   });
-  it('BUCO: nella carta di un pagamento da confermare il debito viene arrotondato a 10 centesimi (49,99 € → 50 €)', () => {
-    // Verdi deve 49,99 €. Nella carta "Pagamento" delle Conferme, scelto il cliente, la rotella propone Math.round(deve × 10) / 10 = 50 €:
-    // confermando si segnano 50 € (1 centesimo "in più", incassato sbagliato). Il "+" è stato corretto il 30/12, questa strada no.
-    // GIUSTO: arrotonda(deve × parte), al centesimo (04-nuove-spese-note-pagamenti.js, pagaClienteScelto).
+  it('CHIUSO: nella carta di un pagamento da confermare il debito è proposto al centesimo (49,99 €, non più 50 €)', () => {
+    // Verdi deve 49,99 €. Nella carta "Pagamento" delle Conferme, scelto il cliente, la rotella proponeva Math.round(deve × 10) / 10 = 50 €:
+    // confermando si segnavano 50 € (1 centesimo "in più"). Dall'1/1: arrotonda(deve × parte), al centesimo (pagaClienteScelto).
     metti(ARCHIVIO);
     const proposto = run(`(() => { let messo = null; const val = { value: '', dataset: { auto: '1' } };
       const rot = { _rot: { vaiA: v => { messo = v; } }, querySelector: () => val };
       const pannello = { dataset: {}, querySelector: s => s === '.rot' ? rot : null };
       pagaClienteScelto({ id: 'carta', value: 'Verdi', closest: () => pannello }); return messo; })()`);
-    expect(proposto).toBe(50);   // SBAGLIATO oggi (giusto: 49.99)
+    expect(proposto).toBe(49.99);
     run(`registraPagamento('Verdi', ${proposto})`);
-    expect(contoDi('Verdi')).toMatchObject({ dovuto: 0, inPiu: 0.01 });
+    expect(contoDi('Verdi')).toMatchObject({ dovuto: 0, inPiu: 0 });
   });
-  it('BUCO: rinominato un dipendente con lo stipendio ancora da segnare, quel mese di stipendio sparisce (mai nei Conti)', () => {
+  it('CHIUSO: rinominato un dipendente con lo stipendio ancora da segnare, quel mese di stipendio resta da pagare', () => {
     // Marco, paga il 10. Oggi 15 marzo, "Paga Marco · Era il 10 mar" è negli avvisi (non ancora toccato "Pagato").
-    // Nel Profilo gli si cambia il nome (basta scrivere una lettera: il nome si salva a ogni tasto): il costo fisso "stipendio:Marco"
-    // viene tolto e rifatto come "stipendio:Marco Rossi" con la prossima paga il 10 APRILE. L'avviso di marzo non c'è più:
-    // i 1.600 € di marzo non entrano mai nelle spese.
-    // GIUSTO: allineaStipendi deve tenere la scadenza del costo fisso di prima (riconoscere la stessa persona), non ripartire da oggi.
+    // Nel Profilo gli si cambia il nome (basta scrivere una lettera: il nome si salva a ogni tasto): prima il costo fisso "stipendio:Marco"
+    // veniva tolto e rifatto come "stipendio:Marco Rossi" con la prossima paga il 10 APRILE, e i 1.600 € di marzo non entravano mai.
+    // Dall'1/1 allineaStipendi riconosce la stessa persona (stesso costo, stesso giorno di paga) e gli cambia solo il nome.
     metti({ D: [{ nome: 'Marco', tipo: 'dip', stipendio: 1200, tasse: 400, giornoPaga: 10 }],
       R: [{ id: 'stipendio:Marco', nome: 'Stipendio Marco', chi: 'Marco', importo: 1600, netto: 1200, frequenza: 'mensile', prossima: '2027-03-10', categoria: 'Stipendi' }] });
     expect(run(`calcolaAvvisi().filter(a => a.gruppo === 'Costi fissi').map(a => a.titolo)`)).toEqual(['Paga Marco']);
     run(`DIPENDENTI[0].nome = 'Marco Rossi'`);
-    expect(run(`calcolaAvvisi().filter(a => a.gruppo === 'Costi fissi').length`)).toBe(0);                          // SBAGLIATO oggi (giusto: "Paga Marco Rossi", era il 10 marzo)
-    expect(run(`speseRicorrenti.map(r => [r.id, r.prossima])`)).toEqual([['stipendio:Marco Rossi', '2027-04-10']]);
-    expect(run(`spese.length`)).toBe(0);
+    expect(run(`calcolaAvvisi().filter(a => a.gruppo === 'Costi fissi').map(a => a.titolo)`)).toEqual(['Paga Marco Rossi']);
+    expect(run(`speseRicorrenti.map(r => [r.id, r.nome, r.chi, r.prossima])`)).toEqual([['stipendio:Marco Rossi', 'Stipendio Marco Rossi', 'Marco Rossi', '2027-03-10']]);
+    // "Pagato": i 1.600 € di marzo entrano nelle spese e la prossima paga è il 10 aprile
+    run(`calcolaAvvisi().find(a => a.titolo === 'Paga Marco Rossi').azioni[0].fai()`);
+    expect(run(`[spese.map(s => [s.data, s.importo]), speseRicorrenti[0].prossima]`)).toEqual([[['2027-03-10', 1600]], '2027-04-10']);
+    // mentre si riscrive lo stipendio (casella vuota per un momento) il costo fisso aspetta, non si butta
+    run(`spese.length = 0; speseRicorrenti[0].prossima = '2027-03-10'; delete DIPENDENTI[0].stipendio; delete DIPENDENTI[0].tasse; allineaStipendi()`);
+    expect(run(`speseRicorrenti.map(r => [r.id, r.prossima])`)).toEqual([['stipendio:Marco Rossi', '2027-03-10']]);
+    run(`DIPENDENTI[0].stipendio = 1300; DIPENDENTI[0].tasse = 400; allineaStipendi()`);
+    expect(run(`speseRicorrenti.map(r => [r.id, r.importo, r.prossima])`)).toEqual([['stipendio:Marco Rossi', 1700, '2027-03-10']]);
+    // tolta la persona, lo stipendio se ne va; una persona nuova parte dalla sua prossima paga (non eredita quella di un altro)
+    run(`DIPENDENTI.length = 0; DIPENDENTI.push({ nome: 'Luca', tipo: 'dip', stipendio: 900, tasse: 300, giornoPaga: 10 }); allineaStipendi()`);
+    expect(run(`speseRicorrenti.map(r => [r.id, r.importo, r.prossima])`)).toEqual([['stipendio:Luca', 1200, '2027-04-10']]);
   });
   // Legge quello che una funzione dell'app scrive a schermo in un elemento (nell'ambiente finto lo schermo non c'è)
   const leggiSchermo = (id, fai, campi = {}) => run(`(() => { const vecchio = document.getElementById, finto = vecchio('x'); let html = ''; const campi = ${J(campi)};
     const reg = new Proxy(function () {}, { get: (t, k) => k === 'innerHTML' ? html : finto[k], set: (t, k, v) => { if (k === 'innerHTML') html = v; return true; }, apply: () => finto });
     document.getElementById = i => i === ${J(id)} ? reg : campi[i] ? campi[i] : vecchio(i);
     try { ${fai} } finally { document.getElementById = vecchio; } return html; })()`);
-  it('BUCO: la scheda dice "ha dato 150 € in più" quando i 150 € sono un acconto per un lavoro da fare', () => {
+  it('CHIUSO: la scheda non dice più "ha dato 150 € in più" quando i 150 € sono un acconto per un lavoro da fare', () => {
     // Neri: taglio erba 100 € pagato; potatura del 25 marzo (da fare, 400 €) con 150 € di acconto.
-    // Il conto dice giusto: niente "in più", 150 € di acconto. Ma in cima alla scheda si legge "Tutto pagato · ha dato 150 € in più",
-    // e due righe sotto "acconto 150 €, restano 250 €". GIUSTO: in cima usare conto().inPiu (0) e non "pagato − lavori fatti".
+    // Il conto dice giusto: niente "in più", 150 € di acconto. In cima alla scheda si leggeva "Tutto pagato · ha dato 150 € in più",
+    // e due righe sotto "acconto 150 €, restano 250 €". Dall'1/1 in cima si usa conto().inPiu.
     metti({ L: [{ id: 9, nome: 'Neri', data: '2027-03-08', cosa: 'Taglio erba', fatto: true, prezzo: 100 }, { id: 10, nome: 'Neri', data: '2027-03-25', cosa: 'Potatura', fatto: false, prezzo: 400 }],
       P: [{ nome: 'Neri', importo: 100, data: '2027-03-09' }, { nome: 'Neri', importo: 150, data: '2027-03-09', lavoro: 10 }] });
     expect(contoDi('Neri')).toMatchObject({ dovuto: 0, inPiu: 0, acconti: { 10: 150 } });
     const scheda = testo(leggiSchermo('s-corpo', `schedaNome = 'Neri'; schedaAperta = 'lav'; disegnaScheda();`));
-    expect(scheda).toContain('Tutto pagato · ha dato 150 € in più');    // SBAGLIATO oggi
-    expect(scheda).toContain('acconto 150 €, restano 250 €');             // la stessa scheda, più sotto, dice il vero
+    expect(scheda).toContain('Tutto pagato');
+    expect(scheda).not.toContain('in più');
+    expect(scheda).toContain('acconto 150 €, restano 250 €');
+    // chi ha dato davvero di più (30 € oltre i lavori fatti) lo legge ancora
+    run(`pagamenti.push({ nome: 'Neri', importo: 30, data: '2027-03-10' })`);
+    expect(testo(leggiSchermo('s-corpo', `schedaNome = 'Neri'; schedaAperta = 'lav'; disegnaScheda();`))).toContain('Tutto pagato · ha dato 30 € in più');
   });
-  it('BUCO: il pagamento dal "+" accetta qualunque cifra: 800 € da chi ne deve 100, senza chiedere niente', () => {
+  it('CHIUSO: il pagamento dal "+" con una cifra molto più alta del dovuto (800 € da chi ne deve 100) chiede una volta prima di entrare', () => {
     // Dalla scheda del cliente "In parte" rifiuta ("È più di quanto deve"), a voce l'app chiede conferma sopra una volta e mezza il debito.
-    // Dal "+" › Pagamento invece 800 al posto di 80 entra dritto: "Ti devono" scende, l'incassato (e le tasse) salgono di 700 € finti.
-    // GIUSTO: la stessa domanda della voce ("Rossi ti deve 100 €, non 800 €: se è giusto premi di nuovo").
+    // Dal "+" › Pagamento 800 al posto di 80 entrava dritto: "Ti devono" scendeva, l'incassato (e le tasse) salivano di 700 € finti.
+    // Dall'1/1 (scelta del titolare) la stessa domanda della voce: "Rossi ti deve 100 €, non 800 €: se è giusto premi di nuovo Salva".
     metti({ L: [{ id: 1, nome: 'Rossi', data: '2027-03-10', fatto: true, prezzo: 100 }] });
     run(`datiAttivita.fisco = { regime: 'forfettario', nuovo: false }`);
-    leggiSchermo('np-errore', `salvaNuovoPagamento();`, { 'np-cliente': { value: 'Rossi', dataset: {} }, 'np-importo': { value: '800' } });
+    const errore = { textContent: '', hidden: true };
+    const salva = cifra => leggiSchermo('x-nessuno', `salvaNuovoPagamento();`, { 'np-cliente': { value: 'Rossi', dataset: {} }, 'np-importo': { value: String(cifra) }, 'np-errore': errore });
+    run(`_npTroppoOk = ''`);
+    salva(800);
+    expect(run(`pagamenti.length`)).toBe(0);                                   // al primo tocco non entra
+    expect(contoDi('Rossi')).toMatchObject({ dovuto: 100, inPiu: 0 });
+    salva(80);                                                                 // corretta la cifra: entra subito, senza domande
+    expect(run(`pagamenti.map(p => [p.nome, p.importo])`)).toEqual([['Rossi', 80]]);
+    expect(run(`tasseAnno(2027).tot`)).toBe(8);                                // 80 × 67% × 15% = 8,04
+    // se invece è giusto così, il secondo tocco con la stessa cifra la fa entrare (una domanda sola)
+    run(`pagamenti.length = 0`);
+    salva(800); salva(800);
     expect(run(`pagamenti.map(p => [p.nome, p.importo])`)).toEqual([['Rossi', 800]]);
-    expect(contoDi('Rossi')).toMatchObject({ dovuto: 0, inPiu: 700 });
-    expect(run(`tasseAnno(2027).tot`)).toBe(80);   // 800 × 67% × 15% = 80,40 (sui 100 veri sarebbero 10 €)
+    // poco più del dovuto (130 € su 100) non chiede niente: il resto vale come credito
+    run(`pagamenti.length = 0`);
+    salva(130);
+    expect(contoDi('Rossi')).toMatchObject({ dovuto: 0, inPiu: 30 });
   });
-  it('BUCO: le cifre dette a voce non si arrotondano al centesimo: una spesa da 1,005 € fa dire due totali diversi nella stessa pagina', async () => {
+  it('CHIUSO: le cifre dette a voce si arrotondano al centesimo: una spesa detta con i millesimi non fa più dire due totali diversi', async () => {
     // "ho speso 1,005 di gasolio" (cifra con tre decimali data dall'assistente) si salva così com'è. Con un costo fisso pagato da 25 €:
     // la casella "Spese" in alto dice 26,01 €, il titolo "Spese di marzo" poco sotto dice 26 €.
     // GIUSTO: arrotondare al centesimo quando la cifra entra (validaOperazione in 06-assistente-ai.js), come fa registraPagamento.
@@ -503,9 +547,12 @@ describe('la stessa cosa detta in posti diversi', () => {
     run(`var _copione = ${J([{ stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'a', name: 'costo', input: { importo: 1.005, testo: 'gasolio' } }] }, { stop_reason: 'end_turn', content: [{ type: 'text', text: '' }] }])};
       chiamaClaudeMessaggi = async () => _copione.shift() || { stop_reason: 'end_turn', content: [] }; var _esito = null; assistenteConAttrezzi('ho speso 1,005 di gasolio').then(x => { _esito = x; });`);
     for (let i = 0; i < 30 && !run('_esito'); i++) await new Promise(r => setTimeout(r, 0));
-    expect(run(`spese.map(s => s.importo)`)).toEqual([25, 1.005]);
-    expect(run(`(() => { const k = contiDi('2027-03-01', '2027-03-15'); return euro(arrotonda(k.speseAtt + k.costi)); })()`)).toBe('26,01 €');
-    expect(run(`euro(speseInTre('2027-03-01', '2027-03-15').tutte)`)).toBe('26 €');
+    const salvata = run(`spese[1].importo`);
+    expect(salvata).toBe(run(`arrotonda(1.005)`));                          // (1/1) al centesimo appena entra (validaOperazione)
+    expect(Math.round(salvata * 100)).toBeCloseTo(salvata * 100, 9);        // niente millesimi
+    // le due cifre della stessa pagina ora sono uguali
+    expect(run(`(() => { const k = contiDi('2027-03-01', '2027-03-15'); return euro(arrotonda(k.speseAtt + k.costi)); })()`)).toBe(run(`euro(speseInTre('2027-03-01', '2027-03-15').tutte)`));
+    expect(run(`validaOperazione({ tipo: 'costo', importo: 12.345, testo: 'x' }, '').importo`)).toBe(12.35);
   });
   it('a posto: guadagno della scheda cliente = prezzo − costi, come nei Conti', () => {
     metti(ARCHIVIO);

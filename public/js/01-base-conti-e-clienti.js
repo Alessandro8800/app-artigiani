@@ -92,11 +92,19 @@ function generaSerie(modello, regola, fino) {
     return 1;
   }
   if (!RIPETI[regola] || regola === 'no') return 0;
-  const fine = daIso(fino && fino > modello.data ? fino : tra(365));
+  let fine = daIso(fino && fino > modello.data ? fino : tra(365));
+  // (1/1, controllo generale) "Ogni anno" senza un "fino a": la volta dell'anno dopo c'è sempre. Prima "oggi + 365 giorni" la perdeva
+  // quasi sempre (lavoro di domani, 29 febbraio in mezzo, domenica che passa al lunedì) e il foglio la prometteva lo stesso.
+  if (regola === 'anno' && !(fino && fino > modello.data)) { const prossima = volta(modello.data, regola, 1); if (prossima > fine) fine = prossima; }
   let n = 0;
-  for (let k = 1; k < 60; k++) {
+  serieTagliataAl = '';
+  for (let k = 1; k <= SERIE_MASSIMO + 1; k++) {
     const d = volta(modello.data, regola, k);
     if (d > fine) break;
+    // (1/1) Oltre le 59 volte non si va: prima la serie si fermava senza dirlo. Ora chi la crea lo dice (notaSerieTagliata).
+    if (k > SERIE_MASSIMO) { serieTagliataAl = iso(volta(modello.data, regola, SERIE_MASSIMO)); break; }
+    // (1/1) Una volta di questa serie tenuta da togliRipetuti (già iniziata) non si raddoppia
+    if (lavori.some(x => x.ripetuto && x.nome === modello.nome && x.data === iso(d) && _stessaCosa(x.cosa, modello.cosa))) continue;
     const copia = { ...modello, id: nuovoIdLavoro(), data: iso(d), fatto: false, ripetuto: true };
     if (modello.date) copia.date = modello.date.map(g => { const x = new Date(d); x.setDate(x.getDate() + Math.round((daIso(g) - daIso(modello.data)) / 86400000)); return iso(x); });
     lavoroAggiungi(copia);
@@ -104,12 +112,19 @@ function generaSerie(modello, regola, fino) {
   }
   return n;
 }
+// (1/1) Quante volte al massimo si segnano in calendario, e fin dove è arrivata l'ultima serie se è stata tagliata ('' = intera)
+const SERIE_MASSIMO = 59;
+let serieTagliataAl = '';
+const notaSerieTagliata = () => serieTagliataAl ? `Mi fermo al ${daIso(serieTagliataAl).getDate()} ${fmtMeseNome.format(daIso(serieTagliataAl))} ${daIso(serieTagliataAl).getFullYear()}: più di ${SERIE_MASSIMO} volte non le segno` : '';
 // Toglie i lavori ripetuti ancora da fare di un cliente (per cambiare o fermare la ripetizione)
 // (28/12) Con `cosa` toglie solo la serie di QUEL lavoro: un cliente può avere il taglio erba ogni settimana e la potatura ogni mese.
 // Prima una serie nuova cancellava in silenzio tutte le altre. Senza `cosa` (rinominare un cliente) le toglie tutte, come prima.
 const _stessaCosa = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+// (1/1, controllo generale) Restano le volte già iniziate (ore segnate o cronometro acceso) e quelle di un giorno passato non segnate:
+// prima sparivano in silenzio con le loro ore. Quelle passate restano negli Avvisi tra i "Lavori da segnare", dove erano già.
+const _voltaDaTenere = l => (l.sessioni && l.sessioni.length) || l.oreVere != null || l.cronoOre > 0 || (cronometro && cronometro.lavoroId === l.id && cronometro.nome === l.nome) || giorniDel(l).slice(-1)[0][0] < tra(0);
 function togliRipetuti(nome, cosa) {
-  for (let i = lavori.length - 1; i >= 0; i--) if (lavori[i].nome === nome && lavori[i].ripetuto && !lavori[i].fatto && (cosa === undefined || _stessaCosa(lavori[i].cosa, cosa))) lavoroRimuovi(lavori[i]);
+  for (let i = lavori.length - 1; i >= 0; i--) if (lavori[i].nome === nome && lavori[i].ripetuto && !lavori[i].fatto && (cosa === undefined || _stessaCosa(lavori[i].cosa, cosa)) && !_voltaDaTenere(lavori[i])) lavoroRimuovi(lavori[i]);
 }
 
 // Pagamenti ricevuti. Scalano dal totale che il cliente deve, non da un lavoro preciso:
@@ -119,13 +134,16 @@ const pagamenti = [];
 // Etichetta del ritardo: "da 12 giorni" (arancione/rosso dopo le soglie), oppure "paga a dicembre"
 function etichettaRitardo(k) {
   if (k.scadenza && k.giorni === 0) return { testo: `paga a ${fmtMeseNome.format(k.scadenza)}`, classe: '' };
-  const g = k.giorni;
+  const g = Math.max(0, k.giorni || 0);   // (1/1) un lavoro di un giorno futuro segnato fatto: "da oggi", mai "da -3 giorni"
   return { testo: g === 0 ? 'da oggi' : g === 1 ? 'da 1 giorno' : `da ${g} giorni`, classe: g > soglie.rosso ? ' alto' : g > soglie.arancio ? ' medio' : '' };
 }
 
 // Dati del cliente: presi dal suo lavoro più recente
 // Colore da usare per un cliente: colore individuale, oppure colore del suo tipo
-function coloreCli(c) { return c.colore || (datiAttivita.TIPI_COLORI && datiAttivita.TIPI_COLORI[c.tipo || TIPI[0]]) || ''; }
+// (1/1, controllo generale) Un colore arrivato da una copia dei dati va in pagina solo se è davvero un colore (#rrggbb o hsl(…) della
+// tavolozza): prima una copia preparata da un altro poteva uscire dallo "style" e far girare codice.
+function coloreSicuro(c) { const s = String(c ?? '').trim(); return /^(#[0-9a-f]{3,8}|hsl\(\s*\d{1,3}\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%\s*\))$/i.test(s) ? s : ''; }
+function coloreCli(c) { return coloreSicuro(c.colore) || coloreSicuro(datiAttivita.TIPI_COLORI && datiAttivita.TIPI_COLORI[c.tipo || TIPI[0]]) || ''; }
 // Una volta sola (2/12/2026): i condomini già salvati senza mesi di pagamento tornano "non scelto",
 // così valgono giugno e dicembre (vedi pagaASemestri). Chi ha già dei mesi scelti resta com'è.
 function aggiornaCondominiSemestrali() {
@@ -150,10 +168,33 @@ function aggiornaTipoAzienda() {
   if (col && col.Fabbrica) { if (!col.Azienda) col.Azienda = col.Fabbrica; delete col.Fabbrica; cambiato = true; }
   return cambiato;
 }
+// ======== MEMORIA DI UN SOLO RIDISEGNO (1/1, controllo generale: velocità) ========
+// Un ridisegno generale (tutto) chiedeva più volte i dati e il conto di OGNI cliente, e ogni volta ripassava tutti i lavori: con 500 clienti
+// e 5.000 lavori più di un secondo sul computer. Dentro tutto() — e solo lì, mentre si disegna e i dati non cambiano — l'ultimo lavoro di ogni
+// cliente e il suo conto si calcolano una volta. Finito il ridisegno la memoria si butta: nessun risultato cambia, e fuori da tutto() è tutto come prima.
+let _memoRid = null;
+function conMemoriaDelRidisegno(fai) {
+  if (_memoRid) return fai();
+  _memoRid = { conti: new Map(), ultimi: null };
+  try { return fai(); } finally { _memoRid = null; }
+}
+function contoDelRidisegno(nome) {
+  if (!_memoRid) return conto(nome);
+  let k = _memoRid.conti.get(nome);
+  if (k === undefined) { k = conto(nome); _memoRid.conti.set(nome, k); }
+  return k;
+}
+// L'ultimo lavoro di ogni cliente (a pari giorno il primo dell'elenco, come fa l'ordinamento qui sotto)
+function _ultimiLavori() {
+  if (_memoRid.ultimi) return _memoRid.ultimi;
+  const m = new Map();
+  for (const l of lavori) { const c = m.get(l.nome); if (!c || l.data.localeCompare(c.data) > 0) m.set(l.nome, l); }
+  return (_memoRid.ultimi = m);
+}
 function datiCliente(nome) {
-  const suoi = lavori.filter(l => l.nome === nome).sort((a, b) => b.data.localeCompare(a.data));
-  const l = suoi[0] || {};
-  const e = prendiExtra(nome);
+  const l = (_memoRid ? _ultimiLavori().get(nome) : lavori.filter(l => l.nome === nome).sort((a, b) => b.data.localeCompare(a.data))[0]) || {};
+  // (1/1, controllo generale) Leggere i dati di un cliente non gli crea la riga delle impostazioni: guardare non deve scrivere niente
+  const e = extra[nome] || { tel: '', colore: '', ripeti: 'no', note: '', mesiSemestrale: [] };
   return { nome, ...e, tipo: l.tipo || e.tipo || TIPI[0], dove: l.dove || e.dove || '' };
 }
 
@@ -162,6 +203,14 @@ function datiCliente(nome) {
 // già presi. Non si tocca più: niente scheda, niente modifiche a lui, ai suoi lavori e ai suoi pagamenti.
 const clienteEliminato = nome => /^Cliente eliminato #\d+$/.test(nome || '');
 const FERMO_ELIMINATO = 'È un cliente eliminato: restano solo i suoi soldi nei Conti, non si può cambiare';
+// (1/1, controllo generale) Il nome di un cliente scritto a mano: senza spazi doppi, con l'apostrofo dritto. E "Cliente eliminato #N"
+// è un nome riservato: chi lo prendeva non si apriva più.
+const pulisciNome = s => String(s || '').replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').trim();
+// Lo stesso cliente scritto in un altro modo: "Rossi Mario" = "Mario Rossi" = "Sig. Mario Rossi", "D’Angelo" = "D'Angelo".
+// Le parole tra parentesi contano ("Rossi (Treviso)" non è "Rossi (Conegliano)").
+const _chiaveIntera = s => paroleTutte(pulisciNome(s)).sort().join(' ');
+const stessoCliente = (a, b) => normalizza(pulisciNome(a)) === normalizza(pulisciNome(b)) || (!!_chiaveIntera(a) && _chiaveIntera(a) === _chiaveIntera(b));
+const NOME_RISERVATO = 'Questo nome è riservato ai clienti eliminati: scegline un altro';
 function fermaEliminato(nome) { if (!clienteEliminato(nome)) return false; avvisa(FERMO_ELIMINATO); return true; }
 
 function clientiConosciuti() {
@@ -183,7 +232,7 @@ const daIso = s => { const [a, m, g] = s.split('-').map(Number); return new Date
 const maiuscola = s => s.charAt(0).toUpperCase() + s.slice(1);
 const fmtNumero = new Intl.NumberFormat('it-IT', { useGrouping: 'always', maximumFractionDigits: 2 });
 const fmtCentesimi = new Intl.NumberFormat('it-IT', { useGrouping: 'always', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const euro = n => (Number.isInteger(Math.round(n * 100) / 100) ? fmtNumero : fmtCentesimi).format(n) + ' €';   // 80 € oppure 80,50 €
+const euro = n => { n = Math.round(n * 100) / 100 || 0;   /* (1/1) mai "-0 €" */ return (Number.isInteger(n) ? fmtNumero : fmtCentesimi).format(n) + ' €'; };   // 80 € oppure 80,50 €
 const normalizza = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 // (6/12) Un cliente può avere più numeri (uno per riga): telefoniDi li separa, primoTel dà il primo.
 // Prima Chiama e WhatsApp univano le cifre di tutti i numeri in un numero sbagliato.

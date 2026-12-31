@@ -182,7 +182,7 @@ function collegaPiano(pop, M) {
   pop.querySelectorAll('[data-pok]').forEach(x => x.onclick = () => { const i = +x.dataset.pok, t = $('rq-pmsg-testo'); if (t && t.value.trim()) { P.fai[i].messaggio = t.value.trim(); dbSalva(); } _pianoCambia = -1; ridisegna(); });
   pop.querySelectorAll('[data-pmanda]').forEach(x => x.onclick = () => {
     const i = +x.dataset.pmanda, f = P.fai[i], c = f.cliente ? datiCliente(f.cliente) : null;
-    window.open(c && primoTel(c.tel) ? linkWhatsApp(c, f.messaggio) : 'https://wa.me/?text=' + encodeURIComponent(f.messaggio));
+    window.open(c && primoTel(c.tel) ? linkWhatsApp(c, f.messaggio) : 'https://wa.me/?text=' + encodeURIComponent(f.messaggio), '_blank', 'noopener');   // (1/1) noopener, come gli altri
     segna(i, true); _pianoAperto = -1; ridisegna();
   });
 }

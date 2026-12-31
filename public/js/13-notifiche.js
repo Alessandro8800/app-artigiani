@@ -47,7 +47,11 @@ const oraBella = o => o && /^\d/.test(o) ? o.replace(/^0(\d)/, '$1') : '';
 // "Rossi Mario" → Rossi, "Condominio Belvedere" → Belvedere, "Villa Verdi" → Verdi
 const PAROLE_GENERICHE = /^(condominio|cond\.?|villa|ditta|azienda|studio|residenza|signor[ae]?|sig\.?(ra)?|dott\.?(ssa)?|famiglia|fam\.?)$/i;
 const nomeCorto = n => { const p = String(n || '').split(/\s+/).filter(Boolean); return p.find(x => !PAROLE_GENERICHE.test(x)) || p[0] || ''; };
-const lavoriNotifica = g => lavori.filter(l => l.data === g && !l.memo).sort((a, b) => minutiOra(a.ora) - minutiOra(b.ora));
+// (1/1, controllo generale) Un lavoro di più giorni conta in OGNI suo giorno (come nel calendario): prima avvisava solo il primo.
+const lavoraIl = (l, g) => l.data === g || (l.data < g && giorniDel(l).some(x => x[0] === g));
+const lavoriNotifica = g => lavori.filter(l => !l.memo && lavoraIl(l, g)).sort((a, b) => minutiOra(a.ora) - minutiOra(b.ora));
+// "Non è segnato fatto" (la sera, e il tasto "Tutto fatto") vale solo nell'ULTIMO giorno del lavoro: a metà cantiere non è una dimenticanza
+const finisceIl = (l, g) => giorniDel(l).slice(-1)[0][0] === g;
 const promemoriaNotifica = g => lavori.filter(l => l.data === g && l.memo && !l.fatto);
 const elenco = nomi => nomi.length <= 1 ? (nomi[0] || '') : nomi.slice(0, -1).join(', ') + ' e ' + nomi[nomi.length - 1];
 const pluraleLavori = n => n === 1 ? '1 lavoro' : `${n} lavori`;
@@ -90,7 +94,7 @@ function notificaMattina(g) {
 function notificaSera(g) {
   const d = NOTIFICHE.sera.dentro;
   const fermo = cronometro && inPausa(cronometro) ? cronometro : null;   // (30/12) in pausa: lo riprende domani, non è una dimenticanza
-  const nonFatti = d.nonfatti ? lavoriNotifica(g).filter(l => !l.fatto && !(fermo && fermo.lavoroId === l.id)) : [];
+  const nonFatti = d.nonfatti ? lavoriNotifica(g).filter(l => !l.fatto && finisceIl(l, g) && !(fermo && fermo.lavoroId === l.id)) : [];
   const conferme = d.conferme ? totaleConferme() : 0;
   const tempo = d.tempo && cronometro && !fermo ? cronometro : null;
   const cose = nonFatti.length + conferme + (tempo ? 1 : 0);
@@ -165,12 +169,12 @@ function notificaTempo(adesso = Date.now()) {
 }
 
 // (10/12) "Si parte: Rossi alle 8", con il tasto per il navigatore
-function notificaParti(l) {
+function notificaParti(l, g = l.data) {
   const azioni = [];
   if (l.dove) azioni.push({ azione: 'vai', titolo: `Portami da ${nomeCorto(l.nome)}`, url: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(indirizzoCompleto(l.dove))}&travelmode=driving` });
   azioni.push({ azione: 'apri', titolo: 'Apri il lavoro' });
   const righe = [l.dove ? indirizzoCompleto(l.dove) : '', l.cosa || ''].filter(Boolean);
-  return { momento: 'parti', giorno: l.data, id: l.id, titolo: `Si parte: ${l.nome} alle ${oraBella(l.ora)}`, corpo: righe.join(' · ') || 'Tra poco il lavoro', azioni };
+  return { momento: 'parti', giorno: g, id: l.id, titolo: `Si parte: ${l.nome} alle ${oraBella(l.ora)}`, corpo: righe.join(' · ') || 'Tra poco il lavoro', azioni };
 }
 const notifichePausa = g => !!NOTIFICHE.pausaFino && g <= NOTIFICHE.pausaFino;
 
@@ -186,7 +190,7 @@ function prossimeNotifiche(adesso = new Date(), giorni = 2) {
     if (notifichePausa(g)) continue;
     if (NOTIFICHE.mattina.attiva && giornoDelMomento('mattina', g)) { const n = notificaMattina(g); if (n) metti('mattina', n, 'mattina-' + g, alle(g, NOTIFICHE.mattina.ora)); }
     if (NOTIFICHE.parti.attiva)
-      for (const l of lavoriNotifica(g).filter(l => !l.fatto && oraVera(l.ora))) metti('parti', notificaParti(l), `parti-${l.id}-${g}-${l.ora}`, alle(g, l.ora) - NOTIFICHE.parti.minuti * 60000);
+      for (const l of lavoriNotifica(g).filter(l => !l.fatto && oraVera(l.ora))) metti('parti', notificaParti(l, g), `parti-${l.id}-${g}-${l.ora}`, alle(g, l.ora) - NOTIFICHE.parti.minuti * 60000);
     if (NOTIFICHE.sera.attiva && giornoDelMomento('sera', g)) { const n = notificaSera(g); if (n) metti('sera', n, 'sera-' + g, alle(g, NOTIFICHE.sera.ora)); }
     if (NOTIFICHE.mese.attiva && g.endsWith('-01')) { const n = notificaMese(g); if (n) metti('mese', n, 'mese-' + g, alle(g, NOTIFICHE.mese.ora)); }
     if (NOTIFICHE.momento.attiva && NOTIFICHE.momento.dentro.promemoria)
@@ -252,8 +256,10 @@ function eseguiAzioneNotifica(azione, d) {
   const vista = v => document.querySelector(`.barra button[data-vista="${v}"]`)?.click();
   if (azione === 'chiudi') return;
   if (azione === 'vai' || azione === 'chiama') { const u = d.azioni && d.azioni[azione]; if (u && INDIRIZZO_NOTIFICA.test(u)) window.open(u, '_blank', 'noopener'); return; }
+  // (1/1, controllo generale) A prova finita (sola lettura) i tasti che segnano non fanno e non dicono "fatto": sale il foglio "La prova è finita"
+  if (['tuttofatto', 'memofatto', 'fermatempo'].includes(azione) && typeof fermaSegnare === 'function' && fermaSegnare()) { vista('calendario'); return; }
   if (azione === 'tuttofatto') {
-    const da = lavoriNotifica(d.giorno).filter(l => !l.fatto);
+    const da = lavoriNotifica(d.giorno).filter(l => !l.fatto && finisceIl(l, d.giorno));
     if (!da.length) return;
     da.forEach(l => { l.fatto = true; });
     tutto(); vibraConferma();

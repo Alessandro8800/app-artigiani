@@ -187,7 +187,7 @@ describe('password del pannello: dopo 10 sbagli in un\'ora ci si ferma', () => {
 });
 
 describe('pulizia e indici', () => {
-  it('/misure butta i tentativi più vecchi di un giorno; tocchi, azioni, errori, uso e storia restano', async () => {
+  it('/misure butta i tentativi più vecchi di un giorno e (1/1) gli errori dell’app più vecchi di 90 giorni; tocchi, azioni, uso e storia restano', async () => {
     const g = await entra(), chi = 'u:' + utente().id, ora = n => new Date(Date.now() - n * 3600000).toISOString().slice(0, 13);
     sql('INSERT INTO tentativi (chi, ora, n) VALUES (?, ?, 5), (?, ?, 3), (?, ?, 1)', 'vecchio', ora(49), 'ieri', ora(25), 'adesso', ora(1));
     sql("INSERT INTO tocchi (codice, giorno, evento, n) VALUES (?, '2025-01-01', 'fatto', 4)", chi);
@@ -197,7 +197,8 @@ describe('pulizia e indici', () => {
     sql("INSERT INTO errori_app (codice, giorno, messaggio, n) VALUES (?, '2025-01-01', 'boh', 1)", chi);
     expect((await chiedi('/misure', {}, g)).status).toBe(200);
     expect(righe("SELECT chi FROM tentativi WHERE chi NOT LIKE 'm:%'").map(r => r.chi)).toEqual(['adesso']);   // 'm:' = il conta-richieste di /misure
-    for (const t of ['tocchi', 'azioni', 'uso', 'errori_app']) expect(riga(`SELECT COUNT(*) n FROM ${t} WHERE giorno = '2025-01-01'`).n).toBe(1);
+    for (const t of ['tocchi', 'azioni', 'uso']) expect(riga(`SELECT COUNT(*) n FROM ${t} WHERE giorno = '2025-01-01'`).n).toBe(1);
+    expect(riga("SELECT COUNT(*) n FROM errori_app WHERE giorno = '2025-01-01'").n).toBe(0);   // (1/1, controllo generale) prima restavano per sempre
     expect(riga('SELECT COUNT(*) n FROM storia').n).toBeGreaterThan(0);
   });
   it('gli indici nuovi ci sono e il database li usa (niente più lettura di tutta la tabella)', async () => {

@@ -26,6 +26,23 @@ function costiDi(l) {
 
 const utileDi = l => { const c = costiDi(l); return c == null || l.prezzo == null ? null : arrotonda(l.prezzo - c); };
 
+// (1/1) Quando scade un lavoro per chi paga ogni 6 mesi: l'ultimo giorno del primo mese di pagamento da quel lavoro in poi
+// (nessun mese scelto = giugno e dicembre). Una regola sola, per Clienti, Avvisi e Report (prima il Report contava dal lavoro).
+function scadenzaSemestre(nome, data) {
+  const d = daIso(data);
+  const scelti = prendiExtra(nome).mesiSemestrale;
+  const mesiPag = (scelti && scelti.length ? scelti : [6, 12]).slice().sort((a, b) => a - b);
+  const meseData = d.getMonth() + 1; // 1-based
+  const prossimoMese = mesiPag.find(m => m >= meseData) || mesiPag[0];
+  const annoScad = prossimoMese < meseData ? d.getFullYear() + 1 : d.getFullYear();
+  return new Date(annoScad, prossimoMese, 0); // ultimo giorno del mese (es. 30 giugno, 31 dicembre)
+}
+// Da quanti giorni un lavoro aspetta di essere pagato: dal lavoro, o dalla scadenza per chi paga ogni 6 mesi. Mai sotto zero
+// (1/1: un lavoro di un giorno futuro segnato fatto dava "da -3 giorni").
+function giorniFermo(nome, data, semestri = pagaASemestri(nome)) {
+  return Math.max(0, Math.round((OGGI - (semestri ? scadenzaSemestre(nome, data) : daIso(data))) / 86400000));
+}
+
 function conto(nome) {
   const fatti = lavori.filter(l => l.nome === nome && l.fatto && l.prezzo).sort((a, b) => a.data.localeCompare(b.data));
   const ricevuti = pagamenti.filter(p => p.nome === nome).sort((a, b) => a.data.localeCompare(b.data));
@@ -79,19 +96,10 @@ function conto(nome) {
     else daPagare.push({ ...l, resta: manca[l.id] });
   }
   const dovuto = arrotonda(daPagare.reduce((s, l) => s + l.resta, 0));
-  let giorni = daPagare.length ? Math.round((OGGI - daIso(daPagare[0].data)) / 86400000) : 0;
   // Chi paga ogni 6 mesi (es. i condomini a giugno e dicembre) è in ritardo solo dopo la scadenza
-  let scadenza = null;
-  if (daPagare.length && pagaASemestri(nome)) {
-    const d = daIso(daPagare[0].data);
-    const scelti = prendiExtra(nome).mesiSemestrale;   // nessun mese scelto = giugno e dicembre
-    const mesiPag = (scelti && scelti.length ? scelti : [6, 12]).slice().sort((a, b) => a - b);
-    const meseData = d.getMonth() + 1; // 1-based
-    const prossimoMese = mesiPag.find(m => m >= meseData) || mesiPag[0];
-    const annoScad = prossimoMese < meseData ? d.getFullYear() + 1 : d.getFullYear();
-    scadenza = new Date(annoScad, prossimoMese, 0); // ultimo giorno del mese (es. 30 giugno, 31 dicembre)
-    giorni = Math.max(0, Math.round((OGGI - scadenza) / 86400000));
-  }
+  const semestri = daPagare.length > 0 && pagaASemestri(nome);
+  const scadenza = semestri ? scadenzaSemestre(nome, daPagare[0].data) : null;
+  const giorni = daPagare.length ? giorniFermo(nome, daPagare[0].data, semestri) : 0;
   return { fatti, ricevuti, daPagare, saldati, dovuto, giorni, scadenza, acconti, coperture, inPiu };
 }
 

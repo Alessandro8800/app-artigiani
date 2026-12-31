@@ -589,7 +589,45 @@ l'ora, CORS largo, nessun registro delle azioni; il server tiene la copia online
 **Il titolare (31/12): va risolto TUTTO, gravi, medi e piccoli. Le decisioni importanti passano da lui, le piccole le prende Claude.**
 Questa è la lista unica. Si lavora a blocchi; ogni riga corretta prende **✅** davanti e la sua prova passa da `BUCO:` a `CHIUSO:`.
 Per sapere cosa resta: `grep -c "BUCO" tests/controllo-*.test.js server/test/controllo-server.test.js` (devono arrivare a zero, tranne le scelte lasciate al titolare).
-**A che punto siamo**: blocco 1 FATTO (i 6 gravi + i test legati alla data), salvato con git, NON pubblicato. Restano i medi e i piccoli.
+**A che punto siamo (1/1/2027)**: blocco 1 FATTO (i 6 gravi + i test legati alla data) e blocco 2 FATTO (medi e piccoli), salvati con git, **NON pubblicati**. Nelle liste qui sotto vale questa regola: **tutto è chiuso, tranne quello che sta in "RESTA APERTO"**. Le prove sono nei `controllo-*.test.js`: `CHIUSO:` = corretto, `BUCO:` = ancora aperto (ne restano 5).
+
+### BLOCCO 2 (1/1/2027): medi e piccoli — cosa è cambiato e cosa RESTA APERTO
+
+Fatto da sei correttori, ognuno coi suoi file; le loro note (cosa, dove, decisioni piccole prese) sono nella cartella delle note della sessione, file `corretto-*.md`. Alla fine: 1.331 test verdi, build a posto, 10 percorsi su 10.
+
+**Scelte del titolare (prese il 31/12 e applicate)**
+- Stesso telefono, account Google diverso: l'app CHIEDE "Su questo telefono ci sono già dei dati. Sono tuoi?". Il "No" si ricorda; in Impostazioni › Account c'è "Sono miei: mandali online".
+- Ore a mano: la correzione di un giorno resta, il cronometro del giorno dopo aggiunge solo le sue ore. Nello stesso giorno vince l'ultima cosa fatta.
+- Via del cliente a OpenStreetMap: i suggerimenti restano; aggiunta la frase alla bozza dell'informativa (`documenti/informativa-privacy-BOZZA.md`).
+- Colori poco leggibili: scuriti del minimo che serve (tabella prima/dopo in `corretto-grafica.md`; confronto in `prove/contrasto/`). Tema chiaro: grigio piccolo #89928a → #67726a, scelte attive #c74200 → #b53f03, "Da guardare" #a8770a → #835d08. Tema scuro: `--p-3` dal 70% al 75%. "Fatto con Dimmelo" #a8a8a8 → #767676.
+
+**Cose che si vedono, decise da me (se una non va, si rimette)**
+- Nuovo lavoro: oggi è sempre tra i giorni proposti; scrive sul telefono subito (prima dopo 350 ms).
+- "+" › Pagamento: una domanda sola se la cifra è molto più del dovuto (come scheda e voce).
+- Account fermato: Parla è fermo anche dal telefono.
+- Collaboratore senza costo all'ora: vale 0 e l'app avvisa (prima 30 € inventati).
+- Lavoro di più giorni: "Tutto fatto" e l'avviso della sera valgono solo l'ultimo giorno; notifiche tutti i giorni.
+- Nuovo cliente scritto in un altro modo ("Rossi Mario"/"Mario Rossi"): non fa il doppione, dice "Hai già…".
+- A voce: un nome con più clienti o non trovato fa una domanda coi tasti; "Ricordami alle 9" a 9 passate va a domani; un guasto dice il motivo vero (campo, entrare di nuovo…) con "Riprova".
+- Due ripristini di fila: al ritorno l'app chiede quali dati rimettere (partenza o di mezzo).
+- Guida: riscritte le frasi false; passi "di 9".
+- Grafica: nomi lunghi senza spazi non rompono più niente; zona di tocco a 48 per i tasti piccoli; il tasto Salva resta sopra la tastiera in Nota e Pagamento; a schermi bassi il riquadro "Salva una copia" perde la riga di spiegazione.
+- Velocità: con 5.000 lavori e 500 clienti un ridisegno da circa 1,4 s a circa 0,6 s (stessi risultati).
+- Server (**da pubblicare dal titolare, prima dell'app**): `/misure` solo giorni veri; sveglie 5 telefoni nuovi l'ora per rete; all'assistente passano solo testo e attrezzi; il "seguito di una frase" si conta; errori dell'app via dopo 90 giorni. Va bene sia con l'app di adesso sia con la nuova.
+
+**RESTA APERTO**
+1. *Scelta del titolare*: dopo "Elimina account" nome ed email restano sul cliente Stripe. Proposta: cancellare anche il cliente Stripe (ricevute e pagamenti restano). Tocca Stripe vero: non provabile da qui. (`BUCO` in `server/test/controllo-server.test.js`)
+2. *Scelta del titolare*: Conti, "Lavori 99,99 € · già incassati 250 €" (scritta voluta il 17/12). A) chiamarli "Lavori del mese · soldi entrati nel mese"; B) mostrare solo quanto dei lavori del mese è già pagato. (`BUCO` in `controllo-conti`)
+3. Piano letto dalla memoria del telefono (si può scrivere "pro" a mano finché il server non risponde): sul telefono non c'è rimedio vero; il server controlla comunque Parla e la copia. (`BUCO` noto in `controllo-sicurezza`)
+4. Content-Security-Policy: non messa (rischia di rompere l'entrata con Google); l'elenco degli indirizzi per `connect-src` è in `corretto-copia-piani.md`. Da fare con una prova su telefono vero. (`BUCO` in `controllo-sicurezza`)
+5. iPhone vecchi senza compressione: 5.000 lavori superano il limite della copia online. Lontano. (`BUCO` in `controllo-copia`)
+6. Assistente in prova: si arriva ancora a 30 chiamate al giorno, ma ora consumano le 5 frasi. Per chiuderlo del tutto servirebbe tenere le conversazioni sul server.
+7. Prova finita col cronometro acceso: non si può fermare (serve lasciar passare la riga `cronometro` in `scritturaFerma`, `05e-piano.js`).
+8. Grafica: colonne dei 12 mesi nei Conti (zona di tocco 27–33, di più cambia il disegno); giorni ai lati della rotella (34: li rimpicciolisce `02-calendario-e-home.js`); nota lunghissima nella scheda cliente (serve una classe e "Mostra tutto" in `07-clienti.js`).
+9. Piccoli rimasti: la rinomina del dipendente non sposta lei la riga dello stipendio (oggi la ritrovano i Conti); `lavoroPerCronometro` crea ancora cliente e lavoro con un nome sconosciuto (dalla voce non ci si arriva più); "Tutte le frasi" della guida senza le cinque frasi nuove di "Cosa posso dire?"; `contoDelRidisegno` non ancora usato in Clienti e Conti (velocità); `categorieFissi` crea dati mentre legge.
+10. I tocchi (nuovo lavoro 5, spesa 4, acconto 4–5 contro la regola dei 3): è prodotto, da decidere insieme con proposte in `prove/`.
+11. **Da provare su un telefono vero prima di pubblicare**: la tastiera coi fogli (Android e iPhone: è la parte più delicata), le notifiche (quelle preparate prima dell'aggiornamento, toccate ad app chiusa, aprono solo l'app), il link `?notifica=`, la domanda "Sono tuoi?".
+12. Prezzi di Anthropic scritti nel server, da controllare sulla fattura: haiku 0,10 / 0,50 $ e sonnet 2 / 10 $ per milione; 0,86 € per dollaro.
 
 Nove revisori, uno per zona, più il controllo dei test. Ogni difetto ha la sua prova:
 i test `BUCO:` passano finché il difetto c'è (corretto il difetto, vanno girati in `CHIUSO:`); i test `a posto:` dicono cosa regge.

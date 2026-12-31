@@ -190,7 +190,7 @@ function salvaNuovaNota() {
   const titolo = $('nn-titolo').value.trim() || generaTitoloAuto(testo);
   if (!titolo) return err('Scrivi la nota');
   if (!_nn.data) return err('Scegli il giorno');
-  const id = Math.max(-1, ...lavori.map(l => +l.id || 0)) + 1;
+  const id = nuovoIdLavoro();   // (1/1) il numero come tutti gli altri lavori: quello di un lavoro eliminato non torna in giro
   lavoroAggiungi({ id, nome: titolo, data: _nn.data, fatto: false, prezzo: null, dove: '', tipo: TIPI[0], durata: 0.5, cosa: testo, memo: true });
   chiudiNuovaNota(); tutto();
   avvisa(`Nota salvata nel calendario ${nomeGiorno(_nn.data).toLowerCase()}`);
@@ -205,7 +205,7 @@ function pagaClienteScelto(input) {
   if (input.id === 'np-cliente') { if (deve > 0) rotellaPagamento().vaiA(arrotonda(deve)); aggiornaNuovoPagamento(); return; }
   // Card: la rotella va su quanto deve (o la parte detta), se la cifra non l'ha già scelta l'utente
   const rot = pannello?.querySelector('.rot'), val = rot?.querySelector('.rot-valore');
-  if (rot && deve > 0 && (!(parseFloat(val.value) > 0) || val.dataset.auto === '1')) creaRotella(rot).vaiA(Math.round(deve * parte * 10) / 10);
+  if (rot && deve > 0 && (!(parseFloat(val.value) > 0) || val.dataset.auto === '1')) creaRotella(rot).vaiA(arrotonda(deve * parte));   // (1/1) al centesimo: 49,99 € diventava 50 €
 }
 const rotellaPagamento = () => creaRotella($('rot-pagamento'), { dopo: () => aggiornaNuovoPagamento() });
 
@@ -215,7 +215,7 @@ function apriNuovoPagamento() {
   if (typeof fermaSegnare === 'function' && fermaSegnare()) return;   // (31/12) prova finita: il foglio sale subito, non al momento di salvare
   $('np-cliente').value = ''; $('np-cliente').dataset.tutti = '';
   $('np-importo').value = '';
-  $('np-errore').hidden = true;
+  $('np-errore').hidden = true; _npTroppoOk = '';
   $('np-pop').querySelector('.inbox-cerca-risultati').hidden = true;
   rotellaPagamento().reset();
   $('np-pop').hidden = false;
@@ -227,6 +227,9 @@ function chiudiNuovoPagamento() { $('np-pop').hidden = true; }
 function aggiornaNuovoPagamento() {
   $('np-salva').disabled = !$('np-cliente').value.trim() || !(parseFloat($('np-importo').value) > 0);
 }
+// (1/1, scelta del titolare) La stessa frenata della voce e delle Conferme: una cifra molto più alta di quello che deve
+// (800 al posto di 80) non entra al primo tocco. L'app lo dice una volta; premendo di nuovo Salva con la stessa cifra entra.
+let _npTroppoOk = '';
 function salvaNuovoPagamento() {
   const err = t => { $('np-errore').textContent = t; $('np-errore').hidden = false; };
   const scritto = $('np-cliente').value.trim();
@@ -234,6 +237,12 @@ function salvaNuovoPagamento() {
   if (!nome) return err(scritto ? `Non trovo "${scritto}" tra i clienti: sceglilo dall'elenco` : 'Scegli chi ti ha pagato');
   const importo = parseFloat($('np-importo').value);
   if (!(importo > 0)) return err('Scrivi quanto ti ha dato');
+  const dov = conto(nome).dovuto || 0, chiave = nome + '|' + importo;
+  if (importo > Math.max(dov * 1.5, dov + 50) && _npTroppoOk !== chiave) {
+    _npTroppoOk = chiave;
+    return err(dov > 0 ? `${nome} ti deve ${euro(dov)}, non ${euro(importo)}: se è giusto premi di nuovo Salva` : `${nome} non ti deve niente: se ti ha dato ${euro(importo)} davvero, premi di nuovo Salva`);
+  }
+  _npTroppoOk = '';
   registraPagamento(nome, importo);
   chiudiNuovoPagamento(); tutto();
   /* (12/12) niente avviso: fatto col dito, si vede già */

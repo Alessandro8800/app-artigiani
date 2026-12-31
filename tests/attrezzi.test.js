@@ -189,7 +189,7 @@ describe('il giro con l\'AI finta', () => {
     expect(run('lavori.length')).toBe(n - 1);
     run(`_esito.annulla.forEach(f => f())`);
     expect(run('lavoroDaId(2).nome')).toBe('Verdi');
-    expect(si.esito.fatti[0]).toContain('Cancellato');
+    expect(si.esito.fatti[0]).toContain('Eliminato');   // (1/1) la parola del vocabolario (prima "Cancellato")
   });
 
   it('chi deve soldi è già nel contesto (serve per i pagamenti)', () => {

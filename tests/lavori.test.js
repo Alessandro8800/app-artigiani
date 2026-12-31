@@ -54,11 +54,12 @@ describe('Togliere un lavoro', () => {
 describe('modifiche e cancellazioni senza cambiare gli id', () => {
   it('togliere i lavori ripetuti non cambia gli id dei lavori rimasti', () => {
     imposta([
-      lav({ id: 5, nome: 'Rossi', ripetuto: true, fatto: false }),
+      lav({ id: 5, nome: 'Rossi', ripetuto: true, fatto: false, data: '2999-03-10' }),   // (1/1) una volta futura: quelle passate non si tolgono più in silenzio
       lav({ id: 7, nome: 'Rossi', ripetuto: false, fatto: false }),
+      lav({ id: 8, nome: 'Rossi', ripetuto: true, fatto: false }),                        // rimasta indietro (10/03/2026): resta
     ]);
     run(`togliRipetuti('Rossi')`);
-    expect(idRimasti()).toEqual([7]);
+    expect(idRimasti()).toEqual([7, 8]);
   });
 
   it('un pagamento legato al lavoro 7 resta collegato al lavoro 7 dopo una cancellazione', () => {

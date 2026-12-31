@@ -123,7 +123,7 @@ function oraLavoro(v) {
   if (!m) return '';   // (7/12) "mattina"/"pomeriggio" da soli: nessuna ora (non si usano più)
   let h = +m[1], min = m[2] ? +m[2] : m[3] === 'un quarto' ? 15 : m[3] === 'tre quarti' ? 45 : m[3] ? 30 : 0;
   if (h > 23 || min > 59) return '';
-  if (h >= 1 && h <= 6 && !t.includes('mattin')) h += 12;
+  if (h >= 1 && h <= 6 && !/mattin|notte/.test(t)) h += 12;   // (1/1) "alle 3 di notte" resta le 3
   if (h < 12 && /pomerigg|sera/.test(t)) h += 12;
   return String(h).padStart(2, '0') + ':' + String(min).padStart(2, '0');
 }
@@ -133,14 +133,19 @@ function validaOperazione(op, testo) {
   let tipo = String(op.tipo || '').toLowerCase().trim();
   tipo = _TIPO_ALIAS[tipo] || tipo;
   if (!_OBBLIGATORI[tipo]) tipo = 'nota';
-  const imp = typeof op.importo === 'number' ? op.importo : parseFloat(String(op.importo ?? '').replace(',', '.'));
+  // (1/1, controllo generale) La cifra arrivata come testo si legge all'italiana, con leggiPrezzo ("1.200" = milleduecento, "1.200,50";
+  // prima diventava 1,20 €); se non si capisce resta da controllare. E si arrotonda al centesimo (prima 1,005 € restava così).
+  const cifraTesto = t => { const m = String(t ?? '').match(/-?\s*\d[\d.,]*/); if (!m) return NaN; const meno = m[0].trim().startsWith('-'), n = leggiPrezzo(m[0].replace(/^-\s*/, '').replace(/[.,]+$/, ''), Infinity); return n == null ? NaN : meno ? -n : n; };
+  const impGrezzo = typeof op.importo === 'number' ? op.importo : cifraTesto(op.importo);
+  const imp = Number.isFinite(impGrezzo) ? arrotonda(impGrezzo) : impGrezzo;
+  const cifraScrittaMale = typeof op.importo === 'string' && /\d/.test(op.importo) && !Number.isFinite(imp);
   const o = {
     tipo,
     nome: pulisci(op.nome),
     lavoro: pulisci(op.lavoro),
     data: pulisci(op.data),
     importo: Number.isFinite(imp) && imp > 0 && imp <= 1e6 ? imp : null,
-    importoStrano: Number.isFinite(imp) && (imp <= 0 || imp > 1e6),   // (12/12) anche oltre un milione   // (4/12) "meno 20", "0 euro": una cifra detta ma che non va
+    importoStrano: cifraScrittaMale || (Number.isFinite(imp) && (imp <= 0 || imp > 1e6)),   // (12/12) anche oltre un milione   // (4/12) "meno 20", "0 euro": una cifra detta ma che non va
     testo: pulisci(op.testo),
   };
   if (tipo === 'cliente') {
@@ -166,6 +171,7 @@ function validaOperazione(op, testo) {
     const f = normalizza(testo || '') + ' ' + normalizza(op.testo || '');
     o.frequenza = /ogni tre mesi|ogni 3 mesi|trimestr/.test(f) ? 'trimestrale' : /ogni mese|al mese|mensil|tutti i mesi/.test(f) ? 'mensile' : /ogni anno|all'anno|all anno|annual|tutti gli anni/.test(f) ? 'annuale' : null;
   }
+  if (tipo === 'riprogramma' && op.lavoroId != null) o.lavoroId = op.lavoroId;   // (1/1) lo spostamento detto con l'id: proprio quel lavoro
   if (tipo === 'nota') {
     o.sottotipo = ['lavoro', 'cliente'].includes(op.sottotipo) ? op.sottotipo : null;
     if (!o.testo) o.testo = testo; // una nota senza testo usa la frase intera
@@ -178,6 +184,7 @@ function validaOperazione(op, testo) {
   if (tipo === 'tempo') {
     // Azione del cronometro: dall'AI, oppure capita dalle parole se manca
     let a = String(op.azione || '').toLowerCase().trim();
+    if (a === 'riprendi') a = 'riprendo';   // (1/1) l'attrezzo dice "riprendi": prima la parola era buttata e valeva "inizio"
     if (!_AZIONI_TEMPO.includes(a)) {
       const s = normalizza(testo);
       a = /finit|termin/.test(s) ? 'fine' : /stacc/.test(s) ? 'stacco' : /pausa/.test(s) ? 'pausa' : /ripren|riparto|riparte|ricomincio|ricomincia|torno al lavoro|forza al lavoro/.test(s) ? 'riprendo' : 'inizio';
@@ -283,7 +290,7 @@ function _operazioneInItem(o, giorno) {
     // (4/12) il lavoro da spostare: il prossimo da fare (da oggi in poi); solo se non c'è, l'ultimo rimasto indietro
     const cli = o.nome ? trovaCliente(o.nome) : null, nomeCli = cli ? cli.nome : o.nome;
     const suoi = nomeCli ? lavori.filter(l => !l.fatto && !l.memo && l.nome === nomeCli).sort((a, b) => a.data.localeCompare(b.data)) : [];
-    const prossimo = suoi.find(l => l.data >= tra(0)) || suoi[suoi.length - 1] || null;
+    const prossimo = (o.lavoroId != null && lavori.find(l => l.id === o.lavoroId && !l.fatto)) || suoi.find(l => l.data >= tra(0)) || suoi[suoi.length - 1] || null;
     const da = prossimo ? nomeGiorno(prossimo.data) : '';
     // (4/12) "al lunedì dopo", oppure lo stesso giorno in cui è già: si intende la settimana dopo
     let nuova = o.data ? parseDataRelativa(o.data) : null;
@@ -293,7 +300,7 @@ function _operazioneInItem(o, giorno) {
     const avviso = nuova ? avvisoNuovaData(nuova, prossimo) : (o.data ? avvisoNuovaData(o.data, prossimo) : '');
     const nota = o.data ? avvisoGiornoNumero(o.data) : '';   // "il 12 è sabato: messo martedì 8"
     const dati = nuova ? `→ ${nomeGiorno(nuova).toLowerCase()}${nota ? ` (${nota})` : ''}` : o.data ? `→ ${o.data}` : 'Nuovo giorno da scegliere';
-    return { cat: 'riprogramma', item: { testa: nomeCli || 'Lavoro da spostare', dati, campi: [['Cliente', prossimo ? prossimo.nome : (nomeCli || '')], ['Da', da], ['A', nuova || o.data || '']], cal: true, mancanti, ...(avviso ? { avviso } : {}) } };
+    return { cat: 'riprogramma', item: { testa: nomeCli || 'Lavoro da spostare', dati, campi: [['Cliente', prossimo ? prossimo.nome : (nomeCli || '')], ['Da', da], ['A', nuova || o.data || '']], cal: true, mancanti, ...(avviso ? { avviso } : {}), ...(o.lavoroId != null && prossimo && prossimo.id === o.lavoroId ? { lavoroId: o.lavoroId } : {}) } };
   }
   if (o.tipo === 'pagamento') {
     const cli = o.nome ? trovaCliente(o.nome) : null;
@@ -336,7 +343,9 @@ function _operazioneInItem(o, giorno) {
   const titolo = o.testo.length > 40 ? o.testo.slice(0, 38).trim() + '…' : o.testo;
   // con un giorno è un promemoria: il titolo è la cosa da fare ("Chiamare il Belvedere per il bilancio"), non "Nota Belvedere"
   const promemoria = o.data && parseDataRelativa(o.data);
-  return { cat: 'nota', item: { testa: promemoria || !o.nome ? maiuscola(titolo) : `Nota ${o.nome}`, dati: promemoria ? [o.data, o.nome].filter(Boolean).join(' · ') : (o.data || giorno), campi } };
+  // (1/1) un giorno già passato: la carta lo dice (confermandola il promemoria va a oggi)
+  const giaPassato = o.data ? avvisoNuovaData(o.data, null) : '';
+  return { cat: 'nota', item: { testa: promemoria || !o.nome ? maiuscola(titolo) : `Nota ${o.nome}`, dati: promemoria ? [o.data, o.nome].filter(Boolean).join(' · ') : (o.data || giorno), campi, ...(giaPassato ? { avviso: giaPassato } : {}) } };
 }
 
 // (7/12) Il giorno passato detto insieme alle ore: "ieri", "l'altro ieri" (nella data dell'assistente o nella frase),
@@ -360,6 +369,25 @@ function giornoPassatoDetto(data, testo) {
 }
 const GIORNI_SETTIMANA = ['domenica', 'lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato'];   // come getDay(), senza accenti
 
+// (1/1, controllo generale) Una "foto" di cronometro e lavori prima di una cosa detta al cronometro: serve all'Annulla della frase
+// ("inizio da Rossi" portava il lavoro a oggi o creava un lavoro, senza Annulla). cambiato() dice se dopo è cambiato qualcosa.
+function fotoTempo() {
+  const crono = JSON.stringify(cronometro), prima = new Map(lavori.map(l => [l, JSON.stringify(l)])), quanti = lavori.length;
+  return {
+    cambiato: () => JSON.stringify(cronometro) !== crono || lavori.length !== quanti || lavori.some(l => prima.get(l) !== JSON.stringify(l)),
+    rimetti: () => {
+      for (const l of [...lavori]) {
+        const p = prima.get(l);
+        if (p === undefined) { lavoroRimuovi(l); continue; }   // nato con la frase
+        if (p === JSON.stringify(l)) continue;
+        const v = JSON.parse(p);
+        for (const k of Object.keys(l)) if (!(k in v)) lavoroTogliCampo(l, k);
+        lavoroAggiorna(l, v);
+      }
+      cronometro = JSON.parse(crono); dbSalva();
+    },
+  };
+}
 // Cronometro a voce: "inizio da…", "pausa", "riprendo", "stacco", "ho finito"
 function eseguiTempo(o, silenzioso) {
   const nomeVero = o.nome ? (trovaCliente(o.nome)?.nome || o.nome) : null;
@@ -403,7 +431,7 @@ function preventivoDaVoce(o) {
 function _aggiungiOperazioni(testo, risultato, giorno) {
   const ops = risultato.operations.filter(op => op && typeof op === 'object').map(op => validaOperazione(op, testo));
   if (!ops.length) ops.push(validaOperazione({ tipo: 'nota', testo }, testo));
-  let note = 0, inbox = 0, notaScheda = null;
+  let note = 0, inbox = 0, notaScheda = null, notaTenuta = null;
   const tempi = [];                                  // cronometro: avviene subito, non va in inbox
   const soloTempo = ops.every(o => o.tipo === 'tempo');
 
@@ -451,6 +479,7 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
       // Nota di emergenza (AI non ha risposto bene): il titolo dice il motivo, per capire cosa è successo
       const titolo = risultato._fallback ? `Da controllare (${risultato._motivo || 'assistente non raggiungibile'})` : generaTitoloAuto(o.testo);
       noteRapide.unshift({ id: ++_nrId, titolo, testo: o.testo, fatta: false, data: null });
+      if (risultato._fallback) notaTenuta = noteRapide[0];
       note++;
       continue;
     }
@@ -469,7 +498,20 @@ function _aggiungiOperazioni(testo, risultato, giorno) {
   // Se l'inbox è aperta (mic dentro l'inbox), ridisegna la lista per mostrare le nuove card
   if (inbox && !$('ai-inbox').hidden && _inboxCatCorrente) apriInbox(_inboxCatCorrente);
 
-  if (risultato._fallback) { avvisa(navigator.onLine === false ? "Niente internet: l'ho salvato come nota, lo sistemi dopo." : "Non ho capito bene: l'ho salvato come nota. Controllalo."); return; }   // (12/12) senza internet si dice il vero motivo
+  if (risultato._fallback) {
+    // (1/1, controllo generale) Si dice il motivo vero (prima era sempre "Non ho capito bene": chi leggeva pensava di aver parlato male).
+    // Se il guasto passa da solo (campo, attesa, server) c'è "Riprova": toglie la nota e rimanda la stessa frase.
+    const m = risultato._motivo || '';
+    const passa = /niente internet|troppo|troppe richieste|problema/.test(m) && typeof frasePerAssistenteNuovo === 'function' && notaTenuta;
+    const t = navigator.onLine === false && !m ? "Niente internet: l'ho salvato come nota, lo sistemi dopo."
+      : m ? `${maiuscola(m)}. L'ho salvato come nota.` : "Non ho capito bene: l'ho salvato come nota. Controllalo.";
+    avvisa(t, passa ? { etichetta: 'Riprova', fai: () => {
+      const i = noteRapide.indexOf(notaTenuta); if (i >= 0) noteRapide.splice(i, 1);
+      aggiornaBadgeNote(); if (typeof disegnaNoteRapide === 'function') disegnaNoteRapide(); dbSalva();
+      frasePerAssistenteNuovo(testo);
+    } } : undefined);
+    return;
+  }
   if (soloTempo) return;                             // il cronometro ha già dato il suo avviso (con Annulla)
   const pezzi = tempi.filter(Boolean);
   if (inbox) pezzi.push(inbox === 1 ? '1 voce da confermare' : `${inbox} voci da confermare`);

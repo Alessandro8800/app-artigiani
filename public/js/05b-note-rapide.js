@@ -4,7 +4,8 @@
 // (13/12) X e ✓ disegnate, un po' più grandi del vecchio "×"
 const ICONA_NR_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['chiudi'] + '</svg>';
 const ICONA_NR_V = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['ok'] + '</svg>';
-const htmlNota = n =>
+// (1/1) il numero della nota va in pagina solo se è un numero (una copia dei dati ritoccata poteva metterci del codice)
+const htmlNota = n0 => { const n = { ...n0, id: Number(n0.id) || 0 }; return (
     `<div class="nr-nota${n.fatta ? ' fatta' : ''}" id="nr-${n.id}">
       <button class="nr-nota-tick${n.fatta ? ' si' : ''}" onclick="this.classList.add('si', 'ora'); setTimeout(() => toggleNota(${n.id}), 380)" aria-label="${n.fatta ? 'Riattiva' : 'Segna fatta'}">${CF_SEGNO}</button>
       <div class="nr-nota-corpo" role="button" tabindex="0" onclick="modificaNota(${n.id})" aria-label="Cambia la nota">
@@ -12,7 +13,7 @@ const htmlNota = n =>
         <div class="nr-nota-testo">${sicuro(n.testo)}</div>
       </div>
       <div class="nr-lato"><button class="nr-nota-del" onclick="eliminaNota(${n.id})" aria-label="Elimina nota">${ICONA_NR_X}</button></div>
-    </div>`;
+    </div>`); };
 function disegnaNoteRapide() {
   if (!noteRapide.length) {
     $('nr-lista').innerHTML = '<div class="vuoto">Nessuna nota. Scrivi qui le cose da ricordare: materiale da comprare, telefonate da fare.</div>';
@@ -102,7 +103,9 @@ function fraseRicordami(testo) {
   const frase = String(testo || '').trim();
   if (!RE_RICORDAMI.test(frase)) return false;
   const { data, ora } = parsaDataOra(frase);
-  const giorno = data && data >= tra(0) ? data : (!data && ora ? tra(0) : null);   // solo l'ora ("alle 18"): oggi
+  // solo l'ora ("alle 18"): oggi; (1/1) se quell'ora oggi è già passata, domani
+  const adesso = new Date(), oraAdesso = String(adesso.getHours()).padStart(2, '0') + ':' + String(adesso.getMinutes()).padStart(2, '0');
+  const giorno = data && data >= tra(0) ? data : (!data && ora ? tra(ora > oraAdesso ? 0 : 1) : null);
   // Il testo della nota: senza "ricordami", senza il giorno e l'ora (vanno scritti in fondo, con la data vera)
   const MESI = 'gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre';
   const P = '(?![a-zà-ù])';   // fine parola
@@ -110,17 +113,19 @@ function fraseRicordami(testo) {
   [
     `(?:puoi\\s+|devi\\s+)?ricorda(?:mi|rmi)${P}`,
     `(?:il\\s+|per\\s+il\\s+)?(?:\\d{1,2}|primo)\\s*°?\\s+(?:di\\s+)?(?:${MESI})${P}`,
-    `(?:oggi|domani|dopodomani|stasera|stamattina)${P}`,
+    `(?:dopo\\s*domani|domani\\s+l['’ ]?\\s*altro|oggi|domani|stasera|stamattina|stamani|stanotte)(?:\\s+(?:mattina|pomeriggio|sera|notte))?${P}`,   // (1/1) anche "dopo domani" staccato
     `(?:(?:questo|questa|il|la|per|prossimo|prossima)\\s+)?(?:luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)(?:\\s+(?:il\\s+)?\\d{1,2}(?![:.\\d]))?(?:\\s+(?:prossimo|prossima|mattina|pomeriggio|sera))?${P}`,
     `(?:tra|fra)\\s+\\S+\\s+(?:giorn[oi]|settiman[ae])${P}`,
     `(?:la\\s+)?(?:prossima settimana|settimana prossima)${P}`,
-    `(?:verso\\s+|per\\s+)?(?:le\\s+|alle?\\s+)\\d{1,2}(?:[:.]\\d{2})?${P}`,
+    // (1/1) con "e mezza" e "di sera": prima restavano nel testo ("Mezza di chiamare Rossi")
+    `(?:verso\\s+|per\\s+)?(?:le\\s+|alle?\\s+)\\d{1,2}(?:[:.]\\d{2}|\\s+e\\s+(?:mezza|mezzo|un quarto|tre quarti))?(?:\\s+(?:di|del|della)\\s+(?:sera|mattina|mattino|pomeriggio|notte))?${P}`,
   ].forEach(re => { cosa = cosa.replace(new RegExp(`(^|[^a-zà-ù])${re}`, 'ig'), '$1 '); });
   cosa = cosa.replace(/\s+/g, ' ').trim()
     .replace(/^(?:[,.:;]\s*)*(?:(?:di|che|de|a|per|e)\s+)+/i, '').replace(/[\s,.;:]+$/, '').trim();
   if (!cosa) cosa = frase;
   cosa = maiuscola(cosa);
-  const quando = giorno ? fmtSettBreve.format(daIso(giorno)) + (ora ? ' alle ' + ora.replace(/^0/, '') : '') : '';
+  // (1/1) se finisce in un altro anno ("28 dicembre" detto il 30) l'anno si scrive: così si vede subito
+  const quando = giorno ? fmtSettBreve.format(daIso(giorno)) + (giorno.slice(0, 4) !== tra(0).slice(0, 4) && giorno > tra(180) ? ' ' + giorno.slice(0, 4) : '') + (ora ? ' alle ' + ora.replace(/^0/, '') : '') : '';
   const nota = { id: ++_nrId, titolo: generaTitoloAuto(cosa), testo: quando ? `${cosa} (${quando})` : cosa, fatta: false, data: giorno };
   let memo = null;
   if (giorno) {

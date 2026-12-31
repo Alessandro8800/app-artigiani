@@ -81,16 +81,29 @@ async function esciAccount() {
   const g = ACCOUNT && ACCOUNT.gettone;
   salvaAccount(null);
   if (typeof scriviStatoCopia === 'function') scriviStatoCopia(null);
+  // (1/1, controllo generale) Sul telefono non restano l'email (dentro il piano), il nome dell'attività, il telefono e la città (profilo mandato)
+  // e le ultime frasi dette. I lavori restano: è voluto.
+  if (typeof scriviPiano === 'function') scriviPiano(null);
+  if (typeof scriviAltraCopia === 'function') scriviAltraCopia(null);
+  try { for (const k of ['profilo-mandato', 'misure-frasi']) localStorage.removeItem(k); } catch (e) { /* niente */ }
   if (g) fetch(serverAssistente() + '/account/esci', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + g }, body: '{}' }).catch(() => {});
   if (typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
   avvisa('Sei uscito');
   if (typeof document !== 'undefined' && serverAssistente() && !navigator.webdriver) apriEntra('Sei uscito: i tuoi dati li vedi, ma per segnare serve entrare.');   // (31/12, collaudo)
 }
-// Il server non riconosce più questo telefono (si è entrati da un altro): si rientra
+// Il server non riconosce più questo telefono: si rientra.
+// (1/1, controllo generale) Succede entrando da un altro telefono, ma anche da soli dopo tanto tempo: la frase non dà più per certo il primo caso.
 function accountScaduto() {
   salvaAccount(null);
-  apriEntra('Sei entrato da un altro telefono: per parlare da qui, entra di nuovo.');
+  apriEntra('Devi entrare di nuovo: capita se sei entrato da un altro telefono o se è passato tanto tempo.');
 }
+// (1/1, controllo generale) Due schede aperte: se una esce (o entra, o ricomincia da zero), l'altra se ne accorge e si riapre.
+// Prima restava "entrata", con la chiave vecchia, finché non parlava col server.
+if (typeof addEventListener === 'function') addEventListener('storage', e => {
+  if (!e || (e.key !== 'account' && e.key !== null)) return;
+  let nuovo = ''; try { nuovo = (JSON.parse(e.key === null ? 'null' : e.newValue || 'null') || {}).gettone || ''; } catch (x) { /* vale vuoto */ }
+  if (nuovo !== ((ACCOUNT && ACCOUNT.gettone) || '')) { try { location.reload(); } catch (x) { /* niente */ } }
+});
 
 if (typeof document !== 'undefined') {
   document.addEventListener('click', e => {

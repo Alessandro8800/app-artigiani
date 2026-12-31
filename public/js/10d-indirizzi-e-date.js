@@ -172,6 +172,10 @@ function _doveAvviaAutocomplete() {
   document.addEventListener('click', e => { if (!wrap.contains(e.target)) nascondi(); });
 }
 
+// (1/1, controllo generale) "mattina"/"notte" o "sera"/"pomeriggio" detti nella frase, come parole intere (non dentro "Serafini")
+const momentoDetto = t => /(^|[^a-zà-ù])((sta|do)?mattin[ao]|stamani|(sta)?notte)(?![a-zà-ù])/.test(t) ? 'mattina'
+  : /(^|[^a-zà-ù])((sta)?sera|pomeriggio)(?![a-zà-ù])/.test(t) ? 'sera' : '';
+const RE_OGGI = /(^|[^a-zà-ù])(oggi|stasera|stamattina|stamani|stanotte)(?![a-zà-ù])/;
 // Converte data/ora in linguaggio naturale italiano in {data: 'AAAA-MM-GG', ora: 'HH:MM'}
 // "lunedì 21", "giovedì il 3" (ma non "lunedì 9:30", che è un'ora)
 const RE_GIORNO_NUMERO = /(?:domenica|lunedì|martedì|mercoledì|giovedì|venerdì|sabato)\s+(?:il\s+)?(\d{1,2})(?!\s*[:.]\d)(?!\d)/;
@@ -184,9 +188,11 @@ function parsaDataOra(testo) {
   const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
   const RE_MESI = MESI.join('|');
   // Ora ("alle 9", "alle 14:30") — ma non "al 25 novembre", che è una data
-  const mOra = basso.match(new RegExp(`alle?\\s+(\\d{1,2})(?::(\\d{2}))?\\b(?!\\s*°?\\s*(?:${RE_MESI}))`));
-  if (mOra && +mOra[1] <= 23) {
-    ora = mOra[1].padStart(2, '0') + ':' + (mOra[2] || '00').padStart(2, '0');
+  // (1/1, controllo generale) L'ora la legge oraLavoro, come nel foglio del lavoro: "alle 8 e mezza" e "alle 8.30" = 08:30,
+  // "alle 8 di sera" = 20:00, "alle 3" = 15:00 (da 1 a 6 senza "mattina" o "notte" è pomeriggio). Prima uscivano 08:00, 08:00, 03:00.
+  const mOra = basso.match(new RegExp(`(alle?)\\s+(\\d{1,2})(?:(?::|[.,](?=[0-5]\\d(?!\\d)))(\\d{2})|\\s+e\\s+(mezza|mezzo|un quarto|tre quarti))?(?![\\d/])(?!\\s*°?\\s*(?:${RE_MESI}))`));
+  if (mOra && +mOra[2] <= 23 && (mOra[1] === 'alle' || !/[.,]/.test(mOra[0]))) {
+    ora = oraLavoro(mOra[0].replace(/^alle?\s+/, '') + ' ' + momentoDetto(basso)) || null;
   }   // (7/12) "mattina"/"pomeriggio" da soli non danno un'ora
   // Formato HH:MM diretto
   if (!ora) { const mHM = basso.match(/\b(\d{1,2}):(\d{2})\b/); if (mHM) ora = mHM[1].padStart(2,'0') + ':' + mHM[2]; }
@@ -196,13 +202,16 @@ function parsaDataOra(testo) {
   const NUMERI = { un: 1, uno: 1, una: 1, due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10, quindici: 15 };
   // Date assolute: "25 novembre", "1° dicembre", "primo dicembre"
   // anche "22 di novembre"
-  let mData = basso.match(new RegExp(`\\b(\\d{1,2}|primo)\\s*°?\\s+(?:di\\s+)?(${RE_MESI})\\b`));
+  // (1/1) con l'anno, se detto: "15 gennaio 2028", "15/01/2028" (prima l'anno veniva ignorato)
+  let mData = basso.match(new RegExp(`\\b(\\d{1,2}|primo)\\s*°?\\s+(?:di\\s+)?(${RE_MESI})\\b(?:\\s+(?:del\\s+)?(\\d{4})(?!\\d))?`));
   // "22/11", "il 22-11" (solo se il testo è proprio una data, non una frase intera)
-  const mNum = basso.trim().match(/^(?:il\s+|per il\s+)?(\d{1,2})\s*[\/.-]\s*(\d{1,2})(?:\s*[\/.-]\s*\d{2,4})?$/);
-  if (!mData && mNum && +mNum[2] >= 1 && +mNum[2] <= 12) mData = [null, mNum[1], MESI[+mNum[2] - 1]];
+  const mNum = basso.trim().match(/^(?:il\s+|per il\s+)?(\d{1,2})\s*[\/.-]\s*(\d{1,2})(?:\s*[\/.-]\s*(\d{4}|\d{2}))?$/);
+  if (!mData && mNum && +mNum[2] >= 1 && +mNum[2] <= 12) mData = [null, mNum[1], MESI[+mNum[2] - 1], mNum[3] && mNum[3].length === 2 ? '20' + mNum[3] : mNum[3]];
+  const annoDetto = mData && +mData[3] >= 2000 && +mData[3] <= 2100 ? +mData[3] : 0;
   // "il 22", "il giorno 22" → il prossimo 22 (questo mese, o il mese dopo se è già passato)
   // "22 di questo mese" → questo mese; "5 del mese prossimo" / "5 del prossimo mese" → il mese dopo
-  const mGiorno = basso.trim().match(/^(?:per\s+)?(?:il\s+)?(?:giorno\s+)?(\d{1,2})(?:\s+(?:di|del)?\s*(questo mese|mese corrente|mese prossimo|prossimo mese))?$/);
+  // (1/1) anche "l'8" e "l'11", che si dicono così
+  const mGiorno = basso.trim().match(/^(?:per\s+)?(?:il\s+|l['’]\s*)?(?:giorno\s+)?(\d{1,2})(?:\s+(?:di|del)?\s*(questo mese|mese corrente|mese prossimo|prossimo mese))?$/);
   if (!mData && mGiorno && +mGiorno[1] >= 1 && +mGiorno[1] <= 31) {
     const g = +mGiorno[1], quale = mGiorno[2] || '';
     const d = new Date(adesso.getFullYear(), adesso.getMonth() + (quale.includes('prossimo') ? 1 : 0), g);
@@ -215,9 +224,9 @@ function parsaDataOra(testo) {
   if (mData) {
     const giorno = mData[1] === 'primo' ? 1 : parseInt(mData[1], 10);
     const mese = MESI.indexOf(mData[2]);
-    const d = new Date(mData[3] || adesso.getFullYear(), mese, giorno);
+    const d = new Date(annoDetto || (mData.length > 3 && typeof mData[3] === 'number' ? mData[3] : 0) || adesso.getFullYear(), mese, giorno);
     if (d.getMonth() === mese) {                                   // scarta date impossibili (31 aprile)
-      if (d < oggiMezzanotte) {
+      if (d < oggiMezzanotte && !annoDetto) {
         // Già passata quest'anno. Se è passata da poco (meno di 4 mesi: "20 ottobre" detto il 21 novembre)
         // è quasi certamente un errore: lo segnalo con "passata". Altrimenti vale l'anno prossimo ("3 gennaio").
         if (oggiMezzanotte - d <= 120 * 86400000) passata = iso(d);
@@ -241,9 +250,9 @@ function parsaDataOra(testo) {
       d.setDate(d.getDate() + 7);
     }
     data = iso(d);
-  } else if (basso.includes('oggi')) {
+  } else if (RE_OGGI.test(basso)) {   // (1/1) anche "stasera", "stamattina", "stanotte"; e "oggi" solo come parola (non dentro "Poggi")
     data = iso(adesso);
-  } else if (basso.includes('dopodomani')) {
+  } else if (RE_DOPODOMANI.test(basso)) {   // (1/1) anche "dopo domani" staccato e "domani l'altro" (prima valevano domani)
     const d = new Date(adesso); d.setDate(d.getDate() + 2); data = iso(d);
   } else if (basso.includes('domani')) {
     const d = new Date(adesso); d.setDate(d.getDate() + 1); data = iso(d);

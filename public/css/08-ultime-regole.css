@@ -949,3 +949,101 @@
 .kc-rp-riga { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .kc-report-pro .kc-rp-sopra small { margin: 0; color: var(--testo); opacity: .85; }
 .kc-rp-finto { opacity: .42; }
+
+/* ======== CONTROLLO GENERALE (1/1): grafica ======== */
+/* (1/1) Un nome lungo scritto tutto attaccato (80 lettere, un'email incollata) non andava a capo: usciva dallo schermo e si portava
+   dietro la X e Annulla. Ora una parola che non ci sta si spezza; i nomi normali restano come prima (la regola scatta solo se la parola
+   da sola è più larga del suo posto). Dove la scritta sta in una riga con un tasto, la scritta si stringe e il tasto resta fermo. */
+body { overflow-wrap: break-word; }
+.q-pop-testa strong, .f-testa h2, #avviso-testo, .scegli-voce > span:last-child, .trovato > span, .gp-card-btn, .nr-nota-corpo, .nt-anteprima > * { min-width: 0; }
+.q-pop-testa .chiudi, .f-testa .chiudi, .avviso-tasti, .trovato em { flex: none; }
+/* i titoli delle finestre piccole: al massimo 2 righe, poi i puntini */
+.q-pop-testa strong, #mr-tit { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+#avviso-testo { flex: 1; overflow-wrap: anywhere; }
+#lavoro .l-cliente strong, .trovato strong, .scegli-voce strong, .scegli-voce small, .gp-nome, .nr-nota-titolo, .nr-nota-testo, .nt-anteprima b, .nt-anteprima span { overflow-wrap: anywhere; }
+
+/* (1/1) Tasti sotto i 44 punti: restano uguali a vedersi, cresce solo la zona che sente il dito (riquadro invisibile, come il 21/12).
+   Il riquadro arriva a 48 in altezza e in larghezza solo dove il tasto è più piccolo; dove è già grande non cambia niente. */
+.rq-apri, .agenda-altri, .agenda-espandi, .memo-apri, .gf-indietro, #avvisi-home .banner:not(.crono) .salva, #spesa-pop .sp-altra, .av-voce .av-testo, #vista-impostazioni small > a { position: relative; }
+.rq-apri::after, .agenda-altri::after, .agenda-espandi::after, .memo-apri::after, .gf-indietro::after, #avvisi-home .banner:not(.crono) .salva::after, #spesa-pop .sp-altra::after, .av-voce .av-testo::after, #vista-impostazioni small > a::after {
+  content: ''; position: absolute; inset: min(0px, calc((100% - 48px) / 2)); }
+/* Le colonne dei 12 mesi nei Conti e i giorni affiancati (vista coi nomi, giorni di lavoro nel Profilo): il dito prende anche lo spazio
+   vuoto tra una e l'altra. Le colonne dei mesi restano strette per forza (12 in una riga): di più non si può senza cambiare il disegno. */
+.kc-barre.dodici .kc-colonna, .sett-riga .sett-g, .p-segm.tanti button { position: relative; }
+.kc-barre.dodici .kc-colonna::after { content: ''; position: absolute; inset: 0 -2px; }
+.sett-riga .sett-g::after, .p-segm.tanti button::after { content: ''; position: absolute; inset: 0 -1px; }
+/* A 360 i giorni del calendario erano larghi 43: il riquadro del calendario ha 3 punti di margine in meno per lato, i giorni arrivano a 44 */
+@media (max-width: 374px) { #vista-calendario .calendario { padding-inline: 5px !important; } }
+
+/* (1/1) Scritte sotto 13: il bollo del Report ("Da guardare"), "+11" nella vista coi nomi, il "+" sotto i giorni della rotella */
+.rq-bollo { font-size: var(--t-xs); }
+.sett-piu { font-size: var(--t-xs); line-height: 1.05; }
+.rot-g .rot-pallini .piu-n { font-size: var(--t-xs); }
+
+/* (1/1) Tastiera aperta: anche le finestre al centro e gli altri fogli stanno nella parte che si vede (11c-tastiera-e-versione.js mette
+   "con-tastiera" e l'altezza giusta sullo sfondo). Dentro si scorre, e Salva resta attaccato in fondo, subito sopra la tastiera. */
+.q-pop.con-tastiera { padding-block: 8px; }
+.q-pop.con-tastiera .q-pop-box { max-height: 100% !important; overflow-y: auto; overscroll-behavior: contain; }
+.foglio-sfondo.con-tastiera .foglio { max-height: 100%; }
+/* Nuova nota e Nuovo pagamento: Salva è l'ultima cosa della finestra. Se la finestra è più alta dello spazio, resta in fondo in vista
+   (con intorno il colore della finestra, così le righe che scorrono non gli spuntano accanto). Quando c'è posto non cambia niente. */
+#nn-pop #nn-salva, #np-pop #np-salva { position: sticky; bottom: 0; z-index: 2; }
+#nn-pop #nn-salva, #np-pop #np-salva, #nn-pop #nn-salva:disabled:not(#f-salva), #np-pop #np-salva:disabled:not(#f-salva) { box-shadow: 0 0 0 16px var(--carta) !important; }
+/* il campo col cursore non finisce dietro a Salva quando il telefono lo porta in vista */
+:is(#nn-pop, #np-pop) .q-pop-box { scroll-padding-bottom: 100px; }
+#spesa-pop .pal-box { scroll-padding-bottom: 104px; }
+
+/* (1/1) Caratteri grandi (testo "Grande" dell'app, o i caratteri grandi del telefono) sugli schermi stretti: solo le regole che servono
+   perché niente esca o si accavalli. A testo normale non cambia niente. */
+/* Barra in basso: 5 posti fissi. La scritta cresce finché ci sta ("Calendario" e "Preventivi" uscivano dal bordo), mai sotto 13. */
+@media (min-width: 360px) { .barra button[data-vista] { font-size: min(var(--t-xs), max(13px, 3.7vw)); } }
+/* Rotella dei giorni: il riquadro del giorno cresce col carattere (giorno e numero si toccavano) */
+.rot-g { height: max(66px, 4.125rem); }
+/* Conti › Anno: 12 mesi in una riga, più di 13 non ci sta (a caratteri grandi "Gen Feb" si toccavano) */
+.kc-barre.dodici .kc-colonna span { font-size: 13px; }
+/* "A che ora?": le righe della rotella sono alte 52 fisse, la cifra non cresce oltre */
+.ora-ruota-voce { font-size: min(1.75rem, 30px); }
+.ora-ruota-voce.scelta { font-size: min(2.25rem, 38px); }
+/* Preventivi: − e + restano larghi 44 anche se la riga si stringe */
+#vista-preventivi .pv-comandi button { flex: none; }
+/* Importo da cambiare: il campo cresce col carattere (a 6 cifre l'ultima non si vedeva), a testo normale resta 120 */
+.p-campo .euro input { width: max(120px, 7.5rem); max-width: 100%; }
+/* Piano del mese: un nome lungo attaccato allargava la carta (scorreva di lato); gli importi grandi si accavallavano nei tre riquadri.
+   Ora le righe si stringono, e i tre riquadri vanno a capo quando il carattere è grande. */
+.rq-come { grid-template-columns: minmax(0, 1fr); }
+.rq-fai3 > li { grid-template-columns: 30px minmax(0, 1fr); }
+.rq-come li, .rq-fai-testo, .rq-fai-msg, .rq-piano-titolo, .rq-piano-frase { overflow-wrap: anywhere; }
+.rq-conti3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.9rem), 1fr)); }
+.rq-conti3 b { white-space: normal; overflow-wrap: anywhere; }
+/* Piano del mese: scritte sotto 13 (il Piano non era nel giro delle misure: 11–12,5) */
+.rq-conti3 small, .rq-conti3 em, .rq-piano-parte h5, .rq-come li small, .rq-sapevi > b:first-child { font-size: var(--t-xs); }
+.rq-fai-azione { flex-wrap: wrap; min-width: 0; }
+.rq-fai-wa, .rq-fai-vedi { max-width: 100%; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+
+/* (1/1) Schermi corti (360×740): col riquadro "Salva una copia dei tuoi dati" in alto, Conferme / Note / Nuovo finivano mezzi sotto la barra.
+   Sugli schermi corti il riquadro resta col titolo e il tasto, senza la riga di spiegazione. */
+@media (max-height: 780px) { #avvisi-home .banner-copia small { display: none; } }
+
+/* (1/1, deciso dal titolare) Scritte poco leggibili: ognuna prende il colore più vicino a quello di prima che arriva al contrasto 4,5 a 1.
+   TEMA CHIARO */
+/* il grigio delle scritte piccole ("Pagato", indirizzo e nota sotto il lavoro, titoli dei gruppi): era al 70% (2,95), ora al 92% (4,6) */
+:root:not([data-theme="dark"]) :is(#vista-profilo, #vista-impostazioni, #vista-clienti, #scheda, #rubrica, #pag-pop, #c-filtro-menu, #vista-calendario) { --testo-3: color-mix(in srgb, var(--testo-2) 92%, var(--sfondo)); }
+/* (la variabile si calcola qui in cima, dal colore dell'app scelto; poi la prendono solo le scelte attive) */
+:root:not([data-theme="dark"]) { --foglia-scelta: color-mix(in srgb, var(--foglia) 90%, var(--testo)); }
+/* le scelte attive (colore dell'app sul suo fondo chiaro): la scritta un filo più scura (da 3,96 a 4,53); fondo e bordo restano */
+:root:not([data-theme="dark"]) :is(.chip.attivo, .segmenti > button.attivo, .p-segm button.si, .nn-scelta.attivo, .nn-giorni button.attivo, .q-giorno.attivo) { --foglia: var(--foglia-scelta); }
+/* "Da guardare" nel Report (da 3,04 a 4,57) */
+:root:not([data-theme="dark"]) #report-pop .rq-bollo.occhio { color: #835d08; }
+/* Conti: i nomi "Spese dell'attività" e "Costi fissi" (3,41 e 2,35 → 4,53); i tre toni restano nel pallino e nella barra */
+:root:not([data-theme="dark"]) #k-spese .pr-nome:is(:has(.ks-attivita), :has(.ks-fissi)) { color: color-mix(in srgb, var(--testo) 64%, var(--carta)); }
+/* "· tieni premuto" accanto a Elimina (4,37 e 3,6 → sopra 4,5) */
+:root:not([data-theme="dark"]) :is(.l-btn-annulla small, #l-elimina-btn small) { opacity: .85; }
+:root:not([data-theme="dark"]) .memo-foglio .memo-elimina small { opacity: .92; }
+/* TEMA SCURO: due grigi appena sotto (4,21 e 4,12 → 4,52 e 4,6) */
+:root[data-theme="dark"] #k-spese .pr-nome:has(.ks-fissi) { color: color-mix(in srgb, var(--testo) 44%, var(--carta)); }
+:root[data-theme="dark"] { --p-3: color-mix(in srgb, var(--testo-2) 75%, var(--sfondo)); }
+/* Anteprima del preventivo: il foglio è sempre bianco, "Fatto con Dimmelo" non può prendere il grigio del tema scuro (2,38 → 4,54) */
+.prev-doc-fatto-con { color: #767676; }
+/* (1/1) A 360 anche i giorni del calendario a finestra (Sposta, Scegli il giorno, Rimasti indietro) erano larghi 42: il calendario prende
+   7 punti del margine della finestra per lato e i giorni arrivano a 44; il titolo e la X restano dove sono */
+@media (max-width: 374px) { :is(#q-pop, #ripr-pop) .calendario { margin-inline: -7px; } }

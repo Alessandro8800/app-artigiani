@@ -327,7 +327,8 @@ function disegnaQuando() {
   $('q-info').hidden = true;
   const migliori = giorniMigliori();
   // Griglia: calendario in alto a sinistra + 3 giorni migliori
-  const giorni = (migliori.includes(quando) ? migliori.slice(0, 3) : [quando, ...migliori.slice(0, 2)]).sort();
+  // (1/1, scelta del titolare) Oggi è sempre tra i giorni proposti: prima, con oggi già occupato, per mettere un lavoro oggi serviva il calendario
+  const giorni = [...new Set([quando, tra(0), ...migliori])].slice(0, 3).sort();
   const m = mappaGiorni();
   $('f-quando').innerHTML = `<div class="q-tre-giorni">${giorni.map(s => `<button type="button" class="q-giorno${s === quando ? ' attivo' : ''}" data-s="${s}" aria-pressed="${s === quando}">
       <span><strong>${breveGiorno(s)}</strong><small>${pienezza(s, m)}${testoPioggia(s) ? ' · ' + testoPioggia(s).toLowerCase() : ''}</small></span></button>`).join('')}</div>`

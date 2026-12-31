@@ -15,10 +15,18 @@ function apriInizio() {
 function chiudiInizio() { $('inizio').hidden = true; if ($('scheda').hidden) document.body.classList.remove('bloccato'); tutto(); }
 // Un cliente preso (dalla rubrica o scritto): se c'è già, anche scritto "rossi mario", si usa quello
 // (24/12) Piano gratis: oltre i 20 clienti i nuovi non entrano (null). Quanti ne ho lasciati fuori lo dice clientiLasciatiFuori.
-let _clientiFuori = 0;
+let _clientiFuori = 0, _clientiGia = 0;
 function clientiLasciatiFuori() { const n = _clientiFuori; _clientiFuori = 0; if (n) apriFoglioPiano('clienti'); return n; }
+// (1/1) Qui "c'è già" vuol dire lo STESSO nome (maiuscole, accenti, parole girate, titoli). Prima si usava la regola della voce
+// ("una parola in comune"): importando la rubrica "Rossi" finiva dentro "Mario Rossi" e il suo numero si perdeva.
+function clienteGiaPreso(nomeR) {
+  const tutti = clientiConosciuti(), n = normalizza(nomeR || ''), k = nomeChiave(nomeR);
+  const uguali = k ? tutti.filter(c => nomeChiave(c.nome) === k) : [];
+  return tutti.find(c => normalizza(c.nome) === n) || (uguali.length === 1 ? uguali[0] : null);
+}
 function prendiClienteInizio(nomeR, tel) {
-  const gia = trovaCliente(nomeR), nome = gia ? gia.nome : nomeR;
+  const gia = clienteGiaPreso(nomeR), nome = gia ? gia.nome : nomeR;
+  if (gia) _clientiGia++;
   if (!gia && clienteNuovoFermo(nome)) { _clientiFuori++; return null; }
   const e = prendiExtra(nome); e.registrato = true;
   if (tel && !e.tel) e.tel = tel;
@@ -105,16 +113,30 @@ function contattoDaTesto(testo) {
   const tel = righe.find(eNumero) || '';
   return nome ? `BEGIN:VCARD\nFN:${nome}\n${tel ? `TEL:${tel}\n` : ''}END:VCARD\n` : '';
 }
+// (1/1) Prende un elenco di contatti ({ nome, tel }) e conta bene: i nuovi, quelli che c'erano già, quelli senza nome.
+// Prima l'avviso diceva "Presi 4 clienti" anche quando ne erano entrati 2.
+function prendiContatti(contatti) {
+  let presi = 0, gia = 0, senzaNome = 0;
+  for (const c of contatti) {
+    if (!c.nome) { senzaNome++; continue; }
+    const prima = _clientiGia;
+    if (prendiClienteInizio(c.nome, c.tel)) { if (_clientiGia > prima) gia++; else presi++; }
+  }
+  return { presi, gia, senzaNome };
+}
+function frasePresi({ presi, gia, senzaNome }, nessuno) {
+  const altri = [gia ? (gia === 1 ? '1 c’era già' : `${gia} c’erano già`) : '', senzaNome ? `${senzaNome} senza nome saltati` : ''].filter(Boolean).join(', ');
+  if (presi) return `${presi === 1 ? 'Preso 1 cliente' : `Presi ${presi} clienti`}${altri ? ` (${altri})` : ''}`;
+  return gia ? (gia === 1 ? 'Questo cliente c’era già' : `Questi ${gia} clienti c’erano già`) : nessuno;
+}
 // Mette i contatti del file tra i clienti e mostra il passo 1, dove si tolgono quelli che non sono clienti
 function importaContatti(testo) {
   const contatti = leggiContatti(testo);
   if ($('inizio').hidden) apriInizio(); else _inPasso = 1;
-  let presi = 0, senzaNome = 0;
-  contatti.forEach(c => { if (!c.nome) { senzaNome++; return; } if (prendiClienteInizio(c.nome, c.tel)) presi++; });
+  const r = prendiContatti(contatti);
   dbSalva(); disegnaInizio();
-  if (clientiLasciatiFuori() && !presi) return;
-  avvisa(presi ? `${presi === 1 ? 'Preso 1 cliente' : `Presi ${presi} clienti`}${senzaNome ? ` (${senzaNome} senza nome saltati)` : ''}`
-    : 'In questo file non ci sono contatti con un nome');
+  if (clientiLasciatiFuori() && !r.presi) return;
+  avvisa(frasePresi(r, 'In questo file non ci sono contatti con un nome'));
 }
 function disegnaInizio() {
   const rubrica = rubricaPresente();
@@ -191,15 +213,10 @@ function collegaPasso1(rubrica) {
           ? 'Il telefono non passa i contatti all\'app. Apri Contatti, scegli i clienti, tocca Condividi e poi Lavori'
           : 'Non è arrivato nessun contatto. Usa "Importa da file contatti", qui sotto');
       }
-      let presi = 0, senzaNome = 0;
-      scelti.forEach(c => {
-        const nomeR = String(c.name && c.name[0] || '').trim(); if (!nomeR) { senzaNome++; return; }
-        if (prendiClienteInizio(nomeR, c.tel && c.tel[0])) presi++;
-      });
+      const r = prendiContatti(scelti.map(c => ({ nome: String(c.name && c.name[0] || '').trim(), tel: c.tel && c.tel[0] })));
       dbSalva(); disegnaInizio();
-      if (clientiLasciatiFuori() && !presi) return;
-      avvisa(presi ? `${presi === 1 ? 'Preso 1 cliente' : `Presi ${presi} clienti`}${senzaNome ? ` (${senzaNome} senza nome saltati)` : ''}`
-        : 'I contatti scelti non hanno un nome: aggiungilo nella rubrica e riprova');
+      if (clientiLasciatiFuori() && !r.presi) return;
+      avvisa(frasePresi(r, 'I contatti scelti non hanno un nome: aggiungilo nella rubrica e riprova'));
     } catch (e) {
       registraErrore({ messaggio: `Rubrica: ${e && e.name || ''} ${e && e.message || ''}`, dove: 'rubrica' });   // si vede in "Segnala un problema"
       avvisa('La rubrica non si è aperta: riprova. Se non va, tocca "Segnala un problema"');
@@ -216,23 +233,34 @@ function collegaPasso1(rubrica) {
 $('in-chiudi').onclick = chiudiInizio;
 $('in-indietro').onclick = () => { _inPasso = 1; disegnaInizio(); $('in-corpo').scrollTop = 0; };
 // Salva per ogni cliente acceso un lavoro "Da prima dell'app", già fatto e non pagato
+// (1/1) Le cifre accese che non si leggono ("50,", "100 euro", "-50"): prima si saltavano senza dirlo
+const incassiNonLetti = () => Object.entries(daIncassare).filter(([, d]) => Number.isNaN(leggiPrezzo(String(d.importo ?? '')))).map(([nome]) => nome);
 function salvaIncassiInizio() {
   let n = 0;
   for (const [nome, d] of Object.entries(daIncassare)) {
     const importo = leggiImporto(d.importo);
     if (!importo) continue;
-    const c = trovaCliente(nome);
+    const c = clienteGiaPreso(nome);
     lavoroAggiungi({ id: nuovoIdLavoro(), nome: c ? c.nome : nome, cosa: "Da prima dell'app", prezzo: importo, data: tra(-DA_QUANDO[d.da][1]), fatto: true, iniziale: true, tipo: c ? c.tipo : TIPI[0], dove: c ? c.dove : '', durata: 0 });
     n++;
   }
   return n;
 }
-$('in-salva').onclick = () => {
+function salvaInizio() {
   if (_inPasso === 1) { _inPasso = 2; disegnaInizio(); $('in-corpo').scrollTop = 0; return; }
+  // (1/1) una cifra che non si legge ferma il salvataggio e dice di chi è: niente entra finché non è a posto
+  const male = incassiNonLetti();
+  if (male.length) {
+    const casella = Array.from($('in-corpo').querySelectorAll('.in-incasso') || []).find(x => x.querySelector('.in-incasso-testa b')?.textContent === male[0])?.querySelector('input');
+    if (casella) casella.focus();
+    avvisa(`Non capisco la cifra di ${male[0]}${male.length > 1 ? ` e di ${male.length === 2 ? 'un altro' : 'altri ' + (male.length - 1)}` : ''}: scrivila così: 80 oppure 80,50`);
+    return false;
+  }
   const n = salvaIncassiInizio();
   chiudiInizio();
   avvisa(n ? (n === 1 ? '1 pagamento da ricevere segnato: lo trovi in Clienti' : `${n} pagamenti da ricevere segnati: li trovi in Clienti`) : 'Clienti salvati');
-};
+}
+$('in-salva').onclick = salvaInizio;
 
 // ======== Dati al sicuro: chiedo al telefono di non cancellarli, e ricordo la copia ========
 let datiProtetti = null;

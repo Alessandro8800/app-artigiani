@@ -13,7 +13,7 @@
 //   POST /stripe/avviso                            → gli avvisi di Stripe (firmati)
 // Regola: a ogni avviso NON ci si fida di cosa c'è scritto dentro: si richiede a Stripe lo stato dell'abbonamento (sincronizza).
 // Così l'ordine degli avvisi e i doppioni non contano.
-import { utenteDi, preparaAccount, impostazioniAdmin, pianoDi, pianoPerApp, segnaStoria, oggi, piuGiorniIso } from './account.js';
+import { utenteDi, preparaAccount, impostazioniAdmin, pianoDi, pianoPerApp, segnaStoria, oggi, piuGiorniIso, leggiCorpo } from './account.js';
 
 const API = 'https://api.stripe.com/v1/';
 // La forma delle risposte di Stripe è fissata qui: non cambia se Stripe aggiorna. (30/12) Serve almeno questa: con una più vecchia
@@ -116,7 +116,7 @@ export async function pagamento(request, env, strada, { json, no, segnaTentativo
       const p = await stripe(env, 'POST', 'billing_portal/sessions', { customer: u.stripe_cliente, return_url: app });
       return json({ ok: true, url: p.url });
     }
-    const corpo = await request.json().catch(() => ({})), ogni = corpo.ogni === 'anno' ? 'anno' : 'mese';
+    const corpo = await leggiCorpo(request), ogni = corpo.ogni === 'anno' ? 'anno' : 'mese';
     const imp = await impostazioniAdmin(db), piano = pianoDi(u, oggi(), imp.giorni_prova || 30);
     if (piano.tipo === 'bloccato') return no(403, 'bloccato', 'Account bloccato');
     const sinc = u.stripe_cliente ? await sincronizza(env, db, u) : {};   // magari ha già pagato e l'avviso deve ancora arrivare: niente doppio abbonamento

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prova: scritte poco leggibili, prima e dopo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1d1d1d; color: #f2f2f2; font: 16px/1.45 system-ui, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 20px 120px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 48px 0 4px; }
+  h3 { font-size: 17px; margin: 28px 0 2px; }
+  .sotto { color: #b5b5b5; margin: 0 0 12px; max-width: 780px; }
+  .coppia { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .coppia { grid-template-columns: 1fr; } }
+  .lato { border-radius: 16px; padding: 14px 16px 16px; border: 1px solid #3a3a3a; }
+  .lato > b { display: block; font-size: 13px; letter-spacing: .03em; margin-bottom: 10px; opacity: .75; }
+  .lato .voto { display: inline-block; margin-top: 12px; padding: 3px 10px; border-radius: 99px; font: 700 13px system-ui; }
+  .voto.si { background: #14532d; color: #bbf7d0; } .voto.no { background: #7f1d1d; color: #fecaca; }
+  .lato code { display: block; margin-top: 6px; font: 13px ui-monospace, monospace; opacity: .8; }
+  /* i due temi dell'app (colori veri, arancio) */
+  .chiaro { background: #f3f6f2; color: #18231b; border-color: #dfe6de; }
+  .scuro { background: #0b0b0b; color: #f5f5f5; border-color: #2a2a2a; }
+  .foglio { background: #fff; color: #18231b; border-color: #ddd; }
+  .carta-c { background: #fff; border-radius: 12px; padding: 12px; }
+  .carta-s { background: #171717; border-radius: 12px; padding: 12px; }
+  .riga { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(128, 128, 128, .25); font-size: 17px; }
+  .riga:last-child { border-bottom: 0; }
+  .piccola { font-size: 13px; }
+  .scelta { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; font: 600 15px system-ui; }
+  .bollo { display: inline-block; padding: 3px 9px; border-radius: 99px; font: 800 13px system-ui; }
+  .pallino { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+  .nota { margin-top: 36px; padding: 14px 16px; border-radius: 14px; background: #262626; color: #d0d0d0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Scritte poco leggibili: prima e dopo</h1>
+  <p class="sotto">Dal controllo generale del 31/12. Una scritta si legge bene quando il suo contrasto con lo sfondo è almeno <b>4,5</b>
+    (al sole, col telefono sporco, serve tutto). A sinistra com'è <b>oggi</b>, a destra la <b>proposta</b>: il colore più vicino a quello di oggi
+    che arriva a 4,5. Il numero sotto ogni riquadro è calcolato qui dalla pagina. <b>Niente di questo è nel codice: si decide insieme.</b></p>
+
+  <h2>Tema chiaro</h2>
+
+  <h3>1. Il grigio delle scritte piccole</h3>
+  <p class="sotto">“Pagato” in Clienti, l'indirizzo e la nota sotto il nome del lavoro, i titoli dei gruppi nel Profilo, le spiegazioni, la versione. È il caso più diffuso.</p>
+  <div class="coppia">
+    <div class="lato chiaro" data-t="#89928a" data-f="#f3f6f2"><b>OGGI</b>
+      <div class="riga"><span>Rossi Mario</span><span class="piccola" style="color:#89928a">Pagato</span></div>
+      <div class="piccola" style="color:#89928a">Via Roma 12 · suonare due volte</div>
+      <div class="piccola" style="color:#89928a; font-weight:600; margin-top:14px">La tua attività</div></div>
+    <div class="lato chiaro" data-t="#67726a" data-f="#f3f6f2"><b>PROPOSTA</b>
+      <div class="riga"><span>Rossi Mario</span><span class="piccola" style="color:#67726a">Pagato</span></div>
+      <div class="piccola" style="color:#67726a">Via Roma 12 · suonare due volte</div>
+      <div class="piccola" style="color:#67726a; font-weight:600; margin-top:14px">La tua attività</div></div>
+  </div>
+
+  <h3>2. Le scelte attive (arancione su arancio chiaro)</h3>
+  <p class="sotto">Il giorno scelto, i tasti a scelta, le etichette attive. Due strade: <b>A</b> la scritta un filo più scura, <b>B</b> il fondo più chiaro (la scelta si riconosce dal bordo). Consiglio la A: cambia meno.</p>
+  <div class="coppia">
+    <div class="lato chiaro" data-t="#c74200" data-f="#f6e1d6"><b>OGGI</b>
+      <div class="carta-c"><span class="scelta" style="color:#c74200; background:#f6e1d6; box-shadow: inset 0 0 0 1px #e6a987">Dell’attività</span> <span class="scelta">Di un lavoro</span></div></div>
+    <div class="lato chiaro" data-t="#b53f03" data-f="#f6e1d6"><b>PROPOSTA A · scritta più scura</b>
+      <div class="carta-c"><span class="scelta" style="color:#b53f03; background:#f6e1d6; box-shadow: inset 0 0 0 1px #e6a987">Dell’attività</span> <span class="scelta">Di un lavoro</span></div></div>
+  </div>
+  <div class="coppia" style="margin-top:12px">
+    <div></div>
+    <div class="lato chiaro" data-t="#c74200" data-f="#fbf2ed"><b>PROPOSTA B · fondo più chiaro</b>
+      <div class="carta-c"><span class="scelta" style="color:#c74200; background:#fbf2ed; box-shadow: inset 0 0 0 1px #e6a987">Dell’attività</span> <span class="scelta">Di un lavoro</span></div></div>
+  </div>
+
+  <h3>3. “Da guardare” nel Report avanzato</h3>
+  <div class="coppia">
+    <div class="lato chiaro" data-t="#a8770a" data-f="#e7e2cd"><b>OGGI</b>
+      <span class="bollo" style="color:#a8770a; background:#e7e2cd">Da guardare</span></div>
+    <div class="lato chiaro" data-t="#835d08" data-f="#e7e2cd"><b>PROPOSTA</b>
+      <span class="bollo" style="color:#835d08; background:#e7e2cd">Da guardare</span></div>
+  </div>
+
+  <h3>4. Conti: i nomi “Spese dell’attività” e “Costi fissi”</h3>
+  <p class="sotto">Oggi i tre nomi hanno tre grigi, come i tre pezzi della barra. Proposta: i due nomi chiari diventano lo stesso grigio leggibile; i tre toni restano nel pallino e nella barra.</p>
+  <div class="coppia">
+    <div class="lato chiaro" data-t="#9ea39f" data-f="#f3f6f2" data-t2="#808682"><b>OGGI</b>
+      <div class="riga"><span><i class="pallino" style="background:#18231b"></i>Spese dei lavori</span><span>810 €</span></div>
+      <div class="riga"><span style="color:#808682"><i class="pallino" style="background:#808682"></i>Spese dell’attività</span><span>230 €</span></div>
+      <div class="riga"><span style="color:#9ea39f"><i class="pallino" style="background:#9ea39f"></i>Costi fissi</span><span>15 €</span></div></div>
+    <div class="lato chiaro" data-t="#6b726d" data-f="#f3f6f2"><b>PROPOSTA</b>
+      <div class="riga"><span><i class="pallino" style="background:#18231b"></i>Spese dei lavori</span><span>810 €</span></div>
+      <div class="riga"><span style="color:#6b726d"><i class="pallino" style="background:#808682"></i>Spese dell’attività</span><span>230 €</span></div>
+      <div class="riga"><span style="color:#6b726d"><i class="pallino" style="background:#9ea39f"></i>Costi fissi</span><span>15 €</span></div></div>
+  </div>
+
+  <h3>5. “· tieni premuto” accanto a Elimina</h3>
+  <p class="sotto">Nel lavoro (rosso sbiadito) e nel promemoria (grigio sbiadito).</p>
+  <div class="coppia">
+    <div class="lato chiaro" data-t="#79837c" data-f="#f3f6f2" data-t2="#c14d44"><b>OGGI</b>
+      <div class="riga"><span style="color:#b42318; font-weight:600">Elimina lavoro <small class="piccola" style="color:#c14d44">· tieni premuto</small></span></div>
+      <div class="riga"><span style="color:#b42318; font-weight:600">Elimina <small class="piccola" style="color:#79837c; font-weight:400">· tieni premuto</small></span></div></div>
+    <div class="lato chiaro" data-t="#67726a" data-f="#f3f6f2" data-t2="#b42318"><b>PROPOSTA</b>
+      <div class="riga"><span style="color:#b42318; font-weight:600">Elimina lavoro <small class="piccola" style="color:#b42318">· tieni premuto</small></span></div>
+      <div class="riga"><span style="color:#b42318; font-weight:600">Elimina <small class="piccola" style="color:#67726a; font-weight:400">· tieni premuto</small></span></div></div>
+  </div>
+
+  <h2>Tema scuro</h2>
+  <p class="sotto">Qui manca pochissimo: due grigi appena sotto il minimo.</p>
+
+  <h3>6. Conti: il nome “Costi fissi”</h3>
+  <div class="coppia">
+    <div class="lato scuro" data-t="#747474" data-f="#0b0b0b"><b>OGGI</b>
+      <div class="riga"><span style="color:#747474"><i class="pallino" style="background:#747474"></i>Costi fissi</span><span>15 €</span></div></div>
+    <div class="lato scuro" data-t="#797979" data-f="#0b0b0b"><b>PROPOSTA</b>
+      <div class="riga"><span style="color:#797979"><i class="pallino" style="background:#747474"></i>Costi fissi</span><span>15 €</span></div></div>
+  </div>
+
+  <h3>7. La riga piccola dentro le scelte (“tasse al 5%”)</h3>
+  <div class="coppia">
+    <div class="lato scuro" data-t="#797979" data-f="#171717"><b>OGGI</b>
+      <div class="carta-s" style="text-align:center"><div style="font-weight:600; color:#a8a8a8">Forfettario</div><div class="piccola" style="color:#797979">tasse al 5%</div></div></div>
+    <div class="lato scuro" data-t="#818181" data-f="#171717"><b>PROPOSTA</b>
+      <div class="carta-s" style="text-align:center"><div style="font-weight:600; color:#a8a8a8">Forfettario</div><div class="piccola" style="color:#818181">tasse al 5%</div></div></div>
+  </div>
+
+  <h2>Il foglio bianco del preventivo</h2>
+  <h3>8. “Fatto con Dimmelo” in fondo all'anteprima</h3>
+  <p class="sotto">Col tema scuro la scritta prende il grigio chiaro del tema, ma il foglio è bianco: quasi non si vede.</p>
+  <div class="coppia">
+    <div class="lato foglio" data-t="#a8a8a8" data-f="#ffffff"><b>OGGI</b>
+      <div class="piccola" style="color:#a8a8a8; text-align:center; border-top:1px solid #e5e5e5; padding-top:8px">Fatto con Dimmelo · dimmelo.app</div></div>
+    <div class="lato foglio" data-t="#767676" data-f="#ffffff"><b>PROPOSTA</b>
+      <div class="piccola" style="color:#767676; text-align:center; border-top:1px solid #e5e5e5; padding-top:8px">Fatto con Dimmelo · dimmelo.app</div></div>
+  </div>
+
+  <p class="nota"><b>Lasciato fuori apposta:</b> i mesi “Lug Ago Set” nella carta del Report col lucchetto (piano di prova): è un'anteprima sfocata, non si deve leggere.<br>
+    <b>Da sapere:</b> i numeri valgono per il colore dell'app arancio (quello di tutti oggi). Con un altro colore scelto nelle Impostazioni vanno rimisurati.</p>
+</main>
+<script>
+  // Il contrasto (formula WCAG) calcolato qui, dai colori scritti in ogni riquadro: così i numeri si possono controllare
+  const lum = h => { const k = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * k[0] + .7152 * k[1] + .0722 * k[2]; };
+  const contrasto = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  document.querySelectorAll('.lato[data-t]').forEach(l => {
+    const colori = [l.dataset.t, l.dataset.t2].filter(Boolean);
+    const peggio = Math.min(...colori.map(c => contrasto(c, l.dataset.f)));
+    const v = document.createElement('span'); v.className = 'voto ' + (peggio >= 4.5 ? 'si' : 'no');
+    v.textContent = 'contrasto ' + peggio.toFixed(2).replace('.', ',') + ' a 1 · ' + (peggio >= 4.5 ? 'si legge' : 'sotto il minimo (4,5)');
+    const c = document.createElement('code'); c.textContent = colori.join(' e ') + ' su ' + l.dataset.f;
+    l.append(v, c);
+  });
+</script>
+</body>
+</html>

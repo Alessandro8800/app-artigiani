@@ -37,53 +37,112 @@ describe('1. Testo che finisce in pagina non ripulito', () => {
     expect(run(`sicuro("d'Este")`)).toBe("d'Este");   // l'apostrofo resta: va bene solo perché l'app usa sempre le virgolette doppie negli attributi
   });
 
-  it('BUCO: un "tipo di cliente" scritto a mano nel Profilo finisce nel foglio del lavoro come HTML vivo', () => {
+  it('CHIUSO: un "tipo di cliente" scritto a mano nel Profilo va nel foglio del lavoro ripulito', () => {
     // Rifatto nel browser: Profilo › Tipi di cliente › "Aggiungi un tipo" = <img src=x onerror="window.__bucato=1">,
     // poi + › Nuovo lavoro → window.__bucato vale 1. Giusto: data-t="${sicuro(t)}">${sicuro(t)}  (02-calendario-e-home.js, disegnaTipo)
     run(`TIPI.push('<img src=x onerror="window.__bucato=1">'); disegnaTipo();`);
     const html = run(`_scritti['f-tipo']`);
-    expect(html).toContain('<img src=x onerror="window.__bucato=1">');   // BUCO: dovrebbe esserci &lt;img …
-    expect(html).not.toContain('&lt;img');
+    expect(html).not.toContain('<img src=x onerror="window.__bucato=1">');
+    expect(html).toContain('&lt;img');
+    run(`TIPI.pop()`);
   });
 
-  it('BUCO: nelle Conferme un testo con "&quot;" esce dalla stringa dentro onclick: toccando Conferma o Scarta gira codice', () => {
+  it('CHIUSO: nelle Conferme un testo con "&quot;" non esce più dentro onclick: nei tasti non c\'è nessun dato, solo il numero della carta', () => {
     // Rifatto nel browser con un assistente finto che risponde pagamento{nome:'Bianchi &quot;+(window.__bucato=2)+&quot;'}:
     // la carta compare in Conferme e toccando "Scarta" window.__bucato vale 2.
     // Giusto: non mettere i dati dentro onclick (tenerli in una lista e passare solo il numero), o almeno ripulire anche "&".
     const html = run(`inbox_cardHtml({ testa: 'Bianchi &quot;+(window.__bucato=2)+&quot;', dati: '50 €', campi: [['Cliente', 'Bianchi'], ['Importo', '50']], mancanti: [] }, 'paga')`);
-    expect(html).toContain('{&quot;testa&quot;:&quot;Bianchi &quot;+(window.__bucato=2)+&quot;&quot;');   // BUCO: il browser lo legge come  {"testa":"Bianchi "+(window.__bucato=2)+""
-    const tasto = html.match(/<button class="inbox-btn-no" onclick="[^"]*"/)[0];
-    expect(tasto).toContain('&quot;Bianchi &quot;+(window.__bucato=2)+&quot;&quot;'); expect(tasto).not.toContain('&amp;');
+    // (1/1) corretto come proposto: le carte stanno in una lista (_carteInbox) e al tasto va solo il numero
+    const tasti = html.match(/ on[a-z]+="[^"]*"/g);
+    expect(tasti.length).toBeGreaterThan(1);
+    for (const t of tasti) { expect(t).not.toContain('__bucato'); expect(t).not.toContain('&quot;'); }
+    expect(html.match(/<button class="inbox-btn-no" onclick="[^"]*"/)[0]).toMatch(/onclick="scartaCarta\(this\.closest\('\.inbox-card'\),_carteInbox\[\d+\],'paga'\)"/);
+    expect(run('_carteInbox.at(-1).testa')).toBe('Bianchi &quot;+(window.__bucato=2)+&quot;');
     // il testo che si VEDE invece è ripulito bene
     expect(html).toContain('<div class="inbox-card-testa">Bianchi &amp;quot;+(window.__bucato=2)+&amp;quot;</div>');
   });
 
-  it('BUCO: nella carta "costo" delle Conferme il titolo finisce in un id senza essere ripulito', () => {
+  it('CHIUSO: nella carta "costo" delle Conferme il titolo non finisce più in un id (ora è una classe fissa)', () => {
     // Giusto: niente dati dentro id (basta un numero). 03d-frase-dettata-e-conferme.js, inboxCampiHtml
     const html = run(`inboxCampiHtml({ testa: 'Gasolio"onmouseover="window.__bucato=3', dati: '', campi: [['Importo', '50'], ['Tipo', 'Carburante']] }, 'costo')`);
-    expect(html).toContain('id="costo-cerca-wrap-Gasolio"onmouseover="window.__bucato=3"');   // BUCO
+    expect(html).not.toContain('onmouseover="window.__bucato=3"');
+    expect(html).not.toMatch(/id="costo-cerca-wrap/);
+    expect(html).toContain('class="inbox-cerca-cliente costo-cerca-wrap"');
   });
 
-  it('BUCO (solo con una copia preparata da un altro): il numero di una nota finisce dentro onclick così com\'è', () => {
-    // A mano non si può scrivere: serve una copia dei dati ritoccata (file o copia online). Giusto: Number(n.id) o data-id + ascolto.
+  it('CHIUSO: il numero di una nota va in pagina solo se è un numero (anche con una copia preparata da un altro)', () => {
     const html = run(`htmlNota({ id: '7+(window.__bucato=4)', titolo: 'Nota', testo: 'Testo', fatta: false })`);
-    expect(html).toContain('onclick="modificaNota(7+(window.__bucato=4))"');   // BUCO
+    expect(html).not.toContain('__bucato');
+    expect(run(`htmlNota({ id: 7, titolo: 'Nota', testo: 'Testo', fatta: false })`)).toContain('onclick="modificaNota(7)"');
   });
 
-  it('BUCO (solo con una copia preparata da un altro): numero ed esito di un preventivo finiscono in pagina così come sono', () => {
+  // (1/1) Chiuso ALLA RADICE: una copia (file o online) viene ripulita prima di entrare (riparaForme in 05-salvataggio.js, usata
+  // all'apertura e da ripulisciArchivio in 10c): i campi che poi finiscono dentro la pagina possono avere solo le forme che l'app conosce.
+  it('CHIUSO alla radice: una copia preparata da un altro viene ripulita prima di entrare (numeri, colori, "si ripete", logo, esito)', () => {
+    const cattivo = '7+(window.__bucato=4)', tag = '"><img src=x onerror=1>';
+    const d = { extra: { Rossi: { colore: 'red' + tag, ripeti: 'no' + tag, ripetiFino: tag, tel: '333' }, Bianchi: { colore: '#aabbcc', ripeti: 'custom:2-1' }, Verdi: { colore: 'hsl(120, 50%, 40%)' }, Rotto: 'x' },
+      coloriMiei: ['#123456', 'url(x)'], noteRapide: [{ id: cattivo, titolo: 'Nota' }, { id: 3 }, { id: '5' }, null, { id: 3 }],
+      preventivi: [{ id: cattivo, esito: 'accettato' + tag, stato: tag }, { id: 2, esito: 'rifiutato', stato: 'inviato' }],
+      datiAttivita: { logo: 'javascript:alert(1)', logoOrig: 'data:image/svg+xml;base64,AAAA', nome: 'Verde', TIPI_COLORI: { Privato: '#112233', Azienda: 'x' + tag } } };
+    const pulito = run('(d => { riparaForme(d); return JSON.parse(JSON.stringify(d)); })')(d);
+    expect(JSON.stringify(pulito)).not.toMatch(/__bucato|onerror|javascript:|svg/);
+    expect(pulito.extra.Rossi).toEqual({ colore: '', ripeti: 'no', ripetiFino: '', tel: '333' });
+    expect(pulito.extra.Bianchi).toEqual({ colore: '#aabbcc', ripeti: 'custom:2-1' });       // i valori buoni restano com'erano
+    expect(pulito.extra.Verdi.colore).toBe('hsl(120, 50%, 40%)');
+    expect('Rotto' in pulito.extra).toBe(false);
+    expect(pulito.coloriMiei).toEqual(['#123456']);
+    expect(pulito.noteRapide.map(n => n.id)).toEqual([6, 3, 5, 7]);                           // solo numeri, mai doppi
+    expect(pulito.preventivi.map(x => [typeof x.id, x.esito, x.stato])).toEqual([['number', undefined, 'bozza'], ['number', 'rifiutato', 'inviato']]);
+    expect(pulito.datiAttivita).toEqual({ nome: 'Verde', TIPI_COLORI: { Privato: '#112233' } });
+    // un logo vero resta
+    expect(run(`(d => { riparaForme(d); return d.datiAttivita.logo; })`)({ datiAttivita: { logo: 'data:image/png;base64,iVBORw0KGgo=' } })).toBe('data:image/png;base64,iVBORw0KGgo=');
+    // e la stessa pulizia passa sulle righe di una copia completa, prima che tocchi l'archivio
+    const righe = run('ripulisciArchivio')([{ chiave: 'noteRapide', valore: JSON.stringify([{ id: cattivo, titolo: 'Nota' }]) }, { chiave: 'lavori', valore: '[]' }]);
+    expect(righe[0].valore).toBe('[{"id":1,"titolo":"Nota"}]');
+    expect(righe[1]).toEqual({ chiave: 'lavori', valore: '[]' });
+    // il logo nel Profilo passa comunque da sicuro()
+    expect(leggi('public/js/10b-profilo-e-impostazioni.js')).toContain('<img src="${sicuro(datiAttivita.logo)}"');
+  });
+
+  it('CHIUSO (solo con una copia preparata da un altro): "si ripete" e colore del cliente nella scheda, e il logo sul preventivo, passano da sicuro()', () => {
+    // 07-clienti.js (scheda cliente) e 11b-preventivi.js (foglio del preventivo): prima andavano in pagina così com'erano.
+    const cattivo = 'x"><img src=y onerror="window.__bucato=8">';
+    run(`lavori.push({ id: 1, nome: 'Rossi', data: tra(0), cosa: 'Taglio', fatto: false, prezzo: 10 }); extra['Rossi'] = { tel: '', colore: ${JSON.stringify(cattivo)}, ripeti: ${JSON.stringify(cattivo)}, note: '', registrato: true };
+      schedaNome = 'Rossi'; try { disegnaScheda(); } catch (e) {}`);
+    expect(run(`_scritti['s-corpo'] || ''`)).toContain('Si ripete');
+    expect(run(`_scritti['s-corpo']`)).not.toContain('<img src=y');
+    run(`datiAttivita.logo = ${JSON.stringify(cattivo)}; var _pianoPrima = _pianoFinto; _pianoFinto = 'pro';
+      preventivi.push({ id: 5, numero: '2026/001', data: '2026-12-01', clienteNome: 'Rossi', voci: [], totale: 10, iva: [0], stato: 'inviato', esito: ${JSON.stringify(cattivo)}, validita: ${JSON.stringify(cattivo)} });
+      _prevCompletoId = 5; _prevVista = 'completo'; try { disegnaPreventivi(); } catch (e) {} _prevVista = 'lista'; _pianoFinto = _pianoPrima; delete datiAttivita.logo; preventivi.length = 0;`);
+    expect(run(`_scritti['prev-corpo'] || ''`)).toContain('prev-doc-logo');
+    expect(run(`_scritti['prev-corpo']`)).not.toContain('<img src=y');
+  });
+
+  it('CHIUSO (solo con una copia preparata da un altro): numero ed esito di un preventivo non finiscono più in pagina così come sono', () => {
+    // Dall'1/1 il numero interno entra negli onclick come valore tra virgolette e ripulito (idPrevJs), l'esito solo come "accettato"/"rifiutato".
     const html = run(`rigaPrev({ id: '7+(window.__bucato=5)', numero: '2026/001', data: '2026-12-01', clienteNome: 'Rossi', voci: [], totale: 10, iva: [0], stato: 'inviato' })`);
-    expect(html).toContain('onclick="apriPrevIntero(7+(window.__bucato=5))"');   // BUCO: giusto Number(p.id)
+    expect(html).not.toContain('(7+(window.__bucato=5))');
+    expect(html).toContain('onclick="apriPrevIntero(&quot;7+(window.__bucato=5)&quot;)"');   // un testo tra virgolette: non gira
     expect(html).toContain('aria-label="Apri il preventivo N° 2026/001"');
+    const cattivo = 'x"><img src=y onerror="window.__bucato=5">';
+    const riga = run(`rigaPrev({ id: ${JSON.stringify(cattivo)}, numero: '1', data: '2026-12-01', clienteNome: 'Rossi', voci: [], totale: 10, iva: [0], stato: 'inviato', esito: ${JSON.stringify(cattivo)} })`);
+    expect(riga).not.toContain('<img');
+    // un numero vero resta un numero: i tasti funzionano come prima
+    expect(run(`rigaPrev({ id: 1767000000000, numero: '1', data: '2026-12-01', clienteNome: 'Rossi', voci: [], totale: 10, iva: [0], stato: 'bozza' })`)).toContain('onclick="apriPrevIntero(1767000000000)"');
   });
 
-  it('BUCO (solo con una copia preparata da un altro): il colore di un cliente esce dall\'attributo style', () => {
+  it('CHIUSO (calendario, carte, fogli del lavoro; resta chi legge il colore senza coloreCli/coloreSicuro): il colore di un cliente va in pagina solo se è un colore vero', () => {
     // Nel browser: colore = #3d9a5b" data-pq22="1 → l'attributo data-pq22 compare su calendario, clienti, scheda, rubrica, carta del lavoro;
     // con <img onerror> dentro il colore, in "Modifica cliente" (#f-colore) il codice gira. Giusto: accettare solo #rrggbb / var(--…).
     run(`lavori.push({ id: 1, nome: 'Rossi', data: tra(0), cosa: 'Taglio', fatto: false, prezzo: 10 }); extra['Rossi'] = { tel: '', colore: 'red" onmouseover="window.__bucato=6', ripeti: 'no', note: '', registrato: true };`);
-    expect(run(`coloreCli(datiCliente('Rossi'))`)).toBe('red" onmouseover="window.__bucato=6');   // BUCO: nessun controllo che sia un colore
+    expect(run(`coloreCli(datiCliente('Rossi'))`)).not.toContain('onmouseover');   // resta il colore del tipo di cliente
+    expect(run(`[coloreSicuro('#3d9a5b'), coloreSicuro('hsl(120, 75%, 45%)'), coloreSicuro('#3d9a5b" data-x="1'), coloreSicuro('red;background:url(x)'), coloreSicuro(null)]`)).toEqual(['#3d9a5b', 'hsl(120, 75%, 45%)', '', '', '']);
+    expect(run(`cartaLavoro(lavori.find(l => l.nome === 'Rossi'))`)).not.toContain('onmouseover');
+    run(`colore = 'x"><img src=y onerror="window.__bucato=7">'; coloriMiei.push(colore); try { disegnaColori(); } catch (e) {} coloriMiei.pop(); colore = '';`);
+    expect(run(`_scritti['f-colore'] || ''`)).not.toContain('onerror');
     run(`try { disegnaClienti(); } catch (e) {}`);
     const html = run(`Object.values(_scritti).join('\\n')`);
-    expect(html).toContain('style="--c:red" onmouseover="window.__bucato=6"');   // BUCO
+    expect(html).not.toContain('style="--c:red" onmouseover="window.__bucato=6"');
   });
 
   it('a posto: nome del cliente, note e titoli delle note sono ripuliti dove si vedono', () => {
@@ -121,13 +180,13 @@ describe('2. Link e indirizzi costruiti con dati', () => {
     expect(run('lavori.map(l => l.fatto)')).toEqual([true, true]);                   // il tasto "Tutto fatto" della notifica vera funziona ancora
   });
 
-  it('BUCO: WhatsApp del preventivo e del Piano del mese si aprono senza "noopener"', () => {
-    // Giusto: window.open(url, '_blank', 'noopener') come fanno mandaConto e scriviAlTitolare. 11b-preventivi.js e 25-piano-mese.js
+  it('CHIUSO: WhatsApp del preventivo e del Piano del mese si aprono con "noopener"', () => {
+    // window.open(url, '_blank', 'noopener') come fanno mandaConto e scriviAlTitolare. 11b-preventivi.js e 25-piano-mese.js
     run(`preventivi.push({ id: 5, numero: '2026/001', data: '2026-12-01', clienteNome: 'Rossi', voci: [{ descrizione: 'taglio', importo: 10 }], totale: 10, iva: [0], stato: 'inviato', note: '' }); condividiPrevWhatsApp(5);`);
     const a = JSON.parse(run('JSON.stringify(_aperte)'));
     expect(a.length).toBe(1); expect(a[0][0]).toMatch(/^https:\/\/wa\.me\/\?text=/);
-    expect(a[0].length).toBe(1);   // BUCO: manca '_blank', 'noopener'
-    expect(leggi('public/js/25-piano-mese.js')).toMatch(/window\.open\(c && primoTel\(c\.tel\) \? linkWhatsApp\(c, f\.messaggio\) : 'https:\/\/wa\.me\/\?text=' \+ encodeURIComponent\(f\.messaggio\)\);/);
+    expect(a[0].slice(1)).toEqual(['_blank', 'noopener']);
+    expect(leggi('public/js/25-piano-mese.js')).toMatch(/window\.open\(c && primoTel\(c\.tel\) \? linkWhatsApp\(c, f\.messaggio\) : 'https:\/\/wa\.me\/\?text=' \+ encodeURIComponent\(f\.messaggio\), '_blank', 'noopener'\);/);
   });
 
   it('a posto: telefono e testo nei link sono ripuliti (solo cifre, testo codificato)', () => {
@@ -144,17 +203,14 @@ describe('2. Link e indirizzi costruiti con dati', () => {
 
 // ============================================================================================
 describe('3. Cosa esce dal telefono', () => {
-  it('BUCO: l\'indirizzo di un CLIENTE, mentre lo scrivi, va a OpenStreetMap; la bozza dell\'informativa parla solo del "tuo paese"', async () => {
-    // Rifatto nel browser (meteo spento, zona mai scelta): Nuovo lavoro › Indirizzo "Via Garibaldi 17, Conegliano" →
-    //   GET https://photon.komoot.io/api/?q=conegliano…   e   GET https://nominatim.openstreetmap.org/search?…q=Via Via Garibaldi 17, Conegliano…
-    // Giusto: scriverlo nell'informativa (punti 5 e 6) oppure un interruttore "Suggerisci le vie".
+  it('CHIUSO (scelta del titolare, 1/1): l\'indirizzo di un cliente va a OpenStreetMap per i suggerimenti, e ora la bozza dell\'informativa lo dice', async () => {
     await run(`_nomFetch('Via Garibaldi 17, Conegliano', 1)`);
     const u = run('_chieste[0][0]');
     expect(u).toContain('https://nominatim.openstreetmap.org/search'); expect(decodeURIComponent(u)).toContain('q=Via Garibaldi 17, Conegliano');
+    expect(decodeURIComponent(u)).not.toMatch(/Rossi|333/);   // parte solo il testo dell'indirizzo
     const bozza = leggi('documenti/informativa-privacy-BOZZA.md');
-    expect(bozza).toContain('cerchi il tuo paese: il nome che scrivi va a OpenStreetMap');
-    expect(bozza).not.toMatch(/(indirizz|via)[^\n]{0,120}(OpenStreetMap|Nominatim|Photon)/i);   // BUCO: degli indirizzi dei clienti non c'è una riga
-    expect(bozza).toMatch(/OpenStreetMap, Photon, MET Norway \| cercare il paese, il meteo \| il nome o la posizione del paese/);
+    expect(bozza).toMatch(/indirizzo di un cliente[^\n]{0,200}OpenStreetMap/i);
+    expect(bozza).toMatch(/suggerire gli indirizzi/);
   });
 
   it('a posto (ma da sapere): con "Mi aiuti a migliorare" SPENTO partono lo stesso tocchi, primi passi, versione ed errori; le frasi no', async () => {
@@ -183,16 +239,21 @@ describe('3. Cosa esce dal telefono', () => {
 
 // ============================================================================================
 describe('6 e 8. Memoria del telefono e strumenti di prova', () => {
-  it('BUCO: "server-assistente" nella memoria del telefono cambia il server anche su dimmelo.app: gettone e copia dei dati vanno lì', () => {
+  it('CHIUSO: "server-assistente" nella memoria del telefono vale solo su 127.0.0.x: altrove gettone e copia dei dati vanno solo al nostro server', () => {
     // È uno strumento di prova (serve su 127.0.0.x) ma vale su ogni indirizzo. Da solo non è un attacco (serve poter scrivere nella memoria:
     // la console, oppure uno dei buchi qui sopra), ma rende un attacco DURATURO: da quel momento ogni frase, il gettone e la copia online vanno altrove.
     // Giusto: leggerlo solo se location.hostname è 127.0.0.x, come "piano-finto".
     expect(run('location.hostname')).toBe('test.local');
     run(`_memoria['server-assistente'] = 'https://sito-cattivo.example'; ACCOUNT = { gettone: 'SEGRETO', email: 'a@b.it', nome: 'A' };`);
-    expect(run('serverAssistente()')).toBe('https://sito-cattivo.example');   // BUCO
+    expect(run('serverAssistente()')).toBe(run('SERVER_ASSISTENTE_PUBBLICATO'));   // (1/1) la voce viene ignorata
     run(`chiediServer('/account/copia', { method: 'POST', body: '{}' })`);
     const [u, o] = JSON.parse(run('JSON.stringify(_chieste[0])'));
-    expect(u).toBe('https://sito-cattivo.example/account/copia'); expect(o.headers.Authorization).toBe('Bearer SEGRETO');
+    expect(u).toBe(run('SERVER_ASSISTENTE_PUBBLICATO') + '/account/copia'); expect(u).not.toContain('sito-cattivo'); expect(o.headers.Authorization).toBe('Bearer SEGRETO');
+    // sulla scheda di prova (127.0.0.x) lo strumento funziona ancora
+    run(`location.hostname = '127.0.0.9'`);
+    try { expect(run('serverAssistente()')).toBe('https://sito-cattivo.example'); } finally { run(`location.hostname = 'test.local'`); }
+    run(`location.hostname = '127.0.0.1.evil.com'`);
+    try { expect(run('serverAssistente()')).toBe(run('SERVER_ASSISTENTE_PUBBLICATO')); } finally { run(`location.hostname = 'test.local'`); }
   });
 
   it('BUCO: il piano il telefono lo legge dalla sua memoria: scrivendo "piano" a mano si diventa Pro sul telefono (finché il server non risponde)', () => {
@@ -220,27 +281,29 @@ describe('6 e 8. Memoria del telefono e strumenti di prova', () => {
     expect(run('typeof dataFinta')).toBe('undefined');   // qui (test.local) lo strumento non nasce nemmeno
   });
 
-  it('BUCO: dopo "Esci" nella memoria del telefono restano l\'email (dentro "piano") e nome attività, telefono e città (dentro "profilo-mandato")', async () => {
+  it('CHIUSO: dopo "Esci" dalla memoria del telefono spariscono anche "piano" (con l\'email), "profilo-mandato" e "misure-frasi"', async () => {
     // Rifatto nel browser leggendo le chiavi prima e dopo: spariscono solo "account" e "copia-online".
     // Giusto: Esci toglie anche piano, profilo-mandato, copia-altra, misure-frasi.
     run(`ACCOUNT = { gettone: 'G', email: 'a@b.it', nome: 'A' }; _memoria['account'] = JSON.stringify(ACCOUNT);
       _memoria['piano'] = JSON.stringify({ di: 'a@b.it', tipo: 'pro' }); _memoria['profilo-mandato'] = '2026-12-31{"attivita":"Verde","telefono":"333"}'; _memoria['misure-frasi'] = '[{"testo":"da Rossi"}]';`);
     await run('esciAccount().catch(() => {})');   // nell'ambiente finto il ridisegno delle Impostazioni non gira: il resto sì
     expect(run(`'account' in _memoria`)).toBe(false);
-    expect(run(`_memoria['piano']`)).toContain('a@b.it');            // BUCO
-    expect(run(`_memoria['profilo-mandato']`)).toContain('333');     // BUCO
-    expect(run(`_memoria['misure-frasi']`)).toContain('Rossi');      // BUCO
+    for (const k of ['piano', 'profilo-mandato', 'misure-frasi', 'copia-online', 'copia-altra']) expect(run(`'${k}' in _memoria`), k).toBe(false);   // (1/1) corretto in esciAccount (05d)
+    expect(run(`JSON.stringify(_memoria)`)).not.toMatch(/a@b\.it|333|Rossi/);
     expect(JSON.parse(run('JSON.stringify(_chieste.map(c => c[0]))')).some(u => /\/account\/esci$/.test(u))).toBe(true);   // al server lo dice
   });
 
-  it('BUCO (piccolo): "Ricomincia da zero" svuota il telefono ma NON dice al server di chiudere la sessione', () => {
+  it('CHIUSO: "Ricomincia da zero" prima di svuotare il telefono dice al server di chiudere la sessione (senza aspettarlo: senza rete va avanti)', () => {
     // Rifatto nel browser: dopo Ricomincia da zero IndexedDB e localStorage sono vuoti (restano solo le chiavi che rinascono all'apertura),
     // ma nessuna richiesta /account/esci è partita: il gettone resta valido sul server finché scade da solo.
     // Giusto: chiamare /account/esci (senza aspettare la risposta) prima di svuotare.
     const f = leggi('public/js/05-salvataggio.js');
     const corpo = f.slice(f.indexOf('async function ricominciaDaZero()'), f.indexOf('// SALVATAGGIO DIVISO PER ARGOMENTO'));
     expect(corpo).toContain('localStorage.clear()'); expect(corpo).toContain('ARCHIVIO.cancellaTutto()');
-    expect(corpo).not.toMatch(/account\/esci|esciAccount|sveglie/);   // BUCO
+    expect(corpo).toMatch(/account\/esci/);                           // (1/1) corretto
+    expect(corpo.indexOf('/account/esci')).toBeLessThan(corpo.indexOf('ARCHIVIO.cancellaTutto()'));
+    expect(corpo).toContain('keepalive: true');
+    expect(corpo).not.toMatch(/await fetch\(/);                        // non si aspetta la risposta
   });
 });
 

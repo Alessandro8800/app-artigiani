@@ -22,50 +22,71 @@ beforeEach(() => imposta());
 describe('preventivi', () => {
   const accettato = `preventivi.push({ id: 77, numero: '2026/004', data: '2026-02-03', clienteNome: 'Rossi', clienteIndirizzo: '', voci: [{ descrizione: 'Siepe', importo: 100, iva: 0 }], note: '', totale: 100, iva: [0], regime: 'forfettario', stato: 'inviato', inviatoIl: '2026-02-04', esito: 'accettato', esitoIl: '2026-02-10', validita: 30 });`;
 
-  it('BUCO: preventivo Accettato, apro Modifica e torno indietro SENZA cambiare niente: "Accettato" sparisce', () => {
-    // Giusto: senza modifiche il preventivo resta identico (accettato il 10/2, mandato il 4/2).
-    // Oggi salvaPrevBozza ricostruisce il preventivo da capo e non riporta esito, esitoIl, inviatoIl (11b-preventivi.js:202-215).
+  it('CHIUSO: preventivo Accettato, apro Modifica e torno indietro SENZA cambiare niente: resta identico ("Accettato", le date)', () => {
+    // Prima salvaPrevBozza ricostruiva il preventivo da capo e non riportava esito, esitoIl, inviatoIl.
+    // Dall'1/1: senza modifiche non si risalva niente (11b-preventivi.js, salvaPrevBozza).
     run(accettato);
+    const prima = run('JSON.stringify(preventivi[0])');
     run(`modificaPrev(77); tornaIndietroConBozza()`);
-    const p = run('JSON.parse(JSON.stringify(preventivi[0]))');
-    expect(p.stato).toBe('inviato');            // lo stato resta "Mandato"…
-    expect(p.esito).toBeUndefined();            // …ma la risposta del cliente è persa: torna tra "Aspettano risposta"
-    expect(p.esitoIl).toBeUndefined();
-    expect(p.inviatoIl).toBeUndefined();        // e anche il giorno in cui l'aveva mandato
+    expect(run('JSON.stringify(preventivi[0])')).toBe(prima);
+    expect(run('[preventivi.length, preventivi[0].esito, preventivi[0].esitoIl, preventivi[0].inviatoIl, _prevVista, _prevEditId]')).toEqual([1, 'accettato', '2026-02-10', '2026-02-04', 'lista', null]);
+    // anche con "Salva e scarica PDF" senza aver toccato niente: resta com'è, e si apre lui
+    run(`scaricaPdfPrev = () => {}; window.scrollTo = () => {}; modificaPrev(77); salvaPrevESaltiAPDF()`);
+    expect(run('JSON.stringify(preventivi[0])')).toBe(prima);
+    expect(run('[_prevCompletoId, _prevVista]')).toEqual([77, 'completo']);
+    run(`_prevVista = 'lista'`);
   });
-  it('BUCO: lo stesso giro (Modifica e indietro, niente cambiato) rifà il preventivo col regime di OGGI: il totale di un foglio già dato può cambiare', () => {
-    // Giusto (scritto il 21/12 nel codice): "un preventivo già fatto tiene il SUO regime". Oggi tornando indietro prende quello del Profilo di adesso.
+  it('CHIUSO: lo stesso giro (Modifica e indietro, niente cambiato) non tocca il regime: il totale di un foglio già dato resta quello', () => {
+    // Scritto il 21/12 nel codice: "un preventivo già fatto tiene il SUO regime". Prima tornando indietro prendeva quello del Profilo di adesso.
     run(accettato);
     const prima = run('totPrev(preventivi[0])');   // forfettario, 100 € → 102 € col bollo
     run(`modificaPrev(77); tornaIndietroConBozza()`);
     expect(prima).toBe(102);
-    expect(run('preventivi[0].regime')).toBe(run(`fiscoAttivo().regime || ''`));   // nei test il regime del Profilo è vuoto
-    expect(run('totPrev(preventivi[0])')).toBe(100);                                // il bollo è sparito senza che lui abbia toccato niente
+    expect(run('preventivi[0].regime')).toBe('forfettario');   // nei test il regime del Profilo è vuoto: il suo resta
+    expect(run('totPrev(preventivi[0])')).toBe(102);
+    // se invece cambia davvero una voce è una versione nuova: torna "Bozza" da rimandare, col numero e la data di prima
+    run(`modificaPrev(77); _prevBozzaVoci[0].importo = 150; tornaIndietroConBozza()`);
+    expect(run('[preventivi[0].id, preventivi[0].numero, preventivi[0].data, preventivi[0].totale, preventivi[0].stato, preventivi[0].esito]')).toEqual([77, '2026/004', '2026-02-03', 150, 'bozza', undefined]);
   });
-  it('BUCO: WhatsApp del preventivo a un cliente con DUE numeri: li incolla in un numero solo sbagliato', () => {
-    // Giusto: il primo numero (393331234567), come fanno i solleciti (linkWhatsApp usa primoTel). 11b-preventivi.js:345
+  it('CHIUSO: WhatsApp del preventivo a un cliente con DUE numeri: parte verso il primo (prima li incollava in un numero solo)', () => {
+    // Il primo numero (393331234567), come fanno i solleciti (linkWhatsApp usa primoTel).
     run(`extra['Rossi'] = { tel: '333 1234567\\n0422 123456' }; preventivi.push({ id: 5, numero: '2026/001', data: '2026-05-10', clienteNome: 'Rossi', voci: [{ descrizione: 'siepe', importo: 100 }], totale: 100, iva: [0], regime: 'forfettario', stato: 'bozza' });
       var _aperto = null; window.open = u => { _aperto = u; }; condividiPrevWhatsApp(5)`);
-    expect(run('_aperto.split("?")[0]')).toBe('https://wa.me/3933312345670422123456');
-    expect(run(`linkWhatsApp(datiCliente('Rossi'), 'x')`)).toBe('https://wa.me/393331234567?text=x');   // i solleciti invece sono giusti
+    expect(run('_aperto.split("?")[0]')).toBe('https://wa.me/393331234567');
+    expect(run(`linkWhatsApp(datiCliente('Rossi'), 'x')`)).toBe('https://wa.me/393331234567?text=x');   // come i solleciti
   });
-  it('BUCO: eliminato l’ultimo preventivo, il suo numero viene ridato al prossimo (due fogli diversi con lo stesso numero)', () => {
-    // Giusto: un numero già dato non si ridà (per i lavori è stato fatto il 30/12 con ultimo-id-lavoro). 11b-preventivi.js:193
+  it('CHIUSO: eliminato l’ultimo preventivo, il suo numero NON viene ridato al prossimo', () => {
+    // Un numero già dato non si ridà: l'ultimo di ogni anno resta in datiAttivita.numeriPrev (viaggia con la copia dei dati).
+    run(`delete datiAttivita.numeriPrev`);
     const anno = run('new Date().getFullYear()');
     run(`preventivi.push({ id: 1, numero: '${anno}/001', data: tra(0), voci: [] }, { id: 2, numero: '${anno}/002', data: tra(0), voci: [], stato: 'inviato', clienteNome: 'Rossi' }); eliminaPrev(2)`);
-    expect(run('nuovoNumeroPrev()')).toBe(`${anno}/002`);
-    // e con Annulla dell'eliminazione dopo averne salvato uno nuovo, in elenco ce ne sono due col 002
+    expect(run('nuovoNumeroPrev()')).toBe(`${anno}/003`);
+    // e con Annulla dell'eliminazione dopo averne salvato uno nuovo, in elenco non ci sono due fogli con lo stesso numero
     run(`const fai = _annulla; _prevEditId = null; _prevBozzaCliente = 'Bianchi'; _prevBozzaVoci = [{ descrizione: 'Prato', importo: 50 }]; salvaPrevBozza('bozza', false); fai()`);
-    expect(run('preventivi.map(p => p.numero)')).toEqual([`${anno}/001`, `${anno}/002`, `${anno}/002`]);
+    expect(run('preventivi.map(p => p.numero)')).toEqual([`${anno}/001`, `${anno}/002`, `${anno}/003`]);
+    // eliminati tutti: il prossimo è il 004; l'anno dopo si riparte da 001 (i numeri sono per anno)
+    run(`preventivi.length = 0`);
+    expect(run('nuovoNumeroPrev()')).toBe(`${anno}/004`);
+    expect(run('datiAttivita.numeriPrev')).toEqual({ [anno]: 3 });
+    // modificare un preventivo non consuma numeri
+    run(`preventivi.push({ id: 9, numero: '${anno}/004', data: tra(0), clienteNome: 'Rossi', voci: [{ descrizione: 'Siepe', importo: 10 }], totale: 10, stato: 'bozza' }); modificaPrev(9); _prevBozzaVoci[0].importo = 20; tornaIndietroConBozza()`);
+    expect(run('nuovoNumeroPrev()')).toBe(`${anno}/005`);
+    run(`delete datiAttivita.numeriPrev`);
   });
-  it('BUCO: nel preventivo "Aggiungi «Verdi» · nuovo cliente" non crea nessun cliente', () => {
-    // Giusto: o il cliente nasce davvero (rispettando il limite dei 25 in prova), o la riga non dice "nuovo cliente". 11b-preventivi.js:358,374
+  it('CHIUSO: nel preventivo "Aggiungi «Verdi» · nuovo cliente" crea davvero il cliente; in prova oltre il limite il nome vale solo per il preventivo', () => {
+    // Prima la riga diceva "nuovo cliente" ma in Clienti Verdi non compariva (mancava il segno "registrato").
     imposta([lav({ id: 1 })]);
-    const r = run(`(() => { const bottoni = []; const lista = campo('prev-cli-lista', ''); Object.defineProperty(lista, 'innerHTML', { set(h) { this._h = h; } });
+    const scegli = `(() => { const bottoni = []; const lista = campo('prev-cli-lista', ''); Object.defineProperty(lista, 'innerHTML', { set(h) { this._h = h; } });
       lista.querySelectorAll = () => { const b = { dataset: { nome: 'Verdi' }, classList: { contains: c => c === 'prev-cli-nuovo' } }; bottoni.push(b); return [b]; };
       _prevBozzaIndirizzo = ''; cercaClientePrev({ value: 'Verdi' }); bottoni[0].onclick();
-      return [lista._h.includes('nuovo cliente'), !!extra['Verdi'], clientiConosciuti().map(c => c.nome)]; })()`);
-    expect(r).toEqual([true, true, ['Rossi']]);   // la riga dice "nuovo cliente", qualcosa si scrive, ma tra i clienti Verdi non c'è
+      return [lista._h.includes('<small>nuovo cliente</small>'), lista._h.includes('solo su questo preventivo'), _prevBozzaCliente, clientiConosciuti().map(c => c.nome)]; })()`;
+    expect(run(scegli)).toEqual([true, false, 'Verdi', ['Rossi', 'Verdi']]);
+    // in prova, coi clienti già al limite: il nome va sul preventivo ma non nasce un cliente, e la riga lo dice
+    imposta(Array.from({ length: run('limitiGratis().clienti') }, (_, i) => lav({ id: i + 1, nome: 'Cliente ' + i })));
+    run(`_pianoFinto = 'prova'`);
+    const r = run(scegli);
+    expect(r.slice(0, 3)).toEqual([false, true, 'Verdi']);
+    expect(r[3]).not.toContain('Verdi');
   });
 
   it('a posto: forfettario, bollo di 2 € solo SOPRA 77,47 € (77,47 no, 77,48 sì), anche con somme di decimali', () => {
@@ -84,12 +105,17 @@ describe('preventivi', () => {
     expect(bd).toEqual([[4, 2], [10, 1.01], [22, 22]]);
     expect(run(`euro(totPrev(${JSON.stringify(p)}))`)).toBe('185,10 €');   // 160,09 + 2 + 1,01 + 22
   });
-  it('BUCO: IVA al 10% su 10,05 €: l’app scrive 1,00 €, a mano è 1,005 → 1,01 € (un centesimo in meno, per colpa dei decimali del computer)', () => {
-    // Giusto: 1,01 (arrotondamento commerciale). Capita a circa 1 cifra su 100 tra quelle coi centesimi che finiscono per 5 (10,15 · 12,75 · 21,35…).
-    // 11b-preventivi.js:73 con arrotonda (logica/01-soldi-e-conti.js:4): 10.05 * 10 / 100 nel computer fa 1.00499999…
-    expect(run(`ivaBreakdown([{ descrizione: 'x', importo: 10.05, iva: 10 }], [10], 'ordinario')[0].iva`)).toBe(1);
-    expect(run(`ivaBreakdown([{ descrizione: 'x', importo: 12.75, iva: 10 }], [10], 'ordinario')[0].iva`)).toBe(1.27);   // a mano 1,275 → 1,28
-    expect(run(`euro(totPrev({ voci: [{ descrizione: 'x', importo: 10.05, iva: 10 }], totale: 10.05, iva: [10], regime: 'ordinario' }))`)).toBe('11,05 €');   // giusto 11,06 €
+  it('CHIUSO: IVA al 10% su 10,05 €: 1,01 € come a mano (1,005 → 1,01; prima l’app scriveva 1,00 €)', () => {
+    // Arrotondamento commerciale, fatto in centesimi interi: 10.05 * 10 / 100 nel computer fa 1.00499999… e dava un centesimo in meno.
+    expect(run(`ivaBreakdown([{ descrizione: 'x', importo: 10.05, iva: 10 }], [10], 'ordinario')[0].iva`)).toBe(1.01);
+    expect(run(`ivaBreakdown([{ descrizione: 'x', importo: 12.75, iva: 10 }], [10], 'ordinario')[0].iva`)).toBe(1.28);
+    expect(run(`euro(totPrev({ voci: [{ descrizione: 'x', importo: 10.05, iva: 10 }], totale: 10.05, iva: [10], regime: 'ordinario' }))`)).toBe('11,06 €');
+    // tutte le cifre da 0,01 a 300,00 €, al 4, 10 e 22%: sempre uguale al conto fatto con numeri interi (come a mano)
+    const sbagliate = run(`(() => { const male = []; for (const perc of [4, 10, 22]) for (let c = 1; c <= 30000; c++) {
+      const giusta = (Math.floor(c * perc / 100) + ((c * perc) % 100 >= 50 ? 1 : 0)) / 100;
+      const app = ivaBreakdown([{ descrizione: 'x', importo: c / 100, iva: perc }], [perc], 'ordinario')[0].iva;
+      if (app !== giusta) male.push([c / 100, perc, app, giusta]); } return male.slice(0, 5); })()`);
+    expect(sbagliate).toEqual([]);
   });
   it('a posto: il testo per WhatsApp è codificato (encodeURIComponent) e porta cifre e caratteri speciali giusti', () => {
     run(`extra['Rossi'] = { tel: '+39 333 1234567' }; preventivi.push({ id: 5, numero: '2026/001', data: '2026-05-10', clienteNome: 'Rossi', voci: [{ descrizione: 'siepe & co <b>', importo: 77.48 }], totale: 77.48, iva: [0], regime: 'forfettario', stato: 'bozza', note: 'è #1 al 100% + extra' });
@@ -131,31 +157,36 @@ describe('clienti: nomi, doppioni, rinomina', () => {
     expect(nuovo('   ')).toEqual([0, 'Scrivi il nome del cliente']);
     expect(nuovo('😀 Giardini')[0]).toBe(1);
   });
-  it('BUCO: Nuovo cliente a mano accetta "Rossi Mario", "D’Angelo" (apostrofo curvo) e "Sig. Mario Rossi" come clienti nuovi: l’app stessa altrove li riconosce uguali', () => {
-    // Giusto: lo stesso confronto che usano la voce e la rubrica (trovaCliente / nomeChiave), o almeno un "È lui?".
-    // 03-foglio-lavoro.js:105 confronta solo con normalizza (maiuscole e accenti).
+  it('CHIUSO: Nuovo cliente a mano riconosce "Rossi Mario", "D’Angelo" (apostrofo curvo) e "Sig. Mario Rossi": non nasce un doppione, e dice chi c’è già', () => {
     imposta([lav({ id: 1, nome: 'Mario Rossi' }), lav({ id: 2, nome: "D'Angelo" })]);
     const nomi = ['Rossi Mario', 'D’Angelo', 'Sig. Mario Rossi'];
     expect(nomi.map(n => run(`(trovaCliente(${JSON.stringify(n)}) || {}).nome`))).toEqual(['Mario Rossi', "D'Angelo", 'Mario Rossi']);   // per la voce e la rubrica sono clienti che ci sono già
-    for (const n of nomi) expect(nuovo(n)).toEqual([1, '']);                                                                                       // a mano ne nasce ogni volta un secondo
-    expect(run('clientiConosciuti().length')).toBe(5);
+    expect(nuovo('Rossi Mario')).toEqual([0, 'Hai già «Mario Rossi»: se è un altro, aggiungi qualcosa per distinguerlo (es. la via)']);
+    expect(nuovo('D’Angelo')[0]).toBe(0);
+    expect(nuovo('Sig. Mario Rossi')).toEqual([0, 'Hai già «Mario Rossi»: se è un altro, aggiungi qualcosa per distinguerlo (es. la via)']);
+    expect(run('clientiConosciuti().length')).toBe(2);
+    // chi è davvero un altro entra: un nome in più, o un posto diverso tra parentesi
+    expect(nuovo('Mario Rossi (Treviso)')[0]).toBe(1);
+    expect(nuovo('Rossi')[0]).toBe(1);
+    expect(nuovo('Cliente eliminato #3')).toEqual([0, 'Questo nome è riservato ai clienti eliminati: scegline un altro']);
+    // lo stesso confronto nel Nuovo lavoro (nome scritto a mano) e in Modifica cliente
+    expect(run(`[stessoCliente('Rossi Mario', 'mario  rossi'), stessoCliente("D’Angelo", "D'Angelo"), stessoCliente('Rossi (Treviso)', 'Rossi (Conegliano)'), stessoCliente('Rossi', 'Mario Rossi')]`)).toEqual([true, true, false, false]);
+    expect(run(`salva.toString().includes('clientiConosciuti().find(c => stessoCliente(c.nome, scritto))')`)).toBe(true);
   });
-  it('BUCO: rinominare un cliente con DUE spazi ("Mario  Rossi") passa: nascono due clienti che a schermo si leggono uguali', () => {
-    // Giusto: togliere gli spazi doppi anche in Modifica (Nuovo cliente lo fa: 03-foglio-lavoro.js:104). 03c-calendario-del-foglio.js:235-237
+  it('CHIUSO: rinominare un cliente con DUE spazi ("Mario  Rossi") o con le parole girate non passa più: resta un solo Mario Rossi', () => {
     imposta([lav({ id: 1, nome: 'Mario Rossi', fatto: true }), lav({ id: 2, nome: 'Luigi Verdi', fatto: true, prezzo: 70 })]);
     expect(rinomina('Luigi Verdi', 'mario rossi')).toBe(false);          // il controllo c'è…
-    expect(rinomina('Luigi Verdi', 'Mario  Rossi')).toBe(true);          // …ma due spazi lo saltano
-    expect(run('clientiConosciuti().map(c => c.nome)')).toEqual(['Mario Rossi', 'Mario  Rossi']);
-    expect(run(`[conto('Mario Rossi').dovuto, conto('Mario  Rossi').dovuto]`)).toEqual([50, 70]);   // due conti separati sotto lo "stesso" nome
+    expect(rinomina('Luigi Verdi', 'Mario  Rossi')).toBe(false);         // …e ora vale anche con due spazi
+    expect(rinomina('Luigi Verdi', 'Rossi Mario')).toBe(false);
+    expect(run('clientiConosciuti().map(c => c.nome)')).toEqual(['Mario Rossi', 'Luigi Verdi']);
+    expect(rinomina('Luigi Verdi', 'Luigi  Verdi  Senior')).toBe(true);  // un nome nuovo con spazi doppi viene ripulito
+    expect(run('clientiConosciuti().map(c => c.nome)')).toEqual(['Mario Rossi', 'Luigi Verdi Senior']);
   });
-  it('BUCO: si può rinominare un cliente "Cliente eliminato #1": da quel momento la sua scheda non si apre più e non si può più cambiare', () => {
-    // Giusto: rifiutare i nomi riservati agli eliminati (in Nuovo cliente, Modifica, Nuovo lavoro). 03c-calendario-del-foglio.js:237
+  it('CHIUSO: un cliente non si può chiamare "Cliente eliminato #1": il nome è riservato', () => {
     imposta([lav({ id: 1, nome: 'Luigi Verdi', fatto: true })]);
-    expect(rinomina('Luigi Verdi', 'Cliente eliminato #1')).toBe(true);
-    expect(run('clientiConosciuti().map(c => c.nome)')).toEqual(['Cliente eliminato #1']);   // è ancora in elenco, deve ancora 50 €
-    run(`schedaNome = null; _detto.length = 0; apriScheda = nome => { if (fermaEliminato(nome)) return; schedaNome = nome; }; apriScheda('Cliente eliminato #1'); apriModifica('Cliente eliminato #1')`);
-    expect(run('schedaNome')).toBeNull();
-    expect(run('_detto.length')).toBe(2);
+    expect(rinomina('Luigi Verdi', 'Cliente eliminato #1')).toBe(false);
+    expect(run(`_campi['f-errore'].textContent`)).toBe('Questo nome è riservato ai clienti eliminati: scegline un altro');
+    expect(run('clientiConosciuti().map(c => c.nome)')).toEqual(['Luigi Verdi']);
   });
   it('a posto: rinominare porta dietro lavori, serie, pagamenti, preventivi, note, promemoria mandati e telefono', () => {
     imposta([lav({ id: 1, nome: 'Luigi Verdi', fatto: true, prezzo: 70 }), lav({ id: 2, nome: 'Luigi Verdi', ripetuto: true, data: '2099-01-01' }), lav({ id: 3, nome: 'Altro' })]);
@@ -200,29 +231,35 @@ describe('telefoni, WhatsApp, chiamate', () => {
 
 // ============================================================ PROMEMORIA (solleciti) e "Ti devono"
 describe('promemoria di pagamento e ritardi', () => {
-  it('BUCO: cliente con un debito "da prima dell’app" e UN lavoro nuovo: il messaggio dice "i 2 lavori dal 4 dicembre al 4 dicembre"', () => {
-    // Giusto: se le date vere sono una sola (o tutte uguali) non si scrive "dal… al…" (es. "il lavoro del 4 dicembre e i lavori già svolti").
-    // 07-clienti.js:258-267. È il caso di ogni cliente inserito con "Per iniziare › Ti devono" appena fa il primo lavoro nuovo.
-    const r = run(`(() => { const g = giornoMese(tra(-10)); return [fraseLavori([{ iniziale: true, data: tra(-60), cosa: "Da prima dell'app" }, { data: tra(-10), cosa: 'Potatura' }]), 'i 2 lavori dal ' + g + ' al ' + g]; })()`);
+  it('CHIUSO: cliente con un debito "da prima dell’app" e UN lavoro nuovo: "il lavoro del 4 dicembre e i lavori già svolti" (non più "dal 4 dicembre al 4 dicembre")', () => {
+    // È il caso di ogni cliente inserito con "Per iniziare › Ti devono" appena fa il primo lavoro nuovo.
+    const r = run(`(() => { const g = giornoMese(tra(-10)); return [fraseLavori([{ iniziale: true, data: tra(-60), cosa: "Da prima dell'app" }, { data: tra(-10), cosa: 'Potatura' }]), 'il lavoro del ' + g + ' e i lavori già svolti']; })()`);
     expect(r[0]).toBe(r[1]);
   });
-  it('BUCO: tre lavori fatti lo stesso giorno: "i 3 lavori dal 10 maggio al 10 maggio"', () => {
-    // Giusto: "i 3 lavori del 10 maggio".
-    expect(run(`fraseLavori([{ data: '2026-05-10', cosa: 'a' }, { data: '2026-05-10', cosa: 'b' }, { data: '2026-05-10', cosa: 'c' }])`)).toBe('i 3 lavori dal 10 maggio al 10 maggio');
+  it('CHIUSO: tre lavori fatti lo stesso giorno: "i 3 lavori del 10 maggio"', () => {
+    expect(run(`fraseLavori([{ data: '2026-05-10', cosa: 'a' }, { data: '2026-05-10', cosa: 'b' }, { data: '2026-05-10', cosa: 'c' }])`)).toBe('i 3 lavori del 10 maggio');
+    // le altre frasi restano quelle di prima
+    expect(run(`fraseLavori([{ data: '2026-05-10', cosa: 'Taglio siepe' }])`)).toBe('il lavoro di taglio siepe del 10 maggio');
+    expect(run(`fraseLavori([{ data: '2026-05-03', cosa: 'a' }, { data: '2026-05-10', cosa: 'b' }])`)).toBe('i lavori del 3 maggio e del 10 maggio');
+    expect(run(`fraseLavori([{ data: '2026-05-03', cosa: 'a' }, { data: '2026-05-10', cosa: 'b' }, { data: '2026-05-10', cosa: 'c' }])`)).toBe('i 3 lavori dal 3 maggio al 10 maggio');
   });
-  it('BUCO: dopo la telefonata la scheda dice "l’ultimo avviso tra 1 giorni di lavoro"', () => {
-    // Giusto: "tra 1 giorno di lavoro". 07-clienti.js:380
+  it('CHIUSO: dopo la telefonata la scheda dice "l’ultimo avviso tra 1 giorno di lavoro"', () => {
     imposta([lav({ id: 1, fatto: true })]);
     const t = run(`(() => { const prima = [...giorniLavoro]; giorniLavoro.fill(true); lavori[0].data = tra(-40);
       extra['Rossi'] = { tel: '333 1234567', sollecito: { chiama: tra(-4) } }; const r = testoPassoSollecito(datiCliente('Rossi'), conto('Rossi'));
       giorniLavoro.splice(0, 7, ...prima); return r; })()`);
-    expect(t).toContain('l’ultimo avviso tra 1 giorni di lavoro');
+    expect(t).toContain('l’ultimo avviso tra 1 giorno di lavoro');
+    // (1/1, era un sospetto) "l’1 dic", come "l’8" e "l’11": prima "il 1 dic"
+    expect(run(`['2026-12-01', '2026-12-08', '2026-12-11', '2026-12-10', '2026-12-18', '2026-12-21'].map(d => ilGiorno(d).replace(/ \\d{4}$/, ''))`)).toEqual(['l’1 dic', 'l’8 dic', 'l’11 dic', 'il 10 dic', 'il 18 dic', 'il 21 dic']);
   });
-  it('BUCO: un lavoro di un giorno FUTURO segnato fatto (si può: l’app chiede e poi lo segna) compare in "Ti devono" come "da -3 giorni"', () => {
-    // Giusto: mai giorni negativi ("da oggi", o "fatto in anticipo"). logica/01-soldi-e-conti.js:82 e 01-base-conti-e-clienti.js:122
+  it('CHIUSO (la scritta): un lavoro di un giorno FUTURO segnato fatto compare in "Ti devono" come "da oggi", non "da -3 giorni"', () => {
+    // La scritta (etichettaRitardo, 01-base-conti-e-clienti.js) non va mai sotto zero. Il numero dei giorni dentro conto() è di logica/01-soldi-e-conti.js.
     imposta([lav({ id: 1 })]);
     const r = run(`(() => { lavori[0].data = tra(3); lavoroSegnaFatto(lavori[0], true); const k = conto('Rossi'); return [lavori[0].data === tra(3), k.dovuto, k.giorni, etichettaRitardo(k).testo]; })()`);
-    expect(r).toEqual([true, 50, -3, 'da -3 giorni']);
+    expect(r.slice(0, 2)).toEqual([true, 50]);
+    expect(r[3]).toBe('da oggi');
+    expect(r[2]).toBe(0);   // (1/1) anche il numero dei giorni dentro conto() non va più sotto zero (giorniFermo)
+    expect(run(`etichettaRitardo({ giorni: -3 }).testo`)).toBe('da oggi');
   });
   it('a posto: il 1° messaggio porta nome, importo coi centesimi "30,50 €" e il Lei; chi entra in "Chi deve pagare" lo decide la soglia (oltre 7 giorni)', () => {
     imposta([lav({ id: 1, fatto: true, prezzo: 30.5, cosa: 'Taglio siepe' })]);
@@ -250,18 +287,25 @@ describe('promemoria di pagamento e ritardi', () => {
 
 // ============================================================ PAGAMENTI
 describe('pagamenti e acconti', () => {
-  it('BUCO: "In parte" con scelto "Dal più vecchio": se la cifra è uguale al prezzo di un lavoro più recente, paga quello e il vecchio resta tutto da pagare', () => {
-    // Giusto: nella scheda la scelta "Dal più vecchio" è esplicita e va rispettata; l'aggancio per cifra uguale serve alla voce. 07-clienti.js:398-402 e 657
+  it('CHIUSO: "In parte" con scelto "Dal più vecchio" paga davvero dal più vecchio, anche se la cifra è uguale al prezzo di un lavoro più recente', () => {
+    // Nella scheda la scelta "Dal più vecchio" è esplicita e si rispetta; l'aggancio per cifra uguale resta per la voce e per il "+".
     imposta([lav({ id: 1, fatto: true, prezzo: 80, data: '2026-03-01', cosa: 'Potatura' }), lav({ id: 2, fatto: true, prezzo: 50, data: '2026-05-10' })]);
     run(`schedaNome = 'Rossi'; campo('s-importo', '50'); campo('s-errore', ''); pagaPer = null; pagaParte()`);
+    expect(run('pagamenti.map(p => [p.importo, p.lavoro])')).toEqual([[50, undefined]]);
+    expect(run(`conto('Rossi').daPagare.map(l => [l.id, l.resta])`)).toEqual([[1, 30], [2, 50]]);
+    // scelto un lavoro preciso, paga quello; e a voce ("Rossi mi ha dato 50") l'aggancio per cifra uguale c'è ancora
+    run(`pagamenti.length = 0; campo('s-importo', '50'); pagaPer = 2; pagaParte(); pagaPer = null`);
+    expect(run(`conto('Rossi').daPagare.map(l => [l.id, l.resta])`)).toEqual([[1, 80]]);
+    run(`pagamenti.length = 0; registraPagamento('Rossi', 50)`);
     expect(run('pagamenti.map(p => [p.importo, p.lavoro])')).toEqual([[50, 2]]);
-    expect(run(`conto('Rossi').daPagare.map(l => [l.id, l.resta])`)).toEqual([[1, 80]]);   // "dal più vecchio" avrebbe dato [[1, 30], [2, 50]]
   });
-  it('BUCO: dal "+" › Pagamento si può segnare più di quanto il cliente deve (500 € su 80) senza che l’app dica niente', () => {
-    // Giusto: come nella scheda ("È più di quanto deve (80 €)"), o almeno una domanda. 04-nuove-spese-note-pagamenti.js:230-238
+  it('CHIUSO: dal "+" › Pagamento una cifra molto più alta del dovuto (500 € su 80) fa una domanda, una volta sola', () => {
+    // Scelta del titolare (1/1): la stessa frenata della voce. Al primo Salva l'app lo dice; premendo di nuovo, entra.
     imposta([lav({ id: 1, fatto: true, prezzo: 80 })]);
-    run(`campo('np-cliente', 'rossi'); campo('np-importo', '500'); campo('np-errore', ''); campo('np-pop', ''); salvaNuovoPagamento()`);
-    expect(run(`[pagamenti.map(p => p.importo), conto('Rossi').inPiu, _campi['np-errore'].textContent]`)).toEqual([[500], 420, '']);
+    run(`_npTroppoOk = ''; campo('np-cliente', 'rossi'); campo('np-importo', '500'); campo('np-errore', ''); campo('np-pop', ''); salvaNuovoPagamento()`);
+    expect(run(`[pagamenti.map(p => p.importo), conto('Rossi').dovuto, _campi['np-errore'].textContent, _campi['np-errore'].hidden]`)).toEqual([[], 80, 'Rossi ti deve 80 €, non 500 €: se è giusto premi di nuovo Salva', false]);
+    run(`salvaNuovoPagamento()`);
+    expect(run(`[pagamenti.map(p => p.importo), conto('Rossi').inPiu]`)).toEqual([[500], 420]);
     // la scheda invece lo ferma:
     imposta([lav({ id: 1, fatto: true, prezzo: 80 })]);
     run(`schedaNome = 'Rossi'; campo('s-importo', '500'); campo('s-errore', ''); pagaPer = null; pagaParte()`);
@@ -321,24 +365,38 @@ describe('elimina cliente', () => {
 // ============================================================ PER INIZIARE
 describe('Per iniziare (clienti dalla rubrica, "Ti devono")', () => {
   const vcf = nomi => nomi.map((n, i) => `BEGIN:VCARD\nFN:${n}\nTEL;CELL:333 000${i}\nEND:VCARD\n`).join('');
-  it('BUCO: importando i contatti, "Rossi" finisce dentro "Mario Rossi" e "Luca" dentro "Luca Neri": spariscono, e l’avviso conta "Presi 4 clienti" quando sono 2', () => {
-    // Giusto: nell'importazione vale solo il nome uguale (anche girato o con maiuscole diverse); un nome più corto è un'altra persona.
-    // E il conteggio deve dire quanti ne sono entrati davvero. 09b-per-iniziare.js:20-27 (trovaCliente accetta anche "una parola in comune").
+  it('CHIUSO: importando i contatti, "Rossi" e "Mario Rossi" (e "Luca" e "Luca Neri") sono persone diverse: entrano tutti, coi loro numeri, e il conto è giusto', () => {
+    // Nell'importazione vale solo il nome uguale (anche girato o con maiuscole diverse); un nome più corto è un'altra persona.
+    // Prima si usava la regola della voce ("una parola in comune"): "Rossi" spariva dentro "Mario Rossi" e l'avviso diceva "Presi 4" con 2 clienti.
     run(`apriInizio = () => {}; disegnaInizio = () => {}; presiRubrica = []; importaContatti(${JSON.stringify(vcf(['Mario Rossi', 'Rossi', 'Luca Neri', 'Luca']))})`);
     expect(run('_detto[_detto.length - 1]')).toBe('Presi 4 clienti');
-    expect(run('clientiConosciuti().map(c => c.nome)')).toEqual(['Mario Rossi', 'Luca Neri']);
-    expect(run(`JSON.stringify(extra)`)).not.toContain('333 0001');   // il numero di "Rossi" non è finito da nessuna parte
+    expect(run('clientiConosciuti().map(c => c.nome)')).toEqual(['Mario Rossi', 'Rossi', 'Luca Neri', 'Luca']);
+    expect(run(`extra['Rossi'].tel`)).toBe('333 0001');
+    // rimesso lo stesso file con un nome nuovo e due scritti in un altro modo: l'avviso dice quanti sono entrati e quanti c'erano già
+    run(`presiRubrica = []; importaContatti(${JSON.stringify(vcf(['rossi mario', 'LUCA', 'Gino Verdi']))})`);
+    expect(run('_detto[_detto.length - 1]')).toBe('Preso 1 cliente (2 c’erano già)');
+    expect(run('clientiConosciuti().length')).toBe(5);
+    run(`presiRubrica = []; importaContatti(${JSON.stringify(vcf(['Gino Verdi']))})`);
+    expect(run('_detto[_detto.length - 1]')).toBe('Questo cliente c’era già');
   });
-  it('BUCO: lo stesso file con i nomi in un altro ordine dà un risultato diverso (prima "Luca", poi "Luca Neri": entrano tutti e due)', () => {
+  it('CHIUSO: lo stesso file con i nomi in un altro ordine dà lo stesso risultato (prima "Luca", poi "Luca Neri": due clienti, come nell’altro ordine)', () => {
     run(`apriInizio = () => {}; disegnaInizio = () => {}; presiRubrica = []; importaContatti(${JSON.stringify(vcf(['Luca', 'Luca Neri']))})`);
     expect(run('clientiConosciuti().map(c => c.nome)')).toEqual(['Luca', 'Luca Neri']);
+    imposta();
+    run(`presiRubrica = []; importaContatti(${JSON.stringify(vcf(['Luca Neri', 'Luca']))})`);
+    expect(run('clientiConosciuti().map(c => c.nome)')).toEqual(['Luca Neri', 'Luca']);
   });
-  it('BUCO: nel passo "Ti devono" una cifra scritta male ("50,", "100 euro", "-50") viene saltata in silenzio: l’avviso parla solo di quelle entrate', () => {
-    // Giusto: dire quale cliente ha una cifra che non si legge, prima di chiudere. 09b-per-iniziare.js:219-235
-    run(`for (const n of ['A', 'B', 'C', 'D', 'E']) prendiExtra(n + ' Cliente').registrato = true;
+  it('CHIUSO: nel passo "Ti devono" una cifra scritta male ("50,", "100 euro", "-50") ferma il salvataggio e l’app dice di chi è', () => {
+    // Prima quelle righe si saltavano in silenzio e l'avviso parlava solo di quelle entrate.
+    run(`for (const n of ['A', 'B', 'C', 'D', 'E']) prendiExtra(n + ' Cliente').registrato = true; chiudiInizio = () => {}; _inPasso = 2;
       daIncassare = { 'A Cliente': { importo: '1.200', da: 'mesi' }, 'B Cliente': { importo: '30,50', da: 'poco' }, 'C Cliente': { importo: '50,', da: 'poco' }, 'D Cliente': { importo: '100 euro', da: 'poco' }, 'E Cliente': { importo: '-50', da: 'tanto' } };`);
-    expect(run('salvaIncassiInizio()')).toBe(2);
-    expect(run('lavori.map(l => [l.nome, l.prezzo, l.iniziale, l.fatto])')).toEqual([['A Cliente', 1200, true, true], ['B Cliente', 30.5, true, true]]);   // "1.200" = milleduecento: giusto
+    expect(run('incassiNonLetti()')).toEqual(['C Cliente', 'D Cliente', 'E Cliente']);
+    expect(run('salvaInizio()')).toBe(false);
+    expect(run('[lavori.length, _detto[_detto.length - 1]]')).toEqual([0, 'Non capisco la cifra di C Cliente e di altri 2: scrivila così: 80 oppure 80,50']);
+    // corrette le tre cifre (una lasciata vuota: quel cliente non deve niente), si salva tutto
+    run(`daIncassare['C Cliente'].importo = '50'; daIncassare['D Cliente'].importo = '100'; daIncassare['E Cliente'].importo = ''; salvaInizio()`);
+    expect(run('lavori.map(l => [l.nome, l.prezzo, l.iniziale, l.fatto])')).toEqual([['A Cliente', 1200, true, true], ['B Cliente', 30.5, true, true], ['C Cliente', 50, true, true], ['D Cliente', 100, true, true]]);   // "1.200" = milleduecento
+    expect(run('_detto[_detto.length - 1]')).toBe('4 pagamenti da ricevere segnati: li trovi in Clienti');
   });
   it('a posto: un contatto già cliente (anche "rossi mario") non crea un doppione e non gli cambia il numero; in prova oltre i 25 i nuovi restano fuori', () => {
     imposta([lav({ id: 1, nome: 'Mario Rossi' })]);

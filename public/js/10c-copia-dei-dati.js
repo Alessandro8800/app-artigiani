@@ -196,35 +196,73 @@ function controllaCopia(d) {
       if (r.valore === '' || r.valore == null) { if (r.chiave === 'lavori') return 'è rovinata'; continue; }
       let v; try { v = JSON.parse(r.valore); } catch (e) { return `è rovinata (${r.chiave})`; }
       if (lista ? !Array.isArray(v) : (!v || typeof v !== 'object')) return `è rovinata (${r.chiave})`;
+      // (1/1, controllo generale) dentro una lista ci devono essere cose vere: una riga "null" passava, e alla riapertura l'app restava ferma
+      if (lista && v.some(x => !x || typeof x !== 'object' || Array.isArray(x))) return `ha dentro righe rovinate (${r.chiave})`;
     }
   }
   return '';
 }
+// (1/1, controllo generale, sicurezza) Prima di rimettere una copia, i campi "di forma" che finiscono in pagina (colori, numeri interni,
+// "si ripete", esito del preventivo, logo) tornano alla loro forma: vedi riparaForme in 05-salvataggio.js. Restituisce le righe pulite.
+function ripulisciArchivio(righe) {
+  const letta = {}, dove = {};
+  righe.forEach((r, i) => { if (['extra', 'noteRapide', 'preventivi', 'datiAttivita', 'impostazioniLavoro'].includes(r.chiave) && typeof r.valore === 'string' && r.valore) try { letta[r.chiave] = JSON.parse(r.valore); dove[r.chiave] = i; } catch (e) { /* già visto da controllaCopia */ } });
+  const imp = letta.impostazioniLavoro;
+  riparaForme({ extra: letta.extra, noteRapide: letta.noteRapide, preventivi: letta.preventivi, datiAttivita: letta.datiAttivita, coloriMiei: imp && imp.coloriMiei });
+  const pulite = righe.slice();
+  for (const k of Object.keys(letta)) { const testo = JSON.stringify(letta[k]); if (testo !== righe[dove[k]].valore) pulite[dove[k]] = { ...righe[dove[k]], valore: testo }; }
+  return pulite;
+}
+// (1/1) Una copia fatta con una versione dell'app più nuova di questa: si dice, prima di rimetterla
+const VERSIONE_COPIA = 2;
+const copiaPiuNuova = d => typeof d.versione === 'number' && d.versione > VERSIONE_COPIA;
 async function tornaAPrimaDelRipristino() {
-  const ok = await chiediConferma({ titolo: 'Tornare a com’era prima?', testo: `Rimetto i dati che avevi il ${dataBreve(primaDelRipristino)}, prima di rimettere la copia. Quelli di adesso restano da parte: puoi tornare indietro.`, si: 'Sì, torna a prima' });
-  if (!ok) return;
-  if (!(await ARCHIVIO.tornaAPrima())) { avvisa('Non trovo più i dati di prima'); return; }
+  // (1/1, controllo generale) Dopo due copie rimesse nello stesso giorno ci sono due cose da parte: i dati di partenza e quelli di mezzo. Si sceglie.
+  const mezzo = await ARCHIVIO.copiaDiMezzo(), prima = mezzo ? await ARCHIVIO.copiaDiPrima() : null;
+  let quale = 'prima';
+  if (mezzo && prima) {
+    const ora = c => { const d = new Date(c.quando); return isNaN(d) ? '' : `${dataBreve(String(c.quando).slice(0, 10))} alle ${d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`; };
+    const dentro = c => { const leggi = k => { try { return JSON.parse((c.righe.find(r => r.chiave === k) || {}).valore || '[]'); } catch (e) { return []; } }; return contaCopia({ lavori: leggi('lavori'), pagamenti: leggi('pagamenti') }); };
+    quale = await chiediSceltaTra({ titolo: 'Quali dati rimetto?', testo: 'Hai rimesso due copie di fila: da parte ci sono i dati di partenza e quelli di mezzo. Quelli di adesso restano da parte.', scelte: [
+      { valore: 'prima', testo: 'Quelli di partenza', sotto: `Com’era ${ora(prima)}: ${dentro(prima)}` },
+      { valore: 'mezzo', testo: 'Quelli di mezzo', sotto: `Com’era ${ora(mezzo)}: ${dentro(mezzo)}` }] });
+    if (!quale) return;
+  } else {
+    const ok = await chiediConferma({ titolo: 'Tornare a com’era prima?', testo: `Rimetto i dati che avevi il ${dataBreve(primaDelRipristino)}, prima di rimettere la copia. Quelli di adesso restano da parte: puoi tornare indietro.`, si: 'Sì, torna a prima' });
+    if (!ok) return;
+  }
+  if (!(await ARCHIVIO.tornaAPrima(quale === 'mezzo'))) { avvisa('Non trovo più i dati di prima'); return; }
   avvisa('Dati di prima rimessi. L’app si riapre…');
   setTimeout(() => location.reload(), 1200);
 }
 $('i-ripristina').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) ripristinaDaFile(f); };
 // (10/12) Usata anche dalla copia arrivata con Condividi (WhatsApp → l'app): vedi leggiCopiaCondivisa
 async function ripristinaDaFile(f) {
+  // (1/1, controllo generale) Il file che non si legge e il telefono che non riesce a scrivere sono due cose diverse: prima per tutte
+  // e due l'app diceva "Questo file non è una copia dei dati" (anche col file buono e il telefono pieno).
+  let d;
   try {
-    const d = JSON.parse(await f.text());
+    d = JSON.parse(await f.text());
     if (!Array.isArray(d.lavori) || !Array.isArray(d.pagamenti)) throw new Error();
+  } catch { avvisa('Questo file non è una copia dei dati: cerca quello che si chiama «copia-lavori-…»'); return; }
+  try {
     // (21/12) il file si controlla tutto prima: se è rovinato non si tocca niente
     const guasto = controllaCopia(d);
     if (guasto) { avvisa(`Questa copia ${guasto}: non ho cambiato niente`); return; }
     // (7/12) Prima di sostituire tutto, si chiede: si vede di che giorno è la copia e cosa c'è dentro
     const giorno = d.salvato && !isNaN(new Date(d.salvato)) ? new Date(d.salvato).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : 'senza data';
+    const completa = Array.isArray(d.archivio) && d.archivio.some(r => r && r.chiave === 'lavori');
+    // (1/1) La copia vecchia (senza archivio) porta solo lavori, pagamenti e clienti (più le spese e il Profilo, se ci sono): il resto resta quello di adesso. Si dice com'è.
+    const cosaCambia = completa ? `Prende il posto di tutto quello che c'è adesso sul telefono (${contaCopia({ lavori, pagamenti })}).`
+      : `È una copia vecchia: prende il posto di lavori, pagamenti e clienti di adesso (${contaCopia({ lavori, pagamenti })}). Note, preventivi e costi fissi restano quelli che hai ora.`;
     const ok = await chiediConferma({ titolo: 'Rimettere questa copia?',
-      testo: `Copia del ${giorno}: ${contaCopia(d)}.\n\nPrende il posto di tutto quello che c'è adesso sul telefono (${contaCopia({ lavori, pagamenti })}). Tengo da parte i dati di adesso per 30 giorni: se sbagli, torni indietro da Copia dei dati.`,
+      testo: `Copia del ${giorno}: ${contaCopia(d)}.\n\n${cosaCambia} Tengo da parte i dati di adesso per 30 giorni: se sbagli, torni indietro da Copia dei dati.`
+        + (copiaPiuNuova(d) ? '\n\nAttenzione: questa copia è stata fatta con una versione dell’app più nuova di questa. Meglio aggiornare l’app prima (Impostazioni › Versione dell’app): qualcosa potrebbe non vedersi.' : ''),
       si: 'Sì, rimetti i miei dati', pericolo: true });
     if (!ok) return;
     // Copia completa (versione 2): si rimette tutto com'era e l'app si riapre
-    if (Array.isArray(d.archivio) && d.archivio.some(r => r && r.chiave === 'lavori')) {
-      await ARCHIVIO.sostituisciTutto(d.archivio.filter(r => r && typeof r.chiave === 'string'));
+    if (completa) {
+      await ARCHIVIO.sostituisciTutto(ripulisciArchivio(d.archivio.filter(r => r && typeof r.chiave === 'string')));
       avvisa(`Dati ripristinati: ${d.lavori.length} lavori. L'app si riapre…`);
       setTimeout(() => location.reload(), 1200);
       return;
@@ -257,10 +295,11 @@ async function ripristinaDaFile(f) {
       // (18/12) anche la tua attività: nome, IVA, tasse e contributi, INAIL, come si ripetono le spese
       if (im.datiAttivita && typeof im.datiAttivita === 'object') { Object.keys(datiAttivita).forEach(k => delete datiAttivita[k]); Object.assign(datiAttivita, im.datiAttivita); if (!Array.isArray(datiAttivita.iva)) datiAttivita.iva = [+(datiAttivita.iva) || 0]; }
     }
+    riparaDati();   // (1/1) anche la copia vecchia passa dal controllo dell'apertura (date, cifre, numeri, colori)
     aggiornaTipoAzienda(); dbSalva();   // una copia vecchia può avere ancora il tipo "Fabbrica"
     tutto(); disegnaImpostazioni();
     avvisa(`Dati ripristinati: ${lavori.length} lavori`);
-  } catch { avvisa('Questo file non è una copia dei dati: cerca quello che si chiama «copia-lavori-…»'); }
+  } catch (e) { console.warn('ripristino:', e); avvisa(/quota/i.test(String(e && e.name) + (e && e.message)) ? 'Il telefono è pieno: non sono riuscito a rimettere la copia. Non ho cambiato niente' : 'Non sono riuscito a rimettere la copia: non ho cambiato niente'); }
 }
 async function caricaDatiDemo() {
   try {

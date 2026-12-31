@@ -70,9 +70,17 @@ function ivaBreakdown(voci, ivaSrc, regimeSuo) {
     gruppi[p] = (gruppi[p] || 0) + (parseFloat(v.importo) || 0);
   });
   return Object.entries(gruppi).filter(([,i]) => i > 0)
-    .map(([p, imp]) => ({ perc: +p, imponibile: imp, iva: arrotonda(imp * +p / 100) }));
+    // (1/1) il conto si fa in centesimi interi: 10,05 € al 10% fa 1,01 € (prima 1,00: nel computer 10.05 × 10 / 100 è 1,00499…)
+    .map(([p, imp]) => ({ perc: +p, imponibile: imp, iva: Math.round(Math.round(imp * 100) * +p / 100) / 100 }));
 }
 let _ultimoErrorePrev = null;
+// (1/1) Perché l'assistente non ha risposto, in una frase: il motivo del server, oppure "manca il campo" (prima senza internet
+// diceva solo "Riprova tra poco" e uno riprovava all'infinito). Una risposta arrivata ma scritta male resta "riprova tra poco".
+function perchePrevNo(e, cosa) {
+  if (e && (e.stato || e.motivo || e.name === 'AbortError')) return `${cosa}: ${motivoErroreAI(e)}`;
+  if ((typeof navigator !== 'undefined' && navigator.onLine === false) || (e && e.name === 'TypeError')) return `Niente internet: ${cosa.charAt(0).toLowerCase() + cosa.slice(1)}. Riprova quando torna il campo.`;
+  return `${cosa}. Riprova tra poco.`;
+}
 async function generaPreventivo(descrizione, senzaDomande = false) {
   _ultimoErrorePrev = null;
   if (!assistenteAttivo()) { apriEntra('Per i preventivi scritti da soli, entra.'); return null; }
@@ -112,7 +120,7 @@ async function avviaGeneraPreventivo(senzaDomande = false) {
   if (invia) { invia.disabled = false; invia.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONE['su'] + '</svg>'; }
   if (!ris && !assistenteAttivo()) return;   // (19/12) chi non è entrato vede solo la schermata Entra, senza l'errore sopra
   if (!ris && _ultimoErrorePrev && /^(prova_finita|preventivi_gratis)$/.test(_ultimoErrorePrev.motivo || '')) return;   // (24/12) c'è già il foglio "Passa a Pro"
-  if (!ris) { avvisa(_ultimoErrorePrev && _ultimoErrorePrev.stato ? `Il preventivo non si è preparato: ${motivoErroreAI(_ultimoErrorePrev)}` : 'Il preventivo non si è preparato. Riprova tra poco.'); return; }
+  if (!ris) { avvisa(perchePrevNo(_ultimoErrorePrev, 'Il preventivo non si è preparato')); return; }
   if (ris.domanda) { mostraDomandaPrev(ris.domanda); return; }   // manca un dato importante (es. i m²): lo chiede invece di inventarlo
   txt.value = ''; txt.style.height = 'auto'; cambiaModoAI('prev', false);   // preventivo fatto: torna "Parla"
   const _defIva = ivaBase();
@@ -190,18 +198,32 @@ function aggiornaTotalePrev() {
 function prevAggiungiVoce() { const att = ivaArray(); _prevBozzaVoci.push({ descrizione: '', importo: 0, iva: ivaBase() }); disegnaPrevVoci(); aggiornaTotalePrev(); const d = document.querySelectorAll('#prev-ant-voci .prev-voce-desc'); d[d.length - 1]?.focus(); }
 
 // (4/12) Il numero riparte ogni anno: il primo del 2027 è 2027/001 (prima continuava il contatore del 2026)
+// (1/1) Un numero già dato non si ridà: l'ultimo di ogni anno resta scritto nei dati dell'attività (datiAttivita.numeriPrev,
+// così viaggia con la copia). Prima, eliminato l'ultimo preventivo, il prossimo prendeva lo stesso numero: due fogli diversi col 002.
+function ricordaNumeroPrev(numero) {
+  const [a, n] = String(numero || '').split('/'), num = parseInt(n, 10) || 0;
+  if (!/^\d{4}$/.test(a || '') || !num) return;
+  const m = datiAttivita.numeriPrev && typeof datiAttivita.numeriPrev === 'object' ? datiAttivita.numeriPrev : (datiAttivita.numeriPrev = {});
+  if (!(m[a] >= num)) m[a] = num;
+}
 function nuovoNumeroPrev() {
   const anno = new Date().getFullYear();
   const usati = preventivi.map(p => String(p.numero || '').split('/')).filter(([a]) => +a === anno).map(([, n]) => parseInt(n, 10) || 0);
-  return `${anno}/${String((usati.length ? Math.max(...usati) : 0) + 1).padStart(3, '0')}`;
+  const ultimo = Math.max(0, ...usati, +(datiAttivita.numeriPrev && datiAttivita.numeriPrev[anno]) || 0);
+  return `${anno}/${String(ultimo + 1).padStart(3, '0')}`;
 }
 function salvaPrevBozza(stato = 'bozza', mostraAvviso = true) {
+  // (1/1) Aperto Modifica e non cambiato niente: il preventivo resta com'è (prima si rifaceva da capo e perdeva "Accettato",
+  // il giorno in cui l'avevi mandato, e prendeva il regime di oggi: il totale di un foglio già dato poteva cambiare)
+  if (_prevEditId !== null && statoDopoModificaUguale() && preventivi.some(x => x.id === _prevEditId)) {
+    const id = _prevEditId; scartaPrev(); _prevUltimoSalvato = id; return;
+  }
   // Una stima che hai corretto a mano: si propone di metterla tra i tuoi prezzi, così la prossima volta è già giusta
   const daImparare = _prevBozzaVoci.find(v => v.stima && v.corretta && !v.imparata && v.descrizione.trim() && v.importo > 0);
   if (daImparare) daImparare.imparata = true;
   const p = {
     id: Date.now(),
-    numero: nuovoNumeroPrev(),
+    numero: _prevEditId !== null ? '' : nuovoNumeroPrev(),   // in modifica resta il suo (qui sotto)
     data: tra(0), clienteNome: _prevBozzaCliente, clienteIndirizzo: _prevBozzaIndirizzo,
     validita: _prevBozzaValidita, condPagamento: _prevBozzaCondPag, inizioLavori: _prevBozzaInizio,
     voci: _prevBozzaVoci.map(v => ({ ...v })),
@@ -213,7 +235,7 @@ function salvaPrevBozza(stato = 'bozza', mostraAvviso = true) {
   if (_prevEditId !== null) {
     const idx = preventivi.findIndex(x => x.id === _prevEditId);
     if (idx >= 0) { p.id = preventivi[idx].id; p.numero = preventivi[idx].numero; p.data = preventivi[idx].data || p.data; preventivi[idx] = p; }   // (28/12) la data resta quella del giorno in cui l'hai fatto
-  } else { preventivi.push(p); _prevContatore++; if (typeof contaTocco === 'function') contaTocco('preventivo'); }
+  } else { preventivi.push(p); ricordaNumeroPrev(p.numero); _prevContatore++; if (typeof contaTocco === 'function') contaTocco('preventivo'); }
   _prevBozzaVoci = []; _prevBozzaNote = ''; _prevEditId = null; _prevBozzaCliente = ''; _prevBozzaIndirizzo = ''; _prevBozzaValidita = 30; _prevBozzaCondPag = null; _prevBozzaInizio = null; _prevVista = 'lista';
   dbSalva(); disegnaPreventivi();
   _prevUltimoSalvato = p.id;
@@ -230,10 +252,10 @@ function scartaPrev() {
   disegnaPreventivi();
 }
 // Lo stato dopo il salvataggio: se hai cambiato qualcosa torna "Bozza" (la versione nuova non l'hai ancora mandata)
+const fotoBozzaPrev = () => JSON.stringify({ voci: _prevBozzaVoci, note: _prevBozzaNote, cliente: _prevBozzaCliente, indirizzo: _prevBozzaIndirizzo, validita: _prevBozzaValidita, condPag: _prevBozzaCondPag, inizio: _prevBozzaInizio });
+const statoDopoModificaUguale = () => !!_prevBozzaSnapOrig && fotoBozzaPrev() === _prevBozzaSnapOrig;
 function statoDopoModifica() {
-  const snapNow = JSON.stringify({ voci: _prevBozzaVoci, note: _prevBozzaNote, cliente: _prevBozzaCliente, indirizzo: _prevBozzaIndirizzo, validita: _prevBozzaValidita, condPag: _prevBozzaCondPag, inizio: _prevBozzaInizio });
-  const cambiato = !_prevBozzaSnapOrig || snapNow !== _prevBozzaSnapOrig;
-  return cambiato ? 'bozza' : _prevBozzaStatoOrig;
+  return statoDopoModificaUguale() ? _prevBozzaStatoOrig : 'bozza';
 }
 // (19/12, collaudo) L'indietro del telefono dentro i Preventivi: dalla modifica torna al preventivo (le modifiche restano
 // salvate, come col tasto ‹), dal preventivo aperto torna all'elenco. Prima finiva nel Calendario con la modifica a metà.
@@ -319,6 +341,7 @@ function modificaPrev(id) {
 function eliminaPrev(id) {
   const idx = preventivi.findIndex(x => x.id === id); if (idx < 0) return;
   const copia = preventivi.splice(idx, 1)[0];
+  ricordaNumeroPrev(copia.numero);   // (1/1) il suo numero non si ridà al prossimo
   dbSalva(); disegnaPreventivi();
   avvisa('Preventivo eliminato', { etichetta: 'Annulla', fai: () => { preventivi.splice(idx, 0, copia); dbSalva(); disegnaPreventivi(); } });
 }
@@ -342,9 +365,10 @@ function condividiPrevWhatsApp(id) {
     `*Totale: ${euro(totale)}*`,
     p.note ? `\n_${p.note}_` : '',
   ].filter(r => r !== '');
-  const tel = numeroWhatsApp(extra[p.clienteNome]?.tel);   // (4/12) prima senza 39: WhatsApp lo leggeva come numero estero
+  // (4/12) prima senza 39: WhatsApp lo leggeva come numero estero. (1/1) Con due numeri vale il primo (prima li incollava in uno solo)
+  const tel = numeroWhatsApp(primoTel(extra[p.clienteNome]?.tel));
   const testo = encodeURIComponent(righe.join('\n'));
-  window.open(tel ? `https://wa.me/${tel}?text=${testo}` : `https://wa.me/?text=${testo}`);
+  window.open(tel ? `https://wa.me/${tel}?text=${testo}` : `https://wa.me/?text=${testo}`, '_blank', 'noopener');
   if (p.stato !== 'inviato') { p.stato = 'inviato'; p.inviatoIl = tra(0); dbSalva(); disegnaPreventivi(); }   // (4/12) "Mandato" solo quando parte davvero
 }
 
@@ -353,9 +377,12 @@ function cercaClientePrev(input) {
   const lista = $('prev-cli-lista'); if (!lista) return;
   const nomi = nomiClienti().filter(n => !q || normalizza(n).includes(q));
   const aggiungi = q && !nomi.some(n => normalizza(n) === q);
+  // (1/1) "nuovo cliente" lo crea davvero (prima non compariva in Clienti). In prova, oltre il limite dei clienti, il nome
+  // vale solo per questo preventivo e la riga lo dice.
+  const soloQui = aggiungi && typeof clienteNuovoFermo === 'function' && clienteNuovoFermo(input.value.trim());
   if (!nomi.length && !aggiungi) { lista.hidden = true; return; }
   lista.innerHTML = nomi.slice(0, 8).map(n => `<button type="button" class="nn-cli" data-nome="${sicuro(n)}"><span>${sicuro(n)}</span></button>`).join('')
-    + (aggiungi ? `<button type="button" class="nn-cli prev-cli-nuovo" data-nome="${sicuro(input.value.trim())}"><span>${iconaLinea('piu')}Aggiungi "<b>${sicuro(input.value.trim())}</b>"</span><small>nuovo cliente</small></button>` : '');
+    + (aggiungi ? `<button type="button" class="nn-cli prev-cli-nuovo" data-nome="${sicuro(input.value.trim())}"><span>${iconaLinea('piu')}Aggiungi "<b>${sicuro(input.value.trim())}</b>"</span><small>${soloQui ? 'solo su questo preventivo' : 'nuovo cliente'}</small></button>` : '');
   lista.querySelectorAll('button').forEach(b => {
     b.onmousedown = e => e.preventDefault();
     b.onclick = () => {
@@ -370,8 +397,12 @@ function cercaClientePrev(input) {
         const indir = ultimoLav?.dove || ultimoPrev?.clienteIndirizzo || '';
         if (indir) { _prevBozzaIndirizzo = indir; const ind = $('prev-ind-input'); if (ind) ind.value = indir; }
       }
-      // Aggiungi come nuovo cliente in extra se non c'è
-      if (b.classList.contains('prev-cli-nuovo') && !extra[nome]) { extra[nome] = { tel: '', colore: '', ripeti: false, note: '', mesiSemestrale: [] }; dbSalva(); }
+      // Aggiungi come nuovo cliente (col segno "registrato", come Nuovo cliente e Per iniziare)
+      if (b.classList.contains('prev-cli-nuovo') && !soloQui && !(typeof clienteNuovoFermo === 'function' && clienteNuovoFermo(nome))) {
+        const e = prendiExtra(nome); e.registrato = true;
+        const t = typeof tipoDaNome === 'function' ? tipoDaNome(nome) : ''; if (t && !e.tipo) e.tipo = t;
+        dbSalva();
+      }
     };
   });
   lista.hidden = false;
@@ -401,7 +432,7 @@ async function cambiaVociAVoce(btn, testo) {
         // (9/12) la cifra proposta dall'assistente resta attaccata alla voce: se la cambi a voce, l'app impara la correzione
         const prima = _prevBozzaVoci, stessa = prima.length === ris.voci.length;
         _prevBozzaVoci = ris.voci.map((v, i) => { const x = prima.find(p => p.descrizione === v.descrizione) || (stessa ? prima[i] : null); return x && x.proposto != null ? { ...v, proposto: x.proposto } : v; }); disegnaPrevVoci(); aggiornaTotalePrev(); avvisa('Voci aggiornate'); }
-    } catch (err) { avvisa(err && err.stato ? `Non è andato a buon fine: ${motivoErroreAI(err)}` : 'Non è andato a buon fine. Riprova tra poco.'); }
+    } catch (err) { avvisa(perchePrevNo(err, 'Non è andato a buon fine')); }
     btn.classList.remove('elabora'); btn.innerHTML = SVG_MIC;
   }
 }
@@ -424,15 +455,18 @@ function apriMenuPrev(id) {
     { ic: 'cestino', t: 'Elimina', sotto: 'tieni premuto', rosso: true, fai: () => eliminaPrev(id) },
   ]);
 }
+// (1/1) Il numero interno di un preventivo dentro un onclick: scritto come valore (numero o testo tra virgolette) e ripulito.
+// Con una copia dei dati preparata da un altro, prima finiva in pagina così com'era e poteva far girare codice.
+const idPrevJs = p => sicuro(JSON.stringify(p.id ?? null));
 function rigaPrev(p) {
   const voci = p.voci.slice(0, 2).map(v => maiuscola(v.descrizione)).join(' · ') + (p.voci.length > 2 ? ` · +${p.voci.length - 2}` : '');
   const stato = p.stato === 'bozza' ? '<em>Bozza</em>'
-    : p.esito ? `<button type="button" class="pv-esito ${p.esito === 'accettato' ? 'si' : 'no'}" onclick="event.stopPropagation();segnaEsitoPrev(${p.id}, null)" aria-label="Togli la risposta">${p.esito === 'accettato' ? 'Accettato' : 'Rifiutato'}</button>`
+    : p.esito ? `<button type="button" class="pv-esito ${p.esito === 'accettato' ? 'si' : 'no'}" onclick="event.stopPropagation();segnaEsitoPrev(${idPrevJs(p)}, null)" aria-label="Togli la risposta">${p.esito === 'accettato' ? 'Accettato' : 'Rifiutato'}</button>`
     : '<em>Mandato</em>';
-  const riga = `<div class="pv-riga" role="button" tabindex="0" data-id="${p.id}" onclick="apriPrevIntero(${p.id})" aria-label="Apri il preventivo N° ${sicuro(p.numero)}">
+  const riga = `<div class="pv-riga" role="button" tabindex="0" data-id="${sicuro(p.id)}" onclick="apriPrevIntero(${idPrevJs(p)})" aria-label="Apri il preventivo N° ${sicuro(p.numero)}">
     <span class="due">${p.clienteNome ? `<b>${sicuro(p.clienteNome)}</b>` : '<b class="senza">Senza cliente</b>'}<small>N° ${sicuro(p.numero)} · ${dataBreve(p.data)} · ${sicuro(voci)}</small></span>
     <span class="tot"><b>${euro(totPrev(p))}</b>${stato}</span></div>`;
-  if (p.stato === 'inviato' && !p.esito) return `<div class="pv-blocco">${riga}<div class="pv-risposta"><span>Il cliente ha risposto?</span><button type="button" class="si" onclick="segnaEsitoPrev(${p.id}, 'accettato')">Accettato</button><button type="button" class="no" onclick="segnaEsitoPrev(${p.id}, 'rifiutato')">Rifiutato</button></div></div>`;
+  if (p.stato === 'inviato' && !p.esito) return `<div class="pv-blocco">${riga}<div class="pv-risposta"><span>Il cliente ha risposto?</span><button type="button" class="si" onclick="segnaEsitoPrev(${idPrevJs(p)}, 'accettato')">Accettato</button><button type="button" class="no" onclick="segnaEsitoPrev(${idPrevJs(p)}, 'rifiutato')">Rifiutato</button></div></div>`;
   return riga;
 }
 
@@ -470,7 +504,7 @@ function disegnaPreventivi() {
     const regimeIgnoto = !ivaArray(p.iva).some(r => r > 0) && regime !== 'forfettario' && regime !== 'ordinario';
     const datiOk = datiAttivita.nome && datiAttivita.piva;
     const stato = p.stato === 'bozza' ? 'Bozza: non l’hai ancora mandato'
-      : p.esito ? `Mandato · <b class="${p.esito === 'accettato' ? 'si' : 'no'}">${p.esito}</b>` : `Mandato${p.inviatoIl ? ' il ' + dataBreve(p.inviatoIl) : ''} · <b class="aspetta">aspetta risposta</b>`;
+      : p.esito ? `Mandato · <b class="${p.esito === 'accettato' ? 'si' : 'no'}">${p.esito === 'accettato' ? 'accettato' : 'rifiutato'}</b>` : `Mandato${p.inviatoIl ? ' il ' + dataBreve(p.inviatoIl) : ''} · <b class="aspetta">aspetta risposta</b>`;
     corpo.innerHTML = `
       <button class="prev-torna" onclick="_prevVista='lista';disegnaPreventivi()">${iconaLinea('indietro')}Preventivi</button>
       <h2 class="pv-titolo">Preventivo N° ${sicuro(p.numero)}</h2>
@@ -480,13 +514,13 @@ function disegnaPreventivi() {
       <label class="pv-campo"><span>Cliente</span><input id="prev-cliente-input" value="${sicuro(p.clienteNome || '')}" placeholder="Nome del cliente" autocomplete="off"></label>
       <div class="prev-doc">
         <div class="prev-doc-header${logoSulPreventivo() ? ' con-logo' : ''}">
-          ${logoSulPreventivo() ? `<img class="prev-doc-logo${datiAttivita.logoForma === 'largo' ? ' largo' : ''}" src="${datiAttivita.logo}" alt="">` : ''}<div class="prev-doc-testa">
+          ${logoSulPreventivo() ? `<img class="prev-doc-logo${datiAttivita.logoForma === 'largo' ? ' largo' : ''}" src="${sicuro(datiAttivita.logo)}" alt="">` : ''}<div class="prev-doc-testa">
           <div class="prev-doc-azienda">${sicuro(datiAttivita.nome || 'La tua attività')}</div>
           <div class="prev-doc-info">${[datiAttivita.piva ? `P.IVA ${sicuro(datiAttivita.piva)}` : '', datiAttivita.telefono ? sicuro(datiAttivita.telefono) : '', datiAttivita.email ? sicuro(datiAttivita.email) : ''].filter(Boolean).join(' · ')}</div>
           ${datiAttivita.indirizzo ? `<div class="prev-doc-info">${sicuro(datiAttivita.indirizzo)}</div>` : ''}
         </div></div>
         <div class="prev-doc-titolo">PREVENTIVO N° ${sicuro(p.numero)}</div>
-        <div class="prev-doc-data">${new Date(p.data + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}${p.validita ? ` · Valido per ${p.validita} giorni` : ''}</div>
+        <div class="prev-doc-data">${new Date(p.data + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}${p.validita ? ` · Valido per ${sicuro(p.validita)} giorni` : ''}</div>
         <div class="prev-doc-cliente">
           <div>Cliente: <b>${sicuro(p.clienteNome || '')}</b></div>
           ${p.clienteIndirizzo ? `<div class="prev-doc-indirizzo">${sicuro(p.clienteIndirizzo)}</div>` : ''}
@@ -508,14 +542,14 @@ function disegnaPreventivi() {
         ${pianoGratis() ? '<div class="prev-doc-fatto-con">Fatto con Dimmelo · dimmelo.app</div>' : ''}
       </div>
       <div class="pv-azioni">
-        <button type="button" class="salva pv-wa" onclick="condividiPrevWhatsApp(${p.id})">${p.stato === 'bozza' ? 'Manda su WhatsApp' : 'Rimanda su WhatsApp'}</button>
+        <button type="button" class="salva pv-wa" onclick="condividiPrevWhatsApp(${idPrevJs(p)})">${p.stato === 'bozza' ? 'Manda su WhatsApp' : 'Rimanda su WhatsApp'}</button>
         <div class="pv-tre">
-        <button type="button" class="pv-r" id="prev-scarica" onclick="scaricaPdfPrev(${p.id})">${IC_PV.scarica}<span>PDF</span></button>
-        <button type="button" class="pv-r" onclick="stampaPrev(${p.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['stampa']}</svg><span>Stampa</span></button>
-        <button type="button" class="pv-r" onclick="modificaPrev(${p.id})">${IC_PV.matita}<span>Modifica</span><small>voci e prezzi</small></button>
+        <button type="button" class="pv-r" id="prev-scarica" onclick="scaricaPdfPrev(${idPrevJs(p)})">${IC_PV.scarica}<span>PDF</span></button>
+        <button type="button" class="pv-r" onclick="stampaPrev(${idPrevJs(p)})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE['stampa']}</svg><span>Stampa</span></button>
+        <button type="button" class="pv-r" onclick="modificaPrev(${idPrevJs(p)})">${IC_PV.matita}<span>Modifica</span><small>voci e prezzi</small></button>
         </div>
       </div>
-      ${p.stato === 'inviato' ? `<div class="pv-gruppo"><h3>Il cliente ha risposto?</h3><div class="segmenti pv-segm" role="radiogroup">${[['', 'Non ancora'], ['accettato', 'Accettato'], ['rifiutato', 'Rifiutato']].map(([v, t]) => `<button type="button" class="${(p.esito || '') === v ? 'attivo' : ''}" role="radio" aria-checked="${(p.esito || '') === v}" onclick="segnaEsitoPrev(${p.id}, ${v ? `'${v}'` : 'null'})">${t}</button>`).join('')}</div></div>` : ''}
+      ${p.stato === 'inviato' ? `<div class="pv-gruppo"><h3>Il cliente ha risposto?</h3><div class="segmenti pv-segm" role="radiogroup">${[['', 'Non ancora'], ['accettato', 'Accettato'], ['rifiutato', 'Rifiutato']].map(([v, t]) => `<button type="button" class="${(p.esito || '') === v ? 'attivo' : ''}" role="radio" aria-checked="${(p.esito || '') === v}" onclick="segnaEsitoPrev(${idPrevJs(p)}, ${v ? `'${v}'` : 'null'})">${t}</button>`).join('')}</div></div>` : ''}
       <button type="button" class="pericolo pv-elimina" id="prev-elimina">${iconaLinea('cestino')}Elimina preventivo <small>· tieni premuto</small></button>`;
     $('prev-cliente-input').onchange = e => {
       const idx = preventivi.findIndex(x => x.id === _prevCompletoId);
@@ -578,7 +612,7 @@ function disegnaPreventivi() {
     tocca('inizio', () => _prevBozzaInizio, v => { _prevBozzaInizio = v; });
     $('prev-condpag-txt')?.addEventListener('input', e => { _prevBozzaCondPag = e.target.value; });
     $('prev-inizio-txt')?.addEventListener('input', e => { _prevBozzaInizio = e.target.value; });
-    tieniPremutoPer($('prev-scarta'), () => { scartaPrev(); window.scrollTo(0, 0); avvisa('Preventivo scartato'); }, 'Tieni premuto per scartarlo');
+    tieniPremutoPer($('prev-scarta'), () => { scartaPrev(); window.scrollTo(0, 0); avvisa('Preventivo eliminato'); }, 'Tieni premuto per scartarlo');
     return;
   }
 

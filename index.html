@@ -27,7 +27,8 @@
     const c0 = navigator.serviceWorker.controller;
     let riaperta = false;
     // (30/12) Non si ricarica mentre stai dettando o scrivendo: aspetta che finisci (o che l'app vada in secondo piano)
-    const occupato = () => document.visibilityState === 'visible' && ((typeof _micRiconosc !== 'undefined' && _micRiconosc) || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || ''));
+    // (1/1, controllo generale) …e nemmeno finché c'è un foglio aperto (un lavoro, una spesa, un pagamento a metà: col cursore fuori dalle caselle si perdeva quello scritto)
+    const occupato = () => document.visibilityState === 'visible' && ((typeof _micRiconosc !== 'undefined' && _micRiconosc) || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') || !!(document.querySelector && document.querySelector('.foglio-sfondo:not([hidden]), .q-pop:not([hidden]), .prev-info-pop')));
     const ricarica = () => { if (occupato()) { setTimeout(ricarica, 4000); return; } location.reload(); };
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!c0 || riaperta) return; riaperta = true; ricarica(); });
   }
