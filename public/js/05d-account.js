@@ -48,7 +48,7 @@ async function entraConGoogle(credenziale) {
     dati = await r.json().catch(() => ({}));
   } catch (e) { r = null; }
   if (!r) return entraErrore('Niente internet: riprova tra poco.');
-  if (!r.ok || !dati.gettone) return entraErrore(dati.motivo === 'google_non_risponde' ? 'Google non risponde: riprova tra poco.' : 'Non sono riuscito a entrare. Riprova.');
+  if (!r.ok || !dati.gettone) return entraErrore(dati.motivo === 'google_non_risponde' ? 'Google non risponde: riprova tra poco.' : dati.motivo === 'troppe_iscrizioni' ? 'Troppe iscrizioni nuove da questa rete: riprova tra un’ora.' : 'Non sono riuscito a entrare. Riprova.');
   salvaAccount({ gettone: dati.gettone, email: dati.utente && dati.utente.email || '', nome: dati.utente && dati.utente.nome || '' });
   chiudiEntra();
   avvisa(ACCOUNT.nome ? `Ciao ${ACCOUNT.nome}: sei dentro` : 'Sei dentro');
@@ -69,6 +69,8 @@ function apriEntra(motivo) {
   e.hidden = false;
   disegnaTastoGoogle();
 }
+// (31/12, collaudo) "Non ora" dipende dai lavori, che all'apertura possono non essere ancora stati letti: si rifà a caricamento finito
+function rinfrescaEntra() { const e = $('entra'), b = $('entra-prova'); if (e && b && !e.hidden) b.hidden = !((typeof lavori !== 'undefined' && lavori.length) || INDIRIZZO_VECCHIO); }
 function chiudiEntra() { const e = $('entra'); if (e) e.hidden = true; }
 const entraVista = () => { try { return localStorage.getItem('entra-vista') === '1'; } catch (e) { return true; } };
 function primaLaProvo() {
@@ -82,6 +84,7 @@ async function esciAccount() {
   if (g) fetch(serverAssistente() + '/account/esci', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + g }, body: '{}' }).catch(() => {});
   if (typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
   avvisa('Sei uscito');
+  if (typeof document !== 'undefined' && serverAssistente() && !navigator.webdriver) apriEntra('Sei uscito: i tuoi dati li vedi, ma per segnare serve entrare.');   // (31/12, collaudo)
 }
 // Il server non riconosce più questo telefono (si è entrati da un altro): si rientra
 function accountScaduto() {

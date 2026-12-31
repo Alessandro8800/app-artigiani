@@ -656,6 +656,8 @@ function segnaEsitoPrev(id, esito) {
   }).catch(() => {});
   if (aggiornaCondominiSemestrali() | aggiornaTipoAzienda()) await dbSalva();   // | e non ||: tutti e due gli aggiornamenti devono girare
   ARCHIVIO.segnaPronto();
+  if (typeof soloLettura === 'function' && soloLettura()) dbSalva();   // (31/12, collaudo) in sola lettura: si fotografa com'è adesso, per riconoscere poi una modifica vera
+  if (typeof rinfrescaEntra === 'function') rinfrescaEntra();
   // (21/12) i preventivi già fatti tengono il regime che avevano (vedi regimeDi): quelli di prima del 21/12 prendono quello di adesso
   // (fiscoAttivo sta in 20, che si carica dopo: si aspetta che la pagina sia tutta caricata)
   { const fissa = () => { if (typeof fiscoAttivo !== 'function') return; const reg = fiscoAttivo().regime || ''; let cambiati = 0; for (const p of preventivi) if (p && p.regime === undefined) { p.regime = reg; cambiati++; } if (cambiati) dbSalva(); };

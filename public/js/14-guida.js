@@ -239,7 +239,7 @@ function disegnaRaccontami() {
       <p class="gt-esempio">${esempioSoglie()}</p>`;
   } else if (_teFoglio === 3) {
     corpo = `<h2 class="gt-tit">Il tuo stile</h2>
-      <p class="gt-spiega">Lo cambi quando vuoi dalle Impostazioni (l'ingranaggio in alto).</p>
+      <p class="gt-spiega">${typeof pianoGratis === 'function' && pianoGratis() ? 'Il calendario lo cambi quando vuoi dalle Impostazioni. Il colore a scelta è in Dimmelo Pro.' : 'Lo cambi quando vuoi dalle Impostazioni (l’ingranaggio in alto).'}</p>
       <div class="gt-sotto">Il calendario</div>
       <div class="gt-viste">${Object.entries(VISTE_GUIDA).map(([k, [n, m, c]]) => `<button type="button" class="gt-vista${templateCalendario === k ? ' si' : ''}" data-v="${k}" aria-pressed="${templateCalendario === k}"><span class="gt-mini ${c}">${m}</span>${n}</button>`).join('')}</div>
       <div class="gt-sotto">Il colore</div>
@@ -280,7 +280,7 @@ function collegaRaccontami() {
     };
   });
   el.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => { templateCalendario = b.dataset.v; tornaAnno = false; vibra(); disegnaRaccontami(); }; });
-  el.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { accento = b.dataset.c; applicaAccento(); ricordaAspetto(); vibra(); disegnaRaccontami(); }; });
+  el.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { if (typeof fermaColore === 'function' && fermaColore()) return; accento = b.dataset.c; applicaAccento(); ricordaAspetto(); vibra(); disegnaRaccontami(); }; });
   if ($('gt-paese')) collegaPaeseGuida();
   if ($('gt-mic')) $('gt-mic').onclick = () => { finisciGuida(); provaMicrofono(); };
   if ($('gt-clienti')) $('gt-clienti').onclick = () => { finisciGuida(); clientiDallaGuida(); };

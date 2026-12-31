@@ -59,7 +59,7 @@ const chiediServer = (strada, opz = {}) => fetch(serverAssistente() + strada, { 
 //  'scegli' → ci sono dati da tutte e due le parti: decide la persona
 function cosaFareConLaCopia(info, dispositivo, vuoto) {
   if (!info) return 'manda';
-  if (info.dispositivo && info.dispositivo === dispositivo) return 'manda';
+  if (info.dispositivo && info.dispositivo === dispositivo && !vuoto) return 'manda';   // (31/12, collaudo) stesso telefono ma svuotato: si propone di rimettere la copia
   // vuota davvero solo se lo dice il conto di tutte le cose; una copia vecchia, senza quel conto, si tratta come piena
   if (info.cose != null && info.lavori + info.clienti + info.cose === 0) return 'manda';
   return vuoto ? 'trovati' : 'scegli';

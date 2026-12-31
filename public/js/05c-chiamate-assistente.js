@@ -37,7 +37,7 @@ function contaAssistente(campi) {
 // (10/12) I no del server dell'assistente, detti chiari
 const MOTIVI_SERVER = { non_entrato: 'devi entrare di nuovo', limite_giorno: 'per oggi basta assistente: domani si riparte',
   limite_preventivi: 'i preventivi di questo mese sono finiti', tetto: 'l’assistente di questo mese è finito', tetto_persona: 'hai finito l’assistente di questo mese',
-  prova_finita: 'la prova è finita: per continuare serve Dimmelo Pro', frasi_gratis: 'hai finito le frasi di oggi: domani tornano', bloccato: 'il tuo account è stato fermato: scrivici', limite_mese: 'hai finito le frasi di questo mese', preventivi_gratis: 'hai già fatto i preventivi gratis di questo mese' };
+  prova_finita: 'la prova è finita: per continuare serve Dimmelo Pro', frasi_gratis: 'hai finito le frasi di oggi: domani tornano', bloccato: 'il tuo account è stato fermato: scrivici', limite_mese: 'hai finito le frasi di questo mese', preventivi_gratis: 'hai già fatto i preventivi della prova di questo mese' };
 function motivoErroreAI(e) {
   if (e && e.motivo && MOTIVI_SERVER[e.motivo]) return MOTIVI_SERVER[e.motivo];
   if (e && e.name === 'AbortError') return 'ci ha messo troppo';

@@ -1,4 +1,5 @@
 // (31/12) COLLAUDO OSTILE dei piani (Prova / Prova finita / Pro) visti dal telefono.
+// (31/12 sera) I buchi corretti hanno il nome 'CHIUSO:' e ora provano che il buco NON c'è più.
 // Ogni test PASSA descrivendo il comportamento di OGGI. Dove c'è scritto "// BUCO:" il comportamento di oggi è sbagliato:
 // quando lo si corregge, quel test va girato al contrario.
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
@@ -41,14 +42,15 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   run(`_pianoFinto = ''; scriviPiano(null); ACCOUNT = null; _proOgni = 'mese'; _pagaInCorso = false; _scritturaPersa = false; _fermaAlle = 0;
-    _pianoSiChiede = false; _pianoChiestoAlle = 0; _eliminaInCorso = false;
+    _pianoSiChiede = false; _pianoChiestoAlle = 0; _eliminaInCorso = false; _visto.clear(); navigator.webdriver = false;
     lavori.length = 0; pagamenti.length = 0; preventivi.length = 0; DIPENDENTI.length = 0; Object.keys(extra).forEach(k => delete extra[k]);
     _fogli.length = 0; _ricariche = 0; _timer = []; _detti.length = 0; _aperte.length = 0; _grazie = 0; _scritture.length = 0;
     _finti = { 'piano-foglio': null, 'grazie-pro': null }; tocco(false); navigator.onLine = true; location.search = '';
     fetch = () => Promise.reject(new Error('rete spenta'));`);
 });
 const piano = () => run('pianoAdesso().tipo');
-const finita = () => run(`entra(); ricordaPiano(server('finita', tra(-1)))`);
+const finita = () => run(`entra(); ricordaPiano(server('finita', tra(-1))); tocco(false); dbSalva()`);
+const cambia = `lavori.push({ id: 77, nome: 'Cliente 1', data: tra(0), fatto: false, prezzo: 70, cosa: 'Siepe' }); `;
 const prova = (g = 9) => run(`entra(); ricordaPiano(server('prova', tra(${g})))`);
 const pro = (fino = 'null') => run(`entra(); ricordaPiano(server('pro', ${fino}))`);
 const riga = `[{ chiave: 'lavori', valore: '[]' }]`;
@@ -59,32 +61,36 @@ describe('1 · PROVA FINITA: leggere deve restare libero', () => {
   // ARCHIVIO.scrivi chiede a scritturaFerma PRIMA di guardare se c'è qualcosa di cambiato (dati/00-archivio.js:60).
   // A prova finita basta APRIRE le Impostazioni (o toccare una sua riga) e sale "La prova è finita"; chiudendolo l'app si ricarica
   // e torna alla home. Quindi a prova finita non si arriva più a: Copia dei dati, Account (Esci, Elimina account), Aiuto, guida.
-  it('BUCO: aprire le Impostazioni senza cambiare niente fa salire il foglio e poi ricarica l\'app', () => {
+  it('CHIUSO: aprire le Impostazioni senza cambiare niente NON fa salire il foglio; una modifica vera sì', () => {
     finita(); run('tocco(true)');
-    run('disegnaImpostazioni()');
-    expect(run('_scritturaPersa')).toBe(true);
+    run('disegnaImpostazioni(); disegnaImpostazioni()');
+    expect(run('_scritturaPersa')).toBe(false);
     run('giraTimer(0)');
-    expect(run('_fogli')).toContain('finita');
+    expect(run('_fogli')).toEqual([]);
+    run(cambia + 'dbSalva(); giraTimer(0)');
+    expect(run('_fogli')).toEqual(['finita']);
+    expect(run('_scritturaPersa')).toBe(true);
+    expect(run('_scritture.length')).toBe(0);                     // e comunque non scrive
     run(`_finti['piano-foglio'] = { remove() {} }; chiudiFoglioPiano()`);   // "Non ora"
     expect(run('_ricariche')).toBe(1);
   });
-  it('BUCO: stessa cosa con un salvataggio identico a quello già scritto (non è la modifica a far salire il foglio)', () => {
+  it('CHIUSO: la prova finisce con l\'app aperta → un salvataggio identico a quello già scritto non fa salire niente', () => {
     prova(); run('tocco(true); dbSalva()');
     run('dbSalva()');
-    expect(run('_righe.size')).toBeGreaterThan(0);                // in prova ha scritto: da qui il database è uguale alla memoria
+    expect(run('_righe.size')).toBeGreaterThan(0);
     run(`ricordaPiano(server('finita', tra(-1))); _scritture.length = 0; dbSalva(); giraTimer(0)`);
-    expect(run('_scritture.length')).toBe(0);                     // giusto: non scrive
-    expect(run('_fogli')).toEqual(['finita']);                    // sbagliato: non c'era niente da scrivere
-    expect(run('_scritturaPersa')).toBe(true);                    // e alla chiusura ricarica
+    expect(run('_scritture.length')).toBe(0);
+    expect(run('_fogli')).toEqual([]);
+    expect(run('_scritturaPersa')).toBe(false);
   });
   // BUCO (MEDIA): "Manda la copia a me" (esportaCopia, 10c-copia-dei-dati.js:31 e :51) comincia e finisce con dbSalva():
   // la copia parte, ma sopra sale "La prova è finita" e poi l'app si ricarica. Portarsi via la copia doveva essere pulito.
-  it('BUCO: fare la copia dei dati a prova finita fa salire "La prova è finita"', async () => {
+  it('CHIUSO: fare la copia dei dati a prova finita non fa salire niente', async () => {
     finita(); run('tocco(true); navigator.canShare = undefined; File = class {}; Blob = class {}');
     try { await run('esportaCopia()'); } catch (e) { /* il file finto non serve */ }
     run('giraTimer(0)');
-    expect(run('_fogli')).toContain('finita');
-    expect(run('_scritturaPersa')).toBe(true);
+    expect(run('_fogli')).toEqual([]);
+    expect(run('_scritturaPersa')).toBe(false);
   });
   it('a posto: senza un tocco (salvataggi automatici) non sale niente e non si ricarica; ma non si scrive', () => {
     finita(); run('tocco(false); dbSalva(); giraTimer(0)');
@@ -93,7 +99,7 @@ describe('1 · PROVA FINITA: leggere deve restare libero', () => {
     expect(run('_scritture.length')).toBe(0);
   });
   it('a posto: il ricaricamento non va in ciclo (parte una volta sola, e solo se c\'era un foglio)', () => {
-    finita(); run('tocco(true); dbSalva()');
+    finita(); run('tocco(true); ' + cambia + 'dbSalva()');
     run('chiudiFoglioPiano()');                                   // nessun foglio a schermo: niente ricarica
     expect(run('_ricariche')).toBe(0);
     run(`_finti['piano-foglio'] = { remove() {} }; chiudiFoglioPiano(); chiudiFoglioPiano(); chiudiPaginaPro()`);
@@ -111,44 +117,49 @@ describe('2 · PROVA FINITA: esiste un modo di salvare lo stesso?', () => {
   // fermato da niente e la schermata Entra, a chi ha già dei lavori, offre "Non ora". Quindi: Impostazioni › Account › Esci
   // (a prova finita, o il primo giorno di prova) e l'app a mano funziona per sempre, coi soli limiti della prova.
   // Lo stesso succede da soli entrando con lo stesso Google su un secondo telefono (accountScaduto) e con "Elimina account › Solo l'account".
-  it('BUCO: a prova finita, Esci → si torna a salvare tutto', () => {
+  it('CHIUSO: a prova finita, Esci → resta in sola lettura (per segnare serve entrare)', () => {
     run('clienti(3)'); finita(); run('tocco(true)');
-    expect(run(`scritturaFerma(${riga})`)).toBe(true);
     expect(run('fermaSegnare()')).toBe(true);
     run('_fogli.length = 0; _scritturaPersa = false; esciAccount()');
     expect(piano()).toBe('fuori');
-    expect(run('provaFinita()')).toBe(false);
-    expect(run('fermaSegnare()')).toBe(false);
-    expect(run(`scritturaFerma(${riga})`)).toBe(false);
-    run(`_scritture.length = 0; lavori.push({ id: 9, nome: 'Cliente 1', data: tra(0), fatto: false, prezzo: 70, cosa: 'Siepe' }); dbSalva()`);
-    expect(run('_scritture.flat()')).toContain('lavori');         // il lavoro nuovo è nel database
-    expect(run('pianoSalvato().tipo')).toBe('finita');            // eppure il telefono SA ancora che la prova era finita (serve alla correzione)
+    expect(run('soloLettura()')).toBe('fuori');
+    expect(run('fermaSegnare()')).toBe(true);
+    expect(run('_fogli')).toEqual(['fuori']);
+    run(`_scritture.length = 0; ` + cambia + `dbSalva()`);
+    expect(run('_scritture.length')).toBe(0);                     // il lavoro nuovo NON va nel database
+    expect(run(`testiFoglioPiano('fuori').titolo`)).toBe('Per segnare serve entrare');
   });
-  it('BUCO: la schermata Entra, a chi ha già lavori, lascia "Non ora" (anche a prova finita e uscito)', () => {
+  it('a posto: nelle prove automatiche e sul vecchio indirizzo chi non è entrato può segnare (come la schermata Entra)', () => {
+    run('navigator.webdriver = true'); expect(run('soloLettura()')).toBe(''); expect(run(`scritturaFerma(${riga})`)).toBe(false);
+    run('navigator.webdriver = false; INDIRIZZO_VECCHIO = true'); expect(run('soloLettura()')).toBe('');
+    run('INDIRIZZO_VECCHIO = false'); expect(run('soloLettura()')).toBe('fuori');
+  });
+  it('a posto: la schermata Entra, a chi ha già lavori, lascia "Non ora": serve solo a guardare (chi non entra è in sola lettura)', () => {
     run(`clienti(2); _finti['entra-prova'] = { hidden: true, textContent: '' }; apriEntra()`);
     expect(run(`_finti['entra-prova'].hidden`)).toBe(false);
     expect(run(`_finti['entra-prova'].textContent`)).toBe('Non ora');
     run(`lavori.length = 0; apriEntra()`);
     expect(run(`_finti['entra-prova'].hidden`)).toBe(true);       // a posto: telefono vuoto, si deve entrare
   });
-  it('BUCO: entrato da un altro telefono (il server non riconosce più questo) → questo telefono diventa "fuori" e scrive', () => {
+  it('CHIUSO: entrato da un altro telefono → questo telefono diventa "fuori" e NON scrive', () => {
     run('clienti(2)'); finita();
     run('accountScaduto()');
     expect(piano()).toBe('fuori');
-    expect(run(`scritturaFerma(${riga})`)).toBe(false);
+    expect(run(`scritturaFerma(${riga})`)).toBe(true);
   });
-  it('BUCO: anche in prova (primo giorno): uscito, nessuna scadenza lo ferma più', () => {
+  it('CHIUSO: anche in prova (primo giorno): uscito, non segna più finché non rientra', () => {
     prova(30); run('esciAccount()');
     expect(run('pianoAdesso()')).toMatchObject({ tipo: 'fuori', fino: null, giorni: null });
-    expect(run(`scritturaFerma(${riga})`)).toBe(false);
-    expect(run('avvisoProva()')).toBe(null);
+    expect(run(`scritturaFerma(${riga})`)).toBe(true);
+    prova(30); expect(run(`scritturaFerma(${riga})`)).toBe(false);   // rientrato: si riparte
   });
   // DUBBIO (da decidere col titolare): l'account "bloccato" (fermato dal pannello) sul telefono scrive come uno in prova.
-  it('DUBBIO: l\'account fermato dal titolare continua a salvare a mano', () => {
+  it('DECISO (31/12): l\'account fermato dal titolare è in sola lettura, col suo foglio', () => {
     run(`entra(); ricordaPiano(server('bloccato'))`);
     expect(piano()).toBe('bloccato');
-    expect(run(`scritturaFerma(${riga})`)).toBe(false);
-    expect(run('fermaSegnare()')).toBe(false);
+    expect(run(`scritturaFerma(${riga})`)).toBe(true);
+    expect(run('fermaSegnare()')).toBe(true);
+    expect(run('_fogli')).toEqual(['bloccato']);
   });
   it('a posto: a prova finita ARCHIVIO.scrivi non scrive davvero (tocco o no)', () => {
     finita(); run(`tocco(true); ARCHIVIO.scrivi([{ chiave: 'lavori', valore: '[1]' }])`);
@@ -217,9 +228,9 @@ describe('3 · STATI: i passaggi', () => {
     expect(() => run('rigaPiano()')).not.toThrow();
   });
   // FINEZZA (BASSA): un tipo che l'app non conosce NON è Pro ma nemmeno "finita": non ha limiti (pianoGratis falso).
-  it('FINEZZA: un tipo di piano sconosciuto (server più nuovo dell\'app) vale come Pro', () => {
+  it('CHIUSO: un tipo di piano sconosciuto (server più nuovo dell\'app) NON vale come Pro: ha i limiti della prova', () => {
     run(`entra(); ricordaPiano(server('sospeso', null))`);
-    expect(run('pianoGratis()')).toBe(false);
+    expect(run('pianoGratis()')).toBe(true);
     expect(run(`scritturaFerma(${riga})`)).toBe(false);
   });
 });
@@ -268,14 +279,14 @@ describe('4 · CHI È IN PRO HA TUTTO', () => {
 describe('5 · I LUCCHETTI DELLA PROVA: altre strade', () => {
   // BUCO (MEDIA): "il cliente ha accettato il preventivo, si fa martedì" (attrezzo preventivo_risposta, 23-attrezzi.js:468) crea il lavoro
   // col nome scritto sul preventivo senza passare da fermaClienteNuovo: in prova, con 25 clienti, nasce il ventiseiesimo.
-  it('BUCO: a voce, un preventivo accettato con il giorno fa nascere un cliente oltre i 25', () => {
+  it('CHIUSO: a voce, un preventivo accettato con il giorno NON fa nascere un cliente oltre i 25 (resta l\'esito)', () => {
     prova(); run('clienti(25)');
     expect(run(`clienteNuovoFermo('Nuovo Tizio')`)).toBe(true);
     run(`preventivi.push({ id: 'p1', clienteNome: 'Nuovo Tizio', data: tra(-2), stato: 'inviato', totale: 300, iva: 0, voci: [{ descrizione: 'Potatura siepe', totale: 300, iva: 0 }] })`);
     const r = run(`ATTREZZI.find(a => a.nome === 'preventivo_risposta').fai({ nome: 'Nuovo Tizio', esito: 'accettato', data: 'domani' }, { fatti: [], fatte: [], annulla: [] })`);
     expect(r.ok).toBe(true);
-    expect(run('clientiConosciuti().length')).toBe(26);
-    expect(run('_fogli')).toEqual([]);                             // nessun foglio "Hai già 25 clienti"
+    expect(run('clientiConosciuti().length')).toBe(25);
+    expect(run(`preventivi[0].esito`)).toBe('accettato');
   });
   it('a posto: a voce il conto al cliente e il nuovo cliente restano fermi in prova', () => {
     prova(); run(`clienti(25); lavori.push({ id: 7, nome: 'Cliente 1', data: tra(-1), fatto: true, prezzo: 80, cosa: 'Taglio prato' })`);
@@ -295,12 +306,11 @@ describe('5 · I LUCCHETTI DELLA PROVA: altre strade', () => {
   });
   // BUCO (BASSA, non costa soldi): nella guida della prima volta ("Il tuo stile", 14-guida.js:246 e :283) il colore dei tasti si sceglie
   // liberamente anche in prova, e la guida si può rifare da Impostazioni › Aiuto. Lì accanto c'è scritto "Lo cambi quando vuoi dalle Impostazioni".
-  it('BUCO: il colore dei tasti è bloccato nelle Impostazioni ma libero nella guida (letto nel codice)', () => {
+  it('CHIUSO: il colore dei tasti è bloccato anche nella guida (letto nel codice)', () => {
     prova();
     expect(run('fermaColore()')).toBe(true);
     const guida = run(`collegaRaccontami.toString()`);
-    expect(guida).toContain(`accento = b.dataset.c; applicaAccento(); ricordaAspetto()`);
-    expect(guida).not.toContain('fermaColore');
+    expect(guida).toContain(`fermaColore()) return; accento = b.dataset.c`);
   });
   it('a posto: importare una copia con "conto: sempre" non accende il conto in prova', () => {
     prova(); run(`contoDopoFatto = 'sempre'; lavori.push({ id: 7, nome: 'Rossi', data: tra(-1), fatto: true, prezzo: 80, cosa: 'Taglio prato' })`);
@@ -356,8 +366,9 @@ describe('6 · PAGAMENTO', () => {
     expect(run('_timer.filter(t => t[1] === 3000).length')).toBe(0);   // dopo 8 giri smette di chiedere
     // FINEZZA (BASSA): però gli dice due cose non vere: "Grazie! Sto attivando Pro…" e alla fine "Il pagamento è arrivato"
     run('giraTimer(1200)');
-    expect(run('_detti')).toContain('Grazie! Sto attivando Pro…');
-    expect(run(`_detti.some(t => t.includes('Il pagamento è arrivato'))`)).toBe(true);
+    expect(run('_detti')).toContain('Controllo il pagamento…');
+    expect(run(`_detti.some(t => t.includes('Non vedo ancora il pagamento'))`)).toBe(true);
+    expect(run(`_detti.some(t => /Grazie|è arrivato/.test(t))`)).toBe(false);
   });
   it('a posto: tornato dal pagamento vero → il grazie una volta sola, appena il server dice Pro', async () => {
     finita(); run(`location.search = '?pagato=si'; var _giri = 0;
@@ -368,10 +379,10 @@ describe('6 · PAGAMENTO', () => {
     expect(run('_grazie')).toBe(1);
   });
   // FINEZZA (BASSA): chi è GIÀ Pro e apre l'indirizzo con ?pagato=si rivede il grazie coi coriandoli ogni volta.
-  it('FINEZZA: chi è già Pro rivede il grazie aprendo ?pagato=si', async () => {
+  it('CHIUSO: chi è già Pro NON rivede il grazie aprendo ?pagato=si', async () => {
     pro(); run(`location.search = '?pagato=si'; fetch = async () => ({ ok: true, status: 200, json: async () => server('pro', null) })`);
     run('tornatoDalPagamento()'); run('giraTimer(3000)'); await new Promise(r => setTimeout(r, 5));
-    expect(run('_grazie')).toBe(1);
+    expect(run('_grazie')).toBe(0);
   });
   it('a posto: ?pagato=no dice solo che non è stato fatto', () => {
     finita(); run(`location.search = '?pagato=no'`);
@@ -407,7 +418,7 @@ describe('7 · COPIA ONLINE ed ELIMINA ACCOUNT', () => {
     await run('eliminaAccount()');
     expect(run('dentro()')).toBe(false);
     expect(run('lavori.length')).toBe(2);
-    expect(run(`scritturaFerma(${riga})`)).toBe(false);            // BUCO (lo stesso del punto 2): tolto l'account, si torna a salvare
+    expect(run(`scritturaFerma(${riga})`)).toBe(true);             // tolto l'account resta in sola lettura: per segnare si rientra
   });
   it('a posto: un telefono vuoto non manda mai "forza", e con una copia piena di un altro telefono chiede', () => {
     expect(run(`cosaFareConLaCopia({ dispositivo: 'altro', lavori: 30, clienti: 10, cose: 50 }, 'mio', true)`)).toBe('trovati');
@@ -417,8 +428,9 @@ describe('7 · COPIA ONLINE ed ELIMINA ACCOUNT', () => {
   // BUCO (MEDIA): se il telefono è lo STESSO di cui è la copia online ma si è svuotato (database perso o non aperto, memoria del
   // telefono liberata dal sistema) l'app decide 'manda': non propone "Abbiamo trovato i tuoi dati" e non c'è un tasto per
   // rimettere la copia online a mano. La copia buona la salva solo il rifiuto del server ("telefono_vuoto").
-  it('BUCO: stesso telefono ma vuoto → non propone di rimettere la copia online', () => {
-    expect(run(`cosaFareConLaCopia({ dispositivo: 'mio', lavori: 30, clienti: 10, cose: 50 }, 'mio', true)`)).toBe('manda');
+  it('CHIUSO: stesso telefono ma vuoto → propone di rimettere la copia online', () => {
+    expect(run(`cosaFareConLaCopia({ dispositivo: 'mio', lavori: 30, clienti: 10, cose: 50 }, 'mio', true)`)).toBe('trovati');
+    expect(run(`cosaFareConLaCopia({ dispositivo: 'mio', lavori: 30, clienti: 10, cose: 50 }, 'mio', false)`)).toBe('manda');
   });
   it('a posto: il codice dei dati (seme) parte con la copia e resta lo stesso', async () => {
     run('clienti(3)'); prova(); run(`delete datiAttivita.seme; scriviStatoCopia({ di: ACCOUNT.email, legata: true, impronta: '', quando: '' });
@@ -433,19 +445,21 @@ describe('7 · COPIA ONLINE ed ELIMINA ACCOUNT', () => {
   });
   // FINEZZA (BASSA): a prova finita, se l'archivio non ha ancora il codice (seme), semeDati() lo crea ma non riesce a salvarlo
   // (scritturaFerma): alla prossima apertura ne nasce un altro. Al server arriva ogni volta un codice diverso.
-  it('FINEZZA: a prova finita un seme nuovo non resta salvato', () => {
+  it('CHIUSO: a prova finita non nasce un codice dei dati nuovo a ogni apertura (non si potrebbe salvare)', () => {
     finita(); run('delete datiAttivita.seme; _scritture.length = 0');
     const s = run('semeDati()');
-    expect(s.length).toBeGreaterThanOrEqual(8);
+    expect(s).toBe('');
     expect(run('_scritture.length')).toBe(0);
   });
 });
 
 // ============================================================================================================
 describe('8 · TESTI rimasti dal modello vecchio', () => {
-  it('BUCO (BASSA): le scritte ancora sbagliate, una per una (quando si correggono questo test va aggiornato)', () => {
-    expect(run(`MOTIVI_SERVER.preventivi_gratis`)).toContain('preventivi gratis');             // 05c:40
+  it('CHIUSO: le scritte del modello vecchio non ci sono più', () => {
+    expect(run(`MOTIVI_SERVER.preventivi_gratis`)).not.toContain('gratis');
+    const guida = run(`JSON.stringify(typeof MANUALE !== 'undefined' ? MANUALE : [])`);
+    for (const vecchia of ['150 frasi', '100 preventivi', 'La prova gratis', 'piano gratis', 'più di 20 clienti', 'senza entrare da nessuna parte', 'I tuoi pagamenti']) expect(guida).not.toContain(vecchia);
     const fonti = run(`[typeof disegnaRaccontami === 'function' ? disegnaRaccontami.toString() : ''].join('')`);
-    expect(fonti).toContain('Lo cambi quando vuoi dalle Impostazioni');                         // 14-guida.js:242 (il colore in prova è bloccato)
+    expect(fonti).toContain('Il colore a scelta è in Dimmelo Pro');
   });
 });

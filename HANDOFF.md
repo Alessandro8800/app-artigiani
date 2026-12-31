@@ -548,3 +548,28 @@ I punti gravi li ho riletti io nel codice: sono veri.
 **Da decidere col titolare**: account "bloccato" deve fermare anche l'app a mano? Rimborso = via il Pro subito? Chi era Pro e scade legge ancora i vecchi Report?
 **A posto (provato)**: nessuno diventa Pro senza pagare né prende il Pro o i dati di un altro; firma degli avvisi Stripe; login Google; pannello chiuso
 senza password; niente XSS trovato nel pannello; niente SQL a stringa; niente chiavi nel codice; corse sui limiti; orologio indietro; copia online.
+
+### COLLAUDO PESANTE: COSA È STATO CORRETTO (31/12 sera) — salvato con git, NON pubblicato (server + app)
+
+Le prove dei revisori che dicevano `BUCO:` ora si chiamano `CHIUSO:` e provano che il buco non c'è più. Test: app 1029, server 237, build, 10 percorsi.
+**A. Soldi dell'assistente (server)** — chiusi: A1 (`max_tokens` minimo 1, intero); A2 ("frase" la decide il server: tutto quello che non è il
+seguito di una frase con un `tool_result`); A3 (in prova frasi e preventivi si contano anche sul telefono con cui si è entrati, riga `t:<impronta>` in `uso`);
+A6 (`/misure` 30 richieste l'ora; sessione massimo 1 anno; chiavi Google riscaricate al massimo 1 volta al minuto; `senza-memoria` non vale come telefono);
+bloccato + Elimina + rientro = resta bloccato. A5 solo FRENATO: al massimo 5 account NUOVI l'ora dalla stessa rete (`ISCRIZIONI_ORA`, risposta `troppe_iscrizioni`).
+**B. Stripe e pannello** — chiusi: Elimina account, Disdici, e dal pannello Elimina / Blocca / "metti in Prova" chiudono TUTTI gli abbonamenti vivi del
+cliente (elenco di Stripe, non quello "ricordato") e fanno scadere le pagine di pagamento aperte; una pagina di pagamento per volta; due abbonamenti attivi =
+il secondo si chiude da solo e nella Storia resta "DOPPIO abbonamento… DA RIMBORSARE a mano"; rinnovo in ritardo + "Passa a Pro" = si apre "Carta e ricevute",
+non un secondo abbonamento; un cliente Stripe solo (chiave "una volta sola"); chi è già Pro (anche a mano) non può pagare, e un Pro a mano non si accorcia mai;
+pagamento che torna indietro = Pro solo per altri 3 giorni; contestazione = abbonamento chiuso e Pro tolto; rimborso intero senza abbonamento attivo = Pro tolto;
+"Togli" un pagamento Stripe non cambia il piano; `/account/paga` 10 l'ora; CSV senza formule.
+**C. App** — chiusi: a prova finita le Impostazioni e la copia dei dati si aprono (il foglio sale solo per una modifica vera: `_visto` in `scritturaFerma`);
+SOLA LETTURA anche per chi NON è entrato (`soloLettura()` = 'finita' | 'bloccato' | 'fuori'; non vale sul vecchio indirizzo né nelle prove automatiche
+`navigator.webdriver`, che i test accendono in `tests/ambiente.js`) e per l'account bloccato (deciso dal titolare); chi esce vede subito Entra; a voce niente
+cliente oltre i 25; stesso telefono svuotato → propone la copia online; "Non ora" rifatto a caricamento finito; `?pagato=si` senza frasi false; tipo di piano
+sconosciuto = limiti della prova; colore fermo anche nella guida; guida e scritte del modello vecchio riscritte.
+**NON chiusi (da sapere)**: prova nuova con Google nuovo + dati del sito cancellati (solo frenata); `TETTO_PROVE_EURO` 10 € si riempie con ~5 account finti
+(proposta: `TETTO_PERSONA_PROVA_EURO` da 2 a 1: lo decide il titolare); qualunque abbonamento attivo del cliente vale Pro; password del pannello: 40 tentativi
+l'ora, CORS largo, nessun registro delle azioni; il server tiene la copia online anche a prova finita; iPhone vecchi (iOS < 16.4) non mostrano il foglio.
+**DA CAMBIARE QUANDO SAREMO LIVE (in più)**: su Stripe, nell'avviso (webhook), aggiungere gli eventi `charge.refunded` e `charge.dispute.created`
+(senza, rimborsi e contestazioni non arrivano); verificare con Managed Payments come arrivano davvero; alzare `ISCRIZIONI_ORA` nei giorni di promozione.
+**30/01/2027**: la prova del pagamento rifiutato resta valida; se dopo si tocca "Passa a Pro" ora si apre "Carta e ricevute" (è giusto).

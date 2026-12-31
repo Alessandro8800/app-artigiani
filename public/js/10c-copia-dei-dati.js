@@ -48,7 +48,9 @@ async function esportaCopia() {
     a.click(); URL.revokeObjectURL(a.href);
     come = 'scaricata';
   }
-  ultimaCopia = tra(0); dbSalva(); if (typeof contaTocco === 'function') contaTocco('copia_dati');   // (7/12) prima la data non veniva salvata
+  // (31/12, collaudo) in sola lettura la data dell'ultima copia non si può salvare: non si tocca, così non sale il foglio
+  if (!(typeof soloLettura === 'function' && soloLettura())) { ultimaCopia = tra(0); dbSalva(); }
+  if (typeof contaTocco === 'function') contaTocco('copia_dati');   // (7/12) prima la data non veniva salvata
   if (!$('vista-impostazioni').hidden) disegnaImpostazioni();
   aggiornaAvvisi();
   avvisa(_copiaIncompleta ? 'Copia fatta, ma non completa: chiudi e riapri l’app, poi rifalla' : come === 'condivisa' ? 'Copia salvata' : 'Copia salvata nei Download: mandala a te stesso');

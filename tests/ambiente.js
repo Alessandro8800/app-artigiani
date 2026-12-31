@@ -43,7 +43,7 @@ export function avviaAmbiente() {
     console: { log() {}, warn() {}, error() {}, info() {} },
     TextEncoder, TextDecoder,
     document: documentoFinto,
-    navigator: { userAgent: 'test' },
+    navigator: { userAgent: 'test', webdriver: true },   // come le prove dei percorsi: chi non è entrato può segnare (vedi soloLettura)
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     location: { hostname: 'test.local', href: 'http://test.local/' },
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},

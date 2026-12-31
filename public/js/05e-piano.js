@@ -67,14 +67,26 @@ function pianoAdesso() {
 // (31/12) Il codice di questo archivio: nasce una volta, sta nei dati dell'attività e quindi viaggia in ogni copia.
 // Il server ci lega la fine della prova: rimettere una copia su un account nuovo non fa ripartire i 30 giorni.
 function semeDati() {
+  if (!datiAttivita.seme && soloLettura()) return '';   // (31/12, collaudo) in sola lettura non nasce niente di nuovo: la copia parte senza codice
   if (!datiAttivita.seme) { datiAttivita.seme = Array.from({ length: 4 }, () => Math.random().toString(36).slice(2, 8)).join(''); if (typeof dbSalva === 'function') dbSalva(); }
   return datiAttivita.seme;
 }
 // (31/12, il titolare) Solo PROVA e PRO. La prova ha i limiti dal primo giorno, dura 30 giorni, una volta sola.
 // Finita la prova (tipo "finita") l'app si apre e si legge tutta, ma non salva più niente: vedi scritturaFerma.
 // "pianoGratis" è rimasto il nome di "valgono i limiti della prova": true per tutti tranne chi è Pro.
-const pianoGratis = () => ['prova', 'finita', 'fuori', 'bloccato'].includes(pianoAdesso().tipo);
+// (31/12, collaudo) un tipo di piano che l'app non conosce NON vale come Pro
+const pianoGratis = () => pianoAdesso().tipo !== 'pro';
 const provaFinita = () => pianoAdesso().tipo === 'finita';
+// (31/12, collaudo) Quando l'app è in SOLA LETTURA, e perché: 'finita' (prova finita), 'bloccato' (account fermato dal titolare),
+// 'fuori' (non è entrato: prima bastava uscire dall'account per tornare a segnare per sempre). '' = si può segnare.
+// Non vale sul vecchio indirizzo (lì non si entra) né nelle prove automatiche, come la schermata Entra.
+function soloLettura() {
+  const t = pianoAdesso().tipo;
+  if (t === 'finita' || t === 'bloccato') return t;
+  if (t !== 'fuori') return '';
+  const prove = typeof navigator !== 'undefined' && navigator.webdriver, vecchio = typeof INDIRIZZO_VECCHIO !== 'undefined' && INDIRIZZO_VECCHIO;
+  return !prove && !vecchio && typeof serverAssistente === 'function' && serverAssistente() ? 'fuori' : '';
+}
 // (31/12, il titolare) L'avviso della prova, dentro Avvisi: da 5 giorni prima della fine, e fisso quando è finita
 const GIORNI_AVVISO_PROVA = 5;
 function avvisoProva() {
@@ -86,14 +98,20 @@ function avvisoProva() {
 }
 // Chiamata dall'archivio prima di ogni salvataggio: true = non scrivere. A prova finita niente viene più salvato;
 // se il salvataggio nasce da un tocco, sale il foglio "La prova è finita" e chiudendolo l'app torna com'era.
+// (31/12, collaudo) Il foglio sale solo se c'è DAVVERO qualcosa di cambiato: molte schermate salvano anche solo aprendosi
+// (le Impostazioni, la copia dei dati) e prima a prova finita non si riusciva più ad aprirle. _visto = l'ultimo valore visto di ogni riga.
 let _scritturaPersa = false, _fermaAlle = 0;
+const _visto = new Map();
 function scritturaFerma(righe) {
-  if (!provaFinita()) return false;
+  const perche = soloLettura();
+  if (!perche) { for (const r of righe || []) _visto.set(r.chiave, r.valore); return false; }   // si può scrivere: è questo l'ultimo stato buono
   if (righe && righe.length && righe.every(r => String(r.chiave).startsWith('rotto-'))) return false;   // le righe rovinate messe da parte al caricamento
   const tocco = typeof navigator !== 'undefined' && navigator.userActivation && navigator.userActivation.isActive;
-  if (tocco) {
+  const cambiate = (righe || []).filter(r => _visto.get(r.chiave) !== r.valore);
+  if (!tocco || !_visto.size) for (const r of cambiate) _visto.set(r.chiave, r.valore);   // senza tocco (o la prima volta): è solo com'è adesso
+  else if (cambiate.length) {
     _scritturaPersa = true;
-    if (Date.now() - _fermaAlle > 1500 && typeof document !== 'undefined' && !$('piano-foglio') && !$('grazie-pro')) { _fermaAlle = Date.now(); setTimeout(() => apriFoglioPiano('finita'), 0); }
+    if (Date.now() - _fermaAlle > 1500 && typeof document !== 'undefined' && !$('piano-foglio') && !$('grazie-pro')) { _fermaAlle = Date.now(); setTimeout(() => apriFoglioPiano(perche), 0); }
   }
   return true;
 }
@@ -119,7 +137,8 @@ async function aggiornaPiano(subito = false) {
     const r = await fetch(serverAssistente() + '/account/io', { headers: { ...intestAccount() } });
     if (r.status === 401 && typeof accountScaduto === 'function') return accountScaduto();   // (28/12) entrato da un altro telefono: si dice subito, non alla prima frase
     if (r.ok && ricordaPiano(await r.json())) pianoCambiato();
-  } catch (e) { /* niente campo: vale quello in memoria */ }
+    else if (!r.ok) _pianoChiestoAlle = 0;
+  } catch (e) { _pianoChiestoAlle = 0; /* niente campo: vale quello in memoria, e si richiede appena si può */ }
   finally { _pianoSiChiede = false; }
 }
 // Il piano è cambiato: si ridisegna solo quello che è aperto adesso
@@ -159,7 +178,7 @@ function fermaPreventivoNuovo() { if (fermaSegnare()) return true;
 }
 // (31/12) A prova finita i tasti che segnano qualcosa (nuovo lavoro, Fatto, spesa, pagamento, nota, cronometro, cliente) fanno salire
 // subito "La prova è finita". Quello che sfugge da qui lo ferma comunque scritturaFerma al momento di salvare.
-function fermaSegnare() { if (!provaFinita()) return false; apriFoglioPiano('finita'); return true; }
+function fermaSegnare() { const perche = soloLettura(); if (!perche) return false; apriFoglioPiano(perche); return true; }
 function fermaAnno() { if (!pianoGratis()) return false; apriFoglioPiano('anno'); return true; }
 function fermaReport() { if (!pianoGratis()) return false; apriFoglioPiano('report'); return true; }
 // Parla a prova finita (scelta X): il microfono è quello di sempre, al tocco sale il foglio
@@ -219,12 +238,14 @@ function rigaPiano() {
   if (p.tipo === 'prova') return unisci('Prova', _giorniProva(p.giorni));
   if (p.tipo === 'bloccato') return 'Account fermato · scrivici';
   if (p.tipo === 'finita') return 'Prova finita · per segnare serve Pro';
-  return 'Entra per iniziare la prova';
+  return 'Non sei entrato · per segnare entra con Google';
 }
 const _prezzoMese = () => `${euro(prezziPiano().mese)} al mese`;
 function testiFoglioPiano(quale, chi) {
   const L = limitiGratis(), fuori = pianoAdesso().tipo === 'fuori', pro = `serve Dimmelo Pro: ${_prezzoMese()}.`;
-  const entra = 'Entra con Google: parte la prova, 30 giorni senza carta.';
+  const entra = 'Entra con Google: è un tocco, nessuna password.';
+  if (quale === 'fuori') return { titolo: 'Per segnare serve entrare', testo: 'I tuoi lavori, i clienti e i conti sono tutti qui: li vedi e puoi portarti via la copia. Per segnare ancora entra con Google: è un tocco, nessuna password.' };
+  if (quale === 'bloccato') return { titolo: 'Account fermato', testo: 'I tuoi lavori, i clienti e i conti sono tutti qui: li vedi e puoi portarti via la copia. Per riattivarlo scrivici.' };
   if (quale === 'finita') return { titolo: 'La prova è finita', testo: `I tuoi lavori, i clienti e i conti sono tutti qui: li vedi e puoi portarti via la copia. Per segnare ancora serve Dimmelo Pro: ${_prezzoMese()}.` };
   // (30/12) i lucchetti
   if (quale === 'solleciti') {
@@ -258,7 +279,7 @@ function apriFoglioPiano(quale, chi) {
   v.id = 'piano-foglio'; v.className = 'piano-velo';
   v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', t.titolo);
   v.innerHTML = `<div class="piano-foglio"><h2>${sicuro(t.titolo)}</h2>${t.anteprima ? `<div class="piano-anteprima">${sicuro(t.anteprima)}</div>` : ''}<p>${sicuro(t.testo)}</p>`
-    + pTasto(fuori ? 'Entra con Google' : 'Passa a Pro', { attr: 'data-piano-si="1"' }) + pLink('Non ora', 'id="piano-foglio-chiudi"') + '</div>';
+    + (quale === 'bloccato' ? '' : pTasto(fuori ? 'Entra con Google' : 'Passa a Pro', { attr: 'data-piano-si="1"' })) + pLink(quale === 'bloccato' ? 'Chiudi' : 'Non ora', 'id="piano-foglio-chiudi"') + '</div>';
   v.onclick = e => {
     const b = e.target.closest ? e.target : null; if (!b) return;
     if (b === v || b.closest('#piano-foglio-chiudi')) return chiudiFoglioPiano();
@@ -466,13 +487,14 @@ function tornatoDalPagamento() {
   try { history.replaceState(null, '', location.pathname); } catch (e) { /* resta nell'indirizzo, pazienza */ }
   const dico = t => { if (typeof avvisa === 'function') avvisa(t); };
   if (esito !== 'si') { setTimeout(() => dico('Pagamento non fatto. Puoi riprovare quando vuoi.'), 1200); return esito; }
-  setTimeout(() => dico('Grazie! Sto attivando Pro…'), 1200);
+  if (pianoAdesso().tipo === 'pro') return esito;   // era già Pro: niente grazie da rivedere
+  setTimeout(() => dico('Controllo il pagamento…'), 1200);
   let giri = 0;
   const guarda = async () => {
     giri++; _pianoChiestoAlle = 0;
     try { await aggiornaPiano(true); } catch (e) { /* riprovo */ }
     if (pianoAdesso().tipo === 'pro') { if (typeof tutto === 'function') tutto(); mostraGrazie(); return; }
-    if (giri < 8) setTimeout(guarda, 3000); else dico('Il pagamento è arrivato: Pro si attiva tra poco. Se non succede, scrivici.');
+    if (giri < 8) setTimeout(guarda, 3000); else dico('Non vedo ancora il pagamento. Se hai pagato, Pro si attiva tra poco: se non succede, scrivici.');
   };
   setTimeout(guarda, 3000);
   return esito;

@@ -460,7 +460,9 @@ const ATTREZZI = [
       Object.assign(p, { esito, esitoIl: tra(0), stato: 'inviato' });
       let nuovo = null;
       const giorno = esito === 'accettato' && data ? parseDataRelativa(data) : null;
-      if (giorno && giorno >= tra(0)) {
+      // (31/12, collaudo) in prova un cliente nuovo oltre il limite non nasce nemmeno da qui: resta segnato solo l'esito
+      const pieno = typeof clienteNuovoFermo === 'function' && !trovaCliente(p.clienteNome) && clienteNuovoFermo(p.clienteNome);
+      if (giorno && giorno >= tra(0) && !pieno) {
         const cli = trovaCliente(p.clienteNome), nomeCli = cli ? cli.nome : p.clienteNome;
         const cosa = ((p.voci || []).find(v => v.descrizione) || {}).descrizione || 'Lavoro del preventivo';
         nuovo = { id: nuovoIdLavoro(), nome: nomeCli, data: giorno, fatto: false, prezzo: arrotonda(totPrev(p) || 0), dove: p.clienteIndirizzo || (cli && cli.dove) || '',
