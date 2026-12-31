@@ -581,3 +581,4 @@ l'ora, CORS largo, nessun registro delle azioni; il server tiene la copia online
   Restano aperti apposta: prova rifatta con Google nuovo + dati del sito cancellati (solo frenata); "qualunque abbonamento attivo vale Pro" (NON si filtra
   per prezzo: quando arriveranno le tariffe nuove da 15/149 chi ha quelle vecchie perderebbe Pro); eventi Stripe di rimborso/contestazione (quando saremo live).
   Non visti a schermo: la sezione "Registro del pannello" (serve la password del titolare).
+- (31/12 notte) **PUBBLICATO** tutto il collaudo: server (versione `cf6516e7`) e app (`git push` su main). Sul telefono vero non è ancora provato niente.
