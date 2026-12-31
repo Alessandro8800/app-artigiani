@@ -27,11 +27,11 @@ const APP = /^https:\/\/dimmelo\.app$|^http:\/\/127\.0\.0\.\d+(:\d+)?$/;
 export const stripeAcceso = env => !!(env.STRIPE_CHIAVE && env.STRIPE_PREZZO_MESE && env.STRIPE_PREZZO_ANNO);
 
 // Una richiesta a Stripe. env.STRIPE_FETCH serve solo ai test.
-export async function stripe(env, metodo, strada, campi) {
+export async function stripe(env, metodo, strada, campi, unaVolta) {
   const coppie = new URLSearchParams(Object.entries(campi || {}).filter(([, v]) => v != null && v !== '').map(([k, v]) => [k, String(v)])).toString();
   const r = await (env.STRIPE_FETCH || fetch)(API + strada + (metodo === 'GET' && coppie ? '?' + coppie : ''), {
     method: metodo,
-    headers: { Authorization: 'Bearer ' + env.STRIPE_CHIAVE, 'Stripe-Version': VERSIONE, ...(metodo === 'POST' ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}) },
+    headers: { Authorization: 'Bearer ' + env.STRIPE_CHIAVE, 'Stripe-Version': VERSIONE, ...(metodo === 'POST' ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), ...(unaVolta ? { 'Idempotency-Key': unaVolta } : {}) },
     body: metodo === 'POST' ? coppie : undefined,
   });
   const d = await r.json().catch(() => ({}));
@@ -43,14 +43,33 @@ const giornoDi = secondi => oggi(new Date(secondi * 1000));
 const fineDi = s => s.current_period_end || (s.items && s.items.data && s.items.data[0] && s.items.data[0].current_period_end) || 0;
 const ogniDi = s => { const v = s.items && s.items.data && s.items.data[0]; const r = v && (v.price && v.price.recurring || v.plan); return r && r.interval === 'year' ? 12 : 1; };
 
-// Chiede a Stripe com'è messo l'abbonamento di questa persona e mette a posto il suo piano. Restituisce { u, viva }.
+// (31/12, collaudo) Tutto quello che su Stripe può ancora far pagare: si guarda SEMPRE l'elenco del cliente, non l'abbonamento "ricordato"
+const VIVI = new Set(['active', 'trialing', 'past_due', 'unpaid', 'incomplete', 'paused']);
+const abbonamentiDi = async (env, cliente) => (await stripe(env, 'GET', 'subscriptions', { customer: cliente, status: 'all', limit: 20 })).data || [];
+// Le pagine di pagamento rimaste aperte si fanno scadere: così non si paga due volte, né dopo aver eliminato l'account. Se non riesce, pazienza.
+async function scadiPagine(env, cliente) {
+  try {
+    const aperte = (await stripe(env, 'GET', 'checkout/sessions', { customer: cliente, status: 'open', limit: 20 })).data || [];
+    for (const s of aperte) { try { await stripe(env, 'POST', 'checkout/sessions/' + s.id + '/expire'); } catch (e) { /* già scaduta */ } }
+  } catch (e) { /* pazienza */ }
+}
+const nonCePiu = e => /stripe 404|No such subscription/i.test(String(e && e.message || e));
+// Chiede a Stripe com'è messo l'abbonamento di questa persona e mette a posto il suo piano. Restituisce { u, viva, inRitardo }.
 export async function sincronizza(env, db, u) {
-  if (!u.stripe_cliente) return { u, viva: null };
-  const lista = (await stripe(env, 'GET', 'subscriptions', { customer: u.stripe_cliente, status: 'all', limit: 10 })).data || [];
-  const viva = lista.find(s => s.status === 'active' || s.status === 'trialing') || null;
-  const inRitardo = lista.find(s => s.status === 'past_due' || s.status === 'unpaid' || s.status === 'incomplete');
+  if (!u.stripe_cliente) return { u, viva: null, inRitardo: null };
+  const lista = await abbonamentiDi(env, u.stripe_cliente);
+  const attivi = lista.filter(s => s.status === 'active' || s.status === 'trialing').sort((a, b) => (a.created || 0) - (b.created || 0));
+  const viva = attivi.find(s => s.id === u.stripe_abbonamento) || attivi[0] || null;
+  const inRitardo = lista.find(s => s.status === 'past_due' || s.status === 'unpaid' || s.status === 'incomplete') || null;
+  // (31/12, collaudo) Due abbonamenti attivi insieme = ha pagato due volte: si tiene il primo, gli altri si chiudono subito
+  for (const doppio of attivi.filter(s => viva && s.id !== viva.id)) {
+    try { await stripe(env, 'DELETE', 'subscriptions/' + doppio.id); await segnaStoria(db, u.id, 'pagamento', 'DOPPIO abbonamento su Stripe: chiuso il secondo (' + doppio.id + '). DA RIMBORSARE a mano se ha pagato due volte'); }
+    catch (e) { if (!nonCePiu(e)) console.error('stripe doppio', e && e.message || e); }
+  }
   if (viva) {
-    const fino = piuGiorniIso(giornoDi(fineDi(viva)), GIORNI_DI_GRAZIA);
+    // (31/12, collaudo) Un Pro messo a mano dal titolare non si accorcia mai: senza scadenza resta senza scadenza, e una data più lontana resta
+    const aMano = u.piano === 'pro' && !u.stripe_abbonamento, diStripe = piuGiorniIso(giornoDi(fineDi(viva)), GIORNI_DI_GRAZIA);
+    const fino = aMano && !u.pro_fino ? null : aMano && u.pro_fino > diStripe ? u.pro_fino : diStripe;
     const disdetto = viva.cancel_at_period_end ? (u.disdetto || new Date().toISOString()) : null;
     // Stripe manda più avvisi nello stesso secondo: 'Pro con Stripe' si scrive nella Storia una volta sola, da chi per primo segna l'abbonamento
     const primo = await db.prepare('UPDATE utenti SET stripe_abbonamento = ? WHERE id = ? AND (stripe_abbonamento IS NULL OR stripe_abbonamento != ?)').bind(viva.id, u.id, viva.id).run();
@@ -58,25 +77,33 @@ export async function sincronizza(env, db, u) {
     await db.prepare("UPDATE utenti SET piano = 'pro', pro_fino = ?, pro_dal = COALESCE(pro_dal, ?), disdetto = ?, stripe_abbonamento = ? WHERE id = ?")
       .bind(fino, oggi(), disdetto, viva.id, u.id).run();
     if (nuovo) await segnaStoria(db, u.id, 'piano', 'Pro con Stripe');
-    if (!!disdetto !== !!u.disdetto) await segnaStoria(db, u.id, disdetto ? 'disdetta' : 'riattivato', disdetto ? `Su Stripe: resta Pro fino al ${fino.split('-').reverse().join('/')}` : 'Su Stripe: ha tolto la disdetta');
+    if (!!disdetto !== !!u.disdetto) await segnaStoria(db, u.id, disdetto ? 'disdetta' : 'riattivato', disdetto ? `Su Stripe: resta Pro fino al ${(fino || diStripe).split('-').reverse().join('/')}` : 'Su Stripe: ha tolto la disdetta');
     Object.assign(u, { piano: 'pro', pro_fino: fino, pro_dal: u.pro_dal || oggi(), disdetto, stripe_abbonamento: viva.id });
   } else if (inRitardo) {
     // Il pagamento non è (ancora) passato: Stripe riprova da solo. Non si allunga niente: resta la scadenza di prima.
-    if (u.stripe_abbonamento !== inRitardo.id) { await db.prepare('UPDATE utenti SET stripe_abbonamento = ? WHERE id = ?').bind(inRitardo.id, u.id).run(); u.stripe_abbonamento = inRitardo.id; }
+    const suo = u.stripe_abbonamento === inRitardo.id;
+    if (!suo) { await db.prepare('UPDATE utenti SET stripe_abbonamento = ? WHERE id = ?').bind(inRitardo.id, u.id).run(); u.stripe_abbonamento = inRitardo.id; }
+    // (31/12, collaudo) Un pagamento già contato che TORNA INDIETRO (addebito in banca respinto): non resta Pro per tutto il periodo.
+    // Tre giorni perché Stripe riprovi; se poi incassa, l'abbonamento torna attivo e la scadenza si rimette a posto da sola.
+    const tra3 = piuGiorniIso(oggi(), 3);
+    if (suo && u.piano === 'pro' && u.pro_fino && u.pro_fino > tra3 && inRitardo.status !== 'incomplete') {
+      await db.prepare('UPDATE utenti SET pro_fino = ? WHERE id = ?').bind(tra3, u.id).run(); u.pro_fino = tra3;
+      await segnaStoria(db, u.id, 'pagamento', 'Pagamento tornato indietro su Stripe: Pro solo fino al ' + tra3.split('-').reverse().join('/'));
+    }
   } else if (u.stripe_abbonamento) {
     // L'abbonamento è finito (disdetta arrivata a scadenza, o pagamenti falliti): Pro vale fino al giorno in cui è finito, non oltre
     const ultimo = lista.find(s => s.id === u.stripe_abbonamento) || lista[0];
     const finito = ultimo && (ultimo.ended_at || ultimo.canceled_at) ? giornoDi(ultimo.ended_at || ultimo.canceled_at) : oggi();
-    const fino = u.pro_fino && u.pro_fino < finito ? u.pro_fino : finito;
+    const fino = u.piano === 'pro' && !u.pro_fino ? null : u.pro_fino && u.pro_fino < finito ? u.pro_fino : finito;   // null = Pro senza scadenza messo a mano: resta
     await db.prepare('UPDATE utenti SET pro_fino = ?, stripe_abbonamento = NULL WHERE id = ?').bind(fino, u.id).run();
     await segnaStoria(db, u.id, 'piano', 'Abbonamento Stripe finito');
     Object.assign(u, { pro_fino: fino, stripe_abbonamento: null });
   }
-  return { u, viva };
+  return { u, viva, inRitardo: viva ? null : inRitardo };
 }
 
 // POST /account/paga e /account/portale
-export async function pagamento(request, env, strada, { json, no }) {
+export async function pagamento(request, env, strada, { json, no, segnaTentativo }) {
   const db = env.DB;
   await preparaAccount(db);
   const u = await utenteDi(request, env);
@@ -92,14 +119,24 @@ export async function pagamento(request, env, strada, { json, no }) {
     const corpo = await request.json().catch(() => ({})), ogni = corpo.ogni === 'anno' ? 'anno' : 'mese';
     const imp = await impostazioniAdmin(db), piano = pianoDi(u, oggi(), imp.giorni_prova || 30);
     if (piano.tipo === 'bloccato') return no(403, 'bloccato', 'Account bloccato');
-    if (u.stripe_cliente) await sincronizza(env, db, u);   // magari ha già pagato e l'avviso deve ancora arrivare: niente doppio abbonamento
-    if (u.stripe_abbonamento && pianoDi(u, oggi()).tipo === 'pro') return no(409, 'gia_pro', 'Sei già in Pro');
-    if (!u.stripe_cliente) {
-      // Il cliente su Stripe si crea PRIMA della pagina di pagamento: così ogni avviso che arriva sa già di chi è
-      const c = await stripe(env, 'POST', 'customers', { email: u.email, name: u.nome, 'metadata[utente]': u.id });
-      await db.prepare('UPDATE utenti SET stripe_cliente = ? WHERE id = ?').bind(c.id, u.id).run();
-      u.stripe_cliente = c.id;
+    const sinc = u.stripe_cliente ? await sincronizza(env, db, u) : {};   // magari ha già pagato e l'avviso deve ancora arrivare: niente doppio abbonamento
+    // (31/12, collaudo) Chi è già Pro non paga: né chi ha un abbonamento, né chi ha il Pro messo a mano (lo perderebbe)
+    if (sinc.viva || pianoDi(u, oggi()).tipo === 'pro') return no(409, 'gia_pro', 'Sei già in Pro');
+    // Il rinnovo non è passato e Stripe sta riprovando: NON si apre un secondo abbonamento. Si va a sistemare la carta (o a disdire).
+    if (sinc.inRitardo) {
+      const p = await stripe(env, 'POST', 'billing_portal/sessions', { customer: u.stripe_cliente, return_url: app });
+      await segnaStoria(db, u.id, 'pagamento', 'Rinnovo in ritardo: mandato a sistemare la carta');
+      return json({ ok: true, url: p.url, ritardo: true });
     }
+    if (segnaTentativo && await segnaTentativo(db, 'p:' + u.id) > 10) return no(429, 'troppe', 'Troppi tentativi: riprova tra un’ora');
+    if (!u.stripe_cliente) {
+      // Il cliente su Stripe si crea PRIMA della pagina di pagamento: così ogni avviso che arriva sa già di chi è.
+      // Due tocchi insieme: Stripe ne crea uno solo (stessa chiave), e sul server resta scritto il primo che arriva.
+      const c = await stripe(env, 'POST', 'customers', { email: u.email, name: u.nome, 'metadata[utente]': u.id }, 'cliente-' + u.id);
+      await db.prepare('UPDATE utenti SET stripe_cliente = ? WHERE id = ? AND stripe_cliente IS NULL').bind(c.id, u.id).run();
+      u.stripe_cliente = (await db.prepare('SELECT stripe_cliente FROM utenti WHERE id = ?').bind(u.id).first()).stripe_cliente;
+    }
+    await scadiPagine(env, u.stripe_cliente);   // una pagina di pagamento per volta: quella di prima non vale più
     const s = await stripe(env, 'POST', 'checkout/sessions', {
       mode: 'subscription', customer: u.stripe_cliente, client_reference_id: u.id, locale: 'it',
       'line_items[0][price]': ogni === 'anno' ? env.STRIPE_PREZZO_ANNO : env.STRIPE_PREZZO_MESE, 'line_items[0][quantity]': 1,
@@ -118,14 +155,19 @@ export async function pagamento(request, env, strada, { json, no }) {
 
 // Disdire o riprendere dall'app: lo si dice a Stripe (non rinnovare / rinnova). true = fatto, o non c'era niente da dire.
 export async function disdiciStripe(env, u, via) {
-  if (!u.stripe_abbonamento || !stripeAcceso(env)) return true;
-  await stripe(env, 'POST', 'subscriptions/' + u.stripe_abbonamento, { cancel_at_period_end: via ? 'true' : 'false' });
+  if (!u.stripe_cliente || !stripeAcceso(env)) return true;
+  for (const s of (await abbonamentiDi(env, u.stripe_cliente)).filter(s => VIVI.has(s.status))) await stripe(env, 'POST', 'subscriptions/' + s.id, { cancel_at_period_end: via ? 'true' : 'false' });
   return true;
 }
 // Elimina account: l'abbonamento su Stripe si chiude subito, sennò continuerebbe a far pagare un account che non c'è più
+// (31/12, collaudo) Si chiudono TUTTI gli abbonamenti vivi del cliente (anche quello di cui l'avviso non è ancora arrivato) e le pagine
+// di pagamento aperte. Uno già chiuso su Stripe non blocca più l'eliminazione.
 export async function chiudiStripe(env, u) {
-  if (!u.stripe_abbonamento || !stripeAcceso(env)) return true;
-  await stripe(env, 'DELETE', 'subscriptions/' + u.stripe_abbonamento);
+  if (!u.stripe_cliente || !stripeAcceso(env)) return true;
+  await scadiPagine(env, u.stripe_cliente);
+  for (const s of (await abbonamentiDi(env, u.stripe_cliente)).filter(s => VIVI.has(s.status))) {
+    try { await stripe(env, 'DELETE', 'subscriptions/' + s.id); } catch (e) { if (!nonCePiu(e)) throw e; }
+  }
   return true;
 }
 
@@ -150,13 +192,26 @@ export async function avvisoStripe(request, env, { json, no }) {
   if (!(await firmaBuona(env.STRIPE_FIRMA, request.headers.get('Stripe-Signature'), testo))) return no(400, 'firma', 'Firma non valida');
   let ev; try { ev = JSON.parse(testo); } catch (e) { return no(400, 'avviso', 'Avviso illeggibile'); }
   const o = ev && ev.data && ev.data.object || {}, tipo = String(ev && ev.type || '');
-  if (!/^(checkout\.session\.completed|invoice\.(paid|payment_failed)|customer\.subscription\.(created|updated|deleted))$/.test(tipo)) return json({ ok: true, ignorato: tipo });
+  if (!/^(checkout\.session\.completed|invoice\.(paid|payment_failed)|customer\.subscription\.(created|updated|deleted)|charge\.refunded|charge\.dispute\.created)$/.test(tipo)) return json({ ok: true, ignorato: tipo });
   const db = env.DB;
   await preparaAccount(db);
-  const cliente = typeof o.customer === 'string' ? o.customer : o.customer && o.customer.id || null;
+  let cliente = typeof o.customer === 'string' ? o.customer : o.customer && o.customer.id || null;
+  // una contestazione non dice di chi è: lo dice il suo addebito
+  if (!cliente && tipo === 'charge.dispute.created' && typeof o.charge === 'string') { try { cliente = (await stripe(env, 'GET', 'charges/' + o.charge)).customer || null; } catch (e) { /* niente */ } }
   if (!cliente) return json({ ok: true, ignorato: 'senza cliente' });
   const u = await db.prepare('SELECT * FROM utenti WHERE stripe_cliente = ?').bind(cliente).first();
   if (!u) return json({ ok: true, ignorato: 'cliente sconosciuto' });   // account eliminato, o un cliente creato a mano su Stripe
+  // (31/12, collaudo) Soldi tornati indietro. Contestazione: abbonamento chiuso e Pro tolto subito. Rimborso intero: Pro tolto subito
+  // se non c'è più un abbonamento attivo (se c'è ancora, per esempio un doppione rimborsato, resta Pro). Tutto finisce nella Storia.
+  if (tipo === 'charge.dispute.created' || (tipo === 'charge.refunded' && o.refunded === true)) {
+    const contesta = tipo === 'charge.dispute.created', ieri = piuGiorniIso(oggi(), -1);
+    if (contesta) await chiudiStripe(env, u);
+    const s = await sincronizza(env, db, u);
+    const via = (contesta || !s.viva) && u.piano === 'pro' && u.pro_fino;
+    if (via) await db.prepare('UPDATE utenti SET pro_fino = ?, stripe_abbonamento = NULL WHERE id = ?').bind(ieri, u.id).run();
+    await segnaStoria(db, u.id, 'pagamento', (contesta ? 'CONTESTAZIONE su Stripe: abbonamento chiuso' : 'Rimborso su Stripe') + (via ? ': Pro tolto' : s.viva ? ' (abbonamento ancora attivo: resta Pro)' : ''));
+    return json({ ok: true });
+  }
   const { viva } = await sincronizza(env, db, u);
   // Il pagamento si segna una volta sola (la ricevuta di Stripe è nella nota): se l'avviso arriva due volte non raddoppia
   if (tipo === 'invoice.paid' && o.amount_paid > 0 && o.id) {

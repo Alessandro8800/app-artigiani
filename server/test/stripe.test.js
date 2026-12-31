@@ -110,6 +110,7 @@ describe('Gli avvisi di Stripe', () => {
   it('pagamento non riuscito: la scadenza non si allunga', async () => {
     const g = await entra(); await chiedi('/account/paga', {}, g); abbonamenti = [abb()];
     await avviso('invoice.paid', { id: 'in_1', customer: 'cus_1', amount_paid: 1000 });
+    env.DB._db.prepare('UPDATE utenti SET pro_fino = ?').run(giorno(tra(1)));   // il rinnovo arriva a fine periodo
     const prima = utente().pro_fino;
     abbonamenti = [abb({ status: 'past_due', current_period_end: Math.floor(tra(60) / 1000) })];
     await avviso('invoice.payment_failed', { id: 'in_2', customer: 'cus_1' });

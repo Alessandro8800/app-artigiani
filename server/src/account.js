@@ -290,7 +290,14 @@ export async function account(request, env, url, aiuti) {
     const u = await utenteDi(request, env);
     if (!u) return no(401, 'non_entrato', 'Devi entrare');
     const imp = await impostazioniAdmin(db), p = pianoDi(u, oggi(), imp.giorni_prova || 30), via = strada === 'disdici';
-    if (p.tipo !== 'pro' || !p.fino) return no(400, 'niente_da_disdire', 'Non c’è un abbonamento da disdire');
+    if (p.tipo !== 'pro' || !p.fino) {
+      // (31/12, collaudo) Non è più Pro ma su Stripe c'è ancora un abbonamento che riprova a incassare: disdire lo chiude
+      if (via && u.stripe_cliente) {
+        try { await chiudiStripe(env, u); } catch (e) { console.error('stripe chiudi', e && e.message || e); return no(502, 'stripe', 'Non ci sono riuscito: riprova tra poco'); }
+        if (u.stripe_abbonamento) { await db.prepare('UPDATE utenti SET stripe_abbonamento = NULL WHERE id = ?').bind(u.id).run(); await segnaStoria(db, u.id, 'disdetta', 'Dall’app: chiuso l’abbonamento Stripe in ritardo'); return json({ ok: true, piano: pianoPerApp(u, p, imp) }); }
+      }
+      return no(400, 'niente_da_disdire', 'Non c’è un abbonamento da disdire');
+    }
     if (via !== !!u.disdetto) {
       // (30/12) Con Stripe la disdetta va detta anche a lui (non rinnovare): se non ci riesco non segno niente, sennò pagherebbe ancora
       try { await disdiciStripe(env, u, via); } catch (e) { console.error('stripe disdici', e && e.message || e); return no(502, 'stripe', 'Non ci sono riuscito: riprova tra poco'); }
