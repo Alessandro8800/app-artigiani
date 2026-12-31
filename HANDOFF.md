@@ -582,3 +582,202 @@ l'ora, CORS largo, nessun registro delle azioni; il server tiene la copia online
   per prezzo: quando arriveranno le tariffe nuove da 15/149 chi ha quelle vecchie perderebbe Pro); eventi Stripe di rimborso/contestazione (quando saremo live).
   Non visti a schermo: la sezione "Registro del pannello" (serve la password del titolare).
 - (31/12 notte) **PUBBLICATO** tutto il collaudo: server (versione `cf6516e7`) e app (`git push` su main). Sul telefono vero non è ancora provato niente.
+
+## CONTROLLO GENERALE del 31/12/2026 (tutta l'app) — SOLO TROVATO, NIENTE CORRETTO
+
+Nove revisori, uno per zona, più il controllo dei test. **Nessun file dell'app o del server è stato toccato.** Ogni difetto ha la sua prova:
+i test `BUCO:` passano finché il difetto c'è (corretto il difetto, vanno girati in `CHIUSO:`); i test `a posto:` dicono cosa regge.
+File: `tests/controllo-lavori|conti|clienti|assistente|sicurezza|copia|piani|qualita.test.js` (264 prove), `server/test/controllo-server.test.js` (27) e gli script della grafica in `prove/controllo-grafica/`.
+In tutto ora: 1.321 test verdi, build, 10 percorsi. I 6 gravi li ho riletti io nel codice: sono veri.
+**Gravità**: Grave = perde dati, sbaglia soldi, fa pagare o regala. Medio = confonde o blocca un percorso. Piccolo = forma.
+**Conto**: 6 gravi, 63 medi, circa 90 piccoli.
+
+### GRAVI (6)
+
+- **G1 Cronometro dimenticato: 25 o 73 ore segnate da sole.** Il cronometro resta acceso da ieri; oggi tocchi ▶ su un altro lavoro, oppure
+  "Ferma ora" sulla notifica: l'app salva sul lavoro vecchio tutte le ore fino ad adesso, senza chiedere (la domanda "a che ora hai finito?" c'è
+  già in cima, ma questi due tasti la saltano). Col collaboratore a ore sbaglia anche il costo. Dove: `09c-cronometro.js:122`, `13-notifiche.js:257`.
+  Prova: `controllo-lavori` › "cronometro dimenticato acceso ieri + ▶…" e "dimenticato per 3 giorni e fermato con Ferma ora…".
+  Correzione: se il cronometro è "da chiedere" (`cronometro.chiedi`) o partito un altro giorno, quei due tasti aprono la domanda invece di salvare.
+- **G2 Parla: frase fatta a metà e linea che cade = soldi segnati senza Annulla.** "Rossi è fatto e mi ha dato 50": il pagamento è già segnato,
+  poi la rete cade al secondo giro. L'app dice "Non ho capito bene" e mette la frase nelle note; niente Annulla. Chi la ridice segna 50 € due volte.
+  Dove: `23-attrezzi.js:643` (`frasePerAssistenteNuovo`, il `catch`). Prova: `controllo-assistente` › "metà frase fatta e poi la rete cade".
+  Correzione: se qualcosa è già stato fatto, dirlo ("Fatto: … · il resto non l'ho capito") con il suo Annulla.
+- **G3 Conferme: "Ricevuto" segna soldi a un cliente che non esiste o già eliminato.** "Rosi mi ha dato 50" (nome capito male) → nella carta
+  tocchi Ricevuto → 50 € a "Rosi", che non è un cliente. Lo stesso con una carta rimasta lì dopo aver eliminato il cliente.
+  Dove: `03d-frase-dettata-e-conferme.js:~664`. Prova: `controllo-assistente` › "Rosi mi ha dato 50" e "carta di un pagamento confermata DOPO".
+  Correzione: Ricevuto solo se il nome è un cliente vero; se no "Per quale cliente?".
+- **G4 Un link preparato da un estraneo fa fare cose all'app.** `dimmelo.app/?notifica=…&azione=vai` fa aprire qualsiasi indirizzo (anche un
+  pezzo di codice che legge il gettone dell'account); `…&azione=tuttofatto` segna fatti tutti i lavori di oggi senza un tocco.
+  Dove: `13-notifiche.js:243-272` (`leggiNotificaDaIndirizzo`, `eseguiAzioneNotifica`). Prova: `controllo-sicurezza` › "un link ?notifica=…&azione=vai…"
+  e "…tuttofatto segna FATTI". Provato nel browser senza schermo: **da riprovare su un telefono vero** (il blocco delle finestre potrebbe fermare la prima metà).
+  Correzione: dall'indirizzo si accetta solo "apri"; gli indirizzi da aprire solo `tel:`, `https://wa.me/`, mappe.
+- **G5 Database che non si apre: la copia online buona viene coperta.** Se il telefono non riesce ad aprire l'archivio, l'app parte vuota; al primo
+  lavoro segnato sale online una copia senza i dati veri. Dove: `10f-copia-online.js:72-93`, `dati/00-archivio.js:47,72`.
+  Prova: `controllo-copia` › "database che non si apre → la copia online buona viene coperta…" (rifatto anche nel browser).
+  Correzione: archivio non aperto = niente copia online e un avviso chiaro.
+- **G6 Telefono già collegato ma svuotato: non propone di rimettere i dati, e poi li copre.** È il caso "memoria del sito cancellata" su un
+  telefono che era già legato alla copia: la correzione C4 del collaudo qui non scatta (`guardaCopiaOnline` esce prima). Al primo lavoro la copia
+  online buona è persa. Dove: `10f-copia-online.js:137-140`. Prova: `controllo-copia` › "telefono collegato ma svuotato…".
+  Correzione: anche da "legato", se il telefono è vuoto e online ci sono dati → "Abbiamo trovato i tuoi dati".
+
+### MEDI (63), per zona
+
+**Test e pubblicazione**
+- **`npm test` fallisce il 1° e il 2 di OGNI mese** (quindi domani e dopodomani): `tests/report-nuovo.test.js` › "le parti fanno sempre 100" usa
+  lavori "di ieri", che il 1° sono del mese prima. Quei giorni GitHub non pubblica. In HANDOFF c'era scritto "nei test OGGI è una data fissa": non è
+  vero, è il giorno vero (`01-base-conti-e-clienti.js:41`). Prova: `controllo-qualita` › "il 1° del mese…". Rifarlo: far girare i test con la data
+  del computer al 1° (io l'ho finta dentro i test: 24 giorni provati). Correzione: data fissa nell'ambiente dei test.
+
+**Lavori, calendario, cronometro** (`controllo-lavori`)
+- "Ogni anno" non crea nessuna copia, mentre il foglio promette "prossima il…" — `01-base-conti-e-clienti.js:95`.
+- Calendario pieno per 90 giorni (clienti fissi, cantiere lungo): "+ › Nuovo lavoro" non si apre, "Qualcosa non è andato" — `03-foglio-lavoro.js:39`.
+- Un promemoria col titolo uguale al nome di un cliente ("ricordami Rossi venerdì") diventa un lavoro di quel cliente — `02-calendario-e-home.js:907`.
+- Vista Rotella: a ogni ridisegno torna a oggi (si perde il posto, le frecce del mese non fanno niente) — `02-calendario-e-home.js:509-521`.
+
+**Soldi e conti** (`controllo-conti`) — i conti di base tornano al centesimo; questi sono i punti storti
+- Il Report dice "Incassa 450 €: fermi da più di 2 mesi" per chi ha "paga a giugno" (Clienti e Avvisi non lo contano in ritardo) — `20-conti-calcoli.js:235`.
+- Scheda cliente: "Tutto pagato · ha dato 150 € in più" quando i 150 € sono un acconto — `07-clienti.js:532`.
+- Dal "+" › Pagamento passa qualunque cifra senza domanda (800 € da chi ne deve 100); scheda e voce invece frenano — `04-nuove-spese-note-pagamenti.js:230`.
+- Orario cambiato a voce: il costo del collaboratore resta quello vecchio finché non apri il lavoro (60 invece di 90 €) — `23-attrezzi.js:352`.
+- Dipendente rinominato con "Paga Marco" ancora da toccare: lo stipendio del mese sparisce dai Conti — `20-conti-calcoli.js:115`.
+
+**Clienti e preventivi** (`controllo-clienti`)
+- Preventivo Accettato: aprire Modifica e tornare indietro cancella esito e date, e rifà il totale col regime di oggi — `11b-preventivi.js:202-215`.
+- WhatsApp del preventivo a un cliente con due numeri: li incolla in uno solo e segna "Mandato" — `11b-preventivi.js:345`.
+- Per iniziare: "Rossi" finisce dentro "Mario Rossi" e sparisce col suo numero; "Presi 4" quando sono 2 — `09b-per-iniziare.js:20-27`.
+- Rinomina con due spazi ("Mario  Rossi"): due clienti uguali a schermo, conti separati — `03c-calendario-del-foglio.js:235-237`.
+- Numero del preventivo eliminato ridato al successivo (con Annulla: due 002) — `11b-preventivi.js:193-197`.
+- Lentezza con tanti dati: con i numeri del fratello (367 clienti) su un telefono lento, ridisegno 2 s e 1,8 s a lettera cercando il cliente nel
+  pagamento; 5.000 lavori: 2 s sul computer — `02-calendario-e-home.js:910` (`tutto`), `04-…:63-73`, `01-base-…:153-172`. Solo misure a schermo.
+
+**Assistente (Parla)** (`controllo-assistente`)
+- I lavori di "Cliente eliminato #1" si cambiano a voce (i Conti cambiano) — `23-attrezzi.js:314-382`.
+- "Rossi" con Rossi Mario e Rossi Maria: nasce un terzo cliente invece di chiedere — `23-attrezzi.js:150`, `09c-cronometro.js:~65`.
+- Giorno che non esiste (30 febbraio) salvato com'è: il lavoro esce dai Conti del mese — `23-attrezzi.js:31-37`.
+- Pagamento + ore nella stessa frase: Annulla toglie solo il pagamento — `23-attrezzi.js:654`, `06-assistente-ai.js:364`.
+- "È fatto" col cronometro acceso, poi Annulla: cronometro spento, ore rimaste — `23-attrezzi.js:320-324`.
+- "Inizio da…": sposta il lavoro a oggi o crea un cliente (nome capito male), senza Annulla — `09c-cronometro.js:57-116`.
+- Cifra arrivata come testo "1.200" = 1,20 € — `06-assistente-ai.js:136` (non usa `leggiPrezzo`).
+- "Dopo domani" staccato = domani — `10d-indirizzi-e-date.js:246`.
+- "Alle 8 e mezza" = 8:00; "alle 3" = le 3 di notte — `10d-indirizzi-e-date.js:187`, `05b-note-rapide.js:101`.
+- "28 dicembre" detto il 30 dicembre: lavoro tra un anno, senza chiedere — `23-attrezzi.js:116-165`.
+- Cronometro: l'attrezzo dice "riprendi", il codice aspetta "riprendo" → vale come "inizio" — `06-assistente-ai.js:103`, `23-attrezzi.js:489`.
+- Conferme: testo scritto dall'assistente messo in pagina non ripulito (un `&quot;` rompe i tasti della carta; codice partito nel browser di prova) —
+  `03d-frase-dettata-e-conferme.js:48,158`. (Lo stesso punto trovato dalla sicurezza.)
+- Qualunque guasto (server giù, troppe richieste, sessione scaduta, tempo scaduto) dà sempre "Non ho capito bene" — `23-attrezzi.js:643-654`.
+
+**Sicurezza e privacy** (`controllo-sicurezza`)
+- "Tipo di cliente" scritto a mano nel Profilo va in pagina non ripulito (in Nuovo lavoro) — `02-calendario-e-home.js:968`.
+- Copia dei dati preparata da un altro: colori, "si ripete", logo, id delle note e dei preventivi vanno in pagina come sono — manca un controllo
+  in `10c-copia-dei-dati.js:187` (posti: `03-foglio-lavoro.js:191`, `07-clienti.js:138,605,609`, `05b-note-rapide.js:9-14`, `11b-preventivi.js:430-483`).
+- **Privacy**: la via del CLIENTE va a OpenStreetMap (Photon, Nominatim) mentre la scrivi; la bozza dell'informativa dice solo "il tuo paese" —
+  `10d-indirizzi-e-date.js:12,26,49`. Da dire al consulente.
+- `server-assistente` nella memoria del telefono cambia il server anche su dimmelo.app (gettone e copia andrebbero lì) — `05c-chiamate-assistente.js:9`.
+  Correzione: vale solo su 127.0.0.x.
+- Nessuna regola "da dove può caricare e dove può mandare" (Content-Security-Policy). Stretta costa lavoro (2 script e ~50 `onclick` in `index.html`);
+  subito si può limitare dove l'app manda dati.
+
+**Copia dei dati** (`controllo-copia`)
+- Nuovo lavoro: dice "Salvato" ma scrive dopo 0,35 s più il ridisegno; con 1.000 lavori su telefono lento, app chiusa 0,3 s dopo = lavoro perso
+  3 volte su 3 — `03c-calendario-del-foglio.js:169-225`. Correzione: prima scrivere, poi ridisegnare.
+- Due ripristini di fila: "Torna a com'era prima" riporta al primo ripristino, i dati veri di partenza spariscono — `dati/00-archivio.js:74-88`.
+- Copia con una riga `null`: passa il controllo, poi l'app resta bloccata senza un tasto per tornare — `10c-copia-dei-dati.js:187-202`.
+- Copia col prezzo scritto come testo: "80" resta testo e i conti sbagliano, "45,50" viene buttato — `05-salvataggio.js:109,116`.
+- Rete che cade a ogni invio della copia online: "Ferma dal…" non compare mai — `10f-copia-online.js:92`.
+- Versione nuova con un foglio aperto e nessuna casella attiva: ricarica subito, la spesa a metà si perde — `index.html:30-31`.
+- I dati di Mario salgono sull'account di Luigi senza domanda (stesso telefono, account diverso) — `10f-copia-online.js:61,143`. **Da decidere.**
+
+**Piani, impostazioni, guida** (`controllo-piani`)
+- Sola lettura: solo GUARDARE un lavoro (o aprire il Profilo la prima volta) poi fa salire "La prova è finita" e ricarica — `08-lavori-e-conti.js:122`, `05e-piano.js:109-121`.
+- Sola lettura: "Tutto fatto", "Fatto", "Ferma ora" dalle notifiche dicono fatto ma non salvano — `13-notifiche.js:244-257`.
+- Account fermato: Parla parte lo stesso e l'app dice "I tasti funzionano come sempre" — `05e-piano.js:201-206`, `05c-chiamate-assistente.js:93-96`.
+- Lavoro di più giorni: le notifiche arrivano solo il primo giorno — `13-notifiche.js:49`.
+- Guida, cinque gruppi di frasi false: "il messaggio in basso" (ora è in alto, una ventina di frasi); Parla "risponde" (`17-manuale-2.js:123`);
+  "Tocca Salva" nel pagamento (`17-manuale-2.js:59`); "scrivici dalla stessa pagina" (`16-manuale-1.js:64`); Conto al cliente raccontato come libero (`17-manuale-2.js:94`).
+
+**Server** (`server/test/controllo-server.test.js`)
+- Un utente con una richiesta rompe le pagine Qualità e Analisi del pannello e la sua scheda (giorno `9999-99-99`, "versione" libera) —
+  `server/src/index.js:320`, `server/pubblico/index.html:112`.
+- Sveglie senza account: da una rete sola 36.000 righe l'ora; il database gratis si riempie in una notte — `index.js:443-465`.
+- Tetto di spesa sfondabile da un Pro: la stima conta solo i caratteri, documenti e immagini passati come indirizzo non si contano; 30 preventivi
+  insieme = 15 € col tetto a 5 € — `index.js:159,198`.
+- In prova 30 richieste al giorno invece di 5 fingendo "il seguito di una frase" (lo dichiara ancora il telefono) — `index.js:175-177`.
+
+**Grafica e uso** (misure a schermo a 360, 390 e 430, scuro e chiaro; script in `prove/controllo-grafica/`, non sono test: si lanciano a mano con l'app di prova accesa)
+- Nome lungo senza spazi rompe 8 schermate: la X di Sposta e del menu e l'Annulla del messaggio escono dallo schermo, 5 fogli scorrono di lato — `01-base.css:696-794`.
+- Nuovo lavoro: 5 tocchi più le lettere (regola: 3); se oggi ha già lavori parte da "domani" e per oggi servono 7 tocchi — `03-foglio-lavoro.js:39,54`.
+- Tema chiaro: scritte grigie poco leggibili (2,94:1, il minimo è 4,5) e scelte attive arancioni a 3,95:1 — `06-schermate-coi-pezzi.css:5,137,305`, `04-schermate-dicembre.css:948`.
+- Tasti sotto i 44: "Vedi i numeri" alto 24, "+11 altri" e "Mostra altri" 32, promemoria 36, "Indietro" della guida 37, tasto della copia 40, colonne dei mesi
+  nei Conti larghe 23–29, a 360 i giorni del calendario 42–43 — `08-ultime-regole.css:508,612,614`, `04-schermate-dicembre.css:217,567`, `07-tasti-e-pagine.css:159`, `01-base.css:263`.
+- Tastiera aperta: Salva finisce sotto la tastiera in Nuova nota, Nuovo pagamento e Spesa (provato con una tastiera finta) — `11c-tastiera-e-versione.js`.
+- Con 5.000 lavori: apertura 4,6 s (14 s su telefono lento), ridisegno dopo ogni salvataggio 3,6–5,2 s, Conti 8,4 s, Report avanzato 17 s — `tutto()`.
+- Caratteri grandi a 360: scritte della barra fuori bordo, etichette della Spesa sotto Salva, Piano del mese che scorre di lato — `01-base.css:99`, `03-regole-comuni.css:298-312`.
+- Preventivo senza internet: "Il preventivo non si è preparato. Riprova tra poco." (non dice che manca il campo) — `11b-preventivi.js:115`.
+
+### PICCOLI (circa 90) — una riga l'uno; i passi sono nel nome della prova
+
+- **Lavori**: "Sto ancora lavorando" richiede dopo 30 s; Finito alle 01:00 rifiutato; eliminare il lavoro col cronometro acceso lascia il cronometro;
+  correzione a mano del giorno 1 persa col cronometro del giorno 2 (da decidere); serie tagliata a 59 volte senza dirlo; rifare una serie cancella in
+  silenzio le volte rimaste indietro; ▶ sul lavoro di domani lo porta a oggi; vista Anno non resta dopo la riapertura; "Sposta" elenca un cantiere
+  in corso come "Da programmare"; la nota di un giorno riusa il numero di un lavoro eliminato.
+- **Conti**: "-0 € ogni ora"; tasse del Report diverse dai Conti (600 contro 670 €, percentuale arrotondata); collaboratore senza costo all'ora entra a
+  30 € inventati; carta Pagamento nelle Conferme arrotonda a 10 centesimi; "Lavori 99,99 € · già incassati 250 €" confonde; cifre a voce non arrotondate.
+- **Clienti**: "i 2 lavori dal 4 dicembre al 4 dicembre"; "da -3 giorni"; "tra 1 giorni"; "Rossi Mario"/"Mario Rossi", apostrofo curvo, "Sig." fanno
+  doppioni a mano; "Aggiungi «Verdi»" nel preventivo non crea il cliente; "In parte · dal più vecchio" paga il lavoro con la stessa cifra;
+  "Ti devono" di Per iniziare salta "100 euro"; si può chiamare un cliente "Cliente eliminato #1"; IVA un centesimo in meno su certe cifre.
+- **Assistente**: sposta nel passato senza chiedere; `fatto: "false"` segna fatto; nessun tetto a prezzo e durata; un campo in più fa perdere ora e
+  durata; esito del preventivo "forse" accettato; dati e regole mescolati nel contesto; manca il giorno della settimana; "l'8", "stasera", anno detto
+  ignorati; "Cosa posso dire?" senza frasi per colore, indirizzo, cambia lavoro, pausa; in prova "manda il conto" non fa niente e non spiega; i 30 secondi
+  non coprono la lettura della risposta.
+- **Sicurezza**: il piano letto dalla memoria del telefono (scritto a mano = Pro sul telefono; Parla, preventivi e copia no: li tiene il server);
+  dopo Esci restano email e profilo in memoria; due schede: una esce, l'altra resta dentro; "Ricomincia da zero" non avvisa il server;
+  tre `window.open` senza `noopener`. `npm audit`: 12 avvisi nella radice (1 critico) e 3 nel server, tutti attrezzi di costruzione, non nell'app.
+- **Copia**: dopo un salvataggio fallito non riprova da sola; senza la riga "lavori" pagamenti e note coperti col vuoto; 31 febbraio accettato;
+  numero doppio non visto se uno è testo; telefono pieno nel ripristino dice "non è una copia"; copia di versione futura rimessa senza avviso;
+  copia vecchia senza archivio mescola i dati; due frasi sbagliate (copia rovinata → "riprova quando c'è campo"; sessione scaduta → "entrato da un
+  altro telefono"); iPhone vecchi senza compressione.
+- **Piani**: in sola lettura il messaggio dice "spostato", "pagato 150 €" mentre sale il foglio; diventato Pro restano i lucchetti nel Profilo finché
+  non riapri; pagamenti e spese già segnati non si aprono per guardarli; prova che finisce col cronometro acceso; "Raccontami di te" primo foglio
+  non saltabile; Pro senza campo oltre 7 giorni legge "Prova finita"; piano rovinato in memoria → "NaN giorni"; la lente non trova "aggiornamenti";
+  "Assistente vocale: Attivo" da fermato; "con la stella ne tieni 5" in prova; parole fuori vocabolario ("Cancellato", "Costo registrato",
+  "Preventivo scartato"); errore del telefono in inglese; altre sei frasi vecchie della guida (elenco in `controllo-piani`).
+- **Server**: database che sbaglia dopo aver contato (frase contata senza risposta); 30 errori di Anthropic chiudono Parla per il giorno in prova;
+  tetto delle segnalazioni saltato tra mezzanotte e le due; frasi con data futura mai cancellate; corpo `null` → errore 500; nessun limite di grandezza
+  prima di leggere; "Disdici" di chi non è più Pro risponde storto; dopo Elimina account restano nome ed email sul cliente Stripe; il registro del
+  pannello non segna le letture (nemmeno lo scarico delle email); come servizio push passa qualsiasi `*.googleapis.com`.
+- **Grafica**: spesa 4 tocchi, acconto 4–5, nuovo cliente 4, promemoria 4–5; due scritte poco leggibili nel tema scuro; tre scritte sotto 13 (bollo del
+  Report 12, "+11" 10, "+" della rotella 9); circa 70 regole a punti fissi non crescono coi caratteri grandi del telefono; a 360 col riquadro
+  "Salva una copia" il tasto Nuovo è mezzo sotto la barra; nota lunghissima nella scheda cliente spinge giù soldi e tasti; importo a 6 cifre non
+  entra coi caratteri grandi; "Fatto con Dimmelo" nel preventivo quasi invisibile (2,37:1).
+- **Test e codice**: `tests/piano.test.js` ha una data scritta a mano e fallisce dal 25 al 31 gennaio 2027; `tests/cronometro.test.js` fallisce il
+  28/03/2027 (ora legale); un test del pannello è fallito una volta su sette col computer sotto sforzo; due funzioni che nessuno chiama
+  (`pagamentiRimuoviDi`, `pagamentiRipristina`). Nessuna funzione doppia.
+
+### COSA REGGE (provato)
+
+- I conti: incassato, da incassare, guadagno, spese, tasse (forfettario, ordinario, tetto), ore, medie, Report, Piano: uguali a quelli fatti a mano,
+  anche letti a schermo; "Ti devono" uguale in sei posti; mai "NaN" a schermo (300 archivi a caso).
+- Le date: nessun giorno che slitta (cambio d'ora, 29 febbraio, capodanno, fuso di New York e della Nuova Zelanda: tutti i test passano).
+- Testi cattivi (codice dentro nomi, note, indirizzi): 192 campi su tutte le schermate, non parte niente. Elimina cliente. Doppio tocco su Salva = un lavoro.
+- Copia su file: esporta e rimetti identico; 16 file rovinati non cambiano niente; due schede; 5.000 lavori in 3,5 s. Senza rete il giro lavoro → fatto → pagamento.
+- Sola lettura: tutti i tasti veri fermi, niente salvato; copia, Esci, Elimina, Passa a Pro funzionano.
+- Assistente: Annulla esatto in 23 casi; non elimina mai; risposte rotte non fanno danni; la frase non si perde.
+- Grafica: nessun errore del programma in tutti i giri, la pagina non scorre mai di lato da sola, nessun tasto coperto dalla barra, Fatto 1 tocco, pagamento intero 2.
+- Server: nessuno legge dati o piano di un altro; guasti di database e Anthropic senza spesa e senza dettagli; niente segreti in git né nell'app costruita.
+
+### COSA NON HO POTUTO PROVARE
+
+Telefono vero (tutto: microfono, notifiche, tasto indietro, G4 col blocco delle finestre, velocità vera); Stripe vero; l'assistente vero;
+PDF e Stampa del preventivo; l'app aperta senza rete e l'arrivo vero di una versione nuova (sul server di prova manca il service worker);
+i prezzi veri di Anthropic contro quelli scritti nel codice (da guardare sulla fattura); "Ricomincia da zero" premuto davvero.
+
+### SCELTE CHE SPETTANO AL TITOLARE
+
+1. Da quali difetti partire (proposta: i 6 gravi + il test del 1° del mese, poi i medi di soldi e copia).
+2. Stesso telefono, account diverso: i dati salgono sul nuovo account senza chiedere. Va bene o si chiede?
+3. Ore: correzione a mano del primo giorno persa quando il cronometro gira il secondo ("vince l'ultima cosa fatta"). Resta così?
+4. Dal "+" › Pagamento: frenare le cifre troppo alte come fa la scheda?
+5. La via del cliente a OpenStreetMap: dirlo nell'informativa (consulente) o toglierlo.
+6. Chi era fermato (account bloccato): fermare anche Parla dal telefono, non solo dal server.
+7. Velocità con tanti dati: quanto lavoro metterci adesso (il fratello ha già 367 clienti).
