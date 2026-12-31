@@ -70,6 +70,7 @@ describe('M2 — stesse cifre in Conti e Clienti', () => {
 describe('M4 / M5 — tasse ordinario', () => {
   it('una spesa con data futura non abbassa le tasse di oggi', () => {
     const y = run('OGGI.getFullYear()');
+    if (run('tra(1)') > y + '-12-31') return;   // il 31 dicembre nell'anno non c'è più un giorno futuro: la prova non si può fare
     run(`datiAttivita.fisco = { regime: 'ordinario' }; pagamenti.push({ nome: 'X', importo: 30000, data: tra(-1) })`);
     const prima = run(`tasseAnno(${y}).tot`);
     run(`spese.push({ id: 1, tipo: 'Attrezzi', importo: 6000, data: tra(5) > '${y}-12-31' ? '${y}-12-31' : tra(5), modo: 'una' })`);
