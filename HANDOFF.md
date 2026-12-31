@@ -512,3 +512,39 @@ Sostituisce "prova con tutto, poi gratis per sempre". La parola "gratis" come pi
   cronometro, preventivo fanno salire "La prova è finita" appena toccati. `scritturaFerma` resta come rete sotto per tutto il resto (modifiche
   dalle schede, Impostazioni). Report in prova: frase sotto il lucchetto, carta più bassa. 903 test, build, percorsi; a schermo su 127.0.0.9
   provate le porte una per una (Fatto solo dai test: nella scheda di prova non c'era un lavoro aperto). Salvato con git, NON pubblicato.
+
+### COLLAUDO PESANTE del 31/12 (account, prova, Stripe, pannello, app): COSA È STATO TROVATO — NIENTE ANCORA CORRETTO
+
+Tre revisori hanno simulato i casi con prove vere. Le prove sono in `server/test/collaudo-account.test.js` (36), `server/test/collaudo-stripe.test.js` (39),
+`tests/collaudo-piani.test.js` (48). I test col nome `BUCO:` passano descrivendo il comportamento SBAGLIATO di oggi: corretto il difetto, vanno girati.
+I punti gravi li ho riletti io nel codice: sono veri.
+
+**A. Ci costano soldi (server)**
+- A1 ALTA `index.js:161`: `max_tokens` negativo azzera la spesa segnata → i tetti in euro non scattano. Correzione: minimo 1.
+- A2 MEDIA `index.js:169,205`: "frase" lo decide il telefono (`X-Tipo`): in prova 30 chiamate al giorno invece di 5; in Pro le 4.500 al mese si saltano.
+- A3 MEDIA `account.js:118`: più Google sullo stesso telefono durante la prova = 5 frasi e 2 preventivi a testa.
+- A4 MEDIA `index.js:218`: 5 account finti riempiono `TETTO_PROVE_EURO` e spengono l'assistente a tutte le prove. Abbassare il tetto a persona in prova.
+- A5 ALTA-ma-senza-rimedio-vero `account.js:151`: prova nuova con Google nuovo + dati del sito cancellati (o "Ricomincia da zero"). Freno possibile: iscrizioni nuove per indirizzo di rete.
+- A6 BASSA: `/misure` senza tetto; sessione senza durata massima; chiavi Google riscaricate a ogni foglio strano; `senza-memoria` vale come telefono unico.
+**B. Clienti che pagano senza che l'app lo sappia (Stripe) — da chiudere PRIMA dei soldi veri**
+- B1 ALTA `stripe.js:126`: Elimina account chiude solo l'abbonamento "ricordato": se l'avviso non è ancora arrivato, l'abbonamento resta vivo.
+- B2 ALTA `admin.js:312`: Elimina dal pannello non dice niente a Stripe.
+- B3 ALTA `stripe.js:95`: due pagine di pagamento aperte = due abbonamenti; disdetta ed Elimina ne fermano uno.
+- B4 ALTA `stripe.js:96`: rinnovo non passato + "Passa a Pro" = secondo abbonamento accanto al vecchio.
+- B5 ALTA/da verificare su Stripe `stripe.js:63`: pagamento che torna indietro (SEPA, contestazione) → resta Pro fino a fine periodo.
+- B6 MEDIA: rimborso e contestazione ignorati; con rinnovo in ritardo non si può disdire dall'app; Elimina account bloccato per sempre se Stripe dice
+  "già chiuso"; due tocchi insieme = due clienti Stripe; "Togli" un pagamento Stripe dal pannello rimette in Prova; bloccare chi paga non ferma gli addebiti.
+- B7 MEDIA `stripe.js:96,58`: chi ha Pro a mano (IL FRATELLO, senza scadenza) se paga con carta perde il Pro a mano. Correzione: mai accorciare.
+- B8 BASSA: formule nel CSV; 40 tentativi di password l'ora per indirizzo; CORS largo sul pannello; nessun registro delle azioni del pannello.
+**C. App**
+- C1 ALTA `10b-profilo-e-impostazioni.js:201`: a prova finita aprire le Impostazioni fa salire "La prova è finita" e ricarica → non si arriva a Copia dei
+  dati, Esci, Elimina account, Abbonamento, guida. È ONLINE, ma oggi nessuno ha la prova finita. Correzione in `scritturaFerma`: foglio solo se cambia qualcosa.
+- C2 ALTA `05e-piano.js:55,77`: chi ESCE dall'account (stato `fuori`) torna a salvare per sempre. Correzione: `fuori` in sola lettura come `finita`.
+- C3 MEDIA `23-attrezzi.js:468`: a voce "ha accettato il preventivo" crea un cliente oltre i 25.
+- C4 MEDIA `10f-copia-online.js:62`: stesso telefono ma svuotato non propone la copia online.
+- C5 MEDIA `05d-account.js:100`: "Non ora" compare o no secondo i tempi di apertura.
+- C6 BASSA: `?pagato=si` scritto a mano dice frasi false; piano "prova" finché `/account/io` non risponde; colore libero dalla guida (`14-guida.js:283`);
+  una dozzina di frasi della guida ancora del modello vecchio (elenco nel rapporto del revisore: `16-manuale-1.js:40-64`, `17-manuale-2.js:134`).
+**Da decidere col titolare**: account "bloccato" deve fermare anche l'app a mano? Rimborso = via il Pro subito? Chi era Pro e scade legge ancora i vecchi Report?
+**A posto (provato)**: nessuno diventa Pro senza pagare né prende il Pro o i dati di un altro; firma degli avvisi Stripe; login Google; pannello chiuso
+senza password; niente XSS trovato nel pannello; niente SQL a stringa; niente chiavi nel codice; corse sui limiti; orologio indietro; copia online.
