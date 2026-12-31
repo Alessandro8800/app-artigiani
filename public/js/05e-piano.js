@@ -102,11 +102,15 @@ function avvisoProva() {
 // (le Impostazioni, la copia dei dati) e prima a prova finita non si riusciva più ad aprirle. _visto = l'ultimo valore visto di ogni riga.
 let _scritturaPersa = false, _fermaAlle = 0;
 const _visto = new Map();
+// (31/12, collaudo) Gli iPhone vecchi (prima di iOS 16.4) non dicono se c'è stato un tocco: lì il foglio non saliva mai. Ce lo segniamo noi.
+let _ultimoTocco = 0;
+if (typeof document !== 'undefined' && document.addEventListener) for (const ev of ['pointerdown', 'touchstart', 'keydown']) document.addEventListener(ev, () => { _ultimoTocco = Date.now(); }, true);
+const toccoAdesso = () => { const ua = typeof navigator !== 'undefined' && navigator.userActivation; return ua ? !!ua.isActive : Date.now() - _ultimoTocco < 5000; };
 function scritturaFerma(righe) {
   const perche = soloLettura();
   if (!perche) { for (const r of righe || []) _visto.set(r.chiave, r.valore); return false; }   // si può scrivere: è questo l'ultimo stato buono
   if (righe && righe.length && righe.every(r => String(r.chiave).startsWith('rotto-'))) return false;   // le righe rovinate messe da parte al caricamento
-  const tocco = typeof navigator !== 'undefined' && navigator.userActivation && navigator.userActivation.isActive;
+  const tocco = toccoAdesso();
   const cambiate = (righe || []).filter(r => _visto.get(r.chiave) !== r.valore);
   if (!tocco || !_visto.size) for (const r of cambiate) _visto.set(r.chiave, r.valore);   // senza tocco (o la prima volta): è solo com'è adesso
   else if (cambiate.length) {

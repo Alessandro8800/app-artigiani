@@ -109,6 +109,8 @@ const COLONNE_NUOVE = [
 // (28/12) Senza questi due indici il server rileggeva tutta la tabella: le sveglie ogni minuto, l'uso a ogni frase
 const INDICI = ['CREATE INDEX IF NOT EXISTS uso_giorno ON uso (giorno)', 'CREATE INDEX IF NOT EXISTS sveglie_quando ON sveglie (quando)'];
 const TABELLE_NUOVE = [
+  // (31/12, collaudo) il registro di quello che si fa dal pannello: quando, cosa, da quale rete (impronta), su chi
+  `CREATE TABLE IF NOT EXISTS registro_pannello (id INTEGER PRIMARY KEY AUTOINCREMENT, quando TEXT NOT NULL, strada TEXT NOT NULL, rete TEXT, dettaglio TEXT)`,
   `CREATE TABLE IF NOT EXISTS frasi (codice TEXT NOT NULL, id TEXT NOT NULL, giorno TEXT NOT NULL, quando TEXT, testo TEXT NOT NULL DEFAULT '', capito TEXT NOT NULL DEFAULT '', esito TEXT NOT NULL DEFAULT '', sistemata INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (codice, id))`,
   `CREATE TABLE IF NOT EXISTS tocchi (codice TEXT NOT NULL, giorno TEXT NOT NULL, evento TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (codice, giorno, evento))`,
   `CREATE TABLE IF NOT EXISTS errori_app (codice TEXT NOT NULL, giorno TEXT NOT NULL, messaggio TEXT NOT NULL, versione TEXT, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (codice, giorno, messaggio))`,
@@ -369,16 +371,33 @@ function passwordGiusta(request, env) {
 // (nemmeno alla password giusta: sennò chi tira a indovinare continuerebbe). Prima c'era solo l'attesa qui sotto, e le
 // richieste mandate insieme non si aspettano tra loro. Ogni richiesta si segna PRIMA di guardare la password, così anche
 // cento mandate nello stesso momento vengono contate; se la password è giusta il segno si toglie: non è uno sbaglio.
-const SBAGLI_PANNELLO = 40;   // il pannello manda 4 richieste insieme: sono 10 password sbagliate in un’ora
+const SBAGLI_PANNELLO = 40;   // richieste sbagliate in un'ora (il pannello ne manda 4 insieme)
+// (31/12, collaudo) Il conto vero è sulle password DIVERSE provate: 10 in un'ora per rete. Prima chi tirava a indovinare ne provava 40
+// (una richiesta per password). La stessa password sbagliata mandata 4 volte insieme dal pannello conta una.
+const PASSWORD_DIVERSE = 10;
+const corta = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('');
+const CAMPI_REGISTRO = ['id', 'utente', 'piano', 'stato', 'pro_fino', 'prova_fino', 'importo', 'mesi', 'giorni_prova', 'prezzo_mese', 'prezzo_anno', 'frasi_mese_prova', 'frasi_mese_pro'];
+const scriviRegistro = (db, strada, rete, dettaglio) => db.prepare('INSERT INTO registro_pannello (quando, strada, rete, dettaglio) VALUES (?, ?, ?, ?)').bind(new Date().toISOString(), String(strada).slice(0, 40), rete, String(dettaglio || '').slice(0, 300)).run().catch(() => {});
 async function pannello(request, env, url) {
-  const db = env.DB, L = limiti(env), chi = 'p:' + await impronta(request, env);
-  if (await segnaTentativo(db, chi) > numero(env.SBAGLI_PANNELLO, SBAGLI_PANNELLO)) return no(429, 'troppi_tentativi', 'Troppe password sbagliate: riprova tra un’ora');
+  const db = env.DB, L = limiti(env), rete = await impronta(request, env), chi = 'p:' + rete;
+  const diverse = async () => ((await db.prepare('SELECT COUNT(*) AS n FROM tentativi WHERE chi LIKE ? AND ora = ?').bind('q:' + rete + ':%', oraTonda()).first()) || { n: 0 }).n;
+  const basta = () => no(429, 'troppi_tentativi', 'Troppe password sbagliate: riprova tra un’ora');
+  if (await segnaTentativo(db, chi) > numero(env.SBAGLI_PANNELLO, SBAGLI_PANNELLO) || await diverse() >= PASSWORD_DIVERSE) return basta();
   if (!passwordGiusta(request, env)) {
+    const data = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+    if (await segnaTentativo(db, 'q:' + rete + ':' + await corta((env.SALE || '') + data)) === 1) await scriviRegistro(db, 'password sbagliata', rete, '');
+    const quante = await diverse();
     await new Promise(r => setTimeout(r, 400));   // chi prova password a caso va piano
-    return no(401, 'password', 'Password sbagliata');
+    return quante > PASSWORD_DIVERSE ? basta() : no(401, 'password', 'Password sbagliata');
   }
   await db.prepare('UPDATE tentativi SET n = n - 1 WHERE chi = ? AND ora = ? AND n > 0').bind(chi, oraTonda()).run();
   const strada = url.pathname.replace('/pannello/api/', '');
+  // Ogni cosa FATTA dal pannello resta scritta (i valori no: solo su chi e che cosa)
+  if (request.method === 'POST') {
+    let c = {}; try { c = await request.clone().json(); } catch (e) { /* niente */ }
+    await scriviRegistro(db, strada, rete, CAMPI_REGISTRO.filter(k => c && c[k] != null && c[k] !== '').map(k => k + '=' + String(c[k]).slice(0, 40)).join(' · '));
+  }
+  if (request.method === 'GET' && strada === 'registro') return json({ righe: (await db.prepare('SELECT quando, strada, rete, dettaglio FROM registro_pannello ORDER BY id DESC LIMIT 200').all()).results });
   if (strada.startsWith('admin/')) return admin(request, env, url, strada.slice(6), { json, no, oggi, L });
   if (request.method === 'GET' && strada === 'dati') {
     const da = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('da') || '') ? url.searchParams.get('da') : oggi().slice(0, 7) + '-01';
@@ -500,7 +519,9 @@ export default {
   },
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    // (31/12, collaudo) Il pannello lo legge solo la sua pagina (stesso indirizzo): alle sue strade niente permesso per gli altri siti
+    const soloSuo = url.pathname.startsWith('/pannello/');
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: soloSuo ? {} : CORS });
     try {
       if (env.DB && (request.method === 'POST' || url.pathname.startsWith('/pannello/api/'))) await preparaTabelle(env.DB);
       if (request.method === 'POST' && url.pathname === '/misure') return await misure(request, env);
@@ -513,7 +534,7 @@ export default {
       if (env.DB && request.method === 'POST' && url.pathname === '/stripe/avviso') return await avvisoStripe(request, env, { json, no });
       if (env.DB && request.method === 'POST' && (url.pathname === '/account/paga' || url.pathname === '/account/portale')) return await pagamento(request, env, url.pathname.replace('/account/', ''), { json, no, segnaTentativo });
       if (env.DB && url.pathname.startsWith('/account/')) return await account(request, env, url, { json, no, impronta, troppiTentativi, segnaTentativo });
-      if (url.pathname.startsWith('/pannello/api/')) return await pannello(request, env, url);
+      if (url.pathname.startsWith('/pannello/api/')) { const r = await pannello(request, env, url), h = new Headers(r.headers); for (const k of Object.keys(CORS)) h.delete(k); return new Response(r.body, { status: r.status, headers: h }); }
       if (env.ASSETS) return env.ASSETS.fetch(request);   // la paginetta (pubblico/index.html)
       return no(404, 'strada', 'Strada sconosciuta');
     } catch (e) {

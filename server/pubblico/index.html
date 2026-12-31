@@ -360,6 +360,8 @@ function vAbbonamenti() {
       <label class="campo">Frasi al mese in Prova (vuoto: senza limite)<input type="number" min="0" id="i-fprova" value="${imp.frasi_mese_prova ?? ''}"></label>
       <label class="campo">Frasi al mese in Pro (vuoto: 4.500)<input type="number" min="0" id="i-fpro" value="${imp.frasi_mese_pro ?? ''}"></label>
     </div><div class="fila" style="margin-top:12px"><button class="tasto pieno" data-fai="salva-imp">Salva le regole</button></div>
+    <h2>Registro del pannello</h2>
+    <div class="carta"><p class="sotto">Tutto quello che viene fatto da questo pannello, e le password sbagliate. Se vedi una riga che non hai fatto tu, cambia la password.</p><div class="fila"><button class="tasto" data-fai="registro">Mostra le ultime 200 righe</button></div><div id="registro" style="margin-top:12px;font-size:13px;line-height:1.7"></div>
     <p class="nota">I giorni di prova valgono per chi si iscrive da adesso. Sopra a tutto resta il tetto di sicurezza di ${soldi(P.limiti.tettoPersonaEuro)} al mese a persona. I prezzi servono per i conti di questa pagina: l’incasso vero arriverà con Stripe.</p></div>
     <div class="griglia g2"><div><h2>Piani in scadenza · entro 7 giorni</h2>
       ${P.inScadenza.length ? `<div class="tab-scorri"><table><tbody>${P.inScadenza.map(p => `<tr class="tocca" data-apri="${esc(p.id)}"><td><div class="chi"><b>${esc(p.nome || p.email)}</b><small>${esc(p.email)}</small></div></td><td>${etPiano(p)}</td><td>${esc(scadenza(p))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="carta vuoto">Nessuno.</div>'}</div>
@@ -444,6 +446,7 @@ document.addEventListener('click', async e => {
     else if (d.fai === 'pagamento') { await api('admin/pagamento', { utente: APERTO, importo: $('pg-euro').value, mesi: $('pg-mesi').value, nota: $('pg-nota').value }); avvisa('Pagamento segnato: ora è Pro'); await ricarica(true); }
     else if (d.fai === 'esci-utente') { if (!confirm('Farlo uscire da tutti i telefoni? Dovrà rientrare con Google.')) return; await api('admin/esci', { id: APERTO }); avvisa('Fatto uscire'); await ricarica(true); }
     else if (d.fai === 'elimina-utente') { const p = SCHEDA.utente; if (prompt(`Eliminare per sempre l’account di ${p.email}, con la sua copia online?\nNon si torna indietro. Per confermare scrivi ELIMINA`) !== 'ELIMINA') return; await api('admin/elimina', { id: APERTO }); chiudiScheda(); avvisa('Account eliminato'); await carica(); }
+    else if (d.fai === 'registro') { const r = await api('registro'); $('registro').innerHTML = (r.righe || []).map(x => `<div><b>${esc(new Date(x.quando).toLocaleString('it-IT'))}</b> · ${esc(x.strada)}${x.dettaglio ? ' · ' + esc(x.dettaglio) : ''} <span style="opacity:.5">rete ${esc(x.rete || '')}</span></div>`).join('') || 'Ancora niente.'; }
     else if (d.fai === 'salva-imp') { const r = await api('admin/impostazioni', { giorni_prova: $('i-giorni').value, prezzo_mese: $('i-mese').value, prezzo_anno: $('i-anno').value, frasi_mese_prova: $('i-fprova').value, frasi_mese_pro: $('i-fpro').value }); avvisa('Regole salvate'); await carica(); }
   } catch (err) { if (!/^(password|errore)/.test(err.message)) { console.error(err); avvisa('Qualcosa non è andato'); } }
 });

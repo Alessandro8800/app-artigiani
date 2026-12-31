@@ -573,3 +573,11 @@ l'ora, CORS largo, nessun registro delle azioni; il server tiene la copia online
 **DA CAMBIARE QUANDO SAREMO LIVE (in più)**: su Stripe, nell'avviso (webhook), aggiungere gli eventi `charge.refunded` e `charge.dispute.created`
 (senza, rimborsi e contestazioni non arrivano); verificare con Managed Payments come arrivano davvero; alzare `ISCRIZIONI_ORA` nei giorni di promozione.
 **30/01/2027**: la prova del pagamento rifiutato resta valida; se dopo si tocca "Passa a Pro" ora si apre "Carta e ricevute" (è giusto).
+- (31/12 notte) Chiusi anche: **password del pannello** (10 password DIVERSE l'ora per rete: la stessa sbagliata mandata 4 volte dal pannello conta una;
+  resta il tetto di 40 richieste), **registro del pannello** (tabella `registro_pannello`: ogni POST del pannello e ogni password sbagliata; si legge in
+  Abbonamenti › "Registro del pannello", strada GET `/pannello/api/registro`), **pannello non leggibile da altri siti** (niente CORS sulle strade `/pannello/`),
+  **iPhone vecchi** (`toccoAdesso()` in `05e-piano.js`: dove manca `userActivation` il tocco lo segna l'app). Test: app 1030, server 237. NON pubblicato.
+  Il titolare ha scelto di lasciare `TETTO_PERSONA_PROVA_EURO` a 2 €.
+  Restano aperti apposta: prova rifatta con Google nuovo + dati del sito cancellati (solo frenata); "qualunque abbonamento attivo vale Pro" (NON si filtra
+  per prezzo: quando arriveranno le tariffe nuove da 15/149 chi ha quelle vecchie perderebbe Pro); eventi Stripe di rimborso/contestazione (quando saremo live).
+  Non visti a schermo: la sezione "Registro del pannello" (serve la password del titolare).

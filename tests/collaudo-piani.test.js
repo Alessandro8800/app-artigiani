@@ -74,6 +74,12 @@ describe('1 · PROVA FINITA: leggere deve restare libero', () => {
     run(`_finti['piano-foglio'] = { remove() {} }; chiudiFoglioPiano()`);   // "Non ora"
     expect(run('_ricariche')).toBe(1);
   });
+  it('CHIUSO: iPhone vecchi (non dicono se c\'è stato un tocco): il foglio sale lo stesso dopo un tocco vero', () => {
+    finita(); run('navigator.userActivation = undefined; _ultimoTocco = 0; ' + cambia + 'dbSalva(); giraTimer(0)');
+    expect(run('_fogli')).toEqual([]);                            // nessun tocco: è un salvataggio automatico
+    run('_ultimoTocco = Date.now(); lavori[lavori.length - 1].prezzo = 99; dbSalva(); giraTimer(0)');
+    expect(run('_fogli')).toEqual(['finita']);
+  });
   it('CHIUSO: la prova finisce con l\'app aperta → un salvataggio identico a quello già scritto non fa salire niente', () => {
     prova(); run('tocco(true); dbSalva()');
     run('dbSalva()');

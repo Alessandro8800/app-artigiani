@@ -434,11 +434,14 @@ describe('3. Il pannello del titolare', () => {
   });
   // BUCO (BASSA): il commento dice "10 password sbagliate in un'ora", ma chi tira a indovinare manda UNA richiesta per password:
   // ne prova 40 l'ora per indirizzo di rete (e cambiando indirizzo ricomincia: non c'è un tetto generale). TENTATIVI_ORA qui non conta.
-  it('BUCO: da un indirizzo di rete si provano 40 password l’ora, non 10', async () => {
+  it('CHIUSO: da un indirizzo di rete si provano 10 password diverse l’ora; la stessa sbagliata 4 volte conta una', async () => {
+    for (let g = 0; g < 9; g++) expect((await Promise.all([0, 1, 2, 3].map(() => chiedi('/pannello/api/admin/utenti', null, 'sempre-la-stessa', { 'CF-Connecting-IP': '203.0.113.9' }, 'GET')))).map(r => r.status)).toEqual([401, 401, 401, 401]);
+    expect((await chiedi('/pannello/api/admin/utenti', null, PW, { 'CF-Connecting-IP': '203.0.113.9' }, 'GET')).status).toBe(200);
     const prova = i => chiedi('/pannello/api/admin/utenti', null, 'sbagliata-' + String(i).padStart(7, '0'), { 'CF-Connecting-IP': '203.0.113.7' }, 'GET');
     const stati = (await Promise.all(Array.from({ length: 45 }, (_, i) => prova(i)))).map(r => r.status);
-    expect(stati.filter(s => s === 401).length).toBe(40);
-    expect(stati.filter(s => s === 429).length).toBe(5);
+    expect(stati.filter(s => s === 401).length).toBe(10);
+    expect(stati.filter(s => s === 429).length).toBe(35);
+    expect(riga("SELECT COUNT(*) AS n FROM registro_pannello WHERE strada = 'password sbagliata'").n).toBeGreaterThanOrEqual(10);
     // da un altro indirizzo si ricomincia da capo, e la password giusta passa
     expect((await chiedi('/pannello/api/admin/utenti', null, 'sbagliata-altro-ip', { 'CF-Connecting-IP': '203.0.113.8' }, 'GET')).status).toBe(401);
     expect((await chiedi('/pannello/api/admin/utenti', null, PW, { 'CF-Connecting-IP': '203.0.113.8' }, 'GET')).status).toBe(200);
@@ -447,10 +450,16 @@ describe('3. Il pannello del titolare', () => {
   });
   // BUCO (BASSA): le risposte del pannello (email, telefoni, frasi) escono con "Access-Control-Allow-Origin: *". Non c'è un cookie,
   // quindi un sito qualunque non entra senza la password; ma con la password in mano le legge da qualsiasi pagina, non solo dal pannello.
-  it('BUCO: le risposte del pannello sono leggibili da qualunque sito (CORS *), protette solo dalla password', async () => {
+  it('CHIUSO: le risposte del pannello non sono leggibili da un altro sito; l’app continua a parlare col server', async () => {
     await entra();
     const r = await chiedi('/pannello/api/admin/utenti', null, PW, { Origin: 'https://cattivo.esempio' }, 'GET');
-    expect(r.status).toBe(200); expect(r.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(r.status).toBe(200); expect(r.headers.get('Access-Control-Allow-Origin')).toBeNull();
+    const pre = await chiedi('/pannello/api/admin/utenti', null, null, { Origin: 'https://cattivo.esempio' }, 'OPTIONS'); expect(pre.headers.get('Access-Control-Allow-Origin')).toBeNull();
+    expect((await chiedi('/account/io', null, 'x', { Origin: 'https://dimmelo.app' }, 'GET')).headers.get('Access-Control-Allow-Origin')).toBe('*');
+    // e quello che si fa dal pannello resta nel registro
+    await pannello('utente', { id: utente().id, stato: 'bloccato' });
+    expect(riga("SELECT dettaglio FROM registro_pannello WHERE strada = 'admin/utente'").dettaglio).toContain('stato=bloccato');
+    expect((await (await chiedi('/pannello/api/registro', null, PW, {}, 'GET')).json()).righe.length).toBeGreaterThan(0);
   });
   it('a posto: il pannello mostra i numeri della copia online, mai i dati dentro; e mai i gettoni o le impronte', async () => {
     const g = await pro();
