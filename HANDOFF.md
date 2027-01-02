@@ -13,9 +13,10 @@ Questo file tiene **solo quello che è vero oggi**: se una cosa diventa vecchia,
 - **L'app si chiama Dimmelo**, è solo per giardinieri. Indirizzo: **https://dimmelo.app** (Cloudflare). Esiste ancora all'indirizzo
   vecchio `alessandro8800.github.io/app-artigiani`: è la stessa app, pubblicata due volte dallo stesso `main`.
 - **Un solo utente vero**: il fratello del titolare, giardiniere. **Dal 29/12 è su dimmelo.app** (trasloco fatto dal vero), entrato con Google, piano Pro.
-- **Pubblicato il 28/12 sera**: server e app (`origin/main` = `6065dbe`). **Dal 30/12 sul ramo `meno-roba` c'è in più il blocco delle cose piccole,
-  NON pubblicato**: quando il titolare lo dice, prima il server (`wrangler deploy`), poi l'app.
-  Niente di nuovo è ancora stato provato dal vero (vedi "Mai provato"). **Si lavora sul ramo `meno-roba`.**
+- **Pubblicato il 2/1/2027**: server (`wrangler deploy`, il titolare) e app (`origin/main` = `bbf5c09`), con TUTTO quello che c'è in questo file:
+  collaudo del 31/12, modello Prova/Pro, controllo generale (blocchi 1, 2 e 3). Controllato: la versione nuova è arrivata su dimmelo.app e su github.io.
+  **Dove più sotto c'è scritto "NON pubblicato", vale questa riga: è pubblicato.** Non c'è niente di salvato e non pubblicato. **Si lavora sul ramo `meno-roba`.**
+  Il fratello usa la versione nuova dal 2/1: è lui la prova dal vero. Se nota qualcosa di strano si può tornare alla versione di prima.
   Dal 28/12 sera il vecchio codice del fratello non vale più: Parla gli torna quando entra con Google (trasloco).
 - **Chi decide cosa**: dal 21/12 il prodotto lo guida Claude ("diventa il ceo dell'app"). Restano solo del titolare: `git push`,
   `wrangler deploy`, soldi (chiavi, account, domini, Stripe), l'ultima parola.
@@ -75,13 +76,16 @@ I conteggi vecchi fatti col codice non passano al suo account.
 
 1. ✅ Trasloco del fratello: fatto il 29/12. **Resta**: quando lui ha tolto l'app vecchia e nessuno usa più github.io, togliere
    `INDIRIZZO_VECCHIO` e spegnere GitHub Pages, se no resta una seconda app per sempre.
-2. **Stripe**: pagina di pagamento e server che mette Pro da solo. Nell'app il punto è uno solo: `vaiAPagare(ogni)` in `05e-piano.js`
-   (oggi apre WhatsApp verso il titolare); la disdetta è `cambiaDisdetta` e la strada `/account/disdici` del server.
+2. **Stripe: passare dai soldi finti ai soldi veri.** Il codice c'è, è pubblicato e provato in Sandbox (paga, disdici, rinnovo, elimina). Prima dei soldi veri:
+   col commercialista a chi è intestato l'account e l'IVA (oggi il cliente paga 12,20 €, non 10); le chiavi vere le mette il titolare.
+   Ancora da vedere dal vero: il pagamento che non passa (prova naturale il 30/01/2027) e, caso raro, che "Elimina account" tolga la scheda del cliente da Stripe
+   (fatto l'1/1, provato solo con lo Stripe finto; per il titolare è un caso limite: si guarda alla prima occasione).
 3. **Privacy e Termini nell'app**, appena il consulente li dà: due rimandi sotto il tasto di Google nella schermata Entra, e il link vero in
    Impostazioni › Privacy (oggi c'è scritto "presto disponibili", `10-voci-impostazioni.js`). **Finché non ci sono, niente sconosciuti.**
 4. **Pagina di presentazione online** (`prove/pagina-presentazione`): manca la foto vera.
 5. **Dieci giardinieri veri**, un mese a guardare cosa succede. Niente Play Store per ora.
-6. **Prima degli sconosciuti: chiudere la lista del CONTROLLO GENERALE** (in fondo a questo file): gravi fatti l'1/1, restano medi e piccoli.
+6. ✅ Controllo generale: chiuso e pubblicato il 2/1/2027. Quello che resta (poco, e quasi tutto scelte o limiti accettati) è in fondo, sotto "RESTA APERTO".
+7. **Protezione in più della pagina** (Content-Security-Policy): in un giro a parte, da sola, con le prove sul telefono (vedi "RESTA APERTO").
 
 ### Mai provato (si prova il giorno del trasloco, o subito dopo)
 
@@ -589,7 +593,7 @@ l'ora, CORS largo, nessun registro delle azioni; il server tiene la copia online
 **Il titolare (31/12): va risolto TUTTO, gravi, medi e piccoli. Le decisioni importanti passano da lui, le piccole le prende Claude.**
 Questa è la lista unica. Si lavora a blocchi; ogni riga corretta prende **✅** davanti e la sua prova passa da `BUCO:` a `CHIUSO:`.
 Per sapere cosa resta: `grep -c "BUCO" tests/controllo-*.test.js server/test/controllo-server.test.js` (devono arrivare a zero, tranne le scelte lasciate al titolare).
-**A che punto siamo (1/1/2027)**: blocco 1 FATTO (i 6 gravi + i test legati alla data) e blocco 2 FATTO (medi e piccoli), salvati con git, **NON pubblicati**. Nelle liste qui sotto vale questa regola: **tutto è chiuso, tranne quello che sta in "RESTA APERTO"**. Le prove sono nei `controllo-*.test.js`: `CHIUSO:` = corretto, `BUCO:` = ancora aperto (ne restano 5).
+**A che punto siamo (2/1/2027)**: blocchi 1, 2 e 3 FATTI e **PUBBLICATI il 2/1/2027** (server e app). Nelle liste qui sotto vale questa regola: **tutto è chiuso, tranne quello che sta in "RESTA APERTO"**. Le prove sono nei `controllo-*.test.js`: `CHIUSO:` = corretto, `BUCO:` = ancora aperto (ne restano 5).
 
 ### BLOCCO 2 (1/1/2027): medi e piccoli — cosa è cambiato e cosa RESTA APERTO
 
@@ -624,8 +628,8 @@ Fatto da sei correttori, ognuno coi suoi file; le loro note (cosa, dove, decisio
 - Una spesa già segnata si apre anche a prova finita; il numero di una nota va in pagina solo se è un numero; "Preventivo eliminato" (era "scartato"); mai più "-0 €".
 
 **RESTA APERTO**
-1. **Da provare su un telefono vero prima di pubblicare** (Android e iPhone): il tasto Salva che resta sopra la tastiera in Nota, Pagamento e Spesa (la parte più delicata); le notifiche (quelle preparate prima dell'aggiornamento, toccate ad app chiusa, aprono solo l'app); la domanda "Sono tuoi?" entrando con un altro account; "Elimina account" su Stripe di prova.
-2. *Deciso dal titolare: dopo, in un giro a parte* — Content-Security-Policy (l'elenco degli indirizzi permessi). L'elenco per `connect-src` è in `corretto-copia-piani.md`. Da mettere da sola e provare sul telefono: entrata con Google, meteo, vie, pagamento. (`BUCO` in `controllo-sicurezza`)
+1. **Da guardare sul telefono vero** (pubblicato il 2/1: lo sta usando il fratello; chiedergli) (Android e iPhone): il tasto Salva che resta sopra la tastiera in Nota, Pagamento e Spesa (la parte più delicata); le notifiche (quelle preparate prima dell'aggiornamento, toccate ad app chiusa, aprono solo l'app); la domanda "Sono tuoi?" entrando con un altro account; "Elimina account" su Stripe di prova.
+2. *Deciso dal titolare: dopo, in un giro a parte* — Content-Security-Policy (l'elenco degli indirizzi permessi). Indirizzi che l'app chiama davvero (`connect-src`): `'self'`, `dettalo-assistente.dettalo-assistente.workers.dev`, `photon.komoot.io`, `nominatim.openstreetmap.org`, `api.met.no`, `accounts.google.com`; per l'entrata con Google servono anche `script-src` e `frame-src https://accounts.google.com` (è il punto che rischia di rompersi); WhatsApp, mappe e pagamento sono pagine che si aprono, non entrano. Da mettere da sola e provare sul telefono: entrata con Google, meteo, vie, pagamento. (`BUCO` in `controllo-sicurezza`)
 3. *Limite accettato dal titolare* — assistente in prova: chi parla diretto col server arriva a 30 chiamate al giorno (consumano le 5 frasi; centesimi, sotto il tetto di spesa).
 4. *Limite noto, senza rimedio sul telefono* — il piano letto dalla memoria del telefono si può scrivere a mano finché il server non risponde; Parla e la copia li controlla comunque il server. (`BUCO` in `controllo-sicurezza`)
 5. iPhone vecchi senza compressione: 5.000 lavori superano il limite della copia online. Lontano. (`BUCO` in `controllo-copia`)
