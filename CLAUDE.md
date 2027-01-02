@@ -18,7 +18,8 @@ Prima di cambiare un bottone, un'icona o un colore leggi `design/VOCABOLARIO.md`
 5. **Tutto modificabile nel tempo**: cliente, descrizione, prezzo, data, pagamenti.
 6. **Salvare con git** solo con `npm test` e `npm run build` che passano.
    Prima di `git push`: anche `npm run percorsi` (prove fisse dei percorsi principali, serve `npm run dev` acceso).
-   Dal 12/12 le rifà anche GitHub a ogni push (`.github/workflows/pubblica.yml`): se non passano, non pubblica.
+   Dal 12/12 le rifà anche GitHub a ogni push (`.github/workflows/pubblica.yml`), ma dal 2/1/2027 è solo un controllo:
+   l'app la pubblica Cloudflare su dimmelo.app a ogni push su `main`, anche se quel controllo non passa. Per questo si prova PRIMA, qui.
    **Mai `git push`** se il titolare non lo chiede (e non proporlo a fine lavoro): il push pubblica sul telefono di chi la usa.
    Il server lo pubblica solo il titolare (`npx wrangler deploy` dentro `server/`), prima dell'app.
 7. **Prove solo sugli indirizzi 127.0.0.x**, mai su `localhost` (è la scheda del titolare, con i suoi dati).

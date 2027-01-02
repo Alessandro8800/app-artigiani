@@ -85,13 +85,13 @@ const pianoGratis = () => pianoAdesso().tipo !== 'pro';
 const provaFinita = () => pianoAdesso().tipo === 'finita';
 // (31/12, collaudo) Quando l'app è in SOLA LETTURA, e perché: 'finita' (prova finita), 'bloccato' (account fermato dal titolare),
 // 'fuori' (non è entrato: prima bastava uscire dall'account per tornare a segnare per sempre). '' = si può segnare.
-// Non vale sul vecchio indirizzo (lì non si entra) né nelle prove automatiche, come la schermata Entra.
+// Non vale nelle prove automatiche, come la schermata Entra.
 function soloLettura() {
   const t = pianoAdesso().tipo;
   if (t === 'finita' || t === 'bloccato') return t;
   if (t !== 'fuori') return '';
-  const prove = typeof navigator !== 'undefined' && navigator.webdriver, vecchio = typeof INDIRIZZO_VECCHIO !== 'undefined' && INDIRIZZO_VECCHIO;
-  return !prove && !vecchio && typeof serverAssistente === 'function' && serverAssistente() ? 'fuori' : '';
+  const prove = typeof navigator !== 'undefined' && navigator.webdriver;
+  return !prove && typeof serverAssistente === 'function' && serverAssistente() ? 'fuori' : '';
 }
 // (31/12, il titolare) L'avviso della prova, dentro Avvisi: da 5 giorni prima della fine, e fisso quando è finita
 const GIORNI_AVVISO_PROVA = 5;

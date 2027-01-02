@@ -40,7 +40,7 @@ Ogni file deve stare in piedi da solo (una funzione non può cominciare in un fi
 | `05-salvataggio.js` | Caricare e salvare i dati (`dbSalva`), la scritta "Salvato" (`segnaSalvato`) |
 | `05b-note-rapide.js` | Note rapide |
 | `05c-chiamate-assistente.js` | **Le chiamate all'assistente** (`chiamaClaude`: sempre dal nostro server `serverAssistente`, con il gettone dell'account), limiti e conteggi |
-| `05d-account.js` | Entrare con Google (`apriEntra`, `entraConGoogle`), "Prima la provo", Esci; (28/12) `INDIRIZZO_VECCHIO`: sull'indirizzo di prima (github.io) la schermata Entra dice che ci siamo spostati |
+| `05d-account.js` | Entrare con Google (`apriEntra`, `entraConGoogle`), "Prima la provo", Esci |
 | `05e-piano.js` | (24/12) **I piani**: Prova gratis / Dimmelo Pro. Il piano in memoria (`pianoAdesso`, `aggiornaPiano`, `ricordaPiano`), i limiti del gratis (`fermaParla`, `fermaClienteNuovo`, `fermaPreventivoNuovo`, `fermaReport`), il foglio (`apriFoglioPiano`), la pagina "Passa a Pro" (`apriPaginaPro`) e **il punto unico del pagamento** (`vaiAPagare`: oggi WhatsApp, domani Stripe) (25/12) La voce **Abbonamento** delle Impostazioni (`apriAbbonamento`, `disegnaAbbonamento`) e la disdetta (`cambiaDisdetta`, punto unico). |
 | `06-assistente-ai.js` | Microfono, tasto Parla, casella Scrivi, controlli sulle operazioni (`validaOperazione`), Conferme (`aggiungiVoceInbox`), cronometro e preventivo a voce. (21/12) L'assistente vecchio è stato tolto: le frasi le capisce solo `23-attrezzi.js` |
 | `07-clienti.js` | Pagina Clienti (`disegnaClienti`), rubrica, solleciti (`passoSollecito`), scheda cliente (`apriScheda`/`disegnaScheda`), pagamento da cambiare (`apriPagamento`), `linkWhatsApp`, `ilGiorno` |

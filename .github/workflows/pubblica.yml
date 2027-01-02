@@ -1,7 +1,8 @@
 # Ogni volta che si manda una nuova versione su GitHub (ramo main):
-# controlla i test, prova i percorsi principali con un telefono finto, costruisce l'app e la pubblica su GitHub Pages.
-# Se una prova non passa, NON si pubblica: sul telefono resta la versione di prima.
-name: Pubblica l'app
+# controlla i test, prova i percorsi principali con un telefono finto e costruisce l'app.
+# (2/1/2027) NON pubblica più niente: l'indirizzo vecchio (github.io) è spento. L'app la pubblica Cloudflare su dimmelo.app,
+# per conto suo, a ogni push su main: questo controllo NON la ferma. Se qui una prova non passa, arriva l'avviso di GitHub.
+name: Controlla l'app
 
 on:
   push:
@@ -10,11 +11,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: controlli
   cancel-in-progress: true
 
 jobs:
@@ -46,16 +45,3 @@ jobs:
             dev.log
           if-no-files-found: ignore
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  pubblica:
-    needs: costruisci
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4

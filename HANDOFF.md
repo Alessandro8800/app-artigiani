@@ -10,8 +10,9 @@ Questo file tiene **solo quello che è vero oggi**: se una cosa diventa vecchia,
 
 ## Dove siamo
 
-- **L'app si chiama Dimmelo**, è solo per giardinieri. Indirizzo: **https://dimmelo.app** (Cloudflare). Esiste ancora all'indirizzo
-  vecchio `alessandro8800.github.io/app-artigiani`: è la stessa app, pubblicata due volte dallo stesso `main`.
+- **L'app si chiama Dimmelo**, è solo per giardinieri. Indirizzo: **https://dimmelo.app** (Cloudflare), l'unico.
+  L'indirizzo vecchio `alessandro8800.github.io/app-artigiani` è **spento dal 2/1/2027**: il codice del trasloco è stato tolto e GitHub non pubblica più
+  (fa solo i controlli). **Attenzione: Cloudflare pubblica `main` anche se i controlli di GitHub non passano**: si prova prima, sul computer.
 - **Un solo utente vero**: il fratello del titolare, giardiniere. **Dal 29/12 è su dimmelo.app** (trasloco fatto dal vero), entrato con Google, piano Pro.
 - **Pubblicato il 2/1/2027**: server (`wrangler deploy`, il titolare) e app (`origin/main` = `bbf5c09`), con TUTTO quello che c'è in questo file:
   collaudo del 31/12, modello Prova/Pro, controllo generale (blocchi 1, 2 e 3). Controllato: la versione nuova è arrivata su dimmelo.app e su github.io.
@@ -26,56 +27,19 @@ Questo file tiene **solo quello che è vero oggi**: se una cosa diventa vecchia,
 1. **Prima il server**, lo lancia il titolare: `cd C:\Users\Ale\Desktop\app-artigiani\server; npx wrangler deploy`
 2. **Poi l'app**: `npx vitest run`, `npm run build`, `npm run percorsi`, poi `git push origin meno-roba:main` e `git push origin meno-roba`.
    (remote `origin` = `github.com/Alessandro8800/app-artigiani`; il titolare ha anche un altro account GitHub: non confondere.)
-3. Il push aggiorna **tutti e due gli indirizzi** in pochi minuti: GitHub rifà test, percorsi e build (`.github/workflows/pubblica.yml`) e
-   pubblica su github.io; Cloudflare costruisce `main` e pubblica su dimmelo.app (Worker `app-artigiani`, account Cloudflare "3farminfo").
+3. Il push su `main` aggiorna **dimmelo.app** in pochi minuti: la costruisce e la pubblica Cloudflare (Worker `app-artigiani`, account "3farminfo").
+   GitHub rifà test, percorsi e build (`.github/workflows/pubblica.yml`) ma dal 2/1/2027 è solo un controllo: non pubblica e non ferma Cloudflare.
 4. Sul telefono l'app si aggiorna da sola alla prima apertura (o Impostazioni, in fondo, "Cerca aggiornamenti"). I dati restano.
 
 Con l'app nuova e il server vecchio non si rompe niente, ma piani, copia online nuova e tetti nuovi non valgono.
 **Appena il server nuovo è su, il vecchio codice dell'assistente del fratello smette di funzionare**: per questo si pubblica il giorno del trasloco.
 
-## Il trasloco del fratello (da github.io a dimmelo.app)
-
-Scritto il 28/12. **Non ancora fatto, non provato su un telefono vero.** Sostituisce la vecchia lista "Il giorno col fratello".
-
-**Come funziona.** Sull'indirizzo vecchio l'app, dopo l'aggiornamento, mostra "Entra" con la frase "Ci siamo spostati su dimmelo.app".
-Lui entra con Google lì; la copia dei dati sale online; l'app dice "I tuoi dati sono al sicuro online: N lavori, N clienti" e apre
-dimmelo.app. Lì installa, entra con lo stesso Google, e compare "Abbiamo trovato i tuoi dati" → "Rimetti tutto qui".
-Codice: `INDIRIZZO_VECCHIO` in `05d-account.js`, `avvisaSpostamento` in `10f-copia-online.js`, test in `tests/copia-online.test.js`.
-
-**La sera prima (il titolare, da solo):**
-1. Google Cloud (console.cloud.google.com, progetto **Dimmelo**) › Google Auth Platform › **Clients** › il client "Dimmelo" ›
-   **Authorized JavaScript origins** › Add URI: `https://alessandro8800.github.io` › Save. Senza questo, sull'indirizzo vecchio il tasto
-   di Google dà errore. Google dice che può volerci da pochi minuti a qualche ora: per questo la sera prima.
-2. Creare davvero l'email **infodimmelo@gmail.com** (è quella di "Segnala un problema"; costante `EMAIL_ASSISTENZA` in `05e-piano.js`).
-
-**Col telefono del fratello in mano (o al telefono con lui):**
-1. **Rete di sicurezza.** Sul suo telefono, nell'app di adesso: Impostazioni › Copia dei dati › "Manda la copia a me su WhatsApp". Controllare che il file sia arrivato.
-2. Il titolare pubblica il **server** (comando sopra).
-3. Il titolare fa pubblicare l'**app** (push). Aspettare 5 minuti.
-4. Sul suo telefono: aprire l'app, Impostazioni, in fondo "Cerca aggiornamenti". Compare la schermata **Entra** con "Ci siamo spostati su dimmelo.app".
-5. Tocca il tasto di Google e sceglie il suo account.
-6. Dopo qualche secondo compare **"Ci siamo spostati su dimmelo.app — I tuoi dati sono al sicuro online: N lavori, N clienti"**.
-   Controllare che i numeri siano i suoi. Tocca **Apri dimmelo.app**.
-7. Si apre Chrome sulla pagina "scarica": tocca **Installa l'app**. Poi apre l'app **dall'icona nuova**.
-8. Nella nuova: **Entra con Google**, lo stesso account. Compare **"Abbiamo trovato i tuoi dati"** → **Rimetti tutto qui**. L'app si riapre.
-9. Controllare insieme: i clienti, i lavori della settimana, "Ti devono". Devono essere uguali a prima.
-10. **Togliere l'app vecchia.** Sono due icone "Dimmelo": la vecchia è quella che, aperta, mostra "Ci siamo spostati". Tenere premuta l'icona › Disinstalla.
-11. Il titolare apre il pannello › Utenti › la scheda del fratello › lo mette **Pro**.
-12. Prova: una frase a Parla; Impostazioni › Notifiche › "Mandami una prova" (sul nuovo indirizzo il permesso va ridato).
-
-**Se qualcosa non va:**
-- Al passo 5 il tasto di Google dà errore → l'origine non è ancora attiva su Google. Si salta ai passi 7–8 e, al posto di "Abbiamo trovato i tuoi dati",
-  si usa il file: nella nuova, Impostazioni › Copia dei dati › "Rimetti i dati da una copia" › Cerca il file nel telefono › lente › `copia-lavori`.
-- Al passo 8 non compare "Abbiamo trovato i tuoi dati" → stessa strada col file.
-- In ogni caso **i dati sull'app vecchia restano lì finché non la si toglie**: non togliere la vecchia prima del passo 9.
-
-**Cosa non passa col trasloco** (sta fuori dal database): tema e grandezza del testo, il permesso delle notifiche, la bozza di un lavoro a metà.
-I conteggi vecchi fatti col codice non passano al suo account.
 
 ## Da fare, in ordine
 
-1. ✅ Trasloco del fratello: fatto il 29/12. **Resta**: quando lui ha tolto l'app vecchia e nessuno usa più github.io, togliere
-   `INDIRIZZO_VECCHIO` e spegnere GitHub Pages, se no resta una seconda app per sempre.
+1. ✅ Trasloco del fratello: fatto il 29/12; indirizzo vecchio spento il 2/1/2027 (lui ha tolto l'icona vecchia e usa dimmelo.app dalla schermata home).
+   Restano al titolare, con calma: su GitHub togliere la pubblicazione delle Pages (Settings › Pages › Unpublish site) e su Google Cloud togliere
+   `https://alessandro8800.github.io` dalle "Authorized JavaScript origins". I passi del trasloco sono in `git` (HANDOFF fino a `eaa8ca8`).
 2. **Stripe: passare dai soldi finti ai soldi veri.** Il codice c'è, è pubblicato e provato in Sandbox (paga, disdici, rinnovo, elimina). Prima dei soldi veri:
    col commercialista a chi è intestato l'account e l'IVA (oggi il cliente paga 12,20 €, non 10); le chiavi vere le mette il titolare.
    Ancora da vedere dal vero: il pagamento che non passa (prova naturale il 30/01/2027) e, caso raro, che "Elimina account" tolga la scheda del cliente da Stripe
@@ -276,7 +240,7 @@ Prove: `prove/apertura-nome/index.html` (come esce il nome: scelta la **C**, log
 - **Costi fissi**: ogni quanto è `ogniMesi` (1–12; i vecchi `frequenza` mensile/trimestrale/annuale valgono ancora): usare `mesiRic(r)`.
 - **Worktree**: mai `node_modules` collegato dentro un worktree (`git worktree remove` cancella i pacchetti veri).
 - **Serie**: `togliRipetuti(nome, cosa)` toglie solo la serie di quel lavoro; un cliente può averne più di una. **Elimina cliente** (scelta del titolare, non riaprire): i soldi già presi restano nei Conti. I lavori pagati restano in `lavori` col segno `eliminato` (per la parte pagata) e i pagamenti restano, tutti rinominati **"Cliente eliminato #N"** (`nomeClienteEliminato`: #1, #2…) senza telefono, indirizzo e note, e **non più modificabili** (`fermaEliminato` in `apriScheda`, `apriModifica`, `apriFoglio`, `apriLavoro`, `apriPagamento`); `clientiConosciuti` salta chi ha solo lavori col segno. Chi ha pagato tutto si elimina senza domande; se deve ancora dei soldi l'app lo ricorda e chiede. Quei lavori si vedono ancora nei giorni passati del calendario. **I preventivi fatti per lui restano com'erano**, col nome vero: un documento già creato si tiene (scelta del titolare).
-- **Indirizzo vecchio**: `INDIRIZZO_VECCHIO` (github.io) cambia la schermata Entra e fa partire il trasloco. Quando il fratello è passato e nessuno usa più github.io, si può togliere (e spegnere GitHub Pages).
+- **Indirizzo vecchio** (github.io): spento il 2/1/2027, codice del trasloco tolto.
 - **Il server resta `dettalo-assistente`**: cambiargli nome cambierebbe indirizzo e database.
 
 ## Dati salvati

@@ -135,10 +135,10 @@ describe('2 · PROVA FINITA: esiste un modo di salvare lo stesso?', () => {
     expect(run('_scritture.length')).toBe(0);                     // il lavoro nuovo NON va nel database
     expect(run(`testiFoglioPiano('fuori').titolo`)).toBe('Per segnare serve entrare');
   });
-  it('a posto: nelle prove automatiche e sul vecchio indirizzo chi non è entrato può segnare (come la schermata Entra)', () => {
+  it('a posto: nelle prove automatiche chi non è entrato può segnare (come la schermata Entra)', () => {
     run('navigator.webdriver = true'); expect(run('soloLettura()')).toBe(''); expect(run(`scritturaFerma(${riga})`)).toBe(false);
-    run('navigator.webdriver = false; INDIRIZZO_VECCHIO = true'); expect(run('soloLettura()')).toBe('');
-    run('INDIRIZZO_VECCHIO = false'); expect(run('soloLettura()')).toBe('fuori');
+    run('navigator.webdriver = false');
+    expect(run('soloLettura()')).toBe('fuori');
   });
   it('a posto: la schermata Entra, a chi ha già lavori, lascia "Non ora": serve solo a guardare (chi non entra è in sola lettura)', () => {
     run(`clienti(2); _finti['entra-prova'] = { hidden: true, textContent: '' }; apriEntra()`);

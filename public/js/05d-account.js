@@ -4,10 +4,7 @@
 // che controlla la firma e risponde con il gettone. La targhetta qui sotto non è un segreto.
 const GOOGLE_CLIENT_ID = '1071157819086-d715grjbesa3ng5s8mfd2u93ikdl3hip.apps.googleusercontent.com';
 
-// (28/12) L'app esiste ancora all'indirizzo vecchio (github.io), dove il primo utente l'ha installata e ha i suoi dati.
-// Lì l'app serve solo a traslocare: si entra con Google, la copia sale online, e si passa a dimmelo.app (vedi avvisaSpostamento, 10f).
-let INDIRIZZO_VECCHIO = typeof location !== 'undefined' && /(^|\.)github\.io$/.test(location.hostname || '');
-const TESTO_SPOSTATI = 'Ci siamo spostati su dimmelo.app. Entra qui con Google: i tuoi dati salgono online, e nella nuova app li ritrovi tutti.';
+// (2/1/2027) Il trasloco dall'indirizzo vecchio (github.io) è finito: il codice che lo serviva è stato tolto.
 
 function salvaAccount(a) {
   ACCOUNT = a;
@@ -53,24 +50,23 @@ async function entraConGoogle(credenziale) {
   chiudiEntra();
   avvisa(ACCOUNT.nome ? `Ciao ${ACCOUNT.nome}: sei dentro` : 'Sei dentro');
   if (typeof disegnaImpostazioni === 'function') disegnaImpostazioni();
-  if (typeof guardaCopiaOnline === 'function') guardaCopiaOnline().then(() => { if (typeof avvisaSpostamento === 'function') avvisaSpostamento(); });   // c'è già una copia online dei suoi dati?
+  if (typeof guardaCopiaOnline === 'function') guardaCopiaOnline();   // c'è già una copia online dei suoi dati?
   if (typeof aggiornaPiano === 'function') aggiornaPiano(true);       // in prova, Pro o prova finita? Lo dice il server
 }
 
 function apriEntra(motivo) {
   const e = $('entra'); if (!e) return;
-  if (INDIRIZZO_VECCHIO) $('entra-sotto').textContent = TESTO_SPOSTATI;
-  else if (motivo) $('entra-sotto').textContent = motivo + ' Con Google è un tocco, nessuna password.';
+  if (motivo) $('entra-sotto').textContent = motivo + ' Con Google è un tocco, nessuna password.';
   // (31/12, il titolare) si entra subito: da lì partono i 30 giorni di prova. "Non ora" resta solo a chi sta già usando l'app
-  // (chiude e torna a guardare) e sul vecchio indirizzo.
-  const giaDentro = !!(typeof lavori !== 'undefined' && lavori.length) || INDIRIZZO_VECCHIO;
+  // (chiude e torna a guardare).
+  const giaDentro = !!(typeof lavori !== 'undefined' && lavori.length);
   $('entra-prova').textContent = 'Non ora'; $('entra-prova').hidden = !giaDentro;
   entraErrore('');
   e.hidden = false;
   disegnaTastoGoogle();
 }
 // (31/12, collaudo) "Non ora" dipende dai lavori, che all'apertura possono non essere ancora stati letti: si rifà a caricamento finito
-function rinfrescaEntra() { const e = $('entra'), b = $('entra-prova'); if (e && b && !e.hidden) b.hidden = !((typeof lavori !== 'undefined' && lavori.length) || INDIRIZZO_VECCHIO); }
+function rinfrescaEntra() { const e = $('entra'), b = $('entra-prova'); if (e && b && !e.hidden) b.hidden = !(typeof lavori !== 'undefined' && lavori.length); }
 function chiudiEntra() { const e = $('entra'); if (e) e.hidden = true; }
 const entraVista = () => { try { return localStorage.getItem('entra-vista') === '1'; } catch (e) { return true; } };
 function primaLaProvo() {
